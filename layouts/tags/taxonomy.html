@@ -1,0 +1,14 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- partial "section.html" (dict "label" "TAGS" "id" "tags" "content" (partial "tags/index.html" .)) }}
+{{ end }}
+
+{{- /* Takes the taxonomy page; lists every tag with its count, alphabetically. */ -}}
+{{- define "_partials/tags/index.html" -}}
+<p class="meta">{{ len .Data.Terms }} {{ cond (eq (len .Data.Terms) 1) "tag" "tags" }}</p>
+<ul class="tag-index">
+  {{- range .Data.Terms.Alphabetical }}
+  <li><a href="{{ .Page.RelPermalink }}"><span>{{ .Page.Data.Term }}</span> <span class="tag-index__count">{{ .Count }}</span></a></li>
+  {{- end }}
+</ul>
+{{- end -}}
