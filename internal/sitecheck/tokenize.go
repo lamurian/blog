@@ -21,11 +21,12 @@ type attr struct {
 }
 
 type token struct {
-	kind  int
-	name  string // of a tag; of the raw text element that holds a text
-	id    string // of the raw text element that holds a text
-	text  string
-	attrs []attr
+	kind   int
+	name   string // of a tag; of the raw text element that holds a text
+	id     string // of the raw text element that holds a text
+	text   string
+	attrs  []attr
+	closed bool // written as "<x/>"
 }
 
 func (t token) get(name string) string {
@@ -55,6 +56,7 @@ func tokenize(s string) (tokens []token) {
 		}
 		return len(s)
 	}
+	svg := 0 // open <svg> elements, where "/>" closes any element
 	for i := 0; i < len(s); {
 		if s[i] != '<' || i+1 == len(s) {
 			i++
@@ -76,13 +78,23 @@ func tokenize(s string) (tokens []token) {
 			if j := strings.IndexAny(name, blank+"/>"); j >= 0 {
 				name = name[:j]
 			}
-			tokens = append(tokens, token{kind: endTag, name: strings.ToLower(name)})
+			name = strings.ToLower(name)
+			if name == "svg" && svg > 0 {
+				svg--
+			}
+			tokens = append(tokens, token{kind: endTag, name: name})
 			i = end
 		case isLetter(c):
 			flush(i)
 			var t token
 			t, i = readTag(s, i+1)
 			tokens = append(tokens, t)
+			if t.name == "svg" && !t.closed {
+				svg++
+			}
+			if t.closed && svg > 0 {
+				break // no raw text follows
+			}
 			switch t.name {
 			case "script", "style", "textarea", "title":
 				end := i
@@ -128,8 +140,10 @@ func readTag(s string, i int) (token, int) {
 	}
 	t := token{kind: startTag, name: strings.ToLower(until(blank + "/>"))}
 	for {
+		gap := i
 		spaces(blank + "/")
 		if i >= len(s) || s[i] == '>' {
+			t.closed = strings.HasSuffix(s[gap:i], "/")
 			return t, min(i+1, len(s))
 		}
 		from := i

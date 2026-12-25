@@ -7,6 +7,16 @@
 //
 //	SITE_DIR=/path/to/public SITE_BASE=/blog/ SITE_FORBID=/path/to/list \
 //	  go test -count=1 ./internal/sitecheck
+//
+// Known limits, where a fault can pass:
+//   - a deck's code spans are found by pairing backticks, which is rougher than
+//     remark, so a link next to a stray backtick can be skipped;
+//   - JavaScript string escapes are not decoded;
+//   - a forbidden string split by block or unlisted tags is not found;
+//   - links in sitemap.xml and in og:image and similar meta tags are not
+//     checked;
+//   - accents are folded for Latin letters only, so other scripts match only
+//     when both sides are composed the same way.
 package sitecheck
 
 import (
@@ -25,6 +35,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	sitetext "github.com/lamurian/blog/internal/text"
 )
 
 const (
@@ -107,6 +119,10 @@ func check(dir, base string, forbid *matcher) ([]fault, error) {
 	if !c.files["index.html"] {
 		return nil, fmt.Errorf("no index.html in SITE_DIR")
 	}
+	// Without it, absolute links to the site itself would pass unchecked.
+	if c.host == "" {
+		return nil, fmt.Errorf("index.html has no canonical link with a host, so the site's own host is unknown")
+	}
 	for _, name := range names {
 		if p := c.pages[name]; p != nil {
 			for _, l := range p.links {
@@ -117,14 +133,23 @@ func check(dir, base string, forbid *matcher) ([]fault, error) {
 	return c.faults, nil
 }
 
-// read collects the links and anchors of one file and checks its text.
+// textFiles are read as text whatever their content.
+var textFiles = map[string]bool{
+	".html": true, ".htm": true, ".css": true, ".js": true, ".json": true, ".xml": true,
+	".svg": true, ".map": true, ".txt": true, ".md": true, ".csv": true, ".tsv": true,
+	".r": true, ".rmd": true, ".rmarkdown": true,
+}
+
+// read collects the links and anchors of one file and checks its name and text.
 func (c *checker) read(name string, data []byte) {
-	c.forbidden(name, name)
-	if bytes.IndexByte(data[:min(len(data), 8000)], 0) >= 0 {
+	c.content(name, name)
+	ext := strings.ToLower(path.Ext(name))
+	if !textFiles[ext] && bytes.IndexByte(data[:min(len(data), 8000)], 0) >= 0 {
 		return // binary
 	}
-	text := string(data)
-	switch strings.ToLower(path.Ext(name)) {
+	// Dropping NUL also makes plain UTF-16 text readable.
+	text := strings.ReplaceAll(string(data), "\x00", "")
+	switch ext {
 	case ".html", ".htm":
 		c.readHTML(name, text)
 		return
@@ -132,7 +157,7 @@ func (c *checker) read(name string, data []byte) {
 		c.pages[name] = &page{links: cssLinks(text, true)}
 	case ".json":
 		var v any
-		if json.Unmarshal(data, &v) == nil {
+		if json.Unmarshal([]byte(text), &v) == nil {
 			eachString(v, func(s string) { c.content(name, s) })
 		}
 	}
@@ -205,11 +230,14 @@ func (c *checker) readHTML(name, src string) {
 						raw[i] = ' '
 					}
 					c.forbidden(name, v)
+					if d, err := url.PathUnescape(v); err == nil {
+						c.forbidden(name, d)
+					}
 					continue
 				}
 				c.content(name, v)
 				if d, err := url.PathUnescape(v); err == nil && d != v {
-					c.forbidden(name, d)
+					c.content(name, d)
 				}
 			}
 		}
@@ -392,11 +420,11 @@ func (c *checker) resolve(name string, l link) {
 	}
 	switch u.Scheme {
 	case "":
-		if u.Host != "" && u.Host != c.host {
+		if u.Host != "" && !strings.EqualFold(u.Host, c.host) {
 			return
 		}
 	case "http", "https":
-		if u.Host == "" || u.Host != c.host {
+		if !strings.EqualFold(u.Host, c.host) {
 			return
 		}
 	default:
@@ -453,10 +481,24 @@ var address = func() *regexp.Regexp {
 	return regexp.MustCompile(`(?:` + atom + `')*` + atom + at + `(?:` + label + dot + `)+\p{L}[\p{L}\p{M}]+[\p{L}\p{M}\p{N}-]*`)
 }()
 
-// emails reports the addresses in decoded text. An address holds no space, so
-// only the words around each "@" are matched, which keeps large sites fast.
+// decode undoes entities, however often they were escaped, and the
+// percent-encoded "@" of a URL.
+func decode(s string) string {
+	for strings.ContainsRune(s, '&') {
+		d := html.UnescapeString(s)
+		if d == s {
+			break
+		}
+		s = d
+	}
+	return strings.ReplaceAll(s, "%40", "@")
+}
+
+// emails reports the addresses in a text. An address holds no space, so only
+// the words around each "@" are matched, which keeps large sites fast.
 func (c *checker) emails(name, s string) {
 	const space = " \t\r\n\f"
+	s = decode(s)
 	for {
 		i := strings.IndexByte(s, '@')
 		if i < 0 {
@@ -474,10 +516,21 @@ func (c *checker) emails(name, s string) {
 	}
 }
 
-// mask hides an address, so that a public log does not publish it.
+var lastLabel = regexp.MustCompile(`\.[\p{L}\p{M}\p{N}-]+$`)
+
+// mask hides an address, so that a public log does not publish it. An address
+// may write its dots as entities, so it need not hold a ".".
 func mask(s string) string {
 	first, _ := utf8.DecodeRuneInString(s)
-	return string(first) + "***@***" + s[strings.LastIndexByte(s, '.'):]
+	return string(first) + "***@***" + lastLabel.FindString(s)
+}
+
+// hideEmails masks the addresses in text that is about to be printed.
+func hideEmails(s string) string {
+	if d := decode(s); address.MatchString(d) {
+		return address.ReplaceAllStringFunc(d, mask)
+	}
+	return s
 }
 
 func (c *checker) forbidden(name, s string) {
@@ -489,13 +542,50 @@ func (c *checker) forbidden(name, s string) {
 	})
 }
 
-// normalize makes matching ignore case, line wrapping and curly quotes.
+// normalize makes matching ignore how a string is typed or typeset: case, line
+// wrapping and kinds of space, accents composed or not, invisible characters,
+// and Hugo's typographer, which curls quotes and turns "--", "---" and "..."
+// into single characters.
 func normalize(s string) string {
-	s = quotes.Replace(strings.ToLower(s))
-	return strings.Join(strings.Fields(s), " ")
+	var b strings.Builder
+	b.Grow(len(s))
+	dash := false
+	for _, r := range strings.ToLower(s) {
+		switch {
+		case r == '\u00ad' || r >= '\u200b' && r <= '\u200d' || r == '\u2060' || r == '\ufeff':
+			continue // soft hyphen and zero-width characters
+		case r >= '\u0300' && r <= '\u036f':
+			continue // combining accents
+		case r == '-' || r >= '\u2010' && r <= '\u2015' || r == '\u2212':
+			if !dash {
+				b.WriteByte('-')
+			}
+			dash = true
+			continue
+		}
+		dash = false
+		if t, ok := typeset[r]; ok {
+			b.WriteString(t)
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
 }
 
-var quotes = strings.NewReplacer("‘", "'", "’", "'", "“", `"`, "”", `"`)
+// typeset maps characters to their plain form: punctuation that Hugo renders,
+// and precomposed Latin letters to the letter without its accent.
+var typeset = func() map[rune]string {
+	m := map[rune]string{'‘': "'", '’': "'", '“': `"`, '”': `"`, '«': "<<", '»': ">>", '…': "..."}
+	for r := rune(0x80); r < 0x2000; r++ {
+		if unicode.IsLower(r) {
+			if base := sitetext.Slug(string(r)); len(base) == 1 {
+				m[r] = base
+			}
+		}
+	}
+	return m
+}()
 
 type pattern struct {
 	text string
@@ -611,7 +701,7 @@ func report(faults []fault, forbid *matcher) string {
 			}
 			fmt.Fprintf(&b, "%s: %d\n", rule, len(list))
 			for _, f := range list[:min(len(list), maxListed)] {
-				fmt.Fprintf(&b, "  %s: %s\n", forbid.redact(f.file), shorten(forbid.redact(f.detail)))
+				fmt.Fprintf(&b, "  %s: %s\n", forbid.scrub(f.file), shorten(forbid.scrub(f.detail)))
 			}
 			if n := len(list) - maxListed; n > 0 {
 				fmt.Fprintf(&b, "  and %d more\n", n)
@@ -620,6 +710,10 @@ func report(faults []fault, forbid *matcher) string {
 	}
 	return b.String()
 }
+
+// scrub hides addresses and forbidden strings in text that is about to be
+// printed.
+func (m *matcher) scrub(s string) string { return m.redact(hideEmails(s)) }
 
 func shorten(s string) string {
 	if r := []rune(s); len(r) > 200 {

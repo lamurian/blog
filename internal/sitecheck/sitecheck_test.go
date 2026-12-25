@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -96,6 +98,16 @@ func TestPlantedFaults(t *testing.T) {
 		{"email", "p.html", "<p>" + mail, ruleEmail},
 		{"email as entities", "p.html", "<p>someone&#64;example&period;org", ruleEmail},
 		{"email split by tags", "p.html", "<p>someone<span>" + at + "</span><!-- -->example.org", ruleEmail},
+		{"email escaped twice", "p.html", "<p>someone&amp;#64;example.org", ruleEmail},
+		{"email with a dot escaped twice", "p.html", "<p>someone" + at + "example&amp;#46;org", ruleEmail},
+		{"email in URL", "p.html", `<a href=https://other.test/?to=someone%40example.org>x</a>`, ruleEmail},
+		{"email in text URL", "p.txt", "https://other.test/?to=someone%40example.org", ruleEmail},
+		{"email in file name", "someone" + at + "example.org.bin", "\x00", ruleEmail},
+		{"email in HTML with NUL", "p.html", "<p>\x00" + mail, ruleEmail},
+		{"email in UTF-16 text", "p.txt", utf16le(mail), ruleEmail},
+		{"link after self-closing title", "p.html", `<svg><title/></svg><a href=gone>x</a>`, ruleLink},
+		{"own host in capitals", "p.html", `<a href=https://SITE.test/blog/gone>x</a>`, ruleLink},
+		{"forbidden in mailto", "p.html", `<a href="mailto:?subject=hidden%20ledger">x</a>`, ruleForbid},
 		{"email in attribute", "p.html", `<p title="` + mail + `">`, ruleEmail},
 		{"email in comment", "p.html", "<!-- " + mail + " -->", ruleEmail},
 		{"email as mailto text", "p.html", `<a href="mailto:` + mail + `">` + mail + `</a>`, ruleEmail},
@@ -115,6 +127,124 @@ func TestPlantedFaults(t *testing.T) {
 				t.Fatalf("want one %q in %s, got %q", tc.rule, tc.file, faults)
 			}
 		})
+	}
+}
+
+func utf16le(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		b.WriteRune(r)
+		b.WriteByte(0)
+	}
+	return b.String()
+}
+
+func TestNoCanonicalLink(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<p>x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := check(dir, "/", nil); err == nil || !strings.Contains(err.Error(), "canonical") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+// FuzzMask checks that every address the pattern accepts can be masked, and
+// that the mask keeps no more than the first character and the last label.
+func FuzzMask(f *testing.F) {
+	for _, s := range []string{
+		"a" + at + "example.org", "a" + at + "example&#46;org", "a.b" + at + "x&period;org",
+		"a&#64;example.org", "a&commat;b&#x2e;org", `a\` + at + `b\.org`, "&#46;a" + at + "b.org",
+		"o'brien" + at + "b.co", "é" + at + "ü.de",
+	} {
+		if !address.MatchString(s) {
+			f.Fatalf("seed %q is not an address", s)
+		}
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		for _, m := range address.FindAllString(s, -1) {
+			got := mask(m)
+			_, tail, _ := strings.Cut(got, "***@***")
+			if strings.ContainsAny(tail, "@&;") {
+				t.Errorf("mask(%q) = %q", m, got)
+			}
+		}
+	})
+}
+
+// TestTypesetByHugo renders Markdown with Hugo and expects every string to be
+// found in what comes out.
+func TestTypesetByHugo(t *testing.T) {
+	hugo, err := exec.LookPath("hugo")
+	if err != nil {
+		t.Skip("hugo is not installed")
+	}
+	cases := []struct{ forbidden, markdown string }{
+		{"alpha -- beta", "alpha -- beta"},
+		{"gamma --- delta", "gamma --- delta"},
+		{"wait... what", "wait... what"},
+		{"epsilon – zeta", "epsilon -- zeta"},
+		{"eta - theta", "eta -- theta"},
+		{"iota—kappa", "iota---kappa"},
+		{"cafe\u0301 ledger", "caf\u00e9 ledger"},   // decomposed in the list
+		{"na\u00efve plan", "nai\u0308ve plan"},     // decomposed in the page
+		{"secret draft", "sec\u00adret draft"},      // soft hyphen
+		{"hidden file", "hid&#8203;den fi\u2060le"}, // zero-width characters
+		{"blue book", "blue&nbsp;book"},             // no-break space
+		{"green book", "green\u2009\u3000book"},     // other spaces
+		{`ann's "red" file`, `Ann's "red" file`},    // curly quotes
+		{"<<omega>>", "<<omega>>"},                  // angle quotes
+		{"'quoted' -- and... more", "'quoted' -- and... more"},
+	}
+	dir := t.TempDir()
+	list, body := "", ""
+	for _, c := range cases {
+		list += c.forbidden + "\n"
+		body += c.markdown + "\n\n"
+	}
+	for name, content := range map[string]string{
+		"hugo.toml":         "baseURL = 'https://site.test/'\ndisableKinds = ['taxonomy', 'term', 'rss', 'sitemap']\n",
+		"layouts/home.html": `<link rel="canonical" href="{{ .Permalink }}">{{ .Content }}`,
+		"content/_index.md": body,
+	} {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	public := filepath.Join(dir, "public")
+	if out, err := exec.Command(hugo, "--source", dir, "--destination", public).CombinedOutput(); err != nil {
+		t.Fatalf("hugo: %v\n%s", err, out)
+	}
+	rendered, err := os.ReadFile(filepath.Join(public, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"&ndash;", "&mdash;", "&hellip;", "&rsquo;", "&ldquo;", "&laquo;"} {
+		if !strings.Contains(string(rendered), want) {
+			t.Fatalf("Hugo did not typeset %s:\n%s", want, rendered)
+		}
+	}
+	faults, err := check(public, "/", newMatcher(list))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, c := range cases {
+		if !slices.Contains(faults, fault{ruleForbid, "index.html", fmt.Sprintf("SITE_FORBID line %d", i+1)}) {
+			t.Errorf("%q not found as rendered from %q", c.forbidden, c.markdown)
+		}
+	}
+}
+
+func TestReportMasksAddressesInPaths(t *testing.T) {
+	mail := "someone" + at + "example.org"
+	got := report(run(t, map[string]string{mail + "/p.html": `<a href=gone?to=someone%40example.org>x</a>`}, ""), nil)
+	if strings.Contains(got, "someone") || !strings.Contains(got, "s***@***") {
+		t.Fatalf("the report shows an address:\n%s", got)
 	}
 }
 

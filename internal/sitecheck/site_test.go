@@ -22,7 +22,7 @@ func TestSite(t *testing.T) {
 	}
 	faults, err := check(dir, os.Getenv("SITE_BASE"), forbid)
 	if err != nil {
-		t.Fatal(forbid.redact(err.Error()))
+		t.Fatal(forbid.scrub(err.Error()))
 	}
 	if r := report(faults, forbid); r != "" {
 		t.Error(r)
