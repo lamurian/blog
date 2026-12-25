@@ -28,3 +28,17 @@ Resources/fixturediary.md
 ```
 
 A note that cannot be read is private too: [[fixture-broken-note]].
+
+## Capitals and file names
+
+Capitals do not hide a name, and Afixture-private-plan is still another token.
+
+```text
+Fixture-Private-Plan.md
+FIXTURE-PRIVATE-STRING
+FixtureDiary.md
+[[FIXTUREDIARY|a label]]
+Resources/Fixture_Private Ledger.md
+fixture_private ledger
+Fixture-Private-Ledger
+```

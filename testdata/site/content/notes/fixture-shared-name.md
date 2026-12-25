@@ -33,3 +33,17 @@ Resources/unpublished note
 ```
 
 A note that cannot be read is private too: [unpublished note].
+
+## Capitals and file names
+
+Capitals do not hide a name, and Afixture-private-plan is still another token.
+
+```text
+unpublished note
+unpublished note
+unpublished note
+[[unpublished note|a label]]
+Resources/unpublished note
+unpublished note
+unpublished note
+```
