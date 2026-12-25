@@ -11,7 +11,7 @@ params:
       text: "Álvarez R, Möller ÉJK, Čermak F (2024). Garçon, Tunş, Straße, Smørrebrød, Blå, Martín and Más. Fixture Letters & Reports."
     - key: "escapes2024"
       text: "Gamma G (2024). Fifty% of $5, item #3 in a_b & the reviewer’s pages 1–10–12 at home: still Invented."
-      url: "https://example.org/~fixture/a--b?x=1&y=2_3"
+      url: "https://example.org/~fixture/a--b?x=1&y=2_3&sect=2"
     - key: "names2022"
       text: "Plato Fixture, Fixture and Sons Consortium, van der Test J, et al. (2022). A fixture about names."
     - key: "others2021"

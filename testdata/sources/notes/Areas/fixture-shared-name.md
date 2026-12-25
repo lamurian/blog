@@ -42,3 +42,13 @@ Resources/Fixture_Private Ledger.md
 fixture_private ledger
 Fixture-Private-Ledger
 ```
+
+## Shared names and headings
+
+A file name that a published note also has stays.
+
+```text
+AGENTS.md
+.pi/extensions/AGENTS.md
+[[fixturediary#first entry|a label]]
+```

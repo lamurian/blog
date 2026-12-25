@@ -135,7 +135,8 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 In `url` and `doi` only `\&`, `\%`, `\_`, `\$` and `\#` are decoded.
 
 HTML entities (`&amp;`, `&lt;`, `&#39;`) in any field are decoded once, before
-LaTeX.
+LaTeX. Only a complete reference that ends in `;` is decoded: `&sect=2` stays as
+written.
 
 1. Accents `\'` `` \` `` `\^` `\"` `\~` `\=` `\.` and `\c` `\v` `\u` `\H` `\k` `\r` give
    the accented Unicode letter, with the letter in braces or not, after a space
@@ -175,34 +176,55 @@ pair is not math, its second `$` may open another. Math becomes `\(...\)`.
 
 ### Unpublished notes must not leak
 
-This is the last step. It applies to every published note's body (code
-included), title, description and frontmatter values, and to reference `text`
-and `url`, wherever they are written. Tags are deliberately left alone.
+This is the last step of the notes source, run after every other change. An
+unpublished note here is one with a false `publish` flag or one that is skipped.
 
-**Names.** Each unpublished note, skipped notes included, has two names: its slug
-and its file name without `.md`, as written (`Fixture_Private Ledger` and
-`fixture-private-ledger`). A name that equals the slug of a published note,
-ignoring case, is not replaced.
+**Where.** Replace in these strings of published notes, including their copies in
+`backlinks` and `notes.json`: the whole body (code included), `title`,
+`description`, `author`, `editor`, and reference `text` and `url`. Tags, slug
+fields, dates and reference keys are not changed.
 
-**Matching** ignores case, in the name and in `.md`. The characters before and
-after an occurrence must be outside `A-Z`, `a-z`, `0-9` and `-`.
+**Names.** Each unpublished note gives two names:
 
-**What is replaced** depends on the note's slug, and holds for both its names:
+- its file name without `.md`, exactly as on disk (`Fixture_Private Ledger`);
+- its file-name slug, which is that file name slugged as under Slugs
+  (`fixture-private-ledger`). An empty slug is not a name.
 
-| The slug | Occurrences replaced |
+**Exemption.** Test each name on its own. It is not replaced if, ignoring case,
+it equals the file name without `.md`, or the file-name slug, of any published
+note. The slug a published note gets after a collision (`projects-agents`) is
+not compared.
+
+**What is replaced** depends on whether the unpublished note's file-name slug
+contains `-`. The answer applies to both of its names. If two unpublished notes
+give the same name, the first row wins.
+
+| File-name slug | Occurrences replaced |
 |---|---|
-| contains `-` | `name` and `name.md` |
-| has no `-` | only `name.md`, `[[name]]` and `[[name\|label]]`; the bare word is ordinary prose and stays |
+| contains `-` | `name` and `name.md`, anywhere |
+| has no `-` | only `name.md`, `[[name]]`, `[[name\|label]]`, `[[name#heading]]` and `[[name#heading\|label]]`; the bare word is ordinary prose and stays |
 
-The replacement is `unpublished note`, and it covers only the name and its
-`.md`. A directory in front, the brackets and the label stay
-(`Resources/unpublished note`, `[[unpublished note|label]]`). A wikilink form may
-have a directory in front of the name. Longer names are replaced first.
+**Matching** ignores case, in the name and in `.md`.
 
-If the title of an unpublished note still appears in the output, the tool warns
-without printing that title. Warnings never contain titles, slugs or text of
-unpublished notes. The one exception is the path of a skipped note, so that the
-owner can repair it.
+- For `name` and `name.md`, the characters before and after the occurrence must
+  be outside `A-Z`, `a-z`, `0-9` and `-` (the start and end of the string count).
+  A `.md` that follows the name is part of the occurrence when this holds after
+  the `.md`.
+- The four wikilink forms are matched with no spaces added inside the brackets.
+  A directory ending in `/` may stand between `[[` and the name. A heading has no
+  `[`, `]`, `|` or line break; a label has no `]` or line break.
+
+**Replacement.** Only the name, and the `.md` of `name.md`, become
+`unpublished note`. A directory, brackets, heading and label stay
+(`Resources/unpublished note`, `[[unpublished note#heading|label]]`). Names are
+replaced one at a time, longest first; names of equal length go in the order of
+their lower-cased forms.
+
+**Warnings.** After replacing, the tool looks for the exact title of each
+unpublished note (case-sensitive) in the strings listed under Where. If it finds
+one, it warns without printing that title. No warning contains the title, name,
+slug, path or text of an unpublished note, with one exception: the path of a
+skipped note, so that the owner can repair it.
 
 ## Studies
 

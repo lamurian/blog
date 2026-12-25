@@ -47,3 +47,13 @@ Resources/unpublished note
 unpublished note
 unpublished note
 ```
+
+## Shared names and headings
+
+A file name that a published note also has stays.
+
+```text
+AGENTS.md
+.pi/extensions/AGENTS.md
+[[unpublished note#first entry|a label]]
+```
