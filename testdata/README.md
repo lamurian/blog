@@ -446,7 +446,11 @@ owner can repair it.
     line as written).
   - others: `org`, `location`, `date`, or `org`, `date` when there are two.
 - A line that is exactly `N/A` becomes `""`. All other text, dates and inline
-  Markdown included, is kept as written.
+  Markdown included, is kept as written, with one exception.
+- A `date` whose two ends are the same, such as `2011 - 2011` or
+  `May 2011 - May 2011`, is that one end (`2011`, `May 2011`). The dash is a
+  hyphen or an en dash, with or without spaces. So `/cv/` and `/cv.txt` show it
+  once.
 
 ### `text`
 

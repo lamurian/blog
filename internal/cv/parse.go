@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -39,6 +40,22 @@ func clean(s string) string {
 		}
 		return r
 	}, s)
+}
+
+// collapseRange returns a date range whose two ends are the same, such as
+// "2011 - 2011", as that one end. The dash is a hyphen or an en dash, spaced or
+// not. Any other date is returned as it is.
+func collapseRange(date string) string {
+	for i, r := range date {
+		if r != '-' && r != '\u2013' {
+			continue
+		}
+		start := strings.Fields(date[:i])
+		if len(start) > 0 && slices.Equal(start, strings.Fields(date[i+utf8.RuneLen(r):])) {
+			return strings.TrimSpace(date[:i])
+		}
+	}
+	return date
 }
 
 // scrub removes email addresses from a field and reports whether it did. A
@@ -98,6 +115,7 @@ func parse(id string, src []byte) (section, int, error) {
 				*into[i] = field(l)
 			}
 		}
+		e.Date = collapseRange(e.Date)
 		for _, b := range d.bullets {
 			e.Bullets = append(e.Bullets, field(b))
 		}
