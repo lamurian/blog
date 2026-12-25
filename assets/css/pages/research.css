@@ -5,7 +5,7 @@
 .manuscripts, .stages, .authors { margin: 0; padding: 0; list-style: none; }
 
 .manuscripts li { padding: 0.5rem 0; border-top: var(--hairline); }
-.manuscripts a { display: flex; align-items: center; min-height: 44px; max-width: 55ch; }
+.manuscripts a { display: flex; align-items: center; min-height: 44px; max-width: 55ch; overflow-wrap: anywhere; }
 .manuscripts__title { display: block; max-width: 55ch; padding: 0.6rem 0; color: var(--charcoal-900); }
 
 .stages { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.25rem; }
