@@ -4,11 +4,17 @@
   {{- partial "name.html" . }}
   {{- with .Params.slides }}
     {{- /* A relative link is relative to the page; decks are static files, not pages. */ -}}
-    {{- $href := . }}
-    {{- if not (findRE `^([a-zA-Z][a-zA-Z0-9+.-]*:|/|#)` .) }}
-      {{- $href = printf "%s%s" $.RelPermalink . }}
-    {{- else if and (strings.HasPrefix . "/") (not (strings.HasPrefix . "//")) }}
-      {{- $href = relURL (strings.TrimPrefix "/" .) }}
+    {{- $slides := strings.TrimSpace . }}
+    {{- $href := $slides }}
+    {{- if findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $slides }}
+      {{- if not (findRE `^(?i)https?:` $slides) }}
+        {{- errorf "page %q: slides must be an http(s) URL or a local path, not %q" $.Path $slides }}
+      {{- end }}
+    {{- else if strings.HasPrefix $slides "//" }}
+    {{- else if strings.HasPrefix $slides "/" }}
+      {{- $href = printf "%s%s" site.Home.RelPermalink (strings.TrimPrefix "/" $slides) }}
+    {{- else }}
+      {{- $href = printf "%s%s" $.RelPermalink $slides }}
     {{- end }}
     {{- $link := printf `<a class="button" href="%s">open the slides</a>` (htmlEscape $href) | safeHTML }}
     {{- partial "section.html" (dict "label" "SLIDES" "id" "slides" "content" $link) }}
