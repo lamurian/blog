@@ -34,7 +34,7 @@ real note is marked private today.
 
 ## Numbers
 
-- Notes: 1273 published, 0 private, 2 skipped; 40 with math; 1168 tags.
+- Notes: 1273 published, 0 private, 2 skipped; 40 with math; 1156 tags.
 - CV: 7 sections, 46 entries, 0 fields redacted.
 - Research: 1 line, 1 manuscript page, 2 titles in preparation.
 - Lectures: 3 courses, 19 sessions, 19 decks.
