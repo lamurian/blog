@@ -1,0 +1,18 @@
+/* Syntax colours (Hugo highlight with noClasses = false), on a white surface. */
+.highlight { margin: 0 0 1.1em; }
+.highlight pre { margin: 0; }
+.chroma .line { display: flex; }
+.chroma .lntable { border-spacing: 0; }
+.chroma .lntd { vertical-align: top; }
+.chroma .ln, .chroma .lnt { margin-right: 1ch; padding: 0 0.5ch; color: var(--charcoal-600); user-select: none; }
+.chroma .hl { background: var(--paper); }
+
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .go, .gp, .gt) { color: var(--charcoal-600); }
+.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .nt, .ow) { color: var(--turquoise-deep); font-weight: 700; }
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .gi) { color: var(--syntax-string); }
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .no) { color: var(--syntax-number); }
+.chroma :is(.nf, .fm, .nc, .nd, .nb, .bp, .na) { color: var(--syntax-function); }
+.chroma :is(.err, .gr, .gd, .ne) { color: var(--syntax-error); }
+.chroma :is(.o, .p, .n, .nv, .nx) { color: var(--charcoal-900); }
+.chroma .gs { font-weight: 700; }
+.chroma .gh, .chroma .gu { color: var(--charcoal-900); font-weight: 700; }

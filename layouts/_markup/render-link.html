@@ -1,0 +1,21 @@
+{{- /* Links: internal destinations go through Hugo's URL functions. */ -}}
+{{- $href := .Destination }}
+{{- $u := urls.Parse .Destination }}
+{{- $external := or $u.IsAbs (strings.HasPrefix .Destination "//") }}
+{{- if not (or $external (strings.HasPrefix .Destination "#")) }}
+  {{- $path := $u.Path }}
+  {{- $target := false }}
+  {{- with $path }}
+    {{- $target = $.PageInner.Resources.Get . }}
+    {{- if not $target }}{{ $target = $.PageInner.GetPage (strings.TrimSuffix "/" . | default "/") }}{{ end }}
+  {{- end }}
+  {{- if $target }}
+    {{- $href = $target.RelPermalink }}
+    {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end }}
+    {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end }}
+  {{- else if strings.HasPrefix .Destination "/" }}
+    {{- $href = relURL (strings.TrimPrefix "/" .Destination) }}
+  {{- end }}
+{{- end -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if and $external (ne $u.Scheme "mailto") }} rel="noopener"{{ end }}>{{ .Text }}</a>
+{{- /* */ -}}

@@ -1,0 +1,16 @@
+{{- /* header.html: takes the page; renders the prompt and the main menu. */ -}}
+<header class="site-header">
+  <div class="container">
+    <a class="prompt" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}, home">aly@work:~$<span class="cursor" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {{- range site.Menus.main }}
+        {{- /* A menu entry may point at a section that has no page yet. */ -}}
+        {{- $url := .URL }}
+        {{- if not $url }}{{ $url = printf "%s/" (strings.Trim .PageRef "/") | relURL }}{{ end }}
+        <li><a href="{{ $url }}"{{ if eq $.RelPermalink $url }} aria-current="page"{{ else if strings.HasPrefix $.RelPermalink $url }} aria-current="true"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}
+      </ul>
+    </nav>
+  </div>
+</header>
