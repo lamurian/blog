@@ -121,6 +121,7 @@ main:focus { outline: none; }
 /* Term/value rows: <dl class="rows"><dt>term</dt><dd>value</dd></dl> */
 .rows { display: grid; grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); }
 .rows dt, .rows dd { min-width: 0; margin: 0; padding: 0.6rem 0; border-top: var(--hairline); }
+.rows dd { max-width: 55ch; }
 .rows dt { padding-right: 1.25rem; color: var(--charcoal-900); font-weight: 600; }
 .rows dt a { display: flex; align-items: center; min-height: 44px; margin: -0.6rem 0; padding: 0.6rem 0; }
 @media (max-width: 640px) {

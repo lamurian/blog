@@ -4,7 +4,22 @@
 {{- $html := "" }}
 {{- with .Description }}
   {{- if and $.Params.math (findRE `\\\(|\\\[|\$\$` . 1) }}
-    {{- $html = $.RenderString (dict "display" "inline") . }}
+    {{- /* Only the TeX spans are rendered; all other text is escaped, never read as Markdown or HTML. */ -}}
+    {{- range findRE `(?s)\\\(.*?\\\)|\\\[.*?\\\]|\$\$.*?\$\$|[^\\$]+|[\\$]` . }}
+      {{- if findRE `(?s)^(\\\(|\\\[|\$\$).` . }}
+        {{- $options := dict "output" "htmlAndMathml" "displayMode" (not (strings.HasPrefix . `\(`)) }}
+        {{- with try (transform.ToMath (substr . 2 -2) $options) }}
+          {{- with .Err }}
+            {{- errorf "invalid math in page %q (description): %s" $.Path . }}
+          {{- else }}
+            {{- $html = print $html .Value }}
+          {{- end }}
+        {{- end }}
+      {{- else }}
+        {{- $html = print $html (htmlEscape .) }}
+      {{- end }}
+    {{- end }}
+    {{- $html = safeHTML $html }}
   {{- else }}
     {{- $html = . | truncate 160 | htmlEscape | safeHTML }}
   {{- end }}
