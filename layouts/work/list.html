@@ -1,0 +1,10 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- $intro := site.Params.sections.work.intro }}
+  {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (printf `<div class="prose"><p>%s</p></div>` (htmlEscape $intro) | safeHTML)) }}
+  {{- $cards := "" }}
+  {{- range .Pages }}
+    {{- $cards = print $cards (partial "card.html" (dict "title" .Title "url" .RelPermalink "text" .Description)) }}
+  {{- end }}
+  {{- partial "section.html" (dict "label" "PAGES" "id" "pages" "content" (printf `<div class="cards">%s</div>` $cards | safeHTML)) }}
+{{ end }}
