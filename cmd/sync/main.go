@@ -13,6 +13,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"slices"
+	"syscall"
 
 	"github.com/lamurian/blog/internal/config"
 	"github.com/lamurian/blog/internal/pipeline"
@@ -22,7 +23,7 @@ import (
 var newFetcher func(cacheDir string) pipeline.Fetcher
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signalContext()
 	defer stop()
 	err := run(ctx, os.Args[1:], os.Stdout, pipeline.Sources())
 	switch {
@@ -32,6 +33,12 @@ func main() {
 		stop()
 		os.Exit(1)
 	}
+}
+
+// signalContext is cancelled by Ctrl-C and by the SIGTERM that ends a CI job,
+// so that partial output is cleared.
+func signalContext() (context.Context, context.CancelFunc) {
+	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
 
 func run(ctx context.Context, args []string, stdout io.Writer, sources []pipeline.Source) error {

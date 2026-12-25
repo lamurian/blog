@@ -6,7 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/lamurian/blog/internal/pipeline"
 )
@@ -87,6 +89,19 @@ func TestSourceFailure(t *testing.T) {
 	boom := errors.New("boom")
 	if _, err := sync(t, fakeSource{name: "cv", err: boom}); !errors.Is(err, boom) {
 		t.Errorf("err = %v", err)
+	}
+}
+
+func TestSIGTERMCancels(t *testing.T) {
+	ctx, stop := signalContext()
+	defer stop()
+	if err := syscall.Kill(os.Getpid(), syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-ctx.Done():
+	case <-time.After(5 * time.Second):
+		t.Error("SIGTERM did not cancel the context")
 	}
 }
 

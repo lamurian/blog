@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -112,19 +113,35 @@ func parse(data []byte) (*Config, error) {
 	fail := func(format string, args ...any) {
 		errs = append(errs, fmt.Errorf(format, args...))
 	}
+	// Values are never trimmed; blank ones are rejected.
+	blank := func(value string) bool { return strings.TrimSpace(value) == "" }
 	required := func(table, key, value string) {
-		if value == "" {
+		if blank(value) {
 			fail("%s: missing %q", table, key)
+		}
+	}
+	local := func(table, key, value string) {
+		if !filepath.IsLocal(value) {
+			fail("%s: %q has %q, want a path inside the repository", table, key, value)
 		}
 	}
 	repo := func(table, value string) {
 		required(table, "repo", value)
-		if value == "" {
+		if blank(value) {
 			return
 		}
 		u, err := url.Parse(value)
 		if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
 			fail("%s: \"repo\" must be an https URL without credentials", table)
+			return
+		}
+		// Page links are built by appending to the URL.
+		if strings.HasSuffix(value, "/") || strings.HasSuffix(value, ".git") {
+			fail("%s: \"repo\" must not end in \"/\" or \".git\"", table)
+		}
+		parts := strings.Split(strings.Trim(u.Path, "/"), "/")
+		if len(parts) < 2 || slices.ContainsFunc(parts, blank) {
+			fail("%s: \"repo\" must have an owner/name path", table)
 		}
 	}
 
@@ -138,6 +155,13 @@ func parse(data []byte) (*Config, error) {
 		if len(n.Dirs) == 0 {
 			fail("params.sources.notes: missing \"dirs\"")
 		}
+		for _, dir := range n.Dirs {
+			if blank(dir) {
+				fail("params.sources.notes: blank entry in \"dirs\"")
+				continue
+			}
+			local("params.sources.notes", "dirs", dir)
+		}
 	}
 	if cv := params.Sources.CV; cv == nil {
 		fail("missing table [params.sources.cv]")
@@ -146,6 +170,9 @@ func parse(data []byte) (*Config, error) {
 		repo("params.sources.cv", cv.Repo)
 		required("params.sources.cv", "ref", cv.Ref)
 		required("params.sources.cv", "path", cv.Path)
+		if !blank(cv.Path) {
+			local("params.sources.cv", "path", cv.Path)
+		}
 	}
 	for i, s := range c.Studies {
 		table := fmt.Sprintf("params.studies[%d]", i)
@@ -159,6 +186,8 @@ func parse(data []byte) (*Config, error) {
 			fail("%s: set \"version\" or \"ref\", not both", table)
 		case s.Version == "" && s.Ref == "":
 			fail("%s: missing \"version\" or \"ref\"", table)
+		case blank(s.Version + s.Ref):
+			fail("%s: blank \"version\" or \"ref\"", table)
 		}
 		if !slices.Contains(statuses, s.Status) {
 			fail("%s: \"status\" is %q, want one of %q", table, s.Status, statuses)

@@ -25,6 +25,9 @@ const (
 type Fetcher interface {
 	// Dir returns a checkout of repo at ref and the commit SHA it resolved to.
 	// An empty dir is never returned without an error.
+	//
+	// The ref "HEAD" with RefBranchOK means the remote's default branch.
+	// Implementations must reject "HEAD" with RefPinned.
 	Dir(ctx context.Context, repo, ref string, kind RefKind) (dir, sha string, err error)
 }
 

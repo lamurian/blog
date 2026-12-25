@@ -42,7 +42,8 @@ func (w *Writer) Write(name string, data []byte) error {
 }
 
 // WriteJSON writes v as indented JSON with a trailing newline and no HTML
-// escaping.
+// escaping. A nil slice or map is written as null, so pass an empty one where
+// readers expect an array or object.
 func (w *Writer) WriteJSON(name string, v any) error {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
