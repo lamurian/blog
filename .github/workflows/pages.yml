@@ -37,13 +37,27 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
 
+      # After Hugo is installed: tests that need it skip when it is absent.
+      - name: Test
+        run: |
+          go vet ./...
+          go test ./...
+
       - name: Fetch external content
         run: go run ./cmd/sync
 
       - name: Build
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: hugo --gc --minify --baseURL "${BASE_URL}/"
+        run: hugo --gc --minify --panicOnWarning --baseURL "${BASE_URL}/"
+
+      # A fault here stops the job, so nothing is uploaded or deployed.
+      - name: Check the built site
+        env:
+          # "" at a domain root, "/blog" for a project site.
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_DIR: ${{ github.workspace }}/public
+        run: SITE_BASE="${BASE_PATH%/}/" go test -count=1 ./internal/sitecheck
 
       - uses: actions/upload-pages-artifact@v5
         with:
