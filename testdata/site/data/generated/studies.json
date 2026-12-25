@@ -11,6 +11,11 @@
         "url": "/research/fixture-study/released-paper/"
       },
       {
+        "title": "Fixture article: an invented mapping of fixtures to FHIR resources",
+        "status": "published",
+        "url": "/research/fixture-study/published-paper/"
+      },
+      {
         "title": "Fixture protocol for a second invented study",
         "status": "in preparation"
       },

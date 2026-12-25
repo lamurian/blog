@@ -7,5 +7,7 @@ manuscripts:
     path: manuscripts/released-paper
   - id: second-paper
     path: manuscripts/second-paper
+  - id: published-paper
+    path: manuscripts/published-paper
   - id: draft-paper
     path: manuscripts/draft-paper

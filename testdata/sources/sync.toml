@@ -19,3 +19,12 @@ version    = "1.0.0"
 status     = "in review"
 question   = "[FIXTURE RESEARCH QUESTION]"
 reproduce  = "quarto render manuscripts/released-paper"
+
+# Second manuscript of the same repository. Its DOI and container title
+# override the status, and only the first question is used.
+[[params.studies]]
+repo       = "https://github.com/example/fixture-study"
+manuscript = "published-paper"
+version    = "2.1.0"
+status     = "in review"
+question   = "[SECOND FIXTURE QUESTION, NOT USED]"

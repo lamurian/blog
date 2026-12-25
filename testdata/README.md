@@ -13,6 +13,7 @@ reach any output.
 | `sources/notes/` | Notes repository root: `Projects/`, `Areas/`, `Resources/`, `ref.bib` |
 | `sources/cv/` | CV repository root: `history/` (`about.md` is not parsed) |
 | `sources/study/` | `fixture-study` at tag `released-paper-v1.0.0` |
+| `sources/study-published/` | `fixture-study` at tag `published-paper-v2.1.0` |
 | `sources/study-main/` | `fixture-study` at its default branch |
 | `site/` | Exact expected output, with paths relative to the repository root |
 | `fixture.toml` | Hugo overlay that builds the site from `site/` |
@@ -21,6 +22,7 @@ The repositories are `https://github.com/example/fixture-{notes,cv,study}`.
 Expected output per source: notes writes `content/notes/**` and
 `data/generated/notes.json`; studies writes `content/research/**` and
 `data/generated/studies.json`; cv writes `data/generated/cv.json`.
+The sync tool asks for a repository's default branch with the ref `"HEAD"`.
 Tests compare byte for byte. The notes source must warn about the unknown
 citation keys `nosuchkey2020` and `alsomissing`.
 
@@ -64,7 +66,9 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 ## Notes
 
 - Kept frontmatter: `title`, `description`, `date`, `tags`, `author`, `editor`.
-  `publish: false` drops the note; anything else publishes it.
+  A note is dropped when `publish` is the YAML boolean false, or a string that
+  equals `false`, `no` or `off` ignoring case. Any other value, and a missing
+  field, publishes it.
 - The body is byte-identical to the source apart from the changes below.
 - Links, citations and math are not touched inside fenced code blocks and code
   spans. Email redaction and shortcode escaping apply everywhere.
@@ -115,6 +119,14 @@ from the body outside code.
 ## Studies
 
 - The study config key `reproduce` (optional) fills `reproduce`.
+- Several config entries for one repository make one research line. Its
+  manuscripts keep config order, and its question is taken from the first entry
+  that has one.
+- `citation` in `_frontmatter.yml` has the Quarto shape (`type`,
+  `container-title`, `doi`, `url`). `venue` is `container-title` and `doi` is
+  `doi`, as written. With both, `status` is `published`; otherwise it is the
+  config `status`. `citation.url` is not used.
+- `_journal.yml` is optional.
 - The research line's title and `studies.json` `repo` and `title` are the
   repository name. `url` values are site paths (`/research/<repo>/...`).
 - `question` comes from the config. `title` is the manuscript title with
@@ -126,6 +138,7 @@ from the body outside code.
 - `tag_url` is `<repo>/releases/tag/<tag>`; `version` is the config value.
 - Configured manuscripts come first. The other manuscripts at the default
   branch follow in `opendraft.yml` order as `in preparation`, drafts included.
+  A configured manuscript is never listed as `in preparation`.
 
 ## CV
 
