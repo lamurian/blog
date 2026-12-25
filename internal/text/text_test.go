@@ -156,12 +156,36 @@ func TestRenderFrontmatterRoundTrip(t *testing.T) {
 	}
 }
 
+func TestRenderFrontmatterSeveralFields(t *testing.T) {
+	for _, s := range []string{"a\ttab", "\t", "a\t", "a\nb", `back\t "q"`, "x: y # z"} {
+		out := RenderFrontmatter([]Field{
+			{"title", s},
+			{"date", Raw("2026-01-01")},
+			{"tags", []string{s, "t"}},
+			{"params", []Field{{"refs", [][]Field{{{"a", s}, {"b", s}}, {{"a", s}}}}, {"z", s}}},
+			{"last", s},
+		})
+		if strings.Contains(out, "\t") {
+			t.Errorf("%q: raw tab in %q", s, out)
+		}
+		want := map[string]any{
+			"title": s, "date": "2026-01-01", "tags": []any{s, "t"},
+			"params": map[string]any{"refs": []any{map[string]any{"a": s, "b": s}, map[string]any{"a": s}}, "z": s},
+			"last":   s,
+		}
+		front, _, err := SplitFrontmatter([]byte(out))
+		if err != nil || !reflect.DeepEqual(front, want) {
+			t.Errorf("%q read back as %#v, %v", s, front, err)
+		}
+	}
+}
+
 func TestRedact(t *testing.T) {
 	// The pattern of the integration check.
 	leak := regexp.MustCompile(`[A-Za-z0-9._%+-]+§[A-Za-z0-9-]+\.[A-Za-z]{2,}`)
 	const x = Removed
 	// "§" stands for "@", so that this file holds no address.
-	at := func(s string) string { return strings.ReplaceAll(s, "§", "@") }
+	sign := func(s string) string { return strings.ReplaceAll(s, "§", "@") }
 	for in, want := range map[string]string{
 		"user§example.org":                                   x,
 		"Write to a.b+c§sub.example.co.uk.":                  "Write to " + x + ".",
@@ -181,8 +205,24 @@ func TestRedact(t *testing.T) {
 		"§scope/pkg §scope/package§1.2.3":                    "§scope/pkg §scope/package§1.2.3",
 		"pkg§1.2.3 pkg§v2.0.1 pkg§1.0.0-rc.one":              "pkg§1.2.3 pkg§v2.0.1 pkg§1.0.0-rc.one",
 		"user§192.168.x.x user§host module§fixed. a § b.com": "user§192.168.x.x user§host module§fixed. a § b.com",
+		// Escaped forms that a page shows as an address.
+		`user\§example.com`:                 x,
+		`user§example\.com`:                 x,
+		`user\§example\.co\.uk`:             x,
+		`user\\§example.com`:                x,
+		"user&#64;example.com":              x,
+		"user&#064;example.com":             x,
+		"user&#x40;example.com":             x,
+		"user&#X040;example.com":            x,
+		"user&commat;example.com":           x,
+		"user§example&#46;com":              x,
+		"user§example&#x2E;com":             x,
+		"user&commat;example&period;com":    x,
+		"first&#46;last&#64;ex\\-ample.com": x,
+		`<a href="mailto:u&#64;x&#46;org">`: `<a href="mailto:` + x + `">`,
+		"pkg&#64;1.2.3 [\\§key] A &amp; B":  "pkg&#64;1.2.3 [\\§key] A &amp; B",
 	} {
-		in, want = at(in), at(want)
+		in, want = sign(in), sign(want)
 		got := Redact(in)
 		if got != want {
 			t.Errorf("Redact(%q) = %q, want %q", in, got, want)
