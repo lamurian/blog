@@ -1,0 +1,22 @@
+---
+title: "Fixture shared file name"
+description: "Fixture note that names unpublished note by its file name."
+date: 2026-04-04T04:04:04Z
+tags:
+  - "privacy"
+params:
+  kind: "note"
+  backlinks:
+    - title: "Fixture reference formats"
+      slug: "fixture-reference-formats"
+---
+## Mentions
+
+The file unpublished note is private, and so is unpublished note.
+Inline code `unpublished note` is covered too.
+
+```bash
+cat Resources/unpublished note
+```
+
+A longer name such as fixture-private-plan-v2 is a different token and stays.

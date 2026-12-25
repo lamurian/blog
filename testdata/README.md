@@ -24,7 +24,8 @@ Expected output per source: notes writes `content/notes/**` and
 `data/generated/studies.json`; cv writes `data/generated/cv.json`.
 The sync tool asks for a repository's default branch with the ref `"HEAD"`.
 Tests compare byte for byte. The notes source must warn about the unknown
-citation keys `nosuchkey2020` and `alsomissing`.
+citation keys `nosuchkey2020` and `alsomissing`, and once that 1 cited key is
+duplicated in `ref.bib`.
 
 ## Serialisation
 
@@ -71,14 +72,18 @@ published notes share a slug, each becomes `<directory>-<slug>`.
   field, publishes it.
 - The body is byte-identical to the source apart from the changes below.
 - Links, citations and math are not touched inside fenced code blocks and code
-  spans. Email redaction and shortcode escaping apply everywhere.
+  spans. Indented (4-space) blocks are treated as prose. Email redaction,
+  shortcode escaping and the removal of unpublished slugs apply everywhere.
 
 ### Links
 
 - Forms: `[[target]]`, `[[target|label]]`, `[text](path.md)`. Other links stay.
 - A target resolves as a path from the note's directory, then from the
-  repository root, then as a file name that only one note has. `.md` is optional
-  in wikilinks. A `#fragment`, if any, is kept (not covered by these fixtures).
+  repository root, then by its file name (the last path segment). A file name
+  that only one note has resolves to that note. A file name shared by several
+  notes resolves as unpublished if one of them is unpublished, and as missing
+  otherwise. `.md` is optional in wikilinks. A `#fragment`, if any, is kept
+  (not covered by these fixtures).
 - Published target: `[label](/notes/<slug>/)`. A wikilink without a label takes
   the target's title.
 - Unpublished or missing target: the label or link text, as plain text.
@@ -88,33 +93,87 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 
 ### Citations
 
-- `[@a]` and `[@a; @b]`. A known key becomes `[n](#ref-key)` inside one pair of
-  brackets: `[[1](#ref-a), [2](#ref-b)]`. Numbers follow first use in the note.
-- An unknown key stays as `@key`: `[[1](#ref-a), @zzz]`. A group with no known
-  key is left unchanged.
-- Reference `text`: `Family G, Family G (YEAR). Title. Container.`
-  Initials have no periods or spaces (`Mei-Lin` is `ML`). A name in double
-  braces is used as it is. More than three authors: the first three, then
-  `, et al.`. Braces are removed. Container is `journal`, else `booktitle`,
-  else omitted. No period is added after `.`, `?` or `!`.
+- A citation group is `[...]` on one line, with no brackets inside, containing
+  `@`, and not part of a link or wikilink. Its items are split on `;` and
+  trimmed.
+- An item that is `@key`, or starts with `@key, `, with a known key, becomes
+  `[n](#ref-key)`, followed by `, text` if it has any. A key ends at whitespace,
+  `,` or `;`. Every other item stays as text. Items are joined with `, ` inside
+  one pair of brackets: `[@a, citing Smith 2020; see also B]` becomes
+  `[[1](#ref-a), citing Smith 2020, see also B]`.
+- Numbers follow first use in the note.
+- A group with no known key in that position is left unchanged.
+- An item that starts with an unknown `@key` is reported as an unknown key.
+
+### References
+
+- `text`: `Family G, Family G (YEAR). Title. Container.` Without a year, YEAR is
+  `n.d.`. Without an author: `Title (YEAR). Container.`. Container is `journal`,
+  else `booktitle`, else omitted. No period is added after `.`, `?` or `!`.
 - `url`: `https://doi.org/<doi>` if there is a DOI, else the entry's `url`,
   else the key is omitted.
+- Authors are split on ` and ` outside braces. `Family, Given` becomes the
+  family name and the initials of the given names. A name without a comma, or
+  wholly in braces, is used whole. More than three authors: the first three,
+  then `, et al.`. A last name `others` is not listed and also gives `, et al.`.
+- Initials have no periods or spaces. Given names are split at spaces, hyphens
+  and periods (`Mei-Lin` is `ML`, `J.K.` is `JK`).
+- If a key appears twice, the first entry wins. One warning gives the number of
+  duplicated keys that are cited; there is none when that number is 0.
+
+#### LaTeX
+
+`author`, `title`, `journal` and `booktitle` are decoded, and the result is NFC.
+In `url` and `doi` only `\&`, `\%`, `\_`, `\$` and `\#` are decoded.
+
+1. Accents `\'` `` \` `` `\^` `\"` `\~` `\=` `\.` and `\c` `\v` `\u` `\H` `\k` `\r` give
+   the accented Unicode letter, with the letter in braces or not, after a space
+   or not (`\'a`, `\'{a}`, `{\'a}`, `\c{s}`, `\c s`). `\i` under an accent is
+   `i`.
+2. A letter accent written together with its letter (`\cs`) is that accent only
+   if the two have a precomposed Unicode character.
+3. `\ss` ß, `\o` ø, `\O` Ø, `\aa` å, `\AA` Å, `\l` ł, `\L` Ł, `\ae` æ, `\AE` Æ,
+   `\oe` œ, `\OE` Œ, `\i` ı, `\j` ȷ, `\textquoteright` ’, `\textendash` –.
+4. Any other command is dropped and its argument kept. Spaces after a command
+   named with letters belong to the command.
+5. `\&`, `\%`, `\_`, `\$`, `\#` become the bare character. Any other backslash
+   and symbol is dropped.
+6. Remaining braces are removed. `---` is an em dash, `--` an en dash, `~` a
+   space. Runs of whitespace become one space, and the ends are trimmed.
 
 ### Math
 
 A `$...$` pair is math when the opening `$` is followed by a non-space, the
-closing `$` is preceded by a non-space and not followed by a digit, and both are
-on one line. It becomes `\(...\)`. `$$...$$` stays. `math: true` is computed
-from the body outside code.
+closing `$` is preceded by a non-space and not followed by a digit or `$`, and
+both are on one line. A `$` after a backslash is not a delimiter. The closing `$` is the next `$` on the line. A span that starts
+with a digit, contains a space and has none of `\ ^ _ = {` is not math. When a
+pair is not math, its second `$` may open another. Math becomes `\(...\)`.
+`$$...$$` stays. `math: true` is computed from the body outside code.
 
 ### Other
 
-- An email address becomes `[email removed]`. `@scope/pkg` and `pkg@1.2.3` are
-  not addresses.
+- An email address becomes `[email removed]` in every string that any source
+  writes: bodies, frontmatter values, reference text, abstracts, highlights and
+  the CV (before `text` is built). `@scope/pkg` and `pkg@1.2.3` are not
+  addresses.
 - `{{< x >}}` becomes `{{</* x */>}}`, and `{{% x %}}` becomes `{{%/* x */%}}`.
 - `backlinks`: published notes that link here, once each, no self-links, sorted
   by title in byte order.
 - `notes.json`: newest first, then by slug. `total` is the number of notes.
+
+### Unpublished notes must not leak
+
+- After all other steps, each occurrence of an unpublished note's slug (from its
+  file name), with its
+  `.md` if present, is replaced with `unpublished note`. This covers every
+  published note's body (code included), title, description and frontmatter
+  values, and reference `text` and `url`, wherever they are written.
+- An occurrence counts when the characters around it are outside `a-z0-9-`.
+- Only slugs that contain `-` are replaced. A slug that is also the slug of a
+  published note is not replaced.
+- If the title of an unpublished note still appears in the output, the tool
+  warns without printing that title.
+- Warnings never contain titles, slugs or text of unpublished notes.
 
 ## Studies
 
@@ -134,7 +193,13 @@ from the body outside code.
 - Authors keep file order. `name` is `given family`; `affiliations` are the
   affiliation names; `roles` are the identifiers as written, only for the author
   with family `Lamuri` and given `Aly`.
-- `highlights` come from `_journal.yml`; its journal name is never output.
+- `highlights` are at `format.<any>.journal.highlights` in `_journal.yml`; the
+  first format in file order that has them wins. The journal name is never
+  output.
+- A study pinned with `ref` instead of `version` has no `version`. When `ref` is
+  a tag, `tag_url` and `pdf_url` are as for a version. When it is a
+  40-character SHA, `tag_url` is `<repo>/tree/<sha>` and `pdf_url` is omitted.
+- Research lines in `studies.json` keep the config order of their first entry.
 - `tag_url` is `<repo>/releases/tag/<tag>`; `version` is the config value.
 - Configured manuscripts come first. The other manuscripts at the default
   branch follow in `opendraft.yml` order as `in preparation`, drafts included.
@@ -162,8 +227,8 @@ from the body outside code.
    indented two spaces, in the order `title`, `authors`, `venue`, `org`,
    `location`, `date`.
 4. Then each bullet as `  - text`.
-5. Remove `**bold**` and `*italic*` markers and the carets of `^th^`. Other
-   characters are copied as they are.
+5. Remove `**bold**` and `*italic*` markers, the carets of `^th^` and all
+   backticks. Other characters are copied as they are.
 6. Wrap greedily at 80 characters (runes, not bytes), breaking at spaces.
    Continuation lines are indented two spaces for fields and four for bullets.
    A word too long for a line is cut at 80.

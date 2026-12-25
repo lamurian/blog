@@ -5,7 +5,7 @@ Example Health Institute
 Example City, Exampleland
 Jan 2023 – Present
 - Built an invented pipeline that *validates* records at the point of collection before they reach any analyst
-- Maintained a fixture registry
+- Maintained a `fixture-registry` service
 
 ### Fixture Analyst
 

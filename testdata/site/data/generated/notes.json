@@ -1,5 +1,5 @@
 {
-  "total": 9,
+  "total": 11,
   "notes": [
     {
       "title": "Fixture FHIR basics",
@@ -87,6 +87,24 @@
       "date": "2026-05-31T00:00:00Z",
       "tags": [
         "agent"
+      ]
+    },
+    {
+      "title": "Fixture shared file name",
+      "slug": "fixture-shared-name",
+      "description": "Fixture note that names unpublished note by its file name.",
+      "date": "2026-04-04T04:04:04Z",
+      "tags": [
+        "privacy"
+      ]
+    },
+    {
+      "title": "Fixture reference formats",
+      "slug": "fixture-reference-formats",
+      "description": "Fixture citations that exercise reference formatting.",
+      "date": "2026-03-03T03:03:03Z",
+      "tags": [
+        "references"
       ]
     }
   ]

@@ -12,3 +12,5 @@ Every figure here is invented. A return of $1.50 to $7 per dollar was assumed,
 with a ceiling of $50,000/QALY and hardware at ($50-150) or ($30-100).
 
 Method: [the pipeline plan](fixture-pipeline-plan.md).
+
+A unit cost a tenth as much (~$2), equivalent to 5 invented units per Int$) here.
