@@ -23,3 +23,8 @@
 .notes-url a { display: inline-block; padding: 0.75rem 0; min-height: 44px; }
 .man__body .tags a { overflow-wrap: anywhere; }
 .man__body .tags li { min-width: 0; }
+
+/* An inline formula too wide for its line scrolls in its own box: one that cannot wrap (a single
+   chunk), or has a long chunk (26 parts or more). inline-grid keeps the baseline; the padding,
+   cancelled by the margin, keeps glyph edges from being clipped. */
+.man__body :not(.katex-display) > .katex:is(:has(> .katex-html > .katex-base:only-child), :has(.katex-base > :nth-child(26))) { display: inline-grid; max-width: calc(100% + 8px); margin: -0.5em -4px; padding: 0.5em 4px; overflow: auto hidden; }
