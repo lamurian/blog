@@ -1,9 +1,6 @@
 ---
-author: lam
 title: "Mathematics for Machine Learning"
-weight: 4
-description: >
-
+description: >-
   Mathematics is the heart of machine learning algorithms. We communicate our
   problem and solution as formal logic, in a way that the computer can
   understand. The scope of mathematics in machine learning is broader than what
@@ -12,28 +9,17 @@ description: >
   The current post has no intention to provide an in-depth review of mathematical
   concepts. Instead, it will serve as a gentle introduction to excite you in
   learning more about mathematics.
-
-summary: >
-
-  Mathematics is the heart of machine learning algorithms. We communicate our
-  problem and solution as formal logic, in a way that the computer can
-  understand. The scope of mathematics in machine learning is broader than what
-  this lecture may have captured. We shall focus on a few branches in
-  mathematics, including linear algebra, calculus, probability and statistics.
-  The current post has no intention to provide an in-depth review of mathematical
-  concepts. Instead, it will serve as a gentle introduction to excite you in
-  learning more about mathematics.
-
 date: 2020-10-09
-categories: ["AI", "UI", "DV"]
-tags: ["mathematics", "machine learning"]
-slug: 04-math-ml
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 4
+tags: ["mathematics", "machine-learning"]
+math: true
+slides: slide/
+aliases:
+  - /note/aidv-fkui/04-math-ml/
+  - /note/aidv-fkui/04-math-ml/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/aidv-fkui/04-math-ml/slide)
 
 Mathematics is the heart of machine learning algorithms. We communicate our
 problem and solution as formal logic, in a way that the computer can
@@ -55,7 +41,7 @@ specify a relationship between multiple variables. Variables are observable
 features of our interest, which we will refer to as a dimension from this point
 onward. We may represent linear algebra in the following simple equation:
 
-`$$\alpha x + \beta y = c$$`
+$$\alpha x + \beta y = c$$
 
 Please be advised, we often assume flat Euclidean space when constructing
 algebraic rules. However, violation on any of Euclid’s postulates may happen in
@@ -116,19 +102,19 @@ the vector space considers sequences as an object to manipulate. To bring it
 into context, machine learning will have tuples as their object in the vector
 space. In a system of linear algebra, we define:
 
-`\begin{align} Let\ X &= (\mathbf{x_1}, \mathbf{x_2}, ..., \mathbf{x_n}) \\ A &= (\alpha_1, \alpha_2, ..., \alpha_m) : \forall A, X \in \mathbb{R},\ then \\ \exists f(x) &= \displaystyle \sum_1^j \sum_1^i \alpha_{ij} \cdot \mathbf{x}_i = \Pi \end{align}`
+$$\begin{align} Let\ X &= (\mathbf{x_1}, \mathbf{x_2}, ..., \mathbf{x_n}) \\ A &= (\alpha_1, \alpha_2, ..., \alpha_m) : \forall A, X \in \mathbb{R},\ then \\ \exists f(x) &= \displaystyle \sum_1^j \sum_1^i \alpha_{ij} \cdot \mathbf{x}_i = \Pi \end{align}$$
 
 It looks horrible! But rest easy, we can read it this way:
 
-> Let there be a sequence of vector **X** and scalar `\(A\)`, there exists a
-> function defining the sum of product between **x** and `\(\alpha\)`
+> Let there be a sequence of vector **X** and scalar \(A\), there exists a
+> function defining the sum of product between **x** and \(\alpha\)
 
 Now, they do not seem as bad as they were :) We can simplify the concept
 using a quick example:
 
-`\begin{align} 4x_1 + 4x_2 &= 5 \\ 2x_1 - 4x_2 &= 1 \tag{+} \\ \hline 6x_1 &= 6 \\ \end{align}`
+$$\begin{align} 4x_1 + 4x_2 &= 5 \\ 2x_1 - 4x_2 &= 1 \tag{+} \\ \hline 6x_1 &= 6 \\ \end{align}$$
 
-`\begin{align} \therefore x_1 & = 1 \\ x_2 & = 0.25 \end{align}`
+$$\begin{align} \therefore x_1 & = 1 \\ x_2 & = 0.25 \end{align}$$
 
 I mentioned *quick*, but I did not mean to be this short! Well, that is
 partially because the fundamentals of linear algebra is not a complicated
@@ -138,46 +124,46 @@ intuition. As a solution, we teach a computer to solve algebraic problem using
 matrices. If we were to re-formulate our problem and solution as a matrix, we
 can present them in the following fashion:
 
-`\begin{align} \begin{bmatrix} 4 & 4 \\ 2 & -4 \end{bmatrix} \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ Let\ A &:= \begin{bmatrix} 4 & 4 \\ 2 & -4 \end{bmatrix} \\ A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ A^{-1} \cdot A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= A^{-1} \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \end{align}`
+$$\begin{align} \begin{bmatrix} 4 & 4 \\ 2 & -4 \end{bmatrix} \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ Let\ A &:= \begin{bmatrix} 4 & 4 \\ 2 & -4 \end{bmatrix} \\ A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ A^{-1} \cdot A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= A^{-1} \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \end{align}$$
 
 What we need to accomplish now is finding the appropriate inverse matrix
-`\(A^{-1}\)`. Recall that `\(A \cdot A^{-1} = I\)`, with `\(I\)` being and identity matrix.
-We will start solving the `\(A^{-1}\)` by having the original and identity matrix
+\(A^{-1}\). Recall that \(A \cdot A^{-1} = I\), with \(I\) being and identity matrix.
+We will start solving the \(A^{-1}\) by having the original and identity matrix
 side by side. At the end of our procedures, we expect to turn the original
 matrix into an identity matrix. Since we will do a row-wise operations, any
 changes will occur on both sides. Meaning that, by turning the original into
-identity matrix, we will directly change the identity matrix `\(I\)` (right side)
-into an inverse matrix `\(A^{-1}\)`.
+identity matrix, we will directly change the identity matrix \(I\) (right side)
+into an inverse matrix \(A^{-1}\).
 
-`\begin{align} \left[\begin{array}{cc|cc} 4 & 4 & 1 & 0 \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}`
+$$\begin{align} \left[\begin{array}{cc|cc} 4 & 4 & 1 & 0 \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}$$
 
 Add the second row into the first
-`\begin{align} \left[\begin{array}{cc|cc} 6 & 0 & 1 & 1 \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}`
+$$\begin{align} \left[\begin{array}{cc|cc} 6 & 0 & 1 & 1 \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}$$
 
 Divide the first row by 6
-`\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}`
+$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}$$
 
 Divide the second row by 2
-`\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 1 & -2 & 0 & \frac{1}{2} \end{array}\right] \end{align}`
+$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 1 & -2 & 0 & \frac{1}{2} \end{array}\right] \end{align}$$
 
 Subtract the first row from the second
-`\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 0 & -2 & - \frac{1}{6} & \frac{1}{3} \end{array}\right] \end{align}`
+$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 0 & -2 & - \frac{1}{6} & \frac{1}{3} \end{array}\right] \end{align}$$
 
 Divide the second row by -2
-`\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 0 & 1 & \frac{1}{12} & - \frac{1}{6} \end{array}\right] \end{align}`
+$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 0 & 1 & \frac{1}{12} & - \frac{1}{6} \end{array}\right] \end{align}$$
 
-Now you have `\(I\)` on the left and `\(A^{-1}\)` on the right :) We call this method
+Now you have \(I\) on the left and \(A^{-1}\) on the right :) We call this method
 an **elementary row operation**. With this method, you can multiply a
 particular row using any scalar. However, you *may not* perform addition nor
 subtraction using *a constant*. Subtraction and addition are permissible if you
 do such an operation between rows, e.g. subtracting the first row from the
 second one. For the record, swapping the row is perfectly fine though. The
 computation may seem daunting, but it is one of the simplest and most explicit
-methods to solve inverses in a `\(m \times n\)` matrices. Another method exists,
+methods to solve inverses in a \(m \times n\) matrices. Another method exists,
 and I will leave that to your volition to make a venture. Since we have our
-inverse matrix `\(A^{-1}\)`, we can solve our problem:
+inverse matrix \(A^{-1}\), we can solve our problem:
 
-`\begin{align} A^{-1} \cdot A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= A^{-1} \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix}\frac{1}{6} & \frac{1}{6} \\ \frac{1}{12} & - \frac{1}{6}\end{bmatrix} \cdot \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 1 \\ \frac{1}{4} \end{bmatrix} \end{align}`
+$$\begin{align} A^{-1} \cdot A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= A^{-1} \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix}\frac{1}{6} & \frac{1}{6} \\ \frac{1}{12} & - \frac{1}{6}\end{bmatrix} \cdot \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 1 \\ \frac{1}{4} \end{bmatrix} \end{align}$$
 
 It took longer than expected, why do we need to use matrices? Well, just to be
 fair, computers understand matrices as a mathematical construct. They can
@@ -195,41 +181,41 @@ between two data points live in. The metric space has a pair of set and
 distance object, where they exhibit particular properties. We denote the metric
 space as:
 
-`\begin{align} d: X \times X \to [0, \infty) \end{align}`
+$$\begin{align} d: X \times X \to [0, \infty) \end{align}$$
 
-With `\(X\)` being a set of real number. Some properties of a distance `\(d(x, y)\)` we
+With \(X\) being a set of real number. Some properties of a distance \(d(x, y)\) we
 can observe in the metric space are:
 
-`\begin{align} Let\ (x, y) & \in X \\ d(x, y) &= 0 \iff x = y \\ d(x, y) & \geqslant 0 \iff x \neq y \\ d(x, y) &= d(y, x) \\ d(x, y) & \leqslant d(x, z) + d(z, y) \end{align}`
+$$\begin{align} Let\ (x, y) & \in X \\ d(x, y) &= 0 \iff x = y \\ d(x, y) & \geqslant 0 \iff x \neq y \\ d(x, y) &= d(y, x) \\ d(x, y) & \leqslant d(x, z) + d(z, y) \end{align}$$
 
-In determining the distance `\(d(x,y)\)`, we can use different approaches based on
+In determining the distance \(d(x,y)\), we can use different approaches based on
 what we need to accomplish.
 
 ### Euclidean Distance
 
-`$$D = \sqrt{\displaystyle \sum_{i=1}^n (p_i - q_i)^2}$$`
+$$D = \sqrt{\displaystyle \sum_{i=1}^n (p_i - q_i)^2}$$
 
--   Measure the shortest distance in an .amber\[Euclidean\] space
+-   Measure the shortest distance in an .amber[Euclidean] space
 -   Most commonly used distance measure
--   `\(n\)` is the number of dimension
+-   \(n\) is the number of dimension
 
 ### Manhattan Distance
 
-`$$D = \displaystyle \sum_{i=1}{n} |p_i - q_i|$$`
+$$D = \displaystyle \sum_{i=1}{n} |p_i - q_i|$$
 
--   An absolute distance in an .amber\[Euclidean\] space
+-   An absolute distance in an .amber[Euclidean] space
 -   Optimally used in a higher dimension data
 
 ### Minkowski Distance
 
-`$$D = \bigg( \displaystyle \sum_{i=1}^n |p_i - q_i|^p \bigg)^{\frac{1}{p}}$$`
+$$D = \bigg( \displaystyle \sum_{i=1}^n |p_i - q_i|^p \bigg)^{\frac{1}{p}}$$
 
--   Useful in a .amber\[non-euclidean\] space
+-   Useful in a .amber[non-euclidean] space
 -   Not a part of metric space, but still nice to know
--   `\(p\)`: Order of the norm
+-   \(p\): Order of the norm
 -   A more general form of the former two distance measures
--   When `\(p=1\)`, it behaves as a Manhattan distance
--   When `\(p=2\)`, it behaves as an Euclidean distance
+-   When \(p=1\), it behaves as a Manhattan distance
+-   When \(p=2\), it behaves as an Euclidean distance
 
 ### Comparison on Distance Measures
 
@@ -238,9 +224,9 @@ what we need to accomplish.
 ## Normed Linear Space
 
 A normed linear space is a non-negative map on the **vector space**, where it
-formalizes the length of `\(x\)`. Using a norm, a real-valued function, it
-approximates a real-world length of `\(x\)` as measured from the starting point
-`\(0\)`. An example of normed linear space includes the Hilbert space and `\(L^p\)`
+formalizes the length of \(x\). Using a norm, a real-valued function, it
+approximates a real-world length of \(x\) as measured from the starting point
+\(0\). An example of normed linear space includes the Hilbert space and \(L^p\)
 space.
 
 ## Inner Product Space
@@ -264,15 +250,15 @@ partial derivations to find the optimal values.
 
 <img src="https://miro.medium.com/max/1200/1*9Fca3kpx3pVW8SaYz2pjpw.png" width="90%">
 
-`\begin{align} \nabla f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \end{align}`
+$$\begin{align} \nabla f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \end{align}$$
 
 # Probability and Statistics
 
-`$$P(A|B) = P(A) \cdot P(B)$$`
+$$P(A|B) = P(A) \cdot P(B)$$
 
 Both frequentist and Bayesian statistics revolve around conditional
 probabilities. The only difference is, Bayesian statistics allows us to update
 our prior belief on the probability distribution. But, it is pivotal to
 understand the question: what is statistic in essence? Statistics is an
 approximation of parameters in population, which we extensively discussed in
-the [biostatistic course](https://lamurian.rbind.io/note/biostat-ukrida/).
+the [biostatistic course](/lectures/biostat-ukrida/).

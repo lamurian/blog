@@ -1,39 +1,27 @@
 ---
-author: lam
 title: "Non-parametric: Differences in Multiple Groups"
-weight: 9
-description: >
-
+description: >-
   Even though parametric tests on multiple groups have a favourable statistical
   power in non-normal data, it requires a large enough sample to correctly reject
-  the `\(H_0\)`. Moreover, parametric tests only applies on numeric data, as it
+  the \(H_0\). Moreover, parametric tests only applies on numeric data, as it
   compares the mean between assigned groups. In cases of having an ordinal data
   or data with a low number of sample, non-parametric tests may provide a better
   inference.
-
-summary: >
-
-  Even though parametric tests on multiple groups have a favourable statistical
-  power in non-normal data, it requires a large enough sample to correctly reject
-  the `\(H_0\)`. Moreover, parametric tests only applies on numeric data, as it
-  compares the mean between assigned groups. In cases of having an ordinal data
-  or data with a low number of sample, non-parametric tests may provide a better
-  inference.
-
 date: 2020-11-24
-categories: ["statistics", "ukrida"]
-tags: ["R", "hypothesis"]
-slug: 09-nonpar-meandiff-2
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 9
+tags: ["r", "hypothesis"]
+math: true
+slides: slide/
+aliases:
+  - /note/biostat-ukrida/09-nonpar-meandiff-2/
+  - /note/biostat-ukrida/09-nonpar-meandiff-2/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/biostat-ukrida/09-nonpar-meandiff-2/slide)
 
 Even though parametric tests on multiple groups have a favourable statistical
 power in non-normal data, it requires a large enough sample to correctly reject
-the `\(H_0\)`. Moreover, parametric tests only applies on numeric data, as it
+the \(H_0\). Moreover, parametric tests only applies on numeric data, as it
 compares the mean between assigned groups. In cases of having an ordinal data
 or data with a low number of sample, non-parametric tests may provide a better
 inference.
@@ -60,15 +48,15 @@ As in other sum-rank tests, we need and adjustment to tied values, where we take
 mean their sum of rank. Finally, we can calculate the H statistics using the
 following equation:
 
-`\begin{align} H = \left[ \frac{12}{{n}({n}+1)} \displaystyle \sum_{i=1}^{k} \frac{{R}_i^2}{{n}_i} \right] - 3 ({n}+1) \end{align}`
+$$\begin{align} H = \left[ \frac{12}{{n}({n}+1)} \displaystyle \sum_{i=1}^{k} \frac{{R}_i^2}{{n}_i} \right] - 3 ({n}+1) \end{align}$$
 
-`$$H \sim \chi^2(k-1)$$`
+$$H \sim \chi^2(k-1)$$
 
--   `\(n\)`: Total observed value
--   `\(k\)`: Total number of groups
--   `\(R\)`: Rank from pooled data
+-   \(n\): Total observed value
+-   \(k\): Total number of groups
+-   \(R\): Rank from pooled data
 
-As `\(H\)` follows a `\(\chi^2\)` distribution, we can expect only a one-tailed test in
+As \(H\) follows a \(\chi^2\) distribution, we can expect only a one-tailed test in
 Kruskal-Wallis. Upon obtaining a significant differences using Kruskal-Wallis,
 we need to conduct a pairwise differences post-hoc analysis using the Dunn’s
 test.
@@ -240,12 +228,12 @@ statistical test we will use is Friedman test, where we rank observation
 followed by calculating the statistics.
 
 $$ Q = \left[ \frac{12 {N}}{{N} {k} ( {k}+1)} \displaystyle \sum_{i=1}^{{k}} {R}_i^2 \right] - 3 {N}( {k}+1) $$
-`$$Q \sim \chi^2(k-1)$$`
+$$Q \sim \chi^2(k-1)$$
 
 Where:
-- `\(N\)`: Number of rows (block)
-- `\(k\)`: Number of columns (treatment / repetition)
-- `\(R\)`: Ranked values
+- \(N\): Number of rows (block)
+- \(k\): Number of columns (treatment / repetition)
+- \(R\): Ranked values
 
 ## Example, please?
 
@@ -335,8 +323,8 @@ would not make much sense.
 When we have our data not following a normal distribution, we can still
 consider employing a parametric test with careful consideration. In the
 previous lecture, we already discussed how test of normality may results in a
-`\(H_0\)` rejection when we have a large enough sample. Contrarily, according to
-the CLT, when we have `\(n \to \infty\)`, our sampled mean will undergo a
+\(H_0\) rejection when we have a large enough sample. Contrarily, according to
+the CLT, when we have \(n \to \infty\), our sampled mean will undergo a
 convergence of random variables into a normal distribution. In other words,
 when we have a large sample size, we can compare the mean between observed
 groups using a parametric test so long that all groups have a roughly equal

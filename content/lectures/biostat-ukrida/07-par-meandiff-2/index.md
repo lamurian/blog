@@ -1,9 +1,6 @@
 ---
-author: lam
 title: "Parametric: Mean in Multiple Groups"
-weight: 7
-description: >
-
+description: >-
   The limitation  when using T-Test is its inability to directly compare multiple
   group at once. Often times, we are interested to see whether our groups of
   interest present with at least on differing average value. To alleviate this
@@ -11,27 +8,17 @@ description: >
   between and within group variances. This analysis resulted in the sum of square
   with two degree of freedoms, one coming from the number of groups and another
   from the calculation of withing group variability.
-
-summary: >
-
-  The limitation  when using T-Test is its inability to directly compare multiple
-  group at once. Often times, we are interested to see whether our groups of
-  interest present with at least on differing average value. To alleviate this
-  issue, we can assign a generalized form of a T-Test. We will do so by analyzing
-  between and within group variances. This analysis resulted in the sum of square
-  with two degree of freedoms, one coming from the number of groups and another
-  from the calculation of withing group variability.
-
 date: 2020-11-09
-categories: ["statistics", "ukrida"]
-tags: ["R", "hypothesis"]
-slug: 07-par-meandiff-2
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 7
+tags: ["r", "hypothesis"]
+math: true
+slides: slide/
+aliases:
+  - /note/biostat-ukrida/07-par-meandiff-2/
+  - /note/biostat-ukrida/07-par-meandiff-2/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/biostat-ukrida/07-par-meandiff-2/slide)
 
 The limitation when using T-Test is its inability to directly compare multiple
 group at once. Often times, we are interested to see whether our groups of
@@ -51,18 +38,18 @@ an F-distribution. One-way ANOVA is a specific type which you only assign one
 grouping mechanism as your independent variable. As we have previously done,
 we will first declare the hypotheses to test on.
 
--   `\(H_0:\)` The population mean of all groups are all equal
--   `\(H_a:\)` The population mean of all groups are not all equal
+-   \(H_0:\) The population mean of all groups are all equal
+-   \(H_a:\) The population mean of all groups are not all equal
 
 Please note that on the following equation the denominator is a residual of our
 observation. F-Test is a quotient of between to within differences, both
 measured as a mean square, basically a sum of square divided by the degree of
-freedom. In our equation, `\(\bar{X}_j\)` is the mean of a group while `\(\bar{X}\)` is
-the mean of all sampled groups. The value of `\(\nu = k-1\)` for between comparison
-and `\(\nu = N-k\)` for within comparison, where `\(k\)` stands for the number of
-groups and n `\(N\)` for the total number of sample.
+freedom. In our equation, \(\bar{X}_j\) is the mean of a group while \(\bar{X}\) is
+the mean of all sampled groups. The value of \(\nu = k-1\) for between comparison
+and \(\nu = N-k\) for within comparison, where \(k\) stands for the number of
+groups and n \(N\) for the total number of sample.
 
-`$$F = \frac{\displaystyle \sum_{j=1}^{k} n_j (\bar{X}_j - \bar{X})^2 / (k-1)}{\displaystyle \sum_{j=1}^k \sum_{i=1}^N (X_i - \bar{X}_j)^2 / (N-k)}$$`
+$$F = \frac{\displaystyle \sum_{j=1}^{k} n_j (\bar{X}_j - \bar{X})^2 / (k-1)}{\displaystyle \sum_{j=1}^k \sum_{i=1}^N (X_i - \bar{X}_j)^2 / (N-k)}$$
 
 In performing a one-way ANOVA, we need to ascertain the following assumptions:
 
@@ -76,20 +63,20 @@ Levene’s as homogeneity of variance test.
 ## F-Distribution
 
 As the T-distribution derives from the normal distribution to estimate the
-mean, the F-distribution derives from the `\(\chi^2\)` distribution to define a
-ratio of two variances. We may have a vague recollection that the `\(\chi^2\)`
+mean, the F-distribution derives from the \(\chi^2\) distribution to define a
+ratio of two variances. We may have a vague recollection that the \(\chi^2\)
 distribution is a specific case of Gamma distribution from the exponential
-family. Interestingly, when we have a data `\(X \sim N(0, 1)\)`, then
-`\(X^2 \sim \chi^2(1)\)`. Similarly, when both of normality and homogeneity of
-variance assumptions fulfilled, the statistics `\(T^2 = F\)`. That is an
+family. Interestingly, when we have a data \(X \sim N(0, 1)\), then
+\(X^2 \sim \chi^2(1)\). Similarly, when both of normality and homogeneity of
+variance assumptions fulfilled, the statistics \(T^2 = F\). That is an
 interesting relationship you may occur to observe when performing an one-way
 ANOVA in two groups and comparing the result to the Student’s T-Test.
 
-`\begin{align} P(X=x) & = \frac{(\frac{r_1}{r_2})^{\frac{r_1}{2}} \Gamma[(r_1 + r_2) / 2] x^{\frac{r_1}{2}-1}}{\Gamma(\frac{r_1}{2}) \Gamma(\frac{r_2}{2}) [1 + (\frac{r_1 \cdot x}{r_2})]^{\frac{(r_1+r_2)}{2}}} \tag{PDF}\\ X & \sim F(r_1, r_2) \tag{notation} \\ F & = \frac{U / r_1}{V / r_2} \end{align}`
+$$\begin{align} P(X=x) & = \frac{(\frac{r_1}{r_2})^{\frac{r_1}{2}} \Gamma[(r_1 + r_2) / 2] x^{\frac{r_1}{2}-1}}{\Gamma(\frac{r_1}{2}) \Gamma(\frac{r_2}{2}) [1 + (\frac{r_1 \cdot x}{r_2})]^{\frac{(r_1+r_2)}{2}}} \tag{PDF}\\ X & \sim F(r_1, r_2) \tag{notation} \\ F & = \frac{U / r_1}{V / r_2} \end{align}$$
 
 Previous equations describe the PDF and notation we can use in defining the
-F-distribution, where `\(r_i\)` is the degree of freedom, while `\(U\)` and `\(V\)` are
-`\(\chi^2\)` distribution.
+F-distribution, where \(r_i\) is the degree of freedom, while \(U\) and \(V\) are
+\(\chi^2\) distribution.
 
 ## Example, please?
 
@@ -183,8 +170,8 @@ present our data visually as to make it easier for our reader to understand:
 So far, we can conclude that conducting ANOVA requires the following steps to
 take:
 
-1.  Normality `\(\to\)` Shapiro-Wilk or Anderson-Darling test
-2.  Homogeneity of variance `\(\to\)` Levene’s test
+1.  Normality \(\to\) Shapiro-Wilk or Anderson-Darling test
+2.  Homogeneity of variance \(\to\) Levene’s test
 3.  Do modelling and interpretation
 4.  Check model goodness of fit
 
@@ -406,7 +393,7 @@ with(ChickWeight, tapply(weight, Time, shapiro.test)) %>%
     | 20     0.991 9.68e-01 Shapiro-Wilk normality test
     | 21     0.986 8.69e-01 Shapiro-Wilk normality test
 
-The data in `\(t_0\)` and `\(t_2\)` does not seem right. We have a few options to
+The data in \(t_0\) and \(t_2\) does not seem right. We have a few options to
 select on:
 
 -   Transform the data, at the cost of losing information on measured units
@@ -590,13 +577,13 @@ TukeyHSD(aov.res2) %>% broom::tidy()
 # Effect Size
 
 When conducting a mean difference using T-test methods (note the plural), we
-also computed the effect size using Cohen’s `\(d\)`. However, `\(d\)` is limited to
+also computed the effect size using Cohen’s \(d\). However, \(d\) is limited to
 measure distance in a two-sample mean difference. As ANOVA is a generalized
 form of a T-test, measuring its effect size also requires a different approach.
-Here we shall discuss `\(\eta^2\)` and partial `\(\eta^2\)` to measure the effect size
+Here we shall discuss \(\eta^2\) and partial \(\eta^2\) to measure the effect size
 on ANOVA and repeated ANOVA, respectively.
 
-`\begin{align} \eta^2 &= \frac{SS_{effect}}{SS_{total}} \\ Partial\ \eta^2 &= \frac{SS_{effect}}{SS_{effect} + SS_{error}} \end{align}`
+$$\begin{align} \eta^2 &= \frac{SS_{effect}}{SS_{total}} \\ Partial\ \eta^2 &= \frac{SS_{effect}}{SS_{effect} + SS_{error}} \end{align}$$
 
 ## Example, please?
 

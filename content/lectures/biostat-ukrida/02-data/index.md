@@ -1,18 +1,6 @@
 ---
-author: lam
 title: "Data: Type and Distribution"
-weight: 2
-description: >
-  To comprehend our surroundings, we rely on processed sensory inputs and infer
-  the best action to respond with. In a more complex (or complicated)
-  situation, we often find recorded inputs more reliable than our sole
-  perception. Recorded inputs are data, which may or may not follow a certain
-  structure. In essence, data is distinguishable based on their properties,
-  resulting in different data types. With more collected data, a particular
-  pattern emerges, where we can observe a peculiar behaviour from one pattern
-  compared to the other. Here we discuss the nature of data, viz. its type
-  and distribution.
-summary: >
+description: >-
   To comprehend our surroundings, we rely on processed sensory inputs and infer
   the best action to respond with. In a more complex (or complicated)
   situation, we often find recorded inputs more reliable than our sole
@@ -23,16 +11,16 @@ summary: >
   compared to the other. Here we discuss the nature of data, viz. its type
   and distribution.
 date: 2020-09-15
-slides: https://lamurian.rbind.io/note/biostat-ukrida/01-intro/slide
-categories: ["statistics", "ukrida"]
-tags: ["descriptive statistics", "R", "probability theory"]
-slug: 02-data
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 2
+tags: ["descriptive-statistics", "r", "probability-theory"]
+math: true
+slides: slide/
+aliases:
+  - /note/biostat-ukrida/02-data/
+  - /note/biostat-ukrida/02-data/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/biostat-ukrida/02-data/slide)
 
 To comprehend our surroundings, we rely on processed sensory inputs and infer
 the best action to respond with. In a more complex (or complicated) situation, we
@@ -121,8 +109,8 @@ that respect.
 
 In ratio data, we do not assume a fixed distance, as the measure may take an
 infinitesimal values. However, ratio has an absolute zero. Meaning that any
-measurement of `\(x\)` has elements of positive real number `\(\mathbb{R}\)`, with zero being
-the lower bound, or simply `\(x \in \mathbb{R}: x \geqslant 0\)`. Examples on ratio
+measurement of \(x\) has elements of positive real number \(\mathbb{R}\), with zero being
+the lower bound, or simply \(x \in \mathbb{R}: x \geqslant 0\). Examples on ratio
 data includes weight, volume and temperature in Kelvin. Kelvin approximates an
 entropy within a system, meaning that it standardizes the amount of heat
 dissipated or taken by a particular object. So in case we have two cups with
@@ -145,11 +133,11 @@ In less sophisticated manner, we may regard probability as a relative
 frequency. It means that we are estimating the parameter proportion using
 statistical approach. If out of ten times we got three occurrences, we are
 more inclined to say that our chance is roughly 30%. In measuring probability,
-we need to know the event and its sample space. An event `\(E\)` is an expected result,
-whereas the sample space `\(S\)` is all possible outcomes. Therefore, we can
+we need to know the event and its sample space. An event \(E\) is an expected result,
+whereas the sample space \(S\) is all possible outcomes. Therefore, we can
 calculate the probability of a particular event as follow:
 
-`$$P(E=e) = \frac{E}{S}$$`
+$$P(E=e) = \frac{E}{S}$$
 
 Now suppose we have a fair coin and we intend to flip it 10 times, where `H`
 indicates the head and `T` the tail. In such a case, our sample space is:
@@ -248,8 +236,8 @@ roll <- dice(10) %T>% print()
 Turns out, the probability of getting 4 is
 1/10. As we have a fair dice, why is
 the probability not 1/6? The clue is a sample and the population. We only have
-a subset of its population. Ideally, we will need to roll the dice `\(n\)` number
-of time, with `\(n \to \infty\)`. The more sample we have, the closer it is to
+a subset of its population. Ideally, we will need to roll the dice \(n\) number
+of time, with \(n \to \infty\). The more sample we have, the closer it is to
 represent the population. What will we get with different number of rolls?
 
 ``` r
@@ -263,11 +251,11 @@ prob <- sapply(roll, function(n) {
 Theoretically, the error of estimated probability is inversely proportional to
 the number of trial, where we can compute as:
 
-`$$\epsilon = \sqrt{\frac{\hat{p} (1-\hat{p})}{N}},\ where:$$`
+$$\epsilon = \sqrt{\frac{\hat{p} (1-\hat{p})}{N}},\ where:$$
 
-`\(\epsilon\)`: Error  
-`\(\hat{p}\)`: Estimated probability (current trial)  
-`\(N\)`: Number of resampling
+\(\epsilon\): Error  
+\(\hat{p}\): Estimated probability (current trial)  
+\(N\): Number of resampling
 
 To compute the error in our experiment, we will make a function as follow:
 
@@ -314,7 +302,7 @@ The function explained in this section is arbitrary, where we will
 take a deeper look on most used ones. Mathematically, we can have any
 probability function as long as it satisfies following rules:
 
-`\begin{align} P(E=e) &= f(e) > 0: E \in S \tag{1} \\ \displaystyle \sum_{e \in S} f(e) &= 1 \tag{2} \\ P(E \in A) &= \displaystyle \sum_{e \in A} f(x) \tag{3}: A \subset S \end{align}`
+$$\begin{align} P(E=e) &= f(e) > 0: E \in S \tag{1} \\ \displaystyle \sum_{e \in S} f(e) &= 1 \tag{2} \\ P(E \in A) &= \displaystyle \sum_{e \in A} f(x) \tag{3}: A \subset S \end{align}$$
 
 # Discrete Distribution
 
@@ -332,21 +320,21 @@ We shall see some probability functions describing series of Bernoulli event.
 ## Binomial Distribution
 
 Binomial is a type of discrete distribution with an identical iteration over
-`\(n\)` times of trial. Each iteration is an independent instances corresponding to
+\(n\) times of trial. Each iteration is an independent instances corresponding to
 a Bernoulli trial. Binomial distribution uses the following PMF, which explain
 the probability of having desired outcome (an event) within a certain amount of
-time given `\(n\)` times of trial.
+time given \(n\) times of trial.
 
-`\begin{align} f(x) &= \binom{n}{x} p^x (1-p)^{n-x} \tag{1} \\ \binom{n}{x} &= \frac{n!}{x! (n-x)!} \end{align}`
+$$\begin{align} f(x) &= \binom{n}{x} p^x (1-p)^{n-x} \tag{1} \\ \binom{n}{x} &= \frac{n!}{x! (n-x)!} \end{align}$$
 
-Or simply denoted as: `\(X \sim B(n, p)\)`
+Or simply denoted as: \(X \sim B(n, p)\)
 
 Knowing the PMF and its parameters, we can calculate the descriptive
 statistics. From this point onward, this post will only consider explaining
 mean and standard deviation. We will find their use in comprehending the
 Central Limit Theorem (CLT).
 
-`\begin{align} \mu &= n \cdot p \\ \sigma &= \sqrt{\mu \cdot (1-p)} \end{align}`
+$$\begin{align} \mu &= n \cdot p \\ \sigma &= \sqrt{\mu \cdot (1-p)} \end{align}$$
 
 By changing the parameters, we can see the behaviour of binomial distribution
 as depicted by following figures:
@@ -360,19 +348,19 @@ as depicted by following figures:
 Suppose we are conducting Bernoulli trials, then we are interested to see the
 number of trial to conduct before getting an event. In other words, we are
 looking for a way to calculate the probability of having a particular event
-after `\(k\)`-th number of failures. Geometric distribution is a derivation of
-binomial distribution, where we use `\(x=1\)` in `\(n\)` number of trials. So we can
+after \(k\)-th number of failures. Geometric distribution is a derivation of
+binomial distribution, where we use \(x=1\) in \(n\) number of trials. So we can
 formulate geometric distribution as:
 
-`$$f(n) = P(X=n) = p (1-p)^{n-1}, with:$$`
+$$f(n) = P(X=n) = p (1-p)^{n-1}, with:$$
 
-`\(n\)`: Number of trials to get an event  
-`\(p\)`: The probability of getting an event  
-Or simply denoted as `\(X \sim G(p)\)`
+\(n\): Number of trials to get an event  
+\(p\): The probability of getting an event  
+Or simply denoted as \(X \sim G(p)\)
 
-`\begin{align} \mu &= \frac{1}{p} \\ \sigma &= \sqrt{\frac{1-p}{p^2}} \end{align}`
+$$\begin{align} \mu &= \frac{1}{p} \\ \sigma &= \sqrt{\frac{1-p}{p^2}} \end{align}$$
 
-Using different value of `\(p\)` as its parameter, we can obtain following
+Using different value of \(p\) as its parameter, we can obtain following
 probability distribution:
 
 <img src="figures/plt.geom-1.png" width="100%" />
@@ -380,22 +368,22 @@ probability distribution:
 ## Poisson Distribution
 
 Suppose we know the rate of certain outcomes, then Poisson distribution may
-define the probability of an outcome happening `\(x\)` times. The time unit in
+define the probability of an outcome happening \(x\) times. The time unit in
 Poisson distribution is discrete, as we only limit our observation within a
 particular time frame (observation period). Poisson distribution uses following
 PMF:
 
-`$$f(x) = \frac{e^{-\lambda}\lambda^x}{x!},\ with:$$`
+$$f(x) = \frac{e^{-\lambda}\lambda^x}{x!},\ with:$$
 
-`\(x\)`: The number of expected events  
-`\(e\)`: Euler’s number  
-`\(\lambda\)`: Average number of events in one time frame
+\(x\): The number of expected events  
+\(e\): Euler’s number  
+\(\lambda\): Average number of events in one time frame
 
-Or simply denoted as `\(X \sim P(\lambda)\)`
+Or simply denoted as \(X \sim P(\lambda)\)
 
-`\begin{align} \mu &= \lambda \\ \sigma &= \sqrt{\lambda} \end{align}`
+$$\begin{align} \mu &= \lambda \\ \sigma &= \sqrt{\lambda} \end{align}$$
 
-Altering the `\(\lambda\)` in its parameter, we can see how Poisson distribution
+Altering the \(\lambda\) in its parameter, we can see how Poisson distribution
 behave:
 
 <img src="figures/plt.pois-1.png" width="100%" />
@@ -419,17 +407,17 @@ uniform distribution is a capable tool to generate random numbers. This is
 useful when you need a properly randomized situation. For example, when you
 randomly assign patient groups in a clinical trials.
 
-`$$f(x) = \frac{1}{b-a}$$`
+$$f(x) = \frac{1}{b-a}$$
 
-Or simply denoted as `\(X \sim U(a,b)\)`
+Or simply denoted as \(X \sim U(a,b)\)
 
-`\begin{align} \mu &= \frac{b+a}{2} \\ \sigma &= \frac{(b-a)^2}{12} \end{align}`
+$$\begin{align} \mu &= \frac{b+a}{2} \\ \sigma &= \frac{(b-a)^2}{12} \end{align}$$
 
 <img src="figures/plt.unif-1.png" width="100%" />
 
 ## Exponential Distribution
 
-Previously, we used Poisson distribution to find the probability of having `\(n\)`
+Previously, we used Poisson distribution to find the probability of having \(n\)
 number of events given a particular occurrence rate. If we are interested in
 finding the minimum required time to observe an event, we shall re-parameterize
 Poisson distribution. Exponential PDF calculate the probability of spending a
@@ -438,16 +426,16 @@ advised though, as it is not always about the time. Time frame is an intangible
 definition, as it could be other continuous measures in a Poisson process such
 as mileage, weight, volume, etc.
 
-`$$f(x) = \lambda e^{-x \lambda}, with:$$`
+$$f(x) = \lambda e^{-x \lambda}, with:$$
 
-`\(x\)`: Time needed to observe an event  
-`\(\lambda\)`: The rate for a certain event
+\(x\): Time needed to observe an event  
+\(\lambda\): The rate for a certain event
 
-Or simply denoted as `\(X \sim Exponential(\lambda)\)`
+Or simply denoted as \(X \sim Exponential(\lambda)\)
 
-`$$\mu = \sigma = \frac{1}{\lambda}$$`
+$$\mu = \sigma = \frac{1}{\lambda}$$
 
-Changing the `\(\lambda\)` parameters may result in following figure:
+Changing the \(\lambda\) parameters may result in following figure:
 
 <img src="figures/plt.exp-1.png" width="100%" />
 
@@ -458,63 +446,63 @@ spending a particular amount of time for **one** event to occur. However, when
 we are interested to find the probability over **numerous** amount of events,
 then Gamma PDF can model a more suitable distribution. Gamma PDF only differs
 to the exponential PDF with respect to its shape parameter. When we set the
-shape `\(\alpha=1\)` in Gamma PDF, we can get the exponential PDF.
+shape \(\alpha=1\) in Gamma PDF, we can get the exponential PDF.
 
-`\begin{align} f(x) &= \frac{\beta^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-x \beta} \\ \Gamma(\alpha) &= \displaystyle \int_0^\infty y^{\alpha -1} e^{-y}\ dy,\ with: \end{align}`
+$$\begin{align} f(x) &= \frac{\beta^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-x \beta} \\ \Gamma(\alpha) &= \displaystyle \int_0^\infty y^{\alpha -1} e^{-y}\ dy,\ with: \end{align}$$
 
-`\(\beta\)`: Rate ( `\(\lambda\)` in exponential PDF)  
-`\(\alpha\)`: Shape  
-`\(\Gamma\)`: Gamma function  
-`\(e\)`: Euler number
+\(\beta\): Rate ( \(\lambda\) in exponential PDF)  
+\(\alpha\): Shape  
+\(\Gamma\): Gamma function  
+\(e\): Euler number
 
-Or simply denoted as `\(X \sim \Gamma(\alpha, \beta)\)`
+Or simply denoted as \(X \sim \Gamma(\alpha, \beta)\)
 
-`\begin{align} \mu &= \frac{\alpha}{\beta} \\ \sigma &= \frac{\sqrt{\alpha}}{\beta} \end{align}`
+$$\begin{align} \mu &= \frac{\alpha}{\beta} \\ \sigma &= \frac{\sqrt{\alpha}}{\beta} \end{align}$$
 
 In exponential distribution, we observed how the distribution changes over
-different `\(\lambda\)` values. Since the effect of rate `\(\beta\)` parameter is
+different \(\lambda\) values. Since the effect of rate \(\beta\) parameter is
 somewhat similar in Gamma PDF, we will see how the distribution looks over
-different values of shape `\(\alpha\)` parameter.
+different values of shape \(\alpha\) parameter.
 
 <img src="figures/plt.gamma-1.png" width="100%" />
 
-## `\(\chi^2\)` Distributions
+## \(\chi^2\) Distributions
 
-As special cases of Gamma distribution, `\(\chi^2\)` PDF defines a family of
+As special cases of Gamma distribution, \(\chi^2\) PDF defines a family of
 distributions widely used in statistical inferences. This post will not go in a
-full length to describe the `\(\chi^2\)` distributions. Instead, we shall take a
+full length to describe the \(\chi^2\) distributions. Instead, we shall take a
 look at the general form and later see its application on upcoming lectures.
 
-`$$f(x) = \frac{1}{\Gamma (k/2) 2^{k/2}} x^{k/2 - 1} e^{-x/2},\ with:$$`
+$$f(x) = \frac{1}{\Gamma (k/2) 2^{k/2}} x^{k/2 - 1} e^{-x/2},\ with:$$
 
-`\(k\)`: Degree of freedom  
+\(k\): Degree of freedom  
 The rest are Gamma PDF derivations
 
-Or simply denoted as `\(X \sim \chi^2(k)\)`
+Or simply denoted as \(X \sim \chi^2(k)\)
 
-`\begin{align} \mu &= k \\ \sigma &= \sqrt{2k} \end{align}`
+$$\begin{align} \mu &= k \\ \sigma &= \sqrt{2k} \end{align}$$
 
 <img src="figures/plt.chisq-1.png" width="100%" />
 
 ## Normal Distribution
 
 Normal PDF is arguably the most ubiquitous probability function in modelling real-world
-data. It is a symmetric distribution where `\(\mu\)` and `\(\sigma\)` completely
+data. It is a symmetric distribution where \(\mu\) and \(\sigma\) completely
 describe the probability.
 
-`$$f(x) = \frac{1}{\sigma \sqrt{2\pi}}exp \bigg\{ -\frac12 \bigg( \frac{x-\mu}{\sigma} \bigg)^2 \bigg\},\ with:$$`
+$$f(x) = \frac{1}{\sigma \sqrt{2\pi}}exp \bigg\{ -\frac12 \bigg( \frac{x-\mu}{\sigma} \bigg)^2 \bigg\},\ with:$$
 
-`\(x \in \mathbb{R}: -\infty < x < \infty\)`  
-`\(\mu \in \mathbb{R}: -\infty < \mu < \infty\)`  
-`\(\sigma \in \mathbb{R}: 0 < \sigma < \infty\)`
+\(x \in \mathbb{R}: -\infty < x < \infty\)  
+\(\mu \in \mathbb{R}: -\infty < \mu < \infty\)  
+\(\sigma \in \mathbb{R}: 0 < \sigma < \infty\)
 
-Or simply denoted as `\(X \sim N(\mu, \sigma)\)`
+Or simply denoted as \(X \sim N(\mu, \sigma)\)
 
-By alternating the parameter `\(\mu\)`, we may observe following instances:
+By alternating the parameter \(\mu\), we may observe following instances:
 
 <img src="figures/plt.norm.mu-1.png" width="100%" />
 
-While changing the parameter `\(\sigma\)` will result as follow:
+While changing the parameter \(\sigma\) will result as follow:
 
 <img src="figures/plt.norm.sigma-1.png" width="100%" />
 
@@ -526,8 +514,8 @@ exist, but we will dig into more popular ones. Given correct parameters, some
 methods can fully describe the data. Since we consider doing a statistical
 analysis, it is always a good practice to clearly state the hypothesis:
 
--   `\(H_0\)`: Given data follow a certain distribution
--   `\(H_1\)`: Given data does not follow a certain distribution
+-   \(H_0\): Given data follow a certain distribution
+-   \(H_1\): Given data does not follow a certain distribution
 
 ## Binomial Test
 
@@ -535,7 +523,7 @@ As a goodness of fit measure, binomial test is an adaptation of binomial PMF.
 It determines whether acquired relative frequency is following after Bernoulli trial’s
 probability. First we need to compute the probability using given parameters:
 
-`$$Pr(X=k) = \binom{n}{k}p^k (1-p)^{n-k}$$`
+$$Pr(X=k) = \binom{n}{k}p^k (1-p)^{n-k}$$
 
 Remember we previously tossed a coin 10 times? We will use that example to
 perform a binomial test.
@@ -553,10 +541,10 @@ length(E) / length(S)
 
     | [1] 0.6
 
-If it corresponds with a Bernoulli trial, it should satisfy `\(P(X=6)\)` in such a way
-that we cannot reject the `\(H_0\)` when calculating its probability:
+If it corresponds with a Bernoulli trial, it should satisfy \(P(X=6)\) in such a way
+that we cannot reject the \(H_0\) when calculating its probability:
 
-`$$P(X=6) = \binom{10}{6}0.5^6(1-0.5)^4$$`
+$$P(X=6) = \binom{10}{6}0.5^6(1-0.5)^4$$
 
 Luckily, we do not need to compute it by hand (yet). We can use following
 function in `R`.
@@ -577,7 +565,7 @@ binom.test(x=6, n=10, p=0.5)
     | probability of success 
     |                    0.6
 
-Interpreting the p-value, we cannot reject the `\(H_0\)`, so our coin toss followed
+Interpreting the p-value, we cannot reject the \(H_0\), so our coin toss followed
 a Bernoulli trial’s probability after all.
 
 ## Kolmogorov-Smirnov Test
@@ -588,14 +576,14 @@ comparable to the Anderson-Darling test and Shapiro-Wilk on normal
 distribution. In following example, we will demonstrate how to conduct a KS
 test over an exponential distribution.
 
-Let `\(X \sim Exponential(2): n = 100\)`
+Let \(X \sim Exponential(2): n = 100\)
 
 ``` r
 set.seed(1)
 X <- rexp(n=100, rate=2)
 ```
 
-By imputing `\(\lambda\)` variable, Kolmogorov-Smirnov can compute its goodness of fit
+By imputing \(\lambda\) variable, Kolmogorov-Smirnov can compute its goodness of fit
 
 ``` r
 ks.test(X, pexp, rate=2)
@@ -608,16 +596,16 @@ ks.test(X, pexp, rate=2)
     | D = 0.084, p-value = 0.5
     | alternative hypothesis: two-sided
 
-With p-value \> 0.05, we can confidently keep the `\(H_0\)`, that our data follow a
-certain distribution. In this case, `\(X \sim Exponential(2)\)`.
+With p-value \> 0.05, we can confidently keep the \(H_0\), that our data follow a
+certain distribution. In this case, \(X \sim Exponential(2)\).
 
 ## Visual Examination
 
 Conducting a numerical analysis gives us various advantage when reporting our
 results. However, in a large sample, even a small deviation will result in
-`\(H_0\)` rejection. Which mean, previously mentioned tests are of no use! Still,
+\(H_0\) rejection. Which mean, previously mentioned tests are of no use! Still,
 we can rely on some visual cues to determine the distribution. For this
-demonstration we will again use the previous object of `\(X\)`.
+demonstration we will again use the previous object of \(X\).
 
 <img src="figures/plt.gof.hist-1.png" width="100%" />
 
@@ -635,11 +623,11 @@ describes the normal distribution. Some tests are more appropriate under
 certain circumstances. Following sections will look at widely used normality
 tests in statistics. As always, we will begin by stating the hypothesis:
 
--   `\(H_0\)`: Sample follows the normal distribution
--   `\(H_0\)`: Sample does not follow the normal distribution
+-   \(H_0\): Sample follows the normal distribution
+-   \(H_0\): Sample does not follow the normal distribution
 
 For demonstration purpose, we will populate normally-distributed data into an
-object called `\(X\)`, where we let `\(X \sim N(0, 1): n=100\)`.
+object called \(X\), where we let \(X \sim N(0, 1): n=100\).
 
 ``` r
 set.seed(1)
@@ -650,7 +638,7 @@ X <- rnorm(n=100, mean=0, sd=1)
 
 Shapiro-Wilk is a well-established normality test to assess (*ahem*) normality.
 It can tolerate skewness to a certain degree. Its implementation in `R` has a
-constraint, where the sample size of `\(n\)` should be $3 \leqslant n \leqslant 5000$.
+constraint, where the sample size of \(n\) should be $3 \leqslant n \leqslant 5000$.
 
 ``` r
 shapiro.test(X)
@@ -669,7 +657,7 @@ well known. However, we ought to know this test because Anderson-Darling gives
 more weight to the tails when testing for normality. It means, some data with
 higher frequencies on its tails, may receive better justification using
 Anderson-Darling test. Anderson-Darling implementation in `R` requires the
-package `nortest`, and it needs at minimum a sample size `\(n\)` of 7.
+package `nortest`, and it needs at minimum a sample size \(n\) of 7.
 
 ``` r
 nortest::ad.test(X)
@@ -685,12 +673,12 @@ nortest::ad.test(X)
 
 <img src="figures/nortest.demo4-1.png" width="100%" />
 
-## `\(\chi^2\)` and Normal Distribution
+## \(\chi^2\) and Normal Distribution
 
-We previously mentioned `\(\chi^2\)` distributions as special cases of Gamma
+We previously mentioned \(\chi^2\) distributions as special cases of Gamma
 distribution. It turned out, if we raise a normally-distributed data to the
-power of 2, it behaves as a `\(\chi^2\)` distribution with 1 degree of freedom.
-The following example on `\(X \sim N(0,1): n=100\)` will demonstrate how $X^2 \sim \chi^2(1)$. We previously tested `\(X\)` against Shapiro-Wilk and Anderson-Darling
+power of 2, it behaves as a \(\chi^2\) distribution with 1 degree of freedom.
+The following example on \(X \sim N(0,1): n=100\) will demonstrate how $X^2 \sim \chi^2(1)$. We previously tested \(X\) against Shapiro-Wilk and Anderson-Darling
 test to indicate normality.
 
 ``` r
@@ -698,7 +686,7 @@ set.seed(1)
 X <- rnorm(n=100, mean=0, sd=1)
 ```
 
-First, we raised `\(X\)` to the power of two.
+First, we raised \(X\) to the power of two.
 
 ``` r
 X2 <- X^2
@@ -716,8 +704,8 @@ shapiro.test(X2)
 
 <img src="figures/plt.chisq.demo1-1.png" width="100%" />
 
-Shapiro-Wilk and visual examination suggested `\(X^2\)` does not follow a normal
-distribution. But, does it follow a `\(\chi^2\)` distribution?
+Shapiro-Wilk and visual examination suggested \(X^2\) does not follow a normal
+distribution. But, does it follow a \(\chi^2\) distribution?
 
 ``` r
 ks.test(X2, pchisq, df=1)
@@ -733,7 +721,7 @@ ks.test(X2, pchisq, df=1)
 <img src="figures/plt.chisq.demo2-1.png" width="100%" />
 
 So we can safely conclude that raising a normal distribution to the power of
-two resulted in a `\(\chi^2\)` distribution with a parameter of `\(k=1\)`.
+two resulted in a \(\chi^2\) distribution with a parameter of \(k=1\).
 
 # Central Limit Theorem
 
@@ -744,30 +732,30 @@ parameters. It just happened that the sample mean follows a normal
 distribution ;) Central Limit Theorem (CLT) delineates such an occurrence,
 applicable to both discrete and continuous distributions.
 
-`$$\bar{X} \xrightarrow{d} N \bigg(\mu, \frac{\sigma}{\sqrt{n}} \bigg) as\ n \to \infty$$`
+$$\bar{X} \xrightarrow{d} N \bigg(\mu, \frac{\sigma}{\sqrt{n}} \bigg) as\ n \to \infty$$
 
 The equation above basically tells us that the sample mean distribution
-`\(\bar{X}\)` have a convergence upon random variables to follow a normal
-distribution with mean of `\(\mu\)` and standard deviation of `\(\frac{\sigma^2}{n}\)`.
-Each `\(\mu\)` and `\(\sigma\)` corresponds to computed values acquired from the
+\(\bar{X}\) have a convergence upon random variables to follow a normal
+distribution with mean of \(\mu\) and standard deviation of \(\frac{\sigma^2}{n}\).
+Each \(\mu\) and \(\sigma\) corresponds to computed values acquired from the
 sampled distribution.
 
 The caveat (or the perk) with CLT is we need a sufficiently large sample number
-of `\(n\)`. The number of sample depends on data skewness, where more skewed data
-requires a higher value of `\(n\)`. We can determine `\(n\)` using a simple simulation,
+of \(n\). The number of sample depends on data skewness, where more skewed data
+requires a higher value of \(n\). We can determine \(n\) using a simple simulation,
 using following steps:
 
 1.  Choose any distribution
-2.  Generate `\(n\)` random numbers using specified parameters
-3.  Compute the mean and variance based on previous parameters `\(\to\)` Use it to generate a normal distribution
+2.  Generate \(n\) random numbers using specified parameters
+3.  Compute the mean and variance based on previous parameters \(\to\) Use it to generate a normal distribution
 4.  Reuse the parameters to re-iterate step 2
 5.  Conduct the simulation for an arbitrary number of times (e.g. for convenience, 1000)
-6.  Calculate mean from all generated data `\(\to\)` Make a histogram and compare it with step 3
-7.  Does not fit normal distribution? `\(\to\)` Increase `\(n\)`
+6.  Calculate mean from all generated data \(\to\) Make a histogram and compare it with step 3
+7.  Does not fit normal distribution? \(\to\) Increase \(n\)
 
 Why should we care about CLT if we can do statistical inferences without it? In
 a research settings, we may find a differing average values despite following
 the exact procedure. It could be frustrating! Knowing CLT, we can prove the
 difference is indeed within expectation. As a final excerpt, CLT describes a
 tendency of a mean to follow normal distribution, but it requires a sufficient
-number of `\(n\)`.
+number of \(n\).

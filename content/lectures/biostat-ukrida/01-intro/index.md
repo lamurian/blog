@@ -1,17 +1,6 @@
 ---
-author: lam
 title: "A Gentle Introduction to Biostatistics"
-weight: 1
-slide: test
-description: >
-  We often regard the society we are living in as a population, but what is
-  exactly defining a population? In a layman term, we may surmise population as
-  all observable subjects inhabiting a certain location. In research context,
-  this interpretation may not present as the least imperfect definition, but we
-  can generalize the idea of "subjects" into entities of interest. Parameters are
-  quantitative summaries, where we derive a general value in interpreting certain
-  aspects of such a population.
-summary: >
+description: >-
   We often regard the society we are living in as a population, but what is
   exactly defining a population? In a layman term, we may surmise population as
   all observable subjects inhabiting a certain location. In research context,
@@ -20,16 +9,16 @@ summary: >
   quantitative summaries, where we derive a general value in interpreting certain
   aspects of such a population.
 date: 2020-09-05
-slides: https://lamurian.rbind.io/note/biostat-ukrida/01-intro/slide
-categories: ["statistics", "ukrida"]
-tags: ["descriptive statistics", "R"]
-slug: 01-intro
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 1
+tags: ["descriptive-statistics", "r"]
+math: true
+slides: slide/
+aliases:
+  - /note/biostat-ukrida/01-intro/
+  - /note/biostat-ukrida/01-intro/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/biostat-ukrida/01-intro/slide)
 
 # Population and Parameters
 
@@ -51,22 +40,22 @@ coefficient.
 
 | Statistics    | Meanings               | Parameters     |
 |:--------------|:-----------------------|:---------------|
-| `\(x\)`       | Data element           | `\(X\)`        |
-| `\(n\)`       | Number of element      | `\(N\)`        |
-| `\(p\)`       | Proportion             | `\(P\)`        |
-| `\(m\)`       | Median                 | `\(M\)`        |
-| `\(\bar{x}\)` | Average                | `\(\mu\)`      |
-| `\(s\)`       | Standard deviation     | `\(\sigma\)`   |
-| `\(s^2\)`     | Variance               | `\(\sigma^2\)` |
-| `\(r\)`       | Correlation coefficien | t `\(\rho\)`   |
+| \(x\)       | Data element           | \(X\)        |
+| \(n\)       | Number of element      | \(N\)        |
+| \(p\)       | Proportion             | \(P\)        |
+| \(m\)       | Median                 | \(M\)        |
+| \(\bar{x}\) | Average                | \(\mu\)      |
+| \(s\)       | Standard deviation     | \(\sigma\)   |
+| \(s^2\)     | Variance               | \(\sigma^2\) |
+| \(r\)       | Correlation coefficien | t \(\rho\)   |
 
 (#tab:tbl.param)Differences in parameters and statistics
 
 # Data Element
 
 Suppose we have height data from a particular student group, where we refer as
-`\(X\)`. Our data comprises of an array of many elements, where
-`\(X \ni \{x_1, x_2, ..., x_n\}\)`. As denoted by the indices, each of `\(\{x_1, x_2, ..., x_n\}\)` is the
+\(X\). Our data comprises of an array of many elements, where
+\(X \ni \{x_1, x_2, ..., x_n\}\). As denoted by the indices, each of \(\{x_1, x_2, ..., x_n\}\) is the
 corresponding element of the data. To ease our imagination, we will generate a
 set of random numbers in aiding further explanation.
 
@@ -79,8 +68,8 @@ print(X)
     |  [1] 153.7 161.8 151.6 176.0 163.3 151.8 164.9 167.4 165.8 156.9
 
 We can refer each data point according to its index. If we were to extract a
-particular element, e.g. the 7<sup>th</sup> element from `\(X\)`, we can do so by referring
-`\(x_7\)`, as such:
+particular element, e.g. the 7<sup>th</sup> element from \(X\), we can do so by referring
+\(x_7\), as such:
 
 ``` r
 print(X[7])
@@ -94,8 +83,8 @@ an important aspect to comprehend how statistics work in general.
 # Number of Element
 
 Previous section has introduced us into the element of the data. Now we
-understand `\(x_{1...n} \in X\)`, which translates to `\(x\)` with indices of $\{1, 2, ..., n\}$ as elements of `\(X\)`. We already knew what `\(x\)` and `\(X\)` is, but what
-about `\(n\)`? It turns out `\(n\)` is the total number of element. In `R`, we may know
+understand \(x_{1...n} \in X\), which translates to \(x\) with indices of $\{1, 2, ..., n\}$ as elements of \(X\). We already knew what \(x\) and \(X\) is, but what
+about \(n\)? It turns out \(n\) is the total number of element. In `R`, we may know
 the exact number of element by running following code:
 
 ``` r
@@ -110,9 +99,9 @@ By knowing the total number of element, we can infer something more exciting
 from our data. Suppose we have a threshold of 165, where a subject whose height
 taller than 165 cm considered as being tall. We can find a proportion of tall
 students compared to (*ahem*) not-so-tall students. We can simply regard $p = \frac{g}{n},\ where:$  
-`\(p\)`: Proportion  
-`\(g\)`: Group of interest  
-`\(n\)`: Number of element
+\(p\): Proportion  
+\(g\): Group of interest  
+\(n\): Number of element
 
 So, how many tall students do we have in our data?
 
@@ -137,7 +126,7 @@ distribution. It means that, our data should have a roughly equal number of
 observation on both extreme ends (tails). We can calculate the average value as
 a general description of the given data using following equation:
 
-`$$\bar{x} = \frac{1}{n}\displaystyle \sum_{i=1}^{n} x_i$$`
+$$\bar{x} = \frac{1}{n}\displaystyle \sum_{i=1}^{n} x_i$$
 
 Of course, we can manually get the mean value in `R` by instructing:
 
@@ -174,7 +163,7 @@ expected in `sort` function, and also easier for us to understand an ascending
 order. After sorting the data, we will need to find the middle index, which we
 will regard as our median. Mathematically, we can formulate the median as:
 
-`$$m = \begin{cases} x_{\frac{n+1}{2}} & :n_{2\nmid} \\ \frac{1}{2} \left(x_{\frac{n}{2}} + x_{\frac{n}{2} + 1} \right) & :n_{2\mid} \end{cases}$$`
+$$m = \begin{cases} x_{\frac{n+1}{2}} & :n_{2\nmid} \\ \frac{1}{2} \left(x_{\frac{n}{2}} + x_{\frac{n}{2} + 1} \right) & :n_{2\mid} \end{cases}$$
 
 To visualize the process, let us demonstrate the sorting algorithm:
 
@@ -194,8 +183,8 @@ median(X)
 
 # Standard Deviation
 
-In a simple term, deviation tells us how far a data element `\(x_i\)` is from our
-mean value `\(\mu\)`. So, we can parametrically calculate deviation as $d_i = x_i - \mu$. However, the deviation can be either negative or positive, as shown in
+In a simple term, deviation tells us how far a data element \(x_i\) is from our
+mean value \(\mu\). So, we can parametrically calculate deviation as $d_i = x_i - \mu$. However, the deviation can be either negative or positive, as shown in
 following demonstration.
 
 ``` r
@@ -218,7 +207,7 @@ property! It would not make sense to find the mean nor median in such cases,
 since we need an absolute distance as our value of deviation. We can
 potentially solve the issue by taking only the absolute value by:
 
-`$$\bar{d} = \frac{1}{N} \displaystyle \sum_{i=1}^{N} |X_i - \mu|$$`
+$$\bar{d} = \frac{1}{N} \displaystyle \sum_{i=1}^{N} |X_i - \mu|$$
 
 So, we may re-calculate the deviation as:
 
@@ -236,14 +225,14 @@ print(d.bar, digits=2)
 
     | [1] 6.2
 
-Now, it’s easier to report our findings as `\(\bar{x} \pm \bar{d}\)`, or
-numerically as 161.32 `\(\pm\)`
+Now, it’s easier to report our findings as \(\bar{x} \pm \bar{d}\), or
+numerically as 161.32 \(\pm\)
 6.23. Yet, such a practice is uncommon to see.
 
 A more robust alternative to calculate deviation is by finding the **root-mean
 square**, which define a standard deviation:
 
-`$$\sigma = \sqrt{\frac{1}{N} \displaystyle \sum_{i=1}^N (X_i - \mu)^2}$$`
+$$\sigma = \sqrt{\frac{1}{N} \displaystyle \sum_{i=1}^N (X_i - \mu)^2}$$
 
 Transforming the equation into `R` code, we obtain following value:
 
@@ -257,9 +246,9 @@ print(std.dev)
 Pleased be advised, thus far we only calculate the *parametric* value of
 standard deviation. Since we only have a sample, we need to estimate the actual
 value by minimizing our bias. In doing so, we ought to apply **Bessel’s
-correction**. In a simple term, Bessel’s method will require a division to $n -1$ instead of `\(N\)`, in a way that produce:
+correction**. In a simple term, Bessel’s method will require a division to $n -1$ instead of \(N\), in a way that produce:
 
-`$$s = \sqrt{\frac{1}{n-1} \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2}$$`
+$$s = \sqrt{\frac{1}{n-1} \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2}$$
 
 Quickly run the code in our `R` session, we will obtain following result:
 
@@ -283,10 +272,10 @@ Please notice a slight difference prior to applying Bessel’s correction.
 Variance is another measure to estimate deviation. Akin to standard deviation,
 variance will denote mean-squared differences from each data point to the mean
 value. However, it does not consider root square function, thus annotated as
-`\(\sigma^2\)`. To obtain the variance in sample data, we may use following
+\(\sigma^2\). To obtain the variance in sample data, we may use following
 equation:
 
-`$$s^2 = \frac{1}{n-1} \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2$$`
+$$s^2 = \frac{1}{n-1} \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2$$
 
 Finding variance is important to make further inference in a more advanced
 statistical model, i.e. analysis of variance (ANOVA) or factor analysis. Such a
@@ -319,7 +308,7 @@ quantile(X, probs=seq(0, 1, 1/5))
 
 <img src="figures/hist.quantile1-1.png" width="672" />
 
-Quantile can take any value of `\(q \in \rm I\!R: 0 \leqslant q \leqslant 1\)`.
+Quantile can take any value of \(q \in \rm I\!R: 0 \leqslant q \leqslant 1\).
 Quartile is a special case of quantile, where it considers $q = \{0.25, 0.5, 0.75\}$ to group the data.
 
 ``` r
@@ -332,9 +321,9 @@ quantile(X, probs=seq(0, 1, 1/4))
 <img src="figures/hist.quantile2-1.png" width="672" />
 
 Quartile is an important measure in descriptive statistics. In reporting the
-mean, we usually state `\(\bar{x} \pm s\)`. Meanwhile, we may report a median alongside
-its interquartile range as `\(m\ (IQ1 - IQ3)\)`. `\(IQ1\)` stands for the interquartile 1
-(quantile 0.25) as `\(IQ3\)` for the interquartile 3 (quantile 0.75).
+mean, we usually state \(\bar{x} \pm s\). Meanwhile, we may report a median alongside
+its interquartile range as \(m\ (IQ1 - IQ3)\). \(IQ1\) stands for the interquartile 1
+(quantile 0.25) as \(IQ3\) for the interquartile 3 (quantile 0.75).
 
 # Conclusion
 
