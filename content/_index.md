@@ -20,7 +20,7 @@ params:
     story_button: "read the story"
     work_button: "see the work"
     # The site address and "cv.txt" are added after this word.
-    cv_command: "curl"
+    cv_command: "curl -L"
     status: "Groningen, NL · open to digital health roles and research collaborations"
 
   history:
