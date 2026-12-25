@@ -113,6 +113,9 @@ func split(src []byte) (heading line, drafts []*draft, err error) {
 		bullet, isBullet := strings.CutPrefix(text, "- ")
 		switch {
 		case unicode.IsSpace(first):
+			if strings.HasPrefix(strings.TrimSpace(text), "#") {
+				return fail("indented heading")
+			}
 			if cur == nil || len(cur.bullets) == 0 {
 				return fail("indented line does not continue a bullet")
 			}

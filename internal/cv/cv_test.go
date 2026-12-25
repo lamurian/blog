@@ -139,6 +139,8 @@ func TestErrors(t *testing.T) {
 		"wrapped field":   {"research", head + "a\n  b\nc\n", "line 5: indented line"},
 		"star bullet":     {"research", head + "a\nb\n* c\n", "line 6: a bullet is"},
 		"empty bullet":    {"research", head + "a\nb\n- \n", "line 6: a bullet is"},
+		"indented ###":    {"research", head + "a\nb\n- c\n  ### U\n", "line 7: indented heading"},
+		"indented ##":     {"research", head + "a\nb\n- c\n\t## U\n", "line 7: indented heading"},
 		"stray backtick":  {"research", head + "a `b\n2020\n", "line 4: unpaired"},
 		"not UTF-8":       {"research", "## \xff\n", "not UTF-8"},
 		"missing":         {"teaching", "-", "teaching.md"},
@@ -208,18 +210,52 @@ func TestPrivateData(t *testing.T) {
 }
 
 func TestPhone(t *testing.T) {
-	for _, s := range []string{
-		"+6281234567890", "+44 (0) 20 7946 0958", "0062 812 3456 7890", "tel:08123456789",
-		"Telp.0812-3456-7890", "(555) 123-4567", "555-123-4567",
+	const r = phoneRemoved
+	for in, want := range map[string]string{
+		// Separators.
+		"Phone 0812\u00a03456\u00a07890": "Phone " + r,
+		"0812\u00a03456\u00a07890":       r,
+		"0812–3456–7890":                 r,
+		"0812\u20103456\u22127890":       r,
+		"0812\u20153456\u20097890":       r,
+		"0812\t3456\t7890":               r,
+		"0812/3456/7890":                 r,
+		"0812 - 3456 - 7890":             r,
+		"08 12 34 56 78":                 r,
+		"(021) 345-6789":                 r,
+		"Call 0812 3456 7890.":           "Call " + r + ".",
+		"0812 3456 7890 / 0813 1111 222": r + " / " + r,
+		"0812 3456 7890 (01/2019)":       r + " (01/2019)",
+		// International.
+		"+6281234567890":         r,
+		"+44 (0) 20 7946 0958":   r,
+		"+62\u00a0812–3456":      r,
+		"0062 812 3456 7890":     r,
+		"001 212 555 1234":       r,
+		"reach me: 00 62 812 34": "reach me: 00 62 812 34",
+		// Labelled.
+		"WA 62 812 3456 7890":   "WA " + r,
+		"phone: 345 6789":       "phone: " + r,
+		"TEL. 345-6789":         "TEL. " + r,
+		"Telp.0812-3456-7890":   "Telp." + r,
+		"Mobile:\u00a03456789":  "Mobile:\u00a0" + r,
+		"HP 812 3456 789":       "HP " + r,
+		"WhatsApp 62-812-34567": "WhatsApp " + r,
+		"tel:08123456789":       "tel:" + r,
 	} {
-		if got := redact(s); !strings.Contains(got, phoneRemoved) {
-			t.Errorf("redact(%q) = %q", s, got)
+		if got := redact(in); got != want {
+			t.Errorf("redact(%q) = %q, want %q", in, got, want)
 		}
 	}
 	for _, s := range []string{
-		"Aug 2022 - Jun 2023", "2011 - 2016", "2012 – 2013", "2024 Feb 29;22(1):63-86",
-		"2023 Dec 12;55(2):2293306", "10.17632/j2ky9mj2bd.1", "10.1000/0812345678",
-		"0000-0002-1825-0097", "ISSN 0378-5955", "14 AB analyses of 1000000 entries",
+		"001 2020 2021", "01/02/2020", "01-02-2020", "01/2019 - 03/2021", "01/02/2020 - 03/04/2021",
+		"2019–2021", "Aug 2022 - Jun 2023", "2011 - 2016",
+		"pages 100 200 3000", "N = 200 300 4000", "555-123-4567",
+		"2024 Feb 29;22(1):63-86", "2023 Dec 12;55(2):2293306",
+		"10.17632/j2ky9mj2bd.1", "10.1000/0812345678", "https://example.org/0812345678",
+		"0812345678.pdf", "id0812345678", "0000-0002-1825-0097", "ISSN 0378-5955",
+		"PMID: 012345678", "ISBN 0-306-40615-2", "ISBN-10: 0 00 714016 9", "ISBN 978-0-306-40615-7",
+		"swa 345 6789", "wards 345 6789", "14 AB analyses of 1000000 entries",
 	} {
 		if got := redact(s); got != s {
 			t.Errorf("redact(%q) = %q", s, got)
