@@ -1,0 +1,63 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- $body := .Content }}
+  {{- if not $body }}
+    {{- with index (site.Params.sections | default dict) "notes" "intro" }}{{ $body = printf "<p>%s</p>" (htmlEscape .) | safeHTML }}{{ end }}
+  {{- end }}
+  {{- with $body }}
+    {{- partial "section.html" (dict "label" "DESCRIPTION" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
+  {{- end }}
+
+  {{- /* Filter: hidden until assets/js/notes.js shows it. The index covers all notes. */ -}}
+  {{- $index := slice }}
+  {{- with hugo.Data.generated }}{{ with .notes }}{{ range .notes }}
+    {{- $index = $index | append (dict "title" .title "slug" .slug "description" .description "tags" .tags) }}
+  {{- end }}{{ end }}{{ end }}
+  {{- if $index }}
+    {{- $json := resources.FromString "notes/index.json" (jsonify $index) | fingerprint }}
+  <div id="notes-filter" data-index="{{ $json.RelPermalink }}" data-base="{{ .RelPermalink }}" hidden>
+    {{- $search := `<label class="meta" for="notes-query">Filter by title, description or tag. Press / to focus, Escape to clear.</label>
+      <input class="input" id="notes-query" type="search" autocomplete="off" spellcheck="false">
+      <p class="meta" id="notes-count" role="status" aria-live="polite"></p>
+      <ul class="notes-results" id="notes-results"></ul>` }}
+    {{- partial "section.html" (dict "label" "SEARCH" "content" (safeHTML $search)) }}
+  </div>
+  {{- end }}
+
+  {{- /* Tags most used by notes. */ -}}
+  {{- $tags := slice }}
+  {{- range site.Taxonomies.tags }}
+    {{- $url := .Page.RelPermalink }}
+    {{- with where .Pages "Section" "notes" }}
+      {{- $tags = $tags | append (dict "count" (len .) "name" (path.Base $url) "url" $url) }}
+    {{- end }}
+  {{- end }}
+  {{- with $tags }}
+    {{- $top := first 30 (sort . "count" "desc") }}
+    {{- $max := (index $top 0).count }}
+    {{- $rows := "" }}
+    {{- range $top }}
+      {{- $rows = printf `%s<li><a class="bar__label" href="%s">%s</a><span class="bar__track" aria-hidden="true"><span class="bar__fill" style="width: %d%%"></span></span><span class="bar__count">%d</span></li>` $rows .url (htmlEscape .name) (div (mul .count 100) $max) .count }}
+    {{- end }}
+    {{- $all := "" }}
+    {{- with site.GetPage "/tags" }}{{ $all = printf `<p class="meta"><a class="notes-more" href="%s">all tags</a></p>` .RelPermalink }}{{ end }}
+    {{- partial "section.html" (dict "label" "TAGS" "content" (printf `<ul class="bar">%s</ul>%s` $rows $all | safeHTML)) }}
+  {{- end }}
+
+  {{- with .RegularPages }}
+    {{- $rows := "" }}
+    {{- range first 20 .ByDate.Reverse }}
+      {{- $date := "" }}
+      {{- if not .Date.IsZero }}{{ $date = printf `<time class="meta" datetime="%s">%s</time>` (.Date.Format "2006-01-02") (.Date.Format "2006-01-02") }}{{ end }}
+      {{- $text := partial "description.html" . }}
+      {{- $rows = printf `%s<dt><a href="%s">%s</a></dt><dd>%s%s</dd>` $rows .RelPermalink (htmlEscape .Title) (cond (eq (print $text) "") "" (printf `<div>%s</div>` $text)) $date }}
+    {{- end }}
+    {{- partial "section.html" (dict "label" "RECENT" "content" (printf `<dl class="rows notes-recent">%s</dl>` $rows | safeHTML)) }}
+  {{- end }}
+{{ end }}
+
+{{ define "scripts" }}
+  {{- with resources.Get "js/notes.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{- end }}
+{{ end }}
