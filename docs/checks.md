@@ -34,6 +34,27 @@ the repository.
 `forbid.txt` holds the file names and titles of the 2 skipped notes, because no
 real note is marked private today.
 
+## Later changes
+
+The four changes of decision 24 in `docs/plan.md`, checked on 2026-12-25 (UTC)
+with the same versions and source commits. The sweep, the private notes pass,
+the two-root sync and the clean clone above were run before these changes.
+
+| Check | Result |
+|---|---|
+| `gofmt -l .` | empty |
+| `go vet ./... && go test -count=1 ./...` | pass, 11 packages |
+| `go run ./cmd/sync` | exit 0; 46 CV entries |
+| `cv.txt` before and after | 4 lines differ, all repeated years (`2016`, `2011`, `2008`, `2005`); longest line 80 |
+| `hugo --gc --minify --panicOnWarning`, at the root and under `/blog/` | exit 0; 2477 pages (the 404 page is the new one), 42 aliases |
+| site check, `SITE_BASE=/` and `/blog/` | pass |
+| `viewport.mjs` for `/`, `/cv/`, `/404.html`, both builds | pass at 390px and 1280px |
+| `404.html` served at `no/such/deep/page/`, JavaScript off, both builds | status 404, styled, no failed asset, all 6 links answer 200, no sideways scroll |
+| `404.html` in `sitemap.xml` | not listed |
+| `pages.yml` | parses; its test, sync, build and check steps, run by hand with base URLs `https://lamurian.rbind.io` (empty `base_path`) and `https://lamurian.github.io/blog` (`/blog`), exit 0; a broken link planted in the build makes the check step exit 1 |
+
+The GitHub actions and the deploy have still not been run.
+
 ## Numbers
 
 - Notes: 1273 published, 0 private, 2 skipped; 40 with math; 1156 tags.
@@ -79,12 +100,12 @@ repository, runs the notes source on that copy.
   `testdata/README.md:281`).
 - Workflow: sync and build were run by hand in order; the pinned Hugo package
   downloads and passes its checksum. The GitHub actions and the deploy were not
-  run. The workflow does not run the tests or the site check.
+  run.
 
 ## Open findings
 
-- Suggestion: add a 404 page (`layouts/404.html`); the spec does not ask for one.
-- A build without a sync exits 0, but has no `cv.txt` and 88 broken links.
+- A build without a sync exits 0, but has no `cv.txt` and 88 broken links. The
+  workflow syncs first and runs the site check.
 - Deck sources are published: 19 `index.Rmarkdown` and 2 `.R` files.
 - An inline formula of several chunks with one chunk wider than the screen can
   still make a note scroll; no note has one today.
