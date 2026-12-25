@@ -1,0 +1,34 @@
+# Invented fixture authors and affiliations
+authors:
+  - name:
+      given: Fixture
+      family: Person
+    id: fixture-p
+    affiliations:
+      - ref: exu
+    corresponding: true
+    email: fixture.person@example.org
+    roles:
+      - supervision
+      - writing-review-editing
+  - name:
+      given: Aly
+      family: Lamuri
+    id: aly-l
+    affiliations:
+      - ref: exu
+      - ref: exi
+    email: fixture.author@example.org
+    roles:
+      - conceptualization
+      - formal-analysis
+      - writing-original-draft
+affiliations:
+  - id: exu
+    name: Example University
+    city: Example City
+    country: EX
+  - id: exi
+    name: Example Institute of Technology
+    city: Example Town
+    country: EX

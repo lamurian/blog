@@ -1,0 +1,171 @@
+{
+  "sections": [
+    {
+      "id": "employment",
+      "title": "Employment",
+      "entries": [
+        {
+          "title": "Fixture Data Engineer",
+          "org": "Example Health Institute",
+          "location": "Example City, Exampleland",
+          "date": "Jan 2023 – Present",
+          "authors": "",
+          "venue": "",
+          "bullets": [
+            "Built an invented pipeline that *validates* records at the point of collection before they reach any analyst",
+            "Maintained a `fixture-registry` service"
+          ]
+        },
+        {
+          "title": "Fixture Analyst",
+          "org": "Example Company Ltd",
+          "location": "Example Town, Exampleland",
+          "date": "Feb 2021 - Dec 2022",
+          "authors": "",
+          "venue": "",
+          "bullets": [
+            "Cleaned invented datasets from several fixture sources"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consultancies",
+      "title": "Consulting Experience",
+      "entries": [
+        {
+          "title": "Fixture Consultant",
+          "org": "Example Research Network",
+          "location": "",
+          "date": "Aug 2022 - Jun 2023",
+          "authors": "",
+          "venue": "",
+          "bullets": [
+            "Advised an invented study team on the analysis plan and on how to report results without overstating them"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "entries": [
+        {
+          "title": "Example University",
+          "org": "PhD Candidate in Fixture Studies",
+          "location": "Example City, Exampleland",
+          "date": "2023 – Present",
+          "authors": "",
+          "venue": "",
+          "bullets": [
+            "*Proposal:* An invented approach to testing content pipelines with fixtures"
+          ]
+        },
+        {
+          "title": "Example Institute of Technology",
+          "org": "BSc in Fixture Science",
+          "location": "Example Town, Exampleland",
+          "date": "2012 - 2016",
+          "authors": "",
+          "venue": "",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "title": "Research Experience",
+      "entries": [
+        {
+          "title": "Fixture Cohort Study",
+          "org": "This invented study follows a cohort that does not exist, in order to exercise long description lines from the *Example Biobank*.",
+          "location": "",
+          "date": "May 2022 – Present",
+          "authors": "",
+          "venue": "",
+          "bullets": []
+        },
+        {
+          "title": "Fixture Thesis",
+          "org": "A short invented description.",
+          "location": "",
+          "date": "March 2015 - Oct 2016",
+          "authors": "",
+          "venue": "",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "id": "teaching",
+      "title": "Teaching Experience",
+      "entries": [
+        {
+          "title": "Example University",
+          "org": "Faculty of Fixtures",
+          "location": "Example City, Exampleland",
+          "date": "Sep 2020 - Present",
+          "authors": "",
+          "venue": "",
+          "bullets": [
+            "Lecturing several topics on an invented data module, facilitating discussion and aiding the practical session",
+            "Basic Matriculation Module 2016/17"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publication",
+      "title": "Publication",
+      "entries": [
+        {
+          "title": "An invented effect of fixtures on the reliability of content pipelines in a study that never happened",
+          "org": "",
+          "location": "",
+          "date": "2024",
+          "authors": "Person F, **Lamuri A**, Sample ML",
+          "venue": "Journal of Invented Results. 2024 Feb 29;22(1):63-86",
+          "bullets": []
+        },
+        {
+          "title": "Another fixture publication",
+          "org": "",
+          "location": "",
+          "date": "2023",
+          "authors": "**Lamuri A**, Person F",
+          "venue": "Example Reports. 2023;9(3)",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Scientific Presentation",
+      "entries": [
+        {
+          "title": "5^th^ Example Conference",
+          "org": "",
+          "location": "",
+          "date": "2020",
+          "authors": "",
+          "venue": "Invented approaches to *understanding* fixture data",
+          "bullets": [
+            "Oral session"
+          ]
+        },
+        {
+          "title": "Example Symposium on Fixtures",
+          "org": "",
+          "location": "",
+          "date": "2017",
+          "authors": "",
+          "venue": "A talk that was never given",
+          "bullets": [
+            "Poster session"
+          ]
+        }
+      ]
+    }
+  ],
+  "text": "Aly Lamuri\n\nEMPLOYMENT\n\n  Fixture Data Engineer\n  Example Health Institute\n  Example City, Exampleland\n  Jan 2023 – Present\n  - Built an invented pipeline that validates records at the point of collection\n    before they reach any analyst\n  - Maintained a fixture-registry service\n\n  Fixture Analyst\n  Example Company Ltd\n  Example Town, Exampleland\n  Feb 2021 - Dec 2022\n  - Cleaned invented datasets from several fixture sources\n\nCONSULTING EXPERIENCE\n\n  Fixture Consultant\n  Example Research Network\n  Aug 2022 - Jun 2023\n  - Advised an invented study team on the analysis plan and on how to report\n    results without overstating them\n\nEDUCATION\n\n  Example University\n  PhD Candidate in Fixture Studies\n  Example City, Exampleland\n  2023 – Present\n  - Proposal: An invented approach to testing content pipelines with fixtures\n\n  Example Institute of Technology\n  BSc in Fixture Science\n  Example Town, Exampleland\n  2012 - 2016\n\nRESEARCH EXPERIENCE\n\n  Fixture Cohort Study\n  This invented study follows a cohort that does not exist, in order to exercise\n  long description lines from the Example Biobank.\n  May 2022 – Present\n\n  Fixture Thesis\n  A short invented description.\n  March 2015 - Oct 2016\n\nTEACHING EXPERIENCE\n\n  Example University\n  Faculty of Fixtures\n  Example City, Exampleland\n  Sep 2020 - Present\n  - Lecturing several topics on an invented data module, facilitating discussion\n    and aiding the practical session\n  - Basic Matriculation Module 2016/17\n\nPUBLICATION\n\n  An invented effect of fixtures on the reliability of content pipelines in a\n  study that never happened\n  Person F, Lamuri A, Sample ML\n  Journal of Invented Results. 2024 Feb 29;22(1):63-86\n  2024\n\n  Another fixture publication\n  Lamuri A, Person F\n  Example Reports. 2023;9(3)\n  2023\n\nSCIENTIFIC PRESENTATION\n\n  5th Example Conference\n  Invented approaches to understanding fixture data\n  2020\n  - Oral session\n\n  Example Symposium on Fixtures\n  A talk that was never given\n  2017\n  - Poster session\n"
+}

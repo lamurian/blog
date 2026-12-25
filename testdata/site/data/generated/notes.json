@@ -1,0 +1,111 @@
+{
+  "total": 11,
+  "notes": [
+    {
+      "title": "Fixture FHIR basics",
+      "slug": "fixture-fhir-basics",
+      "description": "Fixture primer on resources and profiles.",
+      "date": "2026-11-11T11:11:11Z",
+      "tags": [
+        "fhir",
+        "data-standards"
+      ]
+    },
+    {
+      "title": "Fixture: the \"local\" model",
+      "slug": "fixture-local-llm",
+      "description": "Fixture note on running a small model at home.",
+      "date": "2026-10-20T18:45:12Z",
+      "tags": [
+        "llm",
+        "llama-cpp",
+        "self-hosting"
+      ]
+    },
+    {
+      "title": "Fixture linear model",
+      "slug": "fixture-linear-model",
+      "description": "Fixture math beside currency.",
+      "date": "2026-09-05T08:15:30Z",
+      "tags": [
+        "statistics",
+        "r"
+      ]
+    },
+    {
+      "title": "Fixture homelab notes",
+      "slug": "fixture-homelab-notes",
+      "description": "",
+      "date": "2026-08-01T00:00:00Z",
+      "tags": [
+        "homelab",
+        "self-hosting"
+      ]
+    },
+    {
+      "title": "Fixture health standards",
+      "slug": "fixture-health-standards",
+      "description": "Fixture summary of why a shared standard matters.",
+      "date": "2026-07-15T12:30:00Z",
+      "tags": [
+        "data-standards",
+        "fhir"
+      ]
+    },
+    {
+      "title": "Fixture costs & surveys",
+      "slug": "fixture-survey-costs",
+      "description": "Fixture figures with currency and no math.",
+      "date": "2026-06-10T00:00:00Z",
+      "tags": [
+        "health-economics"
+      ]
+    },
+    {
+      "title": "Fixture pipeline plan",
+      "slug": "fixture-pipeline-plan",
+      "description": "Fixture plan: validate data at collection, not after.",
+      "date": "2026-06-02T23:54:46Z",
+      "tags": [
+        "data-standards",
+        "infrastructure"
+      ]
+    },
+    {
+      "title": "Areas — Agent Guidelines",
+      "slug": "areas-agents",
+      "description": "Fixture guide for the Areas directory.",
+      "date": "2026-05-31T00:00:00Z",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "title": "Projects — Agent Guidelines",
+      "slug": "projects-agents",
+      "description": "Fixture guide for the Projects directory.",
+      "date": "2026-05-31T00:00:00Z",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "title": "Fixture shared file name",
+      "slug": "fixture-shared-name",
+      "description": "Fixture note that names unpublished note by its file name.",
+      "date": "2026-04-04T04:04:04Z",
+      "tags": [
+        "privacy"
+      ]
+    },
+    {
+      "title": "Fixture reference formats",
+      "slug": "fixture-reference-formats",
+      "description": "Fixture citations that exercise reference formatting.",
+      "date": "2026-03-03T03:03:03Z",
+      "tags": [
+        "references"
+      ]
+    }
+  ]
+}
