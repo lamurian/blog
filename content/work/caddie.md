@@ -35,9 +35,9 @@ and so does applying through an organisation portal.
 ## Architecture
 
 <ol class="arch" aria-label="From request to result">
-<li><b>You</b><span>Ask in plain words, such as "find jobs" or "apply".</span></li>
+<li><b>You</b><span>Ask in plain words, such as "find jobs" or "apply &lt;slug&gt;".</span></li>
 <li><b>Coding agent with the Caddie skill</b><span>Pi, Goose, Claude Code and others, driven remotely through Paseo.</span></li>
-<li><b>caddie (one Go binary)</b><span>Driven by the agent; every command also works by hand.</span>
+<li><b>caddie (one Go binary)</b><span>Driven by the agent; every command also works by hand. It uses:</span>
 <ul>
 <li><b>history/</b><span>The only source of facts for resumes and letters</span></li>
 <li><b>Quarto</b><span>Renders the PDFs</span></li>

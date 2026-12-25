@@ -9,11 +9,11 @@ params:
 
 ## Problem
 
-No workplace shared a health data standard. Even within one study, each data
-update could arrive in a different format.
+None of my workplaces shared a health data standard. Even within one study, each
+data update could arrive in a different format.
 
-Pipelines broke on every change. Most time went to cleaning, little to analysis
-and reporting.
+My pipelines broke on every change. Most of my time went to cleaning data, and
+little to analysis and reporting.
 
 ## Approach
 
@@ -72,9 +72,9 @@ Repositories:
 Konsulin was built with coding agents under human approval.
 
 - **Toolchain:** mise installs pinned tool versions.
-- **Git hooks:** lefthook runs checks before commits. In the API, a commit is
-  checked for file hygiene, lint and formatting; a push also runs the tests, the
-  API scenario suite and a vulnerability scan.
+- **Git hooks:** lefthook runs the git hooks in both repositories. In the API, a
+  commit is checked for file hygiene, lint and formatting; a push also runs the
+  tests, the API scenario suite and a vulnerability scan.
 - **Tests:** the API has unit tests, scenarios against the real router and live
   end-to-end journeys in containers.
 - **CI:** the API's CI enforces the same gates as its git hooks.
