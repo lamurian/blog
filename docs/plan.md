@@ -435,7 +435,8 @@ Where the spec is silent, the simplest option was chosen.
 16. **The publish rule fails safe**: the strings `"false"`, `"no"` and `"off"` keep a
     note private too, not only the boolean `false` the spec names.
 17. **Unpublished slugs** are also replaced inside code and plain text of published
-    notes. Warnings never name an unpublished note.
+    notes, whatever their capitals. A file name that a published note also has stays
+    visible, and so do tags. Warnings never name an unpublished note.
 18. **Exact transform rules** (slugs, links, citations, math, CV text) live in
     `testdata/README.md`; the fixtures beside it are the expected output.
 19. **A study pinned by commit SHA** has no release, so it shows no PDF link.
