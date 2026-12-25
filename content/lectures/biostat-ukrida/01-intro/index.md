@@ -83,7 +83,7 @@ an important aspect to comprehend how statistics work in general.
 # Number of Element
 
 Previous section has introduced us into the element of the data. Now we
-understand \(x_{1...n} \in X\), which translates to \(x\) with indices of $\{1, 2, ..., n\}$ as elements of \(X\). We already knew what \(x\) and \(X\) is, but what
+understand \(x_{1...n} \in X\), which translates to \(x\) with indices of \(\{1, 2, ..., n\}\) as elements of \(X\). We already knew what \(x\) and \(X\) is, but what
 about \(n\)? It turns out \(n\) is the total number of element. In `R`, we may know
 the exact number of element by running following code:
 
@@ -98,7 +98,7 @@ length(X)
 By knowing the total number of element, we can infer something more exciting
 from our data. Suppose we have a threshold of 165, where a subject whose height
 taller than 165 cm considered as being tall. We can find a proportion of tall
-students compared to (*ahem*) not-so-tall students. We can simply regard $p = \frac{g}{n},\ where:$  
+students compared to (*ahem*) not-so-tall students. We can simply regard \(p = \frac{g}{n}\), where:  
 \(p\): Proportion  
 \(g\): Group of interest  
 \(n\): Number of element
@@ -184,7 +184,7 @@ median(X)
 # Standard Deviation
 
 In a simple term, deviation tells us how far a data element \(x_i\) is from our
-mean value \(\mu\). So, we can parametrically calculate deviation as $d_i = x_i - \mu$. However, the deviation can be either negative or positive, as shown in
+mean value \(\mu\). So, we can parametrically calculate deviation as \(d_i = x_i - \mu\). However, the deviation can be either negative or positive, as shown in
 following demonstration.
 
 ``` r
@@ -246,7 +246,7 @@ print(std.dev)
 Pleased be advised, thus far we only calculate the *parametric* value of
 standard deviation. Since we only have a sample, we need to estimate the actual
 value by minimizing our bias. In doing so, we ought to apply **Bessel’s
-correction**. In a simple term, Bessel’s method will require a division to $n -1$ instead of \(N\), in a way that produce:
+correction**. In a simple term, Bessel’s method will require a division to \(n -1\) instead of \(N\), in a way that produce:
 
 $$s = \sqrt{\frac{1}{n-1} \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2}$$
 
@@ -309,7 +309,7 @@ quantile(X, probs=seq(0, 1, 1/5))
 <img src="figures/hist.quantile1-1.png" width="672" />
 
 Quantile can take any value of \(q \in \rm I\!R: 0 \leqslant q \leqslant 1\).
-Quartile is a special case of quantile, where it considers $q = \{0.25, 0.5, 0.75\}$ to group the data.
+Quartile is a special case of quantile, where it considers \(q = \{0.25, 0.5, 0.75\}\) to group the data.
 
 ``` r
 quantile(X, probs=seq(0, 1, 1/4))

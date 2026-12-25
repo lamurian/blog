@@ -172,7 +172,7 @@ fisher.eq <- function(abcd) { # abcd is a list of 4 elements
 ```
 
 Beware though, as Fisher’s test being an exact approach, we need to calculate
-*all* possible extreme events to obtain the p-value. In our case, we have $a, b, c, d$ as an array of \((30,20,20,30)\), so we need to address **all**
+*all* possible extreme events to obtain the p-value. In our case, we have \(a, b, c, d\) as an array of \((30,20,20,30)\), so we need to address **all**
 extreme events which satisfy \((a,b,c,d) \in \{(31,19,19,31),...,(50,0,0,50)\}\).
 
 |   a |   b |   c |   d | probability |

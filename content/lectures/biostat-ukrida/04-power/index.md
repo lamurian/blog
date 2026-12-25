@@ -146,7 +146,7 @@ the patient a placebo may affect their recovery rate by 50%. We are certain
 that giving the new treatment will increase the probability. Tested on 50
 patients, 35 showed signs of better quality of life.
 
-Considering I.I.D, we may model our problem as a Binomial distribution $Cured \sim B(50, 0.5)$, so we can state our hypothesis as:
+Considering I.I.D, we may model our problem as a Binomial distribution \(Cured \sim B(50, 0.5)\), so we can state our hypothesis as:
 
 $$\begin{align} H_0 &: P(X=35) = 0.5 \\ H_a &: P(X=35) > 0.5 \end{align}$$
 

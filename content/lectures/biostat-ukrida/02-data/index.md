@@ -638,7 +638,7 @@ X <- rnorm(n=100, mean=0, sd=1)
 
 Shapiro-Wilk is a well-established normality test to assess (*ahem*) normality.
 It can tolerate skewness to a certain degree. Its implementation in `R` has a
-constraint, where the sample size of \(n\) should be $3 \leqslant n \leqslant 5000$.
+constraint, where the sample size of \(n\) should be \(3 \leqslant n \leqslant 5000\).
 
 ``` r
 shapiro.test(X)
@@ -678,7 +678,7 @@ nortest::ad.test(X)
 We previously mentioned \(\chi^2\) distributions as special cases of Gamma
 distribution. It turned out, if we raise a normally-distributed data to the
 power of 2, it behaves as a \(\chi^2\) distribution with 1 degree of freedom.
-The following example on \(X \sim N(0,1): n=100\) will demonstrate how $X^2 \sim \chi^2(1)$. We previously tested \(X\) against Shapiro-Wilk and Anderson-Darling
+The following example on \(X \sim N(0,1): n=100\) will demonstrate how \(X^2 \sim \chi^2(1)\). We previously tested \(X\) against Shapiro-Wilk and Anderson-Darling
 test to indicate normality.
 
 ``` r

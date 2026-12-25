@@ -176,7 +176,7 @@ $$\begin{align} r &= \frac{{s_{x,y}}}{s_x \cdot s_y} \\   &= \displaystyle \sum_
 
 As it employs a Z-score to measure the relationship between two values,
 normally-distributed variables will have their association fully described
-using Pearson’s \(r\) method. Please recall that \(Z \sim N(0,1)\), since $r \to Z$, \(r\) does not care for the measurement unit, i.e. scale free.
+using Pearson’s \(r\) method. Please recall that \(Z \sim N(0,1)\), since \(r \to Z\), \(r\) does not care for the measurement unit, i.e. scale free.
 
 $$t = \frac{r}{\sqrt{\frac{1-r^2}{n-2}}}$$
 
@@ -384,15 +384,15 @@ examining the equation. However, before that, it is important to understand
 what we mean by concordant and discordant data.
 
 For \(i, j \in X, Y: i \neq j,\ \exists\ (x_{i, j}, y_{i, j})\). For each pair of
-\((x_{i, j}, y_{i, j})\), we regard concordance as $(x_i < x_j \ \texttt{and}\
-y_i < y_j) \lor (x_i > x_j \ \texttt{and}\  y_i > y_j)$, or otherwise a
+\((x_{i, j}, y_{i, j})\), we regard concordance as \((x_i < x_j \ \texttt{and}\
+y_i < y_j) \lor (x_i > x_j \ \texttt{and}\  y_i > y_j)\), or otherwise a
 discordance. In other words, we have a concordant pair when we observe the same
 relationship for index \(i\) and \(j\) in both variables.
 
 $$\begin{align} \tau_a &= \frac{n_c - n_d}{n}\\ \tau_b &= \frac{n_c - n_d}{\sqrt{(n + X_0) (n + Y_0)}} \\ \tau_c &= \frac{2(n_c - n_d)}{n^2 \frac{(m-1)}{m}} \\ n      &= \binom{n}{2} \end{align}$$
 
 Here, \(n_c\) and \(n_d\) are the numbers of concordant and discordant data,
-respectively. In the second equation of \(\tau_B\), we also count for $X_0 and Y_0$, which is the number of ties. In \(\tau_C\), we have \(m\) which reflects the
+respectively. In the second equation of \(\tau_B\), we also count for \(X_0\) and \(Y_0\), which is the number of ties. In \(\tau_C\), we have \(m\) which reflects the
 minimum number of row and column between two different measurement scales. In
 brief, we know how to use each method and we can conclude that:
 
