@@ -1,0 +1,57 @@
+{{- /* /lectures/ lists every course with its sessions; a course lists its sessions. */ -}}
+{{ define "main" }}
+<div class="lectures">
+  {{- partial "name.html" . }}
+  {{- $body := .Content }}
+  {{- if and (not $body) .Parent.IsHome }}
+    {{- with index (site.Params.sections | default dict) "lectures" "intro" }}{{ $body = printf "<p>%s</p>" (htmlEscape .) | safeHTML }}{{ end }}
+  {{- end }}
+  {{- with $body }}
+    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
+  {{- end }}
+  {{- if .Parent.IsHome }}
+    {{- /* No descriptions here: they may hold math, and this page does not load KaTeX. */ -}}
+    {{- $courses := "" }}
+    {{- range partial "lectures/ordered.html" .Pages }}
+      {{- if .IsPage }}
+        {{- /* A page directly under /lectures/ is not a course; list it all the same. */ -}}
+        {{- $courses = printf `%s<h3><a href="%s">%s</a></h3>` $courses .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
+      {{- else }}
+        {{- $sessions := "" }}
+        {{- range partial "lectures/ordered.html" .Pages }}
+          {{- $sessions = printf `%s<li><a href="%s">%s</a></li>` $sessions .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
+        {{- end }}
+        {{- $courses = printf `%s<h3><a href="%s">%s</a></h3><ul class="sessions">%s</ul>` $courses .RelPermalink (htmlEscape (partial "lectures/title.html" .)) $sessions }}
+      {{- end }}
+    {{- end }}
+    {{- with $courses }}
+      {{- partial "section.html" (dict "label" "COURSES" "id" "courses" "content" (safeHTML .)) }}
+    {{- end }}
+  {{- else }}
+    {{- $rows := "" }}
+    {{- range partial "lectures/ordered.html" .Pages }}
+      {{- $rows = printf `%s<dt><a href="%s">%s</a></dt><dd>%s</dd>` $rows .RelPermalink (htmlEscape (partial "lectures/title.html" .)) (partial "description.html" .) }}
+    {{- end }}
+    {{- with $rows }}
+      {{- partial "section.html" (dict "label" "SESSIONS" "id" "sessions" "content" (printf `<dl class="rows">%s</dl>` . | safeHTML)) }}
+    {{- end }}
+  {{- end }}
+  {{- with partial "tags.html" . }}
+    {{- partial "section.html" (dict "label" "TAGS" "id" "tags" "content" (safeHTML .)) }}
+  {{- end }}
+</div>
+{{ end }}
+
+{{- /* Takes pages; returns the weighted ones by weight, then the others by file name. */ -}}
+{{- define "_partials/lectures/ordered.html" }}
+  {{- $weighted := (where . "Weight" "ne" 0).ByWeight }}
+  {{- $others := sort (where . "Weight" 0) "Path" }}
+  {{- $ordered := $weighted | append $others }}
+  {{- return $ordered }}
+{{- end }}
+
+{{- /* Takes a page; returns its title, or its directory name so that a link is never empty. */ -}}
+{{- define "_partials/lectures/title.html" }}
+  {{- $title := .Title | default (path.Base .RelPermalink) }}
+  {{- return $title }}
+{{- end }}

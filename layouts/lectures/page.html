@@ -1,0 +1,57 @@
+{{- /* A lecture session: slides, body, tags and its neighbours in the course. */ -}}
+{{ define "main" }}
+<div class="lectures">
+  {{- partial "name.html" . }}
+  {{- with .Params.slides }}
+    {{- /* A relative link is relative to the page; decks are static files, not pages. */ -}}
+    {{- $href := . }}
+    {{- if not (findRE `^([a-zA-Z][a-zA-Z0-9+.-]*:|/|#)` .) }}
+      {{- $href = printf "%s%s" $.RelPermalink . }}
+    {{- else if and (strings.HasPrefix . "/") (not (strings.HasPrefix . "//")) }}
+      {{- $href = relURL (strings.TrimPrefix "/" .) }}
+    {{- end }}
+    {{- $link := printf `<a class="button" href="%s">open the slides</a>` (htmlEscape $href) | safeHTML }}
+    {{- partial "section.html" (dict "label" "SLIDES" "id" "slides" "content" $link) }}
+  {{- end }}
+  {{- /* The description repeats the opening of the body, so it shows only without one. */ -}}
+  {{- $body := "" }}
+  {{- if .Content }}
+    {{- /* Headings in the body start at h3, under the h2 of the section label. */ -}}
+    {{- $body = .Content }}
+    {{- $shift := 0 }}
+    {{- if findRE `<h1[ >]` $body 1 }}{{ $shift = 2 }}{{ else if findRE `<h2[ >]` $body 1 }}{{ $shift = 1 }}{{ end }}
+    {{- if $shift }}
+      {{- range seq 6 -1 1 }}
+        {{- $body = replaceRE (printf `<(/?)h%d([ >])` .) (printf `<${1}h%d${2}` (math.Min 6 (add . $shift) | int)) $body }}
+      {{- end }}
+    {{- end }}
+  {{- else }}
+    {{- with partial "description.html" . }}{{ $body = printf "<p>%s</p>" . }}{{ end }}
+  {{- end }}
+  {{- with $body }}
+    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
+  {{- end }}
+  {{- with partial "tags.html" . }}
+    {{- partial "section.html" (dict "label" "TAGS" "id" "tags" "content" (safeHTML .)) }}
+  {{- end }}
+  {{- $sessions := partial "lectures/ordered.html" .Parent.RegularPages }}
+  {{- $links := "" }}
+  {{- range $i, $p := $sessions }}
+    {{- if eq $p.RelPermalink $.RelPermalink }}
+      {{- if gt $i 0 }}
+        {{- with index $sessions (sub $i 1) }}
+          {{- $links = printf `%s<li><a href="%s" rel="prev">previous: %s</a></li>` $links .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
+        {{- end }}
+      {{- end }}
+      {{- if lt (add $i 1) (len $sessions) }}
+        {{- with index $sessions (add $i 1) }}
+          {{- $links = printf `%s<li><a href="%s" rel="next">next: %s</a></li>` $links .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- with $links }}
+    {{- partial "section.html" (dict "label" "COURSE" "id" "course" "content" (printf `<ul class="sessions">%s</ul>` . | safeHTML)) }}
+  {{- end }}
+</div>
+{{ end }}

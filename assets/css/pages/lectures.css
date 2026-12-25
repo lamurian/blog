@@ -1,0 +1,20 @@
+/* Lecture list, course and session pages. */
+/* Flex links do not inherit break-word from the body. */
+.lectures a { overflow-wrap: anywhere; }
+
+.lectures .man__body > h3 { margin: 1.5rem 0 0; font-size: 1.1875rem; }
+.lectures .man__body > h3:first-child { margin-top: 0; }
+.lectures .man__body > h3 a, .sessions a { display: flex; align-items: center; min-height: 44px; padding: 0.25rem 0; }
+.sessions { margin: 0; padding: 0; list-style: none; }
+.sessions li { border-top: var(--hairline); }
+
+/* Body headings are moved down two levels; keep the sizes of the levels as written. */
+.lectures .prose h3 { margin-top: 2em; font-size: 1.5em; }
+.lectures .prose h4 { font-size: 1.3em; }
+.lectures .prose h5 { font-size: 1.12em; }
+
+.lectures .prose > :first-child { margin-top: 0; }
+
+/* Tables from R may carry inline widths; they still scroll inside their own box. */
+.lectures .prose table { max-width: 100% !important; }
+.lectures .prose iframe { height: auto; aspect-ratio: 16 / 9; }
