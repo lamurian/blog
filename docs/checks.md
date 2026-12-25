@@ -4,7 +4,8 @@ Spec section 8, run on the real sources on 2026-12-25 (UTC). Versions: Hugo
 0.173.1 extended and Go 1.27.5, both as pinned in `.github/workflows/pages.yml`.
 
 `$OUT` is a new directory outside the repository, `$SITE` a build inside it,
-`$TOOLS` the directory of the viewport script (not part of the repository).
+`$TOOLS` the directory of the viewport and sweep scripts; both are kept outside
+the repository.
 
 ## Sources
 
@@ -24,10 +25,11 @@ Spec section 8, run on the real sources on 2026-12-25 (UTC). Versions: Hugo
 | `hugo --gc --minify --panicOnWarning -d $OUT/site` | exit 0; 2476 pages, 42 aliases, 2822 files |
 | the same with `--baseURL https://blog.test/blog/ -d $OUT/siteblog` | exit 0; same counts |
 | `SITE_DIR=$SITE SITE_BASE=$BASE SITE_FORBID=$OUT/forbid.txt go test ./internal/sitecheck -count=1` | pass for `/` and `/blog/`: no broken link, address or forbidden string |
-| `node $TOOLS/viewport.mjs $SITE <urls>`, `BASE=/blog` for the second build | pass: 16 URLs at 390px and 1280px, both builds |
+| `node $TOOLS/viewport.mjs $SITE <urls>`, `BASE=/blog` for the second build | pass: 17 URLs at 390px and 1280px, both builds |
+| `node $TOOLS/sweep.mjs $SITE`, `BASE=/blog` for the second build | pass for both builds: 2474 pages at 390px and 1280px, 0 wider than the window (42 redirects and 19 slide decks left out) |
 | `mailto:` links in the built sites | none |
 | `git status --short` after sync and builds | empty |
-| clean `git clone`, sync, workflow build | exit 0, output identical to `$OUT/site` |
+| clean `git clone`, sync, build | exit 0, output identical to `$OUT/site` |
 
 `forbid.txt` holds the file names and titles of the 2 skipped notes, because no
 real note is marked private today.
@@ -47,6 +49,9 @@ real note is marked private today.
 | notes skipped, publish flag cannot be read (2 notes) | 1 |
 
 ## Private notes pass
+
+This pass and the other checks below are from the first run, before a CSS-only
+fix for long inline formulas; the results above are from the run after it.
 
 No real note is private, so this pass marks some in a scratch copy of
 cognoscere (never in the source): every 8th Markdown file of the three note
@@ -81,6 +86,8 @@ repository, runs the notes source on that copy.
 - Suggestion: add a 404 page (`layouts/404.html`); the spec does not ask for one.
 - A build without a sync exits 0, but has no `cv.txt` and 88 broken links.
 - Deck sources are published: 19 `index.Rmarkdown` and 2 `.R` files.
+- An inline formula of several chunks with one chunk wider than the screen can
+  still make a note scroll; no note has one today.
 
 ## Placeholders
 
@@ -109,4 +116,5 @@ repository, runs the notes source on that copy.
 5. Run the site check on both builds, with `SITE_BASE=/` and `/blog/`.
 6. Run the viewport script with one URL of each page type, and look at the
    screenshots.
-7. `git status --short`; then clone into `$OUT`, sync and build there.
+7. Run the sweep script on both builds.
+8. `git status --short`; then clone into `$OUT`, sync and build there.
