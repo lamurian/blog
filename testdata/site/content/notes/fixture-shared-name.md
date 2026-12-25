@@ -57,3 +57,26 @@ AGENTS.md
 .pi/extensions/AGENTS.md
 [[unpublished note#first entry|a label]]
 ```
+
+## Titles
+
+- A label that is the title: [unpublished note].
+- A label that is the file name: [unpublished note].
+- Another label stays: an internal plan.
+- A title inside a label: see the unpublished note.
+
+The unpublished note is described elsewhere. So says unpublished note.
+
+| Title | Note |
+|---|---|
+| unpublished note | in a table |
+
+```text
+unpublished note
+```
+
+An almanac is an ordinary word here. As a label it goes: [unpublished note]
+and [unpublished note].
+
+The Fixture pipeline plan is also a published title and stays in prose, but not
+as a label: [unpublished note].

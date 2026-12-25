@@ -447,6 +447,12 @@ Where the spec is silent, the simplest option was chosen.
 21. **External images and one video** in old lectures stay hotlinked, as they were.
 22. **Code blocks marked `{r}` or `{python}`** become `r` and `python`, because Hugo
     cannot build the braces.
+23. **Titles of unpublished notes** are removed as well, because the spec allows them
+    nowhere in the site. A link label that is the note's title becomes
+    `[unpublished note]`, and a title of two or more words is replaced wherever it
+    stands, references included. A one-word title stays in running text, where it is
+    an ordinary word. T17 also owns the notes rules and fixtures in `testdata/` for
+    this change.
 
 ## Risks
 
