@@ -3,7 +3,6 @@ package text
 import (
 	"errors"
 	"fmt"
-	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -21,9 +20,10 @@ import (
 // The publish flag must never be lost, so it fails rather than guess: when the
 // file is not UTF-8, "---" comes after blank space or carries text, the block is
 // never closed, is not valid YAML or is not a mapping, or holds a duplicate
-// key, a merge key, another document marker, a control character or a "publish"
-// that is not read as written. The errors never quote the file, so they are safe
-// to print for a note that may be unpublished.
+// key, a merge key, another document marker, a control character or a Unicode
+// line break. It also fails when the flag is not a clear answer or a "publish:"
+// line is not read as written (see checkPublish). The errors never quote the
+// file, so they are safe to print for a note that may be unpublished.
 func SplitFrontmatter(src []byte) (front map[string]any, body string, err error) {
 	if !utf8.Valid(src) {
 		return nil, "", errors.New("file is not UTF-8")
@@ -31,10 +31,11 @@ func SplitFrontmatter(src []byte) (front map[string]any, body string, err error)
 	s := strings.TrimPrefix(string(src), "\ufeff")
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	s = strings.ReplaceAll(s, "\r", "\n")
-	lead := strings.TrimLeftFunc(s, func(r rune) bool {
-		return unicode.IsSpace(r) || r == '\ufeff' || r == '\u200b'
-	})
+	lead := strings.TrimLeftFunc(s, isBlank)
 	opener, _, _ := strings.Cut(lead, "\n")
+	if strings.HasPrefix(opener, "---") && strings.ContainsAny(opener, unicodeBreaks) {
+		return nil, "", errors.New("frontmatter holds a Unicode line break")
+	}
 	if !isDelimiter(opener) && !isMarker(opener, "---") {
 		return map[string]any{}, s, nil
 	}
@@ -69,13 +70,20 @@ func isMarker(line, marker string) bool {
 	return ok && strings.TrimRight(rest, " \t") != "" && (rest[0] == ' ' || rest[0] == '\t')
 }
 
-var publishLine = regexp.MustCompile(`(?m)^(?:publish|"publish"|'publish')[ \t]*:`)
+// unicodeBreaks are line breaks to some YAML readers and not to others, so a
+// comment holding one can hide the line after it.
+const unicodeBreaks = "\u0085\u2028\u2029"
+
+func isBlank(r rune) bool { return unicode.IsSpace(r) || r == '\ufeff' || r == '\u200b' }
 
 // parseBlock decodes the lines between the two "---".
 func parseBlock(block string) (map[string]any, error) {
 	invalid := errors.New("frontmatter is not valid YAML")
 	for _, r := range block {
-		if r != '\n' && r != '\t' && r != '\u0085' && !printable(r) {
+		if strings.ContainsRune(unicodeBreaks, r) {
+			return nil, errors.New("frontmatter holds a Unicode line break")
+		}
+		if r != '\n' && r != '\t' && !printable(r) {
 			return nil, errors.New("frontmatter holds a control character")
 		}
 	}
@@ -101,41 +109,10 @@ func parseBlock(block string) (map[string]any, error) {
 	if m == nil {
 		m = map[string]any{}
 	}
-	if !publishKept(block, m) {
-		return nil, errors.New(`frontmatter "publish" is not read as written`)
+	if err := checkPublish(block, m); err != nil {
+		return nil, err
 	}
 	return m, nil
-}
-
-// publishKept guards the publish flag against goccy accepting text that is not
-// YAML, such as "{a\n:}" without commas, and reading the flag as part of it. The
-// flag must be a single value and, when a line of the block starts with
-// "publish:", it must be what that line and its indented lines say on their own.
-func publishKept(block string, m map[string]any) bool {
-	flag, found := m["publish"]
-	switch flag.(type) {
-	case map[string]any, []any:
-		return false
-	}
-	lines := publishLine.FindAllStringIndex(block, -1)
-	if len(lines) == 0 {
-		return true
-	}
-	first, rest, _ := strings.Cut(block[lines[0][0]:], "\n")
-	own := first + "\n"
-	for rest != "" {
-		var line string
-		line, rest, _ = strings.Cut(rest, "\n")
-		if line != "" && line[0] != ' ' && line[0] != '\t' {
-			break
-		}
-		own += line + "\n"
-	}
-	var alone map[string]any
-	if len(lines) > 1 || !found || yaml.Unmarshal([]byte(own), &alone) != nil {
-		return false
-	}
-	return alone["publish"] == flag
 }
 
 // printable reports whether YAML allows r as it is on a line.

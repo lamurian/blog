@@ -1,6 +1,7 @@
 package text
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -157,7 +158,7 @@ func TestRenderFrontmatterRoundTrip(t *testing.T) {
 }
 
 func TestRenderFrontmatterSeveralFields(t *testing.T) {
-	for _, s := range []string{"a\ttab", "\t", "a\t", "a\nb", `back\t "q"`, "x: y # z"} {
+	for _, s := range []string{"a\ttab", "\t", "a\t", "a\nb", `back\t "q"`, "x: y # z", `":`, `a\": b`, `\`} {
 		out := RenderFrontmatter([]Field{
 			{"title", s},
 			{"date", Raw("2026-01-01")},
@@ -248,6 +249,176 @@ func TestEscapeShortcodes(t *testing.T) {
 	} {
 		if got := EscapeShortcodes(in); got != want {
 			t.Errorf("EscapeShortcodes(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// publishVariants makes a file of a frontmatter block, also with CRLF and a BOM,
+// neither of which may change the outcome.
+func publishVariants(block string) map[string]string {
+	doc := "---\n" + block + "\n---\nbody\n"
+	crlf := strings.ReplaceAll(doc, "\n", "\r\n")
+	return map[string]string{"LF": doc, "CRLF": crlf, "BOM": "\ufeff" + doc, "BOM and CRLF": "\ufeff" + crlf}
+}
+
+func TestPublishRefused(t *testing.T) {
+	blocks := []string{
+		// Indented lines folded into the value.
+		"tags:\npublish: false\n  - a\n  - b",
+		"tags:\n  - x\npublish: false\n  - a\n  - b",
+		"publish: false\n  some text",
+		"publish: false\n\tsome text",
+		"title: x\npublish: false\n\n  some text",
+		"publish: false\n# c\n  some text",
+		"publish: \"false\"\n  some text",
+		"publish: false\n  some text\ntitle: x",
+		"\"publish\": false\n  - a",
+		"Publish : false\n  - a",
+		"{title: x, publish: false\n  some text}",
+		// A dropped key in an indented block.
+		"  a: 1\n  - \n  publish: false",
+		"  tags:\n  - \n  publish: false\n  title: x",
+		"  - \n  publish: false",
+		"  a:\n  - \n  publish: false # draft",
+		"  a:\n  - \n  \"publish\": false",
+		"  a:\n  - \n  'Publish' : false",
+		"  a:\n  - \n  publish:\tfalse",
+		// The same, with keys that are spelled otherwise.
+		"  a:\n  - \n  &k publish: false", "  a:\n  - \n  ? publish\n  : false",
+		"  a:\n  - \n  {publish: false}", "a:\n- # c\n\"pub\\x6cish\": false",
+		"a:\n-\n&k \"publish\": false",
+		"d: |\n\n&k publish: false", "d: >-\n\n!!str \"publish\": false",
+		"a: x,\nd: >-\n\n&k publish: false", "d: |\n\n{publish: false}",
+		"d: |\n \n{ 'Publish' : false }",
+		"{\n?\n\"pub\\x6cish\": false\n}", "tags:\n    &a\n  # c\n? publish\n: false",
+		"d: >-\n\n\"pub\\x6cish\": false", "a:\n &a\n\"pub\\x6cish\": false",
+		// Unicode line breaks.
+		"# c\u2028publish: false",
+		"# c\u2029publish: false",
+		"# c\u0085publish: false",
+		"title: x # c\u2028publish: false\ntags: []",
+		"title: \"a\u2028b\"",
+		// No clear answer.
+		"publish: draft", "publish:", "publish: ~", "publish: null", "publish: \"\"",
+		"publish: 0", "publish: 1.5", "publish: []", "publish: [false]", "publish: {a: false}",
+		"publish: 2026-01-02", "publish: false false", "publish: |\n  false\n  x",
+		"Publish: nope", "\"PUBLISH \": later", "{publish: maybe}", "\u00a0publish: later",
+		// Two keys for one flag.
+		"publish: true\nPublish: false", "publish: false\n\"publish \": false",
+		"{publish: true, PUBLISH: false}", "publish: false\n\u00a0publish: true",
+		"!x y\npublish: false\npublish: true",
+		// A line that is not read as a field.
+		"a: \"x\npublish: false\"", "a: 'x\npublish: false\ny'", "a: [x,\npublish: false]",
+		// Folded into the value of a nested field.
+		"tags:\n publish: false\n  - a\n  - b", "  tags:\n   \"publish\": false\n    - a",
+		"tags:\n publish: false\n  some text", "x:\n  publish: false\n   ?",
+		"params: {\n  publish: false\n  x}",
+		// Looks like text in a string, but the parser reads it otherwise.
+		"  !x y\n  \"\n     PUBLISH : no",
+		"    {\nparams:\nd: |\n    publish: false}",
+		"a: {\na: 1\n  d: |\n     publish: false}", "{\na: 1\n   a: '\n     publish: false}",
+		"a: {\na: 1\n  k: \"a\\\n \tpublish : false,\n}",
+		"a: 1\n  publish: false", "- a\n publish: false", "tags:\n- a\n  publish: false",
+	}
+	for _, b := range blocks {
+		for name, doc := range publishVariants(b) {
+			front, _, err := SplitFrontmatter([]byte(doc))
+			if err == nil {
+				t.Errorf("%s %q: got %#v, want an error", name, b, front)
+			}
+		}
+	}
+	if _, _, err := SplitFrontmatter([]byte("---\u2028publish: false\u2028---\n")); err == nil {
+		t.Error("a Unicode line break on the first line is accepted")
+	}
+}
+
+func TestPublishRead(t *testing.T) {
+	no := []string{
+		"publish: false", "publish: False", "publish: FALSE", "publish: \"false\"", "publish: ' No '",
+		"publish: no", "publish: off", "publish: OFF", "publish:\tfalse", "publish : false",
+		"publish: false # draft", "publish: \"off\" # draft", "publish: !!bool false",
+		"Publish: false", "PUBLISH: no", "\"publish\": false", "'publish': false", "\" publish \": false",
+		"\u00a0publish: false", "publish:\n  false", "publish: >-\n  false", "publish: |\n  no",
+		"{publish: false}", "{title: x, publish: false, tags: [a]}", "{\n  title: x,\n  publish: false\n}",
+		"{\npublish: false,\ntitle: x}", "  publish: false", "? publish\n: false",
+		"publish: false\ntitle: x\ntags:\n  - a", "title: x\npublish: false\ntags:\n- a",
+		"title: x\ntags:\n  - a\npublish: false", "  title: x\n  publish: false\n  tags:\n  - a",
+		"publish: false\n\n# c\n\ntitle: x", "title: \"a\n  b\"\npublish: false",
+		"d: |\n  text\npublish: false", "publish: false\nparams:\n  publish: yes please",
+	}
+	yes := []string{"publish: true", "publish: yes", "publish: On", "publish: true # c"}
+	for want, blocks := range map[bool][]string{false: no, true: yes} {
+		for _, b := range blocks {
+			for name, doc := range publishVariants(b) {
+				front, body, err := SplitFrontmatter([]byte(doc))
+				var got []any
+				for k, v := range front {
+					if isPublish(k) {
+						got = append(got, v)
+					}
+				}
+				if err != nil || body != "body\n" || len(got) != 1 {
+					t.Errorf("%s %q: got %#v, %v", name, b, front, err)
+					continue
+				}
+				s := strings.ToLower(strings.TrimSpace(fmt.Sprint(got[0])))
+				if says := s == "true" || s == "yes" || s == "on"; says != want {
+					t.Errorf("%s %q: flag %#v", name, b, got[0])
+				}
+			}
+		}
+	}
+}
+
+// Ordinary frontmatter that has no flag of its own.
+func TestPublishElsewhere(t *testing.T) {
+	for _, b := range []string{
+		"params:\n  publish: maybe",
+		"params: # c\n  title: x\n  publish: false",
+		"params: &p\n  publish: false",
+		"a:\n  b:\n    publish: 3\n  c: 1",
+		"authors:\n  - name: x\n    publish: draft",
+		"authors:\n- name: x\n  publish: draft",
+		"authors:\n  - publish: draft\n    name: x",
+		"authors:\n  -\n    publish: draft",
+		"params: {\n  publish: false}",
+		"description: how publish works\n# publish: false",
+		"description: \"set publish: false to hide\"",
+		"description: \"set\n  publish: false\n  to hide\"",
+		"description: 'it''s\n  publish: false'",
+		"description: |\n  publish: false\n\n  publish: true\ntitle: x",
+		"description: >- # c\n  publish: false",
+		"d:\n  - |\n    publish: false\n  - x",
+		"  d: |\n    publish: false",
+		"# publish: false\ntitle: x",
+		"title: x\n  # publish: false",
+		"publisher: x\npublished: false\npublish_date: 2026-01-02",
+		"publish-note: x",
+		"tags:\n  -\ntitle: x\nparams:\n  publish: x",
+		"tags:\n-\ntitle: x",
+		"params:\n  publish: false,",
+		"params: {publish: false, x: 1}\nb: 1",
+		"params: {\n  publish: false,\n  x: 1}",
+		"params:\n  publish:\n    to: web\n  x: 1",
+		"params:\n  publish:\n  - web",
+		"params:\n  publish: |\n    text",
+		"params:\n  publish: \"a b\" # c",
+		"d: \"first\n  publish: false\"",
+		"d: |\n  \"publish\": false",
+		"tags: [a,\n  b]\nd: |\n  publish: false",
+	} {
+		for name, doc := range publishVariants(b) {
+			front, _, err := SplitFrontmatter([]byte(doc))
+			if err != nil {
+				t.Errorf("%s %q: %v", name, b, err)
+				continue
+			}
+			for k := range front {
+				if isPublish(k) {
+					t.Errorf("%s %q: got %#v", name, b, front)
+				}
+			}
 		}
 	}
 }
