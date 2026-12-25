@@ -17,6 +17,12 @@ A prefix before the key [see also the appendix; @undated].
 
 Adjacent groups [@fixture2024][@undated].
 
+Symbols and marks [@symbols2024].
+
+A link keeps its text: [the source [@fixture2024]][source].
+
+[source]: https://example.org/source
+
 ## Shared file name
 
 A bare name is private: [[fixture-shared-name]] and [the namesake](fixture-shared-name.md).
