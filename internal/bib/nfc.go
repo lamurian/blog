@@ -1,8 +1,9 @@
 package bib
 
 // pairs lists, per combining mark, each Latin letter followed by its
-// precomposed form with that mark. The standard library has no NFC, so this
-// covers the marks that LaTeX accents produce.
+// precomposed form with that mark. The standard library has no NFC, so this is
+// only partial: it covers Latin letters with the marks that LaTeX accents
+// produce. Other decomposed characters in a file stay decomposed.
 var pairs = map[rune]string{
 	0x0300: "AÀEÈIÌOÒUÙaàeèiìoòuùÜǛüǜNǸnǹĒḔēḕŌṐōṑWẀwẁÂẦâầĂẰăằÊỀêềÔỒôồƠỜơờƯỪưừYỲyỳ",
 	0x0301: "AÁEÉIÍOÓUÚYÝaáeéiíoóuúyýCĆcćLĹlĺNŃnńRŔrŕSŚsśZŹzźÜǗüǘGǴgǵÅǺåǻÆǼæǽØǾøǿÇḈçḉĒḖēḗÏḮïḯKḰkḱMḾmḿÕṌõṍŌṒōṓPṔpṕŨṸũṹWẂwẃÂẤâấĂẮăắÊẾêếÔỐôốƠỚơớƯỨưứ",

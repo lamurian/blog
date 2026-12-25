@@ -14,7 +14,11 @@ type Reference struct {
 // email matches an address, but not @scope/pkg or pkg@1.2.3.
 var email = regexp.MustCompile(`[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)*\.\p{L}{2,}`)
 
-var webURL = regexp.MustCompile(`(?i)^https?://`)
+var (
+	webURL    = regexp.MustCompile(`(?i)^https?://`)
+	bareDOI   = regexp.MustCompile(`^10\.[0-9]+/`)
+	doiPrefix = regexp.MustCompile(`(?i)^(https?://(dx\.)?doi\.org/|doi:\s*)`)
+)
 
 func redact(s string) string { return email.ReplaceAllString(s, "[email removed]") }
 
@@ -41,12 +45,15 @@ func reference(key string, fields map[string]string) Reference {
 		return strings.TrimSpace(urlEscapes.Replace(unentity(fields[name])))
 	}
 	url := plain("url")
-	// A title or bare DOI typed as url would become a broken relative link.
-	if !webURL.MatchString(url) {
-		url = ""
+	doi := doiPrefix.ReplaceAllString(plain("doi"), "")
+	if doi == "" && bareDOI.MatchString(url) {
+		doi = url
 	}
-	if doi := plain("doi"); doi != "" {
+	switch {
+	case doi != "":
 		url = "https://doi.org/" + doi
+	case !webURL.MatchString(url): // a title, say, would be a broken relative link
+		url = ""
 	}
 	text := strings.Join(strings.Fields(strings.Join(parts, " ")), " ")
 	return Reference{Key: key, Text: redact(text), URL: redact(url)}

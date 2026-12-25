@@ -17,8 +17,15 @@ var accents = map[string]rune{
 var symbols = map[string]string{
 	"ss": "ß", "o": "ø", "O": "Ø", "aa": "å", "AA": "Å", "l": "ł", "L": "Ł",
 	"ae": "æ", "AE": "Æ", "oe": "œ", "OE": "Œ", "i": "ı", "j": "ȷ",
-	"textquoteright": "’", "textendash": "–",
+	"dj": "đ", "DJ": "Đ", "dh": "ð", "DH": "Ð", "th": "þ", "TH": "Þ", "ng": "ŋ",
+	"textquoteleft": "‘", "textquoteright": "’",
+	"textquotedblleft": "“", "textquotedblright": "”",
+	"textendash": "–", "textemdash": "—",
+	"textregistered": "®", "texttrademark": "™", "textasciigrave": "`",
 }
+
+var superscripts = strings.NewReplacer("0", "⁰", "1", "¹", "2", "²", "3", "³", "4", "⁴",
+	"5", "⁵", "6", "⁶", "7", "⁷", "8", "⁸", "9", "⁹", "+", "⁺", "-", "⁻")
 
 // entity matches a complete HTML character reference.
 var entity = regexp.MustCompile(`&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);`)
@@ -36,7 +43,8 @@ func unentity(s string) string {
 
 var urlEscapes = strings.NewReplacer(`\&`, "&", `\%`, "%", `\_`, "_", `\$`, "$", `\#`, "#")
 
-// decode turns the LaTeX of a text field into plain NFC text.
+// decode turns the LaTeX of a text field into plain text, in NFC as far as
+// compose reaches.
 func decode(s string) string {
 	return strings.Join(strings.Fields(compose(delatex(unentity(s)))), " ")
 }
@@ -57,6 +65,12 @@ func delatex(s string) string {
 			i += 3
 		case strings.HasPrefix(s[i:], "--"):
 			b.WriteString("–")
+			i += 2
+		case strings.HasPrefix(s[i:], "``"):
+			b.WriteString("“")
+			i += 2
+		case strings.HasPrefix(s[i:], "''"):
+			b.WriteString("”")
 			i += 2
 		default:
 			b.WriteByte(s[i])
@@ -106,30 +120,39 @@ func command(b *strings.Builder, s string, i int) int {
 			}
 		}
 	}
+	if name == "textsuperscript" {
+		arg, k := argument(s, j)
+		b.WriteString(superscripts.Replace(arg))
+		return k
+	}
 	b.WriteString(symbols[name])
 	return j
 }
 
-// accent puts mark on the letter in the argument at s[i], which is a braced
-// group, a command or a single character.
-func accent(b *strings.Builder, s string, i int, mark rune) int {
+// argument decodes the command argument at s[i], which is a braced group, a
+// command or a single character, and returns the position after it.
+func argument(s string, i int) (string, int) {
 	i = skipSpace(s, i)
 	if i >= len(s) || s[i] == '}' {
-		return i
+		return "", i
 	}
-	var arg string
 	switch s[i] {
 	case '{':
 		end := closing(s, i)
-		arg, i = delatex(s[i+1:end]), min(end+1, len(s))
+		return delatex(s[i+1 : end]), min(end+1, len(s))
 	case '\\':
 		var a strings.Builder
 		i = command(&a, s, i+1)
-		arg = a.String()
+		return a.String(), i
 	default:
 		_, n := utf8.DecodeRuneInString(s[i:])
-		arg, i = s[i:i+n], i+n
+		return s[i : i+n], i + n
 	}
+}
+
+// accent puts mark on the first letter of the argument at s[i].
+func accent(b *strings.Builder, s string, i int, mark rune) int {
+	arg, i := argument(s, i)
 	arg = strings.TrimSpace(arg)
 	if arg == "" {
 		return i

@@ -157,10 +157,15 @@ func TestParseErrors(t *testing.T) {
 
 func TestFormat(t *testing.T) {
 	for in, want := range map[string]string{
-		`\'a \'{a} {\'a} \c{s} \c s \'{\i} \'\i{} {\' i} {\= a} \r a`: "á á á ş ş í í í ā å",
-		`\cs \vz \cite{x} \emph {y} \ck`:                              "şžx y ķ",
-		`\'q Kalu\dj{}er a\\b \{c\} d---e`:                            "q\u0301 Kaluer ab c d—e",
-		"Mu\u0308ller &amp; &lt;x&gt; &#39; R&D &sect=2 &ampx;":       "Müller & <x> ' R&D &sect=2 &ampx;",
+		`\'a \'{a} {\'a} \c{s} \c s \'{\i} \'\i{} {\' i} {\= a} \r a`:                              "á á á ş ş í í í ā å",
+		`\cs \vz \cite{x} \emph {y} \ck`:                                                           "şžx y ķ",
+		`\'q Kalu\foo{}er a\\b \{c\} d---e`:                                                        "q\u0301 Kaluer ab c d—e",
+		`\dj \DJ \dh{}\DH{} \th{}\TH{} \ng`:                                                        "đĐðÐ þÞ ŋ",
+		`\textquoteleft{}a\textquotedblleft{}b\textquotedblright{}`:                                "‘a“b”",
+		`c\textemdash{}d\textregistered{} e\texttrademark`:                                         "c—d® e™",
+		"``Big'' MARFU\\textasciigrave{}AH it's":                                                   "“Big” MARFU`AH it's",
+		`2009\textsuperscript{1} x\textsuperscript{+-23} 1\textsuperscript{st} \textsuperscript 4`: "2009¹ x⁺⁻²³ 1st ⁴",
+		"Mu\u0308ller &amp; &lt;x&gt; &#39; R&D &sect=2 &ampx;":                                    "Müller & <x> ' R&D &sect=2 &ampx;",
 	} {
 		if got := decode(in); got != want {
 			t.Errorf("decode(%q) = %q, want %q", in, got, want)
@@ -180,9 +185,19 @@ func TestFormat(t *testing.T) {
 	if want := "Mail [email removed] about @scope/pkg and pkg@1.2.3! (n.d.)."; got.Text != want {
 		t.Errorf("Text = %q, want %q", got.Text, want)
 	}
-	for _, url := range []string{"10.1000/x", "The Book: A Subtitle"} {
-		if got := reference("k", map[string]string{"url": url}); got.URL != "" {
-			t.Errorf("URL = %q, want none for url %q", got.URL, url)
+	const doi = "https://doi.org/10.1000/x"
+	for _, c := range []struct{ doi, url, want string }{
+		{"", "10.1000/x", doi},
+		{"", "The Book: A Subtitle", ""},
+		{"", "10.5 ways", ""},
+		{"10.1000/x", "10.2000/y", doi},
+		{"https://doi.org/10.1000/x", "", doi},
+		{"http://dx.doi.org/10.1000/x", "", doi},
+		{"doi:10.1000/x", "", doi},
+		{"DOI: 10.1000/x", "", doi},
+	} {
+		if got := reference("k", map[string]string{"doi": c.doi, "url": c.url}); got.URL != c.want {
+			t.Errorf("doi %q, url %q: URL = %q, want %q", c.doi, c.url, got.URL, c.want)
 		}
 	}
 }
