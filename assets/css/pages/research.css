@@ -23,3 +23,6 @@
   .stages { padding-top: 0; }
   .outputs dd a { margin: 0 0 -0.6rem; }
 }
+
+/* The shared card and tag links are flex boxes, which a long word would stretch. */
+#lines .card__title a, #related .tags a { overflow-wrap: anywhere; }
