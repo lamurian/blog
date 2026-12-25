@@ -1,0 +1,9 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- with .Content }}
+    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
+  {{- end }}
+  {{- with partial "tags.html" . }}
+    {{- partial "section.html" (dict "label" "RELATED" "id" "related" "content" (safeHTML .)) }}
+  {{- end }}
+{{ end }}

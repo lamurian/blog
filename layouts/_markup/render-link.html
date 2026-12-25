@@ -1,0 +1,30 @@
+{{- /* Links: internal destinations go through Hugo's URL functions. */ -}}
+{{- /* A destination that does not parse as a URL is written out unchanged. */ -}}
+{{- $href := .Destination }}
+{{- $external := false }}
+{{- $scheme := "" }}
+{{- with try (urls.Parse .Destination) }}
+  {{- if not .Err }}
+    {{- $u := .Value }}
+    {{- $scheme = $u.Scheme }}
+    {{- $external = or $u.IsAbs (strings.HasPrefix $.Destination "//") }}
+    {{- if not (or $external (strings.HasPrefix $.Destination "#")) }}
+      {{- $target := false }}
+      {{- with $u.Path }}
+        {{- $target = $.PageInner.Resources.Get . }}
+        {{- if not $target }}{{ $target = $.PageInner.GetPage (strings.TrimSuffix "/" . | default "/") }}{{ end }}
+      {{- end }}
+      {{- if $target }}
+        {{- $href = $target.RelPermalink }}
+        {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end }}
+        {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end }}
+      {{- else if strings.HasPrefix $.Destination "/" }}
+        {{- $href = relURL (strings.TrimPrefix "/" $.Destination) }}
+      {{- end }}
+    {{- end }}
+    {{- /* Without this, html/template replaces schemes such as tel: with #ZgotmplZ. */ -}}
+    {{- if in (slice "http" "https" "mailto" "tel") $scheme }}{{ $href = safeURL $href }}{{ end }}
+  {{- end }}
+{{- end -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if and $external (not (in (slice "mailto" "tel") $scheme)) }} rel="noopener"{{ end }}>{{ .Text }}</a>
+{{- /* */ -}}

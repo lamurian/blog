@@ -1,0 +1,28 @@
+{{- /* Images: page bundle resources, global assets or static paths under the base path. */ -}}
+{{- /* A destination that does not parse as a URL is written out unchanged. */ -}}
+{{- $src := .Destination }}
+{{- $width := 0 }}
+{{- $height := 0 }}
+{{- with try (urls.Parse .Destination) }}
+  {{- if not .Err }}
+    {{- $u := .Value }}
+    {{- if not (or $u.IsAbs (strings.HasPrefix $.Destination "//")) }}
+      {{- $image := false }}
+      {{- with $u.Path }}
+        {{- $image = $.PageInner.Resources.Get . }}
+        {{- if not $image }}{{ $image = resources.Get . }}{{ end }}
+      {{- end }}
+      {{- if $image }}
+        {{- $src = $image.RelPermalink }}
+        {{- if in (slice "png" "jpeg" "gif" "webp") $image.MediaType.SubType }}
+          {{- $width = $image.Width }}
+          {{- $height = $image.Height }}
+        {{- end }}
+      {{- else if strings.HasPrefix $.Destination "/" }}
+        {{- $src = relURL (strings.TrimPrefix "/" $.Destination) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $width }} width="{{ $width }}" height="{{ $height }}"{{ end }} loading="lazy">
+{{- /* */ -}}

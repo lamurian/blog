@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  {{- partial "head.html" . }}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {{- partial "header.html" . }}
+  <div class="container">
+    {{- if not .IsHome }}{{ partial "breadcrumb.html" . }}{{ end }}
+    <main id="main" tabindex="-1">
+      {{- block "main" . }}{{ end }}
+    </main>
+  </div>
+  {{- partial "footer.html" . }}
+  {{- block "scripts" . }}{{ end }}
+</body>
+</html>

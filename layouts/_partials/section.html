@@ -1,0 +1,7 @@
+{{- /* section.html: dict "label" "ABSTRACT" "id" "abstract" "content" <safe HTML> ["level" 2]; level 0 makes the label a <p>, not a heading. */ -}}
+{{- $tag := "h2" }}
+{{- if isset . "level" }}{{ $tag = cond (eq .level 0) "p" (printf "h%d" .level) }}{{ end }}
+<section class="man"{{ with .id }} id="{{ . }}"{{ end }}>
+  {{ printf `<%s class="man__label">%s</%s>` $tag (htmlEscape .label) $tag | safeHTML }}
+  <div class="man__body">{{ .content }}</div>
+</section>

@@ -1,0 +1,6 @@
+{{- /* card.html: dict "title" "url" "kicker" "text"; url is optional and already resolved. */ -}}
+<article class="card">
+  {{- with .kicker }}<p class="card__kicker">{{ . }}</p>{{ end }}
+  <h3 class="card__title">{{ if .url }}<a href="{{ .url }}">{{ .title }}</a>{{ else }}{{ .title }}{{ end }}</h3>
+  {{- with .text }}<p class="card__text">{{ . }}</p>{{ end }}
+</article>

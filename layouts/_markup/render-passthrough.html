@@ -1,0 +1,9 @@
+{{- /* Math is rendered at build time; invalid math fails the build. */ -}}
+{{- $options := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
+{{- with try (transform.ToMath .Inner $options) -}}
+  {{- with .Err -}}
+    {{- errorf "invalid math in page %q (%s): %s" $.Page.Path $.Position . -}}
+  {{- else -}}
+    {{- .Value -}}
+  {{- end -}}
+{{- end -}}

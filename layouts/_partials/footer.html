@@ -1,0 +1,13 @@
+{{- /* footer.html: takes the page; renders the licence and social links. */ -}}
+<footer class="site-footer">
+  <div class="container">
+    <p>{{ site.Title }}{{ with site.Copyright }} · {{ . }}{{ end }}</p>
+    {{- with site.Params.social }}
+    <ul>
+      {{- range . }}
+      <li><a href="{{ .url }}" rel="noopener me">{{ .name }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </div>
+</footer>

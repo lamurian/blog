@@ -1,0 +1,30 @@
+{{- /* head.html: takes the page; renders metadata and stylesheets. */ -}}
+{{- /* TeX is left out of the meta description rather than printed. */ -}}
+{{- $description := .Description | replaceRE `(?s)\\\(.*?\\\)|\\\[.*?\\\]|\$\$.*?\$\$` "" | replaceRE `\s+` " " | strings.TrimSpace }}
+{{- if not (or $description .Params.math) }}{{ $description = .Summary | plainify | htmlUnescape | strings.TrimSpace | truncate 160 }}{{ end }}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ $description | default site.Title }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{- /* The CSS refers to the fonts by relative path, so publish them beside it. */ -}}
+{{- range resources.Match "fonts/*" }}{{ .Publish }}{{ end }}
+{{- $css := slice }}
+{{- range slice "fonts" "tokens" "base" "chroma" }}
+  {{- $css = $css | append (resources.Get (printf "css/%s.css" .)) }}
+{{- end }}
+{{- range sort (resources.Match "css/pages/*.css") "Name" }}
+  {{- $css = $css | append . }}
+{{- end }}
+{{- with $css | resources.Concat "css/site.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+{{- $math := .Params.math }}
+{{- if and (not .IsPage) (where .Pages "Params.math" true) }}{{ $math = true }}{{ end }}
+{{- if $math }}
+  {{- range resources.Match "katex/fonts/*" }}{{ .Publish }}{{ end }}
+  {{- (resources.Get "katex/LICENSE").Publish }}
+  {{- with resources.Get "katex/katex.min.css" | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+{{- end }}
