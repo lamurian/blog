@@ -80,5 +80,4 @@
   });
 
   box.hidden = false;
-  show(); // The browser may restore a value on back navigation.
 })();

@@ -16,14 +16,27 @@
   {{- partial "section.html" (dict "label" "NAME" "level" 0 "content" (safeHTML $name)) }}
 
   {{- with .Content }}
-    {{- /* Some notes open with an h1 that repeats the title: drop it. Compare letters and digits
-         only, so that typographic quotes and dashes do not matter. Other h1s become h2. */ -}}
+    {{- /* Some notes open with an h1 that repeats the title. Drop it only when it holds nothing but
+         text and the inline tags listed below (so a link, image, math or other element keeps it),
+         and its text equals the title apart from case, whitespace, curly or straight quotes, "…" or
+         "...", and dash characters. Dashes are compared twice, never removed: with the typographer's
+         "--" and "---" spelled out, or with each dash read as "-". Every other h1 becomes an h2. */ -}}
     {{- $body := print . }}
-    {{- with findRE `(?s)^\s*<h1[^>]*>.*?</h1>` $body 1 }}
+    {{- with findRE `(?s)^\s*<h1(?:\s[^>]*)?>.*?</h1>` $body 1 }}
       {{- $heading := index . 0 }}
-      {{- $a := $heading | plainify | htmlUnescape | lower | replaceRE `[^\p{L}\p{N}]+` "" }}
-      {{- $b := $.Title | lower | replaceRE `[^\p{L}\p{N}]+` "" }}
-      {{- if eq $a $b }}{{ $body = strings.TrimPrefix $heading $body }}{{ end }}
+      {{- $inner := $heading | replaceRE `(?s)^\s*<h1(?:\s[^>]*)?>(.*)</h1>$` `${1}` | replaceRE `</?(?:em|strong|code|b|i)>` "" }}
+      {{- if not (findRE `<` $inner 1) }}
+        {{- $forms := slice }}
+        {{- range slice (htmlUnescape $inner) $.Title }}
+          {{- $text := . | lower | replaceRE `…` "..." | replaceRE `[‘’]` "'" | replaceRE `[“”]` `"` | replaceRE `[\s\p{Z}]+` " " | strings.TrimSpace }}
+          {{- $forms = $forms | append (dict "spelled" ($text | replaceRE `—` "---" | replaceRE `–` "--") "single" ($text | replaceRE `\p{Pd}` "-")) }}
+        {{- end }}
+        {{- $h := index $forms 0 }}
+        {{- $t := index $forms 1 }}
+        {{- if and $h.spelled (or (eq $h.spelled $t.spelled) (eq $h.single $t.single)) }}
+          {{- $body = strings.TrimPrefix $heading $body }}
+        {{- end }}
+      {{- end }}
     {{- end }}
     {{- $body = $body | replaceRE `<h1([\s>])` `<h2${1}` | replaceRE `</h1>` `</h2>` }}
     {{- if strings.TrimSpace $body }}
