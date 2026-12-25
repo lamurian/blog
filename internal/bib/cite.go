@@ -14,7 +14,7 @@ var group = regexp.MustCompile(`\[[^\[\]\n]*\]`)
 // the new body, the cited references in order of first use and the unknown
 // keys, once each.
 func (l *Library) Cite(body string) (out string, refs []Reference, unknown []string) {
-	mask := maskCode(body)
+	mask, blocks := maskCode(body)
 	numbers := map[string]int{}
 
 	// cite renders one item, or reports that it is not a known citation.
@@ -48,7 +48,13 @@ func (l *Library) Cite(body string) (out string, refs []Reference, unknown []str
 	done := 0
 	for _, m := range group.FindAllIndex(mask, -1) {
 		from, to := m[0], m[1]
-		if bytes.IndexByte(mask[from:to], '@') < 0 || isLink(mask, from, to) {
+		if bytes.IndexByte(mask[from:to], '@') < 0 {
+			continue
+		}
+		// The first block that ends after the group holds it.
+		i, _ := slices.BinarySearchFunc(blocks, to, func(b [2]int, to int) int { return b[1] - to })
+		start, end := blocks[i][0], blocks[i][1]
+		if isLink(mask[start:end], from-start, to-start) {
 			continue
 		}
 		var items []string
@@ -77,11 +83,48 @@ func (l *Library) Cite(body string) (out string, refs []Reference, unknown []str
 	return b.String(), refs, unknown
 }
 
-// isLink reports whether the brackets at s[from:to] are escaped or belong to a
-// link or wikilink.
+// isLink reports whether the brackets at s[from:to], in the block s, are
+// escaped or belong to a link or wikilink.
 func isLink(s []byte, from, to int) bool {
 	before, after := s[:from], s[to:]
-	escapes := len(before) - len(bytes.TrimRight(before, `\`))
-	return escapes%2 == 1 || bytes.HasSuffix(before, []byte("[")) ||
-		bytes.HasPrefix(after, []byte("(")) || bytes.HasPrefix(after, []byte("]("))
+	if escaped(s, from) || bytes.HasSuffix(before, []byte("[")) || bytes.HasPrefix(after, []byte("(")) {
+		return true
+	}
+	// Otherwise it is in link text if a "[" before it is closed after it by a
+	// "]" that a destination or label follows. Brackets may nest, so every "["
+	// still open before the group is tried.
+	depth, open := 0, 0
+	for i := from - 1; i >= 0; i-- {
+		switch {
+		case escaped(s, i):
+		case s[i] == ']':
+			depth++
+		case s[i] == '[' && depth == 0:
+			open++
+		case s[i] == '[':
+			depth--
+		}
+	}
+	depth = 0
+	for i := to; i < len(s) && open > 0; i++ {
+		switch {
+		case escaped(s, i):
+		case s[i] == '[':
+			depth++
+		case s[i] == ']' && depth > 0:
+			depth--
+		case s[i] == ']':
+			next := s[i+1:]
+			if bytes.HasPrefix(next, []byte("(")) || bytes.HasPrefix(next, []byte("[")) {
+				return true
+			}
+			open--
+		}
+	}
+	return false
+}
+
+// escaped reports whether an odd number of backslashes precedes s[i].
+func escaped(s []byte, i int) bool {
+	return (i-len(bytes.TrimRight(s[:i], `\`)))%2 == 1
 }

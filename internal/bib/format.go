@@ -86,8 +86,8 @@ func splitOutside(s string, sep *regexp.Regexp) []string {
 }
 
 var (
-	// The second name of "a and and b" is empty and is skipped.
-	andSep   = regexp.MustCompile(`\s+and\s+`)
+	// A repeated "and", as in "a and and b", separates only once.
+	andSep   = regexp.MustCompile(`(?:\s+and)+\s+`)
 	commaSep = regexp.MustCompile(`,`)
 )
 

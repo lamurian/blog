@@ -87,29 +87,84 @@ func TestCite(t *testing.T) {
 	l := parse(t, "@misc{a, title={A}}\n@misc{b, title={B}}")
 	const a, b = "[1](#ref-a)", "[2](#ref-b)"
 	for in, want := range map[string]string{
-		"x [@a; @b].":                  "x [" + a + ", " + b + "].",
-		"[@a;]":                        "[" + a + "]",
-		"[@a p. 3] [@no] [a@b.org]":    "[@a p. 3] [@no] [a@b.org]",
-		"[@a](u) [[@a]] \\[@a] [@a\n]": "[@a](u) [[@a]] \\[@a] [@a\n]",
-		"[see [@a]](u)":                "[see [@a]](u)",
-		"`[@a]` ``x ` [@a]`` [@a]":     "`[@a]` ``x ` [@a]`` [" + a + "]",
-		"`multi\n[@a]` [@a]":           "`multi\n[@a]` [" + a + "]",
-		"\\` [@a] `":                   "\\` [" + a + "] `",
-		"a ` stray\n\n[@a] `":          "a ` stray\n\n[" + a + "] `",
-		"- a `\n- [@a] `":              "- a `\n- [" + a + "] `",
-		"# a `\n[@a] `":                "# a `\n[" + a + "] `",
-		"~~~\n```\n[@a]\n~~~\n[@a]":    "~~~\n```\n[@a]\n~~~\n[" + a + "]",
-		"````\n```\n[@a]\n````":        "````\n```\n[@a]\n````",
-		"- ```sh\n  [@a]\n  ```":       "- ```sh\n  [@a]\n  ```",
-		"> ```\n> [@a]\n\n[@a]":        "> ```\n> [@a]\n\n[" + a + "]",
-		"```\n[@a]":                    "```\n[@a]",
-		"    [@a]":                     "    [" + a + "]",
-		"[@a, see `x[0];`]":            "[" + a + ", see `x[0];`]",
+		"x [@a; @b].":                     "x [" + a + ", " + b + "].",
+		"[@a;]":                           "[" + a + "]",
+		"[@a p. 3] [@no] [a@example.org]": "[@a p. 3] [@no] [a@example.org]",
+		"[@a](u) [[@a]] \\[@a] [@a\n]":    "[@a](u) [[@a]] \\[@a] [@a\n]",
+		"[see [@a]](u)":                   "[see [@a]](u)",
+		"`[@a]` ``x ` [@a]`` [@a]":        "`[@a]` ``x ` [@a]`` [" + a + "]",
+		"`multi\n[@a]` [@a]":              "`multi\n[@a]` [" + a + "]",
+		"\\` [@a] `":                      "\\` [" + a + "] `",
+		"a ` stray\n\n[@a] `":             "a ` stray\n\n[" + a + "] `",
+		"- a `\n- [@a] `":                 "- a `\n- [" + a + "] `",
+		"# a `\n[@a] `":                   "# a `\n[" + a + "] `",
+		"~~~\n```\n[@a]\n~~~\n[@a]":       "~~~\n```\n[@a]\n~~~\n[" + a + "]",
+		"````\n```\n[@a]\n````":           "````\n```\n[@a]\n````",
+		"- ```sh\n  [@a]\n  ```":          "- ```sh\n  [@a]\n  ```",
+		"> ```\n> [@a]\n\n[@a]":           "> ```\n> [@a]\n\n[" + a + "]",
+		"```\n[@a]":                       "```\n[@a]",
+		"    [@a]":                        "    [" + a + "]",
+		"[@a, see `x[0];`]":               "[" + a + ", see `x[0];`]",
 	} {
 		if got, _, _ := l.Cite(in); got != want {
 			t.Errorf("Cite(%q) = %q, want %q", in, got, want)
 		}
 	}
+	const link = "(http://example.com)"
+	// Every "[@a]" here is code or in link text.
+	for _, in := range []string{
+		"[see [@a] here]" + link,
+		"![fig [@a] x](i.png)",
+		"[a [b [@a] ] here]" + link,
+		"[see [@a] here][ref]",
+		"[see [b] [@a] here]" + link,
+		"[see\n[@a]\nhere]" + link,
+		"> [see\n[@a] here]" + link,
+		"```\n    ```\n[@a]\n```",
+		"```\n\t```\n[@a]\n```",
+		"```\n- ```\n[@a]\n```",
+		"- > ```\n  > [@a]\n  > ```",
+		"> - ```\n>   [@a]\n>   ```",
+		"- x\n\n  ```\n  [@a]\n  ```",
+		"- x\nlazy\n  ```\n  [@a]\n  ```",
+		"- ```\n  x\n```\n[@a]",
+		"10. ```\n    [@a]\n    ```",
+		"    `\n`\n  [@a]` b",
+	} {
+		if got, _, _ := l.Cite(in); got != in {
+			t.Errorf("Cite(%q) = %q, want it unchanged", in, got)
+		}
+	}
+	// Every "[@a]" here is prose.
+	for _, in := range []string{
+		"[text]" + link + " [@a]",
+		"[@a] and [text]" + link,
+		"a [ b [@a] c",
+		"[a [b [@a] ] here]",
+		"a ] b [ [@a] ] [t]" + link,
+		"a ] b [@a] c](u)",
+		"a [ b [@a] c\n\nd](u)",
+		"- a [ [@a]\n- b](u)",
+		"# a [ [@a]\nb](u)",
+		"\\[ [@a] ](u)",
+		"```\n```\n[@a]",
+		"```\n   ```\n[@a]",
+		"- ```\n     ```\n[@a]",
+		"- ```\n  x\n[@a]",
+		"> - ```\n[@a]",
+		"    ```\n\n[@a]",
+		"* * *\n    ```\n\n[@a]",
+		"    `\n[@a]` b",
+		"    ```\ntext [@a]\n    ```",
+		"-\n\n   ```\n```\n[@a]",
+		"a `\n-\n[@a] `",
+	} {
+		want := strings.Replace(in, "[@a]", "["+a+"]", 1)
+		if got, _, _ := l.Cite(in); got != want {
+			t.Errorf("Cite(%q) = %q, want %q", in, got, want)
+		}
+	}
+
 	_, _, unknown := l.Cite("[@no] [@a; @no; @other x]")
 	if want := []string{"no", "other"}; !slices.Equal(unknown, want) {
 		t.Errorf("unknown = %q, want %q", unknown, want)
@@ -174,6 +229,8 @@ func TestFormat(t *testing.T) {
 	for in, want := range map[string]string{
 		"Charney, Dennis S, and Mayes, L.":  "Charney DS, Mayes L",
 		"Family, Jr, Given and Mei-Lin, ~Q": "Family G, Mei-Lin Q",
+		"A, B and and C, D":                 "A B, C D",
+		"A, B and and and C, D":             "A B, C D",
 		"{Sons, and Co}":                    "Sons, and Co",
 		"others":                            "",
 	} {
@@ -181,7 +238,7 @@ func TestFormat(t *testing.T) {
 			t.Errorf("formatAuthors(%q) = %q, want %q", in, got, want)
 		}
 	}
-	got := reference("k", map[string]string{"title": "Mail a.b@example.co.uk about @scope/pkg and pkg@1.2.3!"})
+	got := reference("k", map[string]string{"title": "Mail a.b@mail.example.com about @scope/pkg and pkg@1.2.3!"})
 	if want := "Mail [email removed] about @scope/pkg and pkg@1.2.3! (n.d.)."; got.Text != want {
 		t.Errorf("Text = %q, want %q", got.Text, want)
 	}
