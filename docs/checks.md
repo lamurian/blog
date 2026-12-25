@@ -104,7 +104,7 @@ repository, runs the notes source on that copy.
 
 ## Open findings
 
-- A build without a sync exits 0, but has no `cv.txt` and 88 broken links. The
+- A build without a sync exits 0, but has no `cv.txt` and 90 broken links. The
   workflow syncs first and runs the site check.
 - Deck sources are published: 19 `index.Rmarkdown` and 2 `.R` files.
 - An inline formula of several chunks with one chunk wider than the screen can

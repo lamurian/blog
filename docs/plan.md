@@ -457,7 +457,8 @@ Where the spec is silent, the simplest option was chosen.
     (`layouts/404.html`); the workflow runs `go vet`, `go test` and the site
     check, so a fault blocks the deployment; a CV date whose two ends are the
     same is shown once; and the home page's `curl` command has `-L`, because the
-    plain address redirects.
+    plain address redirects. The `curl -L` differs from spec section 6 at the
+    user's request.
 
 ## Risks
 

@@ -152,7 +152,7 @@ Sections, in order:
 - **DESCRIPTION**: headline "Health data lives in silos. I build the
   infrastructure that standardises it at the source." One supporting paragraph.
   Buttons: "read the story" (anchor to HISTORY), "see the work" (`/work/`).
-  Then `curl -L <site host>/cv.txt` (host taken from `baseURL`) and a status line: `Groningen, NL · open to
+  Then `curl <site host>/cv.txt` (host taken from `baseURL`) and a status line: `Groningen, NL · open to
   digital health roles and research collaborations`.
 - **HISTORY**: the three story beats from section 1, each with a short heading.
 - **EXAMPLES**: three cards: Konsulin case study, one research line, notes.
