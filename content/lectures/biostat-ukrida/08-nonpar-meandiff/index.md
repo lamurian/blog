@@ -1,51 +1,35 @@
 ---
-author: lam
 title: "Non-parametric: Differences in Two Groups"
-weight: 8
-description: >
-
+description: >-
   A parametric test requires us to assume or hypothesize parameters in a
   population. Often, a small sample size or a highly-skewed distribution does not
   resemble a normal distribution. In such a case, it becomes impertinent to
   assume normality in our data. Even though parametric tests are quite robust
   against non-normal data to a certain degree, it still requires a large number
-  of sample. With larger `\(n\)` and homogeneous intergroup variance, the parametric
-  test may have a sufficient power to correctly reject the `\(H_0\)`. However, if we
+  of sample. With larger \(n\) and homogeneous intergroup variance, the parametric
+  test may have a sufficient power to correctly reject the \(H_0\). However, if we
   cannot satisfy the required assumption, we need to drop our hypothesized claim
   of population parameters. In other words, we are employing a non-parametric
   test to measure observed differences.
-
-summary: >
-
-  A parametric test requires us to assume or hypothesize parameters in a
-  population. Often, a small sample size or a highly-skewed distribution does not
-  resemble a normal distribution. In such a case, it becomes impertinent to
-  assume normality in our data. Even though parametric tests are quite robust
-  against non-normal data to a certain degree, it still requires a large number
-  of sample. With larger `\(n\)` and homogeneous intergroup variance, the parametric
-  test may have a sufficient power to correctly reject the `\(H_0\)`. However, if we
-  cannot satisfy the required assumption, we need to drop our hypothesized claim
-  of population parameters. In other words, we are employing a non-parametric
-  test to measure observed differences.
-
 date: 2020-11-15
-categories: ["statistics", "ukrida"]
-tags: ["R", "hypothesis"]
-slug: 08-nonpar-meandiff
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 8
+tags: ["r", "hypothesis"]
+math: true
+slides: slide/
+aliases:
+  - /note/biostat-ukrida/08-nonpar-meandiff/
+  - /note/biostat-ukrida/08-nonpar-meandiff/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/biostat-ukrida/08-nonpar-meandiff/slide)
 
 A parametric test requires us to assume or hypothesize parameters in a
 population. Often, a small sample size or a highly-skewed distribution does not
 resemble a normal distribution. In such a case, it becomes impertinent to
 assume normality in our data. Even though parametric tests are quite robust
 against non-normal data to a certain degree, it still requires a large number
-of sample. With larger `\(n\)` and homogeneous intergroup variance, the parametric
-test may have a sufficient power to correctly reject the `\(H_0\)`. However, if we
+of sample. With larger \(n\) and homogeneous intergroup variance, the parametric
+test may have a sufficient power to correctly reject the \(H_0\). However, if we
 cannot satisfy the required assumption, we need to drop our hypothesized claim
 of population parameters. In other words, we are employing a non-parametric
 test to measure observed differences.
@@ -62,7 +46,7 @@ nor symmetricity, thus providing a legible approach for data unsuitable for
 parametric tests. However, having a more lenient assumption means to neglect
 some information in the data, resulting in a lower statistical power compared to
 the parametric test given its assumptions fulfilled. Following figures
-represent how the `\(\mu\)` not describing the central tendency in a skewed data
+represent how the \(\mu\) not describing the central tendency in a skewed data
 (bottom).
 
 <img src="figures/plt.data-1.png" width="100%" />
@@ -75,10 +59,10 @@ employing a non-parametric test might be a more appropriate step. The presence
 of extreme outliers or severe skewness may impair the parametric test, so using
 a non-parametric test is desirable. In conducting a non-parametric test, we
 hypothesize on the difference in our observation compared to its reference. To
-describe the difference, we shall use its median value `\(M\)`, therefore:
+describe the difference, we shall use its median value \(M\), therefore:
 
--   `\(H_0:\ M_1 = M_2\)`
--   `\(H_1:\ M_1 \neq M_2\)`
+-   \(H_0:\ M_1 = M_2\)
+-   \(H_1:\ M_1 \neq M_2\)
 
 # One-Sample Test
 
@@ -93,9 +77,9 @@ test is analogous to the one-sample T-Test
 A one-sample sign test does not assume normality nor symmetric distribution. It
 is useful in a skewed data, where the statistics follow a binomial
 distribution. In fact, it is an extension to the binomial test, which we have
-discussed in the [previous lecture](https://lamurian.rbind.io/note/biostat-ukrida/05-independence/).
-In this test, we know that our statistics `\(B_s \sim B(n, p)\)` with `\(0=0.5\)`. We
-set the probability `\(p=0.5\)` because the random chance of having `\(M_1 \neq M_0\)`
+discussed in the [previous lecture](/lectures/biostat-ukrida/05-independence/).
+In this test, we know that our statistics \(B_s \sim B(n, p)\) with \(0=0.5\). We
+set the probability \(p=0.5\) because the random chance of having \(M_1 \neq M_0\)
 is 0.5, as the median is the midpoint.
 
 To calculate one-sample sign test, we need to:
@@ -104,11 +88,11 @@ To calculate one-sample sign test, we need to:
 -   Omit all 0
 -   Disregard the magnitude, take only its sign
 -   Calculate the frequency of positive and negative signs
--   Let `\(B_s\)` be the resultant `\(\to B_s \sim B(n, 0.5)\)`
+-   Let \(B_s\) be the resultant \(\to B_s \sim B(n, 0.5)\)
 
 Essentially, we only have two outcome of interest, i.e. having a positive or
 negative sign. Assuming I.I.D in each of our observation, we have a Bernoulli
-trial with `\(p=0.5\)`, such that we can model our probability as a Binomial
+trial with \(p=0.5\), such that we can model our probability as a Binomial
 distribution.
 
 ### Example, please?
@@ -121,8 +105,8 @@ x <- rchisq(10, 4) %T>% print()
 
     |  [1] 1.66 7.14 6.93 4.10 7.77 5.08 4.58 2.30 1.36 1.67
 
-In this example, we have `\(X \sim \chi^2(4)\)`, presenting as a skewed data.
-Should we let `\(H_0\)` be `\(M=5\)` and we are interested to conduct a two-tailed
+In this example, we have \(X \sim \chi^2(4)\), presenting as a skewed data.
+Should we let \(H_0\) be \(M=5\) and we are interested to conduct a two-tailed
 test, we can proceed using a one-sample sign test.
 
 ``` r
@@ -174,7 +158,7 @@ knitr::kable(res[[2]], format="simple")
 As we have demonstrated, a non-parametric test is straightforward and simple.
 Statistics obtained from a one-sample sign test only taking into account the
 difference and neglecting the magnitude. This test is suitable to avoid
-incorrectly rejecting the `\(H_0\)` due to biased calculation in the presence of
+incorrectly rejecting the \(H_0\) due to biased calculation in the presence of
 severe skewness.
 
 ## One-Sample Wilcoxon Signed Rank Test
@@ -202,7 +186,7 @@ To keep a consistent remark, we shall re-use the previous data. Please be
 advised, we need to ascertain symmetricity before proceeding with a one-sample
 Wilcoxon test. To do so, we may refer to a skewness measure of our data. When
 we have a negative value, it means our data is left skewed, *vice versa*.
-Acquiring the skewness, we may use the range of `\([-1, 1]\)` to decide that our
+Acquiring the skewness, we may use the range of \([-1, 1]\) to decide that our
 data does not present with a severe skewness impairing its symmetricity.
 
 ``` r
@@ -395,7 +379,7 @@ tapply(ChickWeight$weight, ChickWeight$Time, shapiro.test) %>% lapply(broom::tid
 | 20  |     0.991 |   0.968 | Shapiro-Wilk normality test |
 | 21  |     0.986 |   0.869 | Shapiro-Wilk normality test |
 
-After assessing normality, we see that both `\(T=0\)` and `\(T=2\)` not to follow a
+After assessing normality, we see that both \(T=0\) and \(T=2\) not to follow a
 normal distribution.
 
 ``` r
@@ -407,8 +391,8 @@ tbl$Time %<>% factor(levels=c(0, 2))
 ```
 
 Since we are interested to observe differences in non-normal distribution, here
-we subset the data to only include observation in group `\(T_0\)` and `\(T_2\)`. Then
-we turn our variables into a factor, where we set `\(T_0\)` as our group of
+we subset the data to only include observation in group \(T_0\) and \(T_2\). Then
+we turn our variables into a factor, where we set \(T_0\) as our group of
 reference.
 
 ``` r

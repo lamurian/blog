@@ -1,35 +1,23 @@
 ---
-author: lam
 title: "Hypothesis Test: Proportional Difference"
-weight: 5
-description: >
-
+description: >-
   In statistics, proving or rejecting an assumption requires a rigorous formal
   approach, which highly depends on the formulated hypothesis. The current post
   will help us in conducting a statistical test to measure hypothesized
   proportional difference among categorical variables. Another common name
   assigned to such a formal step is the test of independence. We shall see
   various tests we have, how they work and when to use them.
-
-summary: >
-
-  In statistics, proving or rejecting an assumption requires a rigorous formal
-  approach, which highly depends on the formulated hypothesis. The current post
-  will help us in conducting a statistical test to measure hypothesized
-  proportional difference among categorical variables. Another common name
-  assigned to such a formal step is the test of independence. We shall see
-  various tests we have, how they work and when to use them.
-
 date: 2020-10-09
-categories: ["statistics", "ukrida"]
-tags: ["R", "hypothesis"]
-slug: 05-independence
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 5
+tags: ["r", "hypothesis"]
+math: true
+slides: slide/
+aliases:
+  - /note/biostat-ukrida/05-independence/
+  - /note/biostat-ukrida/05-independence/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/biostat-ukrida/05-independence/slide)
 
 In statistics, proving or rejecting an assumption requires a rigorous formal
 approach, which highly depends on the formulated hypothesis. The current post
@@ -44,16 +32,16 @@ We may recall from the first lecture that we can measure proportion in a
 population or sample as a ratio of an event to the total space. As an example,
 imagine we have 100 participants in a survey, where 60 involved respondents are male
 and the rest are female. We can calculate the proportion of male participants
-as `\(\frac{60}{100} = 0.6\)`. In previous lectures, we also performed a number of
+as \(\frac{60}{100} = 0.6\). In previous lectures, we also performed a number of
 experiments involving coin flipping and calculating the conditional probability
-of `\(P(X=x|n, p)\)`, by considering `\(X \sim B(n, p)\)`. What we previously did was
-proving a `\(H_0: \hat{p} = p\)`, with `\(\hat{p}\)` being the proportion seen in our
-sample and `\(p\)` is the assumed natural occurrence of probability in a fair coin,
+of \(P(X=x|n, p)\), by considering \(X \sim B(n, p)\). What we previously did was
+proving a \(H_0: \hat{p} = p\), with \(\hat{p}\) being the proportion seen in our
+sample and \(p\) is the assumed natural occurrence of probability in a fair coin,
 0.5. We have yet to coin the term yet (pun intended), but we have grown
 familiar with a form of hypothesis testing using a binomial test.
 
 Binomial test is a form of exact hypothesis test for one group proportion. With
-an exact test, we can expect the computed probability of proposed `\(H_0\)` being
+an exact test, we can expect the computed probability of proposed \(H_0\) being
 true reflects the actual probability. In later sections, we shall observe how
 calculating an exact probability gets more tedious with larger sample size and
 more complex comparison. As a solution, we often rely on an approximation, e.g.
@@ -62,10 +50,10 @@ binomial test. As we have gotten quite comfortable with the idea of flipping a
 coin, we may use this example as a proof of concept in distinguishing an exact
 test from its approximation.
 
-`$$Let X \sim B(n, p)$$`
-`$$\texttt{Test the probability of having: } P(X=6 \ |\ 10, 0.5)$$`
+$$Let X \sim B(n, p)$$
+$$\texttt{Test the probability of having: } P(X=6 \ |\ 10, 0.5)$$
 
-`\begin{align} H_0 &: P(X=6) = 0.5 \\ H_a &: P(X=6) \neq 0.5 \end{align}`
+$$\begin{align} H_0 &: P(X=6) = 0.5 \\ H_a &: P(X=6) \neq 0.5 \end{align}$$
 
 | estimate | statistic | p.value | parameter | conf.low | conf.high | method              | alternative |
 |---------:|----------:|--------:|----------:|---------:|----------:|:--------------------|:------------|
@@ -84,10 +72,10 @@ compared to the binomial test (hint: look at the p-value and confidence
 interval). Now we may perform the same procedure, but using a higher sample
 space, where we indicate the problem as follows:
 
-`$$Let X \sim B(n, p)$$`
-`$$\texttt{Test the probability of having: } P(X=60 \ |\ 100, 0.5)$$`
+$$Let X \sim B(n, p)$$
+$$\texttt{Test the probability of having: } P(X=60 \ |\ 100, 0.5)$$
 
-`\begin{align} H_0 &: P(X=60) = 0.5 \\ H_a &: P(X=60) \neq 0.5 \end{align}`
+$$\begin{align} H_0 &: P(X=60) = 0.5 \\ H_a &: P(X=60) \neq 0.5 \end{align}$$
 
 | estimate | statistic | p.value | parameter | conf.low | conf.high | method              | alternative |
 |---------:|----------:|--------:|----------:|---------:|----------:|:--------------------|:------------|
@@ -104,7 +92,7 @@ space, where we indicate the problem as follows:
 With a larger sample size, the proportion test gives a better estimation of the
 binomial test. Notice how the p-value and confidence interval produced by the
 proportion test gets closer to the binomial test, as compared to our previous
-test. In fact, with sample size of `\(n \to \infty\)`, we can expect a closer
+test. In fact, with sample size of \(n \to \infty\), we can expect a closer
 approximation to the exact test. The perk of using approximation is its
 comparably lower computational power and less stringent assumptions.
 
@@ -115,8 +103,8 @@ visualize each observation into a contingency table. Then we may apply a more
 appropriate test, e.g. with Fisher’s exact test or an approximation using
 Pearson’s Chi-square.
 
-Contingency table is a table with `\(m \times n\)` cells, usually takes form as a
-`\(2 \times 2\)` table. The row and column of a contingency table represents two
+Contingency table is a table with \(m \times n\) cells, usually takes form as a
+\(2 \times 2\) table. The row and column of a contingency table represents two
 variables of interest, respectively. With an arbitrary element, we can draw a
 contingency table as follows:
 
@@ -147,7 +135,7 @@ later section we will see their limitation and what use cases are available.
 Fisher’s test provides an exact p-value calculation, where it follows a
 hypergeometric distribution. From the previous lecture, we have learnt what
 geometric distribution is, i.e. a specific form of binomial distribution, where
-we are interested to calculate the probability of having one event in `\(n\)`
+we are interested to calculate the probability of having one event in \(n\)
 number of trials. The hypergeometric distribution is somewhat similar to the
 binomial distribution, with each instance not being identical. In the binomial
 distribution, we can expect each trial following a Bernoulli trial with
@@ -155,23 +143,23 @@ identical probability of success. A hypergeometric distribution assumes an
 event with replacement (kindly recall probability concepts from the urn
 problem). In other word:
 
--   Binomial distribution solves the probability of having `\(k\)` successes
-    within `\(n\)` number of trials without replacement
--   Geometry distribution finds the probability of having 1 success within `\(n\)`
+-   Binomial distribution solves the probability of having \(k\) successes
+    within \(n\) number of trials without replacement
+-   Geometry distribution finds the probability of having 1 success within \(n\)
     number of trials without replacement
--   Hypergeometry distribution looks for the probability of having `\(k\)` successes
-    within `\(n\)` number of trials *with* replacement
+-   Hypergeometry distribution looks for the probability of having \(k\) successes
+    within \(n\) number of trials *with* replacement
 
 Looking at proportional differences in general, we can formulate our
 hypotheses as follow:
-`\begin{align} H_0 &: \hat{p_1} = \hat{p_2} \\ H_a &: \hat{p_1} \neq \hat{p_2} \end{align}`
-with `\(\hat{p_i}\)` being the proportion in group `\(i\)`.
+$$\begin{align} H_0 &: \hat{p_1} = \hat{p_2} \\ H_a &: \hat{p_1} \neq \hat{p_2} \end{align}$$
+with \(\hat{p_i}\) being the proportion in group \(i\).
 
 Since Fisher’s method calculate the *exact* p-value, we can solve the
 probability as a permutation problem. Therefore, we can calculate the
 probability of *each* event using one of following equations:
 
-`\begin{align} P &= \frac{\binom{a + b}{a} \binom{a + b}{b}} {\binom{n}{a + b}} \tag{1} \\   \\   &= \frac{\binom{c + d}{c} \binom{c + d}{d}} {\binom{n}{c + d}} \tag{2} \\   \\   &= \frac{(a+b)!\ (c+d)!\ (a+c)!\ (b+d)!} {a!\ b!\ c!\ d!\ n!} \tag{3} \\   \\   \\   \\ n &= a + b + c + d \end{align}`
+$$\begin{align} P &= \frac{\binom{a + b}{a} \binom{a + b}{b}} {\binom{n}{a + b}} \tag{1} \\   \\   &= \frac{\binom{c + d}{c} \binom{c + d}{d}} {\binom{n}{c + d}} \tag{2} \\   \\   &= \frac{(a+b)!\ (c+d)!\ (a+c)!\ (b+d)!} {a!\ b!\ c!\ d!\ n!} \tag{3} \\   \\   \\   \\ n &= a + b + c + d \end{align}$$
 
 Seeing the mathematical equation may not sound too appealing for some people,
 we can also simplify equation 1 into a code, as follow:
@@ -184,8 +172,8 @@ fisher.eq <- function(abcd) { # abcd is a list of 4 elements
 ```
 
 Beware though, as Fisher’s test being an exact approach, we need to calculate
-*all* possible extreme events to obtain the p-value. In our case, we have $a, b, c, d$ as an array of `\((30,20,20,30)\)`, so we need to address **all**
-extreme events which satisfy `\((a,b,c,d) \in \{(31,19,19,31),...,(50,0,0,50)\}\)`.
+*all* possible extreme events to obtain the p-value. In our case, we have \(a, b, c, d\) as an array of \((30,20,20,30)\), so we need to address **all**
+extreme events which satisfy \((a,b,c,d) \in \{(31,19,19,31),...,(50,0,0,50)\}\).
 
 |   a |   b |   c |   d | probability |
 |----:|----:|----:|----:|------------:|
@@ -219,7 +207,7 @@ sum(tbl$probability)
 
     | [1] 0.0357
 
-Having the product of one-tailed p-value multiplied by `\(2\)`, we can get the
+Having the product of one-tailed p-value multiplied by \(2\), we can get the
 two-tailed p-value:
 
 ``` r
@@ -255,20 +243,20 @@ another.
 
 Our demonstration on Fisher’s test depicts how arduous the computation can be.
 Pearson’s Chi-square, as one method of approximation, gives a close estimate to
-Fisher’s test especially with higher sample size of `\(n: n \to \infty\)`. In
-Fisher’s test, we often limit our inference to a `\(2 \times 2\)` contingency
+Fisher’s test especially with higher sample size of \(n: n \to \infty\). In
+Fisher’s test, we often limit our inference to a \(2 \times 2\) contingency
 table. Pearson’s Chi-square provides a more generalizable construct where we
-can apply `\(m \times n\)` contingency tables into calculation. As its name
+can apply \(m \times n\) contingency tables into calculation. As its name
 suggests, statistics computed using Pearson’s Chi-square follows a Chi-square
-distribution, where the degree of freedom `\(k\)` depends on the number of classes
+distribution, where the degree of freedom \(k\) depends on the number of classes
 in our variables. Approximating the p-value will requires computing the
 Chi-square value, where we define:
 
-`\begin{align} \chi^2 &= \displaystyle \sum_{i, j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \\ E_{ij} &= \frac{\sum O_i \cdot \sum O_j}{\sum O_i + O_j} \end{align}`
+$$\begin{align} \chi^2 &= \displaystyle \sum_{i, j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \\ E_{ij} &= \frac{\sum O_i \cdot \sum O_j}{\sum O_i + O_j} \end{align}$$
 
-`\(O:\)` Observed outcome  
-`\(E:\)` Expected outcome  
-`\(i, j:\)` Elements in the contingency table
+\(O:\) Observed outcome  
+\(E:\) Expected outcome  
+\(i, j:\) Elements in the contingency table
 
 Knowing the equation, we may compute the Chi-square value using previously
 described contingency table:
@@ -280,13 +268,13 @@ described contingency table:
 
 So we will have our expected outcome as:
 
-`$$E_{11} = \frac{(a + b) \cdot (a + c)}{a + b + c + d}$$` `$$E_{12} = \frac{(a + b) \cdot (b + d)}{a + b + c + d}$$`
+$$E_{11} = \frac{(a + b) \cdot (a + c)}{a + b + c + d}$$ $$E_{12} = \frac{(a + b) \cdot (b + d)}{a + b + c + d}$$
 
-`$$E_{21} = \frac{(c + d) \cdot (a + c)}{a + b + c + d}$$`
+$$E_{21} = \frac{(c + d) \cdot (a + c)}{a + b + c + d}$$
 
-`$$E_{22} = \frac{(c + d) \cdot (b + d)}{a + b + c + d}$$`
+$$E_{22} = \frac{(c + d) \cdot (b + d)}{a + b + c + d}$$
 
-Considering the value in `\((a, b, c, d)\)`:
+Considering the value in \((a, b, c, d)\):
 
 |          | Indomaret | Alfamart |
 |----------|----------:|---------:|
@@ -295,15 +283,15 @@ Considering the value in `\((a, b, c, d)\)`:
 
 We can calculate the expected outcomes:
 
-`\begin{align} E_{ij} &= \frac{\sum O_i \cdot \sum O_j}{\sum O_i + O_j} \\ \\ E_{11} &= 25 \\ E_{12} &= 25 \\ E_{21} &= 25 \\ E_{22} &= 25 \end{align}`
+$$\begin{align} E_{ij} &= \frac{\sum O_i \cdot \sum O_j}{\sum O_i + O_j} \\ \\ E_{11} &= 25 \\ E_{12} &= 25 \\ E_{21} &= 25 \\ E_{22} &= 25 \end{align}$$
 
 Then we can compute our Chi-square statistics:
 
-`\begin{align} \chi^2 &= \displaystyle \sum_{i, j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \\        &= \frac{(30-25)^2}{25} + \frac{(20-25)^2}{25} + \frac{(30-25)^2}{25} + \frac{(20-25)^2}{25} \\        &= 4 \end{align}`
+$$\begin{align} \chi^2 &= \displaystyle \sum_{i, j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \\        &= \frac{(30-25)^2}{25} + \frac{(20-25)^2}{25} + \frac{(30-25)^2}{25} + \frac{(20-25)^2}{25} \\        &= 4 \end{align}$$
 
 Great! But it has yet to cough up the p-value. To obtain our p-value, we need
-to know where `\(\chi^2=4\)` is located in a Chi-square distribution quantile with
-a degree of freedom `\(k=1\)`.
+to know where \(\chi^2=4\) is located in a Chi-square distribution quantile with
+a degree of freedom \(k=1\).
 
 ``` r
 1 - pchisq(4, df=1)
@@ -347,11 +335,11 @@ To capture changes overtime, we can formulate our contingency table as follow:
 
 Then, we will set our hypothesis as:
 
-`\begin{align} H_0 &: \hat{p_{t_0}} = \hat{p_{t_1}} \\ H_1 &: \hat{p_{t_0}} \neq \hat{p_{t_1}} \end{align}`
+$$\begin{align} H_0 &: \hat{p_{t_0}} = \hat{p_{t_1}} \\ H_1 &: \hat{p_{t_0}} \neq \hat{p_{t_1}} \end{align}$$
 
 To calculate the Chi-square statistics, McNemar’s proposed following equation:
 
-`$$\chi^2 = \frac{(b-c)^2}{b+c}$$`
+$$\chi^2 = \frac{(b-c)^2}{b+c}$$
 
 In `R`, we can have the p-value by issuing:
 
@@ -369,12 +357,12 @@ mcnemar.test(survey2)
 
 Upon reading the section on exact test and its approximation, we may have
 wondered why they provide different results? Is it only depends on the sample
-size, or rather, will we have similar results when `\(n \to \infty\)`? The answer
+size, or rather, will we have similar results when \(n \to \infty\)? The answer
 is not quite straightforward, and this section will potentially add more
 confusion to the question. When conducting statistical inference, we ought to
 satisfy some assumptions on a particular test of our interest. In Fisher’s
 test, we need to have a fixed marginal total. Looking at our dummy contingency
-table, marginal total is simply the sum of all cells, i.e. `\(a+b+c+d\)`. It is not
+table, marginal total is simply the sum of all cells, i.e. \(a+b+c+d\). It is not
 a stringent assumption per se, and I personally have not found a strong
 evidence on which violation may affect the test robustness. However, as a rule
 of thumb based on convenient convention, we only apply Fisher’s test when we
@@ -389,16 +377,16 @@ Fisher’s exact test, yet we are not sure whether Pearson’s Chi-square will g
 a good approximation.
 
 In such a condition, we will have Yates’ correction to give a better estimate.
-Yates’ method provides a better estimates and alleviates bias in a `\(2 \times 2\)`
+Yates’ method provides a better estimates and alleviates bias in a \(2 \times 2\)
 contingency table. With a larger contingency table, we often do not require
 Yates’ correction. If we recall Pearson’s Chi-square equation, we can apply
 Yates’ correction in following fashion:
 
-`$$\chi^2 = \displaystyle \sum_{i, j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}} \\$$`
+$$\chi^2 = \displaystyle \sum_{i, j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}} \\$$
 
 # Concluding Remakrs
 
--   Large sample (\> 10 in each cell) `\(\to\)` use approximation
--   Low sample `\(\to\)` use an exact test
--   `\(2 \times 2\)` contingency with approximation `\(\to\)` apply Yates’ correction
--   Low sample with `\(m \times n\)` contingency table `\(\to\)` split or do simulation
+-   Large sample (\> 10 in each cell) \(\to\) use approximation
+-   Low sample \(\to\) use an exact test
+-   \(2 \times 2\) contingency with approximation \(\to\) apply Yates’ correction
+-   Low sample with \(m \times n\) contingency table \(\to\) split or do simulation

@@ -1,35 +1,23 @@
 ---
-author: lam
 title: "Sample Size and Statistical power"
-weight: 4
-description: >
-
+description: >-
   Proving or disproving a research hypothesis requires representative evidence
   which may help us substantiate our claims. In general, we need a large amount
   of data following a rigorous and well-documented procedure. However, inviting
   all potential subjects is not feasible due to time and resource constraint.
   Considering the amount of limitation we have, how do we determine the minimum
   required amount of data to answer our research question?
-
-summary: >
-
-  Proving or disproving a research hypothesis requires representative evidence
-  which may help us substantiate our claims. In general, we need a large amount
-  of data following a rigorous and well-documented procedure. However, inviting
-  all potential subjects is not feasible due to time and resource constraint.
-  Considering the amount of limitation we have, how do we determine the minimum
-  required amount of data to answer our research question?
-
 date: 2020-10-01
-categories: ["statistics", "ukrida"]
-tags: ["power", "R", "sampling", "hypothesis"]
-slug: 04-power
-csl: ../harvard.csl
-bibliography: ../ref.bib
-draft: false
+weight: 4
+tags: ["power", "r", "sampling", "hypothesis"]
+math: true
+slides: slide/
+aliases:
+  - /note/biostat-ukrida/04-power/
+  - /note/biostat-ukrida/04-power/slide/
+params:
+  kind: lecture
 ---
-
-[Slide](https://lamurian.rbind.io/note/biostat-ukrida/04-power/slide)
 
 Proving or disproving a research hypothesis requires representative evidence
 which may help us substantiate our claims. In general, we need a large amount
@@ -40,11 +28,11 @@ required amount of data to answer our research question?
 
 # P-value
 
-We reject our `\(H_0\)` when our statistical test resulted in a p-value \< 0.05, why
+We reject our \(H_0\) when our statistical test resulted in a p-value \< 0.05, why
 do we use 0.05 as our cut-off point? In a simple term, 0.05 simply reflects a
 5% chance of having a correct null hypothesis. Though, I am more inclined to
 regard it as a probability value. When the probability is small enough, we
-reject our `\(H_0\)`. To help us visualize the idea, we can use a formal approach
+reject our \(H_0\). To help us visualize the idea, we can use a formal approach
 to answer our hypothesis on (*ahem*) a simple coin toss.
 
 ``` r
@@ -57,8 +45,8 @@ coin <- sample(c("H", "T"), 10, replace=TRUE, prob=rep(1/2, 2)) %T>% print()
 As always, we set `H` as our outcome of interest. After observing ten coin
 tosses, we may find the appeal to formulate our hypotheses, where we may say:
 
--   `\(H_0: P(X=x) = 0.5\)`
--   `\(H_a: P(X=x) \neq 0.5\)`
+-   \(H_0: P(X=x) = 0.5\)
+-   \(H_a: P(X=x) \neq 0.5\)
 
 Assuming independence of a fair coin, it is a Bernoulli trial and follows the
 binomial distribution. But, does it? :)
@@ -80,7 +68,7 @@ binom.test(x=sum(coin == "H"), n=length(coin), p=0.5)
     |                    0.6
 
 At this point, we have seen binomial test numerous times, yet we have not
-unravel the secret behind this math! Why did we *fail to reject* the `\(H_0\)`? Or
+unravel the secret behind this math! Why did we *fail to reject* the \(H_0\)? Or
 rather, why does the *p-value \> 0.05*? The question we wish to answer is:
 
 > What is the probability of having 6 `H` out of 10 Bernoulli trials? Is it \<
@@ -89,7 +77,7 @@ rather, why does the *p-value \> 0.05*? The question we wish to answer is:
 <img src="figures/plt.binom10-1.png" width="90%" />
 
 To answer our question, we may use Binomial probability function to find our
-probability. To find a `\(P(X=6): X \sim B(10, 0.5)\)`, `R` uses following command:
+probability. To find a \(P(X=6): X \sim B(10, 0.5)\), `R` uses following command:
 
 ``` r
 dbinom(6, 10, 0.5)
@@ -97,7 +85,7 @@ dbinom(6, 10, 0.5)
 
     | [1] 0.2051
 
-We can manually calculate the p-value as the .amber\[sum\] of `\(P(X \geqslant 6)\)`.
+We can manually calculate the p-value as the .amber[sum] of \(P(X \geqslant 6)\).
 
 ``` r
 2 * (dbinom(6:10, 10, 0.5) %>% sum())
@@ -111,7 +99,7 @@ of event (3:5) using more trials?
 
 <img src="figures/plt.binom100-1.png" width="90%" />
 
-As previously done, we can find the probability `\(P(X=60): X \sim B(100, 0.5)\)`
+As previously done, we can find the probability \(P(X=60): X \sim B(100, 0.5)\)
 using the Binomial probability function:
 
 ``` r
@@ -134,9 +122,9 @@ width changes. With *more* trial, the narrower observed distributions get.
 That, in itself, does not change our critical value at 5%, but they change
 where it is located relative to the mid-point. Theoretically, p-value is
 *difficult* to understand. But in practice, it tells you the probability of
-having a correct `\(H_0\)`.
+having a correct \(H_0\).
 
-> Low p-value `\(\to\)` reject `\(H_0\)`
+> Low p-value \(\to\) reject \(H_0\)
 
 Cassie Kozyrkov uploaded a splendid example on how to comprehend the p-value:
 
@@ -148,19 +136,19 @@ Cassie Kozyrkov uploaded a splendid example on how to comprehend the p-value:
 # Significance Level
 
 In interpreting p-value, we use a threshold of 0.05, which reflect our
-significance level `\(\alpha\)`. With a higher `\(\alpha\)`, we have more chance to
-reject the `\(H_0\)`, and so does our chance get higher when we have more sample.
+significance level \(\alpha\). With a higher \(\alpha\), we have more chance to
+reject the \(H_0\), and so does our chance get higher when we have more sample.
 However, we may need to worry about incorrect rejection, *viz.* what is the
-chance of we incorrectly reject a true `\(H_0\)`?
+chance of we incorrectly reject a true \(H_0\)?
 
 Suppose we are conducting a study on a potential cancer therapy. We knew giving
 the patient a placebo may affect their recovery rate by 50%. We are certain
 that giving the new treatment will increase the probability. Tested on 50
 patients, 35 showed signs of better quality of life.
 
-Considering I.I.D, we may model our problem as a Binomial distribution $Cured \sim B(50, 0.5)$, so we can state our hypothesis as:
+Considering I.I.D, we may model our problem as a Binomial distribution \(Cured \sim B(50, 0.5)\), so we can state our hypothesis as:
 
-`\begin{align} H_0 &: P(X=35) = 0.5 \\ H_a &: P(X=35) > 0.5 \end{align}`
+$$\begin{align} H_0 &: P(X=35) = 0.5 \\ H_a &: P(X=35) > 0.5 \end{align}$$
 
 Since the data follows the Binomial distribution, we can assess our hypothesis
 using the Binomial test:
@@ -186,27 +174,27 @@ the midpoint (hint: the blue dot).
 
 <img src="figures/stat.err.eg2-1.png" width="90%" />
 
-We are assuming `\(H_a > H_0\)`, how do we picture `\(\alpha\)` in our figure? Since
-`\(\alpha\)` is the significance level of 0.05, we need to find a point of
-`\(x : P(X=0.05 | 50, 0.5)\)`. After doing so, we can find our *significance value*
+We are assuming \(H_a > H_0\), how do we picture \(\alpha\) in our figure? Since
+\(\alpha\) is the significance level of 0.05, we need to find a point of
+\(x : P(X=0.05 | 50, 0.5)\). After doing so, we can find our *significance value*
 in the x-axis (the red dashed line).
 
 <img src="figures/stat.err.eg3-1.png" width="90%" />
 
 Area to the right of our significance value determines the probability of
-getting a type I error `\(\alpha\)`. If we were to make a second distribution
-reflecting our `\(H_a\)`, we may observe intersected area reflecting our
-probability of getting a type II error `\(\beta\)`. Assuming `\(H_a\)` coming from
-similar distribution as `\(H_0\)`, we just need to determine tis parameter.
-However, the value of `\(\beta\)` depends on the `\(H_a\)` distribution, and we only
-stated `\(H_a > H_0\)`. It means, the parameter in `\(H_a\)` can be any value higher
+getting a type I error \(\alpha\). If we were to make a second distribution
+reflecting our \(H_a\), we may observe intersected area reflecting our
+probability of getting a type II error \(\beta\). Assuming \(H_a\) coming from
+similar distribution as \(H_0\), we just need to determine tis parameter.
+However, the value of \(\beta\) depends on the \(H_a\) distribution, and we only
+stated \(H_a > H_0\). It means, the parameter in \(H_a\) can be any value higher
 than 0.5, either be 0.6, 0.7, 0.8, and so on. For our convenience, we will
-assign 0.7 as our `\(H_a\)` so we can construct the second binomial distribution.
+assign 0.7 as our \(H_a\) so we can construct the second binomial distribution.
 
 <img src="figures/stat.err.eg4-1.png" width="90%" />
 
-The area to the left of our significance value in the *second* `\(H_a\)`
-distribution is the probability of getting a type II error `\(\beta\)`. We can
+The area to the left of our significance value in the *second* \(H_a\)
+distribution is the probability of getting a type II error \(\beta\). We can
 summarize the characteristic of type I and type II statistical error using
 following anecdote:
 
@@ -214,21 +202,21 @@ following anecdote:
 
 Type I statistical error:
 
--   Incorrectly rejecting the `\(H_0\)`
--   Reflected as `\(\alpha \to\)` shaded area to the right of `\(H_0\)` distribution
+-   Incorrectly rejecting the \(H_0\)
+-   Reflected as \(\alpha \to\) shaded area to the right of \(H_0\) distribution
 -   A false positive
 
 Type II statistical error:
 
--   Incorrectly accepting the `\(H_0\)`
--   Reflected as `\(\beta \to\)` shaded area to the left of `\(H_a\)` distribution
+-   Incorrectly accepting the \(H_0\)
+-   Reflected as \(\beta \to\) shaded area to the left of \(H_a\) distribution
 -   A false negative
 
 # Power Analysis
 
 So far, we have learnt there ought to be some probability of incorrectly
-rejecting the `\(H_0\)`, which highly depends on the significance level `\(\alpha\)`,
-rate of type II error `\(\beta\)`, and the sample size. We can adjust `\(\alpha\)` to
+rejecting the \(H_0\), which highly depends on the significance level \(\alpha\),
+rate of type II error \(\beta\), and the sample size. We can adjust \(\alpha\) to
 reduce the risk of having type I error at the cost of increasing the risk for
 type II error. Such a problem is the art of performing statistics, where we may
 tend to justify one type of error instead of another. Imagine this case in a
@@ -249,9 +237,9 @@ advised, we are not getting anywhere near to type III and other special errors
 in statistics. For now, understanding the relation between statistical errors
 and sample size is enough to introduce us a new topic: statistical power.
 
-In statistics, we define power as a simple equation of `\(1 - \beta\)`. However,
-determining the value of `\(\beta\)` is a bit tricky, as we have visually observed.
-In essence, a good statistical power helps us to correctly reject the `\(H_0\)`
+In statistics, we define power as a simple equation of \(1 - \beta\). However,
+determining the value of \(\beta\) is a bit tricky, as we have visually observed.
+In essence, a good statistical power helps us to correctly reject the \(H_0\)
 when it is actually false. As a rule of thumb, we expect to have a statistical
 power in the range of 0.8 - 0.9 (higher is better). We can analyze the power
 prospectively *or* retrospectively, depends on the context of what we would
@@ -308,9 +296,9 @@ drug trial. Can we recall this figure?
 We can calculate power when we know the probability function *and* its
 parameters, as such:
 
-`$$Let\ X \sim B(n, p)$$`
+$$Let\ X \sim B(n, p)$$
 
-`\begin{align} sig &= x:P(X=1-\alpha\ |\ n, H_0) \\ \beta &= P(X \leqslant sig\ |\ n, H_1) \\ Power &= 1 - \beta \end{align}`
+$$\begin{align} sig &= x:P(X=1-\alpha\ |\ n, H_0) \\ \beta &= P(X \leqslant sig\ |\ n, H_1) \\ Power &= 1 - \beta \end{align}$$
 
 Plain math does not help us to stick in with the idea, how about some code?
 
@@ -355,37 +343,37 @@ see popular ones used in general and biomedical science.
 
 ## General Equation
 
-`$$n = \bigg( \frac{Z_{1 - \frac{\alpha}{2}} + Z_{1-\beta}}{ES} \bigg)^2$$`
+$$n = \bigg( \frac{Z_{1 - \frac{\alpha}{2}} + Z_{1-\beta}}{ES} \bigg)^2$$
 
 In general, the culprit causing us much headaches when calculating the sample
 size is effect sizes. The equation itself only consists of plain arithmetical
 operations. We shall understand each symbols first before looking the different
 effect size measures.
 
-`\(n\)`: Number of minimal sample size  
-`\(Z_{1 - \frac{\alpha}{2}}\)`: Significance value in a standardized normal distribution  
-`\(Z_{1-\beta}\)`: Power value in a standardized normal distribution  
-`\(ES\)`: Effect size
+\(n\): Number of minimal sample size  
+\(Z_{1 - \frac{\alpha}{2}}\): Significance value in a standardized normal distribution  
+\(Z_{1-\beta}\): Power value in a standardized normal distribution  
+\(ES\): Effect size
 
 ### Dichotomous outcome, one sample
 
-`\begin{align} H_0 &: p = p_0 \\ ES &= \frac{p_1 - p_0}{\sqrt{p(1-p)}} \end{align}`
+$$\begin{align} H_0 &: p = p_0 \\ ES &= \frac{p_1 - p_0}{\sqrt{p(1-p)}} \end{align}$$
 
 ### Dichotomous outcome, two independent samples
 
-`\begin{align} H_0 &: p_1 = p_2 \\ ES &= \frac{|p_1 = p_2|}{\sqrt{p(1-p)}} \end{align}`
+$$\begin{align} H_0 &: p_1 = p_2 \\ ES &= \frac{|p_1 = p_2|}{\sqrt{p(1-p)}} \end{align}$$
 
 ### Continuous outcome, one sample
 
-`\begin{align} H_0 &: \mu = \mu_0 \\ ES &= \frac{|\mu_1 = \mu_0|}{\sigma} \end{align}`
+$$\begin{align} H_0 &: \mu = \mu_0 \\ ES &= \frac{|\mu_1 = \mu_0|}{\sigma} \end{align}$$
 
 ### Continuous outcome, two independent samples
 
-`\begin{align} H_0 &: \mu_1 = \mu_2 \\ ES &= \frac{|\mu_1 = \mu_2|}{\sigma} \end{align}`
+$$\begin{align} H_0 &: \mu_1 = \mu_2 \\ ES &= \frac{|\mu_1 = \mu_2|}{\sigma} \end{align}$$
 
 ### Continuous outcome, two matched samples
 
-`\begin{align} H_0 &: \mu_d = 0 \\ ES &= \frac{\mu_d}{\sigma_d} \end{align}`
+$$\begin{align} H_0 &: \mu_d = 0 \\ ES &= \frac{\mu_d}{\sigma_d} \end{align}$$
 
 Different study designs may require different solution, where different field
 of science contributed to countless preferences in performing statistics. What
@@ -395,46 +383,46 @@ do we do as biomedical scientist? (Charan and Biswas, 2013)
 
 ### Qualitative variable
 
-`$$n = \frac{Z_{1-\frac{\alpha}{2}}^2 \cdot p (1-p)}{d^2}$$`
+$$n = \frac{Z_{1-\frac{\alpha}{2}}^2 \cdot p (1-p)}{d^2}$$
 
 ## Quantitative variable
 
-`$$n = \frac{Z_{1-\frac{\alpha}{2}}^2 \cdot \sigma^2}{d^2}$$`
+$$n = \frac{Z_{1-\frac{\alpha}{2}}^2 \cdot \sigma^2}{d^2}$$
 
-`\(Z_{1 - \frac{\alpha}{2}}\)`: Significance value in a standardized normal distribution  
-`\(d\)`: Absolute error as determined by the researcher  
-`\(p\)`: Estimated proportion  
-`\(\sigma\)`: Standard deviation
+\(Z_{1 - \frac{\alpha}{2}}\): Significance value in a standardized normal distribution  
+\(d\): Absolute error as determined by the researcher  
+\(p\): Estimated proportion  
+\(\sigma\): Standard deviation
 
 ## Case-Control
 
 ### Qualitative variable
 
-`$$n = \frac{r+1}{r} \frac{(p^*)(1-p^*)(Z_{\beta} + Z_{\frac{\alpha}{2}})^2}{(p_1 - p_2)^2}$$`
+$$n = \frac{r+1}{r} \frac{(p^*)(1-p^*)(Z_{\beta} + Z_{\frac{\alpha}{2}})^2}{(p_1 - p_2)^2}$$
 
 ### Quantitative variable
 
-`$$n = \frac{r+1}{r} \frac{\sigma^2(Z_{\beta} + Z_{\frac{\alpha}{2}})^2}{(p_1 - p_2)^2}$$`
+$$n = \frac{r+1}{r} \frac{\sigma^2(Z_{\beta} + Z_{\frac{\alpha}{2}})^2}{(p_1 - p_2)^2}$$
 
-`\(r\)`: Ratio of control to case  
-`\(p^*\)`: Average of exposed samples proportion  
-`\(\sigma\)`: Standard deviation from previous publication  
-`\(p_1 - p_2\)`: Difference in proportion as previously reported  
-`\(Z_{\beta}\)`: `\(\beta\)` value in a standardized normal distribution
+\(r\): Ratio of control to case  
+\(p^*\): Average of exposed samples proportion  
+\(\sigma\): Standard deviation from previous publication  
+\(p_1 - p_2\): Difference in proportion as previously reported  
+\(Z_{\beta}\): \(\beta\) value in a standardized normal distribution
 
 ## Clinical Trial / Experimental
 
 ### Qualitative variable
 
-`$$n = \frac{2 P(1-P) \cdot (Z_{\frac{\alpha}{2}} + Z_{\beta})^2}{(p_1-p_2)^2}$$`
+$$n = \frac{2 P(1-P) \cdot (Z_{\frac{\alpha}{2}} + Z_{\beta})^2}{(p_1-p_2)^2}$$
 
 ### Quantitative variable
 
-`$$n = \frac{2\sigma^2 \cdot (Z_{\frac{\alpha}{2}} + Z_{\beta})^2}{d^2}$$`
+$$n = \frac{2\sigma^2 \cdot (Z_{\frac{\alpha}{2}} + Z_{\beta})^2}{d^2}$$
 
-`\(\sigma\)`: Standard deviation from previous publication  
-`\(P\)`: Pooled prevalence from both groups  
-`\(p_1 - p_2\)`: Difference in proportion as previously reported
+\(\sigma\): Standard deviation from previous publication  
+\(P\): Pooled prevalence from both groups  
+\(p_1 - p_2\): Difference in proportion as previously reported
 
 # Random Sampling
 
@@ -472,19 +460,19 @@ on each of available methods.
 
 -   Subject selection not entirely random
 -   As in random sampling, requires an enumeration of all subjects
--   Systematically select the subject based on a certain criteria, e.g. every `\(n_{th}\)` subject
+-   Systematically select the subject based on a certain criteria, e.g. every \(n_{th}\) subject
 
 ### Stratified / cluster
 
 -   Split subjects into stratified / clustered groups
 -   Do random sampling from each group
--   Stratified `\(\to\)` preserves ordinality, i.e. the order is important
+-   Stratified \(\to\) preserves ordinality, i.e. the order is important
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 
 <div id="ref-Charan2013" class="csl-entry">
 
-Charan, J. and Biswas, T. (2013) How to calculate sample size for different study designs in medical research? *Indian Journal of Psychological Medicine* \[online\]. 35 (2), pp. 121. Available from: <https://doi.org/10.4103/0253-7176.116232>doi:[10.4103/0253-7176.116232](https://doi.org/10.4103/0253-7176.116232).
+Charan, J. and Biswas, T. (2013) How to calculate sample size for different study designs in medical research? *Indian Journal of Psychological Medicine* [online]. 35 (2), pp. 121. Available from: <https://doi.org/10.4103/0253-7176.116232>doi:[10.4103/0253-7176.116232](https://doi.org/10.4103/0253-7176.116232).
 
 </div>
 
