@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end }}
 {{- $math := .Params.math }}
-{{- if and (not .IsPage) (where .Pages "Params.math" true) }}{{ $math = true }}{{ end }}
+{{- /* The 404 page lists no pages, though its .Pages holds them. */ -}}
+{{- if and (not .IsPage) (ne .Kind "404") (where .Pages "Params.math" true) }}{{ $math = true }}{{ end }}
 {{- if $math }}
   {{- range resources.Match "katex/fonts/*" }}{{ .Publish }}{{ end }}
   {{- (resources.Get "katex/LICENSE").Publish }}

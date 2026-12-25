@@ -345,3 +345,55 @@ func TestRealHistory(t *testing.T) {
 	t.Logf("total %d, longest line %d, bold author marked %v, warnings %q",
 		total, longest, strings.Contains(string(data), "**Lamuri A**"), warnings)
 }
+
+func TestCollapseRange(t *testing.T) {
+	for in, want := range map[string]string{
+		"2011 - 2011":           "2011",
+		"2011-2011":             "2011",
+		"2011 – 2011":           "2011",
+		"2011–2011":             "2011",
+		"2011  -2011":           "2011",
+		"May 2011 - May 2011":   "May 2011",
+		"May 2011 –  May  2011": "May 2011",
+		"2011-05 - 2011-05":     "2011-05",
+		"2011 - 2016":           "2011 - 2016",
+		"Jan 2021 - Feb 2021":   "Jan 2021 - Feb 2021",
+		"2011 - May 2011":       "2011 - May 2011",
+		"2023 - Present":        "2023 - Present",
+		"2024":                  "2024",
+		"2011-05":               "2011-05",
+		"":                      "",
+		"-":                     "-",
+	} {
+		if got := collapseRange(in); got != want {
+			t.Errorf("collapseRange(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// The date is collapsed in the entry, so the CV page and the text agree. No
+// other field is changed.
+func TestSameYear(t *testing.T) {
+	dir := history(t, map[string]string{
+		"education":   "## E\n\n### 2011 - 2011\nOrg\n2011 - 2011\n- 2011 - 2011\n",
+		"publication": "## P\n\n### T\nVenue\nAuthors\n2012 – 2012\n",
+	})
+	data, _, err := runSource(t, dir, "history")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := decode(t, data)
+	for _, s := range doc.Sections {
+		for _, e := range s.Entries {
+			switch {
+			case s.ID == "education" && (e.Date != "2011" || e.Title != "2011 - 2011" || e.Bullets[0] != "2011 - 2011"):
+				t.Errorf("education entry = %+v", e)
+			case s.ID == "publication" && e.Date != "2012":
+				t.Errorf("publication date = %q", e.Date)
+			}
+		}
+	}
+	if !strings.Contains(doc.Text, "\n  Org\n  2011\n") || !strings.Contains(doc.Text, "\n  Authors\n  Venue\n  2012\n") {
+		t.Errorf("text:\n%s", doc.Text)
+	}
+}

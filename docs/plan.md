@@ -453,6 +453,12 @@ Where the spec is silent, the simplest option was chosen.
     stands, references included. A one-word title stays in running text, where it is
     an ordinary word. T17 also owns the notes rules and fixtures in `testdata/` for
     this change.
+24. **Four changes after the final run**, approved by the user: a 404 page
+    (`layouts/404.html`); the workflow runs `go vet`, `go test` and the site
+    check, so a fault blocks the deployment; a CV date whose two ends are the
+    same is shown once; and the home page's `curl` command has `-L`, because the
+    plain address redirects. The `curl -L` differs from spec section 6 at the
+    user's request.
 
 ## Risks
 
