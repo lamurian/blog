@@ -49,6 +49,8 @@ type note struct {
 	front map[string]any
 	body  string
 
+	hiddenTitle string // of an unpublished note; never written
+
 	// Set for published notes only.
 	slug, title, description, author, editor string
 	date                                     string
@@ -108,7 +110,7 @@ func (s Source) Run(ctx context.Context, env *pipeline.Env) error {
 		return errors.New(names.replace(text.Redact(err.Error())))
 	}
 	render(pub, newIndex(all), lib, warn)
-	hide(pub, all, names, warn)
+	hide(pub, names)
 	return write(env.Out, pub)
 }
 
@@ -295,26 +297,18 @@ func render(pub []*note, idx *index, lib *bib.Library, warn func(string, ...any)
 	}
 }
 
-// hide removes the names of unpublished notes and warns about their titles.
-func hide(pub, all []*note, names scrubber, warn func(string, ...any)) {
-	var titles []string
-	for _, n := range all {
-		if title := scalar(n.front["title"]); n.state != published && title != "" {
-			titles = append(titles, title)
-		}
+// hide removes the names and titles of unpublished notes.
+func hide(pub []*note, names *scrubber) {
+	for _, n := range pub {
+		names.slugs[n.slug] = true
 	}
 	for _, n := range pub {
 		where := []*string{&n.body, &n.title, &n.description, &n.author, &n.editor}
 		for i := range n.refs {
 			where = append(where, &n.refs[i].Text, &n.refs[i].URL)
 		}
-		found := false
 		for _, s := range where {
 			*s = names.replace(*s)
-			found = found || slices.ContainsFunc(titles, func(t string) bool { return strings.Contains(*s, t) })
-		}
-		if found {
-			warn("the title of an unpublished note appears in %s", n.path)
 		}
 	}
 }

@@ -27,13 +27,13 @@ func newIndex(all []*note) *index {
 }
 
 // resolve returns the published note that target means from the directory dir.
-// Without one, hidden reports that it means an unpublished note.
-func (x *index) resolve(dir, target string) (found *note, hidden bool) {
+// Without one, hidden holds the unpublished notes it may mean.
+func (x *index) resolve(dir, target string) (found *note, hidden []*note) {
 	if len(target) >= 3 && strings.EqualFold(target[len(target)-3:], ".md") {
 		target = target[:len(target)-3]
 	}
 	if target == "" {
-		return nil, false
+		return nil, nil
 	}
 	n := x.paths[path.Join(dir, target)]
 	if n == nil {
@@ -43,7 +43,9 @@ func (x *index) resolve(dir, target string) (found *note, hidden bool) {
 	if same := x.names[name]; n == nil && len(same) > 0 {
 		if len(same) > 1 {
 			for _, m := range same {
-				hidden = hidden || m.state != published
+				if m.state != published {
+					hidden = append(hidden, m)
+				}
 			}
 			return nil, hidden
 		}
@@ -51,23 +53,24 @@ func (x *index) resolve(dir, target string) (found *note, hidden bool) {
 	}
 	if n != nil {
 		if n.state != published {
-			return nil, true
+			return nil, []*note{n}
 		}
-		return n, false
+		return n, nil
 	}
 	// A private note spelled with other capitals, or by its slug, is still
 	// private rather than missing.
 	slug := text.Slug(name)
 	for _, m := range x.all {
 		if m.state != published && (strings.EqualFold(m.name(), name) || slug != "" && text.Slug(m.name()) == slug) {
-			return nil, true
+			hidden = append(hidden, m)
 		}
 	}
-	return nil, false
+	return nil, hidden
 }
 
 var (
-	wikilink = regexp.MustCompile(`^\[\[[^\[\]\n]*\]\]`)
+	// A label may hold one level of brackets.
+	wikilink = regexp.MustCompile(`^\[\[[^\[\]|\n]*(?:\|(?:\\.|[^\[\]\n\\]|\[(?:\\.|[^\[\]\n\\])*\])*)?\]\]`)
 	// What may follow the "]" of an inline link: a destination and a title.
 	destination = regexp.MustCompile(`^\(\s*(<[^<>\n]*>|(?:\\.|[^\s()\\]|\((?:\\.|[^\s()\\])*\))*)` +
 		`(?:\s+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?\s*\)`)
@@ -166,8 +169,12 @@ func (l *linker) at(i, to int) (out string, end int) {
 				return "", 0
 			}
 			label, end := l.span(i+1, j), j+1+m[1]
-			if n, _ := l.idx.resolve(path.Dir(l.from.path), target); n != nil {
+			n, hidden := l.idx.resolve(path.Dir(l.from.path), target)
+			switch {
+			case n != nil:
 				return l.link(label, n, fragment), end
+			case sameAs(l.body[i+1:j], hidden):
+				return "[" + placeholder + "]", end
 			}
 			return label, end
 		}
@@ -195,9 +202,9 @@ func (l *linker) wiki(inner string, end int) (string, int) {
 			label = target
 		}
 		return l.link(label, n, fragment), end
-	case label != "":
+	case label != "" && !sameAs(label, hidden):
 		return label, end
-	case hidden:
+	case len(hidden) > 0:
 		return "[" + placeholder + "]", end
 	default:
 		return target, end

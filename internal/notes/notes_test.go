@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -293,14 +292,99 @@ func TestSlugClashIsAnError(t *testing.T) {
 	}
 }
 
-func TestTitleOfPrivateNoteWarns(t *testing.T) {
-	r := run(t, repo(t, map[string]string{
-		"Areas/hidden.md": "---\ntitle: Quiet Plan\npublish: false\n---\n",
-		"Areas/n.md":      doc("N", "The Quiet Plan.\n"),
-	}))
-	got := strings.Join(r.warnings, "\n")
-	if !strings.Contains(got, "appears in Areas/n.md") || regexp.MustCompile(`Quiet|hidden`).MatchString(got) {
-		t.Errorf("warnings = %q", got)
+// Titles with every character a transform may change, mentioned in the ways a
+// note can write them.
+func TestTitlesNeverLeak(t *testing.T) {
+	cases := []struct {
+		title    string
+		mentions []string
+	}{
+		{"Zqx Plan", []string{"the zqx\nPLAN.", "> Zqx\n> Plan", "Zqx\u00a0 \tPlan", "`Zqx Plan`", "zqx-plan", "a_Zqx Plan_b"}},
+		{"Zqx $p|q$ rule", []string{"Zqx $p|q$ rule", "| a |\n|---|\n| Zqx $p|q$ rule |", `Zqx $p\|q$ rule`}},
+		{`Zqx's "big" day`, []string{"Zqx’s “big” day", `Zqx\'s \"big\" day`, "Zqx&#39;s &quot;big&quot; day"}},
+		{"Zqx: A & B | C", []string{"| x |\n|---|\n| Zqx: A & B \\| C |", `Zqx\: A \& B \| C`, "Zqx: A &amp; B | C"}},
+		{"[Zqx] *new* `code`", []string{"[Zqx] *new* `code`", "\\[Zqx\\] \\*new\\* \\`code\\`"}},
+		{"Zqx {{< ref >}} and {{% x %}}", []string{"Zqx {{< ref >}} and {{% x %}}"}},
+		{"Zqx {{< open", []string{"Zqx {{< open"}},
+		{"Zqx mail me@zqx.org now", []string{"Zqx mail me@zqx.org now"}},
+		{"Zqx-Fi", []string{"Zqx-Fi"}},
+		{"Zqx Plan Of Record", []string{"Zqx Plan Of Record"}},
+		{"Zqx", []string{"[[hidden0|Zqx]]", "[**zqx**](hidden0.md)", "[[hidden0\\|Zqx]]"}},
+		{"[Zqx]", []string{"[[hidden0|[Zqx]]]", `[\[Zqx\]](hidden0.md)`}},
+	}
+	for _, tc := range cases {
+		yaml := "'" + strings.ReplaceAll(tc.title, "'", "''") + "'"
+		for name, front := range map[string]string{
+			"private": "---\ntitle: " + yaml + "\npublish: false\n---\n",
+			"skipped": "---\ntitle: " + yaml + "\nbad: a: b\n---\n",
+		} {
+			for _, mention := range tc.mentions {
+				r := run(t, repo(t, map[string]string{
+					"Areas/hidden0.md": front,
+					"Areas/n.md":       "---\ntitle: N\ndescription: " + yaml + "\n---\n" + mention + "\n",
+				}))
+				if r.err != nil {
+					t.Fatal(r.err)
+				}
+				body := r.body(t, "n")
+				kept := mention == "a_Zqx Plan_b" && !strings.Contains(body, placeholder)
+				if strings.Contains(strings.ToLower(body), "zqx") && !kept {
+					t.Errorf("%s %q in %q: %q", name, tc.title, mention, body)
+				}
+				wordy := tc.title != "Zqx" && tc.title != "[Zqx]"
+				if page := r.files["content/notes/n.md"]; wordy && !strings.Contains(page, `description: "unpublished note"`) {
+					t.Errorf("%s %q: description in %q", name, tc.title, page)
+				}
+				if strings.Contains(strings.ToLower(strings.Join(r.warnings, "")), "zqx") {
+					t.Errorf("%s: warnings %q", name, r.warnings)
+				}
+			}
+		}
+	}
+}
+
+func TestTitleRules(t *testing.T) {
+	root := repo(t, map[string]string{
+		"Areas/hidden.md":       "---\ntitle: Quiet Plan\npublish: false\n---\n",
+		"Areas/longer.md":       "---\ntitle: The Quiet Plan Again\npublish: false\n---\n",
+		"Areas/word.md":         "---\ntitle: Almanac\npublish: false\n---\n",
+		"Areas/twin.md":         "---\ntitle: Same Title\npublish: false\n---\n",
+		"Areas/quiet.md":        doc("Same title", ""),
+		"Areas/self-hosting.md": doc("Server", ""),
+		"Areas/s.md":            "---\ntitle: Self-Hosting\npublish: false\n---\n",
+		"Areas/n.md": doc("About the quiet plan", "Quiet Planning, an Almanac, Same Title, the Quiet Plan again.\n"+
+			"[[self-hosting]] [x](quiet.md#Quiet%20Plan) [@z]\n"),
+		"ref.bib": "@misc{z, title = {On the Quiet Plan}, year = {2000}}\n",
+	})
+	r := run(t, root)
+	if r.err != nil {
+		t.Fatal(r.err)
+	}
+	want := "Quiet Planning, an Almanac, Same Title, unpublished note.\n" +
+		"[Server](/notes/self-hosting/) [x](/notes/quiet/#unpublished note) [[1](#ref-z)]\n"
+	if got := r.body(t, "n"); got != want {
+		t.Errorf("body = %q\nwant %q", got, want)
+	}
+	page := r.files["content/notes/n.md"]
+	for _, w := range []string{`title: "About the unpublished note"`, `text: "On the unpublished note (2000)."`} {
+		if !strings.Contains(page, w) {
+			t.Errorf("no %q in %q", w, page)
+		}
+	}
+}
+
+func TestTitleLine(t *testing.T) {
+	for src, want := range map[string]string{
+		"---\ntitle: A: b\n":                       "A: b",
+		"---\r\n  Title : 'it''s'\r\n":             "it's",
+		"title: \"a \\\"b\\\"\"\n":                 `a "b"`,
+		"---\ntitle: >-\n  x\n":                    "",
+		strings.Repeat("\n", 40) + "title: late\n": "",
+		"no title here\n":                          "",
+	} {
+		if got := titleLine([]byte(src)); got != want {
+			t.Errorf("titleLine(%q) = %q, want %q", src, got, want)
+		}
 	}
 }
 

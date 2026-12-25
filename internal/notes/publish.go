@@ -11,6 +11,49 @@ import (
 // classify reads one note and decides whether it may be published. Every doubt
 // keeps it unpublished.
 func classify(name string, data []byte) *note {
+	n := readNote(name, data)
+	switch n.state {
+	case private:
+		for key, v := range n.front {
+			if strings.EqualFold(trim(key), "title") {
+				n.hiddenTitle = scalar(v)
+			}
+		}
+	case skipped:
+		n.hiddenTitle = titleLine(data)
+	}
+	return n
+}
+
+var titleField = regexp.MustCompile(`(?i)^title\s*:(.*)$`)
+
+// titleLine reads the title of a note whose frontmatter cannot be trusted: the
+// first "title:" line of the first 40, without its quotes.
+func titleLine(data []byte) string {
+	s := strings.ReplaceAll(strings.ToValidUTF8(string(data), "\ufffd"), "\r\n", "\n")
+	s = strings.ReplaceAll(s, "\r", "\n")
+	for i, line := range strings.SplitN(s, "\n", 41) {
+		m := titleField.FindStringSubmatch(trim(line))
+		if i == 40 || m == nil {
+			continue
+		}
+		v := trim(m[1])
+		if len(v) > 1 && v[0] == v[len(v)-1] && (v[0] == '"' || v[0] == '\'') {
+			quoted := v[1 : len(v)-1]
+			if v[0] == '\'' {
+				return strings.ReplaceAll(quoted, "''", "'")
+			}
+			return strings.NewReplacer(`\"`, `"`, `\\`, `\`).Replace(quoted)
+		}
+		if v != "" && (v[0] == '|' || v[0] == '>') {
+			return "" // the title is on the lines below
+		}
+		return v
+	}
+	return ""
+}
+
+func readNote(name string, data []byte) *note {
 	front, body, err := text.SplitFrontmatter(data)
 	if err != nil {
 		return &note{path: name, state: skipped}
