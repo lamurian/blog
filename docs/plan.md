@@ -432,8 +432,10 @@ Where the spec is silent, the simplest option was chosen.
 14. **The Konsulin case study** uses the `konsulin-app`, `konsulin-api` and
     organisation profile READMEs; there is no `konsulin-care/konsulin` repository.
 15. **`docs/mock/`** does not exist, so spec section 5 alone drives the design.
-16. **The publish rule fails safe**: the strings `"false"`, `"no"` and `"off"` keep a
-    note private too, not only the boolean `false` the spec names.
+16. **The publish rule fails safe**: besides the boolean `false` the spec names, `no`
+    and `off` keep a note private, and `Publish` in any capitals counts. A note
+    without the field is published. A value that is not a clear yes or no, an empty
+    one included, skips the note with a warning.
 17. **Unpublished slugs** are also replaced inside code and plain text of published
     notes, whatever their capitals. A file name that a published note also has stays
     visible, and so do tags. Warnings never name an unpublished note.
@@ -443,6 +445,8 @@ Where the spec is silent, the simplest option was chosen.
 20. **Notes with unreadable frontmatter** are skipped with a warning that names the
     file, because their `publish` flag cannot be read.
 21. **External images and one video** in old lectures stay hotlinked, as they were.
+22. **Code blocks marked `{r}` or `{python}`** become `r` and `python`, because Hugo
+    cannot build the braces.
 
 ## Risks
 
