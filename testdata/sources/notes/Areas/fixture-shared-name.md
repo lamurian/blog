@@ -52,3 +52,28 @@ AGENTS.md
 .pi/extensions/AGENTS.md
 [[fixturediary#first entry|a label]]
 ```
+
+## Titles
+
+- A label that is the title: [[fixture-private-plan|CANARY-UNPUBLISHED private plan]].
+- A label that is the file name: [Fixture Private Plan](fixture-private-plan.md).
+- Another label stays: [[fixture-private-plan|an internal plan]].
+- A title inside a label: [see the CANARY-UNPUBLISHED private plan](fixture-private-plan.md).
+
+The canary-unpublished
+private PLAN is described elsewhere. So says CANARY-UNPUBLISHED broken: the
+second colon makes this invalid YAML.
+
+| Title | Note |
+|---|---|
+| CANARY-UNPUBLISHED capital flag | in a table |
+
+```text
+CANARY-UNPUBLISHED  quoted flag
+```
+
+An almanac is an ordinary word here. As a label it goes: [[fixturealmanac|Almanac]]
+and [almanac](Resources/fixturealmanac.md).
+
+The Fixture pipeline plan is also a published title and stays in prose, but not
+as a label: [[fixture-private-twin|Fixture pipeline plan]].
