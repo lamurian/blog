@@ -25,7 +25,6 @@ Spec section 8, run on the real sources on 2026-12-25 (UTC). Versions: Hugo
 | the same with `--baseURL https://blog.test/blog/ -d $OUT/siteblog` | exit 0; same counts |
 | `SITE_DIR=$SITE SITE_BASE=$BASE SITE_FORBID=$OUT/forbid.txt go test ./internal/sitecheck -count=1` | pass for `/` and `/blog/`: no broken link, address or forbidden string |
 | `node $TOOLS/viewport.mjs $SITE <urls>`, `BASE=/blog` for the second build | pass: 16 URLs at 390px and 1280px, both builds |
-| the same for `/404.html` | **fail**: the site has no 404 page |
 | `mailto:` links in the built sites | none |
 | `git status --short` after sync and builds | empty |
 | clean `git clone`, sync, workflow build | exit 0, output identical to `$OUT/site` |
@@ -56,11 +55,12 @@ repository, runs the notes source on that copy.
 
 - 160 notes marked; 1113 published, 2 skipped; both builds exit 0.
 - Forbidden: 318 lines (160 file names, 158 titles of two or more words).
-- The site check **fails** for both builds with 222 hits from 2 of the 318 lines:
-  - 221: a one-word file name that published notes also have. Accepted.
-  - 1: a one-word file name that is also an ordinary word in a published note.
-    The rules in `testdata/README.md` keep such a word.
-- The other 316 lines appear nowhere.
+- 316 of the lines, all the titles among them, appear nowhere in either build.
+- The other 2 lines match, and the rules allow both, so the site check command
+  exits non-zero on each build (222 hits):
+  - 221 hits: a name that published notes also have.
+  - 1 hit: a one-word name that is an ordinary word in a published note
+    (`testdata/README.md` keeps such a word).
 
 ## Other checks
 
@@ -69,9 +69,6 @@ repository, runs the notes source on that copy.
   still need JavaScript, by design.
 - `cv.txt`: at most 80 columns, identical to the text in `cv.json`, and all 228
   CV field strings are on both the CV page and in `cv.txt`.
-- Build without a sync: Hugo exits 0 with no warning. The CV page says the CV is
-  not available, there is no `cv.txt`, and the site check finds 88 broken links
-  (to `/notes/` and `/research/`). Run the sync before every build.
 - Addresses in files changed since `master`: only test-like strings
   (`internal/bib/bib_test.go:241`, `internal/text/redact.go:27`,
   `testdata/README.md:281`).
@@ -81,10 +78,25 @@ repository, runs the notes source on that copy.
 
 ## Open findings
 
-- No 404 page (no `layouts/404.html`).
+- Suggestion: add a 404 page (`layouts/404.html`); the spec does not ask for one.
+- A build without a sync exits 0, but has no `cv.txt` and 88 broken links.
 - Deck sources are published: 19 `index.Rmarkdown` and 2 `.R` files.
-- Placeholders still to fill: `content/_index.md` lines 75, 76 and 82, and
-  `hugo.toml` line 96.
+
+## Placeholders
+
+22 are left to fill. Searched: `content/` (not the generated directories),
+`hugo.toml`, `layouts/` and `README.md`.
+
+| File | Lines | Missing |
+|---|---|---|
+| `content/_index.md` | 75, 76, 82 | work arrangement, start date, contact channel |
+| `content/work/konsulin.md` | 64-68 | participants, practitioners and clinics, assessments, FHIR resources, cleaning time |
+| `content/work/konsulin.md` | 83-85 | Aly's role, team, dates |
+| `content/work/caddie.md` | 17 | why Aly started Caddie |
+| `content/work/caddie.md` | 53-57 | postings ranked, applications, interviews, time per application, users |
+| `content/work/caddie.md` | 70-72 | Aly's role, other contributors, dates |
+| `content/lectures/neuro-ukrida/_index.md` | 2 | course title |
+| `hugo.toml` | 96 | one-line research question |
 
 ## Repeat
 
