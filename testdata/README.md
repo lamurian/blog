@@ -73,39 +73,58 @@ more published notes share a slug, each becomes `<directory>-<slug>`.
   and ignoring case. A YAML boolean, or a string that, trimmed and ignoring
   case, is exactly `true`, `false`, `yes`, `no`, `on` or `off`, is a clear
   answer: false, `no` and `off` keep the note private. A missing field
-  publishes. Any other value makes the frontmatter unreadable.
-- A BOM is dropped, and CRLF and CR become LF, before the file is read. A file
-  whose first non-blank line is not `---` has no frontmatter. It is skipped if
-  one of its first 40 lines, before any heading, reads as a publish flag that
-  says no (key and value as above).
-- A note with unreadable frontmatter is skipped, because its `publish` flag
-  cannot be read. Frontmatter is unreadable when:
-  - the file is not UTF-8;
-  - `---` comes after blank lines or has text after it;
+  publishes. Any other value, an empty one (`publish:`, `~`, `null`) included,
+  is not clear and makes the frontmatter unreadable.
+- A leading BOM is dropped, and CRLF and CR become LF. To find frontmatter,
+  blank space at the start of the file (U+200B and U+FEFF included) is skipped.
+  The file has frontmatter if the line found there is `---` (spaces and tabs may
+  follow), or `---`, a space or tab and more text. Anything else, `----` and
+  `---foo` included, is no frontmatter.
+- A note is skipped, because its `publish` flag cannot be read, when the file is
+  not UTF-8, or when it has frontmatter that is unreadable:
+  - the file's very first line is not `---` (only spaces or tabs may follow);
   - it is never closed, is not valid YAML or is not a mapping;
   - it has duplicate keys (two spellings of `publish` included), a merge key
     (`<<`) or a document marker inside;
   - it has a control character other than tab and line break, U+0085, U+2028,
     U+2029, U+FEFF, U+FFFE or U+FFFF;
   - it has a `publish` line that the parser does not return as a key, or a
-    publish value that is not clear.
+    `publish` value that is not clear.
+- A file without frontmatter is skipped too if one of its first 40 lines, before
+  any heading (a line that starts with one to six `#` and a space), says no.
+  Such a line, trimmed of spaces and ignoring case, is `publish`, `:` and
+  `false`, `no` or `off`. Key and value may each be quoted, spaces may surround
+  the `:`, and only spaces and a `#` comment may follow the value.
 - The sync does not abort on a skipped note. One warning gives the number of
   skipped notes and their paths. Such a note counts as unpublished for links and
   for the leak rule.
 - A note without a `date` has no `date` in YAML and `""` in `notes.json`.
-- The body is byte-identical to the source apart from the changes below.
+- The body is byte-identical to the source apart from the changes below, made
+  in this order: fence info strings, links, citations, math, email, shortcodes,
+  unpublished names.
 - Links, citations and math are not touched inside fenced code blocks and code
   spans. Indented (4-space) blocks are treated as prose. Email redaction,
   shortcode escaping and the removal of unpublished names apply everywhere.
 
 ### Fenced code
 
-On the opening line of a fence, an info string `{lang}` or `{lang options}`
-becomes `lang`, because Hugo cannot build the braces (`{r}`,
-`{python echo=FALSE}`). `lang` is a letter followed by letters, digits, `_`, `+`
-or `-`; a space or a comma ends it before the options. Any other info string
-that starts with `{` (`{.r .numberLines}`, `{=html}`) is removed. Indentation,
-fence characters and content stay.
+Only the info string of an opening line changes, and only if it contains `{`,
+which Hugo often cannot build. An opening line is one that Markdown reads as
+opening a fenced block, also inside block quotes and list items (`- ```{r}`),
+indented at most 3 spaces in its container. A line indented 4 or more there is
+prose.
+
+The info string is what follows the fence characters and any spaces. Everything
+before it, spaces included, stays. It becomes its language:
+
+- the word it starts with, if `{`, a space or a comma ends that word;
+- else the word right after its first `{`, if `}`, a space, a comma or the end
+  of the line ends that word;
+- else nothing.
+
+A word is a letter followed by letters, digits, `_`, `+` or `-`. So `{r}`,
+`{r, echo=FALSE}`, `r{x}` and `r {x}` become `r`, while `{.r}`, `{#id .python}`
+and `{=html}` become empty.
 
 ### Links
 
@@ -128,9 +147,14 @@ fence characters and content stay.
 ### Citations
 
 - A citation group is `[...]` on one line, with no brackets inside, containing
-  `@`, and not part of a link or wikilink. Groups inside link text or an image's
-  alternative text stay as written. Its items are split on `;` and trimmed.
-  Adjacent groups (`[@a][@b]`) are separate groups.
+  `@`. Its items are split on `;` and trimmed. Adjacent groups (`[@a][@b]`) are
+  separate groups.
+- A group stays as written when a `\` escapes its `[`, when it follows another
+  `[` directly (a wikilink), when `(` follows it directly, or when it sits inside
+  brackets of the same paragraph (link text, an image's alternative text) whose
+  closing `]` is followed directly by `(` or `[`. Nothing else protects it: in
+  `[the [@a] source]`, a shortcut reference link defined elsewhere, and in
+  `[@a][label]` it is a citation.
 - An item that is `@key`, or starts with `@key, `, with a known key, becomes
   `[n](#ref-key)`, followed by `, text` if it has any. A key ends at whitespace,
   `,` or `;`. Every other item stays as text. Items are joined with `, ` inside
@@ -146,10 +170,11 @@ fence characters and content stay.
   `n.d.`. Without an author: `Title (YEAR). Container.`. Container is `journal`,
   else `booktitle`, else omitted. No period is added after `.`, `?` or `!`.
 - `url`: `https://doi.org/<doi>` if there is a DOI, else the entry's `url` if it
-  starts with `http://` or `https://`, else the key is omitted. A prefix that
-  `doi` already has (`https://doi.org/`, `http://dx.doi.org/`, `doi:`) is
-  removed, ignoring case. Without a `doi`, a `url` that is a bare DOI
-  (`10.<digits>/...`) is the DOI.
+  starts with `http://` or `https://`, ignoring case, else the key is omitted.
+  From `doi`, a leading `http://doi.org/`, `https://doi.org/`,
+  `http://dx.doi.org/`, `https://dx.doi.org/`, or `doi:` with the spaces after
+  it, is removed, ignoring case. Without a `doi`, a `url` that is a bare DOI
+  (`10.`, digits, `/`, ...) is the DOI.
 - Authors are split on ` and ` outside braces. `Family, Given` becomes the
   family name and the initials of the given names. A name without a comma, or
   wholly in braces, is used whole. More than three authors: the first three,
@@ -202,26 +227,51 @@ unescaped `^` or `_`, or that holds a backtick, is not math. Math becomes
 
 In a table row every unescaped `|` inside `$...$` or `\(...\)` math becomes
 `\vert `, with a space after it. A span stays as written, and does not count as
-math, when a `|` sits in a text argument (such as `\text` or `\mbox`), in a
-column specification (`array`, `darray`, `subarray`) or after `\verb`.
+math, when one of its `|` is in one of these places:
 
-A table starts at a header line followed by a delimiter row, made of `|`, `-`,
-`:` and spaces with at least one `|` or `:` and not starting with `- `. The
-header is not empty or a heading and has no more cells than the delimiter row.
-The table rows are those two lines and the lines after them, with or without a
-`|`, up to a blank line, a heading, a list item (a bullet, or number 1), a
-thematic break, a fence, a deeper block quote, or a line that starts with `<!--`
-or with a `div`, `p`, `table` or `details` tag.
+- a text argument: the first argument of `\text`, `\textbf`, `\textit`,
+  `\textmd`, `\textnormal`, `\textrm`, `\textsf`, `\texttt`, `\textup`,
+  `\emph`, `\mbox`, `\hbox`, `\fbox`, `\underbar`, `\angl`, `\clap`, `\llap`
+  or `\rlap`, the second of `\colorbox` or `\raisebox`, or the third of
+  `\fcolorbox` (math nested there with `$` or `\(` is math again);
+- the column specification of `\begin{array}`, `{darray}` or `{subarray}`;
+- anywhere after `\verb`.
+
+A table is a header line, a delimiter row and the rows after them:
+
+- The delimiter row is one or more cells separated by `|`, with an optional `|`
+  at either end. A cell is one or more `-` with an optional `:` at either end,
+  and may have spaces around it. The row has at least one `|` or `:`, does not
+  start with `- `, is not quoted deeper than the header and is indented at most
+  3 spaces in its container.
+- The header is not empty, does not start with `#` (after any list marker), and
+  has no more cells than the delimiter row. Its cells are counted after the `|`
+  inside its math have been replaced.
+- The rows go on, with or without a `|`, up to a blank line, a heading, a list
+  item (a bullet, or number 1), a thematic break, a fence, a deeper block quote,
+  or a line that starts with `<!--` or with a `div`, `p`, `table` or `details`
+  tag.
 
 ### Other
 
-- An email address becomes `[email removed]` in every string that any source
-  writes: bodies, frontmatter values, reference text, abstracts, highlights and
-  the CV (before `text` is built). Escaped and entity forms (`\@`, `&#64;`,
-  `&commat;`, `\.`, `&period;` and similar) are redacted too, as is the
-  `git@host` of an SSH remote `git@host:owner/repo`. `@scope/pkg` and
-  `pkg@1.2.3` are not addresses, and a "domain" that starts like a version
-  (`1.0.` or `v1.0.`) stays.
+- Every email address in a string that any source writes (bodies, frontmatter
+  values, reference text, abstracts, highlights, and the CV before `text` is
+  built) becomes `[email removed]`. An address is a match of `address` below, a
+  Go regular expression in which `{at}`, `{dot}`, `{atom}` and `{label}` stand
+  for the lines of those names:
+
+  ```
+  at      = (?:\\*@|&#0*64;|&#[xX]0*40;|&commat;)
+  dot     = (?:\\*\.|&#0*46;|&#[xX]0*2[eE];|&period;)
+  atom    = (?:[\p{L}\p{M}\p{N}_%+-]|\\+[_%+-]|{dot})+
+  label   = (?:[\p{L}\p{M}\p{N}-]|\\+-)+
+  address = (?:{atom}')*{atom}{at}(?:{label}{dot})+\p{L}[\p{L}\p{M}]+[\p{L}\p{M}\p{N}-]*
+  ```
+
+  One exemption: a match whose text after `at` starts with `^v?[0-9]+\.[0-9]+\.`
+  is a version and stays, and the search goes on right after its `at`. So
+  `[@key]`, `@scope/pkg`, `pkg@1.2.3` and `pkg@1.0.0-beta.next` are not
+  addresses, while the `git@host` of an SSH remote is one.
 - `{{< x >}}` becomes `{{</* x */>}}`, and `{{% x %}}` becomes `{{%/* x */%}}`.
   An opening `{{<` or `{{%` that is never closed, or not before the next
   opening, gets a zero-width space (U+200B) between its braces.
@@ -232,8 +282,8 @@ or with a `div`, `p`, `table` or `details` tag.
 
 ### Unpublished notes must not leak
 
-This is the last step of the notes source, run after every other change. An
-unpublished note here is one with a false `publish` flag or one that is skipped.
+An unpublished note here is one that its `publish` flag keeps private, or one
+that is skipped.
 
 **Where.** Replace in these strings of published notes, including their copies in
 `backlinks` and `notes.json`: the whole body (code included), `title`,
@@ -317,7 +367,8 @@ skipped note, so that the owner can repair it.
 - Sections in order: `employment`, `consultancies`, `education`, `research`,
   `teaching`, `publication`, `presentation`. `id` is the file name, `title` the
   `##` heading.
-- Control characters are removed from every field.
+- A file is split into lines first. Then a tab becomes a space, and other
+  control characters are removed.
 - Blank lines are ignored. An entry starts at `###`. A bullet starts with `- `;
   an indented line after it continues it, joined with one space.
 - The lines between the title and the bullets are:

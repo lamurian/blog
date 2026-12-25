@@ -45,4 +45,8 @@ summary(fit)
 print("invented")
 ```
 
+- ```r
+  plot(fit)
+  ```
+
 Cost per outcome: see [the cost sheet](/notes/fixture-survey-costs/) [[1](#ref-fixture2024)].
