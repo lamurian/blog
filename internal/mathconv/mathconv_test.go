@@ -21,8 +21,8 @@ func TestConvert(t *testing.T) {
 		{name: "table cell", in: `| $\gamma_j = 1$ | $R^2$ |`, want: `| \(\gamma_j = 1\) | \(R^2\) |`, math: true},
 		{
 			name: "pipe in a table cell",
-			in:   `| $p(x|\theta)$ | \(\sum|y_t| \|a\|\) |`,
-			want: `| \(p(x\vert \theta)\) | \(\sum\vert y_t\vert  \|a\|\) |`,
+			in:   "|a|b|\n|-|-|\n" + `| $p(x|\theta)$ | \(\sum|y_t| \|a\|\) |`,
+			want: "|a|b|\n|-|-|\n" + `| \(p(x\vert \theta)\) | \(\sum\vert y_t\vert  \|a\|\) |`,
 			math: true,
 		},
 		{
@@ -48,6 +48,47 @@ func TestConvert(t *testing.T) {
 		{name: "display on a line", in: `$$\gamma_j \sim \text{Bernoulli}(\pi)$$`, math: true},
 		{name: "backslash parentheses", in: `If \(\rho = 0\), with $x$ inside: \(\text{$x$}\)`, want: `If \(\rho = 0\), with \(x\) inside: \(\text{$x$}\)`, math: true},
 		{name: "backslash brackets", in: "\\[\nz_j = $y$\n\\]\n", math: true},
+
+		// Fences: a closer has no list marker and little indentation.
+		{name: "list marker does not close", in: "```\n- ```\n$x$\n```\n\n$y$\n", want: "```\n- ```\n$x$\n```\n\n\\(y\\)\n", math: true},
+		{name: "indented line does not close", in: "```\n    ```\n$x$\n```\n\n$y$\n", want: "```\n    ```\n$x$\n```\n\n\\(y\\)\n", math: true},
+		{name: "deeper quote does not close", in: "```\n> ```\n$x$\n```\n$y$\n", want: "```\n> ```\n$x$\n```\n\\(y\\)\n", math: true},
+		{name: "indented too far in an item", in: "- ```\n  a\n      ```\n  $x$\n  ```\n\n$y$\n", want: "- ```\n  a\n      ```\n  $x$\n  ```\n\n\\(y\\)\n", math: true},
+		{name: "closer at the item indent", in: "-   ```\n    $x$\n       ```\n$y$\n", want: "-   ```\n    $x$\n       ```\n\\(y\\)\n", math: true},
+		{name: "fence deep in a list", in: "10. a\n\n    ```\n    $x$\n    ```\n$y$\n", want: "10. a\n\n    ```\n    $x$\n    ```\n\\(y\\)\n", math: true},
+
+		// Display math goes on over a "|" or a number other than 1.
+		{name: "display with a pipe line", in: "$$\n|x| \\le 1\n$$\n", math: true},
+		{name: "display with a numbered line", in: "$$\n2. x\n$$\n", math: true},
+		{name: "brackets with a pipe line", in: "\\[\n|x|\n\\]\n", math: true},
+		{name: "brackets with a numbered line", in: "\\[\n2) x\n\\]\n", math: true},
+		{name: "a list ends display", in: "$$\n1. x\n$$\n"},
+		{name: "a bullet ends display", in: "$$\n- x\n$$\n"},
+		{name: "a quote ends display", in: "$$\n> $x$\n$$\n", want: "$$\n> \\(x\\)\n$$\n", math: true},
+		{name: "a lazy line does not", in: "> $$\n$x$\n> $$\n", math: true},
+		{name: "a blank line ends display", in: "$$\n\nx\n$$\n"},
+
+		// Tables without a leading pipe.
+		{name: "bare table", in: "a | b\n--|--\n$p(x|y)$ | 2\n", want: "a | b\n--|--\n\\(p(x\\vert y)\\) | 2\n", math: true},
+		{
+			name: "rows until a blank line",
+			in:   "text\na | b\n:--|--:\n1 | 2\nstill $q|r$\n\n$s|t$\n",
+			want: "text\na | b\n:--|--:\n1 | 2\nstill \\(q\\vert r\\)\n\n\\(s|t\\)\n",
+			math: true,
+		},
+		{name: "short header", in: "- z\n|---|---|\n| $a|b$ | 1 |\n", want: "- z\n|---|---|\n| \\(a\\vert b\\) | 1 |\n", math: true},
+		{name: "lazy header in a quote", in: "> text\n$p|q$ | 2\n> --|--\n", want: "> text\n\\(p\\vert q\\) | 2\n> --|--\n", math: true},
+		{name: "a list ends a table", in: "a | b\n--|--\n- $p|q$\n", want: "a | b\n--|--\n- \\(p|q\\)\n", math: true},
+		{name: "math in the header", in: "$p|q$ | b\n--|--\n", want: "\\(p\\vert q\\) | b\n--|--\n", math: true},
+		{name: "table in a quote", in: "> a | b\n> --|--\n> $p|q$ | 2\n", want: "> a | b\n> --|--\n> \\(p\\vert q\\) | 2\n", math: true},
+		{name: "cell counts differ", in: "a | b | c\n--|--\n$p|q$ | 2\n", want: "a | b | c\n--|--\n\\(p|q\\) | 2\n", math: true},
+
+		// Inputs that would stop the site build.
+		{name: "bare subscript after a backslash pair", in: `$a\\_$`},
+		{name: "escaped underscore", in: `$a\_$`, want: `\(a\_\)`, math: true},
+		{name: "pipe in text in a table", in: "| a |\n|---|\n| $\\text{a|b}$ |\n"},
+		{name: "pipe in columns in a table", in: "| a |\n|---|\n| $\\begin{array}{c|c}1&2\\end{array}$ |\n"},
+		{name: "such a span in parentheses", in: "| a |\n|---|\n| \\(\\text{a|b}\\) |\n"},
 
 		{name: "code span", in: "Use `df$y ~ df$x` and ``a ` $b$``."},
 		{name: "code span over lines", in: "`a\n$b$`"},
