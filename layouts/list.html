@@ -10,7 +10,7 @@
   {{- with .Pages }}
     {{- $rows := "" }}
     {{- range . }}
-      {{- $rows = printf `%s<dt><a href="%s">%s</a></dt><dd>%s</dd>` $rows .RelPermalink (htmlEscape .Title) (htmlEscape (.Description | truncate 160)) }}
+      {{- $rows = printf `%s<dt><a href="%s">%s</a></dt><dd>%s</dd>` $rows .RelPermalink (htmlEscape .Title) (partial "description.html" .) }}
     {{- end }}
     {{- partial "section.html" (dict "label" "PAGES" "id" "pages" "content" (printf `<dl class="rows">%s</dl>` $rows | safeHTML)) }}
   {{- end }}

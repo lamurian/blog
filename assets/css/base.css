@@ -82,7 +82,9 @@ main:focus { outline: none; }
 .title { margin: 0 0 0.4em; font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.125rem); }
 
 /* Body copy */
-.prose { max-width: 70ch; font: 400 clamp(1.125rem, 1.08rem + 0.2vw, 1.1875rem)/1.55 var(--serif); }
+.prose { font: 400 clamp(1.125rem, 1.08rem + 0.2vw, 1.1875rem)/1.55 var(--serif); }
+/* Lines of text stay within 70 characters; tables, code and figures use the full column. */
+.prose :is(p, ul, ol, dl, blockquote, h1, h2, h3, h4, h5, h6) { max-width: 55ch; }
 .prose h1 { font-size: 1.5em; }
 .prose h2 { font-size: 1.3em; }
 .prose h3 { font-size: 1.12em; }

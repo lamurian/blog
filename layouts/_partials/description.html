@@ -1,0 +1,12 @@
+{{- /* description.html: takes the page; returns its description as inline HTML, with math rendered
+     when the page has math, cut at 160 characters unless it contains math.
+     A page that lists it needs the KaTeX CSS; head.html loads it for the pages in .Pages. */ -}}
+{{- $html := "" }}
+{{- with .Description }}
+  {{- if and $.Params.math (findRE `\\\(|\\\[|\$\$` . 1) }}
+    {{- $html = $.RenderString (dict "display" "inline") . }}
+  {{- else }}
+    {{- $html = . | truncate 160 | htmlEscape | safeHTML }}
+  {{- end }}
+{{- end }}
+{{- return $html -}}

@@ -3,4 +3,4 @@
 {{- if and .IsPage (not .Date.IsZero) }}
   {{- $content = printf `%s<p class="meta"><time datetime="%s">%s</time></p>` $content (.Date.Format "2006-01-02") (.Date.Format "2006-01-02") }}
 {{- end }}
-{{- partial "section.html" (dict "label" "NAME" "id" "name" "content" (safeHTML $content)) }}
+{{- partial "section.html" (dict "label" "NAME" "id" "name" "level" 0 "content" (safeHTML $content)) }}
