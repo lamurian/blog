@@ -10,6 +10,7 @@ tags:
 ## Contact
 
 Write to user@example.org about the invented homelab.
+Escaped forms such as user\@example.org or user&#64;example.com are addresses too.
 
 ## Build
 
@@ -21,5 +22,7 @@ git config user.email "user@example.org"
 ```text
 {{< include blocks/_methods.qmd >}}
 ```
+
+An opening that is never closed, {{< include, must not stop the build.
 
 Related: [[fixture-local-llm|running a local model]].

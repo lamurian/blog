@@ -21,4 +21,18 @@ $$
 fit <- lm(df$y ~ df$x)
 ```
 
+| Quantity | Value |
+|---|---|
+| Conditional | $p(x|y)$ |
+| Ratio | $\frac{p(x|y)}{p(y)}$ |
+| Label | $\text{a|b}$ |
+
+```{r}
+summary(fit)
+```
+
+```{python echo=FALSE}
+print("invented")
+```
+
 Cost per outcome: see [[fixture-survey-costs|the cost sheet]] [@fixture2024].

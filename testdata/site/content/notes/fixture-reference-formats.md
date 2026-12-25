@@ -24,6 +24,9 @@ params:
     - key: "fixture2024"
       text: "Person FA, Sample ML (2024). Shared standards and Cleaning work: an invented review. Journal of Invented Results."
       url: "https://doi.org/10.0000/fixture.2024"
+    - key: "symbols2024"
+      text: "Đorđević A (2024). Þor and the “invented” m²—a fixture®."
+      url: "https://doi.org/10.0000/fixture.symbols"
 ---
 ## Formats
 
@@ -36,6 +39,12 @@ A locator [[7](#ref-fixture2024), citing Smith 2020, see also the appendix].
 A prefix before the key [see also the appendix, [5](#ref-undated)].
 
 Adjacent groups [[7](#ref-fixture2024)][[5](#ref-undated)].
+
+Symbols and marks [[8](#ref-symbols2024)].
+
+A link keeps its text: [the source [@fixture2024]][source].
+
+[source]: https://example.org/source
 
 ## Shared file name
 

@@ -25,8 +25,8 @@ Expected output per source: notes writes `content/notes/**` and
 The sync tool asks for a repository's default branch with the ref `"HEAD"`.
 Tests compare byte for byte. The notes source must warn about the unknown
 citation keys `nosuchkey2020` and `alsomissing`, and once that 1 cited key is
-duplicated in `ref.bib`, and that 1 note is skipped:
-`Resources/fixture-broken-note.md`.
+duplicated in `ref.bib`, and that 2 notes are skipped:
+`Resources/fixture-broken-note.md` and `Resources/fixture-unclear-flag.md`.
 
 ## Serialisation
 
@@ -62,24 +62,50 @@ Every key is present, with `""` or `[]` when empty. The one exception: an
 
 Lower-case, drop accents, replace each run of characters outside `a-z0-9`
 with one `-`, trim `-`. Tags are slugged and then deduplicated, keeping the
-first occurrence. A note slug comes from its file name. When two or more
-published notes share a slug, each becomes `<directory>-<slug>`.
+first occurrence. A tag whose slug is longer than 255 bytes is dropped with a
+warning that names the note. A note slug comes from its file name. When two or
+more published notes share a slug, each becomes `<directory>-<slug>`.
 
 ## Notes
 
 - Kept frontmatter: `title`, `description`, `date`, `tags`, `author`, `editor`.
-  A note is dropped when `publish` is the YAML boolean false, or a string that
-  equals `false`, `no` or `off` ignoring case. Any other value, and a missing
-  field, publishes it.
-- A note whose frontmatter is not valid YAML (or is not a mapping, or is never
-  closed) is skipped, because its `publish` flag cannot be read. The sync does
-  not abort. One warning gives the number of skipped notes and their paths.
-  Such a note counts as unpublished for links and for the leak rule.
+- Publish flag: the key is `publish`, compared after trimming Unicode spaces
+  and ignoring case. A YAML boolean, or a string that, trimmed and ignoring
+  case, is exactly `true`, `false`, `yes`, `no`, `on` or `off`, is a clear
+  answer: false, `no` and `off` keep the note private. A missing field
+  publishes. Any other value makes the frontmatter unreadable.
+- A BOM is dropped, and CRLF and CR become LF, before the file is read. A file
+  whose first non-blank line is not `---` has no frontmatter. It is skipped if
+  one of its first 40 lines, before any heading, reads as a publish flag that
+  says no (key and value as above).
+- A note with unreadable frontmatter is skipped, because its `publish` flag
+  cannot be read. Frontmatter is unreadable when:
+  - the file is not UTF-8;
+  - `---` comes after blank lines or has text after it;
+  - it is never closed, is not valid YAML or is not a mapping;
+  - it has duplicate keys (two spellings of `publish` included), a merge key
+    (`<<`) or a document marker inside;
+  - it has a control character other than tab and line break, U+0085, U+2028,
+    U+2029, U+FEFF, U+FFFE or U+FFFF;
+  - it has a `publish` line that the parser does not return as a key, or a
+    publish value that is not clear.
+- The sync does not abort on a skipped note. One warning gives the number of
+  skipped notes and their paths. Such a note counts as unpublished for links and
+  for the leak rule.
 - A note without a `date` has no `date` in YAML and `""` in `notes.json`.
 - The body is byte-identical to the source apart from the changes below.
 - Links, citations and math are not touched inside fenced code blocks and code
   spans. Indented (4-space) blocks are treated as prose. Email redaction,
   shortcode escaping and the removal of unpublished names apply everywhere.
+
+### Fenced code
+
+On the opening line of a fence, an info string `{lang}` or `{lang options}`
+becomes `lang`, because Hugo cannot build the braces (`{r}`,
+`{python echo=FALSE}`). `lang` is a letter followed by letters, digits, `_`, `+`
+or `-`; a space or a comma ends it before the options. Any other info string
+that starts with `{` (`{.r .numberLines}`, `{=html}`) is removed. Indentation,
+fence characters and content stay.
 
 ### Links
 
@@ -102,8 +128,9 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 ### Citations
 
 - A citation group is `[...]` on one line, with no brackets inside, containing
-  `@`, and not part of a link or wikilink. Its items are split on `;` and
-  trimmed. Adjacent groups (`[@a][@b]`) are separate groups.
+  `@`, and not part of a link or wikilink. Groups inside link text or an image's
+  alternative text stay as written. Its items are split on `;` and trimmed.
+  Adjacent groups (`[@a][@b]`) are separate groups.
 - An item that is `@key`, or starts with `@key, `, with a known key, becomes
   `[n](#ref-key)`, followed by `, text` if it has any. A key ends at whitespace,
   `,` or `;`. Every other item stays as text. Items are joined with `, ` inside
@@ -118,8 +145,11 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 - `text`: `Family G, Family G (YEAR). Title. Container.` Without a year, YEAR is
   `n.d.`. Without an author: `Title (YEAR). Container.`. Container is `journal`,
   else `booktitle`, else omitted. No period is added after `.`, `?` or `!`.
-- `url`: `https://doi.org/<doi>` if there is a DOI, else the entry's `url`,
-  else the key is omitted.
+- `url`: `https://doi.org/<doi>` if there is a DOI, else the entry's `url` if it
+  starts with `http://` or `https://`, else the key is omitted. A prefix that
+  `doi` already has (`https://doi.org/`, `http://dx.doi.org/`, `doi:`) is
+  removed, ignoring case. Without a `doi`, a `url` that is a bare DOI
+  (`10.<digits>/...`) is the DOI.
 - Authors are split on ` and ` outside braces. `Family, Given` becomes the
   family name and the initials of the given names. A name without a comma, or
   wholly in braces, is used whole. More than three authors: the first three,
@@ -145,13 +175,20 @@ written.
 2. A letter accent written together with its letter (`\cs`) is that accent only
    if the two have a precomposed Unicode character.
 3. `\ss` ß, `\o` ø, `\O` Ø, `\aa` å, `\AA` Å, `\l` ł, `\L` Ł, `\ae` æ, `\AE` Æ,
-   `\oe` œ, `\OE` Œ, `\i` ı, `\j` ȷ, `\textquoteright` ’, `\textendash` –.
-4. Any other command is dropped and its argument kept. Spaces after a command
-   named with letters belong to the command.
+   `\oe` œ, `\OE` Œ, `\i` ı, `\j` ȷ, `\dj` đ, `\DJ` Đ, `\dh` ð, `\DH` Ð,
+   `\th` þ, `\TH` Þ, `\ng` ŋ, `\textquoteleft` ‘, `\textquoteright` ’,
+   `\textquotedblleft` “, `\textquotedblright` ”, `\textendash` –,
+   `\textemdash` —, `\textregistered` ®, `\texttrademark` ™,
+   `\textasciigrave` `` ` ``.
+4. `\textsuperscript` turns the digits, `+` and `-` of its argument into Unicode
+   superscripts and leaves other characters. Any other command is dropped and
+   its argument kept. Spaces after a command named with letters belong to the
+   command.
 5. `\&`, `\%`, `\_`, `\$`, `\#` become the bare character. Any other backslash
    and symbol is dropped.
-6. Remaining braces are removed. `---` is an em dash, `--` an en dash, `~` a
-   space. Runs of whitespace become one space, and the ends are trimmed.
+6. Remaining braces are removed. `---` is an em dash, `--` an en dash, ``` `` ```
+   is “, `''` is ”, `~` a space. Runs of whitespace become one space, and the
+   ends are trimmed.
 
 ### Math
 
@@ -159,16 +196,35 @@ A `$...$` pair is math when the opening `$` is followed by a non-space, the
 closing `$` is preceded by a non-space and not followed by a digit or `$`, and
 both are on one line. A `$` after a backslash is not a delimiter. The closing `$` is the next `$` on the line. A span that starts
 with a digit, contains a space and has none of `\ ^ _ = {` is not math. When a
-pair is not math, its second `$` may open another. Math becomes `\(...\)`.
-`$$...$$` stays. `math: true` is computed from the body outside code.
+pair is not math, its second `$` may open another. A span that ends in an
+unescaped `^` or `_`, or that holds a backtick, is not math. Math becomes
+`\(...\)`. `$$...$$` stays. `math: true` is computed from the body outside code.
+
+In a table row every unescaped `|` inside `$...$` or `\(...\)` math becomes
+`\vert `, with a space after it. A span stays as written, and does not count as
+math, when a `|` sits in a text argument (such as `\text` or `\mbox`), in a
+column specification (`array`, `darray`, `subarray`) or after `\verb`.
+
+A table starts at a header line followed by a delimiter row, made of `|`, `-`,
+`:` and spaces with at least one `|` or `:` and not starting with `- `. The
+header is not empty or a heading and has no more cells than the delimiter row.
+The table rows are those two lines and the lines after them, with or without a
+`|`, up to a blank line, a heading, a list item (a bullet, or number 1), a
+thematic break, a fence, a deeper block quote, or a line that starts with `<!--`
+or with a `div`, `p`, `table` or `details` tag.
 
 ### Other
 
 - An email address becomes `[email removed]` in every string that any source
   writes: bodies, frontmatter values, reference text, abstracts, highlights and
-  the CV (before `text` is built). `@scope/pkg` and `pkg@1.2.3` are not
-  addresses.
+  the CV (before `text` is built). Escaped and entity forms (`\@`, `&#64;`,
+  `&commat;`, `\.`, `&period;` and similar) are redacted too, as is the
+  `git@host` of an SSH remote `git@host:owner/repo`. `@scope/pkg` and
+  `pkg@1.2.3` are not addresses, and a "domain" that starts like a version
+  (`1.0.` or `v1.0.`) stays.
 - `{{< x >}}` becomes `{{</* x */>}}`, and `{{% x %}}` becomes `{{%/* x */%}}`.
+  An opening `{{<` or `{{%` that is never closed, or not before the next
+  opening, gets a zero-width space (U+200B) between its braces.
 - `backlinks`: published notes that link here, once each, no self-links, sorted
   by title in byte order.
 - `notes.json`: newest first, then by slug; notes without a date come last, by
@@ -261,6 +317,7 @@ skipped note, so that the owner can repair it.
 - Sections in order: `employment`, `consultancies`, `education`, `research`,
   `teaching`, `publication`, `presentation`. `id` is the file name, `title` the
   `##` heading.
+- Control characters are removed from every field.
 - Blank lines are ignored. An entry starts at `###`. A bullet starts with `- `;
   an indented line after it continues it, joined with one space.
 - The lines between the title and the bullets are:
