@@ -97,7 +97,7 @@ func (s Source) Run(ctx context.Context, env *pipeline.Env) error {
 			return fail(name, err)
 		}
 		if n > 0 {
-			env.Warn(s.Name(), fmt.Sprintf("%s: removed an email address or phone number from %d field(s)", name, n))
+			env.Warn(s.Name(), fmt.Sprintf("%s: removed an email address from %d field(s)", name, n))
 		}
 		removed += n
 		entries += len(sec.Entries)

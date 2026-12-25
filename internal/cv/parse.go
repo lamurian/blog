@@ -3,10 +3,16 @@ package cv
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/lamurian/blog/internal/text"
 )
+
+// markdownHeading is a Markdown heading: one to six "#", then a space or the end.
+var markdownHeading = regexp.MustCompile(`^#{1,6}([ \t]|$)`)
 
 // line is one non-blank piece of text and the number of the line it starts on.
 type line struct {
@@ -35,8 +41,19 @@ func clean(s string) string {
 	}, s)
 }
 
+// scrub removes email addresses from a field and reports whether it did. A
+// field in which one shows only once the marks are gone (a**@**b.org) loses its
+// marks.
+func scrub(s string) (string, bool) {
+	out := text.Redact(s)
+	if p := plain(out); text.Redact(p) != p {
+		out = text.Redact(p)
+	}
+	return out, out != s
+}
+
 // parse reads one history file. It also returns the number of fields from which
-// an email address or phone number was removed. Errors start with the line.
+// an email address was removed. Errors start with the line.
 func parse(id string, src []byte) (section, int, error) {
 	sec := section{ID: id, Entries: []entry{}}
 	heading, drafts, err := split(src)
@@ -113,7 +130,7 @@ func split(src []byte) (heading line, drafts []*draft, err error) {
 		bullet, isBullet := strings.CutPrefix(text, "- ")
 		switch {
 		case unicode.IsSpace(first):
-			if strings.HasPrefix(strings.TrimSpace(text), "#") {
+			if markdownHeading.MatchString(strings.TrimSpace(text)) {
 				return fail("indented heading")
 			}
 			if cur == nil || len(cur.bullets) == 0 {
