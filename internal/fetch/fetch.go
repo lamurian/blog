@@ -149,6 +149,7 @@ func git(ctx context.Context, args ...string) (string, error) {
 		"core.hooksPath=" + os.DevNull,
 		"core.fsmonitor=false",
 		"core.autocrlf=false",
+		"core.symlinks=false", // a link could point outside the checkout
 		"core.eol=lf",
 		"submodule.recurse=false",
 		"filter.lfs.smudge=",

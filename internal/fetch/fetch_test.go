@@ -219,6 +219,41 @@ func TestIgnoresSurroundingRepositoryAndHooks(t *testing.T) {
 	}
 }
 
+func TestSymlinksAreTextFiles(t *testing.T) {
+	r := newRepo(t)
+	secret := filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(secret, []byte("outside"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	links := map[string]string{"absolute": secret, "parent": "../.."}
+	for name, target := range links {
+		if err := os.Symlink(target, filepath.Join(r.dir, name)); err != nil {
+			t.Fatal(err)
+		}
+		run(t, r.dir, "add", name)
+	}
+	run(t, r.dir, "commit", "--quiet", "-m", "links")
+
+	dir, _, err := New(t.TempDir()).Dir(context.Background(), r.dir, "main", pipeline.RefBranchOK)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, target := range links {
+		file := filepath.Join(dir, name)
+		info, err := os.Lstat(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !info.Mode().IsRegular() {
+			t.Errorf("%s: mode = %v, want a regular file", name, info.Mode())
+			continue
+		}
+		if data, err := os.ReadFile(file); err != nil || string(data) != target {
+			t.Errorf("%s = %q, %v, want %q", name, data, err, target)
+		}
+	}
+}
+
 func TestCancelled(t *testing.T) {
 	r := newRepo(t)
 	ctx, cancel := context.WithCancel(context.Background())
