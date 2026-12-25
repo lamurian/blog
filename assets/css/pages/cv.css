@@ -1,0 +1,21 @@
+/* CV page */
+.cv-page .man__label { min-width: 0; overflow-wrap: anywhere; }
+.cv-page .man__body { overflow-wrap: anywhere; }
+.cv-page .man__body .prose { overflow-wrap: break-word; }
+.cv-curl code { font-size: 0.8125rem; }
+.cv-entry { max-width: 65ch; }
+.cv-entry + .cv-entry { margin-top: 1.5rem; }
+.cv-entry > * { margin: 0 0 0.2rem; }
+.cv-entry h3 { font-size: 1.125rem; }
+.cv-entry ul { margin-top: 0.4rem; padding-left: 1.25rem; }
+.cv-entry sup { line-height: 0; }
+
+/* The stylesheet is shared by every page, so print rules apply only where the CV is. */
+@media print {
+  body:has(.cv-page) { background: #fff; }
+  body:has(.cv-page) :is(.site-header, .site-footer, nav, .skip, .button) { display: none; }
+  body:has(.cv-page) * { color: #000; }
+  .cv-page .man { margin: 1.25rem 0; }
+  .cv-page :is(h3, .man__label) { break-after: avoid; }
+  .cv-entry { break-inside: avoid; }
+}
