@@ -106,8 +106,10 @@ params:
 type Env struct {
     Config *config.Config
     Fetch  Fetcher            // Dir(ctx, repo, ref string, kind RefKind) (dir, sha string, err error)
+                              // ref "HEAD" with RefBranchOK is the default branch
     Out    *Writer            // refuses paths outside the three output roots
     Warn   func(source, msg string)
+    Info   func(source, msg string)   // counts; Run already reports repo, ref and commit
 }
 type Source interface { Name() string; Run(ctx context.Context, env *Env) error }
 ```
@@ -429,6 +431,14 @@ Where the spec is silent, the simplest option was chosen.
 14. **The Konsulin case study** uses the `konsulin-app`, `konsulin-api` and
     organisation profile READMEs; there is no `konsulin-care/konsulin` repository.
 15. **`docs/mock/`** does not exist, so spec section 5 alone drives the design.
+16. **The publish rule fails safe**: the strings `"false"`, `"no"` and `"off"` keep a
+    note private too, not only the boolean `false` the spec names.
+17. **Unpublished slugs** are also replaced inside code and plain text of published
+    notes. Warnings never name an unpublished note.
+18. **Exact transform rules** (slugs, links, citations, math, CV text) live in
+    `testdata/README.md`; the fixtures beside it are the expected output.
+19. **A study pinned by commit SHA** has no release, so it shows no PDF link.
+20. **External images and one video** in old lectures stay hotlinked, as they were.
 
 ## Risks
 
