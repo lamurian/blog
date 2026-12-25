@@ -15,6 +15,8 @@ A locator [@fixture2024, citing Smith 2020; see also the appendix].
 
 A prefix before the key [see also the appendix; @undated].
 
+Adjacent groups [@fixture2024][@undated].
+
 ## Shared file name
 
 A bare name is private: [[fixture-shared-name]] and [the namesake](fixture-shared-name.md).

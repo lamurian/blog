@@ -15,3 +15,16 @@ cat Resources/fixture-private-plan.md
 ```
 
 A longer name such as fixture-private-plan-v2 is a different token and stays.
+
+## Short names
+
+A fixturediary is an ordinary word here and stays.
+
+```text
+fixturediary.md
+Resources/fixturediary.md
+[[fixturediary]]
+[[fixturediary|my diary]]
+```
+
+A note that cannot be read is private too: [[fixture-broken-note]].

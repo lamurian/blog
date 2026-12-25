@@ -35,6 +35,8 @@ A locator [[7](#ref-fixture2024), citing Smith 2020, see also the appendix].
 
 A prefix before the key [see also the appendix, [5](#ref-undated)].
 
+Adjacent groups [[7](#ref-fixture2024)][[5](#ref-undated)].
+
 ## Shared file name
 
 A bare name is private: [unpublished note] and the namesake.

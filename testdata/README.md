@@ -25,7 +25,8 @@ Expected output per source: notes writes `content/notes/**` and
 The sync tool asks for a repository's default branch with the ref `"HEAD"`.
 Tests compare byte for byte. The notes source must warn about the unknown
 citation keys `nosuchkey2020` and `alsomissing`, and once that 1 cited key is
-duplicated in `ref.bib`.
+duplicated in `ref.bib`, and that 1 note is skipped:
+`Resources/fixture-broken-note.md`.
 
 ## Serialisation
 
@@ -70,6 +71,11 @@ published notes share a slug, each becomes `<directory>-<slug>`.
   A note is dropped when `publish` is the YAML boolean false, or a string that
   equals `false`, `no` or `off` ignoring case. Any other value, and a missing
   field, publishes it.
+- A note whose frontmatter is not valid YAML (or is not a mapping, or is never
+  closed) is skipped, because its `publish` flag cannot be read. The sync does
+  not abort. One warning gives the number of skipped notes and their paths.
+  Such a note counts as unpublished for links and for the leak rule.
+- A note without a `date` has no `date` in YAML and `""` in `notes.json`.
 - The body is byte-identical to the source apart from the changes below.
 - Links, citations and math are not touched inside fenced code blocks and code
   spans. Indented (4-space) blocks are treated as prose. Email redaction,
@@ -78,6 +84,8 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 ### Links
 
 - Forms: `[[target]]`, `[[target|label]]`, `[text](path.md)`. Other links stay.
+- A destination with a scheme, or starting with `//` or `#`, is external and
+  stays as written, even when it ends in `.md`.
 - A target resolves as a path from the note's directory, then from the
   repository root, then by its file name (the last path segment). A file name
   that only one note has resolves to that note. A file name shared by several
@@ -95,7 +103,7 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 
 - A citation group is `[...]` on one line, with no brackets inside, containing
   `@`, and not part of a link or wikilink. Its items are split on `;` and
-  trimmed.
+  trimmed. Adjacent groups (`[@a][@b]`) are separate groups.
 - An item that is `@key`, or starts with `@key, `, with a known key, becomes
   `[n](#ref-key)`, followed by `, text` if it has any. A key ends at whitespace,
   `,` or `;`. Every other item stays as text. Items are joined with `, ` inside
@@ -125,6 +133,9 @@ published notes share a slug, each becomes `<directory>-<slug>`.
 
 `author`, `title`, `journal` and `booktitle` are decoded, and the result is NFC.
 In `url` and `doi` only `\&`, `\%`, `\_`, `\$` and `\#` are decoded.
+
+HTML entities (`&amp;`, `&lt;`, `&#39;`) in any field are decoded once, before
+LaTeX.
 
 1. Accents `\'` `` \` `` `\^` `\"` `\~` `\=` `\.` and `\c` `\v` `\u` `\H` `\k` `\r` give
    the accented Unicode letter, with the letter in braces or not, after a space
@@ -159,7 +170,8 @@ pair is not math, its second `$` may open another. Math becomes `\(...\)`.
 - `{{< x >}}` becomes `{{</* x */>}}`, and `{{% x %}}` becomes `{{%/* x */%}}`.
 - `backlinks`: published notes that link here, once each, no self-links, sorted
   by title in byte order.
-- `notes.json`: newest first, then by slug. `total` is the number of notes.
+- `notes.json`: newest first, then by slug; notes without a date come last, by
+  slug. `total` is the number of notes.
 
 ### Unpublished notes must not leak
 
@@ -169,11 +181,15 @@ pair is not math, its second `$` may open another. Math becomes `\(...\)`.
   published note's body (code included), title, description and frontmatter
   values, and reference `text` and `url`, wherever they are written.
 - An occurrence counts when the characters around it are outside `a-z0-9-`.
-- Only slugs that contain `-` are replaced. A slug that is also the slug of a
-  published note is not replaced.
+- A slug without `-` can be ordinary prose, so only these forms are replaced:
+  `slug.md`, `[[slug]]` and `[[slug|label]]`. A directory in front stays, and
+  so do the brackets and label (`Resources/unpublished note`,
+  `[[unpublished note|label]]`). The bare word stays.
+- A slug that is also the slug of a published note is not replaced.
 - If the title of an unpublished note still appears in the output, the tool
   warns without printing that title.
-- Warnings never contain titles, slugs or text of unpublished notes.
+- Warnings never contain titles, slugs or text of unpublished notes. The one
+  exception is the path of a skipped note, so that the owner can repair it.
 
 ## Studies
 

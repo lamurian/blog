@@ -20,3 +20,16 @@ cat Resources/unpublished note
 ```
 
 A longer name such as fixture-private-plan-v2 is a different token and stays.
+
+## Short names
+
+A fixturediary is an ordinary word here and stays.
+
+```text
+unpublished note
+Resources/unpublished note
+[[unpublished note]]
+[[unpublished note|my diary]]
+```
+
+A note that cannot be read is private too: [unpublished note].

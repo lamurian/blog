@@ -31,3 +31,4 @@ This invented plan has both link styles.
 - Missing: fixture-no-such-note and a missing page.
 - Same directory: [the project guide](/notes/projects-agents/).
 - External: [the FHIR specification](https://hl7.org/fhir/).
+- External file: [a hosted guide](https://example.org/docs/guide.md).
