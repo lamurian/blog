@@ -373,7 +373,8 @@ subagents run at once, the rest wait.
 - **Spec**: section 7 (Notes).
 - **Done when**: GO passes, including a byte comparison with `testdata/site`; tests
   prove the canary is absent and a link to it is plain text. Against the real repo:
-  1275 notes minus those marked `publish: false`; two runs give no `diff -r`; no
+  1275 notes minus those marked `publish: false`
+  and those whose frontmatter is not valid YAML (2 today); two runs give no `diff -r`; no
   email address in `content/notes` or `data/generated`.
 
 ### T18 sync-cv
@@ -438,7 +439,9 @@ Where the spec is silent, the simplest option was chosen.
 18. **Exact transform rules** (slugs, links, citations, math, CV text) live in
     `testdata/README.md`; the fixtures beside it are the expected output.
 19. **A study pinned by commit SHA** has no release, so it shows no PDF link.
-20. **External images and one video** in old lectures stay hotlinked, as they were.
+20. **Notes with unreadable frontmatter** are skipped with a warning that names the
+    file, because their `publish` flag cannot be read.
+21. **External images and one video** in old lectures stay hotlinked, as they were.
 
 ## Risks
 
