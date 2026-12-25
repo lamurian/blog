@@ -25,13 +25,26 @@ var (
 	endRE   = regexp.MustCompile(`^[ \t]*(?:$|#{1,6}(?:[ \t]|$)|(?:[-*+]|0*1[.)])(?:[ \t]|$)|` +
 		`(?:\*[ \t]*){3,}$|(?:-[ \t]*){3,}$|(?:_[ \t]*){3,}$|<(?:!--|/?(?:div|p|table|details)\b))`)
 	pipeRE = regexp.MustCompile(`\\.|\|`)
+	// A command, the start of an array with column types, or one byte of TeX.
+	tokenRE = regexp.MustCompile(`(?s)\\begin\s*\{(?:d|sub)?array\}|\\[A-Za-z]+|\\.|.`)
 )
+
+// textArg tells which argument of a command KaTeX reads as text. The column
+// types of an array are read the same way: neither accepts \vert.
+var textArg = map[string]int{
+	`\text`: 1, `\textbf`: 1, `\textit`: 1, `\textmd`: 1, `\textnormal`: 1,
+	`\textrm`: 1, `\textsf`: 1, `\texttt`: 1, `\textup`: 1, `\emph`: 1,
+	`\mbox`: 1, `\hbox`: 1, `\fbox`: 1, `\underbar`: 1, `\angl`: 1,
+	`\clap`: 1, `\llap`: 1, `\rlap`: 1,
+	`\colorbox`: 2, `\raisebox`: 2, `\fcolorbox`: 3,
+}
 
 // Convert returns body with every $...$ math span written as \(...\), and
 // reports whether the body has math of any form. Fenced code blocks and code
 // spans are left alone, as are $$...$$, \(...\) and \[...\]. In a table row a
 // "|" inside math is written as \vert, so that it does not end the cell; a span
-// with a "|" inside braces, where \vert may not work, stays as written.
+// with a "|" in text or in column types, where \vert does not work, stays as
+// written.
 func Convert(body string) (out string, hasMath bool) {
 	var res, block strings.Builder
 	write := func(s string, row bool) {
@@ -259,28 +272,49 @@ func convertBlock(w *strings.Builder, s string, row bool) (hasMath, open bool) {
 }
 
 // pipes writes each unescaped "|" of tex as \vert, which looks the same. It
-// fails on one inside braces: \text and array columns do not accept \vert.
+// fails on one that KaTeX reads as text or as a column type, where \vert stops
+// the build or is printed by name.
 func pipes(tex string) (string, bool) {
-	braces, ok := 0, true
-	out := pipeRE.ReplaceAllStringFunc(tex, func(m string) string {
-		if m != "|" {
-			return m // an escaped character
-		}
-		return `\vert `
-	})
-	for i := 0; i < len(tex); i++ {
-		switch tex[i] {
-		case '\\':
-			i++
-		case '{':
-			braces++
-		case '}':
-			braces--
-		case '|':
-			ok = ok && braces == 0
-		}
+	type mode struct {
+		text bool
+		next int
 	}
-	return out, ok
+	var out strings.Builder
+	var outer []mode // the modes around the open groups
+	text, verb := false, false
+	next := 0 // which argument from here is read as text; 1 is the next one
+	for _, t := range tokenRE.FindAllString(tex, -1) {
+		switch {
+		case strings.TrimSpace(t) == "":
+		case t == "{":
+			outer = append(outer, mode{text, max(next-1, 0)})
+			text, next = text || next == 1, 0
+		// "$" and "\(" go from text to math and back.
+		case text && (t == "$" || t == `\(`):
+			outer = append(outer, mode{text: true})
+			text, next = false, 0
+		case t == "}" || t == "$" || t == `\)`:
+			if n := len(outer); n > 0 {
+				text, next, outer = outer[n-1].text, outer[n-1].next, outer[:n-1]
+			}
+		case t == "|":
+			if text || verb || next == 1 {
+				return tex, false
+			}
+			next = max(next-1, 0)
+			t = `\vert `
+		case strings.HasPrefix(t, `\begin`) && len(t) > len(`\begin`):
+			next = 1
+		default:
+			next = max(next-1, 0)
+			if n, ok := textArg[t]; ok {
+				next = n
+			}
+			verb = verb || t == `\verb` // its argument is printed as it is
+		}
+		out.WriteString(t)
+	}
+	return out.String(), true
 }
 
 // codeSpan returns the length of the code span that s starts with, or of its

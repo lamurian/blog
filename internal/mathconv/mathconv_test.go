@@ -1,6 +1,9 @@
 package mathconv
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // The cases are taken from real notes, or from the shared fixtures.
 func TestConvert(t *testing.T) {
@@ -118,5 +121,78 @@ func TestConvert(t *testing.T) {
 				t.Errorf("Convert(%q) = %q, %v; want %q, %v", tt.in, out, math, want, tt.math)
 			}
 		})
+	}
+}
+
+// In a table row a "|" is written as \vert wherever KaTeX reads it as math.
+// Each case was checked against Hugo's KaTeX.
+func TestConvertTablePipes(t *testing.T) {
+	converted := []struct{ name, tex, want string }{
+		{"in a fraction", `\frac{p(x|\theta)}{p(x)}`, `\frac{p(x\vert \theta)}{p(x)}`},
+		{"under a root", `\sqrt{|x|}`, `\sqrt{\vert x\vert }`},
+		{"in a subscript", `p_{\theta|x}`, `p_{\theta\vert x}`},
+		{"over a brace", `\underbrace{p(y|x)}_{L}`, `\underbrace{p(y\vert x)}_{L}`},
+		{"optional argument", `\sqrt[|x|]{y} \xrightarrow[a|b]{c}`, `\sqrt[\vert x\vert ]{y} \xrightarrow[a\vert b]{c}`},
+		{"escaped braces", `\{x|x>0\}`, `\{x\vert x>0\}`},
+		{"escaped bar", `\|x\| + |y|`, `\|x\| + \vert y\vert `},
+		{"bar after a line break", `a \\| b`, `a \\\vert  b`},
+		{"delimiters", `\left| x \right| \big| \left. y \middle| z \right.`, `\left\vert  x \right\vert  \big\vert  \left. y \middle\vert  z \right.`},
+		{"after a text argument", `\text{a}|b \colorbox{red}{a}|b`, `\text{a}\vert b \colorbox{red}{a}\vert b`},
+		{"unbraced text of one letter", `\text a|b`, `\text a\vert b`},
+		{"math in text", `\text{a $p(x|y)$ b}`, `\text{a $p(x\vert y)$ b}`},
+		{"braces of math in text", `\text{a $\frac{|x|}{2}$}`, `\text{a $\frac{\vert x\vert }{2}$}`},
+		{"math color", `\textcolor{red}{a|b}`, `\textcolor{red}{a\vert b}`},
+		{"array body", `\begin{array}{cc}|a| & b\end{array}`, `\begin{array}{cc}\vert a\vert  & b\end{array}`},
+		{"matrix", `\begin{pmatrix}|a|\end{pmatrix}`, `\begin{pmatrix}\vert a\vert \end{pmatrix}`},
+	}
+	// \vert stops the build in all of these but \verb, which would print it.
+	kept := []struct{ name, tex string }{
+		{"text", `\text{a|b}`},
+		{"textbf", `\textbf{a|b}`},
+		{"mbox", `\mbox{a|b}`},
+		{"hbox", `\hbox{a|b}`},
+		{"other boxes", `\fbox{|} \rlap{|} \underbar{|} \angl{|} \emph{|}`},
+		{"second argument", `\colorbox{red}{a|b}`},
+		{"raisebox", `\raisebox{1em}{a|b}`},
+		{"third argument", `\fcolorbox{red}{blue}{a|b}`},
+		{"space before the brace", `\text {a|b}`},
+		{"spaces between arguments", `\colorbox {red} {a|b}`},
+		{"no braces", `\text |`},
+		{"no braces after a superscript", `a^\text|`},
+		{"deeper in text", `\text{\textcolor{red}{{a|b}}}`},
+		{"escaped brace in text", `\text{a\}|b}`},
+		{"escaped dollar in text", `\text{\$|}`},
+		{"after math in text", `\text{$x$ a|b}`},
+		{"text in math in text", `\text{a $\text{b|c}$}`},
+		{"one of two", `p(x|y) \text{if a|b}`},
+		{"array columns", `\begin{array}{c|c}1&2\end{array}`},
+		{"darray columns", `\begin {darray} {|c|}1\end{darray}`},
+		{"subarray columns", `\begin{subarray}{c|c}1\end{subarray}`},
+		{"verb", `\verb|a|`},
+	}
+	// Both ways of writing math follow the same rules. Math inside text can only
+	// be written inside \(...\): a second "$" would close $...$.
+	const head = "| a |\n|---|\n"
+	forms := func(tex string) []string {
+		paren := head + `| \(` + tex + `\) |` + "\n"
+		if strings.Contains(tex, "$") {
+			return []string{paren}
+		}
+		return []string{paren, head + "| $" + tex + "$ |\n"}
+	}
+	for _, tt := range converted {
+		want := head + `| \(` + tt.want + `\) |` + "\n"
+		for _, in := range forms(tt.tex) {
+			if out, math := Convert(in); out != want || !math {
+				t.Errorf("%s: Convert(%q) = %q, %v; want %q, true", tt.name, in, out, math, want)
+			}
+		}
+	}
+	for _, tt := range kept {
+		for _, in := range forms(tt.tex) {
+			if out, math := Convert(in); out != in || math {
+				t.Errorf("%s: Convert(%q) = %q, %v; want it unchanged, false", tt.name, in, out, math)
+			}
+		}
 	}
 }
