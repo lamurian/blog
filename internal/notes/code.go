@@ -22,16 +22,17 @@ const quoted = 0
 // scanner follows the block structure of CommonMark as far as it decides what is
 // code and where a paragraph ends.
 type scanner struct {
-	body   string
-	mask   []byte
-	blocks [][2]int // ranges of prose that a code span or link cannot leave
-	open   []int    // containers, outermost first
-	fence  string   // the run that opened the current fence, or ""
-	text   bool     // a paragraph is open
-	start  int      // start of the current block of prose
-	empty  bool     // the innermost container is a list item with no content yet
-	code   bool     // in an indented code block
-	fences [][2]int // opening lines: after the fence to the end
+	body    string
+	mask    []byte
+	blocks  [][2]int // ranges of prose that a code span or link cannot leave
+	open    []int    // containers, outermost first
+	fence   string   // the run that opened the current fence, or ""
+	text    bool     // a paragraph is open
+	start   int      // start of the current block of prose
+	empty   bool     // the innermost container is a list item with no content yet
+	code    bool     // in an indented code block
+	fences  [][2]int // opening lines: after the fence to the end
+	blocked [][2]int // the lines of fenced blocks
 }
 
 // scan marks the code in body. In mask every byte of a fenced code block or
@@ -97,6 +98,7 @@ func (s *scanner) line(from, to int, rest string) {
 				s.fence = ""
 			}
 			s.blank(from, to)
+			s.blocked = append(s.blocked, [2]int{from, to})
 			s.start = to
 			return
 		}
@@ -126,6 +128,7 @@ func (s *scanner) line(from, to int, rest string) {
 		s.fence, s.text, s.start = fence, false, to
 		at := from + strings.Index(s.body[from:to], fence)
 		s.fences = append(s.fences, [2]int{at + len(fence), to})
+		s.blocked = append(s.blocked, [2]int{from, to})
 		return
 	}
 	switch {

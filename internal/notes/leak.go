@@ -1,7 +1,6 @@
 package notes
 
 import (
-	"cmp"
 	"html"
 	"regexp"
 	"slices"
@@ -41,8 +40,9 @@ var written = [][2]string{
 }
 
 // loose is s as titles are matched: as it reads, whatever its spacing, quotes,
-// escapes and case.
-func loose(s string) []piece {
+// dashes, escapes and case. With visible set, Markdown and HTML markup is left
+// out as well, which gives the text a reader of the page sees.
+func loose(s string, visible bool) []piece {
 	p := make([]piece, 0, len(s))
 	emit := func(r rune, from, to int) {
 		switch {
@@ -58,12 +58,23 @@ func loose(s string) []piece {
 			r = '"'
 		case strings.ContainsRune("‘’‚‛", r):
 			r = '\''
+		case r == '–':
+			r = '-'
 		}
 		p = append(p, piece{fold(r), from, to})
 	}
 next:
 	for i := 0; i < len(s); {
 		rest := s[i:]
+		if visible {
+			if n, r := markup(s, i); n > 0 {
+				if r != 0 {
+					emit(r, i, i+n)
+				}
+				i += n
+				continue
+			}
+		}
 		switch rest[0] {
 		case '{', '*', '\\':
 			for _, w := range written {
@@ -78,6 +89,23 @@ next:
 			if len(rest) > 1 && rest[0] == '\\' && isPunct(rest[1]) {
 				emit(rune(rest[1]), i, i+2)
 				i += 2
+				continue
+			}
+			if visible && len(rest) > 1 && rest[1] == '\n' { // a hard line break
+				i++
+				continue
+			}
+		case '-': // "--" shows as an en dash, "---" as an em dash
+			n := len(rest) - len(strings.TrimLeft(rest, "-"))
+			if n == 2 || n == 3 {
+				emit([]rune{'-', '—'}[n-2], i, i+n)
+				i += n
+				continue
+			}
+		case '.':
+			if strings.HasPrefix(rest, "...") {
+				emit('…', i, i+3)
+				i += 3
 				continue
 			}
 		case '&':
@@ -157,6 +185,7 @@ func (t *trie) find(key string) *trie {
 // scrubber replaces the names and titles of the unpublished notes.
 type scrubber struct {
 	names, titles trie
+	seen          trie            // titles as a reader sees them
 	slugs         map[string]bool // of published notes: their links stay
 }
 
@@ -174,7 +203,7 @@ func wordy(title string) bool {
 
 // titleKey is a title as it is looked for.
 func titleKey(title string) []piece {
-	return loose(strings.TrimSpace(text.Redact(title)))
+	return loose(strings.TrimSpace(text.Redact(title)), false)
 }
 
 func keyString(p []piece) string {
@@ -215,6 +244,11 @@ func hiddenNames(all []*note) *scrubber {
 		}
 		if key := titleKey(n.hiddenTitle); len(key) > 0 && !titles[keyString(key)] {
 			s.titles.add(key)
+			// Without its marks a title may be one ordinary word.
+			shown := loose(strings.TrimSpace(text.Redact(n.hiddenTitle)), true)
+			if k := strings.TrimSpace(keyString(shown)); wordy(k) {
+				s.seen.add(loose(k, false))
+			}
 		}
 		if t := text.Slug(n.hiddenTitle); strings.Contains(t, "-") {
 			name(t, true)
@@ -270,16 +304,21 @@ func (s *scrubber) find(str string) []span {
 	if s.titles.next == nil {
 		return found
 	}
-	p = loose(str)
+	found = s.titles.scan(loose(str, false), found)
+	return s.seen.scan(loose(str, true), found)
+}
+
+// scan adds the places where p holds a title as whole words.
+func (t *trie) scan(p []piece, found []span) []span {
 	for i := range p {
-		if i > 0 && isWord(p[i-1].r) {
+		if i > 0 && isWord(p[i-1].r) || p[i].r == ' ' {
 			continue
 		}
-		for t, j := &s.titles, i; j < len(p); j++ {
-			if t = t.next[p[j].r]; t == nil {
+		for node, j := t, i; j < len(p); j++ {
+			if node = node.next[p[j].r]; node == nil {
 				break
 			}
-			if t.end && (j+1 == len(p) || !isWord(p[j+1].r)) {
+			if node.end && (j+1 == len(p) || !isWord(p[j+1].r)) {
 				found = append(found, span{p[i].from, p[j].to})
 			}
 		}
@@ -287,8 +326,8 @@ func (s *scrubber) find(str string) []span {
 	return found
 }
 
-// replace hides every name and title in str. Places that overlap are replaced
-// together, so that no part of a longer one remains.
+// replace hides every name and title in str. Places that overlap are replaced together, so that no part of a
+// longer one remains.
 func (s *scrubber) replace(str string) string {
 	found := s.find(str)
 	if len(found) == 0 {
@@ -303,19 +342,7 @@ func (s *scrubber) replace(str string) string {
 	found = slices.DeleteFunc(found, func(f span) bool {
 		return slices.ContainsFunc(links, func(l span) bool { return l.from <= f.from && f.to <= l.to })
 	})
-	slices.SortFunc(found, func(a, b span) int { return cmp.Compare(a.from, b.from) })
-	var b strings.Builder
-	done := 0
-	for i := 0; i < len(found); {
-		from, to := found[i].from, found[i].to
-		for i++; i < len(found) && found[i].from < to; i++ {
-			to = max(to, found[i].to)
-		}
-		b.WriteString(str[done:from] + placeholder)
-		done = to
-	}
-	b.WriteString(str[done:])
-	return b.String()
+	return cut(str, found, pairs(str))
 }
 
 // sameAs reports whether a link label is the title or file name of a note.

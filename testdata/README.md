@@ -354,6 +354,8 @@ transforms or the author wrote it:
   at the start of a line belong to the run; U+200B is dropped;
 - straight and curly double quotes are equal, and so are straight and curly
   apostrophes;
+- `--`, `–` and `-` are equal, `---` is `—`, and `...` is `…`, as Hugo's
+  typographer shows them;
 - a `\` before ASCII punctuation is dropped;
 - `\(` and `\)` are `$`, `\vert ` is `|`, `{{</*` is `{{<`, `*/>}}` is `>}}`, and
   likewise for `%`;
@@ -361,6 +363,33 @@ transforms or the author wrote it:
   character it stands for.
 
 No letter or digit (Unicode) may stand directly before or after the occurrence.
+
+**Visible text.** What a reader of the rendered page sees must not contain the
+title. So each title is looked for a second time, with the title and the string
+both reduced to their visible text. That reading leaves out, besides the above:
+
+- runs of `*`, `~` and backticks; runs of `_` except between letters or digits;
+  runs of two or more `=`. A single `*` followed by a space at the start of a
+  line is a list marker and stays;
+- such a mark, or `[` or `]`, together with a `\` that escapes it (except `\_`
+  between letters or digits), and a `\` before a line break;
+- HTML tags and comments; `br`, `p`, `div`, list and table tags read as a space;
+- the `[`, `![` and `]` of links and images, with the `(destination)` or
+  `[label]` after `]`;
+- the citation number links the tool wrote, alone or as a whole group.
+
+A title is looked for this way only if what remains of it still has two words or
+a `-` in its slug. Both readings apply; the first also finds a title inside a
+tag, an attribute or a URL.
+
+**Pairs.** A replacement must not leave half of a code span, emphasis, link or
+HTML element behind. Pairs are read block by block, never in fenced code. If
+the replaced text holds one side of a pair and not the other, the other side is
+removed as well: the mark, the tag, or the brackets and destination of a link.
+A code span is instead closed before or reopened after `unpublished note`, so
+that its other words stay code; if nothing but space would remain in it, it is
+removed. A pair wholly around the replaced text, or wholly inside it, needs
+nothing.
 
 **Replacement.** Names, the `.md` of `name.md`, and titles become
 `unpublished note`. A directory, brackets, heading and label around them stay

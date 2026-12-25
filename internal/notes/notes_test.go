@@ -306,7 +306,7 @@ func TestTitlesNeverLeak(t *testing.T) {
 		{"[Zqx] *new* `code`", []string{"[Zqx] *new* `code`", "\\[Zqx\\] \\*new\\* \\`code\\`"}},
 		{"Zqx {{< ref >}} and {{% x %}}", []string{"Zqx {{< ref >}} and {{% x %}}"}},
 		{"Zqx {{< open", []string{"Zqx {{< open"}},
-		{"Zqx mail me@zqx.org now", []string{"Zqx mail me@zqx.org now"}},
+		{"Zqx mail me@example.org now", []string{"Zqx mail me@example.org now"}},
 		{"Zqx-Fi", []string{"Zqx-Fi"}},
 		{"Zqx Plan Of Record", []string{"Zqx Plan Of Record"}},
 		{"Zqx", []string{"[[hidden0|Zqx]]", "[**zqx**](hidden0.md)", "[[hidden0\\|Zqx]]"}},
