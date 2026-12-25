@@ -1,0 +1,3 @@
+{{- /* Case study headings: page.html starts a section at each marked level 2 heading. */ -}}
+<h{{ .Level }}{{ if eq .Level 2 }} data-section{{ end }} id="{{ .Anchor }}">{{ .Text }}</h{{ .Level }}>
+{{- /* */ -}}

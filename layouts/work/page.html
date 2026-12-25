@@ -1,0 +1,18 @@
+{{ define "main" }}
+  {{- $name := printf `<h1 class="title">%s</h1>` (htmlEscape .Title) }}
+  {{- with .Description }}{{ $name = printf `%s<p class="work__lede">%s</p>` $name (htmlEscape .) }}{{ end }}
+  {{- partial "section.html" (dict "label" "NAME" "id" "name" "level" 0 "content" (safeHTML $name)) }}
+  {{- /* Each "## Heading" in the Markdown body becomes one section, labelled by the heading. */ -}}
+  {{- $parts := split .Content "<h2 data-section " }}
+  {{- if index $parts 0 | replaceRE `(?s)<!--.*?-->` "" | strings.TrimSpace }}{{ errorf "%s: text before the first ## heading would not be shown" .File.Path }}{{ end }}
+  {{- range after 1 $parts }}
+    {{- $part := split . "</h2>" }}
+    {{- $id := replaceRE `(?s)^id="([^"]*)".*$` "$1" (index $part 0) }}
+    {{- $label := replaceRE `(?s)^[^>]*>` "" (index $part 0) | plainify | htmlUnescape | upper }}
+    {{- $body := delimit (after 1 $part) "</h2>" }}
+    {{- partial "section.html" (dict "label" $label "id" $id "content" (printf `<div class="prose">%s</div>` $body | safeHTML)) }}
+  {{- end }}
+  {{- with partial "tags.html" . }}
+    {{- partial "section.html" (dict "label" "RELATED" "id" "related" "content" (safeHTML .)) }}
+  {{- end }}
+{{ end }}
