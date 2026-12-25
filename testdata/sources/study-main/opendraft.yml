@@ -1,0 +1,11 @@
+# Invented fixture repository: default branch state
+protocol:
+  name: opendraft
+  version: 0000000000000000000000000000000000000000
+manuscripts:
+  - id: released-paper
+    path: manuscripts/released-paper
+  - id: second-paper
+    path: manuscripts/second-paper
+  - id: draft-paper
+    path: manuscripts/draft-paper

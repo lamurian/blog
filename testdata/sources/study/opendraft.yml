@@ -1,0 +1,7 @@
+# Invented fixture repository: released state (tag released-paper-v1.0.0)
+protocol:
+  name: opendraft
+  version: 0000000000000000000000000000000000000000
+manuscripts:
+  - id: released-paper
+    path: manuscripts/released-paper

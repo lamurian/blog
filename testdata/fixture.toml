@@ -1,0 +1,34 @@
+# Overlay for fixture builds:
+#   hugo --config hugo.toml,testdata/fixture.toml -d $OUT
+# The site's sources are mounted as usual, except the content and data that
+# cmd/sync generates; those come from testdata/site.
+
+[[module.mounts]]
+source = "content"
+target = "content"
+files = ["! notes/**", "! research/**"]
+
+[[module.mounts]]
+source = "testdata/site/content"
+target = "content"
+
+[[module.mounts]]
+source = "data"
+target = "data"
+files = ["! generated/**"]
+
+[[module.mounts]]
+source = "testdata/site/data"
+target = "data"
+
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+
+[[module.mounts]]
+source = "assets"
+target = "assets"
+
+[[module.mounts]]
+source = "static"
+target = "static"

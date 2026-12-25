@@ -1,0 +1,157 @@
+# Fixtures
+
+Everything here is invented. No person, study, result or reference is real.
+"Aly Lamuri" appears only because the tool picks out his roles and keeps his
+bold name in publications. `CANARY-UNPUBLISHED` marks text that must never
+reach any output.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `sources/sync.toml` | Config for the sync tool, in the shape of `hugo.toml` |
+| `sources/notes/` | Notes repository root: `Projects/`, `Areas/`, `Resources/`, `ref.bib` |
+| `sources/cv/` | CV repository root: `history/` (`about.md` is not parsed) |
+| `sources/study/` | `fixture-study` at tag `released-paper-v1.0.0` |
+| `sources/study-main/` | `fixture-study` at its default branch |
+| `site/` | Exact expected output, with paths relative to the repository root |
+| `fixture.toml` | Hugo overlay that builds the site from `site/` |
+
+The repositories are `https://github.com/example/fixture-{notes,cv,study}`.
+Expected output per source: notes writes `content/notes/**` and
+`data/generated/notes.json`; studies writes `content/research/**` and
+`data/generated/studies.json`; cv writes `data/generated/cv.json`.
+Tests compare byte for byte. The notes source must warn about the unknown
+citation keys `nosuchkey2020` and `alsomissing`.
+
+## Serialisation
+
+All files are UTF-8 with LF line endings and exactly one trailing newline.
+
+### Markdown files
+
+`---`, the YAML, `---`, then the body with no extra blank line. Trailing
+whitespace at the end of the body is reduced to one newline. `_index.md` files
+have no body; their titles are `Notes`, `Research` and the repository name.
+
+### YAML
+
+- Key order is the order in the Contracts of `docs/plan.md`.
+- Indentation is two spaces, also before the `- ` of a list item.
+- Strings are always double-quoted, on one line. Escape `\` and `"`; write
+  other characters as they are. Keys are never quoted.
+- `date` and `math` are unquoted. Note dates are RFC 3339 UTC in seconds
+  (offsets converted, fractions dropped, a plain date is midnight UTC).
+  Manuscript dates are `YYYY-MM-DD`. `version` is a string.
+- Lists are in block style.
+- Empty strings and empty lists are omitted, as is `math` when false.
+
+### JSON
+
+Two-space indentation, no HTML escaping (`&`, `<`, `>` stay as they are).
+Every key is present, with `""` or `[]` when empty. The one exception: an
+`in preparation` manuscript in `studies.json` has no `url`.
+(This is what Go's `json.Encoder` writes with `SetIndent("", "  ")` and
+`SetEscapeHTML(false)`.)
+
+## Slugs
+
+Lower-case, drop accents, replace each run of characters outside `a-z0-9`
+with one `-`, trim `-`. Tags are slugged and then deduplicated, keeping the
+first occurrence. A note slug comes from its file name. When two or more
+published notes share a slug, each becomes `<directory>-<slug>`.
+
+## Notes
+
+- Kept frontmatter: `title`, `description`, `date`, `tags`, `author`, `editor`.
+  `publish: false` drops the note; anything else publishes it.
+- The body is byte-identical to the source apart from the changes below.
+- Links, citations and math are not touched inside fenced code blocks and code
+  spans. Email redaction and shortcode escaping apply everywhere.
+
+### Links
+
+- Forms: `[[target]]`, `[[target|label]]`, `[text](path.md)`. Other links stay.
+- A target resolves as a path from the note's directory, then from the
+  repository root, then as a file name that only one note has. `.md` is optional
+  in wikilinks. A `#fragment`, if any, is kept (not covered by these fixtures).
+- Published target: `[label](/notes/<slug>/)`. A wikilink without a label takes
+  the target's title.
+- Unpublished or missing target: the label or link text, as plain text.
+- A wikilink without a label becomes `[unpublished note]` when its target is
+  unpublished (its title and slug must not appear), and the target as written
+  when it is missing.
+
+### Citations
+
+- `[@a]` and `[@a; @b]`. A known key becomes `[n](#ref-key)` inside one pair of
+  brackets: `[[1](#ref-a), [2](#ref-b)]`. Numbers follow first use in the note.
+- An unknown key stays as `@key`: `[[1](#ref-a), @zzz]`. A group with no known
+  key is left unchanged.
+- Reference `text`: `Family G, Family G (YEAR). Title. Container.`
+  Initials have no periods or spaces (`Mei-Lin` is `ML`). A name in double
+  braces is used as it is. More than three authors: the first three, then
+  `, et al.`. Braces are removed. Container is `journal`, else `booktitle`,
+  else omitted. No period is added after `.`, `?` or `!`.
+- `url`: `https://doi.org/<doi>` if there is a DOI, else the entry's `url`,
+  else the key is omitted.
+
+### Math
+
+A `$...$` pair is math when the opening `$` is followed by a non-space, the
+closing `$` is preceded by a non-space and not followed by a digit, and both are
+on one line. It becomes `\(...\)`. `$$...$$` stays. `math: true` is computed
+from the body outside code.
+
+### Other
+
+- An email address becomes `[email removed]`. `@scope/pkg` and `pkg@1.2.3` are
+  not addresses.
+- `{{< x >}}` becomes `{{</* x */>}}`, and `{{% x %}}` becomes `{{%/* x */%}}`.
+- `backlinks`: published notes that link here, once each, no self-links, sorted
+  by title in byte order.
+- `notes.json`: newest first, then by slug. `total` is the number of notes.
+
+## Studies
+
+- The study config key `reproduce` (optional) fills `reproduce`.
+- The research line's title and `studies.json` `repo` and `title` are the
+  repository name. `url` values are site paths (`/research/<repo>/...`).
+- `question` comes from the config. `title` is the manuscript title with
+  whitespace collapsed. The body is the abstract.
+- Authors keep file order. `name` is `given family`; `affiliations` are the
+  affiliation names; `roles` are the identifiers as written, only for the author
+  with family `Lamuri` and given `Aly`.
+- `highlights` come from `_journal.yml`; its journal name is never output.
+- `tag_url` is `<repo>/releases/tag/<tag>`; `version` is the config value.
+- Configured manuscripts come first. The other manuscripts at the default
+  branch follow in `opendraft.yml` order as `in preparation`, drafts included.
+
+## CV
+
+- Sections in order: `employment`, `consultancies`, `education`, `research`,
+  `teaching`, `publication`, `presentation`. `id` is the file name, `title` the
+  `##` heading.
+- Blank lines are ignored. An entry starts at `###`. A bullet starts with `- `;
+  an indented line after it continues it, joined with one space.
+- The lines between the title and the bullets are:
+  - `publication`, `presentation`: `venue`, `authors`, `date` (`authors` is the
+    line as written).
+  - others: `org`, `location`, `date`, or `org`, `date` when there are two.
+- A line that is exactly `N/A` becomes `""`. All other text, dates and inline
+  Markdown included, is kept as written.
+
+### `text`
+
+1. The first line is the site `title` from the config.
+2. For each section: a blank line, then its title in capitals at column 0.
+3. For each entry: a blank line, then each non-empty field on its own line,
+   indented two spaces, in the order `title`, `authors`, `venue`, `org`,
+   `location`, `date`.
+4. Then each bullet as `  - text`.
+5. Remove `**bold**` and `*italic*` markers and the carets of `^th^`. Other
+   characters are copied as they are.
+6. Wrap greedily at 80 characters (runes, not bytes), breaking at spaces.
+   Continuation lines are indented two spaces for fields and four for bullets.
+   A word too long for a line is cut at 80.
+7. No trailing spaces; the string ends with one newline.

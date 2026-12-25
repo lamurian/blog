@@ -1,0 +1,21 @@
+# Fixture configuration for cmd/sync tests. Everything here is invented.
+baseURL = "https://example.org/"
+title = "Aly Lamuri"
+
+[params.sources.notes]
+repo = "https://github.com/example/fixture-notes"
+ref  = "master"
+dirs = ["Projects", "Areas", "Resources"]
+
+[params.sources.cv]
+repo = "https://github.com/example/fixture-cv"
+ref  = "main"
+path = "history"
+
+[[params.studies]]
+repo       = "https://github.com/example/fixture-study"
+manuscript = "released-paper"
+version    = "1.0.0"
+status     = "in review"
+question   = "[FIXTURE RESEARCH QUESTION]"
+reproduce  = "quarto render manuscripts/released-paper"

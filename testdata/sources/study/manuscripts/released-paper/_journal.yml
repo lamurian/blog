@@ -1,0 +1,8 @@
+format:
+  elsevier-pdf:
+    journal:
+      name: Target Journal Of Fixtures
+      formatting: preprint
+      highlights:
+        - "An invented highlight about fixture standards"
+        - "A second invented highlight: it has a colon"
