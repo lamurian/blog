@@ -1,0 +1,213 @@
+package text
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/goccy/go-yaml"
+)
+
+func TestSlug(t *testing.T) {
+	for in, want := range map[string]string{
+		"Citizen Science":        "citizen-science",
+		"llama.cpp":              "llama-cpp",
+		"R":                      "r",
+		"Café Ångström, naïve":   "cafe-angstrom-naive",
+		"ÉCOLE Čeština Żółw":     "ecole-cestina-zo-w", // ł is a letter, not an accent
+		"Cafe\u0301":             "cafe",
+		"Việt Nam":               "viet-nam",
+		"  --A__b  (2)!- ":       "a-b-2",
+		"Fixture_Private Ledger": "fixture-private-ledger",
+		"C++":                    "c",
+		"日本":                     "",
+		"":                       "",
+	} {
+		if got := Slug(in); got != want {
+			t.Errorf("Slug(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestSplitFrontmatter(t *testing.T) {
+	tests := []struct {
+		name, in string
+		front    map[string]any
+		body     string
+		err      bool
+	}{
+		{name: "basic", in: "---\ntitle: R\n---\n## Body\n", front: map[string]any{"title": "R"}, body: "## Body\n"},
+		{name: "CRLF and BOM", in: "\ufeff---\r\ntitle: R\r\n---\r\na\r\nb\r\n", front: map[string]any{"title": "R"}, body: "a\nb\n"},
+		{name: "dates as written", in: "---\na: 2026-12-03\nb: 2026-09-05T08:15:30.999Z\nc: 2026-06-03T06:54:46+07:00\nd: 2026-06-02 23:54\n---\n",
+			front: map[string]any{"a": "2026-12-03", "b": "2026-09-05T08:15:30.999Z", "c": "2026-06-03T06:54:46+07:00", "d": "2026-06-02 23:54"}},
+		{name: "publish values", in: "---\na: false\nb: no\n---", front: map[string]any{"a": false, "b": "no"}},
+		{name: "no block", in: "# Title\n\n---\n", front: map[string]any{}, body: "# Title\n\n---\n"},
+		{name: "empty file", in: "", front: map[string]any{}},
+		{name: "empty block", in: "---\n---\nx", front: map[string]any{}, body: "x"},
+		{name: "invalid YAML", in: "---\ntitle: \"secret\n---\n", err: true},
+		{name: "duplicate key", in: "---\nsecret: 1\nsecret: 2\n---\n", err: true},
+		{name: "not a mapping", in: "---\n- secret\n---\n", err: true},
+		{name: "never closed", in: "---\ntitle: secret\n", err: true},
+	}
+	for _, tt := range tests {
+		front, body, err := SplitFrontmatter([]byte(tt.in))
+		if tt.err {
+			if err == nil || strings.Contains(err.Error(), "secret") {
+				t.Errorf("%s: err = %v, want one that does not quote the file", tt.name, err)
+			}
+			continue
+		}
+		if err != nil || body != tt.body || !reflect.DeepEqual(front, tt.front) {
+			t.Errorf("%s: got %#v, %q, %v", tt.name, front, body, err)
+		}
+	}
+}
+
+// fields converts decoded fixture YAML back to the writer's input.
+func fields(m yaml.MapSlice) []Field {
+	var out []Field
+	for _, item := range m {
+		f := Field{Key: item.Key.(string), Value: item.Value}
+		switch v := item.Value.(type) {
+		case string:
+			if f.Key == "date" {
+				f.Value = Raw(v)
+			}
+		case yaml.MapSlice:
+			f.Value = fields(v)
+		case []any:
+			var strs []string
+			var maps [][]Field
+			for _, e := range v {
+				if s, ok := e.(string); ok {
+					strs = append(strs, s)
+				} else {
+					maps = append(maps, fields(e.(yaml.MapSlice)))
+				}
+			}
+			if maps != nil {
+				f.Value = maps
+			} else {
+				f.Value = strs
+			}
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+func TestRenderFrontmatterFixtures(t *testing.T) {
+	root := "../../testdata/site/content"
+	files := 0
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		block, _, _ := strings.Cut(strings.TrimPrefix(string(data), "---\n"), "\n---\n")
+		var m yaml.MapSlice
+		if err := yaml.UnmarshalWithOptions([]byte(block), &m, yaml.UseOrderedMap()); err != nil {
+			return err
+		}
+		want := "---\n" + block + "\n---\n"
+		if got := RenderFrontmatter(fields(m)); got != want {
+			t.Errorf("%s:\n%s\nwant:\n%s", path, got, want)
+		}
+		files++
+		return nil
+	})
+	if err != nil || files == 0 {
+		t.Fatalf("read %d fixtures: %v", files, err)
+	}
+}
+
+func TestRenderFrontmatter(t *testing.T) {
+	got := RenderFrontmatter([]Field{
+		{"title", `a "b" \c: # é <&>`},
+		{"empty", ""}, {"date", Raw("")}, {"math", false}, {"nil", nil},
+		{"tags", []string{}}, {"blank", []string{""}},
+		{"params", []Field{{"editor", ""}}},
+		{"refs", [][]Field{{{"url", ""}}}},
+		{"authors", [][]Field{{{"name", ""}, {"roles", []string{"x"}}}}},
+		{"math", true},
+	})
+	want := "---\n" + `title: "a \"b\" \\c: # é <&>"` + "\nauthors:\n  - roles:\n      - \"x\"\nmath: true\n---\n"
+	if got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestRenderFrontmatterRoundTrip(t *testing.T) {
+	for _, s := range []string{"a\nb\r\nc", "tab\there", "\x00\x07\x7f\u0085\u009f", "\u2028\u2029\ufeff\uffff", " lead and trail ", "- {[*&!|>'%@`", "😀"} {
+		out := RenderFrontmatter([]Field{{"k", s}})
+		if strings.Count(out, "\n") != 3 {
+			t.Errorf("%q is not on one line: %q", s, out)
+		}
+		front, _, err := SplitFrontmatter([]byte(out))
+		if err != nil || front["k"] != s {
+			t.Errorf("%q read back as %q, %v", s, front["k"], err)
+		}
+	}
+}
+
+func TestRedact(t *testing.T) {
+	// The pattern of the integration check.
+	leak := regexp.MustCompile(`[A-Za-z0-9._%+-]+§[A-Za-z0-9-]+\.[A-Za-z]{2,}`)
+	const x = Removed
+	// "§" stands for "@", so that this file holds no address.
+	at := func(s string) string { return strings.ReplaceAll(s, "§", "@") }
+	for in, want := range map[string]string{
+		"user§example.org":                                   x,
+		"Write to a.b+c§sub.example.co.uk.":                  "Write to " + x + ".",
+		"<user§example.org>, (x§y.io)":                       "<" + x + ">, (" + x + ")",
+		"[mail](mailto:user§example.org?s=1)":                "[mail](mailto:" + x + "?s=1)",
+		`config user.email "user§example.org"`:               `config user.email "` + x + `"`,
+		"o'brien§example.org 'q§example.org'":                x + " '" + x + "'",
+		`first\_last§example.org`:                            x,
+		"josé§exämple.org":                                   x,
+		"a§b.co1 a§b.com.1":                                  x + " " + x + ".1",
+		"a§b.com,c§d.org":                                    x + "," + x,
+		"a§x.ab§c.de":                                        x + "§c.de",
+		"pkg§1.2.3.ab§c.de":                                  "pkg§" + x,
+		"git§github.com:owner/repo.git":                      x + ":owner/repo.git", // SSH remote
+		"ssh://git§gitlab.com/o/r":                           "ssh://" + x + "/o/r",
+		"[§key] [§a; §b, p. 2] §doe2020.":                    "[§key] [§a; §b, p. 2] §doe2020.",
+		"§scope/pkg §scope/package§1.2.3":                    "§scope/pkg §scope/package§1.2.3",
+		"pkg§1.2.3 pkg§v2.0.1 pkg§1.0.0-rc.one":              "pkg§1.2.3 pkg§v2.0.1 pkg§1.0.0-rc.one",
+		"user§192.168.x.x user§host module§fixed. a § b.com": "user§192.168.x.x user§host module§fixed. a § b.com",
+	} {
+		in, want = at(in), at(want)
+		got := Redact(in)
+		if got != want {
+			t.Errorf("Redact(%q) = %q, want %q", in, got, want)
+		}
+		if m := leak.FindString(got); m != "" {
+			t.Errorf("Redact(%q) leaves %q", in, m)
+		}
+	}
+}
+
+func TestEscapeShortcodes(t *testing.T) {
+	const z = "\u200b"
+	for in, want := range map[string]string{
+		"{{< x >}}":                  "{{</* x */>}}",
+		"{{% x %}}":                  "{{%/* x */%}}",
+		"a {{< x >}} b {{< /x >}} c": "a {{</* x */>}} b {{</* /x */>}} c",
+		"{{<\n  x\n>}}":              "{{</*\n  x\n*/>}}",
+		"{{</* x */>}}":              "{{</*/* x */*/>}}", // shown as written
+		"{{ .Title }} {x} >}}":       "{{ .Title }} {x} >}}",
+		"a {{< b":                    "a {" + z + "{< b",
+		"a {{% b >}}":                "a {" + z + "{% b >}}",
+		"{{< {{% y %}}":              "{" + z + "{< {{%/* y */%}}",
+	} {
+		if got := EscapeShortcodes(in); got != want {
+			t.Errorf("EscapeShortcodes(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
