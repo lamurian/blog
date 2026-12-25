@@ -1,0 +1,14 @@
+{{- /* GitHub Pages serves this page at any missing path, so every link and
+     asset on it must be root-relative, as Hugo's URL functions make them. */ -}}
+{{ define "main" }}
+  {{- partial "section.html" (dict "label" "NAME" "id" "name" "level" 0 "content" (safeHTML `<h1 class="title">Page not found</h1>`)) }}
+  {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (safeHTML `<div class="prose"><p>There is no page at this address.</p></div>`)) }}
+  {{- $links := printf `<li><a href="%s">home</a></li>` site.Home.RelPermalink }}
+  {{- range site.Menus.main }}
+    {{- /* As in header.html: a menu entry may point at a section with no page. */ -}}
+    {{- $url := .URL }}
+    {{- if not $url }}{{ $url = printf "%s/" (strings.Trim .PageRef "/") | relURL }}{{ end }}
+    {{- $links = printf `%s<li><a href="%s">%s</a></li>` $links $url (htmlEscape .Name) }}
+  {{- end }}
+  {{- partial "section.html" (dict "label" "SEE ALSO" "id" "see-also" "content" (safeHTML (printf `<ul class="tags">%s</ul>` $links))) }}
+{{ end }}
