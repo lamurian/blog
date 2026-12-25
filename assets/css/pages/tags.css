@@ -1,0 +1,22 @@
+/* Tag index and the page of one tag. */
+
+/* Grid rather than columns: a long alphabetical list then reads across and down as one scrolls. */
+.tag-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); column-gap: 1.25rem; margin: 0; padding: 0; list-style: none; font: 400 0.8125rem/1.4 var(--mono); }
+.tag-index li { min-width: 0; border-top: var(--hairline); }
+.tag-index a { display: flex; align-items: center; justify-content: space-between; gap: 0.75ch; height: 100%; min-height: 44px; overflow-wrap: anywhere; }
+.tag-index a span:first-child { min-width: 0; }
+.tag-index__count { flex: none; font-weight: 400; color: var(--charcoal-600); }
+
+.tag-course { margin: 1.25rem 0 0.4rem; font-size: 1.0625rem; overflow-wrap: anywhere; }
+
+.tag-rows { margin: 0 0 1.1em; padding: 0; list-style: none; }
+.tag-rows li { min-width: 0; border-top: var(--hairline); overflow-wrap: anywhere; }
+.tag-rows a { display: flex; align-items: center; min-width: 44px; min-height: 44px; padding: 0.5rem 0; line-height: 1.35; }
+.tag-rows p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: 55ch; margin: -0.25rem 0 0.6rem; font-size: 0.9375rem; line-height: 1.45; }
+.tag-rows time { font: 400 0.8125rem/1.5 var(--mono); color: var(--charcoal-600); white-space: nowrap; }
+.tag-rows__dated { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--gap); }
+.tag-rows__dated a { flex: 1 1 16rem; min-width: 0; }
+.tag-rows__dated time { padding-bottom: 0.25rem; }
+.tag-title { overflow-wrap: anywhere; }
+.tag-rows .katex { position: relative; }
+.tag-rows .katex-display { overflow-x: auto; overflow-y: hidden; }

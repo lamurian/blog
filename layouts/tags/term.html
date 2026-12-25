@@ -1,0 +1,72 @@
+{{ define "main" }}
+  {{- partial "section.html" (dict "label" "NAME" "id" "name" "level" 0 "content" (partial "tags/title.html" .)) }}
+  {{- /* One group per kind, in this order; a page of no known kind goes to "other". */ -}}
+  {{- $rest := .Pages }}
+  {{- range slice (dict "kind" "work" "label" "work") (dict "kind" "research" "label" "research") (dict "kind" "note" "label" "notes") (dict "kind" "lecture" "label" "lectures") (dict "label" "other") }}
+    {{- $kind := .kind | default "" }}
+    {{- $label := .label }}
+    {{- $pages := $rest }}
+    {{- with .kind }}
+      {{- $pages = where $rest "Params.kind" . }}
+      {{- $rest = $rest | complement $pages }}
+    {{- end }}
+    {{- with $pages }}
+      {{- $group := dict "kind" $kind "pages" .ByDate.Reverse }}
+      {{- if eq $kind "lecture" }}
+        {{- /* By course, then weight: the second sort keeps the order of the first within a course. */ -}}
+        {{- $group = dict "kind" $kind "pages" (sort (sort . "Weight") "CurrentSection.Path") }}
+      {{- end }}
+      {{- partial "section.html" (dict "label" (upper $label) "id" $label "content" (partial "tags/group.html" $group)) }}
+    {{- end }}
+  {{- end }}
+{{ end }}
+
+{{- define "_partials/tags/title.html" -}}
+<h1 class="title tag-title">{{ .Data.Term }}</h1>
+{{- end -}}
+
+{{- /* dict "kind" "note" "pages" <pages in order>: the count, then one row per page. */ -}}
+{{- define "_partials/tags/group.html" -}}
+<p class="meta">{{ len .pages }} {{ cond (eq (len .pages) 1) "entry" "entries" }}</p>
+{{- if eq .kind "lecture" }}
+  {{- $course := "" }}
+  {{- $rows := slice }}
+  {{- range .pages }}
+    {{- if and $rows (ne .CurrentSection.Path $course) }}
+      {{- partial "tags/course.html" $rows }}
+      {{- $rows = slice }}
+    {{- end }}
+    {{- $course = .CurrentSection.Path }}
+    {{- $rows = $rows | append . }}
+  {{- end }}
+  {{- partial "tags/course.html" $rows }}
+{{- else }}
+  {{- partial "tags/rows.html" (dict "kind" .kind "pages" .pages) }}
+{{- end }}
+{{- end -}}
+
+{{- /* Takes the lectures of one course. */ -}}
+{{- define "_partials/tags/course.html" -}}
+{{- with (index . 0).CurrentSection }}
+<h3 class="tag-course">{{ .Title }}</h3>
+{{- end }}
+{{- partial "tags/rows.html" (dict "kind" "lecture" "pages" .) }}
+{{- end -}}
+
+{{- /* Work and lectures show the description, other kinds the date; either stands in when the other is missing. */ -}}
+{{- define "_partials/tags/rows.html" -}}
+{{- $preferText := in (slice "work" "lecture") .kind }}
+<ul class="tag-rows">
+  {{- range .pages }}
+  {{- $text := and .Description (or $preferText .Date.IsZero) }}
+  <li{{ if not $text }} class="tag-rows__dated"{{ end }}>
+    <a href="{{ .RelPermalink }}">{{ .Title | default (path.Base .RelPermalink) }}</a>
+    {{- if $text }}
+    <p>{{ partial "description.html" . }}</p>
+    {{- else if not .Date.IsZero }}
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+    {{- end }}
+  </li>
+  {{- end }}
+</ul>
+{{- end -}}
