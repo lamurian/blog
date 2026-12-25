@@ -1,6 +1,7 @@
 ---
 # The home page. All of its words are in this file: change the text between the
 # quotes, keep the indentation. Text in [BRACKETS] is still to be filled in.
+# Keep each value inside its quotes. A double quote within the text is written \"
 # The paragraph under the headline is at the bottom, after the last "---".
 # The GitHub and LinkedIn links are in hugo.toml (params.social).
 description: "Digital health infrastructure engineer. I build the infrastructure that standardises health data at the source."
@@ -47,9 +48,9 @@ params:
       kicker: "notes"
       title: "Working notes"
       # {total} becomes the number of published notes.
-      text: "{total} published notes."
+      text: "Published notes: {total}"
       # Used only when the notes have not been generated.
-      text_without_total: "Notes from day to day work."
+      text_without_total: "Published notes."
 
   environment:
     label: "ENVIRONMENT"
@@ -84,7 +85,7 @@ params:
     label: "QUIRKS"
     lines:
       - "This page is dressed as a Unix manual page. The flags above are not real, so please do not pipe patient data into it."
-      - "The site works with JavaScript turned off."
+      - "The site works with JavaScript turned off, apart from the lecture slides."
 
   see_also:
     label: "SEE ALSO"

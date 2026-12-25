@@ -1,7 +1,7 @@
 {{- /* Home. Every word comes from content/_index.md and params.social in hugo.toml. */ -}}
 {{ define "main" }}
   {{- $p := .Params }}
-  {{- partial "section.html" (dict "label" $p.name.label "id" "name" "content" (partial "home/name.html" $p.name)) }}
+  {{- partial "section.html" (dict "label" $p.name.label "id" "name" "level" 0 "content" (partial "home/name.html" $p.name)) }}
   {{- partial "section.html" (dict "label" $p.synopsis.label "id" "synopsis" "content" (partial "home/synopsis.html" $p.synopsis)) }}
   {{- partial "section.html" (dict "label" $p.intro.label "id" "description" "content" (partial "home/intro.html" .)) }}
   {{- partial "section.html" (dict "label" $p.history.label "id" "history" "content" (partial "home/history.html" $p.history)) }}
