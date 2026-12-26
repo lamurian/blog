@@ -21,8 +21,8 @@ slides:
     chunk: naive
     show: [code, output]
     body: |
-      Odds ratio 7.6. In the **simulated** follow-up, a fall of 21 mg/dL.
-      Both p-values are tiny.
+      Out come the odds ratio and its p-value. In the **simulated** follow-up, a
+      fall of 21 mg/dL, also with a tiny p.
     notes: |
       The arithmetic checks out. The follow-up gives p below 0.000001 too.
       A small p-value says the data would be surprising with no difference. It says
@@ -51,7 +51,8 @@ slides:
     chunk: street
     show: [code, output]
     body: |
-      Already sent for examination: 46% have the disease. In the street, far fewer.
+      46% here have the disease. Out comes the chance of disease given exercise
+      pain: here, and if only 5% were ill.
     notes: |
       Given exercise pain, disease 77 times in 100 here. If only 5 in 100 were ill,
       17 times in 100. The 5% is invented, to show the effect of the share.
@@ -62,7 +63,8 @@ slides:
     chunk: reversed
     show: [code, output]
     body: |
-      `target` 1 means **no** disease, in every row.
+      `target` 1 means **no** disease, in every row. `disease` is from the
+      original file.
     notes: |
       We compare with the original file, matching six measurements. Had we trusted
       the column name, the odds ratio would be 0.13: exercise pain would "protect"
@@ -78,19 +80,6 @@ slides:
     notes: |
       The codes look like values. The checks take a few lines each. The absent
       patient we can only report.
-
-  - layout: content
-    heading: 'Checkpoint: two students leave'
-    steps: true
-    body: |
-      Ten students average 170 cm. Two of exactly 170 cm leave. The new average?
-
-      - **Still 170 cm:** 1360 / 8
-      - The standard deviation grows: same squared distances, divided by 7, not 9
-        (unless all were 170)
-    notes: |
-      Removing values equal to the mean never moves it. Our repeated row has
-      cholesterol 175, so removing it moves the mean from 246.26 to 246.5.
 
   - layout: content
     heading: Nobody planned the size
@@ -120,9 +109,11 @@ slides:
   - layout: content
     heading: 20 columns of pure noise
     chunk: chance
-    show: [code]
+    show: [output]
     body: |
-      In **64%** of 2,000 rounds, something was "significant".
+      2,000 times: 20 random columns, each tested against disease. Below, the
+      share of rounds with a "finding" (**64%**), then rounds by number of
+      findings.
     notes: |
       The columns are random numbers with nothing to do with anybody. Theory says
       1 - 0.95 to the 20th, also 64%. Try enough things and you will have something
@@ -151,33 +142,23 @@ slides:
       | Exercise pain | 77% |
       | No exercise pain | 31% |
 
-      **2.5 times** as likely, not 7.6. Difference: **46 points**
-      (95% interval 35 to 57).
+      **2.5 times** as likely, although the odds ratio is 7.5. Difference:
+      **46 points** (95% interval 35 to 57).
     notes: |
-      Odds and risk drift apart when the outcome is common. The effect is large,
+      These are the 302 patients: with the repeated row, 31% was 30% and 7.5 was
+      7.6. Odds and risk drift apart when the outcome is common. The effect is large,
       and still no diagnosis: 45% of the patients with disease had no such pain.
       Expected counts are all well above 5.
-
-  - layout: content
-    heading: 'Checkpoint: two yes-or-no variables'
-    steps: true
-    body: |
-      - **Unpaired:** chi-squared test, or Fisher's exact test if expected counts
-        are below 5
-      - **Paired:** McNemar's test, which looks only at those who changed
-      - Few changes: exact binomial test on the two directions
-    notes: |
-      In the SIMULATED follow-up, 13 lost exercise pain and 2 gained it: exact
-      binomial p = 0.007. A plain binomial test compares one proportion with a
-      fixed value.
 
   - layout: figure
     heading: Something walks in with the pain
     chunk: fig-adjust
     notes: |
-      Alone: 7.5. With age and sex: 7.3. Add the kind of chest pain: 3.4, interval
-      1.8 to 6.7. A confounder. What remains is an association, and we can only
-      hold fixed what is in the folder.
+      Alone: 7.5. With age and sex: 7.3, so they are not what stood behind it. Add
+      the kind of chest pain: 3.4, interval 1.8 to 6.7. Kind of pain is not a
+      separate cause but a name for the same complaint, so 3.4 answers another
+      question: what does exercise pain add once the pain has its name? Neither
+      number is the true one. Both are associations.
 
   - layout: statement
     heading: Would they have fallen anyway?
@@ -203,30 +184,13 @@ slides:
       preferably by lot, separates the programme from the rest.
 
   - layout: content
-    heading: 'Checkpoint: means and groups'
-    steps: true
-    body: |
-      | Design | Bell curve | Ranks |
-      |---|---|---|
-      | One sample or pairs | t-test | Wilcoxon signed-rank |
-      | Two groups | Welch t-test | Mann-Whitney |
-      | Three or more | ANOVA | Kruskal-Wallis |
-      | Repeated, three or more | Repeated-measures ANOVA | Friedman |
-
-      - All need independent patients or pairs
-      - Rank tests compare ranks, **not means**
-    notes: |
-      Ask them to fill in the right column. The signed-rank test assumes
-      differences spread evenly around their centre.
-
-  - layout: content
     heading: The honest version
     body: |
       | Tempting | Honest |
       |---|---|
       | 303 patients | 302 people sent for examination |
       | Label taken on trust | Reversed label corrected |
-      | Odds ratio 7.6 | Adjusted 3.4 (1.8 to 6.7) |
+      | Odds ratio 7.6 | Same age, sex, kind of pain: 3.4 (1.8 to 6.7) |
       | Programme works | No comparison group, simulated data |
 
       Exploratory. To be tested in new patients.
@@ -269,6 +233,50 @@ slides:
     body: |
       "When I see a new patient, I think of the earlier one most like them."
 
-      Next course: How a Machine Sees a Patient.
+      The end of this course. Next: How a Machine Sees a Patient.
     notes: |
-      The end of this course. The machine learning course starts from here.
+      The end of this course. The machine learning course starts from here. The
+      slides after this one are for revision.
+
+  - layout: content
+    heading: 'For revision: two students leave'
+    steps: true
+    body: |
+      Ten students average 170 cm. Two of exactly 170 cm leave. The new average?
+
+      - **Still 170 cm:** 1360 / 8
+      - The standard deviation grows: same squared distances, divided by 7, not 9
+        (unless all were 170)
+    notes: |
+      Removing values equal to the mean never moves it. Our repeated row has
+      cholesterol 175, so removing it moves the mean from 246.26 to 246.5.
+
+  - layout: content
+    heading: 'For revision: two yes-or-no variables'
+    steps: true
+    body: |
+      - **Unpaired:** chi-squared test, or Fisher's exact test if expected counts
+        are below 5
+      - **Paired:** McNemar's test, which looks only at those who changed
+      - Few changes: exact binomial test on the two directions
+    notes: |
+      In the SIMULATED follow-up, 13 lost exercise pain and 2 gained it: exact
+      binomial p = 0.007. A plain binomial test compares one proportion with a
+      fixed value.
+
+  - layout: content
+    heading: 'For revision: means and groups'
+    steps: true
+    body: |
+      | Design | Bell curve | Ranks |
+      |---|---|---|
+      | One sample or pairs | t-test | Wilcoxon signed-rank |
+      | Two groups | Welch t-test | Mann-Whitney |
+      | Three or more | ANOVA | Kruskal-Wallis |
+      | Repeated, three or more | Repeated-measures ANOVA | Friedman |
+
+      - All need independent patients or pairs
+      - Rank tests compare ranks, **not means**
+    notes: |
+      Ask them to fill in the right column. The signed-rank test assumes
+      differences spread evenly around their centre.

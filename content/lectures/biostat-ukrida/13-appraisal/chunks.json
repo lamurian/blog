@@ -25,7 +25,7 @@
       "output": "[1] 21.33333\n[1] 2.338806e-09"
     },
     "fig-adjust": {
-      "alt": "Three points with horizontal intervals on a logarithmic axis. Alone, the odds ratio is about 7.5. With age and sex held fixed it is about 7. With kind of chest pain added it drops to about 3.4. All three intervals lie to the right of 1.",
+      "alt": "Three points with horizontal intervals on a logarithmic axis. Alone, the odds ratio is about 7.5. With age and sex held fixed it is about 7.3. With kind of chest pain added it drops to about 3.4. All three intervals lie to the right of 1.",
       "caption": "Odds ratio of disease for exercise chest pain, with 95% intervals, before and after holding other things fixed. A value of 1 would mean no association.",
       "code": "library(ggplot2)\nshown <- data.frame(t(ratios), model = factor(\n  c(\"Alone\", \"+ age, sex\", \"+ kind of pain\"),\n  levels = c(\"+ kind of pain\", \"+ age, sex\", \"Alone\")))\nggplot(shown, aes(odds_ratio, model)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.2,\n                orientation = \"y\") +\n  geom_point(size = 3) +\n  scale_x_log10(breaks = c(1, 2, 4, 8, 16), limits = c(0.9, 16)) +\n  labs(x = \"Odds ratio (log scale)\", y = NULL)",
       "figure": "figures/fig-adjust-1.svg",
@@ -83,8 +83,8 @@
     "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
     "content/lectures/biostat-ukrida/13-appraisal/figures/fig-adjust-1.svg": "eef601b5bf29258f852fbd219e81472d7187177c3cfe7a1cdcf23984e7746f36",
     "content/lectures/biostat-ukrida/13-appraisal/figures/fig-rtm-1.svg": "c37545518f5ba7edd23ac759670cc727a524df6a71f0840a8d4f5525023df077",
-    "content/lectures/biostat-ukrida/13-appraisal/index.md": "56536ea57cecfd150bdd826a00f8154118ef9a654b63ff14b3b663a1f18825b4",
-    "content/lectures/biostat-ukrida/13-appraisal/index.qmd": "45a9d17712e1915df244dabe415f669d5c0913352cf8d8baa4ac38abcbe81ca8",
+    "content/lectures/biostat-ukrida/13-appraisal/index.md": "7e946c873afe1d96bfa9c2605d39a519759bb9d3ce4d721c17cf5db6a716da0b",
+    "content/lectures/biostat-ukrida/13-appraisal/index.qmd": "d44d408ac7615d452206b50d002a07323264ecc34f9617b1520aa226b5632342",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",

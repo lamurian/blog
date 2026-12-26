@@ -16,7 +16,8 @@ slides:
     chunk: line
     show: [code, output]
     body: |
-      Disease is 1 for sick, 0 for well. The fitted value should be a risk.
+      Sick is 1, well is 0. Out come the coefficients, then the lowest and highest
+      fitted risk.
     notes: |
       The label is the repaired one. The slope is negative, which is sensible.
       Then ask them to read the range.
@@ -92,7 +93,8 @@ slides:
     chunk: adjusted
     show: [code, output]
     body: |
-      Adjusted: patients who differ in one respect and match in the others.
+      `full` is disease on age, sex, heart rate and exercise pain. **Adjusted**:
+      differ in one, match in the others.
     notes: |
       The model is disease on age, sex, heart rate and exercise chest pain. Age
       and heart rate are per ten.
@@ -147,7 +149,8 @@ slides:
     chunk: deviance
     show: [output]
     body: |
-      **Deviance:** how surprised the model is. **AIC:** plus 2 per coefficient.
+      **Deviance:** how surprised the model is. **AIC:** deviance plus 2 per
+      coefficient.
     notes: |
       Smaller is better, on the same patients only. The test of the two nested
       models needs a large sample.
@@ -155,19 +158,22 @@ slides:
   - layout: statement
     heading: One assumption creaks
     body: |
-      Ten more beats, odds ratio about **0.56** at age 45 and **0.90** at age 65.
+      Heart rate counts differently at different ages: an **interaction**.
 
-      Found by looking. A lead to test, not a finding.
+      Ten more beats: odds ratio **0.56** at age 45, **0.90** at age 65.
+
+      Found by looking. A lead to test, not yet a finding.
     notes: |
-      The interaction of age and heart rate has p = 0.004, one of six pairs we
-      could have tried. The single adjusted 0.73 may hide a real difference.
+      The interaction of age and heart rate has p = 0.004, the smallest of the six
+      pairs of predictors. The single adjusted 0.73 may hide a real difference.
 
   - layout: content
     heading: Some answers are counts
     chunk: visits
     show: [code, output]
     body: |
-      A **simulated** follow-up: unplanned visits in one year.
+      A **simulated** follow-up. Patients with 0 to 4 unplanned visits in a year,
+      then the mean by sessions a week.
     notes: |
       Say clearly that these visits never happened. A count has a floor at zero
       and no ceiling, so neither the line nor the logistic curve fits it.
@@ -177,7 +183,8 @@ slides:
     chunk: poisson
     show: [code, output]
     body: |
-      Simulated data. Each extra session: visits times **0.78**, CI **0.60 to 1.02**.
+      Simulated data. One more session a week: **0.78** times the visits, CI
+      **0.60 to 1.02**.
     notes: |
       Rate ratios. The interval includes 1, just: we fail to reject, we have not
       shown there is no effect. The script that simulated the data used 0.70.
