@@ -29,7 +29,10 @@ Extra arguments go to the command: `mise run dev --port 8080`.
 Renovate (`renovate.json`) updates the tools in `mise.toml`, the Go modules and
 the workflow's actions. Minor and patch updates merge by themselves once the
 `pages` workflow passes, which deploys the site; major updates wait for a
-person. After changing a version by hand, run `mise lock`.
+person. After changing a tool's version by hand, run `mise lock`.
+
+The workflow pins each action by commit hash. Keep the version comment after the
+hash (`# v7.0.1`): Renovate reads it and stops updating an action without one.
 
 ## Deploy
 
