@@ -18,15 +18,29 @@
     },
     "fig-alive": {
       "alt": "Three falling curves from age 30 to 85. The curve for the printed table stays highest and ends near 70%. The curve for Indonesians in general ends far lower, and the curve with population death rates added to the printed table ends lowest.",
-      "caption": "Share still alive at each age, from age 30, on the lower dose. Built from the paper’s printed inputs, our readings of them, and Indonesia’s life table of 2019.",
-      "code": "library(ggplot2)\nadded <- statin(high = FALSE, population = TRUE)\neveryone <- exp(-cumsum(life$m[findInterval(30:84, life$age)]))\nwho <- c(\"printed table\", \"Indonesians in general\",\n         \"printed table, plus population deaths\")\ncurves <- data.frame(age = 31:85,\n  alive = c(as_printed$alive, everyone, added$alive),\n  who = factor(rep(who, each = 55), who))\nggplot(curves, aes(age, alive, colour = who, linetype = who)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"grey45\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dotted\", \"dashed\")) +\n  scale_y_continuous(limits = c(0, 1),\n                     labels = function(x) paste0(100 * x, \"%\")) +\n  labs(x = \"Age\", y = \"Still alive\", colour = NULL,\n       linetype = NULL) +\n  guides(colour = guide_legend(nrow = 2))",
+      "caption": "By the printed table, heart patients outlive Indonesians in general (our rebuild, lower dose).",
+      "code": "library(ggplot2)\nadded <- statin(high = FALSE, population = TRUE)\neveryone <- exp(-cumsum(life$m[findInterval(30:84, life$age)]))\nwho <- c(\"Printed table\", \"Indonesians in general\",\n         \"Printed table, with ordinary deaths added\")\ncurves <- data.frame(age = 31:85,\n  alive = c(as_printed$alive, everyone, added$alive),\n  who = factor(rep(who, each = 55), who))\nggplot(curves, aes(age, alive, colour = who, linetype = who)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"grey45\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dotted\", \"dashed\")) +\n  scale_y_continuous(limits = c(0, 1),\n                     labels = function(x) paste0(100 * x, \"%\")) +\n  labs(x = \"Age (years)\", y = \"Still alive\", colour = NULL,\n       linetype = NULL) +\n  guides(colour = guide_legend(ncol = 1),\n         linetype = guide_legend(ncol = 1))",
       "figure": "figures/fig-alive-1.svg",
       "output": ""
     },
+    "fig-check": {
+      "alt": "Two points on a scale of percent dead. The simulated trial is at 13.5, with a line from 7.8 to 18.9. Our model is at 6.7, to the left of that line.",
+      "caption": "Dead after three years of usual care. Our model is below the simulated trial’s whole 95% interval.",
+      "code": "seen <- data.frame(\n  who = factor(c(\"Our model\", \"Simulated\\ntrial\"),\n               c(\"Simulated\\ntrial\", \"Our model\")),\n  dead = 100 * dead[c(\"model\", \"trial\")])\nggplot(seen, aes(dead, who)) +\n  annotate(\"segment\", x = 100 * dead[[\"lower\"]],\n           xend = 100 * dead[[\"upper\"]], y = 1, yend = 1,\n           linewidth = 1) +\n  geom_point(size = 4) +\n  geom_text(aes(label = sprintf(\"%.1f%%\", dead)), vjust = -1) +\n  scale_x_continuous(limits = c(0, 22),\n                     labels = function(x) paste0(x, \"%\")) +\n  scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +\n  labs(x = \"Dead after three years\", y = NULL)",
+      "figure": "figures/fig-check-1.svg",
+      "output": ""
+    },
+    "fig-headline": {
+      "alt": "Two dots on a scale of US dollars per QALY. The published report sits at 2,144 and ours at 2,128. Both are inside a shaded band from 662 to 2,413, near its upper end, and well left of a dashed line at 4,731.",
+      "caption": "Almost the same claim. Ours rests on a simulated trial.",
+      "code": "library(ggplot2)\nclaims <- data.frame(\n  report = factor(c(\"Published\", \"Ours\"), c(\"Ours\", \"Published\")),\n  ratio = c(ratio_printed / idn$rate, d[[\"cost\"]] / d[[\"qaly\"]]))\nmarks <- c(0.14, 0.51, 1) * idn$gdp_usd\nggplot(claims, aes(ratio, report)) +\n  annotate(\"rect\", xmin = marks[1], xmax = marks[2], ymin = -Inf,\n           ymax = Inf, alpha = 0.15, fill = \"#0f7981\") +\n  geom_vline(xintercept = marks[3], linetype = \"dashed\") +\n  geom_point(size = 4) +\n  geom_text(aes(label = num(ratio)), vjust = -1) +\n  annotate(\"text\", x = mean(marks[1:2]), y = 2.75,\n           label = \"stricter range\") +\n  annotate(\"text\", x = marks[3] - 100, y = 2.75, hjust = 1,\n           label = \"one GDP\") +\n  scale_x_continuous(limits = c(0, 5200), breaks = 0:5 * 1000,\n                     labels = num) +\n  scale_y_discrete(expand = expansion(add = c(0.6, 1))) +\n  labs(x = \"US$ per QALY (2022)\", y = NULL)",
+      "figure": "figures/fig-headline-1.svg",
+      "output": ""
+    },
     "fig-readings": {
-      "alt": "Scatter plot of extra cost against extra QALYs. The 24 circles lie above and to the left of both lines, most with few extra QALYs. The triangle, the paper's result, sits far from all of them, with much more health for little cost.",
-      "caption": "Extra QALYs and extra cost of the high dose: our readings of the paper’s inputs (circles) and the result it prints (triangle). The lines are the printed ratio and one GDP per head of 2022.",
-      "code": "gdp_m <- idn$gdp_usd * idn$rate / 1e6\nggplot(every, aes(qaly, cost_m)) +\n  geom_abline(slope = ratio_printed / 1e6, intercept = 0,\n              linetype = \"dashed\") +\n  geom_abline(slope = gdp_m, intercept = 0, linetype = \"dotted\") +\n  geom_point(size = 2.5) +\n  annotate(\"point\", x = printed[[\"qaly\"]],\n           y = printed[[\"cost_m\"]], shape = 17, size = 4,\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = 0.86, y = 21, label = \"printed result\") +\n  annotate(\"text\", x = 0.98, y = 37, label = \"printed ratio\",\n           hjust = 1) +\n  annotate(\"text\", x = 1, y = 49, label = \"one GDP a head\",\n           hjust = 1) +\n  coord_cartesian(xlim = c(0, 1), ylim = c(0, 80)) +\n  labs(x = \"Extra QALYs per patient\",\n       y = \"Extra cost (Rp million)\")",
+      "alt": "Scatter plot of extra cost against extra QALYs for the high dose. All 24 circles lie above both lines, most of them with few extra QALYs. The triangle, the paper's result, sits far from all of them, with much more health for little cost.",
+      "caption": "Our 24 readings (circles) and the printed result (triangle). Above a line, a QALY costs more than the line says.",
+      "code": "gdp_m <- idn$gdp_usd * idn$rate / 1e6\nbars <- data.frame(line = c(\"Printed cost per QALY\",\n                            \"One GDP per head, 2022\"),\n                   slope = c(ratio_printed / 1e6, gdp_m))\nggplot(every, aes(qaly, cost_m)) +\n  geom_abline(data = bars, linewidth = 0.6,\n              aes(slope = slope, intercept = 0, linetype = line)) +\n  geom_point(size = 2.5) +\n  annotate(\"point\", x = printed[[\"qaly\"]],\n           y = printed[[\"cost_m\"]], shape = 17, size = 4,\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = 0.86, y = 20, label = \"printed result\") +\n  scale_linetype_manual(values = c(\"dotted\", \"dashed\")) +\n  coord_cartesian(xlim = c(0, 1), ylim = c(0, 80)) +\n  labs(x = \"Extra QALYs per patient\",\n       y = \"Extra cost (million rupiah)\", linetype = NULL) +\n  guides(linetype = guide_legend(ncol = 1))",
       "figure": "figures/fig-readings-1.svg",
       "output": ""
     },
@@ -53,6 +67,14 @@
     "paper": {
       "code": "paper <- read.csv(\"../../data/statin-model.csv\")\nv <- setNames(paper$value, paper$name)\nevents <- v[c(\"RA_MI\", \"RA_CA\", \"RA_RV\")]\nc(events, stays = 1 - sum(events))",
       "output": "RA_MI RA_CA RA_RV stays \n0.012 0.001 0.035 0.952 "
+    },
+    "precision": {
+      "code": "half <- 1.96 * sigma(fit) * sqrt(1 / 100 + 1 / 100)\nround(half, 3)",
+      "output": "[1] 0.036"
+    },
+    "quick-test": {
+      "code": "tries <- list(\n  after_doubled = replace(base, \"smr_after\", 2 * base$smr_after),\n  stable_tripled = replace(base, \"smr_stable\",\n                           3 * base$smr_stable))\ntries$both <- replace(tries$stable_tripled, \"smr_after\",\n                      2 * base$smr_after)\ntried <- sapply(tries, function(p) {\n  x <- compare(p)\n  x[[\"cost\"]] / x[[\"qaly\"]]\n})\nround(tried)",
+      "output": " after_doubled stable_tripled           both \n          1928           3049           2467 "
     },
     "readings": {
       "code": "one <- function(...) {\n  d <- statin(TRUE, ...)$total - statin(FALSE, ...)$total\n  c(cost_m = d[[\"cost\"]] / 1e6, qaly = d[[\"qaly\"]],\n    m_per_qaly = d[[\"cost\"]] / d[[\"qaly\"]] / 1e6)\n}\n# the paper's results figure, without the uncertainty\nprinted <- c(cost_m = (384716500 - 357340570) / 1e6,\n             qaly = 14.01 - 13.15,\n             m_per_qaly = ratio_printed / 1e6)\nreadings <- rbind(\n  \"as printed in the paper\" = printed,\n  \"printed table, to age 85\" = one(),\n  \"hazard ratios, first event only\" = one(again = FALSE),\n  \"followed to age 100\" = one(end = 100),\n  \"starting at age 60\" = one(start = 60),\n  \"plus population deaths\" = one(population = TRUE),\n  \"start at 65, followed to 100\" = one(start = 65, end = 100))\nround(readings, 2)",
@@ -102,10 +124,12 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/appraisal/figures/fig-alive-1.svg": "389b07a4b7980a0cd7060a28fbd9ac5790a296bb8c3fa074899b6ab7a250c932",
-    "content/lectures/health-econ/appraisal/figures/fig-readings-1.svg": "7750a90a2567a230a3542e33172e52d635337f736e1625d688b10603d49c631a",
-    "content/lectures/health-econ/appraisal/index.md": "c723c765b462c2377f336c86ff86a51e1856ca549a5bdf9b077fe3d1e28ff2c3",
-    "content/lectures/health-econ/appraisal/index.qmd": "489bb08198e15b5106f2187726317397f638d20796d2c274c41289e8fd65bfcb",
+    "content/lectures/health-econ/appraisal/figures/fig-alive-1.svg": "e1c468d15ad1f86ebffdaed6b8511f64b7b630e6607bfcc9e601763cf89d9bd3",
+    "content/lectures/health-econ/appraisal/figures/fig-check-1.svg": "7ea95635fcf4a2cfd5f970fd52981a9b3111a493c4e5100a4287834598f58a3b",
+    "content/lectures/health-econ/appraisal/figures/fig-headline-1.svg": "c588470a81369ee03f10b01a27307043aef134501a2bf62a8fec815da0c548ae",
+    "content/lectures/health-econ/appraisal/figures/fig-readings-1.svg": "a368f538b466010372190fad9a5fd9940e4e3fec02603861b3fcd346c620dd7b",
+    "content/lectures/health-econ/appraisal/index.md": "4c3332c1946ed1a3e8fc5d78d54480aa6a3bf44b5f7e870b9ad8df8c52a7801c",
+    "content/lectures/health-econ/appraisal/index.qmd": "e4ee6652a9f83a8f241e35169f4dc3874de29f88d9e181125b9bd9a7cce18abb",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
