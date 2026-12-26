@@ -9,10 +9,24 @@ hugo-extended = "0.173.1"
 description = "Fetch the notes, CV and research"
 run = "go run ./cmd/sync"
 
-# Not run by CI: the results are committed. Needs R; Quarto comes with the task.
+# Not run by CI: the results are committed. R and Quarto come with the tasks.
+[tasks.r-setup]
+description = "Install the R packages of renv.lock"
+tools = { "conda:r-base" = "4.3.3", "conda:zlib" = "1.3.1" }
+# Some packages are compiled: textshaping needs the libraries that came with R,
+# svglite needs zlib, and fs brings its own libuv.
+env = { USE_BUNDLED_LIBUV = "1" }
+run = """
+export PKG_CONFIG_PATH="$(R RHOME)/../pkgconfig"
+export LIBRARY_PATH="$(mise where conda:zlib@1.3.1)/lib"
+export CPATH="$(mise where conda:zlib@1.3.1)/include"
+Rscript -e 'renv::restore(prompt = FALSE)'
+"""
+
 [tasks.render]
 description = "Run the R code of the lecture chapters"
-tools = { "aqua:quarto-dev/quarto-cli" = "1.11.10" }
+tools = { "aqua:quarto-dev/quarto-cli" = "1.11.10", "conda:r-base" = "4.3.3" }
+env = { FONTCONFIG_FILE = "{{config_root}}/quarto/fonts.conf" }
 run = "go run ./cmd/render"
 
 [tasks.build]

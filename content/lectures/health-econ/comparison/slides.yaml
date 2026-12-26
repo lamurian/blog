@@ -1,0 +1,210 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Two numbers on a napkin, and what to divide by what
+
+slides:
+  - layout: statement
+    body: |
+      Usual care: **US$ 227** a QALY. The programme: **US$ 517** a QALY.
+
+      "Both are tiny. Fund it."
+
+      "One is twice the other. Why buy the expensive one?"
+    notes: |
+      The doctor writes, the director reads. Ask the room which of the two is
+      right. Neither. A QALY is one year lived in full health. The trial behind
+      these numbers is simulated and the unit costs are invented.
+
+  - layout: content
+    heading: What we have
+    body: |
+      - A **simulated** trial: programme against usual care, one year
+      - **Invented** prices for sessions, visits and nights
+      - US dollars of 2022, only what the payer of care pays
+    notes: |
+      Say it early: nobody was randomised, and nothing here shows that exercise
+      works. Only age, sex and diagnosis of the patients are real. The payer's view
+      is our choice; the Indonesian guideline of 2022 asks for the view of society
+      in its main analysis.
+
+  - layout: content
+    heading: The numbers on the napkin
+    chunk: arms
+    show: [output]
+    body: |
+      Mean cost in US$ and mean QALYs, **simulated** trial.
+    notes: |
+      Each is an average cost-effectiveness ratio: all the money of a group over
+      all its health. The QALYs are adjusted so that both groups start alike.
+      Simulated data, invented unit costs.
+
+  - layout: figure
+    heading: Compared with what?
+    chunk: fig-napkin
+    notes: |
+      The dashed lines compare each group with no cost and no health at all. Nobody
+      can choose that. The only thing to buy or not is the solid step. Simulated
+      data, invented unit costs.
+
+  - layout: content
+    heading: Divide the difference by the difference
+    chunk: icer
+    show: [code, output]
+    body: |
+      $$\text{ICER} = \frac{\Delta C}{\Delta E}$$
+      About **US$ 5,050 per QALY** (simulated trial).
+    notes: |
+      The incremental cost-effectiveness ratio. US$ 252.50 more, 0.050 QALYs more,
+      about 18 days in full health. About ten times the programme's number on the
+      napkin. Simulated data. Without the adjustment for the start the gain would
+      be 0.037 and the ratio about 6,800.
+
+  - layout: figure
+    heading: Four corners
+    chunk: fig-plane
+    notes: |
+      The cost-effectiveness plane. Two corners need no sums: dominant and
+      dominated. In the other two somebody has to name a price. The dashed line is
+      US$ 4,731 per QALY. Simulated data.
+
+  - layout: content
+    heading: A negative ratio says nothing
+    chunk: negative
+    show: [code, output]
+    body: |
+      Two invented options, one ratio.
+    notes: |
+      A costs more and harms. B saves money and helps. Report the corner, not the
+      number. Bottom left the ratio is positive, and there a large one is good: it
+      is money saved per QALY given up.
+
+  - layout: content
+    heading: Four kinds of analysis
+    body: |
+      | Analysis | Health is counted as |
+      |---|---|
+      | Cost-minimisation | the same, so left out |
+      | Cost-effectiveness | one natural unit |
+      | Cost-utility | QALYs |
+      | Cost-benefit | money |
+    notes: |
+      Ours is cost-utility; many call it cost-effectiveness. Cost-minimisation is
+      rarely justified: "no significant difference" is not "the same". Briggs and
+      O'Brien 2001 wrote of its "(near) death".
+
+  - layout: content
+    heading: Six ways to rehabilitate a heart
+    chunk: rehab
+    show: [output]
+    body: |
+      **All invented.** Per patient, one year, US$ of 2022. Which would you buy?
+    notes: |
+      The lowest average is usual care. The average is the napkin mistake again.
+
+  - layout: content
+    heading: Step by step (invented numbers)
+    chunk: steps
+    show: [code, output]
+    body: |
+      The app is **dominated**: it costs more than the group and gives less.
+    notes: |
+      Sort by cost, drop the dominated, compute each step. Ask what looks odd:
+      15,000 per QALY to reach the phone coach, then only 2,727 to go on.
+
+  - layout: content
+    heading: Extendedly dominated
+    body: |
+      27 patients in 100 in a group, the rest with a leaflet:
+
+      - the same health as the phone coach
+      - US$ 248, not US$ 320
+
+      A mix of its neighbours beats it.
+    notes: |
+      Invented numbers. Treating equal patients unequally may be unacceptable, and
+      that is a question of fairness, not of arithmetic.
+
+  - layout: figure
+    heading: The efficiency frontier (invented)
+    chunk: fig-frontier
+    notes: |
+      A price list. Each further step costs more per QALY: 2,000, 6,000, 22,000.
+      The R function frontier() in the chapter does the dropping.
+
+  - layout: content
+    heading: A rule without division
+    body: |
+      Say what a QALY is worth, \(k\). Then
+
+      $$\text{NMB} = k \times E - C$$
+
+      The largest wins. No division, no neighbours.
+    notes: |
+      Net monetary benefit. In health units it is E minus C over k, the net health
+      benefit of Stinnett and Mullahy. At US$ 4,731, one GDP per person of
+      Indonesia in 2022, the leaflet wins among the invented options.
+
+  - layout: figure
+    heading: Let the price vary (invented)
+    chunk: fig-lines
+    notes: |
+      The highest line wins. The winner changes at the ICERs of the frontier. The
+      phone coach and the app are never on top.
+
+  - layout: content
+    heading: How much may a QALY cost?
+    body: |
+      | Indonesia, 2022 | US$ per QALY |
+      |---|---|
+      | 14% of GDP per person | 662 |
+      | 51% of GDP per person | 2,413 |
+      | 1 times GDP per person | 4,731 |
+      | 3 times GDP per person | 14,192 |
+
+      Indonesia's guideline of 2022 uses **1 to 3 times**.
+    notes: |
+      Guideline: up to 1 GDP very cost-effective, 1 to 3 cost-effective, or a
+      threshold worked out for Indonesia once there is one. The rule grew from WHO
+      work, where it was per DALY averted. WHO authors warn against using a fixed
+      threshold as the only rule (Bertram and others 2016). 14% to 51% is Woods and
+      others 2016: an estimate of what a health system gives up, carried over from
+      an English figure, and rough.
+
+  - layout: content
+    heading: What the money would have bought elsewhere
+    chunk: thresholds
+    show: [output]
+    body: |
+      The programme adds **0.050** QALYs (simulated trial).
+    notes: |
+      A threshold stands for what is given up. At 662 the extra cost would have
+      bought 0.38 QALYs somewhere else. See the first chapter of the course,
+      Nothing Is Free. At one GDP the programme loses by US$ 16 a patient.
+
+  - layout: figure
+    heading: One result, four answers
+    chunk: fig-thresholds
+    notes: |
+      A point below a line is good value at that price. Only the line of three
+      times GDP passes above our point; one GDP misses it narrowly. Simulated
+      data, invented unit costs. Under the Indonesian guideline the result counts as
+      cost-effective, between 1 and 3 times GDP, but not as very cost-effective.
+
+  - layout: statement
+    heading: Is it worth it?
+    body: |
+      At which threshold?
+
+      One year, a **simulated** trial, invented prices: **US$ 5,050** per QALY.
+    notes: |
+      Never say "cost-effective" without the threshold. We cannot say that exercise
+      works, what happens after a year, or whether the clinic can pay.
+
+  - layout: statement
+    heading: '"How sure are you?"'
+    body: |
+      The gain could be 0.017 or 0.083 QALYs (simulated trial).
+
+      The ratio: about 15,000, or about 3,000.
+    notes: |
+      The ends of the 95% interval of the gain, with the extra cost held fixed; the
+      costs are uncertain too. The next chapter: The Trial with a Price Tag.

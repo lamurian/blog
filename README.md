@@ -16,6 +16,7 @@ mise run build               # sync, then build into public/
 
 | Task | Does |
 |---|---|
+| `r-setup` | installs the R packages (once per clone, only to render) |
 | `render` | runs the R code of the lecture chapters (only after changing one) |
 | `sync` | fetches external content and writes the generated files |
 | `dev` | runs `sync`, then the local server |
@@ -47,8 +48,15 @@ mise run render content/lectures/biostatistics/intro          # one chapter
 
 `mise run test` fails when a chapter was not rendered after such a change.
 
-This needs R 4.3 or later (install it yourself, then run `renv::restore()` in the
-repository once). mise fetches Quarto for this task.
+mise fetches R and Quarto for this task. Once per clone, and after `renv.lock`
+changes, install the R packages:
+
+```sh
+mise run r-setup
+```
+
+mise pins the tools, renv the packages. The figures are drawn in Inter when it is
+installed (`quarto/fonts.conf`); without it their text widths differ.
 
 **Chapters.** Data shared by the courses is in `content/lectures/data/`. Write
 numbers in sentences as inline R, so that they follow the data. Name a chunk that
@@ -92,7 +100,8 @@ Renovate does not see these; update them by hand:
 
 - reveal.js, in `assets/reveal/`: copy `reveal.js`, `reveal.css`, `plugin/notes.js`
   and `LICENSE` from the npm package, and set `VERSION`.
-- Quarto, in the `render` task of `mise.toml`.
+- Quarto and R, in the `render` and `r-setup` tasks of `mise.toml`. Keep R at the
+  version in `renv.lock`.
 - The R packages: `renv::update()`, then `renv::snapshot()`.
 
 ## Deploy
@@ -110,5 +119,6 @@ and checks.
 
 - Writing lectures: story, data and style: [docs/lectures.md](docs/lectures.md)
 - References for the data visualization course: [docs/dataviz-references.md](docs/dataviz-references.md)
+- References for the health economics course: [docs/health-econ-references.md](docs/health-econ-references.md)
 - Specification: [docs/spec.md](docs/spec.md)
 - Plan: [docs/plan.md](docs/plan.md)

@@ -1,0 +1,102 @@
+{
+  "chunks": {
+    "bands": {
+      "code": "latest$band <- cut(latest$health_usd,\n  c(0, 100, 300, 1000, 3000, Inf),\n  c(\"to 100\", \"to 300\", \"to 1,000\", \"to 3,000\", \"over 3,000\"))\nmiddle <- aggregate(cbind(health_usd, life) ~ band,\n                    data = latest, FUN = median)\nmiddle$health_usd <- round(middle$health_usd)\nmiddle$life <- round(middle$life, 1)\nmiddle",
+      "output": "        band health_usd life\n1     to 100         54 65.8\n2     to 300        205 71.6\n3   to 1,000        515 74.0\n4   to 3,000       1662 78.1\n5 over 3,000       6059 83.0"
+    },
+    "choices": {
+      "code": "choice <- data.frame(\n  name = c(\"As today\", \"Groups of 4\", \"Groups of 8\", \"Shared\"),\n  home = c(60, 0, 0, 30),   # patients visited at home\n  four = c(0, 135, 0, 0),   # in classes of four\n  eight = c(0, 0, 168, 84)) # in classes of eight\nbase <- need(1:2) # blood pressure and smoking\nchoice <- within(choice, {\n  cost <- base[[\"cost\"]] + 450 * home + 200 * four +\n    big_cost * eight\n  hours <- base[[\"hours\"]] + 12 * home + 5 * four +\n    big_hours * eight\n  frail <- 0.04 * home      # years for those who cannot travel\n  years <- base[[\"healthy_years\"]] + frail +\n    0.03 * (four + eight)   # years for all patients\n})\nchoice[c(\"name\", \"cost\", \"hours\", \"years\", \"frail\")]",
+      "output": "         name  cost hours years frail\n1    As today 60000  1920 20.40   2.4\n2 Groups of 4 60000  1875 22.05   0.0\n3 Groups of 8 59880  1704 23.04   0.0\n4      Shared 59940  1812 21.72   1.2"
+    },
+    "everybody": {
+      "code": "need(4)",
+      "output": "         cost         hours healthy_years \n     60400.00       1510.00          9.06 "
+    },
+    "fig-choices": {
+      "alt": "Two panels of horizontal bars on one scale. For all patients: as today 20.4 healthy years, groups of four 22.1, groups of eight 23.0, shared 21.7. For those who cannot travel: as today 2.4, groups of four and of eight 0, shared 1.2.",
+      "caption": "Four ways to spend one budget. Left: healthy years gained by all patients. Right: the part of them that goes to patients who cannot travel. All numbers are invented.",
+      "code": "library(ggplot2)\nwho <- c(\"All patients\", \"Cannot travel\")\nbars <- data.frame(\n  name = factor(choice$name, rev(choice$name)),\n  years = c(choice$years, choice$frail),\n  who = factor(rep(who, each = 4), who))\nggplot(bars, aes(years, name, fill = who)) +\n  geom_col(width = 0.7, colour = NA) +\n  geom_text(aes(label = sprintf(\"%.1f\", years)), hjust = -0.2) +\n  facet_wrap(~who) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(limits = c(0, 28)) +\n  labs(x = \"Healthy years gained\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-choices-1.svg",
+      "output": ""
+    },
+    "fig-linear": {
+      "alt": "Scatter plot of 191 countries. Most are crowded at the left edge, below 1,000 dollars, where life expectancy rises steeply from about 55 to 75 years. Further right the dots are few and the rise is slow. The United States stands alone at the far right, near 13,500 dollars and 78 years. Indonesia is at the far left, near 71 years.",
+      "caption": "Life expectancy at birth against health spending per person in US$ of 2023. One dot per country. The orange diamond is Indonesia.",
+      "code": "indonesia <- latest[latest$code == \"IDN\", ]\nggplot(latest, aes(health_usd, life)) +\n  geom_point(colour = \"#0f7981\", alpha = 0.6) +\n  geom_point(data = indonesia, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  scale_x_continuous(labels = \\(x) format(x, big.mark = \",\")) +\n  labs(x = \"Health spending per person (US$, 2023)\",\n       y = \"Life expectancy (years)\")",
+      "figure": "figures/fig-linear-1.svg",
+      "output": ""
+    },
+    "fig-log": {
+      "alt": "Scatter plot with spending from about 20 to 13,500 dollars on a log scale. The countries now spread out in a rising band along a straight line. Countries with similar spending differ by ten years or more. Indonesia lies a little above the line near 71 years. Japan is above the line near 84 years and the United States well below it near 78 years.",
+      "caption": "The same countries with spending on a log scale. The straight line is fitted to the dots. Indonesia is the orange diamond; Japan and the United States are named for comparison.",
+      "code": "named <- latest[latest$code %in% c(\"IDN\", \"JPN\", \"USA\"), ]\nggplot(latest, aes(health_usd, life)) +\n  geom_point(colour = \"#0f7981\", alpha = 0.5) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#161c26\", linewidth = 0.7) +\n  geom_point(data = indonesia, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  geom_point(data = named[named$code != \"IDN\", ], shape = 1,\n             size = 4.5, stroke = 1, colour = \"#161c26\") +\n  annotate(\"segment\", x = c(1300, 9500), y = c(86, 74.3),\n           xend = c(3300, 12800), yend = c(84.2, 77.6)) +\n  annotate(\"text\", x = c(160, 1200, 9500), y = c(69.6, 86, 73),\n           label = c(\"Indonesia\", \"Japan\", \"United States\"),\n           hjust = c(0, 1, 0.8), size = 4) +\n  scale_x_log10(breaks = c(20, 100, 500, 2000, 10000),\n    labels = \\(x) format(x, big.mark = \",\", trim = TRUE,\n                         scientific = FALSE)) +\n  labs(x = \"Health spending per person (US$, 2023, log scale)\",\n       y = \"Life expectancy (years)\")",
+      "figure": "figures/fig-log-1.svg",
+      "output": ""
+    },
+    "folder": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\nc(rows = nrow(heart), patients = nrow(unique(heart)))",
+      "output": "    rows patients \n     303      302 "
+    },
+    "idea": {
+      "code": "big_cost <- 160 # US$ per patient in a group of eight, invented\nbig_hours <- 3  # nurse hours per patient, invented",
+      "output": ""
+    },
+    "menu": {
+      "code": "# invented numbers, US$ of 2022\nclinic <- data.frame(\n  service = c(\"Blood pressure\", \"Stop smoking\",\n              \"Home visits\", \"Exercise\"),\n  patients = c(400, 100, 60, nrow(unique(heart))),\n  cost = c(60, 90, 450, 200),       # per patient, a year\n  hours = c(2, 4, 12, 5),           # nurse hours per patient\n  gain = c(0.03, 0.06, 0.04, 0.03)) # healthy years per patient\nbudget <- 60000                     # US$ a year\nnurse_hours <- 2000                 # a year\nclinic",
+      "output": "         service patients cost hours gain\n1 Blood pressure      400   60     2 0.03\n2   Stop smoking      100   90     4 0.06\n3    Home visits       60  450    12 0.04\n4       Exercise      302  200     5 0.03"
+    },
+    "now": {
+      "code": "need <- function(rows)\n  with(clinic[rows, ], c(cost = sum(patients * cost),\n                         hours = sum(patients * hours),\n                         healthy_years = sum(patients * gain)))\nneed(1:3)",
+      "output": "         cost         hours healthy_years \n      60000.0        1920.0          20.4 "
+    },
+    "per-dollar": {
+      "code": "clinic$per_1000 <- round(1000 * clinic$gain / clinic$cost, 3)\nclinic[order(-clinic$per_1000), c(\"service\", \"per_1000\")]",
+      "output": "         service per_1000\n2   Stop smoking    0.667\n1 Blood pressure    0.500\n4       Exercise    0.150\n3    Home visits    0.089"
+    },
+    "side": {
+      "code": "some <- c(\"IDN\", \"VNM\", \"THA\", \"MYS\", \"JPN\", \"USA\")\nside <- latest[match(some, latest$code), c(\"country\",\n  \"health_usd\", \"health_ppp\", \"health_gdp\", \"life\")]\nside$health_usd <- round(side$health_usd)\nside$health_ppp <- round(side$health_ppp)\nside$health_gdp <- round(side$health_gdp, 1)\nside$life <- round(side$life, 1)\nnames(side) <- c(\"country\", \"US$\", \"Int$ (PPP)\", \"% GDP\", \"life\")\nprint(side, row.names = FALSE)",
+      "output": "       country   US$ Int$ (PPP) % GDP life\n     Indonesia   132        417   2.7 71.1\n      Viet Nam   197        690   4.6 74.6\n      Thailand   327       1067   4.5 76.4\n      Malaysia   450       1441   4.0 76.7\n         Japan  3638       5365  10.7 84.0\n United States 13473      13473  16.7 78.4"
+    },
+    "spending": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\nlatest <- subset(spending, year == 2023 & !is.na(life))\nnrow(latest)",
+      "output": "[1] 191"
+    },
+    "swap": {
+      "code": "freed <- clinic$patients[3] * clinic$cost[3]\njoin <- floor(freed / clinic$cost[4])\nc(money = freed, join_classes = join,\n  gained = join * clinic$gain[4],\n  given_up = clinic$patients[3] * clinic$gain[3])",
+      "output": "       money join_classes       gained     given_up \n    27000.00       135.00         4.05         2.40 "
+    },
+    "together": {
+      "code": "cor(log(latest$health_usd), log(latest$gdp_usd),\n    use = \"complete.obs\")",
+      "output": "[1] 0.9602043"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/health-econ/scarcity/figures/fig-choices-1.svg": "5a575181629686f32bd42d477c82f33b7b4c34970f810c9e2087b0f5724fea84",
+    "content/lectures/health-econ/scarcity/figures/fig-linear-1.svg": "93d757d1e9907bca63bff92db54caebde1c928f56b84c83b6ae448c9959d075c",
+    "content/lectures/health-econ/scarcity/figures/fig-log-1.svg": "fa2fc094ed32790f5239f0816c7059194d650b671592e2a12900a50effac4aaa",
+    "content/lectures/health-econ/scarcity/index.md": "4de150fa0ae0b21202f9f5829ae29fcaf5a8f8202387c6cf72ad989c3ec3b2e6",
+    "content/lectures/health-econ/scarcity/index.qmd": "1e920661cf2de5255b09d1eab4febeea1368ced04b38587524b07c085ff96988",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

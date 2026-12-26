@@ -1,0 +1,225 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Whose money, which year, and how many turn up
+
+slides:
+  - layout: statement
+    body: |
+      "Four dollars a session," says the doctor.
+
+      The director waits.
+    notes: |
+      The director holds the budget. Ask the room what they would want to know
+      before saying yes. Collect the answers: to whom, if how many come, what else
+      changes. These are the sections of the talk.
+
+  - layout: content
+    heading: Multiply and hope (simulated trial)
+    chunk: naive
+    show: [code, output]
+    body: |
+      The trial is **simulated**. It shows how to count, not whether exercise works.
+    notes: |
+      302 patients, half offered the programme. Only age, sex and diagnosis are
+      real. 70 sessions at US$ 4 (2022) is about US$ 278. The director asks: and
+      without the programme, would these people have cost nothing? We need a
+      difference between two futures.
+
+  - layout: content
+    heading: Whose money?
+    body: |
+      | What happens | Payer | Patient | Society |
+      |---|---|---|---|
+      | A session | pays | nothing, if covered | counts |
+      | Visits, nights | pays | any share | counts |
+      | Fare, hours | unseen | pays, gives up | counts |
+      | Paid work missed | unseen | may lose pay | counts |
+      | A fee for a session | pays less | pays | nothing extra |
+    notes: |
+      This standpoint is the perspective. The last row is a transfer: money changes
+      hands, nothing is used up.
+
+  - layout: content
+    heading: Say which view you took
+    steps: true
+    body: |
+      - Our **base case**: the payer, who holds the budget
+      - Then the **societal** view
+      - Indonesia's guideline of 2022: society's view for the main analysis
+    notes: |
+      The payer's view is the choice of this course, not of the guideline, which
+      uses the payer's view for the effect on the budget. A United States panel
+      (Sanders and others 2016) advises reporting both the health care sector's
+      view and society's.
+
+  - layout: content
+    heading: Identify, measure, value
+    body: |
+      1. **Identify** what is used
+      2. **Measure** how much
+      3. **Value** each unit with a unit cost
+
+      $$C_i = \sum_{j} q_{ij} \, c_j$$
+    notes: |
+      Keep the three apart. A reader who disagrees with your price can put in
+      another one, if the quantities are reported.
+
+  - layout: content
+    heading: Prices we invented
+    chunk: prices
+    show: [code, output]
+    body: |
+      `illustrative` means **invented by us**.
+    notes: |
+      US$ of 2022. Do not quote them. In real work they come from tariffs,
+      accounts or observation. The file also has two real Indonesian tariffs that
+      later chapters need.
+
+  - layout: content
+    heading: For whom do we know the cost?
+    chunk: known
+    show: [code, output]
+    body: |
+      Simulated data: 50 of 302 costs are missing.
+    notes: |
+      Leaving them out is fine for learning to count and risky for a decision. The
+      trial chapter deals with it.
+
+  - layout: content
+    heading: The difference, payer's view
+    chunk: difference
+    show: [code, output]
+    body: |
+      Simulated: US$ **252.50** (2022) more per patient on the programme.
+    notes: |
+      First year, invented unit costs, patients with known costs. The 95%
+      interval of a simple t test runs from 148 to 357. Costs are very lopsided,
+      so the trial chapter will look again.
+
+  - layout: figure
+    heading: Where the money goes (simulated data)
+    chunk: fig-parts
+    notes: |
+      Sessions are nearly the whole story. Slightly fewer visits and nights were
+      built into the simulation, so that is no finding. The price of a programme
+      and its extra cost are different numbers. Invented unit costs.
+
+  - layout: content
+    heading: Add the days of work
+    chunk: societal
+    show: [code, output]
+    body: |
+      Simulated, a lost day at an invented US$ 10: extra cost 252.50 becomes 246.47.
+    notes: |
+      This is a productivity or indirect cost, as against the direct cost of care.
+      In these invented data nobody of 60 or older loses a paid day, so their time
+      counts for nothing.
+
+  - layout: statement
+    heading: What nobody wrote down
+    body: |
+      About **70 sessions** a patient. No fares. No hours.
+
+      Each US$ 1 a session from the patient adds about US$ 70.
+    notes: |
+      Simulated trial. The societal view is only as wide as what somebody thought
+      to record.
+
+  - layout: content
+    heading: Four dollars if how many turn up?
+    chunk: group
+    show: [code, output]
+    body: |
+      Room and physiotherapist: **fixed**. Materials: **variable**. All invented.
+    notes: |
+      US$ 60 per session, however many come, and US$ 1 per patient. Average cost
+      is total over patients, marginal cost is what one more adds.
+
+  - layout: figure
+    heading: The average falls, the marginal does not
+    chunk: fig-group
+    notes: |
+      Invented numbers. 13 dollars with 5 patients, 4 with 20, 2.20 with 50. One
+      more patient always costs 1. Filling a place: marginal cost. Opening a new
+      group: the whole cost. Patient 51 needs a second room.
+
+  - layout: content
+    heading: Money from another year
+    chunk: order
+    show: [code, output]
+    body: |
+      An invented Rp 10 million of 2018, in US$ of 2022. Real price indices.
+    notes: |
+      The consumer price index moves money between years. Two roads, two answers:
+      748 or 819 dollars. Mostly local resources: inflate, then convert. Mostly
+      traded goods: convert, then inflate (Turner and others 2019). Say which.
+
+  - layout: content
+    heading: Money from another country
+    body: |
+      Rp 31.8 million of 2022, two ways:
+
+      | Factor of 2022 | Result | It answers |
+      |---|---|---|
+      | Market rate, Rp 14,850 | US$ 2,144 | How many dollars? |
+      | PPP, Rp 4,919 | Int$ (PPP) 6,474 | How much does it buy at home? |
+    notes: |
+      A published Indonesian study of statins reports this per year of good health
+      gained. Use the market rate to pay for imports and to set it beside our
+      trial, PPP to compare countries. PPP is no price list for hospitals.
+
+  - layout: content
+    heading: Money later is worth less
+    chunk: present
+    show: [code, output]
+    body: |
+      $$PV = \frac{C}{(1 + r)^t}$$
+    notes: |
+      Discounting is not inflation: it applies even when prices stand still. US$
+      100 in 20 years counts as about US$ 55 today at 3%.
+
+  - layout: figure
+    heading: The further away, the more the rate matters
+    chunk: fig-discount
+    notes: |
+      0, 3 and 5% over 40 years. Indonesia's guidelines of 2017 and 2022 ask for
+      3%.
+
+  - layout: content
+    heading: Does health shrink too?
+    steps: true
+    body: |
+      - Indonesia: **3% for costs and for health**
+      - Some argue for a lower rate for health
+      - It matters for prevention: pay now, gain later
+    notes: |
+      Attema and others 2018: at that time Belgium, the Netherlands, Poland and
+      Russia recommended different rates. Not settled.
+
+  - layout: statement
+    heading: A big number that decides nothing
+    body: |
+      US$ **281 billion** spent in 2022 on adults in US households who had been
+      told they have coronary heart disease.
+
+      So what should the director do?
+    notes: |
+      A real survey, MEPS, with its weights. The total includes all their care.
+      Above what other adults cost on average: 191 billion, but they are older
+      too. Even a perfect total does not say what an action would cost or bring.
+      Larg and Moss 2011 guide the reading of such studies.
+
+  - layout: figure
+    heading: The usual patient costs less (simulated data)
+    chunk: fig-spread
+    notes: |
+      Usual care: median US$ 45, mean US$ 177, 19% cost nothing. Invented unit
+      costs. The mean is still what a budget needs: mean times patients.
+
+  - layout: statement
+    heading: The average hides something
+    body: |
+      Most patients cost little. A few cost a fortune.
+
+      How do we model that?
+    notes: |
+      The next chapter: Most Patients Cost Nothing.

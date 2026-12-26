@@ -1,0 +1,13 @@
+name,value,se,dist,meaning,source
+rate_event,0.100,0.017,gamma,heart attacks per patient-year without the programme,trial
+hr_event,0.72,0.24,lognormal,hazard ratio of the programme on heart attacks,trial
+p_fatal,0.10,0.02,beta,share of heart attacks that kill at once,assumed
+smr_stable,1.3,0.13,lognormal,death rate of stable patients against the life table,assumed
+smr_after,3.0,0.20,lognormal,death rate after a heart attack against the life table,assumed
+u_stable,0.79,0.012,beta,utility of a stable patient,trial
+u_after,0.68,0.04,beta,utility after a heart attack,assumed
+u_gain,0.050,0.015,normal,utility added while in the programme,trial
+c_programme,252,45,gamma,extra cost of a year in the programme (US$),trial
+c_stable,250,40,gamma,cost of a year for a stable patient (US$),assumed
+c_after,600,100,gamma,cost of a year after a heart attack (US$),assumed
+c_event,816,120,gamma,hospital care for a heart attack (US$),tariff

@@ -1,0 +1,208 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Utility, QALYs, DALYs and what they leave out
+
+slides:
+  - layout: statement
+    body: |
+      "They feel better."
+
+      "**How much** better?"
+    notes: |
+      The doctor speaks first, the director second. The director also pays for the
+      eye ward, the kidney ward and the vaccines, and every ward says its patients
+      are better.
+
+  - layout: content
+    heading: Every ward counts in its own units
+    steps: true
+    body: |
+      - Heart ward: sessions, attacks of chest pain, mm Hg
+      - Eye ward: letters read on a chart
+      - In common: **time** alive, and **how good** it is
+    notes: |
+      Natural units cannot be added or compared across wards. Sessions are what we
+      put in, not what patients get out. Ask: which is worth more, one letter or
+      one millimetre of mercury?
+
+  - layout: statement
+    heading: Our trial is simulated
+    body: |
+      302 patients: age, sex and diagnosis real, **everything that happens to them
+      invented**.
+
+      It teaches the method. It cannot say whether exercise works.
+    notes: |
+      Say this now and again at every figure from the trial. Nobody was randomised.
+
+  - layout: content
+    heading: Would you give up some years?
+    body: |
+      Ten years with chest pain, or **7** in full health? No preference.
+
+      $$u = \frac{x}{t} = \frac{7}{10} = 0.7$$
+
+      **Utility**: full health is 1, dead is 0.
+    notes: |
+      Time trade-off. We change the offer until the person cannot choose. Ask the
+      room for their own x before showing 7.
+
+  - layout: figure
+    heading: The same area
+    chunk: fig-tto
+    notes: |
+      Ten years at 0.7 and seven years at 1. Keep this picture: a QALY is an area.
+
+  - layout: content
+    heading: Worse than dead
+    body: |
+      4 years in full health, or 10 in full health **and then** 10 in the state?
+
+      $$10 + 10u = 4 \quad\Rightarrow\quad u = -0.6$$
+    notes: |
+      The lead-time version of the time trade-off. The person gives up six good
+      years to avoid ten bad ones.
+
+  - layout: content
+    heading: Or would you take a gamble?
+    body: |
+      Stay as you are, **for certain**
+
+      or full health with probability \(p\), death at once with \(1 - p\).
+
+      Indifferent at \(p = 0.85\): the utility is **0.85**.
+    notes: |
+      Standard gamble. The person accepts up to 15 chances in 100 of dying. The two
+      methods need not agree: one also reflects how we weigh later years, the other
+      how we feel about risk.
+
+  - layout: content
+    heading: Five questions, five levels
+    body: |
+      **EQ-5D-5L**: mobility, self-care, usual activities, pain or discomfort,
+      anxiety or depression.
+
+      1 no problems to 5 extreme. `21232` is one of **3,125** answers.
+    notes: |
+      Patients only describe their health today. What a description is worth was
+      asked before, of other people.
+
+  - layout: content
+    heading: What each answer takes off, in Indonesia
+    chunk: table
+    show: [output]
+    notes: |
+      Purba and others 2017: 1,054 members of the public, time trade-off and paired
+      choices joined in one model. Table from eq5d.csv.
+
+  - layout: figure
+    heading: Mobility weighs most
+    chunk: fig-values
+    notes: |
+      Unable to walk takes off 0.613, extreme pain 0.246. The steps are uneven:
+      from moderate to severe trouble walking costs much more than from slight to
+      moderate.
+
+  - layout: content
+    heading: Score 21232 by hand
+    chunk: score
+    show: [code, output]
+    notes: |
+      Start at 1 and take off one entry for each digit: 0.119, 0, 0.090, 0.095,
+      0.079. The shared function utility() does the same for every patient.
+
+  - layout: content
+    heading: Why not add the digits?
+    chunk: digits
+    show: [output]
+    notes: |
+      The same sum, 9, and utilities from 0.387 to 0.695. A sum treats every
+      question and step as equal and has no place for dead.
+
+  - layout: content
+    heading: Below zero
+    chunk: states
+    show: [output]
+    notes: |
+      The worst state is -0.865, and 1108 of 3125 states, 35%, are below 0. It is a
+      judgement by the public about imagined states, not a verdict on any patient.
+
+  - layout: figure
+    heading: A year is an area (simulated data)
+    chunk: fig-patient
+    notes: |
+      The first patient: 0.668 QALYs with straight lines, 0.594 with steps. Nobody
+      asked at month 3. The convention is straight lines:
+      (u0 + 2 u6 + u12) / 4. Death counts as 0 from then on.
+
+  - layout: figure
+    heading: Everybody (simulated data)
+    chunk: fig-all
+    notes: |
+      Only complete answers: 33 programme and 32 usual care patients have no QALY.
+      The trial chapter deals with them. People differ far more than arms do.
+
+  - layout: content
+    heading: The first comparison
+    body: |
+      **Simulated** trial, 237 patients with complete answers.
+
+      | | QALYs gained | 95% interval |
+      |---|---|---|
+      | Programme minus usual care | 0.037 | -0.012 to 0.087 |
+    notes: |
+      The data fit a small loss as well as a sizeable gain. But the arms did not
+      start in the same place: 0.800 in the programme, 0.816 in usual care.
+
+  - layout: figure
+    heading: Compare patients who started alike
+    chunk: fig-adjust
+    notes: |
+      Simulated data. Regression of QALYs on arm and starting utility (Manca and
+      others 2005): 0.050, 95% interval 0.017 to 0.083. By hand:
+      0.037 + 0.79 x 0.016 = 0.050. Slopes differ between arms (0.91 and 0.69),
+      the gain at the average start stays 0.050. About 18 days in full health.
+
+  - layout: figure
+    heading: 'The DALY: the same idea, upside down'
+    chunk: fig-daly
+    body: |
+      DALYs = life lost + years with disability
+    notes: |
+      An invented man, WHO weights and life table: 10 years x 0.080 = 0.8, plus
+      26.21 years lost, 27.01 DALYs. A DALY is a year of healthy life lost.
+      Disability weights are not one minus a utility.
+
+  - layout: content
+    heading: What the number leaves out
+    steps: true
+    body: |
+      - **Severity**: 0.3 to 0.5 counts like 0.7 to 0.9
+      - **Disability**: ten more years at 0.6 count less than at 0.9
+      - **Age**: the young have more years to gain
+      - **Whose values**: the public's, not the patients'
+      - **Not asked**: sight, hearing, money, those one cares for
+    notes: |
+      Norheim and others 2014 (GPS-Health) offer a checklist to read beside the
+      cost per QALY. Extra weight for one group is health taken from another.
+
+  - layout: content
+    heading: Why keep it?
+    body: |
+      The director chooses between wards **with or without** a common unit.
+
+      Without one the weights are hidden. With one you can argue about them.
+    notes: |
+      Ask who in the room would choose differently between two patients with the
+      same QALY gain, and why.
+
+  - layout: statement
+    heading: Two sides of a napkin
+    body: |
+      About **US$ 250** more per patient (2022, invented prices).
+
+      **0.050** more QALYs (simulated trial).
+
+      Is it worth it?
+    notes: |
+      Cost and effect, first year only. The next chapter divides them, and asks by
+      what to judge the answer: Is It Worth It?
