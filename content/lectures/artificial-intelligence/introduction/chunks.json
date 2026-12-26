@@ -1,0 +1,49 @@
+{
+  "chunks": {
+    "clean": {
+      "code": "clean <- heart\nclean$ca[clean$ca == 4] <- NA     # 4 means: not recorded\nclean$thal[clean$thal == 0] <- NA # so does 0 here\ncolSums(is.na(clean))[c(\"ca\", \"thal\")]\nmean(clean$ca, na.rm = TRUE)\nrange(clean$chol)",
+      "output": "  ca thal \n   4    2 \n[1] 0.6744966\n[1] 126 564"
+    },
+    "fig-search": {
+      "alt": "Three rows of points over the age limit from 30 to 75, one for each number of points needed. Two points needed is highest, rising to about 0.76 near an age limit of 57. The doctor's cross at 55 lies on the same line, almost as high as the ringed best point.",
+      "caption": "Share of patients judged correctly by each of the 138 rules. The cross is the doctor’s rule, the ringed point the best one.",
+      "code": "library(ggplot2)\nggplot(tries, aes(age, right, colour = factor(needed),\n                  shape = factor(needed))) +\n  geom_point(size = 1.8) +\n  annotate(\"point\", x = 55, y = right(55, 2), shape = 4, size = 5,\n           stroke = 1.3) +\n  annotate(\"point\", x = best$age, y = best$right, shape = 1,\n           size = 6, stroke = 1.1) +\n  scale_colour_manual(\n    values = c(\"#484d54\", \"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Age limit\", y = \"Share judged correctly\",\n       colour = \"Points needed\", shape = \"Points needed\")",
+      "figure": "figures/fig-search-1.svg",
+      "output": ""
+    },
+    "holes": {
+      "code": "table(heart$ca)\nmean(heart$ca)",
+      "output": "\n  0   1   2   3   4 \n175  65  38  20   4 \n[1] 0.718543"
+    },
+    "lazy": {
+      "code": "mean(!ill)",
+      "output": "[1] 0.5430464"
+    },
+    "rule": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nill <- heart$target == 0\n\npoints <- (heart$sex == 1) + (heart$age >= 55) +\n  (heart$exang == 1)\nworry <- points >= 2\nmean(worry == ill)",
+      "output": "[1] 0.7582781"
+    },
+    "search": {
+      "code": "right <- function(age, needed) {\n  points <- (heart$sex == 1) + (heart$age >= age) +\n    (heart$exang == 1)\n  mean((points >= needed) == ill)\n}\ntries <- expand.grid(age = 30:75, needed = 1:3)\ntries$right <- mapply(right, tries$age, tries$needed)\nbest <- tries[which.max(tries$right), ]\nbest",
+      "output": "   age needed     right\n74  57      2 0.7615894"
+    },
+    "size": {
+      "code": "ecg <- 12 * 10 * 500\nc(ecg = ecg, our_row = ncol(heart))",
+      "output": "    ecg our_row \n  60000      14 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/artificial-intelligence/introduction/figures/fig-search-1.svg": "266777c891a117c6082d1fc9e2a3c757c985ff73dcdaed80d6ac797287eaa0a6",
+    "content/lectures/artificial-intelligence/introduction/index.md": "d652953e8fc30931f6d13d4d4190997ed4a0347a9ece57c12e583cf5c01b0d58",
+    "content/lectures/artificial-intelligence/introduction/index.qmd": "2d9c2c18a0de92eb4c441b46f179e1f8ca7f90d64b15cbf5fde84e4398244818",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
