@@ -1,0 +1,196 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One gap, drawn four ways
+
+slides:
+  - layout: statement
+    heading: The editor circled the whiskers
+    body: |
+      "What are these?"
+    notes: |
+      The doctor wanted to know how sure we are of the gap in highest heart rate.
+      The editor wants to know what we drew.
+
+  - layout: figure
+    heading: The figure we sent
+    chunk: fig-sent
+    notes: |
+      Ask the room what the whiskers are. Take guesses. The caption does not say,
+      so nobody can know.
+
+  - layout: content
+    heading: Nobody chose them
+    steps: true
+    body: |
+      - `stat_summary()` with nothing inside
+      - so `ggplot2` drew the mean ± **1 standard error**
+      - no name in the caption
+      - no number of patients
+    notes: |
+      Cumming, Fidler and Vaux 2007, guidance for experimental biology. Rule 1: say
+      what the bars are. Rule 2: state n.
+
+  - layout: content
+    heading: Four bars, the same patients
+    chunk: spread
+    show: [output]
+    body: |
+      SD, SE, CI and PI: the length of one whisker.
+    notes: |
+      The last four rows are the length of one whisker, in beats a minute: standard
+      deviation, standard error, 95% confidence interval, 95% prediction interval.
+
+  - layout: content
+    heading: Each in one sentence
+    steps: true
+    body: |
+      - **SD:** how far a typical patient is from the mean
+      - **SE:** how much the mean would move in a new study
+      - **95% CI:** a range for the **true mean**
+      - **95% PI:** a range for the **next patient**
+    notes: |
+      SD and PI describe patients. SE and CI describe the mean. Draw It Honestly, in
+      the AI course, named three of them.
+
+  - layout: figure
+    heading: One gap, four stories
+    chunk: fig-four
+    notes: |
+      The means are 158 and 139 in every panel. Ask which panel makes the groups look
+      most different, and which least. All four are correct.
+
+  - layout: content
+    heading: More patients
+    chunk: sizes
+    show: [output]
+    body: |
+      SD = 22.6, groups of different size.
+    notes: |
+      The SE and the confidence interval shrink. The SD stays, and the prediction
+      interval settles near twice the SD. A large study cannot make patients alike.
+
+  - layout: content
+    heading: Readers do not know either
+    body: |
+      **473** researchers moved two error bars until the difference was "just
+      significant".
+
+      Many showed **severe misconceptions**.
+    notes: |
+      Belia and others 2005, psychology, behavioural neuroscience and medicine; we
+      have the abstract. They also did not adequately tell confidence intervals from SE bars.
+      And many authors draw no uncertainty at all: Hullman 2020 found the reason
+      given most often was not wanting to confuse readers.
+
+  - layout: content
+    heading: What does 95% mean?
+    body: |
+      | Wrong | Right |
+      |---|---|
+      | 95% chance the true mean is in **this** interval | the **method** catches it in 95 studies of 100 |
+      | 95% of patients are in it | that is a prediction interval |
+    notes: |
+      One computed interval either contains the true mean or does not. Greenland and
+      others 2016, a guide to misinterpretations. The 95% also leans on the
+      assumptions.
+
+  - layout: content
+    heading: Watch the method work
+    chunk: coverage
+    show: [code, output]
+    notes: |
+      The patients with disease play the whole population. 2,000 studies of 30. About
+      95 in 100 intervals catch the true mean. In real life we have one interval and
+      cannot tell whether it is a miss.
+
+  - layout: content
+    heading: Do these overlap? Do they differ?
+    chunk: pressure
+    show: [output]
+    body: |
+      Resting blood pressure, 95% confidence intervals.
+    notes: |
+      The intervals overlap between 131.2 and 131.7. Take a vote: is there a
+      difference?
+
+  - layout: figure
+    heading: Draw the difference
+    chunk: fig-overlap
+    notes: |
+      5.1 mm Hg, 95% interval 1.1 to 9.2, p = 0.012: the chance of a difference at
+      least this large if the true means were equal. Half-widths do not add up; they
+      combine like the sides of a right triangle.
+
+  - layout: content
+    heading: The mean is not the patient
+    body: |
+      A game where the truth is **57** wins in 100.
+
+      | Readers saw | They guessed |
+      |---|---|
+      | 95% prediction intervals | 67 |
+      | 95% confidence intervals | 86 |
+    notes: |
+      Hofman, Goldstein and Hullman 2020, first experiment, text matching the chart.
+      Members of the public online, an invented game. Not clinicians. So show the
+      mean's uncertainty and the patients.
+
+  - layout: content
+    heading: A prediction interval assumes a bell
+    chunk: check
+    show: [output]
+    body: |
+      Patients outside it, and where their middle 95% lies.
+    notes: |
+      About 4 of 164 should fall on each side. Without disease: 7 below, 1 above. The
+      interval runs 120 to 196, the middle 95% of patients 115 to 188. With this much
+      data, show the patients.
+
+  - layout: figure
+    heading: Softer edges
+    chunk: fig-shapes
+    notes: |
+      Gradient and violin, Correll and Gleicher 2014. General audience online, and
+      compared with bar charts with error bars, not with a dot and whiskers.
+
+  - layout: figure
+    heading: Twenty pairs of patients
+    chunk: fig-draws
+    notes: |
+      9 reversed, although over all pairs it is 25 in 100. An unusual page, and we did
+      not change the seed. Hullman, Resnick and Adar 2015 animated such draws. This
+      still page is our adaptation, which they did not test.
+
+  - layout: figure
+    heading: One dot, one patient in twenty
+    chunk: fig-dots
+    notes: |
+      How many reach 150? Count: 15 of 20 without disease, 7 of 20 with. Kay and
+      others 2016: 20 dots beat a density curve, 100 dots did not. Their readers
+      waited for buses.
+
+  - layout: figure
+    heading: The figure we send back
+    chunk: fig-repaired
+    notes: |
+      Patients, means with 95% confidence intervals, and the difference: 19 beats,
+      14 to 24. It does not show cause: the patients with disease are also older.
+
+  - layout: content
+    heading: Before you draw a bar
+    steps: true
+    body: |
+      1. **Name** the bar and give **n**
+      2. For a difference, draw the **difference**
+      3. Show the **patients** too
+      4. Check what the interval **assumes**
+    notes: |
+      Exercise: find a figure with error bars in an article you like, and try the
+      four points on it.
+
+  - layout: statement
+    heading: '"Do our patients get better over time?"'
+    body: |
+      These bars compare **different** people.
+    notes: |
+      Bars on two means say nothing about change within the same patient. Next: The
+      Average Went Down.

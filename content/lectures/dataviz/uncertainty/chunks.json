@@ -1,0 +1,121 @@
+{
+  "chunks": {
+    "check": {
+      "code": "sapply(split(heart$thalach, heart$group), function(x) {\n  half <- spread(x)[[\"PI\"]]\n  c(below = sum(x < mean(x) - half),\n    above = sum(x > mean(x) + half),\n    bottom = quantile(x, 0.025, names = FALSE),\n    top = quantile(x, 0.975, names = FALSE))\n})",
+      "output": "       No disease Disease\nbelow       7.000   3.000\nabove       1.000   1.000\nbottom    115.000  95.425\ntop       187.925 175.725"
+    },
+    "coverage": {
+      "code": "sick <- heart$thalach[heart$disease]\nset.seed(1)\ncaught <- replicate(2000, {\n  ci <- t.test(sample(sick, 30, replace = TRUE))$conf.int\n  ci[1] <= mean(sick) && mean(sick) <= ci[2]\n})\nmean(caught)",
+      "output": "[1] 0.95"
+    },
+    "difference": {
+      "code": "ill <- heart$trestbps[heart$disease]\nwell <- heart$trestbps[!heart$disease]\ntest <- t.test(ill, well)\nround(c(difference = mean(ill) - mean(well),\n        low = test$conf.int[1], high = test$conf.int[2]), 1)\nsignif(test$p.value, 2)",
+      "output": "difference        low       high \n       5.1        1.1        9.2 \n[1] 0.012"
+    },
+    "draws": {
+      "code": "well <- heart$thalach[!heart$disease]\nset.seed(1)\na <- sample(well, 20, replace = TRUE)\nb <- sample(sick, 20, replace = TRUE)\nsum(b > a) # pairs where the patient with disease is higher",
+      "output": "[1] 9"
+    },
+    "fig-dots": {
+      "alt": "Two panels of twenty stacked dots. Without disease, 15 dots lie at or above the dashed line at 150 and 5 below. With disease, 7 lie at or above it and 13 below.",
+      "caption": "Highest heart rate as quantile dotplots: in each panel, one dot is one patient in twenty. The dashed line marks 150 beats a minute.",
+      "code": "dots$group <- factor(dots$group, levels = levels(heart$group))\nggplot(dots, aes(bin, stack, colour = group)) +\n  geom_vline(xintercept = 150, linetype = \"dashed\") +\n  geom_point(size = 4) +\n  facet_wrap(~group, ncol = 1) +\n  scale_colour_manual(values = two) +\n  scale_y_continuous(limits = c(0.5, 6), breaks = NULL) +\n  guides(colour = \"none\") +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
+      "figure": "figures/fig-dots-1.svg",
+      "output": ""
+    },
+    "fig-draws": {
+      "alt": "Twenty small panels, each with a circle and a triangle joined by a line. In the eleven other panels the line falls from the patient without disease to the patient with it, in some only slightly. Nine panels are marked reversed, and there the line rises.",
+      "caption": "Twenty draws of two patients, one without heart disease (circle) and one with it (triangle). Panels marked ‘reversed’ are those where the patient with disease reached the higher heart rate.",
+      "code": "title <- ifelse(b > a, paste(1:20, \"reversed\"), 1:20)\ndraws <- data.frame(\n  draw = factor(rep(title, 2), levels = title),\n  group = factor(rep(levels(heart$group), each = 20),\n                 levels = levels(heart$group)),\n  rate = c(a, b))\nggplot(draws, aes(group, rate)) +\n  geom_line(aes(group = draw), colour = \"grey60\") +\n  geom_point(aes(colour = group, shape = group), size = 2.5) +\n  facet_wrap(~draw, ncol = 4) +\n  scale_colour_manual(values = two) +\n  scale_x_discrete(labels = NULL) +\n  scale_y_continuous(breaks = c(125, 175)) +\n  labs(x = NULL, y = \"Highest heart rate\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-draws-1.svg",
+      "output": ""
+    },
+    "fig-four": {
+      "alt": "Four panels on one vertical axis, each with the same two means, 158 without disease and 139 with. With standard deviations, about 19 and 23, the bars overlap. With prediction intervals, about 38 and 45, they overlap for most of their length. With standard errors, about 1.5 and 1.9, and with confidence intervals, about 3 and 4, the bars are short and far apart.",
+      "caption": "Mean highest heart rate, with four kinds of bar, one kind in each panel. 164 patients without heart disease and 138 with it. The number beside each mean is the length of one whisker, in beats.",
+      "code": "two <- c(\"#0f7981\", \"#8a4b00\")\nggplot(four, aes(group, mean, colour = group, shape = group)) +\n  geom_errorbar(aes(ymin = mean - half, ymax = mean + half),\n                width = 0.15, linewidth = 1) +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.1f\", half)), hjust = -0.4) +\n  facet_wrap(~kind) +\n  scale_x_discrete(expand = expansion(add = c(0.4, 0.8))) +\n  scale_colour_manual(values = two) +\n  guides(colour = \"none\", shape = \"none\") +\n  labs(x = NULL, y = \"Highest heart rate (beats a minute)\")",
+      "figure": "figures/fig-four-1.svg",
+      "output": ""
+    },
+    "fig-overlap": {
+      "alt": "Left panel: two means, about 129 and 134 mm Hg, whose confidence intervals overlap a little, near 131. Right panel: the difference, about 5 mm Hg, with an interval from about 1 to 9 that stays above the dashed line at zero.",
+      "caption": "Resting blood pressure in 164 patients without and 138 with heart disease. Left: the mean of each group with its 95% confidence interval. Right: the difference of the two means with its 95% confidence interval; the dashed line marks no difference.",
+      "code": "panels <- c(\"Each group\", \"Disease minus no disease\")\npoints <- data.frame(\n  panel = factor(panels[c(1, 1, 2)], levels = panels),\n  what = factor(c(\"No disease\", \"Disease\", \"Difference\"),\n                c(\"No disease\", \"Disease\", \"Difference\")),\n  y = c(bp[\"mean\", ], mean(ill) - mean(well)),\n  low = c(bp[\"mean\", ] - bp[\"CI\", ], test$conf.int[1]),\n  high = c(bp[\"mean\", ] + bp[\"CI\", ], test$conf.int[2]))\nzero <- data.frame(panel = factor(panels[2], levels = panels))\nggplot(points, aes(what, y)) +\n  geom_hline(aes(yintercept = 0), zero, linetype = \"dashed\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  linewidth = 1, size = 0.7) +\n  facet_wrap(~panel, scales = \"free\") +\n  labs(x = NULL, y = \"Resting blood pressure (mm Hg)\")",
+      "figure": "figures/fig-overlap-1.svg",
+      "output": ""
+    },
+    "fig-repaired": {
+      "alt": "Under the title, two stacks of dots on one heart rate axis. The patients without disease centre near 158, those with disease near 139, and the two shapes overlap widely. A short black bar marks each mean. A second panel shows the difference, about 19 beats, with an interval from about 14 to 24, well away from a dashed line at zero.",
+      "caption": "Highest heart rate in an exercise test. Above: one dot for each patient, in steps of 4 beats, 164 without heart disease and 138 with it; the black point and line under each group are its mean and 95% confidence interval. Below: the difference of the means, 19 beats, with its 95% confidence interval, 14 to 24; the dashed line marks no difference. In 74 of 100 pairs of one patient from each group, the one without disease is higher (ties count half). Patients examined for a suspected heart problem at the Cleveland Clinic.",
+      "code": "rows <- data.frame(panel = factor(panels[1], levels = panels),\n                   y = base + 0.62, label = names(base))\nnone <- data.frame(panel = factor(panels[2], levels = panels))\nggplot(marks, aes(x, y)) +\n  geom_point(aes(bin, y, colour = group), heart, size = 0.9) +\n  geom_vline(aes(xintercept = 0), none, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = low, xmax = high),\n                  linewidth = 1, size = 0.6) +\n  geom_text(aes(70, y, label = label), rows, hjust = 0) +\n  facet_wrap(~panel, ncol = 1, scales = \"free\") +\n  scale_colour_manual(values = two) +\n  scale_y_continuous(breaks = NULL,\n                     expand = expansion(add = 0.15)) +\n  guides(colour = \"none\") +\n  labs(title = paste(\"Highest heart rate is lower with disease\",\n                     \"on average,\\nyet many patients overlap\"),\n       x = \"Beats a minute\", y = NULL)",
+      "figure": "figures/fig-repaired-1.svg",
+      "output": ""
+    },
+    "fig-sent": {
+      "alt": "Two dots with short vertical whiskers and no patients. Without disease the dot is near 158, with disease near 139. The whiskers are very short compared with the distance between the dots. Nothing says what the whiskers show.",
+      "caption": "The figure as we sent it. Highest heart rate (thalach) by heart disease.",
+      "code": "library(ggplot2)\nggplot(heart, aes(group, thalach)) +\n  stat_summary() +\n  labs(x = NULL, y = \"thalach\")",
+      "figure": "figures/fig-sent-1.svg",
+      "output": ""
+    },
+    "fig-shapes": {
+      "alt": "Two panels with the same two groups. In the left panel each mean is a solid block, about 155 to 161 without disease and 135 to 143 with, with soft ends. In the right panel each is a spindle shape, widest at 158 and 139, tapering away. The two groups do not touch.",
+      "caption": "Uncertainty about each mean highest heart rate. Left: solid within the 95% confidence interval, fading outside. Right: width follows the t-distribution around the mean. Neither shows the spread of patients.",
+      "code": "y <- seq(120, 180, 0.25)\ncloud <- do.call(rbind, lapply(1:2, function(i) {\n  t <- (y - rate[\"mean\", i]) / rate[\"SE\", i]\n  df <- rate[\"n\", i] - 1\n  data.frame(x = i, y = y, group = levels(heart$group)[i],\n             solid = pmin(1, 2 * pt(-abs(t), df) / 0.05),\n             width = 0.4 * dt(t, df) / dt(0, df))\n}))\ncloud$group <- factor(cloud$group, levels(heart$group))\nacross <- data.frame(off = seq(-0.25, 0.25, 0.01))\ngradient <- merge(transform(cloud, kind = \"Gradient\"), across)\nviolin <- transform(cloud[cloud$width > 0.002, ], kind = \"Violin\")\nggplot(mapping = aes(y = y, fill = group)) +\n  geom_raster(aes(x = x + off, alpha = solid), gradient) +\n  geom_ribbon(aes(xmin = x - width, xmax = x + width), violin) +\n  facet_wrap(~kind) +\n  scale_fill_manual(values = two) +\n  scale_alpha_identity() +\n  scale_x_continuous(breaks = 1:2, limits = c(0.4, 2.6),\n                     labels = levels(heart$group)) +\n  guides(fill = \"none\") +\n  labs(x = NULL, y = \"Highest heart rate (beats a minute)\")",
+      "figure": "figures/fig-shapes-1.svg",
+      "output": ""
+    },
+    "four": {
+      "code": "kinds <- c(SD = \"Standard deviation\",\n           PI = \"95% prediction interval\",\n           SE = \"Standard error\",\n           CI = \"95% confidence interval\")\nfour <- do.call(rbind, lapply(names(kinds), function(k) {\n  data.frame(kind = kinds[[k]], group = levels(heart$group),\n             mean = rate[\"mean\", ], half = rate[k, ])\n}))\nfour$kind <- factor(four$kind, levels = kinds)\nfour$group <- factor(four$group, levels = levels(heart$group))",
+      "output": ""
+    },
+    "pages": {
+      "code": "higher <- mean(outer(sick, well, \">\"))\nround(100 * higher)\npages <- replicate(2000, sum(sample(sick, 20, TRUE) >\n                               sample(well, 20, TRUE)))\nmean(pages >= sum(b > a)) # pages with at least as many",
+      "output": "[1] 25\n[1] 0.031"
+    },
+    "pressure": {
+      "code": "bp <- sapply(split(heart$trestbps, heart$group), spread)\nround(rbind(low = bp[\"mean\", ] - bp[\"CI\", ],\n            mean = bp[\"mean\", ],\n            high = bp[\"mean\", ] + bp[\"CI\", ]), 1)",
+      "output": "     No disease Disease\nlow       126.8   131.2\nmean      129.2   134.4\nhigh      131.7   137.6"
+    },
+    "quantiles": {
+      "code": "p <- (1:20 - 0.5) / 20\ndots <- data.frame(\n  group = rep(levels(heart$group), each = 20),\n  rate = c(quantile(well, p), quantile(sick, p)))\ndots$bin <- floor(dots$rate / 5) * 5 + 2.5\ndots$stack <- ave(dots$rate, dots$group, dots$bin,\n                  FUN = seq_along)\ntable(dots$group, dots$rate >= 150)",
+      "output": "            \n             FALSE TRUE\n  Disease       13    7\n  No disease     5   15"
+    },
+    "read": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nheart$disease <- heart$target == 0\nheart$group <- factor(heart$disease,\n                      labels = c(\"No disease\", \"Disease\"))\ntable(heart$group)",
+      "output": "\nNo disease    Disease \n       164        138 "
+    },
+    "repaired": {
+      "code": "gap <- t.test(well, sick)\nheart$bin <- floor(heart$thalach / 4) * 4 + 2\nstack <- ave(heart$thalach, heart$group, heart$bin,\n             FUN = seq_along)\nbase <- c(\"No disease\" = 1.7, \"Disease\" = 0)\nheart$y <- base[as.character(heart$group)] + 0.06 * stack\npanels <- c(\"Patients, with each mean\",\n            \"Difference in means (no disease minus disease)\")\nheart$panel <- factor(panels[1], levels = panels)\nmarks <- data.frame(\n  panel = factor(panels[c(1, 1, 2)], levels = panels),\n  x = c(rate[\"mean\", ], -diff(gap$estimate)),\n  low = c(rate[\"mean\", ] - rate[\"CI\", ], gap$conf.int[1]),\n  high = c(rate[\"mean\", ] + rate[\"CI\", ], gap$conf.int[2]),\n  y = c(base - 0.15, 0))",
+      "output": ""
+    },
+    "sizes": {
+      "code": "s <- rate[\"SD\", \"Disease\"]\nn <- c(10, 40, 160, 640)\nt <- qt(0.975, n - 1)\nround(data.frame(n, SD = s, SE = s / sqrt(n),\n                 CI = t * s / sqrt(n),\n                 PI = t * s * sqrt(1 + 1 / n)), 1)",
+      "output": "    n   SD  SE   CI   PI\n1  10 22.6 7.1 16.2 53.6\n2  40 22.6 3.6  7.2 46.3\n3 160 22.6 1.8  3.5 44.8\n4 640 22.6 0.9  1.8 44.4"
+    },
+    "spread": {
+      "code": "spread <- function(x) {\n  n <- length(x)\n  t <- qt(0.975, n - 1) # close to 2\n  c(n = n, mean = mean(x), SD = sd(x),\n    SE = sd(x) / sqrt(n),\n    CI = t * sd(x) / sqrt(n),\n    PI = t * sd(x) * sqrt(1 + 1 / n))\n}\nrate <- sapply(split(heart$thalach, heart$group), spread)\nround(rate, 1)",
+      "output": "     No disease Disease\nn         164.0   138.0\nmean      158.4   139.1\nSD         19.2    22.6\nSE          1.5     1.9\nCI          3.0     3.8\nPI         38.0    44.8"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/dataviz/uncertainty/figures/fig-dots-1.svg": "ebd695349ac76d3b7b31582980ee17004c63bfe8dc36dd6084156fdcf0736a77",
+    "content/lectures/dataviz/uncertainty/figures/fig-draws-1.svg": "240da8f796f926342216f84f75dca3fa56c5a3f1edbce9e402e1b1c1a0a405f7",
+    "content/lectures/dataviz/uncertainty/figures/fig-four-1.svg": "ab7e84475baabaa8a364d4cd14fa0806e68779d4e11232f754da6354464b62fd",
+    "content/lectures/dataviz/uncertainty/figures/fig-overlap-1.svg": "042af23fbb0b6e4406ececa358539ecad5b5c0430108de1f3d59ac98e5e5bc98",
+    "content/lectures/dataviz/uncertainty/figures/fig-repaired-1.svg": "22bbb920a6c37b76556a2fe465c4c22d0aca594c1c77d940deab48989742a09a",
+    "content/lectures/dataviz/uncertainty/figures/fig-sent-1.svg": "aece8bbb3b6889728395422f5b4635efe0edfb16929a15c710698e0ed2731869",
+    "content/lectures/dataviz/uncertainty/figures/fig-shapes-1.svg": "f622471effd9ee3edb9d6b40e7eabd7acbd339e573305478b0772a62750a94ef",
+    "content/lectures/dataviz/uncertainty/index.md": "c128655a4c08a2434415453faddf4c593b52b694a4673338e9bba952e4cd5604",
+    "content/lectures/dataviz/uncertainty/index.qmd": "79b4b642bc0c496772c830a6d7a73acbcc9a19336445d2ba4b9627fc89c1e64b",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
