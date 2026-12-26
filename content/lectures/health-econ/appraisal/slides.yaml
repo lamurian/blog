@@ -1,0 +1,288 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Two reports, ten questions and one decision
+
+slides:
+  - layout: statement
+    body: |
+      The director puts **two reports** on your desk.
+
+      A published one on statins in Indonesia. Ours, on the exercise programme.
+
+      "Which may I believe? Is either a reason to spend money?"
+    notes: |
+      To appraise a study is to read it as somebody who has to act on it.
+      Whatever we ask of the published report, we ask of our own.
+
+  - layout: content
+    heading: Ten questions for any report
+    body: |
+      1. What is the choice, and against what?
+      2. Will patients come?
+      3. Whose costs are counted?
+      4. Who gains, who misses out?
+      5. Which costs, in money of which year?
+      6. What counts as better health?
+      7. Worth it at which threshold?
+      8. Can the trial carry the weight?
+      9. Could you rebuild it?
+      10. How wrong could it be, and can we pay?
+    notes: |
+      The order of the course. Ask the room which chapter answers each one.
+      The chapter links every question to its lecture and to items of CHEERS 2022.
+
+  - layout: statement
+    heading: A checklist is not a score
+    body: |
+      CHEERS 2022: **28 items** that a report should tell its reader.
+
+      It is about reporting. It does not judge the methods.
+    notes: |
+      The authors of CHEERS say it is not a scoring tool. For models, Philips and
+      colleagues (2004) built a checklist from earlier guidelines, and found it
+      helpful but too general for the particulars of each model.
+
+  - layout: content
+    heading: The published report
+    body: |
+      Dewi and others (2024): high against lower dose statins after a heart
+      emergency, Indonesia, a Markov model.
+
+      **Rp 31,843,492** per QALY. Our conversions:
+
+      | | |
+      |---|---|
+      | US$, market rate of 2022 (Rp 14,850) | US$ 2,144 |
+      | Int$ (PPP), 2022 (Rp 4,919) | Int$ (PPP) 6,474 |
+    notes: |
+      The paper's own results figure converts at Rp 16,401.5, dated 31 March 2020,
+      and gets US$ 1,942; the methods name 31 March 2022. CHEERS item 15.
+      Thresholds: the national guideline of 2022 calls up to one GDP per head
+      (US$ 4,731) very cost-effective; this course also uses US$ 662 to 2,413.
+      The paper takes the payer's view, the guideline asks for society's.
+
+  - layout: content
+    heading: What it does well
+    steps: true
+    body: |
+      - Says who decides and whose money is spent
+      - Draws the model and prints the inputs, with errors and sources
+      - Discounts at 3%
+      - Varies inputs one at a time and all together
+      - Reports cost, life years and QALYs for each group
+    notes: |
+      In a review of 84 Indonesian evaluations (Chavarina 2023), only 26 had varied
+      all inputs together. We can try to rebuild this paper because it prints much.
+
+  - layout: content
+    heading: The row that lets nobody die
+    chunk: paper
+    show: [code, output]
+    body: |
+      What can happen in a year to a patient who has recovered?
+
+      The four add up to 1.
+    notes: |
+      The paper prints 0.952 for staying recovered. Nothing is left for death, and
+      its drawing has no arrow from recovery to death. Its text does name
+      population mortality, so perhaps it was in the model and not in the table.
+
+  - layout: figure
+    heading: Who is still alive?
+    chunk: fig-alive
+    body: |
+      At 85: 70% by the printed table, 25% of Indonesians in general.
+    notes: |
+      Built from the paper's inputs with our readings, and the 2019 life table.
+      A face check that anybody can make: how many are alive, and when?
+
+  - layout: content
+    heading: Six readings, and the one in print
+    chunk: readings
+    show: [output]
+    body: |
+      Extra cost (Rp million), extra QALYs, Rp million per QALY.
+    notes: |
+      The first row comes from the paper's own figure of results; none of ours is
+      near it. Our choices: survivors of an event go back to recovery, because the
+      probabilities do not add up to 1; start at 30, as the text says; stop at 85,
+      where the death figures stop; hazard ratios on first and later events. Then
+      we changed them one at a time.
+
+  - layout: figure
+    heading: 24 readings, none near both
+    chunk: fig-readings
+    body: |
+      Rp 81 to 585 million per QALY, against 31.8 million in print.
+    notes: |
+      Every combination of start age, end age, hazard ratios and population deaths.
+      The lowest is 2.5 times the printed figure and above one GDP per head (Rp 70
+      million). 11 of the 24 are under the authors' bar of Rp 193 million.
+
+  - layout: content
+    heading: This is not proof of a mistake
+    body: |
+      We could not rebuild it **from what is printed**. What would settle it:
+
+      - the death rate of recovered patients
+      - the ages at which the model starts and stops
+      - where survivors go, and the number in each state each year
+      - best of all, the model itself
+    notes: |
+      The authors may have used inputs not printed, or we may have misread.
+      Data are available on reasonable request; we have not asked. CHEERS items 5, 9,
+      16, 17 and 22. One more question: the text says all simulated results gain
+      QALYs, and the scatter plot, as we see it, shows many that lose.
+
+  - layout: statement
+    heading: '"Now ours."'
+    body: |
+      **The trial behind our report is simulated.**
+
+      It says nothing about whether exercise works.
+
+      For a real decision, the appraisal would end here.
+    notes: |
+      Only age, sex and diagnosis are real. We go on to practise, as if the numbers
+      had been measured.
+
+  - layout: content
+    heading: Our headline, and what it rests on
+    body: |
+      | | |
+      |---|---|
+      | Lifetime: extra cost, extra QALYs (simulated trial) | US$ 602, 0.283 |
+      | Per QALY, US$ of 2022 | US$ 2,128 |
+      | First year of the trial alone, per QALY | US$ 5,053 |
+      | Hazard ratio, heart attack or death | 0.72 (0.45 to 1.14) |
+      | Inputs of the model that we assumed | 6 of 12 |
+      | Unit costs of sessions, visits, nights | invented |
+    notes: |
+      All from a simulated trial and a model with assumed inputs. The interval of
+      the hazard ratio holds a large benefit, none and some harm.
+
+  - layout: content
+    heading: Where we come off badly
+    steps: true
+    body: |
+      - One programme against usual care, no other version
+      - Nobody asked who would turn up
+      - The payer's view, not society's as the national guideline asks
+      - Nothing by income or distance, no harms of exercise
+      - One state after a heart attack, so nobody has a second
+      - No analysis plan named, no patient asked
+    notes: |
+      CHEERS items 4, 19, 21 and 25 among others. What we do well: every line of
+      code is shown, which is what we asked of the others.
+
+  - layout: content
+    heading: Our model misses our own trial
+    body: |
+      Usual care, dead after three years:
+
+      | | |
+      |---|---|
+      | Our model | 6.7% |
+      | The **simulated** trial it draws on (Kaplan-Meier) | 13.5% (95% CI 7.8 to 18.9) |
+
+      Not proof that the conclusion is wrong. A reason to ask for more.
+    notes: |
+      We hold ourselves to the standard we held the paper to. CHEERS item 17 asks
+      how a model was checked. What would settle it: fit the death rates to the
+      trial and run the model again. We have not, so we do not know where the ratio
+      would go.
+
+  - layout: content
+    heading: Who can come to every session?
+    body: |
+      In the **simulated** trial: 70 supervised sessions a year on average, each a
+      journey. No column for income, work or distance.
+
+      A weight for the worse off (1.5, invented) is a choice:
+
+      | Who is worse off | Ratio behaves like |
+      |---|---|
+      | those who gain | US$ 1,419 per QALY |
+      | those who give up care | US$ 3,193 per QALY |
+    notes: |
+      Plain ratio: US$ 2,128. Ask who gains and who bears what is given up to pay
+      (Cookson and others, 2021). Same programme, same data.
+
+  - layout: content
+    heading: How likely is it to be worth its cost?
+    chunk: chance
+    show: [code, output]
+    body: |
+      Inside our model, with inputs partly from a **simulated** trial.
+    notes: |
+      The mean of the draws is US$ 2,259 per QALY, the base case US$ 2,128.
+      Thresholds per QALY: US$ 662 and 2,413 (14% and 51% of GDP per head) and
+      4,731 (one GDP per head). The national guideline would call a ratio below
+      one GDP per head very cost-effective.
+
+  - layout: content
+    heading: '100 patients: QALYs gained and given up'
+    body: |
+      | Threshold (US$) | Gained | Given up elsewhere | Net |
+      |---|---|---|---|
+      | 662 | 28.3 | 90.9 | -62.6 |
+      | 2,413 | 28.3 | 25.0 | 3.3 |
+      | 4,731 | 28.3 | 12.7 | 15.6 |
+
+      Extra cost in year one: about **US$ 22,500** (2022). Simulated trial.
+    notes: |
+      Model of a simulated trial. The 100 is our choice for the example. If a QALY
+      can be had elsewhere for the threshold, money spent here is health not bought
+      there. Where in the range are we? Nobody knows.
+
+  - layout: content
+    heading: What the doctor and the director agree
+    steps: true
+    body: |
+      - **Not for everybody yet**
+      - **100 places drawn by lot**, the others a year later
+      - **A named sum**, about US$ 22,500 in the first year
+      - **Count from day one:** who comes, who stops, quality of life, events,
+        harms, real costs
+    notes: |
+      Their judgement, not the output of a formula. The reasons: close to even odds
+      at US$ 2,413, a poor first year, and a model that misses the trial's deaths.
+      A lottery is even-handed and gives a fair comparison for a year. A director who reads the
+      threshold at its lower end could say no and be reasonable.
+
+  - layout: content
+    heading: What would change their minds
+    body: |
+      At US$ 2,413 per QALY the answer turns if
+
+      - a year of the programme adds more than **US$ 281** (now 252)
+      - quality of life gains less than **0.038** (simulated trial: 0.050, 0.017
+        to 0.083)
+
+      With no effect on heart attacks: US$ 5,040 per QALY.
+    notes: |
+      100 patients cannot settle heart attacks: about 291 events are needed, well
+      over a thousand patients for three years. They look again after a year.
+
+  - layout: statement
+    heading: What we can say, and cannot
+    body: |
+      We can question a report, try to rebuild it, and set a result beside a
+      threshold, a chance and a sum of money.
+
+      We cannot say that exercise works, or which threshold is right.
+    notes: |
+      Nor whether the high dose is good value in Indonesia, and our own model does
+      not match our own trial. The method does not make the decision. It shows what
+      the decision rests on.
+
+  - layout: statement
+    heading: The folder on the desk
+    body: |
+      303 rows, 302 patients.
+
+      "So do we fund it?"
+
+      For one year and a hundred places. The next meeting is on the page.
+    notes: |
+      The end of the courses. All chapters are on the course page,
+      /lectures/health-econ/.

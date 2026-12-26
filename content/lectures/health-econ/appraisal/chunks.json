@@ -1,0 +1,106 @@
+{
+  "chunks": {
+    "all": {
+      "code": "choices <- expand.grid(start = c(30, 60, 65), end = c(85, 100),\n                       again = c(TRUE, FALSE),\n                       population = c(FALSE, TRUE))\nevery <- as.data.frame(t(mapply(one,\n  start = choices$start, end = choices$end,\n  again = choices$again, population = choices$population)))\nnrow(every)\nround(range(every$m_per_qaly))",
+      "output": "[1] 24\n[1]  81 585"
+    },
+    "chance": {
+      "code": "threshold <- c(low = 0.14, high = 0.51, one_gdp = 1) * idn$gdp_usd\nset.seed(1)\ndraws <- t(replicate(2000, compare(draw_inputs())))\nchance <- sapply(threshold, function(k)\n  mean(k * draws[, \"qaly\"] > draws[, \"cost\"]))\nround(threshold)\nround(chance, 2)",
+      "output": "    low    high one_gdp \n    662    2413    4731 \n    low    high one_gdp \n   0.01    0.55    0.88 "
+    },
+    "convert": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\nidn <- subset(spending, code == \"IDN\" & year == 2022)\nratio_printed <- 31843492 # rupiah per QALY, from the paper\nc(US_2022 = ratio_printed / idn$rate,\n  Int_PPP_2022 = ratio_printed / idn$ppp)",
+      "output": "     US_2022 Int_PPP_2022 \n    2144.357     6473.965 "
+    },
+    "events": {
+      "code": "needed <- 4 * (qnorm(0.975) + qnorm(0.8))^2 / log(0.72)^2\nper_year <- 0.1 * (1 + 0.72) / 2 # attacks per patient-year\nc(events = needed,\n  patients_for_3_years = needed / (1 - exp(-3 * per_year)))",
+      "output": "              events patients_for_3_years \n            290.9284            1279.3418 "
+    },
+    "fig-alive": {
+      "alt": "Three falling curves from age 30 to 85. The curve for the printed table stays highest and ends near 70%. The curve for Indonesians in general ends far lower, and the curve with population death rates added to the printed table ends lowest.",
+      "caption": "Share still alive at each age, from age 30, on the lower dose. Built from the paper’s printed inputs, our readings of them, and Indonesia’s life table of 2019.",
+      "code": "library(ggplot2)\nadded <- statin(high = FALSE, population = TRUE)\neveryone <- exp(-cumsum(life$m[findInterval(30:84, life$age)]))\nwho <- c(\"printed table\", \"Indonesians in general\",\n         \"printed table, plus population deaths\")\ncurves <- data.frame(age = 31:85,\n  alive = c(as_printed$alive, everyone, added$alive),\n  who = factor(rep(who, each = 55), who))\nggplot(curves, aes(age, alive, colour = who, linetype = who)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"grey45\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dotted\", \"dashed\")) +\n  scale_y_continuous(limits = c(0, 1),\n                     labels = function(x) paste0(100 * x, \"%\")) +\n  labs(x = \"Age\", y = \"Still alive\", colour = NULL,\n       linetype = NULL) +\n  guides(colour = guide_legend(nrow = 2))",
+      "figure": "figures/fig-alive-1.svg",
+      "output": ""
+    },
+    "fig-readings": {
+      "alt": "Scatter plot of extra cost against extra QALYs. The 24 circles lie above and to the left of both lines, most with few extra QALYs. The triangle, the paper's result, sits far from all of them, with much more health for little cost.",
+      "caption": "Extra QALYs and extra cost of the high dose: our readings of the paper’s inputs (circles) and the result it prints (triangle). The lines are the printed ratio and one GDP per head of 2022.",
+      "code": "gdp_m <- idn$gdp_usd * idn$rate / 1e6\nggplot(every, aes(qaly, cost_m)) +\n  geom_abline(slope = ratio_printed / 1e6, intercept = 0,\n              linetype = \"dashed\") +\n  geom_abline(slope = gdp_m, intercept = 0, linetype = \"dotted\") +\n  geom_point(size = 2.5) +\n  annotate(\"point\", x = printed[[\"qaly\"]],\n           y = printed[[\"cost_m\"]], shape = 17, size = 4,\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = 0.86, y = 21, label = \"printed result\") +\n  annotate(\"text\", x = 0.98, y = 37, label = \"printed ratio\",\n           hjust = 1) +\n  annotate(\"text\", x = 1, y = 49, label = \"one GDP a head\",\n           hjust = 1) +\n  coord_cartesian(xlim = c(0, 1), ylim = c(0, 80)) +\n  labs(x = \"Extra QALYs per patient\",\n       y = \"Extra cost (Rp million)\")",
+      "figure": "figures/fig-readings-1.svg",
+      "output": ""
+    },
+    "first-year": {
+      "code": "library(survival)\ntrial$exercise <- trial$arm == \"programme\"\nfit <- lm(qaly ~ exercise + u_0, trial)\ngain <- coef(fit)[[\"exerciseTRUE\"]] # allows for the start\nextra <- diff(tapply(trial$cost, trial$exercise, mean,\n                     na.rm = TRUE))[[1]]\nc(cost = extra, qaly = gain, per_qaly = extra / gain)\ncox <- summary(coxph(Surv(event_month, event) ~ exercise, trial))\nhazard <- cox$conf.int[1, c(1, 3, 4)]\nround(hazard, 2)",
+      "output": "        cost         qaly     per_qaly \n2.525010e+02 4.996619e-02 5.053437e+03 \nexp(coef) lower .95 upper .95 \n     0.72      0.45      1.14 "
+    },
+    "given-up": {
+      "code": "patients <- 100\ngained <- patients * d[[\"qaly\"]]\ngiven_up <- patients * d[[\"cost\"]] / threshold\nround(rbind(gained, given_up, net = gained - given_up), 1)\nwith_it <- run_model(programme = TRUE)$yearly_cost\nwithout <- run_model()$yearly_cost\nby_year <- patients * (with_it - without)[1:3]\nround(by_year)",
+      "output": "           low high one_gdp\ngained    28.3 28.3    28.3\ngiven_up  90.9 25.0    12.7\nnet      -62.6  3.3    15.6\n[1] 22497 21701 21000"
+    },
+    "limits": {
+      "code": "ratio_with <- function(name, value) {\n  p <- base\n  p[[name]] <- value\n  x <- compare(p)\n  x[[\"cost\"]] / x[[\"qaly\"]]\n}\nlimit <- function(name, range) uniroot(function(x)\n  ratio_with(name, x) - threshold[[\"high\"]], range)$root\nc(highest_cost_a_year = limit(\"c_programme\", c(100, 600)),\n  lowest_gain = limit(\"u_gain\", c(0.01, 0.1)))\nratio_with(\"hr_event\", 1) # no effect on heart attacks",
+      "output": "highest_cost_a_year         lowest_gain \n       280.86020141          0.03802241 \n[1] 5040"
+    },
+    "moves": {
+      "code": "states <- c(\"RA\", \"MI\", \"CA\", \"RV\", \"dead\")\nlife <- subset(read.csv(\"../../data/lifetable.csv\"),\n               sex == \"both\")\n\nmoves <- function(age, hr, again = TRUE, population = FALSE) {\n  P <- matrix(0, 5, 5, dimnames = list(states, states))\n  later <- if (again) hr else c(1, 1, 1)\n  P[\"RA\", c(\"MI\", \"CA\", \"RV\")] <- events * hr\n  P[\"MI\", c(\"MI\", \"RV\")] <- v[c(\"MI_MI\", \"MI_RV\")] * later[-2]\n  P[\"RV\", c(\"MI\", \"RV\")] <- v[c(\"RV_MI\", \"RV_RV\")] * later[-2]\n  band <- min(findInterval(age, seq(30, 80, 5)), 11)\n  for (s in c(\"MI\", \"CA\", \"RV\")) {\n    deaths <- paper$value[paper$name == paste0(s, \"_D\")]\n    P[s, \"dead\"] <- deaths[band]\n  }\n  if (population) { # recovered people die like anybody else\n    m <- life$m[findInterval(age, life$age)]\n    P[\"RA\", \"dead\"] <- 1 - exp(-m)\n  }\n  P[1:4, \"RA\"] <- 1 - rowSums(P[1:4, ]) # the rest is recovered\n  P[\"dead\", \"dead\"] <- 1\n  P\n}",
+      "output": ""
+    },
+    "ours": {
+      "code": "source(\"../../data/model.R\", chdir = TRUE) # simulated trial\nd <- compare()\nd\nd[[\"cost\"]] / d[[\"qaly\"]]\ntable(inputs$source)",
+      "output": "       cost        qaly \n601.9953571   0.2828405 \n[1] 2128.392\n\nassumed  tariff   trial \n      6       1       5 "
+    },
+    "paper": {
+      "code": "paper <- read.csv(\"../../data/statin-model.csv\")\nv <- setNames(paper$value, paper$name)\nevents <- v[c(\"RA_MI\", \"RA_CA\", \"RA_RV\")]\nc(events, stays = 1 - sum(events))",
+      "output": "RA_MI RA_CA RA_RV stays \n0.012 0.001 0.035 0.952 "
+    },
+    "readings": {
+      "code": "one <- function(...) {\n  d <- statin(TRUE, ...)$total - statin(FALSE, ...)$total\n  c(cost_m = d[[\"cost\"]] / 1e6, qaly = d[[\"qaly\"]],\n    m_per_qaly = d[[\"cost\"]] / d[[\"qaly\"]] / 1e6)\n}\n# the paper's results figure, without the uncertainty\nprinted <- c(cost_m = (384716500 - 357340570) / 1e6,\n             qaly = 14.01 - 13.15,\n             m_per_qaly = ratio_printed / 1e6)\nreadings <- rbind(\n  \"as printed in the paper\" = printed,\n  \"printed table, to age 85\" = one(),\n  \"hazard ratios, first event only\" = one(again = FALSE),\n  \"followed to age 100\" = one(end = 100),\n  \"starting at age 60\" = one(start = 60),\n  \"plus population deaths\" = one(population = TRUE),\n  \"start at 65, followed to 100\" = one(start = 65, end = 100))\nround(readings, 2)",
+      "output": "                                cost_m qaly m_per_qaly\nas printed in the paper          27.38 0.86      31.84\nprinted table, to age 85         67.84 0.26     265.47\nhazard ratios, first event only  66.11 0.19     351.12\nfollowed to age 100              77.57 0.47     166.51\nstarting at age 60               47.55 0.32     146.49\nplus population deaths           57.89 0.14     427.15\nstart at 65, followed to 100     67.47 0.83      80.85"
+    },
+    "statin": {
+      "code": "statin <- function(high, start = 30, end = 85, ...) {\n  hr <- c(1, 1, 1)\n  if (high) hr <- v[c(\"hr_MI\", \"hr_CA\", \"hr_RV\")]\n  drug <- v[[if (high) \"drug_high\" else \"drug_low\"]]\n  cost <- v[c(\"cost_RA\", \"cost_MI\", \"cost_CA\", \"cost_RV\")] + drug\n  u <- v[c(\"u_RA\", \"u_MI\", \"u_CA\", \"u_RV\")] # quality of life\n  now <- c(1, 0, 0, 0, 0) # everybody starts recovered\n  total <- c(cost = 0, qaly = 0)\n  alive <- numeric(0)\n  for (age in start:(end - 1)) {\n    this_year <- c(sum(now[1:4] * cost), sum(now[1:4] * u))\n    total <- total + this_year / 1.03^(age - start)\n    now <- drop(now %*% moves(age, hr, ...))\n    alive <- c(alive, sum(now[1:4]))\n  }\n  list(total = total, alive = alive)\n}\n\nas_printed <- statin(high = FALSE)\ntail(as_printed$alive, 1)",
+      "output": "[1] 0.7044336"
+    },
+    "trial": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nvalues <- read.csv(\"../../data/eq5d.csv\")\nutility <- function(answers) {\n  loss <- sapply(1:5, function(d) {\n    level <- as.integer(substr(answers, d, d))\n    values$loss[5 * (d - 1) + level]\n  })\n  1 - rowSums(loss)\n}\ntrial$u_0 <- utility(trial$eq_0)\ntrial$u_6 <- utility(trial$eq_6)\ntrial$u_12 <- utility(trial$eq_12)\n# from death on, the utility is 0\ntrial$u_6[trial$died == 1 & trial$death_month < 6] <- 0\ntrial$u_12[trial$died == 1 & trial$death_month < 12] <- 0\ntrial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)\ntrial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)",
+      "output": ""
+    },
+    "validation": {
+      "code": "km <- survfit(Surv(death_month, died) ~ 1,\n              data = subset(trial, arm == \"usual\"))\n# follow-up ends just short of 36 months\nat3 <- summary(km, times = 36, extend = TRUE)\ndead <- c(model = run_model()$trace[[4, \"dead\"]],\n          trial = 1 - at3$surv,\n          lower = 1 - at3$upper, upper = 1 - at3$lower)\nround(100 * dead, 1)",
+      "output": "model trial lower upper \n  6.7  13.5   7.8  18.9 "
+    },
+    "weight": {
+      "code": "weight <- 1.5 # a value judgement, not a measurement\nratio <- d[[\"cost\"]] / d[[\"qaly\"]]\nround(c(gainers_worse_off = ratio / weight,\n        losers_worse_off = ratio * weight))",
+      "output": "gainers_worse_off  losers_worse_off \n             1419              3193 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/health-econ/appraisal/figures/fig-alive-1.svg": "dd733fe3c69afd54db063ac8aab5464369689a6d579598847e87f318e32346eb",
+    "content/lectures/health-econ/appraisal/figures/fig-readings-1.svg": "77d256198a6fcb61025f56d3c6089f61b89f1c02447c6a91b62cf4ec55018e7d",
+    "content/lectures/health-econ/appraisal/index.md": "b4079bec8d83aa207e5b611285faad1e53d4898e3ca8fd26a75707c2b18ce50a",
+    "content/lectures/health-econ/appraisal/index.qmd": "0a2e3bfb0afe3dee680e0ee5b51b5b35d0ef728bf462036288f9d4be36ab20af",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
