@@ -1,0 +1,114 @@
+{
+  "chunks": {
+    "currency": {
+      "code": "amount <- 31843493 # rupiah of 2022\nnow <- subset(spending, code == \"IDN\" & year == 2022)\nround(c(market = now$rate, PPP = now$ppp))\nround(c(US_dollars = amount / now$rate,\n        Int_dollars_PPP = amount / now$ppp))",
+      "output": "market    PPP \n 14850   4919 \n     US_dollars Int_dollars_PPP \n           2144            6474 "
+    },
+    "difference": {
+      "code": "means <- tapply(known$cost, known$arm, mean)\nextra <- means[[\"programme\"]] - means[[\"usual\"]]\nextra\nround(t.test(cost ~ arm, data = known)$conf.int[1:2])",
+      "output": "[1] 252.501\n[1] 148 357"
+    },
+    "fig-discount": {
+      "alt": "Three lines start at 100. At 0 per cent the line stays at 100. At 3 per cent it falls to about 31 after 40 years, and at 5 per cent to about 14.",
+      "caption": "Present value of US$ 100 received or paid up to 40 years from now, at discount rates of 0%, 3% and 5% a year.",
+      "code": "later <- expand.grid(years = 0:40, rate = c(0, 0.03, 0.05))\nlater$label <- paste0(100 * later$rate, \"%\")\nlater$worth <- present(100, later$years, later$rate)\nggplot(later, aes(years, worth, colour = label,\n                  linetype = label)) +\n  geom_line(linewidth = 1) +\n  geom_text(data = subset(later, years == 40),\n            aes(label = label), hjust = -0.2, size = 4.5) +\n  scale_colour_manual(values = c(\"#161c26\", \"#0f7981\",\n                                 \"#8a4b00\")) +\n  scale_y_continuous(limits = c(0, 105)) +\n  expand_limits(x = 43) +\n  labs(x = \"Years from now\", y = \"Present value (US$)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-discount-1.svg",
+      "output": ""
+    },
+    "fig-group": {
+      "alt": "A falling curve of average cost, from 13 dollars with 5 patients through 4 dollars with 20 to 2.20 with 50. A flat dashed line for marginal cost stays at 1 dollar.",
+      "caption": "Average and marginal cost per patient of one group session, by the number who come. Invented numbers: US$ 60 for the room and the physiotherapist, US$ 1 for each patient.",
+      "code": "size <- data.frame(patients = 5:50)\nsize$average <- room / size$patients + each\nggplot(size, aes(patients, average)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_hline(yintercept = each, colour = \"#8a4b00\",\n             linetype = \"dashed\", linewidth = 1) +\n  annotate(\"point\", x = 20, y = 4, size = 3, colour = \"#161c26\") +\n  annotate(\"text\", x = 21, y = 4.8, hjust = 0,\n           label = \"20 patients: US$ 4 each\") +\n  annotate(\"text\", x = 45, y = 3.1, label = \"average\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 45, y = 1.6, label = \"marginal\",\n           colour = \"#8a4b00\") +\n  scale_y_continuous(limits = c(0, 13)) +\n  labs(x = \"Patients in the session\",\n       y = \"Cost per patient (US$)\")",
+      "figure": "figures/fig-group-1.svg",
+      "output": ""
+    },
+    "fig-parts": {
+      "alt": "Two panels of horizontal bars. In the programme arm, sessions cost about 278 dollars, nights about 120 and visits about 31. In usual care there are no sessions, nights cost about 137 and visits about 40.",
+      "caption": "Mean first-year cost per patient in US$ of 2022, by resource, in the two arms of the simulated trial. Unit costs are invented.",
+      "code": "library(ggplot2)\nparts <- data.frame(\n  arm = rep(used$arm, 3),\n  what = factor(rep(c(\"sessions\", \"visits\", \"nights\"), each = 2),\n                c(\"visits\", \"nights\", \"sessions\")),\n  usd = c(4 * used$sessions, 15 * used$visits, 60 * used$nights))\nggplot(parts, aes(usd, what, fill = arm)) +\n  geom_col(width = 0.6, colour = NA) +\n  geom_text(aes(label = round(usd)), hjust = -0.2, size = 4.5) +\n  facet_wrap(~arm) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  expand_limits(x = 340) +\n  labs(x = \"Mean cost per patient (US$, 2022)\", y = NULL) +\n  theme(legend.position = \"none\",\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-parts-1.svg",
+      "output": ""
+    },
+    "fig-spread": {
+      "alt": "Two histograms with long right tails. In usual care most patients are piled below 100 dollars, the mean line stands near 177 and a few reach beyond 1,000. In the programme arm most lie between 100 and 500 dollars around a mean near 430, with a tail beyond 3,000.",
+      "caption": "First-year cost of each patient with known costs in the simulated trial, US$ of 2022, at invented unit costs. The dashed line is the mean of each arm.",
+      "code": "averages <- data.frame(arm = names(means), cost = c(means))\nggplot(known, aes(cost, fill = arm)) +\n  geom_histogram(binwidth = 100, boundary = 0, linewidth = 0.2) +\n  geom_vline(data = averages, aes(xintercept = cost),\n             linetype = \"dashed\") +\n  facet_wrap(~arm, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"First-year cost (US$, 2022)\", y = \"Patients\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-spread-1.svg",
+      "output": ""
+    },
+    "group": {
+      "code": "n <- c(5, 10, 20, 50)\nroom <- 60 # per session, however many come (invented)\neach <- 1  # per patient who comes (invented)\ndata.frame(patients = n, total = room + each * n,\n           average = room / n + each, marginal = each)",
+      "output": "  patients total average marginal\n1        5    65    13.0        1\n2       10    70     7.0        1\n3       20    80     4.0        1\n4       50   110     2.2        1"
+    },
+    "illness": {
+      "code": "meps <- read.csv(\"../../data/meps.csv\")\nadults <- subset(meps, !is.na(heart)) # heart: told of CHD\nadults$weight <- as.numeric(adults$weight)\nchd <- subset(adults, heart == 1)\nrest <- subset(adults, heart == 0)\nper_head <- c(chd = weighted.mean(chd$spending, chd$weight),\n              rest = weighted.mean(rest$spending, rest$weight))\nbillion <- sum(chd$weight) / 1e9\nc(all = billion * per_head[[\"chd\"]],\n  above_rest = billion * (per_head[[\"chd\"]] - per_head[[\"rest\"]]))",
+      "output": "       all above_rest \n  280.6210   191.0882 "
+    },
+    "indices": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\nidn <- subset(spending, code == \"IDN\" & year %in% c(2018, 2022))\nusa <- subset(spending, code == \"USA\" & year %in% c(2018, 2022))\ndata.frame(year = idn$year, cpi = idn$cpi, rate = idn$rate,\n           us_cpi = usa$cpi)",
+      "output": "  year    cpi    rate  us_cpi\n1 2018 146.73 14236.9 115.157\n2 2022 163.07 14849.9 134.211"
+    },
+    "known": {
+      "code": "trial$cost <- with(trial, 4 * sessions + 15 * visits +\n                            60 * nights)\ntable(trial$arm, is.na(trial$cost),\n      dnn = c(\"arm\", \"cost missing\"))",
+      "output": "           cost missing\narm         FALSE TRUE\n  programme   128   23\n  usual       124   27"
+    },
+    "naive": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nprogramme <- subset(trial, arm == \"programme\")\nc(patients = nrow(programme), sessions = mean(programme$sessions),\n  dollars = mean(4 * programme$sessions))",
+      "output": " patients  sessions   dollars \n151.00000  69.57616 278.30464 "
+    },
+    "order": {
+      "code": "old <- 1e7 # rupiah of 2018, an invented amount\ninflate_first <- old * idn$cpi[2] / idn$cpi[1] / idn$rate[2]\nconvert_first <- old / idn$rate[1] * usa$cpi[2] / usa$cpi[1]\nround(c(inflate_first = inflate_first,\n        convert_first = convert_first))",
+      "output": "inflate_first convert_first \n          748           819 "
+    },
+    "present": {
+      "code": "present <- function(amount, years, rate) {\n  amount / (1 + rate)^years\n}\nround(present(100, c(1, 10, 20, 40), 0.03), 1)",
+      "output": "[1] 97.1 74.4 55.4 30.7"
+    },
+    "prices": {
+      "code": "prices <- read.csv(\"../../data/unit-costs.csv\")\nprices[prices$source == \"illustrative\", c(\"item\", \"usd\")]",
+      "output": "      item usd\n1  session   4\n2    visit  15\n3    night  60\n4 day_lost  10"
+    },
+    "societal": {
+      "code": "known$societal <- known$cost + 10 * known$days_lost\nwide <- tapply(known$societal, known$arm, mean)\nround(c(wide, extra = wide[[\"programme\"]] - wide[[\"usual\"]]), 2)",
+      "output": "programme     usual     extra \n   474.09    227.62    246.47 "
+    },
+    "typical": {
+      "code": "with(known, tapply(cost, arm, median))\nmean(known$cost < mean(known$cost))\nwith(known, mean(cost[arm == \"usual\"] == 0))",
+      "output": "programme     usual \n    337.5      45.0 \n[1] 0.6230159\n[1] 0.1935484"
+    },
+    "used": {
+      "code": "known <- subset(trial, !is.na(cost))\nused <- aggregate(cbind(sessions, visits, nights, cost) ~ arm,\n                  data = known, FUN = mean)\ncbind(arm = used$arm, round(used[-1], 1))",
+      "output": "        arm sessions visits nights  cost\n1 programme     69.6    2.1    2.0 429.7\n2     usual      0.0    2.7    2.3 177.2"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/health-econ/costs/figures/fig-discount-1.svg": "5a15145cd10107bb36adf6f3de4d749dff576fa720127a358f90b629a295432b",
+    "content/lectures/health-econ/costs/figures/fig-group-1.svg": "887378b9a8329b54340a150df21d9ff20691d1f44daf934b3846639d2054cd79",
+    "content/lectures/health-econ/costs/figures/fig-parts-1.svg": "8a39f78da05c23c537f754123407c712610ba2cf097465d3e1c8b8a974158d6b",
+    "content/lectures/health-econ/costs/figures/fig-spread-1.svg": "007d41bd5653a3866e8f61fcafe65982943b592795efe24c82794a6a35ecdc41",
+    "content/lectures/health-econ/costs/index.md": "8c1f154a63e2ae8233db330a63eef3cc03ed8eea0514af6b1f21116f55ddf50c",
+    "content/lectures/health-econ/costs/index.qmd": "3c273299aabb94de3d8652dce05f0fa7109f115def0c9de5ae1b62e328759db7",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
