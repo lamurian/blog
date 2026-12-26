@@ -1,0 +1,7 @@
+item,unit,usd,source
+session,one supervised exercise session,4,illustrative
+visit,one unplanned clinic visit,15,illustrative
+night,one night in hospital,60,illustrative
+day_lost,one day of paid work lost,10,illustrative
+event,hospital care for a heart attack,816,tariff
+revascularisation,hospital care for a revascularisation,2695,tariff
