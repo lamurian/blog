@@ -58,10 +58,10 @@
 <circle cx='159.50' cy='99.01' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
 <circle cx='131.58' cy='71.65' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
 <polyline points='229.31,16.92 236.29,25.34 243.27,33.14 250.25,40.38 257.23,47.12 264.21,53.41 271.19,59.29 278.17,64.81 285.15,69.99 292.13,74.87 299.11,79.47 306.09,83.81 313.07,87.92 320.05,91.81 327.03,95.51 334.01,99.01 340.99,102.35 347.97,105.53 354.95,108.56 361.93,111.45 368.91,114.22 375.89,116.86 382.87,119.39 389.86,121.82 396.84,124.14 403.82,126.38 ' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,5.69; stroke-linecap: butt;' />
-<text x='124.60' y='176.54' text-anchor='middle' style='font-size: 12.80px; font-family: "Inter";' textLength='44.30px' lengthAdjust='spacingAndGlyphs'>income</text>
-<text x='124.60' y='194.98' text-anchor='middle' style='font-size: 12.80px; font-family: "Inter";' textLength='45.52px' lengthAdjust='spacingAndGlyphs'>US$ 80</text>
-<text x='271.19' y='48.94' style='font-size: 12.80px;fill: #8A4B00; font-family: "Inter";' textLength='117.36px' lengthAdjust='spacingAndGlyphs'>income of US$ 200</text>
-<text x='271.19' y='202.18' text-anchor='middle' style='font-size: 12.80px;fill: #0F7981; font-family: "Inter";' textLength='49.06px' lengthAdjust='spacingAndGlyphs'>demand</text>
+<text x='124.60' y='176.48' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='45.03px' lengthAdjust='spacingAndGlyphs'>income</text>
+<text x='124.60' y='195.20' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='46.27px' lengthAdjust='spacingAndGlyphs'>US$ 80</text>
+<text x='271.19' y='49.02' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='119.30px' lengthAdjust='spacingAndGlyphs'>income of US$ 200</text>
+<text x='271.19' y='202.25' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='49.86px' lengthAdjust='spacingAndGlyphs'>demand</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyODguMDA=)'>
 <text x='31.07' y='240.56' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
