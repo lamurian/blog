@@ -70,7 +70,7 @@ ggplot(heart, aes(chol, pain, colour = pain)) +
 ```
 
 <figure id="fig-naive">
-<img src="figures/fig-naive-1.svg" alt="Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly higher than the box of those without, and the two overlap almost completely." loading="lazy">
+<img src="figures/fig-naive-1.svg" alt="Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly to the right of the box of those without, and the two overlap almost completely." loading="lazy">
 <figcaption>Figure 1: Cholesterol of patients with and without chest pain in exercise.</figcaption>
 </figure>
 
@@ -115,7 +115,8 @@ patient, so every comparison in this chapter is between strangers.
 Strangers differ in many ways. Suppose one of those ways is linked to cholesterol
 *and* to the pain. Then it can manufacture a difference between our groups, or
 cancel one that exists. Such a variable is a **confounder**. (A variable that the
-cause itself changes is something else: a step on the way, not an outsider.)
+cause changes, and that then changes the effect, is something else: a step on the
+way, not an outsider.)
 
 The folder has a candidate: sex, coded 0 for female and 1 for male.
 
@@ -205,8 +206,8 @@ Comparing within age groups shrinks the gap from 7.4 to
 5.5, so part of the original step was age in
 disguise. Comparing within each sex raises it to
 11. The "difference in cholesterol" depends on what
-we hold still, and there are confounders we never recorded: smoking, weight,
-medicines.
+we hold still. None of these gaps is precise, as we will see below. And there are
+possible confounders we never recorded: smoking, weight, medicines.
 
 ## Who is not in the folder
 
@@ -239,8 +240,8 @@ In the town, about one person in five has the pain, whatever their cholesterol
 common with high cholesterol. Nothing protects anybody. A person with normal
 cholesterol needed another reason to come, and pain was usually it.
 
-So a link seen among referred patients may be weaker, stronger or even reversed
-in people at large. **Random sampling**, where chance picks who is studied, is the
+So a link seen among referred patients may be weaker, stronger, reversed or
+missing altogether in people at large. **Random sampling**, where chance picks who is studied, is the
 cure. A clinic cannot do it, but it can say whom its results describe.
 
 ## The clinic can bend the numbers too
@@ -283,7 +284,8 @@ starts at two kilos. Confounding and bias are of this second kind.
 
 The difference matters when you plan to collect more patients. Let us treat the
 folder as the truth, draw studies of various sizes from it, and then break the
-machine: it reads 10 mg/dL too high, but only for patients with pain.
+machine. Say the blood of patients with pain goes to a second analyser, which
+reads 10 mg/dL too high.
 
 ``` r
 one_study <- function(n, fault = 0) {
@@ -319,7 +321,7 @@ stronger reply than the one before, on the question of cause.
 
 | Design | What we would do | What it cannot settle |
 |:-----------------------|:-----------------------|:-----------------------|
-| Cross-sectional | Measure cholesterol and pain once, together | Which came first |
+| Cross-sectional | Measure cholesterol and pain once, together | Which came first; confounding |
 | Case-control | Take people with and without the pain, look up their old cholesterol | Confounding; whether old records and controls are fair |
 | Cohort | Measure cholesterol in people without pain, follow them for years | Confounding |
 | Randomised trial | Let chance decide who gets a cholesterol-lowering treatment | Whether it holds outside the kind of people enrolled |
@@ -397,8 +399,10 @@ either tag. A single patient entered twice is too little to matter here.
 A gap that luck produces this easily is no reason to drop \(H_0\). We **fail to
 reject** it. That is not the same as accepting it. Here is the gap with its 95%
 confidence interval, the range of true differences that fit our data reasonably
-well. The usual method for it, Welch's, comes in a later chapter and needs
-independent patients and groups large enough for their means to behave.
+well. The 95% describes the method: over many studies, about 95 in 100 intervals
+built this way contain the true difference. The usual method, Welch's, comes in a
+later chapter and needs independent patients and groups large enough for their
+means to behave.
 
 ``` r
 welch <- t.test(heart$chol[heart$exang == 1],
@@ -413,7 +417,8 @@ It runs from about -5 to
 of 15. Had we **rejected** \(H_0\), we could have said that data like ours would
 be surprising without a difference. We still could not have said that cholesterol
 causes anything: confounders, selection and the snapshot would all still be there.
-Either decision can also be wrong, which the next chapter takes up.
+Where to draw the line between rejecting and not, and how often either decision
+is wrong, the next chapter takes up.
 
 ## What we can tell the doctor
 
@@ -426,7 +431,7 @@ The doctor frowns. "So I am wrong?"
 
 No. We have not shown that. We have a snapshot of selected people, a gap that
 moves with age and sex, and too much uncertainty to tell. What we do have now is
-a claim that can fail and a list of designs that could make it.
+a claim that can fail and a list of designs that could put it to the test.
 
 The doctor taps the table. "Then design me a study. How many patients?"
 

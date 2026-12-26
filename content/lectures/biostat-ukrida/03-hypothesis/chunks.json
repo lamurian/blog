@@ -16,7 +16,7 @@
       "output": ""
     },
     "fig-naive": {
-      "alt": "Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly higher than the box of those without, and the two overlap almost completely.",
+      "alt": "Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly to the right of the box of those without, and the two overlap almost completely.",
       "caption": "Cholesterol of patients with and without chest pain in exercise.",
       "code": "library(ggplot2)\nheart$pain <- factor(heart$exang, labels = c(\"no pain\", \"pain\"))\nggplot(heart, aes(chol, pain, colour = pain)) +\n  geom_boxplot() +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL)",
       "figure": "figures/fig-naive-1.svg",
@@ -55,8 +55,8 @@
     "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
     "content/lectures/biostat-ukrida/03-hypothesis/figures/fig-confounding-1.svg": "54b2f33e723631e5f72c2843cef7dbc5874daa54c54b7580c4520855f14fe16f",
     "content/lectures/biostat-ukrida/03-hypothesis/figures/fig-naive-1.svg": "a0b89aeb8fe42a8bafd6f5f7d78381e9253b7c1da80a5fa8dccd17c88978920b",
-    "content/lectures/biostat-ukrida/03-hypothesis/index.md": "0df3c06863c5439965de23c3f30070f5022c3c98ebf6b58e39bc604a731f202e",
-    "content/lectures/biostat-ukrida/03-hypothesis/index.qmd": "472e31d62823c2c6b4e3c0edc3cb99a8dac8cfca64e72a80648304d6f263eb15",
+    "content/lectures/biostat-ukrida/03-hypothesis/index.md": "6541113c1643cff5ff47d28969e7f380f1921a81d8ea94576ba0ff718808c7eb",
+    "content/lectures/biostat-ukrida/03-hypothesis/index.qmd": "adac62c5ec7989bbed39265772dc1315a59f836e27139cdef7c9096e7b337b4e",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",

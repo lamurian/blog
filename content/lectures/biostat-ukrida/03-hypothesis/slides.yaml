@@ -49,7 +49,8 @@ slides:
     chunk: sex
     show: [code, output]
     body: |
-      Sex 0 is female. Women: more cholesterol, less pain.
+      Sex 0 is female; `exang` is the share with pain. Women: more cholesterol, less
+      pain.
     notes: |
       261 against 239 mg/dL, 23% against 37% with pain.
 
@@ -64,7 +65,8 @@ slides:
     chunk: strata
     show: [code, output]
     body: |
-      The gap is larger among women **and** among men than overall.
+      Gap in mg/dL, with pain minus without. It is larger among women **and** among
+      men than overall.
     notes: |
       The pain group holds 78% men, the other 64%. Men have lower cholesterol, so
       they drag the pain group down. Sex was hiding part of the difference.
@@ -74,6 +76,8 @@ slides:
     heading: What we hold still changes the answer
     chunk: age
     show: [code, output]
+    body: |
+      The gap with nothing held still, within each sex, and within age groups.
     notes: |
       Age does the opposite: it lent part of the step. 7.4 becomes 5.5.
       Smoking, weight and medicines were never recorded.
@@ -82,6 +86,9 @@ slides:
     heading: Who is not in the folder
     chunk: town
     show: [code, output]
+    body: |
+      A **simulated** town. Share with pain, without (`FALSE`) and with (`TRUE`)
+      high cholesterol.
     notes: |
       A simulated town, not data. Cholesterol and pain are unrelated there. Among
       those sent to the clinic, pain looks far less common with high cholesterol.
@@ -113,10 +120,11 @@ slides:
     chunk: errors
     show: [output]
     body: |
-      Studies of 100, 400 and 1600 patients, drawn from the folder. The "broken"
-      machine reads 10 mg/dL high, only for patients with pain.
+      Average gap from a `sound` and a `broken` machine (10 mg/dL high for patients
+      with pain), and the `spread` of the sound one.
     notes: |
-      The folder is treated as the truth; its gap is about 7. More patients shrink
+      Studies of 100, 400 and 1600 patients, drawn from the folder. The folder is
+      treated as the truth; its gap is about 7. More patients shrink
       the spread, never the fault.
 
   - layout: content
@@ -137,6 +145,7 @@ slides:
     heading: What each one still cannot settle
     steps: true
     body: |
+      - Cross-sectional: which came first, confounding
       - Case-control: confounding, fair controls
       - Cohort: confounding, slow, dropouts
       - Trial: costly; asks whether *lowering* cholesterol helps
@@ -162,6 +171,8 @@ slides:
     show: [code, output]
     body: |
       If \(H_0\) is true, "pain" and "no pain" are arbitrary tags.
+
+      Output: share of shuffles with a gap at least as large as ours.
     notes: |
       p is about 0.24: the probability of a gap at least this large, if H0 is true.
       Not the probability that H0 is true. Assumes independent patients and the

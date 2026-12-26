@@ -69,7 +69,8 @@ sum(ten)
 
 The doctor is not impressed. "If men and women came in equal numbers, could ten
 records still show six men?" Toss a fair coin ten times and you will not be
-amazed to see six heads. We read a share of ten records as the truth about the clinic.
+amazed to see six heads. The mistake was to read a share of ten records as the
+truth about the clinic.
 
 ## How surprising is six?
 
@@ -121,8 +122,8 @@ ggplot(world, aes(men, prob, fill = extreme)) +
 <figcaption>Figure 1: Men among 10 patients, if men and women came in equal numbers. The filled bars are at least as far from 5 as the observed 6. Their total is the p-value.</figcaption>
 </figure>
 
-The total is the **p-value**: the probability of data at least this extreme *if
-the null hypothesis is true*. Here it is
+The total is a **p-value** again, as in the shuffling of the last chapter: the
+probability of data at least this extreme *if the null hypothesis is true*. Here it is
 0.75. In <a href="#fig-ten" class="quarto-xref">Figure 1</a> everything but
 the single bar in the middle is at least as extreme as our result. Equal numbers
 of men and women would produce something at least this lopsided three times in
@@ -360,7 +361,7 @@ doctor does.
 
 ## Rehearse the study before running it
 
-"Try it on something real," says the doctor. "Next year I want to know whether
+"Try it on something real," says the doctor. "The cholesterol can wait. Next year I want to know whether
 exercise brings on chest pain more often in our men than in our women." The column
 `exang` records that. The folder can serve as a pilot.
 
@@ -545,7 +546,7 @@ misses.
   each is sure to appear in its proper share.
 - **Cluster** sampling draws whole groups, such as clinic days or wards, and takes
   everybody in them. It is cheaper, but patients in one cluster resemble each
-  other, so it needs more of them.
+  other, so the same precision takes more patients.
 
 Without chance we have a **non-probability sample**. A *convenience* sample takes
 who is at hand. A *quota* sample does the same until set numbers of, say, men and
