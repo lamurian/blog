@@ -110,7 +110,7 @@ test <- heart[test_rows, ]
 - Headings say what happens ("The average lies"), at level `##`.
 - A formula comes after the reader needs it, with its meaning in words first. Long
   derivations go into a section at the end.
-- Cover what the old chapter and its old deck covered, unless it is wrong.
+- Rewriting a chapter? Keep covering what it covers, unless that is wrong.
 - Each piece of code is introduced by what it asks and followed by what it answered.
 - Dramatise the clinic, never the patients: invent no facts about real people.
 - State history, medicine or literature only when certain of it. Cite no source
