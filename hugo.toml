@@ -6,13 +6,13 @@ copyright = "CC BY-NC 4.0"
 enableRobotsTXT = true
 buildFuture = true # a note's timestamp must never hide it
 disableKinds = ["rss"]
-ignoreFiles = ['\.qmd$', '\.Rmd$', '\.bib$', '\.csl$', '\.bak$']
+ignoreFiles = ['\.qmd$', '\.bak$']
 
 [taxonomies]
 tag = "tags"
 
 [markup.goldmark.renderer]
-unsafe = true # lecture tables are raw HTML
+unsafe = true # lecture figures are raw HTML
 
 # Math is rendered at build time. A single "$" is never a delimiter.
 [markup.goldmark.extensions.passthrough]

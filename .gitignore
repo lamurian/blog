@@ -10,7 +10,6 @@
 
 # Rendered R output
 index_files/
-/static/rmarkdown-libs/
 .RData
 .Rhistory
 

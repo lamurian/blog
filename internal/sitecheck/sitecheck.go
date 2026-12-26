@@ -9,8 +9,6 @@
 //	  go test -count=1 ./internal/sitecheck
 //
 // Known limits, where a fault can pass:
-//   - a deck's code spans are found by pairing backticks, which is rougher than
-//     remark, so a link next to a stray backtick can be skipped;
 //   - JavaScript string escapes are not decoded;
 //   - a forbidden string split by block or unlisted tags is not found;
 //   - links in sitemap.xml and in og:image and similar meta tags are not
@@ -31,7 +29,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -62,7 +59,6 @@ type link struct {
 type page struct {
 	links   []link
 	anchors map[string]bool
-	slides  int // number of slides of a remark deck
 }
 
 type checker struct {
@@ -137,7 +133,7 @@ func check(dir, base string, forbid *matcher) ([]fault, error) {
 var textFiles = map[string]bool{
 	".html": true, ".htm": true, ".css": true, ".js": true, ".json": true, ".xml": true,
 	".svg": true, ".map": true, ".txt": true, ".md": true, ".csv": true, ".tsv": true,
-	".r": true, ".rmd": true, ".rmarkdown": true,
+	".r": true,
 }
 
 // read collects the links and anchors of one file and checks its name and text.
@@ -198,7 +194,6 @@ func (c *checker) readHTML(name, src string) {
 	c.pages[name] = p
 	var visible strings.Builder
 	raw := []byte(src)
-	deck := ""
 	for _, t := range tokenize(src) {
 		switch t.kind {
 		case textToken:
@@ -208,9 +203,6 @@ func (c *checker) readHTML(name, src string) {
 				p.links = append(p.links, cssLinks(t.text, false)...)
 			default:
 				visible.WriteString(t.text)
-				if t.name == "textarea" && t.id == "source" {
-					deck = t.text
-				}
 			}
 			continue
 		case startTag:
@@ -244,9 +236,6 @@ func (c *checker) readHTML(name, src string) {
 		if !inline[t.name] && t.kind != commentToken {
 			visible.WriteByte('\n')
 		}
-	}
-	if deck != "" {
-		p.deck(deck)
 	}
 	c.content(name, html.UnescapeString(string(raw)))
 	c.content(name, visible.String())
@@ -322,94 +311,6 @@ func srcset(s string) (urls []string) {
 	}
 }
 
-var (
-	codeFence     = regexp.MustCompile("^\\s*(```+|~~~+)")
-	codeSpan      = regexp.MustCompile("`[^`]*`")
-	htmlComment   = regexp.MustCompile(`(?s)<!--.*?-->`)
-	slideBreak    = regexp.MustCompile(`(?m)^---?[ \t\r]*$`)
-	slideProperty = regexp.MustCompile(`^\s*([-\w]+):(.*)$`)
-	referenceLink = regexp.MustCompile(`(?m)^ {0,3}\[[^\]\n]+\]:[ \t]*<?([^\s>]+)`)
-)
-
-// deck adds what remark makes of a deck's source in the browser: its links,
-// its slide names and its slide numbers.
-func (p *page) deck(src string) {
-	var b strings.Builder
-	fence := ""
-	for _, line := range strings.SplitAfter(src, "\n") {
-		m := codeFence.FindStringSubmatch(line)
-		switch {
-		case fence == "" && m != nil:
-			fence = m[1]
-		case fence == "":
-			b.WriteString(line)
-		case m != nil && strings.HasPrefix(m[1], fence):
-			fence = ""
-		}
-	}
-	src = htmlComment.ReplaceAllString(codeSpan.ReplaceAllString(b.String(), " "), " ")
-
-	for _, slide := range slideBreak.Split(src, -1) {
-		counted := true
-		for _, line := range strings.Split(strings.TrimLeftFunc(slide, unicode.IsSpace), "\n") {
-			m := slideProperty.FindStringSubmatch(strings.TrimRight(line, "\r"))
-			if m == nil {
-				break
-			}
-			key, value := m[1], strings.TrimSpace(m[2])
-			if key == "name" {
-				p.anchors[value] = true
-			}
-			// remark shows neither layout nor excluded slides.
-			if (key == "layout" || key == "exclude") && value == "true" {
-				counted = false
-			}
-		}
-		if counted {
-			p.slides++
-		}
-	}
-	for _, t := range tokenize(src) {
-		if t.kind == startTag {
-			p.element(t)
-		}
-	}
-	for rest := src; ; {
-		i := strings.Index(rest, "](")
-		if i < 0 {
-			break
-		}
-		rest = rest[i+2:]
-		p.links = append(p.links, link{ref: destination(rest)})
-	}
-	for _, m := range referenceLink.FindAllStringSubmatch(src, -1) {
-		p.links = append(p.links, link{ref: m[1]})
-	}
-	p.links = append(p.links, cssLinks(src, false)...)
-}
-
-// destination reads a Markdown link destination, which may hold paired
-// parentheses, from the text after "](".
-func destination(s string) string {
-	s = strings.TrimLeft(s, " \t")
-	if strings.HasPrefix(s, "<") {
-		d, _, _ := strings.Cut(s[1:], ">")
-		return d
-	}
-	depth := 0
-	for i, r := range s {
-		switch {
-		case r == '(':
-			depth++
-		case r == ')' && depth > 0:
-			depth--
-		case r == ')' || unicode.IsSpace(r):
-			return s[:i]
-		}
-	}
-	return s
-}
-
 // resolve checks one link of the file name.
 func (c *checker) resolve(name string, l link) {
 	ref := strings.Trim(l.ref, " \t\r\n\f")
@@ -462,9 +363,6 @@ func (c *checker) resolve(name string, l link) {
 	// text fragment.
 	if target == nil || target.anchors == nil || fragment == "" ||
 		strings.EqualFold(fragment, "top") || strings.HasPrefix(fragment, ":~:") || target.anchors[fragment] {
-		return
-	}
-	if n, err := strconv.Atoi(fragment); err == nil && n >= 1 && n <= target.slides && strconv.Itoa(n) == fragment {
 		return
 	}
 	c.add(ruleAnchor, name, ref)

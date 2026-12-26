@@ -484,6 +484,14 @@ Where the spec is silent, the simplest option was chosen.
     committed, and a test fails when they are older than their sources. In that
     copy of the data `target` is reversed: all 303 rows match the original UCI
     file, where every `target` of 1 is a patient without heart disease.
+29. **Every chapter is rebuilt**: ten of biostatistics and three of artificial
+    intelligence. Four sessions are merged into others, and their old addresses
+    redirect there: `07-par-meandiff-2` into `06-par-meandiff`,
+    `09-nonpar-meandiff-2` into `08-nonpar-meandiff`, `11-lm` into `10-cor`, and
+    `14-presenting` into `13-appraisal`. The frozen remark.js decks, the
+    `slides` front matter param that linked them and their support in the site
+    check are removed. This supersedes decisions 1 to 3; the old deck addresses
+    still redirect to their chapters.
 
 ## Risks
 

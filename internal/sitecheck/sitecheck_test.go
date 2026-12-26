@@ -23,27 +23,15 @@ var clean = map[string]string{
 		`<img src=i.png srcset="i.png 1x, data:image/png;base64,AA,BB 2x,i.png 3x"><video poster=i.png></video>` +
 		`<object data=i.png></object><form action=/blog/notes/a/></form><div style="background:url('i.png')"></div>` +
 		`<meta http-equiv=refresh content="0; url=https://site.test/blog/notes/a/">` +
-		`<a href=lectures/c/slide/#intro>s</a><a href=lectures/c/slide/#2>s</a>` +
+		`<a href=lectures/c/slide/>s</a><a href=lectures/c/slide/#intro>s</a>` +
 		`<!-- <a href=gone> --><script>var s = "<a href=gone>"</script><p>pkg@1.2.3 @scope/pkg [@key]</p>`,
 	"notes/a/index.html": `<h2 id="x y">t</h2><a name=old></a><a href=../../>up</a><a href=?q=1#old>self</a>`,
 	"css/a.css":          `/* url(gone) */ a{b:url(../i.png)} c{d:url(#f)} @import url(https://other.test/f.css);`,
 	"i.png":              "\x89PNG\x00@",
-	"lectures/c/slide/index.html": `<textarea id="source">
-name: intro
-[next](#last) [two](#2) ![f](assets/f.png) &lt;img src="assets/f.png"&gt;
-` + "`](gone)`" + `
-` + "```" + `
-[x](gone)
----
-` + "```" + `
----
-layout: true
-class: a
----
-name: last
-background-image: url(assets/f.png)
-[back](#intro)
-</textarea>`,
+	// A lecture deck is an ordinary page.
+	"lectures/c/slide/index.html": `<div class="reveal"><div class="slides">` +
+		`<section id=intro><a href=../../../>up</a><a href="#intro">back</a></section>` +
+		`<section><img src=assets/f.png><aside class="notes">n</aside></section></div></div>`,
 	"lectures/c/slide/assets/f.png": "x",
 }
 
@@ -89,9 +77,8 @@ func TestPlantedFaults(t *testing.T) {
 		{"style sheet", "p.css", `a{b:url("gone.woff2")}`, ruleLink},
 		{"anchor", "p.html", `<a href=notes/a/#gone>x</a>`, ruleAnchor},
 		{"own anchor", "p.html", `<a href=#gone>x</a>`, ruleAnchor},
-		{"slide number", "p.html", `<a href=lectures/c/slide/#3>x</a>`, ruleAnchor},
-		{"deck link", "lectures/d/slide/index.html", "<textarea id=source>\n![x](gone(1).png)\n</textarea>", ruleLink},
-		{"deck anchor", "lectures/d/slide/index.html", "<textarea id=source>\n[x](#gone)\n</textarea>", ruleAnchor},
+		{"deck link", "lectures/d/slide/index.html", `<section><img src=gone.png></section>`, ruleLink},
+		{"deck anchor", "lectures/d/slide/index.html", `<section><a href=#gone>x</a></section>`, ruleAnchor},
 		{"root path", "p.html", `<a href=/notes/a/>x</a>`, ruleEscape},
 		{"above base", "p.html", `<a href=../x>x</a>`, ruleEscape},
 		{"own host outside base", "p.html", `<a href=https://site.test/notes/>x</a>`, ruleEscape},
