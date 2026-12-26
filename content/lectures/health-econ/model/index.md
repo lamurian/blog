@@ -1,9 +1,9 @@
 ---
 title: A Thousand Patients Who Do Not Exist
 description: >-
-  The trial stops after three years and the patients do not. We build a model
-  that follows an invented cohort from age 55 for the rest of its life, one line
-  of R at a time, and then try hard to catch it out.
+  The trial stops after three years and the patients do not. We follow an
+  invented group of a thousand people from age 55 for the rest of their lives,
+  and then try hard to catch the model out.
 date: 2026-12-26T00:00:00.000Z
 weight: 100
 tags:
@@ -15,9 +15,9 @@ params:
 ---
 
 
-Your report of the trial lies on the director's desk. It says that in the first
-year the exercise programme cost more for each patient and gave a little more
-health. The director has underlined four words: *in the first year*.
+Your report of the trial lies on the director's desk. In the first year the
+exercise programme cost more for each patient and gave a little more health. The
+director has underlined four words: *in the first year*.
 
 "What happens in year two?" asks the director. "And in year twenty?"
 
@@ -27,30 +27,28 @@ health. The director has underlined four words: *in the first year*.
 
 ## Two easy answers, twenty times apart
 
-The trial is **simulated**. Only the patients' age, sex and diagnosis are real;
-nobody was ever randomised, and nothing here says that exercise works. We read the
-file and turn it into costs and QALYs, as in
-[The Trial with a Price Tag](/lectures/health-econ/trial/). A QALY, or quality-adjusted life year, is a year in full health.
+The trial is **simulated**: only the patients' age, sex and diagnosis are real,
+and nothing here says that exercise works. The prices behind its costs are
+**invented by us**. All money is in US dollars of 2022.
 
-The unit costs in that last line are **invented by us**. All money is in US dollars
-of 2022. Now the first year again: the extra cost, the extra QALYs allowing for how
-people felt at the start, and their ratio.
+[The Trial with a Price Tag](/lectures/health-econ/trial/) gave us the first
+year: US\$ 253 more for each patient, and
+0.050 more **QALYs** (quality-adjusted life years; one
+is a year in full health). That makes about
+US\$ 5,050 for one QALY.
 
-About US\$ 5,050 for a QALY, for one year.
-The director's question invites two quick answers.
+Two quick answers come to mind. Let every later year look like this one, and a
+QALY always costs about US\$ 5,040: we pay
+for life, for nothing but feeling better. Or, as the doctor suggests, pay for one
+year, US\$ 252 in the model, and gain
+0.050 QALYs a year for twenty years. That is one whole
+QALY for US\$ 252, if nobody dies and the good feeling outlives the
+exercise.
 
-The first says that every later year looks like this one. Each costs
-US\$ 252 and brings
-0.050 QALYs, so the ratio stays where it is. This assumes we pay for life, for nothing but feeling better.
-
-The second is the doctor's. Pay for one year, and keep the gain for twenty. That is
-US\$ 252 for 1.00 QALY, or
-US\$ 252 for each. This assumes that nobody dies and the good feeling outlives the exercise.
-
-Twenty times apart, and neither follows from the data. The trial counted costs for
-one year and followed people for three at most. A **model** is a set of assumptions,
-written so precisely that a computer can follow them and a colleague can quarrel
-with them. We need one when consequences run past the data.
+Twenty times apart, and neither follows from the data. The trial counted costs
+for one year and followed people for three at most. What we need is a **model**:
+a set of assumptions, written so precisely that a computer can follow them and a
+colleague can quarrel with them.
 
 {{% lectures/code %}}
 
@@ -91,29 +89,61 @@ round(c(cost = extra_cost, qaly = extra_qaly,
 
 ## A tree is enough for one year
 
-Over one year, a patient has a heart attack or does not. A **decision
-tree** draws this: a square where we choose, a circle where chance chooses, and the
-price at the end of each branch.
+Over one year, a patient has a heart attack or does not. Picture a
+road that forks: at a square we choose the way, at a circle chance chooses, and
+each road ends in a bill. This drawing is a **decision tree**.
 
-The model's numbers say that a stable patient has 0.100
-heart attacks a year without the programme, and that the programme multiplies this by
-0.72. Both come from the simulated trial. A rule explained below turns them into chances.
+From the simulated trial, the chance of an attack within a year is
+9.5% without the programme and
+6.9% with it.
 
 <figure id="fig-tree">
 <img src="figures/fig-tree-1.svg" alt="A tree that splits from a square into the programme and usual care, and then at a circle into heart attack or no attack. With the programme the chance of an attack is 6.9 percent and the expected extra cost US$ 309. With usual care it is 9.5 percent and US$ 78." loading="lazy">
-<figcaption>Figure 1: One year as a decision tree. At each end, the extra cost in US$ of 2022: the programme, and hospital care for a heart attack. The chances and the cost of the programme come from a simulated trial.</figcaption>
+<figcaption>Figure 1: One year as a tree, with each bill in US$ of 2022. From a simulated trial.</figcaption>
 </figure>
 
-To read a tree, weigh each end by the chance of getting there and add up. In one year
-the programme costs US\$ 231
-more and prevents
-26 attacks among a
-thousand people. For one year, that is enough.
+To read a tree, weigh each bill by the chance of getting there, and add up.
 
-It breaks in year two. Somebody who had no attack can have one next year, so a new
-tree grows on that branch. If every year brings two possibilities, the ends double
-each time. After 45 years there are
-35,184,372,088,832 of them.
+{{% lectures/walkthrough id="1" %}}
+What does one year cost, with the programme and without?
+<!--slot-->
+
+1.  Of 10,000 patients on the programme, 695 have an attack. Each
+    patient costs US\$ 252, and an attack US\$ 816 more.
+
+    10,000 × 252 + 695 × 816 =
+    3,087,120
+
+    3,087,120 / 10,000 = 309 each
+
+2.  With usual care only attacks cost extra, and 952 have one.
+
+    952 × 816 / 10,000 =
+    78 each
+
+    309 − 78 =
+    231
+
+{{% lectures/result %}}
+
+One year of the programme costs
+US\$ 231 more per patient
+and prevents 26 attacks among 1,000 people.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
+
+$$E = p A + (1 - p) N$$
+
+\(E\) is the average bill, \(p\) the chance of an attack, \(A\) the bill with an
+attack and \(N\) without.
+
+{{% /lectures/formula %}}
+{{% /lectures/walkthrough %}}
+
+In year two the tree breaks. Somebody who had no attack can have one next year,
+so a new tree grows on that branch. With two possibilities a year, after 45
+years there are more than 35 million million ends.
 
 {{% lectures/code %}}
 
@@ -134,108 +164,97 @@ library(ggplot2)
 branch <- data.frame(
   x = c(0, 0, 2, 2, 2, 2), y = c(0, 0, 1, 1, -1, -1),
   xend = c(2, 2, 4, 4, 4, 4),
-  yend = c(1, -1, 1.5, 0.5, -0.5, -1.5))
+  yend = c(1, -1, 1.55, 0.45, -0.45, -1.55))
 pc <- sprintf("%.1f%%", 100 * c(p_attack, 1 - p_attack))
 ends <- c(base$c_programme + base$c_event, base$c_programme,
           base$c_event, 0)
 says <- data.frame(
-  x = c(0.9, 0.9, 3, 3, 3, 3),
-  y = c(0.8, -0.8, 1.45, 0.55, -0.55, -1.45),
+  x = c(0.8, 0.8, 2.95, 2.95, 2.95, 2.95),
+  y = c(0.85, -0.85, 1.65, 0.3, -0.3, -1.65),
   label = c("Programme", "Usual care",
             paste(c("Attack", "No attack"), pc[c(2, 4)]),
             paste(c("Attack", "No attack"), pc[c(1, 3)])))
 ggplot() +
   geom_segment(aes(x, y, xend = xend, yend = yend), branch) +
-  geom_text(aes(x, y, label = label), says, size = 4.2) +
+  geom_text(aes(x, y, label = label), says) +
   annotate("point", x = 0, y = 0, shape = 15, size = 6) +
   annotate("point", x = 2, y = c(1, -1), shape = 21, size = 6,
            fill = "white") +
-  annotate("text", x = 2, y = c(1.3, -1.3), hjust = 1, size = 4.2,
-           label = paste("expected US$",
-                         round(expected[c(2, 1)]))) +
-  annotate("text", x = 4.1, y = c(1.5, 0.5, -0.5, -1.5),
-           hjust = 0, size = 4.2,
-           label = paste("US$", prettyNum(ends, ","))) +
-  coord_cartesian(xlim = c(0, 4.7)) +
-  theme_void()
+  annotate("text", x = 2.1, y = c(2.05, -2.05),
+           label = paste0(c("With", "Without"), ": US$ ",
+                          round(expected[c(2, 1)]),
+                          " expected")) +
+  annotate("text", x = 4.1, y = c(1.55, 0.45, -0.45, -1.55),
+           hjust = 0, label = paste("US$", prettyNum(ends, ","))) +
+  coord_cartesian(xlim = c(0, 4.9)) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
 ```
 
 {{% /lectures/code %}}
 
 ## Three states and no memory
 
-So we keep only where people are. Each patient is in one **state**: stable, alive
-after a heart attack, or dead. Once a year some of them move.
+Picture a board game with three squares instead. Each patient is a piece on
+one of them: stable, alive after a heart attack, or dead. Once a year dice are
+thrown and some pieces move.
 
 <figure id="fig-states">
 <img src="figures/fig-states-1.svg" alt="Three boxes. Stable has an arrow to After a heart attack and an arrow to Dead. After a heart attack has an arrow to Dead. Each living state also has a loop for staying. No arrow leads back." loading="lazy">
-<figcaption>Figure 2: The three states of the model and the moves between them, one year at a time.</figcaption>
+<figcaption>Figure 2: Three states, and the moves of one year.</figcaption>
 </figure>
 
-This is a **Markov model**, or state-transition model.[^1] We follow a
-**cohort**, a group who start together, and count what share of it is in each state.
-The thousand patients of the title do not exist.
+Each square is a **state**, and the game is a **Markov model**.[^1] A
+**cohort**, a group who start together, plays it, and we work out what share
+stands on each square. So the thousand patients of the title do not exist.
 
-The model has **no memory**. Where you go next depends on where you are now, not on
-how you got there or how long ago. An attack last month and an attack ten years ago are the same to it. That is wrong
-in medicine, and it is the price of a model that fits on a page. It does know age and the programme year.
+The model has **no memory**: an attack last month and one ten years ago are the
+same to it. That is wrong in medicine, and it is the price of a model that fits
+on a page. The dice do change, as everybody gets older and when the programme
+stops.
 
-{{% lectures/code %}}
+The dice need numbers, and here lies a trap. A **rate** counts events for each
+unit of time watched. Ours, 0.1 a year, means
+10 attacks in every 100 years of watching patients. At that
+rate the chance of an attack is 9.5% within one
+year, not 10%, and
+25.9% within three, not
+30%, because whoever has had a first attack is no longer
+waiting for one.
 
-``` r
-arrows <- data.frame(x = c(1.7, 1.35, 4.65), y = c(2, 1.7, 1.7),
-                     xend = c(3.9, 2.6, 3.4),
-                     yend = c(2, 0.3, 0.3))
-tip <- arrow(length = unit(0.3, "cm"), type = "closed")
-boxes <- data.frame(x = c(1, 5, 3), y = c(2, 2, 0),
-  label = c("Stable", "After a\nheart attack", "Dead"))
-ggplot() +
-  geom_segment(aes(x, y, xend = xend, yend = yend), arrows,
-               arrow = tip) +
-  annotate("curve", x = c(0.7, 4.7), xend = c(1.3, 5.3),
-           y = 2.3, yend = 2.3, curvature = -1.6, arrow = tip) +
-  annotate("text", x = c(1, 5), y = 2.95, label = "stays",
-           size = 4.2) +
-  geom_label(aes(x, y, label = label), boxes, size = 5,
-             label.padding = unit(0.8, "lines")) +
-  annotate("text", x = 2.8, y = 2.2, size = 4.2,
-           label = "attack, survived") +
-  annotate("text", x = 1.8, y = 0.9, hjust = 1, size = 4.2,
-           label = "another cause,\nor a fatal attack") +
-  annotate("text", x = 4.2, y = 0.9, hjust = 0, size = 4.2,
-           label = "dies") +
-  coord_cartesian(xlim = c(0, 6), ylim = c(-0.4, 3.1)) +
-  theme_void()
-```
+{{% lectures/deeper %}}
+A rate is not a chance, and two ways to leave
+<!--slot-->
 
-{{% /lectures/code %}}
+A **rate** counts events for each unit of time at risk, such as a patient-year,
+one patient watched for one year, and can be any size. A
+**probability**, or chance, is the share of people who have the event within a
+period, and stays between 0 and 1.
 
-## A rate is not a probability
+Follow 1,000 people with a rate of 0.1 a year.
+The queue of people still waiting shrinks even within a year, so the yearly chance
+is 9.5%, not 10%. In the first year 95 of 1,000 have
+an attack. In the second, 86 of the 905 left.
+In the third, 78 of 819. Together that is
+259, not 300.
 
-Ten attacks in 100 patient-years is not a chance of 10 in 100 each.
-A **rate** counts events for each unit of time at risk, and can be any size. A
-**probability** is the share of people who have the event within a period, and stays
-between 0 and 1.
-
-If a rate \(r\) stays the same for a time <span class="lc-nowrap">\(t\),</span> the probability is one minus the
+If a rate \(r\) stays the same for a time <span class="lc-nowrap">\(t\),</span> the chance is one minus the
 chance of getting through without the event:
 
 $$p = 1 - e^{-rt}$$
 
-At a rate of 0.1 a year, the chance within three
-years is 0.259, not
-0.3. Never multiply or divide a probability to
-change the length of a period. Go through the rate.[^2]
+Never multiply or divide a chance to change the length of a period. Go through
+the rate.[^2]
 
-A second trap waits in the model. A stable patient can leave in two ways, by an
-attack or by death from something else, and the two **compete**: whoever dies first
-never has the attack. So we add the rates, turn the sum into the chance of leaving at
-all, and share that chance out in proportion to the rates. This holds while both rates
-stay the same through the year.
+A second trap waits. A stable patient can also die of something else first, and
+then never has the attack: the two **compete**. So we add the two rates, turn the
+sum into the chance of leaving at all, and share that chance out in proportion to
+the rates. This holds while both rates stay the same through the year.
 
 For the death rate we take the **life table** of Indonesia in 2019 from the World
-Health Organization.[^3] It gives the deaths per person-year, `m`, at each age, for
-everybody. Our patients are heart patients, so we assume that they die
+Health Organization.[^3] It gives the deaths per person-year, <span class="lc-nowrap">\(m\),</span> at each
+age, for everybody. Our patients are heart patients, so we assume that they die
 1.3 times as fast. At age 55:
 
 With death competing, the chance of an attack falls a little, from
@@ -261,10 +280,67 @@ c(attack_alone = 1 - exp(-attack_rate), leave = leave,
       0.09516258   0.10713376   0.09454216   0.01259160 
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+arrows <- data.frame(x = c(1.7, 1.35, 4.65), y = c(2, 1.7, 1.7),
+                     xend = c(3.9, 2.6, 3.4),
+                     yend = c(2, 0.3, 0.3))
+tip <- arrow(length = unit(0.3, "cm"), type = "closed")
+boxes <- data.frame(x = c(1, 5, 3), y = c(2, 2, 0),
+  label = c("Stable", "After a\nheart attack", "Dead"))
+ggplot() +
+  geom_segment(aes(x, y, xend = xend, yend = yend), arrows,
+               arrow = tip) +
+  annotate("curve", x = c(0.7, 4.7), xend = c(1.3, 5.3),
+           y = c(2.3, 2.45), yend = c(2.3, 2.45), curvature = -1.6,
+           arrow = tip) +
+  annotate("text", x = c(1, 5), y = c(2.95, 3.1), label = "stays") +
+  geom_label(aes(x, y, label = label), boxes,
+             label.padding = unit(0.6, "lines")) +
+  annotate("text", x = 2.8, y = 2.2,
+           label = "attack, survived") +
+  annotate("text", x = 1.8, y = 0.9, hjust = 1,
+           label = "another cause,\nor a fatal attack") +
+  annotate("text", x = 4.2, y = 0.9, hjust = 0, label = "dies") +
+  coord_cartesian(xlim = c(0, 6), ylim = c(-0.4, 3.25)) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+{{% lectures/then %}}
+A rate is not a chance, and two ways to leave
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Twelve numbers go in
 
-The model reads its inputs from one file, which says where each came from.
+The model takes twelve numbers, six of them assumed.
+
+<div class="table-scroll">
+
+| Where from | What it tells the model |
+|:-----------------------------------|:-----------------------------------|
+| The simulated trial | how often attacks come (0.1 a year), what the programme does to that, how well people feel, what it costs |
+| We assumed | how often an attack kills, how much faster heart patients die than others their age, life after an attack, yearly bills |
+| A published tariff | the hospital bill for one attack |
+
+</div>
+
+The programme multiplies the attack rate by 0.72. This is a
+**hazard ratio**, the rate with the programme divided by the rate without.
+A **utility** says what a year in a state is worth, from 0 for dead
+to 1 for full health
+([How Much Is a Better Year?](/lectures/health-econ/outcomes/)).
+
+{{% lectures/deeper %}}
+Where each of the twelve numbers comes from
+<!--slot-->
+
+The model reads its inputs from [one file](/lectures/data/model-inputs.csv),
+which says where each came from.
 
 <div class="table-scroll">
 
@@ -285,17 +361,13 @@ The model reads its inputs from one file, which says where each came from.
 
 </div>
 
-A **hazard ratio** is the rate with the programme divided by the rate without. Ours
-was measured on attack *or death*. The model applies it to attacks only, and leaves
-other deaths untouched. A
-**utility** says what a year in a state is worth, from 0 for dead to 1 for full
-health; [How Much Is a Better Year?](/lectures/health-econ/outcomes/) shows where
-they come from. The tariff is Indonesia's case-based price of a heart attack in 2016, taken from a
-published model,[^4] turned into
-dollars at the rate of 2022 and not raised for inflation.
+The tariff is Indonesia's case-based price of a heart attack in 2016,
+Rp 12,118,800, taken from a published model,[^4] turned into dollars at
+the 2022 rate of Rp 14,850 for a dollar and not raised for
+inflation.
 
-Can we rebuild the first input? We divide the attacks survived in usual care by the
-years of follow-up, and allow for fatal ones, which hide among the deaths.
+Can we rebuild the first input? We divide the attacks survived in usual care by
+the years of follow-up, and allow for fatal ones, which hide among the deaths.
 
 {{% lectures/code %}}
 
@@ -345,191 +417,64 @@ c(attacks = sum(survived), patient_years = patient_years,
        30.0000000   332.6583333     0.1002029 
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
-## One year is a small table
+## One year, then forty-five
 
-The function for one year takes the death rate `m` at this age and
-whether the programme is running. It returns a **transition matrix**: each row is
-where a patient starts, each column where they are a year later.
+Take 1,000 stable people of 55 without the programme, and let one year pass.
+Then 893 are still stable,
+85 are alive after an attack and
+22 are dead. Then comes the death
+rate of age 56, and the same again, up to age 100. Each turn is a **cycle**, here
+a year, and the record of where everybody stood is the **trace**.
 
-Every row adds up to one, because everybody has to be somewhere. To move the cohort
-on by a year, `%*%` multiplies the numbers in each state by the matrix.
+{{% lectures/deeper %}}
+The model year by year, in a table and in code
+<!--slot-->
 
-{{% lectures/code %}}
+The moves of one year make a table, the **transition matrix**: each row is where
+a patient starts, each column where they are a year later.
 
-``` r
-transition <- function(m, treated, p = base) {
-  rate <- p$rate_event * if (treated) p$hr_event else 1
-  out <- rate + m * p$smr_stable
-  leave <- 1 - exp(-out)
-  attack <- leave * rate / out
-  survive <- attack * (1 - p$p_fatal)
-  die <- 1 - exp(-m * p$smr_after)
-  move <- rbind(stable = c(1 - leave, survive, leave - survive),
-                after  = c(0, 1 - die, die),
-                dead   = c(0, 0, 1))
-  colnames(move) <- rownames(move)
-  list(move = move, attack = attack)
-}
-```
+{{% lectures/table %}}
+<div class="table-scroll">
 
-``` r
-year1 <- transition(m, treated = FALSE)
-round(year1$move, 4)
-```
+| Out of 1,000    | Stable | After an attack |  Dead |
+|:----------------|-------:|----------------:|------:|
+| Stable          |    893 |              85 |    22 |
+| After an attack |      0 |             970 |    30 |
+| Dead            |      0 |               0 | 1,000 |
 
-           stable  after   dead
-    stable 0.8929 0.0851 0.0220
-    after  0.0000 0.9697 0.0303
-    dead   0.0000 0.0000 1.0000
+</div>
+<!--slot-->
+Where 1,000 people aged 55 are a year later, row by row.
+{{% /lectures/table %}}
 
-``` r
-rowSums(year1$move)
-```
+Each row adds up to 1,000, because everybody has to be somewhere.
 
-    stable  after   dead 
-         1      1      1 
+Counting who is alive at the start of each year gives too many years lived, and
+at the end too few.
 
-``` r
-cohort <- c(stable = 1000, after = 0, dead = 0)
-round(cohort %*% year1$move, 1)
-```
+The mean of the two counts is the **half-cycle correction**.[^5] Money and
+health that come later also count for less (the next section says why). What
+happens in the middle of year \(t\) gets the weight
+<span class="lc-nowrap">\(1 / 1.03^{\,t - 0.5}\).</span> Discounting sits inside the model, because a total has
+forgotten when things happened.
 
-         stable after dead
-    [1,]  892.9  85.1   22
-
-{{% /lectures/code %}}
-
-## Then do it forty-five times
-
-A loop repeats the year from age 55, close to the trial's mean age of
-54, to 100. Each pass looks up the death rate at the new age,
-asks whether the programme is still on, and stores where everybody is. That record is the **trace**. We also keep each year's attacks, fatal ones
-included.
-
-One turn of the model is a **cycle**, here a year. We run it without the programme
-and with three years of it, and show the start and the first three years, for a
-thousand people.
-
-After three years, 774 are still stable
-with the programme, 712 without.
-
-<figure id="fig-trace">
-<img src="figures/fig-trace-1.svg" alt="Three panels over 45 years. Stable falls steadily from 1,000 to nearly none. After an attack rises to about 420 near year 10 and then falls. Dead rises to nearly 1,000. The programme and usual care lines lie close together, apart mostly in the first ten years." loading="lazy">
-<figcaption>Figure 3: Where a cohort of 1,000 people aged 55 is, year by year, with three years of the programme and with usual care. The dotted line marks the end of the programme. Model results, with inputs partly from a simulated trial.</figcaption>
-</figure>
-
-The lines in <a href="#fig-trace" class="quarto-xref">Figure 3</a> nearly lie on each other. To see what the programme does,
-draw the difference.
-
-<figure id="fig-gap">
-<img src="figures/fig-gap-1.svg" alt="Over 45 years, the difference in stable people climbs to about 60 more by year 3 and then shrinks towards zero. The difference in people after an attack mirrors it below zero. The difference in deaths stays small and negative." loading="lazy">
-<figcaption>Figure 4: People of 1,000 in each state with the programme, minus the same with usual care. Model results, with inputs partly from a simulated trial.</figcaption>
-</figure>
-
-The programme's lead is largest when it stops and then melts. In its three years it
-prevents 64 attacks among the thousand. Over the whole life it prevents
-only 16. Those who were spared run the usual risk again once the exercise ends. Most of what
-we buy is **delay**, and delay is worth something.
-
-{{% lectures/code %}}
-
-``` r
-follow <- function(p = base, programme = FALSE, years = 3,
-                   start = 55, stop = 100) {
-  cycles <- stop - start
-  now <- c(stable = 1, after = 0, dead = 0)
-  trace <- matrix(now, cycles + 1, 3, byrow = TRUE,
-                  dimnames = list(NULL, names(now)))
-  events <- numeric(cycles)
-  for (t in 1:cycles) {
-    m <- lifetable$m[findInterval(start + t - 1, lifetable$age)]
-    year <- transition(m, programme && t <= years, p)
-    events[t] <- now[["stable"]] * year$attack
-    now[] <- drop(now %*% year$move)
-    trace[t + 1, ] <- now
-  }
-  list(trace = trace, events = events)
-}
-```
-
-``` r
-usual <- follow()
-offered <- follow(programme = TRUE)
-round(1000 * usual$trace[1:4, ])
-```
-
-         stable after dead
-    [1,]   1000     0    0
-    [2,]    893    85   22
-    [3,]    797   158   44
-    [4,]    712   222   67
-
-``` r
-round(1000 * offered$trace[1:4, ])
-```
-
-         stable after dead
-    [1,]   1000     0    0
-    [2,]    918    62   20
-    [3,]    843   117   40
-    [4,]    774   166   60
-
-``` r
-states <- c("Stable", "After an attack", "Dead")
-long <- data.frame(
-  year = rep(0:45, 6),
-  people = 1000 * c(offered$trace, usual$trace),
-  state = factor(rep(rep(states, each = 46), 2), states),
-  arm = rep(c("Programme", "Usual care"), each = 3 * 46))
-ggplot(long, aes(year, people, colour = arm, linetype = arm)) +
-  geom_vline(xintercept = 3, linetype = "dotted") +
-  geom_line(linewidth = 0.8) +
-  facet_wrap(~state) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  scale_x_continuous(breaks = c(0, 20, 40)) +
-  labs(x = "Years from age 55", y = "People of 1,000",
-       colour = NULL, linetype = NULL)
-```
-
-``` r
-gap <- data.frame(
-  year = rep(0:45, 3),
-  people = 1000 * c(offered$trace - usual$trace),
-  state = factor(rep(states, each = 46), states))
-ggplot(gap, aes(year, people, colour = state,
-                linetype = state)) +
-  geom_hline(yintercept = 0) +
-  geom_vline(xintercept = 3, linetype = "dotted") +
-  geom_line(linewidth = 1) +
-  annotate("text", x = 4, y = 62, hjust = 0,
-           label = "programme ends") +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00",
-                                 "#161c26")) +
-  labs(x = "Years from age 55", y = "Difference per 1,000",
-       colour = NULL, linetype = NULL)
-```
-
-{{% /lectures/code %}}
-
-## Half a year, and money next year
-
-Counting who is alive at the start of each year gives too many years lived, and at
-the end too few.
-
-On average people move in the middle of a year, so we take the mean of the two
-counts. This is the **half-cycle correction**.[^5]
-
-Then we **discount**: a dollar, or a QALY, that comes later counts for less today, as
-explained in [What Does It Cost?](/lectures/health-econ/costs/). Indonesia's
-guideline of 2017 asks for 3% a year for both.[^6] What happens in the middle
-of year \(t\) gets the weight <span class="lc-nowrap">\(1 / 1.03^{\,t - 0.5}\).</span> It sits inside the model, because a total has forgotten when things happened.
-
-The whole model follows the cohort, halves the cycles, prices each year, discounts
-and sums. A second function runs it twice and subtracts.
+The start at 55 is close to the trial's mean age of 54.
+In the code, one function returns the transition matrix for a year, and `%*%`
+multiplies the numbers in each state by it. The whole model follows the cohort,
+keeps each year's attacks, fatal ones included, halves the
+cycles, prices each year, discounts and sums. A second function runs
+it twice and subtracts.
 
 Later chapters load all this from [model.R](/lectures/data/model.R). We load that
-copy under another name and ask whether it says what ours says.
+copy under another name and ask whether it says what ours says. It does.
+
+The difference in cost divided by the difference in QALYs is the **incremental
+cost-effectiveness ratio**, or ICER. With \(C\) for cost and \(Q\) for QALYs,
+with the programme (1) and without (0):
+
+$$\text{ICER} = \frac{C_1 - C_0}{Q_1 - Q_0}$$
 
 {{% lectures/code %}}
 
@@ -592,40 +537,200 @@ all.equal(compare(years = 5), shared$compare(years = 5))
     [1] TRUE
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+
+We run the model twice from age 55: without the programme, and with three years of
+it, after which its effect stops. Three years in,
+774 of 1,000 are still stable with the
+programme and 712 without.
+
+<figure id="fig-trace">
+<img src="figures/fig-trace-1.svg" alt="Three panels over 45 years. Stable falls steadily from 1,000 to nearly none. After an attack rises to about 420 near year 10 and then falls. Dead rises to nearly 1,000. The programme and usual care lines lie close together, apart mostly in the first ten years." loading="lazy">
+<figcaption>Figure 3: Where 1,000 people aged 55 end up, year by year. Dotted: the programme ends. Model; inputs partly from a simulated trial.</figcaption>
+</figure>
+
+The lines in <a href="#fig-trace" class="quarto-xref">Figure 3</a> nearly lie on each other. That is the honest size of the
+effect. To see it, draw the difference.
+
+<figure id="fig-gap">
+<img src="figures/fig-gap-1.svg" alt="Over 45 years, the difference in stable people climbs to about 60 more by year 3 and then shrinks towards zero. The difference in people after an attack mirrors it below zero. The difference in deaths stays small and negative." loading="lazy">
+<figcaption>Figure 4: Programme minus usual care: the lead melts. Model, inputs partly from a simulated trial.</figcaption>
+</figure>
+
+The programme's lead is largest when it stops, and then melts. In three years it
+prevents 64 attacks among the thousand, over the whole life only
+16: those spared run the usual risk again.
+
+{{% lectures/takeaway %}}
+
+Most of what we buy is delay, and delay is worth something.
+
+{{% /lectures/takeaway %}}
+{{% lectures/code %}}
+
+``` r
+transition <- function(m, treated, p = base) {
+  rate <- p$rate_event * if (treated) p$hr_event else 1
+  out <- rate + m * p$smr_stable
+  leave <- 1 - exp(-out)
+  attack <- leave * rate / out
+  survive <- attack * (1 - p$p_fatal)
+  die <- 1 - exp(-m * p$smr_after)
+  move <- rbind(stable = c(1 - leave, survive, leave - survive),
+                after  = c(0, 1 - die, die),
+                dead   = c(0, 0, 1))
+  colnames(move) <- rownames(move)
+  list(move = move, attack = attack)
+}
+```
+
+``` r
+year1 <- transition(m, treated = FALSE)
+round(year1$move, 4)
+```
+
+           stable  after   dead
+    stable 0.8929 0.0851 0.0220
+    after  0.0000 0.9697 0.0303
+    dead   0.0000 0.0000 1.0000
+
+``` r
+rowSums(year1$move)
+```
+
+    stable  after   dead 
+         1      1      1 
+
+``` r
+cohort <- c(stable = 1000, after = 0, dead = 0)
+round(cohort %*% year1$move, 1)
+```
+
+         stable after dead
+    [1,]  892.9  85.1   22
+
+``` r
+follow <- function(p = base, programme = FALSE, years = 3,
+                   start = 55, stop = 100) {
+  cycles <- stop - start
+  now <- c(stable = 1, after = 0, dead = 0)
+  trace <- matrix(now, cycles + 1, 3, byrow = TRUE,
+                  dimnames = list(NULL, names(now)))
+  events <- numeric(cycles)
+  for (t in 1:cycles) {
+    m <- lifetable$m[findInterval(start + t - 1, lifetable$age)]
+    year <- transition(m, programme && t <= years, p)
+    events[t] <- now[["stable"]] * year$attack
+    now[] <- drop(now %*% year$move)
+    trace[t + 1, ] <- now
+  }
+  list(trace = trace, events = events)
+}
+```
+
+``` r
+usual <- follow()
+offered <- follow(programme = TRUE)
+round(1000 * usual$trace[1:4, ])
+```
+
+         stable after dead
+    [1,]   1000     0    0
+    [2,]    893    85   22
+    [3,]    797   158   44
+    [4,]    712   222   67
+
+``` r
+round(1000 * offered$trace[1:4, ])
+```
+
+         stable after dead
+    [1,]   1000     0    0
+    [2,]    918    62   20
+    [3,]    843   117   40
+    [4,]    774   166   60
+
+{{% lectures/then %}}
+The model year by year, in a table and in code
+{{% /lectures/then %}}
+
+``` r
+states <- c("Stable", "After an attack", "Dead")
+long <- data.frame(
+  year = rep(0:45, 6),
+  people = 1000 * c(offered$trace, usual$trace),
+  state = factor(rep(rep(states, each = 46), 2), states),
+  arm = rep(c("Programme", "Usual care"), each = 3 * 46))
+ggplot(long, aes(year, people, colour = arm, linetype = arm)) +
+  geom_vline(xintercept = 3, linetype = "dotted") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~state, ncol = 1) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_y_continuous(breaks = c(0, 500, 1000)) +
+  labs(x = "Years from age 55", y = "People of 1,000",
+       colour = NULL, linetype = NULL)
+```
+
+``` r
+gap <- data.frame(
+  year = rep(0:45, 3),
+  people = 1000 * c(offered$trace - usual$trace),
+  state = factor(rep(states, each = 46), states))
+ggplot(gap, aes(year, people, colour = state,
+                linetype = state)) +
+  geom_hline(yintercept = 0) +
+  geom_vline(xintercept = 3, linetype = "dotted") +
+  geom_line(linewidth = 1) +
+  annotate("text", x = 9, y = 56, hjust = 0,
+           label = "programme ends") +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00",
+                                 "#161c26")) +
+  labs(x = "Years from age 55", y = "Difference per 1,000",
+       colour = NULL, linetype = NULL)
+```
+
+{{% /lectures/code %}}
 
 ## The answer for a whole life
 
-Costs are in US\$ of 2022 and, like the QALYs, discounted; life years are not. Over a
-lifetime a patient offered three years of the programme costs
-US\$ 602 more and gains 0.283
-QALYs and 0.20 years of life.
+Now each year in each state gets its cost and its utility. What comes later,
+money or health, counts for less today: 3% a year, as Indonesia's guideline of
+2017 asks.[^6] This is **discounting**
+([What Does It Cost?](/lectures/health-econ/costs/)).
 
-The extra cost divided by the extra effect is the **incremental cost-effectiveness
-ratio**, or ICER:
+{{% lectures/table %}}
+<div class="table-scroll">
 
-$$\text{ICER} = \frac{C_1 - C_0}{Q_1 - Q_0}$$
+| Per patient   | Programme | Usual care | Extra |
+|:--------------|----------:|-----------:|------:|
+| Cost (US\$)   |     5,994 |      5,392 |   602 |
+| QALYs         |     9.133 |      8.850 | 0.283 |
+| Years of life |     15.91 |      15.71 |  0.20 |
 
-It comes to US\$ 2,128 per QALY. Good value? That depends on what a QALY may cost.
+</div>
+<!--slot-->
+In US\$ of 2022. Cost and QALYs are discounted.
+{{% /lectures/table %}}
 
-One common yardstick is Indonesia's gross domestic product (GDP) a head,
-US\$ 4,731. Woods and others estimated what the health system gives
-up elsewhere when it spends, at
-US\$ 662 to 2,413 a QALY, a rough
-figure carried over from a British estimate.[^7] Our ratio is well under the first and near the top of the second
+The extra cost divided by the extra QALYs is the price of one more QALY, the
+**incremental cost-effectiveness ratio** or ICER.
+
+{{% lectures/keynumber %}}
+US\$ 2,128
+<!--slot-->
+
+for one more QALY over a whole life.
+
+{{% /lectures/keynumber %}}
+
+Good value? It depends on what a QALY may cost. One yardstick is Indonesia's
+gross domestic product (GDP) a head, US\$ 4,731: what the
+country produces in a year, per person. Another is what
+Woods and others estimate the health system gives up elsewhere when it spends:
+US\$ 662 to 2,413 a QALY, a
+rough figure carried over from a British estimate.[^7] Our price is well
+under the first and near the top of the second
 ([Is It Worth It?](/lectures/health-econ/comparison/)).
-
-What about years two and twenty? We stop the model at different years and ask for
-the ratio so far.
-
-<figure id="fig-horizon">
-<img src="figures/fig-horizon-1.svg" alt="A falling curve. Counting 3 years the ratio is about US$ 4,000 per QALY, at 10 years about 2,700, and it levels off near 2,100 by 30 years. A dashed line lies at 4,731, and a shaded band runs from 662 to 2,413." loading="lazy">
-<figcaption>Figure 5: Extra cost per QALY of three years of the programme, in US$ of 2022, by how many years the model counts. Dashed: one GDP a head of Indonesia. Shaded: the range of Woods and others. Model results, with inputs partly from a simulated trial.</figcaption>
-</figure>
-
-Stop counting after three years and it costs US\$ 3,983 a
-QALY, above the range of Woods. By
-15 years it has
-dipped under its top. Prevention needs a long **time horizon**, the time a model covers.
 
 {{% lectures/code %}}
 
@@ -653,6 +758,26 @@ round(c(one_gdp_a_head = idn$gdp_usd,
 
     one_gdp_a_head      woods_low     woods_high 
               4731            662           2413 
+
+{{% /lectures/code %}}
+
+## Year two, year twenty
+
+The director asked about year twenty. What if we had stopped counting early?
+
+<figure id="fig-horizon">
+<img src="figures/fig-horizon-1.svg" alt="A falling curve. Counting 3 years the ratio is about US$ 4,000 per QALY, at 10 years about 2,700, and it levels off near 2,100 by 30 years. A dashed line lies at 4,731, and a shaded band runs from 662 to 2,413." loading="lazy">
+<figcaption>Figure 5: The longer we count, the cheaper a QALY (US$ of 2022). Model, inputs partly from a simulated trial.</figcaption>
+</figure>
+
+Stop after three years and a QALY costs US\$ 3,983,
+above the range of Woods. By
+15 years the
+price has dipped under the top of that range. The programme is paid for early and
+pays back over decades. Prevention needs a long **time horizon**, the time that a
+model covers.
+
+{{% lectures/code %}}
 
 ``` r
 horizon <- c(3, 5, 10, 15, 20, 30, 45)
@@ -692,24 +817,39 @@ ggplot(by_horizon, aes(years, per_qaly)) +
 
 ## Why so much better than the first year?
 
-A model lets us switch effects off: first the effect on attacks, then the good
-feeling while exercising.
+Now switch one effect off and run it all again.
 
-With the good feeling alone, the ratio is US\$
-5,040, almost the trial's first year. That
-is no surprise: US\$ 252 a year for
-0.050 QALYs, at any age. Avoided attacks add
-0.144 QALYs and
-take US\$ 98 off the
-bill. Much of that comes long after the paying has stopped.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-So how well do we know the effect on attacks? Here are the trial's hazard ratios
-with their 95% confidence intervals.
+| Effects switched on | Extra QALYs | US\$ per QALY |
+|:--------------------|------------:|--------------:|
+| Both                |       0.283 |         2,128 |
+| Feeling better only |       0.139 |         5,040 |
+| Fewer attacks only  |       0.144 |         4,195 |
 
-The interval for the ratio we use runs from
-0.45 to 1.14, which
-includes no effect at all. With no effect on attacks, the ratio is above both
-thresholds.
+</div>
+<!--slot-->
+Each effect alone is much dearer.
+{{% /lectures/table %}}
+
+With feeling better alone, we are back at the trial's first year. Avoided attacks add
+0.144 QALYs
+and take US\$ 98 off
+the bill, much of it long after the paying has stopped.
+
+How well do we know the effect on attacks? Not well. The hazard ratio is
+0.72, with plausible values from
+0.45 to 1.14 (a 95%
+confidence interval). That includes 1, no effect on attacks, and then a QALY costs
+US\$ 5,040, above both yardsticks.
+
+"Three years," says the doctor. "Why not for life?"
+
+A longer programme buys more QALYs, each dearer than the last:
+US\$ 2,036 a QALY for one year, 2,692 for
+life, as older patients have less life ahead. And nobody has watched decades of
+exercise.
 
 {{% lectures/code %}}
 
@@ -743,20 +883,6 @@ round(hazards, 2)
     attack_or_death      0.72      0.45      1.14
     death                0.74      0.38      1.44
 
-{{% /lectures/code %}}
-
-## How long should the programme last?
-
-"Three years," says the doctor. "Why not for life?"
-
-A longer programme buys more QALYs, at a higher price for each:
-US\$ 2,036 for one year,
-2,128 for three, 2,213 for five and
-2,692 for life. The later years are worth less, because the
-patients are older and an avoided attack has less life ahead to pay back in. "For life" also assumes decades of exercise that nobody has watched.
-
-{{% lectures/code %}}
-
 ``` r
 lengths <- c(1, 3, 5, 45)
 by_length <- sapply(lengths, function(y) compare(years = y))
@@ -775,53 +901,96 @@ round(data.frame(years = lengths, cost = by_length["cost", ],
 
 ## Does it work?
 
-A model can run without error and be nonsense. First, is
-everybody somewhere, in every year?
+A model can run without error and still be nonsense. Ours passes three easy
+tests: everybody is somewhere every year, a programme with no effect costs money
+for nothing, and without heart disease people live as long as other Indonesians.
 
-Next, an extreme whose answer we know. A programme with no effect should cost money
-and buy nothing.
+The hardest test is against people: how many in the trial had an attack or died
+by year three, allowing for those not watched that long
+([After the Trial Ends](/lectures/health-econ/survival/)).
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Usual care, by year 3 | Trial | 95% interval | Model |
+|:----------------------|------:|-------------:|------:|
+| Attack or death       | 28.1% | 20.5 to 35.0 | 28.8% |
+| Death                 | 13.5% |  7.8 to 18.9 |  6.7% |
+
+</div>
+<!--slot-->
+The model against the simulated trial.
+{{% /lectures/table %}}
+
+First events agree, but the attack rate came from this same trial. Deaths are a
+real test, and **the model fails it**: in usual care it has
+6.7% dead, below the whole interval around the trial's
+13.5%.
+
+Does it matter? We assumed that heart patients die 1.3 times as
+fast as others their age, which may be too low. Triple it, and the model's deaths
+come close to the trial's. A QALY then costs
+US\$ 3,049, because someone who dies of
+something else cannot be spared an attack. Double the assumption for after an
+attack as well, and it is 2,467. Both lie above
+the range of Woods and under one GDP a head.
+
+This is crude. A serious analyst would **recalibrate** the inputs until the model
+matches what was seen. We leave it as built, because the course uses it, and
+report the failure.
+
+{{% lectures/deeper %}}
+The easy tests, and why too few die
+<!--slot-->
+
+The trial's figures for year three are Kaplan-Meier estimates, which allow for
+patients not watched that long. Of the easy tests, the first asks whether
+everybody is somewhere: the shares of every year must add up to one.
+
+A programme with no effect on attacks and none on how people feel should only
+cost money.
 
 With no attacks and no extra death rate, our patients are ordinary Indonesians of
-55. The model should give them the life expectancy of the life table.
+55, with 22.8
+years to live. Heart patients get 15.7, which is
+7.1 years
+fewer, as we assumed they would.
 
-The first two agree. Heart patients get
-7.1 years fewer,
-as we assumed they would.
-
-The hardest test is people, at three years. Not everybody was watched that long, so
-we use the Kaplan-Meier method, explained in
-[After the Trial Ends](/lectures/health-econ/survival/).
-
-First events agree, but the attack rate came from this trial. Deaths are a real
-test, and **the model fails it**. In usual care it has
-6.7% dead at three years, the trial
-13.5% (95% confidence interval
-7.8 to 18.9).
-The model is below the whole interval.
-
-Why? Everybody starts at 55, but that explains little: averaged over the trial's
-ages, the life table's death rate is only
+Why do too few die? Everybody starts at 55, but that explains little: averaged
+over the trial's ages, the life table's death rate is only
 9%
 higher. The life table may not suit these patients, and the assumed factor of
-1.3 may be too low. After a survived attack the gap is wider:
+1.3 may be too low. After a survived attack the gap is wider: in
+the trial 15 of 54 such patients died,
+0.20 deaths a year of follow-up,
+against 0.03 in the model.
 
 Those are few deaths, but the published model behind our tariff also uses higher
-chances of death in its heart attack state:
+chances of death in its heart attack state.
 
-Does it matter? As a quick test we triple the factor for stable patients, which
-brings the deaths close to the trial's, and double the one after an attack.
+With the programme, the model has 22.6% with an attack or death
+against the trial's 21.9%, and 6.0% dead
+against 10.2%. That last one lies inside the trial's interval,
+5.1 to
+15.0%.
 
-With deaths near the trial's, the ratio rises from
-US\$ 2,128 to 3,049: people who die of something else cannot be spared an attack. The factor after an
-attack pulls the other way, and with both changes it is
-2,467. Both results with more stable deaths lie above the range of
-Woods and under one GDP a head.
+Three years also say little about later decades, and a recalibration must be
+reported: what was changed, and why. The quick test in full:
 
-This is crude, and three years say little about later decades. A serious analyst
-would **recalibrate**: adjust the uncertain inputs until the model reproduces what
-was observed, and say how. We leave the model as built, because the course uses it,
-and report the failure.
+{{% lectures/table %}}
+<div class="table-scroll">
 
+| Death factors           | Dead at year three | US\$ per QALY |
+|:------------------------|-------------------:|--------------:|
+| As built                |               6.7% |         2,128 |
+| After an attack doubled |               7.4% |         1,928 |
+| Stable tripled          |              13.0% |         3,049 |
+| Both                    |              13.6% |         2,467 |
+
+</div>
+<!--slot-->
+Usual care, with higher death factors.
+{{% /lectures/table %}}
 {{% lectures/code %}}
 
 ``` r
@@ -852,31 +1021,6 @@ c(model = run_model(general)$life_years,
           22.83483       22.83483       15.70822 
 
 ``` r
-three_years <- function(months, happened) {
-  fit <- survfit(Surv(months, happened) ~ arm, data = trial)
-  s <- summary(fit, times = 36, extend = TRUE)
-  data.frame(arm = c("programme", "usual"), trial = 1 - s$surv,
-             low = 1 - s$upper, high = 1 - s$lower)
-}
-first <- three_years(trial$event_month, trial$event)
-first$model <- 1 - c(with_it$trace[[4, "stable"]],
-                     without$trace[[4, "stable"]])
-deaths <- three_years(trial$death_month, trial$died)
-deaths$model <- c(with_it$trace[[4, "dead"]],
-                  without$trace[[4, "dead"]])
-checks <- rbind(first, deaths)
-checks[-1] <- round(checks[-1], 3)
-cbind(event = rep(c("attack or death", "death"), each = 2),
-      checks)
-```
-
-                event       arm trial   low  high model
-    1 attack or death programme 0.219 0.148 0.283 0.226
-    2 attack or death     usual 0.281 0.205 0.350 0.288
-    3           death programme 0.102 0.051 0.150 0.060
-    4           death     usual 0.135 0.078 0.189 0.067
-
-``` r
 after <- subset(trial, event == 1 &
                 (died == 0 | death_month > event_month))
 years_after <- sum(after$death_month - after$event_month) / 12
@@ -904,6 +1048,35 @@ round(rbind(theirs, ours), 3)
     theirs   0.05  0.131  0.326
     ours     0.03  0.070  0.169
 
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+three_years <- function(months, happened) {
+  fit <- survfit(Surv(months, happened) ~ arm, data = trial)
+  s <- summary(fit, times = 36, extend = TRUE)
+  data.frame(arm = c("programme", "usual"), trial = 1 - s$surv,
+             low = 1 - s$upper, high = 1 - s$lower)
+}
+first <- three_years(trial$event_month, trial$event)
+first$model <- 1 - c(with_it$trace[[4, "stable"]],
+                     without$trace[[4, "stable"]])
+deaths <- three_years(trial$death_month, trial$died)
+deaths$model <- c(with_it$trace[[4, "dead"]],
+                  without$trace[[4, "dead"]])
+checks <- rbind(first, deaths)
+checks[-1] <- round(checks[-1], 3)
+cbind(event = rep(c("attack or death", "death"), each = 2),
+      checks)
+```
+
+                event       arm trial   low  high model
+    1 attack or death programme 0.219 0.148 0.283 0.226
+    2 attack or death     usual 0.281 0.205 0.350 0.288
+    3           death programme 0.102 0.051 0.150 0.060
+    4           death     usual 0.135 0.078 0.189 0.067
+
 ``` r
 stable <- 3 * base$smr_stable
 attacked <- 2 * base$smr_after
@@ -926,39 +1099,39 @@ round(tried, 3)
     stable_tripled   0.130 3048.997
     both             0.136 2467.266
 
+{{% lectures/then %}}
+The easy tests, and why too few die
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## What the model leaves out
 
-- **Three states.** No stroke or heart failure.
-- **One attack.** Second attacks, their bills and their harm are not counted.
-- **A borrowed hazard ratio.** The trial's 0.72 is for
-  an attack *or death*. We apply it to attacks alone. Its ratio for death by itself,
+- **Three states.** No stroke, no heart failure.
+- **One attack.** A second one, its bill and its harm are not counted.
+- **A borrowed hazard ratio.** The 0.72 was measured on attack *or
+  death*, and is used on attacks alone. The trial's ratio for death itself,
   0.74 (0.38 to
-  1.44), we do not use.
-- **The effect stops with the programme.** It might linger, or fade while people are
-  still meant to attend.
-- **Deaths from other causes do not change.** The programme saves lives only by
-  preventing attacks.
-- **Perhaps counted twice.** The trial's extra QALYs and costs may already hold some
-  of what avoided attacks gave and saved, and the model adds that again.
-- **One kind of patient.** Starting at 55, men and women together.
+  1.44), goes unused.
+- **The effect stops with the programme.** It might linger, or fade sooner.
+- **Other deaths do not change.** Lives are saved only by preventing attacks.
+- **Perhaps counted twice.** The trial's extra QALYs and costs may already hold
+  part of what avoided attacks give and save.
+- **One kind of patient.** Everybody starts at 55, men and women together.
 
 ## What goes back to the director
 
-We can say this. In a model built on a **simulated** trial, assumptions and a
+In a model built on a **simulated** trial, assumptions and a
 published tariff, three years of the programme cost US\$ 602
-more per patient over a lifetime and gain 0.283 QALYs,
-US\$ 2,128 of 2022 for each. That is under one GDP a head and near the top of the range of Woods. It depends on
-attacks being prevented and on decades of counting. And the model has too few
-deaths: a quick repair lifts the ratio above that range.
+more per patient over a lifetime and gain 0.283
+QALYs: US\$ 2,128 of 2022 for each, under one GDP a head and
+near the top of the range of Woods. That depends on attacks being prevented and
+on decades of counting. The model has too few deaths, and a quick repair lifts
+the price above that range. We cannot say that exercise works, since the data are
+invented, nor how sure we are, since every input was taken as exact.
 
-We cannot say that exercise works, since the data are invented. Nor how sure we are:
-every input was taken as exact.
-
-The director turns back to the table of inputs and puts a finger on the first line. "A heart attack rate of
-0.1 a year. The same at 55 and at 80? Your trial
-stops at three years. Where do the later numbers come from?"
+The director puts a finger on the first input. "A heart attack rate of 0.1 a year. The
+same at 55 and at 80? Your trial stops at three years. Where do the later numbers
+come from?"
 
 From a curve, drawn past the end of the data. That is the subject of
 [After the Trial Ends](/lectures/health-econ/survival/).
