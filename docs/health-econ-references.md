@@ -134,8 +134,7 @@ The chapters cite more papers than this list, each with its DOI in a footnote.
 - Partha Deb and Edward C. Norton (2018). Modeling Health Care Expenditures and Use.
   *Annual Review of Public Health*, 39(1), 489.
   <https://doi.org/10.1146/annurev-publhealth-040617-013517>
-  *Guidance* with worked examples on MEPS: two-part models, generalised linear models,
-  counts.
+  *Guidance*, abstract only: two-part models, generalised linear models, counts.
 - Willard G. Manning and John Mullahy (2001). Estimating Log Models: To Transform or Not
   to Transform?. *Journal of Health Economics*, 20(4), 461.
   <https://doi.org/10.1016/s0167-6296(01)00086-8>
