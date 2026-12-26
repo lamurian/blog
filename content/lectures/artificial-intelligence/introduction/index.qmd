@@ -12,6 +12,16 @@ params:
   kind: lecture
 ---
 
+```{r}
+#| include: false
+# The doctor's three signs of one patient, written as a sum.
+signs <- function(i) {
+  paste(as.integer(c(heart$sex[i] == 1, heart$age[i] >= 55,
+                     heart$exang[i] == 1)), collapse = " + ")
+}
+thousands <- function(x) format(x, big.mark = ",")
+```
+
 "When I see a new patient," the doctor says, "I think of all the earlier ones.
 Then I know whether to worry. Could a machine do that?"
 
@@ -26,12 +36,12 @@ thing instead, this morning, and see where it falls short.
 ## Ask the doctor for a rule
 
 The quickest way to teach a machine is to tell it what to do. So we ask the
-doctor what makes them worry, and get three things: the patient is a man, is 55
-or older, and gets chest pain on exercise. Two of the three, and the doctor
-worries.
+doctor what makes them worry, and get a checklist with three boxes. Is the
+patient a man? Aged 55 or older? Do they get chest pain when they exercise? Two
+ticks or more, and the doctor worries.
 
-That is already a program. We open the folder and give each patient a point for
-each sign.
+That is already a program: a rule so exact that a computer can follow it. We
+give each patient in the folder a point for every tick.
 
 ```{r}
 #| chunk: rule
@@ -45,33 +55,78 @@ worry <- points >= 2
 mean(worry == ill)
 ```
 
-(One patient appears twice in the file, so `unique()` keeps one copy and leaves
-`r nrow(heart)`. The column `target` holds the diagnosis back to front, a fault
-the statistics course [tracked down](/lectures/biostatistics/independence/).)
+One patient appears twice in the file, so we count `r nrow(heart)`. The file
+also stores the diagnosis back to front, a fault that the statistics course
+[tracked down](/lectures/biostatistics/independence/).
 
-The rule agrees with the diagnosis for `r round(100 * mean(worry == ill))`% of the
-patients. Is that good? Compare it with the laziest rule there is, which calls
-everybody healthy.
+::: {.walkthrough title="What does the doctor's rule say about three patients?"}
+```{r}
+#| chunk: three
+three <- c(1, 166, 167)
+data.frame(heart[three, c("age", "sex", "exang")],
+           points = points[three], ill = ill[three])
+```
+
+1. A man of `r heart$age[1]`, no pain on exercise. The rule worries. He has no
+   heart disease.
+
+   `r signs(1)` = `r points[1]` points
+
+2. A man of `r heart$age[166]` with pain on exercise. The rule worries. He has
+   heart disease.
+
+   `r signs(166)` = `r points[166]` points
+
+3. A woman of `r heart$age[167]`, no pain on exercise. The rule does not worry.
+   She has heart disease.
+
+   `r signs(167)` = `r points[167]` point
+
+::: {.result}
+One hit, one false alarm and one miss. We picked these three to show the ways it
+can go.
+:::
+:::
+
+Over the whole folder it does better than that. It agrees with the diagnosis for
+`r sum(worry == ill)` of the `r nrow(heart)` patients, or
+`r round(100 * mean(worry == ill))`%. Is that good? Compare it with the laziest
+rule there is, which calls everybody healthy.
 
 ```{r}
 #| chunk: lazy
 mean(!ill)
 ```
 
-That one is right for `r round(100 * mean(!ill))`%. So the doctor's rule knows
-something. A computer that follows it makes decisions that would otherwise take a
-person with experience, and it does so in no time. Many people would already call
-this **artificial intelligence**, and for decades it was what the name mostly
-meant: rules written down by experts.
+The lazy rule never looks at anybody, yet it is right for
+`r round(100 * mean(!ill))`%, because that many patients have no heart disease. So
+the doctor's rule knows something.
 
+::: {.takeaway}
+A score means little until you know what the laziest guess would score.
+:::
+
+The doctor's rule is still wrong for `r sum(worry != ill)` patients: it misses
+`r sum(ill & !worry)` who have disease and worries about `r sum(!ill & worry)`
+who do not. This is a teaching toy, and nobody should be judged ill or well by
+it.
+
+A computer that follows it also makes, in no time, decisions that would otherwise
+take a person with experience. Many people would already call this
+**artificial intelligence**, and
+for decades that is mostly what the name meant: rules written down by experts.
 But why 55? The doctor shrugs. "It felt right."
 
 ## Ask the folder for the rule
 
-The folder holds `r nrow(heart)` patients whose diagnosis we know. Instead of
-asking a person where to draw the line, we can ask them. We keep the form of the
-rule and leave two numbers open: the age, and how many points it takes. Then we
-try every combination and keep the best.
+Instead of asking a person where to draw the line, we can ask the patients whose
+diagnosis we know.
+
+Think of tuning an old radio. You do not work out where the station is. You turn
+the dial from one end to the other and stop where it comes in clearest. Our rule
+keeps its shape and gets two dials: the age limit, and the number of points that
+makes us worry. We try every setting of both, and keep the one that is right for
+the most patients.
 
 ```{r}
 #| chunk: search
@@ -86,39 +141,65 @@ best <- tries[which.max(tries$right), ]
 best
 ```
 
+With ages from `r min(tries$age)` to `r max(tries$age)`, and one, two or three
+points, that makes `r nrow(tries)` rules. @fig-search shows them all. The higher
+a mark, the more patients that rule gets right.
+
 ```{r}
 #| label: fig-search
-#| fig-cap: "Share of patients judged correctly by each of the 138 rules. The cross is the doctor's rule, the ringed point the best one."
-#| fig-alt: "Three rows of points over the age limit from 30 to 75, one for each number of points needed. Two points needed is highest, rising to about 0.76 near an age limit of 57. The doctor's cross at 55 lies on the same line, almost as high as the ringed best point."
+#| fig-cap: !expr 'sprintf("All %d rules. Asking for two points does best, and the best rule (ring) sits just beside the doctor\u2019s (cross).", nrow(tries))'
+#| fig-alt: "Three rows of marks over age limits from 30 to 75, one row for each number of points needed. The row for two points rises highest, to about 76 percent near an age limit of 57. The doctor's cross at 55 is on the same row, almost as high as the ringed best rule."
 library(ggplot2)
-ggplot(tries, aes(age, right, colour = factor(needed),
+ggplot(tries, aes(age, 100 * right, colour = factor(needed),
                   shape = factor(needed))) +
   geom_point(size = 1.8) +
-  annotate("point", x = 55, y = right(55, 2), shape = 4, size = 5,
-           stroke = 1.3) +
-  annotate("point", x = best$age, y = best$right, shape = 1,
-           size = 6, stroke = 1.1) +
+  annotate("point", x = 55, y = 100 * right(55, 2), shape = 4,
+           size = 4, stroke = 1.3) +
+  annotate("point", x = best$age, y = 100 * best$right,
+           shape = 1, size = 6, stroke = 1.1) +
+  annotate("text", x = 54, y = 79, label = "doctor: 55",
+           hjust = 1) +
+  annotate("text", x = best$age + 1, y = 79, hjust = 0,
+           label = paste("best:", best$age)) +
   scale_colour_manual(
     values = c("#484d54", "#0f7981", "#8a4b00")) +
-  labs(x = "Age limit", y = "Share judged correctly",
+  labs(x = "Age limit (years)", y = "Judged correctly (%)",
        colour = "Points needed", shape = "Points needed")
 ```
 
-The machine settles on two points and an age of `r best$age`
-(@fig-search). It gets `r round(100 * best$right, 1)`% right, where the doctor got
-`r round(100 * right(55, 2), 1)`%. After `r nrow(tries)` attempts it has improved
-on a lifetime of experience by
-one patient.
+```{r}
+#| include: false
+# Age limits, at two points, within 1 percentage point of the best.
+level <- tries$age[tries$needed == 2 & best$right - tries$right < 0.01]
+```
+
+The winner asks for `r best$needed` points and puts the age limit at
+`r best$age`. It is right for `r round(100 * best$right, 1)`% of the patients,
+where the doctor's rule was right for `r round(100 * right(55, 2), 1)`%. With two
+points, every limit from `r min(level)` to `r max(level)` comes within one
+patient in a hundred of the best.
+
+::: {.keynumber value="`r round((best$right - right(55, 2)) * nrow(heart))`"}
+more patient judged correctly, out of `r nrow(heart)`. That is all that
+`r nrow(tries)` tries gained over the doctor's lifetime of experience.
+:::
 
 Do not be disappointed. Something important happened. Nobody told the machine
-"`r best$age`". We gave it a form, a pile of examples and a way to tell good from
-bad, and the number came out of the examples. That is **machine learning**. The
-doctor's experience is still in there too, because we took the three signs from the
-doctor and never asked whether others would do better.
+"`r best$age`". We gave it a form for the rule, a pile of examples and a way to
+tell good from bad, and the number came out of the examples.
+
+::: {.takeaway}
+In machine learning, people choose the shape of the rule, and examples settle its
+numbers.
+:::
+
+The doctor's experience is still in there too, because we took the three signs
+from the doctor and never asked whether others would do better.
 
 One warning, to be kept for [later](/lectures/artificial-intelligence/workflow/).
-We chose the best rule and praised it on the very same patients. That is like
-setting an exam and handing out the answers first.
+We chose the best rule and praised it on the very same patients, like setting an
+exam and handing out the answers first. On new patients it is likely to score
+lower.
 
 ## Names for what just happened
 
@@ -133,70 +214,88 @@ The vocabulary is easier now that we have done it once.
 | model | the finished rule, ready for the next patient |
 | training | running the algorithm on patients whose label is known |
 
-The algorithm and the model are easily confused. The algorithm needed the
-folder and a few moments. The model is one sentence, and it fits on a card.
+The algorithm is the recipe and the model is the dish. Our algorithm needed the
+whole folder. Our model is one sentence, and it fits on a card.
 
-**Deep learning** is machine learning with one particular family of models, the
-neural networks with many layers. So deep learning is a part of machine learning,
-which is a part of artificial intelligence. When somebody sells you "AI", ask which
-of the three it is. A rule on a card may be all you need.
+Three larger words sit inside one another like nesting dolls. **Artificial
+intelligence** includes rules written by hand. Inside it is **machine learning**,
+where examples settle the numbers. Inside that is **deep learning**, which uses
+**neural networks** with many layers: stacks of small calculations, each passing
+its result on. When somebody sells you "AI", ask which of the three it is. A rule
+on a card may be all you need.
 
-Machines can also learn in different settings, by what the examples tell them:
+Our patients came with the answer attached, so this was **supervised learning**.
 
-- **Supervised learning** has labels. Our patients came with a diagnosis.
-- **Unsupervised learning** has none. The machine looks for groups or patterns, and
-  a person must decide whether they mean anything. If only some examples carry a label, it
-  is called **semi-supervised**.
-- **Reinforcement learning** has rewards. The machine acts, sees how it went, and
-  adjusts. It suits games better than clinics, where a bad move happens to somebody.
+::: {.deeper title="Other ways a machine can learn"}
+Machines learn in different settings, by what the examples tell them.
 
-If the label is a category, such as ill or not, the task is **classification**. If
-it is a number, such as a heart rate, it is **regression**.
+- **Supervised learning** has labels, as ours does.
+- **Unsupervised learning** has none. The machine looks for groups or patterns,
+  and a person must decide whether they mean anything.
+- **Semi-supervised learning** sits in between: only some examples carry a label.
+- **Reinforcement learning** has rewards. The machine acts, sees how it went and
+  adjusts. It suits games better than clinics, where a bad move happens to
+  somebody.
+
+What is being predicted also has a name. If the label is a category, such as ill
+or not, the task is **classification**. If it is a number, such as a heart rate,
+it is **regression**.
+:::
 
 ## The doctor is not the first to ask
 
+The question is old, and medicine took it up early. In 1972 a team in Leeds let
+a computer diagnose 304 patients with sudden pain in the belly, as they came in,
+and compared it with the most senior doctor to see each one.[^leeds] At the end of that decade
+MYCIN, a program built from rules written by experts, chose antibiotics for ten
+cases of meningitis, an infection around the brain. Eight specialists rated its
+choices without knowing whose they were, next to those of five specialists from
+a university faculty.[^mycin]
+
+| Test | The computer | Doctors |
+|:--|--:|--:|
+| Belly pain, 1972: right diagnosis | 91.8% | 79.6% |
+| Meningitis, 1979: acceptable treatment | 65% | 42.5% to 62.5% |
+
+: In two tests from the 1970s the computer scored higher than the doctors.
+
+Machines matched doctors on paper half a century ago. Yet neither program became
+an everyday tool in hospitals around the world. A good score was not enough then,
+and it is not enough now. The last chapter of this course is about the rest. What
+changed since is mostly the amount of data and computing power.
+
+::: {.deeper title="Seventy years in a few dates"}
 In 1950 Alan Turing opened a paper with the question "Can machines think?", and
 quickly replaced it by one that could be tested. The name *artificial
-intelligence* arrived a few years later, in the proposal for a summer workshop held
-at Dartmouth College in 1956. In 1958 Frank Rosenblatt described the
+intelligence* arrived a few years later, in the proposal for a summer workshop
+held at Dartmouth College in 1956. In 1958 Frank Rosenblatt described the
 perceptron, a machine that learnt from examples and is the ancestor of today's
 neural networks.
 
-Medicine joined early. In 1972 a team in Leeds let a computer diagnose
-304 patients with sudden pain in the abdomen, as they came in. It was right in
-91.8% of cases, and the most senior doctor to see each case in
-79.6%.[^leeds] At the end of the 1970s MYCIN, a program built from rules written by experts,
-chose antibiotics for ten cases of meningitis. Eight specialists, who did not know
-whose choice they were judging, found it acceptable 65% of the time. The five
-faculty specialists in the comparison scored between 42.5% and 62.5%.[^mycin]
+In 2012 a neural network won a large contest in recognising photographs by a wide
+margin, and money and attention followed. In 2017 came the transformer, the
+design behind today's language models.
 
-Read those numbers again, and the year. Machines matched doctors on paper half a century ago.
-Yet neither became an everyday tool in hospitals around the world. A good score was
-not enough then, and it is not enough now. The last chapter of this course is about
-the rest.
-
-What changed since is mostly the amount of data and computing. In 2012 a neural
-network won a large contest in recognising photographs by a wide margin, and money
-and attention followed. In 2017 came the transformer, the design behind today's
-language models. Between the first promises and 2012 lay long stretches in which
-results fell short and funding dried up. People in the field call them winters.
+Between the first promises and 2012 lay long stretches in which results fell
+short and funding dried up. People in the field call them winters.
+:::
 
 ## What a patient leaves behind
 
-Our folder is a **table**: one row per patient, one column per fact. That is the
-tidiest form health data can take, and the rarest. The same patients left much more
-behind.
+Our folder is a **table**: one row for each patient, one column for each fact. A
+table is to a patient what the final score is to a football match: true, useful,
+and most of the afternoon is missing.
 
 | Kind | In a heart clinic | What a machine receives |
 |:--|:--|:--|
 | Table | age, cholesterol, diagnosis | a few numbers and codes |
-| Signal | an ECG | a long row of numbers, in order of time |
-| Image | an echo, an X-ray | a grid of numbers, one per point |
+| Signal | an ECG, the tracing of the heart's electricity | a long row of numbers, in order of time |
+| Image | an ultrasound or X-ray of the heart | a grid of numbers, one per point |
 | Text | the referral letter | a row of words |
-| Sequence | a gene panel | a long row of letters |
+| Sequence | a reading of some genes | a long row of letters |
 
-Sizes differ wildly. An ordinary ECG has twelve leads. Suppose it lasts ten
-seconds and is measured 500 times a second:
+Sizes differ wildly. An ordinary ECG listens to the heart from twelve angles,
+called leads, and draws a wavy line for each.
 
 ```{r}
 #| chunk: size
@@ -204,30 +303,38 @@ ecg <- 12 * 10 * 500
 c(ecg = ecg, our_row = ncol(heart))
 ```
 
-That is `r format(ecg, big.mark = ",")` numbers, and our folder keeps of all this one
-column about the rest ECG, `restecg`, with three possible codes. Somebody looked at
-the curve and wrote down a 0, a 1 or a 2. Every table is made this way. A person
-or a device decided what was worth keeping, and the machine will never know what was
-left out.
+Suppose it lasts 10 seconds and is measured 500 times a second. That makes
+`r thousands(ecg)` numbers. Of the ECG taken at rest, our folder keeps one code:
+0, 1 or 2. Somebody looked at the curves and wrote it down. Every table is made
+this way. A person or a device decided what was worth keeping, and the machine
+will never know what was left out.
 
 ## How a number gets into the folder
 
-Take one cell, the highest heart rate. A patient was sent to the clinic,
-because someone was worried. They were fit enough to exercise. A device counted, someone
-read it and typed it in. At each step a patient or a digit can go missing.
+Follow a single cell, the highest heart rate of one patient, through a row of
+doors. Somebody was worried, so the patient was sent to the clinic. They were fit
+enough to exercise. A device counted, and somebody read the number and typed it
+in. At each door a patient or a digit can go missing.
 
 So before using data, ask how they came about. Records from daily care, called
-**electronic health records**, are plentiful, and were written to treat patients and
-send bills, not to teach machines. A **registry** collects the same facts about
-everyone with a certain condition. A **trial** measures carefully, in people who
-were selected and agreed. A **wearable** measures all day, in people who bought one.
-None of them is a sample of everybody. A machine that learns from our folder learns
-about people who were sent to a heart clinic in Cleveland in the 1980s.[^source]
+**electronic health records**, are plentiful, and were written to treat patients
+and send bills, not to teach machines. A **registry** collects the same facts
+about everyone with a certain condition. A **trial** measures carefully, in
+people who were selected and agreed. A **wearable**, such as a watch that counts
+your pulse, measures all day, in people who bought one.
+
+None of them is a sample of everybody. A machine that learns from our folder
+learns about people who were sent to a heart clinic in Cleveland in the
+1980s.[^source]
 
 ## The folder has holes
 
-Now look at `ca`, the number of large heart vessels, from 0 to 3, that showed up in
-an X-ray examination.
+Suppose a form has a box for weight, the patient was never weighed, and whoever
+fills it in writes 999. A person reads "not known". A computer reads a very heavy
+patient.
+
+Our folder has a column of this kind. It counts the large blood vessels of the
+heart, from 0 to 3, that showed up in an X-ray examination.
 
 ```{r}
 #| chunk: holes
@@ -235,15 +342,20 @@ table(heart$ca)
 mean(heart$ca)
 ```
 
-Five different answers is one too many: the count should stop at 3. The original
-file shows that a 4 marks a value that was never recorded. A machine would not
-complain. It would take those patients for the sickest of all, and
-learn from them.
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(names(table(heart$ca)), as.vector(table(heart$ca))),
+  col.names = c("Vessels written down", "Patients"),
+  align = "lr",
+  caption = "The count should stop at 3, yet some patients have a 4."
+)
+```
 
-So we **clean** before anything else, and in this order: remove copies, turn codes
-for "missing" into real gaps, then check that every column can only hold what it
-should.
+The original file of these patients shows that a 4 marks a value that was never
+recorded. A machine would not complain. It would add it up like any other number.
 
+::: {.walkthrough title="What do the false 4s do to the average?"}
 ```{r}
 #| chunk: clean
 clean <- heart
@@ -254,30 +366,74 @@ mean(clean$ca, na.rm = TRUE)
 range(clean$chol)
 ```
 
-The mean of `ca` moved from `r round(mean(heart$ca), 2)` to
-`r round(mean(clean$ca, na.rm = TRUE), 2)`. Then comes the harder question of what
-to do with a gap. You can leave the patient out, which wastes the rest of their
-row. You can fill in a likely value, called **imputation**, which pretends to know.
-Or you can keep "missing" as an answer of its own.
+1. As the file stands, add up the vessels of all patients and share them out.
 
-Which one is right depends on *why* it is missing. If a tube was dropped, the gap
-says nothing about the patient, and leaving a few out does little harm. If older
-patients are measured less often, age explains the gaps and can help to fill them.
-And if the test was skipped because the patient was too ill, the gap itself is a
-sign of illness. The numbers in the table look the same in all three cases. Only
-somebody who was there can tell you.
+   `r sum(heart$ca)` / `r nrow(heart)` = `r round(mean(heart$ca), 2)`
+
+2. Take the `r sum(heart$ca == 4)` patients marked 4 out of both the sum and the
+   count.
+
+   `r sum(heart$ca)` − `r sum(heart$ca[heart$ca == 4])` =
+   `r sum(clean$ca, na.rm = TRUE)`
+
+   `r nrow(heart)` − `r sum(heart$ca == 4)` = `r sum(!is.na(clean$ca))`
+
+3. Share out again.
+
+   `r sum(clean$ca, na.rm = TRUE)` / `r sum(!is.na(clean$ca))` =
+   `r round(mean(clean$ca, na.rm = TRUE), 2)`
+
+::: {.result}
+The average falls from `r round(mean(heart$ca), 2)` to
+`r round(mean(clean$ca, na.rm = TRUE), 2)` vessels, all because of
+`r sum(heart$ca == 4)` entries that were never measurements.
+:::
+:::
+
+The average is the smaller worry. A machine would take those patients for the
+sickest of all, and learn from them.
+
+So we **clean** the data before anything else, in this order: remove copies,
+turn codes for "missing" into real gaps, then check that every column holds only what it can.
+Another column, from a further heart test, uses a 0 in the same way, for
+`r sum(is.na(clean$thal))` patients.
+
+A gap still needs thought, because *why* a value is missing matters. A dropped
+tube of blood says nothing about the patient. A test skipped because the patient was too
+ill says a great deal, though the table looks the same.
+
+::: {.deeper title="What should we do with a gap?"}
+There are three ways out. You can leave the patient out, which wastes the rest of
+their row. You can fill in a likely value, called **imputation**, which pretends
+to know. Or you can keep "missing" as an answer of its own.
+
+Which one is right depends on why the value is missing.
+
+- After a dropped tube, leaving a few patients out does little harm.
+- If older patients are measured less often, age explains the gaps and can help
+  to fill them.
+- If patients were too ill for the test, the gap itself is a sign of illness.
+
+The numbers in the table look the same in all three cases. Only somebody who was
+there can tell you.
+
+The last check is the range of each column. Cholesterol runs from
+`r min(clean$chol)` to `r max(clean$chol)` mg/dL, high at the top but possible,
+so it stays.
+:::
 
 ## Could a machine do that?
 
 "Partly," we tell the doctor. A machine can take the form of a rule and settle its
 numbers from old patients, faster and more patiently than we can. We told it which
-signs to look at. We told it what counts as right. We repaired a label it would have
-believed, and we knew that a 4 was not a 4.
+signs to look at. We told it what counts as right. We repaired a label it would
+have believed, and we knew that a 4 was not a 4.
 
-Seven or thirteen columns, `r nrow(heart)` rows: the machine is ready to read them
-all at once. But we caught the last mistake by looking at one small table, and
-there are many columns we have not looked at. Before the machine looks, we should.
-That is [Draw It Honestly](/lectures/artificial-intelligence/visualization/).
+There are `r ncol(heart) - 1` facts and a diagnosis for each of
+`r nrow(heart)` patients, and the machine is ready to read them all at once. But
+we caught the last mistake by looking at one small table, and there are many
+columns we have not looked at. Before the machine looks, we should. That is
+[Draw It Honestly](/lectures/artificial-intelligence/visualization/).
 
 [^leeds]: de Dombal, F. T., Leaper, D. J., Staniland, J. R., McCann, A. P., &
     Horrocks, J. C. (1972). Computer-aided diagnosis of acute abdominal pain.
