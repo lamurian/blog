@@ -6,7 +6,7 @@ params:
   kind: lecture
 ---
 
-Two courses tell one story about the same 303 heart patients: ten chapters of
-biostatistics, then eight on artificial intelligence. You are new at a heart
-clinic, and a senior doctor keeps asking questions. Every chapter shows its R
-code and has slides.
+Three courses tell one story about the same 303 heart patients: ten chapters of
+biostatistics, eight on artificial intelligence, and a new course on data
+visualization, which has just begun. You are new at a heart clinic, and a senior
+doctor keeps asking questions. Every chapter shows its R code and has slides.

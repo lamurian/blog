@@ -5,7 +5,8 @@ For whoever writes a chapter of `content/lectures/dataviz/`. The outline is in
 
 **How far these were checked, in December 2026.** Each record comes from CrossRef or
 OpenAlex, and OpenAlex marks none as retracted. The notes rest on the **abstracts,
-not the full papers**. Three have no abstract there (Newman & Scholl, Ho et al.,
+not the full papers**, unless they say *Read*: then the parts that a chapter cites were
+read in the paper. Three have no abstract there (Newman & Scholl, Ho et al.,
 Pocock et al.), so their notes rest on the title and general knowledge. Read a paper
 before a chapter cites a finding from it.
 
@@ -51,17 +52,22 @@ by experts, not evidence that the advice works.
   Data Communication. *IEEE Transactions on Visualization and Computer Graphics*,
   26(10), 3051–3062. <https://doi.org/10.1109/tvcg.2019.2917689>
   *Experiments.* People told a backstory expect others to see the same pattern in the
-  chart, even when asked to ignore what they know. Why authors misjudge their own
-  figures.
+  chart, even when asked to ignore what they know. *Read.* Four experiments. **Limit:**
+  students who had not made the graphs; the authors only predict a stronger effect in
+  those who had, and call their remedies, such as asking others, untested.
 - Rougier, N. P., Droettboom, M., & Bourne, P. E. (2014). Ten Simple Rules for Better
   Figures. *PLoS Computational Biology*, 10(9), e1003833.
   <https://doi.org/10.1371/journal.pcbi.1003833>
   *Guidance, no new data.* Ten rules, starting from the audience and the message.
+  *Read* (rules 1, 2, 4 and 9).
 - Gelman, A., Pasarica, C., & Dodhia, R. (2002). Let's Practice What We Preach: Turning
   Tables into Graphs. *The American Statistician*, 56(2), 121–130.
   <https://doi.org/10.1198/000313002317572790>
   *Worked redesigns.* Tables from one journal issue redrawn as graphs, often in less
-  space. For graph or table.
+  space. For graph or table. *Read.* They redraw seven of the 60 tables of numbers in one
+  issue. Tables suit exact values and graphs suit comparisons; a graph costs more effort,
+  also for the reader. **Limit:** their opinion as experts, and some studies they review
+  found tables better.
 
 ## 2. `perception`
 

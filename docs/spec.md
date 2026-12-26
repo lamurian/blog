@@ -195,9 +195,9 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
 
 ### Lectures and CV
 
-- Lectures: grouped by course. Ten chapters of biostatistics and eight of
-  artificial intelligence follow one dataset (decisions 28 to 30 in
-  `docs/plan.md`), in order of their `weight`. A chapter is written in `index.qmd` and `slides.yaml`; Quarto
+- Lectures: grouped by course. Ten chapters of biostatistics, eight of
+  artificial intelligence and, so far, one of data visualization follow one dataset
+  (decisions 28 to 31 in `docs/plan.md`), in order of their `weight`. A chapter is written in `index.qmd` and `slides.yaml`; Quarto
   and R render its text and figures, and Hugo builds its reveal.js deck. See
   `docs/lectures.md`.
 - CV: sections from caddie's `history/` in this order: employment,

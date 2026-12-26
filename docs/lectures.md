@@ -53,7 +53,11 @@ the text, on the slide and in the caption.
 
 ### Data Visualization
 
-**Planned: no chapter is written yet.** The study is written up, and the journal sends
+**Written so far: `purpose`.** The others are planned. When you add one, link to it from
+the end of the chapter before, and update the counts in `content/lectures/_index.md`,
+`content/lectures/dataviz/_index.md` and `docs/spec.md`.
+
+The study is written up, and the journal sends
 the figures back. Each chapter repairs one figure. The course is about reporting data
 so that a reader gets it at once (chapters 1, 2 and 7) and can check it (3 to 6 and 8).
 It is for health students and researchers. A reader may start here, as in the course

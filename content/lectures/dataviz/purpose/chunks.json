@@ -1,0 +1,57 @@
+{
+  "chunks": {
+    "by-sex": {
+      "code": "parts <- aggregate(disease ~ exang + sex, heart, function(x)\n  c(ill = sum(x), total = length(x)))\nsexes <- cbind(parts[c(\"exang\", \"sex\")],\n               share(parts$disease[, \"ill\"],\n                     parts$disease[, \"total\"]))\nsexes$sex <- c(\"Women\", \"Men\")[sexes$sex + 1]\nsexes$exang <- c(\"No pain\", \"Pain\")[sexes$exang + 1]\nprint(sexes, digits = 2, row.names = FALSE)",
+      "output": "   exang   sex ill total percent low high\n No pain Women  10    74      14   7   24\n    Pain Women  14    22      64  41   82\n No pain   Men  52   129      40  32   49\n    Pain   Men  62    77      81  70   88"
+    },
+    "count": {
+      "code": "total <- tapply(heart$disease, heart$exang, length)\nill <- tapply(heart$disease, heart$exang, sum)\nrbind(total, ill, percent = round(100 * ill / total))",
+      "output": "          0  1\ntotal   203 99\nill      62 76\npercent  31 77"
+    },
+    "fig-answer": {
+      "alt": "Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain, 76 of 99 patients, 77 percent, interval 67 to 84. Without pain, 62 of 203 patients, 31 percent, interval 24 to 37. The intervals are far apart.",
+      "caption": "Share of patients in whom heart disease was found, with 95% confidence intervals. 302 patients examined for a suspected heart problem at the Cleveland Clinic.",
+      "code": "ggplot(pain, aes(percent, group)) +\n  geom_pointrange(aes(xmin = low, xmax = high), size = 0.8,\n                  linewidth = 1, colour = \"#0f7981\") +\n  geom_text(aes(label = paste0(round(percent), \"%\")),\n            vjust = -1.1) +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(title = paste(\"Heart disease was more common in\",\n                     \"patients\\nwith chest pain in exercise\"),\n       x = \"Patients with heart disease (%)\", y = NULL)",
+      "figure": "figures/fig-answer-1.svg",
+      "output": ""
+    },
+    "fig-sent": {
+      "alt": "Two panels of overlapping dots, for patients without and with heart disease. Position shows age and highest heart rate, four colours show the kind of chest pain, and circles or triangles show chest pain in exercise. Heart rate falls with age, one colour is more frequent among patients with disease, and so are the triangles; nothing says which of these is the point.",
+      "caption": "The figure as we sent it. Age, highest heart rate, kind of chest pain (cp), chest pain in exercise (exang) and heart disease in 302 patients.",
+      "code": "library(ggplot2)\nggplot(heart, aes(age, thalach, colour = factor(cp),\n                  shape = factor(exang))) +\n  geom_point(size = 2) +\n  facet_wrap(~disease) +\n  labs(colour = \"cp\", shape = \"exang\")",
+      "figure": "figures/fig-sent-1.svg",
+      "output": ""
+    },
+    "fig-sexes": {
+      "alt": "Two panels, women and men. In each, a line rises from patients without pain to patients with pain: among women from 14 to 64 percent, among men from 40 to 81 percent. The interval for women with pain is wide, from about 41 to 82 percent, and rests on 22 patients.",
+      "caption": "Share of patients in whom heart disease was found, by chest pain in exercise, for women and men, with 95% confidence intervals.",
+      "code": "sexes$panel <- factor(sexes$sex, levels = c(\"Women\", \"Men\"))\nggplot(sexes, aes(exang, percent, group = panel)) +\n  geom_line(colour = \"grey60\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\") +\n  geom_text(aes(label = paste(ill, \"of\", total)),\n            hjust = -0.2) +\n  facet_wrap(~panel) +\n  scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Chest pain in exercise\",\n       y = \"Patients with heart disease (%)\")",
+      "figure": "figures/fig-sexes-1.svg",
+      "output": ""
+    },
+    "read": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nheart$disease <- heart$target == 0\nnrow(heart)\nsum(heart$disease)",
+      "output": "[1] 302\n[1] 138"
+    },
+    "share": {
+      "code": "share <- function(ill, total) {\n  ci <- mapply(function(x, n) prop.test(x, n)$conf.int,\n               ill, total)\n  data.frame(ill, total, percent = 100 * ill / total,\n             low = 100 * ci[1, ], high = 100 * ci[2, ])\n}\npain <- share(ill, total)\npain$group <- paste0(c(\"No pain\", \"Pain\"), \" in exercise\\n\",\n                     ill, \" of \", total, \" patients\")\nround(pain[c(\"percent\", \"low\", \"high\")])",
+      "output": "  percent low high\n0      31  24   37\n1      77  67   84"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/dataviz/purpose/figures/fig-answer-1.svg": "a0c84531d17c1cb2e0cc1fb092077c0e5b4d98c1b880252272963bec214664d5",
+    "content/lectures/dataviz/purpose/figures/fig-sent-1.svg": "0741b677704c7662c6ff2fb9fa856e1a28092381353d14ebdb3476f31f3da2e4",
+    "content/lectures/dataviz/purpose/figures/fig-sexes-1.svg": "26ed5003f0d874ddc9d5821ca9e08b59c048e624558542d0a9f04ef4277df072",
+    "content/lectures/dataviz/purpose/index.md": "5e94aa2c4d23da1653569550e58b812610038b99c82f22fc0a0ff96a13d32255",
+    "content/lectures/dataviz/purpose/index.qmd": "540192e81a3a31ab6ddd12b13a923920e4417d3509abd6ce605e5376dcce2f1d",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
