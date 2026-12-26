@@ -131,6 +131,18 @@ We saw the contents, not the pages, so cite them as further reading only.
 - MacCallum et al. (2002). On the practice of dichotomization of quantitative variables.
   *Psychological Methods*, 7(1), 19–40. <https://doi.org/10.1037/1082-989X.7.1.19> What
   cutting a score in two throws away. Open copy.
+- Rohrer and Arslan (2021). Precise answers to vague questions: issues with interactions.
+  *Advances in Methods and Practices in Psychological Science*, 4(2).
+  <https://doi.org/10.1177/25152459211007368> *Read: abstract.* An interaction can depend
+  on the scale of the outcome.
+- Domingue et al. (2024). Ubiquitous bias and false discovery due to model
+  misspecification in analysis of statistical interactions. *Psychological Methods*,
+  29(6), 1164–1179. <https://doi.org/10.1037/met0000532> *Read: abstract.* The wrong model
+  for the outcome can invent an interaction.
+- Morin et al. (2011). The Insomnia Severity Index: psychometric indicators to detect
+  insomnia cases and evaluate treatment response. *Sleep*, 34(5), 601–608.
+  <https://doi.org/10.1093/sleep/34.5.601> *Read: abstract.* A cut-off of 10 in the
+  community.
 
 ## 5. `ordinal`
 

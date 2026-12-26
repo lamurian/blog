@@ -292,6 +292,10 @@ you notice when yours differ.
 The size of `phq4`'s odd behaviour matters more than its p-value: show what it does to the
 total score.
 
+**Stress by insomnia depends on the scale.** In points the slope of stress on the PHQ-9 is
+steeper with more insomnia; on a logarithm or a ratio it is flatter, and with curved terms
+the interaction mostly goes. No chapter may say that poor sleep "amplifies" stress.
+
 **Care.** Item 9 of the PHQ-9 asks about thoughts of being better off dead or of hurting
 oneself. Name it plainly, never use it for a joke or a surprise, and say once, where a
 chapter shows single answers, that in a real clinic an answer above 0 is followed up by a
