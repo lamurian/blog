@@ -17,37 +17,37 @@
       "output": "[1] 0.13406"
     },
     "fig-binom": {
-      "alt": "Bar chart over 0 to 10 patients. The tallest bar is at 3, about 0.26, with 2 and 4 next. Bars beyond 7 are barely visible.",
-      "caption": "Probability of each possible number of patients with chest pain on exercise among ten.",
-      "code": "p <- mean(heart$exang)\nten <- data.frame(patients = 0:10,\n                  probability = dbinom(0:10, 10, p))\nggplot(ten, aes(patients, probability)) +\n  geom_col() +\n  scale_x_continuous(breaks = 0:10) +\n  labs(x = \"Patients with pain, out of ten\", y = \"Probability\")",
+      "alt": "Bar chart over 0 to 10 patients. The tallest bar is at 3, about 26 percent, with 2 and 4 next. The bars from 6 to 10 are brown and small, together about 7 percent.",
+      "caption": "The chance of each possible number of patients with chest pain on exercise among ten. Six or more (brown) is uncommon but far from impossible.",
+      "code": "p <- mean(heart$exang)\nten <- data.frame(patients = 0:10,\n                  probability = dbinom(0:10, 10, p))\nten$group <- ifelse(ten$patients >= 6, \"six or more\", \"fewer\")\nggplot(ten, aes(patients, probability, fill = group)) +\n  geom_col() +\n  annotate(\"text\", x = 8, y = 0.09, colour = \"#8a4b00\",\n           label = sprintf(\"six or more:\\n%.0f in 100\",\n                           100 * sum(dbinom(6:10, 10, p)))) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = 0:10) +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Patients with pain, out of ten\", y = \"Chance\")",
       "figure": "figures/fig-binom-1.svg",
       "output": ""
     },
     "fig-clt": {
       "alt": "Three histograms stacked. Single patients are widely spread with a long right tail. Averages of five are narrower and still slightly skewed. Averages of thirty form a narrow symmetric bell near 246.",
       "caption": "Cholesterol of single patients, and averages of 5 and of 30 patients, each drawn 10,000 times from the folder.",
-      "code": "set.seed(1)\nsizes <- c(\"1 patient\", \"average of 5\", \"average of 30\")\nmany <- function(size) {\n  replicate(10000,\n    mean(sample(heart$chol, size, replace = TRUE)))\n}\nmeans <- data.frame(\n  size = factor(rep(sizes, each = 10000), levels = sizes),\n  mean = c(many(1), many(5), many(30)))\nggplot(means, aes(mean)) +\n  geom_histogram(binwidth = 6) +\n  facet_wrap(~size, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Draws\")",
+      "code": "set.seed(1)\nsizes <- c(\"1 patient\", \"average of 5\", \"average of 30\")\nmany <- function(size) {\n  replicate(10000,\n    mean(sample(heart$chol, size, replace = TRUE)))\n}\nmeans <- data.frame(\n  size = factor(rep(sizes, each = 10000), levels = sizes),\n  mean = c(many(1), many(5), many(30)))\nggplot(means, aes(mean)) +\n  geom_histogram(binwidth = 6) +\n  facet_wrap(~size, ncol = 1, scales = \"free_y\") +\n  scale_y_continuous(n.breaks = 3) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Times drawn\")",
       "figure": "figures/fig-clt-1.svg",
       "output": ""
     },
     "fig-curve": {
       "alt": "Histogram of cholesterol with two bell-shaped curves. The dashed curve peaks a little left of and above the solid one and follows the bars better. Far to the right, past 400, both curves are almost flat, and one small bar stands at 564.",
-      "caption": "Cholesterol of 303 patients with two fitted curves: normal (solid) and log-normal (dashed).",
-      "code": "mlog <- mean(log(heart$chol))\nslog <- sd(log(heart$chol))\nx <- 100:580\ncurves <- rbind(\n  data.frame(x, density = dnorm(x, m, s), curve = \"normal\"),\n  data.frame(x, density = dlnorm(x, mlog, slog),\n             curve = \"log-normal\"))\nggplot(heart, aes(chol)) +\n  geom_histogram(aes(y = after_stat(density)), binwidth = 15,\n                 fill = \"grey80\") +\n  geom_line(aes(x, density, linetype = curve, colour = curve),\n            data = curves, linewidth = 0.8) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Density\",\n       colour = NULL, linetype = NULL)",
+      "caption": "Cholesterol of 303 patients, with a normal curve (solid) and a log-normal curve (dashed) matched to them.",
+      "code": "mlog <- mean(log(heart$chol))\nslog <- sd(log(heart$chol))\nx <- 100:580\nbar <- nrow(heart) * 15 # turns a density into patients a bar\ncurves <- rbind(\n  data.frame(x, patients = bar * dnorm(x, m, s),\n             curve = \"normal\"),\n  data.frame(x, patients = bar * dlnorm(x, mlog, slog),\n             curve = \"log-normal\"))\nggplot(heart, aes(chol)) +\n  geom_histogram(binwidth = 15, fill = \"grey80\") +\n  geom_line(aes(x, patients, linetype = curve, colour = curve),\n            data = curves, linewidth = 0.8) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Patients\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-curve-1.svg",
       "output": ""
     },
     "fig-qq": {
-      "alt": "Two panels of points with a straight reference line. In the panel for cholesterol the points at the upper right bend above the line, one far above. In the panel for the logarithm the points follow the line much more closely, with small departures at both ends and the highest point still above.",
-      "caption": "Normal Q-Q plots of cholesterol and of its logarithm.",
-      "code": "both <- rbind(\n  data.frame(value = heart$chol, scale = \"cholesterol\"),\n  data.frame(value = log(heart$chol), scale = \"logarithm\"))\nggplot(both, aes(sample = value)) +\n  stat_qq() +\n  stat_qq_line() +\n  facet_wrap(~scale, scales = \"free_y\") +\n  labs(x = \"Normal curve\", y = \"Our patients\")",
+      "alt": "Two panels of dots with a diagonal line, one for the normal curve and one for the log-normal. Against the normal curve the dots at the upper right bend above the line, one far above. Against the log-normal the dots follow the line much more closely, with small departures at both ends and the highest dot still above.",
+      "caption": "Each dot is a patient. Where the dots leave the line, the curve is wrong.",
+      "code": "place <- ppoints(nrow(heart)) # where each patient stands, 0 to 1\nkinds <- c(\"normal\", \"log-normal\")\nboth <- rbind(\n  data.frame(curve = kinds[1], says = qnorm(place, m, s),\n             has = sort(heart$chol)),\n  data.frame(curve = kinds[2], says = qlnorm(place, mlog, slog),\n             has = sort(heart$chol)))\nboth$curve <- factor(both$curve, levels = kinds)\nggplot(both, aes(says, has)) +\n  geom_abline(linewidth = 0.5) +\n  geom_point() +\n  facet_wrap(~curve) +\n  scale_x_continuous(breaks = c(200, 400)) +\n  labs(x = \"What the curve says (mg/dL)\",\n       y = \"Our patients (mg/dL)\")",
       "figure": "figures/fig-qq-1.svg",
       "output": ""
     },
     "fig-running": {
-      "alt": "A line that swings widely over the first few dozen draws, then settles closer and closer to a dashed horizontal line near 0.33.",
-      "caption": "Share of drawn patients with chest pain on exercise, as more are drawn. The dashed line is the share in the folder. The horizontal axis is logarithmic.",
-      "code": "library(ggplot2)\nset.seed(3)\npicked <- sample(heart$exang, 3000, replace = TRUE)\nrunning <- data.frame(draws = 1:3000,\n                      share = cumsum(picked) / 1:3000)\nggplot(running, aes(draws, share)) +\n  geom_line() +\n  geom_hline(yintercept = mean(heart$exang),\n             linetype = \"dashed\") +\n  scale_x_log10() +\n  labs(x = \"Patients drawn\", y = \"Share with pain\")",
+      "alt": "A line that swings widely between 0 and 100 percent over the first few dozen draws, then settles closer and closer to a dashed horizontal line near 33 percent as thousands of patients are drawn.",
+      "caption": "The share with chest pain on exercise swings widely at first and then settles near the share in the folder (dashed line). Along the bottom, each mark is ten times the one before.",
+      "code": "library(ggplot2)\nset.seed(3)\npicked <- sample(heart$exang, 3000, replace = TRUE)\nrunning <- data.frame(draws = 1:3000,\n                      share = cumsum(picked) / 1:3000)\nggplot(running, aes(draws, share)) +\n  geom_line() +\n  geom_hline(yintercept = mean(heart$exang),\n             linetype = \"dashed\") +\n  scale_x_log10() +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Patients drawn\", y = \"Share with pain\")",
       "figure": "figures/fig-running-1.svg",
       "output": ""
     },
@@ -129,14 +129,14 @@
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/biostatistics/data/figures/fig-binom-1.svg": "117cba83851f5b29e00da1228517097388e0943149a3330cb43726f487176b8b",
-    "content/lectures/biostatistics/data/figures/fig-clt-1.svg": "c0d5ea73c75b97e7840c3a5de1816bfd86c1540ac81b524309f476a26ec78ca7",
-    "content/lectures/biostatistics/data/figures/fig-curve-1.svg": "819dcf81691e78e4c68c12b75c45bc71150b3093dab884134310b77d4618db35",
-    "content/lectures/biostatistics/data/figures/fig-qq-1.svg": "37a8c2e73a559cba871411833e65aafbbd43947867afa081c107ab9bc4abb01c",
-    "content/lectures/biostatistics/data/figures/fig-running-1.svg": "3ae2635db68ef9ffa936eba27c99d06d23237140172ac2dbc0e1f685882d3524",
+    "content/lectures/biostatistics/data/figures/fig-binom-1.svg": "54406a04910954c0b6c8e74350c4585ac3ec4f15a0a44f1e3e404b2023ab0e35",
+    "content/lectures/biostatistics/data/figures/fig-clt-1.svg": "2cac320ab727733f663e9a2c0775c488d59d5b99f72b8179924e81b6f84948b8",
+    "content/lectures/biostatistics/data/figures/fig-curve-1.svg": "1a0ee3014c3f22e9de91e2af8cedd95a3cadb1f1bf95558f4ddaa539c2573f1c",
+    "content/lectures/biostatistics/data/figures/fig-qq-1.svg": "e1d3627f261b21f9378e269ac5b17e9eac7edb161b17d0f876a61a93fbeb3951",
+    "content/lectures/biostatistics/data/figures/fig-running-1.svg": "f929bab056303f652c3db5b3c11e0a5f8cc3dd0a187637849c8b955436aed633",
     "content/lectures/biostatistics/data/figures/fig-wait-1.svg": "64e461896cff68bf547d227328bbe108e69642dbd3cb1dec83a474b76928a5dc",
-    "content/lectures/biostatistics/data/index.md": "88460ada20d1f639e6430c8eed84ad6b800a6f5113a480d9c848c2673527c2a6",
-    "content/lectures/biostatistics/data/index.qmd": "1a0d54bf340f0b03d2171c2ede0e291d330ca4560ac43deda48b19b30082e631",
+    "content/lectures/biostatistics/data/index.md": "28111fb8412ba959e62076fcafdfdf811cecb17abaaf7b8289d021537c080901",
+    "content/lectures/biostatistics/data/index.qmd": "81676d57c809d0bf385f4062f3c04268cb650aa791169077176db4f12d2eae33",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
