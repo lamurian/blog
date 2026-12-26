@@ -276,7 +276,7 @@ you notice when yours differ.
 | What | Value | Chapters |
 |---|---|---|
 | `mind` after the shared cleaning | 3,188 of 4,000 | all with `mind` |
-| Mean (SD): PHQ-9, GAD-7, ISI, stress | 3.4 (3.6), 2.1 (2.9), 2.9 (3.4), 18.4 (8.2) | same |
+| Mean (SD): PHQ-9, GAD-7, ISI, stress | 3.4 (3.6), 2.0 (2.9), 2.9 (3.4), 18.4 (8.2) | same |
 | Alpha: PHQ-9, GAD-7, ISI, stress | 0.86, 0.89, 0.86, 0.85 | `reliability` |
 | Correlation of PHQ-9 with GAD-7, ISI, stress | 0.76, 0.64, 0.65 | `regression`, `efa` |
 | Parallel analysis of the 23 items in `explore` | suggests 5; three can be named | `efa`, `cfa` |
@@ -496,6 +496,10 @@ mind$gad <- rowSums(mind[paste0("gad", 1:7)])
 mind$isi <- rowSums(mind[paste0("isi", 1:7)])
 mind$stress <- rowSums(mind[paste0("pss", 1:14)]) - 14 # 0 to 56
 ```
+
+**Item 12 of the stress scale stands apart**: it asks about thinking of things one has to
+accomplish, and does not go with the other 13 (-0.08 after cleaning). It stays in the sum,
+as published.
 
 `efa` looks at one half and `cfa` and `sem` test on the other:
 
