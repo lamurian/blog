@@ -1,0 +1,61 @@
+{
+  "chunks": {
+    "alone": {
+      "code": "alone <- function(...) {\n  facts <- paste(...)\n  round(100 * mean(!facts %in% facts[duplicated(facts)]))\n}\nwith(heart, c(\n  age_sex = alone(age, sex),\n  plus_pressure = alone(age, sex, trestbps),\n  plus_cholesterol = alone(age, sex, trestbps, chol)))",
+      "output": "         age_sex    plus_pressure plus_cholesterol \n               5               78              100 "
+    },
+    "fig-drift": {
+      "alt": "Dots for forty weeks. Up to week 25 they scatter around 0.43, between dashed lines at about 0.2 and 0.6, except that week 25 itself lies just above the upper one. From week 26, marked by a vertical line, they drop to around 0.25, and four of them fall below the lower dashed line.",
+      "caption": "Simulated: share of patients with an alarm in each week. The dashed lines are the limits of what the first twenty weeks lead us to expect.",
+      "code": "ggplot(data.frame(week = 1:40, alarms), aes(week, alarms)) +\n  geom_hline(yintercept = band, linetype = \"dashed\") +\n  geom_vline(xintercept = 25.5, colour = \"grey60\") +\n  geom_point(size = 2.5) +\n  scale_y_continuous(limits = c(0, 0.8)) +\n  labs(x = \"Week\", y = \"Share with an alarm\")",
+      "figure": "figures/fig-drift-1.svg",
+      "output": ""
+    },
+    "fig-groups": {
+      "alt": "Three points with horizontal error bars. Everybody and men lie near 0.7 with short bars. Women lie at 0.5, with a bar from about 0.3 to 0.7.",
+      "caption": "Share of ill patients that the model finds, with exact 95% confidence intervals.",
+      "code": "library(ggplot2)\ngroups$who <- factor(rownames(groups), rev(rownames(groups)))\nggplot(groups, aes(share, who)) +\n  geom_pointrange(aes(xmin = low, xmax = high),\n                  colour = \"#0f7981\") +\n  scale_x_continuous(limits = c(0, 1)) +\n  labs(x = \"Share of the ill who are found (sensitivity)\",\n       y = NULL)",
+      "figure": "figures/fig-groups-1.svg",
+      "output": ""
+    },
+    "fig-why": {
+      "alt": "Bars to the left and right of zero for seven measurements. The longest bars, for sex, heart rate, ECG dip and exercise pain, all point to the left, towards healthy. Only age points to the right, and barely.",
+      "caption": "What pushed the risk of one missed patient up or down, on the scale of the model (log odds).",
+      "code": "bars <- data.frame(column = names(push), push)\nggplot(bars, aes(push, reorder(column, abs(push)))) +\n  geom_col(width = 0.6) +\n  geom_vline(xintercept = 0) +\n  labs(x = \"Towards healthy  |  towards ill\", y = NULL)",
+      "figure": "figures/fig-why-1.svg",
+      "output": ""
+    },
+    "judge": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nheart$disease <- factor(heart$target == 0,\n                        labels = c(\"no\", \"yes\"))\nheart <- heart[, c(\"disease\", \"age\", \"sex\", \"trestbps\", \"chol\",\n                   \"thalach\", \"exang\", \"oldpeak\")]\nill <- heart$disease == \"yes\"\nwho <- factor(heart$sex, labels = c(\"women\", \"men\"))\n\nset.seed(1)\nfold <- sample(rep(1:10, length.out = nrow(heart)))\nrisk <- numeric(nrow(heart))\nfor (f in 1:10) {\n  model <- glm(disease ~ ., binomial, heart[fold != f, ])\n  risk[fold == f] <- predict(model, heart[fold == f, ],\n                             type = \"response\")\n}\nfound <- function(group) {\n  n <- sum(ill & group)\n  k <- sum(risk[ill & group] >= 0.5)\n  ci <- binom.test(k, n)$conf.int\n  data.frame(ill = n, found = k, share = k / n,\n             low = ci[1], high = ci[2])\n}\ngroups <- rbind(everybody = found(TRUE),\n                women = found(who == \"women\"),\n                men = found(who == \"men\"))\nround(groups, 2)",
+      "output": "          ill found share  low high\neverybody 138    96  0.70 0.61 0.77\nwomen      24    12  0.50 0.29 0.71\nmen       114    84  0.74 0.65 0.81"
+    },
+    "threshold": {
+      "code": "at <- function(line) {\n  alarm <- risk[who == \"women\"] >= line\n  c(line = line, found = sum(alarm & ill[who == \"women\"]),\n    false_alarms = sum(alarm & !ill[who == \"women\"]))\n}\nrbind(at(0.5), at(0.3), at(0.2))",
+      "output": "     line found false_alarms\n[1,]  0.5    12            5\n[2,]  0.3    19           12\n[3,]  0.2    21           20"
+    },
+    "weeks": {
+      "code": "set.seed(1)\nalarms <- sapply(1:40, function(week) {\n  patients <- heart[sample(nrow(heart), 50, replace = TRUE), ]\n  if (week >= 26) patients$chol <- patients$chol / 38.67\n  mean(predict(model, patients, type = \"response\") >= 0.5)\n})\nusual <- mean(alarms[1:20])\nband <- usual + c(-3, 3) * sqrt(usual * (1 - usual) / 50)\nround(c(before = mean(alarms[1:25]), after = mean(alarms[26:40]),\n        low = band[1], high = band[2]), 2)",
+      "output": "before  after    low   high \n  0.43   0.25   0.21   0.63 "
+    },
+    "why": {
+      "code": "model <- glm(disease ~ ., binomial, heart)\nmissed <- which(ill & who == \"women\")\nmissed <- missed[which.min(risk[missed])]\nvalues <- unlist(heart[missed, -1])\npush <- coef(model)[-1] * (values - colMeans(heart[, -1]))\nround(cbind(value = values, push), 2)",
+      "output": "         value  push\nage         57  0.05\nsex          0 -1.18\ntrestbps   130 -0.02\nchol       236 -0.06\nthalach    174 -0.73\nexang        0 -0.47\noldpeak      0 -0.64"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/artificial-intelligence/practice/figures/fig-drift-1.svg": "2cdaa9458ed24da27ff595330f75b9b5dc50a8a99cf21338fe979e2269d83969",
+    "content/lectures/artificial-intelligence/practice/figures/fig-groups-1.svg": "6386d9b22863395588522204b40f199bca61dbd2b79033dea45c2ea6d21aad0a",
+    "content/lectures/artificial-intelligence/practice/figures/fig-why-1.svg": "15e4e26aa628dcd3139d941cd5b7e87a1a856dd12980f72e53f8b2cbefa10cf3",
+    "content/lectures/artificial-intelligence/practice/index.md": "542604a4af46b7865a8499fb5a7f89c10f1c4e07aa72aef63f6ab7342b8ffaf4",
+    "content/lectures/artificial-intelligence/practice/index.qmd": "d8611c7c0b966030688027646e63862881a7ec9177195467e78ea4c434515fae",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
