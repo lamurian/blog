@@ -93,4 +93,4 @@ repo       = "https://github.com/konsulin-care/citizen-science"
 manuscript = "case-series-review"
 version    = "0.1.1"          # resolves the tag case-series-review-v0.1.1
 status     = "in review"      # used until the repo carries a DOI
-question   = "[ONE-LINE RESEARCH QUESTION]"
+question   = "What separates successful from failed citizen involvement in mental health research?"

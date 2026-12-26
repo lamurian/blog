@@ -14,7 +14,9 @@ filling forms and following up. An assistant can carry that load, but the
 decision to apply stays with the applicant: a caddie carries the bag, knows the
 course and advises on the shot, but the player takes the swing.
 
-Motivation: [PLACEHOLDER: why Aly started Caddie]
+Good applications take time, and AI-written ones often overstate a candidate's
+strengths. Caddie works only from facts the candidate provides, so each document
+stays honest.
 
 ## Approach
 
@@ -48,14 +50,6 @@ and so does applying through an organisation portal.
 
 Repository: [lamurian/caddie](https://github.com/lamurian/caddie)
 
-## Outcomes
-
-- Postings found and ranked: [PLACEHOLDER: number]
-- Applications submitted with Caddie: [PLACEHOLDER: number]
-- Interviews from those applications: [PLACEHOLDER: number]
-- Time per application, before and after: [PLACEHOLDER: figures]
-- People using Caddie: [PLACEHOLDER: number]
-
 ## How it was built
 
 - **Status:** alpha. Every development phase is done: discovery on boards and
@@ -67,6 +61,5 @@ Repository: [lamurian/caddie](https://github.com/lamurian/caddie)
 - **Agent workflow:** the agent loads the skill from the repository by itself.
   A scheduled search never applies.
 
-Role: [PLACEHOLDER: Aly's role in Caddie]<br>
-Team: [PLACEHOLDER: other contributors, if any]<br>
-Dates: [PLACEHOLDER: start date and current stage]
+Role: creator and maintainer<br>
+Dates: October 2026

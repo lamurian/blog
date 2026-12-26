@@ -112,19 +112,8 @@ repository, runs the notes source on that copy.
 
 ## Placeholders
 
-22 are left to fill. Searched: `content/` (not the generated directories),
-`hugo.toml`, `layouts/` and `README.md`.
-
-| File | Lines | Missing |
-|---|---|---|
-| `content/_index.md` | 75, 76, 82 | work arrangement, start date, contact channel |
-| `content/work/konsulin.md` | 64-68 | participants, practitioners and clinics, assessments, FHIR resources, cleaning time |
-| `content/work/konsulin.md` | 83-85 | Aly's role, team, dates |
-| `content/work/caddie.md` | 17 | why Aly started Caddie |
-| `content/work/caddie.md` | 53-57 | postings ranked, applications, interviews, time per application, users |
-| `content/work/caddie.md` | 70-72 | Aly's role, other contributors, dates |
-| `content/lectures/neuro-ukrida/_index.md` | 2 | course title |
-| `hugo.toml` | 96 | one-line research question |
+None are left to fill: the owner filled in the 22 on 2026-12-26 (decision 26 in
+`docs/plan.md`).
 
 ## Repeat
 

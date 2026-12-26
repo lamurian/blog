@@ -59,14 +59,6 @@ Repositories:
 - [konsulin-app](https://github.com/konsulin-care/konsulin-app): the web app
 - [konsulin-api](https://github.com/konsulin-care/konsulin-api): the API gateway
 
-## Outcomes
-
-- People using Konsulin: [PLACEHOLDER: number of participants]
-- Practitioners and clinics: [PLACEHOLDER: number]
-- Assessments completed: [PLACEHOLDER: number]
-- FHIR resources stored: [PLACEHOLDER: number]
-- Time spent on data cleaning, before and after: [PLACEHOLDER: figures]
-
 ## How it was built
 
 Konsulin was built with coding agents under human approval.
@@ -80,6 +72,6 @@ Konsulin was built with coding agents under human approval.
 - **CI:** the API's CI enforces the same gates as its git hooks.
 - **Licence:** AGPL-3.0, with commercial licences available.
 
-Role: [PLACEHOLDER: Aly's role in Konsulin]<br>
-Team: [PLACEHOLDER: team size and roles]<br>
-Dates: [PLACEHOLDER: start date and current stage]
+Role: founder<br>
+Team: led by me, with open-source contributors<br>
+Dates: June 2024 to present, in active development
