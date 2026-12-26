@@ -224,7 +224,7 @@ test positive. Are my sick patients typically past it?"
 The bluntest way notes only which side of the line each patient is on.
 Suppose patients like these showed no leaning, as likely above 1 mm as below.
 Then each one off the line would be like a toss of a fair coin. This is the
-**sign test**: the [binomial test](/lectures/biostatistics/independence/) for
+**sign test**: the [binomial](/lectures/biostatistics/data/) test for
 coin tosses under another name.
 
 ::: {.walkthrough title="Are patients with disease typically past 1 mm?"}
@@ -292,11 +292,14 @@ the sick is `r median(sick)` mm, with plausible values from
 `r s[k]` to `r s[length(s) + 1 - k]` mm (both 95% confidence intervals). The
 test only needs a fair sample of patients who do not affect one another.
 
-## One group: the signed-rank test
+A sharper tool, the **Wilcoxon signed-rank test**, also listens to how far each
+patient is from 1 mm. It asks that values be **symmetric** around their middle,
+and ours are not, so we report the sign test. The box below shows why.
 
-The sign test counts a patient at 1.1 mm and one at 6 mm alike. The **Wilcoxon
-signed-rank test** listens a little more: it ranks each patient's distance from
-1 mm, and adds up the ranks on each side.
+::: {.deeper title="The signed-rank test, and why we pass it over"}
+The sign test counts a patient at 1.1 mm and one at 6 mm alike. The signed-rank
+test listens a little more: it ranks each patient's distance from 1 mm, and adds
+up the ranks on each side. Take the five sick patients among our ten.
 
 ```{r}
 #| chunk: signed
@@ -305,6 +308,22 @@ data.frame(distance = d, rank = rank(abs(d)), side = sign(d))
 c(above = sum(rank(abs(d))[d > 0]),
   below = sum(rank(abs(d))[d < 0]))
 ```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(sprintf("%+.1f", d), rank(abs(d)),
+             ifelse(d > 0, "above", "below")),
+  col.names = c("Distance (mm)", "Rank of its size", "Side"),
+  align = "rrl",
+  caption = "Ranks are given to the distances, ignoring the side."
+)
+```
+
+Patients exactly on the line are left out. The two below 1 mm are only just
+below, so they get the lowest ranks: the ranks below add up to
+`r sum(rank(abs(d))[d < 0])`, the ranks above to `r sum(rank(abs(d))[d > 0])`.
+The more uneven the two sums, the smaller the p-value.
 
 ```{r}
 #| chunk: signed-all
@@ -323,25 +342,6 @@ looks like stronger evidence. But it asks that the values be **symmetric**: 2 mm
 as likely as 2 mm above. Ours are not. From the median you can go
 `r median(sick) - min(sick)` mm down and `r max(sick) - median(sick)` mm up. A
 sharper tool is no use when its assumption is false, so we report the sign test.
-
-::: {.deeper title="The signed-rank test on five patients"}
-Take the five sick patients among our ten, each with the distance from 1 mm.
-
-```{r}
-#| echo: false
-knitr::kable(
-  data.frame(sprintf("%+.1f", d), rank(abs(d)),
-             ifelse(d > 0, "above", "below")),
-  col.names = c("Distance (mm)", "Rank of its size", "Side"),
-  align = "rrl",
-  caption = "Ranks are given to the distances, ignoring the side."
-)
-```
-
-Patients exactly on the line are left out. The two below 1 mm are only just
-below, so they get the lowest ranks: the ranks below add up to
-`r sum(rank(abs(d))[d < 0])`, the ranks above to `r sum(rank(abs(d))[d > 0])`.
-The more uneven the two sums, the smaller the p-value.
 
 Under the null hypothesis of no shift, and with symmetric values, each rank is
 as likely to fall above as below. On all the sick patients the test is very
@@ -564,6 +564,11 @@ things for granted: that changes up and down would look alike if nothing were
 going on, and that their sizes can be compared, a mild stretch for such a score.
 Neither test can say that the *programme* did it: there is no comparison group.
 
+The follow-up has a month 3 too. For all three visits at once there is the
+**Friedman test**, which ranks each patient's own three scores. In these invented
+patients breathlessness falls from visit to visit, more than chance would usually
+give; a box further down has the numbers.
+
 ## Several groups: Kruskal-Wallis
 
 "Chest pain," says the doctor. "We record typical angina, atypical angina, pain
@@ -645,19 +650,58 @@ there are six (the **Holm correction**).
 still beyond what chance would usually give.
 
 In @fig-pain, atypical angina sits low: against it, a patient with no symptoms
-has the higher value in `r pct(beats(none, atyp))` of matches. The exception is
-no symptoms against typical angina, close to even at `r pct(beats(none, typ))`
+has the higher value in `r pct(beats(none, atyp))` of matches. The one pair not
+told apart is no symptoms against typical angina, close to even at `r pct(beats(none, typ))`
 (95% confidence interval `r pct(none_typ[1])` to `r pct(none_typ[2])`, wide
 because only `r length(typ)` had typical angina). That is not proof they are
 alike. Most
 patients with no symptoms turned out to have disease, as we saw in
-[chapter 5](/lectures/biostatistics/independence/). The kind of pain goes with
+[The Label That Lied](/lectures/biostatistics/independence/). The kind of pain goes with
 ST depression; nothing here shows that it causes it.
 
-## Three visits: Friedman
+::: {.deeper title="Three visits (Friedman), and Kruskal-Wallis and Holm in numbers"}
+Kruskal-Wallis gives a statistic \(H\) = `r round(unname(kw$statistic), 1)` on 3
+degrees of freedom. A related number, often called epsilon squared,
+\(H / (N - 1)\), says that the kind of chest pain explains about
+`r pct(unname(kw$statistic) / (nrow(heart) - 1))` of the variation in ranks. The
+test takes independent patients for granted, and reads as a test of medians only
+if the shapes match, which in @fig-pain they do not.
 
-The follow-up has a third visit. Kruskal-Wallis would treat its 180 scores as
-180 different people. The **Friedman test** ranks *within each patient*: rank 1
+The Holm correction multiplies the smallest of the six p-values by 6, the next
+by 5, and so on, and no adjusted value may be smaller than the one before it.
+This keeps the chance of even one false alarm at 5% or less.
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("No symptoms", "Atypical angina", "Not angina", "Typical angina"),
+    as.vector(table(heart$pain)),
+    sprintf("%.2f", tapply(heart$oldpeak, heart$pain, mean)),
+    round(as.vector(tapply(heart$rank, heart$pain, mean)))
+  ),
+  col.names = c("Chest pain", "Patients", "Mean (mm)", "Average rank"),
+  align = "lrrr",
+  caption = "ST depression by kind of chest pain."
+)
+```
+
+```{r}
+#| echo: false
+who <- c("No symptoms, atypical", "No symptoms, not angina",
+         "No symptoms, typical", "Atypical, not angina",
+         "Atypical, typical", "Not angina, typical")
+adj <- c(holm[1, 1], holm[2, 1], holm[3, 1], holm[2, 2],
+         holm[3, 2], holm[3, 3])
+knitr::kable(
+  data.frame(who, ifelse(adj < 0.001, "below 0.001", signif(adj, 2))),
+  col.names = c("Pair of groups", "Adjusted p"),
+  align = "lr",
+  caption = "All six pairs, after the Holm correction."
+)
+```
+
+**Three visits.** The **Friedman test** ranks *within each patient*: rank 1
 for your least breathless visit, 3 for your worst. The first patient scored 2, 2
 and 1, so the ranks are 2.5, 2.5 and 1.
 
@@ -716,48 +760,6 @@ any order, this would almost never happen (*p* `r pv(fr$p.value)`). Every pair o
 visits shows more improving than worsening, more than chance would usually
 give.
 These patients are invented.
-
-::: {.deeper title="Kruskal-Wallis, Friedman and Holm in numbers"}
-Kruskal-Wallis gives a statistic \(H\) = `r round(unname(kw$statistic), 1)` on 3
-degrees of freedom. A related number, often called epsilon squared,
-\(H / (N - 1)\), says that the kind of chest pain explains about
-`r pct(unname(kw$statistic) / (nrow(heart) - 1))` of the variation in ranks. The
-test takes independent patients for granted, and reads as a test of medians only
-if the shapes match, which in @fig-pain they do not.
-
-The Holm correction multiplies the smallest of the six p-values by 6, the next
-by 5, and so on, and no adjusted value may be smaller than the one before it.
-This keeps the chance of even one false alarm at 5% or less.
-
-```{r}
-#| echo: false
-knitr::kable(
-  data.frame(
-    c("No symptoms", "Atypical angina", "Not angina", "Typical angina"),
-    as.vector(table(heart$pain)),
-    sprintf("%.2f", tapply(heart$oldpeak, heart$pain, mean)),
-    round(as.vector(tapply(heart$rank, heart$pain, mean)))
-  ),
-  col.names = c("Chest pain", "Patients", "Mean (mm)", "Average rank"),
-  align = "lrrr",
-  caption = "ST depression by kind of chest pain."
-)
-```
-
-```{r}
-#| echo: false
-who <- c("No symptoms, atypical", "No symptoms, not angina",
-         "No symptoms, typical", "Atypical, not angina",
-         "Atypical, typical", "Not angina, typical")
-adj <- c(holm[1, 1], holm[2, 1], holm[3, 1], holm[2, 2],
-         holm[3, 2], holm[3, 3])
-knitr::kable(
-  data.frame(who, ifelse(adj < 0.001, "below 0.001", signif(adj, 2))),
-  col.names = c("Pair of groups", "Adjusted p"),
-  align = "lr",
-  caption = "All six pairs, after the Holm correction."
-)
-```
 
 Friedman's statistic is \(Q\) = `r round(unname(fr$statistic), 1)` on 2 degrees
 of freedom. **Kendall's W**, \(W = Q / (n (k - 1))\) for \(n\) patients and \(k\)

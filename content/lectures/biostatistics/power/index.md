@@ -127,7 +127,8 @@ With equal numbers, ten records would look at least this lopsided about
 
 The chance of \(k\) men among \(n\) patients, when the share of men is <span class="lc-nowrap">\(P\),</span> is
 the **binomial** formula of the
-[second chapter](/lectures/biostatistics/data/):
+chapter
+[What Counts as Unusual?](/lectures/biostatistics/data/):
 
 $$\Pr(X = k) = \binom{n}{k} P^k (1 - P)^{n - k}$$
 

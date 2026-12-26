@@ -50,9 +50,9 @@
       "output": ""
     },
     "fig-pain": {
-      "alt": "Four rows of dots, one row for each kind of chest pain. The bar for no chest pain stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily.",
+      "alt": "Four rows of dots, one row for each kind of chest pain. The bar for patients without symptoms stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily.",
       "caption": "Dots are patients, bars group averages, the dashed line everybody’s.",
-      "code": "who <- c(\"No chest\\npain\", \"Atypical\\nangina\",\n         \"Non-anginal\\npain\", \"Typical\\nangina\")\ndots <- data.frame(\n  rate = heart$thalach,\n  pain = factor(heart$pain, labels = who)\n)\ndots$pain <- factor(dots$pain, levels = rev(who))\navg <- aggregate(rate ~ pain, data = dots, FUN = mean)\nset.seed(1) # scatter the dots the same way every time\nggplot(dots, aes(rate, pain)) +\n  geom_jitter(height = 0.22, width = 0, alpha = 0.35,\n              colour = \"#0f7981\") +\n  geom_vline(xintercept = mean(heart$thalach),\n             linetype = \"dashed\") +\n  geom_point(data = avg, shape = \"|\", size = 12,\n             colour = \"#8a4b00\") +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
+      "code": "who <- c(\"No\\nsymptoms\", \"Atypical\\nangina\",\n         \"Non-anginal\\npain\", \"Typical\\nangina\")\ndots <- data.frame(\n  rate = heart$thalach,\n  pain = factor(heart$pain, labels = who)\n)\ndots$pain <- factor(dots$pain, levels = rev(who))\navg <- aggregate(rate ~ pain, data = dots, FUN = mean)\nset.seed(1) # scatter the dots the same way every time\nggplot(dots, aes(rate, pain)) +\n  geom_jitter(height = 0.22, width = 0, alpha = 0.35,\n              colour = \"#0f7981\") +\n  geom_vline(xintercept = mean(heart$thalach),\n             linetype = \"dashed\") +\n  geom_point(data = avg, shape = \"|\", size = 12,\n             colour = \"#8a4b00\") +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
       "figure": "figures/fig-pain-1.svg",
       "output": ""
     },
@@ -92,8 +92,8 @@
       "output": ""
     },
     "fig-tukey": {
-      "alt": "Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without chest pain lie entirely to the right of zero. The other three cross zero.",
-      "caption": "Only the comparisons with no chest pain stay clear of zero (no difference).",
+      "alt": "Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without symptoms lie entirely to the right of zero. The other three cross zero.",
+      "caption": "Only the comparisons with the no-symptom group stay clear of zero (no difference).",
       "code": "tukey <- as.data.frame(TukeyHSD(fit)$pain)\npairs <- c(\"Atypical vs none\", \"Non-anginal vs none\",\n           \"Typical vs none\", \"Non-anginal vs atypical\",\n           \"Typical vs atypical\", \"Typical vs non-anginal\")\ntukey$pair <- factor(pairs, levels = rev(pairs))\nggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +\n  geom_pointrange(colour = \"#0f7981\") +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  labs(x = \"Difference in average (beats)\", y = NULL)",
       "figure": "figures/fig-tukey-1.svg",
       "output": ""
@@ -180,15 +180,15 @@
     "content/lectures/biostatistics/par-meandiff/figures/fig-groups-1.svg": "1433a7a16b633f8c84f5f95e5e261b556bd643ce9b575f205239eb61f9f1a1f1",
     "content/lectures/biostatistics/par-meandiff/figures/fig-interaction-1.svg": "983596bd4c450a1d829b2e3d82c771fe6d7e1ea74511f0b70277668babcfaf4e",
     "content/lectures/biostatistics/par-meandiff/figures/fig-oldpeak-1.svg": "42dedad0e9c66f66d9910dd4b76bca388c0abd401675c9a769c14e61a2d512f0",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-pain-1.svg": "5e188a2e366223a4283abae3f1bec7b21c9146edf635d0df51db38e0a5e0f660",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-pain-1.svg": "6e71eaca4e14cbed15d1f9ef01953675fc9ab8afba0420cf45ab4aea55bbcb67",
     "content/lectures/biostatistics/par-meandiff/figures/fig-paired-1.svg": "cd681bb056ff81503616ed2e8ea8eb4c9888261a65fc5d6a9927755fed625395",
     "content/lectures/biostatistics/par-meandiff/figures/fig-qq-1.svg": "8505a28caee1f9fa5e1245cd899af9b5b0ec693a1096ad89df750d5e1c03cd84",
     "content/lectures/biostatistics/par-meandiff/figures/fig-residuals-1.svg": "b34f855c1f4860c3260a478f8754fdb9ad0c5aa4cc09817a097c0049edb279a5",
     "content/lectures/biostatistics/par-meandiff/figures/fig-shuffle-1.svg": "73c547e1452c96c19128d75e561e03c989e806a65cd83067eb0897ac76976e36",
     "content/lectures/biostatistics/par-meandiff/figures/fig-t-1.svg": "4b64b183292af407d5ed5d3071cb13e3d12a6ffe6a63998894adfc33bd0aa401",
     "content/lectures/biostatistics/par-meandiff/figures/fig-tukey-1.svg": "a150b8fd2e6001e935cfe81ac2a13fbf9695d84bcea5268e6fa467f943ead0f9",
-    "content/lectures/biostatistics/par-meandiff/index.md": "c2d7b60964fd93180c31d08f878c4555379734db7ca4ccc72a8bb594fceb82e2",
-    "content/lectures/biostatistics/par-meandiff/index.qmd": "acefbfb4f6587479ff6c8bf058d8dff9acd781bdd3e8fe2076198d8f70a9320c",
+    "content/lectures/biostatistics/par-meandiff/index.md": "e62f6ec6727822e8fb2b701beb33f7a97e36d8eb5302466d5c178101580b759a",
+    "content/lectures/biostatistics/par-meandiff/index.qmd": "ed9557f6560a6b688f0d7ecb1b5be0f638262737cda8bf3a3e4865e520676b10",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",

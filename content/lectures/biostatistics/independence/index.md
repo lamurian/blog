@@ -803,7 +803,7 @@ partly like it.
 
 | Kind of pain reported   | Patients | With disease |
 |:------------------------|---------:|-------------:|
-| No chest pain           |      143 |          73% |
+| No symptoms             |      143 |          73% |
 | Atypical angina         |       50 |          18% |
 | Pain that is not angina |       87 |          21% |
 | Typical angina          |       23 |          30% |
@@ -811,14 +811,14 @@ partly like it.
 </div>
 
 <!--slot-->
-Table 3: Disease is most common among those who reported no pain.
+Table 3: Disease is most common among those who reported no symptoms.
 {{% /lectures/table %}}
 
 Again, luck alone would give a table this uneven less than once in a trillion
 tries. That is evidence that the four groups do not share one
 proportion of disease. It does not say which of them differ.
 
-Do not read the first row of <a href="#tbl-kinds" class="quarto-xref">Table 3</a> as advice: everyone here was sent for investigation, so those without pain
+Do not read the first row of <a href="#tbl-kinds" class="quarto-xref">Table 3</a> as advice: everyone here was sent for investigation, so those without symptoms
 were sent for some other reason.
 
 {{% lectures/code %}}

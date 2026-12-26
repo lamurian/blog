@@ -241,7 +241,7 @@ test positive. Are my sick patients typically past it?"
 The bluntest way notes only which side of the line each patient is on.
 Suppose patients like these showed no leaning, as likely above 1 mm as below.
 Then each one off the line would be like a toss of a fair coin. This is the
-**sign test**: the [binomial test](/lectures/biostatistics/independence/) for
+**sign test**: the [binomial](/lectures/biostatistics/data/) test for
 coin tosses under another name.
 
 {{% lectures/walkthrough id="1" %}}
@@ -313,44 +313,17 @@ the sick is 1.4 mm, with plausible values from
 1.2 to 1.8 mm (both 95% confidence intervals). The
 test only needs a fair sample of patients who do not affect one another.
 
-{{% lectures/code %}}
-
-``` r
-sign_test$conf.int
-```
-
-    [1] 0.5510952 0.7234869
-    attr(,"conf.level")
-    [1] 0.95
-
-``` r
-s <- sort(sick)
-k <- qbinom(0.025, length(s), 0.5)
-c(median = median(s), low = s[k], high = s[length(s) + 1 - k])
-```
-
-    median    low   high 
-       1.4    1.2    1.8 
-
-{{% /lectures/code %}}
-
-## One group: the signed-rank test
-
-The sign test counts a patient at 1.1 mm and one at 6 mm alike. The **Wilcoxon
-signed-rank test** listens a little more: it ranks each patient's distance from
-1 mm, and adds up the ranks on each side.
-
-On all the sick patients its p-value is far smaller than the sign test's, which
-looks like stronger evidence. But it asks that the values be **symmetric**: 2 mm below the middle about
-as likely as 2 mm above. Ours are not. From the median you can go
-1.4 mm down and 4.8 mm up. A
-sharper tool is no use when its assumption is false, so we report the sign test.
+A sharper tool, the **Wilcoxon signed-rank test**, also listens to how far each
+patient is from 1 mm. It asks that values be **symmetric** around their middle,
+and ours are not, so we report the sign test. The box below shows why.
 
 {{% lectures/deeper %}}
-The signed-rank test on five patients
+The signed-rank test, and why we pass it over
 <!--slot-->
 
-Take the five sick patients among our ten, each with the distance from 1 mm.
+The sign test counts a patient at 1.1 mm and one at 6 mm alike. The signed-rank
+test listens a little more: it ranks each patient's distance from 1 mm, and adds
+up the ranks on each side. Take the five sick patients among our ten.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -373,6 +346,12 @@ below, so they get the lowest ranks: the ranks below add up to
 3, the ranks above to 12.
 The more uneven the two sums, the smaller the p-value.
 
+On all the sick patients its p-value is far smaller than the sign test's, which
+looks like stronger evidence. But it asks that the values be **symmetric**: 2 mm below the middle about
+as likely as 2 mm above. Ours are not. From the median you can go
+1.4 mm down and 4.8 mm up. A
+sharper tool is no use when its assumption is false, so we report the sign test.
+
 Under the null hypothesis of no shift, and with symmetric values, each rank is
 as likely to fall above as below. On all the sick patients the test is very
 clear (*p* \< 0.001). The estimate that comes with it,
@@ -384,7 +363,6 @@ come from the lopsided shape as well as from where the middle is. More
 [power](/lectures/biostatistics/power/), a better chance to spot a real lean, is
 no use when the assumption that buys it is false.
 
-{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -428,6 +406,30 @@ quantile(sick)
       0%  25%  50%  75% 100% 
      0.0  0.6  1.4  2.5  6.2 
 
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+sign_test$conf.int
+```
+
+    [1] 0.5510952 0.7234869
+    attr(,"conf.level")
+    [1] 0.95
+
+``` r
+s <- sort(sick)
+k <- qbinom(0.025, length(s), 0.5)
+c(median = median(s), low = s[k], high = s[length(s) + 1 - k])
+```
+
+    median    low   high 
+       1.4    1.2    1.8 
+
+{{% lectures/then %}}
+The signed-rank test, and why we pass it over
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## Two groups: the rank-sum test
@@ -655,6 +657,11 @@ things for granted: that changes up and down would look alike if nothing were
 going on, and that their sizes can be compared, a mild stretch for such a score.
 Neither test can say that the *programme* did it: there is no comparison group.
 
+The follow-up has a month 3 too. For all three visits at once there is the
+**Friedman test**, which ranks each patient's own three scores. In these invented
+patients breathlessness falls from visit to visit, more than chance would usually
+give; a box further down has the numbers.
+
 {{% lectures/code %}}
 
 ``` r
@@ -717,15 +724,188 @@ Five of them are
 still beyond what chance would usually give.
 
 In <a href="#fig-pain" class="quarto-xref">Figure 4</a>, atypical angina sits low: against it, a patient with no symptoms
-has the higher value in 77% of matches. The exception is
-no symptoms against typical angina, close to even at 48%
+has the higher value in 77% of matches. The one pair not
+told apart is no symptoms against typical angina, close to even at 48%
 (95% confidence interval 37% to 60%, wide
 because only 23 had typical angina). That is not proof they are
 alike. Most
 patients with no symptoms turned out to have disease, as we saw in
-[chapter 5](/lectures/biostatistics/independence/). The kind of pain goes with
+[The Label That Lied](/lectures/biostatistics/independence/). The kind of pain goes with
 ST depression; nothing here shows that it causes it.
 
+{{% lectures/deeper %}}
+Three visits (Friedman), and Kruskal-Wallis and Holm in numbers
+<!--slot-->
+
+Kruskal-Wallis gives a statistic \(H\) = 42.5 on 3
+degrees of freedom. A related number, often called epsilon squared,
+<span class="lc-nowrap">\(H / (N - 1)\),</span> says that the kind of chest pain explains about
+14% of the variation in ranks. The
+test takes independent patients for granted, and reads as a test of medians only
+if the shapes match, which in <a href="#fig-pain" class="quarto-xref">Figure 4</a> they do not.
+
+The Holm correction multiplies the smallest of the six p-values by 6, the next
+by 5, and so on, and no adjusted value may be smaller than the one before it.
+This keeps the chance of even one false alarm at 5% or less.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Chest pain      | Patients | Mean (mm) | Average rank |
+|:----------------|---------:|----------:|-------------:|
+| No symptoms     |      143 |      1.38 |          177 |
+| Atypical angina |       50 |      0.32 |           92 |
+| Not angina      |       87 |      0.80 |          136 |
+| Typical angina  |       23 |      1.39 |          185 |
+
+</div>
+<!--slot-->
+ST depression by kind of chest pain.
+{{% /lectures/table %}}
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Pair of groups          |  Adjusted p |
+|:------------------------|------------:|
+| No symptoms, atypical   | below 0.001 |
+| No symptoms, not angina |      0.0021 |
+| No symptoms, typical    |         0.8 |
+| Atypical, not angina    |      0.0044 |
+| Atypical, typical       | below 0.001 |
+| Not angina, typical     |        0.02 |
+
+</div>
+<!--slot-->
+All six pairs, after the Holm correction.
+{{% /lectures/table %}}
+
+**Three visits.** The **Friedman test** ranks *within each patient*: rank 1
+for your least breathless visit, 3 for your worst. The first patient scored 2, 2
+and 1, so the ranks are 2.5, 2.5 and 1.
+
+<figure id="fig-breath">
+<img src="figures/fig-breath-1.svg" alt="Three bar charts of scores 0 to 4, one for each visit. From month 0 to month 6 the bars move towards the low scores: fewer patients score 3 or 4 and more score 0 or 1." loading="lazy">
+<figcaption>Figure 5: Breathlessness at three visits of 60 patients in the simulated follow-up.</figcaption>
+</figure>
+
+The average rank falls from 2.47 to
+2.06 to 1.48, and
+<a href="#fig-breath" class="quarto-xref">Figure 5</a> shows the same drift. If each patient's three scores could come in
+any order, this would almost never happen (*p* \< 0.001). Every pair of
+visits shows more improving than worsening, more than chance would usually
+give.
+These patients are invented.
+
+Friedman's statistic is \(Q\) = 42.8 on 2 degrees
+of freedom. **Kendall's W**, \(W = Q / (n (k - 1))\) for \(n\) patients and \(k\)
+visits, runs from 0 (patients disagree about which visit was worst) to 1 (they
+all order the visits alike). Here it is 0.36. The test takes
+patients to be independent of each other; the visits of one patient need not be.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Months | Better | Worse |  Adjusted p |
+|:-------|-------:|------:|------------:|
+| 0 to 3 |     24 |     7 |      0.0042 |
+| 3 to 6 |     29 |     5 | below 0.001 |
+| 0 to 6 |     44 |     5 | below 0.001 |
+
+</div>
+<!--slot-->
+Simulated follow-up, signed-rank tests with Holm.
+{{% /lectures/table %}}
+
+Kruskal-Wallis compares the rank sum \(R_i\) of each of \(k\) groups of size
+<span class="lc-nowrap">\(n_i\).</span> Friedman does the same with the rank sum \(R_j\) of each of \(k\) visits
+over \(n\) patients. Each first adds up the squared rank sums:
+
+$$S = \sum_{i=1}^{k} \frac{R_i^2}{n_i}$$
+
+$$V = \sum_{j=1}^{k} R_j^2$$
+
+Then, without ties:
+
+$$H = \frac{12 S}{N (N + 1)} - 3 (N + 1)$$
+
+$$Q = \frac{12 V}{n k (k + 1)} - 3 n (k + 1)$$
+
+When nothing is going on, both follow roughly a \(\chi^2\) distribution with
+\(k - 1\) degrees of freedom. Only large values count against the null
+hypothesis. Both functions correct for ties.
+
+{{% lectures/code %}}
+
+``` r
+visit <- c("breath_0", "breath_3", "breath_6")
+breath <- as.matrix(follow[visit])
+ranks <- t(apply(breath, 1, rank))
+colnames(ranks) <- c("rank_0", "rank_3", "rank_6")
+cbind(breath, ranks)[1:4, ]
+```
+
+         breath_0 breath_3 breath_6 rank_0 rank_3 rank_6
+    [1,]        2        2        1    2.5    2.5    1.0
+    [2,]        3        3        2    2.5    2.5    1.0
+    [3,]        2        1        1    3.0    1.5    1.5
+    [4,]        3        2        2    3.0    1.5    1.5
+
+``` r
+colMeans(ranks)
+```
+
+      rank_0   rank_3   rank_6 
+    2.466667 2.058333 1.475000 
+
+``` r
+long <- data.frame(
+  month = rep(paste("Month", c(0, 3, 6)), each = nrow(follow)),
+  score = c(breath)
+)
+ggplot(long, aes(score)) +
+  geom_bar() +
+  facet_wrap(~month) +
+  labs(x = "Breathlessness (0 none, 4 severe)", y = "Patients")
+```
+
+``` r
+fr <- friedman.test(breath)
+fr
+```
+
+        Friedman rank sum test
+
+    data:  breath
+    Friedman chi-squared = 42.838, df = 2, p-value = 4.986e-10
+
+``` r
+kendall <- unname(fr$statistic) / (nrow(breath) * 2)
+kendall
+```
+
+    [1] 0.356986
+
+``` r
+pairs <- list("0 to 3" = c(1, 2), "3 to 6" = c(2, 3),
+              "0 to 6" = c(1, 3))
+result <- sapply(pairs, function(i) {
+  d <- breath[, i[2]] - breath[, i[1]]
+  p <- wilcox.test(breath[, i[2]], breath[, i[1]],
+                   paired = TRUE, exact = FALSE)$p.value
+  c(better = sum(d < 0), worse = sum(d > 0), p = p)
+})
+result <- data.frame(t(result))
+result$p <- signif(p.adjust(result$p, "holm"), 2)
+result
+```
+
+           better worse       p
+    0 to 3     24     7 4.2e-03
+    3 to 6     29     5 8.1e-05
+    0 to 6     44     5 1.6e-07
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -806,183 +986,9 @@ quantile(replicate(2000, beats(sample(none, replace = TRUE),
          2.5%     97.5% 
     0.3686379 0.5985102 
 
-{{% /lectures/code %}}
-
-## Three visits: Friedman
-
-The follow-up has a third visit. Kruskal-Wallis would treat its 180 scores as
-180 different people. The **Friedman test** ranks *within each patient*: rank 1
-for your least breathless visit, 3 for your worst. The first patient scored 2, 2
-and 1, so the ranks are 2.5, 2.5 and 1.
-
-<figure id="fig-breath">
-<img src="figures/fig-breath-1.svg" alt="Three bar charts of scores 0 to 4, one for each visit. From month 0 to month 6 the bars move towards the low scores: fewer patients score 3 or 4 and more score 0 or 1." loading="lazy">
-<figcaption>Figure 5: Breathlessness at three visits of 60 patients in the simulated follow-up.</figcaption>
-</figure>
-
-The average rank falls from 2.47 to
-2.06 to 1.48, and
-<a href="#fig-breath" class="quarto-xref">Figure 5</a> shows the same drift. If each patient's three scores could come in
-any order, this would almost never happen (*p* \< 0.001). Every pair of
-visits shows more improving than worsening, more than chance would usually
-give.
-These patients are invented.
-
-{{% lectures/deeper %}}
-Kruskal-Wallis, Friedman and Holm in numbers
-<!--slot-->
-
-Kruskal-Wallis gives a statistic \(H\) = 42.5 on 3
-degrees of freedom. A related number, often called epsilon squared,
-<span class="lc-nowrap">\(H / (N - 1)\),</span> says that the kind of chest pain explains about
-14% of the variation in ranks. The
-test takes independent patients for granted, and reads as a test of medians only
-if the shapes match, which in <a href="#fig-pain" class="quarto-xref">Figure 4</a> they do not.
-
-The Holm correction multiplies the smallest of the six p-values by 6, the next
-by 5, and so on, and no adjusted value may be smaller than the one before it.
-This keeps the chance of even one false alarm at 5% or less.
-
-{{% lectures/table %}}
-<div class="table-scroll">
-
-| Chest pain      | Patients | Mean (mm) | Average rank |
-|:----------------|---------:|----------:|-------------:|
-| No symptoms     |      143 |      1.38 |          177 |
-| Atypical angina |       50 |      0.32 |           92 |
-| Not angina      |       87 |      0.80 |          136 |
-| Typical angina  |       23 |      1.39 |          185 |
-
-</div>
-<!--slot-->
-ST depression by kind of chest pain.
-{{% /lectures/table %}}
-{{% lectures/table %}}
-<div class="table-scroll">
-
-| Pair of groups          |  Adjusted p |
-|:------------------------|------------:|
-| No symptoms, atypical   | below 0.001 |
-| No symptoms, not angina |      0.0021 |
-| No symptoms, typical    |         0.8 |
-| Atypical, not angina    |      0.0044 |
-| Atypical, typical       | below 0.001 |
-| Not angina, typical     |        0.02 |
-
-</div>
-<!--slot-->
-All six pairs, after the Holm correction.
-{{% /lectures/table %}}
-
-Friedman's statistic is \(Q\) = 42.8 on 2 degrees
-of freedom. **Kendall's W**, \(W = Q / (n (k - 1))\) for \(n\) patients and \(k\)
-visits, runs from 0 (patients disagree about which visit was worst) to 1 (they
-all order the visits alike). Here it is 0.36. The test takes
-patients to be independent of each other; the visits of one patient need not be.
-
-{{% lectures/table %}}
-<div class="table-scroll">
-
-| Months | Better | Worse |  Adjusted p |
-|:-------|-------:|------:|------------:|
-| 0 to 3 |     24 |     7 |      0.0042 |
-| 3 to 6 |     29 |     5 | below 0.001 |
-| 0 to 6 |     44 |     5 | below 0.001 |
-
-</div>
-<!--slot-->
-Simulated follow-up, signed-rank tests with Holm.
-{{% /lectures/table %}}
-
-Kruskal-Wallis compares the rank sum \(R_i\) of each of \(k\) groups of size
-<span class="lc-nowrap">\(n_i\).</span> Friedman does the same with the rank sum \(R_j\) of each of \(k\) visits
-over \(n\) patients. Each first adds up the squared rank sums:
-
-$$S = \sum_{i=1}^{k} \frac{R_i^2}{n_i}$$
-
-$$V = \sum_{j=1}^{k} R_j^2$$
-
-Then, without ties:
-
-$$H = \frac{12 S}{N (N + 1)} - 3 (N + 1)$$
-
-$$Q = \frac{12 V}{n k (k + 1)} - 3 n (k + 1)$$
-
-When nothing is going on, both follow roughly a \(\chi^2\) distribution with
-\(k - 1\) degrees of freedom. Only large values count against the null
-hypothesis. Both functions correct for ties.
-
-{{% /lectures/deeper %}}
-{{% lectures/code %}}
-
-``` r
-visit <- c("breath_0", "breath_3", "breath_6")
-breath <- as.matrix(follow[visit])
-ranks <- t(apply(breath, 1, rank))
-colnames(ranks) <- c("rank_0", "rank_3", "rank_6")
-cbind(breath, ranks)[1:4, ]
-```
-
-         breath_0 breath_3 breath_6 rank_0 rank_3 rank_6
-    [1,]        2        2        1    2.5    2.5    1.0
-    [2,]        3        3        2    2.5    2.5    1.0
-    [3,]        2        1        1    3.0    1.5    1.5
-    [4,]        3        2        2    3.0    1.5    1.5
-
-``` r
-colMeans(ranks)
-```
-
-      rank_0   rank_3   rank_6 
-    2.466667 2.058333 1.475000 
-
-``` r
-long <- data.frame(
-  month = rep(paste("Month", c(0, 3, 6)), each = nrow(follow)),
-  score = c(breath)
-)
-ggplot(long, aes(score)) +
-  geom_bar() +
-  facet_wrap(~month) +
-  labs(x = "Breathlessness (0 none, 4 severe)", y = "Patients")
-```
-
-``` r
-fr <- friedman.test(breath)
-fr
-```
-
-        Friedman rank sum test
-
-    data:  breath
-    Friedman chi-squared = 42.838, df = 2, p-value = 4.986e-10
-
-``` r
-kendall <- unname(fr$statistic) / (nrow(breath) * 2)
-kendall
-```
-
-    [1] 0.356986
-
-``` r
-pairs <- list("0 to 3" = c(1, 2), "3 to 6" = c(2, 3),
-              "0 to 6" = c(1, 3))
-result <- sapply(pairs, function(i) {
-  d <- breath[, i[2]] - breath[, i[1]]
-  p <- wilcox.test(breath[, i[2]], breath[, i[1]],
-                   paired = TRUE, exact = FALSE)$p.value
-  c(better = sum(d < 0), worse = sum(d > 0), p = p)
-})
-result <- data.frame(t(result))
-result$p <- signif(p.adjust(result$p, "holm"), 2)
-result
-```
-
-           better worse       p
-    0 to 3     24     7 4.2e-03
-    3 to 6     29     5 8.1e-05
-    0 to 6     44     5 1.6e-07
-
+{{% lectures/then %}}
+Three visits (Friedman), and Kruskal-Wallis and Holm in numbers
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## The price of ranks

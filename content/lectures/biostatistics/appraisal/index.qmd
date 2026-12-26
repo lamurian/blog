@@ -224,8 +224,8 @@ needed <- ceiling(power.t.test(delta = 10, sd = spread,
 gap_ci <- t.test(ill, well)$conf.int
 ```
 
-It is tempting to write that cholesterol, the doctor's first idea, "does not
-differ" between the ill and the well. But what could our net catch? With at least
+It is tempting to write that cholesterol, which the doctor first blamed for the
+pain, "does not differ" between the ill and the well. But what could our net catch? With at least
 `r sum(patients$disease)` patients in each group, we had an 80% chance of
 detecting a true difference of about `r num(smallest)` mg/dL. That chance is the
 study's **power** ([How Sure, How Many?](/lectures/biostatistics/power/)).
@@ -459,7 +459,7 @@ have, and enough patients with disease for its six estimated effects:
 scale of the log of the odds. Adding a curve did not improve it detectably
 (\(p = `r num(anova(full, curved, test = "LRT")[2, "Pr(>Chi)"], 2)`\)), which is
 no proof that the line is exactly straight. The kind of pain enters as three yes
-or no columns, each compared with the asymptomatic group.
+or no columns, each compared with the patients without symptoms.
 
 **Repeating it.** To get our numbers, a stranger needs the source of the file,
 the code from the first line to the last, the starting points for the random
@@ -468,9 +468,8 @@ numbers (the seeds) and the version of R, here `r getRversion()`.
 **Why the kind of pain overlaps.** "Typical angina", for one, is by definition
 pain that exertion brings on. Yet the names mislead:
 `r sum(patients$exang == 1 & patients$cp == 0)` of the
-`r sum(patients$exang == 1)` patients with pain in exercise are filed as
-"asymptomatic", that is, without symptoms, and that group has the largest share
-of disease.
+`r sum(patients$exang == 1)` patients with pain in exercise are filed as having
+no symptoms ("asymptomatic"), and that group has the largest share of disease.
 :::
 
 ## Would they have fallen anyway?
@@ -551,7 +550,7 @@ chosen the same way and preferably by lot, can tell them apart.
 Without a comparison group, no fall can be credited to a programme.
 :::
 
-The paired test on that fall was correct. The design still cannot answer.
+The paired test on that fall, each patient against themselves, was correct. The design still cannot answer.
 
 ::: {.deeper title="The invented people, and the paired test"}
 Each invented person has a usual level, and each reading adds a fresh dose of
@@ -606,7 +605,7 @@ one hospital's records.*
 | The programme lowers cholesterol | Simulated data, no comparison group: no effect can be claimed |
 | The pain means disease | The pain goes with disease in these patients. To be tested in new ones |
 
-The second is duller. It is also the one you can defend.
+The honest column is duller. It is also the one you can defend.
 
 ## A page to keep
 
@@ -723,8 +722,8 @@ aggregate(cbind(sex, exang) ~ disease, patients, mean)
 mid <- aggregate(cbind(age, chol, thalach, oldpeak) ~ disease,
                  data = patients, FUN = median)
 part <- aggregate(cbind(sex, exang) ~ disease, patients, mean)
-kind_names <- c("asymptomatic", "atypical angina",
-                "non-anginal", "typical angina")
+kind_names <- c("no symptoms", "atypical angina",
+                "not angina", "typical angina")
 common <- kind_names[tapply(patients$cp, patients$disease,
   function(x) which.max(tabulate(x + 1)))]
 knitr::kable(

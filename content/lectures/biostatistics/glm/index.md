@@ -584,7 +584,7 @@ it in five groups, from the lowest predicted risk to the highest.
 The points stay close to the dashed line, on patients the model learnt from.
 
 Second, do the extra clues help? If age, sex and chest pain added nothing to
-heart rate, so large a gain would almost never happen (p \< 0.001).
+heart rate, a gain in fit this large would almost never happen (p \< 0.001).
 
 Third, does heart rate count the same at every age? When we
 let age change what a heart rate is worth, called an
@@ -720,7 +720,7 @@ unname(exp(10 * (b["thalach"] + ages * b["age:thalach"])))
 The doctor has one more folder. It follows 60 of the patients through a year with
 an exercise programme, and it is **simulated**: these visits never happened. Each
 patient was offered 1, 2 or 3 sessions a week, and we count unplanned clinic
-visits. Nobody was left out, so we can compare more sessions with fewer, not with
+visits. Everybody was offered some, so we can compare more sessions with fewer, not with
 none.
 
 A count has a floor at zero, unknown to a straight line, and no ceiling, unlike

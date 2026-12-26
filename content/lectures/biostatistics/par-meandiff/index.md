@@ -693,14 +693,14 @@ cor(follow$chol_0, follow$chol_6)
 ## Four kinds of chest pain
 
 "And chest pain? Do the four kinds differ?" *Angina* is the pain of a heart that gets too little blood. It can be *typical*, or *atypical* and only partly like that. Other pain is *non-anginal*, not
-from the heart by the sound of it, and some patients have none.
+from the heart by the sound of it, and some patients report no symptoms at all.
 
 {{% lectures/table %}}
 <div class="table-scroll">
 
 | Chest pain       | Patients | Average | Standard deviation |
 |:-----------------|---------:|--------:|-------------------:|
-| No chest pain    |      143 |   140.5 |               23.0 |
+| No symptoms      |      143 |   140.5 |               23.0 |
 | Atypical angina  |       50 |   162.4 |               19.0 |
 | Non-anginal pain |       87 |   155.6 |               19.3 |
 | Typical angina   |       23 |   156.0 |               20.9 |
@@ -755,7 +755,7 @@ averages would scatter no more than the differences between patients would
 make them.
 
 <figure id="fig-pain">
-<img src="figures/fig-pain-1.svg" alt="Four rows of dots, one row for each kind of chest pain. The bar for no chest pain stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily." loading="lazy">
+<img src="figures/fig-pain-1.svg" alt="Four rows of dots, one row for each kind of chest pain. The bar for patients without symptoms stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily." loading="lazy">
 <figcaption>Figure 6: Dots are patients, bars group averages, the dashed line everybody’s.</figcaption>
 </figure>
 
@@ -788,14 +788,14 @@ $$F = \frac{MS_{between}}{MS_{within}}$$
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Source         | Sum of squares | Degrees of freedom | Variance |
-|:---------------|---------------:|-------------------:|---------:|
-| Between groups |         24,030 |                  3 |    8,010 |
-| Within groups  |        134,413 |                299 |      450 |
+| Groups  | Sum of squares |  df | Variance |
+|:--------|---------------:|----:|---------:|
+| Between |         24,030 |   3 |    8,010 |
+| Within  |        134,413 | 299 |      450 |
 
 </div>
 <!--slot-->
-The ANOVA table. Dividing the variances gives F.
+The ANOVA table, df meaning degrees of freedom. Dividing the variances gives F.
 {{% /lectures/table %}}
 
 Six *independent* tests at 5 in 100 each would raise at least one false alarm
@@ -863,7 +863,7 @@ quantile(eta, c(0.025, 0.975))
 {{% lectures/code %}}
 
 ``` r
-who <- c("No chest\npain", "Atypical\nangina",
+who <- c("No\nsymptoms", "Atypical\nangina",
          "Non-anginal\npain", "Typical\nangina")
 dots <- data.frame(
   rate = heart$thalach,
@@ -934,15 +934,15 @@ difference** compares every pair and keeps the chance of *any* false alarm among
 them at 5 in 100 or a little under. It assumes what ANOVA does.
 
 <figure id="fig-tukey">
-<img src="figures/fig-tukey-1.svg" alt="Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without chest pain lie entirely to the right of zero. The other three cross zero." loading="lazy">
-<figcaption>Figure 8: Only the comparisons with no chest pain stay clear of zero (no difference).</figcaption>
+<img src="figures/fig-tukey-1.svg" alt="Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without symptoms lie entirely to the right of zero. The other three cross zero." loading="lazy">
+<figcaption>Figure 8: Only the comparisons with the no-symptom group stay clear of zero (no difference).</figcaption>
 </figure>
 
-In <a href="#fig-tukey" class="quarto-xref">Figure 8</a>, patients without chest pain reach a lower average than each other
+In <a href="#fig-tukey" class="quarto-xref">Figure 8</a>, patients without symptoms reach a lower average than each other
 group, by about 15 to
 22 beats. The other three we cannot tell apart.
 Oddly, if you expect disease to hurt, 104
-of the 143 patients without chest pain have heart disease.
+of the 143 patients without symptoms have heart disease.
 
 {{% lectures/takeaway %}}
 
@@ -967,8 +967,22 @@ ggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +
 
 ## Is the gap the same in women and men?
 
-"And is it the same in women and men?" The question is about **interaction**:
-does the effect of disease depend on sex?
+"And is it the same in women and men?" The gap looks wider in men, but only
+24 of the patients are sick women, so take that as a lead to follow and not as
+a finding. The fine print further down shows how one tests it.
+
+## Three visits
+
+The simulated follow-up has a month 3 too. Comparing three visits at once is
+the job of **repeated measures ANOVA**. The fine print shows it at work on these
+invented patients.
+
+{{% lectures/deeper %}}
+Fine print: three visits, and women and men
+<!--slot-->
+
+**Women and men.** The doctor's question is about **interaction**: does the
+effect of disease depend on sex?
 
 <figure id="fig-interaction">
 <img src="figures/fig-interaction-1.svg" alt="Two lines falling from no heart disease to heart disease. The line for men starts higher and ends lower than the line for women, so it is steeper." loading="lazy">
@@ -983,6 +997,78 @@ down to zero. Were the two gaps truly equal, such a difference would turn up
 about 4 times in 100 (p = 0.036). With only
 24 sick women, this is a lead to follow, not
 a finding to announce. The same assumptions as ANOVA apply.
+
+The two-way analysis takes for granted what one-way ANOVA does.
+
+**The six pairs.** With groups of unequal size, the software uses the
+Tukey-Kramer adjustment of Tukey's method. The three groups with some chest pain
+have intervals wide enough to hold differences that would matter, so this is "not
+shown", not "the same".
+
+**The order of the terms.** The four combinations of sex and disease have very
+unequal numbers: 72 healthy women,
+24 sick women,
+93 healthy men and
+114 sick men. Sex and disease therefore
+overlap, and ANOVA gives each term only what the terms *before* it have not
+explained.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Term        | Entered first | Entered second |
+|:------------|--------------:|---------------:|
+| Disease     |        28,182 |         28,828 |
+| Sex         |           307 |            954 |
+| Interaction |         1,883 |          1,883 |
+
+</div>
+<!--slot-->
+Sum of squares each term gets, by its place in the model. The interaction comes last either way.
+{{% /lectures/table %}}
+
+With unbalanced data, say which order you used, and why. The standard deviations in the four groups run
+from
+18 to
+23 beats.
+
+**The paired test.** It is the one-group test on each patient's change <span class="lc-nowrap">\(d\),</span>
+against <span class="lc-nowrap">\(\mu_0 = 0\):</span>
+
+$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
+
+Here t = −7.0. The two values of one
+patient are anything but independent, and that is fine. The changes must be independent between patients and roughly
+normal. A check of their shape finds nothing against the second
+(p = 0.68). The two visits have a correlation
+of 0.85, where 1 would be perfect.
+
+**Three visits.** **Repeated measures ANOVA** is the paired test grown up: it
+sets each patient's own level aside before comparing months 0, 3 and 6.
+
+In the simulated patients, cholesterol averaged
+285, 275 and
+264 mg/dL at months 0, 3 and 6. Equal true averages
+would give such differences less than once in a million times. The test also
+assumes that the changes between visits vary equally. They do not, and the result
+holds after a correction.
+
+Telling the model that visits belong to patients, with
+`Error(patient)`, puts the differences between patients in their own layer, where
+they no longer drown the month. The new assumption is **sphericity**. Mauchly's
+test checks it, and the Greenhouse-Geisser correction repairs the p-value when it
+fails.
+
+Sphericity fails here (p = 0.0003), so we
+read the corrected value. It is larger than the uncorrected one and still tiny.
+The residuals show no sign against normality.
+
+For the size of the effect we use **partial** eta squared, which leaves the
+differences between patients out of the total.
+
+The month accounts for 27% of what is left
+once each patient's own level is set aside. This share has a different bottom
+from the eta squared for chest pain, so do not rank one against the other.
 
 {{% lectures/code %}}
 
@@ -1049,88 +1135,32 @@ confint(both)[4, ]
           2.5 %      97.5 % 
     -23.0203836  -0.7568283 
 
-{{% /lectures/code %}}
+``` r
+long <- data.frame(
+  patient = factor(rep(follow$patient, 3)),
+  month = factor(rep(c(0, 3, 6), each = nrow(follow))),
+  chol = c(follow$chol_0, follow$chol_3, follow$chol_6))
+tapply(long$chol, long$month, mean)
+```
 
-## Three visits
+           0        3        6 
+    285.1333 275.3667 263.8000 
 
-Now add the simulated month 3. **Repeated measures ANOVA** is the paired test
-grown up: it sets each patient's own level aside before comparing the
-months.
+``` r
+fit_rm <- aov(chol ~ month + Error(patient), data = long)
+summary(fit_rm)
+```
 
-In the simulated patients, cholesterol averaged
-285, 275 and
-264 mg/dL at months 0, 3 and 6. Equal true averages
-would give such differences less than once in a million times. The test also
-assumes that the changes between visits vary equally. They do not, and the result
-holds after a correction.
+    Error: patient
+              Df Sum Sq Mean Sq F value Pr(>F)
+    Residuals 59 288605    4892               
 
-{{% lectures/deeper %}}
-Fine print: unequal groups and three visits
-<!--slot-->
-
-The two-way analysis takes for granted what one-way ANOVA does.
-
-**The six pairs.** With groups of unequal size, the software uses the
-Tukey-Kramer adjustment of Tukey's method. The three groups with some chest pain
-have intervals wide enough to hold differences that would matter, so this is "not
-shown", not "the same".
-
-**The order of the terms.** The four combinations of sex and disease have very
-unequal numbers: 72 healthy women,
-24 sick women,
-93 healthy men and
-114 sick men. Sex and disease therefore
-overlap, and ANOVA gives each term only what the terms *before* it have not
-explained.
-
-{{% lectures/table %}}
-<div class="table-scroll">
-
-| Term        | Entered first | Entered second |
-|:------------|--------------:|---------------:|
-| Disease     |        28,182 |         28,828 |
-| Sex         |           307 |            954 |
-| Interaction |         1,883 |          1,883 |
-
-</div>
-<!--slot-->
-Sum of squares each term gets, by its place in the model. The interaction comes last either way.
-{{% /lectures/table %}}
-
-With unbalanced data, say which order you used, and why. The standard deviations in the four groups run
-from
-18 to
-23 beats.
-
-**The paired test.** It is the one-group test on each patient's change <span class="lc-nowrap">\(d\),</span>
-against <span class="lc-nowrap">\(\mu_0 = 0\):</span>
-
-$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
-
-Here t = −7.0. The two values of one
-patient are anything but independent, and that is fine. The changes must be independent between patients and roughly
-normal. A check of their shape finds nothing against the second
-(p = 0.68). The two visits have a correlation
-of 0.85, where 1 would be perfect.
-
-**Three visits.** Telling the model that visits belong to patients, with
-`Error(patient)`, puts the differences between patients in their own layer, where
-they no longer drown the month. The new assumption is **sphericity**. Mauchly's
-test checks it, and the Greenhouse-Geisser correction repairs the p-value when it
-fails.
-
-Sphericity fails here (p = 0.0003), so we
-read the corrected value. It is larger than the uncorrected one and still tiny.
-The residuals show no sign against normality.
-
-For the size of the effect we use **partial** eta squared, which leaves the
-differences between patients out of the total.
-
-The month accounts for 27% of what is left
-once each patient's own level is set aside. This share has a different bottom
-from the eta squared for chest pain, so do not rank one against the other.
-
-{{% lectures/code %}}
+    Error: Within
+               Df Sum Sq Mean Sq F value   Pr(>F)    
+    month       2  13686    6843   21.41 1.17e-08 ***
+    Residuals 118  37712     320                     
+    ---
+    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 ``` r
 wide <- lm(cbind(chol_0, chol_3, chol_6) ~ 1, data = follow)
@@ -1163,39 +1193,6 @@ ss_month[1] / sum(ss_month)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-{{% lectures/code %}}
-
-``` r
-long <- data.frame(
-  patient = factor(rep(follow$patient, 3)),
-  month = factor(rep(c(0, 3, 6), each = nrow(follow))),
-  chol = c(follow$chol_0, follow$chol_3, follow$chol_6))
-tapply(long$chol, long$month, mean)
-```
-
-           0        3        6 
-    285.1333 275.3667 263.8000 
-
-``` r
-fit_rm <- aov(chol ~ month + Error(patient), data = long)
-summary(fit_rm)
-```
-
-    Error: patient
-              Df Sum Sq Mean Sq F value Pr(>F)
-    Residuals 59 288605    4892               
-
-    Error: Within
-               Df Sum Sq Mean Sq F value   Pr(>F)    
-    month       2  13686    6843   21.41 1.17e-08 ***
-    Residuals 118  37712     320                     
-    ---
-    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-{{% lectures/then %}}
-Fine print: unequal groups and three visits
-{{% /lectures/then %}}
-{{% /lectures/code %}}
 
 ## What we tell the doctor
 
@@ -1203,7 +1200,7 @@ Fine print: unequal groups and three visits
 > 19 beats a minute less than those without
 > (95% interval 15 to 24), a
 > large gap, though they were also older. Of the four kinds of chest pain, the
-> patients with no chest pain stand apart. The gap may be wider in men; we are not
+> patients without symptoms stand apart. The gap may be wider in men; we are not
 > sure. In the *simulated* follow-up, cholesterol fell, which says nothing about
 > any real programme.
 

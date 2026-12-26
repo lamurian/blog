@@ -241,8 +241,8 @@ through, and an empty haul does not mean an empty pond. A good study chooses its
 mesh beforehand. We just took the 302 patients we had, which is
 allowed if we say so.
 
-It is tempting to write that cholesterol, the doctor's first idea, "does not
-differ" between the ill and the well. But what could our net catch? With at least
+It is tempting to write that cholesterol, which the doctor first blamed for the
+pain, "does not differ" between the ill and the well. But what could our net catch? With at least
 138 patients in each group, we had an 80% chance of
 detecting a true difference of about 18 mg/dL. That chance is the
 study's **power** ([How Sure, How Many?](/lectures/biostatistics/power/)).
@@ -515,7 +515,7 @@ have, and enough patients with disease for its six estimated effects:
 scale of the log of the odds. Adding a curve did not improve it detectably
 (<span class="lc-nowrap">\(p = 0.36\)),</span> which is
 no proof that the line is exactly straight. The kind of pain enters as three yes
-or no columns, each compared with the asymptomatic group.
+or no columns, each compared with the patients without symptoms.
 
 **Repeating it.** To get our numbers, a stranger needs the source of the file,
 the code from the first line to the last, the starting points for the random
@@ -524,9 +524,8 @@ numbers (the seeds) and the version of R, here 4.3.3.
 **Why the kind of pain overlaps.** "Typical angina", for one, is by definition
 pain that exertion brings on. Yet the names mislead:
 80 of the
-99 patients with pain in exercise are filed as
-"asymptomatic", that is, without symptoms, and that group has the largest share
-of disease.
+99 patients with pain in exercise are filed as having
+no symptoms ("asymptomatic"), and that group has the largest share of disease.
 
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
@@ -608,7 +607,7 @@ Without a comparison group, no fall can be credited to a programme.
 
 {{% /lectures/takeaway %}}
 
-The paired test on that fall was correct. The design still cannot answer.
+The paired test on that fall, each patient against themselves, was correct. The design still cannot answer.
 
 {{% lectures/deeper %}}
 The invented people, and the paired test
@@ -725,7 +724,7 @@ one hospital's records.*
 
 </div>
 
-The second is duller. It is also the one you can defend.
+The honest column is duller. It is also the one you can defend.
 
 ## A page to keep
 
@@ -852,14 +851,14 @@ I asked you what a typical patient looks like. What would you say now?"
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Typical patient           |  No disease |      Disease |
-|:--------------------------|------------:|-------------:|
-| Age                       |          52 |           58 |
-| Men                       |         56% |          83% |
-| Usual chest pain          | non-anginal | asymptomatic |
-| Highest heart rate        |         161 |          142 |
-| Cholesterol (mg/dL)       |       234.5 |          249 |
-| Dip in heart tracing (mm) |         0.2 |          1.4 |
+| Typical patient           | No disease |     Disease |
+|:--------------------------|-----------:|------------:|
+| Age                       |         52 |          58 |
+| Men                       |        56% |         83% |
+| Usual chest pain          | not angina | no symptoms |
+| Highest heart rate        |        161 |         142 |
+| Cholesterol (mg/dL)       |      234.5 |         249 |
+| Dip in heart tracing (mm) |        0.2 |         1.4 |
 
 </div>
 <!--slot-->

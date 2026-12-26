@@ -350,7 +350,8 @@ Pearson's correlation works with distances, so a few far points weigh a lot.
 Suppose a tired typist turned the largest dip, 6.2 mm, into
 62.
 
-Now think of a race: the winner is first whether by a second or an hour. So swap
+The cure is to keep only the order, as
+[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/) did: swap
 each value for its rank, 1 for the smallest, and correlate the ranks. This is
 **Spearman's rho**. The typist's 62 is still just the largest, so nothing moves.
 

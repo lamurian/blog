@@ -625,11 +625,11 @@ chisq.test(kinds)
 
 ```{r}
 #| label: tbl-kinds
-#| tbl-cap: "Disease is most common among those who reported no pain."
+#| tbl-cap: "Disease is most common among those who reported no symptoms."
 #| echo: false
 knitr::kable(
   data.frame(
-    c("No chest pain", "Atypical angina", "Pain that is not angina",
+    c("No symptoms", "Atypical angina", "Pain that is not angina",
       "Typical angina"),
     as.vector(rowSums(kinds)),
     pct(kinds[, "TRUE"] / rowSums(kinds))
@@ -643,7 +643,7 @@ Again, luck alone would give a table this uneven less than once in a trillion
 tries. That is evidence that the four groups do not share one
 proportion of disease. It does not say which of them differ.
 
-Do not read the first row of @tbl-kinds as advice: everyone here was sent for investigation, so those without pain
+Do not read the first row of @tbl-kinds as advice: everyone here was sent for investigation, so those without symptoms
 were sent for some other reason.
 
 ## The same people, twice

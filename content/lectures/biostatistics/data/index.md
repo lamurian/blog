@@ -458,8 +458,8 @@ the log-normal about
 2.
 
 A histogram is a poor judge of tails, the thin far ends. So line the patients up from lowest to
-highest, as for the class photograph, and ask each curve what value each place in
-the line should have. Plot that against what our patient there really has. If the
+highest, like children for a class photograph, and ask each curve what value each
+place in the line should have. Plot that against what our patient there really has. If the
 curve is right, the dots fall on the straight line. This is a **Q-Q plot**.
 
 <figure id="fig-qq">
@@ -768,8 +768,8 @@ Where will the average of thirty patients land?
 
 {{% lectures/result %}}
 
-About 95 averages of thirty patients drawn from these in 100 fall between
-228 and 265 mg/dL.
+Draw thirty of these patients again and again, and about 95 averages in 100 fall
+between 228 and 265 mg/dL.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}

@@ -554,7 +554,7 @@ their cholesterol was high.
 ## Four kinds of chest pain
 
 "And chest pain? Do the four kinds differ?" *Angina* is the pain of a heart that gets too little blood. It can be *typical*, or *atypical* and only partly like that. Other pain is *non-anginal*, not
-from the heart by the sound of it, and some patients have none.
+from the heart by the sound of it, and some patients report no symptoms at all.
 
 ```{r}
 #| chunk: pain
@@ -569,7 +569,7 @@ aggregate(thalach ~ pain, data = heart, FUN = function(x)
 #| echo: false
 knitr::kable(
   data.frame(
-    c("No chest pain", "Atypical angina", "Non-anginal pain",
+    c("No symptoms", "Atypical angina", "Non-anginal pain",
       "Typical angina"),
     as.vector(table(heart$pain)),
     num(tapply(heart$thalach, heart$pain, mean), 1),
@@ -612,9 +612,9 @@ make them.
 ```{r}
 #| label: fig-pain
 #| fig-cap: "Dots are patients, bars group averages, the dashed line everybody's."
-#| fig-alt: "Four rows of dots, one row for each kind of chest pain. The bar for no chest pain stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily."
+#| fig-alt: "Four rows of dots, one row for each kind of chest pain. The bar for patients without symptoms stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily."
 #| fig-height: 4.4
-who <- c("No chest\npain", "Atypical\nangina",
+who <- c("No\nsymptoms", "Atypical\nangina",
          "Non-anginal\npain", "Typical\nangina")
 dots <- data.frame(
   rate = heart$thalach,
@@ -685,13 +685,15 @@ $$F = \frac{MS_{between}}{MS_{within}}$$
 ss <- anova(fit)
 knitr::kable(
   data.frame(
-    c("Between groups", "Within groups"),
+    c("Between", "Within"),
     num(ss[["Sum Sq"]]), ss[["Df"]], num(ss[["Mean Sq"]])
   ),
-  col.names = c("Source", "Sum of squares", "Degrees of freedom",
-                "Variance"),
+  col.names = c("Groups", "Sum of squares", "df", "Variance"),
   row.names = FALSE, align = "lrrr",
-  caption = "The ANOVA table. Dividing the variances gives F."
+  caption = paste(
+    "The ANOVA table, df meaning degrees of freedom.",
+    "Dividing the variances gives F."
+  )
 )
 ```
 
@@ -754,8 +756,8 @@ them at 5 in 100 or a little under. It assumes what ANOVA does.
 
 ```{r}
 #| label: fig-tukey
-#| fig-cap: "Only the comparisons with no chest pain stay clear of zero (no difference)."
-#| fig-alt: "Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without chest pain lie entirely to the right of zero. The other three cross zero."
+#| fig-cap: "Only the comparisons with the no-symptom group stay clear of zero (no difference)."
+#| fig-alt: "Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without symptoms lie entirely to the right of zero. The other three cross zero."
 #| fig-height: 3.4
 tukey <- as.data.frame(TukeyHSD(fit)$pain)
 pairs <- c("Atypical vs none", "Non-anginal vs none",
@@ -768,11 +770,11 @@ ggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +
   labs(x = "Difference in average (beats)", y = NULL)
 ```
 
-In @fig-tukey, patients without chest pain reach a lower average than each other
+In @fig-tukey, patients without symptoms reach a lower average than each other
 group, by about `r num(min(tukey$diff[tukey$diff > 1]))` to
 `r num(max(tukey$diff))` beats. The other three we cannot tell apart.
 Oddly, if you expect disease to hurt, `r sum(heart$disease & heart$cp == 0)`
-of the `r sum(heart$cp == 0)` patients without chest pain have heart disease.
+of the `r sum(heart$cp == 0)` patients without symptoms have heart disease.
 
 ::: {.takeaway}
 A difference that was not shown is not a difference that was ruled out.
@@ -780,8 +782,19 @@ A difference that was not shown is not a difference that was ruled out.
 
 ## Is the gap the same in women and men?
 
-"And is it the same in women and men?" The question is about **interaction**:
-does the effect of disease depend on sex?
+"And is it the same in women and men?" The gap looks wider in men, but only
+`r sum(heart$sex == 0 & heart$disease)` of the patients are sick women, so take that as a lead to follow and not as
+a finding. The fine print further down shows how one tests it.
+
+## Three visits
+
+The simulated follow-up has a month 3 too. Comparing three visits at once is
+the job of **repeated measures ANOVA**. The fine print shows it at work on these
+invented patients.
+
+::: {.deeper title="Fine print: three visits, and women and men"}
+**Women and men.** The doctor's question is about **interaction**: does the
+effect of disease depend on sex?
 
 ```{r}
 #| label: fig-interaction
@@ -832,35 +845,6 @@ about `r num(100 * extra)` times in 100 (p = `r num(extra, 3)`). With only
 `r sum(heart$sex == 0 & heart$disease)` sick women, this is a lead to follow, not
 a finding to announce. The same assumptions as ANOVA apply.
 
-## Three visits
-
-Now add the simulated month 3. **Repeated measures ANOVA** is the paired test
-grown up: it sets each patient's own level aside before comparing the
-months.
-
-```{r}
-#| chunk: repeated
-long <- data.frame(
-  patient = factor(rep(follow$patient, 3)),
-  month = factor(rep(c(0, 3, 6), each = nrow(follow))),
-  chol = c(follow$chol_0, follow$chol_3, follow$chol_6))
-tapply(long$chol, long$month, mean)
-```
-
-```{r}
-#| chunk: repeated-fit
-fit_rm <- aov(chol ~ month + Error(patient), data = long)
-summary(fit_rm)
-```
-
-In the simulated patients, cholesterol averaged
-`r num(mean(follow$chol_0))`, `r num(mean(follow$chol_3))` and
-`r num(mean(follow$chol_6))` mg/dL at months 0, 3 and 6. Equal true averages
-would give such differences less than once in a million times. The test also
-assumes that the changes between visits vary equally. They do not, and the result
-holds after a correction.
-
-::: {.deeper title="Fine print: unequal groups and three visits"}
 The two-way analysis takes for granted what one-way ANOVA does.
 
 **The six pairs.** With groups of unequal size, the software uses the
@@ -913,7 +897,32 @@ normal. A check of their shape finds nothing against the second
 (p = `r num(shapiro.test(change)$p.value, 2)`). The two visits have a correlation
 of `r num(cor(follow$chol_0, follow$chol_6), 2)`, where 1 would be perfect.
 
-**Three visits.** Telling the model that visits belong to patients, with
+**Three visits.** **Repeated measures ANOVA** is the paired test grown up: it
+sets each patient's own level aside before comparing months 0, 3 and 6.
+
+```{r}
+#| chunk: repeated
+long <- data.frame(
+  patient = factor(rep(follow$patient, 3)),
+  month = factor(rep(c(0, 3, 6), each = nrow(follow))),
+  chol = c(follow$chol_0, follow$chol_3, follow$chol_6))
+tapply(long$chol, long$month, mean)
+```
+
+```{r}
+#| chunk: repeated-fit
+fit_rm <- aov(chol ~ month + Error(patient), data = long)
+summary(fit_rm)
+```
+
+In the simulated patients, cholesterol averaged
+`r num(mean(follow$chol_0))`, `r num(mean(follow$chol_3))` and
+`r num(mean(follow$chol_6))` mg/dL at months 0, 3 and 6. Equal true averages
+would give such differences less than once in a million times. The test also
+assumes that the changes between visits vary equally. They do not, and the result
+holds after a correction.
+
+Telling the model that visits belong to patients, with
 `Error(patient)`, puts the differences between patients in their own layer, where
 they no longer drown the month. The new assumption is **sphericity**. Mauchly's
 test checks it, and the Greenhouse-Geisser correction repairs the p-value when it
@@ -953,7 +962,7 @@ from the eta squared for chest pain, so do not rank one against the other.
 > `r num(-diff(welch$estimate)[[1]])` beats a minute less than those without
 > (95% interval `r num(welch$conf.int[1])` to `r num(welch$conf.int[2])`), a
 > large gap, though they were also older. Of the four kinds of chest pain, the
-> patients with no chest pain stand apart. The gap may be wider in men; we are not
+> patients without symptoms stand apart. The gap may be wider in men; we are not
 > sure. In the *simulated* follow-up, cholesterol fell, which says nothing about
 > any real programme.
 
