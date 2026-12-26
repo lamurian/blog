@@ -42,6 +42,11 @@
   .lectures .walkthrough__body > ol > li:has(> p) { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(58%); align-items: baseline; align-content: start; column-gap: 1.25rem; row-gap: 0.5rem; }
   .lectures .walkthrough__body > ol > li > * { grid-column: 1; }
   .lectures .walkthrough__body > ol > li > p + p { grid-column: 2; justify-self: end; margin: 0; text-align: right; }
+  /* Several lines of numbers stand together beside the words: the words span
+     their rows, and the last row takes what the words need beyond them. */
+  .lectures .walkthrough__body > ol > li:has(> p + p + p) { grid-template-rows: repeat(5, auto) 1fr; row-gap: 0; }
+  .lectures .walkthrough__body > ol > li:has(> p + p + p) > p:first-child { grid-row: 1 / span 6; }
+  .lectures .walkthrough__body > ol > li > p + p + p { margin-top: 0.375rem; }
   /* Anything else in a step, such as a list or a table, takes the full row. */
   .lectures .walkthrough__body > ol > li > :not(p) { grid-column: 1 / -1; }
 }
