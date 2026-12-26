@@ -1,0 +1,131 @@
+{
+  "chunks": {
+    "again": {
+      "code": "p <- c(0.05, 0.01, 0.001)\nz <- qnorm(1 - p / 2) # how far out the first result was\nsetNames(round(pnorm(z - qnorm(0.975)), 2), p)",
+      "output": " 0.05  0.01 0.001 \n 0.50  0.73  0.91 "
+    },
+    "analyse": {
+      "code": "primary <- phq ~ visit * arm + (1 + week | patient) +\n  (1 | therapist) + (0 + counselled | therapist)\nanalyse <- function(d, k) {\n  fit <- suppressMessages(lmer(primary, d,\n    control = lmerControl(calc.derivs = FALSE)))\n  t <- summary(fit)$coefficients[\"visit12:armcounselling\", 3]\n  c(found = t < -qt(0.975, k - 1), flat = isSingular(fit))\n}\nrehearse <- function(n, k, gap = 2, sd_gift = gift) {\n  rowMeans(replicate(150,\n    analyse(next_trial(n, k, gap, sd_gift), k)))\n}",
+      "output": ""
+    },
+    "better": {
+      "code": "hits <- with(done, tapply(phq - end >= 5, arm, sum))\npatients <- as.vector(table(done$arm))\nround(hits / patients, 2)\napart <- prop.test(rev(hits), rev(patients))$conf.int\nround(apart[1:2], 2) # counselling minus calls, 95% interval",
+      "output": "      calls counselling \n       0.30        0.52 \n[1] 0.09 0.36"
+    },
+    "blues": {
+      "code": "blues <- read.csv(\"../../data/beatblues.csv\") # real patients\nblues$treatment <- factor(blues$treatment, c(\"usual\", \"program\"))\nmonths <- c(2, 3, 5, 8)\nlong <- reshape(blues, direction = \"long\", idvar = \"patient\",\n  varying = paste0(\"bdi_\", months), v.names = \"bdi\",\n  timevar = \"month\", times = months)\nsets <- c(none = \"\", drug = \"+ drug\", episode = \"+ episode\",\n          both = \"+ drug + episode\")\nreal <- sapply(sets, function(extra) {\n  f <- paste(\"bdi ~ bdi_0 + month + treatment\", extra,\n             \"+ (1 + month | patient)\")\n  fit <- lmerTest::lmer(as.formula(f), long)\n  est <- summary(fit)$coefficients[\"treatmentprogram\", ]\n  c(gap = est[[1]], p = est[[5]])\n})\nround(real, 3)",
+      "output": "      none   drug episode   both\ngap -3.261 -2.372  -3.217 -2.367\np    0.048  0.168   0.053  0.171"
+    },
+    "choices": {
+      "code": "roads <- rbind(\n  expand.grid(stringsAsFactors = FALSE,\n    analysis = c(\"week 12 only\", \"change score\", \"ANCOVA\"),\n    patients = \"complete\", covariates = c(\"no\", \"yes\"),\n    therapists = c(\"ignored\", \"level\")),\n  expand.grid(stringsAsFactors = FALSE,\n    analysis = c(\"straight lines\", \"weekly means\"),\n    patients = c(\"complete\", \"everybody\"),\n    covariates = c(\"no\", \"yes\"),\n    therapists = c(\"ignored\", \"level\", \"level and effect\")))\nnrow(roads)",
+      "output": "[1] 36"
+    },
+    "circle": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nwell <- subset(heart, !disease)\nc(without_disease = nrow(well), chest_pain = sum(well$cp > 0),\n  typical_angina = sum(well$cp == 3))",
+      "output": "without_disease      chest_pain  typical_angina \n            164             125              16 "
+    },
+    "curse": {
+      "code": "spread <- sd(done$end)         # of week 12 scores, simulated\nse <- spread * sqrt(2 / 25)    # uncertainty of a small trial\nset.seed(1)\nseen <- rnorm(10000, mean = 2, sd = se) # gaps they would find\nsig <- abs(seen) > 1.96 * se\nc(significant = mean(sig), all_trials = mean(seen),\n  significant_ones = mean(seen[sig])) |> round(2)",
+      "output": "     significant       all_trials significant_ones \n            0.36             1.99             3.28 "
+    },
+    "fig-curse": {
+      "alt": "Two histograms of the gap found, one above the other. The upper one, trials without a significant result, is centred a little below the true value of 2. The lower one, significant trials, lies almost wholly to the right of it, mostly between 2 and 6 points.",
+      "caption": "Invented trials of 25 patients an arm with a true gap of 2 points (dashed line). The lower panel holds only the trials with p below 0.05.",
+      "code": "tried <- data.frame(seen, result = ifelse(sig,\n  \"Significant\", \"Not significant\"))\nggplot(tried, aes(seen)) +\n  geom_histogram(binwidth = 0.25, boundary = 0,\n                 fill = \"#0f7981\") +\n  geom_vline(xintercept = 2, linetype = \"dashed\") +\n  facet_wrap(~result, ncol = 1) +\n  labs(x = \"Gap found (PHQ-9 points)\", y = \"Trials\")",
+      "figure": "figures/fig-curse-1.svg",
+      "output": ""
+    },
+    "fig-curve": {
+      "alt": "Top: points with vertical intervals rising gently from left to right, from about minus 2.9 to minus 2.4. Every interval lies wholly below the zero line. Bottom: a grid of dots for analysis, patients, covariates and therapists. Week 12 only and weekly means on complete patients gather on the right, nearer zero; straight lines on everybody and the change score gather on the left.",
+      "caption": "SIMULATED trial: the gap at week 12, counselling minus calls, from every analysis, sorted by size, with 95% intervals. The dots below show the choices behind each one. The triangle is the analysis written down beforehand.",
+      "code": "library(ggplot2)\nroads <- roads[order(roads$gap), ]\nroads$rank <- seq_len(nrow(roads))\nroads$planned <- with(roads, analysis == \"change score\" &\n  covariates == \"no\" & therapists == \"ignored\")\ntop <- ggplot(cbind(roads, part = \" \"), aes(rank, gap)) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_linerange(aes(ymin = low, ymax = high),\n                 colour = \"grey55\") +\n  geom_point(aes(shape = planned, size = planned)) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_size_manual(values = c(2, 3.5)) +\n  facet_grid(part ~ .) + # an empty strip, to line up with below\n  labs(x = NULL, y = \"Gap (PHQ-9 points)\") +\n  theme(legend.position = \"none\", axis.text.x = element_blank())\nparts <- c(\"analysis\", \"patients\", \"covariates\", \"therapists\")\ndots <- do.call(rbind, lapply(parts, function(v)\n  data.frame(rank = roads$rank, part = v, choice = roads[[v]])))\ndots$part <- factor(dots$part, parts,\n  c(\"Analysis\", \"Patients\", \"Covariates\", \"Therapists\"))\nbottom <- ggplot(dots, aes(rank, choice)) +\n  geom_point(shape = 15, size = 2) +\n  facet_grid(part ~ ., scales = \"free_y\", space = \"free_y\") +\n  labs(x = \"Analyses, sorted by the gap\", y = NULL) +\n  theme(strip.text.y = element_text(angle = 0))\nboth <- rbind(ggplotGrob(top), ggplotGrob(bottom))\npanels <- both$layout$t[grep(\"^panel\", both$layout$name)]\nboth$heights[panels] <- grid::unit(c(8, 5, 2, 2, 3), \"null\")\ngrid::grid.newpage()\ngrid::grid.draw(both)",
+      "figure": "figures/fig-curve-1.svg",
+      "output": ""
+    },
+    "fig-power": {
+      "alt": "Two rising lines. Power climbs with the number of patients, from about half at 100 patients to between roughly 80 and 95 percent at 300. The line for 16 therapists, with triangles and dashed, lies at or above the line for 8 therapists, with circles and solid.",
+      "caption": "Invented trials based on the SIMULATED one: how often a true gap of 2 points is found, by number of patients and therapists, 150 trials each. Bars are 95% Monte Carlo intervals; the dashed line is 80%.",
+      "code": "shown <- subset(plans, gap == 2 & spread == 1)\nshown$mc <- sqrt(shown$found * (1 - shown$found) / 150)\nshown$Therapists <- factor(shown$therapists)\nggplot(shown, aes(patients, found, colour = Therapists,\n                  linetype = Therapists, shape = Therapists)) +\n  geom_hline(yintercept = 0.8, linetype = \"dotted\") +\n  geom_line(linewidth = 0.9) +\n  geom_pointrange(aes(ymin = found - 1.96 * mc,\n                      ymax = found + 1.96 * mc), size = 0.7) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_y_continuous(limits = c(0, 1),\n    labels = function(x) paste0(100 * x, \"%\")) +\n  scale_x_continuous(breaks = c(100, 200, 300)) +\n  labs(x = \"Patients\", y = \"Gap found\")",
+      "figure": "figures/fig-power-1.svg",
+      "output": ""
+    },
+    "forks": {
+      "code": "outcomes <- c(\"dep\", \"anx\", \"I(dep + anx)\")\nmodels <- c(paste(outcomes, \"~ arm\"),\n            paste(outcomes, \"~ arm + start + sex\"))\nall_p <- function(d) {\n  who <- list(everybody = d,\n    regulars = subset(d, sessions >= 8),\n    no_outliers = subset(d, abs(scale(dep)) < 2 &\n                            abs(scale(anx)) < 2))\n  sapply(who, function(g) sapply(models, function(m)\n    summary(lm(as.formula(m), g))$coefficients[\"arm\", 4]))\n}\nset.seed(2026)\nforks <- replicate(1000, all_p(no_effect()))\nfound <- function(rows, cols) {\n  mean(apply(forks[rows, cols, , drop = FALSE], 3, min) < 0.05)\n}\nalarms <- c(planned_one = found(1, 1),\n  three_outcomes = found(1:3, 1), and_adjustment = found(1:6, 1),\n  and_patients = found(1:6, 1:3))\nalarms",
+      "output": "   planned_one three_outcomes and_adjustment   and_patients \n         0.058          0.103          0.148          0.222 "
+    },
+    "invent": {
+      "code": "gift <- 12 * v$sdcor[4] # therapist effects, week 12, in points\nnext_trial <- function(n, k, gap = 2, sd_gift = gift) {\n  therapist <- rep_len(1:k, n)\n  arm <- ave(runif(n), therapist, FUN = rank) %% 2 # by lot\n  d <- data.frame(patient = rep(1:n, each = 3),\n                  week = c(0, 6, 12))\n  i <- d$patient\n  j <- therapist[i]\n  treated <- arm[i] * (d$week > 0)\n  score <- rep(calls_mean, n) +\n    rnorm(n, 0, v$sdcor[1])[i] +              # patient level\n    rnorm(n, 0, v$sdcor[2])[i] * d$week +     # patient pace\n    rnorm(k, 0, v$sdcor[3])[j] +              # therapist level\n    treated * (rnorm(k, 0, sd_gift)[j] -      # therapist effect\n                 gap * c(0, 0.7, 1)) +        # week 6: most of it\n    rnorm(3 * n, 0, v$sdcor[5])               # noise\n  score <- matrix(pmin(pmax(round(score), 0), 27), nrow = 3)\n  gone_6 <- runif(n) <\n    plogis(cbind(1, score[1, ]) %*% coef(left_6))\n  gone_12 <- gone_6 | runif(n) <\n    plogis(cbind(1, score[2, ]) %*% coef(left_12))\n  score[2, gone_6] <- NA\n  score[3, gone_12] <- NA\n  cbind(d, phq = c(score), visit = factor(d$week), therapist = j,\n        counselled = treated,\n        arm = factor(c(\"calls\", \"counselling\")[arm[i] + 1]))\n}",
+      "output": ""
+    },
+    "known": {
+      "code": "full <- lmer(phq ~ week * arm + (1 + week | patient) +\n  (1 + counselled_week | therapist), data = therapy)\nv <- as.data.frame(VarCorr(full))\nv <- v[is.na(v$var2), c(\"grp\", \"var1\", \"sdcor\")]\nv",
+      "output": "        grp            var1     sdcor\n1   patient     (Intercept) 3.4796044\n2   patient            week 0.2039065\n4 therapist     (Intercept) 0.9192045\n5 therapist counselled_week 0.0759406\n7  Residual            <NA> 1.9259325"
+    },
+    "leaving": {
+      "code": "visits <- subset(therapy, week %in% c(0, 6, 12))\ncalls_mean <- with(subset(visits, arm == \"calls\"),\n                   tapply(phq, week, mean, na.rm = TRUE))\nwide <- reshape(visits[c(\"patient\", \"week\", \"phq\")],\n  idvar = \"patient\", timevar = \"week\", direction = \"wide\")\nleft_6 <- glm(is.na(phq.6) ~ phq.0, binomial, wide)\nleft_12 <- glm(is.na(phq.12) ~ phq.6, binomial, wide,\n               subset = !is.na(phq.6))",
+      "output": ""
+    },
+    "nothing": {
+      "code": "no_effect <- function(n = 40) {\n  distress <- rnorm(2 * n)\n  noisy <- function() distress + rnorm(2 * n)\n  data.frame(arm = rep(0:1, each = n), # the arm does nothing\n             sex = rbinom(2 * n, 1, 0.5), start = noisy(),\n             dep = noisy(), anx = noisy(),\n             sessions = rbinom(2 * n, 12, 0.75))\n}",
+      "output": ""
+    },
+    "open": {
+      "code": "library(lme4)\ntherapy <- read.csv(\"../../data/therapy.csv\") # SIMULATED\ntherapy$arm <- factor(therapy$arm, c(\"calls\", \"counselling\"))\ntherapy$counselled_week <- with(therapy,\n  week * (arm == \"counselling\"))\ntherapy$after <- as.numeric(therapy$counselled_week > 0)\none <- subset(therapy, week == 0) # one row a patient\none$end <- therapy$phq[therapy$week == 12]\none$change <- one$end - one$phq\ndone <- subset(one, !is.na(end))\nc(patients = nrow(one), with_week_12 = nrow(done))",
+      "output": "    patients with_week_12 \n         302          232 "
+    },
+    "range": {
+      "code": "c(analyses = nrow(roads), nearest_zero = max(roads$gap),\n  furthest = min(roads$gap),\n  all_below_zero = sum(roads$high < 0)) |> round(2)\nsize <- -roads$gap\nwidth <- roads$high - roads$low\nmixed <- roads$analysis %in% c(\"straight lines\", \"weekly means\")\nsapply(split(size, roads$analysis), mean) |> round(2)\nsapply(split(size[mixed], roads$patients[mixed]), mean) |>\n  round(2)\nsapply(split(width, roads$covariates), mean) |> round(2)\nsapply(split(width[mixed], roads$therapists[mixed]), mean) |>\n  round(2)",
+      "output": "      analyses   nearest_zero       furthest all_below_zero \n         36.00          -2.40          -2.93          36.00 \n        ANCOVA   change score straight lines   week 12 only   weekly means \n          2.66           2.83           2.77           2.44           2.54 \n complete everybody \n     2.59      2.72 \n  no  yes \n2.08 1.79 \n         ignored            level level and effect \n            1.97             1.91             2.03 "
+    },
+    "rehearse": {
+      "code": "plans <- data.frame(\n  patients = c(100, 200, 300, 100, 200, 300, 200, 200),\n  therapists = c(8, 8, 8, 16, 16, 16, 8, 8),\n  gap = c(2, 2, 2, 2, 2, 2, 0, 2),\n  spread = c(1, 1, 1, 1, 1, 1, 1, 2)) # times ours\nset.seed(2028)\nresult <- t(mapply(function(n, k, gap, times)\n  rehearse(n, k, gap, times * gift),\n  plans$patients, plans$therapists, plans$gap, plans$spread))\nplans <- cbind(plans, round(result, 2))\nplans",
+      "output": "  patients therapists gap spread found flat\n1      100          8   2      1  0.45 0.33\n2      200          8   2      1  0.71 0.16\n3      300          8   2      1  0.78 0.12\n4      100         16   2      1  0.59 0.29\n5      200         16   2      1  0.85 0.11\n6      300         16   2      1  0.96 0.10\n7      200          8   0      1  0.02 0.15\n8      200          8   2      2  0.48 0.09"
+    },
+    "road": {
+      "code": "formulas <- c(\"week 12 only\" = \"end ~ arm\",\n  \"change score\" = \"change ~ arm\", \"ANCOVA\" = \"end ~ phq + arm\",\n  \"straight lines\" = \"phq ~ week * arm + (1 + week | patient)\",\n  \"weekly means\" =\n    \"phq ~ factor(week) * arm + (1 + week | patient)\")\nroad <- function(analysis, patients, covariates, therapists) {\n  mixed <- analysis %in% c(\"straight lines\", \"weekly means\")\n  f <- formulas[[analysis]]\n  if (covariates == \"yes\") f <- paste(f,\n    \"+ age + sex + disease + travel + stress + insomnia\")\n  if (therapists == \"level\") f <- paste(f, \"+ (1 | therapist)\")\n  if (therapists == \"level and effect\") f <- paste(f,\n    if (analysis == \"straight lines\")\n      \"+ (1 + counselled_week | therapist)\"\n    else \"+ (1 + after | therapist)\")\n  data <- if (mixed) therapy else done\n  if (patients == \"complete\")\n    data <- subset(data, patient %in% done$patient)\n  fit <- if (mixed || therapists != \"ignored\") {\n    suppressMessages(lmer(as.formula(f), data,\n      control = lmerControl(optimizer = \"bobyqa\")))\n  } else lm(as.formula(f), data)\n  b <- if (inherits(fit, \"lm\")) coef(fit) else fixef(fit)\n  w <- 0 * b # which coefficients add up to the gap at week 12\n  w[\"armcounselling\"] <- 1\n  if (analysis == \"straight lines\") w[\"week:armcounselling\"] <- 12\n  if (analysis == \"weekly means\")\n    w[\"factor(week)12:armcounselling\"] <- 1\n  gap <- sum(w * b)\n  se <- sqrt(drop(t(w) %*% as.matrix(vcov(fit)) %*% w))\n  data.frame(gap, low = gap - 1.96 * se, high = gap + 1.96 * se,\n             flat = !inherits(fit, \"lm\") && isSingular(fit))\n}\nroads <- cbind(roads, do.call(rbind, Map(road, roads$analysis,\n  roads$patients, roads$covariates, roads$therapists)))\nrownames(roads) <- NULL\nmixed_row <- roads$analysis %in%\n  c(\"straight lines\", \"weekly means\")\nusual <- roads$covariates == \"no\" &\n  roads$therapists == ifelse(mixed_row, \"level\", \"ignored\")\ncbind(roads[usual, c(\"analysis\", \"patients\")],\n      round(roads[usual, c(\"gap\", \"low\", \"high\")], 2))",
+      "output": "         analysis  patients   gap   low  high\n1    week 12 only  complete -2.45 -3.54 -1.37\n2    change score  complete -2.93 -3.87 -1.99\n3          ANCOVA  complete -2.75 -3.61 -1.89\n21 straight lines  complete -2.62 -3.68 -1.55\n22   weekly means  complete -2.42 -3.56 -1.28\n23 straight lines everybody -2.87 -3.83 -1.91\n24   weekly means everybody -2.61 -3.66 -1.56"
+    },
+    "session": {
+      "code": "info <- sessionInfo()\ninfo$R.version$version.string\nused <- c(info$otherPkgs, info$loadedOnly[\"lmerTest\"])\nsapply(used, function(p) p$Version)",
+      "output": "[1] \"R version 4.3.3 (2024-02-29)\"\n   ggplot2       lme4     Matrix   lmerTest \n   \"4.0.5\" \"1.1-35.3\"    \"1.6-5\"    \"3.1-3\" "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/stats-in-psych/replication/figures/fig-curse-1.svg": "8c998757b9891514dba894d62cfbd6d2936a0906739aa47bdcd0fbf06ca7664d",
+    "content/lectures/stats-in-psych/replication/figures/fig-curve-1.svg": "79dd20dd81ec46548d9de3a17965c6378bc400ac1b409f5c5ef07ba601a1816c",
+    "content/lectures/stats-in-psych/replication/figures/fig-power-1.svg": "6a3d93004865cc98d25728abe00f6e45e984d25bb4c04b3d6fcfcf764ca47808",
+    "content/lectures/stats-in-psych/replication/index.md": "2ad2062b79afda3d24a518564491cfad70c06c896daafed21f421b077ddc007f",
+    "content/lectures/stats-in-psych/replication/index.qmd": "378de234e5a6d2839ffcf15cab541c89f84c37d78169d92cca9a3acc72e315e0",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
