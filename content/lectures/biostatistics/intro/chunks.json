@@ -1,16 +1,12 @@
 {
   "chunks": {
     "absolute": {
-      "code": "mean(abs(deviation))",
-      "output": "[1] 39.44"
+      "code": "round(mean(deviation), 10)\nmean(abs(deviation))",
+      "output": "[1] 0\n[1] 39.44"
     },
     "bessel": {
       "code": "set.seed(1)\nguesses <- replicate(10000, {\n  x <- sample(heart$chol, 5, replace = TRUE)\n  squares <- (x - mean(x))^2\n  c(divide_by_n = sum(squares) / 5,\n    divide_by_n_minus_1 = sum(squares) / 4)\n})\nrowMeans(guesses)\n# The true variance of the folder\nmean((heart$chol - mean(heart$chol))^2)",
       "output": "        divide_by_n divide_by_n_minus_1 \n           2182.111            2727.638 \n[1] 2677.561"
-    },
-    "cancel": {
-      "code": "round(mean(deviation), 10)",
-      "output": "[1] 0"
     },
     "centre": {
       "code": "mean(heart$chol)\nmedian(heart$chol)",
@@ -24,24 +20,31 @@
       "code": "deviation <- five - mean(five)\ndeviation",
       "output": "[1] -22.4  -5.4 -51.4 -19.4  98.6"
     },
+    "fig-balance": {
+      "alt": "Five horizontal bars start at the mean, 255.4 mg/dL, one for each patient. Four reach to the left, by 22.4, 5.4, 51.4 and 19.4. One reaches to the right, by 98.6, as far as the other four together.",
+      "caption": "Four of the five patients lie below their mean of 255.4 mg/dL and one far above it.",
+      "code": "who <- paste(\"Patient\", 1:5)\ngap <- data.frame(patient = factor(who, levels = rev(who)),\n                  chol = five, away = five - mean(five))\ngap$side <- ifelse(gap$away < 0, \"below\", \"above\")\ngap$label <- sprintf(\"%+.1f\", gap$away)\ngap$nudge <- ifelse(gap$away < 0, 1.2, -0.2)\nggplot(gap, aes(chol, patient, colour = side)) +\n  geom_vline(xintercept = mean(five), linewidth = 0.6) +\n  geom_segment(aes(xend = mean(five), yend = patient),\n               linewidth = 2) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = label, hjust = nudge), size = 4.2) +\n  scale_colour_manual(\n    values = c(above = \"#8a4b00\", below = \"#0f7981\"),\n    guide = \"none\"\n  ) +\n  scale_x_continuous(limits = c(178, 385)) +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL)",
+      "figure": "figures/fig-balance-1.svg",
+      "output": ""
+    },
     "fig-box": {
-      "alt": "Horizontal box plot of cholesterol. The box runs from 211 to about 275 with a line at 240. The whiskers reach from 126 to about 360, and five separate points lie beyond them, the last at 564.",
-      "caption": "The box holds the middle half of the patients, and the thick line in it is the median. Points far from the box are drawn one by one.",
-      "code": "ggplot(heart, aes(chol)) +\n  geom_boxplot() +\n  labs(x = \"Cholesterol (mg/dL)\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "alt": "Box plot of cholesterol. The box, marked middle half, runs from 211 to 274.5 with a line at 240. Lines reach out from it to 126 and to 360, and five separate dots lie beyond, the last at 564.",
+      "caption": "The box holds the middle half of the patients, and the thick line in it is the median. Patients far from the box are drawn one by one.",
+      "code": "ggplot(heart, aes(chol)) +\n  geom_boxplot() +\n  annotate(\"text\", x = median(heart$chol), y = 0.55, size = 4.2,\n           label = \"middle half\") +\n  annotate(\"text\", x = 470, y = 0.2, size = 4.2,\n           label = \"far from the rest\") +\n  scale_y_continuous(limits = c(-0.45, 0.65)) +\n  labs(x = \"Cholesterol (mg/dL)\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-box-1.svg",
       "output": ""
     },
     "fig-centre": {
-      "alt": "Histogram of cholesterol. Most patients lie between 150 and 350 mg/dL, with a long thin tail to the right that ends in a single patient at 564. The mean line stands slightly to the right of the median line.",
-      "caption": "Cholesterol of all 303 patients. The solid line is the mean, the dashed line the median.",
-      "code": "library(ggplot2)\nggplot(heart, aes(chol)) +\n  geom_histogram(binwidth = 15) +\n  geom_vline(xintercept = mean(heart$chol)) +\n  geom_vline(xintercept = median(heart$chol),\n             linetype = \"dashed\") +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Patients\")",
+      "alt": "Histogram of cholesterol. Most patients lie between 150 and 350 mg/dL, with a long thin tail to the right that ends in a single patient at 564. The mean, 246, stands slightly to the right of the median, 240.",
+      "caption": "All 303 patients. A thin tail reaches to the right, and the mean (solid line) stands a little above the median (dashed line), the value in the middle.",
+      "code": "library(ggplot2)\nggplot(heart, aes(chol)) +\n  geom_histogram(binwidth = 15) +\n  geom_vline(xintercept = mean(heart$chol), colour = \"#8a4b00\",\n             linewidth = 0.8) +\n  geom_vline(xintercept = median(heart$chol),\n             linetype = \"dashed\", linewidth = 0.8) +\n  annotate(\"text\", x = mean(heart$chol) + 8, y = Inf,\n           label = \"mean\", hjust = 0, vjust = 1.5,\n           size = 4.2, colour = \"#8a4b00\") +\n  annotate(\"text\", x = median(heart$chol) - 8, y = Inf,\n           label = \"median\", hjust = 1, vjust = 1.5,\n           size = 4.2) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Patients\")",
       "figure": "figures/fig-centre-1.svg",
       "output": ""
     },
     "fig-groups": {
-      "alt": "Two rows of dots, one dot per patient. Both rows centre near 240 mg/dL. Group 1 stays between about 160 and 340, while group 2 stretches from about 125 to 420, with one patient at 564.",
-      "caption": "Cholesterol in two chest-pain groups with nearly the same mean.",
-      "code": "set.seed(1) # scatter the dots the same way every time\nggplot(pain, aes(chol, factor(cp))) +\n  geom_jitter(height = 0.15, width = 0, alpha = 0.6) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Chest-pain code\")",
+      "alt": "Two rows of dots, one dot for each patient, each with a line at its mean near 244 mg/dL. With atypical angina the dots stay between 157 and 342. With non-anginal pain they stretch from 126 to 417, and one patient stands far off at 564.",
+      "caption": "Two chest-pain groups with nearly the same mean (the upright line) and a different scatter.",
+      "code": "kinds <- c(\"Atypical angina\", \"Non-anginal pain\")\npain$kind <- factor(pain$cp, labels = kinds)\nmiddle <- aggregate(chol ~ kind, data = pain, FUN = mean)\nset.seed(1) # scatter the dots the same way every time\nggplot(pain, aes(chol, 0)) +\n  geom_jitter(height = 0.3, width = 0, alpha = 0.6, size = 2) +\n  geom_vline(data = middle, aes(xintercept = chol)) +\n  facet_wrap(~kind, ncol = 1) +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-groups-1.svg",
       "output": ""
     },
@@ -57,6 +60,10 @@
       "code": "sort(five)\nmedian(five)",
       "output": "[1] 204 233 236 250 354\n[1] 236"
     },
+    "middle-half": {
+      "code": "aggregate(chol ~ cp, data = pain, FUN = IQR)",
+      "output": "  cp chol\n1  1   70\n2  2   56"
+    },
     "open": {
       "code": "heart <- read.csv(\"../../data/heart.csv\")\nhead(heart[, c(\"age\", \"sex\", \"trestbps\", \"chol\", \"thalach\")])",
       "output": "  age sex trestbps chol thalach\n1  63   1      145  233     150\n2  37   1      130  250     187\n3  41   0      130  204     172\n4  56   1      120  236     178\n5  57   0      120  354     163\n6  57   1      140  192     148"
@@ -69,18 +76,27 @@
       "code": "quantile(heart$chol)",
       "output": "   0%   25%   50%   75%  100% \n126.0 211.0 240.0 274.5 564.0 "
     },
+    "six": {
+      "code": "six <- heart$chol[1:6]\nsort(six)\nmedian(six)",
+      "output": "[1] 192 204 233 236 250 354\n[1] 234.5"
+    },
     "spread": {
       "code": "aggregate(chol ~ cp, data = pain, FUN = sd)",
       "output": "  cp     chol\n1  1 43.22617\n2  2 60.25685"
+    },
+    "squares": {
+      "code": "sum(deviation^2)\nvar(five)\nsd(five)",
+      "output": "[1] 13271.2\n[1] 3317.8\n[1] 57.60035"
     }
   },
   "hashes": {
     "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/intro/figures/fig-box-1.svg": "9a4fd119d6b116b99c24f961c8fb38d8cbbfca84f09d73a5467511c93109d608",
-    "content/lectures/biostatistics/intro/figures/fig-centre-1.svg": "b31690e88cef729e39213c8043b08f3cb9a80397fc8d79844c09a619ea333661",
-    "content/lectures/biostatistics/intro/figures/fig-groups-1.svg": "29923c046044a572875736f87f1a0fdc0a622b676951553ea894319f80901fce",
-    "content/lectures/biostatistics/intro/index.md": "725310657a6852705be576e116961d7793d08e4396c883517b7033f2d0bdc8c5",
-    "content/lectures/biostatistics/intro/index.qmd": "2be41c38493fb3f27fd143700456a4f1a89c1c823bf10a6be6878087e86bc79a",
+    "content/lectures/biostatistics/intro/figures/fig-balance-1.svg": "6b5bc6fd481d4d59eedf410291b304ae69ac619bf95f3987881779f3e147715f",
+    "content/lectures/biostatistics/intro/figures/fig-box-1.svg": "3b3fc9ba2a5be4fba575ca6f8704a7d9e70221a2b0b3a8c44c9b183377c5d5de",
+    "content/lectures/biostatistics/intro/figures/fig-centre-1.svg": "cbec7ca9e2a6d2920f06517d031b11aacea66a83fd3941ef6842f07d4669d169",
+    "content/lectures/biostatistics/intro/figures/fig-groups-1.svg": "77af05a4cd9967d2c702650c60f2f2654771f961abeb147f4ac5b6ca80991ffc",
+    "content/lectures/biostatistics/intro/index.md": "66018ced26580874b7993f7521045bbea2255238ddbb5626a73dbb0ef7c4bdc0",
+    "content/lectures/biostatistics/intro/index.qmd": "6d6c9e41e6d0cb0d9e4599fce664ff7567fc26221c26974c4280e0d07d7c98dd",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -106,9 +122,9 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "8972ee3a9e79af7aab67f9cc6caef219e4cacad3a39f7c2489154e26e85b2016",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/hugo.lua": "7051b4daa20255768a6d049e8d3d28abd80bd2bc377a48a04bc08608938e6f89",
     "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }

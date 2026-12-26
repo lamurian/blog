@@ -87,7 +87,8 @@ slides:
     body: |
       By everything we know so far, these are the same patients.
     notes: |
-      cp is the code for the kind of chest pain. Ask for a show of hands: same or not?
+      cp is the code for the kind of chest pain: 1 is atypical angina, 2 is
+      non-anginal pain. Ask for a show of hands: same or not?
 
   - layout: figure
     heading: They are not the same patients
