@@ -261,13 +261,12 @@
 <text x='136.01' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.47px' lengthAdjust='spacingAndGlyphs'>-2</text>
 <text x='233.53' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
 <text x='331.04' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.92px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='237.70' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='24.86px' lengthAdjust='spacingAndGlyphs'>PC1</text>
-<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='27.70px' lengthAdjust='spacingAndGlyphs'>PC2</text>
-<text x='161.00' y='27.41' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='51.06px' lengthAdjust='spacingAndGlyphs'>disease</text>
-<circle cx='228.40' cy='22.31' r='2.58' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<polygon points='276.55,18.29 280.03,24.32 273.07,24.32 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<text x='244.74' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='15.48px' lengthAdjust='spacingAndGlyphs'>no</text>
-<text x='292.89' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='21.50px' lengthAdjust='spacingAndGlyphs'>yes</text>
+<text x='237.70' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='90.67px' lengthAdjust='spacingAndGlyphs'>First new axis</text>
+<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='112.16px' lengthAdjust='spacingAndGlyphs'>Second new axis</text>
+<circle cx='160.90' cy='22.31' r='2.58' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='260.11,18.29 263.59,24.32 256.63,24.32 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='177.23' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='66.55px' lengthAdjust='spacingAndGlyphs'>no disease</text>
+<text x='276.45' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='47.41px' lengthAdjust='spacingAndGlyphs'>disease</text>
 </g>
 </g>
 </svg>
