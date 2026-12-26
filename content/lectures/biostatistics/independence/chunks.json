@@ -32,17 +32,24 @@
       "code": "fall <- (lost - gained) / 60\nse <- sqrt(lost + gained - (lost - gained)^2 / 60) / 60\nround(c(fall = fall, low = fall - 1.96 * se,\n        high = fall + 1.96 * se), 3)",
       "output": " fall   low  high \n0.183 0.066 0.301 "
     },
+    "fig-expected": {
+      "alt": "Two blocks of 99 dots. In the first, what we would expect with no relation, 54 dots are filled, marked sick. In the second, what the file holds, only 23 are filled.",
+      "caption": "Far fewer are marked sick than chance would give.",
+      "code": "",
+      "figure": "figures/fig-expected-1.svg",
+      "output": ""
+    },
     "fig-flip": {
-      "alt": "Two panels of horizontal bars. With target equal to 1 read as disease, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. With the repaired label, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without.",
-      "caption": "The same patients under the two readings of the column. The repaired label turns every comparison round.",
-      "code": "shares <- function(sick) {\n  c(\"women\" = mean(sick[heart$sex == 0]),\n    \"men\" = mean(sick[heart$sex == 1]),\n    \"no chest pain\" = mean(sick[heart$exang == 0]),\n    \"chest pain\" = mean(sick[heart$exang == 1]))\n}\nboth <- data.frame(\n  group = factor(rep(names(shares(heart$disease)), 2),\n                 levels = rev(names(shares(heart$disease)))),\n  reading = rep(c(\"As told\", \"Repaired\"), each = 4),\n  share = c(shares(heart$target == 1), shares(heart$disease))\n)\nggplot(both, aes(share, group)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = sprintf(\"%.0f%%\", 100 * share)),\n            hjust = -0.15) +\n  facet_wrap(~reading) +\n  theme(panel.spacing.x = unit(2, \"lines\")) +\n  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = c(\"0\", \"50%\", \"100%\")) +\n  labs(x = \"Share with disease\", y = NULL)",
+      "alt": "Two panels of horizontal bars. With the file read as told, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. After the repair, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without.",
+      "caption": "The same patients under the two readings of the column. The repair turns every comparison round.",
+      "code": "groups <- c(\"Women\", \"Men\", \"No exercise\\npain\", \"Exercise\\npain\")\nshares <- function(sick) {\n  c(mean(sick[heart$sex == 0]), mean(sick[heart$sex == 1]),\n    mean(sick[heart$exang == 0]), mean(sick[heart$exang == 1]))\n}\nreadings <- c(\"As the file tells it\", \"After the repair\")\nboth <- data.frame(\n  group = factor(rep(groups, 2), levels = rev(groups)),\n  reading = factor(rep(readings, each = 4), levels = readings),\n  share = c(shares(heart$target == 1), shares(heart$disease))\n)\nggplot(both, aes(share, group, fill = reading)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = sprintf(\"%.0f%%\", 100 * share)),\n            hjust = -0.15) +\n  facet_wrap(~reading, ncol = 1) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 0.92), breaks = c(0, 0.25, 0.5, 0.75),\n                     labels = c(\"0\", \"25%\", \"50%\", \"75%\")) +\n  labs(x = \"Share with heart disease\", y = NULL)",
       "figure": "figures/fig-flip-1.svg",
       "output": ""
     },
     "fig-hyper": {
-      "alt": "Bar chart of four probabilities: about 0.39 for none of the three, 0.47 for one, 0.13 for two, and a barely visible 0.007 for all three, which is marked as observed.",
-      "caption": "The chances of each count of patients marked healthy among the three young ones with pain, if chest pain and target were unrelated. We observed three.",
-      "code": "library(ggplot2)\ndraws <- data.frame(healthy = 0:3, p = chance)\nggplot(draws, aes(healthy, p)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = sprintf(\"%.3f\", p)), vjust = -0.5) +\n  annotate(\"text\", x = 3, y = 0.09, label = \"observed\") +\n  scale_y_continuous(limits = c(0, 0.55)) +\n  labs(x = \"Marked healthy among the 3 with chest pain\",\n       y = \"Probability\")",
+      "alt": "Bar chart of the chance of each number of healthy names among three drawn: none 39 percent, one 47 percent, two 13 percent, and a barely visible 0.7 percent for all three, which is marked as what we saw.",
+      "caption": "What the hat gives if chest pain makes no difference. We saw the rarest result: all three marked healthy.",
+      "code": "library(ggplot2)\ndraws <- data.frame(healthy = 0:3, p = chance)\ndraws$label <- sprintf(ifelse(draws$p < 0.01, \"%.1f%%\", \"%.0f%%\"),\n                       100 * draws$p)\nggplot(draws, aes(healthy, p)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = label), vjust = -0.5) +\n  annotate(\"text\", x = 3, y = 0.13, label = \"we saw\\nthis\",\n           lineheight = 0.9) +\n  scale_y_continuous(limits = c(0, 0.55), breaks = c(0, 0.25, 0.5),\n                     labels = c(\"0\", \"25%\", \"50%\")) +\n  labs(x = \"Healthy names among the 3 drawn\", y = \"Chance\")",
       "figure": "figures/fig-hyper-1.svg",
       "output": ""
     },
@@ -105,10 +112,11 @@
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/biostatistics/independence/figures/fig-flip-1.svg": "fe38d9f7aec31375a6fd5025a9c00788c8494530d97d38a64e592a893a483547",
-    "content/lectures/biostatistics/independence/figures/fig-hyper-1.svg": "2e1e68349f4996f2e1712ca6747d5fa1fecc9755cbfb1bab223b78545150dfcf",
-    "content/lectures/biostatistics/independence/index.md": "74c9611bcf266d578b92c70b721b0dce18c94f319f0a30ff5e8fdfda99cbd253",
-    "content/lectures/biostatistics/independence/index.qmd": "efcd20636de80482d1e61347f34cd3a281c2ae1b80421569ab14d912b2a5e870",
+    "content/lectures/biostatistics/independence/figures/fig-expected-1.svg": "819a2e1359befe47a2e659f22322ceb236d597c55c2938f0de31382b6636b425",
+    "content/lectures/biostatistics/independence/figures/fig-flip-1.svg": "f24ccde9ea31f2cda56325cc4d57c60e0e02253ba4fedb8d5408b784bd400f31",
+    "content/lectures/biostatistics/independence/figures/fig-hyper-1.svg": "61bf1af8061da747e1f275f54c8a272b06f3a56a9104eda81492c3d5ff5af220",
+    "content/lectures/biostatistics/independence/index.md": "381b797e973d826deeade958ea03de1a7cef990a98c2a5d8474869b810022c6e",
+    "content/lectures/biostatistics/independence/index.qmd": "f2db026590281bf1961f0bd7071a4821115347c090f0d775b5f67b503d10855b",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
