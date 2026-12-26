@@ -827,8 +827,9 @@ knitr::kable(data.frame(Sex = c("Women", "Men"), by_sex$chol),
 - A chunk inside a list works, but its code line moves to after the list.
 - The render stops and names the chapter for an unknown class (a raw
   `<div class=...>` too), a missing title or value, a walkthrough without steps, a
-  box never closed, a fence it cannot read, two chunks with one name, or a named
-  figure without `fig-alt`.
+  box never closed, a fence it cannot read, two chunks with one name, a named
+  figure without `fig-alt`, a table in a `fig-` chunk, a reference in `fig-cap`,
+  or a reference that leads nowhere.
 
 ## Code
 
@@ -851,8 +852,8 @@ knitr::kable(data.frame(Sex = c("Women", "Men"), by_sex$chol),
   Do not merge two of them, and add no code to a chunk whose code a slide shows,
   nor printing to one whose output it shows. Where the slide shows the code, make
   the page's table in the next chunk, with `#| echo: false`.
-- One figure in a chunk, and no table in a figure chunk: that breaks the figure's
-  number and every citation of it.
+- One figure in a chunk, and no table in a figure chunk: that would break the
+  figure's number and every citation of it, so the render stops.
 - Name a chunk that the slides use: a figure by its `label`, anything else with
   `#| chunk: name`, also beside a `tbl-` label.
 - Lines of at most 66 characters, so that they fit a slide.

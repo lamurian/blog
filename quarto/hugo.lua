@@ -25,6 +25,38 @@ local function escape(s)
   return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
 end
 
+-- Stops the render, as fail() does in chunks.lua.
+local function fail(message)
+  local chapter = pandoc.path.make_relative(quarto.doc.input_file, quarto.project.directory)
+  io.stderr:write("\n" .. chapter .. ": " .. message .. "\n\n")
+  os.exit(1)
+end
+
+-- Quarto only warns about a reference to a label that is not there and writes a
+-- bold ?@label. It never reads one in a title, which stays a citation.
+local function check_references(doc)
+  local function unresolved(label)
+    fail("the reference @" .. label .. " leads nowhere: check the label, and keep "
+      .. "references out of titles")
+  end
+  doc:walk({
+    Strong = function(el)
+      local label = pandoc.utils.stringify(el):match("^%?@(.+)$")
+      if label then
+        unresolved(label)
+      end
+    end,
+    Cite = function(el)
+      for _, citation in ipairs(el.citations) do
+        local kind = citation.id:match("^(%a+)%-")
+        if kind == "fig" or kind == "tbl" or kind == "sec" or kind == "eq" then
+          unresolved(citation.id)
+        end
+      end
+    end,
+  })
+end
+
 local known
 
 function Math(el)
@@ -299,5 +331,7 @@ function Pandoc(doc)
   doc = doc:walk({ CodeBlock = escape_code, Code = escape_code })
   doc = doc:walk({ Blocks = lifted })
   doc = doc:walk({ Div = folds_last })
-  return doc:walk({ Div = components })
+  doc = doc:walk({ Div = components })
+  check_references(doc)
+  return doc
 end

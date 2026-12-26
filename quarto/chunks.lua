@@ -175,6 +175,28 @@ local function text(blocks)
   return pandoc.utils.stringify(blocks)
 end
 
+-- A table in a fig- chunk makes Quarto split the figure into parts numbered on
+-- their own: the label that citations use is gone, and the render succeeds.
+local function check_figure(cell)
+  local parts, table_in = 0, nil
+  cell:walk({
+    Figure = function()
+      parts = parts + 1
+    end,
+    Div = function(div)
+      if div.identifier:match("^fig%-") then
+        parts, table_in = parts + 1, div.identifier
+      end
+    end,
+  })
+  if table_in then
+    -- Each part has a number after the label, unless there is only one.
+    local label = parts > 1 and table_in:gsub("%-%d+$", "") or table_in
+    fail("chunk " .. label .. ": a table in a fig- chunk breaks the figure's number and its "
+      .. "citations; print the table in a chunk of its own")
+  end
+end
+
 local function record(cell)
   local chunk = { code = "", output = "" }
   local name = cell.attributes.chunk
@@ -191,6 +213,13 @@ local function record(cell)
     Figure = function(el)
       name = el.identifier
       chunk.caption = text(el.caption.long)
+      -- The page gets the caption as typed here, so a reference stays "@fig-x".
+      el.caption.long:walk({
+        Cite = function(cite)
+          fail("chunk " .. name .. ": a figure caption cannot hold the reference "
+            .. text(cite.content) .. "; say it in the text")
+        end,
+      })
       el:walk({
         Image = function(img)
           if chunk.figure then
@@ -215,6 +244,7 @@ function Pandoc(doc)
       if not div.classes:includes("cell") then
         return nil
       end
+      check_figure(div)
       local name, chunk = record(div)
       if not name or name == "" then
         return nil
