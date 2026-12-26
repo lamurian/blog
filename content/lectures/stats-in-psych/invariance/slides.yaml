@@ -1,0 +1,243 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Depression scores of US adults with and without a heart condition
+
+slides:
+  - layout: statement
+    body: |
+      Adults told of a heart condition score higher.
+
+      "So they are **more depressed**."
+
+      "Or it is **another ruler**."
+    notes: |
+      US adults in a national health survey, not our patients. Think of two
+      kitchen scales: one shows 200 grams when empty, one is marked in pounds.
+      "I feel tired" may mean a poor week to one person and trouble with stairs
+      to another. These are screening answers, not diagnoses.
+
+  - layout: content
+    heading: The doctor runs a t-test
+    chunk: ttest
+    show: [code]
+    body: |
+      US adults, 2,527 in each group, matched on sex and age.
+
+      Means **2.71** and **4.38**, difference 1.67 (95% CI 1.41 to 1.92).
+    notes: |
+      Matched groups, so no share is a population share. The test takes for
+      granted that a point means the same in both groups. Nothing in its output
+      can say whether that is so. We ignore the survey design throughout.
+
+  - layout: content
+    heading: Three ways for a ruler to differ
+    steps: true
+    body: |
+      - **Which questions belong together** (configural)
+      - **The marks**: how strongly an answer follows the hidden level (metric)
+      - **The zero**: where an answer starts at the same hidden level (scalar)
+    notes: |
+      In a factor model the marks are the loadings and the zero is the intercept
+      of each item. The factor model itself is in "Now Commit to It".
+
+  - layout: figure
+    heading: One question, two groups
+    chunk: fig-lines
+    body: |
+      A drawing, not data.
+    notes: |
+      Ask which panel would make a comparison of means unfair. The third one most
+      directly: at the same hidden level, group B answers higher.
+
+  - layout: content
+    heading: What may you compare?
+    body: |
+      | Held equal | Compare |
+      |---|---|
+      | only the pattern (configural) | no numbers yet |
+      | loadings (metric) | slopes, covariances |
+      | loadings and intercepts (scalar) | means too |
+    notes: |
+      The doctor wants means, so we need scalar invariance, at least partly.
+
+  - layout: content
+    heading: One model, fitted three times
+    chunk: fits
+    show: [code]
+    body: |
+      US adults. `group.equal` says what must be the same.
+    notes: |
+      MLR: maximum likelihood with corrected standard errors and tests.
+      std.lv = TRUE: the group without a heart condition has mean 0 and SD 1 on
+      the hidden quantity.
+
+  - layout: content
+    heading: Each group on its own
+    chunk: loadings
+    show: [output]
+    body: |
+      US adults. Standardised loadings look alike.
+    notes: |
+      The last line is item 9, thoughts of being better off dead or of self-harm.
+      In a real clinic, a person follows up any answer above "not at all" the
+      same day.
+
+  - layout: content
+    heading: The three fits
+    chunk: table
+    show: [output]
+    body: |
+      US adults. CFI falls by 0.0002, then by 0.0039.
+    notes: |
+      Start with the first row: one factor fits reasonably and no better. The
+      later steps are judged against it. The lower rows of the output are the
+      changes from the step before.
+
+  - layout: content
+    heading: The formal test
+    chunk: lrt
+    show: [output]
+    body: |
+      Scaled difference test, US adults.
+    notes: |
+      Read the column "Chisq diff", which is scaled. The column "Chisq" is not
+      corrected. Metric: p = 0.35. Scalar: p below 0.001.
+
+  - layout: content
+    heading: Two tests, two questions
+    body: |
+      | | Asks | Scalar step |
+      |---|---|---|
+      | chi-squared | exactly equal? | no |
+      | change in CFI | how much worse? | 0.004 |
+
+      Habit: accept a fall in CFI up to **0.01**.
+    notes: |
+      With 5,054 people the chi-squared test sees very small departures. Cheung
+      and Rensvold (2002) and Chen (2007) are the usual sources of the limits.
+      They are habits, not laws: a stricter 0.002 has been proposed, and our
+      scalar step would fail it. So look below the summary.
+
+  - layout: content
+    heading: Which question is off?
+    chunk: score
+    show: [output]
+    body: |
+      Score test on every equality, US adults.
+    notes: |
+      phq4 is "feeling tired or having little energy". Its intercept stands far
+      above the rest. This score test has no MLR correction, and we ran 18 of
+      them. Modification indices ignore equality constraints.
+
+  - layout: figure
+    heading: Tired is further apart than the model allows
+    chunk: fig-items
+    body: |
+      US adults, heart condition minus none.
+    notes: |
+      Circles: observed gap in the mean answer. Crosses: what the model with all
+      intercepts equal expects. Sleep is a little further out too.
+
+  - layout: content
+    heading: Free one intercept
+    chunk: partial
+    show: [code]
+    body: |
+      **Partial** invariance, US adults.
+
+      CFI 0.941. At the same hidden level, tiredness is **0.15** points higher
+      with a heart condition.
+    notes: |
+      Intercepts 0.63 and 0.78 on a scale of 0 to 3. Eight of nine questions
+      still anchor the comparison. The chi-squared test still objects a little.
+
+  - layout: content
+    heading: What it does to the score
+    chunk: points
+    show: [output]
+    body: |
+      US adults. In points of the total score.
+
+      Latent mean difference: **0.43** SD, then **0.40** SD.
+    notes: |
+      95% CI of the second: 0.31 to 0.49. SD of the group without a heart
+      condition. About 9% of the gap of 1.67 points is tiredness itself. The
+      doctor's t-test was not far wrong, but we could not know that without the
+      check.
+
+  - layout: content
+    heading: Why tired?
+    steps: true
+    body: |
+      - A weak heart, or its medicines, can make people tired
+      - Such tiredness need not be low mood
+      - A likely story, **not shown** by these data
+    notes: |
+      No record of drugs or heart function, and one survey in time. The odd
+      intercept says that the question behaves differently, not why.
+
+  - layout: content
+    heading: It depends on the model
+    chunk: two
+    show: [output]
+    body: |
+      US adults, two factors: bodily (sleep, tired, appetite) and the rest.
+    notes: |
+      The split of Patel and colleagues (2019). The scalar step now costs almost
+      no CFI, the intercept of tiredness is less odd, and the bodily factor
+      differs more between the groups (0.53 against 0.37 SD).
+
+  - layout: content
+    heading: Answers as ordered steps
+    body: |
+      US adults, `ordered =` in `lavaan`: **thresholds** replace intercepts.
+
+      - Freeing tiredness helps only faintly, p = 0.04
+      - Latent mean: 0.47, then 0.43 SD
+      - Spread in the heart group: 1.00, not 1.82
+    notes: |
+      Much the same move when tiredness is freed. The wider spread of the linear
+      model may well come from the floor, where many answer 0.
+
+  - layout: content
+    heading: Where else to check the ruler
+    steps: true
+    body: |
+      - Women and men
+      - Countries and languages
+      - The **same people** before and after therapy
+    notes: |
+      Therapy teaches new words for feelings, so the ruler may move. Patel and
+      colleagues found invariance of the PHQ-9 across sex, race and ethnicity,
+      and education in 31,366 adults of the same survey. They did not compare
+      heart disease.
+
+  - layout: content
+    heading: The sentence for a paper
+    body: |
+      > In 5,054 US adults matched on sex and age, loadings and intercepts of the
+      > PHQ-9 were invariant except for the intercept of tiredness. With it freed,
+      > the latent mean of those told of a heart condition was 0.40 SD higher
+      > (95% CI 0.31 to 0.49).
+    notes: |
+      The chapter has the longer version with the fit indices. Say what you
+      freed and how you chose it. We chose after looking, so repeat it in new
+      data.
+
+  - layout: statement
+    heading: The common misreading
+    body: |
+      "Invariance holds, so the groups do **not** differ."
+
+      The ruler held well enough. The groups differ by 0.40 SD.
+    notes: |
+      The reverse is as wrong: a large gap in scores does not show a bent ruler.
+      Invariance also does not show that the form measures depression.
+
+  - layout: statement
+    body: |
+      The ruler holds overall.
+
+      One question looks odd: **being tired**.
+    notes: |
+      Next: take the question apart, answer by answer. Is a Tired Heart a Sad
+      Heart?
