@@ -1,0 +1,199 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A small network, a sliding window, and a mark in the corner
+
+slides:
+  - layout: statement
+    body: |
+      The salesperson is back. This machine reads **chest X-rays**.
+
+      "What does it do that ours cannot?"
+
+      (Every picture here is **artificial**, drawn by our own code.)
+    notes: |
+      Every picture in this chapter is artificial, drawn by our own code. None
+      shows a patient. The table data are the usual folder.
+
+  - layout: content
+    heading: A picture is a table of numbers
+    chunk: draw
+    show: [code, output]
+    notes: |
+      ARTIFICIAL picture, 28 by 28 points, with a bright round spot. The output is
+      a corner of it. Let them find the edge of the spot in the numbers.
+
+  - layout: content
+    heading: Why not use what we have?
+    chunk: moved
+    show: [code, output]
+    body: |
+      512 by 512 points are **262,144 columns**. And there is worse:
+    notes: |
+      The picture is closer to one without a spot than to one with the same spot
+      moved. A table does not know which columns are neighbours.
+
+  - layout: content
+    heading: Look through a small window
+    chunk: window
+    show: [code]
+    body: |
+      At every stop: multiply point by point, add up, write it down, move on.
+    notes: |
+      The edge window has columns of -1, 0 and 1: it answers where it is darker on
+      the left and brighter on the right. The operation is called convolution.
+
+  - layout: figure
+    heading: What two windows make of it
+    chunk: fig-window
+    body: |
+      An **artificial** picture. The window has nine weights, whatever the size.
+    notes: |
+      Move the spot, and the answer moves along. We chose the nine numbers by hand, as the doctor
+      chose 55 in the first chapter. Could examples choose them?
+
+  - layout: content
+    heading: One unit is an old friend
+    body: |
+      $$\text{output} = f(w_0 + w_1 x_1 + \dots + w_7 x_7)$$
+
+      A weighted sum, then a **bend**. With the logistic curve as the bend, this is
+      logistic regression.
+
+      A **neural network** is many of these, in layers.
+    notes: |
+      Why bend? A weighted sum of weighted sums is one weighted sum. Without the
+      bend, ten layers do no more than one.
+
+  - layout: content
+    heading: How does it learn?
+    steps: true
+    body: |
+      - Start with random weights
+      - Measure how wrong the answers are
+      - Pass the blame back, layer by layer: **backpropagation**
+      - Move every weight a small step downhill, and repeat
+    notes: |
+      The same walk downhill as in How a Machine Sees a Patient. Our network has 8
+      hidden units and 73 weights, in about 25 lines of base R in the chapter.
+
+  - layout: figure
+    heading: The more it studies
+    chunk: fig-learning
+    notes: |
+      Best for the hidden patients after 25 steps. Stopping there is early
+      stopping. Other cures: charge for large weights, or dropout.
+
+  - layout: statement
+    heading: Was it worth it?
+    body: |
+      Wrong on hidden patients:
+
+      logistic regression **23%**, network stopped early **23%**, network left to
+      study **33%**.
+    notes: |
+      212 patients, seven columns that already mean something. On small tables try
+      the simple model first, and often last.
+
+  - layout: content
+    heading: Stack the windows
+    steps: true
+    body: |
+      - First layer: edges and spots
+      - Next layers: combinations of them
+      - Later: something like a rib, or a lesion
+      - **Deep** means many layers, no more
+      - **Transfer learning:** borrow the early layers, train the last ones
+    notes: |
+      The weights of the windows are learnt by the same steps downhill. The price
+      is a great appetite for examples.
+
+  - layout: content
+    heading: What it can do
+    body: |
+      | Study | What it showed |
+      |---|---|
+      | Retina photographs, 2016 | 128,175 graded images; area under the curve 0.99 in two test sets |
+      | Mammography trial, Sweden, 2023 | 80,000 women; 46,345 readings instead of 83,231, no fewer cancers found |
+    notes: |
+      Gulshan, JAMA 2016. MASAI, Lancet Oncology 2023, early safety analysis: the
+      software decided which pictures needed a second reader. It did not replace
+      the radiologists.
+
+  - layout: content
+    heading: An imaginary hospital
+    body: |
+      600 **artificial** pictures. Half are "ill", with a faint spot.
+
+      A portable device prints a mark in the corner:
+
+      | | Ill | Healthy |
+      |---|---|---|
+      | Has the mark | 9 in 10 | 1 in 10 |
+    notes: |
+      The very ill are X-rayed in bed. Ask what the model will learn.
+
+  - layout: statement
+    heading: Right at home
+    body: |
+      New pictures, same hospital: **89%** right.
+
+      Another hospital, where the mark means nothing: **52%** right.
+    notes: |
+      A coin gets 50. Artificial data. Ask: where was it looking?
+
+  - layout: figure
+    heading: It looked at the corner
+    chunk: fig-shortcut
+    body: |
+      The weight of each point in our **artificial** pictures.
+    notes: |
+      A shortcut: the mark
+      really was the best clue in the pile. No test set from the same pile shows it.
+
+  - layout: content
+    heading: It happens to real networks
+    steps: true
+    body: |
+      - 158,323 chest X-rays from three hospital systems
+      - A network could tell the hospital system from the picture
+      - Pneumonia was far commoner in one of them
+      - The best model at home did clearly worse at the third
+    notes: |
+      Zech et al., PLoS Medicine 2018. Similar shortcuts were found in COVID-19
+      systems by DeGrave et al., 2021.
+
+  - layout: content
+    heading: Machines that read
+    chunk: words
+    show: [output]
+    body: |
+      Four **invented** notes: "no chest pain at rest", "chest pain on exercise",
+      "chest clear", "chest pain since monday".
+
+      How likely is each **next word**? First after "chest", then after "pain".
+    notes: |
+      After "chest" it bets on "pain", 3 to 1. A large
+      language model makes the same kind of bet, from far more text, looking back
+      at thousands of words with attention: the transformer.
+
+  - layout: statement
+    heading: Likely is not the same as true
+    body: |
+      A language model is trained to produce a **likely** text.
+
+      Use it where someone can check the answer. Do not paste a patient into
+      somebody else's computer.
+    notes: |
+      When it is wrong, it is wrong in the same confident tone, sometimes with a
+      reference that does not exist.
+
+  - layout: statement
+    heading: '"And then it misses somebody"'
+    body: |
+      In which **other hospitals** was it tested?
+
+      **Where does it look?**
+
+      And who answers for it?
+    notes: |
+      The two new questions for the salesperson, and the doctor's own. Next: the
+      last chapter, Who Answers for It?

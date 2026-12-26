@@ -1,0 +1,117 @@
+{
+  "chunks": {
+    "auc": {
+      "code": "auc <- function(p, ill) {\n  gap <- outer(p[ill], p[!ill], \"-\") # all ill-healthy pairs\n  mean((gap > 0) + 0.5 * (gap == 0)) # a tie counts half\n}\nround(c(logistic = auc(p_logit, ill),\n        forest = auc(p_forest, ill)), 3)",
+      "output": "logistic   forest \n   0.860    0.849 "
+    },
+    "bootstrap": {
+      "code": "right_logit <- (p_logit >= 0.5) == ill\nright_forest <- (p_forest >= 0.5) == ill\n\nset.seed(2020)\nboot <- replicate(2000, {\n  i <- sample(nrow(test), replace = TRUE)\n  a <- auc(p_logit[i], ill[i])\n  b <- auc(p_forest[i], ill[i])\n  c(auc_logistic = a, auc_forest = b, auc_gap = a - b,\n    accuracy_gap = mean(right_logit[i]) - mean(right_forest[i]))\n})\nci <- apply(boot, 1, quantile, c(0.025, 0.975))\nround(ci, 2)",
+      "output": "      auc_logistic auc_forest auc_gap accuracy_gap\n2.5%          0.77       0.76   -0.04        -0.01\n97.5%         0.93       0.93    0.06         0.14"
+    },
+    "calibration": {
+      "code": "bin <- cut(p_logit, c(0, 0.25, 0.5, 0.75, 1))\ncalib <- do.call(rbind, lapply(levels(bin), \\(b) {\n  found <- ill[bin == b]\n  ci <- binom.test(sum(found), length(found))$conf.int\n  data.frame(patients = length(found),\n             predicted = mean(p_logit[bin == b]),\n             observed = mean(found), low = ci[1], high = ci[2])\n}))\nround(calib, 2)",
+      "output": "  patients predicted observed  low high\n1       31      0.13     0.10 0.02 0.26\n2       21      0.36     0.24 0.08 0.47\n3       14      0.64     0.50 0.23 0.77\n4       24      0.88     0.88 0.68 0.97"
+    },
+    "fig-calibration": {
+      "alt": "Four points with long vertical error bars, rising from the lower left to the upper right. The two middle points lie below the dotted diagonal, the outer two close to it, and every bar crosses the diagonal.",
+      "caption": "Calibration of the logistic regression: share of ill patients in four bins of predicted probability, with exact 95% confidence intervals and the number of patients. On the dotted line prediction and reality agree.",
+      "code": "ggplot(calib, aes(predicted, observed)) +\n  geom_abline(linetype = \"dotted\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\") +\n  geom_text(aes(label = paste(\"n =\", patients)),\n            hjust = -0.2, vjust = 1.3) +\n  coord_equal(xlim = c(0, 1.15), ylim = c(0, 1)) +\n  scale_x_continuous(breaks = seq(0, 1, 0.25)) +\n  labs(x = \"Predicted probability\", y = \"Share who were ill\")",
+      "figure": "figures/fig-calibration-1.svg",
+      "output": ""
+    },
+    "fig-prevalence": {
+      "alt": "A curve that starts at zero and rises steeply, then flattens towards one. At a prevalence of 5 percent the precision is below 0.2. At the dashed line, a prevalence of 40 percent, it is about 0.74.",
+      "caption": "Precision of the logistic regression as the disease becomes more common, assuming that sensitivity and specificity stay as measured. The dashed line marks the test patients.",
+      "code": "library(ggplot2)\nggplot(data.frame(prevalence = c(0, 1)), aes(prevalence)) +\n  stat_function(fun = precision_at, linewidth = 1,\n                colour = \"#0f7981\") +\n  geom_vline(xintercept = mean(ill), linetype = \"dashed\") +\n  labs(x = \"Share of people who are ill\", y = \"Precision\")",
+      "figure": "figures/fig-prevalence-1.svg",
+      "output": ""
+    },
+    "fig-roc": {
+      "alt": "Two stepped curves running from the bottom left corner to the top right, both bulging far above the dotted diagonal. They cross each other several times and stay close together.",
+      "caption": "ROC curves of the two models on the 90 test patients. The dotted diagonal is what guessing would give.",
+      "code": "ggplot(curves, aes(false_alarms, found,\n                   colour = model, linetype = model)) +\n  geom_abline(linetype = \"dotted\") +\n  geom_path(linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  coord_equal() +\n  labs(x = \"Healthy who are alarmed (1 - specificity)\",\n       y = \"Ill who are found (sensitivity)\")",
+      "figure": "figures/fig-roc-1.svg",
+      "output": ""
+    },
+    "fig-threshold": {
+      "alt": "Two rows of dots. Healthy patients crowd towards low probabilities and ill patients towards high ones, but the rows overlap widely, with dots of both kinds on each side of the dashed line at 0.5.",
+      "caption": "Predicted probability for each of the 90 test patients, by what they turned out to have. The dashed line is a threshold of 0.5.",
+      "code": "set.seed(1) # scatter the dots the same way every time\nggplot(data.frame(p = p_logit, disease = test$disease),\n       aes(p, disease, colour = disease, shape = disease)) +\n  geom_jitter(height = 0.2, width = 0, size = 2) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Predicted probability of disease\", y = \"Disease\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-threshold-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "library(randomForest)\nlogit <- glm(disease ~ ., family = binomial, data = train)\nset.seed(2020)\nforest <- randomForest(disease ~ ., data = train)\n\np_logit <- predict(logit, test, type = \"response\")\np_forest <- predict(forest, test, type = \"prob\")[, \"yes\"]\nill <- test$disease == \"yes\"",
+      "output": ""
+    },
+    "harmonic": {
+      "code": "n <- cells(p_logit, threshold = 0.98)\nn\nprecision <- n[[\"TP\"]] / (n[[\"TP\"]] + n[[\"FP\"]])\nrecall <- n[[\"TP\"]] / (n[[\"TP\"]] + n[[\"FN\"]])\n\nround(c(plain_mean = (precision + recall) / 2,\n        F1 = 2 * precision * recall / (precision + recall)), 2)",
+      "output": "TP FP FN TN \n 1  0 35 54 \nplain_mean         F1 \n      0.51       0.05 "
+    },
+    "jaccard": {
+      "code": "n <- cells(p_logit)\ncorrect <- n[[\"TP\"]] + n[[\"TN\"]]\neither <- n[[\"TP\"]] + n[[\"FP\"]] + n[[\"FN\"]]\nround(c(accuracy = correct / sum(n),\n        jaccard = n[[\"TP\"]] / either), 2)",
+      "output": "accuracy  jaccard \n    0.80     0.61 "
+    },
+    "lazy": {
+      "code": "ill_1000 <- rep(c(TRUE, FALSE), c(50, 950))\nsays_ill <- rep(FALSE, 1000) # the model: \"healthy\", always\n\nmean(says_ill == ill_1000)   # share of right answers\nsum(says_ill & ill_1000)     # ill people found",
+      "output": "[1] 0.95\n[1] 0"
+    },
+    "matrix": {
+      "code": "cells <- function(p, threshold = 0.5) {\n  alarm <- p >= threshold\n  c(TP = sum(alarm & ill), FP = sum(alarm & !ill),\n    FN = sum(!alarm & ill), TN = sum(!alarm & !ill))\n}\nrbind(logistic = cells(p_logit), forest = cells(p_forest))",
+      "output": "         TP FP FN TN\nlogistic 28 10  8 44\nforest   25 13 11 41"
+    },
+    "memory": {
+      "code": "mean(predict(forest, train) == train$disease)",
+      "output": "[1] 1"
+    },
+    "paired": {
+      "code": "table(logistic = right_logit, forest = right_forest)\none_right <- sum(right_logit != right_forest)\nonly_logit <- sum(right_logit & !right_forest)\nbinom.test(only_logit, one_right)$p.value",
+      "output": "        forest\nlogistic FALSE TRUE\n   FALSE    15    3\n   TRUE      9   63\n[1] 0.1459961"
+    },
+    "rare": {
+      "code": "sens <- scores(cells(p_logit))[[\"sensitivity\"]]\nspec <- scores(cells(p_logit))[[\"specificity\"]]\n\n# alarms among 1,000 people, of whom 50 are ill\nround(c(true = sens * 50, false = (1 - spec) * 950))\nprecision_at <- function(prevalence) {\n  true_alarm <- sens * prevalence\n  false_alarm <- (1 - spec) * (1 - prevalence)\n  true_alarm / (true_alarm + false_alarm)\n}\nround(precision_at(c(0.40, 0.20, 0.05, 0.01)), 2)",
+      "output": " true false \n   39   176 \n[1] 0.74 0.51 0.18 0.04"
+    },
+    "regression": {
+      "code": "short <- lm(thalach ~ trestbps + chol, data = train)\nlonger <- lm(thalach ~ age + sex + trestbps + chol, data = train)\n\nerrors <- function(guess) {\n  y <- test$thalach\n  e <- y - guess\n  c(MAE = mean(abs(e)), MSE = mean(e^2), RMSE = sqrt(mean(e^2)),\n    R2 = 1 - sum(e^2) / sum((y - mean(y))^2))\n}\nsapply(list(average = rep(mean(train$thalach), nrow(test)),\n            short = predict(short, test),\n            longer = predict(longer, test)), errors) |> round(3)",
+      "output": "     average   short  longer\nMAE   17.112  17.287  15.934\nMSE  471.612 483.195 409.131\nRMSE  21.717  21.982  20.227\nR2     0.000  -0.025   0.132"
+    },
+    "roc": {
+      "code": "roc <- function(p, model) {\n  threshold <- c(Inf, sort(unique(p), decreasing = TRUE))\n  data.frame(\n    model = model,\n    false_alarms = sapply(threshold, \\(t) mean(p[!ill] >= t)),\n    found = sapply(threshold, \\(t) mean(p[ill] >= t)))\n}\ncurves <- rbind(roc(p_logit, \"logistic\"), roc(p_forest, \"forest\"))",
+      "output": ""
+    },
+    "scores": {
+      "code": "scores <- function(n) {\n  c(accuracy = (n[[\"TP\"]] + n[[\"TN\"]]) / sum(n),\n    sensitivity = n[[\"TP\"]] / (n[[\"TP\"]] + n[[\"FN\"]]),\n    specificity = n[[\"TN\"]] / (n[[\"TN\"]] + n[[\"FP\"]]),\n    precision = n[[\"TP\"]] / (n[[\"TP\"]] + n[[\"FP\"]]))\n}\nrbind(logistic = scores(cells(p_logit)),\n      forest = scores(cells(p_forest))) |> round(2)",
+      "output": "         accuracy sensitivity specificity precision\nlogistic     0.80        0.78        0.81      0.74\nforest       0.73        0.69        0.76      0.66"
+    },
+    "split": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed\nheart$disease <- factor(heart$target == 0,\n                        labels = c(\"no\", \"yes\"))\nheart <- heart[, c(\"disease\", \"age\", \"sex\", \"trestbps\", \"chol\",\n                   \"thalach\", \"exang\", \"oldpeak\")]\nset.seed(2020)\ntest_rows <- sample(nrow(heart), 90)\ntrain <- heart[-test_rows, ]\ntest <- heart[test_rows, ]",
+      "output": ""
+    },
+    "thresholds": {
+      "code": "threshold <- c(0.2, 0.5, 0.8, 0.9)\ncbind(threshold, t(sapply(threshold, cells, p = p_logit)))",
+      "output": "     threshold TP FP FN TN\n[1,]       0.2 34 31  2 23\n[2,]       0.5 28 10  8 44\n[3,]       0.8 17  1 19 53\n[4,]       0.9 10  1 26 53"
+    },
+    "upside": {
+      "code": "upside <- train\nupside$disease <- factor(train$disease == \"no\",\n                         labels = c(\"no\", \"yes\"))\nwrong <- glm(disease ~ ., family = binomial, data = upside)\np_wrong <- predict(wrong, test, type = \"response\")\n\nround(c(repaired = auc(p_logit, ill),\n        reversed = auc(p_wrong, !ill)), 3)",
+      "output": "repaired reversed \n    0.86     0.86 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-calibration-1.svg": "794a0847bcf74e2ebae7e3a245bad54a111bf1a3c157c607602bc37da3db4059",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-prevalence-1.svg": "77e4b952383ece50a5d9dae712e1d6cf67dec794c5adf8af7f4da05b43f9e446",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-roc-1.svg": "23b7fc6e5760b6c192b3a395725c7b2efed6b3df042957c3ef1bd11466e32fe6",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-threshold-1.svg": "130101c0c9311e27e2483be1298400ab61d8659da07b29cc68fe9b0a3ffbaff2",
+    "content/lectures/artificial-intelligence/evaluation/index.md": "148796962b68d86bdacb33f1d9964574f9ee1e182ab87a24776cd492e0d0ee0a",
+    "content/lectures/artificial-intelligence/evaluation/index.qmd": "ecc2fd650f7cc9c49aff57ca3ddd1a66d3ef20ecc57e3ac061b311bb26a48d34",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

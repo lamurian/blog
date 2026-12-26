@@ -1,0 +1,157 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The same numbers, before and after
+
+slides:
+  - layout: figure
+    heading: The room gasped
+    chunk: fig-cut
+    notes: |
+      Show it without a comment and ask what they see. Then ask someone to read
+      the axis aloud.
+
+  - layout: content
+    heading: What the bars say, what the data say
+    chunk: ratio
+    show: [code, output]
+    body: |
+      Means of **243** and **251** mg/dL. Every number on the slide is correct.
+    notes: |
+      First line: how much taller the bar looks. Second line: the real ratio of
+      the means. We read a bar by its length, and the length was cut off.
+
+  - layout: figure
+    heading: A bar starts at zero
+    chunk: fig-zero
+    notes: |
+      Honest and dull. Two numbers, and all that ink. Where are the patients?
+
+  - layout: figure
+    heading: Show the patients
+    chunk: fig-patients
+    notes: |
+      One dot per patient, mean and 95% confidence interval on top. The interval
+      for the difference includes zero. This axis need not start at zero: a dot
+      is read by position, not length.
+
+  - layout: content
+    heading: Name the little bars
+    steps: true
+    body: |
+      - **Standard deviation:** how much patients differ
+      - **Standard error:** how unsure the mean is
+      - **Confidence interval:** the range of means that fit the data
+    notes: |
+      The three differ greatly in length. Say which one it is, every time.
+
+  - layout: figure
+    heading: Which slice is third largest?
+    chunk: fig-pie
+    notes: |
+      Give them ten seconds and take a vote before the next slide.
+
+  - layout: figure
+    heading: Now it is easy
+    chunk: fig-ages
+    notes: |
+      Under 45, by one patient. The same six numbers.
+
+  - layout: content
+    heading: The eye is better at some things
+    body: |
+      From most to least accurate:
+
+      1. position on a common axis
+      2. length
+      3. angle
+      4. area and shade of colour
+    notes: |
+      After Cleveland and McGill, Science 1985. Put the most important comparison
+      on a common axis.
+
+  - layout: figure
+    heading: Colour has to mean something
+    chunk: fig-scatter
+    notes: |
+      Colour carries a third column here. Shape repeats it, for those who do not
+      see the colours.
+
+  - layout: content
+    heading: Three kinds of colour
+    steps: true
+    body: |
+      - **Categories:** a handful of distinct colours
+      - **Amounts:** one colour, light to dark
+      - **Amounts with a middle:** two colours that meet in a pale one
+
+      Never a rainbow. About **8 in 100 men** of European descent are red-green
+      colour-blind.
+    notes: |
+      Birch 2012; about 1 in 250 women, and often fewer elsewhere. Test: does it survive a
+      black-and-white printer?
+
+  - layout: figure
+    heading: What is wrong with these blood pressures?
+    chunk: fig-heaping
+    notes: |
+      One bar for each value. Let them find it. Nature does not make combs.
+
+  - layout: content
+    heading: Somebody rounded
+    chunk: digits
+    show: [code, output]
+    body: |
+      Percentage of values that end in 0. By chance: about 10.
+    notes: |
+      A limit of 140 sits exactly on a spike. No average showed this, and wide
+      histogram bars would have hidden it. Draw every column by itself.
+
+  - layout: figure
+    heading: One idea in each panel
+    chunk: fig-panels
+    notes: |
+      Small multiples share their axes. Among men the sick lie lower. Among women
+      their line goes up: ask who believes it. It rests on 24 patients, and a slope
+      from falling to rising fits them. A machine will know little about them too.
+
+  - layout: content
+    heading: Draw for yourself, then for others
+    body: |
+      | A chart that explores | A chart that explains |
+      |---|---|
+      | many, quick, plain | one |
+      | for you | for someone with ten seconds |
+      | asks a question | makes one point, in the title |
+      | goes into the bin | drops what does not serve it |
+    notes: |
+      Most charts are the first kind and should never reach a slide.
+
+  - layout: figure
+    heading: The slide we hand back
+    chunk: fig-final
+    notes: |
+      A gap of 19 beats at its real size, with the patients who disagree left in.
+      The title says what we saw, not what causes what.
+
+  - layout: content
+    heading: Start from the question
+    body: |
+      | You ask | Draw |
+      |---|---|
+      | What values are there? | histogram, or every value |
+      | Do groups differ? | dots per group, with a mean |
+      | Do two numbers go together? | scatter plot |
+      | How does it change over time? | line |
+      | How do counts compare? | bars from zero, or dots |
+      | Does it hold in every subgroup? | small multiples |
+    notes: |
+      Then three checks: is anything bigger than it is, can we see how many and
+      how unsure, does it work without colour?
+
+  - layout: statement
+    heading: '"Compare them on everything"'
+    body: |
+      Paper has **two** directions and a few tricks.
+
+      Our patients have thirteen columns.
+    notes: |
+      Next: How a Machine Sees a Patient.

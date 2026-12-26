@@ -492,6 +492,14 @@ Where the spec is silent, the simplest option was chosen.
     `slides` front matter param that linked them and their support in the site
     check are removed. This supersedes decisions 1 to 3; the old deck addresses
     still redirect to their chapters.
+30. **A general course, and no numbers in names.** The artificial intelligence course
+    was three sessions of a schedule made for one faculty. At the owner's request it
+    is now a general course of eight chapters. It is titled "Artificial Intelligence",
+    without "and Data Visualization", because one chapter in eight is on that. The
+    courses move to `/lectures/artificial-intelligence/` and
+    `/lectures/biostatistics/`, and chapter directories lose their numbers. Order
+    comes from `weight` alone, in steps of 10. Chapter and deck addresses from before,
+    including those in decisions 28 and 29, redirect to the chapters.
 
 ## Risks
 

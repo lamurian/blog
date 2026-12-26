@@ -1,0 +1,183 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Before we switch it on, and after
+
+slides:
+  - layout: statement
+    body: |
+      "Suppose we switch it on next Monday. And then it misses somebody.
+
+      **Who answers for it?**"
+    notes: |
+      The model is our own logistic regression, about as good as anything else we
+      tried. Ask for answers now, and again at the end.
+
+  - layout: figure
+    heading: Good on average
+    chunk: fig-groups
+    body: |
+      It finds 74% of the ill men, and **half** of the ill women.
+    notes: |
+      Cross-validated on the whole folder. 84 of 114 men, 12 of 24 women. The
+      interval for women runs from 29 to 71%. "70% of the ill" is true and hides
+      this: an average describes the largest group.
+
+  - layout: content
+    heading: How did it get that way?
+    steps: true
+    body: |
+      - Fewer ill women in the folder, so a woman starts with a low risk
+      - Somebody chose who was sent to the clinic
+      - A label can carry a habit: a program that predicted **cost** instead of **illness**
+      - Leaving the column out hides the gap, and does not close it
+    notes: |
+      25% of our women are ill, 55% of our men. Obermeyer et al., Science 2019: at
+      the same score Black patients were considerably sicker, because less money
+      had been spent on them.
+
+  - layout: content
+    heading: Move the line for women?
+    chunk: threshold
+    show: [code, output]
+    notes: |
+      At 0.3 it finds 19 of 24 ill women, for 12 false alarms instead of 5. Now the
+      same risk leads to different treatment. Who may decide that?
+
+  - layout: statement
+    heading: Not every kind of fairness at once
+    body: |
+      Where a disease is commoner in one group, an imperfect model cannot be fair in
+      **every** sense.
+
+      Someone has to choose which one matters here.
+    notes: |
+      Kleinberg, Mullainathan and Raghavan, 2016. Risks that mean the same in both
+      groups, equal average scores for the ill, and equal average scores for the
+      healthy do not go together.
+
+  - layout: figure
+    heading: Ask it why
+    chunk: fig-why
+    notes: |
+      One ill woman whom the model gave the lowest risk. Woman, high heart rate, no
+      dip, no pain. The explanation is correct, and explains the model, not her
+      heart. Good for catching nonsense, not a reason to believe.
+
+  - layout: content
+    heading: Taking off the name is not enough
+    chunk: alone
+    show: [code, output]
+    body: |
+      Percentage of patients who are the **only one** with these facts.
+    notes: |
+      Age and sex 5%, with blood pressure 78%, with cholesterol 100%. Share as
+      little as will do, for a stated purpose. Federated learning: the model
+      travels, the data stay.
+
+  - layout: content
+    heading: So who answers?
+    steps: true
+    body: |
+      - Not the machine
+      - The law: often a **medical device**; in the EU many are **high-risk**, with human oversight
+      - A person who may overrule must also **be able to**
+      - Four hundred alarms a day get clicked away
+      - Right nineteen times, and the twentieth is waved through
+    notes: |
+      Regulation (EU) 2024/1689. Rules differ and change; look yours up. The last
+      two points are alarm fatigue and automation bias. Decide before Monday who
+      set the threshold, who acts, who may switch it off, whom the patient asks.
+
+  - layout: content
+    heading: It takes more than a programmer
+    body: |
+      | Who | Knows |
+      |---|---|
+      | Doctor, nurse | what can be acted on, and when |
+      | Patient | what a mistake costs |
+      | Data manager | that a 4 means "missing" |
+      | Statistician | that 24 women are few |
+      | Engineer | how it runs, and how it breaks |
+      | Ethics, law | what is allowed, and owed |
+    notes: |
+      The costliest mistakes sit between two chairs. Ask who would have caught the
+      reversed label.
+
+  - layout: statement
+    heading: Tested by a stranger
+    body: |
+      A sepsis warning system, in use in **hundreds** of US hospitals.
+
+      Area under the curve 0.63. Missed **67%** of the patients with sepsis.
+      Alarms for 18% of all.
+    notes: |
+      Wong et al., JAMA Internal Medicine 2021, one university hospital, 38,455
+      hospitalizations.
+
+  - layout: content
+    heading: Before you believe a model
+    body: |
+      | | |
+      |---|---|
+      | 1. Who would act on it? | 6. Tested elsewhere? |
+      | 2. On whom was it trained? | 7. Calibrated, with intervals? |
+      | 3. What was the label? | 8. For whom is it worse? |
+      | 4. Known at that moment? | 9. Better than a simple rule? |
+      | 5. Test patients kept apart? | 10. Do patients fare better? |
+    notes: |
+      The tenth needs a trial. Checklists for authors serve readers too: TRIPOD+AI
+      for prediction models, CONSORT-AI for trials.
+
+  - layout: figure
+    heading: Monday, and the Mondays after
+    chunk: fig-drift
+    body: |
+      **Simulated** weeks, with patients drawn from our folder.
+    notes: |
+      Ask what happened at the
+      line. The laboratory switched cholesterol to mmol/L. No error, no message.
+
+  - layout: content
+    heading: Drift comes to every model
+    steps: true
+    body: |
+      - Units, devices, patients and treatments change
+      - Alarms fell from **43** to **25** in 100, and the ill kept coming
+      - Watch what goes in, what comes out, and how often it was right
+      - Retrained is **new**: start again at the top of the list
+    notes: |
+      From the simulation. Only 4 of the 15 bad weeks fell below the lower limit,
+      and week 25 crossed the upper one with nothing wrong. Look at the pattern.
+
+  - layout: content
+    heading: What is new, and what is not
+    body: |
+      New: models for many tasks, letters written by machine, programs that act in
+      several steps.
+
+      Not new:
+
+      - What is it for, and what did it learn from?
+      - Does it work here, for all of our patients?
+      - Who will notice when it is wrong?
+    notes: |
+      A model that can do a thousand tasks has to be asked a thousand times.
+
+  - layout: statement
+    heading: What stays with the doctor
+    body: |
+      The machine fits, counts and repeats.
+
+      Someone still chooses the question, checks where the numbers came from,
+      weighs the two mistakes, and **answers for it**.
+    notes: |
+      Return to the vote from the first chapter: could a machine do that?
+
+  - layout: statement
+    heading: '"Not this Monday, then"'
+    body: |
+      First we need more women in the folder.
+
+      It is still on your desk, and the next patient is not in it.
+    notes: |
+      The end of both courses. Think back to the first morning: what does a typical
+      patient look like?

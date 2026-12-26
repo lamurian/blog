@@ -1,0 +1,167 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A plan on one page, and a drawer that stays locked
+
+slides:
+  - layout: statement
+    body: |
+      "Go on, then. Let it learn who is sick."
+
+      Training takes less than a second. How will we know that it **learnt
+      anything**?
+    notes: |
+      If it comes back with "88% right", is that about hearts, or about these 302
+      sheets of paper? It depends on what we decide now.
+
+  - layout: content
+    heading: A wish is not a question
+    steps: true
+    body: |
+      - **What** do we predict? The diagnosis in the folder, yes or no
+      - **For whom?** Patients sent to a clinic like this one
+      - **When?** As the exercise test ends
+      - **What then?** Somebody acts differently on a yes
+    notes: |
+      If nobody would act differently, stop here.
+
+  - layout: statement
+    heading: '"When" decides what we may use'
+    body: |
+      A model that needs a later examination cannot answer **now**.
+
+      Peeking at anything from later is a **leak**.
+    notes: |
+      ca is a count of vessels from a separate X-ray examination, thal the result
+      of a heart scan. Neither is known when the exercise test ends. We keep seven
+      measurements.
+
+  - layout: content
+    heading: Hide some patients first
+    chunk: split
+    show: [code, output]
+    body: |
+      The **test set** goes into a drawer. It is opened once, at the very end.
+    notes: |
+      Open it, change something, open it again, and the test patients have helped to
+      build the model. Rare disease: draw from the sick and the healthy separately,
+      a stratified split.
+
+  - layout: statement
+    heading: The score to beat
+    body: |
+      Say "no disease" to everybody: right for **52%** of the training patients.
+    notes: |
+      Write it down before training anything.
+
+  - layout: statement
+    heading: An experiment with rubbish
+    body: |
+      Give the model extra columns of **pure random numbers**.
+
+      What happens to its mistakes, on patients it saw and on hidden ones?
+    notes: |
+      Let them predict both lines before the next slide. The hidden group is called
+      a validation set, or hold-out.
+
+  - layout: figure
+    heading: It learns the noise by heart
+    chunk: fig-noise
+    notes: |
+      The more rubbish, the better it does on patients it has seen: no mistakes at
+      80 columns. On hidden patients it goes from 24 to 39% wrong. This is
+      overfitting.
+
+  - layout: content
+    heading: Too simple, too eager
+    body: |
+      | | Patients it saw | Hidden patients |
+      |---|---|---|
+      | **Underfitting** | bad | bad |
+      | What we want | good | nearly as good |
+      | **Overfitting** | splendid | bad |
+    notes: |
+      A score on patients it learnt from measures memory. Only hidden patients can
+      tell the rows apart.
+
+  - layout: content
+    heading: Hidden once is luck
+    chunk: luck
+    show: [code, output]
+    body: |
+      The same recipe, ten different hidden groups.
+    notes: |
+      From 18 to 40% wrong. Try ten models, each with its own hidden group, and the
+      winner may simply have had an easy one.
+
+  - layout: content
+    heading: Let everybody be hidden once
+    steps: true
+    body: |
+      - Deal the patients into ten **folds**
+      - Hide one, learn from nine, count the mistakes
+      - Repeat until each has been hidden
+
+      **Cross-validation.** Ten repetitions now lie between 23 and 25% wrong.
+    notes: |
+      It judges a recipe, not one finished model. When the recipe is chosen, train
+      it once more on everybody outside the drawer.
+
+  - layout: content
+    heading: A careful check?
+    steps: true
+    body: |
+      - 1,000 **made-up** laboratory values for each of 212 patients
+      - Pick the ten that go best with the diagnosis
+      - Cross-validate a model on those ten
+    notes: |
+      Take a vote: is this fine? In our made-up data every value is random and the
+      diagnosis is a coin toss, so an honest check must say 50% wrong.
+
+  - layout: statement
+    heading: It was fooled
+    body: |
+      Pick first, then cross-validate: **30%** wrong.
+
+      Pick again inside every fold: **48%** wrong.
+
+      There was nothing to find.
+    notes: |
+      Made-up data. The hidden patients were hidden from the model, but they had
+      already voted on the columns.
+
+  - layout: content
+    heading: Everything that learns belongs inside the fold
+    steps: true
+    body: |
+      - Choosing columns, filling gaps, scaling
+      - **The same patient** on both sides: split by person
+      - **The future:** learn from earlier, test on later
+      - **A telltale column:** a ward, a drug, a type of scanner
+    notes: |
+      Too good to be true? Look for the leak before you look for a journal.
+
+  - layout: content
+    heading: The whole road
+    body: |
+      | Step | Question |
+      |---|---|
+      | Frame | What, for whom, when, and what then? |
+      | Collect, look, clean | Do the columns mean what they say? |
+      | Split | Who stays in the drawer? |
+      | Train and choose | Which recipe does best on hidden patients? |
+      | Test, once | How good is the final one? |
+      | Try elsewhere | Does it hold in another clinic? |
+      | Use and watch | Does it help, and still next year? |
+    notes: |
+      You may go back as often as you like, except to the drawer. Write the plan
+      down, and have someone else keep it.
+
+  - layout: statement
+    heading: The plan is signed
+    body: |
+      Seven measurements, **212** patients to learn from, **90** in the drawer.
+
+      To beat: **48%** wrong.
+
+      Now let it try.
+    notes: |
+      The plan holds for any method. Next: Letting the Machine Try.

@@ -1,0 +1,213 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A new patient, and a machine that has only numbers
+
+slides:
+  - layout: statement
+    body: |
+      A heart clinic, a folder of **303 patients**, and a new one at the door.
+
+      "Find me the patient most like this one."
+    notes: |
+      The last chapter drew two or three columns at a time. This one compares
+      patients on all of them. Ask: how would you pick, by eye? Could you say why?
+
+  - layout: content
+    heading: A patient is a row of numbers
+    chunk: matrix
+    show: [code, output]
+    body: |
+      A number is a **scalar**, a patient a **vector**, the folder a **matrix**:
+      here 303 rows and 5 columns.
+    notes: |
+      Columns: age, resting blood pressure, cholesterol (mg/dL), highest heart rate
+      in an exercise test, and ST depression during exercise. Patient 216 plays the
+      newcomer. A block with more directions, such as sex by exercise pain by kind
+      of pain, is a tensor in the programmer's sense.
+
+  - layout: content
+    heading: Patients can be added and stretched
+    chunk: halfway
+    show: [code, output]
+    body: |
+      Add entry by entry, multiply by a scalar, and you have a **vector space**.
+      Halfway between two patients comes first, the average patient second.
+    notes: |
+      The first result is the patient halfway between two others, the second the
+      average patient. Neither has to exist. Five columns give five dimensions.
+
+  - layout: content
+    heading: Nearest means a distance
+    chunk: nearest
+    show: [code, output]
+    body: |
+      Newcomer 216, and the answer: patient 162.
+    notes: |
+      Age and cholesterol only. The newcomer is 43 with cholesterol 341. The
+      answer is 55 with 342. Ask: is that the most similar person?
+
+  - layout: split
+    heading: Change the unit, change the patient
+    chunk: units
+    show: [code, output]
+    body: |
+      The same cholesterol in mmol/L, and now patient 99: age 43, 315 mg/dL.
+    notes: |
+      In mg/dL the ruler picked patient 162, in mmol/L patient 99. The bigger
+      numbers do the deciding, which is no medical reason.
+
+  - layout: split
+    heading: Give every column the same say
+    chunk: standardise
+    show: [code, output]
+    body: |
+      Measure each gap in **standard deviations**: the two SDs, three patients
+      in SD units, then the new nearest.
+    notes: |
+      One SD is about 9 years of age and 52 mg/dL of cholesterol. The machine now
+      picks patient 99: same age, cholesterol 26 lower. Units no longer matter.
+      It is still a choice: a doctor might want age to count more.
+
+  - layout: figure
+    heading: Two rulers, two neighbours
+    chunk: fig-neighbour
+    notes: |
+      Cross: the newcomer. A: nearest in raw numbers, inside the dashed circle.
+      B: nearest after standardising, on the ellipse. Over all 303 patients, the
+      two rulers give nearest() a different answer for 152.
+
+  - layout: content
+    heading: There is more than one way to walk
+    chunk: minkowski
+    show: [code, output]
+    body: |
+      $$d_p = \left( \sum |u_i - v_i|^p \right)^{1/p}$$
+
+      For p = 1, 2 and 10 the winners are patients 99, 99 and 45.
+    notes: |
+      p = 1 is Manhattan (city blocks), p = 2 Euclidean. As p grows, the largest
+      single gap takes over, and patient 45 wins. With all five columns the answer
+      is patient 281, and everybody is further away: the curse of dimensionality.
+
+  - layout: content
+    heading: What earns the name "distance"
+    steps: true
+    body: |
+      - Never negative
+      - Zero only from a point to itself
+      - The same there as back
+      - A detour is never shorter
+
+      A **norm** is a rule for the length of one patient's row of numbers. An
+      **inner product** turns two rows into one number, and so gives angles too.
+    notes: |
+      The last rule is the triangle inequality. Minkowski with p below 1 breaks it:
+      with p = 0.5, (0,0) to (1,1) costs 4, but 2 by way of (1,0).
+
+  - layout: content
+    heading: Or compare directions
+    chunk: cosine
+    show: [code, output]
+    body: |
+      $$\cos \theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\| \, \|\mathbf{v}\|}$$
+
+      The closest in direction: patient **286**.
+    notes: |
+      Same direction away from average: young with high cholesterol. On raw
+      numbers no similarity falls below 0.94, so it says almost nothing.
+
+  - layout: split
+    heading: Learning means being less wrong
+    chunk: solve
+    show: [code, output]
+    body: |
+      A line through two patients (first: intercept, slope) misses the third.
+    notes: |
+      Two equations, two unknowns. If the two ages were equal, the matrix would be
+      singular. No straight line goes through all 303.
+
+  - layout: content
+    heading: Say how wrong
+    chunk: cost
+    show: [code, output]
+    body: |
+      $$J(a, b) = \frac{1}{n} \sum_{i=1}^{n} \left( y_i - a - b x_i \right)^2$$
+    notes: |
+      The cost function: average squared miss. x is standardised age, y the highest
+      heart rate. A flat line at the mean is already far better than zero.
+
+  - layout: content
+    heading: Walking downhill
+    chunk: descent
+    show: [code]
+    body: |
+      `gradient()` feels the slope; `walk()` steps against it, again and again.
+    notes: |
+      Fog in a valley: feel the tilt, step the other way. The derivative is the
+      slope of the cost, the gradient the vector of both slopes. The step is the
+      gradient times the learning rate.
+
+  - layout: split
+    heading: It arrives where the algebra did
+    chunk: compare
+    show: [code, output]
+    body: |
+      50 small steps, against `lm()`.
+    notes: |
+      About one beat per minute less for each year of age, in this folder. Models
+      without a formula like lm() still allow walking.
+
+  - layout: figure
+    heading: A step too far
+    chunk: fig-walk
+    body: |
+      A **convex** bowl has one valley, so downhill leads to the bottom.
+    notes: |
+      The bowl is convex: one valley. Minimise convex, maximise concave. With rate
+      0.9 it overshoots but still arrives; with 1.05 it climbs away. Neural
+      networks have many valleys.
+
+  - layout: content
+    heading: Believing means updating
+    chunk: bayes-counts
+    show: [code, output]
+    body: |
+      With the pain, **76 of 99** have disease: \(P(A \mid B) = P(A \text{ and } B) / P(B)\)
+    notes: |
+      The diagnosis column was coded backwards; the first course found it, and one
+      line repairs it. Before the test: 138 of 303, 46%. After: 77%.
+
+  - layout: content
+    heading: Turn the test around
+    body: |
+      D: disease. +: pain on exercise.
+
+      $$P(D \mid +) = \frac{P(+ \mid D) \, P(D)}{P(+ \mid D) \, P(D) + P(+ \mid \text{no } D) \, P(\text{no } D)}$$
+
+      | | Estimate | 95% interval |
+      |---|---|---|
+      | Sensitivity \(P(+ \mid D)\) | 55% | 46% to 64% |
+      | Specificity \(P(- \mid \text{no } D)\) | 86% | 80% to 91% |
+    notes: |
+      D is disease, + is chest pain during exercise. P(D) is the prior, P(D | +)
+      the posterior. Frequentists read probability as long-run frequency; Bayesians
+      also use it for how sure we are about an unknown.
+
+  - layout: figure
+    heading: The same test in a different crowd
+    chunk: fig-prior
+    body: |
+      At 1 in 100 before, about 4% after.
+    notes: |
+      The 1% is made up for the argument, and we assume sensitivity and specificity
+      carry over, which is optimistic. Of 10,000 people about 55 sick and 1,380
+      healthy have the pain.
+
+  - layout: statement
+    heading: It could start right away
+    body: |
+      The machine can **measure**, **improve** and **update a belief**.
+
+      "Can it learn who is sick?"
+    notes: |
+      But how would we know that it had learnt anything? Next: Before the Machine
+      Starts.

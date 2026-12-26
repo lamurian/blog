@@ -1,0 +1,191 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A rule from the doctor, and a rule from the folder
+
+slides:
+  - layout: statement
+    body: |
+      "When I see a new patient, I think of all the earlier ones. Then I know
+      whether to worry.
+
+      **Could a machine do that?**"
+    notes: |
+      The folder: 303 patients of a heart clinic, one of them twice. Take a vote
+      now and repeat it at the end of the course.
+
+  - layout: content
+    heading: Ask the doctor for a rule
+    chunk: rule
+    show: [code, output]
+    body: |
+      A man, 55 or older, pain on exercise. **Two of three**, and the doctor worries.
+    notes: |
+      The output is the share of patients judged correctly: 76%. The label column
+      is stored back to front, which the statistics course found out.
+
+  - layout: statement
+    heading: Is that good?
+    body: |
+      The doctor's rule: **76%** right.
+
+      Calling everybody healthy: **54%** right.
+    notes: |
+      Always ask for the laziest rule first. Rules written by experts were what
+      artificial intelligence mostly meant for decades. But why 55? "It felt right."
+
+  - layout: content
+    heading: Ask the folder for the rule
+    chunk: search
+    show: [code, output]
+    body: |
+      Leave two numbers open, try them all, keep the best.
+    notes: |
+      46 ages times 3 numbers of points is 138 rules. The winner: two points, and
+      an age of 57.
+
+  - layout: figure
+    heading: The machine against the doctor
+    chunk: fig-search
+    notes: |
+      Cross: the doctor. Ring: the best rule. The machine gains one patient out of
+      302. The point is not the gain: nobody told it 57.
+
+  - layout: statement
+    heading: That was machine learning
+    body: |
+      We gave a **form**, **examples** and a way to tell **good from bad**.
+
+      The numbers came out of the examples.
+    notes: |
+      The three signs still came from the doctor. And we praised the rule on the
+      patients that chose it, which the chapter on workflow will not let us do.
+
+  - layout: content
+    heading: Names for what just happened
+    body: |
+      | Word | Here |
+      |---|---|
+      | feature | sex, age, pain on exercise |
+      | label | ill or not |
+      | parameter | the age limit, the points needed |
+      | algorithm | try them all, keep the best |
+      | model | the finished rule |
+      | training | running the algorithm on known patients |
+    notes: |
+      The algorithm is the recipe, the model is the dish. This model fits on a card.
+
+  - layout: content
+    heading: Three names, one inside the other
+    steps: true
+    body: |
+      - **Artificial intelligence:** machines doing what seems to need a mind, written rules included
+      - **Machine learning:** the part where examples settle the numbers
+      - **Deep learning:** the part of that with many-layered neural networks
+    notes: |
+      When somebody sells you AI, ask which of the three it is.
+
+  - layout: content
+    heading: What do the examples tell?
+    steps: true
+    body: |
+      - **Supervised:** they come with the answer
+      - **Unsupervised:** no answers, only patterns
+      - **Reinforcement:** a reward after each move
+
+      Predicting a category is **classification**, predicting a number is **regression**.
+    notes: |
+      Ask for a clinical example of each. Reinforcement learning has to try bad
+      moves, which suits games better than patients.
+
+  - layout: content
+    heading: The doctor is not the first to ask
+    body: |
+      | Year | |
+      |---|---|
+      | 1950 | Turing: "Can machines think?" |
+      | 1956 | The Dartmouth workshop, and the name |
+      | 1958 | Rosenblatt's perceptron learns from examples |
+      | 2012 | A deep network wins a large image contest |
+      | 2017 | The transformer, behind today's language models |
+    notes: |
+      In between: winters, when promises had outrun results and funding dried up.
+
+  - layout: content
+    heading: Medicine joined early
+    body: |
+      | | Machine | Doctors |
+      |---|---|---|
+      | Leeds 1972, acute abdominal pain, right diagnosis | 91.8% | 79.6% |
+      | MYCIN 1979, meningitis, acceptable treatment | 65% | 42.5 to 62.5% |
+
+      Neither became an everyday tool.
+    notes: |
+      Leeds: 304 patients, against the most senior doctor to see each case. BMJ
+      1972. MYCIN: ten cases, eight blinded evaluators, compared with five faculty
+      specialists. JAMA 1979. A good score was not enough. Ask: what was missing?
+
+  - layout: content
+    heading: What a patient leaves behind
+    body: |
+      | Kind | Example | A machine receives |
+      |---|---|---|
+      | Table | age, diagnosis | a few numbers |
+      | Signal | ECG | 60,000 numbers in ten seconds |
+      | Image | X-ray | a grid of numbers |
+      | Text | referral letter | a row of words |
+      | Sequence | gene panel | a row of letters |
+    notes: |
+      12 leads, 10 seconds, 500 measurements a second. Our folder keeps one code of
+      the rest ECG. Somebody decided what was worth keeping.
+
+  - layout: content
+    heading: How does a number get into the folder?
+    steps: true
+    body: |
+      - **Health records:** plentiful, written to treat and to bill
+      - **Registry:** everybody with one condition
+      - **Trial:** measured with care, in people who were selected
+      - **Wearable:** all day long, in people who bought one
+    notes: |
+      None is a sample of everybody. Ours: people sent to a heart clinic in
+      Cleveland in the 1980s.
+
+  - layout: split
+    heading: The folder has holes
+    chunk: holes
+    show: [code, output]
+    body: |
+      `ca` counts heart vessels, **from 0 to 3**.
+    notes: |
+      Let them find it. A 4 means the value was not recorded. A machine would take
+      those four patients for the sickest of all.
+
+  - layout: content
+    heading: Clean before you learn
+    chunk: clean
+    show: [code, output]
+    body: |
+      Remove copies, turn codes into gaps, check what each column may hold.
+    notes: |
+      The order matters.
+      The mean of ca falls once the codes are gone.
+
+  - layout: content
+    heading: Why is it missing?
+    steps: true
+    body: |
+      - A dropped tube: the gap says **nothing**
+      - Older patients are measured less: **age** explains the gap
+      - Too ill for the test: the gap is **a sign of illness**
+    notes: |
+      Leave out, fill in, or keep "missing" as an answer. The numbers look alike in
+      all three cases. Only somebody who was there can tell.
+
+  - layout: statement
+    heading: '"Partly"'
+    body: |
+      The machine settled the numbers.
+
+      We chose the signs, said what counts as right, repaired the label, and knew
+      that **a 4 was not a 4**.
+    notes: |
+      Before the machine looks, we should. Next: Draw It Honestly.
