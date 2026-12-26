@@ -1,7 +1,7 @@
 # Checks
 
 Spec section 8, run on the real sources on 2026-12-25 (UTC). Versions: Hugo
-0.173.1 extended and Go 1.27.5, both as pinned in `.github/workflows/pages.yml`.
+0.173.1 extended and Go 1.27.5, both now pinned in `mise.toml`.
 
 `$OUT` is a new directory outside the repository, `$SITE` a build inside it,
 `$TOOLS` the directory of the viewport and sweep scripts; both are kept outside

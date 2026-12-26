@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  HUGO_VERSION: "0.173.1"
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,48 +16,31 @@ jobs:
       contents: read
       pages: read # configure-pages reads the site's base URL
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-go@v7
-        with:
-          go-version: "1.27.5"
-
-      - name: Install Hugo
-        run: |
-          cd "$RUNNER_TEMP"
-          release="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
-          deb="hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
-          curl -fsSLO "${release}/${deb}"
-          curl -fsSLO "${release}/hugo_${HUGO_VERSION}_checksums.txt"
-          grep " ${deb}\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum --check --strict
-          sudo dpkg -i "${deb}"
+      # Installs the tools pinned in mise.toml and mise.lock.
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
 
       - id: pages
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       # After Hugo is installed: tests that need it skip when it is absent.
       - name: Test
-        run: |
-          go vet ./...
-          go test ./...
+        run: mise run test
 
-      - name: Fetch external content
-        run: go run ./cmd/sync
-
-      - name: Build
+      - name: Fetch external content and build
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: hugo --gc --minify --panicOnWarning --baseURL "${BASE_URL}/"
+        run: mise run build --baseURL "${BASE_URL}/"
 
       # A fault here stops the job, so nothing is uploaded or deployed.
       - name: Check the built site
         env:
           # "" at a domain root, "/blog" for a project site.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          SITE_DIR: ${{ github.workspace }}/public
-        run: SITE_BASE="${BASE_PATH%/}/" go test -count=1 ./internal/sitecheck
+        run: SITE_BASE="${BASE_PATH%/}/" mise run check
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public
 
@@ -79,4 +59,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
