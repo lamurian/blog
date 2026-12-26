@@ -500,6 +500,14 @@ Where the spec is silent, the simplest option was chosen.
     `/lectures/biostatistics/`, and chapter directories lose their numbers. Order
     comes from `weight` alone, in steps of 10. Chapter and deck addresses from before,
     including those in decisions 28 and 29, redirect to the chapters.
+31. **A third course, on data visualization**, at the owner's request, in
+    `content/lectures/dataviz/`: eight chapters on reporting data intuitively and
+    transparently, with the same patients. The outline is in `docs/lectures.md`, the
+    references in `docs/dataviz-references.md`. The chapter "Draw It Honestly" stays in
+    the artificial intelligence course as a short primer, and the new course does not
+    repeat its examples. The course page is a draft until its first chapter exists. That
+    chapter also changes the text of `content/lectures/_index.md` and spec section 6,
+    which count two courses.
 
 ## Risks
 
