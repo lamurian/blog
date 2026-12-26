@@ -1,0 +1,175 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: 303 patients, and one question before noon
+
+slides:
+  - layout: statement
+    body: |
+      Your first morning at the heart clinic.
+
+      A folder with **303 patients** lands on your desk.
+
+      "Tell me what a typical one looks like. I present at noon."
+    notes: |
+      Let them imagine the folder. Ask: what would you do first?
+
+  - layout: content
+    heading: Reading the folder does not help
+    chunk: open
+    show: [code, output]
+    body: |
+      One row, one patient. Six down, 297 to go.
+    notes: |
+      Read a few rows aloud, then ask someone to describe the first patient again.
+      Columns: age, sex (1 is male), resting blood pressure, cholesterol, highest
+      heart rate in an exercise test.
+      The data are real: Cleveland Clinic, 1980s, UCI Machine Learning Repository,
+      CC BY 4.0. Hint that copies of data can go wrong; it pays off in a later chapter.
+
+  - layout: statement
+    heading: What we need
+    body: |
+      Replace many numbers with a few, and lose as little as possible on the way.
+    notes: |
+      This is all that descriptive statistics does.
+
+  - layout: split
+    heading: Counting is already an answer
+    chunk: proportion
+    show: [code, output]
+    body: |
+      $$p = \frac{g}{n}$$
+
+      How many patients have a cholesterol of 240 mg/dL or more?
+    notes: |
+      TRUE counts as 1 and FALSE as 0, so the mean of a comparison is a proportion.
+      Two in three are men, and half have high cholesterol. But how high?
+
+  - layout: split
+    heading: Surely the average will do
+    chunk: five
+    show: [code, output]
+    body: |
+      $$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+    notes: |
+      Let them compute it by hand. Do not comment on the result yet.
+
+  - layout: statement
+    heading: The average lies
+    body: |
+      233, 250, 204, 236 and 354 have a mean of **255**.
+
+      Four of the five patients are below it.
+    notes: |
+      Ask who the mean describes. Nobody. One large value lifts it for everyone.
+
+  - layout: figure
+    heading: The same thing happens to all 303
+    chunk: fig-centre
+    notes: |
+      Solid line: mean, 246. Dashed line: median, 240.
+      The long tail on the right pulls the mean towards it. The patient at 564 is a
+      woman of 67. The mean is honest about the total, not about the middle.
+
+  - layout: split
+    heading: Ask the one in the middle
+    chunk: median
+    show: [code, output]
+    body: |
+      Line everybody up, then point at the centre. That is the **median**.
+    notes: |
+      Change 354 into 3540: what happens to the mean, and to the median?
+      With an even number, take the two in the middle and split the difference.
+
+  - layout: split
+    heading: Two groups, one average
+    chunk: groups
+    show: [code, output]
+    body: |
+      By everything we know so far, these are the same patients.
+    notes: |
+      cp is the code for the kind of chest pain. Ask for a show of hands: same or not?
+
+  - layout: figure
+    heading: They are not the same patients
+    chunk: fig-groups
+    notes: |
+      Same centre, different spread. A centre without a spread is half an answer.
+
+  - layout: split
+    heading: The distances that cancel out
+    chunk: deviation
+    show: [code, output]
+    body: |
+      How far is each patient from the mean?
+
+      Average these five distances. What do you get?
+    notes: |
+      Give them a minute. It is zero, always: the mean is the balance point.
+      A larger sample does not help. The minus signs are the problem.
+
+  - layout: content
+    heading: Get rid of the minus signs
+    steps: true
+    body: |
+      - Drop them: the **mean absolute deviation**, here 39
+      - Square them: the **variance**, but in mg²/dL²
+      - Square them, average, take the root: the **standard deviation**, in mg/dL again
+
+      $$s = \sqrt{\frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})^2}$$
+    notes: |
+      The mean absolute deviation is a good answer. Squares won because the later
+      mathematics is far easier with them.
+
+  - layout: split
+    heading: Now the difference has a number
+    chunk: spread
+    show: [code, output]
+    notes: |
+      Go back to the dots: 43 against 60.
+
+  - layout: content
+    heading: Why divide by one less?
+    chunk: bessel
+    show: [code, output]
+    notes: |
+      We hold a sample but care about the population. Our own mean sits as close to
+      our own patients as possible, so the plain average of the squares comes out
+      too small. In the simulation the truth is 2678: dividing by n gives 2182,
+      dividing by n - 1 gives 2728.
+
+  - layout: figure
+    heading: Cut the line into equal parts
+    chunk: fig-box
+    body: |
+      Quartiles: 211, 240 and 274.5. The box holds the middle half.
+    notes: |
+      The patient at 564 does not move the box, and the plot does not hide her.
+
+  - layout: content
+    heading: A centre travels with its own kind of spread
+    body: |
+      | The data | Centre | Spread |
+      |---|---|---|
+      | Roughly balanced | Mean | Standard deviation |
+      | A long tail, extreme values | Median | First and third quartile |
+    notes: |
+      Which one does our cholesterol need? The second.
+
+  - layout: statement
+    heading: Five minutes to noon
+    body: |
+      303 patients, two thirds men. Median cholesterol **240**, middle half
+      **211 to 274.5**. Half are at or above the usual limit.
+
+      One patient is at **564**.
+    notes: |
+      Compare this with the 303 rows we started from.
+
+  - layout: statement
+    heading: '"Is that unusual?"'
+    body: |
+      We know she is far from the centre. We do not know how surprised to be.
+
+      For that we need to know what chance alone can do.
+    notes: |
+      The next chapter: data, probability and distributions.

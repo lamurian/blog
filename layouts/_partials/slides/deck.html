@@ -1,0 +1,60 @@
+{{- /* deck.html: takes a lecture page with slides.yaml in its bundle; returns the HTML document of its deck. */ -}}
+{{- $page := . }}
+{{- $deck := (.Resources.Get "slides.yaml") | transform.Unmarshal }}
+{{- range $key, $_ := $deck }}
+  {{- if not (in (slice "subtitle" "slides") $key) }}
+    {{- errorf "page %q: slides.yaml has an unknown key %q" $page.Path $key }}
+  {{- end }}
+{{- end }}
+{{- $chunks := dict }}
+{{- with .Resources.Get "chunks.json" }}{{ $chunks = (transform.Unmarshal .).chunks }}{{ end -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Title }} (slides) · {{ site.Title }}</title>
+<link rel="canonical" href="{{ .Permalink }}">
+{{- /* The CSS refers to the fonts by relative path, so publish them beside it. */ -}}
+{{- range resources.Match "fonts/*" }}{{ .Publish }}{{ end }}
+{{- (resources.Get "reveal/LICENSE").Publish }}
+{{- $css := slice }}
+{{- range slice "reveal/reveal.css" "css/fonts.css" "css/tokens.css" "css/chroma.css" "css/slides.css" }}
+  {{- $css = $css | append (resources.Get .) }}
+{{- end }}
+{{- with $css | resources.Concat "css/deck.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+{{- if .Params.math }}
+  {{- range resources.Match "katex/fonts/*" }}{{ .Publish }}{{ end }}
+  {{- (resources.Get "katex/LICENSE").Publish }}
+  {{- with resources.Get "katex/katex.min.css" | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+{{- end }}
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section class="slide slide--title">
+<p class="slide__kicker">{{ .Parent.Title }}</p>
+<h1>{{ .Title }}</h1>
+{{- with $deck.subtitle }}
+<p class="slide__subtitle">{{ . }}</p>
+{{- end }}
+<p class="slide__byline">{{ site.Title }} · <a href="{{ .RelPermalink }}">read the chapter</a></p>
+</section>
+{{- range $i, $slide := $deck.slides }}
+{{ partial "slides/slide.html" (dict "page" $page "slide" $slide "number" (add $i 1) "chunks" $chunks) }}
+{{- end }}
+</div>
+</div>
+{{- $js := slice }}
+{{- range slice "reveal/reveal.js" "reveal/notes.js" "js/slides.js" }}
+  {{- $js = $js | append (resources.Get .) }}
+{{- end }}
+{{- with $js | resources.Concat "js/deck.js" | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+</body>
+</html>

@@ -2,6 +2,53 @@
 
 lockfile_version = 5
 
+[[tools."aqua:quarto-dev/quarto-cli"]]
+version = "1.11.10"
+backend = "aqua:quarto-dev/quarto-cli"
+specifiers = ["1.11.10"]
+
+[tools."aqua:quarto-dev/quarto-cli"."platforms.linux-arm64"]
+checksum = "sha256:aec481379d209d2f26278caabebf099cd5d54ee571fe49038fe5481a79b94e45"
+checksum_source = "mise-versions"
+url = "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/quarto-dev/quarto-cli/releases/assets/916233923"
+
+[tools."aqua:quarto-dev/quarto-cli"."platforms.linux-arm64-musl"]
+checksum = "sha256:aec481379d209d2f26278caabebf099cd5d54ee571fe49038fe5481a79b94e45"
+checksum_source = "mise-versions"
+url = "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/quarto-dev/quarto-cli/releases/assets/916233923"
+
+[tools."aqua:quarto-dev/quarto-cli"."platforms.linux-x64"]
+checksum = "sha256:23e95cb200c729f2b3b73269da21cc6e01e8c267c072bb5a19c1977b87bf591c"
+checksum_source = "mise-versions"
+url = "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/quarto-dev/quarto-cli/releases/assets/916233924"
+
+[tools."aqua:quarto-dev/quarto-cli"."platforms.linux-x64-musl"]
+checksum = "sha256:23e95cb200c729f2b3b73269da21cc6e01e8c267c072bb5a19c1977b87bf591c"
+checksum_source = "mise-versions"
+url = "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/quarto-dev/quarto-cli/releases/assets/916233924"
+
+[tools."aqua:quarto-dev/quarto-cli"."platforms.macos-arm64"]
+checksum = "sha256:aa374b5a9ca579698932daa00e330bf53917f8043bf963685ce126b7d51fa86f"
+checksum_source = "mise-versions"
+url = "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-macos.tar.gz"
+url_api = "https://api.github.com/repos/quarto-dev/quarto-cli/releases/assets/916233933"
+
+[tools."aqua:quarto-dev/quarto-cli"."platforms.macos-x64"]
+checksum = "sha256:aa374b5a9ca579698932daa00e330bf53917f8043bf963685ce126b7d51fa86f"
+checksum_source = "mise-versions"
+url = "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-macos.tar.gz"
+url_api = "https://api.github.com/repos/quarto-dev/quarto-cli/releases/assets/916233933"
+
+[tools."aqua:quarto-dev/quarto-cli"."platforms.windows-x64"]
+checksum = "sha256:05675463bafefb53e0b7f8f1bf2ea52afe3231d77d966b5dc67bf9754ac4a1d8"
+checksum_source = "mise-versions"
+url = "https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-win.zip"
+url_api = "https://api.github.com/repos/quarto-dev/quarto-cli/releases/assets/916233936"
+
 [[tools.go]]
 version = "1.27.5"
 backend = "core:go"

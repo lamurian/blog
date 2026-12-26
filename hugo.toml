@@ -6,7 +6,7 @@ copyright = "CC BY-NC 4.0"
 enableRobotsTXT = true
 buildFuture = true # a note's timestamp must never hide it
 disableKinds = ["rss"]
-ignoreFiles = ['\.Rmd$', '\.bib$', '\.csl$', '\.bak$']
+ignoreFiles = ['\.qmd$', '\.Rmd$', '\.bib$', '\.csl$', '\.bak$']
 
 [taxonomies]
 tag = "tags"

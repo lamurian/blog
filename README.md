@@ -16,6 +16,7 @@ mise run build               # sync, then build into public/
 
 | Task | Does |
 |---|---|
+| `render` | runs the R code of the lecture chapters (only after changing one) |
 | `sync` | fetches external content and writes the generated files |
 | `dev` | runs `sync`, then the local server |
 | `build` | runs `sync`, then builds into `public/` |
@@ -23,6 +24,60 @@ mise run build               # sync, then build into public/
 | `check` | checks the site built in `public/` |
 
 Extra arguments go to the command: `mise run dev --port 8080`.
+
+## Lectures
+
+A chapter is a directory in `content/lectures/<course>/`. You write two files;
+the rest is generated and committed, so building the site needs neither R nor
+Quarto.
+
+| File | Is |
+|---|---|
+| `index.qmd` | the chapter: text and R code, written by hand |
+| `slides.yaml` | its slides, written by hand |
+| `index.md`, `figures/`, `chunks.json` | written by `mise run render`; do not edit |
+
+After changing a chapter, the data or the settings (`_quarto.yml`, `quarto/`,
+`renv.lock`), render and commit the result:
+
+```sh
+mise run render                                             # every chapter
+mise run render content/lectures/biostat-ukrida/01-intro    # one chapter
+```
+
+`mise run test` fails when a chapter was not rendered after such a change. Older
+chapters without an `index.qmd` are not checked.
+
+This needs R 4.3 or later (install it yourself, then run `renv::restore()` in the
+repository once). mise fetches Quarto for this task.
+
+**Chapters.** Data shared by the courses is in `content/lectures/data/`. Write
+numbers in sentences as inline R, so that they follow the data. Name a chunk that
+the slides use: a figure with `#| label: fig-name`, anything else with
+`#| chunk: name`. A figure needs `fig-cap` and `fig-alt`. Set a seed before anything random.
+
+**Slides.** Hugo turns `slides.yaml` into a deck at `slide/` under the chapter.
+A mistake in the file stops the build and names the slide.
+
+```yaml
+subtitle: Shown on the title slide
+slides:
+  - layout: split          # statement, content (default), figure or split
+    heading: The average lies
+    body: |                # Markdown; "|" keeps the backslashes of \( \)
+      Four of five patients are below \(\bar{x}\).
+    steps: true            # show the list items one by one
+    chunk: five            # a named chunk of index.qmd
+    show: [code, output]   # code, output, figure (default)
+    notes: |               # for the speaker; anyone can read them in the page source
+      Ask who the mean describes.
+```
+
+Instead of `chunk`, a slide can take a drawn picture: `image` and `alt`. Numbers
+typed in the text of a slide are not checked; compare them with the chapter.
+
+In a deck, S opens the speaker notes. For a PDF, add `?print-pdf` to the address
+and print from Chrome.
 
 ## Dependencies
 
@@ -33,6 +88,13 @@ person. After changing a tool's version by hand, run `mise lock`.
 
 The workflow pins each action by commit hash. Keep the version comment after the
 hash (`# v7.0.1`): Renovate reads it and stops updating an action without one.
+
+Renovate does not see these; update them by hand:
+
+- reveal.js, in `assets/reveal/`: copy `reveal.js`, `reveal.css`, `plugin/notes.js`
+  and `LICENSE` from the npm package, and set `VERSION`.
+- Quarto, in the `render` task of `mise.toml`.
+- The R packages: `renv::update()`, then `renv::snapshot()`.
 
 ## Deploy
 

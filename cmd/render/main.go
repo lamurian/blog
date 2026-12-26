@@ -1,0 +1,66 @@
+// Command render runs the R code of the lecture chapters with Quarto and
+// records what each result was made from. Without arguments it renders every
+// chapter; otherwise the chapters whose directories are named.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path"
+	"path/filepath"
+	"slices"
+
+	"github.com/lamurian/blog/internal/lectures"
+)
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "render:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	chapters, err := lectures.Chapters(".")
+	if err != nil {
+		return err
+	}
+	if len(args) > 0 {
+		var chosen []string
+		for _, arg := range args {
+			name := path.Clean(filepath.ToSlash(arg))
+			if !slices.Contains(chapters, name) {
+				return fmt.Errorf("%s is not a chapter: it has no %s", arg, lectures.Source)
+			}
+			chosen = append(chosen, name)
+		}
+		chapters = chosen
+	}
+	for _, chapter := range chapters {
+		if err := render(chapter); err != nil {
+			return fmt.Errorf("%s: %w", chapter, err)
+		}
+	}
+	return nil
+}
+
+func render(chapter string) error {
+	dir := filepath.FromSlash(chapter)
+	// The directory and the record hold only results; a renamed chunk must not
+	// leave its old ones behind.
+	if err := os.RemoveAll(filepath.Join(dir, "figures")); err != nil {
+		return err
+	}
+	if err := os.Remove(filepath.Join(dir, lectures.Record)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	cmd := exec.Command("quarto", "render", filepath.Join(dir, lectures.Source))
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("quarto: %w", err)
+	}
+	return lectures.Stamp(".", chapter)
+}

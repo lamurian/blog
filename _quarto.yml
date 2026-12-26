@@ -1,0 +1,36 @@
+# Renders the lecture chapters: R code and text in index.qmd become index.md,
+# figures/ and chunks.json, which Hugo then builds. Run "mise run render".
+project:
+  type: hugo
+  render:
+    - "content/lectures/**/*.qmd"
+
+format:
+  hugo-md:
+    # Also accept math in \( \), as in the rest of the site; Pandoc would
+    # otherwise drop the backslashes without a word.
+    from: markdown+tex_math_single_backslash
+    fig-width: 7
+    fig-height: 4
+    fig-format: svg
+
+filters:
+  - at: pre-ast
+    path: quarto/chunks.lua
+  - at: post-finalize
+    path: quarto/hugo.lua
+
+execute:
+  echo: true
+  warning: false
+  message: false
+
+knitr:
+  opts_chunk:
+    comment: ""
+    dev: svglite
+    fig.ext: svg
+    dev.args:
+      bg: transparent
+    # Quarto's default, index_files/, is ignored by git.
+    fig.path: figures/

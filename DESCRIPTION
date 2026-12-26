@@ -1,0 +1,8 @@
+Type: project
+Description: R packages of the lecture chapters; renv.lock holds their versions.
+Depends: R (>= 4.3)
+Imports:
+    ggplot2,
+    knitr,
+    rmarkdown,
+    svglite

@@ -191,7 +191,8 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
 
 ### Lectures and CV
 
-- Lectures: existing courses migrated as they are, grouped by course.
+- Lectures: grouped by course. Chapters are being rewritten around one dataset
+  (decision 28 in `docs/plan.md`); the others are as migrated.
 - CV: sections from caddie's `history/` in this order: employment,
   consultancies, education, research, teaching, publication, presentation.
   `/cv.txt` is the same content as plain text, at most 80 columns.

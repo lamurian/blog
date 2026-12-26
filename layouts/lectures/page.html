@@ -1,8 +1,16 @@
-{{- /* A lecture session: slides, body, tags and its neighbours in the course. */ -}}
+{{- /* A lecture session: slides (from slides.yaml, or a frozen deck named by the "slides" param), body, tags and its neighbours in the course. */ -}}
 {{ define "main" }}
 <div class="lectures">
   {{- partial "name.html" . }}
-  {{- with .Params.slides }}
+  {{- with .Resources.Get "slides.yaml" }}
+    {{- /* The deck is built from the bundle and published as its own document, at slide/ under the page. */ -}}
+    {{- $target := printf "%sslide/index.html" (strings.TrimPrefix site.Home.RelPermalink $.RelPermalink) }}
+    {{- /* minify adds .min to the file name, so its result is published under a name of its own. */ -}}
+    {{- $deck := partial "slides/deck.html" $ | resources.FromString (printf "%s.source.html" $target) | minify }}
+    {{- ($deck.Content | resources.FromString $target).Publish }}
+    {{- $link := printf `<a class="button" href="%sslide/">open the slides</a>` (htmlEscape $.RelPermalink) | safeHTML }}
+    {{- partial "section.html" (dict "label" "SLIDES" "id" "slides" "content" $link) }}
+  {{- else with .Params.slides }}
     {{- /* A relative link is relative to the page; decks are static files, not pages. */ -}}
     {{- $slides := strings.TrimSpace . }}
     {{- $href := $slides }}

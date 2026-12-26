@@ -26,3 +26,9 @@
    katex.min.css loads later, so these selectors must be more specific than its own. */
 .lectures .katex-display > .katex > .katex-html { display: inline-block; min-width: 100%; }
 .lectures .katex-display > .katex > .katex-html > .katex-tag { position: relative; display: inline-block; margin-left: 1em; }
+
+/* What the code above printed: a plain block, unlike highlighted code. */
+.lectures .prose > pre { margin-top: -0.6em; background: none; border-left: 3px solid var(--turquoise); }
+
+.lectures .prose figure img { width: 100%; margin: 0 0 0.5rem; }
+.lectures .prose figcaption { max-width: 55ch; font-size: 0.875em; color: var(--charcoal-600); }
