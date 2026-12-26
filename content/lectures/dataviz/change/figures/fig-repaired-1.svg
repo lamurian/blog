@@ -197,12 +197,12 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMjQ3LjA3fDQyMS4yN3w2MC41M3w4My45NQ==)'>
-<text x='252.65' y='76.97' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='177.36px' lengthAdjust='spacingAndGlyphs'>Change by month 6 (mg/dL)</text>
+<text x='252.65' y='76.97' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='103.09px' lengthAdjust='spacingAndGlyphs'>Change (mg/dL)</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
-<text x='44.97' y='322.41' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='124.15' y='322.41' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='203.33' y='322.41' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='44.97' y='322.41' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='50.67px' lengthAdjust='spacingAndGlyphs'>month 0</text>
+<text x='124.15' y='322.41' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='50.50px' lengthAdjust='spacingAndGlyphs'>month 3</text>
+<text x='203.33' y='322.41' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='50.53px' lengthAdjust='spacingAndGlyphs'>month 6</text>
 <text x='240.80' y='303.06' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='22.23px' lengthAdjust='spacingAndGlyphs'>-80</text>
 <text x='240.80' y='232.02' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='22.58px' lengthAdjust='spacingAndGlyphs'>-40</text>
 <text x='240.80' y='160.97' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
@@ -212,9 +212,9 @@
 <text x='30.77' y='202.72' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.44px' lengthAdjust='spacingAndGlyphs'>300</text>
 <text x='30.77' y='164.52' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.14px' lengthAdjust='spacingAndGlyphs'>350</text>
 <text x='30.77' y='126.31' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.80px' lengthAdjust='spacingAndGlyphs'>400</text>
-<text x='37.05' y='50.74' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='399.53px' lengthAdjust='spacingAndGlyphs'>Simulated. Chosen for a high first reading. No comparison group.</text>
-<text x='37.05' y='16.17' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='348.33px' lengthAdjust='spacingAndGlyphs'>After six months, cholesterol was lower on average</text>
-<text x='37.05' y='31.29' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='199.94px' lengthAdjust='spacingAndGlyphs'>and higher in 8 of 60 patients</text>
+<text x='5.98' y='50.74' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='399.53px' lengthAdjust='spacingAndGlyphs'>Simulated. Chosen for a high first reading. No comparison group.</text>
+<text x='5.98' y='16.17' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='348.33px' lengthAdjust='spacingAndGlyphs'>After six months, cholesterol was lower on average</text>
+<text x='5.98' y='31.29' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='199.94px' lengthAdjust='spacingAndGlyphs'>and higher in 8 of 60 patients</text>
 </g>
 </g>
 </svg>

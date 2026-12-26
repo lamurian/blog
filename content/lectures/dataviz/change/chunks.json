@@ -1,5 +1,9 @@
 {
   "chunks": {
+    "bootstrap": {
+      "code": "set.seed(1)\nagain <- replicate(10000,\n  mean(sample(followup$change, replace = TRUE)))\nquantile(again, c(0.025, 0.975))",
+      "output": "     2.5%     97.5% \n-27.41667 -15.31667 "
+    },
     "breath": {
       "code": "moved <- followup$breath_6 - followup$breath_0\nc(better = sum(moved < 0), same = sum(moved == 0),\n  worse = sum(moved > 0))",
       "output": "better   same  worse \n    44     11      5 "
@@ -14,91 +18,99 @@
     },
     "fig-all": {
       "alt": "Sixty crossing lines in sixty colours between about 170 and 440 mg/dL. Most slope gently downwards, but they zigzag and cross so much that hardly any single patient can be followed.",
-      "caption": "Cholesterol of each of the 60 patients at months 0, 3 and 6, one colour per patient. Simulated data.",
+      "caption": "One line and one colour for each of the 60 patients. Lines go down and up, and hardly any can be followed. Simulated data.",
       "code": "ggplot(long, aes(month, chol, colour = factor(patient))) +\n  geom_line() +\n  scale_x_continuous(breaks = months) +\n  labs(x = \"Month\", y = \"Cholesterol (mg/dL)\") +\n  theme(legend.position = \"none\")",
       "figure": "figures/fig-all-1.svg",
       "output": ""
     },
     "fig-bars": {
       "alt": "Three dots falling from 285 to 264, each with a long vertical error bar of about 11 mg/dL either way. The interval of month 0 and that of month 6 overlap very slightly, near 275.",
-      "caption": "Mean cholesterol at each month with its own 95% confidence interval. 60 patients, simulated data.",
-      "code": "ggplot(means, aes(month, chol)) +\n  geom_line(colour = \"grey60\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\", linewidth = 1) +\n  scale_x_continuous(breaks = months) +\n  labs(x = \"Month\", y = \"Mean cholesterol (mg/dL)\")",
+      "caption": "Average cholesterol at each visit, with its own 95% confidence interval. Simulated data.",
+      "code": "ggplot(means, aes(month, chol)) +\n  geom_line(colour = \"grey60\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\", linewidth = 1) +\n  scale_x_continuous(breaks = months) +\n  labs(x = \"Month\", y = \"Average cholesterol (mg/dL)\")",
       "figure": "figures/fig-bars-1.svg",
       "output": ""
     },
     "fig-early": {
       "alt": "Two falling lines that cross at month 1.5. The solid breathlessness line starts above the dashed cholesterol line and ends far below it. The right axis runs from about 1.4 to 2.6.",
-      "caption": "Mean cholesterol (left axis) and mean breathlessness (right axis). The right axis was chosen to make the lines cross at a month and a half. Simulated data.",
+      "caption": "Two averages on two axes. The right axis was chosen so that the lines cross at a month and a half. Simulated data.",
       "code": "two_axes(cross = 1.5, worth = 60)",
       "figure": "figures/fig-early-1.svg",
       "output": ""
     },
     "fig-estimate": {
-      "alt": "Two panels. On the left, sixty thin lines and a thick mean that falls gently. On the right, sixty dots for the changes, mostly below a zero line, eight orange triangles above it, and to their right the mean change near minus 21 with a short interval that stays well below zero.",
-      "caption": "Left: every patient at months 0, 3 and 6, and the mean (thick). Right: each patient’s change from month 0 to month 6, with the mean change and its 95% confidence interval. Orange dashed lines and triangles: higher at month 6. Simulated data.",
-      "code": "panels <- c(\"Cholesterol (mg/dL)\", \"Change by month 6 (mg/dL)\")\npanel <- function(i) factor(panels[i], panels)\nset.seed(1) # scatter the dots the same way every time\ndots <- data.frame(x = runif(60, -1, 0.3), y = followup$change,\n                   rose = followup$change > 0, panel = panel(2))\ngain <- about(followup$change)\navg <- data.frame(x = 0.9, y = gain[[\"mean\"]], panel = panel(2),\n                  low = gain[[\"low\"]], high = gain[[\"high\"]])\nlong$panel <- panel(1)\nestimate <- ggplot(mapping = aes(colour = rose)) +\n  geom_line(data = long, aes(month, chol, group = patient,\n                             linetype = rose)) +\n  geom_line(data = cbind(means, panel = panel(1)),\n            aes(month, chol), colour = \"#161c26\", linewidth = 2) +\n  geom_hline(data = avg, aes(yintercept = 0)) +\n  geom_point(data = dots, aes(x, y, shape = rose), size = 2) +\n  geom_pointrange(data = avg, aes(x, y, ymin = low, ymax = high),\n                  colour = \"#161c26\", linewidth = 1.2) +\n  facet_wrap(~panel, scales = \"free\") +\n  scale_x_continuous(breaks = function(range)\n    if (diff(range) > 4) months else numeric(0)) +\n  scale_colour_manual(values = c(\"grey60\", \"#8a4b00\")) +\n  labs(x = NULL, y = NULL) +\n  theme(legend.position = \"none\")\nestimate",
+      "alt": "Two panels. On the left, sixty thin lines at months 0, 3 and 6 and a thick average that falls gently. On the right, sixty dots for the changes, mostly below a zero line, eight orange triangles above it, and to their right the average change near minus 21 with a short interval that stays well below zero.",
+      "caption": "Left: every patient, and the average (thick). Right: each change, with the average change and its 95% confidence interval. Orange dashes and triangles: higher at month 6. Simulated data.",
+      "code": "panels <- c(\"Cholesterol (mg/dL)\", \"Change (mg/dL)\")\npanel <- function(i) factor(panels[i], panels)\nset.seed(1) # scatter the dots the same way every time\ndots <- data.frame(x = runif(60, -1, 0.3), y = followup$change,\n                   rose = followup$change > 0, panel = panel(2))\ngain <- about(followup$change)\navg <- data.frame(x = 0.9, y = gain[[\"mean\"]], panel = panel(2),\n                  low = gain[[\"low\"]], high = gain[[\"high\"]])\nlong$panel <- panel(1)\nestimate <- ggplot(mapping = aes(colour = rose)) +\n  geom_line(data = long, aes(month, chol, group = patient,\n                             linetype = rose)) +\n  geom_line(data = cbind(means, panel = panel(1)),\n            aes(month, chol), colour = \"#161c26\", linewidth = 2) +\n  geom_hline(data = avg, aes(yintercept = 0)) +\n  geom_point(data = dots, aes(x, y, shape = rose), size = 2) +\n  geom_pointrange(data = avg, aes(x, y, ymin = low, ymax = high),\n                  colour = \"#161c26\", linewidth = 1.2) +\n  facet_wrap(~panel, scales = \"free\") +\n  scale_x_continuous(\n    breaks = function(r) if (diff(r) > 4) months else numeric(0),\n    labels = function(b) if (length(b)) paste(\"month\", b)) +\n  scale_colour_manual(values = c(\"grey60\", \"#8a4b00\")) +\n  labs(x = NULL, y = NULL) +\n  theme(legend.position = \"none\")\nestimate",
       "figure": "figures/fig-estimate-1.svg",
       "output": ""
     },
     "fig-grey": {
-      "alt": "Many thin grey lines with eight dashed orange ones among them, which end higher than they began. A thick dark line for the mean falls gently from 285 to 264, far less than the spread between patients.",
-      "caption": "The same 60 lines. Dashed orange: patients whose cholesterol was higher at month 6 than at month 0. Thick: the mean. Simulated data.",
-      "code": "up <- long[long$rose, ]\nggplot(long, aes(month, chol, group = patient)) +\n  geom_line(colour = \"grey75\") +\n  geom_line(data = up, colour = \"#8a4b00\", linetype = \"42\",\n            linewidth = 0.8) +\n  geom_line(data = means, aes(group = 1), linewidth = 2,\n            colour = \"#161c26\") +\n  scale_x_continuous(breaks = months) +\n  labs(subtitle = paste(\"Dashed: higher at month 6 than at the\",\n                        \"start\\nThick: mean of all 60\"),\n       x = \"Month\", y = \"Cholesterol (mg/dL)\")",
+      "alt": "Many thin grey lines with eight dashed orange ones among them, which end higher than they began. A thick dark line for the average falls gently from 285 to 264, far less than the spread between patients.",
+      "caption": "Grey for most. Dashed orange: higher at month 6 than at the start. Thick: the average. Simulated data.",
+      "code": "up <- long[long$rose, ]\nggplot(long, aes(month, chol, group = patient)) +\n  geom_line(colour = \"grey75\") +\n  geom_line(data = up, colour = \"#8a4b00\", linetype = \"42\",\n            linewidth = 0.8) +\n  geom_line(data = means, aes(group = 1), linewidth = 2,\n            colour = \"#161c26\") +\n  scale_x_continuous(breaks = months) +\n  labs(subtitle = paste(\"Dashed: higher at month 6 than at the\",\n                        \"start\\nThick: average of all 60\"),\n       x = \"Month\", y = \"Cholesterol (mg/dL)\") +\n  theme(plot.title.position = \"plot\")",
       "figure": "figures/fig-grey-1.svg",
       "output": ""
     },
     "fig-late": {
       "alt": "Two falling lines that cross at month 4.5. Now cholesterol starts above breathlessness, falls more steeply and ends below it. The right axis runs from 0 to 4.",
-      "caption": "The same six means. The right axis now runs over the whole score, and the lines cross at month 4.5. Simulated data.",
+      "caption": "The same six averages. Only the right axis changed, and the lines now cross at month 4.5. Simulated data.",
       "code": "two_axes(cross = 4.5, worth = 17)",
       "figure": "figures/fig-late-1.svg",
       "output": ""
     },
     "fig-multiples": {
       "alt": "Sixty small line charts in six rows of ten. The first panels slope steeply down, the middle ones gently down with many zigzags, and the last eight, dashed orange, end higher than they started.",
-      "caption": "One panel per patient, from the largest fall (top left) to the largest rise (bottom right) between month 0 and month 6. Month runs left to right. Dashed orange: higher at month 6. Simulated data.",
-      "code": "long$place <- rep(rank(followup$change, ties.method = \"first\"), 3)\nggplot(long, aes(month, chol, colour = rose, linetype = rose)) +\n  geom_line(linewidth = 0.8) +\n  facet_wrap(~place, ncol = 10) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(breaks = c(200, 300, 400)) +\n  labs(x = NULL, y = \"Cholesterol (mg/dL)\") +\n  theme(strip.text = element_blank(),\n        axis.text.x = element_blank(),\n        panel.grid.major.x = element_blank(),\n        legend.position = \"none\")",
+      "caption": "One chart a patient, from the largest fall (top left) to the largest rise (bottom right). Dashed orange: higher at month 6. Simulated data.",
+      "code": "long$place <- rep(rank(followup$change, ties.method = \"first\"), 3)\nggplot(long, aes(month, chol, colour = rose, linetype = rose)) +\n  geom_line(linewidth = 0.8) +\n  facet_wrap(~place, ncol = 10) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(breaks = c(200, 400)) +\n  labs(x = NULL, y = \"Cholesterol (mg/dL)\") +\n  theme(strip.text = element_blank(),\n        axis.text.x = element_blank(),\n        panel.grid.major.x = element_blank(),\n        legend.position = \"none\")",
       "figure": "figures/fig-multiples-1.svg",
       "output": ""
     },
     "fig-panels": {
       "alt": "Two panels sharing the month axis. Above, breathlessness on a scale from 0 to 4 falls from 2.3 to 1.5. Below, cholesterol falls from 285 to 264.",
-      "caption": "Mean cholesterol and mean breathlessness, each on its own panel. The breathlessness panel shows the whole score from 0 to 4. Simulated data.",
+      "caption": "One panel each, months lined up, and the whole breathlessness score from 0 to 4. Simulated data.",
       "code": "apart <- data.frame(month = both$month,\n  value = c(means$chol, breath),\n  what = rep(c(\"Cholesterol (mg/dL)\", \"Breathlessness (0 to 4)\"),\n             each = 3))\nends <- data.frame(month = 0, value = c(0, 4),\n                   what = \"Breathlessness (0 to 4)\")\nggplot(apart, aes(month, value)) +\n  geom_blank(data = ends) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 2.5) +\n  facet_wrap(~what, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = months) +\n  labs(x = \"Month\", y = NULL)",
       "figure": "figures/fig-panels-1.svg",
       "output": ""
     },
     "fig-repaired": {
-      "alt": "Title: after six months cholesterol was lower on average, and higher in 8 of 60. Subtitle: simulated data, patients chosen for a high first reading, no comparison group. Below, the same two panels as before: patients' lines with the mean, and their changes with the mean change and its interval below zero.",
-      "caption": "Cholesterol of 60 patients offered an exercise programme, chosen because it was 240 mg/dL or more, with no comparison group. Left: each patient and the mean (thick). Right: changes from month 0 to month 6, with the mean change and its 95% confidence interval. Orange: higher at month 6. Simulated data.",
-      "code": "estimate + labs(\n  title = paste0(\"After six months, cholesterol was lower on \",\n                 \"average\\nand higher in \",\n                 sum(followup$change > 0), \" of 60 patients\"),\n  subtitle = paste(\"Simulated. Chosen for a high first reading.\",\n                   \"No comparison group.\"))",
+      "alt": "Title: after six months cholesterol was lower on average, and higher in 8 of 60. Subtitle: simulated data, patients chosen for a high first reading, no comparison group. Below, the same two panels as before: patients' lines with the average, and their changes with the average change and its interval below zero.",
+      "caption": "60 patients offered an exercise programme, chosen for a cholesterol of 240 mg/dL or more, with no comparison group. Left: each patient. Right: each change, their average and its 95% confidence interval. Orange: higher at month 6. Simulated data.",
+      "code": "estimate + labs(\n  title = paste0(\"After six months, cholesterol was lower on \",\n                 \"average\\nand higher in \",\n                 sum(followup$change > 0), \" of 60 patients\"),\n  subtitle = paste(\"Simulated. Chosen for a high first reading.\",\n                   \"No comparison group.\")) +\n  theme(plot.title.position = \"plot\")",
       "figure": "figures/fig-repaired-1.svg",
       "output": ""
     },
     "fig-scatter": {
       "alt": "Scatter plot of 60 patients with a diagonal line of no change. Most circles lie below the line and eight orange triangles above it. All points are to the right of a dashed vertical line at 240 on the month 0 axis, while at month 6 many are below 240.",
-      "caption": "Cholesterol at month 6 against cholesterol at month 0. On the diagonal, no change; below it, lower at month 6. Nobody under 240 at month 0 was chosen. Simulated data.",
+      "caption": "Month 6 against month 0. Below the diagonal, lower at month 6. Nobody under 240 at month 0 was chosen. Simulated data.",
       "code": "ggplot(followup, aes(chol_0, chol_6, colour = change > 0,\n                     shape = change > 0)) +\n  geom_abline(slope = 1, intercept = 0) +\n  geom_vline(xintercept = 240, linetype = \"dashed\") +\n  geom_point(size = 2.5) +\n  annotate(\"text\", x = 226, y = 430, angle = 90, hjust = 1,\n           label = \"none chosen under 240\") +\n  annotate(\"text\", x = 390, y = 415, hjust = 1,\n           label = \"no change\") +\n  coord_equal(xlim = c(170, 430), ylim = c(170, 430)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Month 0 (mg/dL)\", y = \"Month 6 (mg/dL)\") +\n  theme(legend.position = \"none\")",
       "figure": "figures/fig-scatter-1.svg",
       "output": ""
     },
     "fig-sent": {
-      "alt": "A single line with three dots under the title: Our exercise programme lowers cholesterol. Mean cholesterol falls from about 285 at month 0 to 275 at month 3 and 264 at month 6. The vertical axis starts just below the lowest mean.",
-      "caption": "The figure as we sent it: mean cholesterol of 60 patients at months 0, 3 and 6. Its title claims what these data cannot show. Simulated data.",
-      "code": "library(ggplot2)\nggplot(means, aes(month, chol)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 3) +\n  scale_x_continuous(breaks = months) +\n  labs(title = \"Our exercise programme lowers cholesterol\",\n       x = \"Month\", y = \"Mean cholesterol (mg/dL)\")",
+      "alt": "A single line with three dots under the title: Our exercise programme lowers cholesterol. Average cholesterol falls from about 285 at month 0 to 275 at month 3 and 264 at month 6. The vertical axis starts just below the lowest average.",
+      "caption": "The figure as we sent it: average cholesterol at three visits. Its title claims what these data cannot show. Simulated data.",
+      "code": "library(ggplot2)\nggplot(means, aes(month, chol)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 3) +\n  scale_x_continuous(breaks = months) +\n  labs(title = \"Our exercise programme lowers cholesterol\",\n       x = \"Month\", y = \"Average cholesterol (mg/dL)\")",
       "figure": "figures/fig-sent-1.svg",
       "output": ""
     },
     "fig-sorted": {
       "alt": "Sixty bars in rising order. Fifty-one point down from zero, the longest to minus 79. One patient has no bar, having not changed. Eight short bars point up at the right, the longest to plus 35.",
-      "caption": "Change in cholesterol from month 0 to month 6, one bar per patient, sorted. Bars below zero are falls. Simulated data.",
+      "caption": "Change by month 6, one bar a patient, sorted. Bars below zero are falls. Simulated data.",
       "code": "followup$place <- rank(followup$change, ties.method = \"first\")\nggplot(followup, aes(place, change, fill = change > 0)) +\n  geom_col(width = 0.8, colour = NA) +\n  geom_hline(yintercept = 0) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Patients, sorted\", y = \"Change (mg/dL)\") +\n  theme(legend.position = \"none\", axis.text.x = element_blank(),\n        panel.grid.major.x = element_blank())",
       "figure": "figures/fig-sorted-1.svg",
       "output": ""
     },
+    "five": {
+      "code": "few <- head(followup, 5)\nfew[c(\"chol_0\", \"chol_6\", \"change\")]\nmean(few$change)",
+      "output": "  chol_0 chol_6 change\n1    250    285     35\n2    294    250    -44\n3    283    265    -18\n4    340    321    -19\n5    273    299     26\n[1] -4"
+    },
     "long": {
       "code": "long <- data.frame(patient = rep(followup$patient, 3),\n                   month = rep(months, each = 60),\n                   chol = c(chol))\nfollowup$change <- followup$chol_6 - followup$chol_0\nlong$rose <- rep(followup$change > 0, 3)\nnrow(long)",
       "output": "[1] 180"
+    },
+    "many-shuffles": {
+      "code": "set.seed(1)\nspread <- replicate(2000,\n  sd(sample(followup$chol_6) - followup$chol_0))\nrange(spread)",
+      "output": "[1] 45.68339 69.53225"
     },
     "means": {
       "code": "months <- c(0, 3, 6)\nchol <- as.matrix(followup[c(\"chol_0\", \"chol_3\", \"chol_6\")])\nmeans <- data.frame(month = months, chol = colMeans(chol))\nround(means$chol, 1)",
@@ -116,8 +128,12 @@
       "code": "about <- function(x) c(mean = mean(x), sd = sd(x),\n                       low = t.test(x)$conf.int[1],\n                       high = t.test(x)$conf.int[2])\nset.seed(1)\nmixed <- sample(followup$chol_6) - followup$chol_0\nround(rbind(own = about(followup$change),\n            shuffled = about(mixed)))",
       "output": "         mean sd low high\nown       -21 23 -27  -15\nshuffled  -21 57 -36   -7"
     },
+    "swap": {
+      "code": "passed <- few$chol_6[c(5, 1:4)]\npassed - few$chol_0\nmean(passed - few$chol_0)",
+      "output": "[1]  49  -9 -33 -75  48\n[1] -4"
+    },
     "two-axes": {
-      "code": "scores <- followup[c(\"breath_0\", \"breath_3\", \"breath_6\")]\nbreath <- colMeans(scores)\nboth <- data.frame(month = rep(months, 2),\n  what = rep(c(\"Cholesterol\", \"Breathlessness\"), each = 3))\ntwo_axes <- function(cross, worth) {\n  here <- approx(months, means$chol, cross)$y\n  there <- approx(months, breath, cross)$y\n  both$height <- c(means$chol, here + worth * (breath - there))\n  ggplot(both, aes(month, height, colour = what,\n                   linetype = what)) +\n    geom_line(linewidth = 1) +\n    geom_point(size = 2.5) +\n    scale_x_continuous(breaks = months) +\n    scale_y_continuous(\"Mean cholesterol (mg/dL)\",\n      limits = c(240, 305), sec.axis = sec_axis(\n        ~ there + (. - here) / worth, \"Mean breathlessness\")) +\n    scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n    labs(x = \"Month\", colour = NULL, linetype = NULL)\n}",
+      "code": "scores <- followup[c(\"breath_0\", \"breath_3\", \"breath_6\")]\nbreath <- colMeans(scores)\nboth <- data.frame(month = rep(months, 2),\n  what = rep(c(\"Cholesterol\", \"Breathlessness\"), each = 3))\ntwo_axes <- function(cross, worth) {\n  here <- approx(months, means$chol, cross)$y\n  there <- approx(months, breath, cross)$y\n  both$height <- c(means$chol, here + worth * (breath - there))\n  ggplot(both, aes(month, height, colour = what,\n                   linetype = what)) +\n    geom_line(linewidth = 1) +\n    geom_point(size = 2.5) +\n    scale_x_continuous(breaks = months) +\n    scale_y_continuous(\"Average cholesterol (mg/dL)\",\n      limits = c(240, 305), sec.axis = sec_axis(\n        ~ there + (. - here) / worth, \"Average breathlessness\")) +\n    scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n    labs(x = \"Month\", colour = NULL, linetype = NULL)\n}",
       "output": ""
     }
   },
@@ -149,19 +165,19 @@
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/dataviz/change/figures/fig-all-1.svg": "6c0f0d69a8b8911f41304fb1176aa87ff4ec47443366222476e856a8d2b94725",
-    "content/lectures/dataviz/change/figures/fig-bars-1.svg": "5786ec365fbb37c8e278cc14780ceab0b3219a53b6d871e5e12c547c3c406218",
-    "content/lectures/dataviz/change/figures/fig-early-1.svg": "b6c99438bc4cc6c088e9e247667efb1335701923d4e2ff02254d12f9acdb97b3",
-    "content/lectures/dataviz/change/figures/fig-estimate-1.svg": "c88159486a0fdbb25f49bbdc2a09ed1d806c8c402e4bb63a81d0f7686533656c",
-    "content/lectures/dataviz/change/figures/fig-grey-1.svg": "2fc33c7b50ce900901950c2ac94a62ec84bbaddc4eaa65116212adb16df34017",
-    "content/lectures/dataviz/change/figures/fig-late-1.svg": "6bcc8bdd0dc51a6d51043e2f4a4fb80bad259f233c63f90d369f00c78e4d0d77",
-    "content/lectures/dataviz/change/figures/fig-multiples-1.svg": "aa557604aaf3d2b2398e1bbc664dc118eb21b48dd09b8002a59dbe433ff395ee",
+    "content/lectures/dataviz/change/figures/fig-bars-1.svg": "15a402cded4970a796c235328bf53dcd004ed58c27d3ce336c233b8bb59abd0c",
+    "content/lectures/dataviz/change/figures/fig-early-1.svg": "e14cf6b5216be3b809ea72e844398dca324abb54effeea5046c1f811ebd53592",
+    "content/lectures/dataviz/change/figures/fig-estimate-1.svg": "f315b3090c6eef4318c299c79626e3d7732d0d6449437464a1080ec82a30b1ab",
+    "content/lectures/dataviz/change/figures/fig-grey-1.svg": "e837c44288d95f229d361376081f2a3e7d0d235a286848796a801c98ab286356",
+    "content/lectures/dataviz/change/figures/fig-late-1.svg": "050028dbe72c0d316a71ed2c2972c658ff3798dec759f2bf64be3d4e93f674f8",
+    "content/lectures/dataviz/change/figures/fig-multiples-1.svg": "3821c24c11da9d57c9645c9396ff5a8e4d980b275e58b1d64111073eb5f6081e",
     "content/lectures/dataviz/change/figures/fig-panels-1.svg": "5916dc19e1fd0dbd6869556f8141db8427bd2f7185ac28ace9d91c8a7b98b5a9",
-    "content/lectures/dataviz/change/figures/fig-repaired-1.svg": "db9f8ee1e78bc8456a927a31e5fc22a5646e6a6b4496eb851ff719d8cb7f7173",
+    "content/lectures/dataviz/change/figures/fig-repaired-1.svg": "c2fb00aff71621f6c146c33cc3295d94d49f4f613debaf02177719e7a858b413",
     "content/lectures/dataviz/change/figures/fig-scatter-1.svg": "37abb353cb9a674b3819c8680212a07a39a4811fee5e986b91e79094ce0550d3",
-    "content/lectures/dataviz/change/figures/fig-sent-1.svg": "803205abb1bb34ae18fdc914284c9419303e5cc2570e67297237c50abbf6b55c",
+    "content/lectures/dataviz/change/figures/fig-sent-1.svg": "f4c307b8c9c975249228c9b0477c7d99f1a71b80a70aeaaaeddab40f3296b8c8",
     "content/lectures/dataviz/change/figures/fig-sorted-1.svg": "68695ccdf708df72074afac62fe22ac087b6de0485b0f9aa89d0a4a869f927eb",
-    "content/lectures/dataviz/change/index.md": "191e6cb0bf22e0ae4417a0e8a0d62e38e024134c1d7da4e841a06d85ffe1a42a",
-    "content/lectures/dataviz/change/index.qmd": "5ee6c7185ede6ba093852326353e7bca93f7dc3b24e9c49a2872dc26003b9496",
+    "content/lectures/dataviz/change/index.md": "4e405de4a257789301a2d27bd7b57ec30fc630cec640612e001cfe731c287a4e",
+    "content/lectures/dataviz/change/index.qmd": "90afec430e1e036bb15b856418c0fc589c0d5bd5f4ada7221677f82886243336",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

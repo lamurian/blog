@@ -63,8 +63,8 @@
 <text x='221.65' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
 <text x='374.61' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
 <text x='221.65' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='42.16px' lengthAdjust='spacingAndGlyphs'>Month</text>
-<text transform='translate(16.17,135.29) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='170.58px' lengthAdjust='spacingAndGlyphs'>Mean cholesterol (mg/dL)</text>
-<text transform='translate(411.08,135.29) rotate(90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='141.16px' lengthAdjust='spacingAndGlyphs'>Mean breathlessness</text>
+<text transform='translate(16.17,135.29) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='187.86px' lengthAdjust='spacingAndGlyphs'>Average cholesterol (mg/dL)</text>
+<text transform='translate(411.08,135.29) rotate(90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='158.44px' lengthAdjust='spacingAndGlyphs'>Average breathlessness</text>
 <line x1='112.61' y1='22.31' x2='127.59' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
 <circle cx='120.10' cy='22.31' r='3.12' style='stroke-width: 0.90; stroke: #8A4B00; fill: #8A4B00;' />
 <line x1='238.83' y1='22.31' x2='253.80' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />

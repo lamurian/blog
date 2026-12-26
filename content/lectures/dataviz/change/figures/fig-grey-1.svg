@@ -122,8 +122,8 @@
 <text x='404.56' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
 <text x='237.51' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='42.16px' lengthAdjust='spacingAndGlyphs'>Month</text>
 <text transform='translate(16.17,135.82) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='131.81px' lengthAdjust='spacingAndGlyphs'>Cholesterol (mg/dL)</text>
-<text x='53.75' y='15.44' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='262.94px' lengthAdjust='spacingAndGlyphs'>Dashed: higher at month 6 than at the start</text>
-<text x='53.75' y='29.48' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='128.73px' lengthAdjust='spacingAndGlyphs'>Thick: mean of all 60</text>
+<text x='5.98' y='15.44' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='262.94px' lengthAdjust='spacingAndGlyphs'>Dashed: higher at month 6 than at the start</text>
+<text x='5.98' y='29.48' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='144.14px' lengthAdjust='spacingAndGlyphs'>Thick: average of all 60</text>
 </g>
 </g>
 </svg>

@@ -70,7 +70,7 @@ slides:
       The starting value and month 3 are gone. Simulated data.
 
   - layout: figure
-    heading: '"Journals print means with error bars"'
+    heading: '"Journals print averages with error bars"'
     chunk: fig-bars
     notes: |
       95% intervals of each month's mean, simulated data. Month 0 reaches down to

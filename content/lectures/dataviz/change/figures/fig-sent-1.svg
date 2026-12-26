@@ -56,7 +56,7 @@
 <text x='237.20' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
 <text x='404.53' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
 <text x='237.20' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='42.16px' lengthAdjust='spacingAndGlyphs'>Month</text>
-<text transform='translate(16.17,114.87) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='170.58px' lengthAdjust='spacingAndGlyphs'>Mean cholesterol (mg/dL)</text>
+<text transform='translate(16.17,114.87) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='187.86px' lengthAdjust='spacingAndGlyphs'>Average cholesterol (mg/dL)</text>
 <text x='53.12' y='16.17' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='297.88px' lengthAdjust='spacingAndGlyphs'>Our exercise programme lowers cholesterol</text>
 </g>
 </g>
