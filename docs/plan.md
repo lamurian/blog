@@ -4,7 +4,7 @@ Requirements live in `docs/spec.md`. This file says who builds what, in which
 order, and how each piece is proven done.
 
 - Default branch: `master`. Working branch: `revamp`.
-- Domain kept: `https://lamurian.rbind.io/`
+- Domain: `https://aly.lamuri.my.id/` (decision 25)
 - Pinned versions: Hugo extended 0.173.1, Go 1.27.5.
 
 ## Facts found in the sources (2026-12-25)
@@ -459,6 +459,11 @@ Where the spec is silent, the simplest option was chosen.
     same is shown once; and the home page's `curl` command has `-L`, because the
     plain address redirects. The `curl -L` differs from spec section 6 at the
     user's request.
+25. **Manual run and new domain**, at the user's request: the workflow can be
+    started by hand (`workflow_dispatch`), which deploys on `master` as a push
+    does, so that changes in the source repositories can be published; and
+    `baseURL` is `https://aly.lamuri.my.id/`. Spec section 4 keeps the old
+    `baseURL`.
 
 ## Risks
 
