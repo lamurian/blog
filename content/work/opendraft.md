@@ -35,18 +35,20 @@ readable without OpenDraft.
 
 ## Architecture
 
-<ol class="arch" aria-label="From author to Git repository">
-<li><b>Author</b><span>Writes in the browser, or in a text editor with the command-line tool.</span></li>
-<li><b>Web editor (TypeScript, installable)</b><span>Runs Git inside the browser and keeps drafts on the device.</span></li>
-<li><b>Small Go server</b><span>Handles GitHub sign-in and pull requests. It stores no manuscripts.</span></li>
-<li><b>Git repository</b><span>Holds the manuscript, its references and its reviews.</span></li>
-</ol>
+1. **Author**
+   Writes in the browser, or in a text editor with the command-line tool.
+2. **Web editor (TypeScript, installable)**
+   Runs Git inside the browser and keeps drafts on the device.
+3. **Small Go server**
+   Handles GitHub sign-in and pull requests. It stores no manuscripts.
+4. **Git repository**
+   Holds the manuscript, its references and its reviews.
 
 **Protocol:** an RDF vocabulary with SHACL rules. Each manuscript project records
 the exact version it follows.
 
-Repository: [konsulin-care/opendraft](https://github.com/konsulin-care/opendraft)<br>
-Try it: [publish.konsulin.care](https://publish.konsulin.care)
+- **Repository:** [konsulin-care/opendraft](https://github.com/konsulin-care/opendraft)
+- **Try it:** [publish.konsulin.care](https://publish.konsulin.care)
 
 ## Outcomes
 
@@ -67,5 +69,5 @@ OpenDraft was built with coding agents under human approval.
 - **Next:** DOIs through Zenodo, and registries for finding publications.
 - **Licence:** AGPL-3.0.
 
-Role: founder<br>
-Dates: August 2026 to present, in active development
+* **Role:** founder
+* **Dates:** August 2026 to present, in active development

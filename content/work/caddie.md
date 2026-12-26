@@ -36,17 +36,18 @@ and so does applying through an organisation portal.
 
 ## Architecture
 
-<ol class="arch" aria-label="From request to result">
-<li><b>You</b><span>Ask in plain words, such as "find jobs" or "apply &lt;slug&gt;".</span></li>
-<li><b>Coding agent with the Caddie skill</b><span>Pi, Goose, Claude Code and others, driven remotely through Paseo.</span></li>
-<li><b>caddie (one Go binary)</b><span>Driven by the agent; every command also works by hand. It uses:</span>
-<ul>
-<li><b>history/</b><span>The only source of facts for resumes and letters</span></li>
-<li><b>Quarto</b><span>Renders the PDFs</span></li>
-<li><b>Sandboxed browser</b><span>Runs in Docker; fills forms behind the submit gate</span></li>
-</ul>
-</li>
-</ol>
+1. **You**
+   Ask in plain words, such as "find jobs" or "`apply <slug>`".
+2. **Coding agent with the Caddie skill**
+   Pi, Goose, Claude Code and others, driven remotely through Paseo.
+3. **caddie (one Go binary)**
+   Driven by the agent; every command also works by hand. It uses:
+   - **history/**
+     The only source of facts for resumes and letters
+   - **Quarto**
+     Renders the PDFs
+   - **Sandboxed browser**
+     Runs in Docker; fills forms behind the submit gate
 
 Repository: [lamurian/caddie](https://github.com/lamurian/caddie)
 
@@ -61,5 +62,5 @@ Repository: [lamurian/caddie](https://github.com/lamurian/caddie)
 - **Agent workflow:** the agent loads the skill from the repository by itself.
   A scheduled search never applies.
 
-Role: creator and maintainer<br>
-Dates: October 2026
+* **Role:** creator and maintainer
+* **Dates:** October 2026
