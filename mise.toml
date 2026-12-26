@@ -1,0 +1,29 @@
+[settings]
+lockfile = true
+
+[tools]
+go = "1.27.5"
+hugo-extended = "0.173.1"
+
+[tasks.sync]
+description = "Fetch the notes, CV and research"
+run = "go run ./cmd/sync"
+
+[tasks.build]
+description = "Build the site into public/"
+depends = ["sync"]
+run = "hugo --gc --minify --panicOnWarning"
+
+[tasks.dev]
+description = "Serve the site locally with live reload"
+depends = ["sync"]
+run = "hugo server"
+
+[tasks.test]
+description = "Vet and test the Go code"
+run = ["go vet ./...", "go test ./..."]
+
+[tasks.check]
+description = "Check the links and content of the built site"
+env = { SITE_DIR = "{{config_root}}/public" }
+run = "go test -count=1 ./internal/sitecheck"

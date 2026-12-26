@@ -1,14 +1,35 @@
 # blog
 
-Source of Aly Lamuri's portfolio site, built with Hugo (extended, 0.173.1) and
-deployed to GitHub Pages.
+Source of Aly Lamuri's portfolio site, built with Hugo and deployed to
+GitHub Pages.
 
 ## Build locally
 
+[mise](https://mise.jdx.dev) installs the tools (Hugo extended and Go) at the
+versions pinned in `mise.toml`, and runs the tasks:
+
 ```sh
-go run ./cmd/sync   # fetch external content and write the generated files
-hugo server
+mise trust && mise install   # once per clone
+mise run dev                 # sync, then serve locally with live reload
+mise run build               # sync, then build into public/
 ```
+
+| Task | Does |
+|---|---|
+| `sync` | fetches external content and writes the generated files |
+| `dev` | runs `sync`, then the local server |
+| `build` | runs `sync`, then builds into `public/` |
+| `test` | vets and tests the Go code |
+| `check` | checks the site built in `public/` |
+
+Extra arguments go to the command: `mise run dev --port 8080`.
+
+## Dependencies
+
+Renovate (`renovate.json`) updates the tools in `mise.toml`, the Go modules and
+the workflow's actions. Minor and patch updates merge by themselves once the
+`pages` workflow passes, which deploys the site; major updates wait for a
+person. After changing a version by hand, run `mise lock`.
 
 ## Deploy
 

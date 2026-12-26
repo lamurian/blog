@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  HUGO_VERSION: "0.173.1"
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,44 +18,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v7
-        with:
-          go-version: "1.27.5"
-
-      - name: Install Hugo
-        run: |
-          cd "$RUNNER_TEMP"
-          release="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
-          deb="hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
-          curl -fsSLO "${release}/${deb}"
-          curl -fsSLO "${release}/hugo_${HUGO_VERSION}_checksums.txt"
-          grep " ${deb}\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum --check --strict
-          sudo dpkg -i "${deb}"
+      # Installs the tools pinned in mise.toml and mise.lock.
+      - uses: jdx/mise-action@v5
 
       - id: pages
         uses: actions/configure-pages@v6
 
       # After Hugo is installed: tests that need it skip when it is absent.
       - name: Test
-        run: |
-          go vet ./...
-          go test ./...
+        run: mise run test
 
-      - name: Fetch external content
-        run: go run ./cmd/sync
-
-      - name: Build
+      - name: Fetch external content and build
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: hugo --gc --minify --panicOnWarning --baseURL "${BASE_URL}/"
+        run: mise run build --baseURL "${BASE_URL}/"
 
       # A fault here stops the job, so nothing is uploaded or deployed.
       - name: Check the built site
         env:
           # "" at a domain root, "/blog" for a project site.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          SITE_DIR: ${{ github.workspace }}/public
-        run: SITE_BASE="${BASE_PATH%/}/" go test -count=1 ./internal/sitecheck
+        run: SITE_BASE="${BASE_PATH%/}/" mise run check
 
       - uses: actions/upload-pages-artifact@v5
         with:

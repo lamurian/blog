@@ -57,9 +57,9 @@ Target:
 - Upgrade Hugo to the latest stable release. Fix every deprecation the new
   version reports; the build must be warning-free.
 - Replace Netlify with GitHub Pages: delete `netlify.toml` and the Netlify
-  badge; add `.github/workflows/pages.yml` that installs the pinned Hugo and
-  Go, runs `go run ./cmd/sync`, builds with
-  `hugo --gc --minify --baseURL "<Pages base URL>/"` (from
+  badge; add `.github/workflows/pages.yml` that installs the Hugo and
+  Go pinned in `mise.toml` with mise, runs the sync and builds with
+  `mise run build --baseURL "<Pages base URL>/"` (from
   `actions/configure-pages`), and deploys with `actions/deploy-pages` on pushes
   to the default branch only. Pull requests build but do not deploy.
 - Do not add a `CNAME` file. Pointing the domain at Pages is a manual
