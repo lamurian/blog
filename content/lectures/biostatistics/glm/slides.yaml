@@ -121,20 +121,20 @@ slides:
     heading: From a risk to a yes or no
     chunk: fig-risks
     notes: |
-      The groups overlap, so no threshold separates them. Solid line 0.5,
-      dashed 0.2.
+      The groups overlap, so no threshold separates them. Solid line 50%,
+      dashed 20%.
 
   - layout: content
     heading: Which mistake is worse?
     body: |
       | Say "yes" from | Sick, told no | Well, told yes | Right |
       |:--|--:|--:|--:|
-      | 0.5 | 47 | 30 | 75% |
-      | 0.2 | 9 | 95 | 66% |
+      | 50% | 47 | 30 | 75% |
+      | 20% | 9 | 95 | 66% |
 
       Judged on the patients the model learnt from, so **too kind**.
     notes: |
-      There are 138 sick and 165 well patients. Choosing 0.2 says that a missed
+      There are 138 sick and 165 well patients. Choosing 20% says that a missed
       case costs as much as four false alarms. That is not a statistical question.
 
   - layout: figure

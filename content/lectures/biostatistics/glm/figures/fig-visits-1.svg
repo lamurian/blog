@@ -112,8 +112,8 @@
 <text x='72.48' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='5.28px' lengthAdjust='spacingAndGlyphs'>1</text>
 <text x='228.98' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.92px' lengthAdjust='spacingAndGlyphs'>2</text>
 <text x='385.47' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='229.31' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='176.11px' lengthAdjust='spacingAndGlyphs'>Sessions offered per week</text>
-<text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='109.59px' lengthAdjust='spacingAndGlyphs'>Unplanned visits</text>
+<text x='229.31' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='161.97px' lengthAdjust='spacingAndGlyphs'>Sessions offered a week</text>
+<text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='154.36px' lengthAdjust='spacingAndGlyphs'>Unplanned visits a year</text>
 </g>
 </g>
 </svg>
