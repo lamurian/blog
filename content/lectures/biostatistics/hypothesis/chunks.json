@@ -4,23 +4,52 @@
       "code": "heart$age_group <- cut(heart$age, c(0, 49, 59, 100),\n                       c(\"under 50\", \"50s\", \"60 and over\"))\nwithin_gap <- function(group) {\n  parts <- split(heart, group)\n  sum(sapply(parts, gap) * sapply(parts, nrow)) / nrow(heart)\n}\nc(nothing = gap(heart),\n  sex = within_gap(heart$sex),\n  age = within_gap(heart$age_group))",
       "output": "  nothing       sex       age \n 7.394385 10.997856  5.522699 "
     },
+    "by-age": {
+      "code": "parts <- split(heart, heart$age_group)\nknitr::kable(\n  data.frame(\n    c(\"Under 50\", \"50 to 59\", \"60 and over\"),\n    as.vector(sapply(parts, nrow)),\n    as.vector(sapply(parts, gap))\n  ),\n  col.names = c(\"Age\", \"Patients\", \"Gap in mg/dL\"),\n  digits = 1, align = \"lrr\"\n)",
+      "output": ""
+    },
     "errors": {
       "code": "one_study <- function(n, fault = 0) {\n  d <- heart[sample(nrow(heart), n, replace = TRUE), ]\n  d$chol <- d$chol + fault * d$exang\n  gap(d)\n}\nset.seed(4)\nerrors <- sapply(c(100, 400, 1600), function(n) {\n  sound <- replicate(2000, one_study(n))\n  broken <- replicate(2000, one_study(n, fault = 10))\n  c(n = n, sound = mean(sound), broken = mean(broken),\n    spread = sd(sound))\n})\nround(errors, 1)",
       "output": "        [,1]  [,2]   [,3]\nn      100.0 400.0 1600.0\nsound    7.6   7.4    7.4\nbroken  17.0  17.4   17.5\nspread  10.9   5.5    2.7"
     },
     "fig-confounding": {
       "alt": "Diagram with three boxes. Sex at the top has arrows down to Cholesterol and to Chest pain in exercise. A dashed arrow with a question mark runs from Cholesterol to Chest pain in exercise.",
-      "caption": "A confounder is related to both the presumed cause and the presumed effect. The dashed arrow is the doctor’s claim, still unproven.",
-      "code": "boxes <- data.frame(x = c(0.5, 0, 1), y = c(1, 0, 0),\n  name = c(\"Sex\", \"Cholesterol\", \"Chest pain\\nin exercise\"))\ntip <- arrow(length = unit(3, \"mm\"), type = \"closed\")\nggplot(boxes, aes(x, y)) +\n  annotate(\"segment\", x = c(0.4, 0.6), y = 0.9,\n           xend = c(0.07, 0.93), yend = 0.17, arrow = tip) +\n  annotate(\"segment\", x = 0.24, y = 0, xend = 0.76, yend = 0,\n           linetype = \"dashed\", arrow = tip) +\n  annotate(\"text\", x = 0.5, y = 0.1, label = \"?\", size = 8) +\n  geom_label(aes(label = name), size = 5) +\n  coord_cartesian(xlim = c(-0.2, 1.2), ylim = c(-0.15, 1.1)) +\n  theme_void()",
+      "caption": "A confounder is linked to both ends. The dashed arrow is the doctor’s claim, still unproven.",
+      "code": "boxes <- data.frame(x = c(0.5, 0, 1), y = c(1, 0, 0),\n  name = c(\"Sex\", \"Cholesterol\", \"Chest pain\\nin exercise\"))\ntip <- arrow(length = unit(3, \"mm\"), type = \"closed\")\nggplot(boxes, aes(x, y)) +\n  annotate(\"segment\", x = c(0.4, 0.6), y = 0.9,\n           xend = c(0.07, 0.93), yend = 0.2, arrow = tip) +\n  annotate(\"segment\", x = 0.27, y = 0, xend = 0.7, yend = 0,\n           linetype = \"dashed\", arrow = tip) +\n  annotate(\"text\", x = 0.48, y = 0.14, label = \"?\", size = 8) +\n  geom_label(aes(label = name)) +\n  coord_cartesian(xlim = c(-0.2, 1.22), ylim = c(-0.15, 1.1)) +\n  theme(axis.text = element_blank(),\n        axis.title = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-confounding-1.svg",
       "output": ""
     },
+    "fig-designs": {
+      "alt": "Four rows along a line from past through today to later. Cross-sectional is a single dot at today. Case-control is an arrow from today back to the past. Cohort is an arrow from today to later. Randomised trial is an arrow from today to later that starts with a diamond, where chance decides.",
+      "caption": "Which way each design looks in time. Not shown: a systematic review, which collects the studies of others.",
+      "code": "kinds <- c(\"Randomised\\ntrial\", \"Cohort\", \"Case-control\",\n           \"Cross-\\nsectional\")\nways <- data.frame(y = 1:4, kind = kinds,\n  from = c(0, 0, 0, 0), to = c(1, 1, -1, 0),\n  what = c(\"chance decides\", \"wait for the pain\",\n           \"look back\", \"measure once\"),\n  at = c(0.5, 0.5, -0.5, 0))\ntip <- arrow(length = unit(3, \"mm\"), type = \"closed\")\nggplot(ways) +\n  geom_segment(data = ways[1:3, ],\n               aes(x = from, xend = to, y = y, yend = y),\n               arrow = tip, linewidth = 0.8, colour = \"#0f7981\") +\n  geom_point(aes(from, y), size = 4,\n             shape = c(18, 16, 16, 16)) +\n  geom_text(aes(at, y + 0.38, label = what)) +\n  scale_x_continuous(limits = c(-1.25, 1.25),\n                     breaks = c(-1, 0, 1),\n                     labels = c(\"Past\", \"Today\", \"Later\")) +\n  scale_y_continuous(breaks = 1:4, labels = kinds,\n                     limits = c(0.7, 4.6)) +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-designs-1.svg",
+      "output": ""
+    },
+    "fig-errors": {
+      "alt": "Two panels of dots. With 100 patients a study, both clouds are wide, from about 20 below zero to more than 40. With 1,600 they are narrow. The cloud of the sound machine is centred on the dashed line at about 7, and the cloud of the broken machine about 10 to the right of it.",
+      "caption": "One dot, one pretend study. More patients squeeze the cloud, but the broken machine stays off the truth (dashed line).",
+      "code": "set.seed(4)\nstudies <- expand.grid(i = 1:200, n = c(100, 1600),\n                       fault = c(0, 10))\nstudies$gap <- mapply(one_study, studies$n, studies$fault)\nstudies$machine <- ifelse(studies$fault == 0, \"Sound\", \"Broken\")\nstudies$size <- factor(studies$n, labels = c(\n  \"Studies of 100 patients\", \"Studies of 1,600 patients\"))\nggplot(studies, aes(gap, machine, colour = machine)) +\n  geom_jitter(height = 0.25, width = 0, alpha = 0.4) +\n  geom_vline(xintercept = gap(heart), linetype = \"dashed\") +\n  facet_wrap(~size, ncol = 1) +\n  scale_colour_manual(\n    values = c(Sound = \"#0f7981\", Broken = \"#8a4b00\"),\n    guide = \"none\"\n  ) +\n  labs(x = \"Gap in cholesterol (mg/dL)\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-errors-1.svg",
+      "output": ""
+    },
     "fig-naive": {
-      "alt": "Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly to the right of the box of those without, and the two overlap almost completely.",
-      "caption": "Cholesterol of patients with and without chest pain in exercise.",
-      "code": "library(ggplot2)\nheart$pain <- factor(heart$exang, labels = c(\"no pain\", \"pain\"))\nggplot(heart, aes(chol, pain, colour = pain)) +\n  geom_boxplot() +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL)",
+      "alt": "Two rows of dots, one dot for each patient, for those with and without chest pain in exercise. Both clouds cover about the same range, from below 200 to above 350 mg/dL, and the line at the average of the patients with pain sits only slightly to the right.",
+      "caption": "Each dot is a patient, and the upright line is the average of the group. The two groups lie almost on top of each other.",
+      "code": "library(ggplot2)\nheart$pain <- factor(heart$exang, labels = c(\"No pain\", \"Pain\"))\nmiddle <- aggregate(chol ~ pain, data = heart, FUN = mean)\nset.seed(1) # scatter the dots the same way every time\nggplot(heart, aes(chol, 0, colour = pain)) +\n  geom_jitter(height = 0.3, width = 0, alpha = 0.5, size = 1.8) +\n  geom_vline(data = middle, aes(xintercept = chol),\n             linewidth = 0.8) +\n  facet_wrap(~pain, ncol = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-naive-1.svg",
       "output": ""
+    },
+    "fig-shuffle": {
+      "alt": "Histogram of the gaps from the shuffles, a bell centred on zero that reaches from about 20 below to 20 above. Dashed lines stand at about 7 below and 7 above zero, and the bars outside them are coloured brown.",
+      "caption": "Gaps made by luck alone in 10,000 shuffles. The brown bars, outside the dashed lines, are at least as far from zero as our own gap.",
+      "code": "",
+      "figure": "figures/fig-shuffle-1.svg",
+      "output": ""
+    },
+    "four": {
+      "code": "few <- c(head(which(heart$exang == 0), 2),\n         head(which(heart$exang == 1), 2))\nfour <- heart$chol[few]\nfour\npairs <- combn(4, 2) # every way to give two the pain tag\ngaps <- apply(pairs, 2, function(i) {\n  mean(four[i]) - mean(four[-i])\n})\ngaps",
+      "output": "[1] 233 250 354 211\n[1] -41  63 -80  80 -63  41"
     },
     "interval": {
       "code": "welch <- t.test(heart$chol[heart$exang == 1],\n                heart$chol[heart$exang == 0])\nc(welch$conf.int)",
@@ -46,6 +75,10 @@
       "code": "gap <- function(d) {\n  mean(d$chol[d$exang == 1]) - mean(d$chol[d$exang == 0])\n}\nc(everyone = gap(heart),\n  women = gap(subset(heart, sex == 0)),\n  men = gap(subset(heart, sex == 1)))",
       "output": " everyone     women       men \n 7.394385 14.527027  9.361139 "
     },
+    "thousand": {
+      "code": "people <- c(high = 300, normal = 700)\nwith_pain <- 0.2 * people\nwithout <- people - with_pain\nseen_pain <- 0.6 * with_pain\nseen_without <- c(0.3, 0.1) * without\nseen_pain / (seen_pain + seen_without)",
+      "output": "     high    normal \n0.3333333 0.6000000 "
+    },
     "town": {
       "code": "set.seed(3)\ntown <- data.frame(high_chol = runif(1e5) < 0.3,\n                   pain = runif(1e5) < 0.2)\nchance <- with(town,\n  ifelse(pain, 0.6, ifelse(high_chol, 0.3, 0.1)))\nclinic <- town[runif(1e5) < chance, ]\nrbind(town = tapply(town$pain, town$high_chol, mean),\n      clinic = tapply(clinic$pain, clinic$high_chol, mean))",
       "output": "           FALSE      TRUE\ntown   0.2002490 0.1978949\nclinic 0.6035388 0.3243293"
@@ -53,10 +86,13 @@
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/biostatistics/hypothesis/figures/fig-confounding-1.svg": "bd0e1cde7173c586cb0d3432086856565a5e14c80d7bf84643af6d26dccc1adc",
-    "content/lectures/biostatistics/hypothesis/figures/fig-naive-1.svg": "0ca8029f44057d4895e41a88296c323f3a25df88d7de515e08bd3f3f49f51507",
-    "content/lectures/biostatistics/hypothesis/index.md": "f81d06cbd64a906f823f1d2f531e892132df732b5672afd3f91726af00d028a9",
-    "content/lectures/biostatistics/hypothesis/index.qmd": "cda9c730ba0381243a95b75513c869edc6dea59215b1418eabf5842ae12d614f",
+    "content/lectures/biostatistics/hypothesis/figures/fig-confounding-1.svg": "3447bb6a3599761832859ccfbe5f554f90a822388452dc869284177e19e56b5a",
+    "content/lectures/biostatistics/hypothesis/figures/fig-designs-1.svg": "0d622eae8336595afa1cabbb29aba067280b28ca9d49be10a7245eff5d36d6d3",
+    "content/lectures/biostatistics/hypothesis/figures/fig-errors-1.svg": "a550bfb2c61c02b8a7805636eed43b5bb9f53a50cb3a49723c41efb23707248e",
+    "content/lectures/biostatistics/hypothesis/figures/fig-naive-1.svg": "d303dc54e8bd67a3827db5aa3c38d2fd9a888983cdfba313df5ce6716574756c",
+    "content/lectures/biostatistics/hypothesis/figures/fig-shuffle-1.svg": "1f6e4d04bacacc85ad01e488a56c2b98a2e187eb5b09387eb95cb80e1ed130d0",
+    "content/lectures/biostatistics/hypothesis/index.md": "c3f6174f3e97794fe0f4dd910ee530cd564aae45e3343af8deddf8d57e2d5f92",
+    "content/lectures/biostatistics/hypothesis/index.qmd": "eb3e054e3f120539c3ff1689b1adebe601f4d12eb84b4caee407813f8ef65f47",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
