@@ -114,7 +114,8 @@ usd <- format(lim, big.mark = ",", trim = TRUE)
 
 The first two, US\$ 662 and 2,413 per QALY, are estimates of what the
 health system gives up elsewhere when it spends money here.[^1] Then come
-one GDP a head, US\$ 4,731, and three, US\$ 14,192, an old upper limit.
+one GDP a head, US\$ 4,731, and three, US\$ 14,192, the limits in the
+Indonesian guideline of 2022.
 The base case lies under some of these and over others, so how far it could
 move matters.
 
@@ -657,6 +658,9 @@ only the programme for life crosses US\$ 2,413. Take away the effect on heart at
 ICER is US\$ 5,040: all that remains is
 feeling better during the programme, and at US\$ 4,731 that is not quite
 enough.
+
+One assumption has already failed a test. In three years the model lets
+[fewer patients die](/lectures/health-econ/model/) than died in the simulated trial.
 
 These are only the assumptions that we thought of and could switch. What if the
 rate of attacks rises with age instead of staying constant, a choice of

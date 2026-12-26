@@ -149,7 +149,7 @@ that you notice when yours differ.
 
 | What | Value | Chapters |
 |---|---|---|
-| Trial, first year: extra cost, patients with known costs | US$ 252 | `costs`, `comparison`, `trial` |
+| Trial, first year: extra cost, patients with known costs | US$ 252.50 (253 rounded; the model takes 252) | `costs`, `comparison`, `trial` |
 | Trial, first year: extra QALYs, adjusted for the start, complete answers | 0.050 (unadjusted 0.037) | `outcomes`, `comparison`, `trial` |
 | Their ratio | about US$ 5,050 per QALY | `comparison`, `trial` |
 | Trial: hazard ratio, attack or death; death alone | 0.72 (0.45 to 1.14); 0.74 (0.38 to 1.44) | `survival`, `model` |
@@ -157,7 +157,11 @@ that you notice when yours differ.
 | Thresholds for Indonesia, per QALY | 1 GDP a head: US$ 4,731 (2022). 14% to 51% of it, by Woods and others: US$ 662 to 2,413 | `comparison` and later |
 
 So the first year alone is poor value and the whole life may be good value, near the top
-of one range and well under the other threshold. That tension carries the course. Never
+of one range and well under the other threshold. The Indonesian guideline of 2022 calls up
+to 1 GDP a head very cost-effective, and 1 to 3 cost-effective. That tension carries the
+course. The mean of 2,000 probabilistic draws is US$ 2,259 per QALY. The model lets fewer
+patients die in three years (6.7%) than the trial (13.5%): `model`, `survival` and
+`appraisal` say so, as an example of a failed check. Never
 write that the programme "is cost-effective" without the threshold.
 
 ### Names and order
@@ -285,7 +289,7 @@ trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
 | `lifetable.csv` | death rates per person-year in Indonesia in 2019: `sex` (both, female, male), `age` (start of the group), `m`. World Health Organization |
 | `spending.csv` | 2010 to 2023, one row per country and year: `health_usd`, `health_ppp` (Int$), `health_gdp` (%), `oop` (% paid out of pocket), `gdp_usd`, `gdp_ppp` (Int$), `rate` (currency per US$), `ppp` (currency per Int$), `cpi` (2010 = 100), `life`; also `region`, `income`. World Bank, CC BY 4.0 |
 | `meps.csv` | 2022, people in US households: `age`, `sex`, `insurance` (private, public, none), `poverty` (1 poor to 5 high income), `health` (1 excellent to 5 poor), `heart` (told of coronary heart disease; adults), `spending`, `paid` (by the family), `visits`, `admissions`, `weight`. Medical Expenditure Panel Survey HC-243, Agency for Healthcare Research and Quality. For statistics only: never try to find out who somebody is |
-| `kenya.csv` | 2013, households, amounts for a year: `urban`, `insured`, `chronic`, `adults` (size in equivalent adults), `food`, `total` (all spending, health included), `health` (paid out of pocket), `weight`. Njagi and others, CC0, <https://doi.org/10.34894/XSS05Q>. **A few households have impossible amounts of millions**; find them, say what you did |
+| `kenya.csv` | 2013, **households that sought care, not all households**, amounts for a year: `urban`, `insured`, `chronic`, `adults` (size in equivalent adults), `food`, `total` (all spending, health included), `health` (paid out of pocket), `weight`. Njagi and others, CC0, <https://doi.org/10.34894/XSS05Q>. **A few households have impossible amounts of millions**; find them, say what you did |
 | `statin-model.csv` | the printed inputs of Dewi and others (2024), rupiah, CC BY: `name` (`RA_MI`: from resolved to heart attack), `age` where it depends on it, `value`, `se`. Only for `appraisal` |
 
 ## Text

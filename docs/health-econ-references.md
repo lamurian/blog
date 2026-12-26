@@ -28,6 +28,18 @@ We saw the contents, not the pages, so cite them as further reading only.
 - **Discounting health.** At the rate of money, or less (Attema et al.).
 - **The QALY.** Useful and contested (Nord et al.).
 
+## The whole course
+
+- Suryawati, S., Nadjib, M., Hidayat, B., et al. (2022). *Pedoman Umum Penilaian Teknologi
+  Kesehatan di Indonesia*. Komite Penilaian Teknologi Kesehatan, Jakarta.
+  <https://repository.badankebijakan.kemkes.go.id/id/eprint/5670/1/PEDOMAN%20UMUM%20PENILAIAN%20TEKNOLOGI%20KESEHATAN%20DI%20INDONESIA.pdf>
+  *Read* in part (summary, 5.1 to 5.13). *Guidance*, in Indonesian, no DOI. Society's
+  view, EQ-5D-5L with Indonesian values, 3% for costs and health; up to 1 GDP a head very
+  cost-effective, 1 to 3 cost-effective. Budget impact beside every evaluation: payer's
+  view, five years, not discounted.
+
+The chapters cite more papers than this list, each with its DOI in a footnote.
+
 ## 1. `scarcity`
 
 - Kenneth Joseph Arrow (2001). Uncertainty and The Welfare Economics of Medical Care.
@@ -91,9 +103,10 @@ We saw the contents, not the pages, so cite them as further reading only.
 - Purity Njagi et al. (2020). Decomposition of changes in socioeconomic inequalities in
   catastrophic health expenditure in Kenya. *PLoS ONE*, 15(12), e0244428.
   <https://doi.org/10.1371/journal.pone.0244428>
-  The paper behind kenya.csv. Catastrophic: above 40% of spending other than on food. Its
-  own code gives 11.8% in 2007 and 6.1% in 2013; our file gives 6.1% for 2013 with its
-  flag, and 7.1% if all food is taken off. Read how they define the capacity to pay. Open:
+  The paper behind kenya.csv. Catastrophic: above 40% of spending other than on food. The
+  file holds households that sought care, not all households. The article prints 6.5% for
+  2013; the flag in their data gives 6.1% with their household weights. Our file has no
+  flag: taking off all food gives 7.1%. Read how they define the capacity to pay. Open:
   PMC7771691.
 - Rina Agustina et al. (2018): see `scarcity`.
 - Agnes Bhakti Pratiwi et al. (2021). Is Indonesia achieving universal health coverage?

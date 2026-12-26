@@ -86,7 +86,8 @@ usd <- format(lim, big.mark = ",", trim = TRUE)
 
 The first two, US$ `r usd[1]` and `r usd[2]` per QALY, are estimates of what the
 health system gives up elsewhere when it spends money here.[^woods] Then come
-one GDP a head, US$ `r usd[3]`, and three, US$ `r usd[4]`, an old upper limit.
+one GDP a head, US$ `r usd[3]`, and three, US$ `r usd[4]`, the limits in the
+Indonesian guideline of 2022.
 The base case lies under some of these and over others, so how far it could
 move matters.
 
@@ -564,6 +565,9 @@ only the programme for life crosses US$ `r usd[2]`. Take away the effect on hear
 ICER is US$ `r format(scenario(no_effect), big.mark = ",")`: all that remains is
 feeling better during the programme, and at US$ `r usd[3]` that is not quite
 enough.
+
+One assumption has already failed a test. In three years the model lets
+[fewer patients die](/lectures/health-econ/model/) than died in the simulated trial.
 
 These are only the assumptions that we thought of and could switch. What if the
 rate of attacks rises with age instead of staying constant, a choice of

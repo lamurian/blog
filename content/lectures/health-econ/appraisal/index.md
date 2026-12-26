@@ -447,7 +447,8 @@ interval 7.8% to
 18.9%). Item 17 asks how a model was
 checked, and ours fails this check. As with the paper, that does not prove the
 conclusion wrong. It is a reason to fit the death rates to the trial and run the
-model again. We have not, so we do not know where the ratio would go.
+model again. We have not. A [quick test](/lectures/health-econ/model/) with higher
+death rates moved the ratio both ways, in one case past the top of the stricter range.
 
 ## Who can come to every session?
 
