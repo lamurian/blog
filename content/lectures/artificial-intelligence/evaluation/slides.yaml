@@ -208,7 +208,7 @@ slides:
   - layout: statement
     heading: One more brochure
     body: |
-      "This one does not need measurements at all. It reads **X-rays**."
+      "This one does not need measurements. It reads **X-rays**."
 
       Four cells, a threshold, calibration, an interval: a score does not care
       what went into the model.

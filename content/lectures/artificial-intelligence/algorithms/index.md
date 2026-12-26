@@ -68,8 +68,7 @@ table(train$disease)
 
 ## A perfect score that means nothing
 
-The simplest learner memorises, like a student who learns last year's exam by
-heart. Faced with a patient, it finds the most similar one it has been shown and
+The simplest learner only memorises. Faced with a patient, it finds the most similar one it has been shown and
 copies that diagnosis. This is the **nearest neighbour**.
 
 "Similar" means that their measurements lie a
@@ -139,10 +138,9 @@ number of patients asked.
 What do seven neighbours say about the first hidden patient?
 <!--slot-->
 
-1.  The patient is a man of
-
-    1.  Measure the distance to each of the 150
-        patients in memory, over all seven measurements.
+1.  The patient is a man aged 47.
+    Measure the distance to each of the 150 patients in memory, over all
+    seven measurements.
 
 2.  Keep the seven closest, and look up their diagnoses, nearest first.
 
@@ -968,10 +966,16 @@ dip.
 The sick tend to the right in <a href="#fig-pca" class="quarto-xref">Figure 6</a>, with much overlap. But PCA seeks spread,
 not disease, and the two need not point the same way. The two axes also hold only
 48% of the variation between
-patients, so the page hides the rest. A relative, independent component analysis, unmixes overlapping
-signals like voices at a party. Factor analysis explains measurements by a few
-hidden traits.
+patients, so the page hides the rest.
 
+{{% lectures/deeper %}}
+Two relatives of PCA
+<!--slot-->
+
+**Independent component analysis** unmixes overlapping signals, like voices at a
+party. **Factor analysis** explains many measurements by a few hidden traits.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r

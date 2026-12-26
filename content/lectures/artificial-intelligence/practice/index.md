@@ -22,7 +22,7 @@ Who answers for it?"
 
 It is a quiet afternoon. The model is our own, a
 [logistic regression](/lectures/biostatistics/glm/) that turns seven measurements into a
-chance of heart disease, a **risk**. From 50% it raises an alarm, and it did about as
+chance of heart disease, a **risk**. Its alarm starts at 50%, and it did about as
 well as anything else we tried. The salesperson's
 brochure has gone to the paper bin, and nothing stands between us and Monday but this
 question.
@@ -441,7 +441,7 @@ with the question and not with the model, and agree on words early.
 Who knows what
 <!--slot-->
 
-Look at who catches what. And agreeing on words matters: "sensitivity" and "recall" are
+Each of them catches something the others miss. And agreeing on words matters: "sensitivity" and "recall" are
 the same thing, and "significant" is not the same thing to everyone.
 
 <div class="table-scroll">

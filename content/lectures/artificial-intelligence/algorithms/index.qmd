@@ -65,8 +65,7 @@ with the measurements, which is **supervised learning**. Later we take them away
 
 ## A perfect score that means nothing
 
-The simplest learner memorises, like a student who learns last year's exam by
-heart. Faced with a patient, it finds the most similar one it has been shown and
+The simplest learner only memorises. Faced with a patient, it finds the most similar one it has been shown and
 copies that diagnosis. This is the **nearest neighbour**.
 
 "Similar" means that their measurements lie a
@@ -143,9 +142,9 @@ neighbours <- train$disease[-new][order(away)[1:7]]
 words <- ifelse(neighbours == "yes", "sick", "not sick")
 ```
 
-1. The patient is a `r ifelse(first_hidden$sex == 1, "man", "woman")` of
-   `r first_hidden$age`. Measure the distance to each of the `r nrow(known)`
-   patients in memory, over all seven measurements.
+1. The patient is a `r ifelse(first_hidden$sex == 1, "man", "woman")` aged `r first_hidden$age`.
+   Measure the distance to each of the `r nrow(known)` patients in memory, over all
+   seven measurements.
 
 2. Keep the seven closest, and look up their diagnoses, nearest first.
 
@@ -827,9 +826,12 @@ ggplot(places, aes(PC1, PC2)) +
 The sick tend to the right in @fig-pca, with much overlap. But PCA seeks spread,
 not disease, and the two need not point the same way. The two axes also hold only
 `r round(100 * summary(pca)$importance[3, 2])`% of the variation between
-patients, so the page hides the rest. A relative, independent component analysis, unmixes overlapping
-signals like voices at a party. Factor analysis explains measurements by a few
-hidden traits.
+patients, so the page hides the rest.
+
+::: {.deeper title="Two relatives of PCA"}
+**Independent component analysis** unmixes overlapping signals, like voices at a
+party. **Factor analysis** explains many measurements by a few hidden traits.
+:::
 
 ## Answers, but are they good?
 

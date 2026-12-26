@@ -6,7 +6,7 @@ slides:
     body: |
       The folder is still on your desk.
 
-      "Seven measurements. Can a machine learn from them **who is sick**?"
+      "Seven measurements ... Can a machine learn from those **who is sick**?"
     notes: |
       The seven: age, sex, resting blood pressure, cholesterol, highest heart
       rate, chest pain on exercise, and oldpeak, the dip in the ECG.

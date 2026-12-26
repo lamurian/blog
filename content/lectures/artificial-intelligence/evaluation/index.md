@@ -107,7 +107,7 @@ decision trees vote.
 
 Why hide any? Ask the forest about the patients it learnt from, and it gets
 100% of them right. It has
-memorised them, like a pupil who saw the exam paper.
+learnt them [by heart](/lectures/artificial-intelligence/workflow/).
 
 We raise the alarm at a probability of 50% or more. Of the 90 test
 patients, 36 are ill.

@@ -484,7 +484,7 @@ Passing the blame back, and other ways to stop learning by heart
 Now a fair race against the plain logistic regression, by
 [cross-validation](/lectures/artificial-intelligence/workflow/): learn from nine tenths
 of the 212 patients, test on the rest, and take turns. The network enters
-twice, after 50 steps and after 2,000.
+twice: after 50 steps, still early, and after 2,000.
 
 {{% lectures/table %}}
 <div class="table-scroll">

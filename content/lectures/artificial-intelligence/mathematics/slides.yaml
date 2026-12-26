@@ -6,7 +6,7 @@ slides:
     body: |
       A heart clinic, a folder of **303 patients**, and a new one at the door.
 
-      "Find me the patient most like this one."
+      "Find me the patient in our folder who is most like this one."
     notes: |
       The last chapter drew two or three columns at a time. This one compares
       patients on all of them. Ask: how would you pick, by eye? Could you say why?

@@ -21,9 +21,9 @@ params:
 ---
 
 
-You work at a heart clinic. You keep a folder with the records of 303
-patients who came in with a suspected heart problem, and a senior doctor keeps
-asking about them. We have
+You work at a heart clinic. You keep a folder with 303 records of
+patients who came in with a suspected heart problem, one of them entered twice, and a
+senior doctor keeps asking about them. We have
 [drawn them](/lectures/artificial-intelligence/visualization/) two and three
 columns at a time, and paper will not take many more.
 
