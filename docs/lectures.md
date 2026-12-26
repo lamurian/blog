@@ -291,7 +291,8 @@ you notice when yours differ.
 | CBT for insomnia, one row a study, REML, Knapp-Hartung | g 0.87 (0.79 to 0.96), prediction -0.03 to 1.78, 167 studies | `meta` |
 
 The size of `phq4`'s odd behaviour matters more than its p-value: show what it does to the
-total score. In `invariance` it adds 0.15 of the 1.67 points between the groups, and it is much
+total score. In `invariance` it adds 0.15 of the 1.67 points between the groups, in `irt` 0.11 (0.06 to
+0.16), or about a third of the gap on the tired question itself. It is much
 weaker with two factors or with ordered answers. It depends on the model: say so.
 
 **Stress by insomnia depends on the scale.** In points the slope of stress on the PHQ-9 is
