@@ -15,33 +15,40 @@ params:
 ---
 
 
-The director lays two sheets side by side. On the first, a survival curve from the
-simulated trial stops at three years, with most patients still alive. On the
-second, your model runs until they are a hundred. "Where," asks the director, "did
-the other forty years come from?"
+The director lays two sheets side by side. On the first is a **survival curve**
+from the simulated trial: month by month, the share of patients to whom nothing
+bad has happened yet. It stops at three years, far above zero. On the second, your model runs until they are a hundred. "Where," asks the director,
+"did the other forty years come from?"
 
-[The model](/lectures/health-econ/model/) took a rate of
-heart attacks from the trial, 0.100 a year, and used it
-year after year. To answer the director we need to know what a trial can tell us
-about time, where it stops telling, and what we put in its place.
+[The model](/lectures/health-econ/model/) follows invented patients year by year
+from age 55. It took one number from the trial, a rate of
+0.100 heart attacks a year for each patient, and used it year after year.
+What can a trial tell us about time, and what takes over when it stops telling?
 
 ## Most of them are still there
 
-The trial is **simulated**. The age, sex and diagnosis of its patients come
-from the folder, but nobody was randomised, and every month of follow-up was made
-by a script. It says nothing about whether exercise works.
+The trial is **simulated**. Only the patients' age, sex and diagnosis come from our
+folder. Nobody was randomised, a script made up every month of follow-up, and it
+says nothing about whether exercise works.
 
-Four columns are about time. `event_month` is the number of months until a first
-heart attack or death, and `event` is 1 if that happened and 0 if follow-up ended
-first. `death_month` and `died` do the same for death alone.
+For each patient it records the months until a first heart attack or death, and
+separately the months until death. Each time comes with a note: it happened, or
+we stopped watching first.
 
-With the programme, 32 patients had a
-heart attack or died; with usual care,
-42. Deaths were
-15 and
-20, out of
-151 in each arm. Most patients reached the end of the
-file alive and without an attack.
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Group              | Patients | Attack or death | Died |
+|:-------------------|---------:|----------------:|-----:|
+| Exercise programme |      151 |              32 |   15 |
+| Usual care         |      151 |              42 |   20 |
+
+</div>
+<!--slot-->
+Simulated trial: what happened in three years.
+{{% /lectures/table %}}
+
+Most had no heart attack and did not die: good news for them, a nuisance for us.
 
 {{% lectures/code %}}
 
@@ -70,23 +77,23 @@ table(trial$arm, trial$died)
 
 ## Two averages, both wrong
 
-"How long until something happens?" says the doctor. "Take the average." We try it
-on usual care, in the two obvious ways.
+"How long until something happens?" asks the doctor. "Take the average." A heart
+attack or death we call an **event**. We try two obvious averages on usual care.
 
-The first answer is 11.1 months. It
-throws away the 109 patients with nothing to report, who are
-exactly the ones doing well. The second is
-26.4 months. It treats a patient who was fine when
-follow-up ended as if something had happened to that patient on that day.
+Average only those who had an event, and you get
+11.1 months, after throwing away the
+109 with nothing to report, exactly the ones doing well.
+Average everybody, as if the last day of watching were an event, and you get
+26.4 months, after stopping the clocks of people who
+were still well. Both are too short.
 
-Both are too short. A time that ends in a 0 is **censored**: we know that the event
-had not happened yet, and nothing about when it will. The record is not missing. It
-is half an answer, and we must use the half we have.
+Think of a film stopped before the end: we know the hero was still alive, and
+nothing about what came next. A patient's time that stops like this is
+**censored**. The record is not missing. It is half an answer, and we must use the half we have.
 
-One condition comes with this. The patients who leave our sight must be like those
-who stay, at that moment. In this file follow-up ends only because the study did,
-which is harmless. A patient who stops coming because of feeling worse would break
-the method, and no formula repairs that.
+One condition: the patients we lose sight of must be like those we still watch. Here the watching stops only because the study did. A patient who
+stops coming because of feeling worse would break the method, and no formula
+repairs that.
 
 {{% lectures/code %}}
 
@@ -109,32 +116,64 @@ mean(usual$event_month)
 
 ## Count only those you can still see
 
-The idea goes back to Kaplan and Meier.[^1] Stop at every moment when an
-event happens. Ask what share of those *still being watched* got through it, and
-multiply the shares. Here are six patients of usual care, picked so that both kinds
-are among them.
+Think of two exams in a row. If 5 students in 6 pass the first, and 4
+in 5 of those pass the second, we multiply the shares to find who passed both. Here every
+event is an exam, sat by those *still watched*, and the curve we get is named
+after Kaplan and Meier.[^1] We try it on six patients of usual care, some of each kind.
 
-At month 0.6 six patients are watched and one has an event, so
-5 of 6 get through. At month 10.2 five are watched, and 4 of 5
-get through. At month 29.6 a patient is censored. The curve does
-not move, but one person fewer is there to be counted. So at month
-30.9 the event is one in three, not one in four, and 2 of 3 get
-through. Altogether:
+<figure id="fig-six">
+<img src="figures/fig-six-1.svg" alt="Six horizontal lines from month 0, one for each patient. Three end in a cross, at months 0.6, 10.2 and 30.9. Three end in an open circle, at months 29.6, 32.1 and 33.6." loading="lazy">
+<figcaption>Figure 1: Six patients of usual care, each line the time we watched. Simulated trial.</figcaption>
+</figure>
+{{% lectures/walkthrough id="1" %}}
+What share of the six gets through without a heart attack or death?
+<!--slot-->
 
-$$\frac{5}{6} \times \frac{4}{5} \times \frac{2}{3} = 0.44$$
+1.  At month 0.6 six are watched, and one has an event.
 
-In symbols, the **survival curve** \(S(t)\) is the share still free of the event at
-time <span class="lc-nowrap">\(t\):</span>
+    5 of 6 get through
+
+2.  At month 10.2 five are watched, and one more has an event.
+
+    4 of 5 get through
+
+3.  At month 29.6 we stop seeing one patient, who was fine. The
+    share stays put, but one patient fewer is there to be counted.
+
+4.  So at month 30.9 the event is one in three, not one in four.
+
+    2 of 3 get through
+
+5.  Multiply the shares.
+
+    5/6 × 4/5 × 2/3 = 0.44
+
+{{% lectures/result %}}
+
+We estimate that 44% are alive without a heart attack at month 33.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
+
+The **survival curve** \(S(t)\) is the share still free of the event at time
+<span class="lc-nowrap">\(t\):</span>
 
 $$S(t) = \prod_{t_i \le t} \left(1 - \frac{d_i}{n_i}\right)$$
 
-The big \(\prod\) means "multiply together". At each event time <span class="lc-nowrap">\(t_i\),</span> \(d_i\) is
-the number of events and \(n_i\) the **number at risk**: those still watched just
-before it.
+The big \(\prod\) means "multiply together". At each event time <span class="lc-nowrap">\(t_i\),</span> \(d_i\)
+is the number of events and \(n_i\) the **number at risk**: those still watched
+just before it.
 
-The shortcuts give other answers for these six. Counting the censored as safe for
-good leaves 3 of 6 free of the event. Dropping
-them leaves 0 of 3.
+Followed until nobody is left, the area under \(S(t)\) is the ordinary average of
+the times.
+
+{{% /lectures/formula %}}
+{{% /lectures/walkthrough %}}
+
+Counting the censored as safe for good would give 3 of
+6 free of an event, and dropping them would give none of
+3. The curve counts each patient for as long as we could see
+them, and no longer.
 
 {{% lectures/code %}}
 
@@ -160,22 +199,20 @@ print(few, digits = 3, row.names = FALSE)
 
 ## Everybody, with the numbers underneath
 
-`survfit()` from the `survival` package does the same sums for all
-302 patients, one curve for each arm. `Surv()` ties each time to what
-happened at it.
-
-A careful plot also prints how many patients are left, because a curve looks just
-as firm when it rests on a handful.
+A computer does the same for all 302 patients, group by group. Under
+the curves stand the numbers **at risk**, those still watched and still free. A
+curve looks just as firm when it rests on a handful.
 
 <figure id="fig-km">
-<img src="figures/fig-km-1.svg" alt="Two falling step curves over 36 months. Both start at 100 percent. The usual care line, dashed, drops faster in the first six months, to about 89 percent against 95. Afterwards the two run roughly side by side and end near 72 and 78 percent. The numbers at risk fall from 151 in each arm to about 100 at month 30 and about 50 at month 33." loading="lazy">
-<figcaption>Figure 1: Share of patients without a heart attack and alive, with the number still at risk below. Simulated trial.</figcaption>
+<img src="figures/fig-km-1.svg" alt="Two falling step curves over 36 months. Both start at 100 percent. The usual care line, dashed, drops faster in the first six months, to about 89 percent against 95. Afterwards the two run roughly side by side and end near 72 and 78 percent. The numbers still watched fall from 151 in each arm to about 100 at month 30 and about 50 at month 33." loading="lazy">
+<figcaption>Figure 2: Share alive without a heart attack; below, how many are still watched. Simulated trial.</figcaption>
 </figure>
 
-At month 33, 78% of the programme arm and
-72% of usual care were still free of both. Look where the gap in <a href="#fig-km" class="quarto-xref">Figure 1</a> comes from. It is
-already there at month 6, with 95% against
-89%, and after that the curves travel side by
+At month 33 the programme's curve stands higher,
+78% against
+72%. The gap in <a href="#fig-km" class="quarto-xref">Figure 2</a> is already there at month 6,
+95% against
+89%. After that the curves travel side by
 side.
 
 {{% lectures/code %}}
@@ -209,16 +246,19 @@ left <- data.frame(month = left$time, n = left$n.risk,
 left$row <- ifelse(left$arm == "programme", 0.13, 0.04)
 ggplot(steps, aes(month, free, colour = arm)) +
   geom_step(aes(linetype = arm), linewidth = 1) +
-  geom_text(aes(y = row, label = n), data = left, size = 4,
+  geom_text(aes(y = row, label = n), data = left,
             show.legend = FALSE) +
-  annotate("text", x = 0, y = 0.22, label = "Number at risk",
-           hjust = 0.1, size = 4) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  annotate("text", x = 0, y = 0.23, label = "Still watched",
+           hjust = 0.1) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+    labels = c("Exercise programme", "Usual care")) +
+  scale_linetype_discrete(
+    labels = c("Exercise programme", "Usual care")) +
   scale_x_continuous(breaks = c(0, 6, 12, 18, 24, 30, 33)) +
   scale_y_continuous(limits = c(0, 1),
     breaks = seq(0.4, 1, 0.2),
     labels = paste0(seq(40, 100, 20), "%")) +
-  labs(x = "Month", y = "Without attack, alive", colour = NULL,
+  labs(x = "Month", y = "Alive, no heart attack", colour = NULL,
        linetype = NULL)
 ```
 
@@ -226,71 +266,56 @@ ggplot(steps, aes(month, free, colour = arm)) +
 
 ## One ratio for the whole gap
 
-The director wants one number for the difference. The usual one starts from the
-**hazard**: among those still free of the event, the rate at which it happens now.
-Cox's model says that the hazard with the programme is the hazard with usual care
-times one fixed number, the **hazard ratio**.[^2] It does not ask what shape the
-hazard itself has.
+"Give me one number for the gap," says the director. The usual one starts from
+the **hazard**: the speed at which events happen now, among those still free of one, like a
+speedometer for bad news. Cox's model takes the hazard with the programme to be
+the hazard with usual care times one fixed number, the **hazard ratio**.[^2]
 
-For attack or death the ratio is 0.72
-(95% CI 0.45 to 1.14). A ratio below 1 favours
-the programme. But the interval contains 1. These data fit a hazard that is
-55% lower with the programme, and also one that is
-14% higher. We cannot reject "no effect", and that is not
-the same as showing there is none. For death alone, with fewer events, the interval
-is wider still: 0.38 to 1.44.
+For attack or death it is 0.72: events come
+28% more slowly with the programme. But plausible values
+run from 0.45 to 1.14 (a 95% confidence
+interval), from 55% slower to 14%
+faster. The range holds 1, which would mean no difference. We cannot reject "no effect", and that is not the same as showing there is
+none. For death alone, with fewer events, it is 0.74, from
+0.38 to 1.44.
 
-"Then why does your model use 0.72?" asks the director.
-Because a decision has to be taken either way. That is our best estimate. Putting 1
-in its place would claim
-a certainty that we do not have either. The honest course is to use the estimate
-*with its spread*. The model can draw the ratio at random from a range around it,
-and in about
-9 draws of 100
-the programme then raises the risk of a heart attack. What that does to the answer is the business of the next chapter.
+"Then why does your model use 0.72?" asks the director. A decision has to be
+taken either way, and 0.72 is our best estimate. Putting 1 in its place would
+claim a certainty we do not have either. So the model also draws values at random
+from a range around it. In about
+9 draws of
+100 the programme then raises the risk of a heart attack.
 
-{{% lectures/code %}}
+One ratio also takes for granted that the programme helps as much in month 2 as in
+month 32.
 
-``` r
-cox <- list(
-  attack_or_death = coxph(Surv(event_month, event) ~
-    I(arm == "programme"), data = trial),
-  death = coxph(Surv(death_month, died) ~
-    I(arm == "programme"), data = trial))
-ratios <- sapply(cox, function(f) summary(f)$conf.int[c(1, 3, 4)])
-rownames(ratios) <- c("hazard ratio", "lower 95%", "upper 95%")
-round(ratios, 2)
-```
+{{% lectures/deeper %}}
+Does one ratio fit all three years?
+<!--slot-->
 
-                 attack_or_death death
-    hazard ratio            0.72  0.74
-    lower 95%               0.45  0.38
-    upper 95%               1.14  1.44
-
-{{% /lectures/code %}}
-
-## Does one ratio fit all three years?
-
-Cox assumes **proportional hazards**: the ratio is the same in month 2 as in
-month 32. If it is, then the curves of \(\log(-\log S(t))\) keep the same vertical
-distance. That odd transform of the survival curve turns a fixed ratio of hazards
-into a fixed gap, which the eye can check.
+Cox's model does not ask what shape the hazard itself has. It does assume
+**proportional hazards**: the ratio is the same in every month. There
+is a way to look. Take the share still free, <span class="lc-nowrap">\(S(t)\),</span> and plot
+<span class="lc-nowrap">\(\log(-\log S(t))\),</span> the logarithm of all the hazard built up so far. That odd
+transform turns a fixed ratio of hazards into a fixed vertical gap, which the eye
+can check.
 
 <figure id="fig-ph">
 <img src="figures/fig-ph-1.svg" alt="Two rising step lines against month on a log scale. Usual care, dashed, lies well above the programme in the first six months. From about month 12 the lines are closer together and run almost in parallel." loading="lazy">
-<figcaption>Figure 2: The same two curves on the scale on which proportional hazards look parallel. Month is on a log scale. Simulated trial.</figcaption>
+<figcaption>Figure 3: The same two curves on the scale on which proportional hazards look parallel. Month is on a log scale. Simulated trial.</figcaption>
 </figure>
 
-The distance in <a href="#fig-ph" class="quarto-xref">Figure 2</a> is not constant: wide in the first months, narrow later.
-`cox.zph()` asks whether such a drift is more than chance.
-
-The test does not reject (p = 0.19),
-but with 74 events it would miss a good deal. Cut at month 6, a
+The distance in <a href="#fig-ph" class="quarto-xref">Figure 3</a> is not constant: wide in the first months, narrow later.
+A test asks whether such a drift is more than chance. If the ratio were truly
+fixed, a drift at least this large would turn up in about
+19 studies in 100
+(p = 0.19), so it does not reject.
+With 74 events it would also miss a good deal. Cut at month 6, a
 cut we chose after looking, the ratio is 0.39 before and
 0.93 after. In a real trial that could be an effect that
 fades. Here we happen to know better: the script gave the programme the same ratio
-on attacks in every month, so the early burst is luck. Real trials do not come with
-their script.
+on attacks in every month, so the early burst is luck. Real trials do not come
+with their script.
 
 {{% lectures/code %}}
 
@@ -300,8 +325,11 @@ ggplot(subset(steps, month > 0 & free < 1),
            linetype = arm)) +
   geom_step(linewidth = 1) +
   scale_x_log10(breaks = c(1, 3, 6, 12, 24, 36)) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  labs(x = "Month (log scale)", y = "log(-log S)", colour = NULL,
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+    labels = c("Exercise programme", "Usual care")) +
+  scale_linetype_discrete(
+    labels = c("Exercise programme", "Usual care")) +
+  labs(x = "Month (log scale)", y = "Total hazard (log)", colour = NULL,
        linetype = NULL)
 ```
 
@@ -326,36 +354,56 @@ round(exp(c(months_0_to_6 = unname(coef(early)),
              0.39          0.93 
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+cox <- list(
+  attack_or_death = coxph(Surv(event_month, event) ~
+    I(arm == "programme"), data = trial),
+  death = coxph(Surv(death_month, died) ~
+    I(arm == "programme"), data = trial))
+ratios <- sapply(cox, function(f) summary(f)$conf.int[c(1, 3, 4)])
+rownames(ratios) <- c("hazard ratio", "lower 95%", "upper 95%")
+round(ratios, 2)
+```
+
+                 attack_or_death death
+    hazard ratio            0.72  0.74
+    lower 95%               0.45  0.38
+    upper 95%               1.14  1.44
+
+{{% lectures/then %}}
+Does one ratio fit all three years?
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## The average life is an area
 
-The director cannot spend a hazard ratio. "How much longer are they well?" If
-everybody had been followed to the end, we would simply average the times. There is
-a second way to the same average: the area under the survival curve. Each month, the
-height of the curve is the share of patients who get that month. Add up the months
-and you have months per patient.
+"And how much longer are they well?" A ratio of speeds cannot say. The area under
+the curve can. Each month, the height of the curve is the share of patients who
+have that month, alive and without an attack. Add up the shares and you have the
+average months per patient.
+Our curve stops at three years, so we add only that far: the
+**restricted mean**.[^3]
 
-With censoring we have the curve only for three years, so we can take the area only
-that far. This is the **restricted mean** survival time.[^3]
+Out of 36 months, patients had on average 31.1 alive and free of
+attack with the programme and 29.1 with usual care. The gain is
+2.1 months, and plausible values run from a loss of
+0.4 to a gain of
+4.6 (a 95% confidence interval).
+Nothing here assumes anything about month 37.
 
-Out of 36 months, patients had on average 31.1 months
-alive and free of attack with the programme and 29.1 with usual care. The gain is
-2.1 months, with an interval from
--0.4 to
-4.6. That assumes nothing about
-month 37.
-
-The same can be done for life itself. Here it is for usual care, drawn to make a
-point about what is not there.
+Here is life itself, for usual care.
 
 <figure id="fig-area">
 <img src="figures/fig-area-1.svg" alt="A step curve that falls from 100 to about 86 percent over 36 months, with the area under it shaded. The axis continues to month 120, and everything after month 36 is empty apart from a large question mark." loading="lazy">
-<figcaption>Figure 3: Share of usual-care patients alive. The shaded area is the restricted mean life to 36 months. Nothing is known to the right of it. Simulated trial.</figcaption>
+<figcaption>Figure 4: Usual care, share alive. Shaded: the average months lived, of 36. Simulated trial.</figcaption>
 </figure>
 
 The shaded area is 33.2 months.
-Mean length of life is the area under the *whole* curve, down to the last survivor.
-For people in their fifties, nearly all of it lies where the question mark is.
+A whole life, on average, is the area under the *whole* curve. For people in their fifties, nearly all of it lies where the
+question mark is.
 
 {{% lectures/code %}}
 
@@ -396,13 +444,23 @@ ggplot(data.frame(month, height), aes(month, height)) +
 
 ## Give the curve a formula
 
-To cross the empty part we need a curve with a formula. These are **parametric** survival curves. Each assumes a shape for the hazard.
-From here we follow death alone, in usual care, because death is something we can
-compare with the whole population.
+To cross the empty part we need a curve that goes on. We pick
+the shape of its hazard, and the data set its size. Such curves are called
+**parametric**. From here we follow death alone, in usual care,
+because death is something we can compare with a whole population. We try five common shapes. The
+exponential keeps the hazard flat, and the other four let it rise or fall.
 
+<figure id="fig-within">
+<img src="figures/fig-within-1.svg" alt="Five smooth curves that lie almost on top of each other, falling from 100 to about 86 percent over three years, close to the grey step curve of the data." loading="lazy">
+<figcaption>Figure 5: Five curves for death in usual care, over the data (grey). In three years they barely differ. Simulated trial.</figcaption>
+</figure>
+{{% lectures/deeper %}}
+The five shapes, and how they are scored
+<!--slot-->
+{{% lectures/table %}}
 <div class="table-scroll">
 
-| Curve                    | Its hazard over time                            |
+| Curve                    | Its hazard as years pass                        |
 |--------------------------|-------------------------------------------------|
 | Exponential              | stays the same                                  |
 | Weibull                  | only rises, or only falls                       |
@@ -410,22 +468,32 @@ compare with the whole population.
 | Gompertz                 | rises or falls by the same percentage each year |
 
 </div>
+<!--slot-->
+Five common shapes.
+{{% /lectures/table %}}
 
-`survreg()` fits the first four.
+In R, the `survival` package does the sums of this chapter. `Surv()` ties each
+time to what happened at it, `survfit()` draws the Kaplan-Meier curves, `coxph()`
+fits Cox's model and `survreg()` the curves with a formula. `survreg()` offers the
+first four shapes. For the Gompertz we write down its **likelihood**, a score for
+how well two numbers explain the data, and let `optim()` find the best pair.
 
-It does not offer the Gompertz, so we write down its **likelihood**, a score for how
-well two numbers explain the data, and let `optim()` find the best pair.
+A review of 45 cancer assessments for the English health service found that none
+had justified its curve in a systematic way, and that whether the long tail was
+believable was very rarely considered.[^4] Canadian guidance asks analysts
+to report how much of a benefit lies beyond the observed data.
 
-The **AIC** measures lack of fit, with a penalty for each number estimated. Smaller
-is better, and differences of one or two mean little. All five
-lie between 159.5 and
-161.3. We write each as a function of the years and draw
-them over the trial.
+The usual score of fit is the **AIC**. A Canadian report calls it of
+questionable value for extrapolation. It measures lack of fit, with a penalty for
+each number estimated. Smaller is better, and differences of one or two mean little. All five curves lie
+between 159.5 and 161.3.
 
-<figure id="fig-within">
-<img src="figures/fig-within-1.svg" alt="Five smooth curves that lie almost on top of each other, falling from 100 to about 86 percent over three years, close to the grey step curve of the data." loading="lazy">
-<figcaption>Figure 4: Five fitted curves and the Kaplan-Meier curve (grey, thick) for death in usual care, within the three years of the simulated trial.</figcaption>
-</figure>
+The Gompertz is the strangest. Its second number, <span class="lc-nowrap">\(b\),</span> says how the hazard
+changes with time. It came out negative, -0.12, though with
+20 deaths it is very uncertain. A negative \(b\) means a hazard
+that shrinks year after year, so fast that most patients never die.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -474,7 +542,9 @@ paint <- list(
   scale_colour_manual(values = ink, breaks = names(S),
                       labels = shown),
   scale_linetype_manual(values = dash, breaks = names(S),
-                        labels = shown))
+                        labels = shown),
+  guides(colour = guide_legend(nrow = 2),
+         linetype = guide_legend(nrow = 2)))
 look <- list(paint,
   scale_y_continuous(limits = c(0, 1),
     labels = function(x) paste0(100 * x, "%")),
@@ -495,23 +565,26 @@ ggplot(curves(t3, sapply(S, function(f) f(t3))),
 
 ## Past the last patient they part company
 
-Nothing in <a href="#fig-within" class="quarto-xref">Figure 4</a> could make us prefer one. Now let them run for 45 years,
-from age 55, where the model starts, to 100.
+Now let the same five run for 45 years, from age 55 to 100.
 
 <figure id="fig-long">
 <img src="figures/fig-long-1.svg" alt="The five curves, together for the first few years, then fan out widely. After 45 years the Gompertz curve still has about 61 percent alive, the log-normal 51, the log-logistic 39, the Weibull 25 and the exponential 9 percent." loading="lazy">
-<figcaption>Figure 5: The same five curves carried on for 45 years. Fitted to the simulated trial.</figcaption>
+<figcaption>Figure 6: The same five curves for 45 years. Fitted to the simulated trial.</figcaption>
 </figure>
 
-The area under each is the average number of years lived between 55 and 100.
+The area under each is the average number of years lived in that stretch: from
+17.1 to 30.1, for the same 151 patients.
 
-The same 151 patients have 17.1 years ahead of them, or
-30.1, depending on a choice that the data could not make for us.
+{{% lectures/keynumber %}}
+12.9
+<!--slot-->
 
-The Gompertz is the strangest. Its \(b\) came out negative, -0.12, though with
-20 deaths it is very uncertain. A negative \(b\) means a hazard
-that shrinks year after year, so fast that most patients never die. The formula has
-no idea that people are mortal.
+years of average life hang on a choice that the data could not make for us.
+
+{{% /lectures/keynumber %}}
+
+The most hopeful, the Gompertz, still has 61% of the
+patients alive at 100. A formula does not know that people are mortal.
 
 {{% lectures/code %}}
 
@@ -523,8 +596,8 @@ ggplot(fitted, aes(years, alive, colour = curve,
                    linetype = curve)) +
   geom_line(linewidth = 0.9) +
   geom_text(aes(x = 46, label = shown[curve]), data = ends,
-            hjust = 0, size = 4) +
-  look + scale_x_continuous(limits = c(0, 57),
+            hjust = 0) +
+  look + scale_x_continuous(limits = c(0, 60),
     breaks = seq(0, 45, 15)) +
   labs(x = "Years after age 55") +
   theme(legend.position = "none")
@@ -545,45 +618,38 @@ round(rbind(years_lived = plain,
 
 ## Nobody outlives the life table
 
-How do we choose? AIC compares fit where there are data. It says nothing about the
-part that matters here, and a Canadian guidance report calls it of questionable
-value for extrapolation.[^4] A review of 45 cancer assessments for the English
-health service found that none had justified its curve in a systematic way, and
-that whether the long tail was believable was very rarely considered.[^5] So
-we look at what each curve *claims*. Its hazard is the plainest place to look.
-
-The model already holds something to compare with: the death rate at each age in
-Indonesia in 2019, from the World Health Organization. We load it together with
-[the model](/lectures/health-econ/model/).
+How do we choose? A score of fit cannot tell, because it looks only where there
+are data.[^5] So we ask what each curve *claims*, and set its hazard beside a
+country's **life table**: the death rate at each age in Indonesia in 2019, from
+the World Health Organization.
 
 <figure id="fig-hazard">
-<img src="figures/fig-hazard-1.svg" alt="The population's death rate climbs steadily from 0.01 at age 55 to 0.24 from age 85. The exponential is flat near 0.05. The other four curves fall with age, the Gompertz most steeply, to far below the population." loading="lazy">
-<figcaption>Figure 6: Yearly death rate under the five fitted curves (simulated trial) and in the Indonesian population of the same age (grey, thick). Log scale.</figcaption>
+<img src="figures/fig-hazard-1.svg" alt="The population's deaths climb steadily from about 1 in 100 a year at age 55 to 24 in 100 from age 85. The exponential is flat near 5 in 100. The other four curves fall with age, the Gompertz most steeply, to far below the population." loading="lazy">
+<figcaption>Figure 7: Yearly deaths per 100: five curves (simulated trial) and Indonesians by age (grey). Equal steps up multiply.</figcaption>
 </figure>
 
-Older people die faster. None of the five knows it. At the start the curves have
-these heart patients dying several times as fast as other people of 55. By 80 every
-curve has them dying more slowly than everybody else. That cannot be. So we set a floor: at
-every age the hazard is the curve's or the population's, whichever is **larger**.
+Older people die faster. None of the five knows it. At 55 the curves have our
+heart patients dying several times as fast as others of their age. By 80 every
+curve has them dying more slowly than everybody else. That cannot be. So we set a
+floor: at every age the hazard is the curve's or the population's, whichever is
+**larger**.
 
 <figure id="fig-floor">
 <img src="figures/fig-floor-1.svg" alt="All five curves now come down to nearly zero by 45 years, below the grey curve of the general population. Between 10 and 25 years they still differ, with the exponential lowest." loading="lazy">
-<figcaption>Figure 7: The five curves when their hazard may never fall below that of the population (grey, thick). Fitted to the simulated trial.</figcaption>
+<figcaption>Figure 8: No curve may now be safer than the population (grey). Simulated trial.</figcaption>
 </figure>
 
-The answers now run from 15.4 to 19.4 years, against
-22.8 for the general population. A spread of
-12.9 years has shrunk to
-4.0. It has not gone. And the floor is generous, since
-heart patients should die faster than the average person, not merely as fast.
+Now the answers run from 15.4 to 19.4 years, against
+22.8 for the general population. The gap between curves has shrunk from
+12.9 years to 4.0, but it has not gone. And the floor is
+generous: heart patients should die faster than average, not merely as fast.
 
-One last look at the data. Here are the deaths per person-year in each of the three
-years of follow-up.
-
-We take the **exponential**. Its AIC is the lowest, though hardly. The death rate
-in the trial was flat. It is the simplest, and with the floor it promises the
-fewest years. Somebody else could defend the Weibull. Say which you took,
-why, and what the others give.
+We take the **exponential**. It scores best on fit, though hardly. It is the
+simplest, and with the floor it promises the fewest years. Its flat hazard also
+suits the trial: 5.5, 5.0 and
+5.4 deaths a year in every 100 patients, in years one to
+three. Somebody else could defend the Weibull. Say which you took, why, and what
+the others give.
 
 {{% lectures/code %}}
 
@@ -599,10 +665,11 @@ ggplot(hazard, aes(years, alive)) +
             colour = "grey65", linewidth = 2) +
   geom_line(aes(colour = curve, linetype = curve),
             linewidth = 0.8) +
+  annotate("text", x = 37, y = 0.4, label = "population") +
   paint +
   scale_y_log10(breaks = c(0.001, 0.01, 0.05, 0.2),
-    labels = c("0.001", "0.01", "0.05", "0.2")) +
-  labs(x = "Years after age 55", y = "Deaths per person-year",
+    labels = c("0.1", "1", "5", "20")) +
+  labs(x = "Years after age 55", y = "Deaths per 100 a year",
        colour = NULL, linetype = NULL)
 ```
 
@@ -627,6 +694,8 @@ ggplot(curves(grid, safe), aes(years, alive)) +
     colour = "grey65", linewidth = 2) +
   geom_line(aes(colour = curve, linetype = curve),
             linewidth = 0.8) +
+  annotate("text", x = 22, y = 0.67, label = "population",
+           hjust = 0) +
   look + labs(x = "Years after age 55")
 ```
 
@@ -643,24 +712,29 @@ round(rates, 3)
 
 ## Most of the gain lies in the empty part
 
-The director pays for the *difference* between the arms. We fit the exponential to
-deaths with the arm in it, keep the floor, and ask how much longer people live with
-the programme.
+The director pays for the *difference* between the groups. So we give each group
+its own flat death rate, keep the floor, and ask again how long they live.
 
-If the programme goes on lowering the death rate for life, it buys
-2.6 years. The trial saw
+If the programme's lower death rate lasts for life, it adds 2.6
+years. The trial itself saw a gain of
 0.6
-of a month. Our model buys
+of a month. Our model adds
 0.2 years,
 because it works through heart attacks only and lets the effect stop when the
 programme does.
 
-No data chose between these. What happens to an effect after the data end, whether
-it lasts, fades or stops, is the question of **treatment waning**, and it can move
-an answer more than anything else does. Canadian guidance asks analysts to report
-how much of a benefit lies beyond the observed data. Here it is nearly all of it,
-and the ratio for death might not even be below 1.
+No data chose between lasting for life and stopping. Think of a new walking
+habit: kept for life, or gone the day the sessions end.
+Whether an effect lasts, fades or stops after the data end is called **treatment
+waning**, and it can move an answer more than anything else does. Of those
+2.6 years nearly all lie beyond the data, and the hazard ratio for
+death might not even be below 1.
 
+{{% lectures/takeaway %}}
+
+What happens after the last patient is seen is chosen, not measured.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -679,61 +753,56 @@ round(c(if_it_lasts_for_life = diff(lived),
 
 {{% /lectures/code %}}
 
-## Two curves make three states
+## Check the model where you still can
 
-There is a way to get the model's three states straight from survival curves. Draw
-one curve for being alive **and** free of an attack, and one for being alive. Under
-the first are the patients without an attack. Between the two are those alive after
-one. Above the second are the dead. This is **partitioned survival**, and it needs
-no rates of moving between states.
+The trial cannot test year 20. It can test year 3. By then 13.5% of the usual-care patients had died (95%
+confidence interval 7.8 to 18.9%).
+The model says 6.7%, below the interval. Its death
+rates were assumed, not taken from the trial, and they are kinder than these
+simulated patients turned out. That is a failed check, and we should say so.
+
+Survival curves can also do the model's work, a method called **partitioned
+survival**.
+
+{{% lectures/deeper %}}
+Partitioned survival: two curves make three states
+<!--slot-->
+
+The model sorts patients into three states: no attack yet, alive after one, and
+dead. Survival curves can fill the same three with no rates of moving between
+them. Draw one curve for being alive **and** free of an attack, and one for being
+alive. Under the first are the patients without an attack. Between the two are
+those alive after one. Above the second are the dead. Here both curves are
+exponential, with the floor.
 
 <figure id="fig-states">
 <img src="figures/fig-states-1.svg" alt="Two stacked area charts over 45 years. In both, the share without attack shrinks and the share dead grows to nearly everybody. The Markov model has a wider band of patients alive after an attack and fewer dead in the first ten years." loading="lazy">
-<figcaption>Figure 8: Where usual-care patients are, year by year: from two exponential curves (left) and from the Markov model (right). Both rest on the simulated trial.</figcaption>
+<figcaption>Figure 9: Where usual-care patients are, year by year: from two exponential curves (left) and from the Markov model (right). Both rest on the simulated trial.</figcaption>
 </figure>
 
-The years come out almost the same, but <a href="#fig-states" class="quarto-xref">Figure 8</a> shows different lives behind
-them. The Markov model has fewer deaths early and more of them later. A check is
-possible where the trial still sees.
+The years come out almost the same. Without an attack, patients have
+7.8 years by this method and 8.0 by the
+model. After one, they have 7.6 and
+7.7. <a href="#fig-states" class="quarto-xref">Figure 9</a> shows different lives behind them: the
+model has fewer deaths early and more of them later. At three years partitioned
+survival has 14.7% dead, but it was fitted to those
+very deaths, so that is no test of it.
 
-At three years, 13.5% of the usual-care arm had died (95% CI
-7.8 to 18.9%). The Markov model says
-6.7%, below the interval. Its death rates were assumed, not
-taken from the trial, and they are kinder than these simulated patients turned out.
-We should say so. The partitioned curve does better, but it was fitted to those very
-deaths, so that is no test of it.
+It has a trap of its own. The two curves are fitted separately, and nothing stops
+the first from climbing above the second. Had we taken a log-normal curve for
+attacks and left the exponential one for death, with no floor, they would cross after 15.7 years, and at 100 the
+share "alive after an attack" would be -18%. A
+negative number of patients is a hard thing to cost. Use the same family for both,
+and check. Nor does this method link attacks to deaths: preventing an attack does
+not by itself move the survival curve. A state transition model writes that link
+down, where it can be seen and argued with.[^6]
 
-Partitioned survival has a trap of its own. Its two curves are fitted separately,
-and nothing stops the first from climbing above the second. Had we taken a
-log-normal curve for attacks and left the exponential one for death, with no floor:
-
-A negative number of patients is a hard thing to cost. Use the same family for
-both, and check. Nor does this method link attacks to deaths: preventing an attack
-does not by itself move the survival curve. A state transition model writes that
-link down, where it can be seen and argued with.[^6]
-
-One more admission. For the attack-free curve the exponential is *not* the best fit
-(AIC 259.8, against 252.5 for the log-normal), because
-events bunched in the first months. We used it because the model assumes it.
+One more admission. For the attack-free curve the exponential is *not* the best
+fit (AIC 259.8, against 252.5 for the log-normal),
+because events bunched in the first months. We used it because the model assumes
+it.
 
 {{% lectures/code %}}
-
-``` r
-first <- survreg(Surv(event_month / 12, event) ~ 1,
-  data = usual, dist = "exponential")
-free <- floored(function(t) exp(-t / exp(coef(first))))
-whole <- safe[, "exponential"]
-trace <- run_model()$trace
-yearly <- function(y) sum(head(y, -1) + tail(y, -1)) / 2
-round(rbind(
-  partitioned = c(without = area(free),
-                  after = area(whole) - area(free)),
-  markov = c(yearly(trace[, 1]), yearly(trace[, 2]))), 1)
-```
-
-                without after
-    partitioned     7.8   7.6
-    markov          8.0   7.7
 
 ``` r
 year <- seq(1, length(grid), by = 10)
@@ -754,16 +823,6 @@ ggplot(shares, aes(year, share, fill = state)) +
 ```
 
 ``` r
-seen <- summary(alive, times = 36, extend = TRUE)
-round(100 * c(trial = 1 - seen$surv, low = 1 - seen$upper,
-  high = 1 - seen$lower, markov = trace[[4, "dead"]],
-  partitioned = 1 - S$exponential(3)), 1)
-```
-
-          trial         low        high      markov partitioned 
-           13.5         7.8        18.9         6.7        14.7 
-
-``` r
 other <- update(first, dist = "lognormal")
 after <- S$exponential(grid) -
   plnorm(grid, coef(other), other$scale, lower.tail = FALSE)
@@ -775,26 +834,32 @@ c(curves_cross_after_years = grid[which(after < 0)[1]],
                            15.7                       -18.0 
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
-## Where the 0.100 came from
+The 0.100 we started with can be rebuilt from the trial's records. Using
+it for 45 years means choosing a flat rate, the exponential curve again.
 
-Now the director's first question. A rate is a count of events divided by the time
-people spent at risk of them. Which events?
+{{% lectures/deeper %}}
+Rebuilding the rate from the trial
+<!--slot-->
 
-All 42 events give
-0.126, but that counts deaths which the model
-already takes from the life table. Set aside the 12 patients
-whose first event was death, and 30 attacks remain in
-332.7 patient-years. An attack that kills at once looks like any
-other death in this file, and the model assumes that 10% of
-attacks do. Scaling up for them gives
-0.100.
+1.  All 42 events in usual care would give
+    0.126 a year. But for
+    12 patients the first event was death, and the model already
+    counts deaths from the life table. Set them aside, which leaves 30
+    attacks.
+2.  Divide by the years these patients were watched while free of an event. One
+    patient watched for one year is a **patient-year**. That gives 30 /
+    332.7 = 0.090.
+3.  An attack that kills at once looks like any other death in this file. The model
+    assumes that 10% of attacks do, so scale up:
+    0.090 / 0.90 =
+    0.100.
 
-The input file only says "trial", so this is our reconstruction, and it lands on the
-number. Note what it took: a definition of the event, an assumed share of fatal
-attacks, and the decision that the rate stays flat for 45 years. The model also
-applies the ratio for attack *or death*, 0.72, to attacks
-alone.
+The list of inputs says only "trial", so this is our reconstruction, and it lands
+on the number. Note what it took: a definition of the event, an assumed share of
+fatal attacks, and the flat rate. The model also applies the ratio for attack *or
+death*, 0.72, to attacks alone.
 
 {{% lectures/code %}}
 
@@ -812,24 +877,61 @@ round(c(attacks_and_deaths = sum(usual$event) / person_years,
                  0.126              0.090              0.100 
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+first <- survreg(Surv(event_month / 12, event) ~ 1,
+  data = usual, dist = "exponential")
+free <- floored(function(t) exp(-t / exp(coef(first))))
+whole <- safe[, "exponential"]
+trace <- run_model()$trace
+yearly <- function(y) sum(head(y, -1) + tail(y, -1)) / 2
+round(rbind(
+  partitioned = c(without = area(free),
+                  after = area(whole) - area(free)),
+  markov = c(yearly(trace[, 1]), yearly(trace[, 2]))), 1)
+```
+
+                without after
+    partitioned     7.8   7.6
+    markov          8.0   7.7
+
+``` r
+seen <- summary(alive, times = 36, extend = TRUE)
+round(100 * c(trial = 1 - seen$surv, low = 1 - seen$upper,
+  high = 1 - seen$lower, markov = trace[[4, "dead"]],
+  partitioned = 1 - S$exponential(3)), 1)
+```
+
+          trial         low        high      markov partitioned 
+           13.5         7.8        18.9         6.7        14.7 
+
+{{% lectures/then %}}
+Partitioned survival: two curves make three states
+{{% /lectures/then %}}
+{{% lectures/then %}}
+Rebuilding the rate from the trial
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## What we can say, and what we cannot
 
-In this simulated trial 78% of patients
-with the programme and 72% without were
-alive and free of attack at month 33.
-The hazard ratio was 0.72, with an interval that contains 1, and
-the restricted mean gain was 2.1 months.
+In this simulated trial 78% with the programme and
+72% without were alive and free of attack at month 33, and the
+gain within three years was 2.1 months. The hazard ratio,
+0.72, has an interval that contains 1.
 
 We cannot say how long these patients will live, or that the programme lengthens
 their lives. Everything after month 36 comes from a formula, a floor and a view
 about waning. Each can be defended. None was measured.
 
 "So the curve was a choice," says the director. "And the floor. And how long it
-works. And your 0.72 might be 1." The director closes the laptop. "How wrong could
-we be?"
+works. And your 0.72 might be 1." The director closes the
+laptop. "How wrong could we be?"
 
-That is [the next chapter](/lectures/health-econ/uncertainty/).
+That is the next chapter,
+[How Wrong Could We Be?](/lectures/health-econ/uncertainty/)
 
 [^1]: Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
     incomplete observations. *Journal of the American Statistical Association*,
@@ -844,14 +946,14 @@ That is [the next chapter](/lectures/health-econ/uncertainty/).
     trials with a time-to-event outcome. *BMC Medical Research Methodology*, 13,
     152. <https://doi.org/10.1186/1471-2288-13-152>
 
-[^4]: Coyle, D., Haines, A., & Lee, K. (2023). Extrapolating clinical evidence
-    within economic evaluations. *Canadian Journal of Health Technologies*, 3(5).
-    <https://doi.org/10.51731/cjht.2023.649>
-
-[^5]: Latimer, N. R. (2013). Survival analysis for economic evaluations
+[^4]: Latimer, N. R. (2013). Survival analysis for economic evaluations
     alongside clinical trials: extrapolation with patient-level data.
     *Medical Decision Making*, 33(6), 743-754.
     <https://doi.org/10.1177/0272989x12472398>
+
+[^5]: Coyle, D., Haines, A., & Lee, K. (2023). Extrapolating clinical evidence
+    within economic evaluations. *Canadian Journal of Health Technologies*, 3(5).
+    <https://doi.org/10.51731/cjht.2023.649>
 
 [^6]: Woods, B. S., Sideris, E., Palmer, S., Latimer, N., & Soares, M. (2020).
     Partitioned survival and state transition models for healthcare decision making

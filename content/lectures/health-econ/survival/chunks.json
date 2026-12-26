@@ -14,44 +14,51 @@
     },
     "fig-area": {
       "alt": "A step curve that falls from 100 to about 86 percent over 36 months, with the area under it shaded. The axis continues to month 120, and everything after month 36 is empty apart from a large question mark.",
-      "caption": "Share of usual-care patients alive. The shaded area is the restricted mean life to 36 months. Nothing is known to the right of it. Simulated trial.",
+      "caption": "Usual care, share alive. Shaded: the average months lived, of 36. Simulated trial.",
       "code": "alive <- survfit(Surv(death_month, died) ~ 1, data = usual)\nmonth <- seq(0, 36, 0.1)\nheight <- stepfun(alive$time, c(1, alive$surv))(month)\nggplot(data.frame(month, height), aes(month, height)) +\n  geom_area(fill = \"#0f7981\", alpha = 0.3, colour = \"#0f7981\") +\n  annotate(\"text\", x = 78, y = 0.5, label = \"?\", size = 16) +\n  scale_x_continuous(limits = c(0, 120),\n                     breaks = seq(0, 120, 12)) +\n  scale_y_continuous(limits = c(0, 1),\n    labels = function(x) paste0(100 * x, \"%\")) +\n  labs(x = \"Month\", y = \"Alive\")",
       "figure": "figures/fig-area-1.svg",
       "output": ""
     },
     "fig-floor": {
       "alt": "All five curves now come down to nearly zero by 45 years, below the grey curve of the general population. Between 10 and 25 years they still differ, with the exponential lowest.",
-      "caption": "The five curves when their hazard may never fall below that of the population (grey, thick). Fitted to the simulated trial.",
-      "code": "ggplot(curves(grid, safe), aes(years, alive)) +\n  geom_line(data = data.frame(years = grid,\n    alive = c(1, exp(-cumsum(pop * 0.1)))),\n    colour = \"grey65\", linewidth = 2) +\n  geom_line(aes(colour = curve, linetype = curve),\n            linewidth = 0.8) +\n  look + labs(x = \"Years after age 55\")",
+      "caption": "No curve may now be safer than the population (grey). Simulated trial.",
+      "code": "ggplot(curves(grid, safe), aes(years, alive)) +\n  geom_line(data = data.frame(years = grid,\n    alive = c(1, exp(-cumsum(pop * 0.1)))),\n    colour = \"grey65\", linewidth = 2) +\n  geom_line(aes(colour = curve, linetype = curve),\n            linewidth = 0.8) +\n  annotate(\"text\", x = 22, y = 0.67, label = \"population\",\n           hjust = 0) +\n  look + labs(x = \"Years after age 55\")",
       "figure": "figures/fig-floor-1.svg",
       "output": ""
     },
     "fig-hazard": {
-      "alt": "The population's death rate climbs steadily from 0.01 at age 55 to 0.24 from age 85. The exponential is flat near 0.05. The other four curves fall with age, the Gompertz most steeply, to far below the population.",
-      "caption": "Yearly death rate under the five fitted curves (simulated trial) and in the Indonesian population of the same age (grey, thick). Log scale.",
-      "code": "source(\"../../data/model.R\", chdir = TRUE) # see the model chapter\nage <- 55 + head(grid, -1)\npop <- lifetable$m[findInterval(age, lifetable$age)]\nhazard <- curves(grid[-1],\n  sapply(S, function(f) diff(-log(f(grid))) / 0.1))\nggplot(hazard, aes(years, alive)) +\n  geom_line(aes(y = rate),\n            data.frame(years = grid[-1], rate = pop),\n            colour = \"grey65\", linewidth = 2) +\n  geom_line(aes(colour = curve, linetype = curve),\n            linewidth = 0.8) +\n  paint +\n  scale_y_log10(breaks = c(0.001, 0.01, 0.05, 0.2),\n    labels = c(\"0.001\", \"0.01\", \"0.05\", \"0.2\")) +\n  labs(x = \"Years after age 55\", y = \"Deaths per person-year\",\n       colour = NULL, linetype = NULL)",
+      "alt": "The population's deaths climb steadily from about 1 in 100 a year at age 55 to 24 in 100 from age 85. The exponential is flat near 5 in 100. The other four curves fall with age, the Gompertz most steeply, to far below the population.",
+      "caption": "Yearly deaths per 100: five curves (simulated trial) and Indonesians by age (grey). Equal steps up multiply.",
+      "code": "source(\"../../data/model.R\", chdir = TRUE) # see the model chapter\nage <- 55 + head(grid, -1)\npop <- lifetable$m[findInterval(age, lifetable$age)]\nhazard <- curves(grid[-1],\n  sapply(S, function(f) diff(-log(f(grid))) / 0.1))\nggplot(hazard, aes(years, alive)) +\n  geom_line(aes(y = rate),\n            data.frame(years = grid[-1], rate = pop),\n            colour = \"grey65\", linewidth = 2) +\n  geom_line(aes(colour = curve, linetype = curve),\n            linewidth = 0.8) +\n  annotate(\"text\", x = 37, y = 0.4, label = \"population\") +\n  paint +\n  scale_y_log10(breaks = c(0.001, 0.01, 0.05, 0.2),\n    labels = c(\"0.1\", \"1\", \"5\", \"20\")) +\n  labs(x = \"Years after age 55\", y = \"Deaths per 100 a year\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-hazard-1.svg",
       "output": ""
     },
     "fig-km": {
-      "alt": "Two falling step curves over 36 months. Both start at 100 percent. The usual care line, dashed, drops faster in the first six months, to about 89 percent against 95. Afterwards the two run roughly side by side and end near 72 and 78 percent. The numbers at risk fall from 151 in each arm to about 100 at month 30 and about 50 at month 33.",
-      "caption": "Share of patients without a heart attack and alive, with the number still at risk below. Simulated trial.",
-      "code": "library(ggplot2)\narms <- c(\"programme\", \"usual\")\nsteps <- data.frame(month = c(0, 0, fit$time),\n  free = c(1, 1, fit$surv), arm = c(arms, rep(arms, fit$strata)))\nleft <- summary(fit, times = c(0, 6, 12, 18, 24, 30, 33))\nleft <- data.frame(month = left$time, n = left$n.risk,\n  arm = rep(arms, each = 7))\nleft$row <- ifelse(left$arm == \"programme\", 0.13, 0.04)\nggplot(steps, aes(month, free, colour = arm)) +\n  geom_step(aes(linetype = arm), linewidth = 1) +\n  geom_text(aes(y = row, label = n), data = left, size = 4,\n            show.legend = FALSE) +\n  annotate(\"text\", x = 0, y = 0.22, label = \"Number at risk\",\n           hjust = 0.1, size = 4) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 6, 12, 18, 24, 30, 33)) +\n  scale_y_continuous(limits = c(0, 1),\n    breaks = seq(0.4, 1, 0.2),\n    labels = paste0(seq(40, 100, 20), \"%\")) +\n  labs(x = \"Month\", y = \"Without attack, alive\", colour = NULL,\n       linetype = NULL)",
+      "alt": "Two falling step curves over 36 months. Both start at 100 percent. The usual care line, dashed, drops faster in the first six months, to about 89 percent against 95. Afterwards the two run roughly side by side and end near 72 and 78 percent. The numbers still watched fall from 151 in each arm to about 100 at month 30 and about 50 at month 33.",
+      "caption": "Share alive without a heart attack; below, how many are still watched. Simulated trial.",
+      "code": "library(ggplot2)\narms <- c(\"programme\", \"usual\")\nsteps <- data.frame(month = c(0, 0, fit$time),\n  free = c(1, 1, fit$surv), arm = c(arms, rep(arms, fit$strata)))\nleft <- summary(fit, times = c(0, 6, 12, 18, 24, 30, 33))\nleft <- data.frame(month = left$time, n = left$n.risk,\n  arm = rep(arms, each = 7))\nleft$row <- ifelse(left$arm == \"programme\", 0.13, 0.04)\nggplot(steps, aes(month, free, colour = arm)) +\n  geom_step(aes(linetype = arm), linewidth = 1) +\n  geom_text(aes(y = row, label = n), data = left,\n            show.legend = FALSE) +\n  annotate(\"text\", x = 0, y = 0.23, label = \"Still watched\",\n           hjust = 0.1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n    labels = c(\"Exercise programme\", \"Usual care\")) +\n  scale_linetype_discrete(\n    labels = c(\"Exercise programme\", \"Usual care\")) +\n  scale_x_continuous(breaks = c(0, 6, 12, 18, 24, 30, 33)) +\n  scale_y_continuous(limits = c(0, 1),\n    breaks = seq(0.4, 1, 0.2),\n    labels = paste0(seq(40, 100, 20), \"%\")) +\n  labs(x = \"Month\", y = \"Alive, no heart attack\", colour = NULL,\n       linetype = NULL)",
       "figure": "figures/fig-km-1.svg",
       "output": ""
     },
     "fig-long": {
       "alt": "The five curves, together for the first few years, then fan out widely. After 45 years the Gompertz curve still has about 61 percent alive, the log-normal 51, the log-logistic 39, the Weibull 25 and the exponential 9 percent.",
-      "caption": "The same five curves carried on for 45 years. Fitted to the simulated trial.",
-      "code": "grid <- seq(0, 45, by = 0.1)\nfitted <- curves(grid, sapply(S, function(f) f(grid)))\nends <- subset(fitted, years == 45)\nggplot(fitted, aes(years, alive, colour = curve,\n                   linetype = curve)) +\n  geom_line(linewidth = 0.9) +\n  geom_text(aes(x = 46, label = shown[curve]), data = ends,\n            hjust = 0, size = 4) +\n  look + scale_x_continuous(limits = c(0, 57),\n    breaks = seq(0, 45, 15)) +\n  labs(x = \"Years after age 55\") +\n  theme(legend.position = \"none\")",
+      "caption": "The same five curves for 45 years. Fitted to the simulated trial.",
+      "code": "grid <- seq(0, 45, by = 0.1)\nfitted <- curves(grid, sapply(S, function(f) f(grid)))\nends <- subset(fitted, years == 45)\nggplot(fitted, aes(years, alive, colour = curve,\n                   linetype = curve)) +\n  geom_line(linewidth = 0.9) +\n  geom_text(aes(x = 46, label = shown[curve]), data = ends,\n            hjust = 0) +\n  look + scale_x_continuous(limits = c(0, 60),\n    breaks = seq(0, 45, 15)) +\n  labs(x = \"Years after age 55\") +\n  theme(legend.position = \"none\")",
       "figure": "figures/fig-long-1.svg",
       "output": ""
     },
     "fig-ph": {
       "alt": "Two rising step lines against month on a log scale. Usual care, dashed, lies well above the programme in the first six months. From about month 12 the lines are closer together and run almost in parallel.",
       "caption": "The same two curves on the scale on which proportional hazards look parallel. Month is on a log scale. Simulated trial.",
-      "code": "ggplot(subset(steps, month > 0 & free < 1),\n       aes(month, log(-log(free)), colour = arm,\n           linetype = arm)) +\n  geom_step(linewidth = 1) +\n  scale_x_log10(breaks = c(1, 3, 6, 12, 24, 36)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Month (log scale)\", y = \"log(-log S)\", colour = NULL,\n       linetype = NULL)",
+      "code": "ggplot(subset(steps, month > 0 & free < 1),\n       aes(month, log(-log(free)), colour = arm,\n           linetype = arm)) +\n  geom_step(linewidth = 1) +\n  scale_x_log10(breaks = c(1, 3, 6, 12, 24, 36)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n    labels = c(\"Exercise programme\", \"Usual care\")) +\n  scale_linetype_discrete(\n    labels = c(\"Exercise programme\", \"Usual care\")) +\n  labs(x = \"Month (log scale)\", y = \"Total hazard (log)\", colour = NULL,\n       linetype = NULL)",
       "figure": "figures/fig-ph-1.svg",
+      "output": ""
+    },
+    "fig-six": {
+      "alt": "Six horizontal lines from month 0, one for each patient. Three end in a cross, at months 0.6, 10.2 and 30.9. Three end in an open circle, at months 29.6, 32.1 and 33.6.",
+      "caption": "Six patients of usual care, each line the time we watched. Simulated trial.",
+      "code": "",
+      "figure": "figures/fig-six-1.svg",
       "output": ""
     },
     "fig-states": {
@@ -63,8 +70,8 @@
     },
     "fig-within": {
       "alt": "Five smooth curves that lie almost on top of each other, falling from 100 to about 86 percent over three years, close to the grey step curve of the data.",
-      "caption": "Five fitted curves and the Kaplan-Meier curve (grey, thick) for death in usual care, within the three years of the simulated trial.",
-      "code": "co <- sapply(fits, coef); s <- sapply(fits, `[[`, \"scale\")\nS <- list(\n  exponential = function(t) exp(-t / exp(co[[1]])),\n  weibull = function(t) exp(-(t / exp(co[[2]]))^(1 / s[[2]])),\n  lognormal = function(t)\n    plnorm(t, co[[3]], s[[3]], lower.tail = FALSE),\n  loglogistic = function(t)\n    1 / (1 + (t / exp(co[[4]]))^(1 / s[[4]])),\n  gompertz = function(t) exp(-a / b * (exp(b * t) - 1)))\nink <- c(\"#0f7981\", \"#8a4b00\", \"#6b3fa0\", \"#b0305c\", \"#161c26\")\ndash <- c(\"solid\", \"42\", \"13\", \"1343\", \"73\")\nnames(ink) <- names(dash) <- names(S)\nshown <- c(exponential = \"Exponential\", weibull = \"Weibull\",\n  lognormal = \"Log-normal\", loglogistic = \"Log-logistic\",\n  gompertz = \"Gompertz\")\npaint <- list(\n  scale_colour_manual(values = ink, breaks = names(S),\n                      labels = shown),\n  scale_linetype_manual(values = dash, breaks = names(S),\n                        labels = shown))\nlook <- list(paint,\n  scale_y_continuous(limits = c(0, 1),\n    labels = function(x) paste0(100 * x, \"%\")),\n  labs(y = \"Alive\", colour = NULL, linetype = NULL))\ncurves <- function(t, value) data.frame(years = rep(t, 5),\n  alive = c(value), curve = rep(names(S), each = length(t)))\nt3 <- seq(0, 3, 0.05)\nggplot(curves(t3, sapply(S, function(f) f(t3))),\n       aes(years, alive)) +\n  geom_step(data = data.frame(years = c(0, alive$time / 12),\n    alive = c(1, alive$surv)), colour = \"grey65\", linewidth = 2) +\n  geom_line(aes(colour = curve, linetype = curve),\n            linewidth = 0.8) +\n  look + labs(x = \"Years\")",
+      "caption": "Five curves for death in usual care, over the data (grey). In three years they barely differ. Simulated trial.",
+      "code": "co <- sapply(fits, coef); s <- sapply(fits, `[[`, \"scale\")\nS <- list(\n  exponential = function(t) exp(-t / exp(co[[1]])),\n  weibull = function(t) exp(-(t / exp(co[[2]]))^(1 / s[[2]])),\n  lognormal = function(t)\n    plnorm(t, co[[3]], s[[3]], lower.tail = FALSE),\n  loglogistic = function(t)\n    1 / (1 + (t / exp(co[[4]]))^(1 / s[[4]])),\n  gompertz = function(t) exp(-a / b * (exp(b * t) - 1)))\nink <- c(\"#0f7981\", \"#8a4b00\", \"#6b3fa0\", \"#b0305c\", \"#161c26\")\ndash <- c(\"solid\", \"42\", \"13\", \"1343\", \"73\")\nnames(ink) <- names(dash) <- names(S)\nshown <- c(exponential = \"Exponential\", weibull = \"Weibull\",\n  lognormal = \"Log-normal\", loglogistic = \"Log-logistic\",\n  gompertz = \"Gompertz\")\npaint <- list(\n  scale_colour_manual(values = ink, breaks = names(S),\n                      labels = shown),\n  scale_linetype_manual(values = dash, breaks = names(S),\n                        labels = shown),\n  guides(colour = guide_legend(nrow = 2),\n         linetype = guide_legend(nrow = 2)))\nlook <- list(paint,\n  scale_y_continuous(limits = c(0, 1),\n    labels = function(x) paste0(100 * x, \"%\")),\n  labs(y = \"Alive\", colour = NULL, linetype = NULL))\ncurves <- function(t, value) data.frame(years = rep(t, 5),\n  alive = c(value), curve = rep(names(S), each = length(t)))\nt3 <- seq(0, 3, 0.05)\nggplot(curves(t3, sapply(S, function(f) f(t3))),\n       aes(years, alive)) +\n  geom_step(data = data.frame(years = c(0, alive$time / 12),\n    alive = c(1, alive$surv)), colour = \"grey65\", linewidth = 2) +\n  geom_line(aes(colour = curve, linetype = curve),\n            linewidth = 0.8) +\n  look + labs(x = \"Years\")",
       "figure": "figures/fig-within-1.svg",
       "output": ""
     },
@@ -153,15 +160,16 @@
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/health-econ/survival/figures/fig-area-1.svg": "378ed4c61628c421aa6c3c3c350350cc7e1eaf6bd1ee078bdf914abab4d486f5",
-    "content/lectures/health-econ/survival/figures/fig-floor-1.svg": "ab6a182314aa8042d8c96af7bb0c1a995bcf37428579fffd19dfd417e243100f",
-    "content/lectures/health-econ/survival/figures/fig-hazard-1.svg": "533364b3455f0501f3b0c144e187bcfb164aeba1bf3cc2dc4d632ec047a4c43d",
-    "content/lectures/health-econ/survival/figures/fig-km-1.svg": "a19566db173f56adfdc219359d166e054e1b0149a081e24754b938c2ad82263c",
-    "content/lectures/health-econ/survival/figures/fig-long-1.svg": "cc45c0a524403cafdfe71c1096bd6e80d3a336519dd177c61e0f8fe08f2d8db0",
-    "content/lectures/health-econ/survival/figures/fig-ph-1.svg": "2bc611898a96a8e511c56adc1b025e6b725f5d0e4f3e8221fcfa6725579556f6",
+    "content/lectures/health-econ/survival/figures/fig-floor-1.svg": "8f011defacf386e73e916b99fe781790eb2a5eb95286f7b518ad7341a2e5a74e",
+    "content/lectures/health-econ/survival/figures/fig-hazard-1.svg": "624ecc9e11a2772d4a16721ba53e4288a8bb4134fb0b7d3c35f440c497366ac4",
+    "content/lectures/health-econ/survival/figures/fig-km-1.svg": "7b059873687ab4ed17f50b9f8a0a845b4ce0d32dc9f61ff7e0ba81672a25dfa6",
+    "content/lectures/health-econ/survival/figures/fig-long-1.svg": "5c4dcc6452467663abf829fa038a81c9d6a5c8fc4bfd721729061f53ffe2d4b9",
+    "content/lectures/health-econ/survival/figures/fig-ph-1.svg": "f334e51ba3cba4bb2268514a47633f623d52e2387b817831b5c69260c16719a2",
+    "content/lectures/health-econ/survival/figures/fig-six-1.svg": "60de0864089e53f62991995d015d66aad6493b85b671cd88e74cc3228ecb05fc",
     "content/lectures/health-econ/survival/figures/fig-states-1.svg": "96e762b9b085dfd801ef3e9f169574c13745c81894d6ad988d455a7b898f32bf",
-    "content/lectures/health-econ/survival/figures/fig-within-1.svg": "a4aca7716a2556998c27db851d15dcf4f08c80664c51ccea483a75425ff27590",
-    "content/lectures/health-econ/survival/index.md": "d1f7f7407ed46b27dcb398785bc06277ec1fce65d5bf2088405b48846eb0ad17",
-    "content/lectures/health-econ/survival/index.qmd": "6fa849e4224bed6bb20912dc17f7429d1d06d72ec2326449223f228f7d08a1a8",
+    "content/lectures/health-econ/survival/figures/fig-within-1.svg": "62fe1c52db171b87d6a3fd6926efca801e1e6de01b2496beaa9f8d6c0582838c",
+    "content/lectures/health-econ/survival/index.md": "a61ba33bc922fd3574e96d308c63fed794e0b5350d1e122883e87a8d806fe79a",
+    "content/lectures/health-econ/survival/index.qmd": "a909c2d0798c6380bede82eb012ca0b790b26e6477fe61bd60526b316c008fc6",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -60,11 +60,11 @@
 <text x='370.27' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>24</text>
 <text x='404.32' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.09px' lengthAdjust='spacingAndGlyphs'>36</text>
 <text x='232.30' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='115.41px' lengthAdjust='spacingAndGlyphs'>Month (log scale)</text>
-<text transform='translate(16.17,135.29) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='70.33px' lengthAdjust='spacingAndGlyphs'>log(-log S)</text>
-<line x1='153.18' y1='22.31' x2='168.15' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
-<line x1='256.78' y1='22.31' x2='271.76' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<text x='177.00' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.94px' lengthAdjust='spacingAndGlyphs'>programme</text>
-<text x='280.60' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='32.69px' lengthAdjust='spacingAndGlyphs'>usual</text>
+<text transform='translate(16.17,135.29) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='116.03px' lengthAdjust='spacingAndGlyphs'>Total hazard (log)</text>
+<line x1='109.04' y1='22.31' x2='124.02' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='268.18' y1='22.31' x2='283.16' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<text x='132.87' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='126.47px' lengthAdjust='spacingAndGlyphs'>Exercise programme</text>
+<text x='292.00' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='65.42px' lengthAdjust='spacingAndGlyphs'>Usual care</text>
 </g>
 </g>
 </svg>
