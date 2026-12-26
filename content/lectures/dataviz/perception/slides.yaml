@@ -146,11 +146,12 @@ slides:
     steps: true
     body: |
       - Six charts, cluttered, decluttered, or decluttered and **focused**
-      - Focused: the highlighted pattern named **2.5 to 3 times** as often
+      - Focused: the highlighted pattern **recalled more often**
       - Decluttering alone: looked more professional, memory not clearly changed
     notes: |
       Ajani and others 2022. Ten seconds of viewing, then redrawing and writing from
-      memory.
+      memory. In the written answers the odds of naming the highlighted pattern were
+      about 3 times as high as with clutter, and 2.5 times as with decluttering alone.
 
   - layout: content
     heading: And what it did not

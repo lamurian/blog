@@ -18,25 +18,25 @@ The doctor is holding the next figure from the editor's pile. "This one has a
 sentence. It has one question. And I still have to look at it three times before I
 see it."
 
-This is annoying, because it has already passed
-[the slip on the wall](/lectures/dataviz/purpose/). We know the reader, the
-question and the answer. What we have not asked is what the reader's eyes must do to
-get from the picture to that answer.
+This is annoying, because it has passed
+[the slip on the wall](/lectures/dataviz/purpose/): we know the reader, the question
+and the answer. What we have not asked is what the reader's eyes must do to get from
+the picture to that answer.
 
 ## It passes the slip and still fails
 
-The figure is about the kind of chest pain recorded for each patient. We
-read the folder as before, drop the row that appears twice and put the label right.
-If you are new here, the folder holds heart patients examined at the Cleveland
-Clinic in the 1980s.[^1]
+The figure is about the kind of chest pain recorded for each patient. The folder
+holds the records of heart patients examined at the Cleveland Clinic in the
+1980s.[^1] As before, we drop a row that appears twice and put right a label
+that had been [turned around](/lectures/biostatistics/independence/).
 
-The column `cp` holds the kind of chest pain as a code from 0 to 3. We give the codes
-their names and count.
+**Angina** is chest pain that comes from a heart short of blood. The records sort it
+into *typical* angina and *atypical* angina, which is only partly like the typical
+kind. They keep a class for pain that is not angina, and one for patients with no
+chest pain symptoms at all, the *asymptomatic*.
 
-Angina is chest pain that comes from a heart short of blood. The records sort it into
-typical and atypical, keep a class for pain that is not angina, and one for patients
-with no chest pain symptoms at all, the *asymptomatic*. And here is the figure the
-editor got.
+The editor got a **stacked bar** chart: one bar for each group of patients, cut into
+coloured pieces, one for each kind of chest pain.
 
 <figure id="fig-sent">
 <img src="figures/fig-sent-1.svg" alt="Two stacked bars, patients without and with heart disease, under the title: Most patients with heart disease had no symptoms of chest pain. Each bar has four coloured pieces named in a legend. The piece for no symptoms is on top of both bars, small and high up in the first, large and reaching far down in the second." loading="lazy">
@@ -44,8 +44,8 @@ editor got.
 </figure>
 
 Nothing in <a href="#fig-sent" class="quarto-xref">Figure 1</a> is wrong. It answers one question, the title says the answer,
-the labels are words and every patient is counted once. The title is even a surprise,
-which should help. Now try to check it against the picture.
+the labels are words and every patient is counted once. The title is even a
+surprise, which should help. Now try to check it against the picture.
 
 {{% lectures/code %}}
 
@@ -86,46 +86,90 @@ ggplot(heart, aes(group, fill = kind)) +
 
 ## The eyes have errands to run
 
-The title is about patients without symptoms. Which colour is that? You go up to the
-legend and come back. It is the piece on top. In the bar with disease it starts
-somewhere near 34 and ends at 138, so you
-subtract. That is the first look.
+"Most patients with heart disease had no symptoms." The word "most" needs something
+to compare with, so you want two pieces, one from each bar. Then the chase begins.
 
-The word "most" needs something to compare with, so you do the same in the other bar.
-There the piece runs from about 125 to 164. The
-two pieces do not start at the same height, or anywhere near it, so you cannot lay
-one against the other. You subtract again. Second look.
+{{% lectures/walkthrough id="1" %}}
+What does it take to check the title against the picture?
+<!--slot-->
 
-Then you notice that the bars are not equally tall. One stands for
-164 patients and the other for 138, so
-39 and 104 are parts of different wholes. Third look, and
-some arithmetic that nobody at a journal will do for us.
+1.  Find "No symptoms" in the legend, the key that says which colour is which. Go
+    back to the bars: it is the top piece of each.
+
+2.  In the bar with disease the piece starts near 34 and ends
+    at 138. Subtract.
+
+    138 − 34 = 104
+
+3.  Do the same in the bar without disease.
+
+    164 − 125 = 39
+
+4.  The bars are not equally tall, so take each piece as a share of its own bar.
+
+    104 / 138 = 75%
+
+    39 / 164 = 24%
+
+{{% lectures/result %}}
+
+The title is true: 75% of the patients with disease had no
+symptoms, against 24% of those without. Finding that out took a
+trip to the legend, two subtractions and two divisions.
+
+{{% /lectures/result %}}
+{{% lectures/code %}}
+
+``` r
+percent <- 100 * prop.table(counts, margin = 2)
+round(percent)
+```
+
+                      
+                       Without disease With disease
+      No symptoms                   24           75
+      Atypical angina               25            7
+      Non-anginal pain              41           13
+      Typical angina                10            5
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+Steps 2, 3 and 4 are the doctor's three looks. The two pieces start at very different
+heights, so you cannot lay one against the other. And the last step is arithmetic
+that nobody at a journal will do for us.
 
 Some things did come at once: the bar on the right is shorter, there are four
-colours, and one block is large. A review of the research on visual
-communication puts it this way: the visual system takes in overall statistics fast,
-but compares subsets of values slowly.[^2] Our title is a comparison of
-subsets. We asked the reader for the slow thing and hid it behind a legend.
+colours, and one block is large. A review of the research on visual communication
+puts it this way: we take in the overall look of many values fast, but compare one
+group of them with another slowly.[^2] Our title is such a comparison. We
+asked the reader for the slow thing and hid it behind a legend.
 
-How slow is slow? Most models of how we compare allow only a few comparisons at a
-time, and some only one. In one experiment with many small charts of two bars each,
-finding the largest bar was nearly instant, while finding the chart whose two bars
-were in the opposite order was extremely slow.[^3] A reader of <a href="#fig-sent" class="quarto-xref">Figure 1</a> has eight
-coloured pieces and no hint about which two to look at first.
+{{% lectures/deeper %}}
+How slow is slow?
+<!--slot-->
+
+Most models of how we compare allow only a few comparisons at a time, and some only
+one. In one experiment, people looked at many small charts of two bars each. Finding
+the largest bar among them was nearly instant. Finding the chart whose two bars were
+in the opposite order was extremely slow.[^3]
+
+A reader of <a href="#fig-sent" class="quarto-xref">Figure 1</a> has eight coloured pieces and no hint about which two to look at
+first.
+
+{{% /lectures/deeper %}}
 
 ## Some comparisons are better than others
 
-Speed is one problem. The other is that even a comparison made patiently can be made
-badly. In 1984 William Cleveland and Robert McGill proposed that the basic tasks of
-reading a graph can be put in order of accuracy, tested parts of that order, and
-advised drawing with tasks as high in it as possible. Among the charts that they said
-needed radical surgery was the divided bar chart, which is what we sent. Among the
-replacements they offered were dot charts.[^4]
+Even a patient reader can compare badly. Picture two children standing on different
+steps of a staircase. How much taller is one than the other? You have to guess the
+height of the steps and allow for it. Stand them on the same floor and you simply
+see it.
 
-A quarter of a century later Jeffrey Heer and Michael Bostock ran the test again,
-this time with people recruited on the web.[^5] Each person saw two marked values
-in a chart and made a quick judgment: what percentage is the smaller one of the
-larger? Dozens of people judged each chart. The order came out much as before.
+Charts work in much the same way. In 1984 William Cleveland and Robert McGill proposed
+that the basic tasks of reading a graph can be put in order of accuracy.[^4]
+A quarter of a century later Jeffrey Heer and Michael Bostock ran the test again, with
+people recruited on the web, and the order came out much as before.[^5]
 
 <div class="table-scroll">
 
@@ -134,14 +178,35 @@ larger? Dozens of people judged each chart. The order came out much as before.
 | position on a common scale | dots, bars side by side | best |
 | length without a common start | pieces of a stacked bar | clearly worse |
 | angle | slices of a pie | about like length |
-| area | bubbles, treemaps | worst |
+| area | bubbles, boxes within boxes | worst |
 
 </div>
 
-We met the short version of this list, and a pie chart that failed by it, in
+We met a short version of this list in
 [Draw It Honestly](/lectures/artificial-intelligence/visualization/#the-eye-is-better-at-some-things).
-What matters now is that the two pieces our title talks about are of the second
-kind. They have lengths, and no common start.
+Our two pieces are in the second row: they have lengths, and no common floor. The
+order comes from comparing two values, which is what our title does. For other tasks
+it can change.
+
+{{% lectures/deeper %}}
+Where the order comes from, and where it stops
+<!--slot-->
+
+Cleveland and McGill tested parts of their order, and advised drawing with tasks as
+high in it as possible. Among the charts that they said needed radical surgery was the
+divided bar chart, which is what we sent. Among the replacements they offered were dot
+charts.
+
+In Heer and Bostock's test, each person saw two marked values in a chart and made a
+quick judgment: what percentage is the smaller one of the larger? Dozens of people
+judged each chart.
+
+The order rests on that task, the ratio of two values. Steven Franconeri, reviewing
+how viewers read charts, points out that for other tasks, such as judging the average
+or the spread of many values at once, the advantage of position can disappear or even
+reverse, with shades of colour doing better.
+
+{{% /lectures/deeper %}}
 
 ## You can test your own eyes
 
@@ -157,18 +222,12 @@ line. The answers may or may not be alike, so judge each pair by itself.
 
 All three pairs in <a href="#fig-eyes" class="quarto-xref">Figure 2</a> show the same two numbers, 39 and
 68: the patients without disease who had no symptoms, and those who had
-non-anginal pain. The smaller is 57% of the larger, every time.
+pain that is not angina. The smaller is 57% of the larger, every
+time.
 
 How far apart were your three answers? Perhaps not far. One reader and one try prove
-nothing, and the order above comes from many people judging many charts. But notice
-which panel you answered without hesitating.
-
-The order also has limits. It was built on this one task, reading the ratio of two
-values. Steven Franconeri, reviewing how viewers read charts, points out
-that for other tasks, such as judging the average or the spread of many values at
-once, the advantage of position can disappear or even reverse, with shades of colour
-doing better. Our title rests on a comparison of two values, so for us the order
-applies.
+nothing, and the order in the table comes from many people judging many charts. But
+notice which panel you answered without hesitating.
 
 {{% lectures/code %}}
 
@@ -177,13 +236,13 @@ pair <- counts[c("No symptoms", "Non-anginal pain"), 1]
 ratio <- pair[[1]] / pair[[2]]  # smaller over larger
 turn <- seq(0, 2 * pi, length.out = 100)
 circle <- function(x, r, id) data.frame(
-  x = x + r * cos(turn), y = 45 + r * sin(turn), id, panel = "1")
+  x = x + r * cos(turn), y = 45 + r * sin(turn), id, panel = "1. Areas")
 areas <- rbind(circle(26, 23, "large"),
                circle(69, 23 * sqrt(ratio), "small"))
 bars <- data.frame(x = c(22, 54), y = c(46, 6),
-                   size = 68 * c(ratio, 1), panel = "2")
+                   size = 68 * c(ratio, 1), panel = "2. Lengths")
 dots <- data.frame(x = c(28, 62), y = 68 * c(1, ratio),
-                   panel = "3")
+                   panel = "3. Heights")
 ggplot() +
   geom_polygon(aes(x, y, group = id), areas, fill = "grey45") +
   geom_rect(aes(xmin = x, xmax = x + 14,
@@ -191,50 +250,43 @@ ggplot() +
             fill = "grey45") +
   geom_point(aes(x, y), dots, size = 3.5, colour = "black") +
   geom_hline(aes(yintercept = y),
-             data.frame(y = 0, panel = "3")) +
+             data.frame(y = 0, panel = "3. Heights")) +
   facet_wrap(~panel) +
   coord_fixed(xlim = c(0, 95), ylim = c(0, 90)) +
-  theme_void(base_size = 14)
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank(),
+        strip.text = element_text(hjust = 0.5))
 ```
 
 {{% /lectures/code %}}
 
 ## Put the two numbers on one floor
 
-Now we can repair the figure, and the order of work follows from what went wrong. The
-two numbers of the sentence should be positions on one scale, and they should be
-parts of comparable wholes. So we turn counts into percentages of each group.
-
-The answer is already in the first row: 75% of the patients
-with disease had no symptoms, against 24% of those without.
-Instead of stacking the pieces, we stand them side by side.
+Now the repair. The two numbers of the sentence should be positions on one scale, and
+shares of their own group, as in step 4, so that unequal groups no longer matter.
+This time the figure does the arithmetic. And instead of stacking the pieces, we
+stand them side by side.
 
 <figure id="fig-baseline">
 <img src="figures/fig-baseline-1.svg" alt="Four pairs of bars side by side, one pair for each kind of chest pain, with a legend for the two groups. In the pair for no symptoms the bar with disease reaches about 75 percent and the bar without about 24. In the other three pairs the bar without disease is the taller." loading="lazy">
 <figcaption>Figure 3: Kind of chest pain as a share of each group. 164 patients without and 138 with heart disease.</figcaption>
 </figure>
 
-<a href="#fig-baseline" class="quarto-xref">Figure 3</a> is a large step. The two bars for no symptoms stand next to each other
-on the same floor, and one is about three times the other. You see it without
-subtracting anything.
+<a href="#fig-baseline" class="quarto-xref">Figure 3</a> is a large step. The two bars for no symptoms stand next to each other,
+and one is about three times the other. You see it without subtracting anything.
+
+{{% lectures/takeaway %}}
+
+Put the two numbers that your sentence compares on the same floor.
+
+{{% /lectures/takeaway %}}
 
 You still have to work a little. The legend is up there and the bars are down here.
 The four kinds come in the order of their codes, which means something to the file
 and nothing to you.
 
 {{% lectures/code %}}
-
-``` r
-percent <- 100 * prop.table(counts, margin = 2)
-round(percent)
-```
-
-                      
-                       Without disease With disease
-      No symptoms                   24           75
-      Atypical angina               25            7
-      Non-anginal pain              41           13
-      Typical angina                10            5
 
 ``` r
 rows <- as.data.frame(percent, responseName = "percent")
@@ -258,11 +310,11 @@ Three changes, none of which touches a number.
 among the patients with disease. The order now says something by itself.
 
 **Keep together what belongs together.** Each kind of pain gets one row, with one dot
-for each group. The two dots are near each other, and a line connects them. Common
+for each group, and a line connects the two dots. This is a **dot chart**. Common
 advice for guiding a reader's comparisons is exactly this: place the values close,
 connect them, or give them a common colour. The advice rests on how vision groups
-things. The same review notes that almost no work has tested this
-advice on real charts, so take it as sensible rather than proven.
+things. Steven Franconeri, reviewing this research, notes that almost no work has
+tested it on real charts, so take it as sensible rather than proven.
 
 **Write the names on the data.** A legend makes the reader carry a colour across the
 page and back. A name beside the dot removes the journey.
@@ -274,8 +326,8 @@ page and back. A name beside the dot removes the journey.
 
 The shapes in <a href="#fig-rows" class="quarto-xref">Figure 4</a> differ as well as the colours, so the two groups stay apart
 on a black and white printer. The top row is the longest, and in the other three
-the two groups change places. That is the overall pattern, the fast thing, and it now agrees
-with what we want to say.
+the two groups change places. That is the overall pattern, which the eye takes in
+fast, and it now agrees with what we want to say.
 
 {{% lectures/code %}}
 
@@ -300,8 +352,8 @@ ggplot(rows, aes(percent, kind)) +
 
 ## Clear away, then point
 
-What is left that serves nobody? The gridlines and the axis are there to let the
-reader estimate values. If we write the values beside the dots, they can go. Do not
+The faint gridlines and the axis are there to let the reader estimate values. If we
+write the values beside the dots, they can go. Do not
 drop gridlines and leave nothing in their place: in another of Heer and Bostock's
 experiments, people compared values more accurately with gridlines than
 without.
@@ -315,16 +367,36 @@ counts. The other rows turn pale, and stay. Last, the title says the whole sente
 </figure>
 
 Hold <a href="#fig-focus" class="quarto-xref">Figure 5</a> beside <a href="#fig-sent" class="quarto-xref">Figure 1</a>. The same 302 patients, the same two
-columns. The reader needed the legend, two subtractions and a correction for unequal
-bars. Now the reader needs to look.
+facts about each. The reader needed the legend, two subtractions and a correction for
+unequal bars. Now the reader needs to look.
 
-Removing clutter and adding focus have been tested together.[^6] Six charts were
-each drawn three ways: cluttered, decluttered, and decluttered with one highlighted
-pattern and a sentence about it. Students and community members at one university saw
-six charts, one of each, for ten seconds apiece. After each they redrew it from memory
-and wrote down what it showed. With the focused version they named the highlighted pattern about two and a
-half to three times as often as with the others. Decluttering alone did not clearly
-change what they remembered. It did make the charts look more professional to them.
+Highlighting is choosing for the reader. That is why the other three rows are pale and
+not gone. A reader who doubts our story can check what we passed over, and will find
+three kinds of pain that were all more common *without* disease.
+
+Has this clearing and pointing been tested? In one experiment 24 young people saw charts for ten seconds
+each, then redrew them from memory and wrote down what they showed. A chart with one
+highlighted pattern and a sentence about it made them recall that pattern more often
+than a cluttered or a merely tidied chart did.[^6] It is a small study of memory,
+not of how fast a chart is understood, and some readers found the highlighted charts
+pushy.
+
+{{% lectures/deeper %}}
+What the experiment on clutter and focus showed, and did not
+<!--slot-->
+
+Six charts were each drawn three ways: cluttered, **decluttered** (tidied, with
+needless lines and colours removed), and decluttered with one highlighted pattern and
+a sentence about it. Students and community members at one university saw all six
+charts, two in each of the three versions.
+
+In what they wrote down afterwards, the odds of naming the highlighted pattern were
+about three times as high after the focused version as after the cluttered one, and
+two and a half times as high as after the decluttered one. Odds are the chance that
+something happens divided by the chance that it does not, so this does not mean three
+times as many people. The redrawn charts pointed the same way. Decluttering alone did
+not clearly change what they remembered. It did make the charts look more professional
+to them.
 
 Read that with care. There were 24 people, all young. The study measured what they
 remembered, not how fast or how well they understood a chart in front of them, and
@@ -333,11 +405,7 @@ sentence, so we cannot tell which of the two did the work. And some readers foun
 focused charts pushy, as if they had an agenda. One author writes books that give
 this very advice, and for that reason stayed out of the analysis of the data.
 
-They had a point. Highlighting is choosing for the reader. That is why the other
-three rows are pale and not gone. A reader who doubts our story can check what we
-passed over, and will find three kinds of pain that were all more common *without*
-disease.
-
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -376,13 +444,13 @@ You take the new figure to the nurse at the front desk, for ten seconds. "Most o
 the sick ones had no symptoms. Most of the others had some." That is the sentence, from
 somebody who was not told it.
 
-It is a sentence about these patients. "No symptoms" describes what they reported as
-chest pain, not what happened on the treadmill: of the
+It is a sentence about these patients. "No symptoms" describes what was recorded about
+their chest pain, not what happened on the treadmill: of the
 143 patients in that class,
 80 had chest pain in the exercise
-test. They had also been sent for a heart examination. The folder does not say why
-somebody without chest pain was sent, and the figure is no reason to tell a person in
-the street that feeling nothing is a bad sign.
+test. All of these patients had also been sent for a heart examination. The folder does
+not say why somebody without chest pain was sent, and the figure is no reason to tell a
+person in the street that feeling nothing is a bad sign.
 
 The repair, for the slip on the wall:
 
@@ -395,13 +463,13 @@ The repair, for the slip on the wall:
 ## The doctor asks where the patients are
 
 The doctor looks at the figure once, nods, and takes the next one from the pile. It is
-about `oldpeak`, how far a stretch of the ECG trace sags during exercise, in
-millimetres. Two bars show its mean: one reaches
-0.59 for the patients without disease, the
-other 1.59 for those with it.
+about the heart tracing, or ECG: how far one stretch of it sags during exercise, in
+millimetres. Two bars show the average. One reaches
+0.59 mm for the patients without disease,
+the other 1.59 mm for those with it.
 
-By everything in this chapter it is a fine figure. Two bars on a common floor, clearly
-named, one plainly taller. You read it in one look, and so does the doctor.
+By everything in this chapter it is a fine figure: two bars on a common floor, clearly
+named, one plainly taller. You read it in one look.
 
 "Very clear," says the doctor. "Where are the patients?"
 
