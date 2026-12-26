@@ -1,0 +1,31 @@
+patient,rater1,rater2,rater3,rater4,rater5,rater6
+1,Neurosis,Neurosis,Neurosis,Neurosis,Neurosis,Neurosis
+2,Personality Disorder,Personality Disorder,Personality Disorder,Other,Other,Other
+3,Personality Disorder,Schizophrenia,Schizophrenia,Schizophrenia,Schizophrenia,Other
+4,Other,Other,Other,Other,Other,Other
+5,Personality Disorder,Personality Disorder,Personality Disorder,Neurosis,Neurosis,Neurosis
+6,Depression,Depression,Schizophrenia,Schizophrenia,Schizophrenia,Schizophrenia
+7,Schizophrenia,Schizophrenia,Schizophrenia,Schizophrenia,Other,Other
+8,Depression,Depression,Schizophrenia,Schizophrenia,Schizophrenia,Neurosis
+9,Depression,Depression,Neurosis,Neurosis,Neurosis,Neurosis
+10,Other,Other,Other,Other,Other,Other
+11,Depression,Neurosis,Neurosis,Neurosis,Neurosis,Neurosis
+12,Depression,Personality Disorder,Neurosis,Neurosis,Neurosis,Neurosis
+13,Personality Disorder,Personality Disorder,Personality Disorder,Schizophrenia,Schizophrenia,Schizophrenia
+14,Depression,Neurosis,Neurosis,Neurosis,Neurosis,Neurosis
+15,Personality Disorder,Personality Disorder,Neurosis,Neurosis,Neurosis,Other
+16,Schizophrenia,Schizophrenia,Schizophrenia,Schizophrenia,Schizophrenia,Other
+17,Depression,Depression,Depression,Neurosis,Other,Other
+18,Depression,Depression,Depression,Depression,Depression,Personality Disorder
+19,Personality Disorder,Personality Disorder,Neurosis,Neurosis,Neurosis,Neurosis
+20,Depression,Schizophrenia,Schizophrenia,Other,Other,Other
+21,Other,Other,Other,Other,Other,Other
+22,Personality Disorder,Neurosis,Neurosis,Neurosis,Neurosis,Neurosis
+23,Personality Disorder,Personality Disorder,Neurosis,Other,Other,Other
+24,Depression,Depression,Neurosis,Neurosis,Neurosis,Neurosis
+25,Depression,Neurosis,Neurosis,Neurosis,Neurosis,Other
+26,Personality Disorder,Personality Disorder,Personality Disorder,Personality Disorder,Personality Disorder,Neurosis
+27,Depression,Depression,Depression,Depression,Other,Other
+28,Personality Disorder,Personality Disorder,Neurosis,Neurosis,Neurosis,Neurosis
+29,Depression,Schizophrenia,Schizophrenia,Schizophrenia,Schizophrenia,Schizophrenia
+30,Other,Other,Other,Other,Other,Other

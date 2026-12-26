@@ -1,0 +1,119 @@
+{
+  "chunks": {
+    "benchmarks": {
+      "code": "g <- function(x, y) {\n  J <- 1 - 3 / (4 * (length(x) + length(y)) - 9)\n  J * (mean(x) - mean(y)) / pooled_sd(x, y)\n}\nfemale <- nhanes$phq[nhanes$sex == \"female\"]\nmale <- nhanes$phq[nhanes$sex == \"male\"]\ndata.frame(\n  comparison = c(\"heart condition or not\", \"women or men\",\n                 \"calls or counselling (trial)\"),\n  points = round(c(mean(ill) - mean(well),\n                   mean(female) - mean(male), gap), 1),\n  g = round(c(g(ill, well), g(female, male),\n              g(calls, talk)), 2))",
+      "output": "                    comparison points    g\n1       heart condition or not    1.7 0.36\n2                 women or men    1.5 0.33\n3 calls or counselling (trial)    2.5 0.58"
+    },
+    "correlation": {
+      "code": "r <- cor(done$phq_12, done$arm == \"calls\")\nd <- gap / end_sd\nc(r = r, from_d = d / sqrt(d^2 + 4), r_squared = r^2)",
+      "output": "         r     from_d  r_squared \n0.28163355 0.28085926 0.07931746 "
+    },
+    "fig-overlap": {
+      "alt": "Two histograms, one above the other, of depression scores from 0 to 21. The counselling arm sits further left, with its average near 7, and the calls arm has its average near 9.5. The two histograms cover mostly the same scores.",
+      "caption": "PHQ-9 at week 12 in the two arms of the SIMULATED trial. Each vertical line is the average of its arm.",
+      "code": "library(ggplot2)\nmeans <- aggregate(phq_12 ~ arm, data = done, FUN = mean)\nggplot(done, aes(phq_12, fill = arm)) +\n  geom_histogram(binwidth = 1) +\n  geom_vline(data = means, aes(xintercept = phq_12),\n             linewidth = 0.8) +\n  facet_wrap(~arm, ncol = 1) +\n  scale_fill_manual(values = c(calls = \"#8a4b00\",\n                               counselling = \"#0f7981\")) +\n  labs(x = \"PHQ-9 at week 12\", y = \"Patients\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-overlap-1.svg",
+      "output": ""
+    },
+    "fig-share": {
+      "alt": "Two falling step lines. From 0 to 12 points of improvement, the line of the counselling arm, solid, stays above the line of the calls arm, dashed. At 5 points they stand near 52% and 30%.",
+      "caption": "Share of patients in the SIMULATED trial who improved by at least a given number of PHQ-9 points from week 0 to week 12. The dotted line marks 5 points.",
+      "code": "share <- do.call(rbind, lapply(0:12, function(k) {\n  p <- tapply(done$better >= k, done$arm, mean)\n  data.frame(points = k, arm = names(p), share = as.numeric(p))\n}))\nggplot(share, aes(points, share, colour = arm, linetype = arm)) +\n  geom_vline(xintercept = 5, linetype = \"dotted\") +\n  geom_step(linewidth = 1) +\n  scale_colour_manual(values = c(calls = \"#8a4b00\",\n                                 counselling = \"#0f7981\")) +\n  scale_linetype_manual(values = c(calls = \"dashed\",\n                                   counselling = \"solid\")) +\n  scale_x_continuous(breaks = seq(0, 12, 2)) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\")) +\n  labs(x = \"Improved by at least (points)\",\n       y = \"Share of patients\", colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-share-1.svg",
+      "output": ""
+    },
+    "fig-verdicts": {
+      "alt": "Four horizontal intervals. The trial gap at week 12 lies right of zero and crosses the upper bound: different. The change in heart patients between survey rounds covers zero and lies inside the bounds: equivalent. The gap between adults with and without a heart condition lies inside the bounds but right of zero: both. A wide interval for 12 patients per arm covers zero and both bounds: undecided.",
+      "caption": "Differences in PHQ-9 points against bounds of 2 points (dashed). Thick bar: 90% interval, for equivalence. Thin bar: 95% interval, for a difference from zero (solid line). The trial is SIMULATED; the survey rows are US adults; the last row is a thought experiment.",
+      "code": "at_start <- split(trial$phq_0, trial$arm)\nfew_gap <- mean(at_start$counselling) - mean(at_start$calls)\nfew_se <- sqrt((var(at_start$calls) +\n                var(at_start$counselling)) / 12)\ntwo <- function(x, y, label) {\n  narrow <- t.test(x, y, conf.level = 0.90)$conf.int\n  wide <- t.test(x, y)$conf.int\n  data.frame(label, gap = mean(x) - mean(y), low90 = narrow[1],\n             high90 = narrow[2], low95 = wide[1],\n             high95 = wide[2])\n}\nfew <- data.frame(label = \"Trial at start, 12 an arm (what if)\",\n  gap = few_gap,\n  low90 = few_gap - qt(0.95, 22) * few_se,\n  high90 = few_gap + qt(0.95, 22) * few_se,\n  low95 = few_gap - qt(0.975, 22) * few_se,\n  high95 = few_gap + qt(0.975, 22) * few_se)\nfour <- rbind(\n  two(calls, talk, \"Trial, week 12: calls minus counselling\"),\n  two(after, before, \"Heart patients: later minus earlier\"),\n  two(ill, well, \"Survey: heart condition minus none\"),\n  few)\ndiffers <- four$low95 > 0 | four$high95 < 0\nalike <- four$low90 > -bound & four$high90 < bound\nfour$verdict <- ifelse(differs & alike, \"both\",\n  ifelse(differs, \"different\",\n         ifelse(alike, \"equivalent\", \"undecided\")))\nfour$row <- factor(paste0(four$label, \"\\n\", four$verdict),\n  levels = rev(paste0(four$label, \"\\n\", four$verdict)))\nggplot(four, aes(gap, row)) +\n  geom_vline(xintercept = 0) +\n  geom_vline(xintercept = c(-bound, bound),\n             linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low95, xmax = high95)) +\n  geom_linerange(aes(xmin = low90, xmax = high90),\n                 linewidth = 2.5, colour = \"#0f7981\") +\n  geom_point(size = 3, colour = \"black\") +\n  labs(x = \"Difference in PHQ-9 points\", y = NULL)",
+      "figure": "figures/fig-verdicts-1.svg",
+      "output": ""
+    },
+    "hedges": {
+      "code": "pooled_sd <- function(x, y) {\n  sqrt(((length(x) - 1) * var(x) + (length(y) - 1) * var(y)) /\n         (length(x) + length(y) - 2))\n}\ncalls <- done$phq_12[done$arm == \"calls\"]\ntalk <- done$phq_12[done$arm == \"counselling\"]\nstart_sd <- pooled_sd(trial$phq_0[trial$arm == \"calls\"],\n                      trial$phq_0[trial$arm == \"counselling\"])\nend_sd <- pooled_sd(calls, talk)\nJ <- 1 - 3 / (4 * nrow(done) - 9) # Hedges' correction\nc(start_sd = start_sd, end_sd = end_sd, J = J)\nc(g_start = J * gap / start_sd, g_end = J * gap / end_sd)",
+      "output": " start_sd    end_sd         J \n3.8951155 4.1938219 0.9967356 \n  g_start     g_end \n0.6281028 0.5833659 "
+    },
+    "improved": {
+      "code": "trial$better <- trial$phq_0 - trial$phq_12 # positive is good\ndone <- subset(trial, !is.na(better))\nthresholds <- setNames(3:6, paste0(3:6, \"+ points\"))\nround(sapply(thresholds, function(k) {\n  tapply(done$better >= k, done$arm, mean)\n}), 2)\nhits <- tapply(done$better >= 5, done$arm, sum)\nprop.test(rev(hits), rev(table(done$arm)))$conf.int",
+      "output": "            3+ points 4+ points 5+ points 6+ points\ncalls            0.42      0.35      0.30      0.22\ncounselling      0.77      0.65      0.52      0.44\n[1] 0.09271285 0.35646748\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "interval": {
+      "code": "set.seed(2026)\nboot <- replicate(4000, {\n  x <- sample(calls, replace = TRUE)\n  y <- sample(talk, replace = TRUE)\n  J * (mean(x) - mean(y)) / pooled_sd(x, y)\n})\nquantile(boot, c(0.025, 0.975))",
+      "output": "     2.5%     97.5% \n0.3248467 0.8706632 "
+    },
+    "leavers": {
+      "code": "tapply(trial$phq_0, is.na(trial$phq_12), mean) # TRUE: left\nyes <- !is.na(trial$better) & trial$better >= 5\nround(tapply(yes, trial$arm, mean), 2)",
+      "output": "   FALSE     TRUE \n11.76724 12.85714 \n      calls counselling \n       0.23        0.41 "
+    },
+    "nhanes": {
+      "code": "nhanes <- read.csv(\"../../data/nhanes.csv\")\nnhanes$phq <- rowSums(nhanes[paste0(\"phq\", 1:9)])\nill <- nhanes$phq[nhanes$heart == 1]\nwell <- nhanes$phq[nhanes$heart == 0]\nbig <- t.test(ill, well)\nc(gap = mean(ill) - mean(well), p = big$p.value,\n  people = nrow(nhanes))",
+      "output": "         gap            p       people \n1.666799e+00 2.103409e-36 5.054000e+03 "
+    },
+    "open": {
+      "code": "th <- read.csv(\"../../data/therapy.csv\") # SIMULATED\nstart <- th[th$week == 0, c(\"patient\", \"arm\", \"phq\")]\nend <- th[th$week == 12, c(\"patient\", \"phq\")]\ntrial <- merge(start, end, by = \"patient\",\n               suffixes = c(\"_0\", \"_12\"))\ntable(trial$arm, missing_12 = is.na(trial$phq_12))\ndone <- subset(trial, !is.na(phq_12))\naggregate(cbind(phq_0, phq_12) ~ arm, data = done, FUN = mean)",
+      "output": "             missing_12\n              FALSE TRUE\n  calls         110   34\n  counselling   122   36\n          arm    phq_0   phq_12\n1       calls 11.51818 9.454545\n2 counselling 11.99180 7.000000"
+    },
+    "raw": {
+      "code": "gap <- -diff(t12$estimate)[[1]] # calls minus counselling\nround(c(gap = gap, low = t12$conf.int[1],\n        high = t12$conf.int[2]), 2)",
+      "output": " gap  low high \n2.45 1.37 3.54 "
+    },
+    "rounds": {
+      "code": "sick <- subset(nhanes, heart == 1)\nbefore <- sick$phq[sick$cycle == 2017] # 2017 to 2018\nafter <- sick$phq[sick$cycle == 2021]  # 2021 to 2023\nt.test(after, before)",
+      "output": "\n    Welch Two Sample t-test\n\ndata:  after and before\nt = 0.11609, df = 688.72, p-value = 0.9076\nalternative hypothesis: true difference in means is not equal to 0\n95 percent confidence interval:\n -0.7228452  0.8136941\nsample estimates:\nmean of x mean of y \n 4.527132  4.481707 "
+    },
+    "same-gap": {
+      "code": "p_same_gap <- function(n) {\n  m <- tapply(done$phq_12, done$arm, mean)\n  s <- tapply(done$phq_12, done$arm, sd)\n  t <- (m[[1]] - m[[2]]) / sqrt(sum(s^2) / n)\n  2 * pt(-abs(t), df = 2 * n - 2)\n}\n# the same gap with 12, 120 or 1,200 patients in each arm\nsignif(sapply(c(12, 120, 1200), p_same_gap), 2)",
+      "output": "[1] 1.7e-01 9.0e-06 7.2e-45"
+    },
+    "superior": {
+      "code": "lower <- mean(outer(talk, calls, \"<\"))\ntied <- mean(outer(talk, calls, \"==\"))\nlower + tied / 2\n# shared area of two bell curves this far apart\n2 * pnorm(-(gap / end_sd) / 2)",
+      "output": "[1] 0.66807\n[1] 0.7697987"
+    },
+    "test": {
+      "code": "t12 <- t.test(phq_12 ~ arm, data = done)\nt12",
+      "output": "\n    Welch Two Sample t-test\n\ndata:  phq_12 by arm\nt = 4.4603, df = 229.02, p-value = 1.283e-05\nalternative hypothesis: true difference in means between group calls and group counselling is not equal to 0\n95 percent confidence interval:\n 1.370233 3.538858\nsample estimates:\n      mean in group calls mean in group counselling \n                 9.454545                  7.000000 "
+    },
+    "tost": {
+      "code": "bound <- 2\nlow <- t.test(after, before, mu = -bound,\n              alternative = \"greater\")\nhigh <- t.test(after, before, mu = bound, alternative = \"less\")\nsignif(c(above_minus_2 = low$p.value,\n         below_plus_2 = high$p.value), 2)\nround(t.test(after, before, conf.level = 0.90)$conf.int, 2)",
+      "output": "above_minus_2  below_plus_2 \n      1.1e-07       3.7e-07 \n[1] -0.60  0.69\nattr(,\"conf.level\")\n[1] 0.9"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/stats-in-psych/effect/figures/fig-overlap-1.svg": "4707b1d088e194b2483c6fc210e1bef0ae4a024d37c7e3fdec72fd16d5e572d1",
+    "content/lectures/stats-in-psych/effect/figures/fig-share-1.svg": "71b800ee83aa255e693eef93eb436fd21af57b1942fbeb9c3146ed499afb00a1",
+    "content/lectures/stats-in-psych/effect/figures/fig-verdicts-1.svg": "cc9de0ebeed84191b49b1dd33bd1d62e2ba108d11a7146927fe46400a43dd5a4",
+    "content/lectures/stats-in-psych/effect/index.md": "e8c1f04e078ff13c8e35328ab77d27fc9b18f7eb9559f0e396a81c8bf1dde68b",
+    "content/lectures/stats-in-psych/effect/index.qmd": "b27f32d194d345ccd53caadc2b3e556d277c37aa4f7699f53391037586563467",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

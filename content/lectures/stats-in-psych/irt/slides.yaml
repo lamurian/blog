@@ -1,0 +1,237 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Tiredness, low mood and the heart, in US adults
+
+slides:
+  - layout: statement
+    body: |
+      "Of course they are tired. Their heart is weak."
+
+      **Is a tired heart a sad heart?**
+    notes: |
+      The doctor says tiredness in a heart patient cannot count as low mood. The
+      psychologist says some of it may, and some may not. The form has one box
+      for both.
+
+  - layout: content
+    heading: Count who says yes
+    chunk: open
+    show: [output]
+    body: |
+      US adults, matched on sex and age. Yes: above "not at all". `phq4`: tired.
+    notes: |
+      NHANES, 2005 to 2018 and 2021 to 2023, asked by an interviewer. Not our
+      patients. Heart condition: told of coronary heart disease or a heart
+      attack. phq4 is tiredness. Question 9 asks about thoughts of being better
+      off dead or of self-harm; in a clinic, a person follows up any answer
+      above "not at all" the same day.
+
+  - layout: statement
+    heading: The question to ask
+    body: |
+      Among people with the **same level** of depression, do heart patients say
+      "tired" more often?
+    notes: |
+      Heart patients say yes more often to all nine. So the share of tired people
+      alone says little. We need a level that is more than a count of boxes.
+
+  - layout: content
+    heading: A jumper and a bar
+    steps: true
+    body: |
+      - A person and a question stand on **one line**
+      - **Difficulty** \(b\): where the chance of yes is one half
+      - **Discrimination** \(a\): how sharply the question separates
+
+      $$\text{log-odds of yes} = a\,(\theta - b)$$
+    notes: |
+      Item response theory. Theta is the person's level. It is logistic
+      regression with a predictor that nobody has seen. A difficult question is
+      not one in hard words, it is a high bar.
+
+  - layout: content
+    heading: Yes or no first
+    chunk: binary
+    show: [code]
+    body: |
+      **Rasch**: all equally sharp. **2PL**: each its own.
+    notes: |
+      We throw something away: of those with any tiredness, 25% said nearly
+      every day, and now they count the same as several days. US adults.
+
+  - layout: figure
+    heading: Nine curves
+    chunk: fig-curves
+    body: |
+      2PL model, US adults.
+    notes: |
+      The dotted line is the difficulty. Tired rises first, thoughts of death or
+      self-harm last. Feeling down is steep, sleep is flat.
+
+  - layout: content
+    heading: Read two numbers
+    body: |
+      | Question | \(a\) | \(b\) |
+      |:--|--:|--:|
+      | feeling down | 3.2 | 0.77 |
+      | sleep | 1.6 | 0.42 |
+      | tired | 2.2 | 0.04 |
+      | death or self-harm | 2.3 | 2.07 |
+    notes: |
+      US adults, 2PL. Zero on the line is the average person of these data.
+      Tired is the lowest bar. Poor sleep has many causes, so it separates less.
+      The 2PL fits clearly better than Rasch: likelihood ratio test on 8 df, p
+      below 0.001, and a lower AIC.
+
+  - layout: content
+    heading: All four answers
+    chunk: graded
+    show: [output]
+    body: |
+      **Graded response model**: three fences for each question. US adults.
+    notes: |
+      The fences of the proportional odds model, with the unseen level as the
+      predictor. A person at b1 has an even chance of answering above not at
+      all.
+
+  - layout: figure
+    heading: Four answers, one question
+    chunk: fig-answers
+    body: |
+      "Tired or little energy", US adults.
+    notes: |
+      Each curve is the chance of one answer. Dotted lines are the fences at
+      0.04, 1.08 and 1.53. The gaps are unequal.
+
+  - layout: figure
+    heading: Where it sees well
+    chunk: fig-info
+    body: |
+      US adults. Little is seen below average.
+    notes: |
+      Standard error 0.29 one standard deviation above average, 0.48 at average,
+      1.1 one below. 1,678 of 5,054 answered not at all to everything. One
+      standard error for everybody hides this.
+
+  - layout: content
+    heading: Same sum, another place
+    chunk: sums
+    show: [output]
+    body: |
+      US adults, and two invented patients with a sum of 10.
+    notes: |
+      Rank correlation with the sum is 0.98. People with a sum of 10 lie between
+      0.77 and 1.37. The invented patient with mood answers is placed higher
+      than the one with sleep, tiredness and appetite, but within the error.
+
+  - layout: content
+    heading: Does the model fit?
+    body: |
+      - RMSEA **0.050**, CFI **0.988**, SRMSR **0.040**
+      - Largest Q3 between two questions: **0.08**
+      - Assumed: one dimension, a normal spread of levels
+    notes: |
+      The exact M2 test rejects, as is usual with thousands of people. The misfit
+      is small. US adults.
+
+  - layout: content
+    heading: The same question for both?
+    steps: true
+    body: |
+      - **DIF**: same level, other group, other chances of the answers
+      - **Anchors**: questions taken to work alike, they tie the two rulers
+      - Free one question at a time; the other eight are anchors
+    notes: |
+      Differential item functioning. The mean and spread of the heart group may
+      differ, that is not DIF.
+
+  - layout: content
+    heading: Nine tests
+    chunk: dif
+    show: [output]
+    body: |
+      US adults. Only **tired** stands out.
+    notes: |
+      Likelihood ratio tests on 4 df, Holm correction for nine tests. The others
+      have uncorrected p-values of 0.06 or more, which does not prove them alike.
+      With tired freed for good, nothing new turns up.
+
+  - layout: figure
+    heading: But how large?
+    chunk: fig-dif
+    body: |
+      Expected answer, 0 to 3, US adults.
+    notes: |
+      At the same level, the heart group leans a little more towards tired, at
+      most 0.16 points, around the average. In heart patients the question is
+      also a little blunter, a 1.8 against 2.2.
+
+  - layout: content
+    heading: What it does to the total
+    chunk: points
+    show: [output]
+    body: |
+      US adults. The odd item adds **0.11** of the gap of 1.67 points (95%
+      interval 0.06 to 0.16). Last line: tired alone.
+    notes: |
+      Averaged over the levels of the heart group. About 7% of the gap in the
+      totals. The last number is the gap on the tired question alone, 0.37.
+
+  - layout: content
+    heading: The answer to the title
+    steps: true
+    body: |
+      - Tired question: gap 0.37, of which about **0.11** is not explained
+      - Total: 0.11 of 1.67 points
+      - The size depends on the **model**
+      - The data do not say **why**
+    notes: |
+      About 30% of the extra tiredness is left over at the same level, the rest
+      goes with the level that the other symptoms show. The linear factor model
+      of the last chapter gave 0.15 points; with two factors the sign of trouble
+      was much weaker; we assume one dimension. Beta blockers, sleep,
+      other illness or age could be behind it. A shift in all nine answers
+      would not show as DIF.
+
+  - layout: content
+    heading: In the clinic
+    steps: true
+    body: |
+      - **Keep** the question: 45% of the information one SD below average
+      - A total is **not mood alone**: ask about body and mood
+      - Ask about interest, mood and guilt
+    notes: |
+      Hoen and others (2010): in stable coronary disease, symptoms such as fatigue
+      predicted later events somewhat more strongly than mood and thinking
+      symptoms, with overlapping intervals. McGuire and others (2014): in
+      hospital, the cluster of mood and thinking symptoms went with clinical
+      depression.
+
+  - layout: content
+    heading: The sentence for a paper
+    body: |
+      > In 5,054 US adults matched on sex and age, only the tiredness item showed
+      > DIF by heart condition (\(\chi^2\)(4) = 31.1, \(p\) < 0.001, Holm). It
+      > added 0.11 points (95% interval 0.06 to 0.16) to the total at equal
+      > levels, of an observed difference of 1.67.
+    notes: |
+      Graded response model, one dimension, the other eight items as anchors.
+      Survey weights and clusters are ignored.
+
+  - layout: statement
+    heading: The common misreading
+    body: |
+      "It shows DIF, so the question is bad."
+
+      And \(\theta\) is an estimate with an error bar, not the truth.
+    notes: |
+      DIF says that a question behaves differently at the same level, not why, or
+      that it matters. A score is no diagnosis.
+
+  - layout: statement
+    heading: We trust the ruler now
+    body: |
+      Back to our **simulated** trial. Each patient saw one of 16 therapists.
+
+      Was it the therapy, or the therapist?
+    notes: |
+      The next chapter: Patients Belong to Therapists.
