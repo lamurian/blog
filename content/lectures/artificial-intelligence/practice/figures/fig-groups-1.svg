@@ -28,36 +28,39 @@
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA=)'>
 </g>
 <defs>
-  <clipPath id='cpNzcuNzd8NDIxLjI3fDUuOTh8MTQ1Ljk4'>
-    <rect x='77.77' y='5.98' width='343.50' height='140.00' />
+  <clipPath id='cpNzguMjV8NDIxLjI3fDUuOTh8MTQ1Ljk4'>
+    <rect x='78.25' y='5.98' width='343.01' height='140.00' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNzcuNzd8NDIxLjI3fDUuOTh8MTQ1Ljk4)'>
-<polyline points='77.77,119.73 421.27,119.73 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='77.77,75.98 421.27,75.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='77.77,32.23 421.27,32.23 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='93.38,145.98 93.38,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='171.45,145.98 171.45,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='249.52,145.98 249.52,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='327.59,145.98 327.59,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='405.65,145.98 405.65,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<line x1='284.38' y1='32.23' x2='334.16' y2='32.23' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
-<line x1='184.33' y1='75.98' x2='314.71' y2='75.98' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
-<line x1='295.14' y1='119.73' x2='347.85' y2='119.73' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
-<circle cx='310.61' cy='32.23' r='3.62' style='stroke-width: 1.80; stroke: #0F7981; fill: #0F7981;' />
-<circle cx='249.52' cy='75.98' r='3.62' style='stroke-width: 1.80; stroke: #0F7981; fill: #0F7981;' />
-<circle cx='323.48' cy='119.73' r='3.62' style='stroke-width: 1.80; stroke: #0F7981; fill: #0F7981;' />
+<g clip-path='url(#cpNzguMjV8NDIxLjI3fDUuOTh8MTQ1Ljk4)'>
+<polyline points='78.25,119.73 421.27,119.73 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='78.25,75.98 421.27,75.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='78.25,32.23 421.27,32.23 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='93.85,145.98 93.85,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='171.80,145.98 171.80,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='249.76,145.98 249.76,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='327.72,145.98 327.72,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='405.68,145.98 405.68,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='284.57' y1='32.23' x2='334.28' y2='32.23' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='184.66' y1='75.98' x2='314.86' y2='75.98' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='295.32' y1='119.73' x2='347.95' y2='119.73' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<circle cx='310.77' cy='32.23' r='3.62' style='stroke-width: 1.80; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='249.76' cy='75.98' r='3.62' style='stroke-width: 1.80; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='323.62' cy='119.73' r='3.62' style='stroke-width: 1.80; stroke: #0F7981; fill: #0F7981;' />
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA=)'>
-<text x='71.49' y='124.46' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.66px' lengthAdjust='spacingAndGlyphs'>men</text>
-<text x='71.49' y='80.71' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='44.86px' lengthAdjust='spacingAndGlyphs'>women</text>
-<text x='71.49' y='36.96' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='65.52px' lengthAdjust='spacingAndGlyphs'>everybody</text>
-<text x='93.38' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='27.70px' lengthAdjust='spacingAndGlyphs'>0.00</text>
-<text x='171.45' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='27.45px' lengthAdjust='spacingAndGlyphs'>0.25</text>
-<text x='249.52' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='27.55px' lengthAdjust='spacingAndGlyphs'>0.50</text>
-<text x='327.59' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.58px' lengthAdjust='spacingAndGlyphs'>0.75</text>
-<text x='405.65' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='25.11px' lengthAdjust='spacingAndGlyphs'>1.00</text>
-<text x='249.52' y='178.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='274.89px' lengthAdjust='spacingAndGlyphs'>Share of the ill who are found (sensitivity)</text>
+<text x='71.98' y='117.44' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='27.02px' lengthAdjust='spacingAndGlyphs'>Men</text>
+<text x='71.98' y='131.48' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='55.31px' lengthAdjust='spacingAndGlyphs'>84 of 114</text>
+<text x='71.98' y='73.69' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='46.61px' lengthAdjust='spacingAndGlyphs'>Women</text>
+<text x='71.98' y='87.73' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='49.23px' lengthAdjust='spacingAndGlyphs'>12 of 24</text>
+<text x='71.98' y='29.94' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='66.00px' lengthAdjust='spacingAndGlyphs'>Everybody</text>
+<text x='71.98' y='43.98' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='57.41px' lengthAdjust='spacingAndGlyphs'>96 of 138</text>
+<text x='93.85' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='20.97px' lengthAdjust='spacingAndGlyphs'>0%</text>
+<text x='171.80' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='28.59px' lengthAdjust='spacingAndGlyphs'>25%</text>
+<text x='249.76' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='28.88px' lengthAdjust='spacingAndGlyphs'>50%</text>
+<text x='327.72' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='27.91px' lengthAdjust='spacingAndGlyphs'>75%</text>
+<text x='405.68' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='34.45px' lengthAdjust='spacingAndGlyphs'>100%</text>
+<text x='249.76' y='178.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='168.91px' lengthAdjust='spacingAndGlyphs'>Share of ill patients found</text>
 </g>
 </g>
 </svg>
