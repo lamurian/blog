@@ -1,0 +1,25 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- $intro := index (site.Params.sections | default dict) "research" "intro" }}
+  {{- if or .Content $intro }}
+    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (partial "inline/research/intro.html" (dict "content" .Content "intro" $intro))) }}
+  {{- end }}
+  {{- with .Sections }}
+    {{- partial "section.html" (dict "label" "LINES" "id" "lines" "content" (partial "inline/research/lines.html" .)) }}
+  {{- end }}
+{{ end }}
+
+{{ define "_partials/inline/research/intro.html" }}
+  <div class="prose">{{ with .content }}{{ . }}{{ else }}<p>{{ .intro }}</p>{{ end }}</div>
+{{ end }}
+
+{{ define "_partials/inline/research/lines.html" }}
+  <div class="cards">
+    {{- range . }}
+      {{- $counts := slice }}
+      {{- with len .RegularPages }}{{ $counts = $counts | append (printf "%d %s" . (cond (eq . 1) "manuscript" "manuscripts")) }}{{ end }}
+      {{- with .Params.in_preparation }}{{ $counts = $counts | append (printf "%d in preparation" (len .)) }}{{ end }}
+      {{- partial "card.html" (dict "title" .Title "url" .RelPermalink "kicker" (delimit $counts " · ") "text" .Params.question) }}
+    {{- end }}
+  </div>
+{{ end }}

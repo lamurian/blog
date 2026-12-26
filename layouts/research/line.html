@@ -1,0 +1,37 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- with .Params.question }}
+    {{- partial "section.html" (dict "label" "QUESTION" "id" "question" "content" (partial "inline/research/question.html" .)) }}
+  {{- end }}
+  {{- if or .RegularPages .Params.in_preparation }}
+    {{- partial "section.html" (dict "label" "MANUSCRIPTS" "id" "manuscripts" "content" (partial "inline/research/manuscripts.html" .)) }}
+  {{- end }}
+  {{- with .Params.repo_url }}
+    {{- partial "section.html" (dict "label" "REPOSITORY" "id" "repository" "content" (partial "inline/research/repository.html" .)) }}
+  {{- end }}
+{{ end }}
+
+{{ define "_partials/inline/research/question.html" }}
+  <p class="prose research-measure">{{ . }}</p>
+{{ end }}
+
+{{ define "_partials/inline/research/manuscripts.html" }}
+  <ul class="manuscripts">
+    {{- range .RegularPages }}
+    <li>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{- with .Params.status }}<span class="status is-current">{{ . }}</span>{{ end }}
+    </li>
+    {{- end }}
+    {{- range .Params.in_preparation }}
+    <li>
+      <span class="manuscripts__title">{{ . }}</span>
+      <span class="status">in preparation</span>
+    </li>
+    {{- end }}
+  </ul>
+{{ end }}
+
+{{ define "_partials/inline/research/repository.html" }}
+  <p><a class="research-link" href="{{ . }}">{{ strings.TrimPrefix "https://" . }}</a></p>
+{{ end }}

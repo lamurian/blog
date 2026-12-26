@@ -1,0 +1,20 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- $intro := "" }}
+  {{- if and .IsSection .Parent.IsHome }}{{ $intro = index (site.Params.sections | default dict) .Section "intro" | default "" }}{{ end }}
+  {{- if or .Content $intro }}
+    {{- $body := .Content }}
+    {{- if not $body }}{{ $body = printf "<p>%s</p>" (htmlEscape $intro) | safeHTML }}{{ end }}
+    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (printf `<div class="prose">%s</div>` $body | safeHTML)) }}
+  {{- end }}
+  {{- with .Pages }}
+    {{- $rows := "" }}
+    {{- range . }}
+      {{- $rows = printf `%s<dt><a href="%s">%s</a></dt><dd>%s</dd>` $rows .RelPermalink (htmlEscape .Title) (partial "description.html" .) }}
+    {{- end }}
+    {{- partial "section.html" (dict "label" "PAGES" "id" "pages" "content" (printf `<dl class="rows">%s</dl>` $rows | safeHTML)) }}
+  {{- end }}
+  {{- with partial "tags.html" . }}
+    {{- partial "section.html" (dict "label" "RELATED" "id" "related" "content" (safeHTML .)) }}
+  {{- end }}
+{{ end }}

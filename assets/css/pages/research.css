@@ -1,0 +1,28 @@
+/* Research line and manuscript pages. */
+.research-measure { max-width: 55ch; }
+.research-link { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; overflow-wrap: anywhere; }
+
+.manuscripts, .stages, .authors { margin: 0; padding: 0; list-style: none; }
+
+.manuscripts li { padding: 0.5rem 0; border-top: var(--hairline); }
+.manuscripts a { display: flex; align-items: center; min-height: 44px; max-width: 55ch; overflow-wrap: anywhere; }
+.manuscripts__title { display: block; max-width: 55ch; padding: 0.6rem 0; color: var(--charcoal-900); }
+
+.stages { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: 0.25rem; }
+.stages { padding-top: 0.35rem; }
+.stages .is-current { color: var(--charcoal-900); font-weight: 700; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.authors li + li { margin-top: 0.75rem; }
+.authors span { display: block; max-width: 55ch; }
+.authors .meta { margin: 0; }
+
+.outputs dd { overflow-wrap: anywhere; }
+.outputs dd a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: -0.6rem 0; }
+@media (max-width: 640px) {
+  .stages { padding-top: 0; }
+  .outputs dd a { margin: 0 0 -0.6rem; }
+}
+
+/* The shared card and tag links are flex boxes, which a long word would stretch. */
+#lines .card__title a, #related .tags a { overflow-wrap: anywhere; }

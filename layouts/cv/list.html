@@ -1,0 +1,60 @@
+{{ define "main" }}
+<div class="cv-page">
+  {{- partial "name.html" . }}
+  {{- /* data/generated/cv.json is written by cmd/sync and may be absent. */ -}}
+  {{- $cv := index hugo.Data "generated" "cv" | default dict }}
+
+  {{- $intro := "<p>The CV is not available in this build.</p>" }}
+  {{- if $cv.sections }}{{ $intro = .Content }}{{ end }}
+  {{- $intro = printf `<div class="prose">%s</div>` $intro }}
+  {{- with $cv.text }}
+    {{- /* Published as it is: /cv.txt is byte for byte the "text" value. */ -}}
+    {{- $txt := resources.FromString "cv.txt" . }}
+    {{- $intro = printf `%s<p><a class="button" href="%s">cv.txt</a></p><p class="cv-curl"><code>curl %s</code></p>` $intro $txt.RelPermalink (htmlEscape $txt.Permalink) }}
+  {{- end }}
+  {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (safeHTML $intro)) }}
+
+  {{- range $section := $cv.sections }}
+    {{- $entries := "" }}
+    {{- range .entries }}
+      {{- $entry := "" }}
+      {{- with .title }}{{ $entry = printf `<h3>%s</h3>` (partial "cv-inline.html" .) }}{{ end }}
+      {{- range slice .authors .venue .org }}
+        {{- with . }}{{ $entry = printf `%s<p>%s</p>` $entry (partial "cv-inline.html" .) }}{{ end }}
+      {{- end }}
+      {{- $meta := slice }}
+      {{- range slice .date .location }}
+        {{- with . }}{{ $meta = $meta | append (printf `<span>%s</span>` (partial "cv-inline.html" .)) }}{{ end }}
+      {{- end }}
+      {{- with $meta }}{{ $entry = printf `%s<p class="meta">%s</p>` $entry (delimit . " · ") }}{{ end }}
+      {{- $bullets := "" }}
+      {{- range .bullets }}
+        {{- with . }}{{ $bullets = printf `%s<li>%s</li>` $bullets (partial "cv-inline.html" .) }}{{ end }}
+      {{- end }}
+      {{- with $bullets }}{{ $entry = printf `%s<ul>%s</ul>` $entry . }}{{ end }}
+      {{- with $entry }}{{ $entries = printf `%s<div class="cv-entry">%s</div>` $entries . }}{{ end }}
+    {{- end }}
+    {{- with $entries }}
+      {{- partial "section.html" (dict "label" $section.title "id" $section.id "content" (safeHTML .)) }}
+    {{- end }}
+  {{- end }}
+</div>
+{{ end }}
+
+{{- /* cv-inline.html: takes one CV field; returns it as inline HTML. Only **bold**, *italic*,
+     ^superscript^ and `code` are read, the marks the plain text drops. All else is escaped. */ -}}
+{{- define "_partials/cv-inline.html" }}
+  {{- $html := htmlEscape . }}
+  {{- /* Code spans are set aside so that marks inside them stay as written. */ -}}
+  {{- $code := findRE "`[^`]+`" $html }}
+  {{- range $i, $span := $code }}
+    {{- $html = replace $html $span (printf "\x1a%d\x1a" $i) 1 }}
+  {{- end }}
+  {{- $html = replaceRE `\*\*([^\s*](?:.*?[^\s*])??)\*\*` "<strong>${1}</strong>" $html }}
+  {{- $html = replaceRE `\*([^\s*](?:[^*]*[^\s*])?)\*` "<em>${1}</em>" $html }}
+  {{- $html = replaceRE `\^([^\s^]+)\^` "<sup>${1}</sup>" $html }}
+  {{- range $i, $span := $code }}
+    {{- $html = replace $html (printf "\x1a%d\x1a" $i) (printf "<code>%s</code>" (strings.Trim $span "`")) }}
+  {{- end }}
+  {{- return safeHTML $html }}
+{{- end }}

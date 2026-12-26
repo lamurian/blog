@@ -1,0 +1,26 @@
+:root {
+  --charcoal-900: #161c26; /* headings, strong text, primary button */
+  --charcoal-700: #484d54; /* body text */
+  --charcoal-600: #686c72; /* muted text, metadata */
+  --charcoal-400: #8d8f93; /* input borders */
+  --charcoal-200: #dadbdb; /* hairlines */
+  --paper: #fafaf8;
+  --surface: #ffffff;
+  --turquoise: #0abdc3; /* non-text marks only */
+  --turquoise-deep: #0f7981; /* links, section labels */
+  --turquoise-darker: #0a555b; /* link hover */
+
+  --syntax-string: #2f6b2f;
+  --syntax-number: #8a4b00;
+  --syntax-function: #6b3fa0;
+  --syntax-error: #a3261b;
+
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+
+  --label-width: 148px;
+  --gap: 2rem;
+  --page-width: 56rem;
+  --radius: 8px;
+  --hairline: 1px solid var(--charcoal-200);
+}

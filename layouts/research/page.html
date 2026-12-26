@@ -1,0 +1,112 @@
+{{ define "main" }}
+  {{- partial "name.html" . }}
+  {{- with .Params.status }}
+    {{- if not (in (slice "analysis" "preprint" "in review" "published") .) }}
+      {{- errorf "unknown research status %q in page %q" . $.Path }}
+    {{- end }}
+    {{- partial "section.html" (dict "label" "STATUS" "id" "status" "content" (partial "inline/research/stages.html" .)) }}
+  {{- end }}
+  {{- with .Params.authors }}
+    {{- partial "section.html" (dict "label" "AUTHORS" "id" "authors" "content" (partial "inline/research/authors.html" .)) }}
+  {{- end }}
+  {{- with .Content }}
+    {{- partial "section.html" (dict "label" "ABSTRACT" "id" "abstract" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
+  {{- end }}
+  {{- with .Params.highlights }}
+    {{- partial "section.html" (dict "label" "HIGHLIGHTS" "id" "highlights" "content" (partial "inline/research/highlights.html" .)) }}
+  {{- end }}
+  {{- with .Params.reproduce }}
+    {{- partial "section.html" (dict "label" "REPRODUCE" "id" "reproduce" "content" (partial "inline/research/reproduce.html" .)) }}
+  {{- end }}
+  {{- if or .Params.pdf_url .Params.doi .Params.venue .Params.repo_url .Params.tag_url }}
+    {{- partial "section.html" (dict "label" "OUTPUTS" "id" "outputs" "content" (partial "inline/research/outputs.html" .Params)) }}
+  {{- end }}
+  {{- with partial "tags.html" . }}
+    {{- partial "section.html" (dict "label" "RELATED" "id" "related" "content" (safeHTML .)) }}
+  {{- end }}
+{{ end }}
+
+{{- /* The data gives only the current stage, so no other stage is shown as passed. */ -}}
+{{ define "_partials/inline/research/stages.html" }}
+  {{- $current := . }}
+  <ol class="stages">
+    {{- range slice "analysis" "preprint" "in review" "published" }}
+    {{- if eq . $current }}
+    <li class="status is-current" aria-current="step">{{ . }}<span class="visually-hidden"> (current status)</span></li>
+    {{- else }}
+    <li class="status">{{ . }}</li>
+    {{- end }}
+    {{- end }}
+  </ol>
+{{ end }}
+
+{{ define "_partials/inline/research/authors.html" }}
+  {{- $credit := dict
+    "conceptualization" "Conceptualization"
+    "data-curation" "Data curation"
+    "formal-analysis" "Formal analysis"
+    "funding-acquisition" "Funding acquisition"
+    "investigation" "Investigation"
+    "methodology" "Methodology"
+    "project-administration" "Project administration"
+    "resources" "Resources"
+    "software" "Software"
+    "supervision" "Supervision"
+    "validation" "Validation"
+    "visualization" "Visualization"
+    "writing-original-draft" "Writing – original draft"
+    "writing-review-editing" "Writing – review & editing"
+  }}
+  <ol class="authors">
+    {{- range . }}
+    <li>
+      <strong>{{ .name }}</strong>
+      {{- with .affiliations }}<span class="authors__affiliations">{{ delimit . "; " }}</span>{{ end }}
+      {{- with .roles }}
+      {{- $roles := slice }}
+      {{- range . }}{{ $roles = $roles | append (index $credit . | default .) }}{{ end }}
+      <span class="meta">Roles: {{ delimit $roles ", " }}</span>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ol>
+{{ end }}
+
+{{ define "_partials/inline/research/highlights.html" }}
+  <ul class="prose">
+    {{- range . }}
+    <li>{{ . }}</li>
+    {{- end }}
+  </ul>
+{{ end }}
+
+{{ define "_partials/inline/research/reproduce.html" }}
+  <pre tabindex="0"><code>{{ . }}</code></pre>
+{{ end }}
+
+{{ define "_partials/inline/research/outputs.html" }}
+  <dl class="rows outputs">
+    {{- with .pdf_url }}
+    <dt>PDF</dt><dd><a href="{{ . }}">Download PDF{{ with $.version }}, version {{ . }}{{ end }}</a></dd>
+    {{- end }}
+    {{- with .doi }}
+    {{- /* "%", "#" and "?" are legal in a DOI but would cut the URL short. */ -}}
+    {{- $path := replace (replace (replace . "%" "%25") "#" "%23") "?" "%3F" }}
+    <dt>DOI</dt><dd><a href="{{ printf "https://doi.org/%s" $path }}">{{ . }}</a></dd>
+    {{- end }}
+    {{- with .venue }}
+    <dt>Venue</dt><dd>{{ . }}</dd>
+    {{- end }}
+    {{- with .repo_url }}
+    <dt>Repository</dt><dd><a href="{{ . }}">{{ strings.TrimPrefix "https://" . }}</a></dd>
+    {{- end }}
+    {{- with .tag_url }}
+    {{- /* A study pinned by commit has a tree URL instead of a release. */ -}}
+    {{- if in . "/tree/" }}
+    <dt>Commit</dt><dd><a href="{{ . }}">{{ path.Base . | truncate 7 "" }}</a></dd>
+    {{- else }}
+    <dt>Release</dt><dd><a href="{{ . }}">{{ path.Base . }}</a></dd>
+    {{- end }}
+    {{- end }}
+  </dl>
+{{ end }}

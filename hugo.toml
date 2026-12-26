@@ -1,0 +1,96 @@
+baseURL = "https://aly.lamuri.my.id/"
+title = "Aly Lamuri"
+locale = "en-us"
+copyright = "CC BY-NC 4.0"
+
+enableRobotsTXT = true
+buildFuture = true # a note's timestamp must never hide it
+disableKinds = ["rss"]
+ignoreFiles = ['\.Rmd$', '\.bib$', '\.csl$', '\.bak$']
+
+[taxonomies]
+tag = "tags"
+
+[markup.goldmark.renderer]
+unsafe = true # lecture tables are raw HTML
+
+# Math is rendered at build time. A single "$" is never a delimiter.
+[markup.goldmark.extensions.passthrough]
+enable = true
+
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['\[', '\]'], ['$$', '$$']]
+inline = [['\(', '\)']]
+
+[markup.highlight]
+noClasses = false
+
+[[menus.main]]
+name = "work"
+pageRef = "/work"
+weight = 10
+
+[[menus.main]]
+name = "research"
+pageRef = "/research"
+weight = 20
+
+[[menus.main]]
+name = "notes"
+pageRef = "/notes"
+weight = 30
+
+[[menus.main]]
+name = "lectures"
+pageRef = "/lectures"
+weight = 40
+
+[[menus.main]]
+name = "cv"
+pageRef = "/cv"
+weight = 50
+
+[params.sections.work]
+intro = "Case studies of selected projects."
+
+[params.sections.research]
+intro = "Research lines and manuscripts."
+
+[params.sections.notes]
+intro = "Working notes."
+
+[params.sections.lectures]
+intro = "Course material."
+
+[[params.social]]
+name = "github"
+url = "https://github.com/lamurian"
+
+[[params.social]]
+name = "konsulin-care"
+url = "https://github.com/konsulin-care"
+
+[[params.social]]
+name = "namakala"
+url = "https://github.com/namakala"
+
+[[params.social]]
+name = "linkedin"
+url = "https://www.linkedin.com/in/lamurian"
+
+[params.sources.notes]
+repo = "https://github.com/lamurian/cognoscere"
+ref  = "master"
+dirs = ["Projects", "Areas", "Resources"]
+
+[params.sources.cv]
+repo = "https://github.com/lamurian/caddie"
+ref  = "main"
+path = "history"
+
+[[params.studies]]
+repo       = "https://github.com/konsulin-care/citizen-science"
+manuscript = "case-series-review"
+version    = "0.1.1"          # resolves the tag case-series-review-v0.1.1
+status     = "in review"      # used until the repo carries a DOI
+question   = "What separates successful from failed citizen involvement in mental health research?"

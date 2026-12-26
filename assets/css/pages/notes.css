@@ -1,0 +1,31 @@
+/* Notes index and note pages. */
+
+/* Long words in titles, tags and URLs wrap instead of widening the page. */
+.notes-recent :is(dt a, dd), .notes-results a, .notes-backlinks a, .notes-url, .notes-refs { min-width: 0; overflow-wrap: anywhere; }
+
+#notes-filter label { display: block; margin-bottom: 0.35rem; }
+#notes-count { margin: 0.35rem 0 0; }
+.notes-body > :first-child { margin-top: 0; }
+.notes-results, .notes-backlinks { margin: 0; padding: 0; list-style: none; }
+.notes-results li, .notes-backlinks li { border-top: var(--hairline); }
+.notes-results li:first-child, .notes-backlinks li:first-child { border-top: 0; }
+.notes-results a, .notes-backlinks a { display: block; padding: 0.625rem 0; min-height: 44px; }
+.notes-recent dd > * { margin: 0; }
+.notes-more { display: inline-flex; align-items: center; min-height: 44px; }
+
+.notes-lede { max-width: 55ch; margin: 0 0 0.6em; font-size: 1.1875rem; }
+.notes-lede + .meta { margin-top: 0; }
+.notes-lede .katex, .notes-recent .katex { position: relative; }
+.notes-refs { max-width: 55ch; margin: 0; padding-left: 1.5rem; }
+.notes-refs li { margin-bottom: 0.75rem; }
+.notes-refs li:target { background: var(--surface); outline: var(--hairline); border-radius: var(--radius); }
+.notes-url { display: block; font: 400 0.8125rem/1.5 var(--mono); }
+.notes-url a { display: inline-block; padding: 0.75rem 0; min-height: 44px; }
+.man__body .tags a { overflow-wrap: anywhere; }
+.man__body .tags li { min-width: 0; }
+
+/* A single-chunk inline formula too wide for its line scrolls in its own box; inline-grid keeps the
+   baseline, and the padding, cancelled by the margin, keeps glyph edges from being clipped. A wide
+   chunk in a multi-chunk formula can still overflow. Links stay above the padded box. */
+:is(.notes-body, .notes-lede, .notes-refs) .katex:not(.katex-display > .katex):has(> .katex-html > .katex-base:only-child) { display: inline-grid; max-width: calc(100% + 8px); margin: -0.5em -4px; padding: 0.5em 4px; overflow: auto hidden; }
+.notes-body a { position: relative; z-index: 1; }

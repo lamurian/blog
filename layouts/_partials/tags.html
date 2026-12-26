@@ -1,0 +1,8 @@
+{{- /* tags.html: takes the page; links its tags to /tags/<tag>/; prints nothing without tags. */ -}}
+{{- with .GetTerms "tags" -}}
+<ul class="tags">
+  {{- range . }}
+  <li><a href="{{ .RelPermalink }}">{{ path.Base .RelPermalink }}</a></li>
+  {{- end }}
+</ul>
+{{- end -}}

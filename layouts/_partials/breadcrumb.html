@@ -1,0 +1,9 @@
+{{- /* breadcrumb.html: takes the page; renders its path, for example ~ / notes / slug. */ -}}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    {{- range .Ancestors.Reverse }}
+    <li><a href="{{ .RelPermalink }}">{{ if .IsHome }}~{{ else }}{{ path.Base .RelPermalink }}{{ end }}</a></li>
+    {{- end }}
+    <li aria-current="page">{{ path.Base .RelPermalink }}</li>
+  </ol>
+</nav>

@@ -1,0 +1,76 @@
+{{ define "main" }}
+  {{- /* NAME: title, description, date and the drafted/edited line. */ -}}
+  {{- $name := printf `<h1 class="title">%s</h1>` (htmlEscape .Title) }}
+  {{- with .Description }}
+    {{- /* description.html renders math but cuts other text, so plain text is escaped here. */ -}}
+    {{- $text := htmlEscape . | safeHTML }}
+    {{- if and $.Params.math (findRE `\\\(|\\\[|\$\$` . 1) }}{{ $text = partial "description.html" $ }}{{ end }}
+    {{- $name = printf `%s<p class="notes-lede">%s</p>` $name $text }}
+  {{- end }}
+  {{- if not .Date.IsZero }}
+    {{- $name = printf `%s<p class="meta"><time datetime="%s">%s</time></p>` $name (.Date.Format "2006-01-02") (.Date.Format "2006-01-02") }}
+  {{- end }}
+  {{- if and .Params.author .Params.editor }}
+    {{- $name = printf `%s<p class="meta">drafted by %s · edited by %s</p>` $name (htmlEscape .Params.author) (htmlEscape .Params.editor) }}
+  {{- end }}
+  {{- partial "section.html" (dict "label" "NAME" "level" 0 "content" (safeHTML $name)) }}
+
+  {{- with .Content }}
+    {{- /* Some notes open with an h1 that repeats the title. Drop it only when it holds nothing but
+         text and the inline tags listed below (so a link, image, math or other element keeps it),
+         and its text equals the title apart from case, whitespace, curly or straight quotes, "…" or
+         "...", and dash characters. Dashes are compared twice, never removed: with the typographer's
+         "--" and "---" spelled out, or with each dash read as "-". Every other h1 becomes an h2. */ -}}
+    {{- $body := print . }}
+    {{- with findRE `(?s)^\s*<h1(?:\s[^>]*)?>.*?</h1>` $body 1 }}
+      {{- $heading := index . 0 }}
+      {{- $inner := $heading | replaceRE `(?s)^\s*<h1(?:\s[^>]*)?>(.*)</h1>$` `${1}` | replaceRE `</?(?:em|strong|code|b|i)>` "" }}
+      {{- if not (findRE `<` $inner 1) }}
+        {{- $forms := slice }}
+        {{- range slice (htmlUnescape $inner) $.Title }}
+          {{- $text := . | lower | replaceRE `…` "..." | replaceRE `[‘’]` "'" | replaceRE `[“”]` `"` | replaceRE `[\s\p{Z}]+` " " | strings.TrimSpace }}
+          {{- $forms = $forms | append (dict "spelled" ($text | replaceRE `—` "---" | replaceRE `–` "--") "single" ($text | replaceRE `\p{Pd}` "-")) }}
+        {{- end }}
+        {{- $h := index $forms 0 }}
+        {{- $t := index $forms 1 }}
+        {{- if and $h.spelled (or (eq $h.spelled $t.spelled) (eq $h.single $t.single)) }}
+          {{- $body = strings.TrimPrefix $heading $body }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+    {{- $body = $body | replaceRE `<h1([\s>])` `<h2${1}` | replaceRE `</h1>` `</h2>` }}
+    {{- if strings.TrimSpace $body }}
+      {{- partial "section.html" (dict "label" "DESCRIPTION" "content" (printf `<div class="prose notes-body">%s</div>` $body | safeHTML)) }}
+    {{- end }}
+  {{- end }}
+
+  {{- with partial "tags.html" . }}
+    {{- partial "section.html" (dict "label" "TAGS" "content" (safeHTML .)) }}
+  {{- end }}
+
+  {{- with .Params.backlinks }}
+    {{- $items := "" }}
+    {{- range . }}
+      {{- $item := htmlEscape .title }}
+      {{- with site.GetPage (printf "/notes/%s" .slug) }}{{ $item = printf `<a href="%s">%s</a>` .RelPermalink $item }}{{ end }}
+      {{- $items = printf `%s<li>%s</li>` $items $item }}
+    {{- end }}
+    {{- partial "section.html" (dict "label" "REFERENCED BY" "content" (printf `<ul class="notes-backlinks">%s</ul>` $items | safeHTML)) }}
+  {{- end }}
+
+  {{- /* The list numbers match the citations: both follow order of first use.
+       Reference text is plain text. Only http(s) URLs become links. */ -}}
+  {{- with .Params.references }}
+    {{- $items := "" }}
+    {{- range . }}
+      {{- $item := htmlEscape (.text | default "") }}
+      {{- with .url }}
+        {{- $link := htmlEscape . }}
+        {{- if findRE `(?i)^https?://` . }}{{ $link = printf `<a href="%s">%s</a>` $link $link }}{{ end }}
+        {{- $item = printf `%s <span class="notes-url">%s</span>` $item $link }}
+      {{- end }}
+      {{- $items = printf `%s<li id="ref-%s">%s</li>` $items (htmlEscape .key) $item }}
+    {{- end }}
+    {{- partial "section.html" (dict "label" "REFERENCES" "content" (printf `<ol class="notes-refs">%s</ol>` $items | safeHTML)) }}
+  {{- end }}
+{{ end }}

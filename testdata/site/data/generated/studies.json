@@ -1,0 +1,28 @@
+[
+  {
+    "repo": "fixture-study",
+    "title": "fixture-study",
+    "question": "[FIXTURE RESEARCH QUESTION]",
+    "url": "/research/fixture-study/",
+    "manuscripts": [
+      {
+        "title": "Fixture review: does an invented standard reduce invented cleaning work?",
+        "status": "in review",
+        "url": "/research/fixture-study/released-paper/"
+      },
+      {
+        "title": "Fixture article: an invented mapping of fixtures to FHIR resources",
+        "status": "published",
+        "url": "/research/fixture-study/published-paper/"
+      },
+      {
+        "title": "Fixture protocol for a second invented study",
+        "status": "in preparation"
+      },
+      {
+        "title": "Fixture draft: an unfinished invented manuscript",
+        "status": "in preparation"
+      }
+    ]
+  }
+]

@@ -1,19 +1,17 @@
-# Blacklist everything
-*
+# Hugo output
+/public/
+/resources/
+.hugo_build.lock
 
-# Whitelist subdirectory
-!*/
+# Written by cmd/sync
+/content/notes/
+/content/research/
+/data/generated/
 
-# Specifically ignoring these dirs
-.alt
-public
+# Rendered R output
+index_files/
+/static/rmarkdown-libs/
+.RData
+.Rhistory
 
-# File to publish on github
-!*.toml
-!.Rprofile
-!index.Rmd
-!README.md
-!.DS_Store
-!Thumbs.db
-!.hugo_build.lock
-!*md
+.DS_Store
