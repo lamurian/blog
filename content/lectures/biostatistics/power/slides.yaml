@@ -105,10 +105,10 @@ slides:
     body: |
       30 patients, true share 0.68: power only about **0.51**.
     notes: |
-      Solid curve: the share is 0.50. Dashed curve: the share is 0.68. Beyond the
-      lines we reject. Alpha is the solid curve's tails, beta the dashed curve
-      between the lines, power the rest of the dashed curve. Bell-curve
-      approximation. With 10 records the exact power was only 12%.
+      Top curve: the share is 0.50. Bottom: it is 0.68. Beyond the lines we
+      reject. Alpha is the top curve's tails, beta the bottom curve between the
+      lines, power the rest of the bottom curve. Bell-curve approximation. With
+      10 records the exact power was only 12%.
 
   - layout: content
     heading: What moves the power

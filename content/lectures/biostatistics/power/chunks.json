@@ -25,37 +25,37 @@
       "output": "    simple systematic stratified \n 0.2666667  0.2131148  0.2333333 "
     },
     "fig-curves": {
-      "alt": "Two overlapping bell curves, a solid one centred at 0.50 and a dashed one centred at 0.68. Vertical lines at about 0.32 and 0.68 mark the rejection limits. The solid curve's small tails outside the lines are labelled alpha over two. The dashed curve is cut in half by the right line: the left half is labelled beta, the right half power.",
-      "caption": "The share of men in 30 patients under two worlds (bell-curve approximation). Outside the vertical lines we reject. Dark teal tails: type I error. Light brown: type II error. Dark brown: power.",
-      "code": "se0 <- sqrt(0.50 * 0.50 / 30) # spread if the share is 0.50\nse1 <- sqrt(0.68 * 0.32 / 30) # spread if the share is 0.68\nlimit <- 0.5 + c(-1, 1) * qnorm(0.975) * se0\nshare <- seq(0.2, 0.95, 0.001)\ntwo <- data.frame(share, h0 = dnorm(share, 0.5, se0),\n                  h1 = dnorm(share, 0.68, se1))\nout <- share < limit[1] | share > limit[2]\nggplot(two, aes(share)) +\n  geom_area(aes(y = ifelse(out, 0, h1)), fill = \"#eadbcc\") +\n  geom_area(aes(y = ifelse(share > limit[2], h1, 0)),\n            fill = \"#8a4b00\") +\n  geom_area(aes(y = ifelse(out, h0, 0)), fill = \"#0f7981\") +\n  geom_line(aes(y = h0), colour = \"#0f7981\") +\n  geom_line(aes(y = h1), colour = \"#8a4b00\",\n            linetype = \"dashed\") +\n  geom_vline(xintercept = limit, linetype = \"dotted\") +\n  annotate(\"text\", x = c(0.26, 0.61, 0.75), y = c(1.1, 0.6, 1.5),\n           label = c(\"alpha/2\", \"beta\", \"power\"),\n           colour = c(\"black\", \"black\", \"white\")) +\n  annotate(\"text\", x = c(0.40, 0.81), y = c(4.4, 4.4),\n           label = c(\"H0: 0.50\", \"H1: 0.68\")) +\n  labs(x = \"Share of men among 30 patients\", y = \"Density\")",
+      "alt": "Two bell curves stacked, of the share of men among 30 records. The top one, if half are men, is centred at 50 percent, and only its two small tails beyond the dotted lines at about 32 and 68 percent are filled and marked false alarm. The bottom one, if 68 in 100 are men, is centred at 68 percent and cut in two by the right line: the part before the line is marked missed, the part beyond it found.",
+      "caption": "30 records in two worlds. Beyond the dotted lines we reject.",
+      "code": "se0 <- sqrt(0.50 * 0.50 / 30) # spread if the share is 0.50\nse1 <- sqrt(0.68 * 0.32 / 30) # spread if the share is 0.68\nlimit <- 0.5 + c(-1, 1) * qnorm(0.975) * se0\nshare <- seq(0.2, 0.95, 0.001)\nworlds <- c(\"If half are men\", \"If 68 in 100 are men\")\ntwo <- data.frame(\n  share = share,\n  world = factor(rep(worlds, each = length(share)), worlds),\n  height = c(dnorm(share, 0.5, se0), dnorm(share, 0.68, se1)))\ntwo$part <- cut(two$share, c(0, limit, 1),\n                labels = c(\"low\", \"between\", \"high\"))\ntwo$fill <- ifelse(two$world == worlds[1],\n                   ifelse(two$part == \"between\", \"none\", \"alarm\"),\n                   ifelse(two$part == \"between\", \"miss\", \"found\"))\nwords <- data.frame(\n  world = factor(worlds[c(1, 1, 2, 2)], worlds),\n  share = c(0.26, 0.76, 0.61, 0.76),\n  height = c(1.4, 1.4, 0.9, 0.9),\n  label = c(\"false\\nalarm\", \"false\\nalarm\", \"missed\", \"found\"),\n  ink = c(\"black\", \"black\", \"black\", \"white\"))\nggplot(two, aes(share, height)) +\n  geom_area(aes(fill = fill, group = interaction(world, part))) +\n  geom_line() +\n  geom_vline(xintercept = limit, linetype = \"dotted\") +\n  geom_text(data = words, aes(label = label, colour = ink),\n            lineheight = 0.9) +\n  scale_fill_manual(values = c(none = \"white\", alarm = \"#0f7981\",\n                               miss = \"#eadbcc\", found = \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_colour_identity() +\n  scale_x_continuous(labels = percent) +\n  facet_wrap(~world, ncol = 1) +\n  labs(x = \"Share of men in 30 records\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-curves-1.svg",
       "output": ""
     },
     "fig-hundred": {
-      "alt": "Bar chart of the binomial distribution for 100 patients, a narrow bell centred at 50. Only the small tails at 40 and below and at 60 and above are filled.",
-      "caption": "Men among 100 patients, if men and women came in equal numbers. The filled bars are at least as far from 50 as 60 is.",
-      "code": "world <- data.frame(men = 30:70, prob = dbinom(30:70, 100, 0.5))\nworld$extreme <- abs(world$men - 50) >= abs(60 - 50)\nggplot(world, aes(men, prob, fill = extreme)) +\n  geom_col(colour = \"#0f7981\") +\n  scale_fill_manual(values = c(\"white\", \"#8a4b00\"),\n                    guide = \"none\") +\n  labs(x = \"Men among 100 patients\", y = \"Probability\")",
+      "alt": "Bar chart of the chance of each number of men among 100 patients, a narrow bell centred at 50. Only the small tails at 40 and below and at 60 and above are filled, and the bar at 60 is marked as ours.",
+      "caption": "With 100 records, far less of the chance lies as far out as 60.",
+      "code": "world <- data.frame(men = 30:70, prob = dbinom(30:70, 100, 0.5))\nworld$extreme <- abs(world$men - 50) >= abs(60 - 50)\nggplot(world, aes(men, prob, fill = extreme)) +\n  geom_col(colour = \"#0f7981\") +\n  annotate(\"text\", x = 61, y = dbinom(60, 100, 0.5),\n           label = \"ours\", hjust = 0, vjust = -0.5) +\n  scale_fill_manual(values = c(\"white\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Men among 100 patients\", y = \"Chance\")",
       "figure": "figures/fig-hundred-1.svg",
       "output": ""
     },
     "fig-power": {
-      "alt": "Three rising curves of power against patients per group, from 10 to 200. A difference of 15 passes 80 percent before 40 patients, a difference of 10 near 85, and a difference of 5 is still below 60 percent at 200.",
-      "caption": "Power of the two-sample t-test (standard deviation 23, alpha 0.05) by group size, for three true differences in beats per minute. The dotted line is 80%.",
-      "code": "grid <- expand.grid(n = 10:200, delta = c(5, 10, 15))\ngrid$power <- mapply(power, grid$n, grid$delta)\nggplot(grid, aes(n, power, colour = factor(delta),\n                 linetype = factor(delta))) +\n  geom_hline(yintercept = 0.8, linetype = \"dotted\") +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(\n    values = c(\"#8a4b00\", \"#0f7981\", \"#161c26\")) +\n  labs(x = \"Patients in each group\", y = \"Power\",\n       colour = \"Difference\", linetype = \"Difference\")",
+      "alt": "Three rising curves of power against patients per group, from 10 to 200. A difference of 15 beats passes 80 percent before 40 patients, a difference of 10 near 85, and a difference of 5 is still below 60 percent at 200.",
+      "caption": "Power to find a difference in highest heart rate (spread 23 beats, line 0.05). Dotted: 80%.",
+      "code": "grid <- expand.grid(n = 10:200, delta = c(5, 10, 15))\ngrid$power <- mapply(power, grid$n, grid$delta)\nwords <- data.frame(n = c(100, 118, 128), power = c(1.08, 0.72, 0.28),\n                    label = c(\"15 beats apart\", \"10 apart\", \"5 apart\"))\nggplot(grid, aes(n, power)) +\n  geom_hline(yintercept = 0.8, linetype = \"dotted\") +\n  geom_line(aes(colour = factor(delta), linetype = factor(delta)),\n            linewidth = 0.9) +\n  geom_text(data = words, aes(label = label), hjust = 0) +\n  scale_colour_manual(\n    values = c(\"#8a4b00\", \"#0f7981\", \"#161c26\"), guide = \"none\") +\n  scale_linetype_discrete(guide = \"none\") +\n  scale_y_continuous(labels = percent, limits = c(0, 1.14),\n                     breaks = c(0, 0.25, 0.5, 0.75, 1)) +\n  labs(x = \"Patients in each group\", y = \"Power\")",
       "figure": "figures/fig-power-1.svg",
       "output": ""
     },
     "fig-sampling": {
-      "alt": "Histogram of sample shares, a bell centred at 0.33 and spreading from about 0.2 to 0.45. A dashed line at 0.16 stands alone to the left of every bar.",
-      "caption": "Share with chest pain in exercise in 10,000 random samples of 100 patients from the folder. Solid line: all 303. Dashed line: the first 100 records.",
-      "code": "set.seed(5)\nshares <- replicate(10000, mean(sample(heart$exang, 100)))\nggplot(data.frame(shares), aes(shares)) +\n  geom_histogram(binwidth = 0.01) +\n  geom_vline(xintercept = mean(heart$exang)) +\n  geom_vline(xintercept = mean(heart$exang[1:100]),\n             linetype = \"dashed\") +\n  labs(x = \"Share with chest pain in exercise\", y = \"Samples\")",
+      "alt": "Histogram of the shares in 10,000 samples, a bell centred near 33 percent and spreading from about 18 to 49 percent. A solid line marks all 303 patients at 33 percent. A dashed line marks the first 100 records at 16 percent, to the left of every bar.",
+      "caption": "10,000 random samples of 100 patients from the folder.",
+      "code": "set.seed(5)\nshares <- replicate(10000, mean(sample(heart$exang, 100)))\nggplot(data.frame(shares), aes(shares)) +\n  geom_histogram(binwidth = 0.01) +\n  geom_vline(xintercept = mean(heart$exang)) +\n  geom_vline(xintercept = mean(heart$exang[1:100]),\n             linetype = \"dashed\") +\n  annotate(\"text\", x = mean(heart$exang) + 0.01, y = Inf,\n           label = \"all 303\", hjust = 0, vjust = 1.5) +\n  annotate(\"text\", x = mean(heart$exang[1:100]) + 0.01, y = Inf,\n           label = \"first 100\", hjust = 0, vjust = 1.5) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +\n  labs(x = \"Share with chest pain, in 100\", y = \"Samples\")",
       "figure": "figures/fig-sampling-1.svg",
       "output": ""
     },
     "fig-ten": {
-      "alt": "Bar chart of the binomial distribution for 10 patients, peaking at 5 men. Every bar except the one at 5 is filled. The bar at 5 is drawn as an outline only.",
-      "caption": "Men among 10 patients, if men and women came in equal numbers. The filled bars are at least as far from 5 as the observed 6. Their total is the p-value.",
-      "code": "library(ggplot2)\nworld <- data.frame(men = 0:10, prob = dbinom(0:10, 10, 0.5))\nworld$extreme <- abs(world$men - 5) >= abs(6 - 5)\nggplot(world, aes(men, prob, fill = extreme)) +\n  geom_col(colour = \"#0f7981\") +\n  scale_fill_manual(values = c(\"white\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = 0:10) +\n  labs(x = \"Men among 10 patients\", y = \"Probability\")",
+      "alt": "Bar chart of the chance of each number of men from 0 to 10, peaking at 5 men with about 25 percent. Every bar except the one at 5 is filled. The bar at 5 is drawn as an outline only, and the bar at 6 is marked as ours.",
+      "caption": "Equal numbers assumed: the filled bars, at least as far from 5 as our 6, hold most of the chance.",
+      "code": "library(ggplot2)\nworld <- data.frame(men = 0:10, prob = dbinom(0:10, 10, 0.5))\nworld$extreme <- abs(world$men - 5) >= abs(6 - 5)\npercent <- function(x) paste0(round(100 * x), \"%\")\nggplot(world, aes(men, prob, fill = extreme)) +\n  geom_col(colour = \"#0f7981\") +\n  annotate(\"text\", x = 6, y = dbinom(6, 10, 0.5), label = \"ours\",\n           vjust = -0.5) +\n  scale_fill_manual(values = c(\"white\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = 0:10) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Men among 10 patients\", y = \"Chance\")",
       "figure": "figures/fig-ten-1.svg",
       "output": ""
     },
@@ -78,6 +78,10 @@
     "observed": {
       "code": "p <- c(0.01, 0.05, 0.2, 0.5)\nz <- qnorm(1 - p / 2) # how far out the result was\npower_after <- pnorm(z - 1.96) + pnorm(-z - 1.96)\ndata.frame(p_value = p, observed_power = round(power_after, 2))",
       "output": "  p_value observed_power\n1    0.01           0.73\n2    0.05           0.50\n3    0.20           0.25\n4    0.50           0.10"
+    },
+    "orders": {
+      "code": "2^10          # all the ways ten records can fall\nchoose(10, 5) # those with exactly five men",
+      "output": "[1] 1024\n[1] 252"
     },
     "pilot": {
       "code": "has_pain <- tapply(heart$exang, heart$sex, sum) # 0 women, 1 men\npatients <- table(heart$sex)\nhas_pain / patients\npilot <- prop.test(has_pain, patients, correct = FALSE)\npilot$conf.int\npilot$p.value",
@@ -110,13 +114,13 @@
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/biostatistics/power/figures/fig-curves-1.svg": "dab3ff34004c6615d1d6b12e3e86ea5338a1b7180b92ad675a81b2fb34abece4",
-    "content/lectures/biostatistics/power/figures/fig-hundred-1.svg": "d6a1e2adc9f32638fcae127c80fde087c8d8fa508e1bd699dd9630399598024d",
-    "content/lectures/biostatistics/power/figures/fig-power-1.svg": "3b3b304771ca6ca0849d11f20587b62a635660125726eb6ff7000a55e39d6730",
-    "content/lectures/biostatistics/power/figures/fig-sampling-1.svg": "523ddbe3b30f796cd08f41935717f3a432d4285924cc742a0a7be51628463347",
-    "content/lectures/biostatistics/power/figures/fig-ten-1.svg": "bd2aa7e2a272796a053469da11490822a1bd6289f8abe0491c749170b98f9e44",
-    "content/lectures/biostatistics/power/index.md": "ea9c89c9f3d494b41a3e2e88ff15cd8b6567da2ef5534281c4a12d156fb92c22",
-    "content/lectures/biostatistics/power/index.qmd": "ef688f4d72763e87070d44821f6d103c816e9fca121e2228c7f51e5c275358f9",
+    "content/lectures/biostatistics/power/figures/fig-curves-1.svg": "b3f7068687b00e5cfef74189b6498c26dbb3f108ee21488f82ac75489b5f8d6a",
+    "content/lectures/biostatistics/power/figures/fig-hundred-1.svg": "feff9c1c53f1c2b27debfc7d1a0f6db22d195b8ed35ad4554493b67156a1aaa2",
+    "content/lectures/biostatistics/power/figures/fig-power-1.svg": "626002eea55dc0e5283cfe52b85f06b08588ae97c2f068b9219bea446bf153aa",
+    "content/lectures/biostatistics/power/figures/fig-sampling-1.svg": "e7975a12dbfd8ddcc0f3d3533f8e82b34960784cf07554006dd90eadc04cc25e",
+    "content/lectures/biostatistics/power/figures/fig-ten-1.svg": "c0972022426da76563935a7023fed83928cf700c5d4b46d1d99d4beb1e3b74ee",
+    "content/lectures/biostatistics/power/index.md": "7f241f97e359f6c4bb3963beb98180bcfac0ebf7d0825234f1549aff7535e94e",
+    "content/lectures/biostatistics/power/index.qmd": "cf39950aa93fa494381b9335e5e41419349f5805f1b244c3c057c4ded8ca60df",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",

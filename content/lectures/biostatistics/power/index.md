@@ -24,44 +24,51 @@ params:
 
 We left the last chapter with [a fair question and a
 design](/lectures/biostatistics/hypothesis/), and two things still open. How
-sure must we be? How many patients do we need?
+sure must we be, and how many patients do we need?
 
-The doctor answers with a question about something else. "Think of a court.
-Somebody is accused. We take them to be innocent until the evidence is too strong
-for that. Tell me what can go wrong."
+The doctor answers with a question. "Think of a court. We take the accused to be
+innocent until the evidence is too strong for that. What can go wrong?"
 
-The court may convict somebody who is innocent, or free somebody who is guilty.
-In statistics the presumption of innocence is the null hypothesis,
-<span class="lc-nowrap">\(H_0\),</span> and the two mistakes have dull names.
+In statistics, "innocent" is the
+claim that nothing is going on: the **null hypothesis**.
 
+{{% lectures/table %}}
 <div class="table-scroll">
 
-| Verdict | Truly innocent (\(H_0\) true) | Truly guilty (\(H_0\) false) |
+| Verdict | Truly innocent | Truly guilty |
 |:-----------------------|:-----------------------|:-----------------------|
-| Convict (reject <span class="lc-nowrap">\(H_0\))</span> | **Type I error**, a false alarm | Correct |
-| Acquit (fail to reject) | Correct | **Type II error**, a miss |
+| Convict: we claim an effect | **False alarm** (type I error) | Correct |
+| Acquit: we claim nothing | Correct | **Miss** (type II error) |
 
 </div>
+<!--slot-->
+Two ways for a court, or a study, to be wrong.
+{{% /lectures/table %}}
 
-A court says "not guilty", which is not the
-same as "innocent". We fail to reject a null hypothesis, and we never prove it.
+A court says "not guilty", which is not "innocent". Likewise, we may fail to
+reject the null hypothesis, but we never prove it.
 
-A court that convicts nobody never jails an innocent and frees every culprit.
-Pushing one error down pushes the other up. Only better evidence
-lowers both, and in a clinic, better evidence mostly means more patients.
+A court that convicts nobody never jails an innocent, but frees every culprit.
+
+{{% lectures/takeaway %}}
+
+Fewer false alarms cost more misses. Only better evidence lowers both.
+
+{{% /lectures/takeaway %}}
+
+In a clinic, better evidence mostly means more patients.
 
 ## Six men out of ten
 
-Back to the folder. "I have the impression that we see more men than women here,"
-says the doctor. "Is that so?" You are in a hurry, so you draw ten records at
-random.
+"I have the impression that we see more men than women here," says the doctor.
+"Is that so?" You are in a hurry, so you draw ten records at random.
 
-"You are right," you say. "I found 6 men in ten. That is 60%."
+"You are right," you say. "I found 6 men in ten. That is
+60%."
 
 The doctor is not impressed. "If men and women came in equal numbers, could ten
-records still show six men?" Toss a fair coin ten times and you will not be
-amazed to see six heads. The mistake was to read a share of ten records as the
-truth about the clinic.
+records still show six men?" Six heads in ten
+tosses of a fair coin would amaze nobody.
 
 {{% lectures/code %}}
 
@@ -84,42 +91,88 @@ sum(ten)
 
 ## How surprising is six?
 
-So let us assume that nothing is going on, and see what that world produces. The
-null hypothesis says that the share of men among such patients, <span class="lc-nowrap">\(P\),</span> is one
-half. The alternative says that it is not, in either direction.
+Assume nothing is going on: each record is a coin toss, man or woman with equal
+chances. We take it that no record depends on the others, which is nearly true of
+ten drawn at random from 303.
 
-We assume that every record has the same chance of being a man, whatever the
-other records show. Ten drawn at random from 303 come close enough to that. The
-number of men, <span class="lc-nowrap">\(X\),</span> then follows the binomial distribution of the
-[second chapter](/lectures/biostatistics/data/). In words: count the ways of
-picking which \(k\) of the \(n\) patients are men, and multiply by the chance of
-each way.
+Exactly six men turns up about one time in five (21%).
+But with many patients *every* exact count is rare. So we ask how often chance
+lands at least as far from five as we did: six or more, or four or fewer.
+
+{{% lectures/walkthrough id="1" %}}
+How surprising are six men in ten?
+<!--slot-->
+
+1.  Each of ten records can be a man or a woman. Multiply ten twos to count the
+    orders, all equally likely.
+
+    2<sup>10</sup> = 1,024
+
+2.  Only orders with exactly five men are more even than ours. Take them away.
+
+    1,024 − 252 = 772
+
+3.  Turn what is left into a share.
+
+    772 / 1,024 =
+    0.75
+
+{{% lectures/result %}}
+
+With equal numbers, ten records would look at least this lopsided about
+75 times in 100.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
+
+The chance of \(k\) men among \(n\) patients, when the share of men is <span class="lc-nowrap">\(P\),</span> is
+the **binomial** formula of the
+[second chapter](/lectures/biostatistics/data/):
 
 $$\Pr(X = k) = \binom{n}{k} P^k (1 - P)^{n - k}$$
 
-Exactly six men has a chance of 21%. That is the
-wrong number to judge by, because with enough patients *every* exact count is
-rare. We ask instead how often chance lands at least as far from five as we did:
-six or more, or four or fewer, all added up.
+\(X\) is the number of men. \(\binom{n}{k}\) counts the ways of picking which
+\(k\) patients are men. The rest is the chance of each way.
+`binom.test(6, 10)` does the same sum and adds the confidence interval.
+
+{{% /lectures/formula %}}
+{{% lectures/code %}}
+
+``` r
+2^10          # all the ways ten records can fall
+```
+
+    [1] 1024
+
+``` r
+choose(10, 5) # those with exactly five men
+```
+
+    [1] 252
+
+``` r
+at_least_as_far <- c(0:4, 6:10)
+sum(dbinom(at_least_as_far, 10, 0.5))
+```
+
+    [1] 0.7539063
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+That share, 0.75, is a **p-value**: the chance of data at least this extreme *if the null
+hypothesis is true* (<a href="#fig-ten" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-ten">
-<img src="figures/fig-ten-1.svg" alt="Bar chart of the binomial distribution for 10 patients, peaking at 5 men. Every bar except the one at 5 is filled. The bar at 5 is drawn as an outline only." loading="lazy">
-<figcaption>Figure 1: Men among 10 patients, if men and women came in equal numbers. The filled bars are at least as far from 5 as the observed 6. Their total is the p-value.</figcaption>
+<img src="figures/fig-ten-1.svg" alt="Bar chart of the chance of each number of men from 0 to 10, peaking at 5 men with about 25 percent. Every bar except the one at 5 is filled. The bar at 5 is drawn as an outline only, and the bar at 6 is marked as ours." loading="lazy">
+<figcaption>Figure 1: Equal numbers assumed: the filled bars, at least as far from 5 as our 6, hold most of the chance.</figcaption>
 </figure>
 
-The total is a **p-value** again, as in the shuffling of the last chapter: the
-probability of data at least this extreme *if the null hypothesis is true*. Here it is
-0.75. In <a href="#fig-ten" class="quarto-xref">Figure 1</a> everything but
-the single bar in the middle is at least as extreme as our result. Equal numbers
-of men and women would produce something at least this lopsided three times in
-four.
-
-`binom.test(6, 10)` does the same sum and adds a 95% confidence interval for the
-share of men: from
-26% to
-88%. We cannot reject the null
-hypothesis. Nor have we shown that the shares are equal, since the interval also
-allows four men in five.
+Plausible values for the share of
+men run from 26% to
+88% (a 95% confidence interval). We cannot
+reject the null hypothesis. Nor have we shown the shares equal, since four men in
+five would also fit.
 
 {{% lectures/code %}}
 
@@ -129,47 +182,48 @@ dbinom(6, 10, 0.5)
 
     [1] 0.2050781
 
-``` r
-at_least_as_far <- c(0:4, 6:10)
-sum(dbinom(at_least_as_far, 10, 0.5))
-```
-
-    [1] 0.7539063
+{{% lectures/then %}}
+How surprising are six men in ten?
+{{% /lectures/then %}}
 
 ``` r
 library(ggplot2)
 world <- data.frame(men = 0:10, prob = dbinom(0:10, 10, 0.5))
 world$extreme <- abs(world$men - 5) >= abs(6 - 5)
+percent <- function(x) paste0(round(100 * x), "%")
 ggplot(world, aes(men, prob, fill = extreme)) +
   geom_col(colour = "#0f7981") +
+  annotate("text", x = 6, y = dbinom(6, 10, 0.5), label = "ours",
+           vjust = -0.5) +
   scale_fill_manual(values = c("white", "#8a4b00"),
                     guide = "none") +
   scale_x_continuous(breaks = 0:10) +
-  labs(x = "Men among 10 patients", y = "Probability")
+  scale_y_continuous(labels = percent) +
+  labs(x = "Men among 10 patients", y = "Chance")
 ```
 
 {{% /lectures/code %}}
 
 ## The same share, a different surprise
 
-"Suppose," says the doctor, "you had read a hundred records and found sixty men."
-The share is the same. Is the surprise?
+"And if you had read a hundred records," asks the doctor, "and found sixty men?"
+A supposed result, not from the folder.
 
 <figure id="fig-hundred">
-<img src="figures/fig-hundred-1.svg" alt="Bar chart of the binomial distribution for 100 patients, a narrow bell centred at 50. Only the small tails at 40 and below and at 60 and above are filled." loading="lazy">
-<figcaption>Figure 2: Men among 100 patients, if men and women came in equal numbers. The filled bars are at least as far from 50 as 60 is.</figcaption>
+<img src="figures/fig-hundred-1.svg" alt="Bar chart of the chance of each number of men among 100 patients, a narrow bell centred at 50. Only the small tails at 40 and below and at 60 and above are filled, and the bar at 60 is marked as ours." loading="lazy">
+<figcaption>Figure 2: With 100 records, far less of the chance lies as far out as 60.</figcaption>
 </figure>
 
 The p-value falls from 0.75 to
-0.057. A share based on ten patients jumps
-around a lot. A share based on a hundred stays much closer to the truth, so the
-same 60% now sits out in the tail (<a href="#fig-hundred" class="quarto-xref">Figure 2</a>).
+0.057. A share of a hundred stays near the truth
+far better than a share of ten, so the same 60% now sits out in the tail
+(<a href="#fig-hundred" class="quarto-xref">Figure 2</a>).
 
-And the whole folder?
+And the whole folder? It holds 207 men among 303
+patients (68%), and the p-value is below one in a billion.
+The doctor's impression was sound. Ten records were too few: a guilty party walked free.
 
-It holds 207 men among 303 patients,
-68%, with a p-value below one in a billion. The doctor's impression was sound. Ten records were too few to
-show it: a guilty party walked free for lack of evidence.
+Where does surprise begin?
 
 {{% lectures/code %}}
 
@@ -184,9 +238,12 @@ world <- data.frame(men = 30:70, prob = dbinom(30:70, 100, 0.5))
 world$extreme <- abs(world$men - 50) >= abs(60 - 50)
 ggplot(world, aes(men, prob, fill = extreme)) +
   geom_col(colour = "#0f7981") +
+  annotate("text", x = 61, y = dbinom(60, 100, 0.5),
+           label = "ours", hjust = 0, vjust = -0.5) +
   scale_fill_manual(values = c("white", "#8a4b00"),
                     guide = "none") +
-  labs(x = "Men among 100 patients", y = "Probability")
+  scale_y_continuous(labels = percent) +
+  labs(x = "Men among 100 patients", y = "Chance")
 ```
 
 ``` r
@@ -199,23 +256,16 @@ binom.test(sum(heart$sex), nrow(heart))$p.value
 
 ## Where to draw the line
 
-A p-value of 0.75 is no surprise, and one in a billion is. Where does surprise
-begin? We choose a threshold before we look, the **significance level**
-<span class="lc-nowrap">\(\alpha\),</span> and reject \(H_0\) when the p-value is at or below it. It is the risk
-of convicting an innocent that we are prepared to run.
+We choose a threshold before we look, the **significance level**, and reject the
+null hypothesis when the p-value is at or below it. It is the risk of a false
+alarm we are prepared to run. Most people choose 0.05, a habit that Ronald Fisher
+suggested in the 1920s. Nothing in nature changes between 0.049 and 0.057.
 
-Most people choose 0.05. This is a habit. Ronald Fisher suggested it in the 1920s
-as a convenient line, and it stuck. Nothing in nature changes between 0.049 and
-0.057. For our hundred records, which counts would lead to rejection?
-
-We reject with 39 men or fewer, or
-61 or more. Sixty falls one patient short. The real
-risk of a false alarm is 3.5%,
-below the 5% we allowed, because patients only come whole.
-
-A different question may deserve a different line. If a false alarm would put
-patients on a risky treatment, ask for stronger evidence. The price is more
-misses.
+Of a hundred records, we reject with 39 men or
+fewer, or 61 or more. Sixty falls one short. The
+real risk of a false alarm is 3.5
+in 100, below the 5 allowed, because patients only come whole. If a false alarm
+would mean a risky treatment, ask for stronger evidence, and accept more misses.
 
 {{% lectures/code %}}
 
@@ -244,21 +294,40 @@ sum(dbinom(rejected, 100, 0.5))
 
 ## What the number is not
 
-It is tempting to read the p-value of 0.057 as "a 5.7% chance that men and women
-come in equal numbers". **It is not the chance that \(H_0\) is true.** We computed
-it by *assuming* that \(H_0\) is true, so it cannot also tell us how likely that
-assumption is. The chance of seeing this evidence if the accused is innocent is
-one thing. The chance that the accused is innocent, given the evidence, is
-another.
+It is tempting to read the p-value of
+0.057 as the chance that men and women come in
+equal numbers. **It is not the chance that the null hypothesis is true.** We
+computed it by *assuming* the hypothesis. The chance of this evidence if the
+accused is innocent is one thing; the chance that the accused is innocent, given
+the evidence, is another.
 
-Invented numbers show the gap. Say researchers test 1,000
-claims at the 0.05 line. In 900 nothing is going on, and in 100 there is a real
-effect, of which their studies catch 80. How many of their "significant" results are false alarms?
+Invented numbers show the gap. Say researchers test 1,000 claims at the 0.05
+line. In 900 nothing is going on. In 100 there is a real effect, and their
+studies catch 80 of those.
 
-Not 5% but 36%. The answer
-depends on how many of the claims were true to begin with, and no p-value knows
-that. Nor does a p-value say how large an effect is.
+{{% lectures/walkthrough id="2" %}}
+How many of the "significant" results are false alarms?
+<!--slot-->
 
+1.  Of the 900 claims with nothing behind them, 5 in 100 still pass.
+
+    0.05 × 900 = 45
+
+2.  Of the 100 real effects, 80 in 100 pass.
+
+    0.80 × 100 = 80
+
+3.  Ask what share of all that passed was false.
+
+    45 / (45 + 80) =
+    0.36
+
+{{% lectures/result %}}
+
+36% of the "significant" results are
+false alarms, not 5%.
+
+{{% /lectures/result %}}
 {{% lectures/code %}}
 
 ``` r
@@ -270,31 +339,61 @@ false_alarms / (false_alarms + found)
     [1] 0.36
 
 {{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The answer depends on how many of the claims were true to begin with, and no
+p-value knows that. Nor does a p-value say how large an effect is.
 
 ## Two ways to be wrong, on one picture
 
-To talk about misses we must name a world where something does happen. Suppose the true share of men is 0.68,
-about what the folder shows, and we plan to read 30 records.
-
-With 30 patients, the observed share follows roughly a bell curve in both worlds.
+To talk about misses, we need a world where something does happen. Suppose 68 in
+100 patients are men, about what the folder shows, and we read 30 records.
 
 <figure id="fig-curves">
-<img src="figures/fig-curves-1.svg" alt="Two overlapping bell curves, a solid one centred at 0.50 and a dashed one centred at 0.68. Vertical lines at about 0.32 and 0.68 mark the rejection limits. The solid curve's small tails outside the lines are labelled alpha over two. The dashed curve is cut in half by the right line: the left half is labelled beta, the right half power." loading="lazy">
-<figcaption>Figure 3: The share of men in 30 patients under two worlds (bell-curve approximation). Outside the vertical lines we reject. Dark teal tails: type I error. Light brown: type II error. Dark brown: power.</figcaption>
+<img src="figures/fig-curves-1.svg" alt="Two bell curves stacked, of the share of men among 30 records. The top one, if half are men, is centred at 50 percent, and only its two small tails beyond the dotted lines at about 32 and 68 percent are filled and marked false alarm. The bottom one, if 68 in 100 are men, is centred at 68 percent and cut in two by the right line: the part before the line is marked missed, the part beyond it found." loading="lazy">
+<figcaption>Figure 3: 30 records in two worlds. Beyond the dotted lines we reject.</figcaption>
 </figure>
 
-In <a href="#fig-curves" class="quarto-xref">Figure 3</a>, \(\alpha\) is the part of the solid curve beyond the lines: false
-alarms. The part of the dashed curve *between* the lines is <span class="lc-nowrap">\(\beta\),</span> the chance
-of a miss. The rest of the dashed curve, <span class="lc-nowrap">\(1 - \beta\),</span> is the **power**: the
-chance that the study detects the effect, if the effect is there.
+In <a href="#fig-curves" class="quarto-xref">Figure 3</a>, each curve shows the shares that chance would give. The dark tails
+of the top one are false alarms. In the bottom one, the part between the lines is
+a miss. The chance of finding an
+effect that is really there is the **power** of a study.
 
-A real and sizeable effect, and our study would find it about
-51 times in 100. That is a coin toss with a budget. With
-the ten records we started with, the exact binomial power is only
-12%.
+Here it is 51 in 100. A real and sizeable effect, and we
+would find it about one time in two: a coin toss with a budget. With our ten
+records, only 12%. To shrink both
+mistakes, the curves must overlap less.
 
-Move the lines outwards and \(\alpha\) shrinks while \(\beta\) grows. To shrink
-both, the curves must overlap less.
+{{% lectures/deeper %}}
+The Greek letters, and where the numbers come from
+<!--slot-->
+
+The significance level is written <span class="lc-nowrap">\(\alpha\),</span> alpha. The null hypothesis is
+\(H_0\) and the alternative <span class="lc-nowrap">\(H_1\).</span> The chance of a miss is <span class="lc-nowrap">\(\beta\),</span> beta, and
+the power is <span class="lc-nowrap">\(1 - \beta\).</span>
+
+<div class="table-scroll">
+
+| In words                                  | Symbol        |
+|:------------------------------------------|:--------------|
+| Null hypothesis: the share of men is 0.50 | \(H_0\)       |
+| Another world: the share is 0.68          | \(H_1\)       |
+| Chance of a false alarm                   | \(\alpha\)    |
+| Chance of a miss                          | \(\beta\)     |
+| Power                                     | \(1 - \beta\) |
+
+</div>
+
+The picture uses a bell-curve approximation. In the R code of this section, `se0` and `se1` are
+the typical distance by which a share of 30 records misses the truth in each
+world, and `limit` marks the points 1.96 such distances from one half. The area
+of the bottom curve between the limits is the chance of a miss, <span class="lc-nowrap">\(\beta\).</span> Exact
+counting, with no bell curve, gives a power of
+49% for 30 records.
+
+{{% /lectures/deeper %}}
+
+So what would pull the two curves apart?
 
 {{% lectures/code %}}
 
@@ -303,24 +402,37 @@ se0 <- sqrt(0.50 * 0.50 / 30) # spread if the share is 0.50
 se1 <- sqrt(0.68 * 0.32 / 30) # spread if the share is 0.68
 limit <- 0.5 + c(-1, 1) * qnorm(0.975) * se0
 share <- seq(0.2, 0.95, 0.001)
-two <- data.frame(share, h0 = dnorm(share, 0.5, se0),
-                  h1 = dnorm(share, 0.68, se1))
-out <- share < limit[1] | share > limit[2]
-ggplot(two, aes(share)) +
-  geom_area(aes(y = ifelse(out, 0, h1)), fill = "#eadbcc") +
-  geom_area(aes(y = ifelse(share > limit[2], h1, 0)),
-            fill = "#8a4b00") +
-  geom_area(aes(y = ifelse(out, h0, 0)), fill = "#0f7981") +
-  geom_line(aes(y = h0), colour = "#0f7981") +
-  geom_line(aes(y = h1), colour = "#8a4b00",
-            linetype = "dashed") +
+worlds <- c("If half are men", "If 68 in 100 are men")
+two <- data.frame(
+  share = share,
+  world = factor(rep(worlds, each = length(share)), worlds),
+  height = c(dnorm(share, 0.5, se0), dnorm(share, 0.68, se1)))
+two$part <- cut(two$share, c(0, limit, 1),
+                labels = c("low", "between", "high"))
+two$fill <- ifelse(two$world == worlds[1],
+                   ifelse(two$part == "between", "none", "alarm"),
+                   ifelse(two$part == "between", "miss", "found"))
+words <- data.frame(
+  world = factor(worlds[c(1, 1, 2, 2)], worlds),
+  share = c(0.26, 0.76, 0.61, 0.76),
+  height = c(1.4, 1.4, 0.9, 0.9),
+  label = c("false\nalarm", "false\nalarm", "missed", "found"),
+  ink = c("black", "black", "black", "white"))
+ggplot(two, aes(share, height)) +
+  geom_area(aes(fill = fill, group = interaction(world, part))) +
+  geom_line() +
   geom_vline(xintercept = limit, linetype = "dotted") +
-  annotate("text", x = c(0.26, 0.61, 0.75), y = c(1.1, 0.6, 1.5),
-           label = c("alpha/2", "beta", "power"),
-           colour = c("black", "black", "white")) +
-  annotate("text", x = c(0.40, 0.81), y = c(4.4, 4.4),
-           label = c("H0: 0.50", "H1: 0.68")) +
-  labs(x = "Share of men among 30 patients", y = "Density")
+  geom_text(data = words, aes(label = label, colour = ink),
+            lineheight = 0.9) +
+  scale_fill_manual(values = c(none = "white", alarm = "#0f7981",
+                               miss = "#eadbcc", found = "#8a4b00"),
+                    guide = "none") +
+  scale_colour_identity() +
+  scale_x_continuous(labels = percent) +
+  facet_wrap(~world, ncol = 1) +
+  labs(x = "Share of men in 30 records", y = NULL) +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
 ```
 
 ``` r
@@ -335,34 +447,62 @@ c(upper_limit = limit[2], beta = beta, power = 1 - beta)
 
 ## What moves the power
 
-Four things decide the overlap: how large the effect is, how noisy the
-measurement is, where we draw <span class="lc-nowrap">\(\alpha\),</span> and how many patients we have.
+Think of catching a friend's voice in a noisy room. It helps if the friend speaks
+louder, the room is quieter, you guess on a fainter sound, or you listen longer.
+A study has the same four dials: the size of the effect, the noise, the line, and
+the number of patients.
 
-Take something measured, the highest heart rate in two groups of patients. Say
-the true difference is 10 beats per minute, the standard deviation is 23, as in
-the folder, and each group has 50 patients. The
-two-sample t-test assumes independent patients, and in each group a roughly
-bell-shaped measurement with similar spread. `power.t.test()` gives its power.
-We change one thing at a time.
+Take the highest heart rate in two groups of 50. Say the true difference is 10
+beats a minute, and the **standard deviation**, a patient's typical distance from
+the average, is 23 beats, as in the folder. The sum takes for granted independent
+patients and a roughly bell-shaped, similar spread in both groups.
 
-A looser \(\alpha\) buys power with false alarms. Patients are usually the one
-thing we control.
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| What we change           | Power |
+|:-------------------------|------:|
+| Nothing (the start)      |   58% |
+| Difference of 15, not 10 |   90% |
+| Less noise: spread of 15 |   91% |
+| Looser line: 0.10        |   70% |
+| 100 patients a group     |   86% |
+
+</div>
+<!--slot-->
+Turn one dial at a time, and the power rises.
+{{% /lectures/table %}}
+
+A looser line buys power with false alarms, so patients are usually the dial we
+control.
 
 <figure id="fig-power">
-<img src="figures/fig-power-1.svg" alt="Three rising curves of power against patients per group, from 10 to 200. A difference of 15 passes 80 percent before 40 patients, a difference of 10 near 85, and a difference of 5 is still below 60 percent at 200." loading="lazy">
-<figcaption>Figure 4: Power of the two-sample t-test (standard deviation 23, alpha 0.05) by group size, for three true differences in beats per minute. The dotted line is 80%.</figcaption>
+<img src="figures/fig-power-1.svg" alt="Three rising curves of power against patients per group, from 10 to 200. A difference of 15 beats passes 80 percent before 40 patients, a difference of 10 near 85, and a difference of 5 is still below 60 percent at 200." loading="lazy">
+<figcaption>Figure 4: Power to find a difference in highest heart rate (spread 23 beats, line 0.05). Dotted: 80%.</figcaption>
 </figure>
 
-In <a href="#fig-power" class="quarto-xref">Figure 4</a>, halving the difference from 10 to 5 costs about four times the
-patients. At 200 per group, a difference of 5 is still found only
+In <a href="#fig-power" class="quarto-xref">Figure 4</a>, halving the difference from 10 beats to 5 costs about four times
+the patients. At 200 a group, a difference of 5 is found only
 58% of the time.
 
-Divide the difference by the standard deviation and you have a unit-free
-**effect size**. Cohen proposed 0.2, 0.5 and 0.8 as small, medium and large. Use
-those only when you have nothing better. Better sources are published studies, a
-pilot study, or best of all the smallest difference that would change what the
-doctor does.
+The difference divided by the standard deviation is the **effect size**. Plan for
+one from published studies or a pilot, or best of all for the smallest difference
+that would change what the doctor does.
 
+{{% lectures/deeper %}}
+Effect size labels, and the test behind the numbers
+<!--slot-->
+
+The powers above come from the two-sample t-test, which compares the averages of
+two groups. It assumes independent patients, and in each group a roughly
+bell-shaped measurement with similar spread. The function is `power.t.test()`.
+For a difference of 10 and a standard deviation of 23, the effect size is
+0.43.
+
+Cohen proposed 0.2, 0.5 and 0.8 as small, medium and large effect sizes. Use
+those only when you have nothing better.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -381,39 +521,57 @@ round(c(start = power(), effect_15 = power(delta = 15),
 ``` r
 grid <- expand.grid(n = 10:200, delta = c(5, 10, 15))
 grid$power <- mapply(power, grid$n, grid$delta)
-ggplot(grid, aes(n, power, colour = factor(delta),
-                 linetype = factor(delta))) +
+words <- data.frame(n = c(100, 118, 128), power = c(1.08, 0.72, 0.28),
+                    label = c("15 beats apart", "10 apart", "5 apart"))
+ggplot(grid, aes(n, power)) +
   geom_hline(yintercept = 0.8, linetype = "dotted") +
-  geom_line(linewidth = 0.9) +
+  geom_line(aes(colour = factor(delta), linetype = factor(delta)),
+            linewidth = 0.9) +
+  geom_text(data = words, aes(label = label), hjust = 0) +
   scale_colour_manual(
-    values = c("#8a4b00", "#0f7981", "#161c26")) +
-  labs(x = "Patients in each group", y = "Power",
-       colour = "Difference", linetype = "Difference")
+    values = c("#8a4b00", "#0f7981", "#161c26"), guide = "none") +
+  scale_linetype_discrete(guide = "none") +
+  scale_y_continuous(labels = percent, limits = c(0, 1.14),
+                     breaks = c(0, 0.25, 0.5, 0.75, 1)) +
+  labs(x = "Patients in each group", y = "Power")
 ```
 
 {{% /lectures/code %}}
 
 ## Rehearse the study before running it
 
-"Try it on something real," says the doctor. "The cholesterol can wait. Next year I want to know whether
-exercise brings on chest pain more often in our men than in our women." The column
-`exang` records that. The folder can serve as a pilot.
+"Try it on something real," says the doctor. "Next year I want to know whether
+exercise brings on chest pain more often in our men than in our women." The
+folder records that pain, so it can serve as a trial run, a **pilot**.
 
-In the folder, 23% of women and
-37% of men had it. The 95%
-interval puts men ahead by 4 to
-25 percentage points, and the p-value is
-0.014. The test assumes independent patients and enough of
-them in each of the four cells; the smallest holds
-22. (One record appears twice in the folder,
-too little to matter here.) A difference between groups is not proof of a cause.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-Now pretend that 23% and 37% are the truth. We can run the new study on the
-computer thousands of times before we run it once on people.
+| Sex   | Patients | Chest pain in exercise |
+|:------|---------:|-----------------------:|
+| Women |       96 |                    23% |
+| Men   |      207 |                    37% |
 
-With 100 patients of each sex, the study finds the difference
-58% of the time. We would miss a real effect about
-four times in ten.
+</div>
+<!--slot-->
+The pilot: men report it more often.
+{{% /lectures/table %}}
+
+Men are ahead by 4 to
+25 percentage points (a 95% confidence interval).
+If there were no difference at all, a gap this large would turn up in about
+1 study in 100 (p = 0.014). The
+test takes for granted independent patients, and enough with and without pain in
+each group: the rarest, women with pain, number
+22. One record appears twice, too little to
+matter. A difference is not proof of a cause.
+
+Now pretend that 23% and
+37% are the truth, and rehearse the new study on the
+computer thousands of times.
+
+With 100 patients of each sex, the rehearsal finds the difference
+58% of the time, and misses it about four times in ten.
 
 {{% lectures/code %}}
 
@@ -457,174 +615,54 @@ mean(rehearsal)
 
 ## How many patients, then?
 
-By custom we ask for 80% power, another habit, and sometimes 90%. Leave `n` out of
-`power.prop.test()` and it solves for it.
+By custom we ask for 80% power, another habit, and sometimes 90%. The computer
+can run the sum backwards, from power to group size.
 
-We need 168 patients *of each sex*, and the rehearsal agrees. For
-90% power it takes
-224. If the true
-gap is only 10 points, not 14, even 80% takes
-316 per group. The
-pilot's interval allows that easily.
+{{% lectures/keynumber %}}
+168
+<!--slot-->
 
-The calculation is for the test without
-continuity correction. With it, `prop.test()`'s default, power is a little
-lower. If one record in ten may be unusable, recruit
-187 rather than 168. And a
-calculation belongs to one design and one test. Change either, and redo it.
+patients of *each sex* are needed to find a gap of 14 points 80 times in 100.
 
+{{% /lectures/keynumber %}}
+
+The rehearsal agrees. But a surer study, or a smaller gap, costs more.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Gap, and power                   | Of each sex |
+|:---------------------------------|------------:|
+| 14 points, found 80 times in 100 |         168 |
+| 14 points, found 90 times in 100 |         224 |
+| 10 points, found 80 times in 100 |         316 |
+
+</div>
+<!--slot-->
+Patients needed, of each sex.
+{{% /lectures/table %}}
+
+The pilot's range easily allows a true gap of 10 points. And plan for losses: if
+one record in ten may be unusable, recruit
+187 of each, not 168. Change the
+design or the test, and the calculation must be redone.
+
+{{% lectures/deeper %}}
+Sample size formulas
+<!--slot-->
+
+The calculation above is for the test without a **continuity correction**, a small
+adjustment for counts being whole numbers. With it, the default of `prop.test()`,
+power is a little lower.
 For the heart rate example, `power.t.test(delta = 10, sd = 23, power = 0.8)` asks
-for 85 per group.
+for 85 patients a
+group.
 
-{{% lectures/code %}}
-
-``` r
-need <- power.prop.test(p1 = 0.23, p2 = 0.37, power = 0.80)
-ceiling(need$n)
-```
-
-    [1] 168
-
-``` r
-mean(replicate(5000, study(ceiling(need$n), 0.23, 0.37)))
-```
-
-    [1] 0.8074
-
-{{% /lectures/code %}}
-
-## The power you cannot find afterwards
-
-Imagine the study is done and the result is not significant. Somebody asks, "What
-was our power?" and feeds the *observed* difference into the formula. It looks
-like a new piece of information. For a two-sided z-test, here is what comes out.
-
-The so-called observed power is the p-value written in another way. A result at
-exactly 0.05 always has about 50%, and a larger p-value always gives less. "Not
-significant, and the power was low" says one thing twice.[^1] After a study,
-report the confidence interval: it shows which effects are still possible. Compute
-power before, from the effect that would matter.
-
-{{% lectures/code %}}
-
-``` r
-p <- c(0.01, 0.05, 0.2, 0.5)
-z <- qnorm(1 - p / 2) # how far out the result was
-power_after <- pnorm(z - 1.96) + pnorm(-z - 1.96)
-data.frame(p_value = p, observed_power = round(power_after, 2))
-```
-
-      p_value observed_power
-    1    0.01           0.73
-    2    0.05           0.50
-    3    0.20           0.25
-    4    0.50           0.10
-
-{{% /lectures/code %}}
-
-## Which patients?
-
-The plan says how many, not which. All the arithmetic above assumes that chance
-picked the patients. Pretend the folder is the whole population, where
-33% have chest pain in exercise. The easiest
-sample is the top of the pile.
-
-Only 16%. Bad luck? Draw 10,000 samples of
-100 at random and see where luck can take us.
-
-<figure id="fig-sampling">
-<img src="figures/fig-sampling-1.svg" alt="Histogram of sample shares, a bell centred at 0.33 and spreading from about 0.2 to 0.45. A dashed line at 0.16 stands alone to the left of every bar." loading="lazy">
-<figcaption>Figure 5: Share with chest pain in exercise in 10,000 random samples of 100 patients from the folder. Solid line: all 303. Dashed line: the first 100 records.</figcaption>
-</figure>
-
-The lowest of the 10,000 is 18% (<a href="#fig-sampling" class="quarto-xref">Figure 5</a>).
-Whatever put the folder in this order, it was not chance. A larger
-helping from the top of a sorted pile is no cure.
-
-A **probability sample** lets chance choose, with known odds for everybody. Here
-are three ways to take about 60 patients.
-
-All three fell short of 33% this time. A sample of 60 can miss by ten points or
-more. But chance leans to neither side, and we can calculate how far it typically
-misses.
-
-- **Simple** random sampling draws from a list of the whole population.
-- **Systematic** sampling takes every \(k\)th patient after a random start. It
-  fails if the list has a rhythm that matches <span class="lc-nowrap">\(k\).</span>
-- **Stratified** sampling draws separately within groups, here the sexes, so that
-  each is sure to appear in its proper share.
-- **Cluster** sampling draws whole groups, such as clinic days or wards, and takes
-  everybody in them. It is cheaper, but patients in one cluster resemble each
-  other, so the same precision takes more patients.
-
-Without chance we have a **non-probability sample**. A *convenience* sample takes
-who is at hand. A *quota* sample does the same until set numbers of, say, men and
-women are filled. It looks right on the quotas and may be wrong elsewhere.
-
-Which is our folder? Patients who turned up at one hospital and had these tests.
-Nobody drew them from a list. It is a **convenience sample**, and
-whether its lessons hold for your patients is a matter for judgement that no
-formula settles.
-
-{{% lectures/code %}}
-
-``` r
-mean(heart$exang)
-```
-
-    [1] 0.3267327
-
-``` r
-mean(heart$exang[1:100])
-```
-
-    [1] 0.16
-
-``` r
-set.seed(5)
-shares <- replicate(10000, mean(sample(heart$exang, 100)))
-ggplot(data.frame(shares), aes(shares)) +
-  geom_histogram(binwidth = 0.01) +
-  geom_vline(xintercept = mean(heart$exang)) +
-  geom_vline(xintercept = mean(heart$exang[1:100]),
-             linetype = "dashed") +
-  labs(x = "Share with chest pain in exercise", y = "Samples")
-```
-
-``` r
-set.seed(1)
-simple <- sample(303, 60) # every patient has the same chance
-systematic <- seq(sample(5, 1), 303, by = 5) # every fifth one
-stratified <- c(sample(which(heart$sex == 0), 19),  # women
-                sample(which(heart$sex == 1), 41))  # men
-sapply(list(simple = simple, systematic = systematic,
-            stratified = stratified),
-       function(rows) mean(heart$exang[rows]))
-```
-
-        simple systematic stratified 
-     0.2666667  0.2131148  0.2333333 
-
-{{% /lectures/code %}}
-
-## Enough planning
-
-You hand the doctor one page: the question, <span class="lc-nowrap">\(\alpha = 0.05\),</span> power 80%, a gap of
-14 points, 168 men and 168 women, chosen by
-chance.
-
-"Good," says the doctor. "Enough planning. We have 303 patients already. The
-folder has a column called `target`: the diagnosis. Do the sick and the healthy
-differ?"
-
-That is the [next chapter](/lectures/biostatistics/independence/).
-
-## Sample size formulas
-
-One idea gives them all. We reject when the estimate is \(z_{1-\alpha/2}\)
+One idea gives all the formulas. We reject when the estimate is \(z_{1-\alpha/2}\)
 standard errors away from the null value. For power <span class="lc-nowrap">\(1 - \beta\),</span> the true effect
-must lie a further \(z_{1-\beta}\) standard errors beyond that limit. Standard
-errors shrink with <span class="lc-nowrap">\(\sqrt{n}\),</span> so we solve for \(n\) and round up.
+must lie a further \(z_{1-\beta}\) standard errors beyond that limit. A standard
+error is how far an estimate typically misses. It shrinks with <span class="lc-nowrap">\(\sqrt{n}\),</span> so
+we solve for \(n\) and round up.
 
 Below, \(z_a = z_{1-\alpha/2}\) (1.96 for <span class="lc-nowrap">\(\alpha = 0.05\))</span> and
 \(z_b = z_{1-\beta}\) (0.84 for 80% power, 1.28 for 90%). \(\delta\) is the
@@ -640,15 +678,16 @@ $$n = \frac{(z_a + z_b)^2 \sigma^2}{\delta^2}$$
 each one in the first. With equal groups, \(r = 1\) and each has
 <span class="lc-nowrap">\(2 (z_a + z_b)^2 \sigma^2 / \delta^2\).</span>
 
-$$n_1 = \left(1 + \frac{1}{r}\right) \frac{(z_a + z_b)^2 \sigma^2}{\delta^2},
-\qquad n_2 = r n_1$$
+$$n_1 = \left(1 + \frac{1}{r}\right) \frac{(z_a + z_b)^2 \sigma^2}{\delta^2}$$
+
+$$n_2 = r n_1$$
 
 `R` uses the t distribution, so it asks for a patient or two more.
 
-**One proportion**, \(P_0\) under \(H_0\) and \(P_1\) to detect:
+**One proportion**, \(P_0\) under \(H_0\) and \(P_1\) to detect. Write
+\(s_0 = \sqrt{P_0 (1 - P_0)}\) and <span class="lc-nowrap">\(s_1 = \sqrt{P_1 (1 - P_1)}\):</span>
 
-$$n = \frac{\left(z_a \sqrt{P_0 (1 - P_0)} + z_b \sqrt{P_1 (1 - P_1)}
-\right)^2}{(P_1 - P_0)^2}$$
+$$n = \frac{(z_a s_0 + z_b s_1)^2}{(P_1 - P_0)^2}$$
 
 For 0.50 against 0.68 this gives 59. Base `R` has no function for it, and the
 exact binomial test on 59 patients has power
@@ -658,12 +697,13 @@ a little under 0.80, again because patients come whole.
 **Two proportions.** The standard errors differ under the two hypotheses. With
 <span class="lc-nowrap">\(\bar{P} = (P_1 + r P_2) / (1 + r)\),</span> write
 
-$$s_0 = \sqrt{\left(1 + \frac{1}{r}\right) \bar{P} (1 - \bar{P})},
-\quad
-s_1 = \sqrt{P_1 (1 - P_1) + \frac{P_2 (1 - P_2)}{r}}$$
+$$s_0 = \sqrt{\left(1 + \frac{1}{r}\right) \bar{P} (1 - \bar{P})}$$
 
-$$n_1 = \frac{(z_a s_0 + z_b s_1)^2}{(P_1 - P_2)^2},
-\qquad n_2 = r n_1$$
+$$s_1 = \sqrt{P_1 (1 - P_1) + \frac{P_2 (1 - P_2)}{r}}$$
+
+$$n_1 = \frac{(z_a s_0 + z_b s_1)^2}{(P_1 - P_2)^2}$$
+
+and <span class="lc-nowrap">\(n_2 = r n_1\).</span>
 
 With equal groups it is what `power.prop.test()` computes. The clinic sees about
 two men per woman, so we might rather recruit
@@ -679,11 +719,13 @@ $$n = \frac{\left(z_a \sqrt{\psi} + z_b \sqrt{\psi - \delta^2}\right)^2}
 
 A simulation with shares of 0.20 and 0.08 checks it.
 
-**Cross-sectional studies** often estimate rather than test. To get a 95%
-confidence interval of about \(\pm d\) around a proportion \(P\) or a mean:
+**Cross-sectional studies**, a snapshot of many people at one time, often
+estimate rather than test. To get a 95% confidence interval of about \(\pm d\)
+around a proportion \(P\) or a mean:
 
-$$n = \frac{z_a^2 P (1 - P)}{d^2} \qquad \text{or} \qquad
-n = \frac{z_a^2 \sigma^2}{d^2}$$
+$$n = \frac{z_a^2 P (1 - P)}{d^2}$$
+
+$$n = \frac{z_a^2 \sigma^2}{d^2}$$
 
 With a guess of \(P = 0.33\) and <span class="lc-nowrap">\(d = 0.05\),</span> that is
 340 patients.
@@ -749,6 +791,209 @@ c(pairs = n, power = mean(chi > qchisq(0.95, 1)))
     151.0000   0.8141 
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+
+One tempting sum comes too late, and tells us nothing.
+
+{{% lectures/code %}}
+
+``` r
+need <- power.prop.test(p1 = 0.23, p2 = 0.37, power = 0.80)
+ceiling(need$n)
+```
+
+    [1] 168
+
+``` r
+mean(replicate(5000, study(ceiling(need$n), 0.23, 0.37)))
+```
+
+    [1] 0.8074
+
+{{% lectures/then %}}
+Sample size formulas
+{{% /lectures/then %}}
+{{% /lectures/code %}}
+
+## The power you cannot find afterwards
+
+Imagine a finished study with a result that is not significant. Somebody asks,
+"What was our power?" and feeds the *observed* difference into the formula. For a
+simple two-sided test, this is what comes out.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| p-value | "Observed power" |
+|--------:|-----------------:|
+|    0.01 |              73% |
+|    0.05 |              50% |
+|    0.20 |              25% |
+|    0.50 |              10% |
+
+</div>
+<!--slot-->
+Computed afterwards from the result.
+{{% /lectures/table %}}
+
+This "observed power" is the p-value written in another way: at exactly 0.05 it
+is always about 50%, and a larger p-value always gives less. "Not significant, and
+the power was low" says one thing twice.[^1]
+
+{{% lectures/takeaway %}}
+
+Compute power before the study. Afterwards, report the confidence interval.
+
+{{% /lectures/takeaway %}}
+
+Number is only half of a plan. Who the patients are matters too.
+
+{{% lectures/code %}}
+
+``` r
+p <- c(0.01, 0.05, 0.2, 0.5)
+z <- qnorm(1 - p / 2) # how far out the result was
+power_after <- pnorm(z - 1.96) + pnorm(-z - 1.96)
+data.frame(p_value = p, observed_power = round(power_after, 2))
+```
+
+      p_value observed_power
+    1    0.01           0.73
+    2    0.05           0.50
+    3    0.20           0.25
+    4    0.50           0.10
+
+{{% /lectures/code %}}
+
+## Which patients?
+
+All the arithmetic above assumes that chance picked the patients. Pretend the
+folder is the whole population, where 33% have chest pain
+in exercise. The easiest sample is the top of the pile.
+
+Only 16% of the first 100 have it. Bad luck? Draw
+10,000 samples of 100 at random and see where luck can take us.
+
+<figure id="fig-sampling">
+<img src="figures/fig-sampling-1.svg" alt="Histogram of the shares in 10,000 samples, a bell centred near 33 percent and spreading from about 18 to 49 percent. A solid line marks all 303 patients at 33 percent. A dashed line marks the first 100 records at 16 percent, to the left of every bar." loading="lazy">
+<figcaption>Figure 5: 10,000 random samples of 100 patients from the folder.</figcaption>
+</figure>
+
+The lowest of the 10,000 is 18% (<a href="#fig-sampling" class="quarto-xref">Figure 5</a>). Whatever put
+the folder in this order, it was not chance. It is like tasting soup from the top
+of an unstirred pot: a bigger ladle does not help, stirring does.
+
+A **probability sample** lets chance choose, with known odds for everybody. It can
+still miss, but it leans to neither side, and we can calculate how far it
+typically misses.
+
+{{% lectures/deeper %}}
+Ways to draw a sample
+<!--slot-->
+
+A sample of 60 may be out by ten points or more. Here are three ways to take
+about 60 patients by chance.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Sample        | How it picks                      | With pain |
+|:--------------|:----------------------------------|----------:|
+| Simple random | Draw from a list of everybody     |       27% |
+| Systematic    | Every fifth, after a random start |       21% |
+| Stratified    | Draw within each sex              |       23% |
+
+</div>
+<!--slot-->
+Three random ways to take about 60 patients.
+{{% /lectures/table %}}
+
+All three fell short of 33% this time.
+
+- **Simple** random sampling draws from a list of the whole population.
+- **Systematic** sampling takes every \(k\)th patient after a random start. It
+  fails if the list has a rhythm that matches <span class="lc-nowrap">\(k\).</span>
+- **Stratified** sampling draws separately within groups, here the sexes, so that
+  each is sure to appear in its proper share.
+- **Cluster** sampling draws whole groups, such as clinic days or wards, and takes
+  everybody in them. It is cheaper, but patients in one cluster resemble each
+  other, so the same precision takes more patients.
+
+Without chance we have a **non-probability sample**. A *convenience* sample takes
+who is at hand. A *quota* sample does the same until set numbers of, say, men and
+women are filled. It looks right on the quotas and may be wrong elsewhere.
+
+{{% lectures/code %}}
+
+``` r
+set.seed(1)
+simple <- sample(303, 60) # every patient has the same chance
+systematic <- seq(sample(5, 1), 303, by = 5) # every fifth one
+stratified <- c(sample(which(heart$sex == 0), 19),  # women
+                sample(which(heart$sex == 1), 41))  # men
+sapply(list(simple = simple, systematic = systematic,
+            stratified = stratified),
+       function(rows) mean(heart$exang[rows]))
+```
+
+        simple systematic stratified 
+     0.2666667  0.2131148  0.2333333 
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+
+And our folder? Patients who turned up at one hospital and had these tests: a
+**convenience sample**, whoever was at hand. Whether its lessons hold for your
+patients is a matter for judgement that no formula settles.
+
+{{% lectures/code %}}
+
+``` r
+mean(heart$exang)
+```
+
+    [1] 0.3267327
+
+``` r
+mean(heart$exang[1:100])
+```
+
+    [1] 0.16
+
+``` r
+set.seed(5)
+shares <- replicate(10000, mean(sample(heart$exang, 100)))
+ggplot(data.frame(shares), aes(shares)) +
+  geom_histogram(binwidth = 0.01) +
+  geom_vline(xintercept = mean(heart$exang)) +
+  geom_vline(xintercept = mean(heart$exang[1:100]),
+             linetype = "dashed") +
+  annotate("text", x = mean(heart$exang) + 0.01, y = Inf,
+           label = "all 303", hjust = 0, vjust = 1.5) +
+  annotate("text", x = mean(heart$exang[1:100]) + 0.01, y = Inf,
+           label = "first 100", hjust = 0, vjust = 1.5) +
+  scale_x_continuous(labels = percent) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
+  labs(x = "Share with chest pain, in 100", y = "Samples")
+```
+
+{{% lectures/then %}}
+Ways to draw a sample
+{{% /lectures/then %}}
+{{% /lectures/code %}}
+
+## Enough planning
+
+You hand the doctor one page: the question, a false alarm risk of 5%, power of
+80%, a gap of 14 points, 168 men and 168 women,
+chosen by chance.
+
+"Good," says the doctor. "Enough planning. We have 303 patients
+already. The folder has a column called `target`: the diagnosis. Do the sick and
+the healthy differ?"
+
+That is the next chapter, [The Label That
+Lied](/lectures/biostatistics/independence/).
 
 [^1]: Hoenig, J. M., & Heisey, D. M. (2001). The abuse of power: the pervasive
     fallacy of power calculations for data analysis. *The American
