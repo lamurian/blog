@@ -15,15 +15,14 @@ params:
 ---
 
 
-We have what each patient cost and we have their QALYs. A QALY, or
-quality-adjusted life-year, is one year lived in full health. Two years in health
-that counts for half make one QALY too. We built them in
+We have the costs of the patients in our **simulated** trial, and their
+QALYs. A QALY, or quality-adjusted life-year, is one year lived in full health.
+Two years in health that counts for half make one QALY too. We built them in
 [How Much Is a Better Year?](/lectures/health-econ/outcomes/)
 
-So costs sit on one side and health on the other. At lunch the doctor, who wants
-the exercise programme for everybody, turns a napkin over, writes down two numbers
-and slides it to the director, who holds the budget. The numbers are what one QALY
-costs in each group.
+At lunch the doctor, who wants the exercise programme for everybody, writes on a
+napkin what one QALY costs in each group, and slides it to the director, who
+holds the budget.
 
 "Both are tiny," says the doctor. "Fund it."
 
@@ -35,43 +34,59 @@ settle the question.
 
 ## Two numbers on a napkin
 
-The numbers come from our trial of the programme against usual care. The trial is
-**simulated**. Nobody was ever randomised, and nothing here shows that exercise
-works. Only the age, sex and diagnosis of the patients are real. The prices of a
-session, a clinic visit and a night in hospital are **invented** by us too. All
-money is in US dollars of 2022, and we count only what the payer of the care
-pays. That is our own choice, as in
-[What Does It Cost?](/lectures/health-econ/costs/). Indonesia's guideline for
-assessing health technology asks for the wider view of society in its main
-analysis.[^1]
+The numbers come from our trial of the exercise programme against usual care.
+Nobody was ever randomised, and nothing here shows that exercise works. Only the
+age, sex and diagnosis of the patients are real, and we **invented** the prices
+of a session, a clinic visit and a night in hospital. You can
+[download the file](/lectures/data/trial.csv). Money is in US dollars of 2022,
+and we count only what the payer of the care pays, as in
+[What Does It Cost?](/lectures/health-econ/costs/) That is our own choice.
+Indonesia's guideline for assessing health technology asks for the wider view of
+society in its main analysis.[^1]
 
-We read [the file](/lectures/data/trial.csv) and turn the answers into QALYs and
-the use of care into costs, as in the earlier chapters.
+{{% lectures/table id="tbl-arms" %}}
 
-Now the mean cost and the mean QALYs of each group. The programme group happened
-to start in slightly worse health, so we ask a regression what each group would
-have had if both had started alike.
+<div class="table-scroll">
 
-The last column is the napkin: US\$ 227 for a
-QALY in usual care and US\$ 517 in the
-programme. Each is an **average cost-effectiveness ratio**: all the money of a
-group divided by all its health.
+| Group      | Mean cost | Mean QALYs | Cost per QALY |
+|:-----------|----------:|-----------:|--------------:|
+| Usual care |       177 |      0.781 |           227 |
+| Programme  |       430 |      0.831 |           517 |
 
-Ask what such a ratio compares a group with. With nothing: no money spent and no
-QALYs lived. It would matter if the choice were between the programme and patients
-who cost nothing and have no health at all. Nobody in this clinic faces that
-choice. Without the programme our patients still get usual care, still have about
-0.78 QALYs in the year and still cost about US\$
-177. What we can buy, or not buy, is only the step from there.
+</div>
+
+<!--slot-->
+Table 1: Per patient, first year, US dollars of 2022. Simulated trial, invented unit costs.
+{{% /lectures/table %}}
+
+The programme group happened to start in slightly worse health, so the QALYs in
+<a href="#tbl-arms" class="quarto-xref">Table 1</a> are what each group would have had if both had started alike. The last
+column is the napkin. Each number is an **average cost-effectiveness ratio**: all
+the money of a group divided by all its health.
+
+Suppose you hold a plane ticket and the airline offers a roomier seat. You
+weigh the extra fare against the extra room. The price per centimetre of a whole
+seat does not help, because flying with no seat was never on offer.
+
+An average ratio makes that mistake. It compares a group with nothing: no money
+spent and no QALYs lived. Nobody in this clinic can choose that. Without the
+programme our patients still get usual care, with about
+0.78 QALYs and US\$ 177 in the year. What
+we can buy, or not buy, is only the step from there.
 
 <figure id="fig-napkin">
 <img src="figures/fig-napkin-1.svg" alt="Two points close together near 0.8 QALYs, usual care low at about 180 dollars and the programme high at about 430. Two gentle dashed lines run to them from the origin. A short, much steeper solid line joins the two points." loading="lazy">
-<figcaption>Figure 1: Mean cost against mean QALYs in the first year. Dashed: the two ratios on the napkin, each measured from nothing. Solid: the step from usual care to the programme. Simulated data, invented unit costs.</figcaption>
+<figcaption>Figure 1: First year, per patient. Dashed: the two ratios on the napkin, measured from nothing. Solid: the step from usual care to the programme. Simulated data, invented unit costs.</figcaption>
 </figure>
 
-In <a href="#fig-napkin" class="quarto-xref">Figure 1</a> the dashed lines rise gently and the solid one steeply. The napkin
-described the dashed lines. The decision is about the solid one.
+The napkin described the dashed lines in <a href="#fig-napkin" class="quarto-xref">Figure 1</a>. The decision is about the
+much steeper solid one.
 
+{{% lectures/takeaway %}}
+
+To judge a new choice, divide what it costs *more* by what it gives *more*.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -94,6 +109,11 @@ trial$u_6[trial$died == 1 & trial$death_month < 6] <- 0
 trial$u_12[trial$died == 1 & trial$death_month < 12] <- 0
 trial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)
 trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
+```
+
+``` r
+spending <- read.csv("../../data/spending.csv")
+gdp <- with(spending, gdp_usd[code == "IDN" & year == 2022])
 ```
 
 ``` r
@@ -122,11 +142,13 @@ ggplot(arms, aes(qaly, cost)) +
                linetype = "dashed", colour = "grey55") +
   geom_line(linewidth = 1.2) +
   geom_point(aes(colour = arm, shape = arm), size = 3.5) +
-  annotate("text", x = c(0.77, 0.80), y = c(465, 150),
+  annotate("text", x = c(0.77, 0.80), y = c(455, 130),
            hjust = c(1, 0),
-           label = c("programme", "usual care")) +
-  annotate("text", x = 0.84, y = 290, hjust = 0,
-           label = "the step\nwe can buy") +
+           label = paste0(c("programme:\n", "usual care:\n"),
+                          round(arms$cost / arms$qaly)[2:1],
+                          " a QALY")) +
+  annotate("text", x = 0.86, y = 300, hjust = 0,
+           label = "the step\nwe can\nbuy") +
   scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
   coord_cartesian(xlim = c(0, 1), ylim = c(0, 500)) +
   labs(x = "QALYs per patient",
@@ -138,37 +160,36 @@ ggplot(arms, aes(qaly, cost)) +
 
 ## Divide the difference by the difference
 
-So we take what the programme costs *more* and divide it by what it gives *more*.
-This is the **incremental cost-effectiveness ratio**, or ICER. Incremental only
-means extra. With \(C\) for mean cost, \(E\) for mean effect, 1 for the new
-choice and 0 for what we would do otherwise:
+{{% lectures/walkthrough id="1" %}}
+What does one extra QALY cost with the programme?
+<!--slot-->
+
+1.  Take away the cost of usual care from the cost of the programme, in US dollars
+    per patient.
+
+    429.72 - 177.22 = 252.50
+
+2.  Do the same with the QALYs.
+
+    0.831 - 0.781 = 0.050
+
+3.  Divide the extra cost by the extra health.
+
+    252.50 / 0.050 = 5,050
+
+{{% lectures/result %}}
+
+About US\$ 5,050 for each extra QALY.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
 
 $$\text{ICER} = \frac{C_1 - C_0}{E_1 - E_0} = \frac{\Delta C}{\Delta E}$$
 
-The programme costs US\$ 252.50 more per patient and adds
-0.050 QALYs, about
-18 days in full health. That makes **about US\$
-5,050 per QALY**. It is
-about 10 times
-the programme's number on the napkin.
+\(C\) is the mean cost and \(E\) the mean effect, 1 stands for the new choice and
+0 for what we would do otherwise. \(\Delta\) means "the difference in".
 
-Two things hide in that line. The first is the fair start. Comparing the raw means
-would give a gain of only
-0.037,
-and a ratio of about US\$
-6,800.
-The second is that answers are missing. Costs are known
-for all but 50 of the 302 patients, and QALYs
-for all but 65. We use what we have, for now.
-
-Neither difference is exact. These are their 95% confidence intervals, the ranges
-of true values that fit reasonably well with the data:
-
-The gain could plausibly be anything from
-0.017 to 0.083 QALYs.
-The top is about 5 times the bottom. Keep
-that in mind.
-
+{{% /lectures/formula %}}
 {{% lectures/code %}}
 
 ``` r
@@ -180,6 +201,75 @@ data.frame(extra_cost, extra_qaly = round(extra_qaly, 3),
 
       extra_cost extra_qaly icer
     1    252.501       0.05 5053
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+This is the **incremental cost-effectiveness ratio**, or ICER. Incremental only
+means extra. It is about
+10 times the
+programme's number on the napkin.
+
+{{% lectures/keynumber %}}
+18
+<!--slot-->
+
+days in full health: that is the size of the extra
+0.050 QALYs, on average per patient.
+
+{{% /lectures/keynumber %}}
+
+The ratio hides two things. Without the fair start, the raw means would give a
+gain of only
+0.037 QALYs, and a
+ratio of about US\$
+6,800.
+And answers are missing. Costs are known for all but
+50 of the 302 patients, and QALYs for all but
+65. We use what we have, for now.
+
+Nor is either difference exact. For the gain in health, plausible values run from
+0.017 to 0.083 QALYs (a 95% confidence
+interval). For the extra cost they run from
+US\$ 148 to
+357.
+
+Counting health in QALYs makes this a **cost-utility analysis**, though many
+call it cost-effectiveness analysis. There are other kinds.
+
+{{% lectures/deeper %}}
+Four ways to count health
+<!--slot-->
+<div class="table-scroll">
+
+| Analysis | Health is counted as | An example of its answer |
+|:-----------------------|:-----------------------|:-----------------------|
+| Cost-minimisation (CMA) | the same in both, so left out | The hall is cheaper than the clinic for the same sessions |
+| Cost-effectiveness (CEA) | one natural unit | Dollars per heart attack avoided |
+| Cost-utility (CUA) | QALYs | Dollars per QALY, as here |
+| Cost-benefit (CBA) | money | The gain is worth more, or less, than it costs |
+
+</div>
+
+Use **cost-effectiveness analysis** when one outcome is what matters, and the
+options differ only in how much of it they give. It cannot say whether a heart
+attack avoided is a better buy than a year without depression. **Cost-utility
+analysis** can, because the QALY covers length and quality of life in one unit.
+Many people, and many papers, call both of them cost-effectiveness.
+
+**Cost-benefit analysis** puts a money value on the health itself, for instance by
+asking what people would pay for it. That allows a comparison with a road or a
+school. It also asks us to price a life, and what people say they would pay
+depends on what they have.
+
+**Cost-minimisation** is tempting, because it is easy: take the cheaper one. But
+it is right only if the options are known to do equally well. A trial that finds
+no significant difference has not shown that. Briggs and O'Brien announced the
+"(near) death" of this method: the cases where it is appropriate are rare, and
+effects and costs should be estimated together, with their uncertainty.[^2]
+
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 gain_range <- confint(fit)["armprogramme", ]
@@ -202,61 +292,42 @@ t.test(paid$programme, paid$usual)$conf.int
 
 ## Four corners
 
-A picture helps before a rule does. Put the extra health across and the extra
-cost up, with what we do now at the centre. This is the **cost-effectiveness
-plane**, and every new option lands in one of four corners.
+Put the extra health across and the extra cost up, with what we do now at the
+centre. Every new option lands in one of four corners of this
+**cost-effectiveness plane**.
 
 <figure id="fig-plane">
 <img src="figures/fig-plane-1.svg" alt="A square divided into four quadrants. Top right: more health, more money, a question of price. Top left: less health, more money, reject. Bottom right: more health, less money, accept. Bottom left: less health, less money, a question of price. A diagonal line through the centre has the area below it shaded. Our point lies in the top right quadrant, just above the line." loading="lazy">
-<figcaption>Figure 2: The cost-effectiveness plane. The point is the programme against usual care in the first year. The line is a price of US$ 4,731 per QALY, explained below; the shaded side of it is good value at that price. Simulated data, invented unit costs.</figcaption>
+<figcaption>Figure 2: The cost-effectiveness plane. Dot: our programme against usual care, first year. Dashed line: US$ 4,731 per QALY, explained below; its shaded side is good value at that price. Simulated data, invented unit costs.</figcaption>
 </figure>
 
-Two corners need no arithmetic. More health for less money is an easy yes, and we
-say that the new option **dominates** the old one. Less health for more money is
+Two corners of <a href="#fig-plane" class="quarto-xref">Figure 2</a> need no arithmetic. More health for less money is an
+easy yes: the new option **dominates** the old one. Less health for more money is
 an easy no: the new option is **dominated**. In the other two corners health is
 traded against money, and somebody has to say at what price. Our programme is top
 right, like many new things in medicine.
 
-The corners matter, because the ratio forgets which one it came from. Here are two
-invented options, each compared with usual care.
+The corners matter, because the ratio forgets which one it came from. An option
+that costs more and does harm can have the same negative ICER as one that saves
+money and does good. So never report a negative ICER as a number. Say which
+corner the option is in.
 
-The same ratio twice, -10,000. A charges more and does harm. B saves money
-and does good. A negative ICER therefore says nothing at all, and it should not be
-reported as a number. Say which corner the option is in.
+{{% lectures/deeper %}}
+Two traps of the ratio
+<!--slot-->
 
-A positive ratio can mislead too. Bottom left, an option that saves money and
-loses health also has a positive ICER. There the ratio is money *saved* for each
-QALY *given up*, so a large one is good news. The rule runs backwards.
+Invent two options and compare each with usual care. Option A costs US\$
+500 more and loses 0.05 QALYs. Option B
+saves as much and gains as much.
+
+Both have the same ICER, -10,000. A charges more and does harm. B
+saves money and does good.
+
+A positive ratio can mislead too. Bottom left, an option saves money and loses
+health. Its ratio is positive, but it is money *saved* for each QALY *given up*,
+so there a large one is good news. The rule runs backwards.
 
 {{% lectures/code %}}
-
-``` r
-price <- 4731 # one GDP per person, computed further down
-corner <- data.frame(
-  x = c(0.004, -0.098, 0.098, -0.004),
-  y = c(525, 525, -525, -525), side = c(0, 0, 1, 1),
-  text = c("more health, more money:\nis it worth the price?",
-           "less health, more money:\nno (dominated)",
-           "more health, less money:\nyes (dominant)",
-           "less health, less money:\nis the saving enough?"))
-ggplot() +
-  annotate("polygon", x = c(-0.1, 0.1, 0.1, -0.1),
-           y = c(-0.1 * price, 0.1 * price, -590, -590),
-           fill = "#0f7981", alpha = 0.1) +
-  geom_hline(yintercept = 0) +
-  geom_vline(xintercept = 0) +
-  geom_abline(slope = price, linetype = "dashed") +
-  geom_text(data = corner, aes(x, y, label = text, hjust = side),
-            size = 3.6, lineheight = 0.95) +
-  annotate("point", x = extra_qaly, y = extra_cost, size = 4,
-           colour = "#8a4b00") +
-  annotate("text", x = extra_qaly - 0.004, y = extra_cost + 20,
-           label = "our trial", hjust = 1, vjust = 0) +
-  coord_cartesian(xlim = c(-0.1, 0.1), ylim = c(-590, 590),
-                  expand = FALSE) +
-  labs(x = "Extra QALYs per patient",
-       y = "Extra cost per patient (US$, 2022)")
-```
 
 ``` r
 two <- data.frame(option = c("A", "B"),
@@ -270,88 +341,250 @@ two
     2      B -500  0.05 -10000
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
-## What counts as a gain?
+``` r
+price <- round(gdp) # one GDP per person, explained below
+corner <- data.frame(
+  x = c(0.004, -0.098, 0.098, -0.004),
+  y = c(490, 490, -490, -490), side = c(0, 0, 1, 1),
+  text = c("more health,\nmore money:\nworth the price?",
+           "less health,\nmore money:\nno (dominated)",
+           "more health,\nless money:\nyes (dominant)",
+           "less health,\nless money:\nsaving enough?"))
+ggplot() +
+  annotate("polygon", x = c(-0.1, 0.1, 0.1, -0.1),
+           y = c(-0.1 * price, 0.1 * price, -590, -590),
+           fill = "#0f7981", alpha = 0.1) +
+  geom_hline(yintercept = 0) +
+  geom_vline(xintercept = 0) +
+  geom_abline(slope = price, linetype = "dashed") +
+  geom_text(data = corner, aes(x, y, label = text, hjust = side),
+            lineheight = 0.95) +
+  annotate("point", x = extra_qaly, y = extra_cost, size = 4,
+           colour = "#8a4b00") +
+  annotate("text", x = extra_qaly - 0.004, y = extra_cost + 20,
+           label = "our trial", hjust = 1, vjust = 0) +
+  coord_cartesian(xlim = c(-0.1, 0.1), ylim = c(-590, 590),
+                  expand = FALSE) +
+  scale_x_continuous(breaks = c(-0.05, 0, 0.05)) +
+  labs(x = "Extra QALYs per patient",
+       y = "Extra cost per patient (US$, 2022)")
+```
 
-We measured health in QALYs. That is one choice out of four, and the choice names
-the analysis.
-
-<div class="table-scroll">
-
-| Analysis | Health is counted as | An example of its answer |
-|:-----------------------|:-----------------------|:-----------------------|
-| Cost-minimisation (CMA) | the same in both, so left out | The hall is cheaper than the clinic for the same sessions |
-| Cost-effectiveness (CEA) | one natural unit | Dollars per heart attack avoided |
-| Cost-utility (CUA) | QALYs | Dollars per QALY, as here |
-| Cost-benefit (CBA) | money | The gain is worth more, or less, than it costs |
-
-</div>
-
-Use **cost-effectiveness analysis** when one outcome is what matters, and the
-options differ only in how much of it they give. It cannot say whether a heart
-attack avoided is a better buy than a year without depression. **Cost-utility
-analysis** can, because the QALY covers length and quality of life in one unit.
-Many people, and many papers, call both of them cost-effectiveness. **Cost-benefit
-analysis** puts a money value on the health itself, for instance by asking what
-people would pay for it. That allows a comparison with a road or a school. It also
-asks us to price a life, and what people say they would pay depends on what they
-have.
-
-**Cost-minimisation** is tempting, because it is easy: take the cheaper one. But
-it is right only if the options are known to do equally well. A trial that finds
-no significant difference has not shown that. Briggs and O'Brien announced the
-"(near) death" of this method: the cases where it is appropriate are rare, and
-effects and costs should be estimated together, with their uncertainty.[^2]
+{{% lectures/then %}}
+Two traps of the ratio
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Six ways to rehabilitate a heart
 
 "You compare the programme with usual care," says the director. "I have been
-offered other things." There are leaflets with a home plan, calls from a coach,
-groups in a community hall, an app, and one-to-one supervision.
+offered other things." There is a leaflet with a home plan, a coach on the
+phone, groups, an app and one-to-one supervision. **Every number about them is
+invented**, for one patient and one year.
 
-Here is such a choice. **Every number in it is invented**, for one patient and one
-year, in US dollars of 2022.
+The napkin method would pick usual care, which has the lowest average, US\$
+228 a QALY, whatever a QALY is worth to us.
+With several options we step from each one to the next instead. First, line them
+up by cost. Second, throw out every option that is **dominated**: the app costs
+more than the group and gives less health. Third, work out the ICER of each step.
 
-The napkin method would rank them by the last column and keep usual care, which
-has the lowest average, whatever a QALY is worth to us. We have seen why. With
-several options the step is from each one to the next, and three moves find the
-steps worth looking at.
+{{% lectures/table id="tbl-steps" %}}
 
-First, sort by cost. Second, throw out every option that is **dominated**. The app
-costs more than the group and gives less health, so nobody should buy it. Third,
-work out the ICER of each remaining option against the one before it.
+<div class="table-scroll">
 
-Read the last column downwards. Going from the leaflet to the phone coach costs
-US\$ 15,000 per extra QALY. Going on from there
-to the group costs only US\$ 2,727. If you were
-willing to pay the first price, you would be delighted to pay the second, and jump
-straight over the phone coach.
+| Option      | Cost | QALYs | Price of the step |
+|:------------|-----:|------:|------------------:|
+| Usual care  |  180 | 0.790 |             start |
+| Leaflet     |  200 | 0.800 |             2,000 |
+| Phone coach |  320 | 0.808 |            15,000 |
+| Group       |  380 | 0.830 |             2,727 |
+| App         |  450 | 0.818 |         dominated |
+| One to one  |  600 | 0.840 |            22,000 |
+
+</div>
+
+<!--slot-->
+Table 2: Six invented options. The last column is the price of each step up, in US dollars per extra QALY.
+{{% /lectures/table %}}
+
+Read the last column of <a href="#tbl-steps" class="quarto-xref">Table 2</a> downwards. The step to the phone coach costs
+US\$ 15,000 for each extra QALY. The step after it, to the group,
+costs only 2,727. If you were willing to pay the first price, you
+would be delighted to pay the second, and jump straight over the phone coach.
+
+In fact you need not buy the phone coach at all. Put some patients in the group
+and give the others the leaflet.
+
+{{% lectures/walkthrough id="2" %}}
+Can a mix of two options beat the phone coach?
+<!--slot-->
+
+1.  Find how far the phone coach's health lies along the way from the leaflet to
+    the group.
+
+    (0.808 - 0.800) / (0.830 - 0.800) = 0.27
+
+2.  So put 27 patients in 100 in a group. The average cost is
+    that far along the way too.
+
+    200 + 0.27 × (380 - 200) = 248
+
+{{% lectures/result %}}
+
+The average patient gets exactly the phone coach's health, for US\$
+248 instead of 320.
+
+{{% /lectures/result %}}
+{{% lectures/code %}}
+
+``` r
+share <- (0.808 - 0.800) / (0.830 - 0.800)
+c(share_in_group = share,
+  cost = 200 + share * (380 - 200))
+```
+
+    share_in_group           cost 
+         0.2666667    248.0000000 
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
 
 The phone coach is **extendedly dominated**: a mix of its two neighbours does
-better. Suppose we give some patients the group and the others the leaflet.
+better. A clinic may refuse to treat equal patients unequally, and that is a fair
+objection. It is one of fairness, though, and arithmetic cannot raise it.
 
-With 27 in 100 in a group and the rest with a leaflet, the
-average patient gets exactly the phone coach's health, for US\$
-248 instead of US\$ 320. A clinic may refuse to
-treat equal patients unequally, and that is a fair objection. It is an objection
-of fairness, though, and arithmetic cannot raise it.
-
-Now drop the phone coach and compute again, because its neighbours have changed.
-This function repeats the moves until the ratios only rise.
-
-What is left is the **efficiency frontier**: the options that are the best buy at
-some price of a QALY.
+So we drop the phone coach and work out the steps again, until each step costs
+more per QALY than the one before. What is left is the **efficiency frontier**:
+the options that are the best buy at some price of a QALY.
 
 <figure id="fig-frontier">
-<img src="figures/fig-frontier-1.svg" alt="Cost against QALYs for six options. A rising line joins usual care, leaflet, group and one to one, growing steeper at each step: 2,000, 6,000 and 22,000 dollars per QALY. The phone coach lies above the line, extendedly dominated. The app lies above and to the left of the group, dominated." loading="lazy">
-<figcaption>Figure 3: Six invented ways to deliver rehabilitation. The line is the efficiency frontier, and the figure on each step is its ICER in US$ per QALY.</figcaption>
+<img src="figures/fig-frontier-1.svg" alt="Cost against QALYs for six options. A rising line joins usual care, leaflet, group and one to one, growing steeper at each step: 2,000, 6,000 and 22,000 dollars per QALY. The phone coach lies above the line, beaten by a mix of its neighbours. The app lies above and to the left of the group, dominated." loading="lazy">
+<figcaption>Figure 3: Six invented ways to deliver rehabilitation. The line is the efficiency frontier: the best buys. The number on each step is its ICER, in US$ per extra QALY.</figcaption>
 </figure>
 
-Read <a href="#fig-frontier" class="quarto-xref">Figure 3</a> as a price list. The first extra health is cheap. Each step
-further up is dearer: the leaflet, then the group, then one to one. Which step is
-the last one worth taking depends, once more, on the price of a QALY. The stepwise
-method is in any textbook of the field.[^3]
+Read <a href="#fig-frontier" class="quarto-xref">Figure 3</a> as a price list: each step further up is dearer. The last one
+worth taking depends on the price of a QALY.[^3]
 
+There is also a way to choose with no division at all: give a QALY a price, turn
+health into money, and take away the cost.
+
+{{% lectures/deeper %}}
+A rule without division: net benefit
+<!--slot-->
+
+Say what a QALY is worth, and call that price <span class="lc-nowrap">\(k\).</span> The **net monetary
+benefit** of an option is what its health is worth, minus what it costs:
+
+$$\text{NMB} = k \times E - C$$
+
+\(E\) is the option's QALYs and \(C\) its cost. The largest one wins, with no
+division and no neighbour to find. A common choice for \(k\) is one GDP per
+person, the value of what a country produces in a year, shared out among its
+people. For Indonesia in 2022 that was US\$ 4,731, by the World Bank's
+figures.[^4]
+
+At that price the leaflet is worth
+4,731 × 0.800 - 200 =
+3,585, and the group
+4,731 × 0.830 - 380 =
+3,547.
+
+{{% lectures/table id="tbl-net" %}}
+
+<div class="table-scroll">
+
+| Option      | Net benefit |
+|:------------|------------:|
+| Leaflet     |       3,585 |
+| Usual care  |       3,557 |
+| Group       |       3,547 |
+| Phone coach |       3,503 |
+| App         |       3,420 |
+| One to one  |       3,374 |
+
+</div>
+
+<!--slot-->
+Table 3: Net monetary benefit at 4,731 a QALY, in US dollars. Invented numbers.
+{{% /lectures/table %}}
+
+The leaflet comes first. The group gives more health, but its step costs
+US\$ 6,000 per QALY, which is more than <span class="lc-nowrap">\(k\).</span> The ICERs
+would have told us the same. They always agree, because for an option that adds
+health, "the ICER is below \(k\)" and "the extra net benefit
+\(k \, \Delta E - \Delta C\) is above zero" are the same sentence.
+
+Net benefit can also be written in health. The **net health benefit**,
+<span class="lc-nowrap">\(E - C / k\),</span> is the health an option gives, minus the health that its money
+would have bought elsewhere. Stinnett and Mullahy proposed it mainly because
+ratios behave badly when we try to express their uncertainty.[^5] Paulden
+argues that we need not report ICERs at all.[^6]
+
+And since \(k\) is disputed, we can let it vary. Each line in <a href="#fig-lines" class="quarto-xref">Figure 4</a> is one
+option's net benefit, compared with usual care.
+
+<figure id="fig-lines">
+<img src="figures/fig-lines-1.svg" alt="Five straight lines rising with the price of a QALY. Usual care is the zero line. The highest is usual care up to 2,000 dollars, then the leaflet up to 6,000, then the group up to 22,000, then one to one. The phone coach and the app are never highest." loading="lazy">
+<figcaption>Figure 4: Net monetary benefit of each invented option, minus that of usual care, at prices of a QALY from 0 to 30,000 US$. The highest line wins and the wide pale band follows it. Dotted: the price at which the winner changes.</figcaption>
+</figure>
+
+The winner changes exactly at the ICERs of the frontier. The two options off the
+frontier, dashed, are never on top, at any price.
+
+{{% lectures/code %}}
+
+``` r
+net <- transform(rehab[c("option", "cost", "qaly")],
+                 nmb = round(gdp * qaly - cost))
+net[order(-net$nmb), ]
+```
+
+           option cost  qaly  nmb
+    2     Leaflet  200 0.800 3585
+    1  Usual care  180 0.790 3557
+    4       Group  380 0.830 3547
+    3 Phone coach  320 0.808 3503
+    5         App  450 0.818 3420
+    6  One to one  600 0.840 3374
+
+``` r
+k <- seq(0, 30000, 500)
+lines <- do.call(rbind, lapply(1:6, function(i) data.frame(
+  option = rehab$option[i], on = rehab$on[i], k = k,
+  gain = k * (rehab$qaly[i] - rehab$qaly[1]) -
+    (rehab$cost[i] - rehab$cost[1]))))
+top <- aggregate(gain ~ k, data = lines, FUN = max)
+ends <- subset(lines, k == 30000)
+ends$y <- ends$gain + c(0, 0, -10, -45, 10, 55)
+ggplot(lines, aes(k, gain)) +
+  geom_line(data = top, linewidth = 5, colour = "#0f7981",
+            alpha = 0.2) +
+  geom_vline(xintercept = efficient$icer[-1],
+             linetype = "dotted") +
+  annotate("text", x = efficient$icer[-1] + 300,
+           y = c(1150, 920, 1150),
+           hjust = 0,
+           label = format(efficient$icer[-1], big.mark = ",",
+                          trim = TRUE)) +
+  geom_line(aes(group = option, linetype = on, colour = on),
+            linewidth = 0.9) +
+  geom_text(data = ends, aes(y = y, label = option), hjust = 0,
+            nudge_x = 500) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_linetype_manual(values = c("42", "solid")) +
+  scale_x_continuous(breaks = c(0, 10000, 20000, 30000),
+    labels = c("0", "10,000", "20,000", "30,000")) +
+  coord_cartesian(xlim = c(0, 41000)) +
+  labs(x = "Price of a QALY (US$, 2022)",
+       y = "Net benefit over usual care") +
+  theme(legend.position = "none")
+```
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -384,14 +617,9 @@ left
     4       Group  380 0.830  2727
     6  One to one  600 0.840 22000
 
-``` r
-share <- (0.808 - 0.800) / (0.830 - 0.800)
-c(share_in_group = share,
-  cost = 200 + share * (380 - 200))
-```
-
-    share_in_group           cost 
-         0.2666667    248.0000000 
+{{% lectures/then %}}
+Can a mix of two options beat the phone coach?
+{{% /lectures/then %}}
 
 ``` r
 frontier <- function(d) {
@@ -421,15 +649,15 @@ efficient
 ``` r
 rehab$on <- rehab$option %in% efficient$option
 rehab$label <- rehab$option
-rehab$label[3] <- "Phone coach\n(extendedly dominated)"
-rehab$label[5] <- "App (dominated)"
+rehab$label[3] <- "Phone coach\n(beaten by a mix)"
+rehab$label[5] <- "App\n(dominated)"
 # where each name sits beside its point
 rehab$x <- rehab$qaly + c(0, 0.0012, -0.0012, 0.0012, -0.0012, 0)
 rehab$y <- rehab$cost + c(-30, -22, 28, -20, 14, 30)
 ggplot(rehab, aes(qaly, cost)) +
   geom_line(data = efficient, linewidth = 1, colour = "#0f7981") +
   geom_point(aes(colour = on, shape = on), size = 3.5) +
-  geom_text(aes(x, y, label = label), size = 3.6,
+  geom_text(aes(x, y, label = label),
             hjust = c(0.3, 0, 1, 0, 1, 1), lineheight = 0.95) +
   annotate("text", x = c(0.7945, 0.8185, 0.8352),
            y = c(218, 290, 520), hjust = c(1, 0, 1),
@@ -444,156 +672,107 @@ ggplot(rehab, aes(qaly, cost)) +
   theme(legend.position = "none")
 ```
 
-{{% /lectures/code %}}
-
-## A rule without division
-
-Ratios have caused us some trouble: corners, order, neighbours. Suppose we simply
-say what a QALY is worth, and call that amount <span class="lc-nowrap">\(k\).</span> Then each option's health
-can be turned into money, and its cost subtracted. This is its **net monetary
-benefit**:
-
-$$\text{NMB} = k \times E - C$$
-
-The option with the largest one wins. There is no division and no neighbour to
-find. A common choice for \(k\) is a country's gross domestic product (GDP) per
-person. We take Indonesia's for 2022 from the World Bank's figures.[^4]
-
-At US\$ 4,731 a QALY the leaflet comes first. The
-group gives more health, but its step costs
-US\$ 6,000 per QALY, which is more than
-<span class="lc-nowrap">\(k\).</span> The ICERs would have told us the same. They always agree, because for an
-option that adds health, "the ICER is below \(k\)" and "the extra net benefit
-\(k \, \Delta E - \Delta C\) is above zero" are the same sentence.
-
-Net benefit can also be written in health. The **net health benefit**,
-<span class="lc-nowrap">\(E - C / k\),</span> is the health an option gives, minus the health that its money
-would have bought elsewhere. Stinnett and Mullahy proposed it mainly because
-ratios behave badly when we try to express their uncertainty.[^5] Paulden
-argues that we need not report ICERs at all.[^6]
-
-And since \(k\) is disputed, we can let it vary. Each line below is one option's
-net benefit, compared with usual care.
-
-<figure id="fig-lines">
-<img src="figures/fig-lines-1.svg" alt="Five straight lines rising with the price of a QALY. Usual care is the zero line. The highest is usual care up to 2,000 dollars, then the leaflet up to 6,000, then the group up to 22,000, then one to one. The phone coach and the app are never highest." loading="lazy">
-<figcaption>Figure 4: Net monetary benefit of each invented option, minus that of usual care, at prices of a QALY from 0 to 30,000 US$. The highest line wins and the wide pale band follows it. Dotted: the price at which the winner changes.</figcaption>
-</figure>
-
-The winner in <a href="#fig-lines" class="quarto-xref">Figure 4</a> changes exactly at the ICERs of the frontier. The two
-options off the frontier, dashed, are never on top, at any price.
-
-{{% lectures/code %}}
-
-``` r
-spending <- read.csv("../../data/spending.csv")
-gdp <- with(spending, gdp_usd[code == "IDN" & year == 2022])
-net <- transform(rehab[c("option", "cost", "qaly")],
-                 nmb = round(gdp * qaly - cost))
-net[order(-net$nmb), ]
-```
-
-           option cost  qaly  nmb
-    2     Leaflet  200 0.800 3585
-    1  Usual care  180 0.790 3557
-    4       Group  380 0.830 3547
-    3 Phone coach  320 0.808 3503
-    5         App  450 0.818 3420
-    6  One to one  600 0.840 3374
-
-``` r
-k <- seq(0, 30000, 500)
-lines <- do.call(rbind, lapply(1:6, function(i) data.frame(
-  option = rehab$option[i], on = rehab$on[i], k = k,
-  gain = k * (rehab$qaly[i] - rehab$qaly[1]) -
-    (rehab$cost[i] - rehab$cost[1]))))
-top <- aggregate(gain ~ k, data = lines, FUN = max)
-ends <- subset(lines, k == 30000)
-ends$y <- ends$gain + c(0, 0, 0, -30, 0, 45)
-ggplot(lines, aes(k, gain)) +
-  geom_line(data = top, linewidth = 5, colour = "#0f7981",
-            alpha = 0.2) +
-  geom_vline(xintercept = efficient$icer[-1],
-             linetype = "dotted") +
-  annotate("text", x = efficient$icer[-1] + 300, y = 1150,
-           hjust = 0, size = 3.4,
-           label = format(efficient$icer[-1], big.mark = ",",
-                          trim = TRUE)) +
-  geom_line(aes(group = option, linetype = on, colour = on),
-            linewidth = 0.9) +
-  geom_text(data = ends, aes(y = y, label = option), hjust = 0,
-            nudge_x = 500, size = 3.6) +
-  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
-  scale_linetype_manual(values = c("42", "solid")) +
-  scale_x_continuous(breaks = c(0, 10000, 20000, 30000),
-    labels = c("0", "10,000", "20,000", "30,000")) +
-  coord_cartesian(xlim = c(0, 37000)) +
-  labs(x = "Price of a QALY, k (US$, 2022)",
-       y = "Net benefit over usual care (US$)") +
-  theme(legend.position = "none")
-```
-
+{{% lectures/then %}}
+A rule without division: net benefit
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## How much may a QALY cost?
 
-The price \(k\) is called the **threshold**. It can mean what people would be
-willing to pay for a QALY. For somebody with a fixed budget it means something
-harder: what is [given up](/lectures/health-econ/scarcity/). Money spent on our
-programme is not spent on other care, and that care would have produced health.
+The price of a QALY that we are prepared to pay is called the **threshold**. It
+can mean what people would be willing to pay. For somebody with a fixed budget it
+means something harder: what is [given up](/lectures/health-econ/scarcity/).
+Money spent on our programme is not spent on other care, and that care would have
+produced health.
 
-No law of nature gives the number. A much used rule counts in multiples of GDP
-per person. It grew from the work of a commission on health and the economy that
-reported to the World Health Organization (WHO) in 2001. In 2005 authors writing
-for a WHO project called an intervention very cost-effective if it averted a DALY
-for less than one GDP per person, and cost-effective below three. A DALY, or disability-adjusted
-life-year, is a year of healthy life lost, a cousin of the QALY.
+No law of nature gives the number. A much used rule, which grew from work for the
+World Health Organization (WHO), counts in multiples of a country's **gross
+domestic product (GDP)** per person: the value of what it produces in a year,
+shared out among its people. For Indonesia in 2022 that was
+US\$ 4,731.
 
-The rule is also current practice. The Indonesian guideline of 2022, cited above,
+The Indonesian guideline of 2022, cited above,
 calls an ICER of up to one GDP per person very cost-effective, and one between one
-and three times GDP cost-effective. A threshold worked out for Indonesia may be used once there is
-one.
-
-Authors from WHO have since warned that a fixed threshold should never be the only
-basis for a decision, least of all the common three times GDP. Such a number, they
-note, also says nothing about
+and three times GDP cost-effective. A threshold worked out for Indonesia may be
+used once there is one. Authors from WHO have since warned that a fixed threshold
+should never be the only basis for a decision, least of all the common three
+times GDP. Such a number, they note, also says nothing about
 [whether we can afford](/lectures/health-econ/budget/) the programme.[^7]
 
-Woods and colleagues tried to estimate what is actually given up. They started
-from an estimate for the English health service and carried it to other countries
-by assumptions about income. For Indonesia they got 14% to 51% of GDP per person,
-which was US\$ 472 to 1,786 at the prices of 2013.[^8] They say that their
-figures rest on limited data and strong assumptions.
+Woods and colleagues tried to estimate what is actually given up. For Indonesia
+they got 14% to 51% of GDP per person, and they say that their figures rest on
+limited data and strong assumptions.[^8]
 
-We apply all of these to 2022, and ask three things of each. What is the threshold
-in dollars? What is the programme's net benefit per patient? And how many QALYs
-would its extra cost have bought elsewhere?
+Now hold our programme against all four. It adds 0.050 QALYs.
+How many would the same extra money have bought elsewhere?
 
-The programme adds 0.050 QALYs. At the lowest threshold
-the same money would have bought 0.38
-QALYs elsewhere, several times as much. At 51% of GDP it still buys more
-elsewhere. At one GDP per person the programme loses narrowly, by US\$
-16 a patient. It passes
-only at three times GDP,
-US\$ 14,192. In the words of the
-Indonesian guideline, our result is cost-effective, though not very, because it
-lies between one and three times GDP.
+{{% lectures/table id="tbl-thresholds" %}}
 
+<div class="table-scroll">
+
+| Threshold  | Price of a QALY | QALYs elsewhere |
+|:-----------|----------------:|----------------:|
+| 14% of GDP |             662 |           0.381 |
+| 51% of GDP |           2,413 |           0.105 |
+| 1 x GDP    |           4,731 |           0.053 |
+| 3 x GDP    |          14,192 |           0.018 |
+
+</div>
+
+<!--slot-->
+Table 4: What the extra cost, per patient, would buy elsewhere. Simulated trial, invented unit costs, US dollars of 2022.
+{{% /lectures/table %}}
+
+At the lowest threshold in <a href="#tbl-thresholds" class="quarto-xref">Table 4</a> the money would have bought
+0.38 QALYs elsewhere, several times what the
+programme gives, and at 51% of GDP still more than twice as much. Even at one GDP per person the programme loses narrowly: valued
+at that price, its health is worth US\$
+16 a patient less than it
+costs. It passes only at three times GDP, if we take the estimate at its word.
+In the words of the Indonesian
+guideline, our result is cost-effective, though not very, because it lies between
+one and three times GDP.
+
+{{% lectures/deeper %}}
+Where the thresholds come from
+<!--slot-->
+
+The multiples of GDP grew from the work of a commission on health and the economy
+that reported to WHO in 2001. In 2005 authors writing for a WHO project called an
+intervention very cost-effective if it averted a DALY for less than one GDP per
+person, and cost-effective below three. A DALY, or disability-adjusted life-year,
+is a year of healthy life lost, a cousin of the QALY.
+
+Woods and colleagues started from an estimate for the English health service and
+carried it to other countries by assumptions about income. In money of 2013, their
+range for Indonesia was US\$ 472 to 1,786. We apply the percentages to the GDP of
+2022.
+
+Value the programme's health at one of these prices and take away its extra cost,
+and you have its **net benefit**. Per patient, from the lowest threshold to the
+highest, it is US\$ -219,
+-132,
+-16 and
+457.
+
+{{% /lectures/deeper %}}
 <figure id="fig-thresholds">
 <img src="figures/fig-thresholds-1.svg" alt="Four lines of different steepness from the origin, for 662, 2,413, 4,731 and 14,192 dollars per QALY. The point at 0.05 QALYs and 253 dollars lies above the three flatter lines, only just above the 4,731 line, and well below the 14,192 line. A wide horizontal bar runs from 0.017 to 0.083 QALYs, and a shorter vertical one from about 150 to 360 dollars." loading="lazy">
-<figcaption>Figure 5: Our first-year result against four thresholds, in US$ of 2022 per QALY. A point below a line is good value at that threshold. The bars are 95% confidence intervals, each difference on its own. Simulated data, invented unit costs.</figcaption>
+<figcaption>Figure 5: Our result against four thresholds, in US$ per QALY. A dot below a line is good value there. Bars: 95% confidence intervals. Simulated data, invented unit costs.</figcaption>
 </figure>
+{{% lectures/takeaway %}}
 
-So the answer to "is it worth it?" is "at which threshold?" A sentence that calls
-something cost-effective without naming one has left out the part that somebody
-had to choose.
+"Is it worth it?" has no answer until somebody says at which threshold.
 
-Look at the horizontal bar in <a href="#fig-thresholds" class="quarto-xref">Figure 5</a> too. Were the true gain at the lower
-end of its interval, the same extra cost would mean about US\$
+{{% /lectures/takeaway %}}
+
+Look at the flat bar in
+<a href="#fig-thresholds" class="quarto-xref">Figure 5</a> too. With the true gain at the lower end of its interval, the same
+extra cost would mean about US\$
 15,000 per QALY, above three times GDP.
-At the upper end it would mean about US\$
+At the upper end it would mean about
 3,000, below one. This rough look moves
-only the health. The costs are uncertain as well, and the two may move together.
+only the health. The costs are uncertain too, and the two may move together.
 
 {{% lectures/code %}}
 
@@ -613,15 +792,15 @@ data.frame(threshold = round(k),
 
 ``` r
 money <- function(x) format(round(x), big.mark = ",")
-ends <- data.frame(k = k, x = pmin(0.105, 540 / k))
+ends <- data.frame(k = k, x = pmin(0.108, 570 / k))
 ends$y <- ends$k * ends$x
-ends$label <- paste(money(k), c("(14% of GDP)", "(51% of GDP)",
-                    "(1 x GDP)", "(3 x GDP)"))
+ends$label <- paste0(c("14% of GDP", "51% of GDP", "1 x GDP",
+                       "3 x GDP"), ": ", trimws(money(k)))
 cost_range <- t.test(paid$programme, paid$usual)$conf.int
 ggplot(ends) +
   geom_segment(aes(x = 0, y = 0, xend = x, yend = y),
                colour = "grey45") +
-  geom_text(aes(x, y + 8, label = label), size = 3.6,
+  geom_text(aes(x, y + 8, label = label),
             hjust = c(1, 1, 1, 0), vjust = 0) +
   annotate("segment", x = gain_range[1], xend = gain_range[2],
            y = extra_cost, colour = "#8a4b00", linewidth = 1) +
@@ -630,7 +809,7 @@ ggplot(ends) +
            linewidth = 1) +
   annotate("point", x = extra_qaly, y = extra_cost, size = 4,
            colour = "#8a4b00") +
-  coord_cartesian(xlim = c(0, 0.108), ylim = c(0, 580),
+  coord_cartesian(xlim = c(0, 0.11), ylim = c(0, 620),
                   expand = FALSE) +
   labs(x = "Extra QALYs per patient",
        y = "Extra cost per patient (US$, 2022)")
@@ -640,17 +819,15 @@ ggplot(ends) +
 
 ## What we can say
 
-In this simulated trial, over one year, and counting what the payer of care pays
-at invented prices, the programme costs US\$ 252.50 more
-per patient than usual care and adds about 0.050 QALYs:
-about US\$ 5,050 per QALY. At 14% or 51%
-of GDP per person that is poor value. At one GDP it falls just short. At three it
-is good value, if we take the estimate at its word. By Indonesia's current rule it
-would pass, and by the estimates of what is given up it would not.
+In this simulated trial, over one year, at invented prices and counting what the
+payer of care pays, the programme costs US\$ 252.50 more per
+patient and adds about 0.050 QALYs: about US\$
+5,050 per QALY. By Indonesia's current rule
+it would pass, and by the estimates of what is given up it would not.
 
 We cannot say that exercise works, because nobody was treated. We have counted one
-year, and the patients will live longer than that. We cannot say whether the
-clinic can pay for everybody. And one more thing is open.
+year, and the patients will live longer than that. Nor can we say whether the
+clinic can pay for everybody.
 
 The director folds the napkin and puts it away. "So it is US\$
 5,050 a QALY, from one trial of
