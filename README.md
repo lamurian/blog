@@ -42,7 +42,7 @@ After changing a chapter, the data or the settings (`_quarto.yml`, `quarto/`,
 
 ```sh
 mise run render                                             # every chapter
-mise run render content/lectures/biostat-ukrida/01-intro    # one chapter
+mise run render content/lectures/biostatistics/intro          # one chapter
 ```
 
 `mise run test` fails when a chapter was not rendered after such a change.

@@ -28,7 +28,7 @@ func TestRendered(t *testing.T) {
 }
 
 func TestCheck(t *testing.T) {
-	const chapter = Dir + "/course/01-a"
+	const chapter = Dir + "/course/a"
 	tests := []struct {
 		name   string
 		change func(write func(name, text string), remove func(name string))
@@ -70,7 +70,7 @@ func TestCheck(t *testing.T) {
 			write(chapter+"/index.md", "text")
 			write(chapter+"/figures/a.svg", "<svg/>")
 			write(chapter+"/chunks.json", `{"chunks":{"a":{"code":"x <- 1"}}}`)
-			write(Dir+"/course/02-b/index.md", "no source")
+			write(Dir+"/course/b/index.md", "no source")
 
 			chapters, err := Chapters(root)
 			if err != nil || !slices.Equal(chapters, []string{chapter}) {

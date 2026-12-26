@@ -1,0 +1,161 @@
+{
+  "chunks": {
+    "beats": {
+      "code": "beats <- function(x, y) {\n  mean(outer(x, y, \">\") + outer(x, y, \"==\") / 2)\n}\np_hat <- beats(sick, well)\nset.seed(1)\nagain <- replicate(2000, {\n  beats(sample(sick, replace = TRUE),\n        sample(well, replace = TRUE))\n})\nci <- quantile(again, c(0.025, 0.975))\nc(estimate = p_hat, ci)",
+      "output": " estimate      2.5%     97.5% \n0.7399209 0.6845389 0.7962286 "
+    },
+    "coverage": {
+      "code": "set.seed(1)\nsmall <- misses(10)\nlarge <- misses(303)\nrbind(ten = small, all_303 = large)",
+      "output": "        all_below all_above\nten        0.0717    0.0062\nall_303    0.0290    0.0188"
+    },
+    "fig-breath": {
+      "alt": "Three bar charts of scores 0 to 4. From month 0 to month 6 the bars move towards the low scores: fewer patients score 3 or 4 and more score 0 or 1.",
+      "caption": "Breathlessness at three visits in the simulated follow-up of 60 patients.",
+      "code": "long <- data.frame(\n  month = rep(paste(\"Month\", c(0, 3, 6)), each = nrow(follow)),\n  score = c(breath)\n)\nggplot(long, aes(score)) +\n  geom_bar() +\n  facet_wrap(~month) +\n  labs(x = \"Breathlessness (0 none, 4 severe)\", y = \"Patients\")",
+      "figure": "figures/fig-breath-1.svg",
+      "output": ""
+    },
+    "fig-oldpeak": {
+      "alt": "Bar chart of ST depression. A very tall bar at zero holds 99 patients. The rest are low bars that thin out to the right as far as 6.2 mm. The mean line stands to the right of the median line.",
+      "caption": "ST depression in all 303 patients. The solid line is the mean, the dashed line the median.",
+      "code": "library(ggplot2)\nggplot(heart, aes(oldpeak)) +\n  geom_histogram(binwidth = 0.1, colour = NA) +\n  geom_vline(xintercept = mean(heart$oldpeak)) +\n  geom_vline(xintercept = median(heart$oldpeak),\n             linetype = \"dashed\") +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
+      "figure": "figures/fig-oldpeak-1.svg",
+      "output": ""
+    },
+    "fig-pain": {
+      "alt": "Four horizontal box plots. The groups with no symptoms and with typical angina have medians near 1.2 mm. The non-anginal group is lower and the atypical group has a median of zero.",
+      "caption": "ST depression by kind of chest pain. Each dot is a patient, the box holds the middle half.",
+      "code": "set.seed(1)\nggplot(heart, aes(oldpeak, pain)) +\n  geom_boxplot(outlier.shape = NA) +\n  geom_jitter(height = 0.2, width = 0, alpha = 0.3) +\n  labs(x = \"ST depression (mm)\", y = NULL)",
+      "figure": "figures/fig-pain-1.svg",
+      "output": ""
+    },
+    "fig-two": {
+      "alt": "Two bar charts, one above the other. Without disease, nearly half the patients are at zero and few pass 2 mm. With disease, fewer are at zero and the values spread as far as 6 mm.",
+      "caption": "ST depression in patients without and with heart disease.",
+      "code": "ggplot(heart, aes(oldpeak, fill = group)) +\n  geom_histogram(binwidth = 0.2, center = 0, colour = NA) +\n  facet_wrap(~group, ncol = 1) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
+      "figure": "figures/fig-two-1.svg",
+      "output": ""
+    },
+    "follow-up": {
+      "code": "pairs <- list(\"0 to 3\" = c(1, 2), \"3 to 6\" = c(2, 3),\n              \"0 to 6\" = c(1, 3))\nresult <- sapply(pairs, function(i) {\n  d <- breath[, i[2]] - breath[, i[1]]\n  p <- wilcox.test(breath[, i[2]], breath[, i[1]],\n                   paired = TRUE, exact = FALSE)$p.value\n  c(better = sum(d < 0), worse = sum(d > 0), p = p)\n})\nresult <- data.frame(t(result))\nresult$p <- signif(p.adjust(result$p, \"holm\"), 2)\nresult",
+      "output": "       better worse       p\n0 to 3     24     7 4.2e-03\n3 to 6     29     5 8.1e-05\n0 to 6     44     5 1.6e-07"
+    },
+    "friedman": {
+      "code": "fr <- friedman.test(breath)\nfr\nkendall <- unname(fr$statistic) / (nrow(breath) * 2)\nkendall",
+      "output": "\n    Friedman rank sum test\n\ndata:  breath\nFriedman chi-squared = 42.838, df = 2, p-value = 4.986e-10\n[1] 0.356986"
+    },
+    "kruskal": {
+      "code": "kw <- kruskal.test(oldpeak ~ pain, data = heart)\nkw\nunname(kw$statistic) / (nrow(heart) - 1)",
+      "output": "\n    Kruskal-Wallis rank sum test\n\ndata:  oldpeak by pain\nKruskal-Wallis chi-squared = 42.512, df = 3, p-value = 3.124e-09\n[1] 0.1407679"
+    },
+    "load": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nheart$group <- ifelse(heart$disease, \"Disease\", \"No disease\")\nsick <- heart$oldpeak[heart$disease]\nwell <- heart$oldpeak[!heart$disease]",
+      "output": ""
+    },
+    "median-ci": {
+      "code": "s <- sort(sick)\nk <- qbinom(0.025, length(s), 0.5)\nc(median = median(s), low = s[k], high = s[length(s) + 1 - k])",
+      "output": "median    low   high \n   1.4    1.2    1.8 "
+    },
+    "misses": {
+      "code": "truth <- mean(heart$oldpeak)\nmisses <- function(n) {\n  rowMeans(replicate(10000, {\n    x <- sample(heart$oldpeak, n, replace = TRUE)\n    ci <- mean(x) + c(-1, 1) * qt(0.975, n - 1) * sd(x) / sqrt(n)\n    c(all_below = ci[2] < truth, all_above = ci[1] > truth)\n  }))\n}",
+      "output": ""
+    },
+    "normal": {
+      "code": "n1 <- length(sick)\nn2 <- length(well)\nN <- n1 + n2\nt_j <- table(c(sick, well))\nsigma <- sqrt(n1 * n2 / 12 *\n  (N + 1 - sum(t_j^3 - t_j) / (N * (N - 1))))\nz <- (p_hat * n1 * n2 - n1 * n2 / 2 - 0.5) / sigma\n2 * pnorm(-z)",
+      "output": "[1] 2.406979e-13"
+    },
+    "pain": {
+      "code": "heart$pain <- factor(heart$cp, levels = 0:3, labels = c(\n  \"no symptoms\", \"atypical\", \"non-anginal\", \"typical\"\n))\nheart$rank <- rank(heart$oldpeak)\naggregate(cbind(oldpeak, rank) ~ pain, data = heart, FUN = mean)",
+      "output": "         pain   oldpeak     rank\n1 no symptoms 1.3832168 176.9720\n2    atypical 0.3160000  92.2000\n3 non-anginal 0.7977011 136.4770\n4     typical 1.3913043 185.4565"
+    },
+    "pair-effects": {
+      "code": "none <- heart$oldpeak[heart$pain == \"no symptoms\"]\natyp <- heart$oldpeak[heart$pain == \"atypical\"]\ntyp <- heart$oldpeak[heart$pain == \"typical\"]\nc(vs_atypical = beats(none, atyp), vs_typical = beats(none, typ))\nset.seed(1)\nquantile(replicate(2000, beats(sample(none, replace = TRUE),\n                               sample(typ, replace = TRUE))),\n         c(0.025, 0.975))",
+      "output": "vs_atypical  vs_typical \n  0.7720979   0.4832776 \n     2.5%     97.5% \n0.3686379 0.5985102 "
+    },
+    "paired": {
+      "code": "follow <- read.csv(\"../../data/followup.csv\")\nchange <- follow$breath_6 - follow$breath_0\ntable(change)",
+      "output": "change\n-2 -1  0  1 \n 9 35 11  5 "
+    },
+    "paired-sign": {
+      "code": "better <- sum(change < 0)\nworse <- sum(change > 0)\npaired_sign <- binom.test(better, better + worse)\npaired_sign$p.value\npaired_sign$conf.int",
+      "output": "[1] 7.597158e-09\n[1] 0.7777233 0.9660283\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "paired-signed": {
+      "code": "paired <- wilcox.test(follow$breath_6, follow$breath_0,\n                      paired = TRUE, exact = FALSE)\npaired$p.value",
+      "output": "[1] 5.207886e-08"
+    },
+    "pairwise": {
+      "code": "pairwise.wilcox.test(heart$oldpeak, heart$pain,\n                     p.adjust.method = \"holm\", exact = FALSE)",
+      "output": "\n    Pairwise comparisons using Wilcoxon rank sum test with continuity correction \n\ndata:  heart$oldpeak and heart$pain \n\n            no symptoms atypical non-anginal\natypical    3.4e-08     -        -          \nnon-anginal 0.0021      0.0044   -          \ntypical     0.7979      1.8e-05  0.0200     \n\nP value adjustment method: holm "
+    },
+    "price": {
+      "code": "far <- sick\nfar[which.max(far)] <- 10 * max(sick)\nc(mean(sick), mean(far))\nc(median(sick), median(far))\nwilcox.test(sick, well)$statistic\nwilcox.test(far, well)$statistic",
+      "output": "[1] 1.585507 1.989855\n[1] 1.4 1.4\n    W \n16848 \n    W \n16848 "
+    },
+    "ranks": {
+      "code": "set.seed(1)\npick <- c(sample(which(heart$disease), 5),\n          sample(which(!heart$disease), 5))\nten <- heart[pick, c(\"group\", \"oldpeak\")]\nten$rank <- rank(ten$oldpeak)\nten[order(ten$rank), ]",
+      "output": "         group oldpeak rank\n74  No disease     0.0  1.0\n21  No disease     0.5  2.0\n85  No disease     0.6  3.0\n233    Disease     0.8  4.5\n294    Disease     0.8  4.5\n7   No disease     1.3  6.0\n106 No disease     1.5  7.0\n179    Disease     2.5  8.0\n208    Disease     2.6  9.0\n216    Disease     3.0 10.0"
+    },
+    "ranksum": {
+      "code": "two <- wilcox.test(sick, well)\ntwo",
+      "output": "\n    Wilcoxon rank sum test with continuity correction\n\ndata:  sick and well\nW = 16848, p-value = 2.407e-13\nalternative hypothesis: true location shift is not equal to 0"
+    },
+    "same-median": {
+      "code": "a <- c(rep(0, 40), rep(1, 21), rep(1.2, 40))\nb <- c(rep(0.8, 40), rep(1, 21), rep(3, 40))\nc(median(a), median(b))\nbeats(b, a)\nwilcox.test(b, a)$p.value",
+      "output": "[1] 1 1\n[1] 0.6568474\n[1] 8.500107e-05"
+    },
+    "sign": {
+      "code": "above <- sum(sick > 1)\nbelow <- sum(sick < 1)\nc(above = above, below = below)\nsign_test <- binom.test(above, above + below)\nsign_test$p.value",
+      "output": "above below \n   82    46 \n[1] 0.001862469"
+    },
+    "sign-ci": {
+      "code": "sign_test$conf.int",
+      "output": "[1] 0.5510952 0.7234869\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "signed": {
+      "code": "d <- round(ten$oldpeak[1:5] - 1, 1) # rounding keeps ties tied\ndata.frame(distance = d, rank = rank(abs(d)), side = sign(d))\nc(above = sum(rank(abs(d))[d > 0]),\n  below = sum(rank(abs(d))[d < 0]))",
+      "output": "  distance rank side\n1     -0.2  1.5   -1\n2     -0.2  1.5   -1\n3      1.6  4.0    1\n4      1.5  3.0    1\n5      2.0  5.0    1\nabove below \n   12     3 "
+    },
+    "signed-all": {
+      "code": "signed <- wilcox.test(round(sick - 1, 1), conf.int = TRUE)\nsigned$p.value\n1 + signed$estimate",
+      "output": "[1] 1.062564e-05\n(pseudo)median \n      1.550008 "
+    },
+    "summary": {
+      "code": "mean(heart$oldpeak)\nmedian(heart$oldpeak)\nsum(heart$oldpeak == 0)",
+      "output": "[1] 1.039604\n[1] 0.8\n[1] 99"
+    },
+    "symmetry": {
+      "code": "quantile(sick)",
+      "output": "  0%  25%  50%  75% 100% \n 0.0  0.6  1.4  2.5  6.2 "
+    },
+    "ten-draw": {
+      "code": "set.seed(2)\nfew <- sample(heart$oldpeak, 10)\nfew\nt.test(few)$conf.int",
+      "output": " [1] 0.2 0.0 1.0 1.6 0.0 0.0 0.2 0.0 0.0 0.0\n[1] -0.09470879  0.69470879\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "welch": {
+      "code": "round(t.test(sick, well)$conf.int, 2)",
+      "output": "[1] 0.75 1.25\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "within": {
+      "code": "visit <- c(\"breath_0\", \"breath_3\", \"breath_6\")\nbreath <- as.matrix(follow[visit])\nranks <- t(apply(breath, 1, rank))\ncolnames(ranks) <- c(\"rank_0\", \"rank_3\", \"rank_6\")\ncbind(breath, ranks)[1:4, ]\ncolMeans(ranks)",
+      "output": "     breath_0 breath_3 breath_6 rank_0 rank_3 rank_6\n[1,]        2        2        1    2.5    2.5    1.0\n[2,]        3        3        2    2.5    2.5    1.0\n[3,]        2        1        1    3.0    1.5    1.5\n[4,]        3        2        2    3.0    1.5    1.5\n  rank_0   rank_3   rank_6 \n2.466667 2.058333 1.475000 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-breath-1.svg": "71484f42dee39ec97d3c003bf3faf22d0d90fda6229f34373d1ecccfad94c659",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-oldpeak-1.svg": "e38e8537e5f237bedc04ee60a0d47dfb5858c8cede604531753b79eca7f94a24",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-pain-1.svg": "61ce52b869f952465df08de96d921afe2b976e4a4281775e9eb422b4059d5957",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-two-1.svg": "92dcd22ce71aff93a7307ab08979df2e853cc4d3d6007b3fd11ee857211c073c",
+    "content/lectures/biostatistics/nonpar-meandiff/index.md": "0c2345b968e9d2f18a049bc5b9cda250b5dc780617a5151ff0ba65f8b37aac73",
+    "content/lectures/biostatistics/nonpar-meandiff/index.qmd": "e03546db944eab21a0e5336a9bc86f050048321cd7aa0b155722042770398024",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

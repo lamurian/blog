@@ -1,0 +1,121 @@
+{
+  "chunks": {
+    "chisq": {
+      "code": "chisq.test(pain)\nchisq.test(table(heart$sex, heart$target))$p.value",
+      "output": "\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  pain\nX-squared = 55.945, df = 1, p-value = 7.454e-14\n[1] 1.876778e-06"
+    },
+    "clues": {
+      "code": "aggregate(cbind(oldpeak, age) ~ target, data = heart, FUN = mean)",
+      "output": "  target   oldpeak      age\n1      0 1.5855072 56.60145\n2      1 0.5830303 52.49697"
+    },
+    "duplicate": {
+      "code": "twice <- duplicated(heart) | duplicated(heart, fromLast = TRUE)\nheart[twice, key]\nfound <- do.call(paste, cleveland[key]) %in%\n  do.call(paste, heart[key])\ncleveland[!found, c(key, \"num\")]",
+      "output": "    age sex trestbps chol thalach oldpeak\n164  38   1      138  175     173       0\n165  38   1      138  175     173       0\n    age sex trestbps chol thalach oldpeak num\n185  60   0      158  305     161       0   1"
+    },
+    "effect": {
+      "code": "effect(pain)",
+      "output": "             est   low  high\ndifference -0.46 -0.57 -0.36\nrisk_ratio  0.33  0.23  0.48\nodds_ratio  0.13  0.08  0.23"
+    },
+    "effect-function": {
+      "code": "effect <- function(tab) {\n  n <- rowSums(tab)\n  p <- tab[, 2] / n # share in the second column, by row\n  odds <- p / (1 - p)\n  est <- c(difference = p[[2]] - p[[1]],\n           risk_ratio = p[[2]] / p[[1]],\n           odds_ratio = odds[[2]] / odds[[1]])\n  se <- c(sqrt(sum(p * (1 - p) / n)),\n          sqrt(sum(1 / tab[, 2] - 1 / n)),\n          sqrt(sum(1 / tab)))\n  centre <- c(est[1], log(est[2:3]))\n  low <- centre - 1.96 * se\n  high <- centre + 1.96 * se\n  low[2:3] <- exp(low[2:3])\n  high[2:3] <- exp(high[2:3])\n  round(cbind(est, low, high), 2)\n}",
+      "output": ""
+    },
+    "effect-repaired": {
+      "code": "effect(repaired)\neffect(table(sex = heart$sex, disease = heart$disease))",
+      "output": "            est  low  high\ndifference 0.46 0.36  0.57\nrisk_ratio 2.53 2.00  3.19\nodds_ratio 7.57 4.35 13.17\n            est  low high\ndifference 0.30 0.19 0.41\nrisk_ratio 2.20 1.53 3.18\nodds_ratio 3.68 2.15 6.29"
+    },
+    "expected": {
+      "code": "expected <- outer(rowSums(pain), colSums(pain)) / sum(pain)\nround(expected, 1)",
+      "output": "     0     1\n0 92.9 111.1\n1 45.1  53.9"
+    },
+    "fall": {
+      "code": "fall <- (lost - gained) / 60\nse <- sqrt(lost + gained - (lost - gained)^2 / 60) / 60\nround(c(fall = fall, low = fall - 1.96 * se,\n        high = fall + 1.96 * se), 3)",
+      "output": " fall   low  high \n0.183 0.066 0.301 "
+    },
+    "fig-flip": {
+      "alt": "Two panels of horizontal bars. With target equal to 1 read as disease, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. With the repaired label, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without.",
+      "caption": "The same patients under the two readings of the column. The repaired label turns every comparison round.",
+      "code": "shares <- function(sick) {\n  c(\"women\" = mean(sick[heart$sex == 0]),\n    \"men\" = mean(sick[heart$sex == 1]),\n    \"no chest pain\" = mean(sick[heart$exang == 0]),\n    \"chest pain\" = mean(sick[heart$exang == 1]))\n}\nboth <- data.frame(\n  group = factor(rep(names(shares(heart$disease)), 2),\n                 levels = rev(names(shares(heart$disease)))),\n  reading = rep(c(\"As told\", \"Repaired\"), each = 4),\n  share = c(shares(heart$target == 1), shares(heart$disease))\n)\nggplot(both, aes(share, group)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = sprintf(\"%.0f%%\", 100 * share)),\n            hjust = -0.15) +\n  facet_wrap(~reading) +\n  theme(panel.spacing.x = unit(2, \"lines\")) +\n  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = c(\"0\", \"50%\", \"100%\")) +\n  labs(x = \"Share with disease\", y = NULL)",
+      "figure": "figures/fig-flip-1.svg",
+      "output": ""
+    },
+    "fig-hyper": {
+      "alt": "Bar chart of four probabilities: about 0.39 for none of the three, 0.47 for one, 0.13 for two, and a barely visible 0.007 for all three, which is marked as observed.",
+      "caption": "The chances of each count of patients marked healthy among the three young ones with pain, if chest pain and target were unrelated. We observed three.",
+      "code": "library(ggplot2)\ndraws <- data.frame(healthy = 0:3, p = chance)\nggplot(draws, aes(healthy, p)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = sprintf(\"%.3f\", p)), vjust = -0.5) +\n  annotate(\"text\", x = 3, y = 0.09, label = \"observed\") +\n  scale_y_continuous(limits = c(0, 0.55)) +\n  labs(x = \"Marked healthy among the 3 with chest pain\",\n       y = \"Probability\")",
+      "figure": "figures/fig-hyper-1.svg",
+      "output": ""
+    },
+    "fisher": {
+      "code": "fisher.test(few)$p.value\nchisq.test(few, correct = FALSE)$p.value\nchisq.test(few)$p.value",
+      "output": "[1] 0.007142857\n[1] 0.0008740872\n[1] 0.009636671"
+    },
+    "followup": {
+      "code": "followup <- read.csv(\"../../data/followup.csv\")\nchange <- table(month0 = followup$angina_0,\n                month6 = followup$angina_6)\naddmargins(change)",
+      "output": "      month6\nmonth0  0  1 Sum\n   0   38  2  40\n   1   13  7  20\n   Sum 51  9  60"
+    },
+    "hyper": {
+      "code": "chance <- dhyper(0:3, m = sum(young$target == 0),\n                 n = sum(young$target == 1),\n                 k = sum(young$exang == 1))\nround(setNames(chance, 0:3), 4)",
+      "output": "     0      1      2      3 \n0.3929 0.4714 0.1286 0.0071 "
+    },
+    "larger": {
+      "code": "kinds <- table(cp = heart$cp, disease = heart$disease)\nkinds\nchisq.test(kinds)",
+      "output": "   disease\ncp  FALSE TRUE\n  0    39  104\n  1    41    9\n  2    69   18\n  3    16    7\n\n    Pearson's Chi-squared test\n\ndata:  kinds\nX-squared = 81.686, df = 3, p-value < 2.2e-16"
+    },
+    "mcnemar": {
+      "code": "lost <- change[\"1\", \"0\"] # had pain, then none\ngained <- change[\"0\", \"1\"] # no pain, then pain\nbinom.test(lost, lost + gained)\nmcnemar.test(change)",
+      "output": "\n    Exact binomial test\n\ndata:  lost and lost + gained\nnumber of successes = 13, number of trials = 15, p-value = 0.007385\nalternative hypothesis: true probability of success is not equal to 0.5\n95 percent confidence interval:\n 0.5953973 0.9834241\nsample estimates:\nprobability of success \n             0.8666667 \n\n    McNemar's Chi-squared test with continuity correction\n\ndata:  change\nMcNemar's chi-squared = 6.6667, df = 1, p-value = 0.009823"
+    },
+    "missing": {
+      "code": "table(ca = matched$ca, uci = matched$ca_uci, useNA = \"ifany\")\ntable(thal = matched$thal, uci = matched$thal_uci,\n      useNA = \"ifany\")",
+      "output": "   uci\nca    0   1   2   3 <NA>\n  0 175   0   0   0    0\n  1   0  65   0   0    0\n  2   0   0  38   0    0\n  3   0   0   0  20    0\n  4   0   0   0   0    5\n    uci\nthal   3   6   7 <NA>\n   0   0   0   0    2\n   1   0  18   0    0\n   2 166   0   0    0\n   3   0   0 117    0"
+    },
+    "original": {
+      "code": "cleveland <- read.csv(\"../../data/cleveland.csv\")\nkey <- c(\"age\", \"sex\", \"trestbps\", \"chol\", \"thalach\", \"oldpeak\")\nanyDuplicated(cleveland[key]) # 0: no two originals share a key",
+      "output": "[1] 0"
+    },
+    "repair": {
+      "code": "# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nrepaired <- table(exang = heart$exang, disease = heart$disease)\nrepaired\nchisq.test(repaired)",
+      "output": "     disease\nexang FALSE TRUE\n    0   142   62\n    1    23   76\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  repaired\nX-squared = 55.945, df = 1, p-value = 7.454e-14"
+    },
+    "sick": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\naggregate(target ~ sex, data = heart, FUN = mean)\naggregate(target ~ exang, data = heart, FUN = mean)",
+      "output": "  sex    target\n1   0 0.7500000\n2   1 0.4492754\n  exang    target\n1     0 0.6960784\n2     1 0.2323232"
+    },
+    "source": {
+      "code": "matched <- merge(heart, cleveland, by = key,\n                 suffixes = c(\"\", \"_uci\"))\nnrow(matched)\nall(matched$exang == matched$exang_uci)\ntable(target = matched$target, disease = matched$num > 0)",
+      "output": "[1] 303\n[1] TRUE\n      disease\ntarget FALSE TRUE\n     0     0  138\n     1   165    0"
+    },
+    "statistic": {
+      "code": "x2 <- sum((pain - expected)^2 / expected)\nx2\npchisq(x2, df = 1, lower.tail = FALSE)",
+      "output": "[1] 57.7993\n[1] 2.902737e-14"
+    },
+    "table": {
+      "code": "pain <- table(exang = heart$exang, target = heart$target)\naddmargins(pain)",
+      "output": "     target\nexang   0   1 Sum\n  0    62 142 204\n  1    76  23  99\n  Sum 138 165 303"
+    },
+    "unique": {
+      "code": "one <- unique(heart)\nchisq.test(table(one$exang, one$disease))$p.value",
+      "output": "[1] 9.556466e-14"
+    },
+    "young": {
+      "code": "young <- subset(heart, age < 40)\nfew <- table(exang = young$exang, target = young$target)\nfew\nchisq.test(few)$expected",
+      "output": "     target\nexang  0  1\n    0  1 12\n    1  3  0\n     target\nexang    0    1\n    0 3.25 9.75\n    1 0.75 2.25"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/biostatistics/independence/figures/fig-flip-1.svg": "dd37e2e363aca8b89432dfb830fc4c2029c8ccd544744e4e9ca40346ac037732",
+    "content/lectures/biostatistics/independence/figures/fig-hyper-1.svg": "3a3f05bdf08817fb984ce11b3737517780039f805a51822b61625bd5730b067b",
+    "content/lectures/biostatistics/independence/index.md": "a39fc3ef6988a37abce5ae4fe4b539beb01bf5e6ad02e268b5dd406ec397e904",
+    "content/lectures/biostatistics/independence/index.qmd": "efcd20636de80482d1e61347f34cd3a281c2ae1b80421569ab14d912b2a5e870",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
