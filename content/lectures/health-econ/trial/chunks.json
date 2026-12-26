@@ -1,0 +1,130 @@
+{
+  "chunks": {
+    "baseline": {
+      "code": "round(tapply(trial$u_0, trial$arm, mean), 3)\nraw <- lm(qaly ~ arm, trial)\nadjusted <- lm(qaly ~ arm + u_0, trial)\nround(c(unadjusted = coef(raw)[[\"armprogramme\"]],\n        adjusted = coef(adjusted)[[\"armprogramme\"]]), 3)\neffect <- coef(summary(adjusted))[\"armprogramme\", 1:2]\nround(effect, 3)",
+      "output": "    usual programme \n    0.800     0.783 \nunadjusted   adjusted \n     0.037      0.050 \n  Estimate Std. Error \n     0.050      0.017 "
+    },
+    "bootstrap": {
+      "code": "redraw <- function(d) {\n  rows <- split(seq_len(nrow(d)), d$arm)\n  d[unlist(lapply(rows, sample, replace = TRUE)), ]\n}\ndifferences <- function(d) {\n  c(cost = coef(lm(cost ~ arm, d))[[2]],\n    qaly = coef(lm(qaly ~ arm + u_0, d))[[2]],\n    raw = coef(lm(qaly ~ arm, d))[[2]])\n}\nset.seed(90)\nboot <- t(replicate(2000, differences(redraw(trial))))\nround(apply(boot, 2, sd), 3)\nround(cor(boot[, \"cost\"], boot[, \"qaly\"]), 2)",
+      "output": "  cost   qaly    raw \n55.177  0.016  0.025 \n[1] -0.14"
+    },
+    "complete": {
+      "code": "round(differences(both), 3)",
+      "output": "   cost    qaly     raw \n245.974   0.050   0.037 "
+    },
+    "extra-cost": {
+      "code": "cost_model <- lm(cost ~ arm, trial)\nextra <- coef(summary(cost_model))[\"armprogramme\", 1:2]\nround(extra, 1)\nci <- confint(cost_model)[\"armprogramme\", ]\nround(ci)",
+      "output": "  Estimate Std. Error \n     252.5       53.0 \n 2.5 % 97.5 % \n   148    357 "
+    },
+    "fig-ceac": {
+      "alt": "A curve that stays at zero up to about 2,000 dollars a QALY, rises steeply, passes near 0.45 at 4,731, and levels off close to 1 by 15,000.",
+      "caption": "Share of bootstrap draws with a positive net benefit at each threshold. Dashed lines: the four thresholds. Simulated trial, illustrative unit costs, US$ of 2022, each outcome taken where known.",
+      "code": "lambda <- seq(0, 20000, 250)\ncurve <- data.frame(lambda, share = chance(boot, lambda))\nggplot(curve, aes(lambda, share)) +\n  geom_vline(xintercept = threshold, linetype = \"dashed\",\n             colour = \"grey50\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  scale_y_continuous(limits = c(0, 1)) +\n  labs(x = \"Threshold (US$ per QALY, 2022)\",\n       y = \"Share of draws worth it\")",
+      "figure": "figures/fig-ceac-1.svg",
+      "output": ""
+    },
+    "fig-cloud": {
+      "alt": "A cloud of dots centred near 0.05 extra QALYs and 250 extra dollars, almost wholly right of zero QALYs. The lines for 662 and 2,413 pass below nearly all of it, the line for 4,731 cuts through its middle, and the line for 14,192 passes above nearly all of it.",
+      "caption": "Extra cost and extra QALYs, adjusted for the start, in 2,000 bootstrap draws. Lines: thresholds in US$ per QALY. Cross: the trial’s own estimate. Simulated trial, illustrative unit costs, US$ of 2022.",
+      "code": "labels <- data.frame(value = threshold,\n  qaly = pmin(0.107, 470 / threshold),\n  text = paste(\"US$\", format(threshold, big.mark = \",\",\n                             trim = TRUE)))\nlabels$cost <- labels$qaly * labels$value\nggplot(as.data.frame(boot), aes(qaly, cost)) +\n  geom_hline(yintercept = 0, colour = \"grey50\") +\n  geom_vline(xintercept = 0, colour = \"grey50\") +\n  geom_point(alpha = 0.15) +\n  geom_abline(data = labels, aes(slope = value, intercept = 0),\n              linetype = \"dashed\") +\n  geom_label(data = labels, aes(label = text), size = 3.5) +\n  annotate(\"point\", x = effect[[1]], y = extra[[1]], shape = 4,\n           size = 4, stroke = 2, colour = \"#161c26\") +\n  coord_cartesian(xlim = c(-0.01, 0.12), ylim = c(0, 500)) +\n  labs(x = \"Extra QALYs\", y = \"Extra cost (US$, 2022)\")",
+      "figure": "figures/fig-cloud-1.svg",
+      "output": ""
+    },
+    "fig-costs": {
+      "alt": "Two histograms, one above the other. In usual care most patients cost under US$ 100, with a long thin tail of single patients beyond 3,000. In the programme arm the bulk lies between 200 and 500, with a similar tail. In both arms the mean lies well away from the median, towards the tail.",
+      "caption": "First-year cost per patient in each arm, patients with known costs. Solid line: mean. Dashed line: median. Short marks under the bars: one per patient. Simulated trial, illustrative unit costs, US$ of 2022.",
+      "code": "library(ggplot2)\nknown <- trial[!is.na(trial$cost), ]\narms <- levels(known$arm)\ncentre <- data.frame(arm = factor(arms, arms),\n  mean = tapply(known$cost, known$arm, mean),\n  median = tapply(known$cost, known$arm, median))\nggplot(known, aes(cost, fill = arm)) +\n  geom_histogram(binwidth = 100, boundary = 0, colour = NA) +\n  geom_rug(alpha = 0.4) +\n  geom_vline(data = centre, aes(xintercept = mean)) +\n  geom_vline(data = centre, aes(xintercept = median),\n             linetype = \"dashed\") +\n  facet_wrap(~arm, ncol = 1) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Cost in the first year (US$, 2022)\", y = \"Patients\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-costs-1.svg",
+      "output": ""
+    },
+    "fig-shift": {
+      "alt": "A gently falling line with a shaded band. It starts just below the dashed line of the 0.053 QALYs needed at 4,731 dollars, stays far above the line of the 0.018 QALYs needed at 14,192 dollars, and its band reaches zero near a lowering of 0.2.",
+      "caption": "Extra QALYs after multiple imputation, with 95% confidence interval, when imputed utilities in the programme arm are lowered by a set amount. Dashed: the extra QALYs needed to be worth it at two thresholds. Simulated trial, illustrative unit costs.",
+      "code": "steps <- seq(0, 0.2, 0.01)\nline <- data.frame(delta = steps, t(sapply(steps, worse)))\nneed <- data.frame(\n  qaly = pooled[\"cost\", \"estimate\"] / threshold[3:4],\n  text = paste(\"needed at US$\",\n               format(threshold[3:4], big.mark = \",\",\n                      trim = TRUE)))\nggplot(line, aes(delta, estimate)) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.2) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_hline(yintercept = 0) +\n  geom_hline(data = need, aes(yintercept = qaly),\n             linetype = \"dashed\") +\n  geom_text(data = need, aes(x = 0.2, y = qaly, label = text),\n            hjust = 1, vjust = -0.5, size = 3.5) +\n  labs(x = \"Utility taken off imputed values, programme arm\",\n       y = \"Extra QALYs\")",
+      "figure": "figures/fig-shift-1.svg",
+      "output": ""
+    },
+    "gather": {
+      "code": "arm_mean <- function(v) {\n  rowMeans(sapply(filled, function(d)\n    tapply(d[[v]], d$arm, mean)))\n}\nmc <- arm_mean(\"cost\")\nmq <- arm_mean(\"qaly\")\np_mi <- chance(boot_mi, threshold)\ndc <- pooled[\"cost\", ]\ndq <- pooled[\"qaly\", ]\nicer <- dc[[\"estimate\"]] / dq[[\"estimate\"]]\ncc <- differences(both)\nusd <- function(x) format(round(x), big.mark = \",\")\nf3 <- function(x) sprintf(\"%.3f\", x)",
+      "output": ""
+    },
+    "impute": {
+      "code": "trial$other <- with(trial, 15 * visits + 60 * nights)\nholes <- c(\"u_6\", \"u_12\", \"other\")\nborrow <- function(d, v, gap, donors) {\n  again <- sample(donors, replace = TRUE) # the model's own doubt\n  model <- reformulate(c(\"u_0\", \"age\", \"sex\", \"disease\",\n                         setdiff(holes, v)), v)\n  guess <- predict(lm(model, d[again, ]), d)\n  for (i in which(gap)) {\n    near <- order(abs(guess[donors] - guess[i]))[1:5]\n    d[i, v] <- d[donors[sample(near, 1)], v]\n  }\n  d\n}\nimpute <- function(d) {\n  gap <- is.na(d[holes])\n  d$unseen_6 <- gap[, \"u_6\"]\n  d$unseen_12 <- gap[, \"u_12\"]\n  alive <- function(month) !(d$died == 1 & d$death_month < month)\n  may_lend <- list(u_6 = alive(6), u_12 = alive(12),\n                   other = alive(12))\n  donors <- sapply(holes, simplify = FALSE, function(v)\n    which(!gap[, v] & may_lend[[v]]))\n  for (v in holes) # a first, rough filling\n    d[gap[, v], v] <-\n      sample(d[donors[[v]], v], sum(gap[, v]), replace = TRUE)\n  for (turn in 1:10)\n    for (v in holes) d <- borrow(d, v, gap[, v], donors[[v]])\n  d$qaly <- with(d, (u_0 + 2 * u_6 + u_12) / 4)\n  d$cost <- 4 * d$sessions + d$other\n  d\n}\nset.seed(91)\nfilled <- replicate(25, simplify = FALSE,\n  do.call(rbind, lapply(split(trial, trial$arm), impute)))",
+      "output": ""
+    },
+    "load": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nvalues <- read.csv(\"../../data/eq5d.csv\")\nutility <- function(answers) {\n  loss <- sapply(1:5, function(d) {\n    level <- as.integer(substr(answers, d, d))\n    values$loss[5 * (d - 1) + level]\n  })\n  1 - rowSums(loss)\n}\ntrial$u_0 <- utility(trial$eq_0)\ntrial$u_6 <- utility(trial$eq_6)\ntrial$u_12 <- utility(trial$eq_12)\n# from death on, the utility is 0\ntrial$u_6[trial$died == 1 & trial$death_month < 6] <- 0\ntrial$u_12[trial$died == 1 & trial$death_month < 12] <- 0\ntrial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)\ntrial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)",
+      "output": ""
+    },
+    "look": {
+      "code": "trial$arm <- factor(trial$arm, levels = c(\"usual\", \"programme\"))\nc(median = median(trial$cost, na.rm = TRUE),\n  mean = mean(trial$cost, na.rm = TRUE),\n  max = max(trial$cost, na.rm = TRUE))\nsapply(split(trial[c(\"cost\", \"qaly\")], trial$arm),\n       function(d) colSums(is.na(d)))",
+      "output": "   median      mean       max \n 232.0000  305.4722 3232.0000 \n     usual programme\ncost    27        23\nqaly    32        33"
+    },
+    "mi-bootstrap": {
+      "code": "set.seed(92)\nboot_mi <- do.call(rbind, lapply(filled, function(d)\n  t(replicate(200, differences(redraw(d))))))\nround(chance(boot_mi, threshold), 2)",
+      "output": "  662  2413  4731 14192 \n 0.00  0.02  0.39  0.98 "
+    },
+    "probability": {
+      "code": "chance <- function(draws, lambda) {\n  sapply(lambda, function(l)\n    mean(l * draws[, \"qaly\"] - draws[, \"cost\"] > 0))\n}\nround(chance(boot, threshold), 2)",
+      "output": "  662  2413  4731 14192 \n 0.00  0.04  0.44  0.97 "
+    },
+    "ratio": {
+      "code": "middle <- function(x) round(quantile(x, c(0.025, 0.975)))\nratio_ci <- middle(boot[, \"cost\"] / boot[, \"qaly\"])\nratio_ci\nmean(boot[, \"raw\"] <= 0)\nmiddle(boot[, \"cost\"] / boot[, \"raw\"])",
+      "output": " 2.5% 97.5% \n 2206 15603 \n[1] 0.0675\n  2.5%  97.5% \n-52837  74156 "
+    },
+    "rubin": {
+      "code": "rubin <- function(formula, files = filled) {\n  fits <- sapply(files, function(d)\n    coef(summary(lm(formula, d)))[\"armprogramme\", 1:2])\n  estimate <- mean(fits[1, ])\n  se <- sqrt(mean(fits[2, ]^2) + (1 + 1 / 25) * var(fits[1, ]))\n  c(estimate = estimate, se = se,\n    low = estimate - 1.96 * se, high = estimate + 1.96 * se)\n}\npooled <- rbind(cost = rubin(cost ~ arm),\n                qaly = rubin(qaly ~ arm + u_0))\nround(pooled, 3)",
+      "output": "     estimate     se     low    high\ncost  250.172 50.025 152.122 348.222\nqaly    0.048  0.014   0.020   0.076"
+    },
+    "summaries": {
+      "code": "by_arm <- function(f) tapply(known$cost, known$arm, f)\nround(rbind(\n  mean = by_arm(mean),\n  median = by_arm(median),\n  from_logs = by_arm(function(x) exp(mean(log(x + 1))) - 1)))",
+      "output": "          usual programme\nmean        177       430\nmedian       45       338\nfrom_logs    31       355"
+    },
+    "thresholds": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\ngdp <- spending$gdp_usd[spending$code == \"IDN\" &\n                          spending$year == 2022]\nthreshold <- round(gdp * c(0.14, 0.51, 1, 3))\nnames(threshold) <- threshold\nround(gdp)\nunname(threshold)",
+      "output": "[1] 4731\n[1]   662  2413  4731 14192"
+    },
+    "together": {
+      "code": "both <- trial[complete.cases(trial[c(\"cost\", \"qaly\")]), ]\nnrow(both)\nround(cor(both$cost, both$qaly), 2)",
+      "output": "[1] 237\n[1] -0.23"
+    },
+    "who": {
+      "code": "trial$gap <- is.na(trial$qaly) | is.na(trial$cost)\ntable(trial$arm, trial$gap)\nround(tapply(trial$u_0, list(trial$arm, trial$gap), mean), 3)\ngaps <- glm(gap ~ arm + I(10 * u_0) + age + sex + disease,\n            family = binomial, data = trial)\nround(exp(cbind(odds_ratio = coef(gaps),\n                confint.default(gaps)))[-1, ], 2)",
+      "output": "           \n            FALSE TRUE\n  usual       119   32\n  programme   118   33\n          FALSE  TRUE\nusual     0.816 0.739\nprogramme 0.800 0.721\n             odds_ratio 2.5 % 97.5 %\narmprogramme       1.01  0.58   1.78\nI(10 * u_0)        0.83  0.72   0.96\nage                0.97  0.94   1.01\nsex                0.47  0.25   0.88\ndisease            1.68  0.89   3.19"
+    },
+    "worse": {
+      "code": "worse <- function(delta) {\n  files <- lapply(filled, function(d) {\n    unseen <- (2 * d$unseen_6 + d$unseen_12) / 4\n    d$qaly <- d$qaly - delta * unseen * (d$arm == \"programme\")\n    d\n  })\n  rubin(qaly ~ arm + u_0, files)\n}\ndelta <- c(0, 0.02, 0.05, 0.1, 0.2)\nshifted <- data.frame(delta, t(sapply(delta, worse)))\nshifted$ratio <- round(pooled[\"cost\", \"estimate\"] /\n                         shifted$estimate)\nround(shifted[c(\"delta\", \"estimate\", \"low\", \"ratio\")], 3)",
+      "output": "  delta estimate    low ratio\n1  0.00    0.048  0.020  5227\n2  0.02    0.046  0.018  5470\n3  0.05    0.043  0.015  5881\n4  0.10    0.037  0.009  6723\n5  0.20    0.027 -0.002  9421"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/health-econ/trial/figures/fig-ceac-1.svg": "8990fa1c724f923acba0ad2ebb93d1e96567a09324e05612158340689e4f9299",
+    "content/lectures/health-econ/trial/figures/fig-cloud-1.svg": "fa62ddf8709acad9c0ab93e55b5d61c6079999281841dd6fc70dbfb00cc16f9c",
+    "content/lectures/health-econ/trial/figures/fig-costs-1.svg": "95f05f675227db9236775ce609924908d73e6ed4f4e11725475f471ca5740afc",
+    "content/lectures/health-econ/trial/figures/fig-shift-1.svg": "f3bc722c0745f692d9eb1ff966e2c40b877ffb49e132bb37ffd19b9996ba26af",
+    "content/lectures/health-econ/trial/index.md": "2a81cd393492439dfb2d69374fefb477d32fd93f4ded709dcdd05e0f7bd15290",
+    "content/lectures/health-econ/trial/index.qmd": "331ab5d2abf3ad6fafae64ade02f408fdd620b7e1c4f2fe4f383b3fdba306c5c",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

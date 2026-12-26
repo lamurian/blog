@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='259.20pt' viewBox='0 0 504.00 259.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyNTkuMjA='>
+    <rect x='0.00' y='0.00' width='504.00' height='259.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNTIuOTd8NDg2LjA3fDUuOTh8MjE5LjY5'>
+    <rect x='52.97' y='5.98' width='433.10' height='213.71' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNTIuOTd8NDg2LjA3fDUuOTh8MjE5LjY5)'>
+<polyline points='52.97,204.82 486.07,204.82 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='52.97,154.95 486.07,154.95 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='52.97,105.08 486.07,105.08 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='52.97,55.21 486.07,55.21 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='72.65,219.69 72.65,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='171.09,219.69 171.09,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='269.52,219.69 269.52,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='367.95,219.69 367.95,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='466.38,219.69 466.38,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polygon points='72.65,15.69 92.34,18.38 112.03,21.05 131.71,23.72 151.40,26.37 171.09,29.01 190.77,31.64 210.46,34.25 230.15,36.86 249.83,39.45 269.52,42.03 289.20,44.61 308.89,47.16 328.58,49.71 348.26,52.25 367.95,54.77 387.64,57.29 407.32,59.79 427.01,62.28 446.69,64.76 466.38,67.23 466.38,209.98 446.69,207.13 427.01,204.30 407.32,201.48 387.64,198.67 367.95,195.87 348.26,193.08 328.58,190.30 308.89,187.54 289.20,184.78 269.52,182.04 249.83,179.31 230.15,176.59 210.46,173.88 190.77,171.18 171.09,168.50 151.40,165.82 131.71,163.16 112.03,160.51 92.34,157.87 72.65,155.24 ' style='stroke-width: 0.00; stroke: none; stroke-linecap: butt; fill: #0F7981; fill-opacity: 0.20;' />
+<polyline points='72.65,15.69 92.34,18.38 112.03,21.05 131.71,23.72 151.40,26.37 171.09,29.01 190.77,31.64 210.46,34.25 230.15,36.86 249.83,39.45 269.52,42.03 289.20,44.61 308.89,47.16 328.58,49.71 348.26,52.25 367.95,54.77 387.64,57.29 407.32,59.79 427.01,62.28 446.69,64.76 466.38,67.23 ' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt;' />
+<polyline points='466.38,209.98 446.69,207.13 427.01,204.30 407.32,201.48 387.64,198.67 367.95,195.87 348.26,193.08 328.58,190.30 308.89,187.54 289.20,184.78 269.52,182.04 249.83,179.31 230.15,176.59 210.46,173.88 190.77,171.18 171.09,168.50 151.40,165.82 131.71,163.16 112.03,160.51 92.34,157.87 72.65,155.24 ' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt;' />
+<polyline points='72.65,85.47 92.34,88.12 112.03,90.78 131.71,93.44 151.40,96.10 171.09,98.75 190.77,101.41 210.46,104.07 230.15,106.72 249.83,109.38 269.52,112.04 289.20,114.69 308.89,117.35 328.58,120.01 348.26,122.66 367.95,125.32 387.64,127.98 407.32,130.64 427.01,133.29 446.69,135.95 466.38,138.61 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='52.97' y1='204.82' x2='486.07' y2='204.82' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='52.97' y1='72.96' x2='486.07' y2='72.96' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='52.97' y1='160.87' x2='486.07' y2='160.87' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<text x='466.38' y='69.34' text-anchor='end' style='font-size: 9.96px; font-family: "Inter";' textLength='97.36px' lengthAdjust='spacingAndGlyphs'>needed at US$ 4,731</text>
+<text x='466.38' y='157.25' text-anchor='end' style='font-size: 9.96px; font-family: "Inter";' textLength='101.33px' lengthAdjust='spacingAndGlyphs'>needed at US$ 14,192</text>
+</g>
+<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNTkuMjA=)'>
+<text x='46.69' y='208.89' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='23.84px' lengthAdjust='spacingAndGlyphs'>0.00</text>
+<text x='46.69' y='159.02' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='23.61px' lengthAdjust='spacingAndGlyphs'>0.02</text>
+<text x='46.69' y='109.15' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='24.02px' lengthAdjust='spacingAndGlyphs'>0.04</text>
+<text x='46.69' y='59.28' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='23.72px' lengthAdjust='spacingAndGlyphs'>0.06</text>
+<text x='72.65' y='234.10' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='23.84px' lengthAdjust='spacingAndGlyphs'>0.00</text>
+<text x='171.09' y='234.10' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='23.58px' lengthAdjust='spacingAndGlyphs'>0.05</text>
+<text x='269.52' y='234.10' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='20.64px' lengthAdjust='spacingAndGlyphs'>0.10</text>
+<text x='367.95' y='234.10' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='20.38px' lengthAdjust='spacingAndGlyphs'>0.15</text>
+<text x='466.38' y='234.10' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='23.89px' lengthAdjust='spacingAndGlyphs'>0.20</text>
+<text x='269.52' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='318.67px' lengthAdjust='spacingAndGlyphs'>Utility taken off imputed values, programme arm</text>
+<text transform='translate(16.17,112.83) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='81.25px' lengthAdjust='spacingAndGlyphs'>Extra QALYs</text>
+</g>
+</g>
+</svg>
