@@ -17,7 +17,7 @@
     },
     "fig-sent": {
       "alt": "Two panels of overlapping dots, for patients without and with heart disease. Position shows age and highest heart rate, four colours show the kind of chest pain, and circles or triangles show chest pain in exercise. Heart rate falls with age, one colour is more frequent among patients with disease, and so are the triangles; nothing says which of these is the point.",
-      "caption": "The figure as we sent it. Age, highest heart rate, kind of chest pain (cp), chest pain in exercise (exang) and heart disease in 302 patients.",
+      "caption": "The figure as we sent it. Age, highest heart rate, kind of chest pain, chest pain in exercise and heart disease in 302 patients.",
       "code": "library(ggplot2)\nggplot(heart, aes(age, thalach, colour = factor(cp),\n                  shape = factor(exang))) +\n  geom_point(size = 2) +\n  facet_wrap(~disease) +\n  labs(colour = \"cp\", shape = \"exang\")",
       "figure": "figures/fig-sent-1.svg",
       "output": ""
@@ -68,8 +68,8 @@
     "content/lectures/dataviz/purpose/figures/fig-answer-1.svg": "fad770a592bab8ee4794ac784a97347f5b0ef3bb7e828209178da1526d1a5a79",
     "content/lectures/dataviz/purpose/figures/fig-sent-1.svg": "b7dc375107465446138d11bc0dd00c39eb2df3bd63af42c94e38e9a5ff72f62f",
     "content/lectures/dataviz/purpose/figures/fig-sexes-1.svg": "e3e2f002266b12d934451675a6e38e8d0c95e1e44fd5e7049e3b0a72ab909991",
-    "content/lectures/dataviz/purpose/index.md": "f17006f22b47f0fae70e57edd6822d50623d2ae22e3d2b0c562273963bab0e55",
-    "content/lectures/dataviz/purpose/index.qmd": "772d06a7ce5768b005a8ad531c85bd2e96d2b4e4675aa26c12d86f315fa655d3",
+    "content/lectures/dataviz/purpose/index.md": "36b5f55ff23ec3fbdbc2b57f8d22df4a95a5b3469eb4ec7c7838aa428da052be",
+    "content/lectures/dataviz/purpose/index.qmd": "abb8dc7dd53f3982fc769403b0edf7288c6db8b138d29eb8e63dd057b2ea7d38",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
