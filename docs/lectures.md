@@ -203,7 +203,7 @@ between, pool studies, and report all of it. The papers are in
 | 120 | `glmer` | Who Comes Back Next Week? | An empty chair at three o'clock | We know who comes and that it helps. How does it help? |
 | 130 | `path` | What Carries the Effect? | "It works." "Through what?" | One arrow at a time. And every arrow carries measurement error |
 | 140 | `sem` | Arrows Between Things Unseen | Stress, sleep, anxiety and mood on one napkin | Our model fits our people. What did everyone else find? |
-| 150 | `meta` | One Study Is an Anecdote | The director has 167 trials and one afternoon | The literature agrees, and shows small studies with big effects. And ours? |
+| 150 | `meta` | One Study Is an Anecdote | The director has 167 trials and one afternoon | The literature agrees on average, differs widely, and hints that small trials report more. And ours? |
 | 160 | `replication` | Would It Happen Again? | The psychologist asks you to attack your own result | The end of the course: the 125 patients with pain, and what the team may say to them |
 
 What each one teaches, and with which data:
@@ -308,6 +308,9 @@ for each week, -2.75 with ANCOVA. In `beatblues` the answer hangs on the covaria
 1.5 because two mistakes nearly cancel: the hidden cause makes it too large, the error in
 `avoid` too small. The floor of the PHQ-9 at 0 also trims the true 1.5 and 1.2 to about 1.43
 and 1.13. Do not use -1.47 as proof that the method works.
+
+**Small trials with big effects are only a hint.** In `insomnia` the usual Egger test gives p =
+0.004, but the standard error of g contains g. With one from the group sizes p is 0.53.
 
 **Exploration did not find the three questionnaires.** With three factors in `explore`,
 PHQ-9 items 6 to 9 lean on anxiety, low mood rests on items 1, 2 and 4, and `phq3` sits with

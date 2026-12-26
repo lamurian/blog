@@ -399,6 +399,20 @@ We saw the contents, not the pages, so cite them as further reading only.
 - McShane et al. (2016). Adjusting for Publication Bias in Meta-Analysis. *Perspectives
   on Psychological Science*, 11(5), 730–749. <https://doi.org/10.1177/1745691616662243>
   Corrections for publication bias, and their limits. Open.
+- Borenstein et al. (2017). Basics of meta-analysis: I² is not an absolute measure of
+  heterogeneity. *Research Synthesis Methods*, 8(1), 5–18.
+  <https://doi.org/10.1002/jrsm.1230> *Read: abstract.*
+- IntHout et al. (2016). Plea for routinely presenting prediction intervals in
+  meta-analysis. *BMJ Open*, 6(7), e010247.
+  <https://doi.org/10.1136/bmjopen-2015-010247> *Read: abstract.*
+- Pustejovsky and Rodgers (2019). Testing for funnel plot asymmetry of standardized mean
+  differences. *Research Synthesis Methods*, 10(1), 57–71.
+  <https://doi.org/10.1002/jrsm.1332> *Read: abstract.* The usual tests raise false alarms.
+- Page et al. (2021). The PRISMA 2020 statement. *BMJ*, 372, n71.
+  <https://doi.org/10.1136/bmj.n71> *Guidance.* *Read: parts.*
+- Redeker et al. (2022). Cognitive behavioral therapy for insomnia has sustained effects on
+  insomnia, fatigue, and function among people with chronic heart failure and insomnia.
+  *Sleep*, 45(1), zsab252. <https://doi.org/10.1093/sleep/zsab252> *Read: abstract.*
 
 ## 16. `replication`
 
