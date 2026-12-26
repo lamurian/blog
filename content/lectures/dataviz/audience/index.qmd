@@ -22,12 +22,6 @@ the answering.
 
 ## The figure for the editor fails at the desk
 
-The figure comes from [What Is This Figure For?](/lectures/dataviz/purpose/). We made
-it from the records of heart patients at the Cleveland Clinic, collected in the
-1980s.[^source] We read the file, drop a row that appears twice, repair a label that
-had been [turned around](/lectures/biostatistics/independence/), and count who had
-heart disease, with and without chest pain brought on by an exercise test.
-
 ```{r}
 #| chunk: read
 heart <- unique(read.csv("../../data/heart.csv"))
@@ -37,9 +31,6 @@ total <- tapply(heart$disease, heart$exang, length)
 ill <- tapply(heart$disease, heart$exang, sum)
 rbind(total, ill, percent = round(100 * ill / total))
 ```
-
-Columns `0` and `1` are without and with the pain. Here is the figure as it was sent,
-with 95% confidence intervals.
 
 ```{r}
 #| chunk: interval
@@ -51,9 +42,15 @@ pain <- data.frame(
   low = 100 * ci[1, ], high = 100 * ci[2, ])
 ```
 
+The figure comes from [What Is This Figure For?](/lectures/dataviz/purpose/). Behind
+it are `r nrow(heart)` heart patients examined at the Cleveland Clinic in the
+1980s.[^source] It compares those with and without chest pain brought on by an
+exercise test. We first dropped a row listed twice and repaired a
+[reversed diagnosis](/lectures/biostatistics/independence/).
+
 ```{r}
 #| label: fig-journal
-#| fig-cap: "The figure for the journal. Share of 302 heart clinic patients in whom heart disease was found, with 95% confidence intervals."
+#| fig-cap: !expr sprintf("The figure for the journal. Heart disease in %d heart clinic patients, with 95%% confidence intervals.", nrow(heart))
 #| fig-alt: "Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain 77 percent, interval 67 to 84. Without pain 31 percent, interval 24 to 37."
 #| fig-height: 2.8
 library(ggplot2)
@@ -71,51 +68,52 @@ ggplot(pain, aes(percent, group)) +
 The patient turns @fig-journal a little, as if that might help. "Which dot is me? And
 what are the sticks?"
 
-To a reader of medical journals this is an easy chart. It asks for percentages, a
-scale, two groups and an idea of what an interval is. Many people have not been given
-those tools. Researchers built a short test of **graph literacy**, the skill of reading
-health information from graphs, and gave it to national samples of adults aged 25 to
-69 in Germany and the United States. The abstract reports that about a third of each
-population had both low graph literacy and low **numeracy**, which is skill with
-numbers.[^literacy] One reader in three is not a rare case. It may well be the person
-at your desk.
+Each dot is a group's share with heart disease. Each stick, a **95% confidence
+interval**, marks the values of that share that remain plausible
+([Which Error Bar?](/lectures/dataviz/uncertainty/) says more).
+
+A reader of medical journals finds this easy. It takes percentages, a scale and the
+idea of an interval, tools that many people lack. Researchers built a short test of **graph literacy**, the skill of
+reading health information from graphs, and gave it to national samples of adults aged
+25 to 69 in Germany and the United States.[^literacy] In each of the two countries:
+
+::: {.keynumber value="1 in 3"}
+adults, or about that, had both low graph literacy and low **numeracy**, which is skill
+with numbers.
+:::
+
+It may well be the person at your desk.
 
 ## Neither number is your risk
 
-Before we draw anything better, we owe the patient an honest answer, and it is not
-77 or 31.
+We owe the patient an honest answer, and it is not
+`r round(pain$percent[2])` or `r round(pain$percent[1])`.
 
-Look at who was counted. These patients had been sent to a heart clinic in the 1980s,
-because somebody was already worried about their hearts. People in the street were not
-in the folder. Even among the patients without the pain, `r round(pain$percent[1])`%
-had heart disease, and nobody should carry that number out of the building as the
-share for everybody.
+Ask a garage how often cars have faults, and you learn about cars that worried
+somebody, not about those parked in your street. Our patients had been sent to a heart
+clinic because somebody was worried about their hearts. Even without the pain,
+`r round(pain$percent[1])`% had heart disease, and nobody should take that for the
+share in the street.
 
-Look also at *when* the disease was there. The examination found it, or did not, at
-the time of the visit. Nobody waited to see who would fall ill later. In everyday
-speech a risk is the chance of something that has not happened yet. We have no such
-number. We have the share of a group in which something was already there.
+And a risk is usually the chance of something that has not happened yet. What we have is disease that was there at the visit. Nobody waited to see who would fall ill later.
 
 The honest reply goes like this. "This says how often the examination found heart
 disease in people who were sent to a heart clinic long ago. It is not your risk, and it
 says nothing about what will happen to you. What holds for you is something to talk
 over with the doctor."
 
-That is not medical advice. It also has to be on the figure, because a patient may take
-the sheet home, and your careful reply will not go with it.
+That is not medical advice. The reply belongs on the figure too, since the sheet may go home without you.
+
+::: {.takeaway}
+A share counted in a heart clinic's folder is not the risk of the person at your desk.
+:::
 
 ## A hundred people, counted
 
-Percentages ask the reader to imagine a hundred of something. We can draw the hundred.
-A chart with one small symbol for each person, some of them marked, is called an
-**icon array**.
+Percentages ask the reader to imagine a hundred of something. So we draw the hundred,
+one small symbol per person, some of them marked. This is an **icon array**.
 
-The research on explaining risks to patients has been gathered in a review of 91
-studies. Its abstract reports that visual aids, icon arrays and bar graphs, improved
-patients' understanding and satisfaction. It also warns that most of the studies were
-small and very different from each other.[^zipkin] It does not tell us
-how our own two figures would compare.
-
+::: {.deeper title="How are the little people drawn?"}
 No new package is needed. A person is a round head on a squarish body, both polygons.
 We draw one and copy it to a hundred places, ten to a row.
 
@@ -136,7 +134,7 @@ hundred <- function(found, panel) {
 }
 ```
 
-A drawing of people needs no axes, and filled against outline tells them apart
+A drawing of people needs no axes. A filled figure against an outline tells them apart
 without any colour.
 
 ```{r}
@@ -149,20 +147,26 @@ icons <- function(data) {
     coord_equal() +
     scale_fill_manual(values = c("Found" = "#8a4b00",
                                  "Not found" = "white")) +
-    labs(fill = "Heart disease") +
-    theme_void(base_size = 14, base_family = "sans") +
-    theme(legend.position = "top",
-          strip.text = element_text(margin = margin(b = 6)))
+    labs(x = NULL, y = NULL, fill = "Heart disease") +
+    theme(axis.text = element_blank(),
+          panel.grid.major = element_blank(),
+          strip.text = element_text(hjust = 0.5,
+                                    margin = margin(b = 6)))
 }
 ```
+:::
 
-Of every hundred patients without the pain, `r round(pain$percent[1])` had the disease,
-rounded to whole people. Which `r round(pain$percent[1])`? The software does not care, so
-here they are twice: thrown in at random, and filled up from the bottom row.
+A review of 91 studies reports that icon arrays and bar graphs improved patients'
+understanding. Most of the studies were small and very different, and the review does
+not tell us how our two figures would compare.[^zipkin]
+
+Without the pain, `r round(pain$percent[1])` in every hundred had the disease. Which
+`r round(pain$percent[1])`? Here they are twice: thrown in at random, and filled up
+from the bottom row.
 
 ```{r}
 #| label: fig-scattered
-#| fig-cap: "The same 31 of 100 people, scattered at random and sorted. Patients without chest pain in exercise, scaled to 100."
+#| fig-cap: !expr sprintf("The same %d of 100 people, scattered and sorted. Patients without chest pain in exercise.", round(pain$percent[1]))
 #| fig-alt: "Two grids of 100 person symbols. In both, 31 are filled. On the left they are strewn over the whole grid and hard to count. On the right they fill the three bottom rows and one place in the fourth."
 #| fig-height: 4
 set.seed(7) # the same throw every time
@@ -174,15 +178,33 @@ both$panel <- factor(both$panel, c("Scattered", "Sorted"))
 icons(both)
 ```
 
-Count the filled people on the left of @fig-scattered. On the right you count three
-rows and one. Scattering may look like chance, but it makes the number hard to read.
+Try counting the left side of @fig-scattered. On the right it is three rows and one.
 Nothing we read tests this; it is a matter of what can be counted.
 
-Now both groups, and three rules that are ours rather than proven. Each group gets **a
-hundred people**, although one stands for `r total[["0"]]` patients and the other for
-`r total[["1"]]`, so that the reader compares like with like. Both are filled **the
-same way**, from the bottom. And the **real counts** stay in the caption, so that
-rounding hides nothing.
+We follow three rules of our own, none of them proven. Each group gets **a hundred
+people**, to compare like with like. Both are filled **the same way**. And the **real
+counts** stay in the caption.
+
+::: {.walkthrough title="How many of each hundred do we fill in?"}
+1. Count, in each group, the patients with heart disease.
+
+   Without the pain: `r ill[[1]]` of `r total[[1]]`
+
+   With the pain: `r ill[[2]]` of `r total[[2]]`
+
+2. Scale each group to a hundred, and round to whole people.
+
+   `r ill[[1]]` / `r total[[1]]` × 100 = `r sprintf("%.1f", pain$percent[1])`,
+   so `r round(pain$percent[1])`
+
+   `r ill[[2]]` / `r total[[2]]` × 100 = `r sprintf("%.1f", pain$percent[2])`,
+   so `r round(pain$percent[2])`
+
+::: {.result}
+Fill `r round(pain$percent[1])` of the first hundred and
+`r round(pain$percent[2])` of the second.
+:::
+:::
 
 ```{r}
 #| chunk: arrays
@@ -196,7 +218,7 @@ arrays$panel <- factor(arrays$panel, levels = words)
 
 ```{r}
 #| label: fig-arrays
-#| fig-cap: "Heart disease in 100 patients of each group. Without chest pain in exercise 62 of 203 patients, with it 76 of 99."
+#| fig-cap: !expr sprintf("Heart disease in 100 patients of each group. Without chest pain in exercise %d of %d patients, with it %d of %d.", ill[1], total[1], ill[2], total[2])
 #| fig-alt: "Two grids of 100 person symbols. Without chest pain in the exercise test 31 are filled, a little over three rows. With chest pain 77 are filled, almost eight rows."
 #| fig-height: 4.2
 icons(arrays)
@@ -207,60 +229,55 @@ comparison, without a percentage, an axis or a stick.
 
 ## Numbers first, ratios later
 
-A newspaper would put it another way. With the pain, heart disease was
-`r round(pain$percent[2] / pain$percent[1], 1)` times as common. It is true, and it
-loses the thing the patient wants to know, which is how common.
-`r round(pain$percent[2] / pain$percent[1], 1)` times could mean 77 against 31 in a
-hundred. It could as well mean 5 against 2 in a thousand.
+A newspaper would say that heart disease was
+`r round(pain$percent[2] / pain$percent[1], 1)` times as common with the pain. True, but that is like "half price" with no price:
+`r round(pain$percent[2] / pain$percent[1], 1)` times could mean `r per100[2]` against
+`r per100[1]` in a hundred, or 5 against 2 in a thousand.
 
-The review backs a preference for absolute numbers, in a neighbouring case. When the
-effect of a treatment was given as an **absolute** difference (so many fewer in a
-hundred), readers were more accurate than when it was given as a **relative** one (so
-much less than before). The absolute form also seemed less likely to sway their
-decision. A third form, the number of patients who must be treated for one to benefit,
-made understanding worse. We compare two groups, not a treatment and its
-absence, so this is a borrowing.
+So give the **absolute** difference first, `r per100[2] - per100[1]` more in every
+hundred. The **relative** one, "times as common", can follow. The same review found
+absolute differences better understood, but for treatments, so we are borrowing. On
+"of 100" against "%" it was **inconclusive**. We write "of 100" to match the picture.
 
-What about "`r per100[2]` of 100" against "`r per100[2]`%"? Here the abstract is plain:
-the comparison of frequencies (such as 1 in 5) with percentages (such as 20%) was
-**inconclusive**. We write "of 100" because it matches the hundred people in the
-picture, not because it has been shown to be better.
+::: {.deeper title="What else did the review find about numbers?"}
+When the effect of a treatment was given as an absolute difference (so many fewer in a
+hundred), readers were more accurate than when it was given as a relative one (so much
+less than before). The absolute form also seemed less likely to sway their decision. A
+third form, the number of patients who must be treated for one to benefit, made
+understanding worse. The comparison that stayed inconclusive was between frequencies
+(such as 1 in 5) and percentages (such as 20%). We know this from the abstract only.
+:::
 
 ## The picture changes how big it feels
 
-An icon array is not a neutral window. In two experiments, one with 59 people aged 62
-to 77 and one with 112 students, icon arrays made readers more accurate about how much
-a risk was reduced, even when the numbers were already given clearly. The same
-abstract reports that risks shown this way were judged **less serious** than the same
-risks in numbers. With 1,000 icons instead of 100, readers found them more serious,
-and the reduction larger.[^galesic]
+An icon array is not a neutral window. In two experiments, icon arrays made readers more accurate about how much a risk was reduced,
+yet the same risks felt **less serious** than when given in numbers. With 1,000 icons instead of 100, they felt more serious.[^galesic]
 
-So the size of our crowd is a decision, and it moves how people feel. We keep a
-hundred, because a hundred can be counted by rows. Picking the size that
-frightens or soothes as you would like would not be honest.
+So the size of our crowd is a decision. We keep a hundred, which can be counted by
+rows. Choosing one to frighten or soothe would not be honest.
 
-And where are the confidence intervals? They have left the picture. The numbers still
-are not exact: with the pain the interval ran from `r round(pain$low[2])`% to
-`r round(pain$high[2])`%, without it from `r round(pain$low[1])`% to
-`r round(pain$high[1])`%. How to show that to the public is less settled than you might
-hope. A review of the subject found limited experimental evidence on how the different
-kinds of picture are understood, and noted that the success of some depends on the
-reader's numeracy.[^spiegelhalter] An interval also covers only the luck of which
-patients were counted. It says nothing about whether patients from the 1980s resemble
-you, which is the larger doubt. We decide, without proof, to say that doubt in words
-on the sheet, to call the counts inexact there, and to keep the ranges for anyone who
-asks.
+## The sticks are gone, the doubt is not
+
+The little people have no sticks, but the numbers still are not exact. With the pain,
+plausible values run from `r round(pain$low[2])` to `r round(pain$high[2])` in a
+hundred, without it from `r round(pain$low[1])` to `r round(pain$high[1])` (95%
+confidence intervals). How best to show that to the public is not settled.[^spiegelhalter]
+
+An interval also covers only the luck of which patients were counted. Whether patients
+from the 1980s resemble you is the larger doubt. We decide, without proof, to say so in
+words on the sheet, to call the counts inexact there, and to keep the ranges for anyone
+who asks.
 
 ## A rainbow loses the order
 
-The patient is not the only reader we forget. Some do not see colour as we do. How
-many, and which kinds of colour suit which data, is in
-[Draw It Honestly](/lectures/artificial-intelligence/visualization/#colour-has-to-mean-something).
-It also says that a rainbow fails for amounts. Here is what that failure looks like.
+Some readers do not see colour as we do.
+[Draw It Honestly](/lectures/artificial-intelligence/visualization/#colour-has-to-mean-something)
+says how many there are, and that a rainbow fails for amounts. The reason is easy to try. Line up red, green and blue from least to most: there is no
+right answer. With pale, middle and dark grey it is easy.
 
-The doctor wants a second sheet for the ward, showing where our patients are, by age
-and by highest heart rate in the test. We count them in boxes. Then we make two
-scales of 101 colours each, a rainbow and an even one, both from base R.
+The doctor wants a ward sheet of our patients by age and highest heart rate. We count
+them in boxes, colour the boxes with a rainbow and with an even, pale-to-dark scale,
+then turn each colour into an equally light grey.
 
 ```{r}
 #| chunk: boxes
@@ -273,10 +290,6 @@ most <- max(boxes$Freq)
 scales <- list(Rainbow = rainbow(101),
                Even = hcl.colors(101, "viridis", rev = TRUE))
 ```
-
-To see what is left without colour, we take each colour's lightness and make a grey of
-the same lightness. The function `convertColor` measures it on a scale from 0 (black)
-to 100 (white).
 
 ```{r}
 #| chunk: grey
@@ -294,18 +307,6 @@ steps <- c("none" = 1, "a quarter" = 26, "half" = 51,
 sapply(scales, function(s)
   setNames(round(lightness(s[steps])), names(steps)))
 ```
-
-```{r}
-#| chunk: turns
-round(lightness(scales$Rainbow[c(1, 101)]))
-rainbow(101)[c(1, 101)]
-```
-
-Read the columns from top to bottom, from the smallest amount to the largest. The even
-scale gets darker at every step, by roughly the same amount. The rainbow gets lighter,
-then darker, then lighter again. Its two ends are both a red of almost the same
-lightness. Now colour the boxes, with a key below each
-picture, and then take the colour away.
 
 ```{r}
 #| chunk: paint
@@ -328,108 +329,132 @@ ends <- data.frame(x = c(0.5, 6.5), label = c(0, most))
 
 ```{r}
 #| label: fig-colours
-#| fig-cap: "Number of the 302 patients by age (years, from) and highest heart rate (beats a minute, from), in a rainbow and in an even scale, each also in grey. The strip is the key."
+#| fig-cap: !expr sprintf("Our %d patients by age and highest heart rate (beats a minute). Axis labels show where a band starts.", nrow(heart))
 #| fig-alt: "Four panels of the same grid of 30 boxes with a colour key below each. In the rainbow, the fullest box and the empty boxes are the same red, and in grey the middle of the key is light while both ends are medium grey, so the order is lost. The even scale runs from pale yellow for none to dark purple for many, and in grey still from light to dark."
-#| fig-height: 5.4
+#| fig-height: 5.8
 ggplot(painted, aes(x, y)) +
   geom_tile(aes(width = wide, height = tall, fill = colour)) +
-  geom_text(aes(x, -0.9, label = label), ends, size = 3.5) +
+  geom_text(aes(x, -0.95, label = label), ends) +
   facet_wrap(~panel, ncol = 2) +
   scale_fill_identity() +
   scale_x_continuous(breaks = 1:6, labels = levels(boxes$x)) +
   scale_y_continuous(breaks = 1:5, labels = levels(boxes$y)) +
   labs(x = "Age, from (years)", y = "Highest heart rate, from") +
-  theme(panel.grid = element_blank(),
-        text = element_text(size = 16),
-        axis.text = element_text(size = 12))
+  theme(panel.grid.major = element_blank())
 ```
 
-In @fig-colours, look at the rainbow in colour. The fullest box holds `r most` patients,
-those under 45 with a highest heart rate from 160 to 179. It is red. So are the two boxes
-with nobody at all, for patients of 60 and over at 180 and over. In grey all three are the
-same middle grey, and the darkest boxes are not the fullest ones. The even scale reads both
-ways: darker means more.
+In the rainbow of @fig-colours, the fullest box, with `r most` patients (under 45,
+highest heart rate 160 to 179), is red. So are the two boxes with nobody in them (age 60
+and over, heart rate 180 and over). In grey all three look the same, and the darkest boxes are not the fullest ones. In the even scale, darker means
+more.
 
-A paper on the misuse of colour in science makes the same case. Rainbow scales draw
-borders where the data have none, have no obvious order, and fail many readers with
-colour-vision deficiency. It recommends scales whose lightness changes evenly, which
-also survive printing in grey.[^crameri] It is advice with measurements of the colours,
-not a test of readers. Our test is cheaper still: print it in grey and look.
+A paper on the misuse of colour in science recommends scales whose lightness changes
+evenly.[^crameri] That rests on measuring colours, not on testing readers. Our test is
+cheaper still: print it in grey and look.
+
+::: {.deeper title="How light is each colour?"}
+The two scales have 101 colours each, both from base R. The function `convertColor`
+measures the lightness of a colour from 0 (black) to 100 (white), and a grey of the
+same lightness is what remains without the colour.
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("None", "A quarter", "Half", "Three quarters", "Most"),
+    round(lightness(scales$Rainbow[steps])),
+    round(lightness(scales$Even[steps]))
+  ),
+  col.names = c("Amount", "Rainbow", "Even"),
+  row.names = FALSE,
+  caption = "Lightness of five colours, from 0 (black) to 100."
+)
+```
+
+The even scale gets darker at every step, by roughly the same amount. The rainbow gets
+lighter, then darker, then lighter again. Its two ends are both a red of almost the
+same lightness.
+
+```{r}
+#| chunk: turns
+round(lightness(scales$Rainbow[c(1, 101)]))
+rainbow(101)[c(1, 101)]
+```
+
+The paper's complaints about rainbow scales are these: they draw borders where the data
+have none, they have no obvious order, and they fail many readers with colour-vision
+deficiency. Scales with even steps in lightness also survive printing in grey.
+:::
 
 ## Somebody only hears it
 
-Some readers never see the picture. A screen reader speaks the **alt text**, the
-description that travels with an image.
+Some readers never see the picture. Their screen reader, software that reads a page
+aloud, speaks the **alt text**, an image's description. Imagine reading
+our figure to somebody over the telephone.
 
-What should the description say? Lundgard and Satyanarayan sorted 2,147 sentences
-that people had written about charts into four levels.[^lundgard]
+A study asked blind and sighted readers which kinds of description they found
+useful.[^lundgard] Blind readers favoured numbers and patterns, and most said firmly
+that a description should not carry the author's interpretations or background.
+Sighted readers ranked differently, so a sighted author cannot go by their own taste.
+The study measured preference, not understanding.
+
+::: {.deeper title="What are the four levels of a description?"}
+Lundgard and Satyanarayan sorted 2,147 sentences that people had written about charts
+into four levels.
 
 | Level | It says | For our figure |
 |:--|:--|:--|
 | 1 | what the chart is made of | two grids of 100 symbols, some filled |
-| 2 | numbers and comparisons | 77 of 100 against 31 of 100 |
+| 2 | numbers and comparisons | `r per100[2]` of 100 against `r per100[1]` of 100 |
 | 3 | the pattern you notice | far more with the pain, but not all |
 | 4 | what it means in the world | why this might matter to a clinic |
 
-Then 30 blind and 90 sighted readers ranked descriptions by how useful they were. The
-two groups did not agree. Sighted readers favoured levels 3 and 4. Blind readers
-favoured levels 2 and 3, and most of them said firmly that a description should not
-carry the author's interpretations or background. So a sighted author cannot go by their own taste. The
-study asked what readers preferred, about bar, line and scatter charts, not what they
-understood.
+Then 30 blind and 90 sighted readers ranked descriptions by how useful they were.
+Sighted readers favoured levels 3 and 4. Blind readers favoured levels 2 and 3. The
+charts in the study were bar, line and scatter charts.
+:::
 
-Here is an alt text that is easy to write.
+A bad alt text is easy to write.
 
 > Chart of chest pain and heart disease. Two grids of little people with a legend. Some
 > are filled in brown, others are white.
 
-All of it is level 1, and after it the listener still does not know a single number.
-Here is a better one.
+It gives the listener no number at all. Here is a better one.
 
-> Heart disease was found in 77 of 100 patients with chest pain during an exercise
-> test, and in 31 of 100 without it. So it was far more common with the pain, but the
-> pain did not settle the matter either way. These were patients sent to a heart clinic
-> in the 1980s. The numbers are not your risk.
+> Heart disease was found in `r per100[2]` of 100 patients with chest pain during an
+> exercise test, and in `r per100[1]` of 100 without it. So it was far more common with
+> the pain, but the pain did not settle the matter either way. These were patients sent
+> to a heart clinic in the 1980s. The numbers are not your risk.
 
-It gives numbers, then the pattern. The last two sentences are background, which the
-blind readers ranked low and many wanted left out. We keep them anyway, and that is our
-judgement. They are not an opinion about the data. They say who was counted, and words
-drawn inside a picture are silent to a screen reader, so they must be said again
-here.
+It gives numbers, then the pattern. The last two sentences are background, which blind
+readers ranked low. We keep them by our own judgement. They say who was counted, which is no opinion, and
+a screen reader cannot read words drawn inside a picture.
 
 ## The title is what stays
 
-Above the picture goes one line, and it may be all that is remembered. Researchers
-showed people two charts on political topics, with titles that stressed something
-other than what the chart stressed, or that the chart did not show at all. Asked later
-for the main message, many gave only the topic. But more repeated the title's message
-than the chart's. In the first case 34 answers in 100 followed the title and 14 the
-chart, in the second 32 and 21. Most readers, from 72 to 87 in 100 across the
-conditions, still called the information neutral.[^kong] There was no group with
-matching titles to compare with, and these were not patients. It is still a warning.
+Like a headline, the title may be all that is remembered. Researchers showed people
+political charts whose titles stressed a different point from the chart's, or one the chart did not show. Many remembered only the topic. But more repeated the title's message than the
+chart's, and most still called the information neutral.[^kong] There was no matching
+title to compare with, and these were not patients. It is still a warning.
 
-Try three titles on our sheet.
-
-| Title | What is wrong |
+| Title for our sheet | What is wrong |
 |:--|:--|
 | Chest pain means heart disease | `r 100 - per100[2]` in 100 with the pain had none |
 | Your risk with chest pain is `r per100[2]`% | it is not yours, and not a risk |
 | Chest pain and heart disease | names the topic and says nothing |
 
-A fourth try says who was counted, what was found and in which direction. "At a heart
-clinic, heart disease was found more often in patients with chest pain in the exercise
-test." It is longer. Leaving any part out would say more than we know.
+Our title is longer: "At a heart clinic, heart disease was found more often in patients
+with chest pain in the exercise test." Leaving any part out would say more than we
+know.
 
 ## The sheet we hand over
 
-Now the parts go together: the hundred people, the counts, the title, and the warning
-on the picture itself, in words that do not need a course.
+Now the parts go together.
 
 ```{r}
 #| label: fig-patient
-#| fig-cap: "For patients. Heart disease found in 76 of 99 patients with chest pain during an exercise test and in 62 of 203 without, each scaled to 100. Cleveland Clinic, 1980s."
+#| fig-cap: !expr sprintf("For patients. Heart disease in %d of %d with chest pain in the exercise test and in %d of %d without, each scaled to 100. Cleveland Clinic, 1980s.", ill[2], total[2], ill[1], total[1])
 #| fig-alt: "Heart disease was found in 77 of 100 patients with chest pain during an exercise test, and in 31 of 100 without it. So it was far more common with the pain, but the pain did not settle the matter either way. These were patients sent to a heart clinic in the 1980s. The numbers are not your risk."
-#| fig-width: 6
 #| fig-height: 5.6
 heading <- paste(
   "At a heart clinic, heart disease was",
@@ -452,36 +477,34 @@ icons(arrays) +
         plot.margin = margin(6, 6, 6, 6))
 ```
 
-The alt text of @fig-patient is the better one from above, word for word.
-
-One test is left, from the first chapter. Give the sheet to somebody who has not been
-told, take it back, and ask what it said. Then ask a second question: "And what does it say about you?" If the answer is "I have a
-`r per100[2]` per cent chance", the sheet has failed, however handsome it is. Then
-change it and try a fresh reader. One or two readers are not a study, but they can
-catch a fault that you cannot.
+The sheet's alt text is the better one from above. One test is left, from [the first chapter](/lectures/dataviz/purpose/). Give the sheet
+to somebody who has not been told, take it back, and ask what it said. Then ask: "And
+what does it say about you?" If the answer is "I have a `r per100[2]` per cent
+chance", the sheet has failed. Change it and try a fresh reader. One or two readers
+are not a study, but they can catch a fault that you cannot.
 
 The patient at the desk reads it through once. "Most of the ones with the pain had it,
-and about three in ten of the others. These were people at a heart clinic a long time ago.
-So it is not about me." They fold the sheet, ask where to sit, and take it with them.
+and about three in ten of the others. These were people at a heart clinic a long time
+ago. So it is not about me." They fold the sheet, ask where to sit, and take it with
+them.
 
 ## What we can now say
 
-- A figure for a journal is not a figure for a patient.
-- Show **a hundred people**, sorted, the same way for each group, with the real counts
-  nearby.
+- A figure for a journal is not one for a patient.
+- Draw **a hundred people** per group, sorted and filled alike, with real counts.
 - Give **absolute numbers** before ratios.
 - Say **who was counted**, and what the number is not.
-- Use colour with **even steps**, and look at it in grey.
-- Write the alt text for **the one who hears it**, with the numbers in it.
-- Let the **title** claim what the data carry and no more.
+- Use colour in **even steps**, and look at it in grey.
+- Put the numbers in the **alt text**, for the one who hears it.
+- Let the **title** claim no more than the data carry.
 
 While the patient was folding the sheet, a stranger in the waiting room had been
 reading it over their shoulder. "Seventy-seven," says the stranger. "Says who? How
 would anyone check that?"
 
 A title cannot answer that. It takes the counts, the people left out, the repaired
-label and the code, set out so that somebody else can run them. That is the next chapter,
-[Show Your Work](/lectures/dataviz/reporting/).
+label and the code, set out so that somebody else can run them. That is the next
+chapter, [Show Your Work](/lectures/dataviz/reporting/).
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.
@@ -498,10 +521,15 @@ label and the code, set out so that somebody else can run them. That is the next
 [^galesic]: Galesic, M., Garcia-Retamero, R., & Gigerenzer, G. (2009). Using icon
     arrays to communicate medical risks: overcoming low numeracy. *Health
     Psychology*, 28(2), 210–216. <https://doi.org/10.1037/a0014474>. We read the
-    abstract only.
+    abstract only. One experiment had 59 people aged 62 to 77, the other 112
+    students. The gain in accuracy held even when the numbers were already given
+    clearly. With 1,000 icons, readers also found the reduction larger.
 [^spiegelhalter]: Spiegelhalter, D., Pearson, M., & Short, I. (2011). Visualizing
     uncertainty about the future. *Science*, 333(6048), 1393–1400.
     <https://doi.org/10.1126/science.1191181>. We read the abstract only.
+    The review found limited experimental evidence on how the different kinds of
+    picture are understood, and noted that the success of some depends on the
+    reader's numeracy.
 [^crameri]: Crameri, F., Shephard, G. E., & Heron, P. J. (2020). The misuse of colour
     in science communication. *Nature Communications*, 11, 5444.
     <https://doi.org/10.1038/s41467-020-19160-7>
@@ -512,4 +540,7 @@ label and the code, set out so that somebody else can run them. That is the next
 [^kong]: Kong, H.-K., Liu, Z., & Karahalios, K. (2019). Trust and recall of information
     across varying degrees of title-visualization misalignment. *Proceedings of the
     2019 CHI Conference on Human Factors in Computing Systems*, 1–13.
-    <https://doi.org/10.1145/3290605.3300576>
+    <https://doi.org/10.1145/3290605.3300576>. Asked later for the main message,
+    34 answers in 100 followed the title and 14 the chart in the first case, and
+    32 and 21 in the second. From 72 to 87 in 100 readers, across the conditions,
+    called the information neutral.
