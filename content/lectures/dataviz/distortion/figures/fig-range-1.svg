@@ -39,10 +39,7 @@
 <polyline points='53.28,76.91 152.53,76.91 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='53.28,37.32 152.53,37.32 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='62.89,203.58 62.89,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='78.89,203.58 78.89,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='94.90,203.58 94.90,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='110.91,203.58 110.91,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='126.91,203.58 126.91,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='142.92,203.58 142.92,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='62.89,65.06 78.89,72.68 94.90,75.73 110.91,80.69 126.91,83.01 142.92,86.54 ' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
 <circle cx='62.89' cy='65.06' r='2.49' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
@@ -67,10 +64,7 @@
 <polyline points='187.65,66.29 286.90,66.29 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='187.65,37.11 286.90,37.11 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='197.26,203.58 197.26,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='213.26,203.58 213.26,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='229.27,203.58 229.27,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='245.28,203.58 245.28,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='261.29,203.58 261.29,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='277.29,203.58 277.29,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='197.26,37.32 213.26,93.46 229.27,115.99 245.28,152.55 261.29,169.66 277.29,195.66 ' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
 <circle cx='197.26' cy='37.32' r='2.49' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
@@ -93,10 +87,7 @@
 <polyline points='322.02,84.35 421.27,84.35 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='322.02,41.50 421.27,41.50 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='331.63,203.58 331.63,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='347.63,203.58 347.63,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='363.64,203.58 363.64,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='379.65,203.58 379.65,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='395.66,203.58 395.66,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='411.66,203.58 411.66,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='331.63,73.72 347.63,94.33 363.64,102.60 379.65,116.03 395.66,122.31 411.66,131.86 ' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
 <circle cx='331.63' cy='73.72' r='2.49' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
@@ -124,7 +115,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMTg3LjY1fDI4Ni45MHw1Ljk4fDI5LjQw)'>
-<text x='193.23' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='98.70px' lengthAdjust='spacingAndGlyphs'>fit to the means</text>
+<text x='193.23' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='52.84px' lengthAdjust='spacingAndGlyphs'>cut to fit</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
 </g>
@@ -134,26 +125,17 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMzIyLjAyfDQyMS4yN3w1Ljk4fDI5LjQw)'>
-<text x='327.60' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='95.59px' lengthAdjust='spacingAndGlyphs'>9 patients in 10</text>
+<text x='327.60' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='40.58px' lengthAdjust='spacingAndGlyphs'>9 in 10</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
 <text x='62.89' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>&lt;45</text>
-<text x='78.89' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.30px' lengthAdjust='spacingAndGlyphs'>45</text>
-<text x='94.90' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>50</text>
 <text x='110.91' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.81px' lengthAdjust='spacingAndGlyphs'>55</text>
-<text x='126.91' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.27px' lengthAdjust='spacingAndGlyphs'>60</text>
 <text x='142.92' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.97px' lengthAdjust='spacingAndGlyphs'>65</text>
 <text x='197.26' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>&lt;45</text>
-<text x='213.26' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.30px' lengthAdjust='spacingAndGlyphs'>45</text>
-<text x='229.27' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>50</text>
 <text x='245.28' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.81px' lengthAdjust='spacingAndGlyphs'>55</text>
-<text x='261.29' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.27px' lengthAdjust='spacingAndGlyphs'>60</text>
 <text x='277.29' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.97px' lengthAdjust='spacingAndGlyphs'>65</text>
 <text x='331.63' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>&lt;45</text>
-<text x='347.63' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.30px' lengthAdjust='spacingAndGlyphs'>45</text>
-<text x='363.64' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>50</text>
 <text x='379.65' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.81px' lengthAdjust='spacingAndGlyphs'>55</text>
-<text x='395.66' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.27px' lengthAdjust='spacingAndGlyphs'>60</text>
 <text x='411.66' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.97px' lengthAdjust='spacingAndGlyphs'>65</text>
 <text x='315.75' y='174.79' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.41px' lengthAdjust='spacingAndGlyphs'>120</text>
 <text x='315.75' y='131.93' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.88px' lengthAdjust='spacingAndGlyphs'>140</text>

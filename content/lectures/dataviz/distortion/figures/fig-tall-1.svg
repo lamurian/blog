@@ -47,10 +47,7 @@
 <polyline points='148.59,127.37 323.50,127.37 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='148.59,32.70 323.50,32.70 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='165.52,390.78 165.52,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='193.73,390.78 193.73,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='221.94,390.78 221.94,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='250.15,390.78 250.15,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='278.36,390.78 278.36,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='306.58,390.78 306.58,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='165.52,103.88 193.73,149.41 221.94,167.69 250.15,197.35 278.36,211.23 306.58,232.32 ' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
 <circle cx='165.52' cy='103.88' r='2.49' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
@@ -66,10 +63,7 @@
 <text x='142.32' y='132.10' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.55px' lengthAdjust='spacingAndGlyphs'>160</text>
 <text x='142.32' y='37.43' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.53px' lengthAdjust='spacingAndGlyphs'>180</text>
 <text x='165.52' y='406.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.89px' lengthAdjust='spacingAndGlyphs'>&lt;45</text>
-<text x='193.73' y='406.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.30px' lengthAdjust='spacingAndGlyphs'>45</text>
-<text x='221.94' y='406.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>50</text>
 <text x='250.15' y='406.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.81px' lengthAdjust='spacingAndGlyphs'>55</text>
-<text x='278.36' y='406.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.27px' lengthAdjust='spacingAndGlyphs'>60</text>
 <text x='306.58' y='406.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.97px' lengthAdjust='spacingAndGlyphs'>65</text>
 <text x='236.05' y='423.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='69.22px' lengthAdjust='spacingAndGlyphs'>Age group</text>
 <text transform='translate(113.93,198.38) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='66.28px' lengthAdjust='spacingAndGlyphs'>Heart rate</text>

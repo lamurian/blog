@@ -14,35 +14,34 @@ params:
 ---
 
 
-The editor did not complain about the next figure in the pile. The doctor does.
-They hold it at arm's length, as if it might go off. "I checked the numbers. Every
+The editor did not complain about the next figure. The doctor does. They hold it at arm's length, as if it might go off. "I checked the numbers. Every
 one is right. I still do not believe it."
 
 You know the figure. You drew it.
 
 ## Every number is right
 
-The folder is the same: heart patients at the Cleveland Clinic, collected in the
-1980s.[^1] As before, we drop the row that appears twice and repair the label
-that had been [turned around](/lectures/biostatistics/independence/).
+The figure comes from the same folder of real heart patients, examined at the
+Cleveland Clinic in the 1980s.[^1] As before, we drop the row that appears
+twice and repair the [diagnosis that had been turned
+around](/lectures/biostatistics/independence/), which leaves 302
+patients.
 
-The figure splits the 302 patients at a cholesterol of 280 mg/dL and
-asks how many on each side have heart disease. We will want to split them elsewhere
-too, so we write the split as a function of the cut-off.
+It splits them by **cholesterol**, a fat in the blood, at 280 mg/dL (milligrams
+per tenth of a litre). Such a dividing line is a **cut-off**.
 
 <figure id="fig-picked">
 <img src="figures/fig-picked-1.svg" alt="Two bars on an axis from zero. Below 280, 42 percent of 232 patients had heart disease. At 280 or above, 59 percent of 70 patients had it. The title says that heart disease was more common with high cholesterol." loading="lazy">
-<figcaption>Figure 1: Share of patients with heart disease, split at a cholesterol of 280 mg/dL. 302 patients examined for a suspected heart problem.</figcaption>
+<figcaption>Figure 1: Heart disease below and above 280 mg/dL, in 302 patients examined for a suspected heart problem.</figcaption>
 </figure>
 
-<a href="#fig-picked" class="quarto-xref">Figure 1</a> keeps the rules. The bars start at zero. The labels are words, the
-counts are printed, and the title says the answer, as we learnt in
-[What Is This Figure For?](/lectures/dataviz/purpose/). The share goes from
-42% to 59%, and the 95% confidence interval for
-that gap, from 3 to 31 points, stays above
-zero.
-
-So what is there not to believe?
+<a href="#fig-picked" class="quarto-xref">Figure 1</a> keeps the rules of
+[What Is This Figure For?](/lectures/dataviz/purpose/): bars from zero, counts
+printed, the answer in the title. The gap between the bars is
+17 **percentage points**, one percentage minus the
+other. Plausible values for it run from 3 to
+31 points (a **95% confidence interval**), all above zero, the
+value that means no gap. So what is there not to believe?
 
 {{% lectures/code %}}
 
@@ -101,13 +100,60 @@ high from 240, and desirable below 200.[^2] No guideline gave us 280. You did.
 You tried 240, then 260, then 280, and stopped when the two bars stopped looking
 alike. It did not feel like cheating. It felt like looking.
 
-Then we should look at all of it. Here are the neighbours.
+{{% lectures/walkthrough id="1" %}}
+What if the cut-off moves from 280 to 300?
+<!--slot-->
 
-At 300 the finding is gone: 48% against
-45%. At the guideline's 240 it is
-51% against 40%, with an interval
-that reaches below zero. A line of cholesterol that matters at 280 and not at 300
-would be an odd piece of biology.
+1.  At 280, what share on each side has disease?
+
+    above: 41 of 70 = 59%
+
+    below: 97 of 232 = 42%
+
+2.  Do the same at 300.
+
+    above: 21 of 44 = 48%
+
+    below: 117 of 258 = 45%
+
+3.  See who changed sides: the patients from 280 to 299.
+
+    26 patients, 20 of them with disease
+
+{{% lectures/result %}}
+
+Which side we put 26 patients on decided what our figure said.
+
+{{% /lectures/result %}}
+{{% lectures/code %}}
+
+``` r
+at300 <- compare(300)
+count <- function(keep) c(sum(heart$disease[keep]), sum(keep))
+sides <- rbind(high280 = count(heart$chol >= 280),
+               low280 = count(heart$chol < 280),
+               high300 = count(heart$chol >= 300),
+               low300 = count(heart$chol < 300),
+               moved = count(heart$chol >= 280 &
+                               heart$chol < 300))
+colnames(sides) <- c("ill", "patients")
+sides
+```
+
+            ill patients
+    high280  41       70
+    low280   97      232
+    high300  21       44
+    low300  117      258
+    moved    20       26
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The guideline's 240 gives 51% against
+40%, with plausible values for the gap that reach below
+zero. At 300 the plausible values are wide, so this is no proof that the gap there
+is nil. But cholesterol that matters at 280 and not at 300 would be an odd piece of biology.
 
 {{% lectures/code %}}
 
@@ -120,40 +166,81 @@ round(do.call(rbind, lapply(c(240, 280, 300), compare)))
     2 280     70   232   59  42     3    31
     3 300     44   258   48  45   -15    20
 
+{{% lectures/then %}}
+What if the cut-off moves from 280 to 300?
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## All the cut-offs at once
 
-Three cut-offs are still a choice of three. We can draw every one. To be
-reasonable, a cut-off has to leave at least 30 patients on each side. That is a
-choice too, so it goes in the caption.
+Three cut-offs are still a choice of three. We can draw every one that leaves at
+least 30 patients on each side, a rule that is itself a choice.
 
 <figure id="fig-cuts">
 <img src="figures/fig-cuts-1.svg" alt="A jagged line of the gap against the cut-off from 189 to 309 mg/dL, inside a wide band. It starts below zero, climbs to about 17 points near 275, falls back to near zero around 300 and rises again at the right end. Dashed lines mark 240, 280 and 300; the line at 280 is close to the peak." loading="lazy">
-<figcaption>Figure 2: The gap in the share with heart disease, at or above the cut-off minus below, for every whole cut-off that leaves at least 30 patients on each side. The band is the 95% confidence interval of each gap.</figcaption>
+<figcaption>Figure 2: The gap between the two shares, above minus below, at every cut-off. The band holds the plausible values.</figcaption>
 </figure>
 
-This is the figure that answers the doctor. In <a href="#fig-cuts" class="quarto-xref">Figure 2</a> the gap is anything from
--7 to 17 points, depending on where we
-cut. The band stays above zero for 38 of the 121
-cut-offs and includes it for the rest. Our 280 sits close to the peak, which is at
-274. We did not invent a number. We picked the one
-that flattered the story.
+Each point of the line in <a href="#fig-cuts" class="quarto-xref">Figure 2</a> is a possible figure. The gap runs
+from 7 points the other way (less disease above the
+cut-off) to 17 points. The band lies wholly above zero at only
+38 of the 121 cut-offs. Our 280 sits close to
+the highest point of the line, at 274 mg/dL. We did not invent a number. We
+picked one that flattered the story.
 
-It is worse than that, because the interval at 280 does not know that we searched.
-How often would a search like ours find something in a folder where cholesterol
-has nothing to do with disease? We can make such a folder by shuffling the
-diagnoses, and let the search run on it, a thousand times.
+Worse, the interval at 280 does not know that we searched. How often does such a
+search find something where there is nothing? We **shuffle** the diagnoses among
+the patients, like a pack of cards, so that cholesterol has nothing to do with
+them. Then we try every cut-off, and do all this a thousand times.
 
-A single honest test gives a false alarm one time in twenty. In the shuffled
-folders, a search over all the cut-offs found a "significant" gap in
-40% of cases. And
-10% of them had a best cut-off
-at least as convincing as ours.
+{{% lectures/keynumber %}}
+40%
+<!--slot-->
 
-The cure is dull. Fix the cut-off before you look, take it from somewhere else, and
-say where. Or do not cut at all, which is where this chapter will end up.
+of the shuffled folders had a cut-off with a "significant" gap: one that a single
+test, planned in advance, would not put down to chance.
 
+{{% /lectures/keynumber %}}
+
+A planned test raises such a false alarm only one time in twenty. And about 1
+shuffled folder in 6 had
+a cut-off at least as convincing as our 280.
+
+{{% lectures/takeaway %}}
+
+The interval around a cut-off does not know how many others you tried.
+
+{{% /lectures/takeaway %}}
+
+The cure is dull. Fix the cut-off before you look, take it from somewhere else,
+and say where. Or do not cut at all, which is where we will end up.
+
+{{% lectures/deeper %}}
+How we counted what the search is worth
+<!--slot-->
+
+In each shuffled folder we compare the two shares at all 121 cut-offs.
+A gap of 10 points means more when both sides are large, so we count each gap in
+**standard errors**, its usual wobble by chance alone. We keep the largest, in
+either direction. A gap beyond 1.96 standard errors would pass a single test at
+the usual 5% level.
+
+In the real folder the most convincing cut-off by this measure is
+246, not 280.
+Of the shuffled folders, 10%
+matched or beat it. That is the chance to quote for the search as a whole.
+
+At the guideline's 240, plausible values run from
+1 point below zero to
+23 above. At 300, with only 44 patients
+above the line, they run from 15 below to
+20 above.
+
+The intervals come from `prop.test`, which makes them a little wider than the
+plain formula. The band in <a href="#fig-cuts" class="quarto-xref">Figure 2</a> is drawn one cut-off at a time: each
+interval speaks for its own cut-off and knows nothing of the search.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -185,7 +272,7 @@ ggplot(every, aes(cut, gap)) +
   geom_line(colour = "#0f7981", linewidth = 0.8) +
   geom_text(data = marked, aes(cut, 36, label = cut),
             colour = "#8a4b00") +
-  labs(x = "Cut-off for high cholesterol (mg/dL)",
+  labs(x = "Cut-off for cholesterol (mg/dL)",
        y = "Gap (percentage points)")
 ```
 
@@ -213,24 +300,42 @@ mean(shuffled >= best(heart$disease))
 
     [1] 0.098
 
+``` r
+p <- mean(heart$disease)
+# each cut-off's gap in standard errors, in the real folder
+every$z <- with(every, abs(gap / 100) /
+  sqrt(p * (1 - p) * (1 / n_high + 1 / n_low)))
+every$cut[which.max(every$z)]
+```
+
+    [1] 246
+
+``` r
+mean(shuffled >= every$z[every$cut == 280])
+```
+
+    [1] 0.165
+
 {{% /lectures/code %}}
 
 ## Bins make stories too
 
-A histogram cuts as well, many times over. We choose how wide the bins are and
-where the first one starts, and most programs choose for us without asking. Here is
-the share with disease in bins of cholesterol, four ways.
+A **histogram** cuts too, many times over, sorting patients into **bins** of
+cholesterol. Somebody, often a program, chooses how wide the bins are and where
+the first one starts. The same patients can then look like noise, a spike or a
+staircase. Try several. A story that appears in only one of them belongs to the
+bins.
 
+{{% lectures/deeper %}}
+The same patients in four sets of bins
+<!--slot-->
 <figure id="fig-bins">
 <img src="figures/fig-bins-1.svg" alt="Four panels of connected dots. With bins 10 wide the line jumps between 0 and 100 percent. Bins 20 wide from 120 show a sharp spike between 280 and 300. The same width from 130 moves and lowers the peaks. Bins 40 wide look like a gentle step up at 280." loading="lazy">
 <figcaption>Figure 3: Share with heart disease in bins of cholesterol, for four choices of bin width and start. The area of a dot shows how many patients are in the bin. One patient at 564 lies off the picture.</figcaption>
 </figure>
 
-The same patients give noise, a spike, a saw and a staircase. Any one panel, alone
-on a page, would be believed. <a href="#fig-bins" class="quarto-xref">Figure 3</a> suggests a habit: try several bins before
-you choose one, and if the story appears in only one of them, it belongs to the
-bins. Small dots deserve little trust. A bin with one patient can only say 0% or
-100%.
+In <a href="#fig-bins" class="quarto-xref">Figure 3</a>, any one panel, alone on a page, would be believed. Small dots
+deserve little trust: a bin with one patient can only say 0% or 100%.
 
 {{% lectures/code %}}
 
@@ -241,7 +346,7 @@ by_bin <- function(width, start) {
     chol = start + width * (sort(unique(bin)) + 0.5),
     share = 100 * as.vector(tapply(heart$disease, bin, mean)),
     patients = as.vector(table(bin)),
-    bins = paste0("width ", width, ", from ", start))
+    bins = paste0("Bins of ", width, ", from ", start))
 }
 binned <- rbind(by_bin(10, 120), by_bin(20, 120),
                 by_bin(20, 130), by_bin(40, 120))
@@ -259,48 +364,38 @@ ggplot(binned, aes(chol, share)) +
 ```
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
 ## Where the axis starts
 
-The doctor remembers the slide with the towering bar, from
+The doctor remembers the towering bar from
 [Draw It Honestly](/lectures/artificial-intelligence/visualization/#the-bar-that-towers).
 "Bars start at zero. I know that one." A bar is read by its length. A dot on a line
-is read by its position, so its axis need not start at zero. That does not make the
-choice harmless.
-
-Here is the highest heart rate that patients reached in the exercise test, as a
-mean for each age group, on three axes.
+is read by its position, so its axis need not start there. That does not make the
+choice harmless. Here is the highest heart rate that patients reached in the
+exercise test, averaged for each age group.
 
 <figure id="fig-range">
-<img src="figures/fig-range-1.svg" alt="Three panels with the same falling line of six dots. From zero, it is a slight slope near the top. Cut to fit the means, it plunges from top to bottom. Spanning nine patients in ten, it falls through about a third of the height." loading="lazy">
-<figcaption>Figure 4: Mean highest heart rate by age group (labelled by its first year), on three axes: from zero, cut to fit the means, and spanning the heart rates of the middle nine patients in ten.</figcaption>
+<img src="figures/fig-range-1.svg" alt="Three panels with the same falling line of six average heart rates. From zero, it is a slight slope near the top. Cut to fit the averages, it plunges from top to bottom. Spanning nine patients in ten, it falls through about a third of the height." loading="lazy">
+<figcaption>Figure 4: Heart rate by age group, on three axes. The third runs from 108 to 182, where nine patients in ten lie.</figcaption>
 </figure>
 
-The youngest and the oldest group differ by
-27 beats a minute. The first panel of <a href="#fig-range" class="quarto-xref">Figure 4</a>
-calls that a detail, the second a collapse.
+The youngest and oldest groups differ by 27
+beats a minute. The first panel of <a href="#fig-range" class="quarto-xref">Figure 4</a> calls that a detail, the second a
+collapse. In experiments, readers follow the picture: a cut axis made differences
+look larger, in bar charts[^3] and in line charts.[^4] Yet the authors of
+the second study refuse the rule that every axis should start at zero. Sometimes a
+small difference matters, and an axis from zero hides it.
 
-The evidence says that readers follow the picture. Across five studies of bar
-graphs, a cut axis made differences look larger, 83.5% of participants showed the
-effect, and it persisted after they had been taught about it.[^3] We could read
-only the abstract of that paper. Small online experiments then found the effect in
-line charts too, with no clear difference from bar charts, and warning marks such
-as a broken axis did not cure it.[^4] Yet the same authors refuse the simple
-rule that every axis should start at zero. Sometimes a small difference matters,
-and an axis from zero hides it. Their advice is to choose the scale by the size of
-difference that matters.
-
-So ask before you draw. What difference would make the doctor act? For heart rate we
-have no rule from anywhere, and we should not pretend to. We choose the third panel,
-where a gap is large if it is large compared with how patients differ, and we say in
-the caption that this is what the axis spans. Somebody may disagree. They can, now
-that it is written down.
+So ask what difference would make the doctor act. For heart rate we have no rule,
+so we choose the third panel, where a gap looks large if it is large next to how
+patients differ. The caption says so, and others may disagree.
 
 {{% lectures/code %}}
 
 ``` r
 heart$group <- cut(heart$age, c(0, 44, 49, 54, 59, 64, 99),
-                   labels = c("<45", "45", "50", "55", "60", "65"))
+                  labels = c("<45", "45", "50", "55", "60", "65"))
 ages <- aggregate(thalach ~ group, heart, mean)
 ages
 ```
@@ -322,7 +417,7 @@ round(spread)   # nine patients in ten lie in between
     108 182 
 
 ``` r
-axes <- c("from zero", "fit to the means", "9 patients in 10")
+axes <- c("from zero", "cut to fit", "9 in 10")
 limits <- data.frame(
   axis = factor(axes, levels = axes),
   bottom = c(0, min(ages$thalach), spread[1]),
@@ -333,6 +428,7 @@ ggplot(merge(ages, limits), aes(group, thalach, group = 1)) +
   geom_line(colour = "#0f7981") +
   geom_point() +
   facet_wrap(~axis, scales = "free_y") +
+  scale_x_discrete(breaks = c("<45", "55", "65")) +
   labs(x = "Age group", y = "Highest heart rate")
 ```
 
@@ -340,22 +436,20 @@ ggplot(merge(ages, limits), aes(group, thalach, group = 1)) +
 
 ## Wide or tall
 
-Limits are not the only dial. The same line, on the same axis, can be drawn in any
-shape.
+The same line, on the same axis, can also take any shape.
 
 <figure id="fig-wide">
-<img src="figures/fig-wide-1.svg" alt="A wide, low chart. The line of six mean heart rates descends gently from left to right." loading="lazy">
-<figcaption>Figure 5: Mean highest heart rate by age group, drawn wide.</figcaption>
+<img src="figures/fig-wide-1.svg" alt="A wide, low chart. The line of six average heart rates descends gently from left to right." loading="lazy">
+<figcaption>Figure 5: Average highest heart rate by age group, drawn wide.</figcaption>
 </figure>
 
 <figure id="fig-tall">
-<img src="figures/fig-tall-1.svg" alt="A narrow, high chart of the same six means. The line descends steeply." loading="lazy">
-<figcaption>Figure 6: The same data and the same axis limits, drawn tall.</figcaption>
+<img src="figures/fig-tall-1.svg" alt="A narrow, high chart of the same six averages. The line descends steeply." loading="lazy">
+<figcaption>Figure 6: The same data and axis limits, drawn tall.</figcaption>
 </figure>
 
-<a href="#fig-wide" class="quarto-xref">Figure 5</a> shows a gentle decline. <a href="#fig-tall" class="quarto-xref">Figure 6</a> shows an emergency. No number differs.
-Nothing tells you the right shape either, so pick one that you would still defend if
-the trend went the other way, and use it for every panel that readers will compare.
+<a href="#fig-wide" class="quarto-xref">Figure 5</a> shows a gentle decline, <a href="#fig-tall" class="quarto-xref">Figure 6</a> an emergency. Nothing tells you the right
+shape, so pick one you would still defend if the trend went the other way.
 
 {{% lectures/code %}}
 
@@ -364,6 +458,7 @@ trend <- ggplot(ages, aes(group, thalach, group = 1)) +
   geom_line(colour = "#0f7981") +
   geom_point() +
   coord_cartesian(ylim = spread) +
+  scale_x_discrete(breaks = c("<45", "55", "65")) +
   labs(x = "Age group", y = "Heart rate")
 trend + theme(aspect.ratio = 0.22)   # height over width
 ```
@@ -376,57 +471,71 @@ trend + theme(aspect.ratio = 2.2)
 
 ## The old tricks work
 
-These dials, and a few cruder ones, have been tested together. In an online
-experiment, people saw a chart either drawn plainly or distorted, with the numbers
-printed on it, and were asked how big a difference or a change was, from 1 for
-slight to 5 for substantial.[^5]
+In an online experiment, people judged charts with the numbers printed on them.
+A cut axis, or a line chart of another shape, made a difference look much bigger. With the axis
+upside down, only 7 of 38 could say whether things had got better or worse, against
+39 of 40 with the plain chart.[^5] They were paid website workers judging
+made-up scenes, not doctors. Still, the printed numbers did not save them. And in
+a collection of complaints about real charts, a
+cut axis was the most common fault.[^6]
+
+{{% lectures/deeper %}}
+The experiments and the complaints, in numbers
+<!--slot-->
+
+The people in the experiment answered from 1 for a slight difference or change to
+5 for a substantial one.
 
 <div class="table-scroll">
 
 | Trick, and the average answer | Plain chart | Distorted chart |
-|:---|:---|:---|
+|:---|---:|---:|
 | bar axis cut | 1.45 | 2.77 |
 | value drawn as the radius of a circle, not its area | 1.71 | 2.71 |
 | line chart reshaped | 1.39 | 3.19 |
 
 </div>
 
-A fourth trick, an axis turned upside down, did more than inflate. With the plain
-chart 39 of 40 people said correctly whether things had got better or worse. With
-the upside down one, 7 of 38 did. These were paid workers on a website looking at
-made-up scenes, not doctors reading a journal, but the printed numbers did not save
-them.
+The two studies of cut axes add more. Across five studies of bar graphs, 83.5% of
+participants showed the effect, and it persisted after they had been taught about
+it. We could read only the abstract of that paper. Small online experiments then
+found the effect in line charts too, with no clear difference from bar charts, and
+warning marks such as a broken axis did not cure it. Their authors advise choosing
+the scale by the size of difference that matters.
 
-Outside the laboratory, a team collected charts that people on the internet had
-complained about, and sorted 1,143 of them into 74 kinds of fault.[^6] A cut axis
-was the most common, with 171 charts. Read that with care. It is a collection of
-complaints, not a survey of charts, so it cannot say how common any fault is. A
-trick that nobody notices is not in it.
+For the complaints, a team collected charts that people on the internet had
+objected to, and sorted 1,143 of them into 74 kinds of fault. A cut axis led, with
+171 charts. Read that with care. It is a collection of complaints, not a survey of
+charts, so it cannot say how common any fault is. A trick that nobody notices is
+not in it. The team also saw charts whose authors had clearly tried not to
+mislead, and were beaten by awkward data.
+
+{{% /lectures/deeper %}}
 
 ## Twenty pictures of nothing
 
-There is one choice left, and it leaves no trace in the figure: which figure. Here
-are twenty. Every one is **artificial**, 25 pairs of random numbers with nothing to
-do with each other.
+One choice leaves no trace in the figure: which figure. Here are twenty, all
+**artificial**: 25 pairs of random numbers with nothing to do with each other.
 
 <figure id="fig-noise">
 <img src="figures/fig-noise-1.svg" alt="Twenty small scatter plots with fitted lines. Most lines are nearly flat. A few slope clearly up or down, although every panel is random numbers." loading="lazy">
-<figcaption>Figure 7: Artificial data: twenty scatter plots of 25 pairs of independent random numbers, each with a fitted line.</figcaption>
+<figcaption>Figure 7: Artificial data: twenty plots of 25 pairs of unrelated random numbers, each with a fitted line.</figcaption>
 </figure>
 
-Look at panel 15 of <a href="#fig-noise" class="quarto-xref">Figure 7</a>. Its correlation is
-0.49 with p =
-0.013. Shown alone, with two real column names on its axes,
-it would be a finding. With twenty independent tries, the chance that at least one
-passes the usual 0.05 is 64%.
+Look at panel 15 of <a href="#fig-noise" class="quarto-xref">Figure 7</a>. Its **correlation**, a score from
+−1 to 1 for how closely dots follow a straight line, is
+0.49. If nothing linked the numbers, a score that
+far from zero would turn up in about 13 tries in 1,000
+(p = 0.013). Shown alone, with two real measurements on its
+axes, it would be a finding. But with twenty unrelated tries, the chance that at
+least one gets a p below the usual 0.05 is 64%.
 
-Exploring a folder by eye is making such tries, fast and without counting. In an
-experiment, 28 students explored made-up data sets, where the truth was known, with
-a tool that drew charts, and wrote down what they found. Over 60% of it was
-false.[^7] Testing those findings on fresh data removed most of the false
-ones. Testing them on the same data also worked well, if the test counted every
-comparison the student had looked at, not only the ones written down. So keep the
-charts you did not show, and say how many there were.
+Exploring by eye makes such tries without counting them. In an experiment, over
+60% of what 28 students reported from charts of made-up data was false.[^7]
+Testing on fresh data removed most of the false findings. Testing on the same data
+also worked well, if it counted every comparison looked at, not only those written
+down. So keep the charts you did not show, and say
+how many there were.
 
 {{% lectures/code %}}
 
@@ -454,31 +563,28 @@ ggplot(noise, aes(x, y)) +
 
 ## Find the real one
 
-How do you know that what you see is more than the eye at work? There is a test
-that needs no formula, and it is run like a police line-up.[^8] Draw the real
-plot among plots of the same data with one column shuffled, so that any relation in
-them is chance. Then ask somebody who has not seen the data to find the odd one.
+Is what you see more than your eye at work? One test needs no formula and runs
+like a police line-up.[^8] Hide the real plot among plots of the same data
+with one column shuffled, so that any relation in them is chance. Then ask somebody
+who has not seen the data to find the odd one.
 
-We do not print the positions yet. First, age against highest heart rate. Pick the
-panel that does not belong, and write down its number.
+First, age against highest heart rate. Write down the number of the panel that
+does not belong.
 
 <figure id="fig-lineup-age">
 <img src="figures/fig-lineup-age-1.svg" alt="Twenty small scatter plots of the same kind, numbered 1 to 20. In one of them the cloud of dots slopes downwards; the others look shapeless." loading="lazy">
-<figcaption>Figure 8: A line-up: highest heart rate against age. One panel is the real data, the other nineteen have the heart rates shuffled between patients.</figcaption>
+<figcaption>Figure 8: A line-up: highest heart rate against age. In nineteen panels the heart rates are shuffled.</figcaption>
 </figure>
 
-Now cholesterol, which is why we are here. Each panel shows the patients without
-and with disease, and a bar at each mean. In nineteen panels the diagnoses are
-shuffled. Pick again.
+Now cholesterol, which is why we are here. Pick again.
 
 <figure id="fig-lineup-chol">
-<img src="figures/fig-lineup-chol-1.svg" alt="Twenty small panels, numbered 1 to 20, each with two columns of dots and a short bar at each mean. All look much alike; in some the bars differ a little in height." loading="lazy">
-<figcaption>Figure 9: A line-up: cholesterol of patients without and with heart disease, with the means. One panel is the real data, the other nineteen have the diagnoses shuffled.</figcaption>
+<img src="figures/fig-lineup-chol-1.svg" alt="Twenty small panels, numbered 1 to 20, each with two columns of dots and a short bar at each average. All look much alike; in some the bars differ a little in height." loading="lazy">
+<figcaption>Figure 9: A line-up: cholesterol without and with disease, a bar at each average. Nineteen panels are shuffled.</figcaption>
 </figure>
 
-One more thing before the answer. If you have seen a plot of age against heart rate
-before, you are no longer a clean witness for the first line-up. Ask a colleague
-who has not.
+If you have seen age plotted against heart rate before, you are no longer a clean
+witness for the first line-up. Ask a colleague who has not.
 
 {{% lectures/code %}}
 
@@ -514,6 +620,7 @@ ggplot(chol$data, aes(disease, chol)) +
                colour = "#8a4b00") +
   facet_wrap(~panel, ncol = 5) +
   scale_x_discrete(labels = c("no", "yes")) +
+  scale_y_continuous(breaks = c(200, 400)) +
   labs(x = "Heart disease", y = "Cholesterol (mg/dL)")
 ```
 
@@ -524,15 +631,15 @@ ggplot(chol$data, aes(disease, chol)) +
 The heart rates are real in panel 2. The cholesterol is real in panel
 9.
 
-If you found the first, that counts for something. A viewer who could see no
-difference would hit it one time in twenty, the same bar as p = 0.05. The second is
-harder. The real gap between the means is 8.4 mg/dL,
-and shuffling alone did as well or better in 1
-of the other nineteen panels. Missing it does not prove that there is no relation.
-It says only that in this picture you could not tell it from chance.
+If you found the first, that counts: a blind guess hits it one time in twenty,
+the same odds as the usual 0.05. The second is harder. The real gap between
+the averages is 8.4 mg/dL, and shuffling alone did as
+well or better in 1 of the other nineteen
+panels. Missing it does not prove that there is no relation. It says only that in
+this picture you could not tell it from chance.
 
-A line-up judges the plot you give it. It would not have saved <a href="#fig-picked" class="quarto-xref">Figure 1</a>, unless
-every decoy had been allowed to choose its own cut-off.
+A line-up judges only the plot you give it. It would not have caught
+<a href="#fig-picked" class="quarto-xref">Figure 1</a>, unless every decoy had been allowed to choose its own cut-off.
 
 {{% lectures/code %}}
 
@@ -549,50 +656,66 @@ sum(gaps >= gaps[chol$real])   # panels with a gap this large
 
 ## A true picture of wrong data
 
-Everything so far assumed that the folder is right. It was not. Our file arrived
-with the diagnosis [reversed](/lectures/biostatistics/independence/), and a chart
-drawn from it could follow every rule and still call the sick healthy. Researchers
-call such a chart a **mirage**: it reads as plausible, and a closer look at the
-chart, the data or the analysis behind it casts serious doubt on it.[^9] Mirages can
-start at any step, from collecting a value to reading a picture. No rule about axes
-catches that one.
+All this took the folder to be right. Yet our file arrived with the diagnosis
+[reversed](/lectures/biostatistics/independence/). A chart drawn from it could follow every rule and still
+call the sick healthy. Researchers call such a chart a **mirage**: it reads as
+plausible, and a closer look at the chart, the data or the analysis casts serious
+doubt on it.[^9] No rule about axes catches that.
 
 ## Nobody meant any harm
 
-Some figures are built to mislead. Most of the faults in this chapter need no such
-plan. The cut-off was chosen by somebody looking for a signal. The bins were a
-program's default. The axis was fitted to the data by the software, the shape to the
-space on the slide, the best of twenty charts was the one worth showing. The
-collectors of complaints also saw charts whose authors had clearly tried not to
-mislead, and were beaten by awkward data. Intent matters for what we think of
-the author. It changes nothing for the reader, who is misled either way. So the
-questions are for every figure, your own first.
+Some figures are built to mislead. Most faults here need no such plan: a search
+for a signal, a program's default or the best of twenty charts is enough. Intent matters for what we think of
+the author. It changes nothing for the reader, who is misled either way. So ask
+these of every figure, your own first.
 
-1.  Who chose the cut-offs, bins and limits, and before or after seeing the data?
-2.  Do the other reasonable choices tell the same story?
+1.  Who chose the cut-offs, bins and limits, before or after seeing the data?
+2.  Do other reasonable choices tell the same story?
 3.  Can I see the data uncut?
-4.  What difference would matter, and does the picture give it its size?
+4.  What difference would matter, and is it drawn at that size?
 5.  How many charts were looked at before this one?
 6.  Could somebody new pick it out of a line-up?
-7.  Where did the data come from, and has anyone checked them?
+7.  Has anyone checked where the data came from?
 
 ## What goes back to the editor
 
-The honest figure needs no cut-off. Every patient gets a dot, at 0 if the
-examination found no disease and at 100 if it did. Through them runs a smooth curve
-for the share with disease, from the same kind of
-[model](/lectures/biostatistics/glm/) as in the statistics course.
+The honest figure needs no cut-off. Every patient gets a dot, at the top with
+disease and at the bottom without. Through them runs a
+smooth curve for the share with disease at each level of cholesterol.
 
 <figure id="fig-honest">
 <img src="figures/fig-honest-1.svg" alt="Under the title Cholesterol alone says little about who had heart disease, two rows of dots at 0 and 100 percent cover much the same range of cholesterol. A curve rises gently from under 40 percent on the left towards 70 percent on the far right, inside a band that widens greatly where patients are few." loading="lazy">
-<figcaption>Figure 10: Heart disease and cholesterol in 302 patients examined for a suspected heart problem. Each dot is a patient (scattered a little so that they can be seen). The line is a logistic regression, the band its 95% confidence interval.</figcaption>
+<figcaption>Figure 10: One dot for each of 302 heart clinic patients. The band holds the plausible values of the curve.</figcaption>
 </figure>
 
-The curve in <a href="#fig-honest" class="quarto-xref">Figure 10</a> goes from 42% at 200 to
-50% at 300, and the band is wide enough to hold a flat line. It
-has a choice in it too: it can only rise or fall, so it would smooth over a real
-step. We say that in the text, with the bins and the cut-off figure in the
-supplement for anyone who wants to check.
+The curve in <a href="#fig-honest" class="quarto-xref">Figure 10</a> rises from 42% at 200 to
+50% at 300. The band is wide enough to hold a flat line, so
+these data cannot tell a gentle rise from none. That is no proof that cholesterol
+does not matter, and no curve from this folder could show what causes what.
+
+The curve is a choice too: it can only rise or fall, so it would smooth over a
+real step.
+
+{{% lectures/deeper %}}
+What the curve is, and what it assumes
+<!--slot-->
+
+The curve is a **logistic regression**, the same kind of model as in
+[Predicting Yes or No](/lectures/biostatistics/glm/). It turns cholesterol into a
+chance of disease that always stays between 0 and 100%.
+
+It assumes that each extra mg/dL multiplies the odds of disease by the same
+factor. The odds are the chance of having it divided by the chance of not having
+it. So the curve can bend gently but never turn back.
+
+The band is the 95% confidence interval, worked out on the scale of those odds and
+turned back into percentages. It holds the plausible values at each level of
+cholesterol taken one at a time. It is widest where patients are few.
+
+In the article we would say that the curve cannot show a step, and add the
+histograms and the cut-off figure as a supplement, for anyone who wants to check.
+
+{{% /lectures/deeper %}}
 
 The doctor looks at the two rows of dots for a long time. "Less exciting."
 
@@ -604,9 +727,8 @@ The figure is honest, for a colleague. A patient waiting at the desk has been
 looking at it upside down, and then the right way up. "My cholesterol is on there
 somewhere," the patient says. "So what is my risk?"
 
-The curve does not answer that, and reading it out would be a mistake. What the
-person at the desk needs is the subject of
-[A Figure for the Patient](/lectures/dataviz/audience/).
+Reading it off the curve would be a mistake: everybody on it had been sent for a
+heart examination. What this person needs is the subject of [A Figure for the Patient](/lectures/dataviz/audience/).
 
 {{% lectures/code %}}
 

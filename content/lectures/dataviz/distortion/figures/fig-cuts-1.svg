@@ -60,7 +60,7 @@
 <text x='210.67' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.31px' lengthAdjust='spacingAndGlyphs'>240</text>
 <text x='294.91' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.28px' lengthAdjust='spacingAndGlyphs'>270</text>
 <text x='379.15' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.44px' lengthAdjust='spacingAndGlyphs'>300</text>
-<text x='235.95' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='235.86px' lengthAdjust='spacingAndGlyphs'>Cut-off for high cholesterol (mg/dL)</text>
+<text x='235.95' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='203.38px' lengthAdjust='spacingAndGlyphs'>Cut-off for cholesterol (mg/dL)</text>
 <text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='160.88px' lengthAdjust='spacingAndGlyphs'>Gap (percentage points)</text>
 </g>
 </g>
