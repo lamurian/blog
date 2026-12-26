@@ -1,5 +1,5 @@
 ---
-title: "[COURSE TITLE: neuro-ukrida]"
+title: "Introduction to Neuroscience"
 aliases:
   - /note/neuro-ukrida/
 params:

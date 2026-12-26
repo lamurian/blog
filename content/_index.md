@@ -1,6 +1,6 @@
 ---
 # The home page. All of its words are in this file: change the text between the
-# quotes, keep the indentation. Text in [BRACKETS] is still to be filled in.
+# quotes, keep the indentation.
 # Keep each value inside its quotes. A double quote within the text is written \"
 # The paragraph under the headline is at the bottom, after the last "---".
 # The GitHub and LinkedIn links are in hugo.toml (params.social).
@@ -72,14 +72,13 @@ params:
           - "Role: digital health infrastructure engineer."
           - "Stack: Go, TypeScript and R, with FHIR and SNOMED CT."
           - "Working style: coding agents do delegated work, which I verify and approve."
-          - "Based in Groningen, NL. Work arrangement: [REMOTE, HYBRID OR ON SITE]."
-          - "Available from: [START DATE]."
+          - "Based in Groningen, NL. Work arrangement: remote."
       - title: "For collaborators"
         items:
           - "Research: each manuscript is shown with its status. Drafts appear by title only."
           - "Open source: code is on GitHub, linked under SEE ALSO."
           - "Shared ground: health data standards, starting with FHIR."
-          - "How to get in touch: [PREFERRED CONTACT CHANNEL]."
+          - "How to get in touch: a message on LinkedIn."
 
   quirks:
     label: "QUIRKS"

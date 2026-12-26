@@ -142,7 +142,7 @@ the fetcher from `cmd/sync/fetch.go`, so `main.go` has one owner.
 | T07 | citations | 2 | `internal/bib/**` | T02 | GO passes; parses the real `ref.bib` |
 | T08 | math-convert | 2 | `internal/mathconv/**` | T02 | GO passes; currency untouched |
 | T09 | home | 2 | `content/_index.md`, `layouts/index.html`, `assets/css/pages/home.css` | T01, T03 | nine sections in order; viewport passes |
-| T10 | work | 2 | `content/work/**`, `layouts/work/**`, `assets/css/pages/work.css` | T01 | two case studies, seven sections each |
+| T10 | work | 2 | `content/work/**`, `layouts/work/**`, `assets/css/pages/work.css` | T01 | two case studies, seven sections each (six since decision 26) |
 | T11 | research-pages | 2 | `layouts/research/**`, `assets/css/pages/research.css` | T01, T03 | list, line and manuscript pages render |
 | T12 | notes-pages | 2 | `layouts/notes/**`, `assets/css/pages/notes.css`, `assets/js/notes.js` | T01, T03 | index and note pages render; readable without JS |
 | T13 | tag-pages | 2 | `layouts/tags/**`, `assets/css/pages/tags.css` | T01, T03 | tag pages grouped by kind |
@@ -314,7 +314,8 @@ subagents run at once, the rest wait.
   `konsulin-care/konsulin-api`, the `konsulin-care` profile, and `lamurian/caddie`.
 - **Done when**: FIXBUILD exits 0; both pages show the seven sections in order;
   every figure under OUTCOMES is a `[PLACEHOLDER]`; the report maps each claim to a
-  README line; VIEWPORT passes for `/work/` and both pages.
+  README line; VIEWPORT passes for `/work/` and both pages. Decision 26 later
+  removed OUTCOMES.
 
 ### T11 research-pages
 
@@ -464,6 +465,10 @@ Where the spec is silent, the simplest option was chosen.
     does, so that changes in the source repositories can be published; and
     `baseURL` is `https://aly.lamuri.my.id/`. Spec sections 2 and 3 keep the old
     `baseURL`.
+26. **Placeholders filled**: the owner filled in the 22 placeholders on
+    2026-12-26. Neither case study has an Outcomes section, because no figures
+    were given; this differs from spec section 6. The home page has no
+    availability line.
 
 ## Risks
 
