@@ -1,0 +1,171 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One line, sixty patients and a second axis
+
+slides:
+  - layout: statement
+    body: |
+      "Please show the patients, not only their average. And how do you know what
+      lowered it?"
+    notes: |
+      The figure that went to the journal had one line in it. The doctor thinks
+      the average of the patients is the patients.
+
+  - layout: figure
+    heading: What went to the journal (simulated data)
+    chunk: fig-sent
+    notes: |
+      A simulated follow-up of 60 patients. Their starting values are real records,
+      the six months after are invented. Ask what the title claims, and what in the
+      figure supports it.
+
+  - layout: content
+    heading: The title goes first
+    steps: true
+    body: |
+      - **Simulated** follow-up, 60 patients
+      - chosen **because** cholesterol was 240 or more
+      - **no** comparison group
+    notes: |
+      People picked for a high reading tend to read lower next time. Regression to
+      the mean: see "Would You Believe This Study?" in the statistics course. No
+      redrawing repairs a missing comparison group.
+
+  - layout: figure
+    heading: A line for every patient
+    chunk: fig-all
+    notes: |
+      Spaghetti. Sixty colours that mean nothing. But it already shows that lines go
+      both ways. Simulated data.
+
+  - layout: content
+    heading: Who went which way
+    chunk: count
+    show: [output]
+    notes: |
+      Month 6 against month 0, simulated data: 51 lower, 1 the same, 8 higher. Only
+      18 came down at both steps, which is what the line of means does.
+
+  - layout: figure
+    heading: Grey for most, colour for a few
+    chunk: fig-grey
+    notes: |
+      The rule is "higher at month 6 than at month 0", applied to everybody and
+      written on the figure. Choosing three nice patients is casting, not
+      highlighting. Simulated data.
+
+  - layout: figure
+    heading: A small chart for each
+    chunk: fig-multiples
+    notes: |
+      Sorted from the largest fall to the largest rise. Javed and others 2010: 16
+      engineering students, up to eight invented series. One chart was quicker for
+      "which is highest now", separate charts for comparing different times. Nothing
+      tested with sixty. Simulated data.
+
+  - layout: figure
+    heading: Sort the changes
+    chunk: fig-sorted
+    notes: |
+      Only the change, one bar each. A change has a true zero, so bars are fair.
+      The starting value and month 3 are gone. Simulated data.
+
+  - layout: figure
+    heading: '"Journals print means with error bars"'
+    chunk: fig-bars
+    notes: |
+      95% intervals of each month's mean, simulated data. Month 0 reaches down to
+      275.2 and month 6 up to 275.3. Ask: did anything change?
+
+  - layout: content
+    heading: Give everyone a stranger's month 6
+    chunk: shuffle
+    show: [output]
+    notes: |
+      Each month has the same sixty numbers as before, so the last figure would be
+      identical. The spread of the change goes from 23 to 57. Simulated data.
+
+  - layout: statement
+    heading: Paired data
+    body: |
+      Draw them as **pairs**, or as **differences**.
+    notes: |
+      Month 0 and month 6 correlate at 0.85. Intervals at each time say nothing
+      about change within patients: Cumming, Fidler and Vaux 2007, rule 8.
+
+  - layout: figure
+    heading: Draw the change itself
+    chunk: fig-estimate
+    notes: |
+      Estimation graphic: data, and the difference with its interval. Mean change
+      minus 21, 95% interval minus 27 to minus 15. Dots show how patients differ,
+      the bar how well we know the mean. Ho and others 2019 is a two-page letter,
+      not a study. Simulated data.
+
+  - layout: figure
+    heading: Before against after
+    chunk: fig-scatter
+    notes: |
+      Below the diagonal is lower. The wall at 240 shows how patients were chosen:
+      17 read under 240 at month 6, none could at month 0. Simulated data.
+
+  - layout: content
+    heading: '"Put breathlessness on the right axis"'
+    body: |
+      mg/dL and a score from 0 to 4 have **no conversion**.
+
+      So we are free to invent one.
+    notes: |
+      The doctor wants lines that cross. The software asks us to write down how to
+      convert one scale into the other. Our function takes the month where we want
+      the crossing.
+
+  - layout: figure
+    heading: Version one
+    chunk: fig-early
+    notes: |
+      Ask what happened. Breathlessness seems to race down and overtake. Simulated
+      data.
+
+  - layout: figure
+    heading: Version two
+    chunk: fig-late
+    notes: |
+      The same six means, both axes labelled. Only the right axis moved, and now
+      cholesterol gets ahead. Simulated data.
+
+  - layout: content
+    heading: What an experiment found
+    body: |
+      Two series, two axes, 68 undergraduates.
+
+      | The two axes | Right answers |
+      |---|---|
+      | same range | 81 in 100 |
+      | different ranges | 16 in 100 |
+    notes: |
+      Rho and others 2024, a conference paper. Limits: students, four charts, series
+      of the same kind. Isenberg and others 2011 tested one series at two scales, so
+      it cannot answer this.
+
+  - layout: figure
+    heading: Two panels instead
+    chunk: fig-panels
+    notes: |
+      No crossing to admire. A mean score hides people too: breathlessness was lower
+      in 44, the same in 11, worse in 5. Simulated data.
+
+  - layout: figure
+    heading: What goes back to the editor
+    chunk: fig-repaired
+    notes: |
+      Every patient, the eight who went up, the change with its uncertainty, and no
+      credit to the programme. What lowered it? We cannot say. Simulated data.
+
+  - layout: statement
+    heading: '"So why do I not believe it?"'
+    body: |
+      Every number is right.
+
+      Can the picture still lie?
+    notes: |
+      The next chapter: True Numbers, False Picture.

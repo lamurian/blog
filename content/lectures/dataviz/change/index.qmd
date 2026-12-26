@@ -1,0 +1,566 @@
+---
+title: "The Average Went Down"
+description: >-
+  The journal sends back a single falling line under a proud title. We give each
+  patient a line of their own, find some who went the other way, and learn to draw
+  a change instead of two averages. Then somebody asks for a second axis.
+date: 2026-12-26
+weight: 50
+tags: ["data-visualization", "r"]
+params:
+  kind: lecture
+---
+
+The next figure in the editor's pile has one line in it. It starts high at month 0,
+steps down at month 3 and again at month 6, and above it stands a headline you may
+remember from [your review of the study](/lectures/biostatistics/appraisal/): "Our
+exercise programme lowers cholesterol."
+
+The editor has written underneath: "Please show the patients, not only their
+average. And how do you know what lowered it?"
+
+The first request puzzles the doctor. "It is the same data. The average of the
+patients is the patients."
+
+## One line, going down
+
+The follow-up of 60 patients is **simulated**. Their starting values come from the
+folder,[^source] but the six months that follow never happened. We read the file and
+ask for the three averages.
+
+```{r}
+#| chunk: read
+followup <- read.csv("../../data/followup.csv") # simulated
+nrow(followup)
+range(followup$chol_0)
+```
+
+```{r}
+#| chunk: means
+months <- c(0, 3, 6)
+chol <- as.matrix(followup[c("chol_0", "chol_3", "chol_6")])
+means <- data.frame(month = months, chol = colMeans(chol))
+round(means$chol, 1)
+```
+
+Mean cholesterol was `r round(means$chol[1])` mg/dL at the start,
+`r round(means$chol[2])` at three months and `r round(means$chol[3])` at six. Here
+is the figure as it went to the journal.
+
+```{r}
+#| label: fig-sent
+#| fig-cap: "The figure as we sent it: mean cholesterol of 60 patients at months 0, 3 and 6. Its title claims what these data cannot show. Simulated data."
+#| fig-alt: "A single line with three dots under the title: Our exercise programme lowers cholesterol. Mean cholesterol falls from about 285 at month 0 to 275 at month 3 and 264 at month 6. The vertical axis starts just below the lowest mean."
+#| fig-height: 3.4
+library(ggplot2)
+ggplot(means, aes(month, chol)) +
+  geom_line(colour = "#0f7981", linewidth = 1) +
+  geom_point(size = 3) +
+  scale_x_continuous(breaks = months) +
+  labs(title = "Our exercise programme lowers cholesterol",
+       x = "Month", y = "Mean cholesterol (mg/dL)")
+```
+
+Before we touch the drawing, the title has to go. These patients were chosen
+*because* their cholesterol was 240 or more, and there is nobody without the
+programme to compare them with. People picked for a high reading tend to read lower
+the next time, whatever happens in between. This is regression to the mean, and the
+statistics course [shows it at work](/lectures/biostatistics/appraisal/#would-they-have-fallen-anyway)
+on invented people who are given nothing at all. No redrawing repairs a missing
+comparison group. A figure can say what was measured, and no more.
+
+That leaves the line. It is made of three averages, one for each visit. It cannot
+say whether every patient came down by a little, or some came down a lot while
+others went up. Both would draw this line. The sentence in the doctor's head is
+"cholesterol came down", and the editor is asking: in whom?
+
+## Give every patient a line
+
+So we draw every patient. The plot wants one row for each reading, and the file has
+one row for each patient, so we stack the three columns.
+
+```{r}
+#| chunk: long
+long <- data.frame(patient = rep(followup$patient, 3),
+                   month = rep(months, each = 60),
+                   chol = c(chol))
+followup$change <- followup$chol_6 - followup$chol_0
+long$rose <- rep(followup$change > 0, 3)
+nrow(long)
+```
+
+```{r}
+#| label: fig-all
+#| fig-cap: "Cholesterol of each of the 60 patients at months 0, 3 and 6, one colour per patient. Simulated data."
+#| fig-alt: "Sixty crossing lines in sixty colours between about 170 and 440 mg/dL. Most slope gently downwards, but they zigzag and cross so much that hardly any single patient can be followed."
+ggplot(long, aes(month, chol, colour = factor(patient))) +
+  geom_line() +
+  scale_x_continuous(breaks = months) +
+  labs(x = "Month", y = "Cholesterol (mg/dL)") +
+  theme(legend.position = "none")
+```
+
+The editor asked for patients and, in @fig-all, has them. This is a **spaghetti
+plot**, and the name is not a compliment. The sixty colours mean nothing, and a
+legend for them would be taller than the plot.
+
+Still, it has told us something that the mean did not: lines go both ways. We count
+who ended lower, who ended higher, and who did what the average did, going down at
+both steps.
+
+```{r}
+#| chunk: count
+with(followup, c(lower = sum(change < 0), same = sum(change == 0),
+                 higher = sum(change > 0)))
+down_twice <- with(followup, chol_3 < chol_0 & chol_6 < chol_3)
+c(fell_at_both_steps = sum(down_twice))
+c(largest_fall = min(followup$change),
+  largest_rise = max(followup$change))
+```
+
+At month 6, `r sum(followup$change < 0)` patients were lower than at the start,
+`r sum(followup$change == 0)` was the same and `r sum(followup$change > 0)` were
+higher. The changes run from a fall of `r abs(min(followup$change))` to a rise of
+`r max(followup$change)`. And only `r sum(down_twice)` of the 60 came down at both
+steps. The line of means describes a journey that most of them did not make.
+
+## Grey for most, colour for a few
+
+The first way out of the spaghetti is to keep every line and let most of them fall
+back. We draw them grey, pick out the ones our sentence is about, and lay the mean
+on top.
+
+```{r}
+#| label: fig-grey
+#| fig-cap: "The same 60 lines. Dashed orange: patients whose cholesterol was higher at month 6 than at month 0. Thick: the mean. Simulated data."
+#| fig-alt: "Many thin grey lines with eight dashed orange ones among them, which end higher than they began. A thick dark line for the mean falls gently from 285 to 264, far less than the spread between patients."
+up <- long[long$rose, ]
+ggplot(long, aes(month, chol, group = patient)) +
+  geom_line(colour = "grey75") +
+  geom_line(data = up, colour = "#8a4b00", linetype = "42",
+            linewidth = 0.8) +
+  geom_line(data = means, aes(group = 1), linewidth = 2,
+            colour = "#161c26") +
+  scale_x_continuous(breaks = months) +
+  labs(subtitle = paste("Dashed: higher at month 6 than at the",
+                        "start\nThick: mean of all 60"),
+       x = "Month", y = "Cholesterol (mg/dL)")
+```
+
+Now the eight can be found, and the mean is seen for what it is: a gentle slope
+through a wide crowd. Note how the coloured lines were chosen. "Higher at month 6
+than at month 0" is a rule, it applies to everybody, and it is written on the
+figure. Picking three patients who illustrate your point nicely is not highlighting.
+It is casting.
+
+## A small chart for each
+
+The second way out is small multiples: one little chart per patient, all on the same
+axes. The order matters. We sort from the largest fall to the largest rise, so that
+a patient's place means something.
+
+```{r}
+#| label: fig-multiples
+#| fig-cap: "One panel per patient, from the largest fall (top left) to the largest rise (bottom right) between month 0 and month 6. Month runs left to right. Dashed orange: higher at month 6. Simulated data."
+#| fig-alt: "Sixty small line charts in six rows of ten. The first panels slope steeply down, the middle ones gently down with many zigzags, and the last eight, dashed orange, end higher than they started."
+#| fig-height: 5.6
+long$place <- rep(rank(followup$change, ties.method = "first"), 3)
+ggplot(long, aes(month, chol, colour = rose, linetype = rose)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~place, ncol = 10) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_y_continuous(breaks = c(200, 300, 400)) +
+  labs(x = NULL, y = "Cholesterol (mg/dL)") +
+  theme(strip.text = element_blank(),
+        axis.text.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+        legend.position = "none")
+```
+
+Nothing overlaps in @fig-multiples. Any patient can be followed, including the ones
+who went down and came back. The price is that each chart is the size of a stamp,
+and comparing the height of two stamps far apart is work.
+
+Which serves the reader better, one chart or many? One experiment speaks to it.
+Sixteen engineering students read invented time series, with two, four or eight
+lines.[^javed] With all lines in one chart they were quicker at finding which was
+highest at a given moment. With a chart each they were quicker at comparing values
+taken from different lines at different times. Neither made them more often right,
+and more lines made them slower and less accurate. That goes up to eight lines. We
+found no experiment with anything like sixty patients, so for our case this is
+reasoning, not evidence.
+
+## Sort the changes
+
+The third way out asks what we care about. If it is the change, draw the change and
+nothing else: one bar per patient, sorted. Cancer trials often show the sizes of
+tumours like this and call it a waterfall plot.
+
+```{r}
+#| label: fig-sorted
+#| fig-cap: "Change in cholesterol from month 0 to month 6, one bar per patient, sorted. Bars below zero are falls. Simulated data."
+#| fig-alt: "Sixty bars in rising order. Fifty-one point down from zero, the longest to minus 79. One patient has no bar, having not changed. Eight short bars point up at the right, the longest to plus 35."
+#| fig-height: 3.4
+followup$place <- rank(followup$change, ties.method = "first")
+ggplot(followup, aes(place, change, fill = change > 0)) +
+  geom_col(width = 0.8, colour = NA) +
+  geom_hline(yintercept = 0) +
+  scale_fill_manual(values = c("#0f7981", "#8a4b00")) +
+  labs(x = "Patients, sorted", y = "Change (mg/dL)") +
+  theme(legend.position = "none", axis.text.x = element_blank(),
+        panel.grid.major.x = element_blank())
+```
+
+Who fell, who rose and how much are all visible in @fig-sorted, and nothing tangles.
+Bars are right here because a change has a true zero, so their length means
+something. What is lost is where each patient started, and month 3.
+
+## Two readings of one person belong together
+
+"Sixty lines, sixty stamps, sixty bars," says the doctor. "Journals print means with
+error bars. Do that."
+
+We can. Each month gets its mean and 95% confidence interval.
+
+```{r}
+#| chunk: separate
+ci <- apply(chol, 2, function(x) t.test(x)$conf.int)
+means$low <- ci[1, ]
+means$high <- ci[2, ]
+round(means, 1)
+```
+
+```{r}
+#| label: fig-bars
+#| fig-cap: "Mean cholesterol at each month with its own 95% confidence interval. 60 patients, simulated data."
+#| fig-alt: "Three dots falling from 285 to 264, each with a long vertical error bar of about 11 mg/dL either way. The interval of month 0 and that of month 6 overlap very slightly, near 275."
+#| fig-height: 3.4
+ggplot(means, aes(month, chol)) +
+  geom_line(colour = "grey60") +
+  geom_pointrange(aes(ymin = low, ymax = high),
+                  colour = "#0f7981", linewidth = 1) +
+  scale_x_continuous(breaks = months) +
+  labs(x = "Month", y = "Mean cholesterol (mg/dL)")
+```
+
+The interval for month 0 reaches down to `r round(means$low[1], 1)`, and that for
+month 6 up to `r round(means$high[3], 1)`. They overlap. It is tempting to conclude
+that there is barely a difference here.
+
+Those bars answer how well we know the average cholesterol at one visit, among
+people who differ a great deal from each other. They say nothing about how much each
+person changed. To see that, we do something outrageous and give every patient the
+month 6 reading of a randomly drawn one.
+
+```{r}
+#| chunk: shuffle
+about <- function(x) c(mean = mean(x), sd = sd(x),
+                       low = t.test(x)$conf.int[1],
+                       high = t.test(x)$conf.int[2])
+set.seed(1)
+mixed <- sample(followup$chol_6) - followup$chol_0
+round(rbind(own = about(followup$change),
+            shuffled = about(mixed)))
+```
+
+The sixty readings of each month are the same as before, so the dots and bars of
+@fig-bars would not move by a hair. The changes are now quite different. Their
+standard deviation goes from `r round(sd(followup$change))` to `r round(sd(mixed))`.
+The interval for the mean fall, which ran from
+`r abs(round(about(followup$change)[["high"]]))` to
+`r abs(round(about(followup$change)[["low"]]))` mg/dL, now runs from
+`r abs(round(about(mixed)[["high"]]))` to `r abs(round(about(mixed)[["low"]]))`. The
+figure cannot tell our patients from a shuffled deck, so neither can its reader.
+
+The reason is that a patient who starts high tends to stay high. The correlation
+between month 0 and month 6 is `r round(cor(followup$chol_0, followup$chol_6), 2)`.
+So people differ much more from each other than each differs from their own starting
+point. A guide to error bars in experimental biology makes this a rule: for repeated
+measurements on the same subjects, intervals drawn at each time are irrelevant to
+comparisons over time.[^cumming] The authors of a review of physiology papers
+illustrate it with three sets of paired data: nearly the same means and standard
+errors, and quite different patterns of change in the individuals behind
+them.[^weissgerber] Paired data have to be drawn as pairs, or as differences.
+
+## Draw the change itself
+
+We want to talk about the change, so we compute it for each patient and then take the
+mean and interval of those. This is what a paired t test works with.
+
+```{r}
+#| chunk: change
+round(about(followup$change), 1)
+```
+
+The mean change is a fall of `r abs(round(mean(followup$change)))` mg/dL, with a 95%
+confidence interval from `r abs(round(about(followup$change)[["high"]]))` to
+`r abs(round(about(followup$change)[["low"]]))`. Now we put it in the picture: the
+readings on the left, the changes on the right, one dot for each patient, the mean
+and its interval beside them, and a line at zero.
+
+```{r}
+#| label: fig-estimate
+#| fig-cap: "Left: every patient at months 0, 3 and 6, and the mean (thick). Right: each patient's change from month 0 to month 6, with the mean change and its 95% confidence interval. Orange dashed lines and triangles: higher at month 6. Simulated data."
+#| fig-alt: "Two panels. On the left, sixty thin lines and a thick mean that falls gently. On the right, sixty dots for the changes, mostly below a zero line, eight orange triangles above it, and to their right the mean change near minus 21 with a short interval that stays well below zero."
+panels <- c("Cholesterol (mg/dL)", "Change by month 6 (mg/dL)")
+panel <- function(i) factor(panels[i], panels)
+set.seed(1) # scatter the dots the same way every time
+dots <- data.frame(x = runif(60, -1, 0.3), y = followup$change,
+                   rose = followup$change > 0, panel = panel(2))
+gain <- about(followup$change)
+avg <- data.frame(x = 0.9, y = gain[["mean"]], panel = panel(2),
+                  low = gain[["low"]], high = gain[["high"]])
+long$panel <- panel(1)
+estimate <- ggplot(mapping = aes(colour = rose)) +
+  geom_line(data = long, aes(month, chol, group = patient,
+                             linetype = rose)) +
+  geom_line(data = cbind(means, panel = panel(1)),
+            aes(month, chol), colour = "#161c26", linewidth = 2) +
+  geom_hline(data = avg, aes(yintercept = 0)) +
+  geom_point(data = dots, aes(x, y, shape = rose), size = 2) +
+  geom_pointrange(data = avg, aes(x, y, ymin = low, ymax = high),
+                  colour = "#161c26", linewidth = 1.2) +
+  facet_wrap(~panel, scales = "free") +
+  scale_x_continuous(breaks = function(range)
+    if (diff(range) > 4) months else numeric(0)) +
+  scale_colour_manual(values = c("grey60", "#8a4b00")) +
+  labs(x = NULL, y = NULL) +
+  theme(legend.position = "none")
+estimate
+```
+
+The right panel of @fig-estimate holds two different kinds of spread, and shows both.
+The dots say how much patients differ, from `r abs(min(followup$change))` down to
+`r max(followup$change)` up. The short bar says how well we know their average.
+Nobody can mistake one for the other while both are in view. The bar is about patients
+like these. It is not a forecast for the next one, and it is not the effect of the
+programme.
+
+A layout like this is called an **estimation graphic**: the data, and beside them the
+difference with its interval. A letter in *Nature Methods* made the case for it and
+offered free software to draw it.[^ho] Weigh it for what it is. It is a two-page
+letter, not a study. We could not tell whether it was peer reviewed, and the longer
+preprint that we read was not. It argues for a design and does not test it on
+readers. We find the argument good.
+
+## Before against after
+
+There is one more way to show pairs. Put the first reading across, the last reading
+up, and draw the line on which the two are equal.
+
+```{r}
+#| label: fig-scatter
+#| fig-cap: "Cholesterol at month 6 against cholesterol at month 0. On the diagonal, no change; below it, lower at month 6. Nobody under 240 at month 0 was chosen. Simulated data."
+#| fig-alt: "Scatter plot of 60 patients with a diagonal line of no change. Most circles lie below the line and eight orange triangles above it. All points are to the right of a dashed vertical line at 240 on the month 0 axis, while at month 6 many are below 240."
+#| fig-height: 4.6
+ggplot(followup, aes(chol_0, chol_6, colour = change > 0,
+                     shape = change > 0)) +
+  geom_abline(slope = 1, intercept = 0) +
+  geom_vline(xintercept = 240, linetype = "dashed") +
+  geom_point(size = 2.5) +
+  annotate("text", x = 226, y = 430, angle = 90, hjust = 1,
+           label = "none chosen under 240") +
+  annotate("text", x = 390, y = 415, hjust = 1,
+           label = "no change") +
+  coord_equal(xlim = c(170, 430), ylim = c(170, 430)) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  labs(x = "Month 0 (mg/dL)", y = "Month 6 (mg/dL)") +
+  theme(legend.position = "none")
+```
+
+Below the diagonal of @fig-scatter a patient ended lower, above it higher, and the
+distance from the line shows by how much. The picture also shows how these people
+were picked. There is a wall at 240 on the month 0 axis and none on the other, where
+`r sum(followup$chol_6 < 240)` patients now read under 240. A reader who sees that
+wall can start to doubt the old headline without being told.
+
+If what you follow is an event, such as death or a return to hospital, none of these
+will do, and you want a survival curve. We have no times to events. For how to draw
+one, see the advice of Pocock, Clayton and Altman,[^pocock] and a survey of 1,174
+people by Morris and colleagues, who mostly favoured adding a table of the numbers
+still at risk and confidence intervals.[^morris] Those were preferences, not tests of
+understanding.
+
+## Two axes, any story you like
+
+"Breathlessness got better too," says the doctor. "Put both on one plot.
+Cholesterol on the left axis, breathlessness on the right. When two lines cross,
+people sit up."
+
+They do. The score runs from 0, none, to 4, severe. The plotting library draws a
+second axis only if we write down how to convert the first into the second. Between
+mg/dL and a breathlessness score there is no conversion, so we are free to invent
+one. This function takes the month at which we would like the lines to cross, and how
+many mg/dL one point of breathlessness should be worth on paper.
+
+```{r}
+#| chunk: two-axes
+scores <- followup[c("breath_0", "breath_3", "breath_6")]
+breath <- colMeans(scores)
+both <- data.frame(month = rep(months, 2),
+  what = rep(c("Cholesterol", "Breathlessness"), each = 3))
+two_axes <- function(cross, worth) {
+  here <- approx(months, means$chol, cross)$y
+  there <- approx(months, breath, cross)$y
+  both$height <- c(means$chol, here + worth * (breath - there))
+  ggplot(both, aes(month, height, colour = what,
+                   linetype = what)) +
+    geom_line(linewidth = 1) +
+    geom_point(size = 2.5) +
+    scale_x_continuous(breaks = months) +
+    scale_y_continuous("Mean cholesterol (mg/dL)",
+      limits = c(240, 305), sec.axis = sec_axis(
+        ~ there + (. - here) / worth, "Mean breathlessness")) +
+    scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+    labs(x = "Month", colour = NULL, linetype = NULL)
+}
+```
+
+```{r}
+#| label: fig-early
+#| fig-cap: "Mean cholesterol (left axis) and mean breathlessness (right axis). The right axis was chosen to make the lines cross at a month and a half. Simulated data."
+#| fig-alt: "Two falling lines that cross at month 1.5. The solid breathlessness line starts above the dashed cholesterol line and ends far below it. The right axis runs from about 1.4 to 2.6."
+#| fig-height: 3.6
+two_axes(cross = 1.5, worth = 60)
+```
+
+A reader of @fig-early sees breathlessness racing down and overtaking cholesterol
+early on. Now we slide and stretch the right axis, and touch nothing else.
+
+```{r}
+#| label: fig-late
+#| fig-cap: "The same six means. The right axis now runs over the whole score, and the lines cross at month 4.5. Simulated data."
+#| fig-alt: "Two falling lines that cross at month 4.5. Now cholesterol starts above breathlessness, falls more steeply and ends below it. The right axis runs from 0 to 4."
+#| fig-height: 3.6
+two_axes(cross = 4.5, worth = 17)
+```
+
+In @fig-late it is cholesterol that falls faster and ends underneath. Both figures
+are labelled, both use the same six numbers, and the second right axis even covers
+the whole score, which looks like a virtue. The crossing is made entirely of our choice. A chart of data should
+not let you decide in advance where its most striking feature will be.
+
+What do experiments say? A much cited study of two scales showed *one* series at
+two magnifications to fifteen people, so it cannot answer this.[^isenberg] Closer
+is an experiment with 68 undergraduates, who answered questions about line charts
+with two series and two axes.[^rho] Each chart came in two versions with the same
+data: in one the axes covered the same range, in the other they did not. Right
+answers fell from 81 in 100 to 16. The limits: students, only four such charts, and
+series of the same kind, such as the tanks of two imaginary countries. With
+cholesterol and breathlessness there is not even a "same range" to choose. Not
+everybody would ban two axes. A case study from financial trading argues that they
+help experts to notice when two prices stop moving together, though it reports no
+experiment.[^brath] A second axis that only restates the first in other units, mg/dL
+and mmol/L, is harmless: there is still one line.
+
+For our readers we draw two panels, one above the other, with months that line up.
+
+```{r}
+#| label: fig-panels
+#| fig-cap: "Mean cholesterol and mean breathlessness, each on its own panel. The breathlessness panel shows the whole score from 0 to 4. Simulated data."
+#| fig-alt: "Two panels sharing the month axis. Above, breathlessness on a scale from 0 to 4 falls from 2.3 to 1.5. Below, cholesterol falls from 285 to 264."
+#| fig-height: 4.4
+apart <- data.frame(month = both$month,
+  value = c(means$chol, breath),
+  what = rep(c("Cholesterol (mg/dL)", "Breathlessness (0 to 4)"),
+             each = 3))
+ends <- data.frame(month = 0, value = c(0, 4),
+                   what = "Breathlessness (0 to 4)")
+ggplot(apart, aes(month, value)) +
+  geom_blank(data = ends) +
+  geom_line(colour = "#0f7981", linewidth = 1) +
+  geom_point(size = 2.5) +
+  facet_wrap(~what, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = months) +
+  labs(x = "Month", y = NULL)
+```
+
+There is no crossing to admire, and each scale stands next to its own line. Do not
+forget that a mean score hides people too. We count them.
+
+```{r}
+#| chunk: breath
+moved <- followup$breath_6 - followup$breath_0
+c(better = sum(moved < 0), same = sum(moved == 0),
+  worse = sum(moved > 0))
+```
+
+Breathlessness was lower at month 6 in `r sum(moved < 0)` patients, unchanged in
+`r sum(moved == 0)` and worse in `r sum(moved > 0)`.
+
+## What goes back to the editor
+
+The repaired figure is @fig-estimate. It lacks only a title that says what was
+measured.
+
+```{r}
+#| label: fig-repaired
+#| fig-cap: "Cholesterol of 60 patients offered an exercise programme, chosen because it was 240 mg/dL or more, with no comparison group. Left: each patient and the mean (thick). Right: changes from month 0 to month 6, with the mean change and its 95% confidence interval. Orange: higher at month 6. Simulated data."
+#| fig-alt: "Title: after six months cholesterol was lower on average, and higher in 8 of 60. Subtitle: simulated data, patients chosen for a high first reading, no comparison group. Below, the same two panels as before: patients' lines with the mean, and their changes with the mean change and its interval below zero."
+#| fig-height: 4.6
+estimate + labs(
+  title = paste0("After six months, cholesterol was lower on ",
+                 "average\nand higher in ",
+                 sum(followup$change > 0), " of 60 patients"),
+  subtitle = paste("Simulated. Chosen for a high first reading.",
+                   "No comparison group."))
+```
+
+Set @fig-repaired beside @fig-sent. Every patient is now in it, including the
+`r sum(followup$change > 0)` who went up. The change is drawn as a change, with its
+uncertainty. The title reports what was seen and gives the programme no credit, and
+the line under it says why.
+
+That answers the editor's first request. The second, what lowered it, is answered
+too: with these data we cannot say. That is an answer, and it fits in a subtitle.
+
+The doctor reads it twice, mourns the old headline briefly, and signs. Then they take
+the next figure from the pile and hold it at arm's length. "Every number in this one
+is right. I have checked them myself. So why do I not believe it?"
+
+Can a picture still lie when all its numbers are true? That is the question of
+[True Numbers, False Picture](/lectures/dataviz/distortion/).
+
+[^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
+    *Heart Disease* [Dataset]. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. Licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The follow-up in
+    [followup.csv](/lectures/data/followup.csv) is simulated by us from these
+    records.
+[^javed]: Javed, W., McDonnel, B., & Elmqvist, N. (2010). Graphical perception of
+    multiple time series. *IEEE Transactions on Visualization and Computer Graphics*,
+    16(6), 927–934. <https://doi.org/10.1109/TVCG.2010.162>
+[^cumming]: Cumming, G., Fidler, F., & Vaux, D. L. (2007). Error bars in experimental
+    biology. *The Journal of Cell Biology*, 177(1), 7–11.
+    <https://doi.org/10.1083/jcb.200611141>. Guidance; the rule about repeated
+    measurements is rule 8.
+[^weissgerber]: Weissgerber, T. L., Milic, N. M., Winham, S. J., & Garovic, V. D.
+    (2015). Beyond bar and line graphs: time for a new data presentation paradigm.
+    *PLOS Biology*, 13(4), e1002128. <https://doi.org/10.1371/journal.pbio.1002128>
+[^ho]: Ho, J., Tumkaya, T., Aryal, S., Choi, H., & Claridge-Chang, A. (2019). Moving
+    beyond P values: data analysis with estimation graphics. *Nature Methods*, 16(7),
+    565–566. <https://doi.org/10.1038/s41592-019-0470-3>. The preprint is at
+    <https://doi.org/10.1101/377978>.
+[^pocock]: Pocock, S. J., Clayton, T. C., & Altman, D. G. (2002). Survival plots of
+    time-to-event outcomes in clinical trials: good practice and pitfalls.
+    *The Lancet*, 359(9318), 1686–1689.
+    <https://doi.org/10.1016/S0140-6736(02)08594-X>
+[^morris]: Morris, T. P., Jarvis, C. I., Cragg, W., Phillips, P. P. J.,
+    Choodari-Oskooei, B., & Sydes, M. R. (2019). Proposals on Kaplan–Meier plots in
+    medical research and a survey of stakeholder views: KMunicate. *BMJ Open*, 9(9),
+    e030215. <https://doi.org/10.1136/bmjopen-2019-030215>
+[^isenberg]: Isenberg, P., Bezerianos, A., Dragicevic, P., & Fekete, J.-D. (2011). A
+    study on dual-scale data charts. *IEEE Transactions on Visualization and Computer
+    Graphics*, 17(12), 2469–2478. <https://doi.org/10.1109/TVCG.2011.160>
+[^rho]: Rho, J., Rau, M. A., Bharti, S. K., Luu, R., McMahan, J., Wang, A., & Zhu, X.
+    (2024). Various misleading visual features in misleading graphs: do they truly
+    deceive us? *Proceedings of the Annual Meeting of the Cognitive Science Society*,
+    46. [Full text](https://pages.cs.wisc.edu/~jerryzhu/pub/RhoCogSci2024.pdf). A
+    conference paper without a DOI. Three of its authors have since published
+    "Comparing the deceptive impact of misleading data visualizations" in *Computers &
+    Education* (<https://doi.org/10.1016/j.compedu.2025.105508>), which we could not
+    read, so nothing here rests on it.
+[^brath]: Brath, R., Hagerman, C., & Sorenson, E. (2020). Why two y-axes (Y2Y): a
+    case study for visual correlation with dual axes. *2020 24th International
+    Conference Information Visualisation (IV)*, 38–44.
+    <https://doi.org/10.1109/IV51561.2020.00016>
