@@ -81,10 +81,13 @@
     "content/lectures/biostat-ukrida/01-intro/figures/fig-groups-1.svg": "29923c046044a572875736f87f1a0fdc0a622b676951553ea894319f80901fce",
     "content/lectures/biostat-ukrida/01-intro/index.md": "6898c2140ac44e803245447dcc4d05d47c13e6d16c3c51fb4a144a710b6092b9",
     "content/lectures/biostat-ukrida/01-intro/index.qmd": "dd89910b7ea5b67a440c9aea79f10a7aa4d79645a6006476fb381ba6ed420ba7",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
     "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
     "quarto/hugo.lua": "494e14bcac177ebd156b04ff178d9b2d9d2f67db92190498383be1ee32f32252",
     "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
-    "renv.lock": "54a1de45f698acbaa98eb2d48388ded99900782ee9de25a566e21448c6c54f3c"
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
   }
 }

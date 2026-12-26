@@ -109,5 +109,6 @@ and checks.
 
 ## Documentation
 
+- Writing lectures: story, data and style: [docs/lectures.md](docs/lectures.md)
 - Specification: [docs/spec.md](docs/spec.md)
 - Plan: [docs/plan.md](docs/plan.md)
