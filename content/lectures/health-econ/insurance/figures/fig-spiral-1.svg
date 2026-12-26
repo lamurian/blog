@@ -143,16 +143,16 @@
 <text x='49.92' y='246.29' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='18.80px' lengthAdjust='spacingAndGlyphs'> 75</text>
 <text x='49.92' y='222.16' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.69px' lengthAdjust='spacingAndGlyphs'>100</text>
 <text x='238.73' y='351.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='42.33px' lengthAdjust='spacingAndGlyphs'>Round</text>
-<text x='26.57' y='27.41' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='77.41px' lengthAdjust='spacingAndGlyphs'>Pay at most</text>
-<line x1='112.82' y1='22.31' x2='127.80' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
-<circle cx='120.31' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<line x1='221.05' y1='22.31' x2='236.03' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<polygon points='228.54,16.63 233.46,25.15 223.62,25.15 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<line x1='348.86' y1='22.31' x2='363.84' y2='22.31' style='stroke-width: 2.13; stroke: #484D54; stroke-dasharray: 11.38,5.69; stroke-linecap: butt;' />
-<polygon points='352.70,25.96 360.00,25.96 360.00,18.66 352.70,18.66 ' style='stroke-width: 0.90; stroke: none; fill: #484D54;' />
-<text x='136.65' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='75.56px' lengthAdjust='spacingAndGlyphs'>1 x own cost</text>
-<text x='244.88' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='95.14px' lengthAdjust='spacingAndGlyphs'>1.25 x own cost</text>
-<text x='372.68' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='78.20px' lengthAdjust='spacingAndGlyphs'>2 x own cost</text>
+<text x='123.10' y='27.41' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='69.42px' lengthAdjust='spacingAndGlyphs'>Pays up to</text>
+<line x1='201.36' y1='22.31' x2='216.34' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
+<circle cx='208.85' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<line x1='247.91' y1='22.31' x2='262.88' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<polygon points='255.39,16.63 260.31,25.15 250.48,25.15 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<line x1='314.03' y1='22.31' x2='329.00' y2='22.31' style='stroke-width: 2.13; stroke: #484D54; stroke-dasharray: 11.38,5.69; stroke-linecap: butt;' />
+<polygon points='317.86,25.96 325.17,25.96 325.17,18.66 317.86,18.66 ' style='stroke-width: 0.90; stroke: none; fill: #484D54;' />
+<text x='225.18' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='13.88px' lengthAdjust='spacingAndGlyphs'>1×</text>
+<text x='271.73' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='33.45px' lengthAdjust='spacingAndGlyphs'>1.25×</text>
+<text x='337.85' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='16.52px' lengthAdjust='spacingAndGlyphs'>2×</text>
 </g>
 </g>
 </svg>
