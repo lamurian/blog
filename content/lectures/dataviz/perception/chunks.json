@@ -1,0 +1,69 @@
+{
+  "chunks": {
+    "fig-baseline": {
+      "alt": "Four pairs of bars side by side, one pair for each kind of chest pain, with a legend for the two groups. In the pair for no symptoms the bar with disease reaches about 75 percent and the bar without about 24. In the other three pairs the bar without disease is the taller.",
+      "caption": "Kind of chest pain as a share of each group. 164 patients without and 138 with heart disease.",
+      "code": "rows <- as.data.frame(percent, responseName = \"percent\")\nnames(rows)[1:2] <- c(\"kind\", \"group\")\nrows$n <- as.vector(counts)\ntwo <- c(\"#0f7981\", \"#8a4b00\")\nggplot(rows, aes(kind, percent, fill = group)) +\n  geom_col(position = \"dodge\") +\n  scale_fill_manual(values = two) +\n  scale_x_discrete(labels = function(x) sub(\" \", \"\\n\", x)) +\n  labs(x = NULL, y = \"Share of the group (%)\", fill = NULL)",
+      "figure": "figures/fig-baseline-1.svg",
+      "output": ""
+    },
+    "fig-eyes": {
+      "alt": "Three panels. Panel 1 shows a larger and a smaller circle. Panel 2 shows a shorter bar that starts high up and a longer bar that starts low. Panel 3 shows two dots at different heights above one shared line.",
+      "caption": "Three pairs. What percentage is the smaller of the larger? Areas in panel 1, lengths in panel 2, heights above the line in panel 3.",
+      "code": "pair <- counts[c(\"No symptoms\", \"Non-anginal pain\"), 1]\nratio <- pair[[1]] / pair[[2]]  # smaller over larger\nturn <- seq(0, 2 * pi, length.out = 100)\ncircle <- function(x, r, id) data.frame(\n  x = x + r * cos(turn), y = 45 + r * sin(turn), id, panel = \"1\")\nareas <- rbind(circle(26, 23, \"large\"),\n               circle(69, 23 * sqrt(ratio), \"small\"))\nbars <- data.frame(x = c(22, 54), y = c(46, 6),\n                   size = 68 * c(ratio, 1), panel = \"2\")\ndots <- data.frame(x = c(28, 62), y = 68 * c(1, ratio),\n                   panel = \"3\")\nggplot() +\n  geom_polygon(aes(x, y, group = id), areas, fill = \"grey45\") +\n  geom_rect(aes(xmin = x, xmax = x + 14,\n                ymin = y, ymax = y + size), bars,\n            fill = \"grey45\") +\n  geom_point(aes(x, y), dots, size = 3.5, colour = \"black\") +\n  geom_hline(aes(yintercept = y),\n             data.frame(y = 0, panel = \"3\")) +\n  facet_wrap(~panel) +\n  coord_fixed(xlim = c(0, 95), ylim = c(0, 90)) +\n  theme_void(base_size = 14)",
+      "figure": "figures/fig-eyes-1.svg",
+      "output": ""
+    },
+    "fig-focus": {
+      "alt": "Dot chart under the title: No symptoms of chest pain: three in four patients with heart disease, one in four without. The top row is in strong colour: 24 percent, 39 of 164, without disease, and 75 percent, 104 of 138, with disease. Three pale rows follow: non-anginal pain 41 and 13 percent, atypical angina 25 and 7, typical angina 10 and 5, the smaller value being the group with disease.",
+      "caption": "Kind of chest pain as a share of 164 patients without and 138 patients with heart disease, Cleveland Clinic. Circles: without disease. Triangles: with disease.",
+      "code": "rows$main <- rows$kind == \"No symptoms\"\nrows$label <- paste0(round(rows$percent), \"%\")\nwith_counts <- paste0(rows$label, \"\\n\", rows$n, \" of \",\n                      colSums(counts)[rows$group])\nrows$label[rows$main] <- with_counts[rows$main]\n# is this the right-hand dot of its row?\nright <- rows$percent == ave(rows$percent, rows$kind, FUN = max)\nheading <- paste(\"No symptoms of chest pain: three in four\",\n  \"patients\\nwith heart disease, one in four without\")\nggplot(rows, aes(percent, kind, colour = group, alpha = main)) +\n  geom_line(aes(group = kind), colour = \"grey60\") +\n  geom_point(aes(shape = group), size = 3.5) +\n  geom_text(aes(label = label), alpha = 1, colour = \"#161c26\",\n            hjust = ifelse(right, 0, 1), lineheight = 0.9,\n            nudge_x = ifelse(right, 2.5, -2.5)) +\n  geom_text(aes(label = group), subset(rows, main),\n            vjust = -1.8, fontface = \"bold\") +\n  scale_colour_manual(values = two) +\n  scale_alpha_manual(values = c(0.35, 1)) +\n  scale_x_continuous(limits = c(-8, 100)) +\n  scale_y_discrete(expand = expansion(add = c(0.5, 0.9))) +\n  labs(title = heading, x = NULL, y = NULL) +\n  theme(legend.position = \"none\", axis.text.x = element_blank(),\n        panel.grid.major = element_blank(),\n        plot.title.position = \"plot\")",
+      "figure": "figures/fig-focus-1.svg",
+      "output": ""
+    },
+    "fig-rows": {
+      "alt": "Dot chart with four rows joined by grey lines. The top row, no symptoms, has a dot without disease near 24 percent and a triangle with disease near 75, both named. Below come non-anginal pain, atypical angina and typical angina, where the triangles all lie left of the dots.",
+      "caption": "The same shares, sorted, with one row for each kind of chest pain. 164 patients without and 138 with heart disease.",
+      "code": "sick <- subset(rows, group == \"With disease\")\nrows$kind <- factor(rows$kind,\n                    levels = sick$kind[order(sick$percent)])\ntop <- subset(rows, kind == \"No symptoms\")\nggplot(rows, aes(percent, kind)) +\n  geom_line(aes(group = kind), colour = \"grey70\", linewidth = 1) +\n  geom_point(aes(colour = group, shape = group), size = 3.5) +\n  geom_text(aes(label = group, colour = group), top,\n            vjust = -1.2, fontface = \"bold\") +\n  scale_colour_manual(values = two) +\n  scale_x_continuous(limits = c(0, 90)) +\n  scale_y_discrete(expand = expansion(add = c(0.5, 0.9))) +\n  labs(x = \"Share of the group (%)\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-rows-1.svg",
+      "output": ""
+    },
+    "fig-sent": {
+      "alt": "Two stacked bars, patients without and with heart disease, under the title: Most patients with heart disease had no symptoms of chest pain. Each bar has four coloured pieces named in a legend. The piece for no symptoms is on top of both bars, small and high up in the first, large and reaching far down in the second.",
+      "caption": "The figure as we sent it. Kind of chest pain in 302 patients examined at the Cleveland Clinic, without and with heart disease.",
+      "code": "library(ggplot2)\nheading <- paste(\"Most patients with heart disease had\",\n                 \"\\nno symptoms of chest pain\")\nggplot(heart, aes(group, fill = kind)) +\n  geom_bar(width = 0.6) +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(title = heading, x = NULL, y = \"Patients\", fill = NULL)",
+      "figure": "figures/fig-sent-1.svg",
+      "output": ""
+    },
+    "kinds": {
+      "code": "heart$kind <- factor(heart$cp, levels = 0:3, labels = c(\n  \"No symptoms\", \"Atypical angina\",\n  \"Non-anginal pain\", \"Typical angina\"))\nheart$group <- factor(heart$disease,\n  labels = c(\"Without disease\", \"With disease\"))\ncounts <- table(heart$kind, heart$group)\ncounts",
+      "output": "                  \n                   Without disease With disease\n  No symptoms                   39          104\n  Atypical angina               41            9\n  Non-anginal pain              68           18\n  Typical angina                16            7"
+    },
+    "percent": {
+      "code": "percent <- 100 * prop.table(counts, margin = 2)\nround(percent)",
+      "output": "                  \n                   Without disease With disease\n  No symptoms                   24           75\n  Atypical angina               25            7\n  Non-anginal pain              41           13\n  Typical angina                10            5"
+    },
+    "read": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nheart$disease <- heart$target == 0",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/dataviz/perception/figures/fig-baseline-1.svg": "b4fc9d5d54999a84bdcb8060f02695205faf77124909c4bb2e56206d2e11a5ac",
+    "content/lectures/dataviz/perception/figures/fig-eyes-1.svg": "cb616b3376b4b6c2ee1d59288223849b0ba5f06652df36ceb4b0a76d95d5e532",
+    "content/lectures/dataviz/perception/figures/fig-focus-1.svg": "860c9317fdd468330adbf1ba7f00b55b1b261b9815da3d11ee8f22b7459b3e26",
+    "content/lectures/dataviz/perception/figures/fig-rows-1.svg": "1d6e5dd4d3bb15b91e618fc217149e27c8df8535aee620fa86b0a355e0647b28",
+    "content/lectures/dataviz/perception/figures/fig-sent-1.svg": "f673e619234ce0e6c4a667815d55436b0c2021f55e6510f8d8b12b509593dd10",
+    "content/lectures/dataviz/perception/index.md": "87ac573a02d0e3aa1313d443ae83500f6686c84e8ff27f7c4c0ef54e28f5c118",
+    "content/lectures/dataviz/perception/index.qmd": "2fab322cc1c307732e5cf18e5b061a6a8596980050ee421beaf9c62788c71026",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
