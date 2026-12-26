@@ -447,7 +447,8 @@ ggplot(groups, aes(predicted, observed)) +
 <figcaption>Figure 5: Predicted and observed risk in five groups of patients. On the dashed line the two agree.</figcaption>
 </figure>
 
-The points stay close to the diagonal, again on the model's home ground.
+The points stay close to the diagonal, but these are again the patients the model
+learnt from.
 
 Second, how much do the predictors explain? The **deviance** measures how
 surprised a model is by the outcomes it saw: for yes or no data, it is minus
@@ -489,7 +490,8 @@ far larger than chance would give if the three added nothing
 
 Third, is the model the right shape? It assumes a straight line in age and heart
 rate on the log-odds scale, and it assumes that heart rate counts the same at
-every age. We add curves, and then we let the effect of heart rate vary with age.
+every age. We add curves, and then we let the effect of heart rate vary with age,
+an [interaction](/lectures/biostat-ukrida/06-par-meandiff/).
 
 ``` r
 bent <- update(full, . ~ . + I(age^2) + I(thalach^2))
@@ -514,11 +516,13 @@ unname(exp(10 * (b["thalach"] + ages * b["age:thalach"])))
 
     [1] 0.5613470 0.7112451 0.9011709
 
-The curves give no clear sign of a bend. The second check is less kind. The odds ratio for ten
+The curves give no clear sign of a bend. The second check is less kind, with
+\(p = 0.004\). The odds ratio for ten
 beats is about 0.56 at age 45 and
 0.90 at age 65, so heart rate seems to tell us much
-less about older patients. We went looking, and this is one of six pairs we could
-have tried, so it is a lead to test on new patients and not a finding. But our
+less about older patients. We went looking, though: of the six pairs of
+predictors, this one gives the smallest p-value. So it is a lead to test on new
+patients and not yet a finding. But our
 single adjusted odds ratio may be an average of quite different things.
 
 ## Some answers are counts
@@ -567,9 +571,9 @@ round(rates, 2)
     sessions     0.78  0.60   1.02
     age          1.02  0.99   1.04
 
-After `exp()`, a coefficient is a **rate ratio**. At the same age, each extra
-weekly session multiplies the expected number of visits by
-0.78, about
+After `exp()`, a coefficient is a **rate ratio**. At the same age, patients
+offered one more session a week are expected to make
+0.78 times as many visits, about
 22% fewer. The 95% interval runs from
 0.60 to
 1.02.
@@ -619,8 +623,8 @@ Near 1 is what Poisson expects, and well above 1 is trouble. Ours is
 0.73,
 so there is no sign of extra spread. A method called quasi-Poisson would use this
 number to shrink the interval until it just excludes 1. Switching methods after
-seeing which side of 1 each one lands on is not analysis, so we stay with the
-plan.
+seeing which side of 1 each one lands on is not analysis, so we keep the model we
+started with.
 
 ## One recipe, three dishes
 

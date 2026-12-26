@@ -380,7 +380,8 @@ ggplot(groups, aes(predicted, observed)) +
   labs(x = "Predicted risk", y = "Share with disease")
 ```
 
-The points stay close to the diagonal, again on the model's home ground.
+The points stay close to the diagonal, but these are again the patients the model
+learnt from.
 
 Second, how much do the predictors explain? The **deviance** measures how
 surprised a model is by the outcomes it saw: for yes or no data, it is minus
@@ -405,7 +406,8 @@ far larger than chance would give if the three added nothing
 
 Third, is the model the right shape? It assumes a straight line in age and heart
 rate on the log-odds scale, and it assumes that heart rate counts the same at
-every age. We add curves, and then we let the effect of heart rate vary with age.
+every age. We add curves, and then we let the effect of heart rate vary with age,
+an [interaction](/lectures/biostat-ukrida/06-par-meandiff/).
 
 ```{r}
 #| chunk: shape
@@ -425,11 +427,13 @@ by_age <- unname(exp(10 * (b["thalach"] +
                              c(45, 65) * b["age:thalach"])))
 ```
 
-The curves give no clear sign of a bend. The second check is less kind. The odds ratio for ten
+The curves give no clear sign of a bend. The second check is less kind, with
+\(p = `r sprintf("%.3f", anova(full, mixed, test = "Chisq")$"Pr(>Chi)"[2])`\). The odds ratio for ten
 beats is about `r sprintf("%.2f", by_age[1])` at age 45 and
 `r sprintf("%.2f", by_age[2])` at age 65, so heart rate seems to tell us much
-less about older patients. We went looking, and this is one of six pairs we could
-have tried, so it is a lead to test on new patients and not a finding. But our
+less about older patients. We went looking, though: of the six pairs of
+predictors, this one gives the smallest p-value. So it is a lead to test on new
+patients and not yet a finding. But our
 single adjusted odds ratio may be an average of quite different things.
 
 ## Some answers are counts
@@ -464,9 +468,9 @@ rates <- exp(cbind(ratio = coef(counts), confint(counts)))
 round(rates, 2)
 ```
 
-After `exp()`, a coefficient is a **rate ratio**. At the same age, each extra
-weekly session multiplies the expected number of visits by
-`r sprintf("%.2f", rates["sessions", 1])`, about
+After `exp()`, a coefficient is a **rate ratio**. At the same age, patients
+offered one more session a week are expected to make
+`r sprintf("%.2f", rates["sessions", 1])` times as many visits, about
 `r round(100 * (1 - rates["sessions", 1]))`% fewer. The 95% interval runs from
 `r sprintf("%.2f", rates["sessions", 2])` to
 `r sprintf("%.2f", rates["sessions", 3])`.
@@ -513,8 +517,8 @@ Near 1 is what Poisson expects, and well above 1 is trouble. Ours is
 `r round(sum(residuals(counts, type = "pearson")^2) / df.residual(counts), 2)`,
 so there is no sign of extra spread. A method called quasi-Poisson would use this
 number to shrink the interval until it just excludes 1. Switching methods after
-seeing which side of 1 each one lands on is not analysis, so we stay with the
-plan.
+seeing which side of 1 each one lands on is not analysis, so we keep the model we
+started with.
 
 ## One recipe, three dishes
 

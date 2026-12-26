@@ -92,10 +92,10 @@ up in 3% of studies like this one.
 Answer
 </summary>
 
-Only (c). The p-value is computed *assuming* the null hypothesis, so it cannot
-be the probability of that hypothesis. Nor is it the chance of correctly
-accepting it, and we never accept a null hypothesis. It rests on the assumptions
-of the test, and says nothing about the size of an effect.
+Only (c). The p-value is computed *assuming* the null hypothesis, so it can
+give neither the probability of that hypothesis, as (a) claims, nor the chance
+that rejecting it is right, as (b) claims. It rests on the assumptions of the
+test, and says nothing about the size of an effect.
 
 </details>
 
@@ -137,7 +137,9 @@ commoner here than outside, among the ill and the well alike.
 
 ## Was it recorded right?
 
-Do the columns mean what they claim? We have the original file from the same
+Do the columns mean what they claim?
+[Chapter 5](/lectures/biostat-ukrida/05-independence/) found one that does not,
+and a reviewer repeats the check. We have the original file from the same
 source, and match patients on six measurements.
 
 ``` r
@@ -214,37 +216,17 @@ nrow(patients)
 
     [1] 302
 
-**Checkpoint.** Ten students are 170 cm tall on average. Two of them, each
-exactly 170 cm, leave the room. What is the average of the rest?
-
-<details>
-<summary>
-Answer
-</summary>
-
-Still 170 cm. The total was 1,700, so eight students share
-\(1700 - 340 = 1360\), and \(1360 / 8 = 170\). Removing values equal to the mean
-never moves it. The standard deviation does change: the same sum of squared
-distances is now divided by 7 instead of 9, so it grows, unless everybody was
-170 cm.
-
-Our repeated row is not at the mean. Its cholesterol is 175, so removing it
-moves the mean from 246.26 to
-246.5.
-
-</details>
-
 ## Nobody planned the size
 
 A good study says beforehand how small a difference it wants to catch, and
 takes enough patients for that. We took the 302 we had. That is allowed, if we
 say so and ask what such a number can see.
 
-The doctor's first idea was about cholesterol, and it is tempting to write that
-it "does not differ" between patients with and without disease. Suppose we want
-an 80% chance of finding a true difference, testing at 0.05. What difference
-could about 138 patients per group find, and how many would we need for one of
-10 mg/dL?
+The doctor's first idea was about cholesterol. It is tempting to add to the
+draft that cholesterol "does not differ" between patients with and without
+disease. Suppose we want an 80% chance of finding a true difference, testing at
+0.05. The smaller of our two groups has 138 patients. What difference could 138
+per group find, and how many would we need for one of 10 mg/dL?
 
 ``` r
 spread <- sd(patients$chol)
@@ -327,7 +309,9 @@ table(findings)
 In 64% of the rounds, at least one column of
 pure noise was "significant". Theory expects \(1 - 0.95^{20}\), which is
 64%. Try enough things and you will have something
-to publish. Now the real columns, with a t-test for measurements (the groups are
+to publish. The age and heart rate pair of the
+[last chapter](/lectures/biostat-ukrida/12-glm/), the best of six, belongs on
+the same list. Now the real columns, with a t-test for measurements (the groups are
 large enough to bear a skewed column) and Fisher's exact test for codes.
 
 ``` r
@@ -396,61 +380,26 @@ With pain, 77% have the disease; without it,
 46 points (95% interval
 35 to
 57). Odds and risk drift apart
-when the outcome is common, as it is here. The effect is large, and still
+when the outcome is common, as it is here. (The last chapter had 30% without
+pain and an odds ratio of 7.6. Those counted the repeated row, and without it
+they are 31% and 7.5.) The effect is large, and still
 far from a diagnosis:
 45% of the patients with disease had no such
 pain.
 
-**Checkpoint.** You have two yes-or-no variables. Which test do you use when each
-patient appears once, and which when the same patients are asked twice?
-
-<details>
-<summary>
-Answer
-</summary>
-
-For different patients in each group (**unpaired**), use the chi-squared test of
-independence on the two by two table, or Fisher's exact test when expected
-counts are small (a common rule: below 5). Each patient must count once, which
-is one more reason to drop a repeated row.
-
-For the same patients twice (**paired**), use **McNemar's test**. It looks only
-at the patients who changed. When few did, compare the two directions of change
-with an exact binomial test, as here with chest pain at the start and after six
-months in the *simulated* follow-up.
-
-``` r
-changed <- table(start = followup$angina_0,
-                 end = followup$angina_6)
-changed
-```
-
-         end
-    start  0  1
-        0 38  2
-        1 13  7
-
-``` r
-binom.test(changed["0", "1"],
-           changed["0", "1"] + changed["1", "0"])$p.value
-```
-
-    [1] 0.007385254
-
-Of the 15 simulated patients who changed,
-13 lost the pain and 2 gained it. A
-binomial test compares one proportion with a fixed value, here the 0.5 expected
-if both directions were equally likely.
-
-</details>
-
 ## Something walks in with the pain
 
 The headline says the pain "means" higher odds. Perhaps the patients with pain
-simply differ in other ways: older, more often men, with a different kind of
-chest pain to begin with. Such a shared cause is a **confounder**. We can hold
-these fixed with the logistic regression of
-[chapter 12](/lectures/biostat-ukrida/12-glm/).
+simply differ in other ways. They may be older, or more often men. Age and sex
+come before both the pain and the disease, so they could be
+[confounders](/lectures/biostat-ukrida/03-hypothesis/).
+
+The kind of chest pain, `cp`, is something else. It is not a separate thing that
+came first. It is a name for the patient's own complaint, and the names overlap
+with what we are testing: typical angina, for one, is by definition pain that
+exertion brings on. We add it too, but holding it fixed asks a new question. The
+tool is the logistic regression of the
+[last chapter](/lectures/biostat-ukrida/12-glm/).
 
 ``` r
 crude <- glm(disease ~ exang, binomial, patients)
@@ -496,16 +445,24 @@ ggplot(shown, aes(odds_ratio, model)) +
 ```
 
 <figure id="fig-adjust">
-<img src="figures/fig-adjust-1.svg" alt="Three points with horizontal intervals on a logarithmic axis. Alone, the odds ratio is about 7.5. With age and sex held fixed it is about 7. With kind of chest pain added it drops to about 3.4. All three intervals lie to the right of 1." loading="lazy">
+<img src="figures/fig-adjust-1.svg" alt="Three points with horizontal intervals on a logarithmic axis. Alone, the odds ratio is about 7.5. With age and sex held fixed it is about 7.3. With kind of chest pain added it drops to about 3.4. All three intervals lie to the right of 1." loading="lazy">
 <figcaption>Figure 1: Odds ratio of disease for exercise chest pain, with 95% intervals, before and after holding other things fixed. A value of 1 would mean no association.</figcaption>
 </figure>
 
-With kind of chest pain held fixed, the odds ratio falls from
-7.5 to 3.4 (95% interval
-1.8 to 6.7). Much of what the
-headline credited to exercise pain is shared with the kind of chest pain the
-patient described. What remains is still an association. We can only hold fixed
-what is in the folder.
+Age and sex change little: the odds ratio goes from
+7.5 to 7.3. With kind of chest
+pain held fixed as well, it falls to 3.4 (95% interval
+1.8 to 6.7). The two columns tell
+partly the same story, though not as the names might suggest. Of the
+99 patients with exercise pain,
+80 are listed under `cp` as
+asymptomatic (code 0), the group with the most disease.
+
+So the two odds ratios answer two questions. The first compares patients with and
+without exercise pain when we know nothing else about their complaint. The last
+compares patients whose pain was already given the same name, and asks what
+exercise pain adds. Neither is the true one, and the draft must say which it
+reports. Both are associations, and we can only hold fixed what is in the folder.
 
 ## Would they have fallen anyway?
 
@@ -517,8 +474,10 @@ A measurement is a usual level plus the luck of the day. Choose people *because*
 they read high, and you collect many whose luck was high that day. Measure again
 and the luck does not repeat. This is **regression to the mean**, and no
 programme is needed for it. To see it, invent 100,000 people, give nobody any
-treatment, and measure each twice. We do not know how much cholesterol wobbles
-in a person, so we try three values.
+treatment, and measure each twice. Their readings have the mean and spread of
+ours. Part of that spread is real difference between people, and part is the
+**wobble**: the standard deviation of one person's readings from one day to
+another. We do not know it for cholesterol here, so we try three values.
 
 ``` r
 usual_mean <- mean(patients$chol)
@@ -577,9 +536,9 @@ ggplot(bands, aes(first, change, colour = wobble, shape = wobble,
 Our follow-up fell by 21 mg/dL, more than the chosen people did
 above. That does not rescue the headline. We cannot tell how much of a fall like this is
 the choosing, the season, a change of diet, a new pill, or the programme. (The
-script that invented the follow-up subtracts an average fall from everybody and
-puts no luck of the day into the starting value. A real study has no script to
-read.) Only a comparison group, chosen the same way and preferably by lot, can
+script that invented the follow-up takes each starting value, luck and all,
+subtracts an average fall and adds noise. So this fall holds no regression to the
+mean, but a real study has no script to read.) Only a comparison group, chosen the same way and preferably by lot, can
 separate the programme from the rest.
 
 The paired test itself was sound. It assumes independent patients and
@@ -602,36 +561,12 @@ shapiro.test(fall)$p.value # no sign against normality
 
 A correct test on a design that cannot answer.
 
-**Checkpoint.** Which tests compare means or groups, with and without the
-assumption of a bell curve?
-
-<details>
-<summary>
-Answer
-</summary>
-
-| Design                | Bell curve assumed      | Rank based              |
-|:----------------------|:------------------------|:------------------------|
-| One sample, or pairs  | t-test                  | Wilcoxon signed-rank    |
-| Two separate groups   | Welch t-test            | Mann-Whitney (rank-sum) |
-| Three or more groups  | ANOVA                   | Kruskal-Wallis          |
-| Three or more repeats | Repeated-measures ANOVA | Friedman                |
-
-All need independent patients (or pairs). The left column also wants roughly
-normal values, differences or residuals. Classical ANOVA wants similar spreads,
-and its repeated form similar spreads of the changes between any two times. The right column drops the bell curve but compares ranks, *not means*.
-The signed-rank test also assumes differences spread evenly around their centre,
-and Mann-Whitney speaks of medians only if both groups have the same shape. See
-[Do the Sick Differ?](/lectures/biostat-ukrida/06-par-meandiff/) and
-[When the Bell Curve Breaks](/lectures/biostat-ukrida/08-nonpar-meandiff/).
-
-</details>
-
 ## Would it happen again?
 
 Everything here comes from one hospital, decades ago. Whether it holds
 elsewhere, today, or in people nobody sent for examination, only new patients
-can tell, and we have not studied any.
+can tell, and we have not studied any. The risk model of the last chapter was
+likewise judged only on the patients it learnt from.
 
 What we can offer is that someone else gets *our* numbers from our data: the
 source of the file, the code from the first line to the last, the random seeds,
@@ -645,7 +580,7 @@ make it true. It does let a stranger find the mistake.
 | Title | Exercise chest pain means far higher odds of heart disease | Exercise chest pain and heart disease: an exploratory look at one hospital's records |
 | Patients | 303 patients | 302 different patients examined for suspected disease, Cleveland, 1980s |
 | Data | (not mentioned) | Public copy with a reversed diagnosis column, corrected against the original |
-| Finding | Odds ratio 7.6, p \< 0.001 | Disease in 77% with pain and 31% without. Odds ratio adjusted for age, sex and kind of pain: 3.4 (95% interval 1.8 to 6.7) |
+| Finding | Odds ratio 7.6, p \< 0.001 | Disease in 77% with pain and 31% without. Odds ratio between patients of the same age, sex and kind of pain: 3.4 (95% interval 1.8 to 6.7) |
 | Programme | Lowers cholesterol, p \< 0.001 | Simulated data: a fall of 21 mg/dL with no comparison group. No effect of the programme can be claimed |
 | Conclusion | The pain means disease, and the programme works | The pain goes with disease in these patients. To be tested in new ones |
 
@@ -696,7 +631,10 @@ aggregate(cbind(sex, exang) ~ disease, patients, mean)
     1   FALSE 0.5609756 0.1402439
     2    TRUE 0.8260870 0.5507246
 
-Now you would say there is no single one. Without disease, the typical patient
+On your first morning you [answered](/lectures/biostat-ukrida/01-intro/) with
+one description for everybody: 303 patients, two in three of them men, a median
+cholesterol of 240.
+Now you would say there is no single typical patient. Without disease, the typical patient
 is about 52, more often than not a man, most often with pain that is not angina
 (code 2), reaching 161 beats a minute. With disease: about 58, usually a man,
 usually listed as having no chest pain to report (code 0), reaching 142, with
@@ -704,15 +642,108 @@ more ST depression. Cholesterol, where the doctor started, barely separates them
 
 You would add what took longest to learn: these people were sent for
 examination in one place, one row was a copy, some values were holes, and the
-diagnosis was upside down. A
-[single average](/lectures/biostat-ukrida/01-intro/) knew none of that.
+diagnosis was upside down. No single average knew any of that.
 
-The doctor closes the folder. "You looked at these patients one column at a
-time. When I see a new one, I think of the earlier patient most like them. Could
-a machine do that?"
+The doctor closes the folder. "Your tests took one column at a time, and your
+models a few. When I see a new patient, I think of the earlier one most like
+them. Could a machine do that?"
 
-That is where the next course begins:
+Here this course ends. You can describe these patients, compare them, predict
+something about them, and say how far to believe yourself. The doctor's question
+opens the next one, which begins with
 [How a Machine Sees a Patient](/lectures/aidv-fkui/04-math-ml/).
+
+## Three questions for revision
+
+The review does not need these, but an examiner may ask them.
+
+**Checkpoint.** Ten students are 170 cm tall on average. Two of them, each
+exactly 170 cm, leave the room. What is the average of the rest?
+
+<details>
+<summary>
+Answer
+</summary>
+
+Still 170 cm. The total was 1,700, so eight students share
+\(1700 - 340 = 1360\), and \(1360 / 8 = 170\). Removing values equal to the mean
+never moves it. The standard deviation does change: the same sum of squared
+distances is now divided by 7 instead of 9, so it grows, unless everybody was
+170 cm.
+
+Our repeated row is not at the mean. Its cholesterol is 175, so removing it
+moves the mean from 246.26 to
+246.5.
+
+</details>
+
+**Checkpoint.** You have two yes-or-no variables. Which test do you use when each
+patient appears once, and which when the same patients are asked twice?
+
+<details>
+<summary>
+Answer
+</summary>
+
+For different patients in each group (**unpaired**), use the chi-squared test of
+independence on the two by two table, or Fisher's exact test when expected
+counts are small (a common rule: below 5). Each patient must count once, which
+is one more reason to drop a repeated row.
+
+For the same patients twice (**paired**), use **McNemar's test**. It looks only
+at the patients who changed. When few did, compare the two directions of change
+with an exact binomial test, as here with chest pain at the start and after six
+months in the *simulated* follow-up.
+
+``` r
+changed <- table(start = followup$angina_0,
+                 end = followup$angina_6)
+changed
+```
+
+         end
+    start  0  1
+        0 38  2
+        1 13  7
+
+``` r
+binom.test(changed["0", "1"],
+           changed["0", "1"] + changed["1", "0"])$p.value
+```
+
+    [1] 0.007385254
+
+Of the 15 simulated patients who changed,
+13 lost the pain and 2 gained it. A
+binomial test compares one proportion with a fixed value, here the 0.5 expected
+if both directions were equally likely.
+
+</details>
+
+**Checkpoint.** Which tests compare means or groups, with and without the
+assumption of a bell curve?
+
+<details>
+<summary>
+Answer
+</summary>
+
+| Design                | Bell curve assumed      | Rank based              |
+|:----------------------|:------------------------|:------------------------|
+| One sample, or pairs  | t-test                  | Wilcoxon signed-rank    |
+| Two separate groups   | Welch t-test            | Mann-Whitney (rank-sum) |
+| Three or more groups  | ANOVA                   | Kruskal-Wallis          |
+| Three or more repeats | Repeated-measures ANOVA | Friedman                |
+
+All need independent patients (or pairs). The left column also wants roughly
+normal values, differences or residuals. Classical ANOVA wants similar spreads,
+and its repeated form similar spreads of the changes between any two times. The right column drops the bell curve but compares ranks, *not means*.
+The signed-rank test also assumes differences spread evenly around their centre,
+and Mann-Whitney speaks of medians only if both groups have the same shape. See
+[Do the Sick Differ?](/lectures/biostat-ukrida/06-par-meandiff/) and
+[When the Bell Curve Breaks](/lectures/biostat-ukrida/08-nonpar-meandiff/).
+
+</details>
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* (data set). UCI Machine Learning Repository.
