@@ -51,14 +51,15 @@
 <text x='164.80' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='28.89px' lengthAdjust='spacingAndGlyphs'>20%</text>
 <text x='284.78' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='29.36px' lengthAdjust='spacingAndGlyphs'>40%</text>
 <text x='404.77' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='29.03px' lengthAdjust='spacingAndGlyphs'>60%</text>
-<text x='239.79' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='329.23px' lengthAdjust='spacingAndGlyphs'>The line, as a share of the spending named above</text>
-<text transform='translate(16.17,135.29) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='122.92px' lengthAdjust='spacingAndGlyphs'>Households above</text>
-<line x1='97.97' y1='22.31' x2='112.94' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
-<circle cx='105.45' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
-<line x1='204.74' y1='22.31' x2='219.72' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<circle cx='212.23' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: #8A4B00; fill: #8A4B00;' />
-<text x='121.79' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='74.11px' lengthAdjust='spacingAndGlyphs'>all spending</text>
-<text x='228.56' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='154.92px' lengthAdjust='spacingAndGlyphs'>spending other than food</text>
+<text x='239.79' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='155.59px' lengthAdjust='spacingAndGlyphs'>Where the line is drawn</text>
+<text transform='translate(16.17,135.29) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='134.83px' lengthAdjust='spacingAndGlyphs'>Households above it</text>
+<text x='58.69' y='27.41' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='67.83px' lengthAdjust='spacingAndGlyphs'>A share of</text>
+<line x1='135.37' y1='22.31' x2='150.34' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<circle cx='142.85' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<line x1='242.14' y1='22.31' x2='257.12' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<circle cx='249.63' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: #8A4B00; fill: #8A4B00;' />
+<text x='159.19' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='74.11px' lengthAdjust='spacingAndGlyphs'>all spending</text>
+<text x='265.97' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='154.92px' lengthAdjust='spacingAndGlyphs'>spending other than food</text>
 </g>
 </g>
 </svg>

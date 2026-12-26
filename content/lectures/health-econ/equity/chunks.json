@@ -26,36 +26,36 @@
     },
     "fig-countries": {
       "alt": "Three lines. Indonesia, solid, falls from about 61% in 2010 to about 31% in 2023. Kenya, dashed, moves between about 23% and 32%. The median country, dotted, stays near 30%.",
-      "caption": "Share of all health spending paid out of pocket, 2010 to 2023. World Bank, World Development Indicators.",
+      "caption": "In Indonesia, the part of health spending that patients pay themselves fell by about half from 2010 to 2023. World Bank, World Development Indicators.",
       "code": "library(ggplot2)\nggplot(shares, aes(year, oop, colour = country,\n                   linetype = country)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"grey45\")) +\n  scale_linetype_manual(values = c(\"solid\", \"42\", \"12\")) +\n  scale_y_continuous(limits = c(0, 65)) +\n  scale_x_continuous(breaks = seq(2011, 2023, 3)) +\n  labs(x = NULL, y = \"Paid out of pocket (%)\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-countries-1.svg",
       "output": ""
     },
     "fig-curve": {
-      "alt": "Two curves that sag far below the diagonal and run close together. The curve for out-of-pocket payments lies slightly below the curve for spending over most of the range.",
-      "caption": "Concentration curve of out-of-pocket payments and Lorenz curve of spending, households ranked by spending per equivalent adult. The thin diagonal is equality. Kenya, 2013, weighted.",
-      "code": "ggplot(rbind(paid, spent),\n       aes(households, share, colour = what, linetype = what)) +\n  geom_abline(slope = 1, intercept = 0, linewidth = 0.3) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  coord_equal() +\n  labs(x = \"Share of households, poorest first\",\n       y = \"Share of the money\", colour = NULL, linetype = NULL)",
+      "alt": "Two curves that sag far below the diagonal and run close together. The curve for money paid for care lies slightly below the curve for all spending over most of the range. Four dots on it mark 4, 11, 21, 41% of the money.",
+      "caption": "Most of the money, paid and spent, comes from the better-off. Dots: the running totals worked out above. Kenya, 2013, weighted.",
+      "code": "# every 25th household is enough to draw a smooth line\nthin <- function(k) {\n  k[unique(c(seq(1, nrow(k), 25), nrow(k))), ]\n}\ndots <- data.frame(households = (1:4) / 5,\n                   share = cumsum(money_share)[1:4],\n                   what = \"Out-of-pocket payments\")\npercent <- function(x) paste0(100 * x, \"%\")\nnamed <- c(\"All spending\", \"Paid for care\")\nggplot(rbind(thin(paid), thin(spent)),\n       aes(households, share, colour = what, linetype = what)) +\n  geom_abline(slope = 1, intercept = 0, linewidth = 0.3) +\n  annotate(\"text\", x = 0.47, y = 0.55, angle = 45,\n           label = \"equal shares\") +\n  geom_line(linewidth = 0.9) +\n  geom_point(data = dots, size = 3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                      labels = named) +\n  scale_linetype_manual(values = c(\"42\", \"solid\"),\n                        labels = named) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(labels = percent) +\n  coord_equal() +\n  labs(x = \"Households, poorest first\",\n       y = \"Share of the money\", colour = NULL, linetype = NULL)",
       "figure": "figures/fig-curve-1.svg",
       "output": ""
     },
     "fig-insured": {
       "alt": "Two lines over five fifths. The insured, triangles, are above the uninsured, circles, in every fifth. The gap is widest in the poorest fifth, where only 126 households are insured, and narrows towards the richest.",
-      "caption": "Share of households with out-of-pocket payments above 10% of all spending, by fifth and insurance. The numbers are households in the file. An association, not an effect of insurance. Kenya, 2013, weighted.",
-      "code": "ggplot(within, aes(fifth, above_10, colour = status,\n                   shape = status, group = status)) +\n  geom_line(linewidth = 0.8) +\n  geom_point(size = 3) +\n  geom_text(aes(label = n,\n                vjust = ifelse(status == \"insured\", -1.1, 2)),\n            size = 3.5, show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, 0.85)) +\n  labs(x = \"Fifth of households (all spending)\",\n       y = \"Above the 10% line\", colour = NULL, shape = NULL)",
+      "caption": "In every fifth, insured households were over the line more often: an association, not an effect of insurance. Over the line means more than 10% of all spending. The numbers count households in the file. Kenya, 2013, weighted.",
+      "code": "ggplot(within, aes(fifth, above_10, colour = status,\n                   shape = status, group = status)) +\n  geom_line(linewidth = 0.8) +\n  geom_point(size = 3) +\n  geom_text(aes(label = format(n, big.mark = \",\", trim = TRUE),\n                vjust = ifelse(status == \"insured\", -0.9, 1.9)),\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, 0.85)) +\n  labs(x = \"Fifth of households, poorest first\",\n       y = \"Households over the line\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-insured-1.svg",
       "output": ""
     },
     "fig-ladders": {
       "alt": "Two lines over five fifths. Ranked by all spending, the share stays between about 6% and 8% and rises a little at the top. Ranked by spending except health, it falls steadily from about 18% in the poorest fifth to about 6% in the richest.",
-      "caption": "Out-of-pocket payments of each fifth as a share of the spending that ranks it: all spending, or spending except health. Same households, Kenya, 2013, weighted.",
-      "code": "ggplot(ladders, aes(fifth, share, colour = ladder,\n                    shape = ladder, group = ladder)) +\n  geom_line(linewidth = 0.8) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, NA)) +\n  labs(x = \"Fifth of households\", y = \"Paid out of pocket\",\n       colour = NULL, shape = NULL)",
+      "caption": "Rank households by all they spend, and each fifth pays a similar share. Rank them without health spending, and the poorest pay the largest share. Kenya, 2013, weighted.",
+      "code": "ggplot(ladders, aes(fifth, share, colour = ladder,\n                    shape = ladder, group = ladder)) +\n  geom_line(linewidth = 0.8) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n    labels = c(\"all spending\", \"spending except health\")) +\n  scale_shape_discrete(\n    labels = c(\"all spending\", \"spending except health\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, NA)) +\n  labs(x = \"Fifth of households, poorest first\",\n       y = \"Paid, as a share\",\n       colour = \"Ranked by\", shape = \"Ranked by\")",
       "figure": "figures/fig-ladders-1.svg",
       "output": ""
     },
     "fig-threshold": {
       "alt": "Two falling curves. For payments as a share of all spending, about 39% of households are above 5%, 20% above 10% and almost none above 50%. The curve for spending other than food lies higher everywhere, with about 7% above 40%.",
-      "caption": "Share of households whose out-of-pocket payments are above a line, for every line from 5% to 60%. Points: the two common lines. Kenya, 2013, households in the cleaned file, weighted.",
-      "code": "marks <- subset(curves,\n  (of == \"all spending\" & abs(line - 0.10) < 0.001) |\n  (of != \"all spending\" & abs(line - 0.40) < 0.001))\nggplot(curves, aes(line, households, colour = of,\n                   linetype = of)) +\n  geom_line(linewidth = 1) +\n  geom_point(data = marks, size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(labels = function(x) paste0(100 * x, \"%\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, NA)) +\n  labs(x = \"The line, as a share of the spending named above\",\n       y = \"Households above\", colour = NULL, linetype = NULL)",
+      "caption": "Move the line and the count moves with it. Points: the two common lines. Kenya, 2013, cleaned file, weighted.",
+      "code": "marks <- subset(curves,\n  (of == \"all spending\" & abs(line - 0.10) < 0.001) |\n  (of != \"all spending\" & abs(line - 0.40) < 0.001))\nggplot(curves, aes(line, households, colour = of,\n                   linetype = of)) +\n  geom_line(linewidth = 1) +\n  geom_point(data = marks, size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(labels = function(x) paste0(100 * x, \"%\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, NA)) +\n  labs(x = \"Where the line is drawn\",\n       y = \"Households above it\", colour = \"A share of\",\n       linetype = \"A share of\")",
       "figure": "figures/fig-threshold-1.svg",
       "output": ""
     },
@@ -78,6 +78,10 @@
     "read": {
       "code": "kenya <- read.csv(\"../../data/kenya.csv\")\nnrow(kenya)\nhead(kenya[c(\"adults\", \"food\", \"total\", \"health\", \"weight\")], 4)",
       "output": "[1] 16526\n  adults  food  total health weight\n1   2.97 984.2 1607.7   50.6  164.8\n2   3.20 772.8 1525.4   55.9  151.0\n3   2.17 410.6  499.9   22.6  538.2\n4   2.97 646.1 1167.6   95.2  294.1"
+    },
+    "shares": {
+      "code": "total_of <- function(column) {\n  sapply(split(clean, fifth(clean$spend)),\n         function(d) sum(d$weight * d[[column]]))\n}\nmoney_share <- total_of(\"paid\") / sum(total_of(\"paid\"))\nspend_share <- total_of(\"spend\") / sum(total_of(\"spend\"))\nround(100 * cumsum(money_share))\nround(100 * cumsum(spend_share))",
+      "output": "poorest     2nd     3rd     4th richest \n      4      11      21      41     100 \npoorest     2nd     3rd     4th richest \n      5      13      25      45     100 "
     },
     "thresholds": {
       "code": "lines <- seq(0.05, 0.60, 0.01)\nabove <- function(share) {\n  sapply(lines, function(t)\n    weighted.mean(share > t, clean$weight))\n}\nof_all <- clean$health / clean$total\nof_rest <- clean$health / (clean$total - clean$food)\ncurves <- data.frame(\n  line = rep(lines, 2),\n  households = c(above(of_all), above(of_rest)),\n  of = rep(c(\"all spending\", \"spending other than food\"),\n           each = length(lines)))",
@@ -124,12 +128,12 @@
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/health-econ/equity/figures/fig-countries-1.svg": "40b4f9d533e839139c604e6a909297e9af2a0e767a278d487474871cff5aa9eb",
-    "content/lectures/health-econ/equity/figures/fig-curve-1.svg": "93aadd23b4ef98d9519c6f161ad67ab0b07f7556c3e127f0a291b169b31b75ae",
-    "content/lectures/health-econ/equity/figures/fig-insured-1.svg": "7b0ffe64f6b1f6e59c78c332f3f9efe064317654bd139431cabe62c6dbce89b8",
-    "content/lectures/health-econ/equity/figures/fig-ladders-1.svg": "0a4559529cb9416e13b807db33c1ad8d561aefc97f9b5e01a4aaf954756302f6",
-    "content/lectures/health-econ/equity/figures/fig-threshold-1.svg": "b6dd44d35788e5df216dbfec1e47340bd7c7f3619708737dfdf4628f998dcfb8",
-    "content/lectures/health-econ/equity/index.md": "9280f2e03c6df24f4b1b921d25843fbc8c683c0eb941ad7f0938bef49efb3acc",
-    "content/lectures/health-econ/equity/index.qmd": "0789349cdb4d80bed132846fc61fe9c3f95039d2419cfe21c706773f812b7ea2",
+    "content/lectures/health-econ/equity/figures/fig-curve-1.svg": "83d20e85d46d4bbc8c02d95052d60b1929f9e0ebe20420372ee60c68955feb24",
+    "content/lectures/health-econ/equity/figures/fig-insured-1.svg": "03e526f19ba0fa4bc54352bb4ca27e135772bde0eac7a0f702fb9e362492ec9a",
+    "content/lectures/health-econ/equity/figures/fig-ladders-1.svg": "dc4c1965937a1e3eb88fe5e506b3f7c20648924607cb760105f4cc72c082e278",
+    "content/lectures/health-econ/equity/figures/fig-threshold-1.svg": "09f8e88d1f99846cf3ced60ef027a58e65ad0e42b67e3c92374d3720a79ce468",
+    "content/lectures/health-econ/equity/index.md": "dcfccd37b116d8abae83622e9d539d98ceac7bb5dcc91909445435f35eb59a82",
+    "content/lectures/health-econ/equity/index.qmd": "94c339088b4b13ed80c6931c96c92f75943da4e1286dde074f677be012359849",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

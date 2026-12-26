@@ -65,14 +65,15 @@
 <text x='238.24' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='20.66px' lengthAdjust='spacingAndGlyphs'>3rd</text>
 <text x='308.63' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='20.33px' lengthAdjust='spacingAndGlyphs'>4th</text>
 <text x='379.03' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='42.05px' lengthAdjust='spacingAndGlyphs'>richest</text>
-<text x='238.24' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='127.20px' lengthAdjust='spacingAndGlyphs'>Fifth of households</text>
-<text transform='translate(16.17,128.09) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='120.48px' lengthAdjust='spacingAndGlyphs'>Paid out of pocket</text>
-<line x1='100.59' y1='22.31' x2='115.57' y2='22.31' style='stroke-width: 1.71; stroke: #0F7981; stroke-linecap: butt;' />
-<circle cx='108.08' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<line x1='209.04' y1='22.31' x2='224.02' y2='22.31' style='stroke-width: 1.71; stroke: #8A4B00; stroke-linecap: butt;' />
-<polygon points='216.53,16.63 221.45,25.15 211.61,25.15 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<text x='124.41' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='75.78px' lengthAdjust='spacingAndGlyphs'>All spending</text>
-<text x='232.86' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='144.89px' lengthAdjust='spacingAndGlyphs'>Spending except health</text>
+<text x='238.24' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='215.44px' lengthAdjust='spacingAndGlyphs'>Fifth of households, poorest first</text>
+<text transform='translate(16.17,128.09) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='104.44px' lengthAdjust='spacingAndGlyphs'>Paid, as a share</text>
+<text x='62.15' y='27.41' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='69.31px' lengthAdjust='spacingAndGlyphs'>Ranked by</text>
+<line x1='140.31' y1='22.31' x2='155.29' y2='22.31' style='stroke-width: 1.71; stroke: #0F7981; stroke-linecap: butt;' />
+<circle cx='147.80' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<line x1='247.09' y1='22.31' x2='262.06' y2='22.31' style='stroke-width: 1.71; stroke: #8A4B00; stroke-linecap: butt;' />
+<polygon points='254.58,16.63 259.50,25.15 249.66,25.15 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='164.13' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='74.11px' lengthAdjust='spacingAndGlyphs'>all spending</text>
+<text x='270.91' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='143.41px' lengthAdjust='spacingAndGlyphs'>spending except health</text>
 </g>
 </g>
 </svg>

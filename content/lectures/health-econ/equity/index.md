@@ -2,8 +2,8 @@
 title: Who Pays?
 description: >-
   Two households get the same bill. One shrugs, the other sells a goat. We count
-  catastrophic payments in a survey of Kenyan households, draw a concentration
-  curve, and find that the verdict on fairness turns on how we rank the poor.
+  health payments that were too heavy in a Kenyan survey, ask whether the poor
+  carry more of the bill, and find that the answer turns on who we call poor.
 date: 2026-12-26T00:00:00.000Z
 weight: 40
 tags:
@@ -16,23 +16,44 @@ params:
 
 
 The director, who holds the budget, has read about
-[insurance](/lectures/health-econ/insurance/) and is still not satisfied. "Suppose some of our patients pay part of their care
-themselves. Two households get the same bill. One shrugs. The other sells the
-goat. Have they paid the same?"
+[insurance](/lectures/health-econ/insurance/) and is still not satisfied. "Suppose
+some of our patients pay part of their care themselves. Two households get the same
+bill. One shrugs. The other sells the goat. Have they paid the same?"
 
 Money paid at the moment of care, and not paid back by anybody, is called paid
-**out of pocket**. To see why equal bills can be unequal burdens, we invent two
-households. Their amounts are made up, in US\$ of 2013 to match the data that come
-later. Each spends a certain sum in a year, the bill included, and part of it
-goes on food.
+**out of pocket**. We invent two households and hand each a health bill of US\$ 200.
+Their amounts are made up, in US dollars of 2013.
 
-For household A the bill is 2.5% of everything it spends in
-the year. For household B it is 22%, and
-67% of what is left after food. The bill is
-the same. The goat is not coming back.
+{{% lectures/walkthrough id="1" %}}
+How heavy is the same bill?
+<!--slot-->
 
-So we set each payment against what the household has. First, a wider view.
+1.  In a year A spends US\$ 8,000 and B, the one
+    with the goat, US\$ 900, health bill included. Set the bill against
+    that.
 
+    A: 200 / 8,000 = 2.5%
+
+    B: 200 / 900 = 22%
+
+2.  A family has to eat, so take food away.
+
+    A: 8,000 − 3,000 = 5,000
+
+    B: 900 − 600 = 300
+
+3.  Set the bill against what is left.
+
+    A: 200 / 5,000 = 4%
+
+    B: 200 / 300 = 67%
+
+{{% lectures/result %}}
+
+The same bill takes 4% of what A has left after
+food, and 67% of what B has left.
+
+{{% /lectures/result %}}
 {{% lectures/code %}}
 
 ``` r
@@ -49,28 +70,28 @@ print(homes, digits = 2, row.names = FALSE)
      B (the goat)   900  600  200  0.222        0.67
 
 {{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The goat is not coming back. A payment means something only when we set it against
+what the household has.
 
 ## Indonesia pays less out of its pocket than it did
 
-The World Bank records, for each country and year, what share of all health
-spending patients pay out of pocket.[^1] We take Indonesia, Kenya, and the
-middle country of the world (the median).
+Across whole countries, what share of all health spending do patients pay
+themselves?[^1]
 
 <figure id="fig-countries">
 <img src="figures/fig-countries-1.svg" alt="Three lines. Indonesia, solid, falls from about 61% in 2010 to about 31% in 2023. Kenya, dashed, moves between about 23% and 32%. The median country, dotted, stays near 30%." loading="lazy">
-<figcaption>Figure 1: Share of all health spending paid out of pocket, 2010 to 2023. World Bank, World Development Indicators.</figcaption>
+<figcaption>Figure 1: In Indonesia, the part of health spending that patients pay themselves fell by about half from 2010 to 2023. World Bank, World Development Indicators.</figcaption>
 </figure>
 
-In Indonesia the share was 61% in 2010 and
-31% in 2023 (<a href="#fig-countries" class="quarto-xref">Figure 1</a>), near the
-28% of the middle country. The national
-health insurance, JKN, began in 2014. It is tempting to give it the whole fall,
-but the share was already down to 51% in 2013.
-This figure cannot say how much of the change is due to the insurance.
+In Indonesia the share fell from 61% in 2010 to
+31% in 2023 (<a href="#fig-countries" class="quarto-xref">Figure 1</a>). The middle country of
+the world stood at 28%. Indonesia's national health insurance,
+JKN, began in 2014, but the share was already down to
+51% in 2013. The figure cannot say what JKN did.
 
-Nor can it answer the director. It adds up all the money in a country, so large
-bills weigh more than small ones, whoever pays them. To know who pays, and how
-much it hurts, we need households.
+A national total cannot say who pays. For that we need households.
 
 {{% lectures/code %}}
 
@@ -108,44 +129,75 @@ ggplot(shares, aes(year, oop, colour = country,
 
 ## Look before you divide
 
-Our households come from the Kenya Household Health Expenditure and Utilisation
-Survey of 2013, a real survey, in a file prepared by Njagi and colleagues.[^2]
-Its amounts are for a year, turned into US\$ of 2013. `health` is what the
-household paid out of pocket, transport to care included. `total` is all it
-spent, health included, and `food` is its food.
+Our households come from a real survey in Kenya in 2013, in a file prepared by Njagi
+and colleagues.[^2] Its amounts are per year, in US dollars of 2013. The file is not a picture of
+all of Kenya: it holds households that sought care when somebody was ill, or needed a
+hospital bed.
 
-The file does not hold every Kenyan household. The article says that its sample
-is the households that sought care when somebody was ill. The data file also has
-households in which somebody needed a hospital bed. Read every number below as
-being about such households, not about all of Kenya. Outpatient costs were asked for the last four weeks and multiplied by
-13 to make a year, so one visit in those weeks counts thirteen times.
+First, how large are the payments? Half of the households in the file show
+less than US\$ 97 paid out of pocket. Yet
+19 appear to have paid more than a million dollars. In
+Kenyan shillings, each of these amounts holds 99,999,999 twelve times over, once or
+more, plus a modest sum. A string of nines is a common code for "no answer", and here
+it seems to have been added up as money. That is our
+reading, and we cannot check it.
 
-Each row stands for many households, and `weight` says for how many. We use it in
-every average and share.
+We leave out those 19 of
+16,526 households. The average payment falls from
+US\$ 32,681 to US\$
+396: a handful of impossible values had ruled it.
 
-Before any division, we look at the largest and smallest values.
+{{% lectures/deeper %}}
+The survey, its weights and a string of nines
+<!--slot-->
 
-Half of the rows show less than US\$ 97. Yet
-19 of them appear to have paid more than a million
-dollars in a year. The next largest amount is US\$
-104,703. Nobody
-believes that. Turned back into shillings, the amounts tell us what happened.
+The file is from the Kenya Household Health Expenditure and Utilisation Survey of
+2013. Amounts are for a year, turned into US dollars of 2013. All that a household
+spent includes what it paid for health, and health payments include transport to
+care. Each row stands for many households, its **weight** says for how many, and we
+use the weights in every average and share. Outpatient costs were asked for the last
+four weeks and multiplied by 13 to make a year, so one visit in those weeks counts
+thirteen times. The article says that its sample is the households that sought care;
+the data file also has those in which somebody needed a hospital bed.
 
-Each is one, two or three times 99,999,999 twelve times over, plus an ordinary
-sum of a few thousand to about 130,000 shillings. A string of nines is a common code for "no answer", and here it seems to
-have been added up as money. That is our reading. We cannot check it, because we
-do not have the answers as they were given.
+A count of households above a line is hardly touched by the impossible rows, because
+it does not care how far above they are. The file has 16,526 rows, and
+16,507 after cleaning. The largest amount that we
+keep is US\$ 104,703.
+Other large amounts remain, and we have no rule that calls them wrong.
 
-We leave these households out, and check how much that changes.
+Turned back into shillings, each impossible amount is one, two or three times
+99,999,999 twelve times over, plus an ordinary sum of a few thousand to about 130,000
+shillings. A string of nines is a common code for "no answer". We do not have the
+answers as they were given, so we cannot prove that this is what happened.
 
-The mean payment falls from US\$
-32,681 to US\$
-396. A mean gives every dollar the same say,
-so a handful of impossible values ruled it. The other two columns, which only
-count households above a line, barely move. We continue with the
-16,507 cleaned rows. Other large amounts remain.
-We have no rule that calls them wrong.
+{{% lectures/code %}}
 
+``` r
+rate <- spending$rate[spending$code == "KEN" &
+                      spending$year == 2013]
+big <- kenya$health[kenya$health > 1e6] * rate
+format(round(head(sort(big), 3)), big.mark = ",")
+```
+
+    [1] "1,200,006,397" "1,200,007,043" "1,200,012,546"
+
+``` r
+code <- 12 * 99999999
+table(floor(big / code))
+```
+
+     1  2  3 
+    16  2  1 
+
+``` r
+range(round(big %% code))
+```
+
+    [1]   6409 130831
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -185,29 +237,6 @@ max(kenya$health[kenya$health <= 1e6])
     [1] 104703
 
 ``` r
-rate <- spending$rate[spending$code == "KEN" &
-                      spending$year == 2013]
-big <- kenya$health[kenya$health > 1e6] * rate
-format(round(head(sort(big), 3)), big.mark = ",")
-```
-
-    [1] "1,200,006,397" "1,200,007,043" "1,200,012,546"
-
-``` r
-code <- 12 * 99999999
-table(floor(big / code))
-```
-
-     1  2  3 
-    16  2  1 
-
-``` r
-range(round(big %% code))
-```
-
-    [1]   6409 130831
-
-``` r
 burden <- function(d) {
   w <- d$weight
   c(mean_paid = weighted.mean(d$health, w),
@@ -224,52 +253,74 @@ round(both, 3)
     as_given 32681.492    0.203    0.071
     cleaned    395.895    0.202    0.069
 
+{{% lectures/then %}}
+The survey, its weights and a string of nines
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## How much is too much?
 
-A health payment is called **catastrophic** when it is larger than a chosen share
-of what the household has. The word is about the household, not the disease:
-a small bill can be catastrophic for a poor family.[^3] A related idea
-is **impoverishment**: the household was above the poverty line before paying,
-and is below it after. The goat household may be both.
+A health payment is called **catastrophic** when it is larger than a chosen share of
+what the household has. The word is about the household, not the disease: a small
+bill can be catastrophic for a poor family.[^3] One common line is a tenth of all that the household spends.
 
-Two choices hide in that definition. The first is what "has" means. It can be all
-spending. It can also be what is left after basic needs, because money for food
-is not free to spend on a clinic. We call that the **capacity to pay**. Xu and
-colleagues at the World Health Organization proposed counting a payment above 40%
-of it.[^4]
+{{% lectures/keynumber %}}
+20%
+<!--slot-->
 
-Our simple rule takes off all food. It gives
-6.9% of households above 40%. The
-rule of 10% of all spending gives 20.2%.
-The authors of the file take off less, only an estimate of the food needed to get
-by. Their article reports 6.5%. The flag in the data file they published gives 6.1%
-with their household weights, and we do not know why the two differ. Our rows as
-given, with our simple rule, gave
-7.1%. The gap to 6.1% comes partly
-from the definition and partly from their weights.
+of the surveyed households paid more than a tenth of all they spent that year on care, out
+of their own pocket.
 
-The second choice is the line itself. Why 40, and why 10? No law of nature says
-so. We draw the answer for every line.
+{{% /lectures/keynumber %}}
+
+That took two choices. The first is what "has" means: all spending, or only what is
+left after basic needs, called the **capacity to pay**. Xu and colleagues at the
+World Health Organization proposed a line of 40% of that.[^4] Our simple version
+counts all food as the basic need. Then 7% of households
+are above 40%. The second choice is the line itself. No law of nature says 10 or 40, so we draw the answer for every
+line.
 
 <figure id="fig-threshold">
 <img src="figures/fig-threshold-1.svg" alt="Two falling curves. For payments as a share of all spending, about 39% of households are above 5%, 20% above 10% and almost none above 50%. The curve for spending other than food lies higher everywhere, with about 7% above 40%." loading="lazy">
-<figcaption>Figure 2: Share of households whose out-of-pocket payments are above a line, for every line from 5% to 60%. Points: the two common lines. Kenya, 2013, households in the cleaned file, weighted.</figcaption>
+<figcaption>Figure 2: Move the line and the count moves with it. Points: the two common lines. Kenya, 2013, cleaned file, weighted.</figcaption>
 </figure>
 
-On all spending, the answer in <a href="#fig-threshold" class="quarto-xref">Figure 2</a> slides smoothly from
-39% at a line of 5% to almost nothing at 60%. There is no dip or step
-where catastrophe begins. So a report of "catastrophic spending" means little
-until it says both the line and the share of what. When a director reads that
-catastrophic spending fell, the first question is whether these two stayed the
-same.
+On all spending, the share of households above the line in <a href="#fig-threshold" class="quarto-xref">Figure 2</a> slides from
+39% at a line of 5% to almost nothing at 60%. There is
+no step or dip where catastrophe begins.
 
-The choice also changes who is hit. In 14 European countries, a line on all
-spending found catastrophe largely among richer households in many of them. A
-method that first takes off food, rent and utilities found the poorest fifth hit
-hardest in all of them.[^5] To see who is hit here, we must say who is poor.
+{{% lectures/takeaway %}}
 
+"Catastrophic" means little until you know the line, and what it is a share of.
+
+{{% /lectures/takeaway %}}
+
+Those two choices can also change who appears to be hit. To see that, we must say
+who is poor.
+
+{{% lectures/deeper %}}
+Other rules, other answers
+<!--slot-->
+
+When a director reads that catastrophic spending fell, the first question is whether
+the line, and what it is a share of, stayed the same.
+
+A related idea is **impoverishment**: the household was above the poverty line before
+paying, and is below it after. The goat household may be both.
+
+The authors of our file take off less than all food, only an estimate of the food
+needed to get by. Their article reports 6.5% above 40%. The flag in the data file
+they published gives 6.1% with their household weights, and we do not know why the
+two differ. Our rows as given, with our simple rule, gave
+7.1%, and the cleaned rows
+6.9%. The gap to 6.1% comes partly from
+the definition and partly from their weights.
+
+In 14 European countries, a line on all spending found catastrophe largely among
+richer households in many of them. A method that first takes off food, rent and
+utilities found the poorest fifth hit hardest in all of them.[^5]
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -299,33 +350,45 @@ ggplot(curves, aes(line, households, colour = of,
   scale_x_continuous(labels = function(x) paste0(100 * x, "%")) +
   scale_y_continuous(labels = function(x) paste0(100 * x, "%"),
                      limits = c(0, NA)) +
-  labs(x = "The line, as a share of the spending named above",
-       y = "Households above", colour = NULL, linetype = NULL)
+  labs(x = "Where the line is drawn",
+       y = "Households above it", colour = "A share of",
+       linetype = "A share of")
 ```
 
 {{% /lectures/code %}}
 
 ## Line them up from poor to rich
 
-The file has no wealth and no income. As a stand-in we use spending per
-**equivalent adult**. A household of five does not need five times what a person
-alone needs, so `adults` counts its members as a smaller number of adults. We
-line the households up by this, from poorest to richest, and cut the line into
-fifths.
+The file has no income or wealth, so we use spending in their place. A household of
+five does not need five times what one person needs, so the file counts it as a
+smaller number of **equivalent adults**. We divide each household's spending by that number,
+line the households up from lowest to highest, and cut the line into fifths. We call
+this line the ladder.
 
-The poorest fifth paid US\$ 98 on average, and the
-richest US\$ 1,132. The share
-above 10% of all spending is 25% among the
-poorest and 19% among the richest. Above
-40% of spending other than food it is 11%
-against 6%.
+{{% lectures/table id="tbl-fifths" %}}
 
-Look inside the poorest fifth. About 25 in
-100 of its households paid more than a tenth of all they spent, and the others
-did not. They stand close together on the ladder, and their bills are far
-apart. Economists call fairness
-between people in the same position **horizontal equity**. Fairness between
-people in different positions, such as rich and poor, is **vertical equity**.
+<div class="table-scroll">
+
+| Fifth   | Average paid (US\$) | Over 10% of all | Over 40% after food |
+|:--------|--------------------:|----------------:|--------------------:|
+| Poorest |                  98 |             25% |                 11% |
+| 2nd     |                 146 |             20% |                  5% |
+| 3rd     |                 214 |             18% |                  5% |
+| 4th     |                 390 |             20% |                  7% |
+| Richest |               1,132 |             19% |                  6% |
+
+</div>
+
+<!--slot-->
+Table 1: The poorest fifth paid the least money, yet was over either line most often.
+{{% /lectures/table %}}
+
+Look inside the poorest fifth in <a href="#tbl-fifths" class="quarto-xref">Table 1</a>. About
+25 in 100 of its households paid more than a
+tenth of all they spent, and the others did not. They stand close together on the
+ladder, and their bills are far apart. Economists call fairness between people in
+the same position **horizontal equity**, and between rich and poor **vertical
+equity**.
 
 {{% lectures/code %}}
 
@@ -354,51 +417,77 @@ round(by_fifth, 3)
 
 {{% /lectures/code %}}
 
-## A curve and one number
+## A curve for rich and poor
 
-For vertical equity, we add up payments from the bottom of the ladder. On the
-horizontal axis goes the share of households, poorest first. On the vertical
-axis goes the share of all out-of-pocket money that they paid. This is the
-**concentration curve**. Do the same for spending itself and we get the
-**Lorenz curve**, the usual picture of inequality.
+For vertical equity we ask how much of all the money paid for care came from the
+poorer households. Picture everybody queuing up the ladder, poorest first, each
+household dropping what it paid into one jar, counted per equivalent adult. After
+each fifth of the queue we check the jar.
+
+{{% lectures/walkthrough id="2" %}}
+How much of the money came from the poorer households?
+<!--slot-->
+
+1.  Take each fifth's share of all the money, poorest first.
+
+    4%, 7%, 10%, 20%, 59%
+
+2.  Keep a running total, adding one fifth at a time.
+
+    4%, 11%, 21%, 41%, 100%
+
+{{% lectures/result %}}
+
+The poorer 60% of households paid 21% of the
+money. The richest fifth alone paid 59%.
+
+{{% /lectures/result %}}
+{{% lectures/code %}}
+
+``` r
+total_of <- function(column) {
+  sapply(split(clean, fifth(clean$spend)),
+         function(d) sum(d$weight * d[[column]]))
+}
+money_share <- total_of("paid") / sum(total_of("paid"))
+spend_share <- total_of("spend") / sum(total_of("spend"))
+round(100 * cumsum(money_share))
+```
+
+    poorest     2nd     3rd     4th richest 
+          4      11      21      41     100 
+
+``` r
+round(100 * cumsum(spend_share))
+```
+
+    poorest     2nd     3rd     4th richest 
+          5      13      25      45     100 
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+Plot those running totals against the share of households, fill in every household in
+between, and you have the **concentration curve**.
 
 <figure id="fig-curve">
-<img src="figures/fig-curve-1.svg" alt="Two curves that sag far below the diagonal and run close together. The curve for out-of-pocket payments lies slightly below the curve for spending over most of the range." loading="lazy">
-<figcaption>Figure 3: Concentration curve of out-of-pocket payments and Lorenz curve of spending, households ranked by spending per equivalent adult. The thin diagonal is equality. Kenya, 2013, weighted.</figcaption>
+<img src="figures/fig-curve-1.svg" alt="Two curves that sag far below the diagonal and run close together. The curve for money paid for care lies slightly below the curve for all spending over most of the range. Four dots on it mark 4, 11, 21, 41% of the money." loading="lazy">
+<figcaption>Figure 3: Most of the money, paid and spent, comes from the better-off. Dots: the running totals worked out above. Kenya, 2013, weighted.</figcaption>
 </figure>
 
-A curve on the diagonal would mean that every part of the ladder paid its equal
-share. Both curves in <a href="#fig-curve" class="quarto-xref">Figure 3</a> sag far below it: most of the money, paid and
-spent, comes from the better-off.
+Had every fifth paid an equal share, the curve would follow the straight diagonal.
+Ours sags far below, and so does the curve for spending itself.
 
-The **concentration index** puts such a sag in one number.[^6] It is
-twice the area between the diagonal and the curve. It is zero if payments are
-spread evenly over the ladder, positive if they gather among the better-off, and
-negative if they gather among the poor. The area counts as positive where the
-curve lies below the diagonal. The index can also be computed without drawing
-anything, from how payments \(y\) move together with the place on the ladder
-<span class="lc-nowrap">\(r\),</span> where \(\mu\) is the mean payment:
+A payment is **progressive** if it takes a larger
+share of what the better-off have than of what the poor have, and **regressive** if
+it is the other way round. The poorer 60% made
+25% of all spending and paid only
+21% of the money for care, so on this ladder payments are
+slightly progressive.
 
-$$C = \frac{2 \, \mathrm{cov}_w(y, r)}{\mu}$$
-
-The small \(w\) says that households count by their weights. Here are both ways.
-
-The two ways agree. The index of the Lorenz curve, 0.50,
-is called the Gini coefficient. The index of payments is
-0.54.
-
-Is that fair? A payment is **progressive** if it takes a larger share from the
-better-off, **regressive** if it takes a larger share from the poor, and
-proportional if the shares are equal. So we compare payments not with the
-diagonal but with spending. The difference of the two indices is called the
-Kakwani index. Here it is +0.04, slightly
-progressive: the payments gather among the better-off a little more than
-spending does. The fifths do not climb in a straight line, though. As a share of
-all spending, payments dip in the middle of the ladder.
-
-With the impossible households left in, the index of payments would have been
-0.99,
-as if the richest households paid nearly everything.
+One score compares the two curves along their whole length, the **Kakwani index**:
+above zero is progressive, below zero regressive. Here it is
++0.04.
 
 {{% lectures/code %}}
 
@@ -412,17 +501,6 @@ paid <- curve_of(clean$paid, clean$spend, clean$weight)
 spent <- curve_of(clean$spend, clean$spend, clean$weight)
 paid$what <- "Out-of-pocket payments"
 spent$what <- "All spending (Lorenz)"
-```
-
-``` r
-ggplot(rbind(paid, spent),
-       aes(households, share, colour = what, linetype = what)) +
-  geom_abline(slope = 1, intercept = 0, linewidth = 0.3) +
-  geom_line(linewidth = 1) +
-  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
-  coord_equal() +
-  labs(x = "Share of households, poorest first",
-       y = "Share of the money", colour = NULL, linetype = NULL)
 ```
 
 ``` r
@@ -451,37 +529,70 @@ c(spending = g_spent, kakwani = c_paid - g_spent)
       spending    kakwani 
     0.49736161 0.04448042 
 
+``` r
+# every 25th household is enough to draw a smooth line
+thin <- function(k) {
+  k[unique(c(seq(1, nrow(k), 25), nrow(k))), ]
+}
+dots <- data.frame(households = (1:4) / 5,
+                   share = cumsum(money_share)[1:4],
+                   what = "Out-of-pocket payments")
+percent <- function(x) paste0(100 * x, "%")
+named <- c("All spending", "Paid for care")
+ggplot(rbind(thin(paid), thin(spent)),
+       aes(households, share, colour = what, linetype = what)) +
+  geom_abline(slope = 1, intercept = 0, linewidth = 0.3) +
+  annotate("text", x = 0.47, y = 0.55, angle = 45,
+           label = "equal shares") +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = dots, size = 3) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981"),
+                      labels = named) +
+  scale_linetype_manual(values = c("42", "solid"),
+                        labels = named) +
+  scale_x_continuous(labels = percent) +
+  scale_y_continuous(labels = percent) +
+  coord_equal() +
+  labs(x = "Households, poorest first",
+       y = "Share of the money", colour = NULL, linetype = NULL)
+```
+
 {{% /lectures/code %}}
 
 ## Move the ladder and the answer turns
 
-Now a doubt. Our ladder is built from all spending, which includes the health
-bill. A household that pays a large bill by borrowing, or by selling a
-goat, spends more that year, and so climbs the ladder. It looks richer because it
-was ill. Flores and colleagues used Indian data to show what goes wrong. Money
-found outside the usual budget inflates total spending, and poverty stays
-hidden. There, such ways of coping paid for as much as three quarters of the
-cost of hospital care.[^7]
+Now a doubt. Our ladder is built from all spending, and the health bill is part of
+it. A household that pays a large
+bill by borrowing, or by selling a goat, spends more that year, and so climbs the
+ladder. It looks richer because it was ill. Flores and colleagues showed with Indian
+data how such money inflates spending and hides poverty.[^6]
 
-We can build a second ladder from spending on everything except health.
+So we build a second ladder, from spending on everything except health. On each
+ladder, we set what a fifth paid against the spending that ranks it.
 
 <figure id="fig-ladders">
 <img src="figures/fig-ladders-1.svg" alt="Two lines over five fifths. Ranked by all spending, the share stays between about 6% and 8% and rises a little at the top. Ranked by spending except health, it falls steadily from about 18% in the poorest fifth to about 6% in the richest." loading="lazy">
-<figcaption>Figure 4: Out-of-pocket payments of each fifth as a share of the spending that ranks it: all spending, or spending except health. Same households, Kenya, 2013, weighted.</figcaption>
+<figcaption>Figure 4: Rank households by all they spend, and each fifth pays a similar share. Rank them without health spending, and the poorest pay the largest share. Kenya, 2013, weighted.</figcaption>
 </figure>
 
-The verdict has turned. On the second ladder, the poorest fifth paid out of
-pocket an amount equal to 18% of its other
-spending, and the richest 6%. The Kakwani index
-is -0.17: regressive.
+The verdict has turned. On the first ladder the shares stay between
+6% and
+8%. On the second, the poorest fifth paid an
+amount equal to 18% of its other spending, and the
+richest 6%. The Kakwani index is
+-0.17: regressive.
 
-Which ladder is right? Neither is clean. The first lifts a household that
-borrowed to pay. The second drops a household that paid by giving up other
-things, which made it look poorer because it was ill. A file like this is likely
-to hold both kinds, and we cannot tell them apart. So here **the ranking decides
-the answer**, and the file has no income or wealth that could decide the
-ranking.
+Neither ladder is clean. The first lifts a household that borrowed to pay. The second
+drops a household that paid by giving up other things, so that it looks poorer
+because it was ill. Our file is likely to hold both kinds, and nothing in it tells
+them apart.
 
+{{% lectures/takeaway %}}
+
+Here the ranking decides the answer: the same bills look progressive on one ladder
+and regressive on the other.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -514,33 +625,68 @@ ggplot(ladders, aes(fifth, share, colour = ladder,
                     shape = ladder, group = ladder)) +
   geom_line(linewidth = 0.8) +
   geom_point(size = 3) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+    labels = c("all spending", "spending except health")) +
+  scale_shape_discrete(
+    labels = c("all spending", "spending except health")) +
   scale_y_continuous(labels = function(x) paste0(100 * x, "%"),
                      limits = c(0, NA)) +
-  labs(x = "Fifth of households", y = "Paid out of pocket",
-       colour = NULL, shape = NULL)
+  labs(x = "Fifth of households, poorest first",
+       y = "Paid, as a share",
+       colour = "Ranked by", shape = "Ranked by")
 ```
 
 {{% /lectures/code %}}
 
 ## How sure?
 
-The households are a sample, so each index carries uncertainty. We draw the rows
-again with replacement, a thousand times, and compute everything each time. This
-is the **bootstrap**.
+These households are a sample, so each score is uncertain. To see how much it could
+move, we draw new samples from our own file, again and again, and work out the scores
+each time. This is the **bootstrap**.
 
-The 95% interval of the concentration index of payments runs from
-0.51 to 0.57. That of
-the Kakwani index on the first ladder runs from
-+0.01 to +0.08, so it
-leaves out zero, but not by much. On the second it runs from -0.21 to
--0.13.
+Plausible values of the Kakwani index, its 95% confidence interval, run from
++0.01 to +0.08 on the first ladder, and from
+-0.21 to -0.13 on the second. Neither includes zero,
+though the first only just misses it.
 
-These intervals are too narrow. The survey chose clusters of neighbouring
-households, and neighbours resemble each other. The clusters are not in our file,
-so we drew single households, as if each had been chosen on its own. With the
-clusters counted, the interval for the first ladder might well include zero.
+Both ranges are too narrow. The survey chose clusters of neighbours, who resemble
+each other, and the clusters are not in our file. With them counted, the range for
+the first ladder might well include zero.
 
+{{% lectures/deeper %}}
+The score, its uncertainty and borrowed money
+<!--slot-->
+
+The sag of a curve can be put in one number, the **concentration
+index**.[^7] It is twice the area between the diagonal and the curve. It
+is zero if the money is spread evenly over the ladder, positive if it gathers among
+the better-off, and negative if it gathers among the poor. The area counts as
+positive where the curve lies below the diagonal. The index can also be computed
+without drawing anything, from how payments \(y\) move together with the place on the
+ladder <span class="lc-nowrap">\(r\),</span> where \(\mu\) is the mean payment:
+
+$$C = \frac{2 \, \mathrm{cov}_w(y, r)}{\mu}$$
+
+The small \(w\) says that households count by their weights. Both ways give
+0.54 for payments. The curve of spending itself is called the
+**Lorenz curve**, the usual picture of inequality, and its index is the **Gini
+coefficient**, here 0.50. The Kakwani index is the first
+index minus the second. A payment that takes the same share from everybody is **proportional**. One number
+also hides the shape: as a share of all spending,
+payments dip in the middle of the ladder. The 95% confidence interval of the index of
+payments runs from 0.51 to
+0.57. The bootstrap made a thousand samples, each with as
+many households as the file, and put each household back after drawing it, so one can
+turn up twice.
+
+In the Indian data of Flores and colleagues, borrowing and other such ways of coping
+paid for as much as three quarters of the cost of hospital care.
+
+With the impossible households left in, the index of payments would have been
+0.99,
+as if the richest households paid nearly everything.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -567,24 +713,21 @@ round(limits, 2)
 
 ## Zero is not protection
 
-Some households in the file paid nothing at all.
+A household that paid nothing counts as perfectly protected. There are
+250 of them in the file,
+1.3% when weighted, more often
+poor ones. Some may have had free care.
 
-That is 250 households,
-1.3% when
-weighted, and more often poor ones. On our measures they are perfectly
-protected. Some may have had free care. The file does not say.
+The larger problem is who is not in the file. A household that is ill and stays at
+home pays nothing, and here it was mostly left out before we began. The same authors
+studied this in the whole 2013 survey. Of the people who needed care, 8.3% did not seek it, and
+3.2% did not because of cost. Of those kept away by cost, 38% lived in the poorest
+fifth of households and 5% in the richest.[^8]
 
-The larger problem is who is not in the file. A household that is ill and stays
-at home pays nothing, and here it was mostly left out before we began. The same
-authors used the whole 2013 survey to study this. Of the people who needed
-outpatient or hospital care, 8.3% did not seek it, and 3.2% did not because of
-cost. Of those kept away by cost, 38% lived in the poorest fifth of households
-and 5% in the richest.[^8]
-
-So a low share of catastrophic payments can mean good protection, or that people
-never reached the counter. To judge a health system we need both what people
-paid and what they went without. A price [keeps some patients
-away](/lectures/health-econ/demand/).
+So few catastrophic payments can mean good protection, or that people never reached
+the counter, since [a price keeps some patients
+away](/lectures/health-econ/demand/). To judge a health system we need both what
+people paid and what they went without.
 
 {{% lectures/code %}}
 
@@ -609,26 +752,53 @@ round(100 * zero, 1)
 
 The director looks for the bright side. "At least the insured are protected."
 
-Insured households paid more, and more of them were above the line:
-31% against
-17% for 10% of all spending. They also spend
-more in all and live in towns more often, while a long illness is about as
-common in both groups. So we compare within fifths.
+Not by this count: 31% of insured households
+were over the 10% line, against 17% of the
+others, and the gap stays when we compare rich with rich and poor with poor. This is
+an association, not the effect of insurance, since people who expect large bills are
+more likely to buy cover.
+
+{{% lectures/deeper %}}
+The insured and the rest, fifth by fifth
+<!--slot-->
+
+The insured also spend more in all and live in towns more often, while a long
+illness is about as common in both groups. So we compare like with like, fifth by
+fifth.
 
 <figure id="fig-insured">
 <img src="figures/fig-insured-1.svg" alt="Two lines over five fifths. The insured, triangles, are above the uninsured, circles, in every fifth. The gap is widest in the poorest fifth, where only 126 households are insured, and narrows towards the richest." loading="lazy">
-<figcaption>Figure 5: Share of households with out-of-pocket payments above 10% of all spending, by fifth and insurance. The numbers are households in the file. An association, not an effect of insurance. Kenya, 2013, weighted.</figcaption>
+<figcaption>Figure 5: In every fifth, insured households were over the line more often: an association, not an effect of insurance. Over the line means more than 10% of all spending. The numbers count households in the file. Kenya, 2013, weighted.</figcaption>
 </figure>
 
-The gap stays in every fifth (<a href="#fig-insured" class="quarto-xref">Figure 5</a>). Does insurance then ruin people?
-The data cannot say so. People who expect large bills have the most reason to
-buy cover, a problem that
-[the insurance chapter](/lectures/health-econ/insurance/) takes up. The insured
-may also use more care, and dearer care. The authors of the file note that in
-2013 the national insurance fund did not cover outpatient care, so a card did
-not spare those bills. And our ladder has the flaw we just met. This is an association, and nothing here is the
-effect of insurance.
+The gap stays in every fifth (<a href="#fig-insured" class="quarto-xref">Figure 5</a>). Does insurance then ruin people? The
+data cannot say so, partly because of who buys cover, a problem that
+[the insurance chapter](/lectures/health-econ/insurance/) takes up.
+The insured may also use more care, and dearer care. The authors of the file note
+that in 2013 the national insurance fund did not cover outpatient care, so a card did
+not spare those bills. And our ladder has the flaw we just met. This is an
+association, and nothing here is the effect of insurance.
 
+{{% lectures/code %}}
+
+``` r
+ggplot(within, aes(fifth, above_10, colour = status,
+                   shape = status, group = status)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 3) +
+  geom_text(aes(label = format(n, big.mark = ",", trim = TRUE),
+                vjust = ifelse(status == "insured", -0.9, 1.9)),
+            show.legend = FALSE) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_y_continuous(labels = function(x) paste0(100 * x, "%"),
+                     limits = c(0, 0.85)) +
+  labs(x = "Fifth of households, poorest first",
+       y = "Households over the line",
+       colour = NULL, shape = NULL)
+```
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -662,59 +832,38 @@ within$above_10 <- sapply(cells, function(d)
 within$fifth <- factor(within$fifth, levels(clean$fifth))
 ```
 
-``` r
-ggplot(within, aes(fifth, above_10, colour = status,
-                   shape = status, group = status)) +
-  geom_line(linewidth = 0.8) +
-  geom_point(size = 3) +
-  geom_text(aes(label = n,
-                vjust = ifelse(status == "insured", -1.1, 2)),
-            size = 3.5, show.legend = FALSE) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  scale_y_continuous(labels = function(x) paste0(100 * x, "%"),
-                     limits = c(0, 0.85)) +
-  labs(x = "Fifth of households (all spending)",
-       y = "Above the 10% line", colour = NULL, shape = NULL)
-```
-
+{{% lectures/then %}}
+The insured and the rest, fifth by fifth
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## Fair is not a number
 
 "So what is fair?" asks the director. "Tell me, and I will pay for it."
 
-The data can say who paid, not who should. One common view asks for
-**equal treatment for equal need**: two patients with the same illness get the
-same care, whatever they earn. That is horizontal equity in care. Many add that
-payment should follow ability to pay, not need. Others would say that people
-pay for what they use, as with other goods. These are different values, and no
-index chooses between them.
+The data can say who paid, not who should. One common view asks for **equal treatment
+for equal need**: two patients with the same illness get the same care, whatever they
+earn: horizontal equity in care. Many add that payment should follow ability
+to pay, others that people pay for what they use. No index chooses between these values.
 
-The director wonders about a small flat fee for the exercise programme. It is
-equal in money. It is not equal in burden, as the two invented households
-showed: it takes a larger share from the one that has less, so it is regressive.
-It may also keep that household away, and then our figures would show it paying
-nothing.
+The director wonders about a small flat fee for the exercise programme. It is equal
+in money, but takes a larger share from the household that has less, so it is
+regressive. It may also keep that household away, and our figures would then show it
+paying nothing.
 
 ## What we can now say
 
-In this Kenyan survey of households that reached care, cleaned of
-19 impossible rows, about
-20% paid more than a tenth of all they
-spent out of pocket, and about 7% paid
-more than 40% of what was left after food. The number depends on the line and on
-what it is a share of. Payments sit among the better-off on the ladder. Whether
-they are progressive or regressive depends on how the ladder is built. The
-insured paid more, and that is an association.
+Among these Kenyan households that reached care, about
+20% paid more than a tenth of all they spent
+out of pocket, and about 7% more than 40% of
+what was left after food. The count depends on the line, and on what it is a share of. Most of the money came from the better-off, but whether
+the payments are progressive depends on how the ladder is built. The insured paid
+more, and that is an association. We cannot say what these households went without,
+what insurance did for them, or what would be fair.
 
-We cannot say what these households went without, what insurance did for them,
-or what would be fair. The first needs other data, the second a fairer
-comparison, and the third a choice.
-
-The director writes "who pays" on the board and ticks it. Then they stop at the
-empty space beside it. "We know who pays. Nobody has yet told me what the
-programme costs." That is the question of
-[What Does It Cost?](/lectures/health-econ/costs/).
+The director writes "who pays" on the board and ticks it. Then they stop at the empty
+space beside it. "We know who pays. Nobody has yet told me what the programme costs."
+That is the question of [What Does It Cost?](/lectures/health-econ/costs/).
 
 [^1]: World Bank. *World Development Indicators*. CC BY 4.0. The columns we use
     are in [spending.csv](/lectures/data/spending.csv).
@@ -741,14 +890,14 @@ programme costs." That is the question of
     methods. *Bulletin of the World Health Organization*, 96(9), 599--609.
     <https://doi.org/10.2471/BLT.18.209031>
 
-[^6]: Wagstaff, A., Paci, P., & van Doorslaer, E. (1991). On the
-    measurement of inequalities in health. *Social Science & Medicine*, 33(5),
-    545--557. <https://doi.org/10.1016/0277-9536(91)90212-u>
-
-[^7]: Flores, G., Krishnakumar, J., O'Donnell, O., & van Doorslaer, E.
+[^6]: Flores, G., Krishnakumar, J., O'Donnell, O., & van Doorslaer, E.
     (2008). Coping with health-care costs: implications for the measurement of
     catastrophic expenditures and poverty. *Health Economics*, 17(12),
     1393--1412. <https://doi.org/10.1002/hec.1338>
+
+[^7]: Wagstaff, A., Paci, P., & van Doorslaer, E. (1991). On the
+    measurement of inequalities in health. *Social Science & Medicine*, 33(5),
+    545--557. <https://doi.org/10.1016/0277-9536(91)90212-u>
 
 [^8]: Njagi, P., Arsenijevic, J., & Groot, W. (2020). Cost--related unmet need
     for healthcare services in Kenya. *BMC Health Services Research*, 20, 322.
