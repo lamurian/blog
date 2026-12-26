@@ -1,0 +1,143 @@
+{
+  "chunks": {
+    "average": {
+      "code": "spread <- sqrt(sum(unlist(VarCorr(model)))) # patient, therapist\naverage <- function(log_odds, spread) {\n  shifts <- qnorm(ppoints(1000)) * spread # 1000 patients\n  sapply(log_odds, function(x) mean(plogis(x + shifts)))\n}\nat <- data.frame(travel10 = c(1, 3, 6, 9), week = 6,\n                 arm = \"calls\")\nx <- predict(model, at, re.form = NA) # shift zero\ndata.frame(minutes = 10 * at$travel10,\n           typical = round(plogis(x), 3),\n           average = round(average(x, spread), 3),\n           glm = round(predict(naive, at, type = \"response\"), 3))",
+      "output": "  minutes typical average   glm\n1      10   0.931   0.910 0.907\n2      30   0.894   0.867 0.865\n3      60   0.804   0.773 0.775\n4      90   0.668   0.646 0.648"
+    },
+    "byperson": {
+      "code": "p <- with(real, tapply(correct,\n                       list(person, frequency, density), mean))\nround(100 * apply(p, 2:3, mean), 1) # frequency by density\ngain <- p[, , \"high\"] - p[, , \"low\"] # what density adds\npaired <- t.test(gain[, \"high\"], gain[, \"low\"], paired = TRUE)\nround(c(t = paired$statistic[[1]], p = paired$p.value), 3)",
+      "output": "      low high\nlow  94.0 95.6\nhigh 99.7 99.1\n     t      p \n-2.547  0.018 "
+    },
+    "cells": {
+      "code": "cells <- expand.grid(\n  frequency = factor(c(\"low\", \"high\"), c(\"low\", \"high\")),\n  density = factor(c(\"low\", \"high\"), c(\"low\", \"high\")))\nx <- predict(crossed, cells, re.form = NA)\ncells$typical <- round(100 * plogis(x), 1)\ns <- sqrt(sum(unlist(VarCorr(crossed))))\ncells$average <- round(100 * average(x, s), 1)\ncells",
+      "output": "  frequency density typical average\n1       low     low    96.9    93.9\n2      high     low    99.9    99.7\n3       low    high    98.0    95.8\n4      high    high    99.6    99.1"
+    },
+    "crossed": {
+      "code": "crossed <- glmer(correct ~ frequency * density +\n                   (1 | person) + (1 | item),\n                 family = binomial, data = real)\nVarCorr(crossed)\nround(coef(summary(crossed)), 3)",
+      "output": " Groups Name        Std.Dev.\n item   (Intercept) 0.98887 \n person (Intercept) 0.90845 \n                          Estimate Std. Error z value Pr(>|z|)\n(Intercept)                  3.438      0.307  11.205    0.000\nfrequencyhigh                3.121      0.628   4.966    0.000\ndensityhigh                  0.461      0.295   1.564    0.118\nfrequencyhigh:densityhigh   -1.456      0.766  -1.899    0.058"
+    },
+    "fig-crossed": {
+      "alt": "Two grids. On the left, patients against therapists: the marks form a neat staircase, each patient in one column only. On the right, persons against 60 words: marks are scattered all over, about half of each column filled.",
+      "caption": "Who meets whom. Left, SIMULATED trial: each patient has one therapist (nested). Right, every fifth word of the experiment: persons and words meet in many combinations (crossed).",
+      "code": "one <- one[order(one$therapist), ]\nnr <- as.numeric(factor(real$item))\nsome <- real[nr %% 5 == 0, ] # every fifth word, to be seen\nmeet <- rbind(\n  data.frame(design = \"Nested: trial\", x = one$therapist,\n             y = seq_len(nrow(one))),\n  data.frame(design = \"Crossed: words\", x = some$person,\n             y = as.numeric(factor(some$item))))\nmeet$design <- factor(meet$design, unique(meet$design))\nggplot(meet, aes(x, y)) +\n  geom_tile(fill = \"#0f7981\") +\n  facet_wrap(~design, scales = \"free\") +\n  labs(x = \"Therapist (left) or person (right)\",\n       y = \"Patient (left) or word (right)\")",
+      "figure": "figures/fig-crossed-1.svg",
+      "output": ""
+    },
+    "fig-curves": {
+      "alt": "Falling curves of the chance of coming against travel time from 0 to 110 minutes. Four thin grey curves lie far apart, the lowest dropping to about 15 percent. A dashed curve for the typical patient runs slightly above a solid curve for the average of patients.",
+      "caption": "SIMULATED trial: chance of coming in week 6, calls arm, by travel time. Thin lines: patients one and two standard deviations below and above the typical one.",
+      "code": "library(ggplot2)\nline <- data.frame(travel10 = seq(0, 11, 0.1), week = 6,\n                   arm = \"calls\")\neta <- predict(model, line, re.form = NA)\nminutes <- 10 * line$travel10\nfew <- do.call(rbind, lapply(c(-2, -1, 1, 2), function(k)\n  data.frame(minutes, k, chance = plogis(eta + k * spread))))\ntwo <- data.frame(minutes,\n  chance = c(plogis(eta), average(eta, spread)),\n  who = rep(c(\"typical patient\", \"average of patients\"),\n            each = length(eta)))\nggplot(two, aes(minutes, chance)) +\n  geom_line(data = few, aes(group = k), colour = \"grey70\") +\n  geom_line(aes(linetype = who, colour = who), linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  scale_y_continuous(limits = c(0, 1)) +\n  labs(x = \"Travel to the clinic (minutes)\",\n       y = \"Chance of coming\", colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-curves-1.svg",
+      "output": ""
+    },
+    "fig-planner": {
+      "alt": "A line with a band falls from about 93 percent near zero minutes to about 60 percent at 105 minutes, the band widening to the right. Large dots lie close to the line. Two tiny dots for the longest journeys lie below it.",
+      "caption": "SIMULATED trial: predicted chance of coming in week 6 by travel time (line, 95% band), and the share of appointments kept in all weeks by patients grouped in steps of 15 minutes (dots; size shows how many).",
+      "code": "group <- cut(weeks$travel, seq(0, 120, 15), include.lowest = TRUE)\nseen_share <- data.frame(\n  minutes = tapply(weeks$travel, group, mean),\n  chance = tapply(weeks$attended, group, mean),\n  rows = as.vector(table(group)))\nggplot(plan, aes(10 * travel10, chance)) +\n  geom_ribbon(aes(ymin = low, ymax = high),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = na.omit(seen_share),\n             aes(minutes, chance, size = rows),\n             colour = \"#8a4b00\") +\n  labs(x = \"Travel to the clinic (minutes)\",\n       y = \"Chance of coming\", size = \"Appointments\")",
+      "figure": "figures/fig-planner-1.svg",
+      "output": ""
+    },
+    "marginal": {
+      "code": "x <- predict(model, data.frame(travel10 = c(3, 4), week = 6,\n                               arm = \"calls\"), re.form = NA)\nat_30_40 <- average(x, spread)\nat_30_40\nexp(diff(qlogis(at_30_40))) # the population's odds ratio",
+      "output": "        1         2 \n0.8666557 0.8395464 \n        2 \n0.8050506 "
+    },
+    "median": {
+      "code": "sd_patient <- attr(VarCorr(model)$patient, \"stddev\")[[1]]\nmor <- exp(sqrt(2) * sd_patient * qnorm(0.75))\nmor\nx30 <- predict(model, data.frame(travel10 = 3, week = 6,\n                                 arm = \"calls\"), re.form = NA)\nround(plogis(x30 + c(-1.96, 0, 1.96) * sd_patient), 2)",
+      "output": "[1] 2.167942\n[1] 0.63 0.89 0.98"
+    },
+    "naive": {
+      "code": "naive <- glm(attended ~ travel10 + week + arm,\n             family = binomial, data = weeks)\nround(cbind(coef(summary(naive))[, c(1, 2, 4)],\n            confint.default(naive)), 3)",
+      "output": "               Estimate Std. Error Pr(>|z|)  2.5 % 97.5 %\n(Intercept)       2.759      0.164    0.000  2.438  3.081\ntravel10         -0.208      0.026    0.000 -0.260 -0.157\nweek             -0.046      0.015    0.002 -0.075 -0.016\narmcounselling    0.256      0.104    0.013  0.053  0.459"
+    },
+    "nowords": {
+      "code": "people <- glmer(correct ~ frequency * density + (1 | person),\n                family = binomial, data = real)\nround(cbind(se_without = coef(summary(people))[, 2],\n            se_with = coef(summary(crossed))[, 2]), 2)\nround(coef(summary(people))[4, 4], 3)",
+      "output": "                          se_without se_with\n(Intercept)                     0.25    0.31\nfrequencyhigh                   0.58    0.63\ndensityhigh                     0.21    0.29\nfrequencyhigh:densityhigh       0.69    0.77\n[1] 0.054"
+    },
+    "open": {
+      "code": "library(lme4)\ntherapy <- read.csv(\"../../data/therapy.csv\") # SIMULATED\ntherapy$arm <- factor(therapy$arm,\n                      levels = c(\"calls\", \"counselling\"))\nweeks <- therapy[!is.na(therapy$attended), ]\nweeks$travel10 <- weeks$travel / 10 # minutes, in tens\nc(rows = nrow(weeks), patients = length(unique(weeks$patient)),\n  percent_came = round(100 * mean(weeks$attended), 1))\ntable(weeks$week) # patients still in the trial",
+      "output": "        rows     patients percent_came \n        3185          302           86 \n\n  1   2   3   4   5   6   7   8   9  10  11  12 \n302 292 288 279 277 265 263 257 249 243 238 232 "
+    },
+    "percent": {
+      "code": "share <- aggregate(attended ~ patient + arm, data = weeks,\n                   FUN = mean)\nseen <- table(weeks$patient) # weeks each patient was in\nc(never_missed = sum(share$attended == 1),\n  one_week_only = sum(seen == 1))\nby_arm <- split(share$attended, share$arm)\npercent <- t.test(by_arm$counselling, by_arm$calls)\nround(100 * c(gap = -diff(percent$estimate)[[1]],\n              low = percent$conf.int[1],\n              high = percent$conf.int[2]), 1)\nround(percent$p.value, 2)",
+      "output": " never_missed one_week_only \n          114            10 \n gap  low high \n 2.1 -1.7  5.9 \n[1] 0.27"
+    },
+    "planner": {
+      "code": "plan <- expand.grid(travel10 = seq(0.5, 10.5, 0.5), week = 6,\n                    arm = c(\"calls\", \"counselling\"))\ndesign <- model.matrix(~ travel10 + week + arm, plan)\nx <- drop(design %*% fixef(model))\nv <- as.matrix(vcov(model))\nse <- sqrt(rowSums((design %*% v) * design))\nplan$chance <- average(x, spread)\nplan$low <- average(x - 1.96 * se, spread)\nplan$high <- average(x + 1.96 * se, spread)\nplan <- aggregate(cbind(chance, low, high) ~ travel10,\n                  data = plan, FUN = mean)\nempty <- plan[plan$travel10 %in% c(1, 3, 6, 9), ]\ndata.frame(minutes = 10 * empty$travel10,\n           empty_of_100 = round(100 * (1 - empty$chance)),\n           low = round(100 * (1 - empty$high)),\n           high = round(100 * (1 - empty$low)))",
+      "output": "  minutes empty_of_100 low high\n1      10            8   6   11\n2      30           12   9   15\n3      60           21  16   26\n4      90           33  24   42"
+    },
+    "ratios": {
+      "code": "ci <- confint(model, parm = \"beta_\", method = \"Wald\")\nround(exp(cbind(ratio = fixef(model), ci))[-1, ], 2)",
+      "output": "               ratio 2.5 % 97.5 %\ntravel10        0.79  0.73   0.85\nweek            0.95  0.92   0.98\narmcounselling  1.34  1.00   1.80"
+    },
+    "seconds": {
+      "code": "weeks$seconds <- weeks$travel * 60\nsaid <- character() # what R complains about\nin_seconds <- function(...) {\n  withCallingHandlers(\n    glmer(attended ~ seconds + week + arm +\n            (1 | patient) + (1 | therapist),\n          family = binomial, data = weeks, ...),\n    warning = function(w) {\n      said <<- c(said, conditionMessage(w))\n      invokeRestart(\"muffleWarning\")\n    })\n}\nfirst <- in_seconds()\nwriteLines(strwrap(said, 60))",
+      "output": "Some predictor variables are on very different scales:\nconsider rescaling\nModel failed to converge with max|grad| = 0.0206914 (tol =\n0.002, component 1)\nModel is nearly unidentifiable: very large eigenvalue -\nRescale variables?;Model is nearly unidentifiable: large\neigenvalue ratio - Rescale variables?"
+    },
+    "sideways": {
+      "code": "score <- model.matrix(naive) * residuals(naive, \"response\")\nper_patient <- rowsum(score, weeks$patient) # a row a patient\ngrouped <- vcov(naive) %*% crossprod(per_patient) %*% vcov(naive)\nterms <- c(\"travel10\", \"armcounselling\")\nlook <- function(b, v) {\n  se <- sqrt(diag(as.matrix(v)))[terms]\n  round(cbind(estimate = b[terms], low = b[terms] - 1.96 * se,\n              high = b[terms] + 1.96 * se), 3)\n}\nlook(coef(naive), vcov(naive)) # weeks as strangers\nlook(coef(naive), grouped)     # weeks grouped by patient\nlook(fixef(model), vcov(model)) # mixed model",
+      "output": "               estimate    low   high\ntravel10         -0.208 -0.260 -0.157\narmcounselling    0.256  0.053  0.459\n               estimate    low   high\ntravel10         -0.208 -0.277 -0.140\narmcounselling    0.256 -0.023  0.535\n               estimate    low   high\ntravel10         -0.238 -0.317 -0.160\narmcounselling    0.292 -0.005  0.588"
+    },
+    "slopes": {
+      "code": "slope <- glmer(correct ~ frequency * density +\n                 (frequency | person) + (1 | item),\n               family = binomial, data = real)\nbobyqa <- glmerControl(optimizer = \"bobyqa\",\n                       optCtrl = list(maxfun = 1e5))\nagain <- update(slope, control = bobyqa)\nmaximal <- update(again, . ~ frequency * density +\n                    (frequency * density | person) + (1 | item))\nreport <- function(m) {\n  s <- coef(summary(m))\n  data.frame(logLik = round(logLik(m)[1], 2),\n             singular = isSingular(m),\n             freq = round(s[2, 1], 2),\n             freq_se = round(s[2, 2], 2),\n             inter_p = round(s[4, 4], 3))\n}\nfits <- list(none = crossed, slope = slope,\n             bobyqa = again, maximal = maximal)\ndo.call(rbind, lapply(fits, report))\nsapply(list(slope = slope, bobyqa = again), function(m)\n  round(attr(VarCorr(m)$person, \"correlation\")[1, 2], 2))",
+      "output": "         logLik singular freq freq_se inter_p\nnone    -418.40    FALSE 3.12    0.63   0.058\nslope   -415.94     TRUE 2.62    0.67   0.058\nbobyqa  -415.75    FALSE 2.79    0.75   0.059\nmaximal -413.89     TRUE 3.43    1.31   0.186\n slope bobyqa \n -1.00  -0.84 "
+    },
+    "summary": {
+      "code": "print(summary(model), correlation = FALSE)",
+      "output": "Generalized linear mixed model fit by maximum likelihood (Laplace\n  Approximation) [glmerMod]\n Family: binomial  ( logit )\nFormula: attended ~ travel10 + week + arm + (1 | patient) + (1 | therapist)\n   Data: weeks\n\n     AIC      BIC   logLik deviance df.resid \n  2439.9   2476.3  -1213.9   2427.9     3179 \n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-4.1013  0.2367  0.3011  0.3959  1.1522 \n\nRandom effects:\n Groups    Name        Variance Std.Dev.\n patient   (Intercept) 0.6580   0.8112  \n therapist (Intercept) 0.1038   0.3222  \nNumber of obs: 3185, groups:  patient, 302; therapist, 16\n\nFixed effects:\n               Estimate Std. Error z value Pr(>|z|)    \n(Intercept)     3.13076    0.23556  13.291  < 2e-16 ***\ntravel10       -0.23824    0.03998  -5.959 2.54e-09 ***\nweek           -0.04782    0.01591  -3.005  0.00266 ** \narmcounselling  0.29158    0.15106   1.930  0.05359 .  \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "therapists": {
+      "code": "without <- glmer(attended ~ travel10 + week + arm + (1 | patient),\n                 family = binomial, data = weeks)\nsapply(list(without = without, with = model), function(m) {\n  round(c(fixef(m)[-1],\n          se_arm = sqrt(diag(vcov(m)))[[4]],\n          sd_patient = attr(VarCorr(m)$patient, \"stddev\")[[1]]),\n        3)\n})\nround(anova(without, model)[[\"Pr(>Chisq)\"]][2], 3)",
+      "output": "               without   with\ntravel10        -0.231 -0.238\nweek            -0.048 -0.048\narmcounselling   0.287  0.292\nse_arm           0.157  0.151\nsd_patient       0.881  0.811\n[1] 0.029"
+    },
+    "truth": {
+      "code": "built <- c(travel10 = -0.25, week = -0.07, armcounselling = 0.4)\nround(cbind(built, found = fixef(model)[names(built)],\n            ci[names(built), ]), 3)",
+      "output": "               built  found  2.5 % 97.5 %\ntravel10       -0.25 -0.238 -0.317 -0.160\nweek           -0.07 -0.048 -0.079 -0.017\narmcounselling  0.40  0.292 -0.005  0.588"
+    },
+    "units": {
+      "code": "said <- character()\nsecond <- in_seconds(control = glmerControl(optimizer = \"bobyqa\"))\nlength(said) # number of complaints this time\nmodel <- glmer(attended ~ travel10 + week + arm +\n                 (1 | patient) + (1 | therapist),\n               family = binomial, data = weeks)\ndata.frame(\n  fit = c(\"seconds\", \"seconds, bobyqa\", \"tens of minutes\"),\n  per_10_min = round(c(600 * fixef(first)[[\"seconds\"]],\n                       600 * fixef(second)[[\"seconds\"]],\n                       fixef(model)[[\"travel10\"]]), 3),\n  logLik = round(c(logLik(first), logLik(second),\n                   logLik(model)), 2))",
+      "output": "[1] 3\n              fit per_10_min   logLik\n1         seconds     -0.238 -1213.94\n2 seconds, bobyqa     -0.207 -1214.53\n3 tens of minutes     -0.238 -1213.94"
+    },
+    "words": {
+      "code": "words <- read.csv(\"../../data/words.csv\")\nreal <- words[words$stimulus == \"word\", ]\nreal$frequency <- factor(real$frequency, c(\"low\", \"high\"))\nreal$density <- factor(real$density, c(\"low\", \"high\"))\nc(people = length(unique(real$person)),\n  words = length(unique(real$item)))\none <- unique(weeks[c(\"patient\", \"therapist\")])\nrange(table(one$patient))  # therapists per patient\nrange(table(real$person))  # words per person\nrange(table(real$item))    # persons per word",
+      "output": "people  words \n    25    300 \n[1] 1 1\n[1] 140 150\n[1]  5 21"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/stats-in-psych/glmer/figures/fig-crossed-1.svg": "ffaf5b0b7b9ca1697d78813ff0a9c20077bc01ed77cb15c0983248f438d04bcc",
+    "content/lectures/stats-in-psych/glmer/figures/fig-curves-1.svg": "82846b62643e0363ef95b41e6b8b977f10cef468c821d15036752b798aae063d",
+    "content/lectures/stats-in-psych/glmer/figures/fig-planner-1.svg": "71741fe79a907340c9a814a1f72535ce4c8f31ca0061bf5330f80f43840d2962",
+    "content/lectures/stats-in-psych/glmer/index.md": "0166482972a7112c4dde59c6d6ef179802d83bfbd764efa172fe91fa8aa70f44",
+    "content/lectures/stats-in-psych/glmer/index.qmd": "094715f9175cdf002f10899640fb98a90ea10006ed3178e98fdd4646fec5f714",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
