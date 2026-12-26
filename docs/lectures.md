@@ -296,6 +296,12 @@ total score.
 steeper with more insomnia; on a logarithm or a ratio it is flatter, and with curved terms
 the interaction mostly goes. No chapter may say that poor sleep "amplifies" stress.
 
+**Exploration did not find the three questionnaires.** With three factors in `explore`,
+PHQ-9 items 6 to 9 lean on anxiety, low mood rests on items 1, 2 and 4, and `phq3` sits with
+insomnia (0.60). Three was a judgement. So the model of three questionnaires in `cfa` and
+`sem` is a theory from how the sheets were made, not a finding of `efa`. In `psych`,
+`fa.parallel` gives the same answer twice only after `options(mc.cores = 1)`.
+
 **Adding up items does not cure ordered answers.** `ordinal` shows by simulation that sums
 of nine still differ when only the spreads differ and the answers crowd at the floor. Say
 that a sum serves for groups with similar spreads, not that nine items settle the matter.
