@@ -67,7 +67,7 @@
 <text x='347.00' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.14px' lengthAdjust='spacingAndGlyphs'>75</text>
 <text x='408.89' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.69px' lengthAdjust='spacingAndGlyphs'>100</text>
 <text x='285.12' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='206.00px' lengthAdjust='spacingAndGlyphs'>Patients with heart disease (%)</text>
-<text transform='translate(16.17,104.78) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='153.12px' lengthAdjust='spacingAndGlyphs'>Major vessels coloured</text>
+<text transform='translate(16.17,104.78) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='165.14px' lengthAdjust='spacingAndGlyphs'>Number of major vessels</text>
 </g>
 </g>
 </svg>
