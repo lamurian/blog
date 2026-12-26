@@ -304,6 +304,11 @@ six weeks. The gap at week 12 is -2.87 with straight lines and everybody, -2.61 
 for each week, -2.75 with ANCOVA. In `beatblues` the answer hangs on the covariates: p is
 0.17 with `drug` and `episode`, 0.048 without. Never give one without the other.
 
+**The good match of the mediation is luck.** The indirect effect of -1.47 is close to the true
+1.5 because two mistakes nearly cancel: the hidden cause makes it too large, the error in
+`avoid` too small. The floor of the PHQ-9 at 0 also trims the true 1.5 and 1.2 to about 1.43
+and 1.13. Do not use -1.47 as proof that the method works.
+
 **Exploration did not find the three questionnaires.** With three factors in `explore`,
 PHQ-9 items 6 to 9 lean on anxiety, low mood rests on items 1, 2 and 4, and `phq3` sits with
 insomnia (0.60). Three was a judgement. So the model of three questionnaires in `cfa` and
