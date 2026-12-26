@@ -57,7 +57,7 @@
 <rect x='343.84' y='86.39' width='20.11' height='25.38' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='363.95' y='104.85' width='20.11' height='6.92' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='384.06' y='109.46' width='20.11' height='2.31' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<line x1='289.71' y1='115.69' x2='289.71' y2='29.40' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='289.71' y1='115.69' x2='289.71' y2='29.40' style='stroke-width: 1.71; stroke-linecap: butt;' />
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
@@ -91,7 +91,7 @@
 <rect x='343.84' y='223.84' width='20.11' height='4.61' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
 <rect x='363.95' y='226.15' width='20.11' height='2.31' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
 <rect x='384.06' y='228.46' width='20.11' height='0.00' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
-<line x1='241.02' y1='232.38' x2='241.02' y2='146.09' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='241.02' y1='232.38' x2='241.02' y2='146.09' style='stroke-width: 1.71; stroke-linecap: butt;' />
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
@@ -101,7 +101,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNDUuMTl8NDIxLjI3fDEyMi42NnwxNDYuMDk=)'>
-<text x='50.77' y='139.11' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='49.44px' lengthAdjust='spacingAndGlyphs'>disease</text>
+<text x='50.77' y='139.11' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='87.97px' lengthAdjust='spacingAndGlyphs'>Heart disease</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
@@ -111,7 +111,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNDUuMTl8NDIxLjI3fDUuOTh8MjkuNDA=)'>
-<text x='50.77' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='68.58px' lengthAdjust='spacingAndGlyphs'>no disease</text>
+<text x='50.77' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='107.30px' lengthAdjust='spacingAndGlyphs'>No heart disease</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 <text x='142.73' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.69px' lengthAdjust='spacingAndGlyphs'>100</text>

@@ -29,65 +29,72 @@
       "output": "[1] 0.1516621\n      2.5%      97.5% \n0.08964702 0.23986239 "
     },
     "fig-groups": {
-      "alt": "Two histograms stacked. Patients without disease cluster around 160 beats a minute with a tail towards low values. Patients with disease spread more widely and centre near 140.",
-      "caption": "Highest heart rate by diagnosis. The vertical line in each panel is the group mean.",
-      "code": "library(ggplot2)\ncentres <- aggregate(thalach ~ group, data = heart, FUN = mean)\nggplot(heart, aes(thalach, fill = group)) +\n  geom_histogram(binwidth = 8, show.legend = FALSE) +\n  geom_vline(aes(xintercept = thalach), data = centres) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~group, ncol = 1) +\n  labs(x = \"Highest heart rate (beats a minute)\", y = \"Patients\")",
+      "alt": "Two histograms, one above the other. Patients without heart disease cluster around 160 beats a minute with a tail towards low values. Patients with disease spread more widely and centre near 140.",
+      "caption": "The groups overlap, but their averages (upright lines) differ.",
+      "code": "centres <- aggregate(thalach ~ group, data = heart, FUN = mean)\nkinds <- as_labeller(c(\"no disease\" = \"No heart disease\",\n                       \"disease\" = \"Heart disease\"))\nggplot(heart, aes(thalach, fill = group)) +\n  geom_histogram(binwidth = 8, show.legend = FALSE) +\n  geom_vline(aes(xintercept = thalach), data = centres,\n             linewidth = 0.8) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~group, ncol = 1, labeller = kinds) +\n  labs(x = \"Highest heart rate (beats a minute)\", y = \"Patients\")",
       "figure": "figures/fig-groups-1.svg",
       "output": ""
     },
     "fig-interaction": {
-      "alt": "Two lines falling from no disease to disease. The line for men starts higher and ends lower than the line for women, so it is steeper.",
-      "caption": "Mean highest heart rate, with 95% confidence intervals, by sex and diagnosis.",
-      "code": "heart$gender <- factor(heart$sex, levels = 0:1,\n                       labels = c(\"female\", \"male\"))\nci <- function(y) {\n  half <- qt(0.975, length(y) - 1) * sd(y) / sqrt(length(y))\n  data.frame(y = mean(y), ymin = mean(y) - half,\n             ymax = mean(y) + half)\n}\nggplot(heart, aes(group, thalach, colour = gender,\n                  linetype = gender, group = gender)) +\n  stat_summary(fun.data = ci, position = position_dodge(0.15)) +\n  stat_summary(fun = mean, geom = \"line\",\n               position = position_dodge(0.15)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = NULL, y = \"Mean heart rate\", colour = NULL,\n       linetype = NULL)",
+      "alt": "Two lines falling from no heart disease to heart disease. The line for men starts higher and ends lower than the line for women, so it is steeper.",
+      "caption": "The fall is steeper in men (95% confidence intervals).",
+      "code": "heart$gender <- factor(heart$sex, levels = 0:1,\n                       labels = c(\"female\", \"male\"))\nci <- function(y) {\n  half <- qt(0.975, length(y) - 1) * sd(y) / sqrt(length(y))\n  data.frame(y = mean(y), ymin = mean(y) - half,\n             ymax = mean(y) + half)\n}\nggplot(heart, aes(group, thalach, colour = gender,\n                  linetype = gender, group = gender)) +\n  stat_summary(fun.data = ci, position = position_dodge(0.15)) +\n  stat_summary(fun = mean, geom = \"line\",\n               position = position_dodge(0.15)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      labels = c(\"Women\", \"Men\")) +\n  scale_linetype_discrete(labels = c(\"Women\", \"Men\")) +\n  scale_x_discrete(labels = c(\"No heart disease\",\n                              \"Heart disease\")) +\n  labs(x = NULL, y = \"Average heart rate\", colour = NULL,\n       linetype = NULL)",
       "figure": "figures/fig-interaction-1.svg",
       "output": ""
     },
     "fig-oldpeak": {
       "alt": "A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm.",
-      "caption": "ST depression (oldpeak) in all 303 patients.",
+      "caption": "ST depression in all 303 patients: a crowd at zero and a long tail.",
       "code": "ggplot(heart, aes(oldpeak)) +\n  geom_histogram(binwidth = 0.25, boundary = 0) +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
       "figure": "figures/fig-oldpeak-1.svg",
       "output": ""
     },
     "fig-pain": {
-      "alt": "Four horizontal box plots. The asymptomatic group sits clearly lower, around 140 beats a minute. The other three overlap heavily, around 155 to 165.",
-      "caption": "Highest heart rate by kind of chest pain.",
-      "code": "ggplot(heart, aes(thalach, pain)) +\n  geom_boxplot() +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
+      "alt": "Four rows of dots, one row for each kind of chest pain. The bar for no chest pain stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily.",
+      "caption": "Dots are patients, bars group averages, the dashed line everybody’s.",
+      "code": "who <- c(\"No chest\\npain\", \"Atypical\\nangina\",\n         \"Non-anginal\\npain\", \"Typical\\nangina\")\ndots <- data.frame(\n  rate = heart$thalach,\n  pain = factor(heart$pain, labels = who)\n)\ndots$pain <- factor(dots$pain, levels = rev(who))\navg <- aggregate(rate ~ pain, data = dots, FUN = mean)\nset.seed(1) # scatter the dots the same way every time\nggplot(dots, aes(rate, pain)) +\n  geom_jitter(height = 0.22, width = 0, alpha = 0.35,\n              colour = \"#0f7981\") +\n  geom_vline(xintercept = mean(heart$thalach),\n             linetype = \"dashed\") +\n  geom_point(data = avg, shape = \"|\", size = 12,\n             colour = \"#8a4b00\") +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
       "figure": "figures/fig-pain-1.svg",
       "output": ""
     },
     "fig-paired": {
-      "alt": "Sixty lines joining each patient's two values. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards.",
-      "caption": "SIMULATED follow-up: cholesterol of 60 patients at month 0 and month 6, one line each. Solid lines fall, dashed lines rise.",
-      "code": "before_after <- data.frame(\n  patient = rep(follow$patient, 2),\n  month = rep(c(0, 6), each = nrow(follow)),\n  chol = c(follow$chol_0, follow$chol_6),\n  direction = rep(ifelse(change < 0, \"fell\", \"rose\"), 2)\n)\nggplot(before_after, aes(month, chol, group = patient)) +\n  geom_line(aes(linetype = direction, colour = direction)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 6)) +\n  labs(x = \"Month (simulated)\", y = \"Cholesterol (mg/dL)\")",
+      "alt": "Sixty lines joining each patient's cholesterol at month 0 and month 6. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards. The few that rise are dashed.",
+      "caption": "SIMULATED follow-up, one line a patient. Most fall.",
+      "code": "before_after <- data.frame(\n  patient = rep(follow$patient, 2),\n  month = rep(c(0, 6), each = nrow(follow)),\n  chol = c(follow$chol_0, follow$chol_6),\n  direction = rep(ifelse(change < 0, \"fell\", \"rose\"), 2)\n)\nggplot(before_after, aes(month, chol, group = patient)) +\n  geom_line(aes(linetype = direction, colour = direction)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 6),\n                     labels = c(\"month 0\", \"month 6\"),\n                     expand = expansion(mult = 0.08)) +\n  labs(x = \"Simulated visits\", y = \"Cholesterol (mg/dL)\",\n       linetype = NULL, colour = NULL)",
       "figure": "figures/fig-paired-1.svg",
       "output": ""
     },
     "fig-qq": {
-      "alt": "Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a normal curve has.",
-      "caption": "Normal Q-Q plots of highest heart rate in the two groups.",
-      "code": "ggplot(heart, aes(sample = thalach, colour = group)) +\n  geom_qq(show.legend = FALSE) +\n  geom_qq_line(show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~group) +\n  theme(panel.spacing = unit(2, \"lines\")) +\n  labs(x = \"Normal quantiles\", y = \"Heart rate\")",
+      "alt": "Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a bell curve has.",
+      "caption": "The sick group follows a bell curve closely; the other does not.",
+      "code": "ggplot(heart, aes(sample = thalach, colour = group)) +\n  geom_qq(show.legend = FALSE) +\n  geom_qq_line(show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~group, labeller = kinds) +\n  theme(panel.spacing = unit(1.5, \"lines\")) +\n  labs(x = \"Where a bell curve puts them\", y = \"Heart rate\")",
       "figure": "figures/fig-qq-1.svg",
       "output": ""
     },
     "fig-residuals": {
-      "alt": "Points following a straight line through the middle and falling below it at both ends. The lowest residuals reach about 70 below zero, the highest only about 45 above.",
-      "caption": "Normal Q-Q plot of the ANOVA residuals.",
-      "code": "ggplot(data.frame(residual = resid(fit)),\n       aes(sample = residual)) +\n  geom_qq() +\n  geom_qq_line() +\n  labs(x = \"Normal quantiles\", y = \"Residual\")",
+      "alt": "Points following a straight line through the middle and falling away from it at both ends. The lowest residuals reach about 70 below zero, the highest only about 45 above.",
+      "caption": "The leftovers reach further below their group average than above it.",
+      "code": "ggplot(data.frame(residual = resid(fit)),\n       aes(sample = residual)) +\n  geom_qq() +\n  geom_qq_line() +\n  labs(x = \"Where a bell curve puts them\",\n       y = \"Residual (beats a minute)\")",
       "figure": "figures/fig-residuals-1.svg",
       "output": ""
     },
+    "fig-shuffle": {
+      "alt": "Histogram of 5,000 gaps from shuffled groups, piled around zero and reaching no further than about 9 beats a minute either way. A dashed line marks the real gap of 19.4, far to the right of every bar.",
+      "caption": "Shuffling alone never comes near our gap.",
+      "code": "library(ggplot2)\nreal <- -diff(tapply(heart$thalach, heart$group, mean))[[1]]\nggplot(data.frame(gap = -gaps), aes(gap)) +\n  geom_histogram(binwidth = 1) +\n  geom_vline(xintercept = real, linetype = \"dashed\",\n             linewidth = 0.8) +\n  annotate(\"text\", x = real - 0.8, y = Inf, label = \"our gap\",\n           hjust = 1, vjust = 1.5) +\n  labs(x = \"Gap in average heart rate (beats)\", y = \"Shuffles\")",
+      "figure": "figures/fig-shuffle-1.svg",
+      "output": ""
+    },
     "fig-t": {
-      "alt": "Three bell curves centred at zero. The curve with 4 degrees of freedom is lowest in the middle and highest in the tails. With 19 degrees of freedom it almost lies on the normal curve.",
-      "caption": "The normal curve (solid) and two t-distributions. Fewer degrees of freedom mean heavier tails.",
-      "code": "x <- seq(-4, 4, 0.05)\ncurves <- data.frame(\n  x = x,\n  density = c(dnorm(x), dt(x, df = 4), dt(x, df = 19)),\n  curve = rep(c(\"normal\", \"t, 4 df\", \"t, 19 df\"),\n              each = length(x))\n)\nggplot(curves, aes(x, density, linetype = curve)) +\n  geom_line() +\n  labs(x = \"Value\", y = \"Density\", linetype = NULL)",
+      "alt": "Three bell-shaped curves centred at zero. The curve for 5 values is lowest in the middle and highest in the tails. The curve for 20 values almost lies on the bell curve.",
+      "caption": "Fewer values, heavier tails.",
+      "code": "x <- seq(-4, 4, 0.05)\nnames3 <- c(\"Bell curve\", \"t, 5 values\", \"t, 20 values\")\ncurves <- data.frame(\n  x = x,\n  density = c(dnorm(x), dt(x, df = 4), dt(x, df = 19)),\n  curve = factor(rep(names3, each = length(x)), levels = names3)\n)\nggplot(curves, aes(x, density, linetype = curve,\n                   colour = curve)) +\n  geom_line(linewidth = 0.8) +\n  scale_colour_manual(values = c(\"#161c26\", \"#8a4b00\",\n                                 \"#0f7981\")) +\n  labs(x = \"Standard errors from zero\", y = \"How common\",\n       linetype = NULL, colour = NULL) +\n  theme(axis.text.y = element_blank())",
       "figure": "figures/fig-t-1.svg",
       "output": ""
     },
     "fig-tukey": {
-      "alt": "Six horizontal intervals. The three comparisons with the asymptomatic group lie entirely to the right of zero. The other three cross zero.",
-      "caption": "Tukey’s 95% family-wise intervals for the six differences in mean heart rate. An interval that crosses the dashed line includes no difference.",
-      "code": "tukey <- as.data.frame(TukeyHSD(fit)$pain)\ntukey$pair <- rownames(tukey)\nggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +\n  geom_pointrange() +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  labs(x = \"Difference in mean heart rate\", y = NULL)",
+      "alt": "Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without chest pain lie entirely to the right of zero. The other three cross zero.",
+      "caption": "Only the comparisons with no chest pain stay clear of zero (no difference).",
+      "code": "tukey <- as.data.frame(TukeyHSD(fit)$pain)\npairs <- c(\"Atypical vs none\", \"Non-anginal vs none\",\n           \"Typical vs none\", \"Non-anginal vs atypical\",\n           \"Typical vs atypical\", \"Typical vs non-anginal\")\ntukey$pair <- factor(pairs, levels = rev(pairs))\nggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +\n  geom_pointrange(colour = \"#0f7981\") +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  labs(x = \"Difference in average (beats)\", y = NULL)",
       "figure": "figures/fig-tukey-1.svg",
       "output": ""
     },
@@ -135,6 +142,10 @@
       "code": "oneway.test(thalach ~ pain, data = heart)\nset.seed(1)\nshuffled <- replicate(2000, oneway.test(thalach ~ sample(pain),\n  data = heart, var.equal = TRUE)$statistic)\nmax(shuffled)",
       "output": "\n    One-way analysis of means (not assuming equal variances)\n\ndata:  thalach and pain\nF = 17.691, num df = 3.000, denom df = 83.798, p-value = 5.519e-09\n[1] 7.881763"
     },
+    "ruler": {
+      "code": "well <- heart$thalach[!heart$disease]\ngap <- mean(well) - mean(sick)\nse <- sqrt(var(well) / length(well) + var(sick) / length(sick))\nc(gap = gap, se = se, ratio = gap / se)",
+      "output": "      gap        se     ratio \n19.365217  2.434946  7.953039 "
+    },
     "shuffle": {
       "code": "set.seed(1)\ngaps <- replicate(5000, {\n  fake <- sample(heart$disease)\n  diff(tapply(heart$thalach, fake, mean))\n})\nsd(gaps)\nmax(abs(gaps))",
       "output": "[1] 2.651702\n[1] 8.805665"
@@ -166,17 +177,18 @@
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-groups-1.svg": "3156a1b7f8132514b9998461c3b5e13f4b6ae2504780dda6376c18e2c7090fc3",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-interaction-1.svg": "04cf2a210cacbd3fe03caaa292f75ef7af517cb15d14a28244406aae5c0f0210",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-groups-1.svg": "1433a7a16b633f8c84f5f95e5e261b556bd643ce9b575f205239eb61f9f1a1f1",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-interaction-1.svg": "983596bd4c450a1d829b2e3d82c771fe6d7e1ea74511f0b70277668babcfaf4e",
     "content/lectures/biostatistics/par-meandiff/figures/fig-oldpeak-1.svg": "42dedad0e9c66f66d9910dd4b76bca388c0abd401675c9a769c14e61a2d512f0",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-pain-1.svg": "25cf735e505a6d3170eaa9d024d649256f8e7618ce44ca73fedaf6db89fb48a6",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-paired-1.svg": "2de55faf55ee2d771c83a2b63e3be3357b19ea3011b3daf6eb508f0e8ad43e05",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-qq-1.svg": "15ea38ad7f50ce4057d0bbd5d09c5b49baeb7f6f18527dbdafce2798a6f21a00",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-residuals-1.svg": "5fa64964f6e958afdc977b4a4af4ef956f6f10e134e1323d6d435b56a09bedd4",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-t-1.svg": "0b7b2dfaa1b90cc239783755766474ef9417e44b6dcbc85ab9a205cad8e383de",
-    "content/lectures/biostatistics/par-meandiff/figures/fig-tukey-1.svg": "42e0dc7b6b24208f81d997f327af5865a75fe098be648cbf7b7b2758ec5ace61",
-    "content/lectures/biostatistics/par-meandiff/index.md": "679d1c10fed83ba35a48932531bd1d60100d27c4a11dc2634a98e468b33a9172",
-    "content/lectures/biostatistics/par-meandiff/index.qmd": "0ab678ee970088ec23e28c4a597f1e0c8bba2e45f131fa219dc876715a868ee9",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-pain-1.svg": "5e188a2e366223a4283abae3f1bec7b21c9146edf635d0df51db38e0a5e0f660",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-paired-1.svg": "cd681bb056ff81503616ed2e8ea8eb4c9888261a65fc5d6a9927755fed625395",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-qq-1.svg": "8505a28caee1f9fa5e1245cd899af9b5b0ec693a1096ad89df750d5e1c03cd84",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-residuals-1.svg": "b34f855c1f4860c3260a478f8754fdb9ad0c5aa4cc09817a097c0049edb279a5",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-shuffle-1.svg": "73c547e1452c96c19128d75e561e03c989e806a65cd83067eb0897ac76976e36",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-t-1.svg": "4b64b183292af407d5ed5d3071cb13e3d12a6ffe6a63998894adfc33bd0aa401",
+    "content/lectures/biostatistics/par-meandiff/figures/fig-tukey-1.svg": "a150b8fd2e6001e935cfe81ac2a13fbf9695d84bcea5268e6fa467f943ead0f9",
+    "content/lectures/biostatistics/par-meandiff/index.md": "c2d7b60964fd93180c31d08f878c4555379734db7ca4ccc72a8bb594fceb82e2",
+    "content/lectures/biostatistics/par-meandiff/index.qmd": "acefbfb4f6587479ff6c8bf058d8dff9acd781bdd3e8fe2076198d8f70a9320c",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
