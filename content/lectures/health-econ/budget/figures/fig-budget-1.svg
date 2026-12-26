@@ -76,10 +76,10 @@
 <text x='379.68' y='262.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>5</text>
 <text x='237.51' y='279.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='80.31px' lengthAdjust='spacingAndGlyphs'>Budget year</text>
 <text transform='translate(16.17,149.69) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='146.98px' lengthAdjust='spacingAndGlyphs'>Thousand US$ (2022)</text>
-<rect x='82.98' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
-<rect x='232.96' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<text x='107.77' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='117.31px' lengthAdjust='spacingAndGlyphs'>savings, other care</text>
-<text x='257.75' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='135.19px' lengthAdjust='spacingAndGlyphs'>spending, programme</text>
+<rect x='93.54' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
+<rect x='229.52' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<text x='118.33' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='103.31px' lengthAdjust='spacingAndGlyphs'>saved elsewhere</text>
+<text x='254.31' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='128.06px' lengthAdjust='spacingAndGlyphs'>spent on programme</text>
 </g>
 </g>
 </svg>

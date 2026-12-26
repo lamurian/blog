@@ -59,9 +59,9 @@
 <text x='152.52' y='165.07' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='9.50px' lengthAdjust='spacingAndGlyphs'>C</text>
 <polygon points='287.33,206.02 299.82,206.02 299.73,206.02 300.11,206.00 300.48,205.93 300.83,205.79 301.15,205.61 301.45,205.37 301.70,205.09 301.90,204.77 302.04,204.42 302.13,204.05 302.16,203.68 302.16,203.68 302.16,191.10 302.16,191.10 302.13,190.72 302.04,190.36 301.90,190.01 301.70,189.69 301.45,189.41 301.15,189.17 300.83,188.98 300.48,188.85 300.11,188.78 299.82,188.76 287.33,188.76 287.61,188.78 287.24,188.76 286.86,188.81 286.50,188.91 286.16,189.07 285.85,189.29 285.58,189.55 285.35,189.85 285.18,190.18 285.06,190.54 285.00,190.91 284.99,191.10 284.99,203.68 285.00,203.49 285.00,203.87 285.06,204.24 285.18,204.60 285.35,204.93 285.58,205.23 285.85,205.49 286.16,205.71 286.50,205.87 286.86,205.97 287.24,206.02 ' style='stroke-width: 0.68; fill: #FFFFFF;' />
 <text x='293.58' y='202.12' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='9.38px' lengthAdjust='spacingAndGlyphs'>D</text>
-<text x='256.46' y='128.91' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='94.97px' lengthAdjust='spacingAndGlyphs'>our programme</text>
+<text x='256.46' y='126.86' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='94.97px' lengthAdjust='spacingAndGlyphs'>our programme</text>
 <text x='91.68' y='21.00' style='font-size: 13.00px; font-family: "Inter";' textLength='74.38px' lengthAdjust='spacingAndGlyphs'>100 patients</text>
-<text x='333.01' y='21.00' style='font-size: 13.00px; font-family: "Inter";' textLength='58.39px' lengthAdjust='spacingAndGlyphs'>all joiners</text>
+<text x='333.01' y='21.00' style='font-size: 13.00px; font-family: "Inter";' textLength='53.09px' lengthAdjust='spacingAndGlyphs'>all 2,800</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 <text x='55.68' y='226.82' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
@@ -75,7 +75,7 @@
 <text x='226.76' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='29.89px' lengthAdjust='spacingAndGlyphs'>1000</text>
 <text x='301.00' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='29.59px' lengthAdjust='spacingAndGlyphs'>1500</text>
 <text x='375.24' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='32.53px' lengthAdjust='spacingAndGlyphs'>2000</text>
-<text x='241.61' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='326.61px' lengthAdjust='spacingAndGlyphs'>Money taken from other services (thousand US$)</text>
+<text x='241.61' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='232.19px' lengthAdjust='spacingAndGlyphs'>Money taken away (thousand US$)</text>
 <text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='155.84px' lengthAdjust='spacingAndGlyphs'>US$ per QALY given up</text>
 </g>
 </g>

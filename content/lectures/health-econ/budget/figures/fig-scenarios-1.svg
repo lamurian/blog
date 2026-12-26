@@ -58,23 +58,23 @@
 <circle cx='383.99' cy='20.99' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
 <circle cx='325.48' cy='46.01' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
 <circle cx='298.79' cy='121.07' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
-<text x='285.63' y='150.82' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>1.31</text>
-<text x='253.73' y='175.84' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='27.98px' lengthAdjust='spacingAndGlyphs'>0.94</text>
-<text x='221.83' y='250.90' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='26.70px' lengthAdjust='spacingAndGlyphs'>0.57</text>
-<text x='317.53' y='100.78' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='24.81px' lengthAdjust='spacingAndGlyphs'>1.68</text>
-<text x='231.04' y='200.86' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='27.41px' lengthAdjust='spacingAndGlyphs'>0.68</text>
-<text x='318.90' y='75.76' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='24.83px' lengthAdjust='spacingAndGlyphs'>1.69</text>
-<text x='229.10' y='225.88' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='27.27px' lengthAdjust='spacingAndGlyphs'>0.65</text>
-<text x='398.69' y='25.72' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='24.69px' lengthAdjust='spacingAndGlyphs'>2.61</text>
-<text x='340.18' y='50.74' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='25.39px' lengthAdjust='spacingAndGlyphs'>1.94</text>
-<text x='313.49' y='125.80' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='24.80px' lengthAdjust='spacingAndGlyphs'>1.63</text>
+<text x='277.52' y='150.82' style='font-size: 13.00px; font-family: "Inter";' textLength='22.00px' lengthAdjust='spacingAndGlyphs'>1.31</text>
+<text x='230.63' y='175.84' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='27.98px' lengthAdjust='spacingAndGlyphs'>0.94</text>
+<text x='199.11' y='250.90' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='26.70px' lengthAdjust='spacingAndGlyphs'>0.57</text>
+<text x='310.27' y='100.78' style='font-size: 13.00px; font-family: "Inter";' textLength='24.81px' lengthAdjust='spacingAndGlyphs'>1.68</text>
+<text x='208.12' y='200.86' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='27.41px' lengthAdjust='spacingAndGlyphs'>0.68</text>
+<text x='311.64' y='75.76' style='font-size: 13.00px; font-family: "Inter";' textLength='24.83px' lengthAdjust='spacingAndGlyphs'>1.69</text>
+<text x='206.21' y='225.88' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='27.27px' lengthAdjust='spacingAndGlyphs'>0.65</text>
+<text x='391.39' y='25.72' style='font-size: 13.00px; font-family: "Inter";' textLength='24.69px' lengthAdjust='spacingAndGlyphs'>2.61</text>
+<text x='333.10' y='50.74' style='font-size: 13.00px; font-family: "Inter";' textLength='25.39px' lengthAdjust='spacingAndGlyphs'>1.94</text>
+<text x='306.23' y='125.80' style='font-size: 13.00px; font-family: "Inter";' textLength='24.80px' lengthAdjust='spacingAndGlyphs'>1.63</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMDIuNDA=)'>
 <text x='139.04' y='250.90' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='57.81px' lengthAdjust='spacingAndGlyphs'>price half</text>
 <text x='139.04' y='225.88' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='113.23px' lengthAdjust='spacingAndGlyphs'>500 eligible a year</text>
 <text x='139.04' y='200.86' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='85.78px' lengthAdjust='spacingAndGlyphs'>slower uptake</text>
 <text x='139.04' y='175.84' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='127.69px' lengthAdjust='spacingAndGlyphs'>price a quarter lower</text>
-<text x='139.04' y='150.82' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='55.25px' lengthAdjust='spacingAndGlyphs'>as above</text>
+<text x='139.04' y='150.82' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='67.12px' lengthAdjust='spacingAndGlyphs'>as planned</text>
 <text x='139.04' y='125.80' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='106.78px' lengthAdjust='spacingAndGlyphs'>no saving in cash</text>
 <text x='139.04' y='100.78' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='133.06px' lengthAdjust='spacingAndGlyphs'>price a quarter higher</text>
 <text x='139.04' y='75.76' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='80.69px' lengthAdjust='spacingAndGlyphs'>faster uptake</text>
@@ -84,7 +84,7 @@
 <text x='244.36' y='276.92' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='5.28px' lengthAdjust='spacingAndGlyphs'>1</text>
 <text x='330.87' y='276.92' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.92px' lengthAdjust='spacingAndGlyphs'>2</text>
 <text x='417.37' y='276.92' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='283.29' y='293.40' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='225.50px' lengthAdjust='spacingAndGlyphs'>Million US$ (2022) over five years</text>
+<text x='283.29' y='293.40' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='176.92px' lengthAdjust='spacingAndGlyphs'>Million US$ over five years</text>
 </g>
 </g>
 </svg>
