@@ -27,7 +27,7 @@ first.
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see chapter 5
+# the label is reversed, see chapter 5 of Biostatistics
 heart$disease <- heart$target == 0
 well <- heart[!heart$disease, ]
 c(without_disease = nrow(well),

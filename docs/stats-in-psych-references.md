@@ -444,3 +444,20 @@ We saw the contents, not the pages, so cite them as further reading only.
   of Psychopathology. *Annual Review of Clinical Psychology*, 9(1), 91–121.
   <https://doi.org/10.1146/annurev-clinpsy-050212-185608> *Review.* Network models of
   psychopathology.
+- Gelman and Carlin (2014). Beyond power calculations: Assessing Type S (sign) and Type M
+  (magnitude) errors. *Perspectives on Psychological Science*, 9(6), 641–651.
+  <https://doi.org/10.1177/1745691614551642> *Read: abstract.*
+- Nosek et al. (2018). The preregistration revolution. *PNAS*, 115(11), 2600–2606.
+  <https://doi.org/10.1073/pnas.1708274114> *Read: abstract.*
+- Scheel et al. (2021). An excess of positive results. *Advances in Methods and Practices in
+  Psychological Science*, 4(2). <https://doi.org/10.1177/25152459211007467> *Read: abstract.*
+- Kruschke and Liddell (2018). The Bayesian New Statistics. *Psychonomic Bulletin & Review*,
+  25(1), 178–206. <https://doi.org/10.3758/s13423-016-1221-4> *Read: abstract.*
+- Epskamp et al. (2018). Estimating psychological networks and their accuracy. *Behavior
+  Research Methods*, 50(1), 195–212. <https://doi.org/10.3758/s13428-017-0862-1> *Read:
+  abstract.*
+- Nylund-Gibson and Choi (2018). Ten frequently asked questions about latent class analysis.
+  *Translational Issues in Psychological Science*, 4(4), 440–461.
+  <https://doi.org/10.1037/tps0000176> *Read: abstract.*
+- Hamaker and Wichers (2017). No time like the present. *Current Directions in Psychological
+  Science*, 26(1), 10–15. <https://doi.org/10.1177/0963721416666518> *Read: abstract.*

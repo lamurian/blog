@@ -605,7 +605,7 @@ ggplot(shown, aes(patients, found, colour = Therapists,
 
 <figure id="fig-power">
 <img src="figures/fig-power-1.svg" alt="Two rising lines. Power climbs with the number of patients, from about half at 100 patients to between roughly 80 and 95 percent at 300. The line for 16 therapists, with triangles and dashed, lies at or above the line for 8 therapists, with circles and solid." loading="lazy">
-<figcaption>Figure 3: Invented trials based on the SIMULATED one: how often a true gap of 2 points is found, by number of patients and therapists, 150 trials each. Bars are 95% Monte Carlo intervals; the dashed line is 80%.</figcaption>
+<figcaption>Figure 3: Invented trials based on the SIMULATED one: how often a true gap of 2 points is found, by number of patients and therapists, 150 trials each. Bars are 95% Monte Carlo intervals; the dotted line is 80%.</figcaption>
 </figure>
 
 With 100 patients and 8 therapists the trial finds a 2 point gap in about
@@ -708,7 +708,7 @@ The course began with a line in the folder.[^14]
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see chapter 5
+# the label is reversed, see chapter 5 of Biostatistics
 heart$disease <- heart$target == 0
 well <- subset(heart, !disease)
 c(without_disease = nrow(well), chest_pain = sum(well$cp > 0),
@@ -727,9 +727,10 @@ What can the team say now?
   ([ordinal](/lectures/stats-in-psych/ordinal/)).
 - The score wobbles from week to week
   ([reliability](/lectures/stats-in-psych/reliability/)).
-- The students' questions group roughly as expected
-  ([efa](/lectures/stats-in-psych/efa/), [cfa](/lectures/stats-in-psych/cfa/)),
-  and "tired" behaves a little differently in heart patients
+- The students' questions do not fall neatly into the questionnaires they came
+  from, and another grouping fits about as well
+  ([efa](/lectures/stats-in-psych/efa/), [cfa](/lectures/stats-in-psych/cfa/)).
+- "Tired" behaves a little differently in people with a heart condition
   ([invariance](/lectures/stats-in-psych/invariance/),
   [irt](/lectures/stats-in-psych/irt/)).
 - In students, stress goes with depression

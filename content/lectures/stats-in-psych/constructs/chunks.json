@@ -43,7 +43,7 @@
       "output": "     person phq1 phq2 phq3 phq4 phq5 phq6 phq7 phq8 phq9 total\n2         2    1    1    1    1    1    0    2    2    0     9\n3809   3809    3    0    0    1    0    3    2    0    0     9"
     },
     "pain": {
-      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nwell <- heart[!heart$disease, ]\nc(without_disease = nrow(well),\n  chest_pain = sum(well$cp > 0),\n  typical_angina = sum(well$cp == 3))",
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5 of Biostatistics\nheart$disease <- heart$target == 0\nwell <- heart[!heart$disease, ]\nc(without_disease = nrow(well),\n  chest_pain = sum(well$cp > 0),\n  typical_angina = sum(well$cp == 3))",
       "output": "without_disease      chest_pain  typical_angina \n            164             125              16 "
     },
     "reverse": {
@@ -96,8 +96,8 @@
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/stats-in-psych/constructs/figures/fig-scores-1.svg": "73f5b0aabf4a27877bc60fd04567e7dd4c681b5772db31f19d631d641eba833d",
     "content/lectures/stats-in-psych/constructs/figures/fig-speed-1.svg": "a6066f8a640fb3250fe766702d4c0baa47cb591b192159d596a2bf43a52bb43d",
-    "content/lectures/stats-in-psych/constructs/index.md": "d908ff77c7723e2a9b02ced76c49d1db2050e7491586673c18155baf268143f9",
-    "content/lectures/stats-in-psych/constructs/index.qmd": "163c7dd6d2cd7937798837c4ef57cf3ee847b78414660a3c85d3ed4b3bdf9763",
+    "content/lectures/stats-in-psych/constructs/index.md": "56c65a22c6c2630a5f51cdff0cbb35fd862da27a0343cb2d9f2f7aa55b2e850d",
+    "content/lectures/stats-in-psych/constructs/index.qmd": "2ccde8f87fe6703a30e78edae649d812d57576c72df51467ec8687c309ab3cea",
     "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",

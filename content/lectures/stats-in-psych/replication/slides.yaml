@@ -181,7 +181,7 @@ slides:
       | Model | mixed, mean for each visit |
       | Leavers | all scores kept; then worse by 3, 6, 9 |
       | Safety | item 9 above 0: a person, same day |
-      | Stop | interval wholly below 2 points |
+      | No roll-out if | interval wholly below 2 points |
     notes: |
       The full table, with the model as R code, is in the chapter. If the
       interval holds both 0 and 2 we say that we cannot tell.

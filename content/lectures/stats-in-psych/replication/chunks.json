@@ -21,7 +21,7 @@
       "output": "[1] 36"
     },
     "circle": {
-      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nwell <- subset(heart, !disease)\nc(without_disease = nrow(well), chest_pain = sum(well$cp > 0),\n  typical_angina = sum(well$cp == 3))",
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5 of Biostatistics\nheart$disease <- heart$target == 0\nwell <- subset(heart, !disease)\nc(without_disease = nrow(well), chest_pain = sum(well$cp > 0),\n  typical_angina = sum(well$cp == 3))",
       "output": "without_disease      chest_pain  typical_angina \n            164             125              16 "
     },
     "curse": {
@@ -44,7 +44,7 @@
     },
     "fig-power": {
       "alt": "Two rising lines. Power climbs with the number of patients, from about half at 100 patients to between roughly 80 and 95 percent at 300. The line for 16 therapists, with triangles and dashed, lies at or above the line for 8 therapists, with circles and solid.",
-      "caption": "Invented trials based on the SIMULATED one: how often a true gap of 2 points is found, by number of patients and therapists, 150 trials each. Bars are 95% Monte Carlo intervals; the dashed line is 80%.",
+      "caption": "Invented trials based on the SIMULATED one: how often a true gap of 2 points is found, by number of patients and therapists, 150 trials each. Bars are 95% Monte Carlo intervals; the dotted line is 80%.",
       "code": "shown <- subset(plans, gap == 2 & spread == 1)\nshown$mc <- sqrt(shown$found * (1 - shown$found) / 150)\nshown$Therapists <- factor(shown$therapists)\nggplot(shown, aes(patients, found, colour = Therapists,\n                  linetype = Therapists, shape = Therapists)) +\n  geom_hline(yintercept = 0.8, linetype = \"dotted\") +\n  geom_line(linewidth = 0.9) +\n  geom_pointrange(aes(ymin = found - 1.96 * mc,\n                      ymax = found + 1.96 * mc), size = 0.7) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_y_continuous(limits = c(0, 1),\n    labels = function(x) paste0(100 * x, \"%\")) +\n  scale_x_continuous(breaks = c(100, 200, 300)) +\n  labs(x = \"Patients\", y = \"Gap found\")",
       "figure": "figures/fig-power-1.svg",
       "output": ""
@@ -120,8 +120,8 @@
     "content/lectures/stats-in-psych/replication/figures/fig-curse-1.svg": "8c998757b9891514dba894d62cfbd6d2936a0906739aa47bdcd0fbf06ca7664d",
     "content/lectures/stats-in-psych/replication/figures/fig-curve-1.svg": "79dd20dd81ec46548d9de3a17965c6378bc400ac1b409f5c5ef07ba601a1816c",
     "content/lectures/stats-in-psych/replication/figures/fig-power-1.svg": "6a3d93004865cc98d25728abe00f6e45e984d25bb4c04b3d6fcfcf764ca47808",
-    "content/lectures/stats-in-psych/replication/index.md": "2ad2062b79afda3d24a518564491cfad70c06c896daafed21f421b077ddc007f",
-    "content/lectures/stats-in-psych/replication/index.qmd": "378de234e5a6d2839ffcf15cab541c89f84c37d78169d92cca9a3acc72e315e0",
+    "content/lectures/stats-in-psych/replication/index.md": "f97d82e74c903a4a43069bbea13e63e3a484bba780005f9623e85ec9f7b0910b",
+    "content/lectures/stats-in-psych/replication/index.qmd": "41105d94966ea878af23b2575e4141f4db43442feac5defcda2a7ec358c64d1c",
     "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
