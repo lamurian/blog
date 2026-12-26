@@ -142,7 +142,7 @@ the fetcher from `cmd/sync/fetch.go`, so `main.go` has one owner.
 | T07 | citations | 2 | `internal/bib/**` | T02 | GO passes; parses the real `ref.bib` |
 | T08 | math-convert | 2 | `internal/mathconv/**` | T02 | GO passes; currency untouched |
 | T09 | home | 2 | `content/_index.md`, `layouts/index.html`, `assets/css/pages/home.css` | T01, T03 | nine sections in order; viewport passes |
-| T10 | work | 2 | `content/work/**`, `layouts/work/**`, `assets/css/pages/work.css` | T01 | two case studies, seven sections each (six since decision 26) |
+| T10 | work | 2 | `content/work/**`, `layouts/work/**`, `assets/css/pages/work.css` | T01 | two case studies, seven sections each (six since decision 26; a third study since decision 27) |
 | T11 | research-pages | 2 | `layouts/research/**`, `assets/css/pages/research.css` | T01, T03 | list, line and manuscript pages render |
 | T12 | notes-pages | 2 | `layouts/notes/**`, `assets/css/pages/notes.css`, `assets/js/notes.js` | T01, T03 | index and note pages render; readable without JS |
 | T13 | tag-pages | 2 | `layouts/tags/**`, `assets/css/pages/tags.css` | T01, T03 | tag pages grouped by kind |
@@ -469,6 +469,11 @@ Where the spec is silent, the simplest option was chosen.
     2026-12-26. Neither case study has an Outcomes section, because no figures
     were given; this differs from spec section 6. The home page has no
     availability line.
+27. **A third case study**, OpenDraft, added at the owner's request with copy
+    they approved. It is listed between Konsulin and Caddie, and it has an
+    Outcomes section; decision 26's "neither case study" refers to Konsulin and
+    Caddie. Spec section 6 names two studies. The home page keeps its three
+    cards.
 
 ## Risks
 
