@@ -1,16 +1,35 @@
-{{- /* A lecture session: slides (from slides.yaml), body, tags and its neighbours in the course. */ -}}
+{{- /* A chapter: its place in the course, a link to its slides, the body, tags and its neighbours. */ -}}
 {{ define "main" }}
 <div class="lectures">
-  {{- partial "name.html" . }}
+  {{- /* A page directly under /lectures/ belongs to no course. */ -}}
+  {{- $course := false }}
+  {{- if not .Parent.Parent.IsHome }}{{ $course = .Parent }}{{ end }}
+  {{- $name := "" }}
+  {{- with $course }}
+    {{- $rows := (partialCached "lectures/chapters.html" . .Path).rows }}
+    {{- range $rows }}
+      {{- if eq .page.RelPermalink $.RelPermalink }}
+        {{- $name = printf `<p class="chapter-place">Chapter %d of %d · <a href="%s">%s</a></p>` .n (len $rows) $course.RelPermalink (htmlEscape (partial "lectures/title.html" $course)) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- $name = printf `%s<h1 class="title">%s</h1>` $name (htmlEscape .Title) }}
+  {{- $meta := slice }}
+  {{- if not .Date.IsZero }}
+    {{- $meta = $meta | append (printf `<time datetime="%s">%s</time>` (.Date.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+  {{- end }}
   {{- with .Resources.Get "slides.yaml" }}
     {{- /* The deck is built from the bundle and published as its own document, at slide/ under the page. */ -}}
     {{- $target := printf "%sslide/index.html" (strings.TrimPrefix site.Home.RelPermalink $.RelPermalink) }}
     {{- /* minify adds .min to the file name, so its result is published under a name of its own. */ -}}
     {{- $deck := partial "slides/deck.html" $ | resources.FromString (printf "%s.source.html" $target) | minify }}
     {{- ($deck.Content | resources.FromString $target).Publish }}
-    {{- $link := printf `<a class="button" href="%sslide/">open the slides</a>` (htmlEscape $.RelPermalink) | safeHTML }}
-    {{- partial "section.html" (dict "label" "SLIDES" "id" "slides" "content" $link) }}
+    {{- $meta = $meta | append (printf `<a href="%sslide/">open the slides</a>` (htmlEscape $.RelPermalink)) }}
   {{- end }}
+  {{- with $meta }}
+    {{- $name = printf `%s<p class="meta chapter-meta">%s</p>` $name (delimit . `<span aria-hidden="true">·</span>`) }}
+  {{- end }}
+  {{- partial "section.html" (dict "label" "NAME" "id" "name" "level" 0 "content" (safeHTML $name)) }}
   {{- /* The description repeats the opening of the body, so it shows only without one. */ -}}
   {{- $body := "" }}
   {{- if .Content }}
@@ -27,29 +46,15 @@
     {{- with partial "description.html" . }}{{ $body = printf "<p>%s</p>" . }}{{ end }}
   {{- end }}
   {{- with $body }}
-    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
+    {{- partial "section.html" (dict "label" "STORY" "id" "story" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
   {{- end }}
   {{- with partial "tags.html" . }}
     {{- partial "section.html" (dict "label" "TAGS" "id" "tags" "content" (safeHTML .)) }}
   {{- end }}
-  {{- $sessions := partial "lectures/ordered.html" .Parent.RegularPages }}
-  {{- $links := "" }}
-  {{- range $i, $p := $sessions }}
-    {{- if eq $p.RelPermalink $.RelPermalink }}
-      {{- if gt $i 0 }}
-        {{- with index $sessions (sub $i 1) }}
-          {{- $links = printf `%s<li><a href="%s" rel="prev">previous: %s</a></li>` $links .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
-        {{- end }}
-      {{- end }}
-      {{- if lt (add $i 1) (len $sessions) }}
-        {{- with index $sessions (add $i 1) }}
-          {{- $links = printf `%s<li><a href="%s" rel="next">next: %s</a></li>` $links .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
-        {{- end }}
-      {{- end }}
+  {{- with $course }}
+    {{- with partial "lectures/neighbours.html" $ }}
+      {{- partial "section.html" (dict "label" "CONTINUE" "id" "continue" "content" (safeHTML .)) }}
     {{- end }}
-  {{- end }}
-  {{- with $links }}
-    {{- partial "section.html" (dict "label" "COURSE" "id" "course" "content" (printf `<ul class="sessions">%s</ul>` . | safeHTML)) }}
   {{- end }}
 </div>
 {{ end }}

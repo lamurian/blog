@@ -1,0 +1,43 @@
+{{- /* chapters.html: takes a course page; returns dict "rows" (its chapters in reading order) and
+     "parts" (the same rows grouped, each dict "title" "rows"). A row is dict "n" "page" "question".
+     Order and grouping come from params.parts, which must name every chapter once; without it
+     the chapters follow their weight in one unnamed part. */ -}}
+{{- $course := path.Base .Path }}
+{{- $pages := partial "lectures/ordered.html" .RegularPages }}
+{{- $rows := slice }}
+{{- $parts := slice }}
+{{- if isset .Params "parts" }}
+  {{- $byDir := dict }}
+  {{- range $pages }}{{ $byDir = merge $byDir (dict (path.Base .Path) .) }}{{ end }}
+  {{- $listed := slice }}
+  {{- range $part := .Params.parts }}
+    {{- $group := slice }}
+    {{- range .chapters }}
+      {{- $dir := .dir | default "" }}
+      {{- if not $dir }}
+        {{- errorf "course %q: an entry in params.parts has no dir" $course }}
+      {{- else if in $listed $dir }}
+        {{- errorf "course %q: chapter %q is listed twice in params.parts" $course $dir }}
+      {{- else if not (index $byDir $dir) }}
+        {{- errorf "course %q: chapter %q is in params.parts, but the course has no such chapter" $course $dir }}
+      {{- else }}
+        {{- $listed = $listed | append $dir }}
+        {{- $row := dict "n" (add (len $rows) 1) "page" (index $byDir $dir) "question" (.question | default "") }}
+        {{- $rows = $rows | append $row }}
+        {{- $group = $group | append $row }}
+      {{- end }}
+    {{- end }}
+    {{- with $group }}{{ $parts = $parts | append (dict "title" ($part.title | default "") "rows" .) }}{{ end }}
+  {{- end }}
+  {{- range $pages }}
+    {{- if not (in $listed (path.Base .Path)) }}
+      {{- errorf "course %q: chapter %q is missing from params.parts" $course (path.Base .Path) }}
+    {{- end }}
+  {{- end }}
+{{- else }}
+  {{- range $i, $p := $pages }}
+    {{- $rows = $rows | append (dict "n" (add $i 1) "page" $p "question" "") }}
+  {{- end }}
+  {{- with $rows }}{{ $parts = slice (dict "title" "" "rows" .) }}{{ end }}
+{{- end }}
+{{- return dict "rows" $rows "parts" $parts -}}
