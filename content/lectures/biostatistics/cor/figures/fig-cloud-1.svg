@@ -357,7 +357,7 @@
 <text x='286.06' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.27px' lengthAdjust='spacingAndGlyphs'>60</text>
 <text x='355.75' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.36px' lengthAdjust='spacingAndGlyphs'>70</text>
 <text x='237.27' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='76.98px' lengthAdjust='spacingAndGlyphs'>Age (years)</text>
-<text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='198.58px' lengthAdjust='spacingAndGlyphs'>Highest heart rate (beats/min)</text>
+<text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='118.89px' lengthAdjust='spacingAndGlyphs'>Highest heart rate</text>
 </g>
 </g>
 </svg>

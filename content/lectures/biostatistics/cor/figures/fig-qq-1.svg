@@ -359,8 +359,8 @@
 <text x='293.60' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='5.28px' lengthAdjust='spacingAndGlyphs'>1</text>
 <text x='350.79' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.92px' lengthAdjust='spacingAndGlyphs'>2</text>
 <text x='407.99' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='236.40' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='111.77px' lengthAdjust='spacingAndGlyphs'>Normal quantiles</text>
-<text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='119.69px' lengthAdjust='spacingAndGlyphs'>Residual quantiles</text>
+<text x='236.40' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='157.22px' lengthAdjust='spacingAndGlyphs'>Expected if bell-shaped</text>
+<text transform='translate(16.17,119.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='156.05px' lengthAdjust='spacingAndGlyphs'>Miss (beats per minute)</text>
 </g>
 </g>
 </svg>
