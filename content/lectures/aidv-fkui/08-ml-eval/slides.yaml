@@ -38,10 +38,11 @@ slides:
     chunk: fit
     show: [code]
     body: |
-      212 patients to learn from, 90 kept aside to judge on.
+      212 patients to learn from, 90 kept aside to judge on. Two models.
     notes: |
       The label in this copy is reversed; we repair it first. The forest gets
       every training patient right, so a score on training data measures memory.
+      Same settings as last chapter's forest, another random seed.
 
   - layout: content
     heading: The four cells
@@ -77,7 +78,7 @@ slides:
     chunk: harmonic
     show: [code, output]
     body: |
-      $$F_1 = \frac{2\,TP}{2\,TP + FP + FN}$$
+      Alarm only above 0.98. \(F_1 = 2TP / (2TP + FP + FN)\)
     notes: |
       One alarm, and it is right: precision 1, recall 1 in 36. The plain mean
       gives a half. The harmonic mean stays near the smaller number.
@@ -128,9 +129,11 @@ slides:
   - layout: figure
     heading: Does 80% mean 80%?
     chunk: fig-calibration
+    body: |
+      Every interval reaches the line. Too few patients to tell, not proof.
     notes: |
       Calibration. The middle bins promise more disease than turned up: 46%
-      predicted overall, 40% observed. Every interval still reaches the line.
+      predicted overall, 40% observed. A middle bin could be off by 20 points unseen.
 
   - layout: content
     heading: Ninety patients are not many
@@ -139,7 +142,8 @@ slides:
     body: |
       Draw 90 patients from our 90, with replacement, **2,000 times**.
 
-      95% intervals for the area under each curve, and for the gaps between models:
+      95% intervals for the area under each curve, and for the gaps
+      (logistic minus forest):
     notes: |
       Resample the test patients with replacement. The area for the logistic
       regression runs from 0.77 to 0.93. The gap between the models may be zero
@@ -150,7 +154,7 @@ slides:
     chunk: paired
     show: [code, output]
     body: |
-      Only the 12 disagreements can separate them.
+      TRUE means right. Only the 12 disagreements separate them; last, the p-value.
     notes: |
       9 against 3, p = 0.15. We cannot reject that they are equally accurate.
       That is not the same as equal: the accuracy gap runs from -1 to 14 points.
@@ -162,6 +166,7 @@ slides:
     body: |
       Guess the highest heart rate: by the **average**, from blood pressure and
       cholesterol (**short**), or also from age and sex (**longer**).
+      Rows: mean absolute error, mean squared error, its root, R squared.
     notes: |
       Guess the highest heart rate before the exercise test. RMSE is never below
       MAE. R squared on new data can be negative: the short model does worse than
@@ -179,11 +184,11 @@ slides:
       Ask which of these a larger test set would cure.
 
   - layout: content
-    heading: Upside down, and excellent marks
+    heading: Upside down, same marks
     chunk: upside
     show: [code, output]
     body: |
-      Train and test on the reversed label. The score does not notice.
+      Train and test on the reversed label. The area under the curve does not move.
     notes: |
       Its "risk of disease" would be the chance of being healthy. A score compares a
       model with its labels; it cannot check the labels.

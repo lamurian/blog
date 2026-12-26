@@ -131,7 +131,7 @@
       "output": "[1] 0.3768868"
     },
     "vote": {
-      "code": "here <- z[new[1], ]\naway <- sqrt(colSums((t(z[-new, ]) - here)^2))\ntable(train$disease[-new][order(away)[1:7]])\ntrain$disease[new[1]] # the truth",
+      "code": "near <- rescale(known, known)\nhere <- rescale(x[new[1], ], known)\naway <- sqrt(colSums((t(near) - c(here))^2))\ntable(train$disease[-new][order(away)[1:7]])\ntrain$disease[new[1]] # the truth",
       "output": "\n no yes \n  6   1 \n[1] yes\nLevels: no yes"
     }
   },
@@ -143,8 +143,8 @@
     "content/lectures/aidv-fkui/07-ml-algo/figures/fig-paths-1.svg": "2742013f43113da51673cbc09c6ac0f688af7b5ba302bbd3d6d7cbfaf5c40bd5",
     "content/lectures/aidv-fkui/07-ml-algo/figures/fig-pca-1.svg": "6c9d2e471d42f66648f3638db75ff5162eb2d379aa2f0ea248c7469248fa3a78",
     "content/lectures/aidv-fkui/07-ml-algo/figures/fig-tree-1.svg": "851741d7ddbfd3eb696364d78e9866f138e5358fca97f6ede3f104555ff260e8",
-    "content/lectures/aidv-fkui/07-ml-algo/index.md": "cd3f5dcbafa8ff4cc36d2a7cebe4c5f1339eb42323d0af9243fdadf4d6ccc1fc",
-    "content/lectures/aidv-fkui/07-ml-algo/index.qmd": "3ad18634edbe78591c30cb53dc004949fbdcc22f41c10645f2afa7aa7bd65254",
+    "content/lectures/aidv-fkui/07-ml-algo/index.md": "b12ea6f14c973ad53368a881d69f0e114b17a88ebdfd520fb2670a2283531d08",
+    "content/lectures/aidv-fkui/07-ml-algo/index.qmd": "b0c34c0e68ed214fb769871cefca17b9a37ef547ab619432788a82ae714b42de",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",

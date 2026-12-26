@@ -58,8 +58,7 @@ X[216, ]
 These are real records from the Cleveland Clinic, collected in the 1980s.[^1]
 You can [download the file](/lectures/data/heart.csv) and follow along.
 
-To play the newcomer, we take patient 216 out of the folder and pretend this
-person has just walked in.
+We take patient 216 out of the folder to play the newcomer.
 
 A single number, such as an age of 43, is a **scalar**.
 An ordered list of numbers, such as the five above, is a **vector**. A table of
@@ -221,23 +220,27 @@ rings <- rbind(
   ring(r_raw, r_raw, "raw"),
   ring(r_std * sd(X[, "age"]), r_std * sd(X[, "chol"]),
        "standardised"))
+pick <- data.frame(two[c(a, 99), ])
+names_ab <- paste(c("A: patient", "B: patient"), c(a, 99))
 ggplot(heart, aes(age, chol)) +
-  geom_point(colour = "grey55") +
+  geom_point(colour = "grey70") +
   geom_path(aes(colour = ruler, linetype = ruler), data = rings,
             linewidth = 0.9) +
   scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
   scale_linetype_manual(values = c("dashed", "solid")) +
   annotate("point", x = me["age"], y = me["chol"], shape = 4,
            size = 4, stroke = 1.5, colour = "black") +
-  annotate("text", x = two[c(a, 99), "age"] + 2.5,
-           y = two[c(a, 99), "chol"], label = c("A", "B")) +
-  coord_fixed(xlim = c(13, 73), ylim = c(308, 374)) +
+  geom_point(data = pick, size = 4, shape = c(16, 17),
+             colour = c("#8a4b00", "#0f7981")) +
+  annotate("label", x = pick$age + c(3, -3), y = pick$chol,
+           hjust = c(0, 1), label = names_ab) +
+  coord_fixed(xlim = c(2, 92), ylim = c(306, 372)) +
   labs(x = "Age (years)", y = "Cholesterol (mg/dL)")
 ```
 
 <figure id="fig-neighbour">
-<img src="figures/fig-neighbour-1.svg" alt="Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, aged 43, cholesterol 315, directly below the cross." loading="lazy">
-<figcaption>Figure 1: The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in raw numbers, A. The solid ellipse reaches the nearest after standardising, B.</figcaption>
+<img src="figures/fig-neighbour-1.svg" alt="Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, a large dot, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, a large triangle, aged 43, cholesterol 315, directly below the cross." loading="lazy">
+<figcaption>Figure 1: The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in raw numbers, A (patient 162). The solid ellipse reaches the nearest after standardising, B (patient 99).</figcaption>
 </figure>
 
 Is patient 216 a freak case? Let every patient take a turn as the newcomer.
@@ -251,7 +254,7 @@ sum(differ)
 
     [1] 152
 
-For 152 of the 303, standardising changes the answer. Note what we
+For 152 of the 303, standardising changes which patient `nearest()` names. Note what we
 decided, though: standardising gives each column an equal say. That is a choice. A
 doctor might think age matters more.
 
@@ -326,7 +329,7 @@ Mathematicians ask four things of a distance, or **metric**:
 The last is the **triangle inequality**. Minkowski distance passes for any
 \(p \geq 1\). For \(p\) below 1 it fails: with \(p = 0.5\), going from \((0,0)\)
 to \((1,1)\) directly costs 4, while stopping at \((1,0)\) costs
-\(1 + 1 = 2\). Note also that the second rule is about points, not people. Two
+\(1 + 1 = 2\). The second rule is about points, not people. Two
 different patients of the same age and cholesterol are at distance zero, as far
 as those two columns can see.
 
@@ -369,7 +372,7 @@ range(raw)
 
     [1] 0.9494736 1.0000000
 
-A third answer: patient 286, a little older with lower cholesterol, but leaning
+Yet another answer: patient 286, a little older with lower cholesterol, but leaning
 away from average in almost exactly the same direction. On raw numbers the same
 calculation is nearly useless. Every age and cholesterol is positive, so all
 patients point into the same corner, and no similarity falls below
@@ -377,8 +380,8 @@ patients point into the same corner, and no similarity falls below
 
 So which is *the* most similar patient? Mathematics will not say. It offers
 rulers, and we choose one and say which. Grouping similar patients and squeezing
-many columns into few also rest on these lengths and angles. All assume a flat
-space, which a flight across the curved Earth shows is not the only kind.
+many columns into few also rest on these lengths and angles. All of this assumes flat
+space; a pilot crossing the curved Earth needs another ruler.
 
 ## Learning means being less wrong
 
@@ -608,7 +611,8 @@ rbind(sensitivity = ci_sens$conf.int,
     sensitivity 0.4637931 0.6354321
     specificity 0.7982163 0.9095393
 
-The last lines are 95% confidence intervals, which treat patients as
+The last lines are 95%
+[confidence intervals](/lectures/biostat-ukrida/02-data/), which treat patients as
 independent. The data are compatible with a sensitivity of about
 46% to 64% and a
 specificity of about 80% to
@@ -708,8 +712,9 @@ second row from the first:
 $$\left[\begin{array}{cc|c} 0 & 26 & -37 \\ 1 & 37 & 187 \end{array}\right]$$
 
 The first row now reads \(26b = -37\), so \(b = -37/26 \approx -1.42\). The second
-gives \(a = 187 - 37b \approx 239.7\), as `solve()` found. Repeating such moves
-until only ones and zeros remain on the left is **Gaussian elimination**.
+gives \(a = 187 - 37b \approx 239.7\), as `solve()` found. Clearing one unknown
+after another in this way, then working back through the rows, is **Gaussian
+elimination**.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* \[Dataset\]. UCI Machine Learning Repository.

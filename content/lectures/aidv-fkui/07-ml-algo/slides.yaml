@@ -30,6 +30,8 @@ slides:
     heading: A perfect score
     chunk: memorise
     show: [code, output]
+    body: |
+      The output is the share right on patients it learnt from: all of them.
     notes: |
       One nearest neighbour copies the diagnosis of the most similar patient.
       Columns are scaled with means and standard deviations of the training
@@ -49,7 +51,7 @@ slides:
     chunk: vote
     show: [code, output]
     body: |
-      The \(k\) most similar patients vote.
+      The \(k\) most similar patients vote. Here 6 of 7 say no; the truth is yes.
     notes: |
       k nearest neighbours. Six say no, one says yes, and the truth is yes. One
       patient proves nothing either way; count mistakes over many.
@@ -82,6 +84,7 @@ slides:
     show: [code, output]
     body: |
       A tree picks the yes-or-no question that best separates sick from healthy.
+      Deep dip: `oldpeak` 1.85 mm or more. Otherwise: pain, or neither.
     notes: |
       First question: is oldpeak 1.85 mm or more? Among the rest: pain on
       exercise? Exercise pain was nearly as good a first question as oldpeak.
@@ -96,7 +99,7 @@ slides:
   - layout: content
     heading: Five hundred trees that disagree
     body: |
-      A **random forest**: each tree gets a random resample of patients, and a
+      A **random forest**: each tree gets patients drawn with replacement, and a
       random few columns at every question. Then they vote.
 
       | First question of a tree | oldpeak | exang | thalach | age |
@@ -139,6 +142,8 @@ slides:
       patients it did not.
 
       $$\text{misfit} + \lambda \sum_j \left( \alpha |\beta_j| + \frac{1 - \alpha}{2} \beta_j^2 \right)$$
+
+      \(\lambda\) is the price of large coefficients \(\beta_j\).
     notes: |
       Charge for large coefficients. Ridge, alpha 0: shrinks all, removes none.
       Lasso, alpha 1: pushes many to zero. Elastic net: in between. cv.glmnet
