@@ -1,17 +1,15 @@
 ---
-title: "Hypothesis Test: Proportional Difference"
+title: The Label That Lied
 description: >-
-  In statistics, proving or rejecting an assumption requires a rigorous formal
-  approach, which highly depends on the formulated hypothesis. The current post
-  will help us in conducting a statistical test to measure hypothesized
-  proportional difference among categorical variables. Another common name
-  assigned to such a formal step is the test of independence. We shall see
-  various tests we have, how they work and when to use them.
-date: 2020-10-09
+  You compare the sick and the healthy, find a difference with a tiny p-value,
+  and it makes no medical sense. Tracking down why takes contingency tables, the
+  chi-squared and Fisher tests, effect sizes, and a visit to the original file.
+date: 2020-10-09T00:00:00.000Z
 weight: 5
-tags: ["r", "hypothesis"]
+tags:
+  - hypothesis
+  - r
 math: true
-slides: slide/
 aliases:
   - /note/biostat-ukrida/05-independence/
   - /note/biostat-ukrida/05-independence/slide/
@@ -19,374 +17,688 @@ params:
   kind: lecture
 ---
 
-In statistics, proving or rejecting an assumption requires a rigorous formal
-approach, which highly depends on the formulated hypothesis. The current post
-will help us in conducting a statistical test to measure hypothesized
-proportional difference among categorical variables. Another common name
-assigned to such a formal step is the test of independence. We shall see
-various tests we have, how they work and when to use them.
 
-# Proportional Difference
+The planning is over. The doctor slides the folder across the desk and taps one
+column, `target`. "That is the diagnosis. One means heart disease. Tell me who the
+sick ones are. Men or women? The ones with chest pain on exercise, or without?"
 
-We may recall from the first lecture that we can measure proportion in a
-population or sample as a ratio of an event to the total space. As an example,
-imagine we have 100 participants in a survey, where 60 involved respondents are male
-and the rest are female. We can calculate the proportion of male participants
-as \(\frac{60}{100} = 0.6\). In previous lectures, we also performed a number of
-experiments involving coin flipping and calculating the conditional probability
-of \(P(X=x|n, p)\), by considering \(X \sim B(n, p)\). What we previously did was
-proving a \(H_0: \hat{p} = p\), with \(\hat{p}\) being the proportion seen in our
-sample and \(p\) is the assumed natural occurrence of probability in a fair coin,
-0.5. We have yet to coin the term yet (pun intended), but we have grown
-familiar with a form of hypothesis testing using a binomial test.
+A fair request. We have two groups and a yes-or-no answer for every patient, and
+we have just spent [a chapter](/lectures/biostat-ukrida/04-power/) on how sure to be
+before we believe a difference. What could go wrong?
 
-Binomial test is a form of exact hypothesis test for one group proportion. With
-an exact test, we can expect the computed probability of proposed \(H_0\) being
-true reflects the actual probability. In later sections, we shall observe how
-calculating an exact probability gets more tedious with larger sample size and
-more complex comparison. As a solution, we often rely on an approximation, e.g.
-using proportion test for one group proportion problem as an alternative to
-binomial test. As we have gotten quite comfortable with the idea of flipping a
-coin, we may use this example as a proof of concept in distinguishing an exact
-test from its approximation.
+## Two proportions, side by side
 
-$$Let X \sim B(n, p)$$
-$$\texttt{Test the probability of having: } P(X=6 \ |\ 10, 0.5)$$
-
-$$\begin{align} H_0 &: P(X=6) = 0.5 \\ H_a &: P(X=6) \neq 0.5 \end{align}$$
-
-| estimate | statistic | p.value | parameter | conf.low | conf.high | method              | alternative |
-|---------:|----------:|--------:|----------:|---------:|----------:|:--------------------|:------------|
-|      0.6 |         6 |   0.754 |        10 |    0.262 |     0.878 | Exact binomial test | two.sided   |
-
-(#tab:prop.1)Binomial test
-
-| estimate | statistic | p.value | parameter | conf.low | conf.high | method                                               | alternative |
-|---------:|----------:|--------:|----------:|---------:|----------:|:-----------------------------------------------------|:------------|
-|      0.6 |       0.1 |   0.752 |         1 |    0.274 |     0.863 | 1-sample proportions test with continuity correction | two.sided   |
-
-(#tab:prop.1)Proportion test
-
-Using an approximation, the proportion test gives a slightly different results
-compared to the binomial test (hint: look at the p-value and confidence
-interval). Now we may perform the same procedure, but using a higher sample
-space, where we indicate the problem as follows:
-
-$$Let X \sim B(n, p)$$
-$$\texttt{Test the probability of having: } P(X=60 \ |\ 100, 0.5)$$
-
-$$\begin{align} H_0 &: P(X=60) = 0.5 \\ H_a &: P(X=60) \neq 0.5 \end{align}$$
-
-| estimate | statistic | p.value | parameter | conf.low | conf.high | method              | alternative |
-|---------:|----------:|--------:|----------:|---------:|----------:|:--------------------|:------------|
-|      0.6 |        60 |   0.057 |       100 |    0.497 |     0.697 | Exact binomial test | two.sided   |
-
-(#tab:prop.2)Binomial test
-
-| estimate | statistic | p.value | parameter | conf.low | conf.high | method                                               | alternative |
-|---------:|----------:|--------:|----------:|---------:|----------:|:-----------------------------------------------------|:------------|
-|      0.6 |      3.61 |   0.057 |         1 |    0.497 |     0.695 | 1-sample proportions test with continuity correction | two.sided   |
-
-(#tab:prop.2)Proportion test
-
-With a larger sample size, the proportion test gives a better estimation of the
-binomial test. Notice how the p-value and confidence interval produced by the
-proportion test gets closer to the binomial test, as compared to our previous
-test. In fact, with sample size of \(n \to \infty\), we can expect a closer
-approximation to the exact test. The perk of using approximation is its
-comparably lower computational power and less stringent assumptions.
-
-However, we are often curious to observe multiple variables, i.e. a
-proportional difference in multiple groups. In such cases, neither of binomial
-nor proportion test can help us! To identify the problem, first we need to
-visualize each observation into a contingency table. Then we may apply a more
-appropriate test, e.g. with Fisher’s exact test or an approximation using
-Pearson’s Chi-square.
-
-Contingency table is a table with \(m \times n\) cells, usually takes form as a
-\(2 \times 2\) table. The row and column of a contingency table represents two
-variables of interest, respectively. With an arbitrary element, we can draw a
-contingency table as follows:
-
-|            | Outcome 1 | Outcome 2 |
-|------------|:----------|:----------|
-| Exposure 1 | a         | b         |
-| Exposure 2 | c         | d         |
-
-To help us visualize a contingency table, suppose we are conducting a market
-research in Jakarta, where we aim to see how people express their preferences
-in choosing chain store outlets. We categorized participants based on their
-place of residency, i.e. in suburban and urban area. The mini-market chain of
-our interest would be Indomaret and Alfamart. We observed 30 out of 50
-respondents in suburban area choose Indomaret, compared to 20 out of 50
-respondents in urban area.
-
-|          | Indomaret | Alfamart |
-|----------|----------:|---------:|
-| Suburban |        30 |       20 |
-| Urban    |        20 |       30 |
-
-As a test of proportional difference, both Fisher’s exact test and Pearson’s
-Chi-square can aid us in inferring current data on our market research. On
-later section we will see their limitation and what use cases are available.
-
-# Fisher’s Exact Test
-
-Fisher’s test provides an exact p-value calculation, where it follows a
-hypergeometric distribution. From the previous lecture, we have learnt what
-geometric distribution is, i.e. a specific form of binomial distribution, where
-we are interested to calculate the probability of having one event in \(n\)
-number of trials. The hypergeometric distribution is somewhat similar to the
-binomial distribution, with each instance not being identical. In the binomial
-distribution, we can expect each trial following a Bernoulli trial with
-identical probability of success. A hypergeometric distribution assumes an
-event with replacement (kindly recall probability concepts from the urn
-problem). In other word:
-
--   Binomial distribution solves the probability of having \(k\) successes
-    within \(n\) number of trials without replacement
--   Geometry distribution finds the probability of having 1 success within \(n\)
-    number of trials without replacement
--   Hypergeometry distribution looks for the probability of having \(k\) successes
-    within \(n\) number of trials *with* replacement
-
-Looking at proportional differences in general, we can formulate our
-hypotheses as follow:
-$$\begin{align} H_0 &: \hat{p_1} = \hat{p_2} \\ H_a &: \hat{p_1} \neq \hat{p_2} \end{align}$$
-with \(\hat{p_i}\) being the proportion in group \(i\).
-
-Since Fisher’s method calculate the *exact* p-value, we can solve the
-probability as a permutation problem. Therefore, we can calculate the
-probability of *each* event using one of following equations:
-
-$$\begin{align} P &= \frac{\binom{a + b}{a} \binom{a + b}{b}} {\binom{n}{a + b}} \tag{1} \\   \\   &= \frac{\binom{c + d}{c} \binom{c + d}{d}} {\binom{n}{c + d}} \tag{2} \\   \\   &= \frac{(a+b)!\ (c+d)!\ (a+c)!\ (b+d)!} {a!\ b!\ c!\ d!\ n!} \tag{3} \\   \\   \\   \\ n &= a + b + c + d \end{align}$$
-
-Seeing the mathematical equation may not sound too appealing for some people,
-we can also simplify equation 1 into a code, as follow:
+The mean of a column of zeros and ones is the proportion of ones. So the share of
+"sick" patients in each group is one line per question. Here `sex` is 1 for men,
+and `exang` is 1 for patients whose chest hurt during the exercise test.
 
 ``` r
-fisher.eq <- function(abcd) { # abcd is a list of 4 elements
-    a <- abcd[1]; b <- abcd[2]; c <- abcd[3]; d <- abcd[4]
-    choose(a+b, a) * choose(a+b, b) / choose(a+b+c+d, a+b)
+heart <- read.csv("../../data/heart.csv")
+aggregate(target ~ sex, data = heart, FUN = mean)
+```
+
+      sex    target
+    1   0 0.7500000
+    2   1 0.4492754
+
+``` r
+aggregate(target ~ exang, data = heart, FUN = mean)
+```
+
+      exang    target
+    1     0 0.6960784
+    2     1 0.2323232
+
+As told, 75% of the women are sick, against
+45% of the men. Among patients
+without exercise chest pain it is
+70%, and among those *with* it
+only 23%.
+
+Hold that thought. The tempting next step is to run a test, admire the tiny
+p-value and start writing. We will run the test, because we need to learn it. We
+will not write yet.
+
+## Count both ways at once
+
+Proportions hide how many patients stand behind them. A **contingency table**
+keeps the counts: one variable down the side, the other across the top, and every
+patient in exactly one cell.
+
+``` r
+pain <- table(exang = heart$exang, target = heart$target)
+addmargins(pain)
+```
+
+         target
+    exang   0   1 Sum
+      0    62 142 204
+      1    76  23  99
+      Sum 138 165 303
+
+The sums at the edges are the **margins**: 99 patients had exercise
+chest pain, 165 are marked sick, and there are 303 in all.
+
+## What would no relation look like?
+
+Our null hypothesis is that chest pain and `target` are unrelated. If so, the
+share marked sick should be the same with and without chest pain, namely the
+overall share, 165 out of 303. Apply that share to the
+99 patients with pain and you get the count we would expect in
+that cell. The same reasoning fills every cell:
+
+$$E_{ij} = \frac{\text{row total}_i \times \text{column total}_j}{n}$$
+
+``` r
+expected <- outer(rowSums(pain), colSums(pain)) / sum(pain)
+round(expected, 1)
+```
+
+         0     1
+    0 92.9 111.1
+    1 45.1  53.9
+
+With no relation we would expect about 54 sick patients
+among those with chest pain. We see 23.
+
+## One number for the whole table
+
+Each cell has a gap between what we **observed**, \(O\), and what we expected,
+\(E\). Squaring removes the signs, as it did for the standard deviation. Dividing
+by \(E\) judges each gap against its own size: a gap of 30 is large beside 50 and
+small beside 5,000. Add up the cells and we have Pearson's **chi-squared**
+statistic:
+
+$$\chi^2 = \sum_{i,j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}$$
+
+If the null hypothesis is true, this number follows, roughly, a chi-squared
+distribution. A 2 by 2 table with fixed margins has only one free cell: choose one
+count and the other three follow. So there is one **degree of freedom**.
+
+``` r
+x2 <- sum((pain - expected)^2 / expected)
+x2
+```
+
+    [1] 57.7993
+
+``` r
+pchisq(x2, df = 1, lower.tail = FALSE)
+```
+
+    [1] 2.902737e-14
+
+The approximation assumes that each row is a different patient, and that the
+expected counts are not small; a common rule asks for at least 5 in every cell.
+Ours are all above 45. Keep the first assumption in mind.
+
+So if chest pain and `target` were unrelated, a statistic this large or larger
+would turn up less than once in a trillion tries. `R` does all of this in one
+function, and gets a slightly different number:
+
+``` r
+chisq.test(pain)
+```
+
+        Pearson's Chi-squared test with Yates' continuity correction
+
+    data:  pain
+    X-squared = 55.945, df = 1, p-value = 7.454e-14
+
+``` r
+chisq.test(table(heart$sex, heart$target))$p.value
+```
+
+    [1] 1.876778e-06
+
+The difference is **Yates' correction**. Counts move in whole steps, while the
+chi-squared curve is smooth, and in a 2 by 2 table this tends to make the p-value
+come out a little small. Yates shrinks every gap by half a patient before squaring:
+
+$$\chi^2_{\text{Yates}} = \sum_{i,j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}}$$
+
+`R` applies it to 2 by 2 tables unless you say `correct = FALSE`. With counts like
+ours it hardly matters. The second line is the same test for sex, where the
+smallest expected count is about
+44.
+Its p-value is tiny too.
+
+## When the numbers are small
+
+"And the young ones?" asks the doctor. "Under forty."
+
+``` r
+young <- subset(heart, age < 40)
+few <- table(exang = young$exang, target = young$target)
+few
+```
+
+         target
+    exang  0  1
+        0  1 12
+        1  3  0
+
+``` r
+chisq.test(few)$expected
+```
+
+         target
+    exang    0    1
+        0 3.25 9.75
+        1 0.75 2.25
+
+16 patients, and three of the four expected counts are below 5. `R`
+warns that the chi-squared approximation may be incorrect. For a table like this
+we do not need an approximation, because we can count every possibility.
+
+Take the margins as given: 16 young patients, of whom
+4 are marked healthy (`target` 0), and
+3 of whom had chest pain. If the two are unrelated, those
+3 are like names drawn from a hat. We draw **without
+replacement**, since nobody can be drawn twice. The number of "healthy" names in
+the draw then follows the **hypergeometric distribution**:
+
+$$P(X = x) = \frac{\binom{4}{x} \binom{12}{3 - x}}{\binom{16}{3}}$$
+
+The top counts the ways to draw \(x\) of the 4 marked healthy and the rest from
+the other 12. The bottom counts all possible draws. In `R` it is `dhyper()`:
+
+``` r
+chance <- dhyper(0:3, m = sum(young$target == 0),
+                 n = sum(young$target == 1),
+                 k = sum(young$exang == 1))
+round(setNames(chance, 0:3), 4)
+```
+
+         0      1      2      3 
+    0.3929 0.4714 0.1286 0.0071 
+
+``` r
+library(ggplot2)
+draws <- data.frame(healthy = 0:3, p = chance)
+ggplot(draws, aes(healthy, p)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = sprintf("%.3f", p)), vjust = -0.5) +
+  annotate("text", x = 3, y = 0.09, label = "observed") +
+  scale_y_continuous(limits = c(0, 0.55)) +
+  labs(x = "Marked healthy among the 3 with chest pain",
+       y = "Probability")
+```
+
+<figure id="fig-hyper">
+<img src="figures/fig-hyper-1.svg" alt="Bar chart of four probabilities: about 0.39 for none of the three, 0.47 for one, 0.13 for two, and a barely visible 0.007 for all three, which is marked as observed." loading="lazy">
+<figcaption>Figure 1: The chances of each count of patients marked healthy among the three young ones with pain, if chest pain and target were unrelated. We observed three.</figcaption>
+</figure>
+
+**Fisher's exact test** adds up the probability of every table that is no more
+likely than the one we saw. In <a href="#fig-hyper" class="quarto-xref">Figure 1</a> only the observed bar qualifies. That is
+a two-sided test, the default in `R`, and it is not simply a one-sided p-value
+doubled.
+
+``` r
+fisher.test(few)$p.value
+```
+
+    [1] 0.007142857
+
+``` r
+chisq.test(few, correct = FALSE)$p.value
+```
+
+    [1] 0.0008740872
+
+``` r
+chisq.test(few)$p.value
+```
+
+    [1] 0.009636671
+
+The exact answer is 0.0071. The plain
+chi-squared claims
+0.0009,
+about 8 times too small. Yates comes much closer. When expected counts are
+small, use Fisher.
+
+Read the table as told, though, and it says that
+12 of 13 young patients without chest pain are
+sick, and none of the 3 with it. Odd, again.
+
+## How big is the difference?
+
+A p-value says how surprising the data would be if there were no relation. It
+says nothing about how strong the relation is. For that we have three measures,
+each comparing the group with chest pain to the group without:
+
+- the **difference in proportions**, one share minus the other;
+- the **risk ratio**, one share divided by the other (strictly a ratio of
+  prevalences here, since we saw each patient once);
+- the **odds ratio**, the same division using odds, \(p / (1 - p)\).
+
+Each needs a confidence interval. This function computes all three, with the
+usual large-sample intervals, built on the log scale for the two ratios:
+
+``` r
+effect <- function(tab) {
+  n <- rowSums(tab)
+  p <- tab[, 2] / n # share in the second column, by row
+  odds <- p / (1 - p)
+  est <- c(difference = p[[2]] - p[[1]],
+           risk_ratio = p[[2]] / p[[1]],
+           odds_ratio = odds[[2]] / odds[[1]])
+  se <- c(sqrt(sum(p * (1 - p) / n)),
+          sqrt(sum(1 / tab[, 2] - 1 / n)),
+          sqrt(sum(1 / tab)))
+  centre <- c(est[1], log(est[2:3]))
+  low <- centre - 1.96 * se
+  high <- centre + 1.96 * se
+  low[2:3] <- exp(low[2:3])
+  high[2:3] <- exp(high[2:3])
+  round(cbind(est, low, high), 2)
 }
 ```
 
-Beware though, as Fisher’s test being an exact approach, we need to calculate
-*all* possible extreme events to obtain the p-value. In our case, we have \(a, b, c, d\) as an array of \((30,20,20,30)\), so we need to address **all**
-extreme events which satisfy \((a,b,c,d) \in \{(31,19,19,31),...,(50,0,0,50)\}\).
-
-|   a |   b |   c |   d | probability |
-|----:|----:|----:|----:|------------:|
-|  30 |  20 |  20 |  30 |       0.022 |
-|  31 |  19 |  19 |  31 |       0.009 |
-|  32 |  18 |  18 |  32 |       0.003 |
-|  33 |  17 |  17 |  33 |       0.001 |
-|  34 |  16 |  16 |  34 |       0.000 |
-|  35 |  15 |  15 |  35 |       0.000 |
-|  36 |  14 |  14 |  36 |       0.000 |
-|  37 |  13 |  13 |  37 |       0.000 |
-|  38 |  12 |  12 |  38 |       0.000 |
-|  39 |  11 |  11 |  39 |       0.000 |
-|  40 |  10 |  10 |  40 |       0.000 |
-|  41 |   9 |   9 |  41 |       0.000 |
-|  42 |   8 |   8 |  42 |       0.000 |
-|  43 |   7 |   7 |  43 |       0.000 |
-|  44 |   6 |   6 |  44 |       0.000 |
-|  45 |   5 |   5 |  45 |       0.000 |
-|  46 |   4 |   4 |  46 |       0.000 |
-|  47 |   3 |   3 |  47 |       0.000 |
-|  48 |   2 |   2 |  48 |       0.000 |
-|  49 |   1 |   1 |  49 |       0.000 |
-|  50 |   0 |   0 |  50 |       0.000 |
-
-To calculate p-value in a one-tailed test, we simply sum all the probabilities:
-
 ``` r
-sum(tbl$probability)
+effect(pain)
 ```
 
-    | [1] 0.0357
+                 est   low  high
+    difference -0.46 -0.57 -0.36
+    risk_ratio  0.33  0.23  0.48
+    odds_ratio  0.13  0.08  0.23
 
-Having the product of one-tailed p-value multiplied by \(2\), we can get the
-two-tailed p-value:
+Patients with exercise chest pain are marked sick
+46 percentage points *less*
+often. That is about a third as often, with odds about an eighth as high. The
+intervals stay far from "no difference", which is 0 for the difference and 1 for
+the ratios. Note how far apart the two ratios are: an odds ratio is not a risk
+ratio when the outcome is common.
 
-``` r
-sum(tbl$probability) * 2
-```
+## Something is wrong
 
-    | [1] 0.0713
+Time to put the clues on the table. Read as told, our data claim that:
 
-We can compare our calculation with `R`, which resulted in:
+- chest pain on exertion, a classic sign of a heart short of blood, goes with
+  *less* disease;
+- among people sent in for a heart problem, women are much sicker than men,
+  although at these ages coronary disease is more common in men.
 
-``` r
-fisher.test(survey, alternative="greater")$p.value
-```
-
-    | [1] 0.0357
-
-``` r
-fisher.test(survey, alternative="two.sided")$p.value
-```
-
-    | [1] 0.0713
-
-# Chi-square Test of Independence
-
-Previous example demonstrated how Fisher’s test measures exact p-value given a
-particular condition. We can imagine, with a larger sample space, the
-computation gets more complicated. To provide an approximation, we may use
-other measures, such as Chi-square test of independence or G-test. As
-Chi-square is more ubiquitous, we will limit our discussion on this approach.
-Please be advised though, different method of Chi-square test exists, where we
-may choose any based on the assumption on how each variable associates with one
-another.
-
-Our demonstration on Fisher’s test depicts how arduous the computation can be.
-Pearson’s Chi-square, as one method of approximation, gives a close estimate to
-Fisher’s test especially with higher sample size of \(n: n \to \infty\). In
-Fisher’s test, we often limit our inference to a \(2 \times 2\) contingency
-table. Pearson’s Chi-square provides a more generalizable construct where we
-can apply \(m \times n\) contingency tables into calculation. As its name
-suggests, statistics computed using Pearson’s Chi-square follows a Chi-square
-distribution, where the degree of freedom \(k\) depends on the number of classes
-in our variables. Approximating the p-value will requires computing the
-Chi-square value, where we define:
-
-$$\begin{align} \chi^2 &= \displaystyle \sum_{i, j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \\ E_{ij} &= \frac{\sum O_i \cdot \sum O_j}{\sum O_i + O_j} \end{align}$$
-
-\(O:\) Observed outcome  
-\(E:\) Expected outcome  
-\(i, j:\) Elements in the contingency table
-
-Knowing the equation, we may compute the Chi-square value using previously
-described contingency table:
-
-|            | Outcome 1 | Outcome 2 |
-|------------|:----------|:----------|
-| Exposure 1 | a         | b         |
-| Exposure 2 | c         | d         |
-
-So we will have our expected outcome as:
-
-$$E_{11} = \frac{(a + b) \cdot (a + c)}{a + b + c + d}$$ $$E_{12} = \frac{(a + b) \cdot (b + d)}{a + b + c + d}$$
-
-$$E_{21} = \frac{(c + d) \cdot (a + c)}{a + b + c + d}$$
-
-$$E_{22} = \frac{(c + d) \cdot (b + d)}{a + b + c + d}$$
-
-Considering the value in \((a, b, c, d)\):
-
-|          | Indomaret | Alfamart |
-|----------|----------:|---------:|
-| Suburban |        30 |       20 |
-| Urban    |        20 |       30 |
-
-We can calculate the expected outcomes:
-
-$$\begin{align} E_{ij} &= \frac{\sum O_i \cdot \sum O_j}{\sum O_i + O_j} \\ \\ E_{11} &= 25 \\ E_{12} &= 25 \\ E_{21} &= 25 \\ E_{22} &= 25 \end{align}$$
-
-Then we can compute our Chi-square statistics:
-
-$$\begin{align} \chi^2 &= \displaystyle \sum_{i, j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \\        &= \frac{(30-25)^2}{25} + \frac{(20-25)^2}{25} + \frac{(30-25)^2}{25} + \frac{(20-25)^2}{25} \\        &= 4 \end{align}$$
-
-Great! But it has yet to cough up the p-value. To obtain our p-value, we need
-to know where \(\chi^2=4\) is located in a Chi-square distribution quantile with
-a degree of freedom \(k=1\).
+More clues are easy to check. `oldpeak` measures a dip in the heart tracing
+during exercise, another classic warning sign.
 
 ``` r
-1 - pchisq(4, df=1)
+aggregate(cbind(oldpeak, age) ~ target, data = heart, FUN = mean)
 ```
 
-    | [1] 0.0455
+      target   oldpeak      age
+    1      0 1.5855072 56.60145
+    2      1 0.5830303 52.49697
 
-How does our finding compare to `R`?
+The "sick" patients have *less* of that dip, and they are younger. You could
+invent a story for any one of these. You should not need a new story for every
+one, when they all point the same way. The simplest explanation is that nothing medical is going
+on, and `target` is the wrong way round.
+
+That is a suspicion, not a proof. Changing data because we dislike the result is
+how bad research is made. We need evidence from outside the file.
+
+## Back to the source
+
+Our file is a copy. The UCI repository has the original, saved here with column
+names added as [cleveland.csv](/lectures/data/cleveland.csv). Its
+diagnosis is `num`: 0 for no disease, 1 to 4 for disease. The patients are in a
+different order, so we match them on six columns that together identify a person.
 
 ``` r
-chisq.test(survey, correct=FALSE)$p.value
+cleveland <- read.csv("../../data/cleveland.csv")
+key <- c("age", "sex", "trestbps", "chol", "thalach", "oldpeak")
+anyDuplicated(cleveland[key]) # 0: no two originals share a key
 ```
 
-    | [1] 0.0455
+    [1] 0
 
-# Test of Independence with Paired Samples
-
-When conducting a research, sometimes we are more inclined to see how the same
-individual expresses different measurement, either by measuring in a different
-time or using a different measurement scale. In other word, we have *same*
-samples and variables, yet *different* measures, i.e. a **paired sample**. By
-mathematical design, Pearson’s Chi-square could not determine differences
-happening overtime, as it only depicts proportional differences from a given
-contingency table. As a solution, McNemar’s Chi-square provides a more
-appropriate estimate of p-value on how the proportion changes by respecting its
-temporal order.
-
-We will consider the following scenario: Suppose we continue our market
-research, where we ask **exactly same** subjects *three months* later. We
-expected no changes in their preferences of chain-store outlets. It turned out,
-regardless of their area of residence, 25 people who previously preferred go to
-Indomaret now shop in Alfamart. Meanwhile, 20 people who used to visit Alfamart
-now prefer Indomaret.
-
-To capture changes overtime, we can formulate our contingency table as follow:
-
-|           | Indomaret | Alfamart |
-|-----------|----------:|---------:|
-| Indomaret |        25 |       25 |
-| Alfamart  |        20 |       30 |
-
-Then, we will set our hypothesis as:
-
-$$\begin{align} H_0 &: \hat{p_{t_0}} = \hat{p_{t_1}} \\ H_1 &: \hat{p_{t_0}} \neq \hat{p_{t_1}} \end{align}$$
-
-To calculate the Chi-square statistics, McNemar’s proposed following equation:
-
-$$\chi^2 = \frac{(b-c)^2}{b+c}$$
-
-In `R`, we can have the p-value by issuing:
+No two patients in the original share all six values, so each of our rows can
+find one partner at most. Now match them, and cross the two diagnoses:
 
 ``` r
-mcnemar.test(survey2)
+matched <- merge(heart, cleveland, by = key,
+                 suffixes = c("", "_uci"))
+nrow(matched)
 ```
 
-    | 
-    |   McNemar's Chi-squared test with continuity correction
-    | 
-    | data:  survey2
-    | McNemar's chi-squared = 0.4, df = 1, p-value = 0.6
+    [1] 303
 
-# Applying Yates’ Correction
+``` r
+all(matched$exang == matched$exang_uci)
+```
 
-Upon reading the section on exact test and its approximation, we may have
-wondered why they provide different results? Is it only depends on the sample
-size, or rather, will we have similar results when \(n \to \infty\)? The answer
-is not quite straightforward, and this section will potentially add more
-confusion to the question. When conducting statistical inference, we ought to
-satisfy some assumptions on a particular test of our interest. In Fisher’s
-test, we need to have a fixed marginal total. Looking at our dummy contingency
-table, marginal total is simply the sum of all cells, i.e. \(a+b+c+d\). It is not
-a stringent assumption per se, and I personally have not found a strong
-evidence on which violation may affect the test robustness. However, as a rule
-of thumb based on convenient convention, we only apply Fisher’s test when we
-have a low sample count.
+    [1] TRUE
 
-Now, we can ask a *different* question, how low can we consider our data before
-applying Fisher’s test? Again, it is a rule of thumb, first we need to have our
-contingency table ready for Pearson’s Chi-square test. When we calculate our
-expected outcome and have any cell \< 5, Fisher’s is a more appropriate test to
-conduct. However, in most cases, we may find our data as unsuitable for
-Fisher’s exact test, yet we are not sure whether Pearson’s Chi-square will give
-a good approximation.
+``` r
+table(target = matched$target, disease = matched$num > 0)
+```
 
-In such a condition, we will have Yates’ correction to give a better estimate.
-Yates’ method provides a better estimates and alleviates bias in a \(2 \times 2\)
-contingency table. With a larger contingency table, we often do not require
-Yates’ correction. If we recall Pearson’s Chi-square equation, we can apply
-Yates’ correction in following fashion:
+          disease
+    target FALSE TRUE
+         0     0  138
+         1   165    0
 
-$$\chi^2 = \displaystyle \sum_{i, j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}} \\$$
+Getting 303 rows out means every one of ours found its original. The chest pain column agrees
+in every one, so that is not the culprit. And look at the last table. Every
+patient with `target` 1 has **no** disease in the original. Every patient with
+`target` 0 has it. Not some rows: all of them.
 
-# Concluding Remakrs
+The label lied. We do not know who turned it round, or when. We do know that it
+happened, and you can run the lines above to see it yourself.
 
--   Large sample (\> 10 in each cell) \(\to\) use approximation
--   Low sample \(\to\) use an exact test
--   \(2 \times 2\) contingency with approximation \(\to\) apply Yates’ correction
--   Low sample with \(m \times n\) contingency table \(\to\) split or do simulation
+## What else the original shows
+
+While the two files are side by side, two smaller problems turn up. Our copy has a
+column `ca`, a count of heart vessels from 0 to 3, and `thal`, a test result with
+three codes. Compare them with the original:
+
+``` r
+table(ca = matched$ca, uci = matched$ca_uci, useNA = "ifany")
+```
+
+       uci
+    ca    0   1   2   3 <NA>
+      0 175   0   0   0    0
+      1   0  65   0   0    0
+      2   0   0  38   0    0
+      3   0   0   0  20    0
+      4   0   0   0   0    5
+
+``` r
+table(thal = matched$thal, uci = matched$thal_uci,
+      useNA = "ifany")
+```
+
+        uci
+    thal   3   6   7 <NA>
+       0   0   0   0    2
+       1   0  18   0    0
+       2 166   0   0    0
+       3   0   0 117    0
+
+The original leaves some cells empty, shown as `<NA>`. Our copy filled them with
+numbers: a `ca` of 4 and a `thal` of 0 both mean *missing*. Average `ca` without
+knowing this and missing data becomes a fourth vessel.
+
+Now the first assumption of our tests, one row per patient. It is worth checking:
+
+``` r
+twice <- duplicated(heart) | duplicated(heart, fromLast = TRUE)
+heart[twice, key]
+```
+
+        age sex trestbps chol thalach oldpeak
+    164  38   1      138  175     173       0
+    165  38   1      138  175     173       0
+
+``` r
+found <- do.call(paste, cleveland[key]) %in%
+  do.call(paste, heart[key])
+cleveland[!found, c(key, "num")]
+```
+
+        age sex trestbps chol thalach oldpeak num
+    185  60   0      158  305     161       0   1
+
+One man of 38 appears twice in our copy, and once in the original. And one woman
+of 60 in the original is not in our copy at all. We have 303 rows but
+only 302 patients.
+
+## Repairing the label
+
+The fix is one line, and every later chapter starts with it.
+
+``` r
+heart$disease <- heart$target == 0 # the label is reversed, see chapter 5
+repaired <- table(exang = heart$exang, disease = heart$disease)
+repaired
+```
+
+         disease
+    exang FALSE TRUE
+        0   142   62
+        1    23   76
+
+``` r
+chisq.test(repaired)
+```
+
+        Pearson's Chi-squared test with Yates' continuity correction
+
+    data:  repaired
+    X-squared = 55.945, df = 1, p-value = 7.454e-14
+
+Compare this with the first test. The same statistic,
+55.9, and the same p-value. Yet now
+77% of patients with exercise
+chest pain have disease, against
+30% without. Leaving out the
+repeated row changes nothing we would conclude:
+
+``` r
+one <- unique(heart)
+chisq.test(table(one$exang, one$disease))$p.value
+```
+
+    [1] 9.556466e-14
+
+``` r
+shares <- function(sick) {
+  c("women" = mean(sick[heart$sex == 0]),
+    "men" = mean(sick[heart$sex == 1]),
+    "no chest pain" = mean(sick[heart$exang == 0]),
+    "chest pain" = mean(sick[heart$exang == 1]))
+}
+both <- data.frame(
+  group = factor(rep(names(shares(heart$disease)), 2),
+                 levels = rev(names(shares(heart$disease)))),
+  reading = rep(c("As told", "Repaired"), each = 4),
+  share = c(shares(heart$target == 1), shares(heart$disease))
+)
+ggplot(both, aes(share, group)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = sprintf("%.0f%%", 100 * share)),
+            hjust = -0.15) +
+  facet_wrap(~reading) +
+  theme(panel.spacing.x = unit(2, "lines")) +
+  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),
+                     labels = c("0", "50%", "100%")) +
+  labs(x = "Share with disease", y = NULL)
+```
+
+<figure id="fig-flip">
+<img src="figures/fig-flip-1.svg" alt="Two panels of horizontal bars. With target equal to 1 read as disease, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. With the repaired label, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without." loading="lazy">
+<figcaption>Figure 2: The same patients under the two readings of the column. The repaired label turns every comparison round.</figcaption>
+</figure>
+
+<a href="#fig-flip" class="quarto-xref">Figure 2</a> is the whole lesson. **A p-value cannot see a wrong label.** Swapping the
+two columns of a table moves the same numbers to other cells, and the sum comes
+out the same. A tiny p-value was evidence that the two columns are related. It
+never said what either of them means.
+
+Here are the effect sizes again, this time for disease:
+
+``` r
+effect(repaired)
+```
+
+                est  low  high
+    difference 0.46 0.36  0.57
+    risk_ratio 2.53 2.00  3.19
+    odds_ratio 7.57 4.35 13.17
+
+``` r
+effect(table(sex = heart$sex, disease = heart$disease))
+```
+
+                est  low high
+    difference 0.30 0.19 0.41
+    risk_ratio 2.20 1.53 3.18
+    odds_ratio 3.68 2.15 6.29
+
+With exercise chest pain the share with disease is higher by
+46 points. The difference has
+merely changed sign, and the odds ratio has turned upside down, from
+0.13 to
+7.57. The risk ratio has not: it is
+2.53, and not 1 divided by
+0.33. A risk ratio depends on which outcome you
+count, so say which. The second table compares men with women. The share with
+disease is higher in men by
+30
+points.
+
+## A bigger table
+
+The chi-squared test is not limited to 2 by 2. The column `cp` holds four kinds of
+chest pain as the patient described it: 0 no symptoms, 1 atypical angina, 2 pain that is
+not angina, 3 typical angina.
+
+``` r
+kinds <- table(cp = heart$cp, disease = heart$disease)
+kinds
+```
+
+       disease
+    cp  FALSE TRUE
+      0    39  104
+      1    41    9
+      2    69   18
+      3    16    7
+
+``` r
+chisq.test(kinds)
+```
+
+        Pearson's Chi-squared test
+
+    data:  kinds
+    X-squared = 81.686, df = 3, p-value < 2.2e-16
+
+A table with \(r\) rows and \(c\) columns has \((r - 1)(c - 1)\) degrees of
+freedom, here 3, and the smallest expected count is
+10.5. The tiny p-value is evidence that
+the four groups do not share one proportion of disease. It does not say which of
+them differ. The
+highest share is among patients who reported no chest pain at all. Do not read
+that as advice: everyone here was sent for investigation, so those without pain
+were sent for some other reason.
+
+## The same people, twice
+
+"Some of them went through an exercise programme," the doctor says. "Fewer get
+chest pain in exercise now, surely?"
+
+For this we use `followup.csv`, and it is **simulated**. A script made it up for
+60 of these patients, to give us something measured twice. These visits never
+happened. `angina_0` is chest pain in exercise at the start, `angina_6` after six
+months.
+
+``` r
+followup <- read.csv("../../data/followup.csv")
+change <- table(month0 = followup$angina_0,
+                month6 = followup$angina_6)
+addmargins(change)
+```
+
+          month6
+    month0  0  1 Sum
+       0   38  2  40
+       1   13  7  20
+       Sum 51  9  60
+
+In this simulation, 20 of 60 had pain at the start and
+9 after six months. The habit from earlier says: put the
+two time points in a table and run the chi-squared test. That treats 120 answers
+as 120 different people. They are 60 people, asked twice, and a person's second
+answer leans on the first. The independence assumption is broken, so whatever
+p-value it prints cannot be trusted.
+
+**McNemar's test** starts from the people themselves. The
+45 who gave the same answer both times tell
+us nothing about change. The news is in the other
+15: 13 lost their pain and
+2 gained it. If the share with pain did not really change, each
+of these switches is as likely to go one way as the other, a fair coin. So the
+exact version is a binomial test, and the approximate version is a chi-squared
+with one degree of freedom, \((|b - c| - 1)^2 / (b + c)\), where \(b\) and \(c\)
+are the two kinds of switcher.
+
+``` r
+lost <- change["1", "0"] # had pain, then none
+gained <- change["0", "1"] # no pain, then pain
+binom.test(lost, lost + gained)
+```
+
+        Exact binomial test
+
+    data:  lost and lost + gained
+    number of successes = 13, number of trials = 15, p-value = 0.007385
+    alternative hypothesis: true probability of success is not equal to 0.5
+    95 percent confidence interval:
+     0.5953973 0.9834241
+    sample estimates:
+    probability of success 
+                 0.8666667 
+
+``` r
+mcnemar.test(change)
+```
+
+        McNemar's Chi-squared test with continuity correction
+
+    data:  change
+    McNemar's chi-squared = 6.6667, df = 1, p-value = 0.009823
+
+The exact p-value is
+0.0074 and the corrected
+approximation gives 0.0098. With so few
+switchers, report the exact one. The binomial output describes the share of
+switchers who lost their pain. The doctor wants the change in the share of all
+patients, so we compute that with a large-sample interval of its own, rough with
+so few switchers:
+
+``` r
+fall <- (lost - gained) / 60
+se <- sqrt(lost + gained - (lost - gained)^2 / 60) / 60
+round(c(fall = fall, low = fall - 1.96 * se,
+        high = fall + 1.96 * se), 3)
+```
+
+     fall   low  high 
+    0.183 0.066 0.301 
+
+The share fell by 18 points, with a 95% confidence interval of
+about 7 to
+30. Did the programme do that? We cannot say.
+There is no comparison group. Medicines, caution, a better day for the second
+test, or simply time could all change the answer. The test tells us the share
+moved, not why. And here the numbers are invented.
+
+## What we can tell the doctor
+
+> The diagnosis column in our copy was reversed in all 303 rows; I checked
+> it against the original. With it repaired, disease is found in
+> 77% of patients with exercise chest pain and 30% of those without,
+> and in 55% of men and 25% of women. These are patients sent
+> for investigation, not people off the street, and an association is not a cause.
+
+And for next time, which test goes with which data:
+
+| Your data | Use |
+|:-----------------------------------|:-----------------------------------|
+| Two categories, expected counts 5 or more | `chisq.test()` |
+| Two categories, small expected counts | `fisher.test()` |
+| The same people, yes or no, twice | `mcnemar.test()`, or `binom.test()` on the switchers |
+
+Whatever you use, report the size of the difference with its interval, and before
+any of it, check that the columns mean what they claim.
+
+The doctor is quiet for a while, then turns a page. "Right. So do the sick differ
+in how fast their hearts can go?" The label is repaired. Now we compare something
+measured, not counted: heart rate, in
+[Do the Sick Differ?](/lectures/biostat-ukrida/06-par-meandiff/).
