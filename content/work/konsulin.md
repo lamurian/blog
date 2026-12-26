@@ -38,17 +38,19 @@ The project covers:
 The backend aims for a Clean Architecture pattern with an API gateway, the entry
 point for all client applications.
 
-<ol class="arch" aria-label="Request path, from client to data">
-<li><b>Clients</b><span>Frontend, mobile apps and external integrators. The web app serves pages from Go (Chi, templ, HTMX); only the assessment page is a React app.</span></li>
-<li><b>API gateway (Go, Chi)</b><span>Authentication with SuperTokens magic links, then role-based authorization with Casbin, then routing.</span></li>
-<li><b>Data</b>
-<ul>
-<li><b>Blaze</b><span>FHIR R4 server; primary health data</span></li>
-<li><b>Redis</b><span>Sessions and cache</span></li>
-<li><b>PostgreSQL</b><span>SuperTokens only</span></li>
-</ul>
-</li>
-</ol>
+1. **Clients**
+   Frontend, mobile apps and external integrators. The web app serves pages from
+   Go (Chi, templ, HTMX); only the assessment page is a React app.
+2. **API gateway (Go, Chi)**
+   Authentication with SuperTokens magic links, then role-based authorization
+   with Casbin, then routing.
+3. **Data**
+   - **Blaze**
+     FHIR R4 server; primary health data
+   - **Redis**
+     Sessions and cache
+   - **PostgreSQL**
+     SuperTokens only
 
 The backend can also run as a party in a federation: a separate gateway, hosted
 by Konsulin, connects hospitals, clinics and researchers. Without it, the
@@ -72,6 +74,6 @@ Konsulin was built with coding agents under human approval.
 - **CI:** the API's CI enforces the same gates as its git hooks.
 - **Licence:** AGPL-3.0, with commercial licences available.
 
-Role: founder<br>
-Team: led by me, with open-source contributors<br>
-Dates: June 2024 to present, in active development
+* **Role:** founder
+* **Team:** led by me, with open-source contributors
+* **Dates:** June 2024 to present, in active development
