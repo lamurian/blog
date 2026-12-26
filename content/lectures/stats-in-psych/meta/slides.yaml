@@ -1,0 +1,256 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: 167 real trials of one sleep therapy, and what they add up to
+
+slides:
+  - layout: statement
+    body: |
+      "Our model fits our data. What did everyone else find?"
+
+      **167 trials, and one afternoon.**
+    notes: |
+      The psychologist brings the trials, the director has the afternoon. The
+      therapy is CBT-I, cognitive behavioural therapy for insomnia: sleep habits
+      and thoughts about sleep. A meta-analysis combines many studies into one
+      analysis.
+
+  - layout: content
+    heading: A pile of real trials
+    chunk: open
+    show: [output]
+    body: |
+      **Real published trials**, not simulated. Mostly **not** heart patients.
+    notes: |
+      Metapsy, insomnia-psyctr 26.0.0, Open Data Commons Attribution License.
+      One row is one therapy group against one control group at the end of
+      treatment. g is the gap in standard deviations. Positive favours the
+      therapy. We keep CBT-I and, from each trial, the row with most patients:
+      167 rows.
+
+  - layout: content
+    heading: Counting winners
+    chunk: vote
+    show: [output]
+    body: |
+      127 "clear", 40 not. But look at size. (Real trials.)
+    notes: |
+      Vote counting. The average g is much the same in small and large trials,
+      about 0.9. The share with an interval above zero goes from 64% to 92%. A
+      vote count mixes effect and study size. 31 of the 40 "against" still have
+      g above zero.
+
+  - layout: content
+    heading: A plain average
+    chunk: average
+    show: [code, output]
+    body: |
+      10 people count as much as 1,875. (Real trials.)
+    notes: |
+      The standard error of the small trial is 15 times that of the large one.
+      The answer should count precise trials for more.
+
+  - layout: statement
+    heading: One target, or many?
+    body: |
+      **Common effect:** one true value, weight \(1/se^2\).
+
+      **Random effects:** each trial has its own, scattered with spread
+      \(\tau\), weight \(1/(se^2+\tau^2)\).
+    notes: |
+      Archers. In the first story they all aim at one target and only their hands
+      shake. In the second, each has an own target around a centre. These trials
+      differ in patients, therapy, control and questionnaire, so the second is
+      more believable. It is a mixed model of studies.
+
+  - layout: content
+    heading: Fitting the family
+    chunk: fit
+    show: [code]
+    body: |
+      | In the output | Value | Says |
+      |:--|--:|:--|
+      | `estimate` | 0.87 | the average, 0.79 to 0.96 |
+      | `Q`, with 166 df | 731 | more spread than chance |
+      | `tau` | 0.45 | how far true effects lie, in g |
+      | `I^2` | 84.6% | share of spread that is not chance |
+
+      Real trials.
+    notes: |
+      rma() from metafor, REML for tau, Knapp-Hartung for the interval. Read
+      from the bottom: estimate, its interval 0.79 to 0.96, then Q far above
+      its 166 degrees of freedom, so the trials do not share one true effect.
+
+  - layout: figure
+    heading: Where the weight went
+    chunk: fig-weights
+    body: |
+      CBT-I trials, real.
+    notes: |
+      Common effect: the largest trial holds 9.3% of the vote. Random effects: at
+      most 0.8%, because each trial shows only one target. That is why the random
+      effects answer is near the plain mean.
+
+  - layout: content
+    heading: I² is a share, not an amount
+    body: |
+      - **I² = 84.6%:** share of the visible spread that is not chance
+      - **tau = 0.45:** how far true effects typically lie from the centre, in g
+      - Four times as many patients in every trial: I² about 96%, tau the same
+
+      (Real trials; the last line is a thought experiment.)
+    notes: |
+      The most common misreading in this area. For the amount of variation, read
+      tau or the prediction interval.
+
+  - layout: content
+    heading: The prediction interval
+    chunk: predict
+    show: [code, output]
+    body: |
+      One more trial's **true** effect: **-0.03 to 1.78**. Real trials.
+    notes: |
+      ci is about the average. pi is about one more setting. It runs from about
+      no effect to a very large one. It assumes true effects roughly bell shaped.
+      For a clinic it is the most useful number here.
+
+  - layout: figure
+    heading: Twenty trials, drawn at random
+    chunk: fig-forest
+    notes: |
+      Real published trials. 167 rows cannot be read, so 20 at random with a
+      seed. Diamond: average of all 167. Below it, the prediction interval.
+
+  - layout: content
+    heading: The odd ones
+    chunk: odd
+    show: [code, output]
+    body: |
+      A g of 3: the average treated patient does better than 99.9% of controls. Real trials.
+    notes: |
+      Garcia and Luyan are not CBT-I, so not in our average. Desai and Farsani
+      are. Such values call for reading the paper: a standard error taken for a
+      standard deviation, a unit, a sign, a different measure. We have not
+      checked them and accuse nobody.
+
+  - layout: content
+    heading: Does the summary hang on them?
+    chunk: without
+    show: [output]
+    body: |
+      Without the 7 largest: average **0.81**, lower prediction limit **0.10**.
+    notes: |
+      Leaving out one trial at a time moves g only between 0.86 and 0.88. The
+      cut at 2 was chosen after looking. The average is sturdy; whether the
+      prediction interval reaches zero partly depends on a handful of trials.
+
+  - layout: content
+    heading: Why do they differ? The control group
+    body: |
+      | Control | Trials | g |
+      |:--|--:|--:|
+      | Waiting list | 73 | 1.04 |
+      | Nothing | 15 | 0.93 |
+      | Placebo or attention | 32 | 0.76 |
+      | Education | 47 | 0.67 |
+
+      p = 0.0016, about 10% of the variance. Real trials, **compared between
+      studies: observational.**
+    notes: |
+      A waiting list makes CBT-I look better. People told to wait have little
+      reason to report better sleep. But trials were not randomised to their
+      controls: only 1 of 73 waiting list trials was rated low risk of bias.
+      One small trial, Edinger 2005, used both: 1.07 against waiting, -0.39
+      against education.
+
+  - layout: content
+    heading: The catch in the funnel
+    chunk: catch
+    show: [code, output]
+    body: |
+      $$se^2 = \frac{1}{n_1} + \frac{1}{n_2} + \frac{g^2}{2(n_1+n_2)}$$
+
+      A large g brings a large se. Real trials.
+    notes: |
+      A funnel plot looks for small trials that report larger effects. But the
+      standard error of g contains g. The ratios near 1 show that this file
+      builds se that way. se_n uses the group sizes only.
+
+  - layout: figure
+    heading: Two funnels
+    chunk: fig-funnel
+    notes: |
+      Real trials. Left, the reported standard error: the line tilts. Right,
+      group sizes only: nearly upright. 35% of trials fall outside the funnel
+      drawn on the left, where chance alone gives 5%: that is tau.
+
+  - layout: content
+    heading: Egger's test, three ways
+    chunk: egger
+    show: [code, output]
+    body: |
+      p = 0.004, 0.12 or 0.53. Real trials.
+    notes: |
+      The usual tests raise too many false alarms with standardised mean
+      differences (Pustejovsky and Rodgers 2019). With a standard error from
+      group sizes, the evidence is weak. That does not show that nothing is
+      missing. A tilt has other causes too: weak methods, true differences,
+      selective reporting, chance.
+
+  - layout: content
+    heading: Corrections disagree
+    chunk: correct
+    show: [output]
+    body: |
+      From **0.58** to **0.87**. A sensitivity analysis, not the truth.
+    notes: |
+      Real trials. Trim and fill, regression to a perfect trial with se or
+      variance, a selection model, and regression on group sizes. None can see
+      the trials that are not there.
+
+  - layout: content
+    heading: Several rows from one trial
+    chunk: several
+    show: [code, output]
+    body: |
+      187 rows, 167 trials: g = **0.89**. Real trials.
+    notes: |
+      A random effect for the study and one for each row inside it. Only 18
+      trials have more than one row, so little changes. Shared control groups
+      also link the chance errors; vcalc() can describe that.
+
+  - layout: content
+    heading: What it means for our clinic
+    chunk: clinic
+    show: [code, output]
+    body: |
+      Real trials. The spread of 5 points is **assumed**.
+    notes: |
+      The typical treated person does better than about 81% of controls, some 4
+      points on the Insomnia Severity Index. One more setting: from about zero to
+      9 points. These are other people, pooling does not remove bias, and a
+      review should say how its pile was built (PRISMA 2020).
+
+  - layout: content
+    heading: The sentence for the paper
+    body: |
+      > In 167 randomised trials, self-reported insomnia was less severe after
+      > CBT for insomnia than in control groups (g = 0.87, 95% CI 0.79 to 0.96;
+      > prediction interval -0.03 to 1.78; tau = 0.45, I² = 84.6%). Effects were
+      > larger against waiting lists; corrected estimates ranged from 0.58 to
+      > 0.87.
+    notes: |
+      The chapter adds the model: random effects, REML, Knapp-Hartung, one
+      comparison per trial, and that evidence of small-study effects depended on
+      the method.
+
+  - layout: statement
+    heading: Two misreadings, and next
+    body: |
+      "I² is 85%, so the effect varies a lot." It is a share.
+
+      "The diamond is the effect for our patients." It is an average over other
+      settings.
+
+      **Would It Happen Again?**
+    notes: |
+      About the real trials of this chapter. The literature has spoken. And our
+      own result? The next chapter.
