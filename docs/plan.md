@@ -506,6 +506,12 @@ Where the spec is silent, the simplest option was chosen.
     references in `docs/dataviz-references.md`. The chapter "Draw It Honestly" stays in
     the artificial intelligence course as a short primer, and the new course does not
     repeat its examples. All eight chapters are written; each links to the next.
+32. **A course on statistics in psychology**, at the owner's request, in
+    `content/lectures/stats-in-psych/`: sixteen practical chapters with the same patients
+    and a psychologist; theory waits for a later course on statistics. The outline and the
+    data are in `docs/lectures.md`, the references in `docs/stats-in-psych-references.md`.
+    Only openly licensed or public domain questionnaire data are used. Seven R packages
+    were added, so all chapters were rendered again; none changed.
 
 ## Risks
 

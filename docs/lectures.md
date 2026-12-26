@@ -164,6 +164,140 @@ patients die in three years (6.7%) than the trial (13.5%): `model`, `survival` a
 `appraisal` say so, as an example of a failed check. Never
 write that the programme "is cost-effective" without the threshold.
 
+### Statistics in Psychology
+
+The same clinic, one more colleague. The doctor, the director and "you" are joined by
+**the psychologist** ("the psychologist": no name, no gender). The doctor thinks in
+arteries, the director in budgets, the psychologist in what people feel and how badly we
+measure it; each is sometimes right. A reader may start here.
+
+It opens on a fact in the folder: of the 164 patients without heart disease, 125 still
+reported chest pain, 16 of them typical angina. That is a question, not a diagnosis:
+**never say that these patients had anxiety or panic.** `heart.csv` holds no psychological
+measure at all.
+
+**Practical, not theoretical.** Theory and derivations belong to a later course on
+statistics. A chapter goes: question, picture, code, reading the output line by line in
+plain words, a sentence for a paper, the common misreading. A formula appears only where
+it helps to read a result. **No section with derivations at the end.** The analogy or the
+picture comes before the name of the method.
+
+By the end you can score and clean a questionnaire, judge its reliability and structure,
+compare groups fairly, model repeated and nested data, follow an effect through a step in
+between, pool studies, and report all of it. The papers are in
+[stats-in-psych-references.md](stats-in-psych-references.md).
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `constructs` | You Cannot Weigh Sadness | Pain without disease. "What else could it be?" "Ask them," says the psychologist. "In numbers," says the doctor | We have a score. The counselled patients end about three points lower. Is that a lot? |
+| 20 | `effect` | How Big Is a Point? | "Three points better. Is that a lot?" | We can say how big. But patients answered many times, in two groups |
+| 30 | `anova` | Two Groups, Many Visits | Did the counselled patients improve more than the others? | On average yes. Does the same stress weigh the same on everyone? |
+| 40 | `regression` | It Depends on Whom You Ask | "Stress makes people depressed." "All people equally?" | We averaged answers such as "several days". May we? |
+| 50 | `ordinal` | How Far Is "Often" from "Always"? | The doctor adds up words | The answers are in order. Would the same person give them again tomorrow? |
+| 60 | `reliability` | Ask Again Tomorrow | Two scores of one patient, a week apart, differ by four points | The scale is steady. But is it one thing that it measures? |
+| 70 | `efa` | How Many Things Are We Asking? | 23 questions on one sheet: one distress, or several? | We found a structure by looking. Anyone can find one by looking |
+| 80 | `cfa` | Now Commit to It | "Write it down before you see the new patients" | It holds in students. The clinic treats heart patients |
+| 90 | `invariance` | The Same Question, Another Person | Heart patients score higher. More depressed, or another ruler? | The ruler holds overall. One question looks odd: being tired |
+| 100 | `irt` | Is a Tired Heart a Sad Heart? | "Of course they are tired," says the doctor | We trust the ruler. Now look at the trial again: patients belong to therapists |
+| 110 | `mixed` | Patients Belong to Therapists | "Was it the therapy, or was it the therapist?" | Those who stayed got better. Who comes back at all? |
+| 120 | `glmer` | Who Comes Back Next Week? | An empty chair at three o'clock | We know who comes and that it helps. How does it help? |
+| 130 | `path` | What Carries the Effect? | "It works." "Through what?" | One arrow at a time. And every arrow carries measurement error |
+| 140 | `sem` | Arrows Between Things Unseen | Stress, sleep, anxiety and mood on one napkin | Our model fits our people. What did everyone else find? |
+| 150 | `meta` | One Study Is an Anecdote | The director has 167 trials and one afternoon | The literature agrees, and shows small studies with big effects. And ours? |
+| 160 | `replication` | Would It Happen Again? | The psychologist asks you to attack your own result | The end of the course: the 125 patients with pain, and what the team may say to them |
+
+What each one teaches, and with which data:
+
+- `constructs` (`heart`, `mind`): a construct, an item, a Likert answer, a sum score, its
+  bands and what they are not (a diagnosis); reversed items; careless answers. **It finds
+  and proves that the stress items are already reversed** (see the data below), and builds
+  the shared cleaning step. Who answered: students, not our patients.
+- `effect` (`therapy`, `nhanes`): points against standard deviations, d and g, r, overlap,
+  the smallest change that matters, equivalence test with two one-sided tests, by hand in
+  base R; "not significant" against "equivalent". Introduce the trial.
+- `anova` (`therapy`, weeks 0, 6, 12): mixed factorial ANOVA (between by within), the
+  interaction as the answer, planned contrasts, simple effects, ANCOVA on the last score
+  against change scores, partial and generalised eta squared, what `aov` does with people
+  who left.
+- `regression` (`mind`): hierarchical regression and the change in R squared, standardised
+  coefficients, centring, moderation with stress by insomnia, simple slopes and their
+  picture, collinearity, a control that creates bias (collider), drawn with a small
+  simulation. A cross-section cannot say what causes what.
+- `ordinal` (`nhanes` or `mind`): one item as an outcome; proportional odds with
+  `MASS::polr`, reading the odds ratio and turning it into probabilities, checking the
+  proportional odds, when a t-test on the same answers misleads and when it does not.
+- `reliability` (`mind`, `therapy`, `diagnoses`): alpha and what it is not, omega, ICC of
+  `phq_screen` and `phq` at week 0, kappa of the raters (two raters, then Fleiss; the
+  `irr` package is not here, compute it), standard error of measurement, reliable change
+  and clinically significant change for each patient, validity in words and correlations.
+- `efa` (`mind`, the half `explore`): EFA against PCA (link to the AI course), scree,
+  parallel analysis and why its answer is advice, oblique rotation, reading loadings and
+  cross-loadings, polychoric correlations in a sentence and a check.
+- `cfa` (`mind`, the half `confirm`): one factor against three, loadings, fit indices and
+  why cut-offs are not laws, residuals and modification indices as temptation, ordinal
+  items with WLSMV, a second-order or bifactor model shortly.
+- `invariance` (`nhanes`): configural, metric, scalar; the change in CFI; partial
+  invariance; comparing latent means; what may be compared at which step.
+- `irt` (`nhanes`): from a yes or no item (score 0 against more; say what that loses) with
+  Rasch and 2PL to the graded response model with `mirt`; item curves, information, where
+  the PHQ-9 measures well; differential item functioning of `phq4`.
+- `mixed` (`therapy`, then `beatblues`): why ordinary regression is too sure; random
+  intercepts and slopes, ICC, shrinkage in a picture, arm by week, therapists, checking a
+  model, a singular or non-converging fit; dropout and what the model assumes about it.
+- `glmer` (`therapy`, then `words`): attendance as a logistic mixed model, odds for one
+  person against the average over people, therapist and patient effects; then crossed
+  effects: persons and words are both samples; maximal against parsimonious models.
+- `path` (`therapy`): drawing the diagram, path analysis with `lavaan`, direct, indirect
+  and total effect, bootstrap interval, why a product; the hidden cause of both steps
+  (`hope` in `therapy.R`), a sensitivity check, and why a cross-section is worse.
+- `sem` (`mind`, then `therapy`): measurement model first, then the structure; what
+  measurement error does to a path model of the same sums; equivalent models with arrows
+  turned round and the same fit; a latent growth curve and its likeness to `mixed`.
+- `meta` (`insomnia`): random effects, forest plot (link to `glm` for the plot itself),
+  tau, I squared, prediction interval, moderator (the control group), several rows from
+  one study, funnel plot, small-study effects, what a low-quality pile adds up to.
+- `replication` (`therapy`, and earlier results): forking paths and a small multiverse of
+  our own trial, exploratory against confirmatory, preregistration, power by simulation
+  for the mixed model, a checklist for reporting (JARS). Pointers in a sentence each to
+  Bayesian models, network models and latent class analysis. It closes the course.
+
+**Do not repeat, link to it** (in `/lectures/biostatistics/` unless named): t-tests, Welch,
+one-way ANOVA, Tukey, a first two-way ANOVA, sphericity and Cohen's d in `par-meandiff`;
+rank tests in `nonpar-meandiff`; correlation and simple regression in `cor`; logistic and
+Poisson regression, odds ratios and AIC in `glm`; p-values, intervals and power in `power`;
+confounding, design and multiplicity in `hypothesis` and `appraisal`; the odds ratio and
+McNemar in `independence`; PCA in `algorithms` of the AI course; multiple imputation in
+`trial` of the health economics course; plots of paired data in `change` of the
+visualization course. A sentence and a link, then go on.
+
+**The numbers that chapters share.** Compute them, never type them; these are here so that
+you notice when yours differ.
+
+| What | Value | Chapters |
+|---|---|---|
+| `mind` after the shared cleaning | 3,188 of 4,000 | all with `mind` |
+| Mean (SD): PHQ-9, GAD-7, ISI, stress | 3.4 (3.6), 2.1 (2.9), 2.9 (3.4), 18.4 (8.2) | same |
+| Alpha: PHQ-9, GAD-7, ISI, stress | 0.86, 0.89, 0.86, 0.85 | `reliability` |
+| Correlation of PHQ-9 with GAD-7, ISI, stress | 0.76, 0.64, 0.65 | `regression`, `efa` |
+| Parallel analysis of the 23 items in `explore` | suggests 5; three can be named | `efa`, `cfa` |
+| Three factors in `confirm`, MLR, robust | CFI 0.912, RMSEA 0.065, SRMR 0.048; one factor: CFI 0.787 | `cfa`, `sem` |
+| The same, with `phq3` (sleep) on insomnia too | CFI 0.931, RMSEA 0.058 | `cfa`, `sem` |
+| PHQ-9 in `nhanes`, one factor, two groups: configural, metric, scalar | CFI 0.943, 0.942, 0.938 | `invariance` |
+| DIF in `nhanes`: `phq4`, tired | clear (chi-squared 31 on 4); no other item | `irt`, `invariance` |
+| Trial, week 12: counselling against calls, given the score at week 0 | -2.75 points (-3.61 to -1.89), 232 of 302 patients | `effect`, `anova`, `path`, `replication` |
+| Trial, mixed model: extra change a week | -0.24 points | `mixed`, `sem` |
+| Trial, through avoidance / directly | -1.47 / -1.30 | `path` |
+| CBT for insomnia, one row a study, REML, Knapp-Hartung | g 0.87 (0.79 to 0.96), prediction -0.03 to 1.78, 167 studies | `meta` |
+
+The size of `phq4`'s odd behaviour matters more than its p-value: show what it does to the
+total score.
+
+**Care.** Item 9 of the PHQ-9 asks about thoughts of being better off dead or of hurting
+oneself. Name it plainly, never use it for a joke or a surprise, and say once, where a
+chapter shows single answers, that in a real clinic an answer above 0 is followed up by a
+person the same day. No jokes about the people who answered. "Depression score", not "the
+depressed". A score is a screening result, not a diagnosis.
+
 ### Names and order
 
 - Name a directory for its topic, in lower case, without a number or the name of an
@@ -292,6 +426,93 @@ trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
 | `kenya.csv` | 2013, **households that sought care, not all households**, amounts for a year: `urban`, `insured`, `chronic`, `adults` (size in equivalent adults), `food`, `total` (all spending, health included), `health` (paid out of pocket), `weight`. Njagi and others, CC0, <https://doi.org/10.34894/XSS05Q>. **A few households have impossible amounts of millions**; find them, say what you did |
 | `statin-model.csv` | the printed inputs of Dewi and others (2024), rupiah, CC BY: `name` (`RA_MI`: from resolved to heart attack), `age` where it depends on it, `value`, `se`. Only for `appraisal` |
 
+### Data of the psychology course
+
+`psychology.R` makes the real files from open sources; `therapy.R` makes the simulated one.
+**Three groups of people, never mixed up:** the clinic's patients (`heart`, and simulated
+in `therapy`), students (`mind`), and adults in the United States (`nhanes`). Say in every
+chapter whose answers it uses.
+
+`therapy.csv`: a **simulated** trial of the 302 different patients: counselling, or
+friendly phone calls. **Say that it is simulated at its first use in every chapter, in the
+text and on a slide, and in the caption of every figure drawn from it.** Only `patient`,
+`age`, `sex` and `disease` are real. It says nothing about whether counselling works. One
+row per patient and week, 0 to 12.
+
+| Column | Meaning |
+|---|---|
+| `patient`, `age`, `sex`, `disease` | as in `heart.csv` (`sex` 1 male; `disease` 1 yes, repaired label) |
+| `therapist` | 1 to 16; each sees patients of both arms |
+| `arm` | `counselling` or `calls` |
+| `travel` | minutes to the clinic, one way |
+| `phq_screen`, `stress`, `insomnia` | before the trial: PHQ-9 one week before week 0; PSS-14; ISI |
+| `week` | 0 to 12 |
+| `attended` | 1 if the patient came to that week's session or took the call; empty in week 0 and after leaving |
+| `phq` | PHQ-9 total that week, 0 to 27; empty after leaving |
+| `avoid` | weeks 0, 6 and 12: avoiding activity for fear of the heart, 0 to 40. **An invented scale: say so** |
+
+The truth behind it is written in `therapy.R`: 2.7 points at week 12, of which 1.5 through
+avoidance; a hidden cause of both steps; leaving depends on the last score and on travel. A
+chapter may open that script at its end, as `glm` does with `followup.R`.
+
+`mind.csv`: 4,000 of 24,292 students who answered online in 2021, untidied. Su (2023),
+CC BY 4.0, <https://doi.org/10.5281/zenodo.10423537>. Say "students"; describe them further
+only from the paper of the dataset.
+
+| Column | Meaning |
+|---|---|
+| `person`, `sex`, `age` | **ages from 1 to 99: some are impossible** |
+| `phq1` to `phq9` | PHQ-9, depression, last two weeks, 0 not at all to 3 nearly every day: little interest, feeling down, sleep, tired, appetite, feeling a failure, concentration, slow or restless, better off dead or self-harm |
+| `gad1` to `gad7` | GAD-7, anxiety, same answers: nervous, cannot stop worrying, worrying too much, trouble relaxing, restless, irritable, afraid |
+| `isi1` to `isi7` | Insomnia Severity Index, 0 to 4: falling asleep, staying asleep, waking early, dissatisfied, interferes, noticeable, worried |
+| `pss1` to `pss14` | Perceived Stress Scale, 14 items, stored as 1 never to 5 very often |
+| `phq_sec`, `gad_sec`, `isi_sec`, `pss_sec` | median seconds for one question |
+
+**The trap in `mind.csv`.** Seven stress items are worded positively (4, 5, 6, 7, 9, 10,
+13, such as feeling confident) and must be reversed before adding. The file does not say
+so, but **they are already reversed**: a high stored value always means more stress. The proof
+is in the answers: among people who took their time, the two kinds of item rise together
+and rise with the PHQ-9. Among people faster than a second a question the two kinds go in
+opposite directions, because they pressed the same button for every sentence. Reverse them
+again and stress no longer correlates with anything. `constructs` shows this. Every later
+chapter cleans in these words:
+
+```r
+mind <- read.csv("../../data/mind.csv")
+# seven stress items are stored reversed, see "You Cannot Weigh Sadness"
+pressed <- mind[paste0("pss", 1:14)]
+turned <- c(4, 5, 6, 7, 9, 10, 13)
+pressed[turned] <- 6 - pressed[turned]
+same_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)
+too_fast <- mind$phq_sec < 1 | mind$pss_sec < 1
+mind <- mind[mind$age >= 18 & mind$age <= 60 &
+               !same_button & !too_fast, ]
+mind$phq <- rowSums(mind[paste0("phq", 1:9)])
+mind$gad <- rowSums(mind[paste0("gad", 1:7)])
+mind$isi <- rowSums(mind[paste0("isi", 1:7)])
+mind$stress <- rowSums(mind[paste0("pss", 1:14)]) - 14 # 0 to 56
+```
+
+`efa` looks at one half and `cfa` and `sem` test on the other:
+
+```r
+set.seed(2020)
+half <- sample(nrow(mind), floor(nrow(mind) / 2))
+explore <- mind[half, ]
+confirm <- mind[-half, ]
+```
+
+In `sem`, stress is measured by the items worded negatively that behave: `pss1`, `pss2`,
+`pss3`, `pss8`, `pss11`, `pss14`; the chapter says why.
+
+| File | Is |
+|---|---|
+| `nhanes.csv` | 5,054 US adults, 2005 to 2018 and 2021 to 2023: `person`, `cycle`, `age` (80 means 80 or older), `sex`, `heart` (1: ever told of coronary heart disease or a heart attack), `phq1` to `phq9` as above, asked by an interviewer. All 2,527 with a heart condition and as many others **matched on sex and age**, so it is no picture of the population: no prevalence from it. National Center for Health Statistics, US government data. For statistics only: never try to find out who somebody is |
+| `insomnia.csv` | severity of insomnia after treatment: `study`, `year`, `therapy` (`cbt`, `bt` behavioural, `ct` cognitive or third wave, `re` relaxation), `control` (`wl` waiting list, `nt` nothing, `plb` placebo or attention, `pe` education), `instrument`, `format`, `rob` (risk of bias), `n_therapy`, `n_control`, `g` (positive: therapy better), `se`. Some studies have several rows. Metapsy, `insomnia-psyctr` 26.0.0, <https://doi.org/10.5281/zenodo.23977512>, Open Data Commons Attribution License. **A few values of `g` are extreme** (from -1.6 to 4.8); find them, say what you did |
+| `beatblues.csv` | 100 patients of a **real** trial of a computerised CBT program: `patient`, `drug`, `episode`, `treatment` (`program`, `usual`), `bdi_0`, `bdi_2`, `bdi_3`, `bdi_5`, `bdi_8` (Beck Depression Inventory at that month; 48 are missing at 8). Proudfoot and others (2003), from the R package HSAUR3, GPL-2 |
+| `words.csv` | 25 people decide whether 600 strings are words: `person`, `item`, `stimulus` (word, nonword), `frequency`, `density` (how many look-alikes), `length` in letters, `rt` in seconds, `correct`. Freeman and others (2010), from the R package afex, GPL |
+| `diagnoses.csv` | 30 patients, `rater1` to `rater6`: Depression, Personality Disorder, Schizophrenia, Neurosis, Other. Fleiss (1971), from the R package irr, GPL. The raters differ from patient to patient, and the labels are those of 1971 |
+
 ## Text
 
 - 1,800 to 2,600 words without code. Short paragraphs, plain words, short
@@ -320,8 +541,10 @@ trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
 ## Code
 
 - R only. Base R with `|>`, and `ggplot2`. Also available: `class`, `MASS`,
-  `randomForest`, `glmnet`, `dbscan`, `survival`. Nothing else: a new package changes
-  `renv.lock`, and then every chapter has to be rendered again.
+  `randomForest`, `glmnet`, `dbscan`, `survival`, and for the psychology course `lme4`,
+  `lmerTest`, `lavaan`, `psych`, `mirt`, `metafor`, `GPArotation`. Nothing else: a new
+  package changes `renv.lock`, and then every chapter has to be rendered again. The seven
+  are from April 2024, to match R 4.3.3; lavaan 0.7-4 did not converge on our data.
 - Every line that produces a result is shown. The code runs when copied in order.
 - Lines of at most 66 characters, so that they fit a slide. One plot in a chunk.
 - Numbers in sentences are inline R. Check that the sentence around a number is
