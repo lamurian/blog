@@ -194,6 +194,8 @@ We saw the contents, not the pages, so cite them as further reading only.
 - Fleiss (1971). Measuring nominal scale agreement among many raters. *Psychological
   Bulletin*, 76(5), 378–382. <https://doi.org/10.1037/h0031619> Kappa for many raters;
   the source of `diagnoses.csv`.
+- Shrout and Fleiss (1979). Intraclass correlations: Uses in assessing rater reliability.
+  *Psychological Bulletin*, 86(2), 420–428. <https://doi.org/10.1037/0033-2909.86.2.420>
 
 ## 7. `efa`
 
@@ -335,6 +337,9 @@ We saw the contents, not the pages, so cite them as further reading only.
 - Freeman et al. (2010). Item effects in recognition memory for words. *Journal of
   Memory and Language*, 62(1), 1–18. <https://doi.org/10.1016/j.jml.2009.09.004> The
   experiment behind `words.csv`.
+- Merlo et al. (2006). A brief conceptual tutorial of multilevel analysis in social
+  epidemiology. *Journal of Epidemiology and Community Health*, 60(4), 290–297.
+  <https://doi.org/10.1136/jech.2004.029454> *Read: the median odds ratio.*
 
 ## 13. `path`
 
@@ -353,6 +358,10 @@ We saw the contents, not the pages, so cite them as further reading only.
 - Maxwell and Cole (2007). Bias in cross-sectional analyses of longitudinal mediation.
   *Psychological Methods*, 12(1), 23–44. <https://doi.org/10.1037/1082-989X.12.1.23> Why
   cross-sections mislead about mediation.
+- Farris et al. (2019). Anxiety and fear of exercise in cardiopulmonary rehabilitation.
+  *Journal of Cardiopulmonary Rehabilitation and Prevention*, 39(2), E9–E13.
+  <https://doi.org/10.1097/hcr.0000000000000401> *Read: most of it.* Avoidance did not go
+  with depression among the 69 heart patients.
 
 ## 14. `sem`
 
@@ -367,6 +376,9 @@ We saw the contents, not the pages, so cite them as further reading only.
 - Duncan and Duncan (2004). An introduction to latent growth curve modeling. *Behavior
   Therapy*, 35(2), 333–363. <https://doi.org/10.1016/s0005-7894(04)80042-x> *Tutorial.*
   Latent growth curves.
+- MacCallum et al. (1993). The problem of equivalent models in applications of covariance
+  structure analysis. *Psychological Bulletin*, 114(1), 185–199.
+  <https://doi.org/10.1037/0033-2909.114.1.185> *Read: abstract.*
 
 ## 15. `meta`
 
