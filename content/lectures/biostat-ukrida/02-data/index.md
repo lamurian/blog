@@ -91,7 +91,8 @@ score from 0 to 10 is the same: people average it anyway, and so assume that all
 its steps are equal.
 
 `ca` counts blood vessels seen on an X-ray, so it cannot be 1.5. Mind the trap:
-in this file 4 means *missing*. Cholesterol is continuous. It is written in whole
+five rows hold a 4, which means *missing*, and `R` would average it as a fourth
+vessel. Cholesterol is continuous. It is written in whole
 mg/dL, but nothing in the blood jumps from 240 to 241.
 
 Numeric data split once more. A **ratio** scale has a true zero, so "twice as
@@ -127,7 +128,7 @@ The ratio is nonsense; the difference of 200 has survived.
 
 Pick one patient's record from the folder at random, each equally likely. The
 **probability** of an event is then the share of records in which it happens.
-(Outcomes that are not equally likely need more care than counting.) Take chest
+Take chest
 pain brought on by the exercise test, the column `exang`:
 
 ``` r
@@ -183,7 +184,7 @@ rarely match exactly, and judging when a gap is more than chance comes later.
 
 The product rule also handles several draws. How likely is it that three
 different patients all have cholesterol of 240 or more? After each high one is
-taken, fewer remain. Each step is a branch of a tree, and we multiply along it.
+taken, fewer remain.
 
 ``` r
 n <- nrow(heart)
@@ -210,7 +211,7 @@ answer we are unsure of.
 
 ## Small samples are wild
 
-Chance is not tidy in the short run. Draw patients one at a time, putting each
+Draw patients one at a time, putting each
 record back, and after every draw compute the share with exercise pain so far.
 
 ``` r
@@ -275,121 +276,14 @@ The most likely answer is three, yet anything from one to five would be
 unremarkable. Six or more happens about
 7 times in 100 with nothing going on at
 all. If the doctor sees six on a Tuesday and announces an epidemic, you have a
-number to offer.
-
-## How long until the first
-
-A student wants to examine one patient with exercise pain. How many patients must
-they see? Keep the same assumptions, but now we count the wait. This is the
-**geometric** distribution.
-
-``` r
-1 / p
-```
-
-    [1] 3.060606
-
-``` r
-dgeom(0:3, prob = p)
-```
-
-    [1] 0.32673267 0.21997843 0.14810429 0.09971378
-
-``` r
-(1 - p)^5
-```
-
-    [1] 0.1383368
-
-On average the student sees 3.1 patients, counting the one they
-wanted. The second line is the chance of 0, 1, 2 and 3 patients *without* pain
-before the first with it, because that is what `dgeom()` counts. The most likely
-single outcome is success with the very first patient. Still, there is a
-14% chance that the first five patients all disappoint.
-
-## How many walk in this hour
-
-The folder has no arrival times, so here we suppose: walk-in patients arrive at an
-average of 4 an hour, independently of one another, at a steady rate. The number
-in one hour then follows the **Poisson** distribution.
-
-``` r
-dpois(0, lambda = 4)
-```
-
-    [1] 0.01831564
-
-``` r
-ppois(7, lambda = 4, lower.tail = FALSE)
-```
-
-    [1] 0.05113362
-
-An hour with nobody has probability 0.018. Eight or more
-arrivals has 0.051, about one hour in
-20, with nothing unusual happening.
-Booked appointments would break the assumption of independent arrivals.
-
-If exactly one patient came between nine and ten, at which minute? Under the same
-assumptions no minute is favoured. That is the **uniform** distribution: every
-value in a range equally likely. It is also what a computer draws from when it
-randomises patients to groups.
-
-## How long until the next one
-
-Now turn the question round: how long until the next patient walks in? Waiting
-time in this setting follows the **exponential** distribution. The wait for the
-third patient, three exponential waits end to end, follows the **gamma**.
-
-``` r
-rate <- 4 / 60 # arrivals a minute
-minutes <- 0:90
-waits <- rbind(
-  data.frame(minutes, wait = "next patient",
-             density = dexp(minutes, rate)),
-  data.frame(minutes, wait = "third patient",
-             density = dgamma(minutes, 3, rate)))
-ggplot(waits, aes(minutes, density, colour = wait,
-                  linetype = wait)) +
-  geom_line(linewidth = 1) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  labs(x = "Minutes", y = "Density", colour = NULL,
-       linetype = NULL)
-```
-
-<figure id="fig-wait">
-<img src="figures/fig-wait-1.svg" alt="Two curves over 0 to 90 minutes. The curve for the next patient starts high and falls steadily. The curve for the third patient starts at zero, peaks around 30 minutes and then falls." loading="lazy">
-<figcaption>Figure 3: Waiting times at 4 arrivals an hour: for the next patient (exponential) and for the third (gamma).</figcaption>
-</figure>
-
-A waiting time can be any number of minutes, so the probability of one exact
-instant is zero. The curves in <a href="#fig-wait" class="quarto-xref">Figure 3</a> show **density**, and
-probability is the *area* under a stretch of curve.
-
-``` r
-pexp(30, rate, lower.tail = FALSE)
-```
-
-    [1] 0.1353353
-
-``` r
-pgamma(60, shape = 3, rate = rate, lower.tail = FALSE)
-```
-
-    [1] 0.2381033
-
-``` r
-ppois(2, lambda = 4)
-```
-
-    [1] 0.2381033
-
-The chance of waiting more than half an hour for the next patient is
-0.135. The last two lines agree at
-0.238, and they should: "the third patient takes over an hour"
-and "at most two arrive in that hour" are the same event.
+number to offer. Cholesterol is not a count, though, and needs another kind of
+model.
 
 ## A curve for measurements
+
+A measurement can take any value in a range, so the probability of one exact
+value is zero. Its model is a curve that shows **density**, and probability is the
+*area* under a stretch of curve.
 
 Many measurements on people pile up in the middle and thin out evenly on both
 sides. The usual model is the **normal** curve, the bell. Two numbers fix it: the
@@ -441,7 +335,7 @@ ggplot(heart, aes(chol)) +
 
 <figure id="fig-curve">
 <img src="figures/fig-curve-1.svg" alt="Histogram of cholesterol with two bell-shaped curves. The dashed curve peaks a little left of and above the solid one and follows the bars better. Far to the right, past 400, both curves are almost flat, and one small bar stands at 564." loading="lazy">
-<figcaption>Figure 4: Cholesterol of 303 patients with two fitted curves: normal (solid) and log-normal (dashed).</figcaption>
+<figcaption>Figure 3: Cholesterol of 303 patients with two fitted curves: normal (solid) and log-normal (dashed).</figcaption>
 </figure>
 
 A histogram is a poor judge of tails. A **Q-Q plot** is better: it plots each of
@@ -461,15 +355,17 @@ ggplot(both, aes(sample = value)) +
 
 <figure id="fig-qq">
 <img src="figures/fig-qq-1.svg" alt="Two panels of points with a straight reference line. In the panel for cholesterol the points at the upper right bend above the line, one far above. In the panel for the logarithm the points follow the line much more closely, with small departures at both ends and the highest point still above." loading="lazy">
-<figcaption>Figure 5: Normal Q-Q plots of cholesterol and of its logarithm.</figcaption>
+<figcaption>Figure 4: Normal Q-Q plots of cholesterol and of its logarithm.</figcaption>
 </figure>
 
-On the left of <a href="#fig-qq" class="quarto-xref">Figure 5</a> the upper end bends away from the line. After taking
+On the left of <a href="#fig-qq" class="quarto-xref">Figure 4</a> the upper end bends away from the line. After taking
 logarithms the points follow it much better. The ends still wander a little, and
 one familiar point stays well above.
 
-The **Shapiro-Wilk test** puts a number on that straightness. Its null hypothesis
-is that the values are independent draws from a normal distribution.
+The **Shapiro-Wilk test** puts a number on that straightness. It starts from a
+claim to be tested, the **null hypothesis**: the values are independent draws from
+a normal distribution. Its **p-value** is the probability of data at least this
+far from the claim, *if the claim is true*.
 
 ``` r
 shapiro.test(heart$chol)$p.value
@@ -483,8 +379,7 @@ shapiro.test(log(heart$chol))$p.value
 
     [1] 0.1197786
 
-For cholesterol the p-value is far below 0.001: a sample at least this far from
-normal would be very surprising if the population were normal, so we reject that.
+For cholesterol the p-value is far below 0.001, so we **reject** the claim.
 For the logarithm it is 0.12,
 and we fail to reject. That does not prove the log-normal right. It says these
 patients give no clear reason to doubt it.
@@ -516,16 +411,14 @@ fit$p.value
     [1] 0.0008294428
 
 ``` r
-fit$conf.int
+c(fit$conf.int)
 ```
 
     [1] 0.003608315 0.033453846
-    attr(,"conf.level")
-    [1] 0.95
 
 We expected 0.4 patients out there and found 4.
 The p-value is 0.0008, and the 95%
-confidence interval puts
+confidence interval, the range of shares that fit what we saw, puts
 the true share between 0.4% and
 3.3%, well above the claimed
 0.13%. We drew the line from the same
@@ -568,7 +461,7 @@ Only about
 3% of truly normal
 folders show a gap as large as ours. That is the honest p-value, and the normal
 curve is in trouble again. The **Anderson-Darling test** is a relative that gives
-more weight to the tails, which is where our problem lives.
+more weight to the tails, where our problem lives.
 
 One more warning about all of these. With thousands of patients they reject curves
 that are good enough for any practical purpose. With twenty they can let through
@@ -576,7 +469,7 @@ curves that are badly wrong. Always look at the plot beside the p-value.
 
 ## How surprised should we be
 
-At last we can answer. Ask each curve how likely a patient is to have 564 or more.
+Ask each curve how likely a patient is to have 564 or more.
 
 ``` r
 (564 - m) / s
@@ -646,7 +539,7 @@ ggplot(means, aes(mean)) +
 
 <figure id="fig-clt">
 <img src="figures/fig-clt-1.svg" alt="Three histograms stacked. Single patients are widely spread with a long right tail. Averages of five are narrower and still slightly skewed. Averages of thirty form a narrow symmetric bell near 246." loading="lazy">
-<figcaption>Figure 6: Cholesterol of single patients, and averages of 5 and of 30 patients, each drawn 10,000 times from the folder.</figcaption>
+<figcaption>Figure 5: Cholesterol of single patients, and averages of 5 and of 30 patients, each drawn 10,000 times from the folder.</figcaption>
 </figure>
 
 The skew and the lonely 564 are there at the top and have all but vanished at the
@@ -655,8 +548,8 @@ draws from one distribution is close to normal when there are enough of them,
 whatever the shape of the original, provided its variance is finite. The more
 skewed the original, the more draws it takes.
 
-The bell also has a known width: the standard deviation of the single values
-divided by \(\sqrt{n}\).
+The bell also has a known width, called the **standard error**: the standard
+deviation of the single values divided by \(\sqrt{n}\).
 
 ``` r
 sd(means$mean[means$size == "average of 30"])
@@ -670,10 +563,134 @@ s / sqrt(30)
 
     [1] 9.462957
 
-The two agree. So about 95 averages of 30 patients in 100
+So about 95 averages of 30 patients in 100
 fall within 19 mg/dL of 246. We cannot say
 what the next patient's cholesterol will be, but we can say quite well where the
 average of thirty more patients like these will land.
+
+## What we tell the doctor
+
+> She is far above the rest and very rare under the curve that fits better. Just
+> how rare, our patients cannot pin down. Measure her again. Averages over groups
+> are another matter, and those we can predict.
+
+The doctor seems satisfied, which is suspicious, and has the next thing ready. "So here is what I think. High cholesterol is why these people get
+chest pain when they exercise."
+
+Averages are predictable even when patients are not. That gives us a way to test
+a claim about groups. Can we show it? First we have to turn it into
+[a fair question](/lectures/biostat-ukrida/03-hypothesis/).
+
+## How long until the first
+
+The doctor's question is answered. The rest collects other shapes of chance.
+
+A student wants to examine one patient with exercise pain. How many patients must
+they see? Keep the binomial assumptions, but now count the wait. This is the
+**geometric** distribution.
+
+``` r
+1 / p
+```
+
+    [1] 3.060606
+
+``` r
+dgeom(0:3, prob = p)
+```
+
+    [1] 0.32673267 0.21997843 0.14810429 0.09971378
+
+``` r
+(1 - p)^5
+```
+
+    [1] 0.1383368
+
+On average the student sees 3.1 patients, counting the one they
+wanted. The second line is the chance of 0, 1, 2 and 3 patients *without* pain
+before the first with it, because that is what `dgeom()` counts. Still, there is a
+14% chance that the first five patients all disappoint.
+
+## How many walk in this hour
+
+The folder has no arrival times, so here we suppose: walk-in patients arrive at an
+average of 4 an hour, independently of one another, at a steady rate. The number
+in one hour then follows the **Poisson** distribution.
+
+``` r
+dpois(0, lambda = 4)
+```
+
+    [1] 0.01831564
+
+``` r
+ppois(7, lambda = 4, lower.tail = FALSE)
+```
+
+    [1] 0.05113362
+
+An hour with nobody has probability 0.018. Eight or more
+arrivals has 0.051, about one hour in
+20, with nothing unusual happening.
+Booked appointments would break the assumption of independent arrivals.
+
+If exactly one patient came between nine and ten, at which minute? Under the same
+assumptions no minute is favoured. That is the **uniform** distribution: every
+value in a range equally likely. It is also what a computer draws from when it
+randomises patients to groups.
+
+## How long until the next one
+
+Now turn the question round: how long until the next patient walks in? Waiting
+time in this setting follows the **exponential** distribution. The wait for the
+third patient, three exponential waits end to end, follows the **gamma**.
+
+``` r
+rate <- 4 / 60 # arrivals a minute
+minutes <- 0:90
+waits <- rbind(
+  data.frame(minutes, wait = "next patient",
+             density = dexp(minutes, rate)),
+  data.frame(minutes, wait = "third patient",
+             density = dgamma(minutes, 3, rate)))
+ggplot(waits, aes(minutes, density, colour = wait,
+                  linetype = wait)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  labs(x = "Minutes", y = "Density", colour = NULL,
+       linetype = NULL)
+```
+
+<figure id="fig-wait">
+<img src="figures/fig-wait-1.svg" alt="Two curves over 0 to 90 minutes. The curve for the next patient starts high and falls steadily. The curve for the third patient starts at zero, peaks around 30 minutes and then falls." loading="lazy">
+<figcaption>Figure 6: Waiting times at 4 arrivals an hour: for the next patient (exponential) and for the third (gamma).</figcaption>
+</figure>
+
+The curves in <a href="#fig-wait" class="quarto-xref">Figure 6</a> show density again.
+
+``` r
+pexp(30, rate, lower.tail = FALSE)
+```
+
+    [1] 0.1353353
+
+``` r
+pgamma(60, shape = 3, rate = rate, lower.tail = FALSE)
+```
+
+    [1] 0.2381033
+
+``` r
+ppois(2, lambda = 4)
+```
+
+    [1] 0.2381033
+
+The chance of waiting more than half an hour for the next patient is
+0.135. The last two lines agree at
+0.238, and they should: "the third patient takes over an hour"
+and "at most two arrive in that hour" are the same event.
 
 ## Squares of bells
 
@@ -701,19 +718,6 @@ mean(total > qchisq(0.95, df = 3))
 The mean is close to 3, the variance close to 6, and about 5% of totals lie
 beyond the point that `qchisq()` gives. Tests of counted data add up squared, scaled
 gaps in much this way.
-
-## What we tell the doctor
-
-> She is far above the rest and very rare under the curve that fits better. Just
-> how rare, our patients cannot pin down. Measure her again. Averages over groups
-> are another matter, and those we can predict.
-
-The doctor seems satisfied, which is suspicious, and has the next thing ready. "So here is what I think. High cholesterol is why these people get
-chest pain when they exercise."
-
-Averages are predictable even when patients are not. That gives us a way to test
-a claim about groups. Can we show it? First we have to turn it into
-[a fair question](/lectures/biostat-ukrida/03-hypothesis/).
 
 ## The distributions in one place
 
