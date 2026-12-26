@@ -1,0 +1,53 @@
+{
+  "chunks": {
+    "baseline": {
+      "code": "mean(train$disease == \"no\")",
+      "output": "[1] 0.5188679"
+    },
+    "columns": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nheart$disease <- factor(heart$target == 0,\n                        labels = c(\"no\", \"yes\"))\nheart <- heart[, c(\"disease\", \"age\", \"sex\", \"trestbps\",\n                   \"chol\", \"thalach\", \"exang\", \"oldpeak\")]\ndim(heart)",
+      "output": "[1] 302   8"
+    },
+    "cv": {
+      "code": "cross_validate <- function(patients) {\n  n <- nrow(patients)\n  fold <- sample(rep(1:10, length.out = n))\n  wrong <- sapply(1:10, function(f) {\n    model <- glm(disease ~ ., binomial, patients[fold != f, ])\n    share_wrong(model, patients[fold == f, ]) * sum(fold == f)\n  })\n  sum(wrong) / n\n}\nset.seed(1)\noften <- replicate(10, cross_validate(train))\nround(sort(often), 2)",
+      "output": " [1] 0.23 0.23 0.24 0.24 0.24 0.24 0.25 0.25 0.25 0.25"
+    },
+    "fig-noise": {
+      "alt": "Two lines starting close together, at about 0.21 and 0.25. As noise columns are added, the error on seen patients falls almost to zero at 60 columns, while the error on hidden patients climbs to about 0.4.",
+      "caption": "Share of wrong answers as columns of pure noise are added, averaged over 30 repetitions.",
+      "code": "library(ggplot2)\ncurve <- data.frame(\n  extra, wrong = c(wrong[\"seen\", ], wrong[\"hidden\", ]),\n  on = rep(c(\"patients it saw\", \"hidden patients\"),\n           each = length(extra)))\nggplot(curve, aes(extra, wrong, colour = on, linetype = on)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(limits = c(0, 0.5)) +\n  labs(x = \"Columns of noise added\", y = \"Share wrong\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-noise-1.svg",
+      "output": ""
+    },
+    "leak": {
+      "code": "one_check <- function(pick_first) {\n  x <- matrix(rnorm(212 * 1000), 212)     # 1,000 columns of noise\n  ill <- sample(rep(0:1, each = 106))     # a diagnosis by chance\n  fold <- sample(rep(1:10, length.out = 212))\n  top_ten <- function(rows) {\n    order(-abs(cor(x[rows, ], ill[rows])))[1:10]\n  }\n  chosen <- top_ten(1:212)                # uses everybody\n  wrong <- sapply(1:10, function(f) {\n    learn <- which(fold != f)\n    if (!pick_first) chosen <- top_ten(learn)\n    b <- glm.fit(cbind(1, x[learn, chosen]), ill[learn],\n                 family = binomial())$coefficients\n    says_yes <- cbind(1, x[-learn, chosen]) %*% b > 0\n    sum(says_yes != ill[-learn])\n  })\n  sum(wrong) / 212\n}\nset.seed(1)\nfirst <- mean(replicate(20, one_check(TRUE)))\ninside <- mean(replicate(20, one_check(FALSE)))\nround(c(pick_first = first, pick_inside = inside), 2)",
+      "output": " pick_first pick_inside \n       0.30        0.48 "
+    },
+    "luck": {
+      "code": "set.seed(2020)\nonce <- replicate(10, {\n  hidden <- sample(212, 62)\n  model <- glm(disease ~ ., binomial, data = train[-hidden, ])\n  share_wrong(model, train[hidden, ])\n})\nround(sort(once), 2)",
+      "output": " [1] 0.18 0.23 0.27 0.27 0.27 0.29 0.29 0.31 0.31 0.40"
+    },
+    "noise": {
+      "code": "share_wrong <- function(model, patients) {\n  says_yes <- predict(model, patients, type = \"response\") > 0.5\n  mean(says_yes != (patients$disease == \"yes\"))\n}\ntry_with <- function(extra) {\n  noise <- as.data.frame(matrix(rnorm(212 * extra), 212))\n  both <- cbind(train, noise)\n  hidden <- sample(212, 62)\n  model <- suppressWarnings(\n    glm(disease ~ ., family = binomial, data = both[-hidden, ]))\n  c(seen = share_wrong(model, both[-hidden, ]),\n    hidden = share_wrong(model, both[hidden, ]))\n}\nset.seed(1)\nextra <- c(0, 10, 20, 30, 40, 50, 60, 80)\nwrong <- sapply(extra, function(k) {\n  rowMeans(replicate(30, try_with(k)))\n})\ncolnames(wrong) <- extra\nround(wrong, 2)",
+      "output": "          0   10   20   30   40   50   60   80\nseen   0.21 0.19 0.17 0.15 0.11 0.03 0.01 0.00\nhidden 0.24 0.28 0.28 0.31 0.31 0.35 0.36 0.39"
+    },
+    "split": {
+      "code": "set.seed(2020)\ntest_rows <- sample(nrow(heart), 90)\ntrain <- heart[-test_rows, ]\ntest <- heart[test_rows, ]\nc(train = nrow(train), test = nrow(test))",
+      "output": "train  test \n  212    90 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/artificial-intelligence/workflow/figures/fig-noise-1.svg": "317359d340562162e0d470c72a01528ec2f003db44e656a5164422da57b6bd44",
+    "content/lectures/artificial-intelligence/workflow/index.md": "14e1cc49d8518e811c6281b765caf0e763abe8c0f38adcd5f5cdf318859e6ed3",
+    "content/lectures/artificial-intelligence/workflow/index.qmd": "79a70fa0c29c50d8642b6cbb5a09fd0431136d90cf52c67e76681bb4f4b0c35e",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
