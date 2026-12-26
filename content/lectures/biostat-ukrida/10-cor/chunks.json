@@ -21,7 +21,7 @@
       "output": "[1] -82.90332\n[1] -82.90332\n[1] -994.8398"
     },
     "coverage": {
-      "code": "p <- suppressWarnings(predict(fit, interval = \"prediction\"))\nc(below = sum(heart$thalach < p[, \"lwr\"]),\n  above = sum(heart$thalach > p[, \"upr\"]))",
+      "code": "# R warns that these are the patients we fitted on; we know\np <- suppressWarnings(predict(fit, interval = \"prediction\"))\nc(below = sum(heart$thalach < p[, \"lwr\"]),\n  above = sum(heart$thalach > p[, \"upr\"]))",
       "output": "below above \n   12     1 "
     },
     "fig-anscombe": {
@@ -85,8 +85,8 @@
       "output": "     fit      lwr      upr\n1 149.01 146.6253 151.3947\n     fit      lwr      upr\n1 149.01 107.5323 190.4877"
     },
     "kendall": {
-      "code": "cor.test(heart$oldpeak, heart$thalach,\n         method = \"kendall\", exact = FALSE)",
-      "output": "\n    Kendall's rank correlation tau\n\ndata:  heart$oldpeak and heart$thalach\nz = -7.5439, p-value = 4.56e-14\nalternative hypothesis: true tau is not equal to 0\nsample estimates:\n       tau \n-0.3068433 "
+      "code": "cor(heart$oldpeak, heart$thalach, method = \"kendall\")",
+      "output": "[1] -0.3068433"
     },
     "line": {
       "code": "fit <- lm(thalach ~ age, data = heart)\ncoef(summary(fit))\nconfint(fit)\ncov(heart$age, heart$thalach) / var(heart$age)",
@@ -133,8 +133,8 @@
       "output": "             Estimate Std. Error   t value      Pr(>|t|)\n(Intercept) 158.46667   1.619508 97.848655 3.258501e-230\ndiseaseTRUE -19.36522   2.399744 -8.069703  1.697338e-14\n       t \n8.069703 "
     },
     "typo": {
-      "code": "typo <- heart$oldpeak\ntypo[which.max(typo)] <- 62\ncor(heart$oldpeak, heart$thalach)\ncor(typo, heart$thalach)\ncor(heart$oldpeak, heart$thalach, method = \"spearman\")\ncor(typo, heart$thalach, method = \"spearman\")",
-      "output": "[1] -0.3441869\n[1] -0.1188299\n[1] -0.4332405\n[1] -0.4332405"
+      "code": "typo <- heart$oldpeak\ntypo[which.max(typo)] <- 62\nboth <- cbind(as_recorded = heart$oldpeak, with_typo = typo)\ncor(both, heart$thalach) # Pearson\ncor(both, heart$thalach, method = \"spearman\")",
+      "output": "                  [,1]\nas_recorded -0.3441869\nwith_typo   -0.1188299\n                  [,1]\nas_recorded -0.4332405\nwith_typo   -0.4332405"
     }
   },
   "hashes": {
@@ -147,8 +147,8 @@
     "content/lectures/biostat-ukrida/10-cor/figures/fig-resid-1.svg": "73a3ec1df58595ca7c21b56be437ca5b8ad77c3dc4f0ad7c73b137217f786252",
     "content/lectures/biostat-ukrida/10-cor/figures/fig-rule-1.svg": "8a1407beec9de80444d2ffb3fbe6ad3136db7464c89d0ab9e473f224677894d3",
     "content/lectures/biostat-ukrida/10-cor/figures/fig-valley-1.svg": "261d44ce6dc69dedb819f47548ee98c5c8e71021ff03cd6f5bb5a4fef843ac88",
-    "content/lectures/biostat-ukrida/10-cor/index.md": "f072c3d72db013ac5479bf6c17efae5ac7c5dd8f9fe8a89a91e39008d462a8c6",
-    "content/lectures/biostat-ukrida/10-cor/index.qmd": "2ce6ac761da1b70c56078baf80efebfa95a6f21f2f9f88ec9a8f1df31357ffd7",
+    "content/lectures/biostat-ukrida/10-cor/index.md": "c13979f9941c2eb6f0097c09f2c8167040a8e0c00535f5598159fc10bac14df5",
+    "content/lectures/biostat-ukrida/10-cor/index.qmd": "3a3a1eff982a788722f0cda3e3d93508f8f9a2ba92f0b7cdffbb7093cbfb9752",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",

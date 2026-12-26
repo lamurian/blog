@@ -23,6 +23,8 @@ slides:
     show: [code, output]
     body: |
       $$s_{xy} = \frac{1}{n-1} \sum (x_i - \bar{x})(y_i - \bar{y})$$
+
+      Covariance by hand, by `cov()`, and with age in months.
     notes: |
       Each patient gives the product of two deviations. Negative: the cloud falls.
       The size depends on the unit: age in months gives twelve times as much.
@@ -33,6 +35,8 @@ slides:
     show: [code, output]
     body: |
       $$r = \frac{s_{xy}}{s_x \, s_y} \qquad -1 \le r \le 1$$
+
+      \(r\) with age in years, then in months, then every pair.
     notes: |
       r is -0.40, in years or months. It says how closely the points keep to a
       straight line, not how steep the line is.
@@ -65,24 +69,12 @@ slides:
     chunk: typo
     show: [code, output]
     body: |
-      One typing mistake: 6.2 becomes 62.
+      One typing mistake: 6.2 becomes 62. Pearson's \(r\) first, then Spearman's
+      \(\rho\).
     notes: |
-      The first two are Pearson's r, the last two Spearman's rho. Rho uses ranks,
-      and 62 is still just the largest value.
-
-  - layout: content
-    heading: Kendall counts pairs
-    body: |
-      Take two patients. Larger `oldpeak` **and** larger heart rate: *concordant*.
-      The other way round: *discordant*.
-
-      $$\tau_b = \frac{n_c - n_d}{\sqrt{(n_0 - n_x)(n_0 - n_y)}}$$
-
-      `oldpeak` and heart rate: \(\tau_b = -0.31\), Spearman's \(\rho = -0.43\).
-    notes: |
-      n0 is the number of pairs, nx and ny the pairs tied in each variable.
-      The two numbers are on different scales. Both say: deeper dip, lower rate.
-      Bootstrap 95% interval for rho: -0.52 to -0.34.
+      Each correlation is of oldpeak with highest heart rate. Rho uses ranks, and
+      62 is still just the largest value. Bootstrap 95% interval for rho: -0.52 to
+      -0.34. Kendall's tau, another rank measure, is at the end of the chapter.
 
   - layout: figure
     heading: Which line misses least?
@@ -98,7 +90,7 @@ slides:
     chunk: line
     show: [code, output]
     body: |
-      $$b_1 = \frac{s_{xy}}{s_x^2}, \quad b_0 = \bar{y} - b_1 \bar{x}$$
+      Last line of output: \(b_1 = s_{xy} / s_x^2\), the slope again.
     notes: |
       Slope -1.01 (95% interval -1.27 to -0.74): one beat lower per year between
       patients. Intercept 204: the value at age 0, where we have nobody.
@@ -107,7 +99,7 @@ slides:
     heading: '"Just use 220 minus age"'
     chunk: fig-rule
     body: |
-      Same slope, but on average patients stay **16 beats** short of the rule.
+      Nearly the same slope, but patients average **16 beats** short of the rule.
     notes: |
       Only 21% exceed it. Patients without disease fall 9 short. This does not show
       the rule is wrong; it is a poor expectation for this clinic.
@@ -141,40 +133,34 @@ slides:
     heading: Holding the others constant
     chunk: multiple
     show: [code, output]
+    body: |
+      Beats per minute, with 95% intervals. The last number is \(R^2\).
     notes: |
       Each coefficient compares patients who differ in that variable and are alike
-      in the others. Age drops from -1.01 to -0.79. Sex: the interval includes 0, so
-            we cannot tell. R squared rises to 0.32.
-      One slope for all is an assumption: by disease, about 1.0 and 0.4 per year.
-
-  - layout: content
-    heading: You have met this model before
-    chunk: ttest
-    show: [code, output]
-    body: |
-      A line with one 0 or 1 predictor **is** the t test.
-    notes: |
-      The slope is the difference of the means, -19.4. Same t, up to the sign.
-      More groups: ANOVA. Groups plus age: ANCOVA. Compare nested models with anova().
+      in the others. Age drops from -1.01 to -0.79. Sex: the interval includes 0,
+      so we cannot tell. R squared rises to 0.32. One slope for all is an
+      assumption: by disease, about 1.0 and 0.4 per year.
 
   - layout: figure
-    heading: For the average, or for her?
+    heading: For the average, or for one patient?
     chunk: fig-bands
     notes: |
       At age 55: the line is between 147 and 151, a new patient between 108 and 190.
       More patients shrink the first band, not the second. Of the patients outside
-      the wide band, 12 are below and 1 above.
+      the wide band, 12 are below and 1 above. At 70 the wide band runs from 92 to
+      176, so the 130 on the treadmill is well inside.
 
   - layout: content
     heading: Where the line stops
     steps: true
     body: |
-      - Correlation is not causation: a sick heart may end the test early
+      - Correlation is not causation: a third thing may move both
       - Holding three variables constant holds nothing else constant
       - Ages here run from 29 to 77
       - The line reaches zero heart rate at about age 200
     notes: |
-      Ask for other explanations before showing the list.
+      Ask for other explanations before showing the list. One example: a sick
+      heart might deepen the dip and also end the test early.
 
   - layout: statement
     heading: '"Yes or no?"'

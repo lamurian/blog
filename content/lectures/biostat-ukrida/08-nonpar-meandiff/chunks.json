@@ -137,8 +137,8 @@
       "output": "[1] 0.75 1.25\nattr(,\"conf.level\")\n[1] 0.95"
     },
     "within": {
-      "code": "visit <- c(\"breath_0\", \"breath_3\", \"breath_6\")\nbreath <- as.matrix(follow[visit])\nranks <- t(apply(breath, 1, rank))\ncbind(breath, ranks)[1:4, ]\ncolMeans(ranks)",
-      "output": "     breath_0 breath_3 breath_6 breath_0 breath_3 breath_6\n[1,]        2        2        1      2.5      2.5      1.0\n[2,]        3        3        2      2.5      2.5      1.0\n[3,]        2        1        1      3.0      1.5      1.5\n[4,]        3        2        2      3.0      1.5      1.5\nbreath_0 breath_3 breath_6 \n2.466667 2.058333 1.475000 "
+      "code": "visit <- c(\"breath_0\", \"breath_3\", \"breath_6\")\nbreath <- as.matrix(follow[visit])\nranks <- t(apply(breath, 1, rank))\ncolnames(ranks) <- c(\"rank_0\", \"rank_3\", \"rank_6\")\ncbind(breath, ranks)[1:4, ]\ncolMeans(ranks)",
+      "output": "     breath_0 breath_3 breath_6 rank_0 rank_3 rank_6\n[1,]        2        2        1    2.5    2.5    1.0\n[2,]        3        3        2    2.5    2.5    1.0\n[3,]        2        1        1    3.0    1.5    1.5\n[4,]        3        2        2    3.0    1.5    1.5\n  rank_0   rank_3   rank_6 \n2.466667 2.058333 1.475000 "
     }
   },
   "hashes": {
@@ -147,8 +147,8 @@
     "content/lectures/biostat-ukrida/08-nonpar-meandiff/figures/fig-oldpeak-1.svg": "e38e8537e5f237bedc04ee60a0d47dfb5858c8cede604531753b79eca7f94a24",
     "content/lectures/biostat-ukrida/08-nonpar-meandiff/figures/fig-pain-1.svg": "61ce52b869f952465df08de96d921afe2b976e4a4281775e9eb422b4059d5957",
     "content/lectures/biostat-ukrida/08-nonpar-meandiff/figures/fig-two-1.svg": "92dcd22ce71aff93a7307ab08979df2e853cc4d3d6007b3fd11ee857211c073c",
-    "content/lectures/biostat-ukrida/08-nonpar-meandiff/index.md": "92dc0ed5b926dcdc8a1e0013b7bd494ae7fcddd38f27081096c2bab7009dab3f",
-    "content/lectures/biostat-ukrida/08-nonpar-meandiff/index.qmd": "701ded5cc9b8333991fe623c1a3ce1f0716a66f6375fda2c3ac9f99232b7185b",
+    "content/lectures/biostat-ukrida/08-nonpar-meandiff/index.md": "95eb1ba1cc9e9a3c41433a0fcb900bf2b727bd108d6ad6a3e3218e83a7ccfe22",
+    "content/lectures/biostat-ukrida/08-nonpar-meandiff/index.qmd": "9f584732faa2ad1f1533708e3b0bcfea356a49e6540c10d2b3741c9a65624656",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
