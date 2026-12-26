@@ -1,0 +1,233 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Answers that come in order, from US adults with and without a heart condition
+
+slides:
+  - layout: statement
+    body: |
+      "Several days" is 1. "Nearly every day" is 3. Add them up.
+
+      "**Is the step from 0 to 1 as long as the step from 2 to 3?**"
+    notes: |
+      The doctor adds up words, the psychologist asks. Think of places in a race:
+      first, second and third give the order, not the seconds between. Answers
+      such as "several days" are places in this sense: ordinal.
+
+  - layout: content
+    heading: One question, 5,054 adults
+    chunk: open
+    show: [output]
+    body: |
+      US adults, a national survey. "Tired or little energy", 0 to 3. Half told
+      of a heart condition, others **matched** on sex and age.
+    notes: |
+      NHANES, 2005 to 2018 and 2021 to 2023, asked by an interviewer. Not our
+      patients. The groups are matched, so no share here is a population share.
+      We use question 4 of the PHQ-9, not question 9.
+
+  - layout: figure
+    heading: Look first
+    chunk: fig-bars
+    body: |
+      US adults, matched on sex and age.
+    notes: |
+      "Nearly every day": 8% without a heart condition, 17% with one. Every answer
+      above "not at all" is more common with a heart condition.
+
+  - layout: content
+    heading: The doctor takes an average
+    chunk: ttest
+    show: [code]
+    body: |
+      US adults, answers coded 0 to 3.
+
+      - Means **0.63** and **1.00**
+      - Difference 0.37 (95% CI 0.32 to 0.43)
+      - A length only if every step has a length
+    notes: |
+      The test assumes independent people, and with thousands the means behave
+      well. It also assumes that the codes are numbers with equal steps.
+
+  - layout: content
+    heading: Or cut into yes and no
+    chunk: cuts
+    show: [output]
+    body: |
+      Three places to cut. Odds ratios **1.89, 2.25, 2.49**.
+    notes: |
+      Logistic regression, adjusted for age and sex. Each cut throws information
+      away, and whoever chooses the cut chooses the headline.
+
+  - layout: figure
+    heading: A hidden tiredness and three fences
+    chunk: fig-fences
+    body: |
+      US adults set the fences; the push of 0.7 is a trial.
+    notes: |
+      Everyone carries a smooth amount of tiredness and compares it with three
+      fences. The fences need not be equally far apart. One push of the curve
+      changes all four shares at once.
+
+  - layout: content
+    heading: Proportional odds
+    chunk: fit
+    show: [code]
+    body: |
+      The **cumulative logit** model finds the push and the fences.
+
+      `ordered()` says the answers have an order.
+    notes: |
+      polr is in the MASS package. Hess = TRUE keeps what standard errors need.
+
+  - layout: content
+    heading: Reading the output
+    body: |
+      | Line | Value | Means |
+      |:--|--:|:--|
+      | `heart` | 0.70 | pushed to higher answers |
+      | `0\|1` | -0.01 | first fence |
+      | `1\|2` | 1.36 | second fence |
+      | `2\|3` | 2.00 | third fence |
+
+      \(\text{logit}\,P(Y \le k) = \zeta_k - \eta\)
+    notes: |
+      The minus sign makes a positive coefficient mean higher answers. The fences
+      are for a woman of 65 without a heart condition. polr prints no p-value: use
+      the interval.
+
+  - layout: content
+    heading: One odds ratio
+    chunk: interval
+    show: [code, output]
+    body: |
+      Heart condition: **2.01** (95% CI 1.81 to 2.24).
+    notes: |
+      At any of the three fences, among people of the same age and sex, the odds
+      of answering above it are about twice as high.
+
+  - layout: content
+    heading: What a doctor can use
+    chunk: probs
+    show: [output]
+    body: |
+      A woman of 65, US survey, without and with a heart condition.
+    notes: |
+      Columns are the answers 0 to 3. Nearly every day: 12 in 100 without, 21 in
+      100 with. The second output is the heart row computed by hand. Survey
+      weights are not used.
+
+  - layout: figure
+    heading: Model against people
+    chunk: fig-check
+    body: |
+      US adults: shares seen and predicted.
+    notes: |
+      The predicted chances, averaged over each group, lie close to the observed
+      shares. This does not yet check the main assumption.
+
+  - layout: figure
+    heading: One number for three fences?
+    chunk: fig-cuts
+    body: |
+      US adults. The odds ratios climb.
+    notes: |
+      Points: each cut alone, with 95% intervals. Line and band: the single
+      proportional odds ratio. The top one sits above the band.
+
+  - layout: content
+    heading: It fails, but by how much?
+    body: |
+      - Formal test, logistic curve: \(p\) = 0.006
+      - Largest miss in a share: **1.6** percentage points
+      - Same test, normal curve (probit): \(p\) = 0.19
+    notes: |
+      With 5,054 people small departures show. Part of the trouble is the shape of
+      the curve we chose.
+
+  - layout: content
+    heading: One number for every age?
+    chunk: ages
+    show: [output]
+    body: |
+      US adults. Larger odds ratio in younger people.
+    notes: |
+      3.0 under 55 and 1.7 from 75; the interaction of heart and age has a small
+      p-value. Report 2.0 as a summary, and say that it is
+      larger at the top answer and in younger people.
+
+  - layout: content
+    heading: Do the step lengths matter?
+    chunk: scores
+    show: [output]
+    body: |
+      US adults. Four scorings, much the same gap.
+    notes: |
+      All three cuts point the same way, so no increasing scores can turn the
+      sign. The last row guesses days out of 14. When cuts disagree in direction,
+      the scores can decide the sign.
+
+  - layout: figure
+    heading: "Simulated: same centre, other spread"
+    chunk: fig-spread
+    body: |
+      **SIMULATED** people. The fences stand to one side.
+    notes: |
+      The wide group's exhausted people count higher, its very fresh people can
+      only say "not at all".
+
+  - layout: content
+    heading: "Simulated: a difference from nowhere"
+    body: |
+      **SIMULATED** people, equal hidden means.
+
+      - Mean answers 0.61 and 0.98, *t* = 12
+      - Proportional odds: a push of 0.43
+      - Odds ratios at the cuts: 1.2, 2.8, 3.5
+    notes: |
+      Liddell and Kruschke (2018): metric analysis of ordered answers can give
+      false alarms, misses and reversed effects. The warning sign here is that the
+      cuts lie far apart.
+
+  - layout: content
+    heading: Give each group its own spread
+    chunk: unequal
+    show: [output]
+    body: |
+      Ordered probit, unequal spreads. Simulated people, then US adults.
+    notes: |
+      Mean and spread of the second group, in units of the first. Simulated: mean
+      0, spread 2, as made. US adults: spread 1.07, mean 0.40 higher. Fitted with
+      optim in base R, see the chapter.
+
+  - layout: content
+    heading: "Simulated: is a sum of nine safe?"
+    chunk: nine
+    show: [output]
+    body: |
+      **SIMULATED**, equal hidden means. Sums of nine differ when fences crowd one
+      side.
+    notes: |
+      A sum is fine for saying which group is higher when the spreads are about the
+      same. Its points are squeezed near the floor: 33% of this US sample scores
+      0 on the whole PHQ-9.
+
+  - layout: content
+    heading: The sentence for a paper
+    body: |
+      > Among 5,054 US adults, matched on sex and age, those with a heart condition
+      > reported tiredness more often (proportional OR 2.01, 95% CI 1.81 to 2.24,
+      > adjusted for age and sex); the OR rose from 1.89 to 2.49 across cuts, and
+      > was larger in younger people.
+    notes: |
+      "Told of a heart condition" means coronary heart disease or a heart attack,
+      as the person reported it.
+
+  - layout: statement
+    heading: The common misreading
+    body: |
+      "Twice as **likely** to be tired."
+
+      For a woman of 65 the chance is 1.3 to 1.8 times as high.
+    notes: |
+      An odds ratio is not a risk ratio. It belongs to the fences, not to one
+      answer. Next: the answers are in order. Would the same person give them
+      again tomorrow? Ask Again Tomorrow.
