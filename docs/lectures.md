@@ -64,7 +64,8 @@ copy whose codes differ from the original.
 | `thal` | 1 fixed defect, 2 normal, 3 reversible defect; **0 means missing** (2 patients) |
 | `target` | **reversed**: 1 is *no* heart disease, 0 is heart disease, in all 303 rows |
 
-One patient appears twice (302 different rows).
+One row appears twice (302 different rows). It stands where the original has another
+patient, a woman of 60 with disease, who is missing from this copy.
 
 The reversed `target` is the turn of the story, in chapter 5. **Chapters 2, 3 and 4
 do not use, plot or explain it**; for an outcome they use `exang`. Chapter 5 finds
@@ -72,11 +73,12 @@ the fault and proves it. Every later chapter, in both courses, starts from the
 repaired label, in these words:
 
 ```r
-heart$disease <- heart$target == 0 # the label is reversed, see chapter 5
+# the label is reversed, see chapter 5
+heart$disease <- heart$target == 0
 ```
 
 `cleveland.csv`: the original UCI file (`processed.cleveland.data`) with a header.
-`num` is the diagnosis: 0 none, 1 to 4 disease. Same patients, in another order.
+`num` is the diagnosis: 0 none, 1 to 4 disease. The same patients but for that one, in another order.
 Rows match on `age`, `sex`, `trestbps`, `chol`, `thalach` and `oldpeak`.
 
 `followup.csv`: a **simulated** follow-up of 60 of these patients, made by
