@@ -1,22 +1,14 @@
-{{- /* A lecture session: slides, body, tags and its neighbours in the course. */ -}}
+{{- /* A lecture session: slides (from slides.yaml), body, tags and its neighbours in the course. */ -}}
 {{ define "main" }}
 <div class="lectures">
   {{- partial "name.html" . }}
-  {{- with .Params.slides }}
-    {{- /* A relative link is relative to the page; decks are static files, not pages. */ -}}
-    {{- $slides := strings.TrimSpace . }}
-    {{- $href := $slides }}
-    {{- if findRE `^[a-zA-Z][a-zA-Z0-9+.-]*:` $slides }}
-      {{- if not (findRE `^(?i)https?:` $slides) }}
-        {{- errorf "page %q: slides must be an http(s) URL or a local path, not %q" $.Path $slides }}
-      {{- end }}
-    {{- else if strings.HasPrefix $slides "//" }}
-    {{- else if strings.HasPrefix $slides "/" }}
-      {{- $href = printf "%s%s" site.Home.RelPermalink (strings.TrimPrefix "/" $slides) }}
-    {{- else }}
-      {{- $href = printf "%s%s" $.RelPermalink $slides }}
-    {{- end }}
-    {{- $link := printf `<a class="button" href="%s">open the slides</a>` (htmlEscape $href) | safeHTML }}
+  {{- with .Resources.Get "slides.yaml" }}
+    {{- /* The deck is built from the bundle and published as its own document, at slide/ under the page. */ -}}
+    {{- $target := printf "%sslide/index.html" (strings.TrimPrefix site.Home.RelPermalink $.RelPermalink) }}
+    {{- /* minify adds .min to the file name, so its result is published under a name of its own. */ -}}
+    {{- $deck := partial "slides/deck.html" $ | resources.FromString (printf "%s.source.html" $target) | minify }}
+    {{- ($deck.Content | resources.FromString $target).Publish }}
+    {{- $link := printf `<a class="button" href="%sslide/">open the slides</a>` (htmlEscape $.RelPermalink) | safeHTML }}
     {{- partial "section.html" (dict "label" "SLIDES" "id" "slides" "content" $link) }}
   {{- end }}
   {{- /* The description repeats the opening of the body, so it shows only without one. */ -}}

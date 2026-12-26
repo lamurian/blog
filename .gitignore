@@ -10,8 +10,10 @@
 
 # Rendered R output
 index_files/
-/static/rmarkdown-libs/
 .RData
 .Rhistory
 
 .DS_Store
+
+/.quarto/
+**/*.quarto_ipynb

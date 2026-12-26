@@ -1,19 +1,16 @@
 ---
-title: "Mathematics for Machine Learning"
+title: How a Machine Sees a Patient
 description: >-
-  Mathematics is the heart of machine learning algorithms. We communicate our
-  problem and solution as formal logic, in a way that the computer can
-  understand. The scope of mathematics in machine learning is broader than what
-  this lecture may have captured. We shall focus on a few branches in
-  mathematics, including linear algebra, calculus, probability and statistics.
-  The current post has no intention to provide an in-depth review of mathematical
-  concepts. Instead, it will serve as a gentle introduction to excite you in
-  learning more about mathematics.
-date: 2020-10-09
+  A new patient walks in and the doctor asks for the most similar one in the
+  folder. To answer, a machine needs vectors and distances, a way to be less
+  wrong, and a way to change its mind.
+date: 2020-10-09T00:00:00.000Z
 weight: 4
-tags: ["mathematics", "machine-learning"]
+tags:
+  - mathematics
+  - machine-learning
+  - r
 math: true
-slides: slide/
 aliases:
   - /note/aidv-fkui/04-math-ml/
   - /note/aidv-fkui/04-math-ml/slide/
@@ -21,244 +18,707 @@ params:
   kind: lecture
 ---
 
-Mathematics is the heart of machine learning algorithms. We communicate our
-problem and solution as formal logic, in a way that the computer can
-understand. The scope of mathematics in machine learning is broader than what
-this lecture may have captured. We shall focus on a few branches in
-mathematics, including linear algebra, calculus, probability and statistics.
-The current post has no intention to provide an in-depth review of mathematical
-concepts. Instead, it will serve as a gentle introduction to excite you in
-learning more about mathematics.
 
-# Linear Algebra
+You work at a heart clinic. You keep a folder with the records of 303 patients
+who came in with a suspected heart problem, and a senior doctor keeps asking
+about them. The [first course](/lectures/biostat-ukrida/) is about those
+questions, but you can start here.
 
-As a branch of mathematics, linear algebra sets rules in manipulating
-mathematical objects within a defined set. Objects in linear algebra involve a
-scalar, vector, matrix and tensor. Like other branches in mathematics, linear
-algebra governs its own space, which includes a vector, metric, normed line and
-inner product space. By defining rules to operate on an object, linear algebra
-specify a relationship between multiple variables. Variables are observable
-features of our interest, which we will refer to as a dimension from this point
-onward. We may represent linear algebra in the following simple equation:
+This morning a new patient walks in. The doctor reads the chart, then turns to
+you. "Find me the patient in our folder who is most like this one. I want to know
+how that one did."
 
-$$\alpha x + \beta y = c$$
+An experienced person would skim the records and say "that one". A machine has
+only numbers, so we must say what "like" means in numbers.
 
-Please be advised, we often assume flat Euclidean space when constructing
-algebraic rules. However, violation on any of Euclid’s postulates may happen in
-a non-Euclidean geometry. In such cases, Euclidean approximation does not
-generalize well to non-Euclidean space. As a quick reminder, Euclid proposed
-five postulates in defining a straight line:
+## A patient is a row of numbers
 
-1.  A straight line segment can be drawn joining any two points.
-2.  Any straight line segment can be extended indefinitely in a straight line.
-3.  Given any straight lines segment, a circle can be drawn having the segment
-    as radius and one endpoint as center.
-4.  All Right Angles are congruent.
-5.  If two lines are drawn which intersect a third in such a way that the sum of
-    the inner angles on one side is less than two Right Angles, then the two
-    lines inevitably must intersect each other on that side if extended far
-    enough. This postulate is equivalent to what is known as the Parallel
-    Postulate.
+We open the folder and pick the columns a machine can do arithmetic with: age in
+years, resting blood pressure, cholesterol in mg/dL, the highest heart rate in an
+exercise test (`thalach`), and a measure of how the ECG changes under exercise
+(`oldpeak`).
 
-The first four postulate seems ready to digest and does not violate our
-preconception on straight lines. However, the fifth one *is* a bit horrendous
-that we need to carefully read them as to not misinterpret the idea. We can
-paraphrase the fifth postulate, in which it defines a behaviour seen in
-two parallel lines.
+``` r
+heart <- read.csv("../../data/heart.csv")
+cols <- c("age", "trestbps", "chol", "thalach", "oldpeak")
+X <- as.matrix(heart[, cols])
+rownames(X) <- 1:nrow(X) # label each row with its patient
+dim(X)
+```
 
-<img src="https://i.ytimg.com/vi/0v2FvpTkW7I/maxresdefault.jpg" width="50%">
+    [1] 303   5
 
-Now, all of them sounds reasonable, but do they? Unfortunately, Euclid’s
-postulates only prevail on a flat surface. With added curvature, i.e. in a
-non-Euclidean geometry, we shall observe violations on at least one of them.
+``` r
+X[216, ]
+```
 
-<img src="https://images.squarespace-cdn.com/content/56ee72d9c2ea51bd675641da/1476242359445-8N16VQ6VAQT38XXNLD8Q/?content-type=image%2Fjpeg" width="100%">
+         age trestbps     chol  thalach  oldpeak 
+          43      132      341      136        3 
 
-Still, Euclidean space is useful as a model of our real world, where we can
-make an approximation of distances between two data points. Most of
-well-established machine learning algorithms use Euclidean space in computing
-their metrics of distance. Hierarchical clustering and principal component
-analysis are to name but a few, as there are still others to jump on the
-bandwagon!
+These are real records from the Cleveland Clinic, collected in the 1980s.[^1]
+You can [download the file](/lectures/data/heart.csv) and follow along.
 
-Due to the constraint in Euclidean space, data with higher dimension will
-suffer from phenomenons unseen in lower dimension, as we call them the curse of
-dimensionality. Generally speaking, more dimensions requires a higher volume of
-data. Some address this limitation by developing a non-Euclidean algorithm,
-e.g. the geometric deep learning. To keep the post brief, we will only consider
-an Euclidean space when creating our model. We have seen how algebra relates
-with geometry, and we know what their limitation is. Now, we can safely proceed
-to comprehend the role of algebra in machine learning :)
+We take patient 216 out of the folder to play the newcomer.
 
-## Vector Space
+A single number, such as an age of 43, is a **scalar**.
+An ordered list of numbers, such as the five above, is a **vector**. A table of
+vectors stacked row by row is a **matrix**, and ours has 303 rows and
+5 columns. The order inside a vector matters.
 
-In a vector space, algebraic rules govern multiplication and additions,
-resulting in objects of the same class. During high school, we may have seen a
-few examples on geometric vector, for instances those we recognized from
-physics. We know a vector has its magnitude and direction, where opposing
-vectors of the same magnitude abolish each other. In mathematics, the classes
-are more general, where we can have polynomial, signals and tuples. In essence,
-the vector space considers sequences as an object to manipulate. To bring it
-into context, machine learning will have tuples as their object in the vector
-space. In a system of linear algebra, we define:
+A **tensor**, as programmers use the word, is a block of numbers with any number
+of directions. We get one by counting patients by sex, chest pain during exercise
+(`exang`), and kind of chest pain (`cp`) all at once.
 
-$$\begin{align} Let\ X &= (\mathbf{x_1}, \mathbf{x_2}, ..., \mathbf{x_n}) \\ A &= (\alpha_1, \alpha_2, ..., \alpha_m) : \forall A, X \in \mathbb{R},\ then \\ \exists f(x) &= \displaystyle \sum_1^j \sum_1^i \alpha_{ij} \cdot \mathbf{x}_i = \Pi \end{align}$$
+``` r
+counts <- table(sex = heart$sex, exang = heart$exang,
+                cp = heart$cp)
+dim(counts)
+```
 
-It looks horrible! But rest easy, we can read it this way:
+    [1] 2 2 4
 
-> Let there be a sequence of vector **X** and scalar \(A\), there exists a
-> function defining the sum of product between **x** and \(\alpha\)
+Two sexes, by two answers, by four kinds of pain: a block, not a sheet. Graphics
+processors are popular in machine learning because they do such arithmetic in
+bulk.
 
-Now, they do not seem as bad as they were :) We can simplify the concept
-using a quick example:
+## Patients can be added and stretched
 
-$$\begin{align} 4x_1 + 4x_2 &= 5 \\ 2x_1 - 4x_2 &= 1 \tag{+} \\ \hline 6x_1 &= 6 \\ \end{align}$$
+We can calculate with whole patients. Adding two vectors adds age to age and
+cholesterol to cholesterol, and multiplying by a scalar stretches every entry.
+That gives, for instance, the patient halfway between two others:
 
-$$\begin{align} \therefore x_1 & = 1 \\ x_2 & = 0.25 \end{align}$$
+``` r
+(X[162, ] + X[99, ]) / 2
+```
 
-I mentioned *quick*, but I did not mean to be this short! Well, that is
-partially because the fundamentals of linear algebra is not a complicated
-concept. It is intuitive to solve, even at a glance, we can see an emerging
-pattern from our set of equations. However, a computer does not rely on
-intuition. As a solution, we teach a computer to solve algebraic problem using
-matrices. If we were to re-formulate our problem and solution as a matrix, we
-can present them in the following fashion:
+         age trestbps     chol  thalach  oldpeak 
+       49.00   131.00   328.50   164.00     1.55 
 
-$$\begin{align} \begin{bmatrix} 4 & 4 \\ 2 & -4 \end{bmatrix} \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ Let\ A &:= \begin{bmatrix} 4 & 4 \\ 2 & -4 \end{bmatrix} \\ A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ A^{-1} \cdot A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= A^{-1} \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \end{align}$$
+``` r
+round(colMeans(X), 1)
+```
 
-What we need to accomplish now is finding the appropriate inverse matrix
-\(A^{-1}\). Recall that \(A \cdot A^{-1} = I\), with \(I\) being and identity matrix.
-We will start solving the \(A^{-1}\) by having the original and identity matrix
-side by side. At the end of our procedures, we expect to turn the original
-matrix into an identity matrix. Since we will do a row-wise operations, any
-changes will occur on both sides. Meaning that, by turning the original into
-identity matrix, we will directly change the identity matrix \(I\) (right side)
-into an inverse matrix \(A^{-1}\).
+         age trestbps     chol  thalach  oldpeak 
+        54.4    131.6    246.3    149.6      1.0 
 
-$$\begin{align} \left[\begin{array}{cc|cc} 4 & 4 & 1 & 0 \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}$$
+The second result is the "average patient", all 303 vectors added and divided by
+303. That patient need not exist.
 
-Add the second row into the first
-$$\begin{align} \left[\begin{array}{cc|cc} 6 & 0 & 1 & 1 \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}$$
+A collection in which you may add any two members, or multiply one by any number,
+and always stay inside is a **vector space**, provided the usual rules of
+arithmetic hold. All lists of five numbers form one, including people aged minus
+40. Our patients are 303 points in a much larger space.
 
-Divide the first row by 6
-$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 2 & -4 & 0 & 1 \end{array}\right] \end{align}$$
+The **dimension** of the space is the number of independent directions you can
+move in: with five columns, five.
 
-Divide the second row by 2
-$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 1 & -2 & 0 & \frac{1}{2} \end{array}\right] \end{align}$$
+## Nearest means a distance
 
-Subtract the first row from the second
-$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 0 & -2 & - \frac{1}{6} & \frac{1}{3} \end{array}\right] \end{align}$$
+"Most like" now translates as nearest. To keep it visible, we start with age and
+cholesterol only.
 
-Divide the second row by -2
-$$\begin{align} \left[\begin{array}{cc|cc} 1 & 0 & \frac{1}{6} & \frac{1}{6} \\ 0 & 1 & \frac{1}{12} & - \frac{1}{6} \end{array}\right] \end{align}$$
+The distance we know from school is a ruler laid between two points. By
+Pythagoras we square the gap in each direction, add, and take the square root.
+This is **Euclidean distance**, and it works for any number \(n\) of columns:
 
-Now you have \(I\) on the left and \(A^{-1}\) on the right :) We call this method
-an **elementary row operation**. With this method, you can multiply a
-particular row using any scalar. However, you *may not* perform addition nor
-subtraction using *a constant*. Subtraction and addition are permissible if you
-do such an operation between rows, e.g. subtracting the first row from the
-second one. For the record, swapping the row is perfectly fine though. The
-computation may seem daunting, but it is one of the simplest and most explicit
-methods to solve inverses in a \(m \times n\) matrices. Another method exists,
-and I will leave that to your volition to make a venture. Since we have our
-inverse matrix \(A^{-1}\), we can solve our problem:
+$$d(\mathbf{u}, \mathbf{v}) = \sqrt{\sum_{i=1}^{n} (u_i - v_i)^2}$$
 
-$$\begin{align} A^{-1} \cdot A \cdot \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= A^{-1} \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix}\frac{1}{6} & \frac{1}{6} \\ \frac{1}{12} & - \frac{1}{6}\end{bmatrix} \cdot \begin{bmatrix} 5 \\ 1 \end{bmatrix} \\ \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} &= \begin{bmatrix} 1 \\ \frac{1}{4} \end{bmatrix} \end{align}$$
+In `R` we subtract the newcomer from every row, and pick the smallest total.
 
-It took longer than expected, why do we need to use matrices? Well, just to be
-fair, computers understand matrices as a mathematical construct. They can
-easily perform mathematical operation, faster than what most of us can keep up
-with. Also, matrix is generalizable into a higher dimensional object, i.e. a
-tensor. A dot product in matrices is akin to inner product (or tensor product,
-if you will) in tensors. But I have to disappoint you with the fact that not
-all matrices are invertible :( Only invertible matrices provide a unique
-solution for our system of linear equation.
+``` r
+nearest <- function(table, who, p = 2) {
+  gaps <- sweep(table, 2, table[who, ]) # subtract one patient
+  d <- rowSums(abs(gaps)^p)^(1 / p)     # p = 2 is Euclidean
+  d[who] <- Inf                         # not yourself
+  unname(which.min(d))
+}
+two <- X[, c("age", "chol")]
+a <- nearest(two, 216)
+two[c(216, a), ]
+```
 
-## Metric Space
+        age chol
+    216  43  341
+    162  55  342
 
-Still related to the vector space, a metric space is a place where distances
-between two data points live in. The metric space has a pair of set and
-distance object, where they exhibit particular properties. We denote the metric
-space as:
+The newcomer is 43 with a cholesterol of 341. The
+machine answers with patient 162, who is 55: the cholesterol
+matches almost exactly, and the ages are 12 years
+apart. Would you call that the most similar person?
 
-$$\begin{align} d: X \times X \to [0, \infty) \end{align}$$
+The ruler treats one year and one mg/dL as the same length. Cholesterol runs over
+hundreds of units and age over a few dozen, so cholesterol does nearly all the
+deciding, only because its numbers are bigger.
 
-With \(X\) being a set of real number. Some properties of a distance \(d(x, y)\) we
-can observe in the metric space are:
+Much of the world writes cholesterol in mmol/L, which is mg/dL
+divided by 38.67. Same patients, same blood, different numbers:
 
-$$\begin{align} Let\ (x, y) & \in X \\ d(x, y) &= 0 \iff x = y \\ d(x, y) & \geqslant 0 \iff x \neq y \\ d(x, y) &= d(y, x) \\ d(x, y) & \leqslant d(x, z) + d(z, y) \end{align}$$
+``` r
+mmol <- two
+mmol[, "chol"] <- mmol[, "chol"] / 38.67
+b <- nearest(mmol, 216)
+two[b, ]
+```
 
-In determining the distance \(d(x,y)\), we can use different approaches based on
-what we need to accomplish.
+     age chol 
+      43  315 
 
-### Euclidean Distance
+Now the answer is patient 99. The unit on the lab
+report should not decide that.
 
-$$D = \sqrt{\displaystyle \sum_{i=1}^n (p_i - q_i)^2}$$
+## Give every column the same say
 
--   Measure the shortest distance in an .amber[Euclidean] space
--   Most commonly used distance measure
--   \(n\) is the number of dimension
+The fix is to stop measuring in years and mg/dL, and measure in **standard
+deviations**, the usual distance of a patient from the average
+([Meet the Patients](/lectures/biostat-ukrida/01-intro/) builds it). From each
+value we subtract the column's mean, then divide by its standard deviation. This
+is **standardising**.
 
-### Manhattan Distance
+``` r
+Z <- scale(X)
+round(apply(X[, c("age", "chol")], 2, sd), 1)
+```
 
-$$D = \displaystyle \sum_{i=1}{n} |p_i - q_i|$$
+     age chol 
+     9.1 51.8 
 
--   An absolute distance in an .amber[Euclidean] space
--   Optimally used in a higher dimension data
+``` r
+round(Z[c(216, 99, 162), c("age", "chol")], 2)
+```
 
-### Minkowski Distance
+          age chol
+    216 -1.25 1.83
+    99  -1.25 1.33
+    162  0.07 1.85
 
-$$D = \bigg( \displaystyle \sum_{i=1}^n |p_i - q_i|^p \bigg)^{\frac{1}{p}}$$
+``` r
+nearest(Z[, c("age", "chol")], 216)
+```
 
--   Useful in a .amber[non-euclidean] space
--   Not a part of metric space, but still nice to know
--   \(p\): Order of the norm
--   A more general form of the former two distance measures
--   When \(p=1\), it behaves as a Manhattan distance
--   When \(p=2\), it behaves as an Euclidean distance
+    [1] 99
 
-### Comparison on Distance Measures
+A standard deviation is about 9 years of age and
+52 mg/dL of cholesterol. Twelve years is a large step on
+the first scale, and 26 mg/dL a modest one on
+the second. So the machine now picks patient 99, the same age as the newcomer.
+It no longer matters which unit the laboratory used.
 
-<img src="https://www.researchgate.net/publication/329452521/figure/fig1/AS:700891866877954@1544117051744/A-comparison-of-the-actual-road-Euclidean-Minkowski-and-Manhattan-distances-between-two.png" width="60%">
+<a href="#fig-neighbour" class="quarto-xref">Figure 1</a> draws both rulers. In raw numbers, "equally far" is a circle. After standardising, the same idea drawn in years and mg/dL is
+a tall ellipse: a gap in cholesterol is now cheap, and a gap in age is dear.
 
-## Normed Linear Space
+``` r
+library(ggplot2)
+me <- two[216, ]
+turn <- seq(0, 2 * pi, length.out = 200)
+std <- Z[, c("age", "chol")]
+r_raw <- sqrt(sum((two[a, ] - me)^2))
+r_std <- sqrt(sum((std[99, ] - std[216, ])^2))
+ring <- function(rx, ry, ruler) data.frame(
+  age = me["age"] + rx * cos(turn),
+  chol = me["chol"] + ry * sin(turn), ruler = ruler)
+rings <- rbind(
+  ring(r_raw, r_raw, "raw"),
+  ring(r_std * sd(X[, "age"]), r_std * sd(X[, "chol"]),
+       "standardised"))
+pick <- data.frame(two[c(a, 99), ])
+names_ab <- paste(c("A: patient", "B: patient"), c(a, 99))
+ggplot(heart, aes(age, chol)) +
+  geom_point(colour = "grey70") +
+  geom_path(aes(colour = ruler, linetype = ruler), data = rings,
+            linewidth = 0.9) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_linetype_manual(values = c("dashed", "solid")) +
+  annotate("point", x = me["age"], y = me["chol"], shape = 4,
+           size = 4, stroke = 1.5, colour = "black") +
+  geom_point(data = pick, size = 4, shape = c(16, 17),
+             colour = c("#8a4b00", "#0f7981")) +
+  annotate("label", x = pick$age + c(3, -3), y = pick$chol,
+           hjust = c(0, 1), label = names_ab) +
+  coord_fixed(xlim = c(2, 92), ylim = c(306, 372)) +
+  labs(x = "Age (years)", y = "Cholesterol (mg/dL)")
+```
 
-A normed linear space is a non-negative map on the **vector space**, where it
-formalizes the length of \(x\). Using a norm, a real-valued function, it
-approximates a real-world length of \(x\) as measured from the starting point
-\(0\). An example of normed linear space includes the Hilbert space and \(L^p\)
-space.
+<figure id="fig-neighbour">
+<img src="figures/fig-neighbour-1.svg" alt="Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, a large dot, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, a large triangle, aged 43, cholesterol 315, directly below the cross." loading="lazy">
+<figcaption>Figure 1: The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in raw numbers, A (patient 162). The solid ellipse reaches the nearest after standardising, B (patient 99).</figcaption>
+</figure>
 
-## Inner Product Space
+Is patient 216 a freak case? Let every patient take a turn as the newcomer.
 
-In essence, the inner product space introduces inner products into a vector
-space (duh!). It maps two vectors into a scalar, where we define the inner
-product as a generalization of a dot product. Please kindly recall our
-discussion on tensor products. So, we can imagine an inner product as a dot
-product without dimensionality constraint
+``` r
+differ <- sapply(1:303, function(i) {
+  nearest(two, i) != nearest(std, i)
+})
+sum(differ)
+```
 
-# Calculus
+    [1] 152
 
-The role of calculus in machine learning is to optimize the modelled algorithm.
-Calculus can minimize the cost function by adjusting weights used in the model.
-It aims to find extremum, either as a minima or maxima. Finding the extremum
-highly depends on which cost function assigned to assess the model. In general,
-exists are two type of cost function, i.e. a convex and concave function. We
-are looking for a minima in a *convex* function and a maxima in a *concave*
-function. In doing so, we are performing a gradient function, i.e. a set of
-partial derivations to find the optimal values.
+For 152 of the 303, standardising changes which patient `nearest()` names. Note what we
+decided, though: standardising gives each column an equal say. That is a choice. A
+doctor might think age matters more.
 
-<img src="https://miro.medium.com/max/1200/1*9Fca3kpx3pVW8SaYz2pjpw.png" width="90%">
+## There is more than one way to walk
 
-$$\begin{align} \nabla f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \end{align}$$
+A ruler is not the only way to measure. In a city of square blocks you cannot cut
+through buildings, so you add the blocks east to the blocks north. That is
+**Manhattan distance**, \(\sum |u_i - v_i|\). Euclidean and Manhattan are two
+members of one family, **Minkowski distance**:
 
-# Probability and Statistics
+$$d_p(\mathbf{u}, \mathbf{v}) = \left( \sum_{i=1}^{n} |u_i - v_i|^p \right)^{1/p}$$
 
-$$P(A|B) = P(A) \cdot P(B)$$
+With \(p = 1\) it is Manhattan, with \(p = 2\) Euclidean. As \(p\) grows, the
+largest single gap takes over. Our `nearest()` already accepts \(p\):
 
-Both frequentist and Bayesian statistics revolve around conditional
-probabilities. The only difference is, Bayesian statistics allows us to update
-our prior belief on the probability distribution. But, it is pivotal to
-understand the question: what is statistic in essence? Statistics is an
-approximation of parameters in population, which we extensively discussed in
-the [biostatistic course](/lectures/biostat-ukrida/).
+``` r
+zz <- Z[, c("age", "chol")]
+sapply(c(1, 2, 10), function(p) nearest(zz, 216, p))
+```
+
+    [1] 99 99 45
+
+``` r
+X[45, c("age", "chol")]
+```
+
+     age chol 
+      39  321 
+
+At \(p = 1\) and \(p = 2\) the answer is patient 99. At \(p = 10\) it is patient
+45, who is not the best in total but has no single large gap. The columns matter
+more than \(p\), however. With all five:
+
+``` r
+nearest(Z, 216)
+```
+
+    [1] 281
+
+``` r
+round(X[c(216, 281), ], 1)
+```
+
+        age trestbps chol thalach oldpeak
+    216  43      132  341     136     3.0
+    281  42      136  315     125     1.8
+
+Patient 281 is now the closest. The price is that everybody also drifts further apart:
+
+``` r
+far <- function(table) sqrt(colSums((t(table) - table[216, ])^2))
+c(two = min(far(zz)[-216]), five = min(far(Z)[-216]))
+```
+
+          two      five 
+    0.5016327 1.2706621 
+
+With five columns the closest patient is more than twice as far away as with two.
+Add hundreds of columns and our 303 points become lonely: the nearest neighbour
+may not be near at all, and you need far more patients to fill the space. This is
+the **curse of dimensionality**.
+
+## What earns the name "distance"
+
+Mathematicians ask four things of a distance, or **metric**:
+
+- it is never negative;
+- it is zero only from a point to itself;
+- it is the same there as back;
+- a detour through a third point is never shorter than going directly.
+
+The last is the **triangle inequality**. Minkowski distance passes for any
+\(p \geq 1\). For \(p\) below 1 it fails: with \(p = 0.5\), going from \((0,0)\)
+to \((1,1)\) directly costs 4, while stopping at \((1,0)\) costs
+\(1 + 1 = 2\). The second rule is about points, not people. Two
+different patients of the same age and cholesterol are at distance zero, as far
+as those two columns can see.
+
+A distance can come from a **norm**, a rule for the length of one vector. The
+distance between two patients is then the length of their difference. Stretch a
+vector by a scalar and its length stretches by as much, without its sign.
+
+One step further is the **inner product**, which turns two vectors into one
+scalar. The usual one, the dot product, multiplies matching entries and adds
+them. It gives us lengths, \(\|\mathbf{u}\| = \sqrt{\mathbf{u} \cdot \mathbf{u}}\),
+and also angles:
+
+$$\cos \theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\| \, \|\mathbf{v}\|}$$
+
+This is **cosine similarity**. It is 1 when two vectors point the same way,
+whatever their lengths, and \(-1\) when they point in opposite ways. After
+standardising, the direction says *how* a patient differs from average (young,
+with high cholesterol, say) and the length says *how much*.
+
+``` r
+cosine <- function(u, v) sum(u * v) / sqrt(sum(u^2) * sum(v^2))
+alike <- apply(zz, 1, cosine, v = zz[216, ])
+alike[216] <- -Inf
+unname(which.max(alike))
+```
+
+    [1] 286
+
+``` r
+X[286, c("age", "chol")]
+```
+
+     age chol 
+      46  311 
+
+``` r
+raw <- apply(two, 1, cosine, v = two[216, ]) # no standardising
+range(raw)
+```
+
+    [1] 0.9494736 1.0000000
+
+Yet another answer: patient 286, a little older with lower cholesterol, but leaning
+away from average in almost exactly the same direction. On raw numbers the same
+calculation is nearly useless. Every age and cholesterol is positive, so all
+patients point into the same corner, and no similarity falls below
+0.94.
+
+So which is *the* most similar patient? Mathematics will not say. It offers
+rulers, and we choose one and say which. Grouping similar patients and squeezing
+many columns into few also rest on these lengths and angles. All of this assumes flat
+space; a pilot crossing the curved Earth needs another ruler.
+
+## Learning means being less wrong
+
+The doctor has a new question. "What highest heart rate should I expect at this
+age?" We want a line: `thalach` = \(a\) + \(b\) × age.
+
+The naive way is to run the line through two patients. Two points give two
+equations in two unknowns, which in matrix form is one equation:
+
+$$\begin{bmatrix} 1 & 63 \\ 1 & 37 \end{bmatrix}
+\begin{bmatrix} a \\ b \end{bmatrix} =
+\begin{bmatrix} 150 \\ 187 \end{bmatrix}$$
+
+`solve()` finds the unknowns.
+
+``` r
+A <- cbind(1, heart$age[1:2])
+line <- solve(A, heart$thalach[1:2])
+line
+```
+
+    [1] 239.653846  -1.423077
+
+``` r
+c(predicted = line[1] + line[2] * heart$age[3],
+  observed = heart$thalach[3])
+```
+
+    predicted  observed 
+     181.3077  172.0000 
+
+The third patient already misses the line, and no straight line passes through
+all 303. (Had the first two patients been the same age, the matrix would be
+**singular**: it has no inverse, and there is no single answer. The
+[last section](#solving-two-equations-by-hand) does the sum by hand.)
+
+Since we cannot be right, we aim to be less wrong. We need a number that says how
+wrong a line is, a **cost function**. The usual one takes each patient's miss,
+squares it, and averages:
+
+$$J(a, b) = \frac{1}{n} \sum_{i=1}^{n} \left( y_i - a - b x_i \right)^2$$
+
+Here \(y\) is `thalach`, and \(x\) is age, standardised for the same reason as
+before: both unknowns then live on comparable scales. So \(a\) is the expected
+heart rate at the average age, and \(b\) the change for one standard deviation of
+age. The squared misses add up to a squared length, so this is Euclidean
+distance again.
+
+``` r
+x <- as.vector(scale(heart$age))
+y <- heart$thalach
+cost <- function(a, b) mean((y - a - b * x)^2)
+c(flat_at_zero = cost(0, 0), flat_at_mean = cost(mean(y), 0))
+```
+
+    flat_at_zero flat_at_mean 
+      22917.0990     522.9149 
+
+## Walking downhill
+
+Picture the cost as a landscape: every pair \((a, b)\) is a spot, and its cost is
+the height. We stand in fog and want the lowest spot. We can only feel the
+ground tilt under our feet.
+
+That tilt is the **derivative**: how much the cost changes when one number moves a
+tiny bit. With two numbers there are two such slopes, and the vector of both is
+the **gradient**:
+
+$$\nabla J = \begin{bmatrix} \partial J / \partial a \\ \partial J / \partial b \end{bmatrix}
+= \begin{bmatrix} -\frac{2}{n} \sum (y_i - a - b x_i) \\ -\frac{2}{n} \sum (y_i - a - b x_i)\, x_i \end{bmatrix}$$
+
+The gradient points uphill, so we step the other way, by the gradient times a
+**learning rate**. Repeat. This is **gradient descent**.
+
+``` r
+gradient <- function(a, b) {
+  miss <- y - a - b * x
+  c(a = -2 * mean(miss), b = -2 * mean(miss * x))
+}
+walk <- function(rate, steps) {
+  path <- matrix(0, steps + 1, 2,
+                 dimnames = list(NULL, c("a", "b")))
+  for (i in 1:steps) {
+    here <- path[i, ]
+    path[i + 1, ] <- here - rate * gradient(here[1], here[2])
+  }
+  path
+}
+```
+
+We start at \(a = 0\), \(b = 0\), a line that says everybody's heart stands still,
+and take 50 steps. Then we compare with `lm()`, which finds the least-squares line
+directly by algebra.
+
+``` r
+round(tail(walk(0.1, 50), 1), 2)
+```
+
+               a     b
+    [51,] 149.64 -9.13
+
+``` r
+round(coef(lm(y ~ x)), 2)
+```
+
+    (Intercept)           x 
+         149.65       -9.13 
+
+The walker knew only the slope under its feet, yet stopped within a hundredth of
+the algebra.
+Back in ordinary units, the line loses about
+1.0 beats per minute for each
+year of age. That describes this folder; how sure we can be of it is a matter for
+[Drawing the Line](/lectures/biostat-ukrida/10-cor/).
+
+Why bother, when `lm()` is one line? Many models have no such formula.
+
+## A step too far
+
+A small step is safe but slow, and a large one can overshoot. We try four learning rates for 20 steps each:
+
+``` r
+rates <- c(0.01, 0.1, 0.9, 1.05)
+data.frame(rate = rates, cost = sapply(rates, function(r) {
+  end <- walk(r, 20)[21, ]
+  cost(end["a"], end["b"])
+}))
+```
+
+      rate         cost
+    1 0.01   10458.0775
+    2 0.10     442.8538
+    3 0.90     442.8506
+    4 1.05 1016903.0306
+
+The lowest possible cost is about 440. At 0.01
+the walker is still far up the hill. At 0.1 it is nearly there. At 0.9 it jumps
+over the bottom each time, lands a little lower on the other side, and is just as
+nearly there. At 1.05 every jump lands higher than the last, and more steps only
+make it worse. <a href="#fig-walk" class="quarto-xref">Figure 2</a> shows the slope \(b\) doing this.
+
+``` r
+curve <- data.frame(b = seq(-32, 14, 0.5))
+paths <- rbind(
+  data.frame(rate = "rate 0.1", b = walk(0.1, 10)[, "b"]),
+  data.frame(rate = "rate 1.05", b = walk(1.05, 10)[, "b"]))
+height <- function(b) sapply(b, cost, a = mean(y))
+curve$cost <- height(curve$b)
+paths$cost <- height(paths$b)
+ggplot(paths, aes(b, cost)) +
+  geom_line(data = curve, colour = "grey55") +
+  geom_path(colour = "#8a4b00") +
+  geom_point(colour = "#8a4b00", size = 2) +
+  facet_wrap(~rate) +
+  labs(x = "Slope b", y = "Cost")
+```
+
+<figure id="fig-walk">
+<img src="figures/fig-walk-1.svg" alt="Two panels showing the same parabola with its lowest point near a slope of minus 9. With rate 0.1 the points move down one side to the bottom. With rate 1.05 the points zigzag from side to side, each higher than the last." loading="lazy">
+<figcaption>Figure 2: Cost against the slope b, with a held at its best value, and ten steps from b = 0. Small steps slide to the bottom; steps that are too big climb.</figcaption>
+</figure>
+
+The landscape here is a bowl with a single valley. A function like that is
+**convex**: a straight string tied between any two points on it never dips below
+the surface. Downhill then leads to *the* bottom. A **concave** function is the
+bowl upside down, with a single top, so we **minimise a convex** function and
+**maximise a concave** one. Many
+cost functions in machine learning, those of neural networks among them, have
+hills and several valleys, and where you end up depends on where you started.
+
+## Believing means updating
+
+The doctor's next question: "This one gets chest pain during exercise. How likely
+is heart disease now?"
+
+The diagnosis in our folder was recorded backwards, as the first course
+[found out](/lectures/biostat-ukrida/05-independence/). One line repairs it, and
+then we count.
+
+``` r
+# the label is reversed, see chapter 5
+heart$disease <- heart$target == 0
+counts <- table(disease = heart$disease, pain = heart$exang)
+counts
+```
+
+           pain
+    disease   0   1
+      FALSE 142  23
+      TRUE   62  76
+
+Before the test, the chance of disease in this folder is
+138 of 303, or 46%. Now we
+learn that the patient has the pain. That leaves only the right-hand column:
+76 of 99 have disease,
+77%.
+
+This is **conditional probability**: the chance of \(A\) once we know \(B\) is the
+share of \(B\) cases that are also \(A\).
+
+$$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
+
+Only when \(A\) and \(B\) are unrelated does \(P(A \text{ and } B)\) equal
+\(P(A) P(B)\), and then knowing \(B\) changes nothing.
+
+A test is usually described the other way round. **Sensitivity** is the chance of the pain given disease.
+**Specificity** is the chance of no pain given no disease.
+
+``` r
+sens <- counts["TRUE", "1"] / sum(counts["TRUE", ])
+spec <- counts["FALSE", "0"] / sum(counts["FALSE", ])
+c(sensitivity = sens, specificity = spec)
+```
+
+    sensitivity specificity 
+      0.5507246   0.8606061 
+
+``` r
+ci_sens <- binom.test(counts["TRUE", "1"], sum(counts["TRUE", ]))
+ci_spec <- binom.test(counts["FALSE", "0"],
+                      sum(counts["FALSE", ]))
+rbind(sensitivity = ci_sens$conf.int,
+      specificity = ci_spec$conf.int)
+```
+
+                     [,1]      [,2]
+    sensitivity 0.4637931 0.6354321
+    specificity 0.7982163 0.9095393
+
+The last lines are 95%
+[confidence intervals](/lectures/biostat-ukrida/02-data/), which treat patients as
+independent. The data are compatible with a sensitivity of about
+46% to 64% and a
+specificity of about 80% to
+91%. So exercise pain misses many people with
+disease.
+
+**Bayes' theorem** turns these around. With \(D\) for disease and \(+\) for pain:
+
+$$P(D \mid +) = \frac{P(+ \mid D) \, P(D)}
+{P(+ \mid D) \, P(D) + P(+ \mid \text{no } D) \, P(\text{no } D)}$$
+
+\(P(D)\) is what we believed before, the **prior**. \(P(D \mid +)\) is what we
+believe after, the **posterior**.
+
+``` r
+bayes <- function(prior) {
+  sens * prior / (sens * prior + (1 - spec) * (1 - prior))
+}
+bayes(mean(heart$disease))
+```
+
+    [1] 0.7676768
+
+The same 77% as by counting.
+
+## The same test in a different crowd
+
+Our 303 patients came in with a suspected heart problem.
+Now use the same test on a crowd where disease is rare, say 1 in 100. That number
+is made up for the sake of the argument. We also assume that sensitivity and
+specificity stay as they are, which is optimistic: they can change with the kind
+of people tested.
+
+``` r
+bayes(0.01)
+```
+
+    [1] 0.03837609
+
+A positive test now means about 4% chance of disease.
+Picture 10,000 people. About 55 of the 100 with disease have the pain,
+and so do about 1,380 of the 9,900 without it.
+Among everyone with pain, the healthy swamp the sick. Only the
+starting point moved. <a href="#fig-prior" class="quarto-xref">Figure 3</a> shows every starting point at once.
+
+``` r
+odds <- data.frame(prior = seq(0, 1, 0.005))
+odds$after <- bayes(odds$prior)
+marks <- data.frame(prior = c(0.01, mean(heart$disease)))
+marks$after <- bayes(marks$prior)
+ggplot(odds, aes(prior, after)) +
+  geom_abline(linetype = "dashed", colour = "grey55") +
+  geom_line(colour = "#0f7981", linewidth = 1) +
+  geom_point(data = marks, size = 3, colour = "#8a4b00") +
+  labs(x = "Chance of disease before the test",
+       y = "Chance after exercise pain")
+```
+
+<figure id="fig-prior">
+<img src="figures/fig-prior-1.svg" alt="A rising curve from zero to one. The horizontal axis is the chance of disease before the test, the vertical axis the chance after exercise pain. The curve lies above the diagonal. A dot at 1% before gives about 4% after; a dot at 46% before gives 77% after." loading="lazy">
+<figcaption>Figure 3: Chance of disease after exercise pain, for each chance before the test. The dots mark the rare crowd (1%) and the folder.</figcaption>
+</figure>
+
+The dashed line is a test that teaches nothing.
+
+Statisticians differ on what these probabilities are. A frequentist reads a
+probability as how often something happens over many repeats and treats the truth
+about a population as fixed and unknown; a Bayesian also lets probability
+describe how sure we are about that unknown truth, and uses Bayes' theorem to
+update it as data arrive.
+
+## Let it try
+
+Patient 99 is nearest in age and cholesterol after standardising,
+patient 281 on all five measurements. A patient is a vector, likeness is a distance, learning is a walk
+downhill, and evidence moves a probability. The distributions behind those
+probabilities are in
+[What Counts as Unusual?](/lectures/biostat-ukrida/02-data/), and a model that
+predicts disease from many columns at once is in
+[Predicting Yes or No](/lectures/biostat-ukrida/12-glm/).
+
+"Fine," says the doctor, who has been waiting. "Can it learn who is sick?"
+
+The machine can measure, improve and update a belief. Let it try, in
+[Letting the Machine Try](/lectures/aidv-fkui/07-ml-algo/).
+
+## Solving two equations by hand
+
+We had \(a + 63b = 150\) and \(a + 37b = 187\). Write the numbers side by side:
+
+$$\left[\begin{array}{cc|c} 1 & 63 & 150 \\ 1 & 37 & 187 \end{array}\right]$$
+
+Three moves keep the solution unchanged: swap two rows, multiply a row by a
+number other than zero, or add a multiple of one row to another. Subtract the
+second row from the first:
+
+$$\left[\begin{array}{cc|c} 0 & 26 & -37 \\ 1 & 37 & 187 \end{array}\right]$$
+
+The first row now reads \(26b = -37\), so \(b = -37/26 \approx -1.42\). The second
+gives \(a = 187 - 37b \approx 239.7\), as `solve()` found. Clearing one unknown
+after another in this way, then working back through the rows, is **Gaussian
+elimination**.
+
+[^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
+    *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. Licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use the
+    Cleveland records in the widely shared `heart.csv` version, which has its own
+    column codes.

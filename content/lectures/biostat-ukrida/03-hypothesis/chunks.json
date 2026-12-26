@@ -1,0 +1,69 @@
+{
+  "chunks": {
+    "age": {
+      "code": "heart$age_group <- cut(heart$age, c(0, 49, 59, 100),\n                       c(\"under 50\", \"50s\", \"60 and over\"))\nwithin_gap <- function(group) {\n  parts <- split(heart, group)\n  sum(sapply(parts, gap) * sapply(parts, nrow)) / nrow(heart)\n}\nc(nothing = gap(heart),\n  sex = within_gap(heart$sex),\n  age = within_gap(heart$age_group))",
+      "output": "  nothing       sex       age \n 7.394385 10.997856  5.522699 "
+    },
+    "errors": {
+      "code": "one_study <- function(n, fault = 0) {\n  d <- heart[sample(nrow(heart), n, replace = TRUE), ]\n  d$chol <- d$chol + fault * d$exang\n  gap(d)\n}\nset.seed(4)\nerrors <- sapply(c(100, 400, 1600), function(n) {\n  sound <- replicate(2000, one_study(n))\n  broken <- replicate(2000, one_study(n, fault = 10))\n  c(n = n, sound = mean(sound), broken = mean(broken),\n    spread = sd(sound))\n})\nround(errors, 1)",
+      "output": "        [,1]  [,2]   [,3]\nn      100.0 400.0 1600.0\nsound    7.6   7.4    7.4\nbroken  17.0  17.4   17.5\nspread  10.9   5.5    2.7"
+    },
+    "fig-confounding": {
+      "alt": "Diagram with three boxes. Sex at the top has arrows down to Cholesterol and to Chest pain in exercise. A dashed arrow with a question mark runs from Cholesterol to Chest pain in exercise.",
+      "caption": "A confounder is related to both the presumed cause and the presumed effect. The dashed arrow is the doctor’s claim, still unproven.",
+      "code": "boxes <- data.frame(x = c(0.5, 0, 1), y = c(1, 0, 0),\n  name = c(\"Sex\", \"Cholesterol\", \"Chest pain\\nin exercise\"))\ntip <- arrow(length = unit(3, \"mm\"), type = \"closed\")\nggplot(boxes, aes(x, y)) +\n  annotate(\"segment\", x = c(0.4, 0.6), y = 0.9,\n           xend = c(0.07, 0.93), yend = 0.17, arrow = tip) +\n  annotate(\"segment\", x = 0.24, y = 0, xend = 0.76, yend = 0,\n           linetype = \"dashed\", arrow = tip) +\n  annotate(\"text\", x = 0.5, y = 0.1, label = \"?\", size = 8) +\n  geom_label(aes(label = name), size = 5) +\n  coord_cartesian(xlim = c(-0.2, 1.2), ylim = c(-0.15, 1.1)) +\n  theme_void()",
+      "figure": "figures/fig-confounding-1.svg",
+      "output": ""
+    },
+    "fig-naive": {
+      "alt": "Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly to the right of the box of those without, and the two overlap almost completely.",
+      "caption": "Cholesterol of patients with and without chest pain in exercise.",
+      "code": "library(ggplot2)\nheart$pain <- factor(heart$exang, labels = c(\"no pain\", \"pain\"))\nggplot(heart, aes(chol, pain, colour = pain)) +\n  geom_boxplot() +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL)",
+      "figure": "figures/fig-naive-1.svg",
+      "output": ""
+    },
+    "interval": {
+      "code": "welch <- t.test(heart$chol[heart$exang == 1],\n                heart$chol[heart$exang == 0])\nc(welch$conf.int)",
+      "output": "[1] -4.826846 19.615616"
+    },
+    "naive": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\naggregate(chol ~ exang, data = heart,\n          FUN = function(x) c(n = length(x), mean = mean(x)))",
+      "output": "  exang   chol.n chol.mean\n1     0 204.0000  243.8480\n2     1  99.0000  251.2424"
+    },
+    "sex": {
+      "code": "aggregate(cbind(chol, exang) ~ sex, data = heart, FUN = mean)",
+      "output": "  sex     chol     exang\n1   0 261.3021 0.2291667\n2   1 239.2899 0.3719807"
+    },
+    "share": {
+      "code": "high <- heart$chol >= 240\ntapply(heart$exang, high, mean)",
+      "output": "    FALSE      TRUE \n0.2770270 0.3741935 "
+    },
+    "shuffle": {
+      "code": "set.seed(2020)\nshuffled <- replicate(10000, {\n  mixed <- heart\n  mixed$exang <- sample(heart$exang)\n  gap(mixed)\n})\nmean(abs(shuffled) >= abs(gap(heart)))",
+      "output": "[1] 0.2433"
+    },
+    "strata": {
+      "code": "gap <- function(d) {\n  mean(d$chol[d$exang == 1]) - mean(d$chol[d$exang == 0])\n}\nc(everyone = gap(heart),\n  women = gap(subset(heart, sex == 0)),\n  men = gap(subset(heart, sex == 1)))",
+      "output": " everyone     women       men \n 7.394385 14.527027  9.361139 "
+    },
+    "town": {
+      "code": "set.seed(3)\ntown <- data.frame(high_chol = runif(1e5) < 0.3,\n                   pain = runif(1e5) < 0.2)\nchance <- with(town,\n  ifelse(pain, 0.6, ifelse(high_chol, 0.3, 0.1)))\nclinic <- town[runif(1e5) < chance, ]\nrbind(town = tapply(town$pain, town$high_chol, mean),\n      clinic = tapply(clinic$pain, clinic$high_chol, mean))",
+      "output": "           FALSE      TRUE\ntown   0.2002490 0.1978949\nclinic 0.6035388 0.3243293"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/biostat-ukrida/03-hypothesis/figures/fig-confounding-1.svg": "54b2f33e723631e5f72c2843cef7dbc5874daa54c54b7580c4520855f14fe16f",
+    "content/lectures/biostat-ukrida/03-hypothesis/figures/fig-naive-1.svg": "a0b89aeb8fe42a8bafd6f5f7d78381e9253b7c1da80a5fa8dccd17c88978920b",
+    "content/lectures/biostat-ukrida/03-hypothesis/index.md": "6541113c1643cff5ff47d28969e7f380f1921a81d8ea94576ba0ff718808c7eb",
+    "content/lectures/biostat-ukrida/03-hypothesis/index.qmd": "adac62c5ec7989bbed39265772dc1315a59f836e27139cdef7c9096e7b337b4e",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

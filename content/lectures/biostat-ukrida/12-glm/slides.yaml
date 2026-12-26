@@ -1,0 +1,216 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One patient, and the doctor wants a yes or a no
+
+slides:
+  - layout: statement
+    body: |
+      "I do not treat a group. I treat whoever is sitting in front of me."
+
+      **Do they have the disease? Yes or no?**
+    notes: |
+      We have drawn a line through two numbers before. Ask: could we put
+      disease, 0 or 1, on the vertical axis?
+
+  - layout: content
+    heading: Try the line
+    chunk: line
+    show: [code, output]
+    body: |
+      Sick is 1, well is 0. Out come the coefficients, then the lowest and highest
+      fitted risk.
+    notes: |
+      The label is the repaired one. The slope is negative, which is sensible.
+      Then ask them to read the range.
+
+  - layout: figure
+    heading: A risk of 118%
+    chunk: fig-line
+    notes: |
+      A man of 67 who reached 71 beats gets 118%. The patient at 202 beats gets
+      less than zero. A probability has walls and a line does not. The scatter
+      is not constant either: the variance of a 0 or 1 outcome is p(1 - p).
+
+  - layout: content
+    heading: A scale without walls
+    chunk: scales
+    show: [code, output]
+    body: |
+      Odds remove the ceiling, the logarithm removes the floor.
+    notes: |
+      0.75 is odds of 3, three to one. One half is odds 1 and log-odds 0.
+      The scale is symmetric around one half.
+
+  - layout: statement
+    heading: Bend the line
+    body: |
+      $$\log \frac{p}{1-p} = \beta_0 + \beta_1 x$$
+
+      $$p = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x)}}$$
+    notes: |
+      A straight line on the log-odds scale is an S-shaped curve on the
+      probability scale. This is logistic regression.
+
+  - layout: content
+    heading: One line of R
+    chunk: logistic
+    show: [code, output]
+    notes: |
+      glm means generalised linear model; binomial says yes or no. It is fitted
+      by maximum likelihood: the curve under which what we saw was most probable.
+      The extreme patients now get 96% and 8%.
+
+  - layout: figure
+    heading: The curve stays between the walls
+    chunk: fig-curve
+    notes: |
+      Solid: logistic, with its 95% band. Dashed: the straight line. They agree in
+      the middle and part at the ends.
+
+  - layout: split
+    heading: Choose a unit people understand
+    chunk: odds
+    show: [code, output]
+    body: |
+      `exp()` turns a slope into an **odds ratio**.
+
+      Ten beats: odds about a third lower, 95% CI **0.56 to 0.73**.
+    notes: |
+      One beat gives 0.957 and sounds like nothing. The interval does not include
+      1. It assumes independent patients and a straight line on the logit scale.
+
+  - layout: content
+    heading: Odds are not risk
+    chunk: ratios
+    show: [code, output]
+    body: |
+      Exercise chest pain: **2.5** times the risk, **7.6** times the odds.
+    notes: |
+      Risks are 77% with pain and 30% without. The two ratios agree only when the
+      disease is rare. Never read an odds ratio as "times as likely".
+
+  - layout: content
+    heading: More than one clue
+    chunk: adjusted
+    show: [code, output]
+    body: |
+      `full` is disease on age, sex, heart rate and exercise pain. **Adjusted**:
+      differ in one, match in the others.
+    notes: |
+      The model is disease on age, sex, heart rate and exercise chest pain. Age
+      and heart rate are per ten.
+
+  - layout: figure
+    heading: Adjusted odds ratios
+    chunk: fig-forest
+    notes: |
+      Male against female 4.5, chest pain 5.1 (7.6 alone), ten years 1.49, ten
+      beats 0.73 (0.64 alone). None of the intervals includes 1.
+
+  - layout: statement
+    heading: Adjusted is not proven
+    body: |
+      Medicines we did not record. A sick heart that stops the test early.
+      Patients who were all sent in with a suspected problem.
+
+      "More often sick" is not "would change if we changed it".
+    notes: |
+      Beta blockers keep the heart rate down, and the folder does not say who
+      takes them. Ask for another explanation of the heart rate result.
+
+  - layout: figure
+    heading: From a risk to a yes or no
+    chunk: fig-risks
+    notes: |
+      The groups overlap, so no threshold separates them. Solid line 0.5,
+      dashed 0.2.
+
+  - layout: content
+    heading: Which mistake is worse?
+    body: |
+      | Say "yes" from | Sick, told no | Well, told yes | Right |
+      |:--|--:|--:|--:|
+      | 0.5 | 47 | 30 | 75% |
+      | 0.2 | 9 | 95 | 66% |
+
+      Judged on the patients the model learnt from, so **too kind**.
+    notes: |
+      There are 138 sick and 165 well patients. Choosing 0.2 says that a missed
+      case costs as much as four false alarms. That is not a statistical question.
+
+  - layout: figure
+    heading: Are the risks honest?
+    chunk: fig-calib
+    notes: |
+      Calibration: five groups by predicted risk. The points stay close to the
+      diagonal, again on the model's home ground.
+
+  - layout: content
+    heading: How much do the predictors explain?
+    chunk: deviance
+    show: [output]
+    body: |
+      **Deviance:** how surprised the model is. **AIC:** deviance plus 2 per
+      coefficient.
+    notes: |
+      Smaller is better, on the same patients only. The test of the two nested
+      models needs a large sample.
+
+  - layout: statement
+    heading: One assumption creaks
+    body: |
+      Heart rate counts differently at different ages: an **interaction**.
+
+      Ten more beats: odds ratio **0.56** at age 45, **0.90** at age 65.
+
+      Found by looking. A lead to test, not yet a finding.
+    notes: |
+      The interaction of age and heart rate has p = 0.004, the smallest of the six
+      pairs of predictors. The single adjusted 0.73 may hide a real difference.
+
+  - layout: content
+    heading: Some answers are counts
+    chunk: visits
+    show: [code, output]
+    body: |
+      A **simulated** follow-up. Patients with 0 to 4 unplanned visits in a year,
+      then the mean by sessions a week.
+    notes: |
+      Say clearly that these visits never happened. A count has a floor at zero
+      and no ceiling, so neither the line nor the logistic curve fits it.
+
+  - layout: content
+    heading: Poisson, with a log link
+    chunk: poisson
+    show: [code, output]
+    body: |
+      Simulated data. One more session a week: **0.78** times the visits, CI
+      **0.60 to 1.02**.
+    notes: |
+      Rate ratios. The interval includes 1, just: we fail to reject, we have not
+      shown there is no effect. The script that simulated the data used 0.70.
+      The dispersion, Pearson chi-square over its degrees of freedom, is 0.73:
+      no sign of extra spread. Do not switch to quasi-Poisson to cross the line.
+
+  - layout: content
+    heading: One recipe, three dishes
+    body: |
+      | Outcome | Distribution | Link | `exp(b)` |
+      |:--|:--|:--|:--|
+      | A measurement | Normal | identity | not needed |
+      | Yes or no | Bernoulli | logit | odds ratio |
+      | A count | Poisson | log | rate ratio |
+
+      A **distribution**, a **linear predictor** and a **link**.
+    notes: |
+      The generalised linear model. The link acts on the mean; the data are not
+      transformed. With family = gaussian, glm gives the same coefficients as lm.
+
+  - layout: statement
+    heading: '"I want to publish."'
+    body: |
+      One clinic, decades ago. A label that was backwards. A model tested on
+      itself.
+
+      **Would you believe this study?**
+    notes: |
+      Let them list their doubts. The next chapter is the review.

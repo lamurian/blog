@@ -1,18 +1,15 @@
 ---
-title: "A Gentle Introduction to Biostatistics"
+title: Meet the Patients
 description: >-
-  We often regard the society we are living in as a population, but what is
-  exactly defining a population? In a layman term, we may surmise population as
-  all observable subjects inhabiting a certain location. In research context,
-  this interpretation may not present as the least imperfect definition, but we
-  can generalize the idea of "subjects" into entities of interest. Parameters are
-  quantitative summaries, where we derive a general value in interpreting certain
-  aspects of such a population.
-date: 2020-09-05
+  A folder with 303 heart patients lands on your desk, and somebody asks what a
+  typical patient looks like. Answering honestly takes a proportion, two kinds
+  of average, and a way to say how much people differ.
+date: 2020-09-05T00:00:00.000Z
 weight: 1
-tags: ["descriptive-statistics", "r"]
+tags:
+  - descriptive-statistics
+  - r
 math: true
-slides: slide/
 aliases:
   - /note/biostat-ukrida/01-intro/
   - /note/biostat-ukrida/01-intro/slide/
@@ -20,313 +17,427 @@ params:
   kind: lecture
 ---
 
-# Population and Parameters
 
-We often regard the society we are living in as a population, but what is
-exactly defining a population? In a layman term, we may surmise population as
-all observable subjects inhabiting a certain location. In research context,
-this interpretation may not present as the least imperfect definition, but we
-can generalize the idea of “subjects” into entities of interest. Parameters are
-quantitative summaries, where we derive a general value in interpreting certain
-aspects of such a population.
+It is your first morning at the heart clinic. Before you find the coffee
+machine, a senior doctor puts a folder on your desk. It holds the records of
+303 patients who came in with a suspected heart problem.
 
-However, collecting data from the population is an arduous task. We often left
-with an option to only gather specific information from a subset of population,
-i.e. a sample. Samples consider statistics as an approximation of parameters,
-which we will convey in further sections. Descriptively, both statistics and
-parameters may include, but not limited to, data element, number of element,
-proportion, median, average, standard deviation, variance and correlation
-coefficient.
+"Have a look," the doctor says. "I am presenting these patients at noon. Tell me
+what a typical one looks like."
 
-| Statistics    | Meanings               | Parameters     |
-|:--------------|:-----------------------|:---------------|
-| \(x\)       | Data element           | \(X\)        |
-| \(n\)       | Number of element      | \(N\)        |
-| \(p\)       | Proportion             | \(P\)        |
-| \(m\)       | Median                 | \(M\)        |
-| \(\bar{x}\) | Average                | \(\mu\)      |
-| \(s\)       | Standard deviation     | \(\sigma\)   |
-| \(s^2\)     | Variance               | \(\sigma^2\) |
-| \(r\)       | Correlation coefficien | t \(\rho\)   |
+It sounds like a small favour. It will take us this whole chapter, and the
+patients in this folder will stay with us for the rest of the course.
 
-(#tab:tbl.param)Differences in parameters and statistics
+## Reading the folder does not help
 
-# Data Element
+The obvious way to get to know the patients is to read about them. In `R`, the
+folder is a file, and opening it takes one line. We then look at the first few
+rows and a few of the columns.
 
-Suppose we have height data from a particular student group, where we refer as
-\(X\). Our data comprises of an array of many elements, where
-\(X \ni \{x_1, x_2, ..., x_n\}\). As denoted by the indices, each of \(\{x_1, x_2, ..., x_n\}\) is the
-corresponding element of the data. To ease our imagination, we will generate a
-set of random numbers in aiding further explanation.
+``` r
+heart <- read.csv("../../data/heart.csv")
+head(heart[, c("age", "sex", "trestbps", "chol", "thalach")])
+```
+
+      age sex trestbps chol thalach
+    1  63   1      145  233     150
+    2  37   1      130  250     187
+    3  41   0      130  204     172
+    4  56   1      120  236     178
+    5  57   0      120  354     163
+    6  57   1      140  192     148
+
+Each row is a patient and each column is something we know about them: age in
+years, sex (1 for male, 0 for female), blood pressure at rest, cholesterol, and
+the highest heart rate reached during an exercise test. You can
+[download the same file](/lectures/data/heart.csv) and follow along.
+
+These are real people. Their records were collected at the Cleveland Clinic in
+the 1980s and published for research.[^1] The folder has already been
+copied many times since, and copies have a habit of going wrong. Remember that.
+It will matter in a later chapter.
+
+Now read the rows again. The first patient is a 63-year-old man, the second a
+37-year-old man, the third a 41-year-old woman. By the sixth you will have
+forgotten the first, and there are 297 to go. Reading gives us individuals. The
+doctor asked for something that no single row contains.
+
+So we need to replace many numbers with a few, and lose as little as possible on
+the way. That is what descriptive statistics is for.
+
+## Counting is already an answer
+
+Start with the simplest thing we can do to a pile of records, which is to count it.
+
+``` r
+nrow(heart)
+```
+
+    [1] 303
+
+``` r
+sum(heart$sex == 1)
+```
+
+    [1] 207
+
+There are 303 patients, and 207 of them are men.
+We call the total number of elements \(n\).
+
+On its own, "207 men" says little. It would be nearly
+everybody in a folder of 210, and almost nobody in a folder of ten thousand. A
+count needs the total beside it, so we divide one by the other and get a
+**proportion**, where \(g\) is the size of the group we care about:
+
+$$p = \frac{g}{n}$$
+
+Let us use it on a question with some medicine in it. By a common rule of thumb,
+a cholesterol of 240 mg/dL or more counts as high. How many of our patients are
+there?
+
+``` r
+mean(heart$chol >= 240)
+```
+
+    [1] 0.5115512
+
+About 51%, so roughly every second patient.
+(The comparison gives `TRUE` or `FALSE` for each patient. `R` counts those as 1
+and 0, which is why their mean is the proportion.)
+
+We have something to say at noon: *two in three are men, and half have high
+cholesterol.* But "high" squeezes a 241 and a 400 into the same word. The doctor
+will ask how high.
+
+## The average lies
+
+One number to stand for everybody's cholesterol: surely that is the average. Take
+the first five patients, few enough to check by hand.
+
+``` r
+five <- heart$chol[1:5]
+five
+```
+
+    [1] 233 250 204 236 354
+
+``` r
+mean(five)
+```
+
+    [1] 255.4
+
+Add them up, divide by how many there are. We write each value as \(x_i\) and
+their average, or **mean**, as \(\bar{x}\):
+
+$$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+
+Now look at what we got. The mean is 255, yet four of the five
+patients are *below* it. We asked for a typical patient and got a number that
+describes none of them. The culprit is the fifth patient, with 354. The
+mean shares everything out equally, so one very large value lifts it for everyone.
+
+Does this still happen with the whole folder?
+
+``` r
+library(ggplot2)
+ggplot(heart, aes(chol)) +
+  geom_histogram(binwidth = 15) +
+  geom_vline(xintercept = mean(heart$chol)) +
+  geom_vline(xintercept = median(heart$chol),
+             linetype = "dashed") +
+  labs(x = "Cholesterol (mg/dL)", y = "Patients")
+```
+
+<figure id="fig-centre">
+<img src="figures/fig-centre-1.svg" alt="Histogram of cholesterol. Most patients lie between 150 and 350 mg/dL, with a long thin tail to the right that ends in a single patient at 564. The mean line stands slightly to the right of the median line." loading="lazy">
+<figcaption>Figure 1: Cholesterol of all 303 patients. The solid line is the mean, the dashed line the median.</figcaption>
+</figure>
+
+It does, more gently. Most patients in <a href="#fig-centre" class="quarto-xref">Figure 1</a> stand together in the middle,
+but a thin tail reaches to the right, all the way to one woman of
+67 with a cholesterol of 564.
+That tail has no partner on the left, and the mean leans towards it.
+
+The mean is not wrong. It tells the truth about the *total*: it is what everybody
+would have if cholesterol were shared out evenly. It misleads us only when we
+take it for the patient in the middle.
+
+## Ask the one in the middle
+
+If we want the patient in the middle, we could simply go and find them. Line the
+five patients up from lowest to highest and point at the third.
+
+``` r
+sort(five)
+```
+
+    [1] 204 233 236 250 354
+
+``` r
+median(five)
+```
+
+    [1] 236
+
+This is the **median**. The fifth patient could have a cholesterol of 354 or of
+3,540, and the median would not move, because it cares about the order and not
+the distance.
+
+With an even number of patients nobody stands exactly in the middle, so we take
+the two who come closest and split the difference:
+
+$$m = \begin{cases} x_{\left(\frac{n+1}{2}\right)} & \text{if } n \text{ is odd} \\ \frac{1}{2} \left(x_{\left(\frac{n}{2}\right)} + x_{\left(\frac{n}{2} + 1\right)} \right) & \text{if } n \text{ is even} \end{cases}$$
+
+The brackets around the index mean "after sorting". Our folder has an odd number,
+so one patient does stand in the middle:
+
+``` r
+mean(heart$chol)
+```
+
+    [1] 246.264
+
+``` r
+median(heart$chol)
+```
+
+    [1] 240
+
+The dashed line in <a href="#fig-centre" class="quarto-xref">Figure 1</a> is the median, 240, and the
+solid one is the mean, 246. When the two agree, the data
+are roughly balanced around the centre. When they part, the mean has gone towards
+the longer tail. The gap between them is a clue you get for free.
+
+So the typical patient has a cholesterol of about 240. It is a quarter to twelve.
+Are we done?
+
+## Two groups, one average
+
+Before you close the folder, try one more thing. The clinic coded the kind of
+chest pain each patient described. Compare the patients with code 1 and code 2:
+
+``` r
+pain <- subset(heart, cp %in% c(1, 2))
+aggregate(chol ~ cp, data = pain, FUN = mean)
+```
+
+      cp     chol
+    1  1 244.7800
+    2  2 243.1724
+
+The averages are 245 and
+243. By everything we have learnt so far,
+these are the same patients. Now look at them.
+
+``` r
+set.seed(1) # scatter the dots the same way every time
+ggplot(pain, aes(chol, factor(cp))) +
+  geom_jitter(height = 0.15, width = 0, alpha = 0.6) +
+  labs(x = "Cholesterol (mg/dL)", y = "Chest-pain code")
+```
+
+<figure id="fig-groups">
+<img src="figures/fig-groups-1.svg" alt="Two rows of dots, one dot per patient. Both rows centre near 240 mg/dL. Group 1 stays between about 160 and 340, while group 2 stretches from about 125 to 420, with one patient at 564." loading="lazy">
+<figcaption>Figure 2: Cholesterol in two chest-pain groups with nearly the same mean.</figcaption>
+</figure>
+
+The first group keeps close together. The second wanders much further out on both
+sides. Tell the doctor "about 240" for both, and you would be right on average
+and wrong about a good number of people. A centre without a **spread** is half an
+answer.
+
+## The distances that cancel out
+
+How far is a patient from the average? Subtract and see. We call this the
+**deviation**, \(x_i - \bar{x}\).
+
+``` r
+deviation <- five - mean(five)
+deviation
+```
+
+    [1] -22.4  -5.4 -51.4 -19.4  98.6
+
+One number per patient again. We want one number for all, so we do what worked
+before and average them:
+
+``` r
+round(mean(deviation), 10)
+```
+
+    [1] 0
+
+Zero. Try any other five patients and you will get zero again. The mean is
+the balance point of the data, so the distances above it always cancel the
+distances below it. This is a property of the mean, and no larger sample will
+save us.
+
+The trouble is the minus signs. One way out is to drop them, which gives the
+**mean absolute deviation**:
+
+``` r
+mean(abs(deviation))
+```
+
+    [1] 39.44
+
+"On average, a patient is 39 away from the mean." It
+is a perfectly good answer, and easy to explain. The other way out is to square
+each deviation, which removes the sign as well, and then average the squares.
+That gives the **variance**. Most of statistics went this way, because squares are
+far easier to work with in the mathematics that comes later.
+
+Squares have one drawback: the unit is squared too, and nobody has a feeling for
+mg²/dL². So we take the square root at the end and are back in mg/dL. That is the
+**standard deviation**:
+
+$$s = \sqrt{\frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})^2}$$
+
+Squaring also gives distant patients more say, so expect it to be a little larger
+than the mean absolute deviation. For our two groups:
+
+``` r
+aggregate(chol ~ cp, data = pain, FUN = sd)
+```
+
+      cp     chol
+    1  1 43.22617
+    2  2 60.25685
+
+Nearly the same centre, but a spread of 43
+against 60. What we saw in <a href="#fig-groups" class="quarto-xref">Figure 2</a> now
+has a number.
+
+## Why divide by one less?
+
+You may have noticed something odd in that formula. We averaged \(n\) squares, but
+we divided by \(n - 1\).
+
+The doctor does not really care about these 303 people alone. The question behind
+the question is about *all* patients like them, including the ones who will walk
+in tomorrow. All of them together are the **population**, and its true values are
+called **parameters**. We only ever hold a **sample**, and what we compute from it,
+the **statistics**, are our best guesses at those parameters.
+
+For the spread, the plain average guesses too low. We measure each distance from
+the mean of our own sample, and that mean sits as close to its own patients as any
+number can. The true mean would be further away.
+
+We can watch this happen. Pretend for a moment that the folder is the whole
+population, so that we know the true variance. Then draw five patients at random,
+guess the variance both ways, and repeat ten thousand times.
 
 ``` r
 set.seed(1)
-X <- rnorm(10, mean=160, sd=10)
-print(X)
+guesses <- replicate(10000, {
+  x <- sample(heart$chol, 5, replace = TRUE)
+  squares <- (x - mean(x))^2
+  c(divide_by_n = sum(squares) / 5,
+    divide_by_n_minus_1 = sum(squares) / 4)
+})
+rowMeans(guesses)
 ```
 
-    |  [1] 153.7 161.8 151.6 176.0 163.3 151.8 164.9 167.4 165.8 156.9
-
-We can refer each data point according to its index. If we were to extract a
-particular element, e.g. the 7<sup>th</sup> element from \(X\), we can do so by referring
-\(x_7\), as such:
+            divide_by_n divide_by_n_minus_1 
+               2182.111            2727.638 
 
 ``` r
-print(X[7])
+# The true variance of the folder
+mean((heart$chol - mean(heart$chol))^2)
 ```
 
-    | [1] 164.9
+    [1] 2677.561
 
-Understanding what data are and how we transform data into a mathematical array is
-an important aspect to comprehend how statistics work in general.
+Dividing by \(n\) falls well short of the truth. Dividing by \(n - 1\) lands close
+to it. This is **Bessel's correction**, and `sd()` and `var()` in `R` apply it for
+you. With five patients it matters a lot; with 303 you would hardly notice.
 
-# Number of Element
+## Cutting the line into equal parts
 
-Previous section has introduced us into the element of the data. Now we
-understand \(x_{1...n} \in X\), which translates to \(x\) with indices of \(\{1, 2, ..., n\}\) as elements of \(X\). We already knew what \(x\) and \(X\) is, but what
-about \(n\)? It turns out \(n\) is the total number of element. In `R`, we may know
-the exact number of element by running following code:
+The standard deviation measures distance from the mean, so it inherits the mean's
+weakness for extreme values. If we trust the median more, we can describe the
+spread in the same spirit: line everybody up and see where the cuts fall.
+
+The median cuts the line in half. Cut it into four equal parts instead and we get
+the **quartiles**. Any such cut is a **quantile**, and we can ask for whichever we
+like.
 
 ``` r
-length(X)
+quantile(heart$chol)
 ```
 
-    | [1] 10
+       0%   25%   50%   75%  100% 
+    126.0 211.0 240.0 274.5 564.0 
 
-# Proportion
-
-By knowing the total number of element, we can infer something more exciting
-from our data. Suppose we have a threshold of 165, where a subject whose height
-taller than 165 cm considered as being tall. We can find a proportion of tall
-students compared to (*ahem*) not-so-tall students. We can simply regard \(p = \frac{g}{n}\), where:  
-\(p\): Proportion  
-\(g\): Group of interest  
-\(n\): Number of element
-
-So, how many tall students do we have in our data?
+A quarter of the patients are below 211, and a quarter
+are above 274.5. The middle half lives between those two,
+in the **interquartile range**. A box plot is a drawing of these numbers:
 
 ``` r
-set.seed(1)
-X <- rnorm(10, mean=160, sd=10)
-print(X)
+ggplot(heart, aes(chol)) +
+  geom_boxplot() +
+  labs(x = "Cholesterol (mg/dL)") +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
 ```
 
-    |  [1] 153.7 161.8 151.6 176.0 163.3 151.8 164.9 167.4 165.8 156.9
-
-``` r
-sum(X > 165) / length(X)
-```
-
-    | [1] 0.3
-
-# Mean
-
-In calculating the average value, we assume data presenting an even
-distribution. It means that, our data should have a roughly equal number of
-observation on both extreme ends (tails). We can calculate the average value as
-a general description of the given data using following equation:
-
-$$\bar{x} = \frac{1}{n}\displaystyle \sum_{i=1}^{n} x_i$$
-
-Of course, we can manually get the mean value in `R` by instructing:
-
-``` r
-sum(X) / length(X)
-```
-
-    | [1] 161.3
-
-However, `R` has a nice built-in function to perform the calculation on our
-behalf. To calculate the mean, we need to use -wait for it- `mean`.
-
-``` r
-mean(X)
-```
-
-    | [1] 161.3
-
-The problem is, not all data *distributed evenly*. A quick glance on our
-histogram and density plot, revealed following figure:
-
-<img src="figures/viz-1.png" width="672" />
-
-As we observed, some bins in the histogram presented with a higher probability
-density. We can interpret that the data does not follow an even distribution.
-As a solution, we may need to use another measure to infer the general property
-of our data, i.e. by using median.
-
-# Median
-
-In finding the median, first we need to sort the data, either ascendingly or
-descendingly. Often we use ascending sorting, since it is the default behaviour
-expected in `sort` function, and also easier for us to understand an ascending
-order. After sorting the data, we will need to find the middle index, which we
-will regard as our median. Mathematically, we can formulate the median as:
-
-$$m = \begin{cases} x_{\frac{n+1}{2}} & :n_{2\nmid} \\ \frac{1}{2} \left(x_{\frac{n}{2}} + x_{\frac{n}{2} + 1} \right) & :n_{2\mid} \end{cases}$$
-
-To visualize the process, let us demonstrate the sorting algorithm:
-
-``` r
-sort(X)
-```
-
-    |  [1] 151.6 151.8 153.7 156.9 161.8 163.3 164.9 165.8 167.4 176.0
-
-Then computing the median location:
-
-``` r
-median(X)
-```
-
-    | [1] 162.6
-
-# Standard Deviation
-
-In a simple term, deviation tells us how far a data element \(x_i\) is from our
-mean value \(\mu\). So, we can parametrically calculate deviation as \(d_i = x_i - \mu\). However, the deviation can be either negative or positive, as shown in
-following demonstration.
-
-``` r
-set.seed(1)
-X <- rnorm(10, mean=160, sd=10)
-print(X)
-```
-
-    |  [1] 153.7 161.8 151.6 176.0 163.3 151.8 164.9 167.4 165.8 156.9
-
-``` r
-d <- X - mean(X)
-print(d, digits=2)
-```
-
-    |  [1] -7.59  0.51 -9.68 14.63  1.97 -9.53  3.55  6.06  4.44 -4.38
-
-The presence of both values makes it harder for us to find their general
-property! It would not make sense to find the mean nor median in such cases,
-since we need an absolute distance as our value of deviation. We can
-potentially solve the issue by taking only the absolute value by:
-
-$$\bar{d} = \frac{1}{N} \displaystyle \sum_{i=1}^{N} |X_i - \mu|$$
-
-So, we may re-calculate the deviation as:
-
-``` r
-d <- abs(X - mean(X))
-print(d, digits=2)
-```
-
-    |  [1]  7.59  0.51  9.68 14.63  1.97  9.53  3.55  6.06  4.44  4.38
-
-``` r
-d.bar <- mean(d)
-print(d.bar, digits=2)
-```
-
-    | [1] 6.2
-
-Now, it’s easier to report our findings as \(\bar{x} \pm \bar{d}\), or
-numerically as 161.32 \(\pm\)
-6.23. Yet, such a practice is uncommon to see.
-
-A more robust alternative to calculate deviation is by finding the **root-mean
-square**, which define a standard deviation:
-
-$$\sigma = \sqrt{\frac{1}{N} \displaystyle \sum_{i=1}^N (X_i - \mu)^2}$$
-
-Transforming the equation into `R` code, we obtain following value:
-
-``` r
-std.dev <- sqrt(sum({X - mean(X)}^2) / length(X))
-print(std.dev)
-```
-
-    | [1] 7.4
-
-Pleased be advised, thus far we only calculate the *parametric* value of
-standard deviation. Since we only have a sample, we need to estimate the actual
-value by minimizing our bias. In doing so, we ought to apply **Bessel’s
-correction**. In a simple term, Bessel’s method will require a division to \(n -1\) instead of \(N\), in a way that produce:
-
-$$s = \sqrt{\frac{1}{n-1} \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2}$$
-
-Quickly run the code in our `R` session, we will obtain following result:
-
-``` r
-std.dev <- sqrt(sum({X - mean(X)}^2) / {length(X) - 1})
-print(std.dev)
-```
-
-    | [1] 7.8
-
-``` r
-sd(X) # Built-in function to calculate standard deviation
-```
-
-    | [1] 7.8
-
-Please notice a slight difference prior to applying Bessel’s correction.
-
-# Variance
-
-Variance is another measure to estimate deviation. Akin to standard deviation,
-variance will denote mean-squared differences from each data point to the mean
-value. However, it does not consider root square function, thus annotated as
-\(\sigma^2\). To obtain the variance in sample data, we may use following
-equation:
-
-$$s^2 = \frac{1}{n-1} \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2$$
-
-Finding variance is important to make further inference in a more advanced
-statistical model, i.e. analysis of variance (ANOVA) or factor analysis. Such a
-topic is beyond the scope of current post, so we will look at it on future
-occasion.
-
-# Quantile
-
-Quantile is another measure of spread, where you assign each data element into
-a corresponding group. It creates a cut-off from a given probability
-distribution and divide the data into a continuous range. This method requires
-a sorted data, where it will segregate the data based on its order.
-
-Our ordered data:
-
-``` r
-sort(X)
-```
-
-    |  [1] 152 152 154 157 162 163 165 166 167 176
-
-If we were to separate it into a quantile of 0.2, we will get groups as follow:
-
-``` r
-quantile(X, probs=seq(0, 1, 1/5))
-```
-
-    |   0%  20%  40%  60%  80% 100% 
-    |  152  153  160  164  166  176
-
-<img src="figures/hist.quantile1-1.png" width="672" />
-
-Quantile can take any value of \(q \in \rm I\!R: 0 \leqslant q \leqslant 1\).
-Quartile is a special case of quantile, where it considers \(q = \{0.25, 0.5, 0.75\}\) to group the data.
-
-``` r
-quantile(X, probs=seq(0, 1, 1/4))
-```
-
-    |   0%  25%  50%  75% 100% 
-    |  152  155  163  166  176
-
-<img src="figures/hist.quantile2-1.png" width="672" />
-
-Quartile is an important measure in descriptive statistics. In reporting the
-mean, we usually state \(\bar{x} \pm s\). Meanwhile, we may report a median alongside
-its interquartile range as \(m\ (IQ1 - IQ3)\). \(IQ1\) stands for the interquartile 1
-(quantile 0.25) as \(IQ3\) for the interquartile 3 (quantile 0.75).
-
-# Conclusion
-
-We can describe the data by looking into its central tendency and spread.
-Mean and median are common measures of central tendency, while we can use
-standard deviation, variance and quantile to measure the spread.
+<figure id="fig-box">
+<img src="figures/fig-box-1.svg" alt="Horizontal box plot of cholesterol. The box runs from 211 to about 275 with a line at 240. The whiskers reach from 126 to about 360, and five separate points lie beyond them, the last at 564." loading="lazy">
+<figcaption>Figure 3: The box holds the middle half of the patients, and the thick line in it is the median. Points far from the box are drawn one by one.</figcaption>
+</figure>
+
+The woman at 564 stands alone on the far right. She has not moved
+the box, and the plot does not hide her either.
+
+## Five minutes to noon
+
+Which numbers do we hand over? A centre always travels with its own kind of spread:
+
+- when the data are roughly balanced, the mean and standard deviation, written
+  \(\bar{x} \pm s\);
+- when there is a long tail or a few extreme values, the median with the first and
+  third quartile.
+
+Our cholesterol values have a tail, so we take the second. This is the note that
+goes back to the doctor:
+
+> We have 303 patients, about two thirds of them men. Their median
+> cholesterol is 240 mg/dL, and the middle half lies between
+> 211 and 274.5.
+> Half of them are at or above the usual limit. One patient, at 564,
+> deserves a second look.
+
+Four short sentences for 303 lives. A great deal is missing, but nothing in it is
+misleading, and that was the job.
+
+The doctor reads it, nods, and stops at the last line. "This one with
+564. Is that *unusual*, or do we just see such a patient now and
+then?"
+
+We can say she is far from the centre. We cannot yet say how surprised to be. For
+that we need to know what chance alone can do, and that is the
+[next chapter](/lectures/biostat-ukrida/02-data/).
+
+## The symbols in one place
+
+Statistics keeps the sample and the population apart by giving them different
+letters. You will meet these throughout the course.
+
+| Meaning                 | Sample (statistic) | Population (parameter) |
+|:------------------------|:-------------------|:-----------------------|
+| Data element            | \(x\)              | \(X\)                  |
+| Number of elements      | \(n\)              | \(N\)                  |
+| Proportion              | \(p\)              | \(P\)                  |
+| Median                  | \(m\)              | \(M\)                  |
+| Mean                    | \(\bar{x}\)        | \(\mu\)                |
+| Standard deviation      | \(s\)              | \(\sigma\)             |
+| Variance                | \(s^2\)            | \(\sigma^2\)           |
+| Correlation coefficient | \(r\)              | \(\rho\)               |
+
+[^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
+    *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. Licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use the
+    Cleveland records in the widely shared `heart.csv` version, which has its own
+    column codes.

@@ -9,6 +9,12 @@ hugo-extended = "0.173.1"
 description = "Fetch the notes, CV and research"
 run = "go run ./cmd/sync"
 
+# Not run by CI: the results are committed. Needs R; Quarto comes with the task.
+[tasks.render]
+description = "Run the R code of the lecture chapters"
+tools = { "aqua:quarto-dev/quarto-cli" = "1.11.10" }
+run = "go run ./cmd/render"
+
 [tasks.build]
 description = "Build the site into public/"
 depends = ["sync"]

@@ -1,0 +1,282 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: We review our own study as a stranger would
+
+slides:
+  - layout: statement
+    body: |
+      "We are going to publish. Read it first."
+
+      **Chest pain in exercise means far higher odds of heart disease, and our
+      exercise programme lowers cholesterol.**
+
+      The follow-up behind the second claim is **simulated**.
+    notes: |
+      The doctor's draft. Ask who would accept it as it stands, and why.
+      The first claim uses the 303 rows of the folder. The second uses a follow-up
+      of 60 of those patients that is SIMULATED, made for this course. Those six
+      months never happened.
+
+  - layout: content
+    heading: The quick read says yes
+    chunk: naive
+    show: [code, output]
+    body: |
+      Out come the odds ratio and its p-value. In the **simulated** follow-up, a
+      fall of 21 mg/dL, also with a tiny p.
+    notes: |
+      The arithmetic checks out. The follow-up gives p below 0.000001 too.
+      A small p-value says the data would be surprising with no difference. It says
+      nothing about who, how measured, how often we tried, or what else could
+      explain it.
+
+  - layout: content
+    heading: 'Checkpoint: a study reports p = 0.03'
+    steps: true
+    body: |
+      (a) a 3% chance that the null hypothesis is true
+
+      (b) a 97% chance that we are right to reject it
+
+      (c) if the null hypothesis were true, a result at least this extreme in 3%
+      of such studies
+
+      - **Only (c).** The p-value assumes the null hypothesis, so it cannot be its
+        probability
+    notes: |
+      Let them vote before the answer. We never accept a null hypothesis, and a
+      p-value says nothing about the size of an effect.
+
+  - layout: content
+    heading: Who are these people?
+    chunk: street
+    show: [code, output]
+    body: |
+      46% here have the disease. Out comes the chance of disease given exercise
+      pain: here, and if only 5% were ill.
+    notes: |
+      Given exercise pain, disease 77 times in 100 here. If only 5 in 100 were ill,
+      17 times in 100. The 5% is invented, to show the effect of the share.
+      This also assumes sensitivity and specificity carry over, which they may not.
+
+  - layout: content
+    heading: Was it labelled right?
+    chunk: reversed
+    show: [code, output]
+    body: |
+      `target` 1 means **no** disease, in every row. `disease` is from the
+      original file.
+    notes: |
+      We compare with the original file, matching six measurements. Had we trusted
+      the column name, the odds ratio would be 0.13: exercise pain would "protect"
+      against heart disease, with the same p-value.
+
+  - layout: content
+    heading: Holes, copies and an absence
+    body: |
+      - `ca` = 4 (5 rows) and `thal` = 0 (2 rows) are **missing values**
+      - One patient appears **twice**
+      - One patient of the original file is **not in the copy**
+      - From here on: **302** patients, holes marked as missing
+    notes: |
+      The codes look like values. The checks take a few lines each. The absent
+      patient we can only report.
+
+  - layout: content
+    heading: Nobody planned the size
+    body: |
+      With about 138 per group, an 80% chance to catch a cholesterol difference of
+      about **18 mg/dL**. For 10 mg/dL: about **422** per group.
+
+      The difference, sick minus well, has a 95% interval from **−3 to 20**.
+
+      That is not "no difference". We cannot tell.
+    notes: |
+      We took the patients we had. Say so, and say what such a number can see.
+
+  - layout: content
+    heading: 'Checkpoint: alpha, beta, power'
+    steps: true
+    body: |
+      - \(\alpha\): reject the null hypothesis although it is true (false alarm)
+      - \(\beta\): fail to reject it although a difference of a given size is real
+      - Power is \(1 - \beta\). The false alarm rate is \(\alpha\), not
+        \(1 - \alpha\)
+      - Same patients: smaller \(\alpha\), larger \(\beta\)
+    notes: |
+      Ask for each definition before revealing it. We choose alpha; beta follows
+      from alpha, the sample size, the difference and the spread.
+
+  - layout: content
+    heading: 20 columns of pure noise
+    chunk: chance
+    show: [output]
+    body: |
+      2,000 times: 20 random columns, each tested against disease. Below, the
+      share of rounds with a "finding" (**64%**), then rounds by number of
+      findings.
+    notes: |
+      The columns are random numbers with nothing to do with anybody. Theory says
+      1 - 0.95 to the 20th, also 64%. Try enough things and you will have something
+      to publish.
+
+  - layout: content
+    heading: And our own 13 columns?
+    body: |
+      | Threshold | Results that pass |
+      |---|---|
+      | Below 0.05 | 11 of 13 |
+      | Bonferroni, 0.05 / 13 | 9 of 13 |
+      | Holm | 11 of 13 |
+
+      Name the main comparison and the correction **before** looking. We did not:
+      this study is **exploratory**.
+    notes: |
+      t-tests for the measurements, Fisher's exact test for the codes. Exercise
+      pain passes all three.
+
+  - layout: content
+    heading: Is it big enough to matter?
+    body: |
+      | | With disease |
+      |---|---|
+      | Exercise pain | 77% |
+      | No exercise pain | 31% |
+
+      **2.5 times** as likely, although the odds ratio is 7.5. Difference:
+      **46 points** (95% interval 35 to 57).
+    notes: |
+      These are the 302 patients: with the repeated row, 31% was 30% and 7.5 was
+      7.6. Odds and risk drift apart when the outcome is common. The effect is large,
+      and still no diagnosis: 45% of the patients with disease had no such pain.
+      Expected counts are all well above 5.
+
+  - layout: figure
+    heading: Something walks in with the pain
+    chunk: fig-adjust
+    notes: |
+      Alone: 7.5. With age and sex: 7.3, so they are not what stood behind it. Add
+      the kind of chest pain: 3.4, interval 1.8 to 6.7. Kind of pain is not a
+      separate cause but a name for the same complaint, so 3.4 answers another
+      question: what does exercise pain add once the pain has its name? Neither
+      number is the true one. Both are associations.
+
+  - layout: statement
+    heading: Would they have fallen anyway?
+    body: |
+      60 patients chosen for **high** cholesterol. No comparison group.
+      The follow-up is **simulated**.
+
+      Choose people because they read high, and on average they read lower next
+      time.
+    notes: |
+      Regression to the mean: a reading is a usual level plus the luck of the day.
+      The paired test was correct (21 mg/dL, interval 15 to 27). The design cannot
+      answer the question.
+
+  - layout: figure
+    heading: Nobody was treated here
+    chunk: fig-rtm
+    notes: |
+      Invented people, measured twice, averaged in bands of the first reading.
+      Right of 240 the average change is a fall. With 100,000 of them and a wobble of
+      20 mg/dL, the chosen group "improves" by about 6; with a wobble of 30, by 13.
+      We do not know the true wobble from this folder. Only a comparison group,
+      preferably by lot, separates the programme from the rest.
+
+  - layout: content
+    heading: The honest version
+    body: |
+      | Tempting | Honest |
+      |---|---|
+      | 303 patients | 302 people sent for examination |
+      | Label taken on trust | Reversed label corrected |
+      | Odds ratio 7.6 | Same age, sex, kind of pain: 3.4 (1.8 to 6.7) |
+      | Programme works | No comparison group, simulated data |
+
+      Exploratory. To be tested in new patients.
+    notes: |
+      Longer and duller, and you can defend it. Also give the code, the data and
+      the seeds, so that a stranger can find our mistakes. Repeating a calculation
+      does not make it true.
+
+  - layout: content
+    heading: A page to keep
+    body: |
+      1. **Question:** asked before looking?
+      2. **Patients:** who got in, who is missing?
+      3. **Measurement:** holes, repeats, codes?
+      4. **Size** planned? **Tries** all reported?
+      5. **Test:** fits, assumptions checked?
+      6. **Effect:** how big, what interval?
+      7. **Other causes:** confounding, chance, selection
+      8. **Compared** with what? Seen **again**?
+    notes: |
+      For any study, yours included.
+
+  - layout: content
+    heading: What does a typical patient look like?
+    body: |
+      | Median or most common | No disease | Disease |
+      |---|---|---|
+      | Age | 52 | 58 |
+      | Men | 56% | 83% |
+      | Chest pain | non-anginal | asymptomatic |
+      | Highest heart rate | 161 | 142 |
+      | Cholesterol | 234.5 | 249 |
+    notes: |
+      There is no single typical patient. And cholesterol, where the doctor
+      started, barely separates them. Add what took longest to learn: who these
+      people are, the copy, the holes, the upside-down diagnosis.
+
+  - layout: statement
+    heading: '"Could a machine do that?"'
+    body: |
+      "When I see a new patient, I think of the earlier one most like them."
+
+      The end of this course. Next: How a Machine Sees a Patient.
+    notes: |
+      The end of this course. The machine learning course starts from here. The
+      slides after this one are for revision.
+
+  - layout: content
+    heading: 'For revision: two students leave'
+    steps: true
+    body: |
+      Ten students average 170 cm. Two of exactly 170 cm leave. The new average?
+
+      - **Still 170 cm:** 1360 / 8
+      - The standard deviation grows: same squared distances, divided by 7, not 9
+        (unless all were 170)
+    notes: |
+      Removing values equal to the mean never moves it. Our repeated row has
+      cholesterol 175, so removing it moves the mean from 246.26 to 246.5.
+
+  - layout: content
+    heading: 'For revision: two yes-or-no variables'
+    steps: true
+    body: |
+      - **Unpaired:** chi-squared test, or Fisher's exact test if expected counts
+        are below 5
+      - **Paired:** McNemar's test, which looks only at those who changed
+      - Few changes: exact binomial test on the two directions
+    notes: |
+      In the SIMULATED follow-up, 13 lost exercise pain and 2 gained it: exact
+      binomial p = 0.007. A plain binomial test compares one proportion with a
+      fixed value.
+
+  - layout: content
+    heading: 'For revision: means and groups'
+    steps: true
+    body: |
+      | Design | Bell curve | Ranks |
+      |---|---|---|
+      | One sample or pairs | t-test | Wilcoxon signed-rank |
+      | Two groups | Welch t-test | Mann-Whitney |
+      | Three or more | ANOVA | Kruskal-Wallis |
+      | Repeated, three or more | Repeated-measures ANOVA | Friedman |
+
+      - All need independent patients or pairs
+      - Rank tests compare ranks, **not means**
+    notes: |
+      Ask them to fill in the right column. The signed-rank test assumes
+      differences spread evenly around their centre.

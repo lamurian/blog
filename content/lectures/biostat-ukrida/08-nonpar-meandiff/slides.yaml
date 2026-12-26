@@ -1,0 +1,215 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A third at zero, a long tail, and what to do about it
+
+slides:
+  - layout: statement
+    body: |
+      "Now do the same with `oldpeak`."
+
+      "During exercise this stretch of the ECG can sink: **ST depression**. Do the
+      sick patients have more of it?"
+    notes: |
+      Picks up where the last chapter ended. oldpeak is in millimetres. ST
+      depression can mean the heart muscle is short of blood. Ask: which test would
+      you reach for, and why?
+
+  - layout: figure
+    heading: The average describes nobody
+    chunk: fig-oldpeak
+    body: |
+      **99** of 303 sit at zero. Mean **1.04** mm, median **0.8** mm.
+    notes: |
+      Solid line: mean. Dashed line: median. Nothing can go below zero, and the tail
+      runs to 6.2 mm. Fifty-nine percent of patients are below the mean.
+
+  - layout: content
+    heading: Would the t-test really break?
+    chunk: coverage
+    show: [code, output]
+    body: |
+      10,000 samples: how often does a 95% interval miss the true mean, below and
+      above? It should be 2.5% each.
+    notes: |
+      The t-test leans on the bell shape of the mean, not of the patients. With well
+      over a hundred per group it is fairly robust. With ten patients the interval
+      misses about 8% of the time, almost all on one side. With 303 about 5%.
+      What broke first is the mean as a summary.
+
+  - layout: content
+    heading: Keep the order, drop the distance
+    chunk: ranks
+    show: [output]
+    body: |
+      Smallest is 1. Ties share their places.
+    notes: |
+      Five sick and five healthy patients drawn at random. Two at 0.8 share places
+      4 and 5. The patient at 3 would still be rank 10 with a value of 30.
+      Non-parametric does not mean free of assumptions.
+
+  - layout: content
+    heading: 'One group: the sign test'
+    chunk: sign
+    show: [code, output]
+    body: |
+      Are sick patients typically past **1 mm**? Counts above and below, then the
+      p-value.
+    notes: |
+      A fair coin if the median is 1 mm: the binomial test again. 82 above, 46 below,
+      10 exactly at 1 are left out. p = 0.0019; share above 0.64, 95% interval 0.55
+      to 0.72. Median 1.4 mm, interval 1.2 to 1.8. Only independence is assumed.
+
+  - layout: content
+    heading: The signed-rank test listens more, and asks more
+    chunk: signed
+    show: [code, output]
+    body: |
+      Five sick patients: rank the distances from 1 mm, then add the ranks by side.
+    notes: |
+      On all sick patients it gives a much smaller p-value than the sign test. But it
+      assumes the values are symmetric around their centre. From the median 1.4 one
+      can go 1.4 down and 4.8 up. So we report the sign test.
+
+  - layout: figure
+    heading: Two groups, two shapes
+    chunk: fig-two
+    notes: |
+      Without disease nearly half sit at zero. With disease the values spread much
+      further. Medians 0.2 and 1.4 mm.
+
+  - layout: statement
+    heading: Who beats whom?
+    body: |
+      Pair every sick patient with every healthy one.
+
+      $$\hat{P} = \frac{U}{n_1 n_2}$$
+
+      The share of pairs where the sick one is higher, ties counting half.
+    notes: |
+      In the ten patients the sick rank sum is 36. Take away the smallest possible,
+      15, and get U = 21. Counting the 25 pairs gives 21 again. This is the
+      Wilcoxon rank-sum, or Mann-Whitney U, test.
+
+  - layout: content
+    heading: A sick patient usually has more
+    chunk: ranksum
+    show: [code, output]
+    body: |
+      \(\hat{P}\) = **0.74** (95% interval 0.68 to 0.80). No tendency would be 0.5.
+    notes: |
+      A tie counts half. The interval is from 2,000 bootstrap samples. R calls the
+      statistic W. It uses a normal approximation, corrected for the many ties.
+
+  - layout: split
+    heading: Not a test of medians
+    chunk: same-median
+    show: [code, output]
+    body: |
+      Invented numbers. Output: the two medians, the chance that b beats a, the
+      p-value.
+    notes: |
+      Same median, yet one group tends to be larger. It reads as a difference in medians only when the two shapes match and differ
+      by a shift. Ours do not.
+
+  - layout: content
+    heading: The same people twice
+    chunk: paired
+    show: [code, output]
+    body: |
+      A **simulated** follow-up of 60 patients. Change in breathlessness (0 to 4),
+      month 0 to 6: how many patients.
+    notes: |
+      Say it clearly: these visits never happened. Ordinal data, and the same person
+      twice, so we work with each patient's change. Negative is less breathless.
+
+  - layout: content
+    heading: Better or worse?
+    chunk: paired-sign
+    show: [code, output]
+    body: |
+      Simulated data: 44 better, 5 worse, 11 unchanged. Output: p-value, then the
+      interval for the share better.
+    notes: |
+      Share improving among those who changed 0.90, 95% interval 0.78 to 0.97.
+      The paired signed-rank test agrees, but treats the size of a change as
+      comparable. No comparison group: nothing shows the programme did it.
+
+  - layout: figure
+    heading: Four kinds of chest pain
+    chunk: fig-pain
+    notes: |
+      Six pairs would be six chances of a false alarm. Ask one question first: do the
+      mean ranks differ by more than chance?
+
+  - layout: content
+    heading: Kruskal-Wallis
+    chunk: kruskal
+    show: [code, output]
+    body: |
+      Something differs, but not what. Last number: share of variation in ranks.
+    notes: |
+      Ranks all 303 together. H = 42.5 on 3 degrees of freedom. About 14% of the
+      variation in ranks goes with the group.
+
+  - layout: content
+    heading: Then the pairs, with Holm
+    chunk: pairwise
+    show: [code, output]
+    body: |
+      Each number in the grid is the adjusted p-value for one pair.
+    notes: |
+      Smallest p times 6, next times 5, and so on. Five pairs differ. No symptoms
+      against typical angina does not: probability 0.48, wide interval, 23 patients.
+      That is not proof they are alike. Kind of pain goes with disease (chapter 5).
+
+  - layout: content
+    heading: 'Three visits: Friedman'
+    chunk: within
+    show: [code, output]
+    body: |
+      Simulated data. Scores, then ranks within each patient; last, mean ranks.
+    notes: |
+      Kruskal-Wallis would treat 180 scores as 180 people. Here everyone is compared
+      only with themselves. Mean ranks 2.47, 2.06 and 1.48.
+
+  - layout: figure
+    heading: Breathlessness over six months
+    chunk: fig-breath
+    body: |
+      Simulated follow-up. Friedman \(Q\) = 42.8, Kendall's \(W\) = 0.36.
+    notes: |
+      Pairwise signed-rank tests with Holm: all three pairs of visits differ. Invented patients,
+      no comparison group.
+
+  - layout: content
+    heading: The price of ranks
+    chunk: price
+    show: [code, output]
+    body: |
+      Worst value times ten. Before and after: means, medians, rank statistic W.
+    notes: |
+      The mean moves, median and rank test do not. The t-test says the sick have 0.75
+      to 1.25 mm more; ranks give no such sentence. With bell-shaped data the
+      rank-sum test needs about 5% more patients.
+
+  - layout: content
+    heading: Which test for which question
+    body: |
+      | Question | Parametric | Non-parametric |
+      |---|---|---|
+      | One group, one value | one-sample t | sign; signed-rank |
+      | Two groups | Welch t | rank-sum |
+      | Same people twice | paired t | signed-rank; sign |
+      | Three or more groups | one-way ANOVA | Kruskal-Wallis |
+      | Three or more times | repeated ANOVA | Friedman |
+    notes: |
+      Choose by the question and the design, before looking. Do not let a normality
+      test pick for you.
+
+  - layout: statement
+    heading: '"And age?"'
+    body: |
+      We can tell groups apart. But age is not a group.
+
+      How does heart rate change with age?
+    notes: |
+      The next chapter: Drawing the Line.

@@ -1,0 +1,189 @@
+{
+  "chunks": {
+    "alarms": {
+      "code": "set.seed(1)\nany_alarm <- replicate(5000, {\n  fake <- sample(heart$pain)\n  p <- pairwise.t.test(heart$thalach, fake,\n    p.adjust.method = \"none\", pool.sd = FALSE)$p.value\n  any(p < 0.05, na.rm = TRUE)\n})\nmean(any_alarm)",
+      "output": "[1] 0.1982"
+    },
+    "anova": {
+      "code": "fit <- aov(thalach ~ pain, data = heart)\nsummary(fit)",
+      "output": "             Df Sum Sq Mean Sq F value   Pr(>F)    \npain          3  24030    8010   17.82 1.15e-10 ***\nResiduals   299 134413     450                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "byhand": {
+      "code": "means <- tapply(heart$thalach, heart$pain, mean)\nn <- table(heart$pain)\nbetween <- sum(n * (means - mean(heart$thalach))^2) / (4 - 1)\nwithin <- sum((heart$thalach - means[heart$pain])^2) / (303 - 4)\nc(between = between, within = within, F = between / within)",
+      "output": "   between     within          F \n8009.94230  449.54310   17.81796 "
+    },
+    "cohen": {
+      "code": "cohen_d <- function(x, y) {\n  sp2 <- ((length(x) - 1) * var(x) + (length(y) - 1) * var(y)) /\n    (length(x) + length(y) - 2)\n  (mean(x) - mean(y)) / sqrt(sp2)\n}\nwell <- heart$thalach[!heart$disease]\ncohen_d(well, sick)\nset.seed(1)\nboot <- replicate(5000, {\n  x <- sample(well, replace = TRUE)\n  y <- sample(sick, replace = TRUE)\n  c(gap = mean(x) - mean(y), d = cohen_d(x, y))\n})\napply(boot, 1, quantile, c(0.025, 0.975))",
+      "output": "[1] 0.9308878\n           gap         d\n2.5%  14.58418 0.6945626\n97.5% 24.10113 1.1907075"
+    },
+    "coin": {
+      "code": "set.seed(1)\ncoin <- sample(c(\"heads\", \"tails\"),\n               nrow(heart), replace = TRUE)\ntapply(heart$thalach, coin, mean)",
+      "output": "   heads    tails \n147.7047 151.5260 "
+    },
+    "duplicate": {
+      "code": "sum(duplicated(heart))\nt.test(thalach ~ group, data = unique(heart))$estimate",
+      "output": "[1] 1\nmean in group no disease    mean in group disease \n                158.3780                 139.1014 "
+    },
+    "eta": {
+      "code": "ss <- anova(fit)[[\"Sum Sq\"]]\nss[1] / sum(ss)\nset.seed(1)\neta <- replicate(2000, {\n  i <- sample(nrow(heart), replace = TRUE)\n  ss <- anova(lm(thalach ~ pain, data = heart[i, ]))[[\"Sum Sq\"]]\n  ss[1] / sum(ss)\n})\nquantile(eta, c(0.025, 0.975))",
+      "output": "[1] 0.1516621\n      2.5%      97.5% \n0.08964702 0.23986239 "
+    },
+    "fig-groups": {
+      "alt": "Two histograms stacked. Patients without disease cluster around 160 beats a minute with a tail towards low values. Patients with disease spread more widely and centre near 140.",
+      "caption": "Highest heart rate by diagnosis. The vertical line in each panel is the group mean.",
+      "code": "library(ggplot2)\ncentres <- aggregate(thalach ~ group, data = heart, FUN = mean)\nggplot(heart, aes(thalach, fill = group)) +\n  geom_histogram(binwidth = 8, show.legend = FALSE) +\n  geom_vline(aes(xintercept = thalach), data = centres) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~group, ncol = 1) +\n  labs(x = \"Highest heart rate (beats a minute)\", y = \"Patients\")",
+      "figure": "figures/fig-groups-1.svg",
+      "output": ""
+    },
+    "fig-interaction": {
+      "alt": "Two lines falling from no disease to disease. The line for men starts higher and ends lower than the line for women, so it is steeper.",
+      "caption": "Mean highest heart rate, with 95% confidence intervals, by sex and diagnosis.",
+      "code": "heart$gender <- factor(heart$sex, levels = 0:1,\n                       labels = c(\"female\", \"male\"))\nci <- function(y) {\n  half <- qt(0.975, length(y) - 1) * sd(y) / sqrt(length(y))\n  data.frame(y = mean(y), ymin = mean(y) - half,\n             ymax = mean(y) + half)\n}\nggplot(heart, aes(group, thalach, colour = gender,\n                  linetype = gender, group = gender)) +\n  stat_summary(fun.data = ci, position = position_dodge(0.15)) +\n  stat_summary(fun = mean, geom = \"line\",\n               position = position_dodge(0.15)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = NULL, y = \"Mean heart rate\", colour = NULL,\n       linetype = NULL)",
+      "figure": "figures/fig-interaction-1.svg",
+      "output": ""
+    },
+    "fig-oldpeak": {
+      "alt": "A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm.",
+      "caption": "ST depression (oldpeak) in all 303 patients.",
+      "code": "ggplot(heart, aes(oldpeak)) +\n  geom_histogram(binwidth = 0.25, boundary = 0) +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
+      "figure": "figures/fig-oldpeak-1.svg",
+      "output": ""
+    },
+    "fig-pain": {
+      "alt": "Four horizontal box plots. The asymptomatic group sits clearly lower, around 140 beats a minute. The other three overlap heavily, around 155 to 165.",
+      "caption": "Highest heart rate by kind of chest pain.",
+      "code": "ggplot(heart, aes(thalach, pain)) +\n  geom_boxplot() +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
+      "figure": "figures/fig-pain-1.svg",
+      "output": ""
+    },
+    "fig-paired": {
+      "alt": "Sixty lines joining each patient's two values. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards.",
+      "caption": "SIMULATED follow-up: cholesterol of 60 patients at month 0 and month 6, one line each. Solid lines fall, dashed lines rise.",
+      "code": "before_after <- data.frame(\n  patient = rep(follow$patient, 2),\n  month = rep(c(0, 6), each = nrow(follow)),\n  chol = c(follow$chol_0, follow$chol_6),\n  direction = rep(ifelse(change < 0, \"fell\", \"rose\"), 2)\n)\nggplot(before_after, aes(month, chol, group = patient)) +\n  geom_line(aes(linetype = direction, colour = direction)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 6)) +\n  labs(x = \"Month (simulated)\", y = \"Cholesterol (mg/dL)\")",
+      "figure": "figures/fig-paired-1.svg",
+      "output": ""
+    },
+    "fig-qq": {
+      "alt": "Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a normal curve has.",
+      "caption": "Normal Q-Q plots of highest heart rate in the two groups.",
+      "code": "ggplot(heart, aes(sample = thalach, colour = group)) +\n  geom_qq(show.legend = FALSE) +\n  geom_qq_line(show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~group) +\n  theme(panel.spacing = unit(2, \"lines\")) +\n  labs(x = \"Normal quantiles\", y = \"Heart rate\")",
+      "figure": "figures/fig-qq-1.svg",
+      "output": ""
+    },
+    "fig-residuals": {
+      "alt": "Points following a straight line through the middle and falling below it at both ends. The lowest residuals reach about 70 below zero, the highest only about 45 above.",
+      "caption": "Normal Q-Q plot of the ANOVA residuals.",
+      "code": "ggplot(data.frame(residual = resid(fit)),\n       aes(sample = residual)) +\n  geom_qq() +\n  geom_qq_line() +\n  labs(x = \"Normal quantiles\", y = \"Residual\")",
+      "figure": "figures/fig-residuals-1.svg",
+      "output": ""
+    },
+    "fig-t": {
+      "alt": "Three bell curves centred at zero. The curve with 4 degrees of freedom is lowest in the middle and highest in the tails. With 19 degrees of freedom it almost lies on the normal curve.",
+      "caption": "The normal curve (solid) and two t-distributions. Fewer degrees of freedom mean heavier tails.",
+      "code": "x <- seq(-4, 4, 0.05)\ncurves <- data.frame(\n  x = x,\n  density = c(dnorm(x), dt(x, df = 4), dt(x, df = 19)),\n  curve = rep(c(\"normal\", \"t, 4 df\", \"t, 19 df\"),\n              each = length(x))\n)\nggplot(curves, aes(x, density, linetype = curve)) +\n  geom_line() +\n  labs(x = \"Value\", y = \"Density\", linetype = NULL)",
+      "figure": "figures/fig-t-1.svg",
+      "output": ""
+    },
+    "fig-tukey": {
+      "alt": "Six horizontal intervals. The three comparisons with the asymptomatic group lie entirely to the right of zero. The other three cross zero.",
+      "caption": "Tukey’s 95% family-wise intervals for the six differences in mean heart rate. An interval that crosses the dashed line includes no difference.",
+      "code": "tukey <- as.data.frame(TukeyHSD(fit)$pain)\ntukey$pair <- rownames(tukey)\nggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +\n  geom_pointrange() +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  labs(x = \"Difference in mean heart rate\", y = NULL)",
+      "figure": "figures/fig-tukey-1.svg",
+      "output": ""
+    },
+    "follow": {
+      "code": "follow <- read.csv(\"../../data/followup.csv\")\nchange <- follow$chol_6 - follow$chol_0\nc(mean = mean(change), sd = sd(change), fell = sum(change < 0))",
+      "output": "     mean        sd      fell \n-21.33333  23.48145  51.00000 "
+    },
+    "normality": {
+      "code": "tapply(heart$thalach, heart$group,\n       function(x) shapiro.test(x)$p.value)",
+      "output": "  no disease      disease \n0.0004197434 0.4253970290 "
+    },
+    "onesample": {
+      "code": "t.test(ten, mu = 150)$p.value\nt.test(sick, mu = 150)",
+      "output": "[1] 0.6689054\n\n    One Sample t-test\n\ndata:  sick\nt = -5.6653, df = 137, p-value = 8.307e-08\nalternative hypothesis: true mean is not equal to 150\n95 percent confidence interval:\n 135.2974 142.9055\nsample estimates:\nmean of x \n 139.1014 "
+    },
+    "open": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nheart$group <- factor(heart$disease,\n                      labels = c(\"no disease\", \"disease\"))\naggregate(thalach ~ group, data = heart, FUN = mean)",
+      "output": "       group  thalach\n1 no disease 158.4667\n2    disease 139.1014"
+    },
+    "pain": {
+      "code": "heart$pain <- factor(heart$cp, levels = 0:3, labels = c(\n  \"asymptomatic\", \"atypical angina\",\n  \"non-anginal pain\", \"typical angina\"))\naggregate(thalach ~ pain, data = heart, FUN = function(x)\n  round(c(n = length(x), mean = mean(x), sd = sd(x)), 1))",
+      "output": "              pain thalach.n thalach.mean thalach.sd\n1     asymptomatic     143.0        140.5       23.0\n2  atypical angina      50.0        162.4       19.0\n3 non-anginal pain      87.0        155.6       19.3\n4   typical angina      23.0        156.0       20.9"
+    },
+    "paired": {
+      "code": "shapiro.test(change)$p.value\nt.test(follow$chol_6, follow$chol_0, paired = TRUE)",
+      "output": "[1] 0.6801742\n\n    Paired t-test\n\ndata:  follow$chol_6 and follow$chol_0\nt = -7.0374, df = 59, p-value = 2.339e-09\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n -27.39924 -15.26743\nsample estimates:\nmean difference \n      -21.33333 "
+    },
+    "partial": {
+      "code": "ss_month <- summary(fit_rm)[[2]][[1]][[\"Sum Sq\"]]\nss_month[1] / sum(ss_month)",
+      "output": "[1] 0.2662732"
+    },
+    "price": {
+      "code": "set.seed(1)\nalarm <- replicate(10000, {\n  x <- rnorm(5)\n  t <- mean(x) / (sd(x) / sqrt(5))\n  c(cut_at_1.96 = abs(t) > 1.96,\n    cut_from_t = abs(t) > qt(0.975, df = 4))\n})\nrowMeans(alarm)",
+      "output": "cut_at_1.96  cut_from_t \n     0.1199      0.0461 "
+    },
+    "repeated": {
+      "code": "long <- data.frame(\n  patient = factor(rep(follow$patient, 3)),\n  month = factor(rep(c(0, 3, 6), each = nrow(follow))),\n  chol = c(follow$chol_0, follow$chol_3, follow$chol_6))\ntapply(long$chol, long$month, mean)",
+      "output": "       0        3        6 \n285.1333 275.3667 263.8000 "
+    },
+    "repeated-fit": {
+      "code": "fit_rm <- aov(chol ~ month + Error(patient), data = long)\nsummary(fit_rm)",
+      "output": "\nError: patient\n          Df Sum Sq Mean Sq F value Pr(>F)\nResiduals 59 288605    4892               \n\nError: Within\n           Df Sum Sq Mean Sq F value   Pr(>F)    \nmonth       2  13686    6843   21.41 1.17e-08 ***\nResiduals 118  37712     320                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "robust": {
+      "code": "oneway.test(thalach ~ pain, data = heart)\nset.seed(1)\nshuffled <- replicate(2000, oneway.test(thalach ~ sample(pain),\n  data = heart, var.equal = TRUE)$statistic)\nmax(shuffled)",
+      "output": "\n    One-way analysis of means (not assuming equal variances)\n\ndata:  thalach and pain\nF = 17.691, num df = 3.000, denom df = 83.798, p-value = 5.519e-09\n[1] 7.881763"
+    },
+    "shuffle": {
+      "code": "set.seed(1)\ngaps <- replicate(5000, {\n  fake <- sample(heart$disease)\n  diff(tapply(heart$thalach, fake, mean))\n})\nsd(gaps)\nmax(abs(gaps))",
+      "output": "[1] 2.651702\n[1] 8.805665"
+    },
+    "sphericity": {
+      "code": "wide <- lm(cbind(chol_0, chol_3, chol_6) ~ 1, data = follow)\nmauchly.test(wide, X = ~1)$p.value\ncorrected <- anova(wide, X = ~1, test = \"Spherical\")\nunlist(corrected[1, c(\"Pr(>F)\", \"G-G Pr\")])\nadditive <- lm(chol ~ patient + month, data = long)\nshapiro.test(resid(additive))$p.value",
+      "output": "[1] 0.0002613805\n      Pr(>F)       G-G Pr \n1.165542e-08 2.248276e-07 \n[1] 0.5604885"
+    },
+    "test": {
+      "code": "welch <- t.test(thalach ~ group, data = heart)\nwelch",
+      "output": "\n    Welch Two Sample t-test\n\ndata:  thalach by group\nt = 7.953, df = 269.9, p-value = 5.019e-14\nalternative hypothesis: true difference in means between group no disease and group disease is not equal to 0\n95 percent confidence interval:\n 14.57132 24.15912\nsample estimates:\nmean in group no disease    mean in group disease \n                158.4667                 139.1014 "
+    },
+    "twoway": {
+      "code": "table(heart$gender, heart$group)\nsummary(aov(thalach ~ group * gender, data = heart))\nsummary(aov(thalach ~ gender * group, data = heart))\nboth <- lm(thalach ~ group * gender, data = heart)\nconfint(both)[4, ]",
+      "output": "        \n         no disease disease\n  female         72      24\n  male           93     114\n              Df Sum Sq Mean Sq F value   Pr(>F)    \ngroup          1  28182   28182  66.127 1.14e-14 ***\ngender         1    954     954   2.238   0.1357    \ngroup:gender   1   1883    1883   4.417   0.0364 *  \nResiduals    299 127425     426                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n              Df Sum Sq Mean Sq F value   Pr(>F)    \ngender         1    307     307   0.720   0.3967    \ngroup          1  28828   28828  67.645 6.06e-15 ***\ngender:group   1   1883    1883   4.417   0.0364 *  \nResiduals    299 127425     426                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n      2.5 %      97.5 % \n-23.0203836  -0.7568283 "
+    },
+    "unpaired": {
+      "code": "t.test(follow$chol_6, follow$chol_0)$conf.int\ncor(follow$chol_0, follow$chol_6)",
+      "output": "[1] -36.402083  -6.264584\nattr(,\"conf.level\")\n[1] 0.95\n[1] 0.8496504"
+    },
+    "welch": {
+      "code": "set.seed(1)\nalarm <- replicate(5000, {\n  a <- rnorm(20, sd = 30)   # small group, wide spread\n  b <- rnorm(100, sd = 10)  # large group, narrow spread\n  c(student = t.test(a, b, var.equal = TRUE)$p.value < 0.05,\n    welch = t.test(a, b)$p.value < 0.05)\n})\nrowMeans(alarm)",
+      "output": "student   welch \n  0.277   0.046 "
+    },
+    "z": {
+      "code": "sick <- heart$thalach[heart$disease]\nset.seed(1)\nten <- sample(sick, 10)\nmean(ten)\nz <- (mean(ten) - 150) / (23 / sqrt(10))\nc(z = z, p = 2 * pnorm(-abs(z)))",
+      "output": "[1] 148.1\n         z          p \n-0.2612316  0.7939139 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-groups-1.svg": "52e9034b548d742893161fed2f380fb701da2d8acfce7d7552cb2f37cf585b21",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-interaction-1.svg": "1970dcf8f0f3bb232c4756f51c3faf0cd5b9c17f513387c15724261b7e0feafa",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-oldpeak-1.svg": "6d0160daaea1e06d73a50e839f20eb7180e0fe5f9b63507ceb082a6dce583303",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-pain-1.svg": "5c7c05b7c12e0c9a7220467010d1f41a6de169f067a4de4ba89b3c3d0d25aed4",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-paired-1.svg": "93ad43c3365587924ab25d94185bab268c27e632a1948b0fa751db8487e2a297",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-qq-1.svg": "3e5abe6fed129afbb2559893f5bddac1aed8c347bc5e3813b7b7b3ac4c04b81c",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-residuals-1.svg": "0a6df2f13f0a0f4036cdb8029762755cc303a185ec8f4d7c4e8d5e1e9709d9b4",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-t-1.svg": "297be43ea73eb43fa043bb499423c5abb608cf19592b4dbb607eae763884d84b",
+    "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-tukey-1.svg": "1f8d46158c5557974857d2eb2525701e06f63a1f354a8b9e47580af5ae9a5213",
+    "content/lectures/biostat-ukrida/06-par-meandiff/index.md": "324915bb6baac0485c6c29168bb5a942870a2e66dc09b698407e5c4b196b0a80",
+    "content/lectures/biostat-ukrida/06-par-meandiff/index.qmd": "4cc270ba0f3afc091771e1391de11182a26b034c8ca727ff40c428c678dbf17f",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

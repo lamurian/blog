@@ -1,0 +1,157 @@
+{
+  "chunks": {
+    "baseline": {
+      "code": "table(train$disease)",
+      "output": "\n no yes \n110 102 "
+    },
+    "cut": {
+      "code": "mixed <- function(sick) {\n  2 * mean(sick) * (1 - mean(sick)) * length(sick)\n}\nbest_cut <- function(column, d) {\n  v <- sort(unique(d[[column]]))\n  cuts <- (head(v, -1) + tail(v, -1)) / 2\n  left <- sapply(cuts, function(cut) {\n    low <- d[[column]] < cut\n    mixed(d$disease[low] == \"yes\") +\n      mixed(d$disease[!low] == \"yes\")\n  })\n  data.frame(column, cut = cuts[which.min(left)],\n             mixture = min(left) / nrow(d))\n}\ndo.call(rbind, lapply(names(x), best_cut, d = train))",
+      "output": "    column    cut   mixture\n1      age  54.50 0.4410487\n2      sex   0.50 0.4752814\n3 trestbps 158.00 0.4762692\n4     chol 273.50 0.4785320\n5  thalach 150.50 0.4286658\n6    exang   0.50 0.4125255\n7  oldpeak   1.85 0.4120993"
+    },
+    "cv": {
+      "code": "cv_error <- function(k, fold, prepare = rescale) {\n  guess <- train$disease\n  for (f in 1:10) {\n    out <- fold == f\n    guess[out] <- knn(prepare(x[!out, ], x[!out, ]),\n                      prepare(x[out, ], x[!out, ]),\n                      train$disease[!out], k = k)\n  }\n  mean(guess != train$disease)\n}",
+      "output": ""
+    },
+    "dbscan": {
+      "code": "library(dbscan)\ndense <- dbscan(z, eps = 1.8, minPts = 5)\ntable(group = dense$cluster,\n      paste0(\"sex\", x$sex, \" pain\", x$exang))",
+      "output": "     \ngroup sex0 pain0 sex0 pain1 sex1 pain0 sex1 pain1\n    0          6         17          3          7\n    1         43          0          0          0\n    2          0          0         89          0\n    3          0          0          0         47"
+    },
+    "discriminant": {
+      "code": "library(MASS)\nmean(lda(disease ~ ., train, CV = TRUE)$class != train$disease)\nmean(qda(disease ~ ., train, CV = TRUE)$class != train$disease)",
+      "output": "[1] 0.2358491\n[1] 0.254717"
+    },
+    "fig-importance": {
+      "alt": "Two dot charts. In the left one, mixture removed, the noise column scores higher than sex, exercise pain and blood pressure. In the right one, accuracy lost when shuffled, noise sits at about zero with cholesterol, and the ECG dip is clearly first.",
+      "caption": "Two measures of importance, with a column of random noise (triangle) added to the seven measurements.",
+      "code": "order_by <- names(sort(by_shuffle))\npanels <- c(\"Mixture removed\", \"Accuracy lost if shuffled\")\nscores <- data.frame(\n  column = factor(rep(names(by_gini), 2), levels = order_by),\n  score = c(by_gini, by_shuffle),\n  measure = factor(rep(panels, each = length(by_gini)), panels))\nggplot(scores, aes(score, column)) +\n  geom_point(aes(shape = column == \"noise\"), size = 3,\n             show.legend = FALSE) +\n  facet_wrap(~ measure, scales = \"free_x\") +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-importance-1.svg",
+      "output": ""
+    },
+    "fig-k": {
+      "alt": "Line chart. The dashed training error starts at zero for one neighbour, rises quickly and levels off near 0.22. The solid cross-validation error starts near 0.27, stays fairly flat around 0.22 to 0.26 and is lowest near 29 neighbours. The faint single divisions wiggle widely around it.",
+      "caption": "Error against the number of neighbours. Solid: cross-validation, averaged over twenty divisions (each faint line is one). Dashed: error on the patients the machine learnt from.",
+      "code": "library(ggplot2)\nseen <- sapply(ks, function(k) {\n  mean(knn(z, z, train$disease, k = k) != train$disease)\n})\ncurve <- data.frame(k = ks, error = c(rowMeans(errors), seen),\n                    on = rep(c(\"new patients\", \"seen patients\"),\n                             each = length(ks)))\nggplot(curve, aes(k, error)) +\n  geom_line(aes(y = c(errors), group = rep(1:20, each = 31)),\n            data.frame(k = rep(ks, 20)), colour = \"grey80\") +\n  geom_line(aes(colour = on, linetype = on), linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Neighbours (k)\", y = \"Share wrong\", colour = NULL,\n       linetype = NULL)",
+      "figure": "figures/fig-k-1.svg",
+      "output": ""
+    },
+    "fig-noise": {
+      "alt": "A square evenly filled with random dots. k-means has coloured one half as one group and the other half as another, with a straight border through the middle.",
+      "caption": "Points drawn uniformly at random, split by k-means into two groups.",
+      "code": "set.seed(1)\nnothing <- matrix(runif(2 * nrow(train)), ncol = 2)\nfound <- factor(kmeans(nothing, 2, nstart = 25)$cluster)\nggplot(data.frame(nothing), aes(X1, X2)) +\n  geom_point(aes(colour = found, shape = found), size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  coord_equal() +\n  labs(x = NULL, y = NULL, colour = \"Group\", shape = \"Group\")",
+      "figure": "figures/fig-noise-1.svg",
+      "output": ""
+    },
+    "fig-paths": {
+      "alt": "Twenty-eight lines start at zero on the left, where the penalty is strong, and spread apart as it weakens. The ECG dip, exercise pain and, in the negative direction, heart rate leave zero first and are among the seven coloured lines. Most other lines stay at zero until well past the chosen penalty.",
+      "caption": "Lasso coefficient paths. The penalty weakens from left to right. Coloured lines are the terms kept at the chosen penalty (vertical line).",
+      "code": "path <- fits$lasso$glmnet.fit\npaths <- data.frame(term = rownames(path$beta),\n                    penalty = rep(path$lambda, each = 28),\n                    beta = as.vector(as.matrix(path$beta)))\npaths <- subset(paths, penalty > 0.008)\npaths$kept <- paths$term %in% names(kept)[kept != 0]\nends <- subset(paths, penalty == min(penalty) & kept)\nends <- ends[order(ends$beta), ]\ngap <- 0.05 * seq_len(nrow(ends)) # keep the labels apart\nends$at <- cummax(ends$beta - gap) + gap\nggplot(paths, aes(penalty, beta, group = term)) +\n  geom_line(aes(colour = kept, linewidth = kept),\n            show.legend = FALSE) +\n  geom_vline(xintercept = fits$lasso$lambda.1se,\n             linetype = \"dashed\") +\n  geom_text(aes(y = at, label = term), ends,\n            hjust = -0.1, size = 3.5) +\n  scale_x_continuous(transform = c(\"log10\", \"reverse\"),\n                     expand = expansion(c(0.02, 0.2))) +\n  scale_colour_manual(values = c(\"grey75\", \"#0f7981\")) +\n  scale_linewidth_manual(values = c(0.4, 0.9)) +\n  labs(x = \"Penalty (lambda)\", y = \"Coefficient\")",
+      "figure": "figures/fig-paths-1.svg",
+      "output": ""
+    },
+    "fig-pca": {
+      "alt": "Scatter plot of the first two components. Diseased patients lie mostly to the right and healthy ones mostly to the left, with a broad overlap in the middle.",
+      "caption": "Training patients on the first two principal components, marked by the diagnosis that PCA never saw.",
+      "code": "places <- data.frame(pca$x, disease = train$disease)\nggplot(places, aes(PC1, PC2)) +\n  geom_point(aes(colour = disease, shape = disease), size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"))",
+      "figure": "figures/fig-pca-1.svg",
+      "output": ""
+    },
+    "fig-tree": {
+      "alt": "Dots of training patients by ECG dip and exercise pain. A vertical line at 1.85 mm cuts off a right-hand region that is mostly diseased. A horizontal line divides the left region into patients without pain, mostly healthy, and with pain, mostly diseased.",
+      "caption": "Two questions drawn on the data. First: is the ECG dip 1.85 mm or more? If not: was there pain on exercise?",
+      "code": "set.seed(1)\nggplot(train, aes(oldpeak, exang)) +\n  geom_jitter(aes(colour = disease, shape = disease),\n              height = 0.2, width = 0.05, size = 2) +\n  geom_vline(xintercept = 1.85) +\n  annotate(\"segment\", x = -0.1, xend = 1.85,\n           y = 0.5, yend = 0.5) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(breaks = 0:1, labels = c(\"no\", \"yes\")) +\n  labs(x = \"ECG dip, oldpeak (mm)\", y = \"Pain on exercise\")",
+      "figure": "figures/fig-tree-1.svg",
+      "output": ""
+    },
+    "forest": {
+      "code": "library(randomForest)\nset.seed(1)\nforest <- randomForest(disease ~ ., data = train)\nfirst <- sapply(1:500, function(i) {\n  as.character(getTree(forest, i, labelVar = TRUE)$`split var`[1])\n})\ntable(first)\nforest",
+      "output": "first\n     age     chol    exang  oldpeak      sex  thalach trestbps \n      67       24      114      127       22      105       41 \n\nCall:\n randomForest(formula = disease ~ ., data = train) \n               Type of random forest: classification\n                     Number of trees: 500\nNo. of variables tried at each split: 2\n\n        OOB estimate of  error rate: 25%\nConfusion matrix:\n    no yes class.error\nno  88  22   0.2000000\nyes 31  71   0.3039216"
+    },
+    "hierarchical": {
+      "code": "ward <- cutree(hclust(dist(z), \"ward.D2\"), k = 2)\ntable(ward, train$disease)\ncomplete <- cutree(hclust(dist(z), \"complete\"), k = 2)\ntable(complete)",
+      "output": "    \nward no yes\n   1 57  87\n   2 53  15\ncomplete\n  1   2 \n210   2 "
+    },
+    "importance": {
+      "code": "set.seed(1)\nnoisy <- cbind(train, noise = rnorm(nrow(train)))\nsuspect <- randomForest(disease ~ ., noisy, importance = TRUE)\nby_gini <- importance(suspect, type = 2)[, 1]\nby_shuffle <- importance(suspect, type = 1, scale = FALSE)[, 1]",
+      "output": ""
+    },
+    "kmeans": {
+      "code": "set.seed(1)\nmeans <- kmeans(z, centers = 2, nstart = 25)\ntable(group = means$cluster, disease = train$disease)",
+      "output": "     disease\ngroup no yes\n    1 86  30\n    2 24  72"
+    },
+    "lasso": {
+      "code": "library(glmnet)\ntune <- function(a) {\n  cv.glmnet(X, train$disease, family = \"binomial\",\n            alpha = a, foldid = folds[, 1])\n}\nfits <- lapply(c(ridge = 0, elastic = 0.5, lasso = 1), tune)\nsapply(fits, function(f) unname(f$nzero[f$index[\"1se\", ]]))\nkept <- coef(fits$lasso, s = \"lambda.1se\")[, 1]\ndata.frame(coefficient = round(kept[kept != 0], 2))",
+      "output": "  ridge elastic   lasso \n     28       7       7 \n            coefficient\n(Intercept)       -0.01\nage                0.07\nsex                0.22\ntrestbps           0.15\nthalach           -0.30\nexang              0.38\noldpeak            0.52\nage:thalach        0.14"
+    },
+    "lassoerror": {
+      "code": "wrong <- cv.glmnet(X, train$disease, family = \"binomial\",\n                   foldid = folds[, 1], type.measure = \"class\")\nwrong$cvm[fits$lasso$index[\"1se\", ]]",
+      "output": "[1] 0.2216981"
+    },
+    "leaves": {
+      "code": "leaf <- with(train, ifelse(oldpeak >= 1.85, \"deep dip\",\n                    ifelse(exang == 1, \"pain\", \"neither\")))\ntable(leaf, disease = train$disease)",
+      "output": "          disease\nleaf       no yes\n  deep dip  6  41\n  neither  88  31\n  pain     16  30"
+    },
+    "memorise": {
+      "code": "library(class)\nx <- train[, -1] # the seven measurements\nrescale <- function(new, by) {\n  scale(new, colMeans(by), apply(by, 2, sd))\n}\nz <- rescale(x, x)\nagain <- knn(z, z, train$disease, k = 1)\nmean(again == train$disease)",
+      "output": "[1] 1"
+    },
+    "mtry": {
+      "code": "sapply(c(one = 1, two = 2, four = 4, all = 7), function(m) {\n  mean(sapply(1:10, function(seed) {\n    set.seed(seed)\n    randomForest(disease ~ ., train, mtry = m)$err.rate[500, 1]\n  }))\n})",
+      "output": "      one       two      four       all \n0.2250000 0.2481132 0.2773585 0.2891509 "
+    },
+    "overfit": {
+      "code": "X <- model.matrix(~ .^2, as.data.frame(z))[, -1]\nsick <- train$disease == \"yes\"\nfull <- glm(sick ~ X, family = binomial)\nmean((fitted(full) > 0.5) != sick)\nmissed <- sapply(1:10, function(f) {\n  out <- folds[, 1] == f\n  b <- coef(glm(sick[!out] ~ X[!out, ], family = binomial))\n  sum((cbind(1, X[out, ]) %*% b > 0) != sick[out])\n})\nsum(missed) / nrow(train)",
+      "output": "[1] 0.1698113\n[1] 0.259434"
+    },
+    "pca": {
+      "code": "pca <- prcomp(x, scale. = TRUE)\nround(summary(pca)$importance[2:3, 1:4], 2)\nround(pca$rotation[, 1:2], 2)",
+      "output": "                       PC1  PC2  PC3  PC4\nProportion of Variance 0.3 0.18 0.14 0.12\nCumulative Proportion  0.3 0.48 0.62 0.74\n           PC1   PC2\nage       0.47 -0.23\nsex       0.00  0.64\ntrestbps  0.31 -0.25\nchol      0.17 -0.56\nthalach  -0.51 -0.24\nexang     0.43  0.32\noldpeak   0.45  0.05"
+    },
+    "pretend": {
+      "code": "set.seed(2020)\nnew <- sample(nrow(train), 62)\nknown <- x[-new, ]\nguess <- knn(rescale(known, known), rescale(x[new, ], known),\n             train$disease[-new], k = 1)\nmean(guess != train$disease[new])",
+      "output": "[1] 0.3548387"
+    },
+    "regression": {
+      "code": "set.seed(1)\nrate <- randomForest(thalach ~ age + sex + trestbps + chol +\n                       exang + oldpeak, data = train)\nsqrt(rate$mse[500]) # typical miss, out of bag\nsd(train$thalach)   # typical miss if we guess the mean",
+      "output": "[1] 19.71842\n[1] 23.39156"
+    },
+    "second": {
+      "code": "low <- subset(train, oldpeak < 1.85)\ndo.call(rbind, lapply(names(x), best_cut, d = low))",
+      "output": "    column    cut   mixture\n1      age  56.50 0.4261748\n2      sex   0.50 0.4350302\n3 trestbps 158.00 0.4373081\n4     chol 272.00 0.4335690\n5  thalach 169.50 0.4241414\n6    exang   0.50 0.4043534\n7  oldpeak   0.75 0.4390460"
+    },
+    "split": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed\nheart$disease <- factor(heart$target == 0,\n                        labels = c(\"no\", \"yes\"))\nheart <- heart[, c(\"disease\", \"age\", \"sex\", \"trestbps\",\n                   \"chol\", \"thalach\", \"exang\", \"oldpeak\")]\nset.seed(2020)\ntest_rows <- sample(nrow(heart), 90)\ntrain <- heart[-test_rows, ]\ntest <- heart[test_rows, ]",
+      "output": ""
+    },
+    "tune": {
+      "code": "set.seed(1)\nsplit_once <- function() {\n  sample(rep(1:10, length.out = nrow(train)))\n}\nfolds <- replicate(20, split_once())\nks <- seq(1, 61, by = 2)\nerrors <- apply(folds, 2, function(fold) {\n  sapply(ks, cv_error, fold = fold)\n})\nbest_k <- ks[which.min(rowMeans(errors))]\nbest_k\nrange(ks[apply(errors, 2, which.min)])",
+      "output": "[1] 29\n[1]  3 55"
+    },
+    "unscaled": {
+      "code": "raw <- function(new, by) new # leave the units as they are\nmean(apply(folds, 2, cv_error, k = best_k, prepare = raw))",
+      "output": "[1] 0.3768868"
+    },
+    "vote": {
+      "code": "near <- rescale(known, known)\nhere <- rescale(x[new[1], ], known)\naway <- sqrt(colSums((t(near) - c(here))^2))\ntable(train$disease[-new][order(away)[1:7]])\ntrain$disease[new[1]] # the truth",
+      "output": "\n no yes \n  6   1 \n[1] yes\nLevels: no yes"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/aidv-fkui/07-ml-algo/figures/fig-importance-1.svg": "e69d4667ef4a9303c34324ad48a68f1045ac511caf713e0fb4be820b90cfce7e",
+    "content/lectures/aidv-fkui/07-ml-algo/figures/fig-k-1.svg": "5f84c62837be1f20e7eb618fa66bee2088743e1095ea16a539346603a9571ad6",
+    "content/lectures/aidv-fkui/07-ml-algo/figures/fig-noise-1.svg": "6d2afa3bd6eeaa6a16757de413eb4cf1b636bb1376fc3e6053df5743f01ee314",
+    "content/lectures/aidv-fkui/07-ml-algo/figures/fig-paths-1.svg": "2742013f43113da51673cbc09c6ac0f688af7b5ba302bbd3d6d7cbfaf5c40bd5",
+    "content/lectures/aidv-fkui/07-ml-algo/figures/fig-pca-1.svg": "6c9d2e471d42f66648f3638db75ff5162eb2d379aa2f0ea248c7469248fa3a78",
+    "content/lectures/aidv-fkui/07-ml-algo/figures/fig-tree-1.svg": "851741d7ddbfd3eb696364d78e9866f138e5358fca97f6ede3f104555ff260e8",
+    "content/lectures/aidv-fkui/07-ml-algo/index.md": "de848b75f798cbb3208156c9529c26854fc779505865b90eefcc98b9bfd4cc81",
+    "content/lectures/aidv-fkui/07-ml-algo/index.qmd": "07cb7d2b5e2ce23c6891ea74efcc7a9046eaf8bc1795bfcdc45bf29536fca2db",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

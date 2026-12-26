@@ -1,0 +1,239 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A tiny p-value, and a result that cannot be right
+
+slides:
+  - layout: statement
+    body: |
+      "`target` is the diagnosis. One means heart disease."
+
+      "Who are the sick ones? Men or women? With chest pain on exercise, or without?"
+    notes: |
+      Take the doctor at their word, and say so. We have two groups and a yes or no
+      for every patient. It looks like the easiest task of the course.
+
+  - layout: content
+    heading: Two proportions, side by side
+    chunk: sick
+    show: [code, output]
+    body: |
+      Share marked sick (`target` 1): women 75%, men 45%.
+
+      No exercise pain 70%, pain 23%.
+    notes: |
+      The mean of zeros and ones is a proportion. sex: 1 is male. exang: 1 means
+      chest pain brought on by exercise. Ask whether anything looks strange, then
+      move on without answering.
+
+  - layout: content
+    heading: Count both ways at once
+    chunk: table
+    show: [code, output]
+    body: |
+      A **contingency table**: every patient in exactly one cell.
+    notes: |
+      The sums at the edges are the margins. Read one cell aloud as a sentence.
+
+  - layout: content
+    heading: What would no relation look like?
+    chunk: expected
+    show: [code, output]
+    body: |
+      $$E_{ij} = \frac{\text{row total}_i \times \text{column total}_j}{n}$$
+
+      Expected counts: rows are `exang` 0 and 1, columns `target` 0 and 1.
+    notes: |
+      If unrelated, both rows have the overall share marked sick, 165 of 303. We
+      expect about 54 sick patients with chest pain and see 23.
+
+  - layout: content
+    heading: One number for the whole table
+    chunk: statistic
+    show: [code, output]
+    body: |
+      $$\chi^2 = \sum_{i,j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}$$
+
+      The statistic, then its p-value.
+    notes: |
+      One degree of freedom: with fixed margins one count decides the other three.
+      Assumptions: each row a different patient, expected counts not small (here
+      all above 45). The p-value is the chance of a statistic this large or larger
+      if the two were unrelated. It is not the chance that they are unrelated.
+
+  - layout: content
+    heading: R does it in one line
+    chunk: chisq
+    show: [code, output]
+    body: |
+      **Yates' correction** takes half a patient off each gap, in 2 by 2 tables.
+      Last line: the p-value for sex.
+    notes: |
+      55.9 instead of 57.8. Counts move in steps while the curve is smooth, and the
+      correction makes up for that. With counts like these it hardly matters. The
+      second number is the p-value for sex: also tiny.
+
+  - layout: content
+    heading: Only the young ones
+    chunk: young
+    show: [code, output]
+    body: |
+      16 under forty. Expected counts (below): 3 under 5.
+    notes: |
+      R warns that the approximation may be incorrect. With so few patients we can
+      count every possibility instead.
+
+  - layout: figure
+    heading: Drawing names from a hat
+    chunk: fig-hyper
+    body: |
+      16 names, 4 marked healthy, 3 drawn **without replacement**.
+    notes: |
+      The hypergeometric distribution. Nobody can be drawn twice, so it is without
+      replacement. The three drawn are the patients with chest pain. All three
+      marked healthy has probability 4 out of 560.
+
+  - layout: split
+    heading: "Fisher's exact test"
+    chunk: fisher
+    show: [code, output]
+    body: |
+      Exact, then chi-squared, then with Yates.
+    notes: |
+      Fisher adds up all tables no more likely than ours: here only ours, 0.0071.
+      The plain chi-squared says 0.0009, about eight times too small. Prefer Fisher
+      when expected counts are small.
+
+  - layout: content
+    heading: How big is the difference?
+    chunk: effect
+    show: [code, output]
+    body: |
+      With chest pain against without, read as told:
+    notes: |
+      A p-value says nothing about size. Difference in proportions, risk ratio,
+      odds ratio, each with a 95% interval. No difference is 0 for the first and 1
+      for the ratios. The function is in the chapter. The odds ratio is much
+      further from 1 than the risk ratio because the outcome is common.
+
+  - layout: content
+    heading: Something is wrong
+    steps: true
+    body: |
+      - Chest pain on exertion goes with **less** disease
+      - Women look much sicker than men
+      - The "sick" have less of the warning dip in the heart tracing (`oldpeak`
+        0.58 against 1.59)
+      - And they are younger
+    notes: |
+      Each could be explained away alone. All of them point one way. But a result
+      we dislike is not a reason to change data. We need evidence from outside.
+
+  - layout: content
+    heading: Back to the source
+    chunk: source
+    show: [code, output]
+    body: |
+      Match each row to the original file. There, `num` above 0 means disease.
+    notes: |
+      cleveland is the original UCI file, with column names added; key holds age,
+      sex, blood pressure, cholesterol, heart rate and oldpeak. num is 0 for no
+      disease and 1 to 4 for disease. All 303 rows find a partner, and the chest
+      pain column agrees. Stop on the last table and let them read it.
+
+  - layout: statement
+    heading: The label lied
+    body: |
+      `target` is **reversed** in all 303 rows.
+
+      1 means *no* heart disease.
+    notes: |
+      We do not know who turned it round or when. We can show that it happened.
+
+  - layout: content
+    heading: One line repairs it
+    chunk: repair
+    show: [code, output]
+    notes: |
+      Compare with the first test: the same statistic and the same p-value. Every
+      later chapter starts with this line.
+
+  - layout: figure
+    heading: The same p-value, the opposite answer
+    chunk: fig-flip
+    notes: |
+      Swapping the columns of a table moves the same numbers to other cells. A
+      p-value cannot see a wrong label. Repaired: 77% against 30% for chest pain,
+      odds ratio 7.57, risk ratio 2.53. Men 55%, women 25%.
+
+  - layout: content
+    heading: What else the original shows
+    body: |
+      | In our copy | In the original |
+      |---|---|
+      | `ca` = 4 (5 rows) | missing |
+      | `thal` = 0 (2 rows) | missing |
+      | A man of 38, twice | once |
+      | No such row | a woman of 60, with disease |
+    notes: |
+      303 rows, but 302 patients. The tests assume one row per patient. Leaving
+      the repeat out changes none of our conclusions.
+
+  - layout: split
+    heading: The same people, twice
+    chunk: followup
+    show: [code, output]
+    body: |
+      A **simulated** follow-up: these visits never happened.
+
+      Chest pain in exercise: 20 of 60, then 9.
+    notes: |
+      Say clearly that a script made these numbers up. Ask: can we use the
+      chi-squared test on month 0 against month 6? No: 120 answers are not 120
+      people.
+
+  - layout: content
+    heading: "McNemar: look at who switched"
+    body: |
+      In the **simulated** follow-up:
+
+      - 45 gave the same answer twice: no news about change
+      - 13 lost their pain, 2 gained it
+      - If nothing changed overall, each switch is a fair coin
+
+      | Test | p-value |
+      |---|---|
+      | Exact (binomial, 13 of 15) | 0.0074 |
+      | McNemar, corrected | 0.0098 |
+    notes: |
+      With 15 switchers, report the exact one. The share with pain fell by 18
+      points, 95% interval about 7 to 30.
+
+  - layout: statement
+    heading: Did the programme work?
+    body: |
+      We cannot say. There is **no comparison group**.
+
+      (And these numbers are simulated.)
+    notes: |
+      Time, medicines, caution or a better day could all change the answer. The
+      test says the share moved, not why.
+
+  - layout: content
+    heading: Which test, when
+    body: |
+      | Your data | Use |
+      |---|---|
+      | Two categorical variables, expected counts 5 or more | `chisq.test()` |
+      | Two categorical variables, small expected counts | `fisher.test()` |
+      | Same people, yes or no, twice | `mcnemar.test()` |
+    notes: |
+      Always give the size of the difference and its interval. And first check that
+      the columns mean what they claim.
+
+  - layout: statement
+    heading: '"Do the sick differ?"'
+    body: |
+      The label is repaired.
+
+      Now compare something measured, not counted: **heart rate**.
+    notes: |
+      The next chapter: highest heart rate in patients with and without disease.

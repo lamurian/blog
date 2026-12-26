@@ -1,0 +1,161 @@
+{
+  "chunks": {
+    "anscombe": {
+      "code": "sapply(1:4, function(i) cor(anscombe[, i], anscombe[, i + 4]))",
+      "output": "[1] 0.8164205 0.8162365 0.8162867 0.8165214"
+    },
+    "bootstrap": {
+      "code": "set.seed(1)\nagain <- replicate(2000, {\n  i <- sample(nrow(heart), replace = TRUE)\n  cor(heart$oldpeak[i], heart$thalach[i], method = \"spearman\")\n})\nquantile(again, c(0.025, 0.975))",
+      "output": "      2.5%      97.5% \n-0.5220933 -0.3351913 "
+    },
+    "checks": {
+      "code": "curve <- lm(thalach ~ age + I(age^2), data = heart)\nanova(fit, curve)\nspread <- lm(I(residual^2) ~ age, data = heart)\nbp <- nrow(heart) * summary(spread)$r.squared\npchisq(bp, df = 1, lower.tail = FALSE)",
+      "output": "Analysis of Variance Table\n\nModel 1: thalach ~ age\nModel 2: thalach ~ age + I(age^2)\n  Res.Df    RSS Df Sum of Sq      F Pr(>F)\n1    301 133279                           \n2    300 132784  1     495.8 1.1202 0.2907\n[1] 0.3443381"
+    },
+    "compare": {
+      "code": "anova(fit, more)",
+      "output": "Analysis of Variance Table\n\nModel 1: thalach ~ age\nModel 2: thalach ~ age + sex + exang + disease\n  Res.Df    RSS Df Sum of Sq      F   Pr(>F)    \n1    301 133279                                 \n2    298 107303  3     25976 24.047 5.79e-14 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "covariance": {
+      "code": "dx <- heart$age - mean(heart$age)\ndy <- heart$thalach - mean(heart$thalach)\nsum(dx * dy) / (nrow(heart) - 1)\ncov(heart$age, heart$thalach)\n# the same patients, with age counted in months\ncov(12 * heart$age, heart$thalach)",
+      "output": "[1] -82.90332\n[1] -82.90332\n[1] -994.8398"
+    },
+    "coverage": {
+      "code": "# R warns that these are the patients we fitted on; we know\np <- suppressWarnings(predict(fit, interval = \"prediction\"))\nc(below = sum(heart$thalach < p[, \"lwr\"]),\n  above = sum(heart$thalach > p[, \"upr\"]))",
+      "output": "below above \n   12     1 "
+    },
+    "fig-anscombe": {
+      "alt": "Four scatter plots with the same rising straight line. The first is an ordinary noisy trend, the second a smooth curve, the third a perfect line with one point far above it, and the fourth a vertical column of points plus a single point far to the right.",
+      "caption": "Anscombe’s four data sets. All have r close to 0.82 and almost the same fitted line.",
+      "code": "quartet <- data.frame(\n  set = rep(paste(\"Set\", 1:4), each = 11),\n  x = unlist(anscombe[, 1:4]),\n  y = unlist(anscombe[, 5:8])\n)\nggplot(quartet, aes(x, y)) +\n  geom_point() +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"#8a4b00\") +\n  facet_wrap(~set)",
+      "figure": "figures/fig-anscombe-1.svg",
+      "output": ""
+    },
+    "fig-bands": {
+      "alt": "Scatter plot with the fitted line. A narrow dark band hugs the line, widening a little at both ends. A much wider pale band contains nearly all the points.",
+      "caption": "The narrow band is the 95% confidence interval for the line, the wide band the 95% prediction interval for a new patient.",
+      "code": "ages <- data.frame(age = 29:77)\nband <- cbind(ages, predict(fit, ages, interval = \"prediction\"))\nggplot(heart, aes(age)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr), data = band,\n              fill = \"#0f7981\", alpha = 0.15) +\n  geom_point(aes(y = thalach), alpha = 0.4) +\n  geom_smooth(aes(y = thalach), method = \"lm\",\n              colour = \"#8a4b00\", fill = \"#8a4b00\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate (beats/min)\")",
+      "figure": "figures/fig-bands-1.svg",
+      "output": ""
+    },
+    "fig-cloud": {
+      "alt": "Scatter plot of highest heart rate against age. The points form a wide cloud that falls from upper left to lower right. Dashed lines at age 54 and heart rate 150 cut it into four quarters, with more points in the upper left and lower right.",
+      "caption": "Age and highest heart rate of 303 patients. The dashed lines are the two means.",
+      "code": "library(ggplot2)\nggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.6) +\n  geom_vline(xintercept = mean(heart$age), linetype = \"dashed\") +\n  geom_hline(yintercept = mean(heart$thalach),\n             linetype = \"dashed\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate (beats/min)\")",
+      "figure": "figures/fig-cloud-1.svg",
+      "output": ""
+    },
+    "fig-oldpeak": {
+      "alt": "Scatter plot of highest heart rate against oldpeak. A tall column of points stands at zero, and the rest spread to the right, thinning out up to a single point at 6.2, drifting downwards.",
+      "caption": "Highest heart rate against oldpeak. Many patients share the value 0.",
+      "code": "ggplot(heart, aes(oldpeak, thalach)) +\n  geom_point(alpha = 0.6) +\n  labs(x = \"oldpeak (mm)\", y = \"Highest heart rate (beats/min)\")",
+      "figure": "figures/fig-oldpeak-1.svg",
+      "output": ""
+    },
+    "fig-qq": {
+      "alt": "Quantile-quantile plot. The points follow the diagonal in the middle but fall below it at the lower end and flatten under it at the upper end, the shape of a skew towards low values.",
+      "caption": "Normal quantile plot of the residuals. The lower end bends away from the line.",
+      "code": "ggplot(heart, aes(sample = residual)) +\n  geom_qq() +\n  geom_qq_line() +\n  labs(x = \"Normal quantiles\", y = \"Residual quantiles\")\nshapiro.test(heart$residual)",
+      "figure": "figures/fig-qq-1.svg",
+      "output": "\n    Shapiro-Wilk normality test\n\ndata:  heart$residual\nW = 0.96181, p-value = 3.824e-07"
+    },
+    "fig-resid": {
+      "alt": "Residuals of the line plotted against age, scattered around a horizontal line at zero with no clear curve or funnel. The points reach further below zero than above it.",
+      "caption": "Residuals against age. A curve or a funnel here would be a warning.",
+      "code": "heart$residual <- resid(fit)\nggplot(heart, aes(age, residual)) +\n  geom_point(alpha = 0.6) +\n  geom_hline(yintercept = 0) +\n  labs(x = \"Age (years)\", y = \"Residual (beats/min)\")",
+      "figure": "figures/fig-resid-1.svg",
+      "output": ""
+    },
+    "fig-rule": {
+      "alt": "The scatter plot of heart rate against age with two falling lines that are nearly parallel. The dashed line of the rule runs about 16 beats above the solid fitted line, so most points lie below it.",
+      "caption": "The least squares line (solid) and the rule 220 minus age (dashed).",
+      "code": "ggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.4) +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"#8a4b00\") +\n  geom_abline(intercept = 220, slope = -1, linetype = \"dashed\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate (beats/min)\")",
+      "figure": "figures/fig-rule-1.svg",
+      "output": ""
+    },
+    "fig-valley": {
+      "alt": "A smooth U-shaped curve of total squared miss against slope. It is lowest at a slope of about minus 1 and rises on both sides.",
+      "caption": "The total squared miss for every slope. The lowest point is the best line.",
+      "code": "grid <- data.frame(slope = seq(-2.5, 0.5, by = 0.02))\ngrid$total <- sapply(grid$slope, miss)\nggplot(grid, aes(slope, total)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_vline(xintercept = coef(lm(thalach ~ age, heart))[2],\n             linetype = \"dashed\") +\n  labs(x = \"Slope (beats/min per year)\",\n       y = \"Sum of squared misses\")",
+      "figure": "figures/fig-valley-1.svg",
+      "output": ""
+    },
+    "intervals": {
+      "code": "new <- data.frame(age = 55)\npredict(fit, new, interval = \"confidence\")\npredict(fit, new, interval = \"prediction\")",
+      "output": "     fit      lwr      upr\n1 149.01 146.6253 151.3947\n     fit      lwr      upr\n1 149.01 107.5323 190.4877"
+    },
+    "kendall": {
+      "code": "cor(heart$oldpeak, heart$thalach, method = \"kendall\")",
+      "output": "[1] -0.3068433"
+    },
+    "line": {
+      "code": "fit <- lm(thalach ~ age, data = heart)\ncoef(summary(fit))\nconfint(fit)\ncov(heart$age, heart$thalach) / var(heart$age)",
+      "output": "              Estimate Std. Error   t value     Pr(>|t|)\n(Intercept) 204.289210   7.348451 27.800307 3.980834e-85\nage          -1.005077   0.133324 -7.538604 5.628107e-13\n                 2.5 %      97.5 %\n(Intercept) 189.828364 218.7500547\nage          -1.267442  -0.7427117\n[1] -1.005077"
+    },
+    "multiple": {
+      "code": "more <- lm(thalach ~ age + sex + exang + disease, data = heart)\nround(cbind(estimate = coef(more), confint(more)), 2)\nsummary(more)$r.squared",
+      "output": "            estimate  2.5 % 97.5 %\n(Intercept)   200.96 186.95 214.97\nage            -0.79  -1.04  -0.55\nsex             1.50  -3.38   6.38\nexang         -11.79 -16.88  -6.71\ndiseaseTRUE   -11.65 -16.74  -6.56\n[1] 0.3227643"
+    },
+    "open": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nrange(heart$age)\nrange(heart$thalach)",
+      "output": "[1] 29 77\n[1]  71 202"
+    },
+    "pearson": {
+      "code": "cor(heart$age, heart$thalach)\ncor(12 * heart$age, heart$thalach)\nround(cor(heart[, c(\"age\", \"thalach\", \"oldpeak\")]), 2)",
+      "output": "[1] -0.3985219\n[1] -0.3985219\n          age thalach oldpeak\nage      1.00   -0.40    0.21\nthalach -0.40    1.00   -0.34\noldpeak  0.21   -0.34    1.00"
+    },
+    "ranks": {
+      "code": "cor(rank(heart$oldpeak), rank(heart$thalach))",
+      "output": "[1] -0.4332405"
+    },
+    "rsquared": {
+      "code": "summary(fit)$r.squared\ncor(heart$age, heart$thalach)^2\nsigma(fit)\nsd(heart$thalach)",
+      "output": "[1] 0.1588197\n[1] 0.1588197\n[1] 21.04254\n[1] 22.90516"
+    },
+    "rule": {
+      "code": "gap <- heart$thalach - (220 - heart$age)\nt.test(gap)$conf.int\nmean(gap)\nmean(gap > 0)\ntapply(gap, heart$disease, mean)",
+      "output": "[1] -18.36172 -13.61187\nattr(,\"conf.level\")\n[1] 0.95\n[1] -15.9868\n[1] 0.2145215\n     FALSE       TRUE \n -9.036364 -24.297101 "
+    },
+    "slopes": {
+      "code": "differ <- lm(thalach ~ age * disease + sex + exang, data = heart)\nanova(more, differ)\ncoef(differ)[c(\"age\", \"age:diseaseTRUE\")]",
+      "output": "Analysis of Variance Table\n\nModel 1: thalach ~ age + sex + exang + disease\nModel 2: thalach ~ age * disease + sex + exang\n  Res.Df    RSS Df Sum of Sq      F  Pr(>F)  \n1    298 107303                              \n2    297 105209  1    2094.4 5.9124 0.01563 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n            age age:diseaseTRUE \n     -1.0230247       0.6184454 "
+    },
+    "test": {
+      "code": "pearson <- cor.test(heart$age, heart$thalach)\npearson",
+      "output": "\n    Pearson's product-moment correlation\n\ndata:  heart$age and heart$thalach\nt = -7.5386, df = 301, p-value = 5.628e-13\nalternative hypothesis: true correlation is not equal to 0\n95 percent confidence interval:\n -0.4892312 -0.2992831\nsample estimates:\n       cor \n-0.3985219 "
+    },
+    "tries": {
+      "code": "miss <- function(b1) {\n  older <- heart$age - mean(heart$age)\n  guess <- mean(heart$thalach) + b1 * older\n  sum((heart$thalach - guess)^2)\n}\nslopes <- c(0, -0.5, -1, -2)\ndata.frame(slope = slopes, total_miss = sapply(slopes, miss))",
+      "output": "  slope total_miss\n1   0.0   158443.2\n2  -0.5   139634.0\n3  -1.0   133279.9\n4  -2.0   157937.4"
+    },
+    "ttest": {
+      "code": "coef(summary(lm(thalach ~ disease, data = heart)))\ntwo <- t.test(thalach ~ disease, data = heart, var.equal = TRUE)\ntwo$statistic",
+      "output": "             Estimate Std. Error   t value      Pr(>|t|)\n(Intercept) 158.46667   1.619508 97.848655 3.258501e-230\ndiseaseTRUE -19.36522   2.399744 -8.069703  1.697338e-14\n       t \n8.069703 "
+    },
+    "typo": {
+      "code": "typo <- heart$oldpeak\ntypo[which.max(typo)] <- 62\nboth <- cbind(as_recorded = heart$oldpeak, with_typo = typo)\ncor(both, heart$thalach) # Pearson\ncor(both, heart$thalach, method = \"spearman\")",
+      "output": "                  [,1]\nas_recorded -0.3441869\nwith_typo   -0.1188299\n                  [,1]\nas_recorded -0.4332405\nwith_typo   -0.4332405"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-anscombe-1.svg": "f5af3798a46e7ae10b021f303291035e2ec9edb4cdb04f009b10fb91db8db84d",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-bands-1.svg": "1b34cacc7371bf853a5dafbe97f4c5cbf7ede00b64fbcc48e22f4d30b68756c7",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-cloud-1.svg": "88e1e1ed0746b12d1f1776cae3652dac5c707933288c079a7d8e1eb80a11387b",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-oldpeak-1.svg": "3c857df6cf3dfee8f6fa9291b931be5fd70fd9a5adb5a55e537bc601e30bd7ca",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-qq-1.svg": "7480da3cbfde423cc671168d343e40e6ac86c520ea75ca83b2c1864ef5e05c6d",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-resid-1.svg": "73a3ec1df58595ca7c21b56be437ca5b8ad77c3dc4f0ad7c73b137217f786252",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-rule-1.svg": "8a1407beec9de80444d2ffb3fbe6ad3136db7464c89d0ab9e473f224677894d3",
+    "content/lectures/biostat-ukrida/10-cor/figures/fig-valley-1.svg": "261d44ce6dc69dedb819f47548ee98c5c8e71021ff03cd6f5bb5a4fef843ac88",
+    "content/lectures/biostat-ukrida/10-cor/index.md": "c13979f9941c2eb6f0097c09f2c8167040a8e0c00535f5598159fc10bac14df5",
+    "content/lectures/biostat-ukrida/10-cor/index.qmd": "3a3a1eff982a788722f0cda3e3d93508f8f9a2ba92f0b7cdffbb7093cbfb9752",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

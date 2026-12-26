@@ -1,0 +1,215 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Heart rate, two averages, and what counts as a gap
+
+slides:
+  - layout: statement
+    body: |
+      The label is repaired.
+
+      "Do the sick patients reach a **lower heart rate** than the others?"
+    notes: |
+      The column is thalach: the highest heart rate reached in an exercise test.
+      The first measured variable we compare between groups.
+
+  - layout: content
+    heading: 158 against 139
+    chunk: open
+    show: [code, output]
+    body: |
+      The naive answer: yes, obviously.
+    notes: |
+      165 patients without disease, 138 with. Ask: is this enough to answer the
+      doctor? Target is reversed, so disease is target equal to 0.
+
+  - layout: split
+    heading: Two means always differ
+    chunk: coin
+    show: [code, output]
+    body: |
+      Split the patients by a coin toss. Mean heart rate in each half:
+    notes: |
+      Nobody believes coins change heart rates. The question is whether a gap is
+      bigger than a coin would manage. Shuffle the disease labels 5,000 times: the
+      gaps have a standard deviation of 2.7, and in this run none exceeds 8.8. Ours
+      is 19.4.
+
+  - layout: figure
+    heading: The groups overlap, the averages differ
+    chunk: fig-groups
+    notes: |
+      Plenty of sick patients beat plenty of healthy ones. The claim is about the
+      means, not about each person.
+
+  - layout: content
+    heading: A gap needs a ruler
+    body: |
+      $$z = \frac{\bar{x} - \mu_0}{\sigma / \sqrt{n}}$$
+
+      A difference, divided by its **standard error**.
+
+      Ten sick patients against the doctor's 150, with \(\sigma = 23\) assumed known:
+      \(z = -0.26\), \(p = 0.79\).
+    notes: |
+      150 is the doctor's working figure, not physiology. The ten are a random
+      draw with mean 148.1. We fail to reject; that is not proof the mean is 150.
+      Assumes independent patients and a roughly normal mean.
+
+  - layout: content
+    heading: Using s instead of σ has a price
+    chunk: price
+    show: [code, output]
+    body: |
+      Five values, true mean zero. Share of **false alarms** with each cut-off:
+    notes: |
+      The null is true here, so every rejection is a false alarm. Cutting at 1.96
+      gives 12 in 100, not 5. With five values s is shaky, and a small s at the
+      bottom of the fraction makes a huge result.
+
+  - layout: figure
+    heading: Student's t has heavier tails
+    chunk: fig-t
+    body: |
+      Degrees of freedom \(\nu = n - 1\).
+    notes: |
+      The deviations add to zero, so only n minus 1 are free. As n grows the curve
+      approaches the normal one.
+
+  - layout: content
+    heading: Two groups, two rulers
+    body: |
+      $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}$$
+
+      **Welch** lets the variances differ. **Student** assumes they are equal.
+
+      Simulated, same true mean: 20 values with SD 30 against 100 with SD 10.
+      False alarms: Student **28** in 100, Welch **5**.
+    notes: |
+      Both normal curves. The harm needs unequal spreads and unequal sizes together.
+      Use Welch by default, as t.test() does. No pre-test of variances needed.
+
+  - layout: figure
+    heading: Look before you believe
+    chunk: fig-qq
+    body: |
+      The healthy group is not normal. With 165 patients, its mean nearly is.
+    notes: |
+      Shapiro-Wilk: p = 0.0004 without disease, 0.43 with. Also check
+      independence: one patient appears twice, which hardly moves the means.
+
+  - layout: content
+    heading: The answer, with its size
+    body: |
+      Patients without disease reach **19.4 beats** more
+      (95% interval 14.6 to 24.2).
+
+      Welch: \(t = 7.95\), 269.9 degrees of freedom.
+
+      Cohen's \(d\) = **0.93** (0.69 to 1.19), large.
+    notes: |
+      A tiny p-value is not a size. Give the gap and its interval. The interval for
+      d comes from the bootstrap. The sick are also older, 56.6 against 52.5 years, so
+      this does not prove disease alone made the difference.
+
+  - layout: figure
+    heading: The same people, twice
+    chunk: fig-paired
+    body: |
+      **Simulated** follow-up of 60 patients. These visits never happened.
+    notes: |
+      Each patient gives one number, the change. The paired test is the one-sample
+      test on those changes. Changes look normal (Shapiro p = 0.68).
+
+  - layout: content
+    heading: What pairing buys
+    body: |
+      Cholesterol change at month 6, **simulated** data:
+
+      | Test | Mean change | 95% interval |
+      |---|---|---|
+      | Paired | −21.3 | −27.4 to −15.3 |
+      | Two-sample (wrong) | −21.3 | −36.4 to −6.3 |
+    notes: |
+      Same numbers, much wider interval when we ignore who is who. The two visits
+      correlate at 0.85, and subtracting a patient from themselves removes that
+      noise. It does not buy a cause: there is no comparison group.
+
+  - layout: figure
+    heading: Four kinds of chest pain
+    chunk: fig-pain
+    notes: |
+      Means: asymptomatic 140.5, atypical angina 162.4, non-anginal pain 155.6,
+      typical angina 156.0. Ask: how many pairs can we compare?
+
+  - layout: statement
+    heading: Six tests, six chances
+    body: |
+      Shuffle the labels so nothing is there.
+
+      At least one of six t-tests still says "significant" about **20 times in
+      100**, not 5.
+    notes: |
+      Six independent tests would give 26. Ours share groups. More groups, worse.
+
+  - layout: content
+    heading: One question instead of six
+    body: |
+      Are all four means equal?
+
+      $$F = \frac{\text{variance between groups}}{\text{variance within groups}}$$
+
+      Ours: \(F = 17.8\) on 3 and 299 degrees of freedom. Noise gives about 1.
+    notes: |
+      Analysis of variance. Assumes independent patients, normal residuals, one
+      common variance.
+
+  - layout: figure
+    heading: Check the residuals
+    chunk: fig-residuals
+    body: |
+      Skewed: a longer tail below than above. Two other witnesses agree: Welch's
+      ANOVA (\(F = 17.7\)) and shuffled labels (none above 7.9).
+    notes: |
+      Shapiro p = 0.0014. Welch drops the equal variances; the 2,000 shuffles need
+      no bell curve. Group SDs run from 19 to 23.
+
+  - layout: figure
+    heading: Which ones, then?
+    chunk: fig-tukey
+    body: |
+      Tukey keeps the chance of any false alarm at 5% or a little under.
+    notes: |
+      Asymptomatic patients are lower than each of the other three, by 15 to 22
+      beats. The other three are not told apart, which is not the same as equal.
+
+  - layout: figure
+    heading: Two questions at once
+    chunk: fig-interaction
+    body: |
+      The gap is 11.9 beats larger in men (95% interval 0.8 to 23). Only 24 sick
+      women: a lead, not a finding.
+    notes: |
+      The lines are not parallel: an interaction. Cells are unbalanced, so in aov the order of the
+      terms changes the main-effect rows.
+
+  - layout: content
+    heading: Three visits, simulated
+    chunk: repeated-fit
+    show: [output]
+    body: |
+      **Simulated** cholesterol, mean at months 0, 3 and 6: 285, 275, 264.
+
+      Repeated measures ANOVA, `month` row: \(F = 21.4\), 2 and 118 degrees of
+      freedom.
+    notes: |
+      These follow-up data are SIMULATED. Error(patient) puts differences between
+      patients in their own layer. Sphericity fails (Mauchly), and the
+      Greenhouse-Geisser p-value is still tiny.
+
+  - layout: figure
+    heading: '"Now do the same with oldpeak"'
+    chunk: fig-oldpeak
+    body: |
+      Every test today leaned on a bell curve.
+    notes: |
+      A third of the patients sit at zero, with a long tail. Next chapter: when
+      the bell curve breaks.

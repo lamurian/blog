@@ -1,0 +1,75 @@
+{{- /* slide.html: dict "page" "slide" <entry of slides.yaml> "number" <its place in the file, from 1> "chunks" <map from chunks.json>.
+       Layouts: statement, content, figure, split. A mistake in the entry stops the build. */ -}}
+{{- $page := .page }}
+{{- $slide := .slide }}
+{{- $where := printf "page %q, slide %d of slides.yaml" $page.Path .number }}
+{{- range $key, $_ := $slide }}
+  {{- if not (in (slice "layout" "heading" "body" "steps" "chunk" "show" "image" "alt" "notes") $key) }}
+    {{- errorf "%s: unknown key %q" $where $key }}
+  {{- end }}
+{{- end }}
+{{- $layout := $slide.layout | default "content" }}
+{{- if not (in (slice "statement" "content" "figure" "split") $layout) }}
+  {{- errorf "%s: unknown layout %q" $where $layout }}
+{{- end }}
+
+{{- $body := "" }}
+{{- with $slide.body }}{{ $body = $page.RenderString (dict "display" "block") . }}{{ end }}
+{{- if $slide.steps }}
+  {{- if not (findRE `<li>` $body 1) }}{{ errorf "%s: steps needs a list in the body" $where }}{{ end }}
+  {{- $body = replaceRE `<li>` `<li class="fragment">` $body | safeHTML }}
+{{- end }}
+
+{{- /* What the slide shows of a chunk, or a drawn image. */ -}}
+{{- $code := "" }}{{ $output := "" }}{{ $figure := "" }}{{ $alt := "" }}
+{{- with $slide.chunk }}
+  {{- $chunk := index $.chunks . }}
+  {{- if $chunk }}
+    {{- range $slide.show | default (slice "figure") }}
+      {{- $part := index $chunk . }}
+      {{- if not (in (slice "code" "output" "figure") .) }}
+        {{- errorf "%s: show takes code, output and figure, not %q" $where . }}
+      {{- else if not $part }}
+        {{- errorf "%s: chunk %q has no %s" $where $slide.chunk . }}
+      {{- else if eq . "code" }}{{ $code = $part }}
+      {{- else if eq . "output" }}{{ $output = $part }}
+      {{- else }}{{ $figure = $part }}{{ $alt = $chunk.alt }}
+      {{- end }}
+    {{- end }}
+  {{- else }}
+    {{- errorf "%s: no chunk is named %q; is the chapter rendered?" $where . }}
+  {{- end }}
+{{- end }}
+{{- with $slide.image }}
+  {{- if $slide.chunk }}{{ errorf "%s: use either chunk or image" $where }}{{ end }}
+  {{- $figure = . }}
+  {{- $alt = $slide.alt }}
+{{- end }}
+{{- if and $figure (not $alt) }}{{ errorf "%s: the image needs alt" $where }}{{ end }}
+{{- $src := "" }}
+{{- with $figure }}
+  {{- with $page.Resources.Get . }}{{ $src = .RelPermalink }}{{ else }}{{ errorf "%s: no file %q" $where $figure }}{{ end }}
+{{- end -}}
+<section class="slide slide--{{ $layout }}">
+{{- with $slide.heading }}
+<h2>{{ $page.RenderString . }}</h2>
+{{- end }}
+<div class="slide__main">
+{{- if or $body $code }}
+<div class="slide__text">
+{{- $body }}
+{{- with $code }}{{ transform.Highlight . "r" }}{{ end }}
+{{- if ne $layout "split" }}{{ with $output }}<pre class="output"><code>{{ . }}</code></pre>{{ end }}{{ end }}
+</div>
+{{- end }}
+{{- if or $src (and $output (or (eq $layout "split") (not (or $body $code)))) }}
+<div class="slide__result">
+{{- if or (eq $layout "split") (not (or $body $code)) }}{{ with $output }}<pre class="output"><code>{{ . }}</code></pre>{{ end }}{{ end }}
+{{- with $src }}<img src="{{ . }}" alt="{{ $alt }}">{{ end }}
+</div>
+{{- end }}
+</div>
+{{- with $slide.notes }}
+<aside class="notes">{{ $page.RenderString (dict "display" "block") . }}</aside>
+{{- end }}
+</section>

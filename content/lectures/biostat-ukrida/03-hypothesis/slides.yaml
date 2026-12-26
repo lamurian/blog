@@ -1,0 +1,198 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A claim about cholesterol, and whether it is able to fail
+
+slides:
+  - layout: statement
+    body: |
+      "It is the cholesterol," the doctor says.
+
+      "**High cholesterol** is why these people get chest pain when they exercise.
+      Show me."
+    notes: |
+      The column is exang: chest pain (angina) brought on by exercise, 1 yes, 0 no.
+      Ask how they would check the claim.
+
+  - layout: split
+    heading: Compare and announce
+    chunk: share
+    show: [code, output]
+    body: |
+      Means: **251** with the pain, **244** without.
+
+      At or above 240: **37%** have the pain, against 28%.
+    notes: |
+      TRUE means a cholesterol of 240 or more. The doctor is delighted.
+
+  - layout: figure
+    heading: What does this step prove?
+    chunk: fig-naive
+    notes: |
+      The boxes overlap almost completely. Cause? Luck? We cannot say yet.
+
+  - layout: content
+    heading: What did we compare?
+    body: |
+      | Word | Here |
+      |---|---|
+      | Case | One patient |
+      | Independent variable (presumed cause) | Cholesterol |
+      | Dependent variable (presumed effect) | Exercise pain |
+      | Between subjects | Different people compared |
+      | Within subjects | The same person twice |
+    notes: |
+      Stress "presumed": the roles come from the doctor, not the data. A patient
+      with pain may have changed their diet. Our folder has one visit, so every
+      comparison is between subjects.
+
+  - layout: content
+    heading: A third party in the room
+    chunk: sex
+    show: [code, output]
+    body: |
+      Sex 0 is female; `exang` is the share with pain. Women: more cholesterol, less
+      pain.
+    notes: |
+      261 against 239 mg/dL, 23% against 37% with pain.
+
+  - layout: figure
+    heading: A confounder is linked to both ends
+    chunk: fig-confounding
+    notes: |
+      The dashed arrow is the doctor's claim, still unproven.
+
+  - layout: content
+    heading: Compare like with like
+    chunk: strata
+    show: [code, output]
+    body: |
+      Gap in mg/dL, with pain minus without. It is larger among women **and** among
+      men than overall.
+    notes: |
+      The pain group holds 78% men, the other 64%. Men have lower cholesterol, so
+      they drag the pain group down. Sex was hiding part of the difference.
+      None of these gaps is precise; the point is the direction.
+
+  - layout: content
+    heading: What we hold still changes the answer
+    chunk: age
+    show: [code, output]
+    body: |
+      The gap with nothing held still, within each sex, and within age groups.
+    notes: |
+      Age does the opposite: it lent part of the step. 7.4 becomes 5.5.
+      Smoking, weight and medicines were never recorded.
+
+  - layout: content
+    heading: Who is not in the folder
+    chunk: town
+    show: [code, output]
+    body: |
+      A **simulated** town. Share with pain, without (`FALSE`) and with (`TRUE`)
+      high cholesterol.
+    notes: |
+      A simulated town, not data. Cholesterol and pain are unrelated there. Among
+      those sent to the clinic, pain looks far less common with high cholesterol.
+      This is selection bias. Our 303 were all sent for a heart examination.
+
+  - layout: content
+    heading: The clinic can bend the numbers
+    steps: true
+    body: |
+      - "You do get a tight chest, don't you?" **Information** bias
+      - A longer treadmill test if cholesterol is high: **detection** bias
+      - More fuss over the dieters: **performance** bias
+      - The worse ones stop coming: **attrition** bias
+      - Only the comparison that "worked" is shown: **reporting** bias
+    notes: |
+      Remedies: blinding, and writing down the question before looking.
+
+  - layout: statement
+    heading: Noise averages out
+    body: |
+      A **random** error goes up one time, down the next.
+
+      A **systematic** error goes the same way every time.
+    notes: |
+      Confounding and bias are systematic. Ask: does a bigger study help?
+
+  - layout: content
+    heading: A crooked ruler stays crooked
+    chunk: errors
+    show: [output]
+    body: |
+      Average gap from a `sound` and a `broken` machine (10 mg/dL high for patients
+      with pain), and the `spread` of the sound one.
+    notes: |
+      Studies of 100, 400 and 1600 patients, drawn from the folder. The folder is
+      treated as the truth; its gap is about 7. More patients shrink
+      the spread, never the fault.
+
+  - layout: content
+    heading: Stronger answers to the doctor
+    body: |
+      | Design | In short |
+      |---|---|
+      | Cross-sectional | Both measured once |
+      | Case-control | Start from the pain, look back |
+      | Cohort | Start from cholesterol, follow |
+      | Randomised trial | Chance decides who is treated |
+      | Systematic review | Judge all the studies |
+    notes: |
+      The folder is cross-sectional: it cannot say which came first. A rule of
+      thumb only; a careless trial can be worse than a careful cohort.
+
+  - layout: content
+    heading: What each one still cannot settle
+    steps: true
+    body: |
+      - Cross-sectional: which came first, confounding
+      - Case-control: confounding, fair controls
+      - Cohort: confounding, slow, dropouts
+      - Trial: costly; asks whether *lowering* cholesterol helps
+      - Review: inherits the flaws of its studies
+    notes: |
+      Random assignment balances confounders on average, recorded or not. Random
+      sampling is something else: it decides whom the result describes.
+
+  - layout: statement
+    heading: A claim that is able to fail
+    body: |
+      $$H_0: \mu_1 = \mu_0 \qquad H_1: \mu_1 \neq \mu_0$$
+
+      Mean cholesterol with the pain (\(\mu_1\)) and without (\(\mu_0\)).
+    notes: |
+      Theory: narrowed arteries starve a working heart. Hypothesis: a statement
+      data can contradict. Two-sided, because we have already seen the data;
+      one-sided must be chosen beforehand.
+
+  - layout: split
+    heading: Shuffle the tags
+    chunk: shuffle
+    show: [code, output]
+    body: |
+      If \(H_0\) is true, "pain" and "no pain" are arbitrary tags.
+
+      Output: share of shuffles with a gap at least as large as ours.
+    notes: |
+      p is about 0.24: the probability of a gap at least this large, if H0 is true.
+      Not the probability that H0 is true. Assumes independent patients and the
+      same distribution in both groups under H0.
+
+  - layout: statement
+    heading: We fail to reject
+    body: |
+      Gap **7 mg/dL**, 95% interval **-5 to 20**.
+
+      That is not the same as "no difference".
+    notes: |
+      Welch interval. Zero fits, and so does 15. Even a rejection would not show a
+      cause: confounders, selection and the snapshot remain.
+
+  - layout: statement
+    heading: '"Then design me a study."'
+    body: |
+      We have a fair question and a design.
+
+      How sure must we be, and how many patients do we need?
+    notes: |
+      The next chapter: how sure, how many.

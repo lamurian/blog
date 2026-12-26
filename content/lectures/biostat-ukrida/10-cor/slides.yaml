@@ -1,0 +1,172 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Age, heart rate, and what a straight line can tell
+
+slides:
+  - layout: statement
+    body: |
+      A patient of 70 reaches a heart rate of 130 on the treadmill.
+
+      "Is that low? A thirty-year-old would do better. **How much better?**"
+    notes: |
+      Age is not a group. We can no longer compare two piles of patients.
+
+  - layout: figure
+    heading: The cloud leans
+    chunk: fig-cloud
+    notes: |
+      Ask what "leans" means. Older tends to go with slower, with many exceptions.
+      The dashed lines are the means: count which quarters hold more patients.
+
+  - layout: content
+    heading: Deviations, now in pairs
+    chunk: covariance
+    show: [code, output]
+    body: |
+      $$s_{xy} = \frac{1}{n-1} \sum (x_i - \bar{x})(y_i - \bar{y})$$
+
+      Covariance by hand, by `cov()`, and with age in months.
+    notes: |
+      Each patient gives the product of two deviations. Negative: the cloud falls.
+      The size depends on the unit: age in months gives twelve times as much.
+
+  - layout: content
+    heading: Take the units away
+    chunk: pearson
+    show: [code, output]
+    body: |
+      $$r = \frac{s_{xy}}{s_x \, s_y} \qquad -1 \le r \le 1$$
+
+      \(r\) with age in years, then in months, then every pair.
+    notes: |
+      r is -0.40, in years or months. It says how closely the points keep to a
+      straight line, not how steep the line is.
+
+  - layout: content
+    heading: Could chance have tilted it?
+    body: |
+      \(H_0\): the population correlation is 0.
+
+      | \(r\) | 95% interval | p-value |
+      |---|---|---|
+      | −0.40 | −0.49 to −0.30 | below 0.001 |
+
+      Assumes: independent patients, a straight-line relation, and a bell-shaped
+      cloud for exactness.
+    notes: |
+      The p-value is the chance of an r this far from 0 if the true value were 0.
+      Neither variable is normal; with 303 patients the test stands up, and the
+      rank correlation gives -0.40 as well.
+
+  - layout: figure
+    heading: The same r, four stories
+    chunk: fig-anscombe
+    notes: |
+      Anscombe's data, built into R. All have r of about 0.82. A curve, an outlier,
+      and one point that makes the whole correlation. Always plot.
+
+  - layout: content
+    heading: When order is enough
+    chunk: typo
+    show: [code, output]
+    body: |
+      One typing mistake: 6.2 becomes 62. Pearson's \(r\) first, then Spearman's
+      \(\rho\).
+    notes: |
+      Each correlation is of oldpeak with highest heart rate. Rho uses ranks, and
+      62 is still just the largest value. Bootstrap 95% interval for rho: -0.52 to
+      -0.34. Kendall's tau, another rank measure, is at the end of the chapter.
+
+  - layout: figure
+    heading: Which line misses least?
+    chunk: fig-valley
+    body: |
+      A correlation cannot predict. A line can: \(\hat{y} = b_0 + b_1 x\).
+    notes: |
+      Try slopes. For each, square the vertical misses and add them. The bottom of
+      the valley is the least squares line. The algebra is at the end of the chapter.
+
+  - layout: content
+    heading: Covariance over variance
+    chunk: line
+    show: [code, output]
+    body: |
+      Last line of output: \(b_1 = s_{xy} / s_x^2\), the slope again.
+    notes: |
+      Slope -1.01 (95% interval -1.27 to -0.74): one beat lower per year between
+      patients. Intercept 204: the value at age 0, where we have nobody.
+
+  - layout: figure
+    heading: '"Just use 220 minus age"'
+    chunk: fig-rule
+    body: |
+      Nearly the same slope, but patients average **16 beats** short of the rule.
+    notes: |
+      Only 21% exceed it. Patients without disease fall 9 short. This does not show
+      the rule is wrong; it is a poor expectation for this clinic.
+
+  - layout: statement
+    heading: How much does age explain?
+    body: |
+      \(R^2 = r^2 = 0.16\)
+
+      The typical miss shrinks only from **22.9** to **21.0** beats.
+    notes: |
+      A tiny p-value and rough predictions can live together.
+
+  - layout: figure
+    heading: What the line leaves behind
+    chunk: fig-resid
+    body: |
+      No clear bend, no funnel. A longer reach downwards.
+    notes: |
+      A residual is our estimate of the unseen error. A squared age term adds
+      little (p = 0.29) and Breusch-Pagan gives p = 0.34. Not rejecting is not proof.
+
+  - layout: figure
+    heading: The errors are not normal
+    chunk: fig-qq
+    notes: |
+      Shapiro-Wilk p is below 0.001. The slope's interval hardly suffers with 303
+      patients. Predictions for single patients do.
+
+  - layout: content
+    heading: Holding the others constant
+    chunk: multiple
+    show: [code, output]
+    body: |
+      Beats per minute, with 95% intervals. The last number is \(R^2\).
+    notes: |
+      Each coefficient compares patients who differ in that variable and are alike
+      in the others. Age drops from -1.01 to -0.79. Sex: the interval includes 0,
+      so we cannot tell. R squared rises to 0.32. One slope for all is an
+      assumption: by disease, about 1.0 and 0.4 per year.
+
+  - layout: figure
+    heading: For the average, or for one patient?
+    chunk: fig-bands
+    notes: |
+      At age 55: the line is between 147 and 151, a new patient between 108 and 190.
+      More patients shrink the first band, not the second. Of the patients outside
+      the wide band, 12 are below and 1 above. At 70 the wide band runs from 92 to
+      176, so the 130 on the treadmill is well inside.
+
+  - layout: content
+    heading: Where the line stops
+    steps: true
+    body: |
+      - Correlation is not causation: a third thing may move both
+      - Holding three variables constant holds nothing else constant
+      - Ages here run from 29 to 77
+      - The line reaches zero heart rate at about age 200
+    notes: |
+      Ask for other explanations before showing the list. One example: a sick
+      heart might deepen the dip and also end the test early.
+
+  - layout: statement
+    heading: '"Yes or no?"'
+    body: |
+      "I do not treat heart rates. Does **this** patient have the disease?"
+
+      A line predicts a number. Yes or no needs a different curve.
+    notes: |
+      The next chapter: Predicting Yes or No.

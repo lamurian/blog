@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// A small HTML tokenizer: enough for the pages Hugo and remark write. The
+// A small HTML tokenizer: enough for the pages Hugo writes. The
 // module has no HTML parser among its dependencies.
 
 const (
@@ -23,7 +23,6 @@ type attr struct {
 type token struct {
 	kind   int
 	name   string // of a tag; of the raw text element that holds a text
-	id     string // of the raw text element that holds a text
 	text   string
 	attrs  []attr
 	closed bool // written as "<x/>"
@@ -105,7 +104,7 @@ func tokenize(s string) (tokens []token) {
 				if t.name == "textarea" || t.name == "title" {
 					body = html.UnescapeString(body)
 				}
-				tokens = append(tokens, token{kind: textToken, name: t.name, id: t.get("id"), text: body})
+				tokens = append(tokens, token{kind: textToken, name: t.name, text: body})
 				i = end
 			}
 		default:
