@@ -556,7 +556,7 @@
 <text x='43.79' y='295.62' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='20.42px' lengthAdjust='spacingAndGlyphs'>175</text>
 <text x='43.79' y='378.38' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.11px' lengthAdjust='spacingAndGlyphs'>125</text>
 <text x='43.79' y='363.06' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='20.42px' lengthAdjust='spacingAndGlyphs'>175</text>
-<text transform='translate(16.17,229.42) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='118.89px' lengthAdjust='spacingAndGlyphs'>Highest heart rate</text>
+<text transform='translate(16.17,229.42) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='229.98px' lengthAdjust='spacingAndGlyphs'>Highest heart rate (beats a minute)</text>
 <circle cx='157.10' cy='22.31' r='3.12' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
 <polygon points='258.43,17.46 262.63,24.74 254.23,24.74 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
 <text x='173.44' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='68.66px' lengthAdjust='spacingAndGlyphs'>No disease</text>

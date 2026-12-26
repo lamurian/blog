@@ -53,7 +53,7 @@
 <text x='44.55' y='19.40' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.55px' lengthAdjust='spacingAndGlyphs'>160</text>
 <text x='151.86' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='68.66px' lengthAdjust='spacingAndGlyphs'>No disease</text>
 <text x='320.24' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='48.83px' lengthAdjust='spacingAndGlyphs'>Disease</text>
-<text transform='translate(16.17,113.13) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='48.25px' lengthAdjust='spacingAndGlyphs'>thalach</text>
+<text transform='translate(16.17,113.13) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='118.89px' lengthAdjust='spacingAndGlyphs'>Highest heart rate</text>
 </g>
 </g>
 </svg>
