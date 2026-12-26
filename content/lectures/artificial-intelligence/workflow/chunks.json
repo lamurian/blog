@@ -12,10 +12,31 @@
       "code": "cross_validate <- function(patients) {\n  n <- nrow(patients)\n  fold <- sample(rep(1:10, length.out = n))\n  wrong <- sapply(1:10, function(f) {\n    model <- glm(disease ~ ., binomial, patients[fold != f, ])\n    share_wrong(model, patients[fold == f, ]) * sum(fold == f)\n  })\n  sum(wrong) / n\n}\nset.seed(1)\noften <- replicate(10, cross_validate(train))\nround(sort(often), 2)",
       "output": " [1] 0.23 0.23 0.24 0.24 0.24 0.24 0.25 0.25 0.25 0.25"
     },
+    "fig-folds": {
+      "alt": "A square grid of ten rounds by ten groups of patients. In each round one group is dark and the other nine are light, and the dark one moves one place along each time. The mistakes on the dark group in rounds one to ten are 7, 4, 4, 3, 6, 6, 9, 6, 1, 4.",
+      "caption": "One round to a row. The dark square is the hidden group, with its mistakes.",
+      "code": "rounds <- expand.grid(group = 1:10, turn = 1:10)\nrounds$hidden <- rounds$group == rounds$turn\ncounts <- data.frame(group = 1:10, turn = 1:10, mistakes)\nggplot(rounds, aes(group, turn)) +\n  geom_tile(aes(fill = hidden), colour = \"white\", linewidth = 1.5) +\n  geom_text(data = counts, aes(label = mistakes),\n            colour = \"white\") +\n  scale_fill_manual(values = c(\"#cfe3e4\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = 1:10, expand = c(0, 0)) +\n  scale_y_reverse(breaks = 1:10, expand = c(0, 0)) +\n  labs(x = \"Group of patients\", y = \"Round\") +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-folds-1.svg",
+      "output": ""
+    },
+    "fig-leak": {
+      "alt": "Two rows of twenty dots. When the ten columns are picked first, every dot lies between 25% and 33% wrong, well left of a dashed line at 50%. When they are picked inside each round, the dots scatter around that line, from 42% to 58%.",
+      "caption": "Twenty sets of made-up data. Only picking inside lands near 50%.",
+      "code": "ways <- c(\"Columns picked first\", \"Picked inside each round\")\ndots <- data.frame(\n  wrong = round(tries, 2),\n  how = factor(rep(ways, each = 20), levels = ways))\ndots$stack <- ave(dots$wrong, dots$how, dots$wrong,\n                  FUN = seq_along)\nggplot(dots, aes(wrong, stack)) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  geom_point(size = 2.5) +\n  facet_wrap(~how, ncol = 1) +\n  scale_x_continuous(limits = c(0.2, 0.65),\n                     labels = function(x) paste0(100 * x, \"%\")) +\n  scale_y_continuous(limits = c(0.5, max(dots$stack) + 0.5)) +\n  labs(x = \"Share wrong (dashed: pure guessing)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-leak-1.svg",
+      "output": ""
+    },
+    "fig-luck": {
+      "alt": "Two rows of ten dots on one scale of share wrong. With one group of 62 hidden, the dots are scattered from 18% to 40%. With everybody hidden once, they sit close together between 23% and 25%.",
+      "caption": "One recipe, ten times each way. Cross-validation hardly moves.",
+      "code": "ways <- c(\"One group of 62 hidden\", \"Everybody hidden once\")\nspread <- data.frame(\n  wrong = round(c(once, often), 2),\n  how = factor(rep(ways, each = 10), levels = ways))\nspread$stack <- ave(spread$wrong, spread$how, spread$wrong,\n                    FUN = seq_along)\nggplot(spread, aes(wrong, stack)) +\n  geom_point(size = 3) +\n  facet_wrap(~how, ncol = 1) +\n  scale_x_continuous(limits = c(0.15, 0.45),\n                     labels = function(x) paste0(100 * x, \"%\")) +\n  scale_y_continuous(limits = c(0.5, 4.5)) +\n  labs(x = \"Share of hidden patients wrong\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-luck-1.svg",
+      "output": ""
+    },
     "fig-noise": {
-      "alt": "Two lines starting close together, at about 0.21 and 0.25. As noise columns are added, the error on seen patients falls almost to zero at 60 columns, while the error on hidden patients climbs to about 0.4.",
-      "caption": "Share of wrong answers as columns of pure noise are added, averaged over 30 repetitions.",
-      "code": "library(ggplot2)\ncurve <- data.frame(\n  extra, wrong = c(wrong[\"seen\", ], wrong[\"hidden\", ]),\n  on = rep(c(\"patients it saw\", \"hidden patients\"),\n           each = length(extra)))\nggplot(curve, aes(extra, wrong, colour = on, linetype = on)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(limits = c(0, 0.5)) +\n  labs(x = \"Columns of noise added\", y = \"Share wrong\",\n       colour = NULL, linetype = NULL)",
+      "alt": "Two lines. With no noise added they start close together: 21% wrong on patients the model saw and 24% on hidden ones. With 80 columns of noise the line for seen patients has fallen to zero and the line for hidden patients has climbed to 39%.",
+      "caption": "More made-up noise: better on patients it saw, worse on hidden ones.",
+      "code": "library(ggplot2)\ncurve <- data.frame(\n  extra, wrong = c(wrong[\"seen\", ], wrong[\"hidden\", ]),\n  on = rep(c(\"patients it saw\", \"hidden patients\"),\n           each = length(extra)))\nnames_at <- data.frame(\n  extra = c(0, 0), wrong = c(0.46, 0.04),\n  on = c(\"hidden patients\", \"patients it saw\"))\nggplot(curve, aes(extra, wrong, colour = on, linetype = on)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 2.5) +\n  geom_text(data = names_at, aes(label = on), hjust = 0) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_linetype_discrete(guide = \"none\") +\n  scale_y_continuous(limits = c(0, 0.5),\n                     labels = function(y) paste0(100 * y, \"%\")) +\n  labs(x = \"Columns of made-up noise added\",\n       y = \"Share of patients wrong\")",
       "figure": "figures/fig-noise-1.svg",
       "output": ""
     },
@@ -31,16 +52,27 @@
       "code": "share_wrong <- function(model, patients) {\n  says_yes <- predict(model, patients, type = \"response\") > 0.5\n  mean(says_yes != (patients$disease == \"yes\"))\n}\ntry_with <- function(extra) {\n  noise <- as.data.frame(matrix(rnorm(212 * extra), 212))\n  both <- cbind(train, noise)\n  hidden <- sample(212, 62)\n  model <- suppressWarnings(\n    glm(disease ~ ., family = binomial, data = both[-hidden, ]))\n  c(seen = share_wrong(model, both[-hidden, ]),\n    hidden = share_wrong(model, both[hidden, ]))\n}\nset.seed(1)\nextra <- c(0, 10, 20, 30, 40, 50, 60, 80)\nwrong <- sapply(extra, function(k) {\n  rowMeans(replicate(30, try_with(k)))\n})\ncolnames(wrong) <- extra\nround(wrong, 2)",
       "output": "          0   10   20   30   40   50   60   80\nseen   0.21 0.19 0.17 0.15 0.11 0.03 0.01 0.00\nhidden 0.24 0.28 0.28 0.31 0.31 0.35 0.36 0.39"
     },
+    "runs": {
+      "code": "set.seed(1)\ntries <- c(replicate(20, one_check(TRUE)),\n           replicate(20, one_check(FALSE)))",
+      "output": ""
+    },
     "split": {
       "code": "set.seed(2020)\ntest_rows <- sample(nrow(heart), 90)\ntrain <- heart[-test_rows, ]\ntest <- heart[test_rows, ]\nc(train = nrow(train), test = nrow(test))",
       "output": "train  test \n  212    90 "
+    },
+    "turns": {
+      "code": "set.seed(1)\nfold <- sample(rep(1:10, length.out = nrow(train)))\nmistakes <- sapply(1:10, function(f) {\n  model <- glm(disease ~ ., binomial, train[fold != f, ])\n  share_wrong(model, train[fold == f, ]) * sum(fold == f)\n})\nmistakes <- round(mistakes)\nmistakes",
+      "output": " [1] 7 4 4 3 6 6 9 6 1 4"
     }
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/artificial-intelligence/workflow/figures/fig-noise-1.svg": "6b110f4037e2944b94c6169a6ea59d04db3b850e84363a356a91aba9d43824bb",
-    "content/lectures/artificial-intelligence/workflow/index.md": "9e68e8cf7efd76904d29092049b57f2554d911dfb77c52233796bd94ad1c2fb3",
-    "content/lectures/artificial-intelligence/workflow/index.qmd": "79a70fa0c29c50d8642b6cbb5a09fd0431136d90cf52c67e76681bb4f4b0c35e",
+    "content/lectures/artificial-intelligence/workflow/figures/fig-folds-1.svg": "547b7d4609fdffc44b53b683d74742209263e96c7d16ca769e1469f9eb84968d",
+    "content/lectures/artificial-intelligence/workflow/figures/fig-leak-1.svg": "90780a99742da2ab3dcc7032f4a71db24631ad50a129b948662af858245de874",
+    "content/lectures/artificial-intelligence/workflow/figures/fig-luck-1.svg": "fbdd0e48d47f2ccf1e54abe3975f2da702a866eb1c18165dcf2b5fdd46919ce3",
+    "content/lectures/artificial-intelligence/workflow/figures/fig-noise-1.svg": "8cd1728f438d45bf7fb39ffb9af2b8ffd150ef5c8e542fc0207877839953f0fc",
+    "content/lectures/artificial-intelligence/workflow/index.md": "95fd3a51205a5a88e3eaf5b2e67b30f64c7490be2b6cbd168cf15f2815ec723f",
+    "content/lectures/artificial-intelligence/workflow/index.qmd": "62f0de597994805523c2cf8cbefec763cb521594a66a7f94b3f83cb98646e681",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
