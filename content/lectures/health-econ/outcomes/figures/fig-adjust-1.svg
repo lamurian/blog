@@ -294,12 +294,12 @@
 <text x='404.69' y='262.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='25.11px' lengthAdjust='spacingAndGlyphs'>1.00</text>
 <text x='238.88' y='279.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='113.12px' lengthAdjust='spacingAndGlyphs'>Utility at the start</text>
 <text transform='translate(16.17,149.69) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='116.78px' lengthAdjust='spacingAndGlyphs'>QALYs in the year</text>
-<circle cx='167.25' cy='22.31' r='2.58' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.60;' />
-<line x1='159.76' y1='22.31' x2='174.74' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
-<polygon points='232.61,18.29 236.09,24.32 229.12,24.32 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.60;' />
-<line x1='225.12' y1='22.31' x2='240.09' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<text x='183.58' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='32.69px' lengthAdjust='spacingAndGlyphs'>usual</text>
-<text x='248.94' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.94px' lengthAdjust='spacingAndGlyphs'>programme</text>
+<circle cx='150.71' cy='22.31' r='2.58' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.60;' />
+<line x1='143.22' y1='22.31' x2='158.20' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
+<polygon points='248.80,18.29 252.28,24.32 245.32,24.32 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.60;' />
+<line x1='241.31' y1='22.31' x2='256.29' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<text x='167.05' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='65.42px' lengthAdjust='spacingAndGlyphs'>Usual care</text>
+<text x='265.13' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='71.28px' lengthAdjust='spacingAndGlyphs'>Programme</text>
 </g>
 </g>
 </svg>
