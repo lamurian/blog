@@ -79,8 +79,8 @@ slides:
     heading: The more it studies
     chunk: fig-learning
     notes: |
-      Best for the hidden patients after 25 steps. Stopping there is early
-      stopping. Other cures: charge for large weights, or dropout.
+      Best for the hidden patients at the first check, after 25 steps. Stopping
+      there is early stopping. Other cures: charge for large weights, or dropout.
 
   - layout: statement
     heading: Was it worth it?
