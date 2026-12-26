@@ -505,8 +505,7 @@ Where the spec is silent, the simplest option was chosen.
     transparently, with the same patients. The outline is in `docs/lectures.md`, the
     references in `docs/dataviz-references.md`. The chapter "Draw It Honestly" stays in
     the artificial intelligence course as a short primer, and the new course does not
-    repeat its examples. Chapters are added in order; `purpose` is the first. A chapter
-    links to the next one once that exists, and until then to the lectures page.
+    repeat its examples. All eight chapters are written; each links to the next.
 
 ## Risks
 

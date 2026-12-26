@@ -338,8 +338,8 @@ see it."
 
 So a clear purpose is not enough. Some pictures make us work even when they
 know what they want, and it has to do with what the eye can do by itself and what it
-cannot. That is where the next chapter begins, and it is still being written. Until
-then, all chapters are on the [lectures page](/lectures/).
+cannot. That is where the next chapter begins:
+[What the Eye Does First](/lectures/dataviz/perception/).
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

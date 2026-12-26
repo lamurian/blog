@@ -11,9 +11,9 @@ params:
   kind: lecture
 ---
 
-The nurse at the front desk has pinned one of our figures to the wall, the one that
-went to the journal. A patient waits there for a form. They look at the figure for a
-long time, and then at you.
+The patient at the front desk has given up on the cholesterol figure. The nurse has
+pinned another of ours to the wall, the main one, as it went to the journal. The
+patient looks at it for a long time, and then at you.
 
 "So what is my risk?"
 
@@ -113,8 +113,8 @@ A chart with one small symbol for each person, some of them marked, is called an
 The research on explaining risks to patients has been gathered in a review of 91
 studies. Its abstract reports that visual aids, icon arrays and bar graphs, improved
 patients' understanding and satisfaction. It also warns that most of the studies were
-small and very different from each other.[^zipkin] Nobody has compared our two
-figures.
+small and very different from each other.[^zipkin] It does not tell us
+how our own two figures would compare.
 
 No new package is needed. A person is a round head on a squarish body, both polygons.
 We draw one and copy it to a hundred places, ten to a row.

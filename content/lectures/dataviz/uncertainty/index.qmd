@@ -127,7 +127,8 @@ ggplot(four, aes(group, mean, colour = group, shape = group)) +
   geom_errorbar(aes(ymin = mean - half, ymax = mean + half),
                 width = 0.15, linewidth = 1) +
   geom_point(size = 3) +
-  geom_text(aes(label = sprintf("%.1f", half)), hjust = -0.4) +
+  geom_text(aes(label = sprintf("%.1f", half)), hjust = 0,
+            nudge_x = 0.14) +
   facet_wrap(~kind) +
   scale_x_discrete(expand = expansion(add = c(0.4, 0.8))) +
   scale_colour_manual(values = two) +
@@ -417,7 +418,8 @@ ggplot(draws, aes(group, rate)) +
   facet_wrap(~draw, ncol = 4) +
   scale_colour_manual(values = two) +
   scale_x_discrete(labels = NULL) +
-  scale_y_continuous(breaks = c(125, 175)) +
+  scale_y_continuous(breaks = c(125, 175),
+                     expand = expansion(mult = 0.15)) +
   labs(x = NULL, y = "Highest heart rate",
        colour = NULL, shape = NULL)
 ```

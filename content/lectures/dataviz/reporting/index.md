@@ -315,14 +315,16 @@ In the [first chapter](/lectures/dataviz/purpose/) we dropped columns from a fig
 and said that this is not hiding as long as the text says what else we looked at. Now
 we pay that debt.
 
-| We looked at                      | In the article                 |
-|:----------------------------------|:-------------------------------|
-| Disease by chest pain in exercise | the main figure                |
-| The same, for women and men apart | a second figure                |
-| Age and highest heart rate        | named, not shown               |
-| Kind of chest pain                | named, not shown               |
-| Cholesterol, and where to cut it  | named, not shown               |
-| `ca` and `thal`                   | named, with the number missing |
+| We looked at                            | In the article                 |
+|:----------------------------------------|:-------------------------------|
+| Disease by chest pain in exercise       | the main figure                |
+| The same, for women and men apart       | a second figure                |
+| Kind of pain, ST depression, heart rate | redrawn, one figure each       |
+| Cholesterol                             | redrawn without a cut-off      |
+| The cut-offs and bins we tried          | in the supplement              |
+| The simulated follow-up                 | every patient, and labelled    |
+| Age against highest heart rate          | named, not shown               |
+| `ca` and `thal`                         | named, with the number missing |
 
 One more sentence has to go in, and it is the least comfortable. We chose the
 comparison for the main figure after looking at the data. That makes it a description of
@@ -333,8 +335,9 @@ things we tried can judge how much to
 ## Show what went badly
 
 Our article has no harms to report. The folder holds one examination for each
-patient. Nobody was treated, nobody was compared, and we will not invent side effects
-in order to draw them.
+patient, and nobody in it was treated. The follow-up has a programme, but it is
+simulated and has no column for what went wrong. We will not invent side effects in
+order to draw them.
 
 Your next study may have them, and they deserve figures as much as the good news
 does. Harms from trials are often printed as long tables of counts. A consensus study

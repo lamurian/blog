@@ -53,10 +53,6 @@ the text, on the slide and in the caption.
 
 ### Data Visualization
 
-**Written so far: `purpose`.** The others are planned. When you add one, link to it from
-the end of the chapter before, and update the counts in `content/lectures/_index.md`,
-`content/lectures/dataviz/_index.md` and `docs/spec.md`.
-
 The study is written up, and the journal sends
 the figures back. Each chapter repairs one figure. The course is about reporting data
 so that a reader gets it at once (chapters 1, 2 and 7) and can check it (3 to 6 and 8).
@@ -73,7 +69,7 @@ can rebuild.
 | 10 | `purpose` | What Is This Figure For? | The editor: "We could not tell what your figures say" | We know the message. Why do readers miss it? |
 | 20 | `perception` | What the Eye Does First | A correct chart that nobody understands in ten seconds | It reads easily. But it is still a bar with a mean |
 | 30 | `distribution` | Nobody Lives in the Bar | A mean `oldpeak` of 0.59 without disease, and 73 of those 164 patients at exactly 0 | The patients are visible. How sure are we of the gap? |
-| 40 | `uncertainty` | Which Error Bar? | One gap in heart rate, 158 against 139, and three different whiskers | That was one moment. What happens over time? |
+| 40 | `uncertainty` | Which Error Bar? | One gap in heart rate, 158 against 139, and whiskers that nobody named | That was one moment. What happens over time? |
 | 50 | `change` | The Average Went Down | Mean cholesterol falls from 285 to 264, and rises in 8 of 60 patients | Every number is right. Can the picture still lie? |
 | 60 | `distortion` | True Numbers, False Picture | Cut cholesterol at 280: disease in 59% against 42%. Cut it at 300: 48% against 45% | It is honest for a colleague. What does a patient see? |
 | 70 | `audience` | A Figure for the Patient | "So what is my risk?" | They can read it. Can anyone check it? |

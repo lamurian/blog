@@ -304,7 +304,7 @@ calls that a detail, the second a collapse.
 
 The evidence says that readers follow the picture. Across five studies of bar
 graphs, a cut axis made differences look larger, 83.5% of participants showed the
-effect, and it persisted after they had been taught about it.[^3] I could read
+effect, and it persisted after they had been taught about it.[^3] We could read
 only the abstract of that paper. Small online experiments then found the effect in
 line charts too, with no clear difference from bar charts, and warning marks such
 as a broken axis did not cure it.[^4] Yet the same authors refuse the simple
@@ -524,7 +524,7 @@ plan. The cut-off was chosen by somebody looking for a signal. The bins were a
 program's default. The axis was fitted to the data by the software, the shape to the
 space on the slide, the best of twenty charts was the one worth showing. The
 collectors of complaints also saw charts whose authors had clearly tried not to
-mislead, and were beaten by awkward data.[^10] Intent matters for what we think of
+mislead, and were beaten by awkward data. Intent matters for what we think of
 the author. It changes nothing for the reader, who is misled either way. So the
 questions are for every figure, your own first.
 
@@ -639,8 +639,3 @@ person at the desk needs is the subject of
 [^9]: McNutt, A., Kindlmann, G., & Correll, M. (2020). Surfacing
     visualization mirages. *Proceedings of CHI 2020*, 1--16.
     <https://doi.org/10.1145/3313831.3376420>
-
-[^10]: Lo, L. Y.-H., Gupta, A., Shigyo, K., Wu, A., Bertini, E., & Qu, H. (2022).
-    Misinformed by visualization: what do we learn from misinformative
-    visualizations? *Computer Graphics Forum*, 41(3), 515--525.
-    <https://doi.org/10.1111/cgf.14559>

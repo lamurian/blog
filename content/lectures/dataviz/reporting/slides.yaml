@@ -84,9 +84,9 @@ slides:
     heading: Say what you did not show
     steps: true
     body: |
-      - Age and highest heart rate
-      - Kind of chest pain, cholesterol
-      - `ca` and `thal`
+      - The cholesterol **cut-offs** and bins we tried
+      - Age against highest heart rate
+      - `ca` and `thal`, and how many are missing
       - And: we **chose after looking**
     notes: |
       The text names what we looked at. Choosing after looking makes the figure a
