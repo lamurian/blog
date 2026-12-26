@@ -8,8 +8,8 @@ slides:
 
       "Find me the patient most like this one."
     notes: |
-      A reader can start here. The first course, on the same folder, is at
-      /lectures/biostatistics/. Ask: how would you pick, by eye? Could you say why?
+      The last chapter drew two or three columns at a time. This one compares
+      patients on all of them. Ask: how would you pick, by eye? Could you say why?
 
   - layout: content
     heading: A patient is a row of numbers
@@ -203,10 +203,11 @@ slides:
       healthy have the pain.
 
   - layout: statement
-    heading: Let it try
+    heading: It could start right away
     body: |
       The machine can **measure**, **improve** and **update a belief**.
 
       "Can it learn who is sick?"
     notes: |
-      Next: Letting the Machine Try, /lectures/artificial-intelligence/algorithms/.
+      But how would we know that it had learnt anything? Next: Before the Machine
+      Starts.

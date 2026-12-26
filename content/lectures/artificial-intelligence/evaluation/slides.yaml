@@ -206,14 +206,11 @@ slides:
       Return to the vote from the first slide.
 
   - layout: statement
-    heading: What stays with the doctor
+    heading: One more brochure
     body: |
-      The machine fits, counts and repeats.
+      "This one does not need measurements at all. It reads **X-rays**."
 
-      Someone still chooses the question, checks where the numbers came from,
-      weighs the two mistakes, and **answers for it**.
-
-      The folder is still on your desk, and the next patient is not in it.
+      Four cells, a threshold, calibration, an interval: a score does not care
+      what went into the model.
     notes: |
-      The end of both courses. Think back to the first morning: what does a typical
-      patient look like? Ask what they would add to either side.
+      What would a machine learn from a picture? Next: Can It Read a Picture?

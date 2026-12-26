@@ -586,30 +586,19 @@ cells, not one percentage, and where the threshold sits. Ask whether the test
 patients were kept away from the training, and whether anyone has tried it on
 patients like ours.
 
-## The folder, once more
+## The next brochure
 
-"So could a machine do all this?" The doctor wondered that at the end of the
-statistics course, and now we can answer.
+The salesperson listens to the list, promises to come back with the numbers, and packs up.
+At the door there is one more brochure. "This one does not need measurements at
+all. It reads X-rays."
 
-It can take over a great deal. It can
-[find the patient most like this one](/lectures/artificial-intelligence/mathematics/), fit a
-model, try a thousand thresholds and resample two thousand times before you find
-your coffee. It does not tire, and it applies the same rule at four in the
-morning as at ten.
+The doctor looks at you. Our folder has seven columns that somebody measured and wrote
+down. A picture has none. What would a machine learn from there, and would anything we
+have said today still hold?
 
-What it cannot do is decide what the rule is for. Someone has to choose the
-question, know where the numbers came from, and notice when they cannot be
-true. Someone has to say how much worse a missed case is than a false alarm,
-whether the patient in the chair resembles the patients in the folder, and what
-to tell them. And someone has to answer for it. That is the doctor's share, and
-now partly yours.
-
-On your first morning the doctor asked what a typical patient looks like. Since
-then you have described these patients, compared them, caught a fault in their
-records and taught a machine to guess about them. All the chapters are on the
-[lectures page](/lectures/).
-
-The folder is still on your desk, and the next patient is not in it.[^source]
+The second question is easy. Four cells, a threshold, calibration, an interval: a score
+does not care what went into the model. The first one takes a new kind of model, in
+[Can It Read a Picture?](/lectures/artificial-intelligence/neural-networks/)[^source]
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

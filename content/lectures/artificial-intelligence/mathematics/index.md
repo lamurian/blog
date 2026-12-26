@@ -23,8 +23,8 @@ params:
 
 You work at a heart clinic. You keep a folder with the records of 303 patients
 who came in with a suspected heart problem, and a senior doctor keeps asking
-about them. The [first course](/lectures/biostatistics/) is about those
-questions, but you can start here.
+about them. We have [drawn them](/lectures/artificial-intelligence/visualization/)
+two and three columns at a time, and paper will not take many more.
 
 This morning a new patient walks in. The doctor reads the chart, then turns to
 you. "Find me the patient in our folder who is most like this one. I want to know
@@ -686,7 +686,7 @@ about a population as fixed and unknown; a Bayesian also lets probability
 describe how sure we are about that unknown truth, and uses Bayes' theorem to
 update it as data arrive.
 
-## Let it try
+## It could start right away
 
 Patient 99 is nearest in age and cholesterol after standardising,
 patient 281 on all five measurements. A patient is a vector, likeness is a distance, learning is a walk
@@ -698,8 +698,9 @@ predicts disease from many columns at once is in
 
 "Fine," says the doctor, who has been waiting. "Can it learn who is sick?"
 
-The machine can measure, improve and update a belief. Let it try, in
-[Letting the Machine Try](/lectures/artificial-intelligence/algorithms/).
+The machine can measure, improve and update a belief. It could start right away. But
+how would we know that it had learnt anything? That needs a plan first, in
+[Before the Machine Starts](/lectures/artificial-intelligence/workflow/).
 
 ## Solving two equations by hand
 

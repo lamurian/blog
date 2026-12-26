@@ -10,6 +10,6 @@ params:
 ---
 
 The same clinic and the same 303 heart patients, after the biostatistics
-course. Three chapters go from how a machine sees a patient to whether its
-answers are any good. You can start here; the R code is shown, and every
-chapter has slides.
+course. Eight chapters go from what artificial intelligence is, through looking
+at data, training a model and judging it, to who answers for its mistakes. You can
+start here; the R code is shown, and every chapter has slides.

@@ -27,18 +27,13 @@ at board games. The folder of 303 heart patients is still on your desk.
 highest heart rate, chest pain on exercise, and the dip in the ECG. Can a machine
 learn from those who is sick?"
 
-## First, say what would count
+## The plan is on the wall
 
-Before training anything, agree on three things. The **question**: from these
-seven measurements, does a patient have heart disease? The **data**: the clinic's
-patients, whose diagnosis we already know.[^1] And **success**: the machine
-must be right about patients it has never seen, more often than a lazy guess.
-
-The data need preparing. One patient appears twice, so we keep one copy. The
-diagnosis column is recorded backwards, a fault
-[uncovered in the first course](/lectures/biostatistics/independence/), so we
-turn it round. Then we lock 90 patients in a drawer. They are the **test set**,
-and nothing in this chapter will look at them. The rest are the **training set**.
+What would count was settled [before the machine started](/lectures/artificial-intelligence/workflow/).
+The question: from these seven measurements, does a patient have heart
+disease?[^1] Ninety patients are locked in a drawer as the test set, and nothing in
+this chapter will look at them. All learning and choosing happens on the others, and
+every choice is judged on patients the machine has not seen.
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
@@ -53,7 +48,7 @@ train <- heart[-test_rows, ]
 test <- heart[test_rows, ]
 ```
 
-And the lazy guess to beat?
+The lazy guess to beat says "no disease" to everybody:
 
 ``` r
 table(train$disease)
@@ -62,14 +57,11 @@ table(train$disease)
      no yes 
     110 102 
 
-Say "no disease" to everybody and you are right for 110
-of 212 patients, about 52%.
+It is right for 110 of 212 patients, about
+52%.
 
-We hand the machine the measurements together with the right answers. That is
-**supervised** learning. Later we will take the answers away and ask it to find
-patterns alone, which is **unsupervised** learning. There is also
-semi-supervised learning, where only some patients have an answer, and
-reinforcement learning, where a machine learns from rewards for what it does.
+First we hand the machine the measurements together with the right answers, which is
+supervised learning. Later we take the answers away.
 
 ## A perfect score that means nothing
 
@@ -114,10 +106,9 @@ mean(guess != train$disease[new])
     [1] 0.3548387
 
 The error climbs from zero to 35%.
-The machine had learnt the patients, quirks and all, as if they were the disease.
-This is
-**overfitting**, and the lesson under all that follows: never judge a model on
-what it learnt from.
+The machine had learnt the patients, quirks and all, as if they were the disease. It
+is the same overfitting that let a model learn from columns of noise. Memory is all this
+one has.
 
 ## Ask more than one neighbour
 
@@ -154,12 +145,10 @@ counts mismatches between categories.
 The machine cannot learn \(k\) the way it learns from patients. We choose it
 beforehand. Such a setting is a **hyperparameter**.
 
-We could try several values on our 62 hidden patients, the **hold-out** method.
-But another 62 would give another answer. Better is **k-fold cross-validation**
-(another \(k\), sorry). Cut the training set into ten parts, hide one, learn from
-nine, and count the mistakes on the hidden one. Repeat until every part has been
-hidden once. The scaling is learnt afresh each time, or the hidden patients would
-leak into it.
+One group of 62 hidden patients would give an answer that depends on who is in it, so
+we use the ten-fold cross-validation from the plan. (Its full name is k-fold, with
+another \(k\), sorry.) The scaling is learnt afresh inside each fold, or the hidden
+patients would leak into it.
 
 ``` r
 cv_error <- function(k, fold, prepare = rescale) {

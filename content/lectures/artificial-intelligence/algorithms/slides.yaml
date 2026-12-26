@@ -12,19 +12,18 @@ slides:
       rate, chest pain on exercise, and oldpeak, the dip in the ECG.
 
   - layout: content
-    heading: First, say what would count
+    heading: The plan is on the wall
     body: |
       - **Question:** do these seven measurements tell who has heart disease?
-      - **Data:** 302 patients with a known diagnosis
       - **Success:** right about patients it has never seen, more often than a lazy guess
+      - **Choices:** by cross-validation, everything inside the fold
 
-      90 patients go in a drawer. We learn from the other 212, where saying "no"
+      90 patients are in the drawer. We learn from the other 212, where saying "no"
       to everybody is right 52% of the time.
     notes: |
-      One patient appears twice, so 303 rows are 302 patients. The diagnosis
-      column is stored backwards; we turn it round. UCI Heart Disease, Cleveland,
-      CC BY 4.0. Supervised: we hand over the answers. Unsupervised: we do not.
-      Semi-supervised: only some answers. Reinforcement: learning from rewards.
+      From the last chapter. One patient appears twice, so 303 rows are 302
+      patients. The diagnosis column is stored backwards; we turn it round. UCI
+      Heart Disease, Cleveland, CC BY 4.0.
 
   - layout: content
     heading: A perfect score
@@ -44,7 +43,7 @@ slides:
 
       Wrong for **35%** of them, instead of none.
     notes: |
-      This is overfitting. Never judge a model on what it learnt from.
+      The same overfitting as with the columns of noise in the last chapter.
 
   - layout: split
     heading: Ask more than one
@@ -62,8 +61,7 @@ slides:
     steps: true
     body: |
       - \(k\) is a **hyperparameter**: we choose it, the data do not hand it to us
-      - **Hold-out:** one hidden group, and a lot of luck
-      - **k-fold cross-validation:** ten parts, each hidden once
+      - We try many, and judge each by **ten-fold cross-validation**
       - **Leave-one-out:** one patient hidden at a time
       - Data in time order: **rolling validation**, never the future to predict the past
     notes: |
