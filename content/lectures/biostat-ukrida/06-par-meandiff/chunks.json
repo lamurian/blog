@@ -43,7 +43,7 @@
       "output": ""
     },
     "fig-oldpeak": {
-      "alt": "A histogram with a tall bar at zero, about a third of all patients, then falling away in a long tail that reaches beyond 6 mm.",
+      "alt": "A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm.",
       "caption": "ST depression (oldpeak) in all 303 patients.",
       "code": "ggplot(heart, aes(oldpeak)) +\n  geom_histogram(binwidth = 0.25, boundary = 0) +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
       "figure": "figures/fig-oldpeak-1.svg",
@@ -57,7 +57,7 @@
       "output": ""
     },
     "fig-paired": {
-      "alt": "Sixty lines joining each patient's two values. Patients differ widely in level, from about 210 to over 400, but most lines slope gently downwards.",
+      "alt": "Sixty lines joining each patient's two values. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards.",
       "caption": "SIMULATED follow-up: cholesterol of 60 patients at month 0 and month 6, one line each. Solid lines fall, dashed lines rise.",
       "code": "before_after <- data.frame(\n  patient = rep(follow$patient, 2),\n  month = rep(c(0, 6), each = nrow(follow)),\n  chol = c(follow$chol_0, follow$chol_6),\n  direction = rep(ifelse(change < 0, \"fell\", \"rose\"), 2)\n)\nggplot(before_after, aes(month, chol, group = patient)) +\n  geom_line(aes(linetype = direction, colour = direction)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 6)) +\n  labs(x = \"Month (simulated)\", y = \"Cholesterol (mg/dL)\")",
       "figure": "figures/fig-paired-1.svg",
@@ -124,8 +124,12 @@
       "output": "cut_at_1.96  cut_from_t \n     0.1199      0.0461 "
     },
     "repeated": {
-      "code": "long <- data.frame(\n  patient = factor(rep(follow$patient, 3)),\n  month = factor(rep(c(0, 3, 6), each = nrow(follow))),\n  chol = c(follow$chol_0, follow$chol_3, follow$chol_6))\ntapply(long$chol, long$month, mean)\nfit_rm <- aov(chol ~ month + Error(patient), data = long)\nsummary(fit_rm)",
-      "output": "       0        3        6 \n285.1333 275.3667 263.8000 \n\nError: patient\n          Df Sum Sq Mean Sq F value Pr(>F)\nResiduals 59 288605    4892               \n\nError: Within\n           Df Sum Sq Mean Sq F value   Pr(>F)    \nmonth       2  13686    6843   21.41 1.17e-08 ***\nResiduals 118  37712     320                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+      "code": "long <- data.frame(\n  patient = factor(rep(follow$patient, 3)),\n  month = factor(rep(c(0, 3, 6), each = nrow(follow))),\n  chol = c(follow$chol_0, follow$chol_3, follow$chol_6))\ntapply(long$chol, long$month, mean)",
+      "output": "       0        3        6 \n285.1333 275.3667 263.8000 "
+    },
+    "repeated-fit": {
+      "code": "fit_rm <- aov(chol ~ month + Error(patient), data = long)\nsummary(fit_rm)",
+      "output": "\nError: patient\n          Df Sum Sq Mean Sq F value Pr(>F)\nResiduals 59 288605    4892               \n\nError: Within\n           Df Sum Sq Mean Sq F value   Pr(>F)    \nmonth       2  13686    6843   21.41 1.17e-08 ***\nResiduals 118  37712     320                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
     },
     "robust": {
       "code": "oneway.test(thalach ~ pain, data = heart)\nset.seed(1)\nshuffled <- replicate(2000, oneway.test(thalach ~ sample(pain),\n  data = heart, var.equal = TRUE)$statistic)\nmax(shuffled)",
@@ -171,8 +175,8 @@
     "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-residuals-1.svg": "0a6df2f13f0a0f4036cdb8029762755cc303a185ec8f4d7c4e8d5e1e9709d9b4",
     "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-t-1.svg": "297be43ea73eb43fa043bb499423c5abb608cf19592b4dbb607eae763884d84b",
     "content/lectures/biostat-ukrida/06-par-meandiff/figures/fig-tukey-1.svg": "1f8d46158c5557974857d2eb2525701e06f63a1f354a8b9e47580af5ae9a5213",
-    "content/lectures/biostat-ukrida/06-par-meandiff/index.md": "37aacff79d048b9c220884a5195a168705c106c082aef63ace942c07c1613e18",
-    "content/lectures/biostat-ukrida/06-par-meandiff/index.qmd": "de399b2a1375a4d0af0e49dc414a5a407c6089e70fc74082ed9f250dedeca494",
+    "content/lectures/biostat-ukrida/06-par-meandiff/index.md": "324915bb6baac0485c6c29168bb5a942870a2e66dc09b698407e5c4b196b0a80",
+    "content/lectures/biostat-ukrida/06-par-meandiff/index.qmd": "4cc270ba0f3afc091771e1391de11182a26b034c8ca727ff40c428c678dbf17f",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",

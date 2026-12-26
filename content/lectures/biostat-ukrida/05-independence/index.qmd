@@ -125,7 +125,8 @@ $$\chi^2_{\text{Yates}} = \sum_{i,j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}}$
 ours it hardly matters. The second line is the same test for sex, where the
 smallest expected count is about
 `r round(min(suppressWarnings(chisq.test(table(heart$sex, heart$target)))$expected))`.
-Its p-value is tiny too.
+Its p-value is tiny too. So both odd results are far too large to
+be chance. That is no reason yet to believe them.
 
 ## When the numbers are small
 
@@ -306,45 +307,14 @@ patient with `target` 1 has **no** disease in the original. Every patient with
 The label lied. We do not know who turned it round, or when. We do know that it
 happened, and you can run the lines above to see it yourself.
 
-## What else the original shows
-
-While the two files are side by side, two smaller problems turn up. Our copy has a
-column `ca`, a count of heart vessels from 0 to 3, and `thal`, a test result with
-three codes. Compare them with the original:
-
-```{r}
-#| chunk: missing
-table(ca = matched$ca, uci = matched$ca_uci, useNA = "ifany")
-table(thal = matched$thal, uci = matched$thal_uci,
-      useNA = "ifany")
-```
-
-The original leaves some cells empty, shown as `<NA>`. Our copy filled them with
-numbers: a `ca` of 4 and a `thal` of 0 both mean *missing*. Average `ca` without
-knowing this and missing data becomes a fourth vessel.
-
-Now the first assumption of our tests, one row per patient. It is worth checking:
-
-```{r}
-#| chunk: duplicate
-twice <- duplicated(heart) | duplicated(heart, fromLast = TRUE)
-heart[twice, key]
-found <- do.call(paste, cleveland[key]) %in%
-  do.call(paste, heart[key])
-cleveland[!found, c(key, "num")]
-```
-
-One man of 38 appears twice in our copy, and once in the original. And one woman
-of 60 in the original is not in our copy at all. We have `r nrow(heart)` rows but
-only `r nrow(unique(heart))` patients.
-
 ## Repairing the label
 
 The fix is one line, and every later chapter starts with it.
 
 ```{r}
 #| chunk: repair
-heart$disease <- heart$target == 0 # the label is reversed, see chapter 5
+# the label is reversed, see chapter 5
+heart$disease <- heart$target == 0
 repaired <- table(exang = heart$exang, disease = heart$disease)
 repaired
 chisq.test(repaired)
@@ -354,14 +324,7 @@ Compare this with the first test. The same statistic,
 `r round(chisq.test(repaired)$statistic, 1)`, and the same p-value. Yet now
 `r round(100 * mean(heart$disease[heart$exang == 1]))`% of patients with exercise
 chest pain have disease, against
-`r round(100 * mean(heart$disease[heart$exang == 0]))`% without. Leaving out the
-repeated row changes nothing we would conclude:
-
-```{r}
-#| chunk: unique
-one <- unique(heart)
-chisq.test(table(one$exang, one$disease))$p.value
-```
+`r round(100 * mean(heart$disease[heart$exang == 0]))`% without.
 
 ```{r}
 #| label: fig-flip
@@ -415,8 +378,50 @@ disease is higher in men by
 `r round(100 * effect(table(heart$sex, heart$disease))["difference", "est"])`
 points.
 
+## What else the original shows
+
+The two files, side by side, show two smaller problems. Our copy has a
+column `ca`, a count of heart vessels from 0 to 3, and `thal`, a test result with
+three codes. Compare them with the original:
+
+```{r}
+#| chunk: missing
+table(ca = matched$ca, uci = matched$ca_uci, useNA = "ifany")
+table(thal = matched$thal, uci = matched$thal_uci,
+      useNA = "ifany")
+```
+
+The original leaves some cells empty, shown as `<NA>`. Our copy filled them with
+numbers: a `ca` of 4 and a `thal` of 0 both mean *missing*. Average `ca` without
+knowing this and missing data becomes a fourth vessel.
+
+Now the first assumption of our tests, one row per patient. It is worth checking:
+
+```{r}
+#| chunk: duplicate
+twice <- duplicated(heart) | duplicated(heart, fromLast = TRUE)
+heart[twice, key]
+found <- do.call(paste, cleveland[key]) %in%
+  do.call(paste, heart[key])
+cleveland[!found, c(key, "num")]
+```
+
+One man of 38 appears twice in our copy, and once in the original. And one woman
+of 60 in the original is not in our copy at all. We have `r nrow(heart)` rows but
+only `r nrow(unique(heart))` patients.
+
+Leaving the repeated row out of the repaired table changes nothing we would
+conclude:
+
+```{r}
+#| chunk: unique
+one <- unique(heart)
+chisq.test(table(one$exang, one$disease))$p.value
+```
+
 ## A bigger table
 
+"Chest pain is more than a yes or no," says the doctor. "We noted what kind, too."
 The chi-squared test is not limited to 2 by 2. The column `cp` holds four kinds of
 chest pain as the patient described it: 0 no symptoms, 1 atypical angina, 2 pain that is
 not angina, 3 typical angina.
@@ -511,12 +516,13 @@ moved, not why. And here the numbers are invented.
 > and in `r round(100 * mean(heart$disease[heart$sex == 1]))`% of men and `r round(100 * mean(heart$disease[heart$sex == 0]))`% of women. These are patients sent
 > for investigation, not people off the street, and an association is not a cause.
 
-And for next time, which test goes with which data:
+And for next time, which test goes with which data. The first two need a different
+patient in every count.
 
 | Your data | Use |
 |:--|:--|
-| Two categories, expected counts 5 or more | `chisq.test()` |
-| Two categories, small expected counts | `fisher.test()` |
+| Two categorical variables, expected counts 5 or more | `chisq.test()` |
+| Two categorical variables, small expected counts | `fisher.test()` |
 | The same people, yes or no, twice | `mcnemar.test()`, or `binom.test()` on the switchers |
 
 Whatever you use, report the size of the difference with its interval, and before

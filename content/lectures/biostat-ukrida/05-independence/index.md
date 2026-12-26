@@ -161,7 +161,8 @@ $$\chi^2_{\text{Yates}} = \sum_{i,j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}}$
 ours it hardly matters. The second line is the same test for sex, where the
 smallest expected count is about
 44.
-Its p-value is tiny too.
+Its p-value is tiny too. So both odd results are far too large to
+be chance. That is no reason yet to believe them.
 
 ## When the numbers are small
 
@@ -390,70 +391,13 @@ patient with `target` 1 has **no** disease in the original. Every patient with
 The label lied. We do not know who turned it round, or when. We do know that it
 happened, and you can run the lines above to see it yourself.
 
-## What else the original shows
-
-While the two files are side by side, two smaller problems turn up. Our copy has a
-column `ca`, a count of heart vessels from 0 to 3, and `thal`, a test result with
-three codes. Compare them with the original:
-
-``` r
-table(ca = matched$ca, uci = matched$ca_uci, useNA = "ifany")
-```
-
-       uci
-    ca    0   1   2   3 <NA>
-      0 175   0   0   0    0
-      1   0  65   0   0    0
-      2   0   0  38   0    0
-      3   0   0   0  20    0
-      4   0   0   0   0    5
-
-``` r
-table(thal = matched$thal, uci = matched$thal_uci,
-      useNA = "ifany")
-```
-
-        uci
-    thal   3   6   7 <NA>
-       0   0   0   0    2
-       1   0  18   0    0
-       2 166   0   0    0
-       3   0   0 117    0
-
-The original leaves some cells empty, shown as `<NA>`. Our copy filled them with
-numbers: a `ca` of 4 and a `thal` of 0 both mean *missing*. Average `ca` without
-knowing this and missing data becomes a fourth vessel.
-
-Now the first assumption of our tests, one row per patient. It is worth checking:
-
-``` r
-twice <- duplicated(heart) | duplicated(heart, fromLast = TRUE)
-heart[twice, key]
-```
-
-        age sex trestbps chol thalach oldpeak
-    164  38   1      138  175     173       0
-    165  38   1      138  175     173       0
-
-``` r
-found <- do.call(paste, cleveland[key]) %in%
-  do.call(paste, heart[key])
-cleveland[!found, c(key, "num")]
-```
-
-        age sex trestbps chol thalach oldpeak num
-    185  60   0      158  305     161       0   1
-
-One man of 38 appears twice in our copy, and once in the original. And one woman
-of 60 in the original is not in our copy at all. We have 303 rows but
-only 302 patients.
-
 ## Repairing the label
 
 The fix is one line, and every later chapter starts with it.
 
 ``` r
-heart$disease <- heart$target == 0 # the label is reversed, see chapter 5
+# the label is reversed, see chapter 5
+heart$disease <- heart$target == 0
 repaired <- table(exang = heart$exang, disease = heart$disease)
 repaired
 ```
@@ -476,15 +420,7 @@ Compare this with the first test. The same statistic,
 55.9, and the same p-value. Yet now
 77% of patients with exercise
 chest pain have disease, against
-30% without. Leaving out the
-repeated row changes nothing we would conclude:
-
-``` r
-one <- unique(heart)
-chisq.test(table(one$exang, one$disease))$p.value
-```
-
-    [1] 9.556466e-14
+30% without.
 
 ``` r
 shares <- function(sick) {
@@ -552,8 +488,77 @@ disease is higher in men by
 30
 points.
 
+## What else the original shows
+
+The two files, side by side, show two smaller problems. Our copy has a
+column `ca`, a count of heart vessels from 0 to 3, and `thal`, a test result with
+three codes. Compare them with the original:
+
+``` r
+table(ca = matched$ca, uci = matched$ca_uci, useNA = "ifany")
+```
+
+       uci
+    ca    0   1   2   3 <NA>
+      0 175   0   0   0    0
+      1   0  65   0   0    0
+      2   0   0  38   0    0
+      3   0   0   0  20    0
+      4   0   0   0   0    5
+
+``` r
+table(thal = matched$thal, uci = matched$thal_uci,
+      useNA = "ifany")
+```
+
+        uci
+    thal   3   6   7 <NA>
+       0   0   0   0    2
+       1   0  18   0    0
+       2 166   0   0    0
+       3   0   0 117    0
+
+The original leaves some cells empty, shown as `<NA>`. Our copy filled them with
+numbers: a `ca` of 4 and a `thal` of 0 both mean *missing*. Average `ca` without
+knowing this and missing data becomes a fourth vessel.
+
+Now the first assumption of our tests, one row per patient. It is worth checking:
+
+``` r
+twice <- duplicated(heart) | duplicated(heart, fromLast = TRUE)
+heart[twice, key]
+```
+
+        age sex trestbps chol thalach oldpeak
+    164  38   1      138  175     173       0
+    165  38   1      138  175     173       0
+
+``` r
+found <- do.call(paste, cleveland[key]) %in%
+  do.call(paste, heart[key])
+cleveland[!found, c(key, "num")]
+```
+
+        age sex trestbps chol thalach oldpeak num
+    185  60   0      158  305     161       0   1
+
+One man of 38 appears twice in our copy, and once in the original. And one woman
+of 60 in the original is not in our copy at all. We have 303 rows but
+only 302 patients.
+
+Leaving the repeated row out of the repaired table changes nothing we would
+conclude:
+
+``` r
+one <- unique(heart)
+chisq.test(table(one$exang, one$disease))$p.value
+```
+
+    [1] 9.556466e-14
+
 ## A bigger table
 
+"Chest pain is more than a yes or no," says the doctor. "We noted what kind, too."
 The chi-squared test is not limited to 2 by 2. The column `cp` holds four kinds of
 chest pain as the patient described it: 0 no symptoms, 1 atypical angina, 2 pain that is
 not angina, 3 typical angina.
@@ -687,12 +692,13 @@ moved, not why. And here the numbers are invented.
 > and in 55% of men and 25% of women. These are patients sent
 > for investigation, not people off the street, and an association is not a cause.
 
-And for next time, which test goes with which data:
+And for next time, which test goes with which data. The first two need a different
+patient in every count.
 
 | Your data | Use |
 |:-----------------------------------|:-----------------------------------|
-| Two categories, expected counts 5 or more | `chisq.test()` |
-| Two categories, small expected counts | `fisher.test()` |
+| Two categorical variables, expected counts 5 or more | `chisq.test()` |
+| Two categorical variables, small expected counts | `fisher.test()` |
 | The same people, yes or no, twice | `mcnemar.test()`, or `binom.test()` on the switchers |
 
 Whatever you use, report the size of the difference with its interval, and before

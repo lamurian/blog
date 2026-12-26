@@ -26,11 +26,12 @@ slides:
     chunk: coin
     show: [code, output]
     body: |
-      Split the patients by a coin toss.
+      Split the patients by a coin toss. Mean heart rate in each half:
     notes: |
       Nobody believes coins change heart rates. The question is whether a gap is
       bigger than a coin would manage. Shuffle the disease labels 5,000 times: the
-      gaps have a standard deviation of 2.7 and never exceed 8.8. Ours is 19.4.
+      gaps have a standard deviation of 2.7, and in this run none exceeds 8.8. Ours
+      is 19.4.
 
   - layout: figure
     heading: The groups overlap, the averages differ
@@ -57,6 +58,8 @@ slides:
     heading: Using s instead of σ has a price
     chunk: price
     show: [code, output]
+    body: |
+      Five values, true mean zero. Share of **false alarms** with each cut-off:
     notes: |
       The null is true here, so every rejection is a false alarm. Cutting at 1.96
       gives 12 in 100, not 5. With five values s is shaky, and a small s at the
@@ -78,10 +81,10 @@ slides:
 
       **Welch** lets the variances differ. **Student** assumes they are equal.
 
-      False alarms when the small group is the wide one: Student **28** in 100,
-      Welch **5**.
+      Simulated, same true mean: 20 values with SD 30 against 100 with SD 10.
+      False alarms: Student **28** in 100, Welch **5**.
     notes: |
-      Simulated with 20 values of SD 30 against 100 of SD 10, same true mean.
+      Both normal curves. The harm needs unequal spreads and unequal sizes together.
       Use Welch by default, as t.test() does. No pre-test of variances needed.
 
   - layout: figure
@@ -163,16 +166,17 @@ slides:
     heading: Check the residuals
     chunk: fig-residuals
     body: |
-      Skewed: a longer tail below than above. So we ask two other witnesses.
+      Skewed: a longer tail below than above. Two other witnesses agree: Welch's
+      ANOVA (\(F = 17.7\)) and shuffled labels (none above 7.9).
     notes: |
-      Shapiro p = 0.0014. Welch's ANOVA gives F = 17.7, and 2,000 shuffles of the
-      labels never passed 7.9. Same answer. Group SDs run from 19 to 23.
+      Shapiro p = 0.0014. Welch drops the equal variances; the 2,000 shuffles need
+      no bell curve. Group SDs run from 19 to 23.
 
   - layout: figure
     heading: Which ones, then?
     chunk: fig-tukey
     body: |
-      Tukey keeps the chance of any false alarm at 5%.
+      Tukey keeps the chance of any false alarm at 5% or a little under.
     notes: |
       Asymptomatic patients are lower than each of the other three, by 15 to 22
       beats. The other three are not told apart, which is not the same as equal.
@@ -180,32 +184,26 @@ slides:
   - layout: figure
     heading: Two questions at once
     chunk: fig-interaction
+    body: |
+      The gap is 11.9 beats larger in men (95% interval 0.8 to 23). Only 24 sick
+      women: a lead, not a finding.
     notes: |
-      The gap is 11.9 beats larger in men, interval 0.8 to 23. Only 24 sick women:
-      a lead, not a finding. Cells are unbalanced, so in aov the order of the
+      The lines are not parallel: an interaction. Cells are unbalanced, so in aov the order of the
       terms changes the main-effect rows.
 
   - layout: content
     heading: Three visits, simulated
-    chunk: repeated
-    show: [code]
+    chunk: repeated-fit
+    show: [output]
     body: |
-      \(F = 21.4\) on 2 and 118 degrees of freedom for month.
+      **Simulated** cholesterol, mean at months 0, 3 and 6: 285, 275, 264.
+
+      Repeated measures ANOVA, `month` row: \(F = 21.4\), 2 and 118 degrees of
+      freedom.
     notes: |
       These follow-up data are SIMULATED. Error(patient) puts differences between
       patients in their own layer. Sphericity fails (Mauchly), and the
       Greenhouse-Geisser p-value is still tiny.
-
-  - layout: content
-    heading: How much does it explain?
-    body: |
-      $$\eta^2 = \frac{SS_{effect}}{SS_{total}}$$
-
-      Kind of chest pain: **15%** of the variation in heart rate
-      (95% bootstrap interval 9% to 24%).
-    notes: |
-      In the repeated measures, partial eta squared for month is 27%, after
-      setting aside each patient's own level. Do not rank the two.
 
   - layout: figure
     heading: '"Now do the same with oldpeak"'
