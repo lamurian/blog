@@ -118,6 +118,18 @@ We saw the contents, not the pages, so cite them as further reading only.
   ANOVA Designs. *Educational and Psychological Measurement*, 64(6), 916–924.
   <https://doi.org/10.1177/0013164404264848> Eta squared and partial eta squared are
   often mixed up.
+- Bland and Altman (2011). Comparisons against baseline within randomised groups are
+  often used and can be highly misleading. *Trials*, 12, 264.
+  <https://doi.org/10.1186/1745-6215-12-264> *Read: part.* Open.
+- Nieuwenhuis et al. (2011). Erroneous analyses of interactions in neuroscience: a
+  problem of significance. *Nature Neuroscience*, 14(9), 1105–1107.
+  <https://doi.org/10.1038/nn.2886> *Read: abstract.*
+- Vickers and Altman (2001). Analysing controlled trials with baseline and follow up
+  measurements. *BMJ*, 323(7321), 1123–1124.
+  <https://doi.org/10.1136/bmj.323.7321.1123> *Read: all.* *Guidance.*
+- Olejnik and Algina (2003). Generalized eta and omega squared statistics: Measures of
+  effect size for some common research designs. *Psychological Methods*, 8(4), 434–447.
+  <https://doi.org/10.1037/1082-989X.8.4.434> *Read: abstract.*
 
 ## 4. `regression`
 
