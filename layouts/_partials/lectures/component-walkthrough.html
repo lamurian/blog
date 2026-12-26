@@ -1,0 +1,16 @@
+{{- /* "Work it out": a question, numbered steps, a result, and folded at the
+       bottom the formula and the code. The title is no heading, so it stays
+       out of the outline of the page, and names the group for screen readers. */ -}}
+{{- $parts := split .inner "<!--slot-->" }}
+{{- $id := printf "walkthrough-%s" .id -}}
+<div class="walkthrough" role="group" aria-labelledby="{{ $id }}">
+<div class="walkthrough__head" id="{{ $id }}">
+<p class="walkthrough__label">Work it out</p>
+<p class="walkthrough__title">{{ .page.RenderString (dict "display" "inline") (trim (index $parts 0) "\n") }}</p>
+</div>
+<div class="walkthrough__body">
+
+{{ trim (index $parts 1) "\n" | safeHTML }}
+
+</div>
+</div>

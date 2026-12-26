@@ -1,0 +1,9 @@
+{{- /* The drawer under a chunk: its code, highlighted, and what it printed. */ -}}
+<details class="code-drawer">
+<summary>R code</summary>
+<div class="code-drawer__body">
+
+{{ trim .inner "\n" | safeHTML }}
+
+</div>
+</details>

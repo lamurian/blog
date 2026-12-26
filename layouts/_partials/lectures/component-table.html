@@ -1,0 +1,8 @@
+{{- /* A table with its caption. */ -}}
+{{- $parts := split .inner "<!--slot-->" -}}
+<figure class="data-table"{{ with .id }} id="{{ . }}"{{ end }}>
+
+{{ trim (index $parts 0) "\n" | safeHTML }}
+
+{{ with trim (index $parts 1) "\n" }}<figcaption>{{ $.page.RenderString (dict "display" "inline") . }}</figcaption>{{ end }}
+</figure>
