@@ -17,8 +17,12 @@
       "output": "           a     b\n[51,] 149.64 -9.13\n(Intercept)           x \n     149.65       -9.13 "
     },
     "cosine": {
-      "code": "cosine <- function(u, v) sum(u * v) / sqrt(sum(u^2) * sum(v^2))\nalike <- apply(zz, 1, cosine, v = zz[216, ])\nalike[216] <- -Inf\nunname(which.max(alike))\nX[286, c(\"age\", \"chol\")]\nraw <- apply(two, 1, cosine, v = two[216, ]) # no standardising\nrange(raw)",
-      "output": "[1] 286\n age chol \n  46  311 \n[1] 0.9494736 1.0000000"
+      "code": "cosine <- function(u, v) sum(u * v) / sqrt(sum(u^2) * sum(v^2))\nalike <- apply(zz, 1, cosine, v = zz[216, ])\nalike[216] <- -Inf\nunname(which.max(alike))\nX[286, c(\"age\", \"chol\")]",
+      "output": "[1] 286\n age chol \n  46  311 "
+    },
+    "cosine-raw": {
+      "code": "raw <- apply(two, 1, cosine, v = two[216, ]) # no standardising\nrange(raw)",
+      "output": "[1] 0.9494736 1.0000000"
     },
     "cost": {
       "code": "x <- as.vector(scale(heart$age))\ny <- heart$thalach\ncost <- function(a, b) mean((y - a - b * x)^2)\nc(flat_at_zero = cost(0, 0), flat_at_mean = cost(mean(y), 0))",
@@ -37,9 +41,9 @@
       "output": "[1] 152"
     },
     "fig-neighbour": {
-      "alt": "Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, aged 43, cholesterol 315, directly below the cross.",
-      "caption": "The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in raw numbers, A. The solid ellipse reaches the nearest after standardising, B.",
-      "code": "library(ggplot2)\nme <- two[216, ]\nturn <- seq(0, 2 * pi, length.out = 200)\nstd <- Z[, c(\"age\", \"chol\")]\nr_raw <- sqrt(sum((two[a, ] - me)^2))\nr_std <- sqrt(sum((std[99, ] - std[216, ])^2))\nring <- function(rx, ry, ruler) data.frame(\n  age = me[\"age\"] + rx * cos(turn),\n  chol = me[\"chol\"] + ry * sin(turn), ruler = ruler)\nrings <- rbind(\n  ring(r_raw, r_raw, \"raw\"),\n  ring(r_std * sd(X[, \"age\"]), r_std * sd(X[, \"chol\"]),\n       \"standardised\"))\nggplot(heart, aes(age, chol)) +\n  geom_point(colour = \"grey55\") +\n  geom_path(aes(colour = ruler, linetype = ruler), data = rings,\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n  annotate(\"point\", x = me[\"age\"], y = me[\"chol\"], shape = 4,\n           size = 4, stroke = 1.5, colour = \"black\") +\n  annotate(\"text\", x = two[c(a, 99), \"age\"] + 2.5,\n           y = two[c(a, 99), \"chol\"], label = c(\"A\", \"B\")) +\n  coord_fixed(xlim = c(13, 73), ylim = c(308, 374)) +\n  labs(x = \"Age (years)\", y = \"Cholesterol (mg/dL)\")",
+      "alt": "Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, a large dot, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, a large triangle, aged 43, cholesterol 315, directly below the cross.",
+      "caption": "The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in raw numbers, A (patient 162). The solid ellipse reaches the nearest after standardising, B (patient 99).",
+      "code": "library(ggplot2)\nme <- two[216, ]\nturn <- seq(0, 2 * pi, length.out = 200)\nstd <- Z[, c(\"age\", \"chol\")]\nr_raw <- sqrt(sum((two[a, ] - me)^2))\nr_std <- sqrt(sum((std[99, ] - std[216, ])^2))\nring <- function(rx, ry, ruler) data.frame(\n  age = me[\"age\"] + rx * cos(turn),\n  chol = me[\"chol\"] + ry * sin(turn), ruler = ruler)\nrings <- rbind(\n  ring(r_raw, r_raw, \"raw\"),\n  ring(r_std * sd(X[, \"age\"]), r_std * sd(X[, \"chol\"]),\n       \"standardised\"))\npick <- data.frame(two[c(a, 99), ])\nnames_ab <- paste(c(\"A: patient\", \"B: patient\"), c(a, 99))\nggplot(heart, aes(age, chol)) +\n  geom_point(colour = \"grey70\") +\n  geom_path(aes(colour = ruler, linetype = ruler), data = rings,\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n  annotate(\"point\", x = me[\"age\"], y = me[\"chol\"], shape = 4,\n           size = 4, stroke = 1.5, colour = \"black\") +\n  geom_point(data = pick, size = 4, shape = c(16, 17),\n             colour = c(\"#8a4b00\", \"#0f7981\")) +\n  annotate(\"label\", x = pick$age + c(3, -3), y = pick$chol,\n           hjust = c(0, 1), label = names_ab) +\n  coord_fixed(xlim = c(2, 92), ylim = c(306, 372)) +\n  labs(x = \"Age (years)\", y = \"Cholesterol (mg/dL)\")",
       "figure": "figures/fig-neighbour-1.svg",
       "output": ""
     },
@@ -104,11 +108,11 @@
   },
   "hashes": {
     "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/aidv-fkui/04-math-ml/figures/fig-neighbour-1.svg": "81133afbe6f462f5df0b8059b8dfa274d54bebfddd851ee61565eca2f2930c2b",
+    "content/lectures/aidv-fkui/04-math-ml/figures/fig-neighbour-1.svg": "12bf5891e4bc14be2e5078f235575f87df21d8a0df943713cde7a6d5f4dc11a9",
     "content/lectures/aidv-fkui/04-math-ml/figures/fig-prior-1.svg": "82a5c4a3bd5ba20562ca1cd91238a20a0429e8678ebf44da6c7dd65d2a46be42",
     "content/lectures/aidv-fkui/04-math-ml/figures/fig-walk-1.svg": "079a666e569881959e9938f5bdf66c12049e0bb2575451f275ca973a74b6122c",
-    "content/lectures/aidv-fkui/04-math-ml/index.md": "a2c2ab38e64a7af61ec34460aed0b279f6b1852337c9934e7c3907e87110ec2a",
-    "content/lectures/aidv-fkui/04-math-ml/index.qmd": "847e6727b167bb235e7c2b5981813e959c567f07fd71b64caff19c5e5f210858",
+    "content/lectures/aidv-fkui/04-math-ml/index.md": "b5dd2ccd75384990c4f97de4a12f388d7bd4be928dd5280041402491ce58e9a8",
+    "content/lectures/aidv-fkui/04-math-ml/index.qmd": "9cef5b9e93c19ec52c3c072b98d1d88a5d64f1a1f937b1a4882fe9dfb3a7045d",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",

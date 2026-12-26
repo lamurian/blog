@@ -70,8 +70,8 @@ patients in each of the four combinations gives the **confusion matrix**.
 | Patient is ill     | false negative (FN) | true positive (TP)  |
 
 Two of the cells are mistakes. A **false positive** is a false alarm. A **false
-negative** is a missed case. If you take "this patient is healthy" as the null
-hypothesis, these are the type I and type II errors of the
+negative** is a missed case. If "healthy" is what we assume until shown
+otherwise (the null hypothesis), these are the type I and type II errors of the
 [courtroom chapter](/lectures/biostat-ukrida/04-power/): convicting the
 innocent, and letting the guilty walk.
 
@@ -97,7 +97,9 @@ test <- heart[test_rows, ]
 ```
 
 One is a [logistic regression](/lectures/biostat-ukrida/12-glm/), the other a
-random forest, which lets many decision trees vote. Both learn from the
+random forest like the
+[last chapter's](/lectures/aidv-fkui/07-ml-algo/), with the same settings but
+another random seed. Both learn from the
 212 training patients only, then give each test patient a
 probability of disease.
 
@@ -121,8 +123,8 @@ mean(predict(forest, train) == train$disease)
     [1] 1
 
 It gets 100% of them
-right. It has all but memorised them. We want to know about patients the model
-has never met, so from here on we judge on the test set.
+right. It has memorised them. From here on we judge
+on the test set.
 
 Now the four cells. We raise the alarm when the probability is 0.5 or more.
 
@@ -178,7 +180,8 @@ The logistic regression finds
 81% of the healthy alone.
 Its accuracy is 80%. On these
 patients the sticker would score 60%, the share who are
-healthy. That is the floor any accuracy has to be read against.
+healthy. That is the floor any accuracy has to be read against. (Among the
+training patients that share was 52%.)
 
 ## Of those we alarmed, how many were sick?
 
@@ -300,9 +303,8 @@ round(c(accuracy = correct / sum(n),
     accuracy  jaccard 
         0.80     0.61 
 
-The two are often confused. Accuracy counts the true negatives, while Jaccard
-and F1 ignore them. Both of those treat a missed case and a false alarm as
-equally bad, which nobody in the clinic believes.
+Accuracy counts the true negatives, while Jaccard and F1 ignore them. All three
+treat a missed case and a false alarm as equally bad, which nobody in the clinic believes.
 
 ## The threshold is ours to choose
 
@@ -463,8 +465,8 @@ ggplot(calib, aes(predicted, observed)) +
 Mostly in the two middle bins, the model promises more disease than turned up.
 Overall it predicts 46% where
 40% were ill. Yet every interval in <a href="#fig-calibration" class="quarto-xref">Figure 4</a>
-reaches the dotted line. With so few patients per bin we cannot tell a slightly
-pessimistic model from bad luck. A grossly miscalibrated one would still show.
+reaches the dotted line. That is not proof of calibration: with so few patients,
+a middle bin could be off by 20 points and we might not see it.
 
 ## Ninety patients are not many
 
@@ -535,7 +537,8 @@ We cannot reject the idea that the two are equally accurate. That does not make
 them equal: the interval for the accuracy gap runs from
 -1 to
 14 points. All of this also holds the two
-fitted models fixed. Another training set would give other models, so the real
+fitted models fixed. Another random seed alone moves this forest's accuracy by
+several points, and another training set would give other models, so the real
 uncertainty is wider still.
 
 ## When the answer is a number
@@ -578,8 +581,7 @@ $$\text{MAE} = \frac{1}{n} \sum_{i=1}^n |y_i - \hat{y}_i|$$
 
 $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^n (y_i - \hat{y}_i)^2}$$
 
-RMSE is never smaller than MAE, and the two are equal only when every miss has
-the same size. The longer model is off by
+The longer model is off by
 16 beats on average, with an RMSE
 of 20.
 
@@ -594,7 +596,7 @@ worse than not looking at the patient at all. The longer one reaches
 0.13, which leaves most of
 the differences between patients unexplained.
 
-You will also meet **AIC** and **BIC** (relatives: corrected AIC, Mallows' Cp),
+You will also meet **AIC** and **BIC**,
 which reward fit and charge for each parameter, BIC more heavily at our sample
 size. Lower is better, for models fitted to the same data: here 1943 against 1907 and
 1957 against 1927, both in favour of the
@@ -637,7 +639,7 @@ round(c(repaired = auc(p_logit, ill),
 The same area, and the same accuracy of
 80%. What that model called the
 risk of disease would have been the chance of being healthy, and its marks would
-have been excellent. A score compares a model with its labels. It cannot ask
+have been just as good. A score compares a model with its labels. It cannot ask
 whether the labels are right.
 
 So we do not yet know whether to buy. Ask the salesperson on whom it was tested and how many of them were ill. Ask for the four

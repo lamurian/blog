@@ -16,7 +16,8 @@ slides:
     chunk: matrix
     show: [code, output]
     body: |
-      A number is a **scalar**, a patient a **vector**, the folder a **matrix**.
+      A number is a **scalar**, a patient a **vector**, the folder a **matrix**:
+      here 303 rows and 5 columns.
     notes: |
       Columns: age, resting blood pressure, cholesterol (mg/dL), highest heart rate
       in an exercise test, and ST depression during exercise. Patient 216 plays the
@@ -29,6 +30,7 @@ slides:
     show: [code, output]
     body: |
       Add entry by entry, multiply by a scalar, and you have a **vector space**.
+      Halfway between two patients comes first, the average patient second.
     notes: |
       The first result is the patient halfway between two others, the second the
       average patient. Neither has to exist. Five columns give five dimensions.
@@ -37,6 +39,8 @@ slides:
     heading: Nearest means a distance
     chunk: nearest
     show: [code, output]
+    body: |
+      Newcomer 216, and the answer: patient 162.
     notes: |
       Age and cholesterol only. The newcomer is 43 with cholesterol 341. The
       answer is 55 with 342. Ask: is that the most similar person?
@@ -46,7 +50,7 @@ slides:
     chunk: units
     show: [code, output]
     body: |
-      The same cholesterol in mmol/L, and a different answer.
+      The same cholesterol in mmol/L, and now patient 99: age 43, 315 mg/dL.
     notes: |
       In mg/dL the ruler picked patient 162, in mmol/L patient 99. The bigger
       numbers do the deciding, which is no medical reason.
@@ -56,7 +60,8 @@ slides:
     chunk: standardise
     show: [code, output]
     body: |
-      Measure each gap in **standard deviations**.
+      Measure each gap in **standard deviations**: the two SDs, three patients
+      in SD units, then the new nearest.
     notes: |
       One SD is about 9 years of age and 52 mg/dL of cholesterol. The machine now
       picks patient 99: same age, cholesterol 26 lower. Units no longer matter.
@@ -76,6 +81,8 @@ slides:
     show: [code, output]
     body: |
       $$d_p = \left( \sum |u_i - v_i|^p \right)^{1/p}$$
+
+      For p = 1, 2 and 10 the winners are patients 99, 99 and 45.
     notes: |
       p = 1 is Manhattan (city blocks), p = 2 Euclidean. As p grows, the largest
       single gap takes over, and patient 45 wins. With all five columns the answer
@@ -90,19 +97,20 @@ slides:
       - The same there as back
       - A detour is never shorter
 
-      A **norm** gives a length, an **inner product** also gives an angle.
+      A **norm** is a rule for the length of one patient's row of numbers. An
+      **inner product** turns two rows into one number, and so gives angles too.
     notes: |
       The last rule is the triangle inequality. Minkowski with p below 1 breaks it:
       with p = 0.5, (0,0) to (1,1) costs 4, but 2 by way of (1,0).
 
-  - layout: split
+  - layout: content
     heading: Or compare directions
     chunk: cosine
-    show: [code]
+    show: [code, output]
     body: |
       $$\cos \theta = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\| \, \|\mathbf{v}\|}$$
 
-      A third answer: patient **286**.
+      The closest in direction: patient **286**.
     notes: |
       Same direction away from average: young with high cholesterol. On raw
       numbers no similarity falls below 0.94, so it says almost nothing.
@@ -112,8 +120,7 @@ slides:
     chunk: solve
     show: [code, output]
     body: |
-      What heart rate should we expect at this age? A line through two patients
-      misses the third.
+      A line through two patients (first: intercept, slope) misses the third.
     notes: |
       Two equations, two unknowns. If the two ages were equal, the matrix would be
       singular. No straight line goes through all 303.
@@ -132,6 +139,8 @@ slides:
     heading: Walking downhill
     chunk: descent
     show: [code]
+    body: |
+      `gradient()` feels the slope; `walk()` steps against it, again and again.
     notes: |
       Fog in a valley: feel the tilt, step the other way. The derivative is the
       slope of the cost, the gradient the vector of both slopes. The step is the
@@ -150,6 +159,8 @@ slides:
   - layout: figure
     heading: A step too far
     chunk: fig-walk
+    body: |
+      A **convex** bowl has one valley, so downhill leads to the bottom.
     notes: |
       The bowl is convex: one valley. Minimise convex, maximise concave. With rate
       0.9 it overshoots but still arrives; with 1.05 it climbs away. Neural
@@ -168,6 +179,8 @@ slides:
   - layout: content
     heading: Turn the test around
     body: |
+      D: disease. +: pain on exercise.
+
       $$P(D \mid +) = \frac{P(+ \mid D) \, P(D)}{P(+ \mid D) \, P(D) + P(+ \mid \text{no } D) \, P(\text{no } D)}$$
 
       | | Estimate | 95% interval |

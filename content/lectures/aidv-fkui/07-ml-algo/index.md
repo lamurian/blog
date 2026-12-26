@@ -124,8 +124,9 @@ them vote. This is **k nearest neighbours**, or kNN. Here are the seven
 neighbours of the first patient we hid:
 
 ``` r
-here <- z[new[1], ]
-away <- sqrt(colSums((t(z[-new, ]) - here)^2))
+near <- rescale(known, known)
+here <- rescale(x[new[1], ], known)
+away <- sqrt(colSums((t(near) - c(here))^2))
 table(train$disease[-new][order(away)[1:7]])
 ```
 
@@ -238,7 +239,8 @@ mean(apply(folds, 2, cv_error, k = best_k, prepare = raw))
 
 Without it, 38%
 wrong, against 23% with it and
-48% for the lazy guess.
+48% for the lazy guess. Letting the
+unscaled columns choose their own \(k\) does not close the gap.
 
 Ten folds is a habit, not a law. Hiding one patient at a time is
 **leave-one-out**; hiding every possible group of \(p\) is leave-\(p\)-out, which
@@ -345,7 +347,8 @@ unsteady, and if you let it keep asking, it memorises like our nearest neighbour
 ## Five hundred trees that disagree
 
 A **random forest** turns the unsteadiness to use. It grows many trees, each on a
-random resample of the patients, and at every question it lets the tree consider
+random resample of the patients (drawn with replacement, so some appear twice and
+others not at all), and at every question it lets the tree consider
 only a few randomly drawn columns. Then the trees vote.
 
 ``` r
@@ -382,7 +385,8 @@ The trees cannot even agree on the first question, partly because each may look
 at only two columns there. Averaging many differing opinions is steadier than
 trusting one.
 
-Look at the error labelled OOB, for **out of bag**. Each tree's resample misses
+The next chapter explains the confusion matrix printed there. Look
+at the error labelled OOB, for **out of bag**. Each tree's resample misses
 about a third of the patients, so every patient can be judged by the trees that
 never saw them. It is a test on new patients that comes for free:
 25% wrong. On the patients it learnt
@@ -407,7 +411,8 @@ sapply(c(one = 1, two = 2, four = 4, all = 7), function(m) {
     0.2250000 0.2481132 0.2773585 0.2891509 
 
 Here, trying fewer columns does better. With all seven, the trees grow more
-alike, and averaging them helps less.
+alike, and averaging them helps less. We stay with the default, two, though one
+does a little better here.
 
 ## Which measurements matter?
 
@@ -506,7 +511,9 @@ sum(missed) / nrow(train)
 
 It looks good on the patients it saw and much worse on the others. With 29
 numbers to estimate from 212 patients, it has room to chase noise. (To
-save lines, the columns here were scaled once, using all training patients.)
+save lines, the columns here were scaled once, using all training patients. For
+plain logistic regression this changes no prediction. For the penalised fits
+below it lets each hidden part into the means and spreads, a small leak.)
 
 **Regularisation** charges the model for large coefficients. Instead of only
 fitting the data as well as possible, it minimises
@@ -549,7 +556,8 @@ data.frame(coefficient = round(kept[kept != 0], 2))
     age:thalach        0.14
 
 We took `lambda.1se`, the strongest penalty whose error is within one standard
-error of the best: a simpler model that is about as good. Ridge keeps all 28.
+error of the best, in other words within the noise. It is a simpler model that is
+about as good. Ridge keeps all 28.
 The lasso keeps 7: six of the original measurements and one
 product, and drops cholesterol. How often does it err on hidden patients?
 
@@ -775,7 +783,7 @@ ggplot(places, aes(PC1, PC2)) +
 The first axis runs towards older age, a lower heart rate, exercise pain and a
 deeper ECG dip. The sick tend that way in <a href="#fig-pca" class="quarto-xref">Figure 6</a>, with much overlap. These two
 axes hold 48% of the variation, so
-the page hides the rest. PCA seeks spread, not disease, and they need not point
+the page hides the rest. PCA seeks spread, not disease, and the two need not point
 the same way. Related tools: independent component analysis unmixes overlapping
 signals, like voices at a party, and factor analysis explains columns by a few
 hidden traits.
