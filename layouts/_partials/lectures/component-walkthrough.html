@@ -10,7 +10,7 @@
 </div>
 <div class="walkthrough__body">
 
-{{ trim (index $parts 1) "\n" | safeHTML }}
+{{ partial "lectures/keep-pre.html" (trim (index $parts 1) "\n") | safeHTML }}
 
 </div>
 </div>

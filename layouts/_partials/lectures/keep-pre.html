@@ -1,0 +1,8 @@
+{{- /* Hugo reads the content of a box as Markdown once more after the drawer
+       inside it has become HTML, and there a blank line would end the printout.
+       Writes blank lines within <pre> as a character reference. */ -}}
+{{- $html := . -}}
+{{- range findRE `(?s)<pre.*?</pre>` . -}}
+  {{- $html = replace $html . (replaceRE `\n([ \t]*)\n` "\n$1&#10;" .) -}}
+{{- end -}}
+{{- return $html -}}
