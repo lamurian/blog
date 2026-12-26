@@ -1,7 +1,7 @@
 # Writing the lectures
 
 For whoever writes or changes a chapter. The commands are in the README; this is
-about content. `content/lectures/biostat-ukrida/01-intro/` is the model: read its
+about content. `content/lectures/biostatistics/intro/` is the model: read its
 `index.qmd` and `slides.yaml` before writing.
 
 ## The story
@@ -18,27 +18,50 @@ fixes it, a worked example, what we can now say, the next question.
 
 | Weight | Directory | Title | Opens with | Ends with |
 |---|---|---|---|---|
-| 1 | `01-intro` | Meet the Patients | "What does a typical patient look like?" | Is a cholesterol of 564 unusual? |
-| 2 | `02-data` | What Counts as Unusual? | The woman at 564: how surprised should we be? | Averages are predictable even when patients are not. The doctor has a claim: high cholesterol is why these people get chest pain when they exercise. Can we show it? |
-| 3 | `03-hypothesis` | Asking a Fair Question | The doctor's claim about cholesterol and chest pain | We have a fair question and a design. How sure must we be, and how many patients do we need? |
-| 4 | `04-power` | How Sure, How Many? | A courtroom: a false alarm or a missed case | Enough planning. The folder has a column called `target`, the diagnosis. Do the sick and the healthy differ? |
-| 5 | `05-independence` | The Label That Lied | Comparing the sick and the healthy by sex and chest pain | The label is repaired. Now compare something measured, not counted: heart rate |
-| 6 | `06-par-meandiff` | Do the Sick Differ? | Highest heart rate in patients with and without disease | Every test here leaned on a bell curve. `oldpeak` does not look like one |
-| 7 | `08-nonpar-meandiff` | When the Bell Curve Breaks | The skewed `oldpeak` | We can tell groups apart. But age is not a group. How does heart rate change with age? |
-| 8 | `10-cor` | Drawing the Line | Age and highest heart rate move together | The doctor wants a yes or no: does this patient have the disease? A line cannot answer that |
-| 9 | `12-glm` | Predicting Yes or No | A straight line predicts a risk of 118% | The doctor wants to publish. Would you believe this study? |
-| 10 | `13-appraisal` | Would You Believe This Study? | You are the reviewer of your own investigation | The end of the course: back to the folder and the first question. The doctor wonders whether a machine could do this |
+| 10 | `intro` | Meet the Patients | "What does a typical patient look like?" | Is a cholesterol of 564 unusual? |
+| 20 | `data` | What Counts as Unusual? | The woman at 564: how surprised should we be? | Averages are predictable even when patients are not. The doctor has a claim: high cholesterol is why these people get chest pain when they exercise. Can we show it? |
+| 30 | `hypothesis` | Asking a Fair Question | The doctor's claim about cholesterol and chest pain | We have a fair question and a design. How sure must we be, and how many patients do we need? |
+| 40 | `power` | How Sure, How Many? | A courtroom: a false alarm or a missed case | Enough planning. The folder has a column called `target`, the diagnosis. Do the sick and the healthy differ? |
+| 50 | `independence` | The Label That Lied | Comparing the sick and the healthy by sex and chest pain | The label is repaired. Now compare something measured, not counted: heart rate |
+| 60 | `par-meandiff` | Do the Sick Differ? | Highest heart rate in patients with and without disease | Every test here leaned on a bell curve. `oldpeak` does not look like one |
+| 70 | `nonpar-meandiff` | When the Bell Curve Breaks | The skewed `oldpeak` | We can tell groups apart. But age is not a group. How does heart rate change with age? |
+| 80 | `cor` | Drawing the Line | Age and highest heart rate move together | The doctor wants a yes or no: does this patient have the disease? A line cannot answer that |
+| 90 | `glm` | Predicting Yes or No | A straight line predicts a risk of 118% | The doctor wants to publish. Would you believe this study? |
+| 100 | `appraisal` | Would You Believe This Study? | You are the reviewer of your own investigation | The end of the course: back to the folder and the first question. The doctor wonders whether a machine could do this |
 
-### Artificial Intelligence and Data Visualization
+### Artificial Intelligence
 
 Same clinic, same folder, after the first course. A reader may start here, so
 explain what is needed in a sentence and link to the chapter that has the rest.
 
 | Weight | Directory | Title | Opens with | Ends with |
 |---|---|---|---|---|
-| 4 | `04-math-ml` | How a Machine Sees a Patient | "Find me the patient most like this one" | The machine can measure, improve and update a belief. Let it try |
-| 7 | `07-ml-algo` | Letting the Machine Try | Can a machine learn who is sick? | It gives answers. Are they any good? |
-| 8 | `08-ml-eval` | The Model That Was 95% Right | A model that is right 95 times in 100 and helps nobody | The end of the course: what the machine can and cannot take over from the doctor |
+| 10 | `introduction` | Could a Machine Do That? | The doctor compares each patient with earlier ones. Could a machine? | It can settle the numbers of a rule. But before the machine looks, we should |
+| 20 | `visualization` | Draw It Honestly | A slide on which cholesterol towers in the sick | A chart holds a few columns. The doctor wants to compare patients on everything |
+| 30 | `mathematics` | How a Machine Sees a Patient | "Find me the patient most like this one" | The machine can measure, improve and update a belief. How would we know it learnt anything? |
+| 40 | `workflow` | Before the Machine Starts | Training takes a second. What will the score mean? | The plan is signed and 90 patients are in the drawer. Let it try |
+| 50 | `algorithms` | Letting the Machine Try | Can a machine learn who is sick? | It gives answers. Are they any good? |
+| 60 | `evaluation` | The Model That Was 95% Right | A model that is right 95 times in 100 and helps nobody | A new brochure: this machine reads X-rays |
+| 70 | `neural-networks` | Can It Read a Picture? | What does it do that ours cannot? | Suppose it is good, and then it misses somebody |
+| 80 | `practice` | Who Answers for It? | "Suppose we switch it on next Monday" | The end of the course: what the machine can and cannot take over from the doctor |
+
+The first three chapters show the whole folder. `workflow` puts 90 patients in a drawer,
+`evaluation` opens it, and `algorithms` and `neural-networks` leave it alone. `practice`
+cross-validates on everybody.
+Pictures are drawn by the chapter's own code. **Say that they are artificial**, in
+the text, on the slide and in the caption.
+
+### Names and order
+
+- Name a directory for its topic, in lower case, without a number or the name of an
+  institution. It becomes the address.
+- `weight` in the front matter sets the order, in steps of 10, so that a chapter fits
+  in between without touching the others. Courses have a weight too. Hugo sorts by
+  weight first, and the lists and the previous and next links all follow it.
+- Renaming a directory? Add its old address to `aliases`, and that address with
+  `slide/` behind it.
+- Prefer a link with the title of a chapter to "chapter 5". A number in the text is
+  its place in the course, and only means something within that course.
 
 ## The data
 
@@ -90,7 +113,7 @@ sessions offered, 1 to 3), `chol_0`, `chol_3`, `chol_6` (month 0, 3, 6),
 `angina_0`, `angina_6` (chest pain in exercise), `visits` (unplanned visits in the
 year). There is no comparison group, so it can never show that the programme works.
 
-The machine learning chapters share one split, so that their results agree:
+The chapters from `workflow` to `neural-networks` share one split, so that their results agree:
 
 ```r
 heart <- unique(read.csv("../../data/heart.csv"))
@@ -114,7 +137,7 @@ test <- heart[test_rows, ]
 - Each piece of code is introduced by what it asks and followed by what it answered.
 - Dramatise the clinic, never the patients: invent no facts about real people.
 - State history, medicine or literature only when certain of it. Cite no source
-  you have not checked. No pictures or videos from other sites.
+  you have not checked, and cite research in a footnote with its DOI. No pictures or videos from other sites.
 - Link to another chapter as `/lectures/<course>/<directory>/`, and end with the link
   to the next one.
 
