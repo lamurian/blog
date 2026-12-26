@@ -119,5 +119,6 @@ and checks.
 
 - Writing lectures: story, data and style: [docs/lectures.md](docs/lectures.md)
 - References for the data visualization course: [docs/dataviz-references.md](docs/dataviz-references.md)
+- References for the health economics course: [docs/health-econ-references.md](docs/health-econ-references.md)
 - Specification: [docs/spec.md](docs/spec.md)
 - Plan: [docs/plan.md](docs/plan.md)
