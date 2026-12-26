@@ -1,0 +1,122 @@
+{
+  "chunks": {
+    "arms": {
+      "code": "per_arm <- aggregate(cbind(sessions, visits, nights) ~ arm,\n                     data = trial, FUN = mean)\nper_arm\nunit <- c(sessions = 4, visits = 15, nights = 60)   # invented\nextra <- unit * unlist(per_arm[1, -1] - per_arm[2, -1])\nround(extra)\nround(sum(extra), 1)",
+      "output": "        arm sessions   visits   nights\n1 programme 69.57812 2.062500 2.007812\n2     usual  0.00000 2.685484 2.282258\nsessions   visits   nights \n     278       -9      -16 \n[1] 252.5"
+    },
+    "budget": {
+      "code": "by_year <- function(per_patient, joiners) {\n  sapply(seq_along(joiners),\n         function(y) sum(joiners[1:y] * per_patient[y:1]))\n}\nbudget <- rbind(spent = by_year(spent, joiners),\n                saved = by_year(saved, joiners),\n                net = by_year(net, joiners))\ncolnames(budget) <- paste(\"year\", years)\nround(budget / 1000)                        # thousand US$",
+      "output": "      year 1 year 2 year 3 year 4 year 5\nspent     50    149    295    442    539\nsaved     -5    -15    -32    -50    -66\nnet       45    133    264    392    473"
+    },
+    "cohorts": {
+      "code": "uptake <- c(0.2, 0.4, 0.6, 0.8, 0.8)        # invented\njoiners <- funnel$people_a_year[4] * uptake\nyears <- 1:5\nsince <- outer(years, years,                # year on programme\n               function(cohort, year) year - cohort + 1)\nplaces <- ifelse(since >= 1 & since <= 3, joiners, 0)\ndimnames(places) <- list(joined = years, year = years)\nplaces\ncolSums(places)",
+      "output": "      year\njoined   1   2   3   4   5\n     1 200 200 200   0   0\n     2   0 400 400 400   0\n     3   0   0 600 600 600\n     4   0   0   0 800 800\n     5   0   0   0   0 800\n   1    2    3    4    5 \n 200  600 1200 1800 2200 "
+    },
+    "fig-budget": {
+      "alt": "Bars for five budget years. Spending above zero rises from 50 to 539 thousand dollars. Savings below zero are small, growing from 5 to 66 thousand. The net, marked with dots, rises from 45 to 473 thousand.",
+      "caption": "What the programme adds to the district’s budget, in thousands of US$ (2022), not discounted. Above zero: spending on the programme. Below zero: savings in other care. Dots: the net, also written above each bar. The model rests partly on the simulated trial; the district and the uptake are invented.",
+      "code": "library(ggplot2)\nparts <- data.frame(\n  year = rep(years, 2),\n  part = rep(c(\"spending, programme\", \"savings, other care\"),\n             each = 5),\n  amount = c(budget[\"spent\", ], budget[\"saved\", ]) / 1000)\ntotal <- data.frame(year = years, net = budget[\"net\", ] / 1000,\n                    top = budget[\"spent\", ] / 1000)\nggplot(parts, aes(year, amount)) +\n  geom_col(aes(fill = part), width = 0.7) +\n  geom_hline(yintercept = 0) +\n  geom_point(data = total, aes(y = net), colour = \"#161c26\",\n             size = 3) +\n  geom_text(data = total, nudge_y = 40,\n            aes(y = top, label = paste(\"net\", round(net)))) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Budget year\", y = \"Thousand US$ (2022)\", fill = NULL)",
+      "figure": "figures/fig-budget-1.svg",
+      "output": ""
+    },
+    "fig-margin": {
+      "alt": "Four grey steps falling from 4,500 to 900 dollars per QALY, each wider than the one before. A dashed line at 2,128 lies below the first two steps and above the last two. A small programme takes money only from the first step; the full one reaches deep into the last.",
+      "caption": "The health that the budget now buys, weakest first: four invented services. Dashed: our programme’s cost per QALY, from a model that rests partly on the simulated trial. Dotted: the money needed for 100 patients and for all joiners.",
+      "code": "services$to <- cumsum(services$budget) / 1000\nservices$from <- services$to - services$budget / 1000\nggplot(services) +\n  geom_rect(aes(xmin = from, xmax = to, ymax = per_qaly),\n            ymin = 0, fill = \"grey85\", colour = \"white\") +\n  geom_hline(yintercept = ratio, linetype = \"dashed\",\n             colour = \"#8a4b00\", linewidth = 1) +\n  geom_vline(xintercept = money / 1000, linetype = \"dotted\",\n             colour = \"#0f7981\", linewidth = 1) +\n  geom_label(aes((from + to) / 2, per_qaly - 300,\n                 label = service)) +\n  annotate(\"text\", x = 1200, y = ratio + 250,\n           label = \"our programme\") +\n  annotate(\"text\", x = money / 1000 + 30, y = 5000, hjust = 0,\n           label = c(\"100 patients\", \"all joiners\")) +\n  labs(x = \"Money taken from other services (thousand US$)\",\n       y = \"US$ per QALY given up\")",
+      "figure": "figures/fig-margin-1.svg",
+      "output": ""
+    },
+    "fig-scenarios": {
+      "alt": "Dot plot of five-year cost. It runs from 0.57 million at half price to 2.61 million with 2,000 eligible a year. The first calculation is at 1.31 million. Counting no savings in cash raises it to 1.63 million.",
+      "caption": "Extra spending over five years under ten scenarios, in millions of US$ (2022), not discounted. The dashed line is the first calculation. The district, the uptake and the changes of price are invented, and the model rests partly on the simulated trial.",
+      "code": "five <- data.frame(scenario = rownames(result),\n                   cost = result[, \"five_years\"] / 1e6)\nggplot(five, aes(cost, reorder(scenario, cost))) +\n  geom_vline(xintercept = five$cost[1], linetype = \"dashed\") +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.2f\", cost)), nudge_x = 0.17) +\n  expand_limits(x = c(0, 2.9)) +\n  labs(x = \"Million US$ (2022) over five years\", y = NULL)",
+      "figure": "figures/fig-scenarios-1.svg",
+      "output": ""
+    },
+    "function": {
+      "code": "impact <- function(price = 252, uptake = c(.2, .4, .6, .8, .8),\n                   eligible = 1000, waiting = 0) {\n  p <- base\n  p$c_programme <- price       # extra cost of a programme year\n  d <- run_model(p, programme = TRUE)$yearly_cost -\n    run_model(p)$yearly_cost\n  joiners <- eligible * uptake\n  joiners[1] <- joiners[1] + waiting\n  by_year(d, joiners)\n}",
+      "output": ""
+    },
+    "funnel": {
+      "code": "funnel <- data.frame(\n  step = c(\"live in the district\",\n           \"newly found to have heart disease\",\n           \"reached by a clinic with the programme\",\n           \"able to exercise: eligible\"),\n  share = c(1, 0.008, 0.5, 0.5))            # all invented\nfunnel$people_a_year <- as.integer(500000 * cumprod(funnel$share))\nfunnel",
+      "output": "                                    step share people_a_year\n1                   live in the district 1.000        500000\n2      newly found to have heart disease 0.008          4000\n3 reached by a clinic with the programme 0.500          2000\n4             able to exercise: eligible 0.500          1000"
+    },
+    "known": {
+      "code": "source(\"../../data/model.R\", chdir = TRUE)\none <- compare()\nround(one, 3)\nratio <- one[[\"cost\"]] / one[[\"qaly\"]]    # US$ per QALY\nround(ratio)",
+      "output": "   cost    qaly \n601.995   0.283 \n[1] 2128"
+    },
+    "ladder": {
+      "code": "services <- data.frame(                     # all invented\n  service = c(\"A\", \"B\", \"C\", \"D\"),\n  budget = c(100, 200, 400, 1500) * 1000,\n  per_qaly = c(4500, 3000, 1800, 900))\ngiven_up <- function(money) {\n  before <- c(0, head(cumsum(services$budget), -1))\n  taken <- pmin(services$budget, pmax(0, money - before))\n  sum(taken / services$per_qaly)            # QALYs lost\n}",
+      "output": ""
+    },
+    "later": {
+      "code": "later <- c(joiners, rep(800, 10))           # 800 go on joining\nround(by_year(net, later)[c(5, 6, 10, 15)] / 1000)",
+      "output": "[1] 473 509 489 484"
+    },
+    "naive": {
+      "code": "1000 * one[[\"cost\"]]",
+      "output": "[1] 601995.4"
+    },
+    "nights": {
+      "code": "test <- t.test(nights ~ factor(arm, c(\"usual\", \"programme\")),\n               data = trial)\nround(test$estimate, 2)\nround(test$conf.int, 2)   # nights saved per patient: 95% CI",
+      "output": "    mean in group usual mean in group programme \n                   2.28                    2.01 \n[1] -1.44  1.99\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "per-patient": {
+      "code": "with_it <- run_model(programme = TRUE)\nwithout <- run_model()\nnet <- with_it$yearly_cost - without$yearly_cost\nalive <- 1 - with_it$trace[, \"dead\"]\nmid <- (head(alive, -1) + tail(alive, -1)) / 2    # mid-year\non <- mid * (seq_along(mid) <= 3)                 # on programme\nspent <- base$c_programme * on\nsaved <- net - spent\nfirst <- rbind(spent, saved, net)[, 1:6]\ncolnames(first) <- paste0(\"y\", 1:6)               # since joining\nround(first)",
+      "output": "       y1  y2  y3  y4  y5 y6\nspent 250 245 239   0   0  0\nsaved -25 -28 -29 -12 -10 -8\nnet   225 217 210 -12 -10 -8"
+    },
+    "risk": {
+      "code": "halves <- sapply(c(lower = 0.06, higher = 0.14), function(rate) {\n  p <- base\n  p$rate_event <- rate\n  d <- run_model(p, programme = TRUE)$yearly_cost -\n    run_model(p)$yearly_cost\n  x <- compare(p)\n  c(five_years = round(sum(by_year(d, joiners / 2))),\n    qaly_each = round(x[[\"qaly\"]], 3),\n    per_qaly = round(x[[\"cost\"]] / x[[\"qaly\"]]))\n})\nt(halves)",
+      "output": "       five_years qaly_each per_qaly\nlower      684774     0.259     2410\nhigher     627545     0.292     2024"
+    },
+    "scenarios": {
+      "code": "scenarios <- list(\n  \"as above\" = impact(),\n  \"price a quarter lower\" = impact(price = 189),\n  \"price half\" = impact(price = 126),\n  \"price a quarter higher\" = impact(price = 315),\n  \"slower uptake\" = impact(uptake = c(.1, .2, .3, .4, .5)),\n  \"faster uptake\" = impact(uptake = c(.4, .6, .8, .8, .8)),\n  \"500 eligible a year\" = impact(eligible = 500),\n  \"2,000 eligible a year\" = impact(eligible = 2000),\n  \"plus 1,000 waiting\" = impact(waiting = 1000),\n  \"no saving in cash\" =\n    by_year(extra[[\"sessions\"]] * on, joiners))\nresult <- t(sapply(scenarios, function(x)\n  c(year_1 = x[1], year_5 = x[5], five_years = sum(x))))\nround(result / 1000)                        # thousand US$",
+      "output": "                       year_1 year_5 five_years\nas above                   45    473       1307\nprice a quarter lower      33    338        938\nprice half                 20    204        569\nprice a quarter higher     57    608       1676\nslower uptake              22    259        676\nfaster uptake              90    511       1692\n500 eligible a year        22    236        654\n2,000 eligible a year      90    946       2614\nplus 1,000 waiting        270    463       1938\nno saving in cash          55    595       1629"
+    },
+    "share": {
+      "code": "usual <- by_year(without$yearly_cost, joiners)\nround(usual / 1000)\nround(100 * budget[\"net\", ] / usual)        # extra, in percent",
+      "output": "[1]  68 206 418 703 997\nyear 1 year 2 year 3 year 4 year 5 \n    66     65     63     56     47 "
+    },
+    "swap": {
+      "code": "patients <- c(small = 100, all = sum(joiners))\nmoney <- patients * one[[\"cost\"]]\nround(rbind(money,\n            gained = patients * one[[\"qaly\"]],\n            given_up = sapply(money, given_up)))",
+      "output": "         small     all\nmoney    60200 1685587\ngained      28     792\ngiven_up    13    1406"
+    },
+    "trial": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nvalues <- read.csv(\"../../data/eq5d.csv\")\nutility <- function(answers) {\n  loss <- sapply(1:5, function(d) {\n    level <- as.integer(substr(answers, d, d))\n    values$loss[5 * (d - 1) + level]\n  })\n  1 - rowSums(loss)\n}\ntrial$u_0 <- utility(trial$eq_0)\ntrial$u_6 <- utility(trial$eq_6)\ntrial$u_12 <- utility(trial$eq_12)\n# from death on, the utility is 0\ntrial$u_6[trial$died == 1 & trial$death_month < 6] <- 0\ntrial$u_12[trial$died == 1 & trial$death_month < 12] <- 0\ntrial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)\ntrial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)",
+      "output": ""
+    },
+    "value": {
+      "code": "sapply(c(full = 252, quarter_less = 189, half = 126),\n  function(price) {\n    p <- base\n    p$c_programme <- price\n    x <- compare(p)\n    round(x[[\"cost\"]] / x[[\"qaly\"]])        # US$ per QALY\n  })",
+      "output": "        full quarter_less         half \n        2128         1508          887 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/health-econ/budget/figures/fig-budget-1.svg": "b2329096c4185d2419887adb2c82adaaf30f4a63c81331dc993b0fbab4e46870",
+    "content/lectures/health-econ/budget/figures/fig-margin-1.svg": "044a82c32aaf5980daf8cbc26d7590029e7d6188e314ca43a6293fb6117975a3",
+    "content/lectures/health-econ/budget/figures/fig-scenarios-1.svg": "a198021d3f1fcd470a025534a19b9170b1ae45bd885523b481958f3e49bf44e8",
+    "content/lectures/health-econ/budget/index.md": "15ecaec6c815fe1b548688a353c23cf1e2dd1f738eee7eb37f0802111417402f",
+    "content/lectures/health-econ/budget/index.qmd": "b2a558355f1d5109b22b51b80ed5ae644254ca36b2c2ee0c4e9f19921d13e081",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
