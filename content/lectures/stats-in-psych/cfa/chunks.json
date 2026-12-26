@@ -1,0 +1,131 @@
+{
+  "chunks": {
+    "covariances": {
+      "code": "between <- est[est$op == \"~~\" & est$lhs != est$rhs,\n               c(\"lhs\", \"rhs\", \"std.all\", \"se\")]\nprint(format(between, digits = 2), row.names = FALSE)\nown <- est[est$op == \"~~\" & est$lhs == est$rhs &\n             est$lhs %in% some, c(\"lhs\", \"std.all\")]\nprint(format(own, digits = 2), row.names = FALSE)",
+      "output": "        lhs      rhs std.all    se\n depression  anxiety    0.86 0.015\n depression insomnia    0.72 0.021\n    anxiety insomnia    0.63 0.026\n  lhs std.all\n phq1    0.50\n phq3    0.55\n phq9    0.84\n gad3    0.37\n isi1    0.40\n isi3    0.81"
+    },
+    "fig-paths": {
+      "alt": "Two diagrams, each with three ovals for depression, anxiety and insomnia above nine squares for questions. In the top one, labelled EFA, arrows run from every oval to every square, a dense web. In the bottom one, labelled CFA, each oval has arrows to its own three squares only. Arcs join the ovals.",
+      "caption": "The two kinds of factor analysis, drawn for 9 of the students’ 23 questions. Top: EFA, every arrow. Bottom: CFA, only the arrows we commit to.",
+      "code": "library(ggplot2)\npanels <- c(\"EFA: every question may lean on every factor\",\n            \"CFA: only the arrows we commit to\")\nitems_9 <- data.frame(\n  x = c(1:3, 4.5 + 0:2, 8 + 0:2),\n  item = paste0(rep(c(\"phq\", \"gad\", \"isi\"), each = 3), 1:3),\n  factor = rep(1:3, each = 3))\novals <- data.frame(x = c(2, 5.5, 9),\n  name = c(\"Depression\", \"Anxiety\", \"Insomnia\"))\narrows <- merge(data.frame(from = 1:3), items_9)\narrows$start <- ovals$x[arrows$from]\narrows <- rbind(\n  cbind(arrows, panel = panels[1]),\n  cbind(arrows[arrows$from == arrows$factor, ], panel = panels[2]))\narrows$panel <- factor(arrows$panel, panels)\nangle <- seq(0, 2 * pi, length.out = 60)\nshapes <- do.call(rbind, lapply(1:3, function(i) data.frame(\n  factor = i, x = ovals$x[i] + 1.15 * cos(angle),\n  y = 2 + 0.24 * sin(angle))))\nggplot(arrows) +\n  geom_segment(aes(x = start, y = 1.74, xend = x, yend = 0.2),\n    arrow = arrow(length = unit(6, \"pt\")), colour = \"#484d54\") +\n  geom_polygon(data = shapes, aes(x, y, group = factor),\n    fill = \"white\", colour = \"#0f7981\", linewidth = 1) +\n  geom_text(data = ovals, aes(x, 2, label = name), size = 4.8) +\n  geom_label(data = items_9, aes(x, 0, label = item),\n    label.r = unit(0, \"pt\"), label.padding = unit(5, \"pt\"),\n    size = 4.6) +\n  annotate(\"curve\", x = c(2, 5.5, 2), xend = c(5.5, 9, 9),\n    y = 2.25, yend = 2.25, curvature = -0.3,\n    colour = \"#8a4b00\") +\n  facet_wrap(~panel, ncol = 1) +\n  coord_cartesian(ylim = c(-0.2, 3.4), clip = \"off\") +\n  theme_void(base_size = 14) +\n  theme(strip.text = element_text(face = \"bold\"))",
+      "figure": "figures/fig-paths-1.svg",
+      "output": ""
+    },
+    "fig-resid": {
+      "alt": "A triangular grid of the 23 items against each other, mostly pale. The darkest cell, 0.27, is between phq3 and isi1. phq3 also has positive gaps with other insomnia items. There are smaller gaps between neighbouring insomnia items and between phq8 and gad5.",
+      "caption": "Students, confirm half. Seen minus rebuilt correlation for each pair of items in the three-factor model. Numbers are printed where the gap is 0.09 or more.",
+      "code": "gap <- seen - rebuilt\ncells <- expand.grid(a = items, b = items)\ncells$gap <- gap[cbind(cells$a, cells$b)]\ncells <- cells[as.integer(cells$a) < as.integer(cells$b), ]\nggplot(cells, aes(a, b, fill = gap)) +\n  geom_tile(colour = \"white\") +\n  geom_text(data = cells[abs(cells$gap) >= 0.09, ],\n    aes(label = sprintf(\"%.2f\", gap)), size = 2.8) +\n  geom_vline(xintercept = c(9.5, 16.5), colour = \"#484d54\") +\n  geom_hline(yintercept = c(9.5, 16.5), colour = \"#484d54\") +\n  scale_fill_gradient2(low = \"#8a4b00\", mid = \"#f2f2f2\",\n    high = \"#0f7981\", limits = c(-0.3, 0.3),\n    breaks = c(-0.2, 0, 0.2)) +\n  coord_equal() +\n  labs(x = NULL, y = NULL, fill = \"Seen minus rebuilt\") +\n  theme(panel.grid.major = element_blank(),\n        legend.key.width = unit(40, \"pt\"),\n        axis.text.x = element_text(angle = 90, vjust = 0.5))",
+      "figure": "figures/fig-resid-1.svg",
+      "output": ""
+    },
+    "fig-search": {
+      "alt": "Two panels of CFI against the number of additions, 0 to 10. Searching in 1,594 students, the two lines climb together from about 0.91 to about 0.97. Searching in 250 students, the solid line for those students climbs steeply from about 0.86 to 0.94, while the dashed line for the explore half climbs about half as much, from 0.92 to 0.96.",
+      "caption": "Students. Robust CFI after each added parameter, in the data where the search was made and in the explore half, which the search did not use.",
+      "code": "cfi_in <- function(model, data) {\n  fit <- cfa(model, data = data, estimator = \"MLR\", std.lv = TRUE)\n  fitMeasures(fit, \"cfi.robust\")[[1]]\n}\nsteps <- c(0, 1, 2, 4, 6, 8, 10) # a few are enough to draw\ntrack <- function(found, data, label) {\n  models <- found$models[steps + 1]\n  data.frame(search = label, step = steps,\n    cfi = c(sapply(models, cfi_in, data),\n            sapply(models, cfi_in, explore)),\n    where = rep(c(\"where we searched\", \"explore half\"), each = 7))\n}\npath <- rbind(\n  track(big, confirm, \"Searched in 1,594 students\"),\n  track(small, few, \"Searched in 250 students\"))\npath$search <- factor(path$search, unique(path$search))\npath$where <- factor(path$where, unique(path$where))\nggplot(path, aes(step, cfi, colour = where, linetype = where,\n                 shape = where)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 2.5) +\n  facet_wrap(~search) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = seq(0, 10, 2)) +\n  labs(x = \"Parameters added\", y = \"Robust CFI\",\n       colour = NULL, linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-search-1.svg",
+      "output": ""
+    },
+    "general": {
+      "code": "higher <- paste(three,\n  \"general =~ depression + anxiety + insomnia\", sep = \"\\n\")\nfit_h <- cfa(higher, data = confirm, estimator = \"MLR\",\n             std.lv = TRUE)\nbi <- paste(three,\n  paste(\"general =~\", paste(items, collapse = \" + \")),\n  sep = \"\\n\")\nfit_bi <- cfa(bi, data = confirm, estimator = \"MLR\",\n              std.lv = TRUE, orthogonal = TRUE)\nrbind(second_order = fit_row(fit_h), bifactor = fit_row(fit_bi))\nround(lambda(fit_bi)[paste0(\"phq\", c(1, 4, 6, 9)),\n                     c(\"general\", \"depression\")], 2)",
+      "output": "                chisq  df   cfi   tli rmsea   low  high  srmr\nsecond_order 1128.712 227 0.912 0.902 0.065 0.062 0.069 0.048\nbifactor     1018.793 207 0.923 0.906 0.064 0.060 0.068 0.044\n     general depression\nphq1    0.65       0.39\nphq4    0.68       0.40\nphq6    0.71      -0.01\nphq9    0.44      -0.18"
+    },
+    "indices": {
+      "code": "fit_row <- function(fit) {\n  m <- fitMeasures(fit, c(\"chisq.scaled\", \"df.scaled\",\n    \"cfi.robust\", \"tli.robust\", \"rmsea.robust\",\n    \"rmsea.ci.lower.robust\", \"rmsea.ci.upper.robust\", \"srmr\"))\n  names(m) <- c(\"chisq\", \"df\", \"cfi\", \"tli\", \"rmsea\",\n                \"low\", \"high\", \"srmr\")\n  round(m, 3)\n}\nrbind(one = fit_row(fit1), three = fit_row(fit3))\nfitMeasures(fit3, \"pvalue.scaled\")",
+      "output": "         chisq  df   cfi   tli rmsea   low  high  srmr\none   2394.752 230 0.787 0.766 0.101 0.097 0.105 0.072\nthree 1128.681 227 0.912 0.902 0.065 0.062 0.069 0.048\npvalue.scaled \n            0 "
+    },
+    "indices-mod": {
+      "code": "mi <- modindices(fit3, sort. = TRUE)\nprint(format(head(mi[c(\"lhs\", \"op\", \"rhs\", \"mi\", \"sepc.all\")], 5),\n             digits = 2), row.names = FALSE)",
+      "output": "      lhs op  rhs  mi sepc.all\n insomnia =~ phq3 328     0.62\n     phq3 ~~ isi1 163     0.36\n     isi1 ~~ isi2 124     0.34\n     isi2 ~~ isi3 118     0.29\n     isi1 ~~ isi5 109    -0.31"
+    },
+    "loadings": {
+      "code": "est <- parameterEstimates(fit3, standardized = TRUE)\nsome <- c(\"phq1\", \"phq3\", \"phq9\", \"gad3\", \"isi1\", \"isi3\")\nshown <- est[est$op == \"=~\" & est$rhs %in% some,\n             c(\"lhs\", \"rhs\", \"est\", \"se\", \"std.all\")]\nprint(format(shown, digits = 2), row.names = FALSE)",
+      "output": "        lhs  rhs  est    se std.all\n depression phq1 0.45 0.018    0.70\n depression phq3 0.46 0.021    0.67\n depression phq9 0.11 0.016    0.40\n    anxiety gad3 0.47 0.019    0.79\n   insomnia isi1 0.57 0.026    0.77\n   insomnia isi3 0.22 0.020    0.44"
+    },
+    "meaning": {
+      "code": "fit_big <- cfa(big$models[11], data = confirm,\n               estimator = \"MLR\", std.lv = TRUE)\nlambda <- function(fit) unclass(lavInspect(fit, \"std\")$lambda)\nphq <- paste0(\"phq\", c(1, 6, 8, 9))\nround(cbind(planned = lambda(fit3)[phq, \"depression\"],\n            tuned = lambda(fit_big)[phq, \"depression\"],\n            tuned_anx = lambda(fit_big)[phq, \"anxiety\"]), 2)\nround(c(planned = lavInspect(fit3, \"cor.lv\")[2, 1],\n        tuned = lavInspect(fit_big, \"cor.lv\")[2, 1]), 2)",
+      "output": "     planned tuned tuned_anx\nphq1    0.70  0.74      0.00\nphq6    0.70  0.29      0.45\nphq8    0.55  0.28      0.29\nphq9    0.40  0.02      0.39\nplanned   tuned \n   0.86    0.81 "
+    },
+    "merged": {
+      "code": "two <- paste(\n  paste(\"mood =~\", paste(items[1:16], collapse = \" + \")),\n  paste(\"insomnia =~\", paste(items[17:23], collapse = \" + \")),\n  sep = \"\\n\")\nfit2 <- cfa(two, data = confirm, estimator = \"MLR\",\n            std.lv = TRUE)\nrbind(merged = fit_row(fit2), three = fit_row(fit3))",
+      "output": "          chisq  df   cfi   tli rmsea   low  high  srmr\nmerged 1396.608 229 0.885 0.873 0.074 0.071 0.078 0.054\nthree  1128.681 227 0.912 0.902 0.065 0.062 0.069 0.048"
+    },
+    "models": {
+      "code": "library(lavaan)\nthree <- '\n  depression =~ phq1 + phq2 + phq3 + phq4 + phq5 +\n                phq6 + phq7 + phq8 + phq9\n  anxiety  =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 + gad7\n  insomnia =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 + isi7\n'\nitems <- c(paste0(\"phq\", 1:9), paste0(\"gad\", 1:7),\n           paste0(\"isi\", 1:7))\none <- paste(\"distress =~\", paste(items, collapse = \" + \"))\nfit3 <- cfa(three, data = confirm, estimator = \"MLR\",\n            std.lv = TRUE)\nfit1 <- cfa(one, data = confirm, estimator = \"MLR\",\n            std.lv = TRUE)",
+      "output": ""
+    },
+    "open": {
+      "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nmind$phq <- rowSums(mind[paste0(\"phq\", 1:9)])\nmind$gad <- rowSums(mind[paste0(\"gad\", 1:7)])\nmind$isi <- rowSums(mind[paste0(\"isi\", 1:7)])\nmind$stress <- rowSums(mind[paste0(\"pss\", 1:14)]) - 14 # 0 to 56\n\nset.seed(2020)\nhalf <- sample(nrow(mind), floor(nrow(mind) / 2))\nexplore <- mind[half, ]\nconfirm <- mind[-half, ]\nc(explore = nrow(explore), confirm = nrow(confirm))",
+      "output": "explore confirm \n   1594    1594 "
+    },
+    "ordered": {
+      "code": "ord <- function(model) {\n  cfa(model, data = confirm, ordered = TRUE, std.lv = TRUE)\n}\nord1 <- ord(one)\nord3 <- ord(three)\nsome <- c(\"phq8\", \"phq9\", \"gad3\", \"isi3\")\n# one arrow per item, so the sum of a row is its loading\nround(cbind(MLR = rowSums(lambda(fit3)[some, ]),\n            WLSMV = rowSums(lambda(ord3)[some, ])), 2)\nm <- c(\"cfi.scaled\", \"cfi.robust\", \"rmsea.scaled\",\n       \"rmsea.robust\", \"srmr\")\nround(rbind(one = fitMeasures(ord1, m),\n            three = fitMeasures(ord3, m)), 3)",
+      "output": "      MLR WLSMV\nphq8 0.55  0.74\nphq9 0.40  0.66\ngad3 0.79  0.88\nisi3 0.44  0.62\n      cfi.scaled cfi.robust rmsea.scaled rmsea.robust  srmr\none        0.916      0.758        0.094        0.147 0.087\nthree      0.966      0.893        0.060        0.099 0.053"
+    },
+    "planned": {
+      "code": "planned <- paste(three, \"insomnia =~ phq3\", sep = \"\\n\")\nfit3b <- cfa(planned, data = confirm, estimator = \"MLR\",\n             std.lv = TRUE)\nrbind(three = fit_row(fit3), with_phq3 = fit_row(fit3b))\nstandardizedSolution(fit3b)[c(3, 24), 1:4]",
+      "output": "             chisq  df   cfi   tli rmsea   low  high  srmr\nthree     1128.681 227 0.912 0.902 0.065 0.062 0.069 0.048\nwith_phq3  935.062 226 0.931 0.922 0.058 0.054 0.062 0.042\n          lhs op  rhs est.std\n3  depression =~ phq3   0.270\n24   insomnia =~ phq3   0.539"
+    },
+    "rebuild": {
+      "code": "seen <- cor(confirm[items])\nrebuilt <- unclass(lavInspect(fit3, \"cor.ov\"))[items, items]\npairs <- rbind(c(\"phq1\", \"phq2\"), c(\"phq1\", \"gad1\"),\n               c(\"phq3\", \"isi1\"))\ndata.frame(a = pairs[, 1], b = pairs[, 2],\n           seen = round(seen[pairs], 2),\n           rebuilt = round(rebuilt[pairs], 2))",
+      "output": "     a    b seen rebuilt\n1 phq1 phq2 0.58    0.50\n2 phq1 gad1 0.50    0.44\n3 phq3 isi1 0.65    0.38"
+    },
+    "rival": {
+      "code": "rival <- '\n  low_mood =~ phq1 + phq2 + phq4 + phq5\n  anxiety  =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 + gad7 +\n              phq6 + phq7 + phq8 + phq9\n  insomnia =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 + isi7 +\n              phq3\n'\nfit_r <- cfa(rival, data = confirm, estimator = \"MLR\",\n             std.lv = TRUE)\nrbind(sheets = fit_row(fit3), rival = fit_row(fit_r),\n      sheets_phq3 = fit_row(fit3b))",
+      "output": "               chisq  df   cfi   tli rmsea   low  high  srmr\nsheets      1128.681 227 0.912 0.902 0.065 0.062 0.069 0.048\nrival        940.781 227 0.930 0.922 0.058 0.054 0.062 0.043\nsheets_phq3  935.062 226 0.931 0.922 0.058 0.054 0.062 0.042"
+    },
+    "search": {
+      "code": "search <- function(data, steps = 10) {\n  models <- three\n  added <- character(0)\n  for (i in 1:steps) {\n    fit <- cfa(models[i], data = data, estimator = \"MLR\",\n               std.lv = TRUE)\n    top <- modindices(fit, sort. = TRUE, op = c(\"=~\", \"~~\"))[1, ]\n    added[i] <- paste(top$lhs, top$op, top$rhs)\n    models[i + 1] <- paste(models[i], added[i], sep = \"\\n\")\n  }\n  list(models = models, added = added)\n}",
+      "output": ""
+    },
+    "search-run": {
+      "code": "big <- search(confirm)\nset.seed(2020)\nfew <- confirm[sample(nrow(confirm), 250), ]\nsmall <- search(few)\nbig$added",
+      "output": " [1] \"insomnia =~ phq3\" \"isi2 ~~ isi3\"     \"isi1 ~~ isi2\"     \"phq3 ~~ isi1\"    \n [5] \"anxiety =~ phq6\"  \"isi5 ~~ isi6\"     \"phq8 ~~ gad5\"     \"anxiety =~ phq9\" \n [9] \"isi1 ~~ isi5\"     \"anxiety =~ phq8\" "
+    },
+    "table": {
+      "code": "rbind(\"one factor\" = fit_row(fit1),\n      \"two (mood, insomnia)\" = fit_row(fit2),\n      \"three\" = fit_row(fit3),\n      \"rival from explore\" = fit_row(fit_r),\n      \"three, phq3 twice\" = fit_row(fit3b),\n      \"bifactor\" = fit_row(fit_bi))",
+      "output": "                        chisq  df   cfi   tli rmsea   low  high  srmr\none factor           2394.752 230 0.787 0.766 0.101 0.097 0.105 0.072\ntwo (mood, insomnia) 1396.608 229 0.885 0.873 0.074 0.071 0.078 0.054\nthree                1128.681 227 0.912 0.902 0.065 0.062 0.069 0.048\nrival from explore    940.781 227 0.930 0.922 0.058 0.054 0.062 0.043\nthree, phq3 twice     935.062 226 0.931 0.922 0.058 0.054 0.062 0.042\nbifactor             1018.793 207 0.923 0.906 0.064 0.060 0.068 0.044"
+    },
+    "units": {
+      "code": "marker <- cfa(three, data = confirm, estimator = \"MLR\")\nc(first_item_1 = fitMeasures(marker, \"chisq\")[[1]],\n  factor_sd_1 = fitMeasures(fit3, \"chisq\")[[1]])\nround(head(coef(marker), 2), 2)\nround(head(coef(fit3), 3), 2)",
+      "output": "first_item_1  factor_sd_1 \n    1939.199     1939.199 \ndepression=~phq2 depression=~phq3 \n            0.89             1.02 \ndepression=~phq1 depression=~phq2 depression=~phq3 \n            0.45             0.40             0.46 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/stats-in-psych/cfa/figures/fig-paths-1.svg": "01965033ead07de869497ab52c0290e48e0ba4a9865f3542bfd1139d6459aaa8",
+    "content/lectures/stats-in-psych/cfa/figures/fig-resid-1.svg": "c06e7663154d40ceca5b9993b2a369e919066b01ae0fb8e8504115fa5ac2831b",
+    "content/lectures/stats-in-psych/cfa/figures/fig-search-1.svg": "cacff5bc167d8c65ae3079baf179d5f5a198ff2093fae8887f697ce093f4f681",
+    "content/lectures/stats-in-psych/cfa/index.md": "acb98a64c5f765942410cccf950e8d6e07da323c9f111b455946e92bbc15ebc9",
+    "content/lectures/stats-in-psych/cfa/index.qmd": "94ca286395ea1612c56df3980d1aa5db3ab95f7dde58d636f223e462a32c0bd7",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
