@@ -105,8 +105,10 @@
 <rect x='388.38' y='222.09' width='5.35' height='0.00' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='393.72' y='222.09' width='5.35' height='0.00' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='399.07' y='220.01' width='5.35' height='2.08' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<line x1='125.76' y1='232.38' x2='125.76' y2='5.98' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<line x1='112.95' y1='232.38' x2='112.95' y2='5.98' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='125.76' y1='232.38' x2='125.76' y2='5.98' style='stroke-width: 1.71; stroke: #8A4B00; stroke-linecap: butt;' />
+<line x1='112.95' y1='232.38' x2='112.95' y2='5.98' style='stroke-width: 1.71; stroke-dasharray: 9.10,9.10; stroke-linecap: butt;' />
+<text x='139.69' y='50.10' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='89.47px' lengthAdjust='spacingAndGlyphs'>mean 1.04 mm</text>
+<text x='139.69' y='85.45' style='font-size: 13.00px; font-family: "Inter";' textLength='94.53px' lengthAdjust='spacingAndGlyphs'>median 0.8 mm</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 <text x='44.36' y='226.82' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
