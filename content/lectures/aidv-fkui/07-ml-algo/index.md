@@ -804,7 +804,7 @@ drawer. The machine gives answers. Whether they are any good is the subject of
 [the next chapter](/lectures/aidv-fkui/08-ml-eval/).
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
-    *Heart Disease* (data set). UCI Machine Learning Repository.
+    *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.
     <https://doi.org/10.24432/C52P4X>. Licensed under
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use the
     Cleveland records in the widely shared `heart.csv` version.

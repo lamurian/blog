@@ -111,14 +111,14 @@
     "content/lectures/aidv-fkui/04-math-ml/figures/fig-neighbour-1.svg": "12bf5891e4bc14be2e5078f235575f87df21d8a0df943713cde7a6d5f4dc11a9",
     "content/lectures/aidv-fkui/04-math-ml/figures/fig-prior-1.svg": "82a5c4a3bd5ba20562ca1cd91238a20a0429e8678ebf44da6c7dd65d2a46be42",
     "content/lectures/aidv-fkui/04-math-ml/figures/fig-walk-1.svg": "079a666e569881959e9938f5bdf66c12049e0bb2575451f275ca973a74b6122c",
-    "content/lectures/aidv-fkui/04-math-ml/index.md": "b5dd2ccd75384990c4f97de4a12f388d7bd4be928dd5280041402491ce58e9a8",
+    "content/lectures/aidv-fkui/04-math-ml/index.md": "1f0e5c35f9f566f7930a943145cd02d37536f793f13b6d214836955b72733268",
     "content/lectures/aidv-fkui/04-math-ml/index.qmd": "9cef5b9e93c19ec52c3c072b98d1d88a5d64f1a1f937b1a4882fe9dfb3a7045d",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
     "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
-    "quarto/hugo.lua": "494e14bcac177ebd156b04ff178d9b2d9d2f67db92190498383be1ee32f32252",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
     "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
     "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
   }

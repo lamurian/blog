@@ -103,14 +103,14 @@
     "content/lectures/aidv-fkui/08-ml-eval/figures/fig-prevalence-1.svg": "77e4b952383ece50a5d9dae712e1d6cf67dec794c5adf8af7f4da05b43f9e446",
     "content/lectures/aidv-fkui/08-ml-eval/figures/fig-roc-1.svg": "23b7fc6e5760b6c192b3a395725c7b2efed6b3df042957c3ef1bd11466e32fe6",
     "content/lectures/aidv-fkui/08-ml-eval/figures/fig-threshold-1.svg": "130101c0c9311e27e2483be1298400ab61d8659da07b29cc68fe9b0a3ffbaff2",
-    "content/lectures/aidv-fkui/08-ml-eval/index.md": "a12245a1f29e26609dde4233c255753b6ac6abacad8eab5079af2de7838bd575",
-    "content/lectures/aidv-fkui/08-ml-eval/index.qmd": "9fa64f746d51b0ee9a25a3c8ef39f6fb026b320c9359418d217f5e033553596e",
+    "content/lectures/aidv-fkui/08-ml-eval/index.md": "4f2e34c7aa802fbb2def2a76ed216150b0b235c818b936404ed4f836433750f8",
+    "content/lectures/aidv-fkui/08-ml-eval/index.qmd": "bb6dc81bca532973af1c025d82eaa9330e3445211449cc7be6436bfa8d522aa3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
     "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
-    "quarto/hugo.lua": "494e14bcac177ebd156b04ff178d9b2d9d2f67db92190498383be1ee32f32252",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
     "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
     "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
   }

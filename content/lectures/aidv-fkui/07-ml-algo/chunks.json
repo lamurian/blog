@@ -143,14 +143,14 @@
     "content/lectures/aidv-fkui/07-ml-algo/figures/fig-paths-1.svg": "2742013f43113da51673cbc09c6ac0f688af7b5ba302bbd3d6d7cbfaf5c40bd5",
     "content/lectures/aidv-fkui/07-ml-algo/figures/fig-pca-1.svg": "6c9d2e471d42f66648f3638db75ff5162eb2d379aa2f0ea248c7469248fa3a78",
     "content/lectures/aidv-fkui/07-ml-algo/figures/fig-tree-1.svg": "851741d7ddbfd3eb696364d78e9866f138e5358fca97f6ede3f104555ff260e8",
-    "content/lectures/aidv-fkui/07-ml-algo/index.md": "b12ea6f14c973ad53368a881d69f0e114b17a88ebdfd520fb2670a2283531d08",
-    "content/lectures/aidv-fkui/07-ml-algo/index.qmd": "b0c34c0e68ed214fb769871cefca17b9a37ef547ab619432788a82ae714b42de",
+    "content/lectures/aidv-fkui/07-ml-algo/index.md": "de848b75f798cbb3208156c9529c26854fc779505865b90eefcc98b9bfd4cc81",
+    "content/lectures/aidv-fkui/07-ml-algo/index.qmd": "07cb7d2b5e2ce23c6891ea74efcc7a9046eaf8bc1795bfcdc45bf29536fca2db",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
     "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
-    "quarto/hugo.lua": "494e14bcac177ebd156b04ff178d9b2d9d2f67db92190498383be1ee32f32252",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
     "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
     "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
   }

@@ -83,14 +83,14 @@
     "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
     "content/lectures/biostat-ukrida/13-appraisal/figures/fig-adjust-1.svg": "eef601b5bf29258f852fbd219e81472d7187177c3cfe7a1cdcf23984e7746f36",
     "content/lectures/biostat-ukrida/13-appraisal/figures/fig-rtm-1.svg": "c37545518f5ba7edd23ac759670cc727a524df6a71f0840a8d4f5525023df077",
-    "content/lectures/biostat-ukrida/13-appraisal/index.md": "7e946c873afe1d96bfa9c2605d39a519759bb9d3ce4d721c17cf5db6a716da0b",
-    "content/lectures/biostat-ukrida/13-appraisal/index.qmd": "d44d408ac7615d452206b50d002a07323264ecc34f9617b1520aa226b5632342",
+    "content/lectures/biostat-ukrida/13-appraisal/index.md": "97dd423f140b79be2781ae805167e63969b66c28371c45b38dbf19e28253460b",
+    "content/lectures/biostat-ukrida/13-appraisal/index.qmd": "a1ae9a42442f2d36693d4c1c274aa89cf3f986ad8e813cd0adcec7d8006b33a0",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
     "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
-    "quarto/hugo.lua": "494e14bcac177ebd156b04ff178d9b2d9d2f67db92190498383be1ee32f32252",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
     "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
     "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
   }

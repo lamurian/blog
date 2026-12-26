@@ -1,7 +1,8 @@
 -- Runs last. Fits Quarto's Markdown to this site: inline math in \( \), the
 -- only inline delimiter hugo.toml accepts, links from the site root as written
--- (Quarto makes them relative to the file), and figures with a visible caption
--- and their own alt text (Quarto puts the caption in the alt attribute).
+-- (Quarto makes them relative to the file), figures with a visible caption and
+-- their own alt text (Quarto puts the caption in the alt attribute), and square
+-- brackets in text (Pandoc writes \[, which hugo.toml reads as display math).
 
 local function chunks()
   local dir = pandoc.path.directory(quarto.doc.input_file)
@@ -24,6 +25,22 @@ function Math(el)
   if el.mathtype == "InlineMath" then
     return pandoc.RawInline("markdown", "\\(" .. el.text .. "\\)")
   end
+end
+
+function Str(el)
+  if not el.text:find("[%[%]]") then
+    return nil
+  end
+  local parts = pandoc.Inlines({})
+  for text, bracket in (el.text .. "\0"):gmatch("([^%[%]%z]*)([%[%]%z])") do
+    if text ~= "" then
+      parts:insert(pandoc.Str(text))
+    end
+    if bracket ~= "\0" then
+      parts:insert(pandoc.RawInline("html", bracket == "[" and "&#91;" or "&#93;"))
+    end
+  end
+  return parts
 end
 
 function Link(el)
