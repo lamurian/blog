@@ -462,7 +462,7 @@ Where the spec is silent, the simplest option was chosen.
 25. **Manual run and new domain**, at the user's request: the workflow can be
     started by hand (`workflow_dispatch`), which deploys on `master` as a push
     does, so that changes in the source repositories can be published; and
-    `baseURL` is `https://aly.lamuri.my.id/`. Spec section 4 keeps the old
+    `baseURL` is `https://aly.lamuri.my.id/`. Spec sections 2 and 3 keep the old
     `baseURL`.
 
 ## Risks
