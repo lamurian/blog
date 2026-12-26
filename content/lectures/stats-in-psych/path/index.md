@@ -45,6 +45,14 @@ A cause has to come before what it causes. The lot was drawn at week 0. We take
 avoidance at week 6 and the PHQ-9 at week 12, so the step in between is measured
 in between. The scores at week 0 tell us where each patient started.
 
+`counselling` is 1 for counselled patients and 0 for called ones. By week 6
+avoidance fell from 22.2 to
+15.5 points with counselling, and from
+21.6 to 20.3
+with calls. So the psychologist's story has a chance.
+
+{{% lectures/code %}}
+
 ``` r
 therapy <- read.csv("../../data/therapy.csv") # SIMULATED
 keep <- therapy$week %in% c(0, 6, 12)
@@ -71,29 +79,12 @@ means
     1       calls 21.60000 20.31818 11.51818 9.454545
     2 counselling 22.20492 15.45902 11.99180 7.000000
 
-`counselling` is 1 for counselled patients and 0 for called ones. By week 6
-avoidance fell from 22.2 to
-15.5 points with counselling, and from
-21.6 to 20.3
-with calls. So the psychologist's story has a chance.
+{{% /lectures/code %}}
 
 ## The effect shrank. So what?
 
 The quick test is to put avoidance into the regression and watch the effect of
 counselling. We add the PHQ-9 of week 6 instead, for comparison.
-
-``` r
-alone <- lm(phq.12 ~ counselling + phq.0 + avoid.0, data = done)
-with_avoid <- update(alone, . ~ . + avoid.6)
-with_mood <- update(alone, . ~ . + phq.6)
-models <- list(alone = alone, with_avoid = with_avoid,
-               with_mood = with_mood)
-shrunk <- sapply(models, function(m) coef(m)[["counselling"]])
-round(shrunk, 2)
-```
-
-         alone with_avoid  with_mood 
-         -2.77      -1.30      -1.43 
 
 Counselled patients end 2.77 points lower.
 With avoidance held still, the gap is 1.30.
@@ -111,6 +102,34 @@ avoidance? Does avoidance predict the outcome, with counselling in the model? If
 all three p-values are small, look at counselling again: still "significant" means
 *partial* mediation, not significant means *full* mediation. (A **mediator** is
 the step in between.)
+
+With all 232 patients the verdict is "partial". Then we
+pretend that we could afford only 80 of them, and draw such a study 1,000 times.
+In 64% of them the verdict is "full", in
+31% "partial", and in
+5% no mediation is shown. The
+patients and the truth are the same each time.
+
+"Full" mostly means that the last test had too little data to pass. A direct
+effect that is not significant is not zero. And the steps never say how large
+the part through avoidance is, or how sure we are of it. Preacher and Hayes
+wrote in 2008 that this was by far the most used method and, citing simulations
+by others, that it cannot be recommended except in large samples.[^4]
+
+{{% lectures/code %}}
+
+``` r
+alone <- lm(phq.12 ~ counselling + phq.0 + avoid.0, data = done)
+with_avoid <- update(alone, . ~ . + avoid.6)
+with_mood <- update(alone, . ~ . + phq.6)
+models <- list(alone = alone, with_avoid = with_avoid,
+               with_mood = with_mood)
+shrunk <- sapply(models, function(m) coef(m)[["counselling"]])
+round(shrunk, 2)
+```
+
+         alone with_avoid  with_mood 
+         -2.77      -1.30      -1.43 
 
 ``` r
 steps <- function(d) {
@@ -141,18 +160,7 @@ table(verdicts) / 1000
           full none shown    partial 
          0.644      0.047      0.309 
 
-With all 232 patients the verdict is "partial". Then we
-pretend that we could afford only 80 of them, and draw such a study 1,000 times.
-In 64% of them the verdict is "full", in
-31% "partial", and in
-5% no mediation is shown. The
-patients and the truth are the same each time.
-
-"Full" mostly means that the last test had too little data to pass. A direct
-effect that is not significant is not zero. And the steps never say how large
-the part through avoidance is, or how sure we are of it. Preacher and Hayes
-wrote in 2008 that this was by far the most used method and, citing simulations
-by others, that it cannot be recommended except in large samples.[^4]
+{{% /lectures/code %}}
 
 ## Two pipes
 
@@ -163,6 +171,29 @@ the tap, and what arrives at the far end is the sum of the two pipes.
 The second pipe has two stretches. The first says how much counselling moves
 avoidance. The second says how much depression moves for each point of
 avoidance. Each is the slope of a regression.
+
+Now draw it. This is a **path diagram**: a box for each measured thing, an arrow
+for each claim that one thing moves another, and a slope on each arrow.
+
+<figure id="fig-arrows">
+<img src="figures/fig-arrows-1.svg" alt="Three boxes. Counselling at week 0 on the left, avoidance at week 6 at the top, PHQ-9 at week 12 on the right. An arrow marked a = -5.37 runs from counselling up to avoidance, an arrow marked b = 0.27 from avoidance down to PHQ-9, and a straight arrow marked c' = -1.30 from counselling to PHQ-9." loading="lazy">
+<figcaption>Figure 1: SIMULATED trial: the three arrows with their slopes. The regressions behind a, b and c’ also hold avoidance and PHQ-9 at week 0.</figcaption>
+</figure>
+
+Why multiply? Counselled patients have 5.4 points less
+avoidance at week 6 than called patients who started alike. Among patients in
+the same arm who started alike, each point of avoidance goes with
+0.27 points of PHQ-9 at week 12. So
+5.4 points less, each worth 0.27, make
+1.47 points. That is the **indirect effect**, <span class="lc-nowrap">\(a \times b\).</span>
+
+The straight pipe, <span class="lc-nowrap">\(c'\),</span> is the **direct effect**: everything that does not go
+through this avoidance score, known or unknown. Together they give the **total
+effect**, \(c' + a \times b\) = -2.77, exactly the
+coefficient we had before avoidance came in. With straight-line regressions on
+the same patients, nothing gets lost.
+
+{{% lectures/code %}}
 
 ``` r
 first <- lm(avoid.6 ~ counselling + avoid.0 + phq.0, data = done)
@@ -177,9 +208,6 @@ round(c(a = a, b = b, through = a * b, direct = direct,
 
           a       b through  direct   total 
       -5.37    0.27   -1.47   -1.30   -2.77 
-
-Now draw it. This is a **path diagram**: a box for each measured thing, an arrow
-for each claim that one thing moves another, and a slope on each arrow.
 
 ``` r
 library(ggplot2)
@@ -205,23 +233,7 @@ slopes <- sprintf(c("a = %.2f", "b = %.2f", "c' = %.2f"),
 draw_paths(slopes[1], slopes[2], slopes[3])
 ```
 
-<figure id="fig-arrows">
-<img src="figures/fig-arrows-1.svg" alt="Three boxes. Counselling at week 0 on the left, avoidance at week 6 at the top, PHQ-9 at week 12 on the right. An arrow marked a = -5.37 runs from counselling up to avoidance, an arrow marked b = 0.27 from avoidance down to PHQ-9, and a straight arrow marked c' = -1.30 from counselling to PHQ-9." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: the three arrows with their slopes. The regressions behind a, b and c’ also hold avoidance and PHQ-9 at week 0.</figcaption>
-</figure>
-
-Why multiply? Counselled patients have 5.4 points less
-avoidance at week 6 than called patients who started alike. Among patients in
-the same arm who started alike, each point of avoidance goes with
-0.27 points of PHQ-9 at week 12. So
-5.4 points less, each worth 0.27, make
-1.47 points. That is the **indirect effect**, \(a \times b\).
-
-The straight pipe, \(c'\), is the **direct effect**: everything that does not go
-through this avoidance score, known or unknown. Together they give the **total
-effect**, \(c' + a \times b\) = -2.77, exactly the
-coefficient we had before avoidance came in. With straight-line regressions on
-the same patients, nothing gets lost.
+{{% /lectures/code %}}
 
 ## Tell lavaan both regressions
 
@@ -229,6 +241,39 @@ Running the two regressions by hand works. The package `lavaan` fits them
 together and does the arithmetic.[^5] In its language `~` means "is
 predicted by", `a *` gives an arrow a name, and `:=` defines a new quantity from
 names.
+
+From the top. `Number of observations` is the 232 complete patients.
+The `Model Test` block has 0 degrees of freedom, and we will come back to it.
+
+Under `Regressions` stands one block for each equation. `Estimate` is the slope,
+`Std.Err` its standard error, `z-value` the first divided by the second, and
+`P(>|z|)` the p-value. The names in brackets are ours, and `lavaan` shortens
+long words to fit. `cnsllng (a)` is the first stretch of the pipe, `avoid.6 (b)`
+the second, and `cnsllng (c_pr)` the straight pipe. The slope of `avoid.0` in the second block is below zero,
+which looks odd. Of two patients with the same avoidance at week 6, the one who
+started higher has come down further, and ends a little less depressed.
+
+`Variances` holds what the arrows leave unexplained; the dot before a name says
+so. `Defined Parameters` is what we came for.
+
+So of 2.77 points,
+1.47 go through avoidance and
+1.30 do not. The
+[ANCOVA](/lectures/stats-in-psych/anova/) of the same patients found a total of
+2.75.
+The small difference comes from holding avoidance at week 0 as well.
+
+And the 70 patients left out? `missing = "fiml"` (full
+information maximum likelihood) uses whatever each patient has.
+
+With all 302 patients the answers hardly move. This
+is not proof that leaving did no harm. The method assumes that, among patients
+alike in everything the model holds, those who left would have answered like
+those who stayed. In this simulation, leaving depends on travel time and on the
+last weekly score, and the model holds neither. The assumption is only roughly
+true.
+
+{{% lectures/code %}}
 
 ``` r
 library(lavaan)
@@ -286,30 +331,6 @@ summary(fit)
         indirect         -1.466    0.281   -5.218    0.000
         total            -2.769    0.432   -6.402    0.000
 
-From the top. `Number of observations` is the 232 complete patients.
-The `Model Test` block has 0 degrees of freedom, and we will come back to it.
-
-Under `Regressions` stands one block for each equation. `Estimate` is the slope,
-`Std.Err` its standard error, `z-value` the first divided by the second, and
-`P(>|z|)` the p-value. The names in brackets are ours, and `lavaan` shortens
-long words to fit. `cnsllng (a)` is the first stretch of the pipe, `avoid.6 (b)`
-the second, and `cnsllng (c_pr)` the straight pipe. The slope of `avoid.0` in the second block is below zero,
-which looks odd. Of two patients with the same avoidance at week 6, the one who
-started higher has come down further, and ends a little less depressed.
-
-`Variances` holds what the arrows leave unexplained; the dot before a name says
-so. `Defined Parameters` is what we came for.
-
-So of 2.77 points,
-1.47 go through avoidance and
-1.30 do not. The
-[ANCOVA](/lectures/stats-in-psych/anova/) of the same patients found a total of
-2.75.
-The small difference comes from holding avoidance at week 0 as well.
-
-And the 70 patients left out? `missing = "fiml"` (full
-information maximum likelihood) uses whatever each patient has.
-
 ``` r
 everyone <- sem(model, data = wide, missing = "fiml")
 lavInspect(everyone, "nobs")
@@ -332,12 +353,7 @@ print(format(all_in[c("label", "est", "ci.lower", "ci.upper")],
      indirect -1.475   -2.017   -0.933
         total -2.777   -3.618   -1.937
 
-With all 302 patients the answers hardly move. This
-is not proof that leaving did no harm. The method assumes that, among patients
-alike in everything the model holds, those who left would have answered like
-those who stayed. In this simulation, leaving depends on travel time and on the
-last weekly score, and the model holds neither. The assumption is only roughly
-true.
+{{% /lectures/code %}}
 
 ## A product has a lopsided shape
 
@@ -350,6 +366,32 @@ The **bootstrap** does without the bell. We draw 232 patients from our
 and repeat 5,000 times. The spread of the results stands for the spread between
 studies. By hand with `lm` it takes less than a minute. The last two numbers that we
 keep will be used later.
+
+<figure id="fig-boot">
+<img src="figures/fig-boot-1.svg" alt="A histogram centred near -1.45, running from about -2.5 to -0.7, with a somewhat longer tail to the left. A dashed bell curve follows it closely but not exactly. Two vertical lines stand near -2.07 and -0.98, both well left of zero." loading="lazy">
+<figcaption>Figure 2: SIMULATED trial: the indirect effect in 5,000 bootstrap samples. Solid lines bound the middle 95%. The dashed curve is the bell that the standard error assumes.</figcaption>
+</figure>
+
+The bootstrap interval for the indirect effect runs from
+-2.07 to -0.98.
+The bell gave -2.02 to
+-0.92. The left tail is longer, so both ends lie a
+little further left. Here the difference is small, because we have many
+patients and two clear slopes. In a small study it can be larger. Preacher and
+Hayes recommend the bootstrap, with at least 5,000 samples for a final report.
+They prefer a bias-corrected version; ours is the plain percentile interval.
+`lavaan` will do it too, more slowly, with `se = "bootstrap"`.
+
+Papers often add the **proportion mediated**, indirect over total.
+
+"About half" sounds firm. The interval runs from
+34% to
+81%. It is a ratio of two uncertain
+numbers. It goes wild when the total is near zero, and when the two pipes pull in
+opposite directions it can exceed 100% or drop below zero. Report both effects
+in points, and treat the percentage as decoration.
+
+{{% lectures/code %}}
 
 ``` r
 one_draw <- function(d) {
@@ -386,23 +428,6 @@ ggplot(draws, aes(indirect)) +
   labs(x = "Indirect effect (PHQ-9 points)", y = "Density")
 ```
 
-<figure id="fig-boot">
-<img src="figures/fig-boot-1.svg" alt="A histogram centred near -1.45, running from about -2.5 to -0.7, with a somewhat longer tail to the left. A dashed bell curve follows it closely but not exactly. Two vertical lines stand near -2.07 and -0.98, both well left of zero." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: the indirect effect in 5,000 bootstrap samples. Solid lines bound the middle 95%. The dashed curve is the bell that the standard error assumes.</figcaption>
-</figure>
-
-The bootstrap interval for the indirect effect runs from
--2.07 to -0.98.
-The bell gave -2.02 to
--0.92. The left tail is longer, so both ends lie a
-little further left. Here the difference is small, because we have many
-patients and two clear slopes. In a small study it can be larger. Preacher and
-Hayes recommend the bootstrap, with at least 5,000 samples for a final report.
-They prefer a bias-corrected version; ours is the plain percentile interval.
-`lavaan` will do it too, more slowly, with `se = "bootstrap"`.
-
-Papers often add the **proportion mediated**, indirect over total.
-
 ``` r
 share <- draws$indirect / (draws$indirect + draws$direct)
 round(c(estimate = a * b / (a * b + direct),
@@ -412,12 +437,7 @@ round(c(estimate = a * b / (a * b + direct),
     estimate     2.5%    97.5% 
         0.53     0.34     0.81 
 
-"About half" sounds firm. The interval runs from
-34% to
-81%. It is a ratio of two uncertain
-numbers. It goes wild when the total is near zero, and when the two pipes pull in
-opposite directions it can exceed 100% or drop below zero. Report both effects
-in points, and treat the percentage as decoration.
+{{% /lectures/code %}}
 
 ## A model that cannot fail
 
@@ -428,6 +448,17 @@ wearing it: of course it fits.
 
 A model can fail only where it forbids something. Suppose the psychologist
 claims that *everything* goes through avoidance. Then there is no straight arrow.
+
+The missing arrow is tested on 1 degree of freedom. If there were no
+straight pipe, a misfit of 8.05 or more would turn
+up with probability 0.005. We reject the claim.
+The usual [cut-offs](/lectures/stats-in-psych/cfa/) disagree about this model:
+the CFI of 0.98 and the SRMR of
+0.029 would pass, the RMSEA of
+0.17 would not. And the test says nothing about the
+arrows that we did draw.
+
+{{% lectures/code %}}
 
 ``` r
 all_through <- '
@@ -443,14 +474,7 @@ round(m, 3)
      chisq     df pvalue    cfi  rmsea   srmr 
      8.050  1.000  0.005  0.981  0.174  0.029 
 
-The missing arrow is tested on 1 degree of freedom. If there were no
-straight pipe, a misfit of 8.05 or more would turn
-up with probability 0.005. We reject the claim.
-The usual [cut-offs](/lectures/stats-in-psych/cfa/) disagree about this model:
-the CFI of 0.98 and the SRMR of
-0.029 would pass, the RMSEA of
-0.17 would not. And the test says nothing about the
-arrows that we did draw.
+{{% /lectures/code %}}
 
 ## The lot chose the arm, and nothing else
 
@@ -461,17 +485,6 @@ those who left did not spoil it. That covers \(a\) and the total effect.
 Nobody drew avoidance by lot. Patients who avoid less may differ in other ways.
 Call one such way **hope**. A hopeful patient climbs the stairs again, and a
 hopeful patient also scores lower on the PHQ-9. We did not measure it.
-
-``` r
-angle <- seq(0, 2 * pi, length.out = 60)
-draw_paths("a", "b?", "c'?") +
-  annotate("path", x = 6 + 0.7 * cos(angle),
-           y = 2 + 0.3 * sin(angle), linetype = "dashed") +
-  annotate("text", x = 6, y = 2, label = "hope", size = 5) +
-  annotate("segment", x = c(5.25, 6), xend = c(3.85, 6),
-           y = c(2, 1.67), yend = c(2, 0.45), linetype = "dashed",
-           arrow = arrow(length = unit(8, "pt")))
-```
 
 <figure id="fig-hidden">
 <img src="figures/fig-hidden-1.svg" alt="The same three boxes and arrows as before, now without numbers but with letters a, b and c'. A dashed oval labelled hope sits at the top right, with one dashed arrow to the avoidance box and one dashed arrow down to the PHQ-9 box." loading="lazy">
@@ -488,11 +501,26 @@ unlike again, and \(c'\) comes out too small.
 
 No output warns of this. The fit was perfect.
 
+{{% lectures/code %}}
+
+``` r
+angle <- seq(0, 2 * pi, length.out = 60)
+draw_paths("a", "b?", "c'?") +
+  annotate("path", x = 6 + 0.7 * cos(angle),
+           y = 2 + 0.3 * sin(angle), linetype = "dashed") +
+  annotate("text", x = 6, y = 2, label = "hope", size = 5) +
+  annotate("segment", x = c(5.25, 6), xend = c(3.85, 6),
+           y = c(2, 1.67), yend = c(2, 0.45), linetype = "dashed",
+           arrow = arrow(length = unit(8, "pt")))
+```
+
+{{% /lectures/code %}}
+
 ## How strong would hope have to be?
 
 Each regression has leftovers. A hidden cause of both sits in both, so it ties
 the two sets of leftovers together with some correlation, \(\rho\) (rho). Our
-analysis assumed \(\rho = 0\). We cannot check that: the leftovers of the two
+analysis assumed <span class="lc-nowrap">\(\rho = 0\).</span> We cannot check that: the leftovers of the two
 fitted regressions are uncorrelated by construction.
 
 We can ask a different question. *If* \(\rho\) were 0.1, or 0.3, what would the
@@ -500,6 +528,19 @@ indirect effect be? Imai and others describe this **sensitivity analysis**, and
 for straight-line models it is a single line.[^6] It uses `r` and `ratio`:
 the correlation and the relative spread of the leftovers of two regressions, the
 one for avoidance and the one for the outcome *without* avoidance.
+
+<figure id="fig-sensitivity">
+<img src="figures/fig-sensitivity-1.svg" alt="A line that rises from about -2.1 at a correlation of -0.2 to about +1.1 at 0.6, inside a grey band. It crosses zero at a correlation of about 0.40. The upper edge of the band reaches zero earlier, near 0.29. A dotted vertical line marks correlation zero, where the line is at -1.47." loading="lazy">
+<figcaption>Figure 4: SIMULATED trial: the indirect effect for each assumed correlation between the leftovers, with a 95% bootstrap band. The dotted line is our analysis, which assumes zero.</figcaption>
+</figure>
+
+The indirect effect vanishes at \(\rho\) = 0.40, and the
+band already touches zero at 0.29. Is that a strong
+hidden cause? No threshold answers this. You have to argue whether something
+could push avoidance and depression together that hard, after the start scores
+are taken into account.
+
+{{% lectures/code %}}
 
 ``` r
 indirect_if <- function(rho, x) {
@@ -537,21 +578,45 @@ ggplot(curve, aes(rho, indirect)) +
        y = "Indirect effect (PHQ-9 points)")
 ```
 
-<figure id="fig-sensitivity">
-<img src="figures/fig-sensitivity-1.svg" alt="A line that rises from about -2.1 at a correlation of -0.2 to about +1.1 at 0.6, inside a grey band. It crosses zero at a correlation of about 0.40. The upper edge of the band reaches zero earlier, near 0.29. A dotted vertical line marks correlation zero, where the line is at -1.47." loading="lazy">
-<figcaption>Figure 4: SIMULATED trial: the indirect effect for each assumed correlation between the leftovers, with a 95% bootstrap band. The dotted line is our analysis, which assumes zero.</figcaption>
-</figure>
-
-The indirect effect vanishes at \(\rho\) = 0.40, and the
-band already touches zero at 0.29. Is that a strong
-hidden cause? No threshold answers this. You have to argue whether something
-could push avoidance and depression together that hard, after the start scores
-are taken into account.
+{{% /lectures/code %}}
 
 ## Open the script
 
 The trial is simulated, so for once we can look. Here are the lines of
 [`therapy.R`](/lectures/data/therapy.R) about hope and the truth.
+
+Hope is really in there. The true effects are 1.5 points through avoidance and
+1.2 directly. We estimated 1.47 points taken off (interval
+0.98 to
+2.07) and 1.30
+(0.42 to
+2.21). That is nearly a bull's eye, with a
+hidden cause that should have made the first number too large.
+
+One sample of this size can easily land half a point from what its method aims
+at. To see the aim itself, we follow the script's recipe for 100,000 patients,
+in shortened form and with nobody leaving. We then analyse them four ways. Here
+we may use hope, and avoidance free of measurement error.
+
+The last row is what the analysis would give with nothing wrong. It sits a
+little under 1.5, because the floor of the PHQ-9 at zero trims the effect. With
+exact avoidance and hope hidden, the indirect effect is
+2.00: too large, as feared.
+With hope measured but avoidance measured with error, it is
+0.96: too small, because
+[error in a predictor](/lectures/stats-in-psych/reliability/) flattens its
+slope. Our analysis made both mistakes, and in this recipe they nearly cancel.
+We were right for the wrong reasons. A real study gives no way to know.
+
+The recipe also tells us how strongly hope ties the leftovers.
+
+It is 0.14, well short of the
+0.40 that would erase the effect. Yet correcting our
+estimate for it gives 0.99,
+further from 1.5 than where we began. The sensitivity analysis answers one
+question, about hidden causes. It takes every score as measured without error.
+
+{{% lectures/code %}}
 
 ``` r
 script <- readLines("../../data/therapy.R")
@@ -569,19 +634,6 @@ writeLines(strwrap(found, width = 66, exdent = 4))
     # week 12, 1.5 go through avoidance (0.3 x 5) and 1.2 do not (0.1
         a week).
     0.3 * drop * pmin(w, 6) / 6 - 1.0 * hope * w / 12
-
-Hope is really in there. The true effects are 1.5 points through avoidance and
-1.2 directly. We estimated 1.47 points taken off (interval
-0.98 to
-2.07) and 1.30
-(0.42 to
-2.21). That is nearly a bull's eye, with a
-hidden cause that should have made the first number too large.
-
-One sample of this size can easily land half a point from what its method aims
-at. To see the aim itself, we follow the script's recipe for 100,000 patients,
-in shortened form and with nobody leaving. We then analyse them four ways. Here
-we may use hope, and avoidance free of measurement error.
 
 ``` r
 set.seed(1)
@@ -624,18 +676,6 @@ round(aims, 2)
     exact avoidance   -2.00  -0.55
     both              -1.43  -1.13
 
-The last row is what the analysis would give with nothing wrong. It sits a
-little under 1.5, because the floor of the PHQ-9 at zero trims the effect. With
-exact avoidance and hope hidden, the indirect effect is
-2.00: too large, as feared.
-With hope measured but avoidance measured with error, it is
-0.96: too small, because
-[error in a predictor](/lectures/stats-in-psych/reliability/) flattens its
-slope. Our analysis made both mistakes, and in this recipe they nearly cancel.
-We were right for the wrong reasons. A real study gives no way to know.
-
-The recipe also tells us how strongly hope ties the leftovers.
-
 ``` r
 e_m <- resid(lm(avoid_6 ~ arm + avoid_0 + phq_0))
 full <- lm(phq_12 ~ arm + avoid_6 + avoid_0 + phq_0 + hope)
@@ -648,17 +688,29 @@ round(c(rho = true_rho,
       rho  ours 
      0.14 -0.99 
 
-It is 0.14, well short of the
-0.40 that would erase the effect. Yet correcting our
-estimate for it gives 0.99,
-further from 1.5 than where we began. The sensitivity analysis answers one
-question, about hidden causes. It takes every score as measured without error.
+{{% /lectures/code %}}
 
 ## All on one day
 
 Most tests of mediation use data from a single moment.[^7] Suppose we had
 only week 12: arm, avoidance and depression, no start scores, no order in time. We
 can draw the arrows as before, or turn the last one round.
+
+The first says that avoidance carries 1.50 points
+of the effect on depression. The straight arrow has an interval that includes
+zero, so the old steps would announce full mediation. Its first number happens
+to be close to the script's. Nothing in the data could tell us that.
+
+The second says that *depression* carries the effect on avoidance:
+2.05 points on the avoidance scale, with an interval
+well away from zero. Yet the script has no arrow from the PHQ-9 to avoidance. Both models
+fit perfectly.
+
+Maxwell and Cole showed more: when the process unfolds over time, analyses of
+one moment typically give substantially biased direct and indirect effects, even
+if the mediator truly carries everything.
+
+{{% lectures/code %}}
 
 ``` r
 forward <- '
@@ -697,19 +749,7 @@ back <- routes(backward)
             b  0.83     0.65      1.0
      indirect -2.05    -3.05     -1.0
 
-The first says that avoidance carries 1.50 points
-of the effect on depression. The straight arrow has an interval that includes
-zero, so the old steps would announce full mediation. Its first number happens
-to be close to the script's. Nothing in the data could tell us that.
-
-The second says that *depression* carries the effect on avoidance:
-2.05 points on the avoidance scale, with an interval
-well away from zero. Yet the script has no arrow from the PHQ-9 to avoidance. Both models
-fit perfectly.
-
-Maxwell and Cole showed more: when the process unfolds over time, analyses of
-one moment typically give substantially biased direct and indirect effects, even
-if the mediator truly carries everything.
+{{% /lectures/code %}}
 
 ## What would convince
 

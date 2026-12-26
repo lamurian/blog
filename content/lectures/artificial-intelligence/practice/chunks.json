@@ -43,11 +43,11 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/artificial-intelligence/practice/figures/fig-drift-1.svg": "2cdaa9458ed24da27ff595330f75b9b5dc50a8a99cf21338fe979e2269d83969",
-    "content/lectures/artificial-intelligence/practice/figures/fig-groups-1.svg": "6386d9b22863395588522204b40f199bca61dbd2b79033dea45c2ea6d21aad0a",
-    "content/lectures/artificial-intelligence/practice/figures/fig-why-1.svg": "15e4e26aa628dcd3139d941cd5b7e87a1a856dd12980f72e53f8b2cbefa10cf3",
-    "content/lectures/artificial-intelligence/practice/index.md": "542604a4af46b7865a8499fb5a7f89c10f1c4e07aa72aef63f6ab7342b8ffaf4",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/artificial-intelligence/practice/figures/fig-drift-1.svg": "94e0cf24b0639a7385b71f9461aa39f910414c13d5350f22498c090b7e81ac4d",
+    "content/lectures/artificial-intelligence/practice/figures/fig-groups-1.svg": "116a172bc37bff3dbc0132402b58bf2665f03ff30148441ae2475a4f98d64f37",
+    "content/lectures/artificial-intelligence/practice/figures/fig-why-1.svg": "a7130779add2f928c9b1461276554314450d8be223af81090773d678d4879486",
+    "content/lectures/artificial-intelligence/practice/index.md": "6f32a966bd5168d1476d63e03642431784b664cc805c3f892396c1eb12fb8987",
     "content/lectures/artificial-intelligence/practice/index.qmd": "d8611c7c0b966030688027646e63862881a7ec9177195467e78ea4c434515fae",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
@@ -74,10 +74,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

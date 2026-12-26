@@ -25,6 +25,31 @@ You look at that bar. It is about four times as tall as its neighbour.
 
 We have the same folder, so we can draw the same slide.
 
+<figure id="fig-cut">
+<img src="figures/fig-cut-1.svg" alt="Two bars. The bar for patients with disease reaches 251 and looks several times as tall as the bar for patients without, which reaches 243. The vertical axis starts at 240 instead of zero." loading="lazy">
+<figcaption>Figure 1: The slide from the meeting: mean cholesterol, on an axis that starts at 240.</figcaption>
+</figure>
+
+Every number in <a href="#fig-cut" class="quarto-xref">Figure 1</a> is correct. The means are
+243 and 251, a difference of
+8.4 mg/dL. But we do not read a bar by its number. We
+read it by its length, and the length was cut off below 240. What is left of the
+bars stands in a ratio of
+
+The picture says 4.2 times.
+The data say 1.03 times. So the first rule
+of honest drawing: **a bar starts at zero**, because its length is the message.
+
+<figure id="fig-zero">
+<img src="figures/fig-zero-1.svg" alt="Two bars of nearly the same height, about 243 and 251, on an axis that starts at zero." loading="lazy">
+<figcaption>Figure 2: The same two means, with bars that start at zero.</figcaption>
+</figure>
+
+<a href="#fig-zero" class="quarto-xref">Figure 2</a> is honest and dull. It also hides more than it shows. Two numbers, and
+all that ink.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed, see the statistics course
@@ -47,17 +72,6 @@ bars + coord_cartesian(ylim = c(240, 252),
                        expand = c(bottom = FALSE))
 ```
 
-<figure id="fig-cut">
-<img src="figures/fig-cut-1.svg" alt="Two bars. The bar for patients with disease reaches 251 and looks several times as tall as the bar for patients without, which reaches 243. The vertical axis starts at 240 instead of zero." loading="lazy">
-<figcaption>Figure 1: The slide from the meeting: mean cholesterol, on an axis that starts at 240.</figcaption>
-</figure>
-
-Every number in <a href="#fig-cut" class="quarto-xref">Figure 1</a> is correct. The means are
-243 and 251, a difference of
-8.4 mg/dL. But we do not read a bar by its number. We
-read it by its length, and the length was cut off below 240. What is left of the
-bars stands in a ratio of
-
 ``` r
 round((means$chol[2] - 240) / (means$chol[1] - 240), 1)
 ```
@@ -70,27 +84,37 @@ round(means$chol[2] / means$chol[1], 2)
 
     [1] 1.03
 
-The picture says 4.2 times.
-The data say 1.03 times. So the first rule
-of honest drawing: **a bar starts at zero**, because its length is the message.
-
 ``` r
 bars
 ```
 
-<figure id="fig-zero">
-<img src="figures/fig-zero-1.svg" alt="Two bars of nearly the same height, about 243 and 251, on an axis that starts at zero." loading="lazy">
-<figcaption>Figure 2: The same two means, with bars that start at zero.</figcaption>
-</figure>
-
-<a href="#fig-zero" class="quarto-xref">Figure 2</a> is honest and dull. It also hides more than it shows. Two numbers, and
-all that ink.
+{{% /lectures/code %}}
 
 ## Show the patients
 
 Where are the 302 patients? A mean stands in for them, and we could just as well
 show them. We draw one dot for each, and lay the mean on top with its 95% confidence
 interval, the range of means that fit these data.
+
+<figure id="fig-patients">
+<img src="figures/fig-patients-1.svg" alt="Two columns of dots, both spreading from about 130 to 410 with one dot at 564 among those without disease. The columns overlap almost completely. The two means, with short error bars, sit close together near 243 and 251." loading="lazy">
+<figcaption>Figure 3: Cholesterol of every patient (dots), with the mean of each group and its 95% confidence interval.</figcaption>
+</figure>
+
+Nobody gasps at <a href="#fig-patients" class="quarto-xref">Figure 3</a>. The two clouds lie side by side, and the gap between
+the means is lost in them. The confidence interval for the difference includes
+zero. Knowing a patient's cholesterol, you could hardly guess the group.
+
+This axis does not start at zero, and that is fine. A dot is read by its
+*position*, not its length, so an axis for dots may cover just the range of the
+data.
+
+Little bars like these need a label every time. They can show the
+standard deviation (how much patients differ), the standard error (how unsure
+the mean is), or a confidence interval, and the three differ greatly in length. A
+bar without a name is decoration.
+
+{{% lectures/code %}}
 
 ``` r
 interval <- function(x) {
@@ -113,23 +137,7 @@ ggplot(heart, aes(disease, chol)) +
   labs(x = "Heart disease", y = "Cholesterol (mg/dL)")
 ```
 
-<figure id="fig-patients">
-<img src="figures/fig-patients-1.svg" alt="Two columns of dots, both spreading from about 130 to 410 with one dot at 564 among those without disease. The columns overlap almost completely. The two means, with short error bars, sit close together near 243 and 251." loading="lazy">
-<figcaption>Figure 3: Cholesterol of every patient (dots), with the mean of each group and its 95% confidence interval.</figcaption>
-</figure>
-
-Nobody gasps at <a href="#fig-patients" class="quarto-xref">Figure 3</a>. The two clouds lie side by side, and the gap between
-the means is lost in them. The confidence interval for the difference includes
-zero. Knowing a patient's cholesterol, you could hardly guess the group.
-
-This axis does not start at zero, and that is fine. A dot is read by its
-*position*, not its length, so an axis for dots may cover just the range of the
-data.
-
-Little bars like these need a label every time. They can show the
-standard deviation (how much patients differ), the standard error (how unsure
-the mean is), or a confidence interval, and the three differ greatly in length. A
-bar without a name is decoration.
+{{% /lectures/code %}}
 
 ## The eye is better at some things
 
@@ -139,6 +147,22 @@ accurately.[^1] Position along a common axis came out best. Length did
 well, angles did worse, and areas and shades of colour worse still.
 
 Try it. Here are our patients by age group, first as slices.
+
+<figure id="fig-pie">
+<img src="figures/fig-pie-1.svg" alt="Pie chart with six slices in shades of one colour. Apart from the smallest slice, the sizes are hard to rank by eye." loading="lazy">
+<figcaption>Figure 4: Patients by age group, as angles. Which slice is third largest?</figcaption>
+</figure>
+
+<figure id="fig-ages">
+<img src="figures/fig-ages-1.svg" alt="Dot chart of six age groups in order. 55 to 59 is the largest with 69 patients, then 50 to 54 with 56, under 45 with 55, 60 to 64 with 49, 65 and over with 41, and 45 to 49 the smallest with 32." loading="lazy">
+<figcaption>Figure 5: The same six numbers, as positions on one axis.</figcaption>
+</figure>
+
+In <a href="#fig-pie" class="quarto-xref">Figure 4</a> you hesitate. In <a href="#fig-ages" class="quarto-xref">Figure 5</a> the answer is there before the
+question: under 45, by one patient. A pie can still show that one part is about half of a
+whole. It cannot show a ranking.
+
+{{% lectures/code %}}
 
 ``` r
 heart$group <- cut(heart$age, c(0, 44, 49, 54, 59, 64, 99),
@@ -157,11 +181,6 @@ ggplot(by_age, aes("", Freq, fill = group)) +
         legend.position = "right")
 ```
 
-<figure id="fig-pie">
-<img src="figures/fig-pie-1.svg" alt="Pie chart with six slices in shades of one colour. Apart from the smallest slice, the sizes are hard to rank by eye." loading="lazy">
-<figcaption>Figure 4: Patients by age group, as angles. Which slice is third largest?</figcaption>
-</figure>
-
 ``` r
 ggplot(by_age, aes(Freq, group)) +
   geom_segment(aes(xend = 0), colour = "grey80") +
@@ -171,29 +190,12 @@ ggplot(by_age, aes(Freq, group)) +
   labs(x = "Patients", y = NULL)
 ```
 
-<figure id="fig-ages">
-<img src="figures/fig-ages-1.svg" alt="Dot chart of six age groups in order. 55 to 59 is the largest with 69 patients, then 50 to 54 with 56, under 45 with 55, 60 to 64 with 49, 65 and over with 41, and 45 to 49 the smallest with 32." loading="lazy">
-<figcaption>Figure 5: The same six numbers, as positions on one axis.</figcaption>
-</figure>
-
-In <a href="#fig-pie" class="quarto-xref">Figure 4</a> you hesitate. In <a href="#fig-ages" class="quarto-xref">Figure 5</a> the answer is there before the
-question: under 45, by one patient. A pie can still show that one part is about half of a
-whole. It cannot show a ranking.
+{{% /lectures/code %}}
 
 ## Colour has to mean something
 
 Now a question worth asking: how do age and the highest heart rate in an exercise
 test go together, in the sick and in the healthy?
-
-``` r
-two <- c("#0f7981", "#8a4b00")
-ggplot(heart, aes(age, thalach, colour = disease,
-                  shape = disease)) +
-  geom_point(size = 2, alpha = 0.7) +
-  scale_colour_manual(values = two) +
-  labs(x = "Age (years)", y = "Highest heart rate",
-       colour = "Heart disease", shape = "Heart disease")
-```
 
 <figure id="fig-scatter">
 <img src="figures/fig-scatter-1.svg" alt="Scatter plot. Heart rate falls with age in both groups. Triangles for patients with disease lie mostly below the circles for patients without, with much overlap." loading="lazy">
@@ -219,18 +221,25 @@ lower.[^2] In a full lecture hall somebody probably is. That is why disease has 
 shape in <a href="#fig-scatter" class="quarto-xref">Figure 6</a> as well. If the picture survives a black-and-white printer, it
 will survive the audience.
 
+{{% lectures/code %}}
+
+``` r
+two <- c("#0f7981", "#8a4b00")
+ggplot(heart, aes(age, thalach, colour = disease,
+                  shape = disease)) +
+  geom_point(size = 2, alpha = 0.7) +
+  scale_colour_manual(values = two) +
+  labs(x = "Age (years)", y = "Highest heart rate",
+       colour = "Heart disease", shape = "Heart disease")
+```
+
+{{% /lectures/code %}}
+
 ## A picture finds what no table showed
 
 So far we knew what we wanted to show. The other use of a chart is to find
 out what we do not know. Take blood pressure, a column that has given us no trouble.
 Usually a histogram puts neighbouring values together. Let us not.
-
-``` r
-ggplot(heart, aes(trestbps)) +
-  geom_bar(width = 0.8) +
-  scale_x_continuous(breaks = seq(100, 200, 10)) +
-  labs(x = "Resting blood pressure (mm Hg)", y = "Patients")
-```
 
 <figure id="fig-heaping">
 <img src="figures/fig-heaping-1.svg" alt="Comb-like bar chart. Tall spikes stand at 110, 120, 130, 140, 150 and 160, with much lower bars at the even numbers between them and hardly any at odd numbers." loading="lazy">
@@ -238,14 +247,6 @@ ggplot(heart, aes(trestbps)) +
 </figure>
 
 Nature does not make combs like <a href="#fig-heaping" class="quarto-xref">Figure 7</a>. How many readings end in a zero?
-
-``` r
-ends_in_0 <- function(x) round(100 * mean(x %% 10 == 0))
-sapply(heart[c("trestbps", "chol", "thalach")], ends_in_0)
-```
-
-    trestbps     chol  thalach 
-          54        9       13 
 
 If the last digit were left to the patient, about 10 in 100 would. For cholesterol
 and heart rate, that is what we find, more or less. For blood pressure it is
@@ -258,23 +259,30 @@ this away, and a histogram with wide bars would have covered it up. When you mee
 new data, draw every column by itself, and at least once with very
 narrow bars.
 
+{{% lectures/code %}}
+
+``` r
+ggplot(heart, aes(trestbps)) +
+  geom_bar(width = 0.8) +
+  scale_x_continuous(breaks = seq(100, 200, 10)) +
+  labs(x = "Resting blood pressure (mm Hg)", y = "Patients")
+```
+
+``` r
+ends_in_0 <- function(x) round(100 * mean(x %% 10 == 0))
+sapply(heart[c("trestbps", "chol", "thalach")], ends_in_0)
+```
+
+    trestbps     chol  thalach 
+          54        9       13 
+
+{{% /lectures/code %}}
+
 ## One idea in each panel
 
 You now want sex in the picture as well. A fourth symbol, a fourth colour, and <a href="#fig-scatter" class="quarto-xref">Figure 6</a>
 becomes a puzzle. Draw the same small chart several times
 instead, on the same axes. These are **small multiples**.
-
-``` r
-heart$who <- factor(heart$sex, labels = c("Women", "Men"))
-ggplot(heart, aes(age, thalach, colour = disease,
-                  shape = disease)) +
-  geom_point(size = 1.8, alpha = 0.6) +
-  geom_smooth(method = "lm", se = FALSE, linewidth = 1) +
-  facet_wrap(~who) +
-  scale_colour_manual(values = two) +
-  labs(x = "Age (years)", y = "Highest heart rate",
-       colour = "Heart disease", shape = "Heart disease")
-```
 
 <figure id="fig-panels">
 <img src="figures/fig-panels-1.svg" alt="Two panels with the same axes. Among men the line for patients with disease runs below the line for those without, and both fall with age. Among women the line for patients with disease rises and meets the falling line of the others near 65. The women's panel has far fewer patients with disease, 24 against 114 among men." loading="lazy">
@@ -286,14 +294,6 @@ other. Among men the sick lie lower at every age. Among women the line of the si
 with age, as if their hearts grew faster over the years. Count the triangles before
 you believe it: 24, against
 114 men.
-
-``` r
-sick_women <- subset(heart, sex == 0 & disease == "yes")
-round(confint(lm(thalach ~ age, sick_women))["age", ], 1)
-```
-
-     2.5 % 97.5 % 
-      -1.3    2.3 
 
 Per year of age, anything from
 1.3 beats less to
@@ -307,6 +307,30 @@ that in mind until the end of the course. And if you wonder how badly
 a line can mislead, there are [four famous
 examples](/lectures/biostatistics/cor/#one-number-four-stories).
 
+{{% lectures/code %}}
+
+``` r
+heart$who <- factor(heart$sex, labels = c("Women", "Men"))
+ggplot(heart, aes(age, thalach, colour = disease,
+                  shape = disease)) +
+  geom_point(size = 1.8, alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1) +
+  facet_wrap(~who) +
+  scale_colour_manual(values = two) +
+  labs(x = "Age (years)", y = "Highest heart rate",
+       colour = "Heart disease", shape = "Heart disease")
+```
+
+``` r
+sick_women <- subset(heart, sex == 0 & disease == "yes")
+round(confint(lm(thalach ~ age, sick_women))["age", ], 1)
+```
+
+     2.5 % 97.5 % 
+      -1.3    2.3 
+
+{{% /lectures/code %}}
+
 ## Draw for yourself, then for others
 
 Most charts you make are for finding something out, and belong in the bin afterwards. A chart that
@@ -316,6 +340,17 @@ serve it.
 
 What should have been on the slide? Not cholesterol. The highest heart rate does
 differ:
+
+<figure id="fig-final">
+<img src="figures/fig-final-1.svg" alt="Two rows of dots under the title: Patients with heart disease reach a lower heart rate. Those with disease average about 139 beats a minute, those without about 158. The rows overlap, but the means are clearly apart." loading="lazy">
+<figcaption>Figure 9: The slide we would hand back. Each dot is a patient; the marker is the mean with its 95% confidence interval.</figcaption>
+</figure>
+
+A gap of 19 beats, drawn at its real size, with the patients who
+disagree left in. The title states what we saw. It does not say that one causes the
+other, because the picture cannot know that.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(1)
@@ -330,11 +365,6 @@ ggplot(heart, aes(thalach, disease)) +
     y = NULL)
 ```
 
-<figure id="fig-final">
-<img src="figures/fig-final-1.svg" alt="Two rows of dots under the title: Patients with heart disease reach a lower heart rate. Those with disease average about 139 beats a minute, those without about 158. The rows overlap, but the means are clearly apart." loading="lazy">
-<figcaption>Figure 9: The slide we would hand back. Each dot is a patient; the marker is the mean with its 95% confidence interval.</figcaption>
-</figure>
-
 ``` r
 rate <- aggregate(thalach ~ disease, heart, mean)
 round(rate$thalach)
@@ -342,13 +372,13 @@ round(rate$thalach)
 
     [1] 158 139
 
-A gap of 19 beats, drawn at its real size, with the patients who
-disagree left in. The title states what we saw. It does not say that one causes the
-other, because the picture cannot know that.
+{{% /lectures/code %}}
 
 ## Which chart, then?
 
 Start from the question, not from the menu of your software.
+
+<div class="table-scroll">
 
 | You ask | Draw |
 |:---|:---|
@@ -358,6 +388,8 @@ Start from the question, not from the menu of your software.
 | How does something change over time? | line |
 | How do counts compare? | bars from zero, or dots, sorted |
 | Does it hold in every subgroup? | small multiples |
+
+</div>
 
 Then ask three things of the result. Is anything drawn bigger than it is? Can the
 reader see how many patients there are, and how unsure we are? Would it work without

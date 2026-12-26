@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='244.80pt' viewBox='0 0 504.00 244.80'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='244.80pt' viewBox='0 0 439.20 244.80'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,44 +21,44 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA='>
-    <rect x='0.00' y='0.00' width='504.00' height='244.80' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='244.80' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
 </g>
 <defs>
-  <clipPath id='cpNDAuNTZ8NDg2LjA3fDUuOTh8MjA1LjI5'>
-    <rect x='40.56' y='5.98' width='445.50' height='199.31' />
+  <clipPath id='cpNDIuNDR8NDIxLjI3fDUuOTh8MjAzLjU4'>
+    <rect x='42.44' y='5.98' width='378.83' height='197.60' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNDAuNTZ8NDg2LjA3fDUuOTh8MjA1LjI5)'>
-<polyline points='40.56,196.23 486.07,196.23 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='40.56,126.54 486.07,126.54 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='40.56,56.85 486.07,56.85 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='105.81,205.29 105.81,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='195.81,205.29 195.81,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='285.82,205.29 285.82,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='375.82,205.29 375.82,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='465.82,205.29 465.82,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='60.81,15.04 69.81,42.91 78.81,62.82 87.81,77.76 96.81,89.37 105.81,98.67 114.81,106.27 123.81,112.60 132.81,117.96 141.81,122.56 150.81,126.54 159.81,130.03 168.81,133.10 177.81,135.83 186.81,138.28 195.81,140.48 204.81,142.47 213.81,144.28 222.81,145.93 231.81,147.45 240.81,148.84 249.81,150.13 258.81,151.32 267.81,152.43 276.81,153.46 285.82,154.42 294.82,155.32 303.82,156.16 312.82,156.95 321.82,157.70 330.82,158.40 339.82,159.06 348.82,159.69 357.82,160.29 366.82,160.85 375.82,161.39 384.82,161.90 393.82,162.38 402.82,162.85 411.82,163.29 420.82,163.71 429.82,164.11 438.82,164.50 447.82,164.87 456.82,165.23 465.82,165.57 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
-<line x1='40.56' y1='182.29' x2='486.07' y2='182.29' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
-<circle cx='195.81' cy='140.48' r='3.65' style='stroke-width: 0.90; stroke: #161C26; fill: #161C26;' />
-<text x='204.81' y='134.42' style='font-size: 14.00px; font-family: "Inter";' textLength='159.81px' lengthAdjust='spacingAndGlyphs'>20 patients: US$ 4 each</text>
-<text x='420.82' y='158.12' text-anchor='middle' style='font-size: 14.00px;fill: #0F7981; font-family: "Inter";' textLength='53.30px' lengthAdjust='spacingAndGlyphs'>average</text>
-<text x='420.82' y='179.03' text-anchor='middle' style='font-size: 14.00px;fill: #8A4B00; font-family: "Inter";' textLength='56.66px' lengthAdjust='spacingAndGlyphs'>marginal</text>
+<g clip-path='url(#cpNDIuNDR8NDIxLjI3fDUuOTh8MjAzLjU4)'>
+<polyline points='42.44,194.60 421.27,194.60 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='42.44,125.51 421.27,125.51 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='42.44,56.41 421.27,56.41 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='97.92,203.58 97.92,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='174.45,203.58 174.45,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='250.99,203.58 250.99,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='327.52,203.58 327.52,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='404.05,203.58 404.05,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='59.66,14.96 67.31,42.60 74.96,62.34 82.62,77.14 90.27,88.66 97.92,97.87 105.58,105.41 113.23,111.69 120.88,117.00 128.54,121.56 136.19,125.51 143.84,128.96 151.49,132.01 159.15,134.72 166.80,137.14 174.45,139.32 182.11,141.30 189.76,143.09 197.41,144.73 205.07,146.23 212.72,147.61 220.37,148.89 228.03,150.07 235.68,151.17 243.33,152.19 250.99,153.14 258.64,154.03 266.29,154.87 273.94,155.65 281.60,156.39 289.25,157.09 296.90,157.75 304.56,158.37 312.21,158.96 319.86,159.52 327.52,160.05 335.17,160.56 342.82,161.04 350.48,161.50 358.13,161.94 365.78,162.35 373.44,162.75 381.09,163.14 388.74,163.51 396.39,163.86 404.05,164.20 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='42.44' y1='180.78' x2='421.27' y2='180.78' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
+<circle cx='174.45' cy='139.32' r='3.65' style='stroke-width: 0.90; stroke: #161C26; fill: #161C26;' />
+<text x='182.11' y='133.00' style='font-size: 13.00px; font-family: "Inter";' textLength='148.39px' lengthAdjust='spacingAndGlyphs'>20 patients: US$ 4 each</text>
+<text x='365.78' y='156.49' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='49.48px' lengthAdjust='spacingAndGlyphs'>average</text>
+<text x='365.78' y='177.22' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='52.62px' lengthAdjust='spacingAndGlyphs'>marginal</text>
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA=)'>
-<text x='34.29' y='200.30' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='34.29' y='130.61' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.80px' lengthAdjust='spacingAndGlyphs'>5</text>
-<text x='34.29' y='60.92' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.61px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='105.81' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.61px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='195.81' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.89px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text x='285.82' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.97px' lengthAdjust='spacingAndGlyphs'>30</text>
-<text x='375.82' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='14.30px' lengthAdjust='spacingAndGlyphs'>40</text>
-<text x='465.82' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.86px' lengthAdjust='spacingAndGlyphs'>50</text>
-<text x='263.31' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='147.88px' lengthAdjust='spacingAndGlyphs'>Patients in the session</text>
-<text transform='translate(16.17,105.63) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='148.56px' lengthAdjust='spacingAndGlyphs'>Cost per patient (US$)</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+<text x='36.16' y='199.33' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='36.16' y='130.24' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='36.16' y='61.14' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='97.92' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='174.45' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.12px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='250.99' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.23px' lengthAdjust='spacingAndGlyphs'>30</text>
+<text x='327.52' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.59px' lengthAdjust='spacingAndGlyphs'>40</text>
+<text x='404.05' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>50</text>
+<text x='231.85' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='147.88px' lengthAdjust='spacingAndGlyphs'>Patients in the session</text>
+<text transform='translate(16.17,104.78) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='148.56px' lengthAdjust='spacingAndGlyphs'>Cost per patient (US$)</text>
 </g>
 </g>
 </svg>

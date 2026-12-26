@@ -33,6 +33,24 @@ The 90 patients from the drawer held only a few ill women, too few to say anythi
 use the whole folder and [cross-validate](/lectures/artificial-intelligence/workflow/). Every
 patient is judged by a model that never saw them.
 
+<figure id="fig-groups">
+<img src="figures/fig-groups-1.svg" alt="Three points with horizontal error bars. Everybody and men lie near 0.7 with short bars. Women lie at 0.5, with a bar from about 0.3 to 0.7." loading="lazy">
+<figcaption>Figure 1: Share of ill patients that the model finds, with exact 95% confidence intervals.</figcaption>
+</figure>
+
+It finds 74% of the ill men and
+50% of the ill women. For a woman, the machine
+is a coin toss (<a href="#fig-groups" class="quarto-xref">Figure 1</a>). The interval is wide, since there are only
+24 of them, so the true difference may be smaller, or larger. But look at
+the first row. "70% of the ill" is true, sounds fine, and
+hides the women completely. **An average describes the group that is largest.**
+
+So report every model by the groups that matter, and settle on those before you look. In our folder we can check sex and
+age. We cannot check income, language or skin colour, because nobody wrote them down. A gap you
+have not measured is not a gap you do not have.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed, see the statistics course
@@ -80,21 +98,7 @@ ggplot(groups, aes(share, who)) +
        y = NULL)
 ```
 
-<figure id="fig-groups">
-<img src="figures/fig-groups-1.svg" alt="Three points with horizontal error bars. Everybody and men lie near 0.7 with short bars. Women lie at 0.5, with a bar from about 0.3 to 0.7." loading="lazy">
-<figcaption>Figure 1: Share of ill patients that the model finds, with exact 95% confidence intervals.</figcaption>
-</figure>
-
-It finds 74% of the ill men and
-50% of the ill women. For a woman, the machine
-is a coin toss (<a href="#fig-groups" class="quarto-xref">Figure 1</a>). The interval is wide, since there are only
-24 of them, so the true difference may be smaller, or larger. But look at
-the first row. "70% of the ill" is true, sounds fine, and
-hides the women completely. **An average describes the group that is largest.**
-
-So report every model by the groups that matter, and settle on those before you look. In our folder we can check sex and
-age. We cannot check income, language or skin colour, because nobody wrote them down. A gap you
-have not measured is not a gap you do not have.
+{{% /lectures/code %}}
 
 ## How it got that way
 
@@ -118,6 +122,16 @@ it you can no longer check.
 
 Could we simply lower the threshold for women?
 
+At 0.3 it finds 19 of the 24, for
+12 false alarms instead of 5. That may well be
+the right thing to do. But now the same risk leads to different treatment. When a disease is more common in one
+group than in the other, an imperfect model cannot be fair in every sense at once: risks that mean the
+same in both groups, *and* equal average scores for the ill, *and* for the healthy.
+That has been proved.[^2] So someone must say which kind of fairness matters
+here, and that is not a calculation.
+
+{{% lectures/code %}}
+
 ``` r
 at <- function(line) {
   alarm <- risk[who == "women"] >= line
@@ -132,13 +146,7 @@ rbind(at(0.5), at(0.3), at(0.2))
     [2,]  0.3    19           12
     [3,]  0.2    21           20
 
-At 0.3 it finds 19 of the 24, for
-12 false alarms instead of 5. That may well be
-the right thing to do. But now the same risk leads to different treatment. When a disease is more common in one
-group than in the other, an imperfect model cannot be fair in every sense at once: risks that mean the
-same in both groups, *and* equal average scores for the ill, *and* for the healthy.
-That has been proved.[^2] So someone must say which kind of fairness matters
-here, and that is not a calculation.
+{{% /lectures/code %}}
 
 ## Ask it why
 
@@ -146,6 +154,22 @@ We take the ill woman to whom the model gave the lowest risk and ask it to
 explain itself, using the version trained on the whole folder, which is the one that would
 run on Monday. In a logistic regression that is easy. Each column adds something to the
 score or takes something away, compared with an average patient.
+
+<figure id="fig-why">
+<img src="figures/fig-why-1.svg" alt="Bars to the left and right of zero for seven measurements. The longest bars, for sex, heart rate, ECG dip and exercise pain, all point to the left, towards healthy. Only age points to the right, and barely." loading="lazy">
+<figcaption>Figure 2: What pushed the risk of one missed patient up or down, on the scale of the model (log odds).</figcaption>
+</figure>
+
+A risk of 3%, and <a href="#fig-why" class="quarto-xref">Figure 2</a> shows why: she is a
+woman, her heart rate went high, her ECG showed no dip and she had no pain on exercise. For the machine everything about her said
+healthy, and she was ill. The explanation is perfectly correct. It explains
+the *model*. It says nothing about her heart.
+
+For a forest or a deep network such pictures need extra tools, which give an approximation of
+what the model does. They are good for catching nonsense, such as a mark in the corner. They are not a
+reason to believe.
+
+{{% lectures/code %}}
 
 ``` r
 model <- glm(disease ~ ., binomial, heart)
@@ -173,25 +197,25 @@ ggplot(bars, aes(push, reorder(column, abs(push)))) +
   labs(x = "Towards healthy  |  towards ill", y = NULL)
 ```
 
-<figure id="fig-why">
-<img src="figures/fig-why-1.svg" alt="Bars to the left and right of zero for seven measurements. The longest bars, for sex, heart rate, ECG dip and exercise pain, all point to the left, towards healthy. Only age points to the right, and barely." loading="lazy">
-<figcaption>Figure 2: What pushed the risk of one missed patient up or down, on the scale of the model (log odds).</figcaption>
-</figure>
-
-A risk of 3%, and <a href="#fig-why" class="quarto-xref">Figure 2</a> shows why: she is a
-woman, her heart rate went high, her ECG showed no dip and she had no pain on exercise. For the machine everything about her said
-healthy, and she was ill. The explanation is perfectly correct. It explains
-the *model*. It says nothing about her heart.
-
-For a forest or a deep network such pictures need extra tools, which give an approximation of
-what the model does. They are good for catching nonsense, such as a mark in the corner. They are not a
-reason to believe.
+{{% /lectures/code %}}
 
 ## Taking off the name is not enough
 
 To run the model elsewhere, or to let others check it, we would have to share the folder. It
 holds no names, so surely it is anonymous? Suppose someone knows a few facts about
 a neighbour. How many of our patients are the only one who fits?
+
+With age and sex, 5%. Add the blood pressure,
+78%. Add cholesterol, and every single patient stands
+alone. The columns that make the data useful are the ones that point to a person.
+
+So data travel under rules. Patients should know what their records are used for, and
+the law often requires that they agree or can object. One shares as little as will do, with named people, for a
+stated purpose. Sometimes the data can stay where they are, and the model travels from hospital to hospital
+instead, which is called **federated learning**. And remember that a trained model may
+itself give away something about the patients it learnt from.
+
+{{% lectures/code %}}
 
 ``` r
 alone <- function(...) {
@@ -207,15 +231,7 @@ with(heart, c(
              age_sex    plus_pressure plus_cholesterol 
                    5               78              100 
 
-With age and sex, 5%. Add the blood pressure,
-78%. Add cholesterol, and every single patient stands
-alone. The columns that make the data useful are the ones that point to a person.
-
-So data travel under rules. Patients should know what their records are used for, and
-the law often requires that they agree or can object. One shares as little as will do, with named people, for a
-stated purpose. Sometimes the data can stay where they are, and the model travels from hospital to hospital
-instead, which is called **federated learning**. And remember that a trained model may
-itself give away something about the patients it learnt from.
+{{% /lectures/code %}}
 
 ## So who answers?
 
@@ -242,6 +258,8 @@ it.
 
 Nobody in this story could have done it alone. Look at who caught what.
 
+<div class="table-scroll">
+
 | Who | Knows | In our story |
 |:-----------------------|:-----------------------|:-----------------------|
 | Doctor, nurse | what can be acted on, and when | which columns exist at the end of the test |
@@ -250,6 +268,8 @@ Nobody in this story could have done it alone. Look at who caught what.
 | Statistician | what the numbers can bear | 24 women are few |
 | Engineer | how it runs, and how it breaks | what happens on Monday at eight |
 | Ethics, law | what is allowed, and owed | who may see the folder |
+
+</div>
 
 The costliest mistakes sit between two chairs. The programmer does not know that the label
 is odd, the doctor does not know that it matters, and each supposes the other has checked. Our reversed
@@ -289,6 +309,25 @@ fifty patients, drawn from our own folder. In week 26 the laboratory changes its
 report. Cholesterol now comes in mmol/L, as in much of the world, and nobody
 tells us. The numbers are almost forty times smaller.
 
+<figure id="fig-drift">
+<img src="figures/fig-drift-1.svg" alt="Dots for forty weeks. Up to week 25 they scatter around 0.43, between dashed lines at about 0.2 and 0.6, except that week 25 itself lies just above the upper one. From week 26, marked by a vertical line, they drop to around 0.25, and four of them fall below the lower dashed line." loading="lazy">
+<figcaption>Figure 3: Simulated: share of patients with an alarm in each week. The dashed lines are the limits of what the first twenty weeks lead us to expect.</figcaption>
+</figure>
+
+No error, no message. The machine went on giving neat answers, and from one week
+to the next it saw 43 alarms in 100 patients turn into
+25. The ill were still coming. In <a href="#fig-drift" class="quarto-xref">Figure 3</a> the drop is plain,
+because somebody drew the chart. Checking single weeks against the limits works less
+well. Only 4 of the 15 bad weeks fall below the lower line,
+and the first to cross any line was week 25, when nothing was wrong.
+
+Units change, devices change, the patients who are sent change, treatments change. This is called
+**drift**, and every model has it coming. So keep watching what goes in, what
+comes out and, when the diagnosis is known, how often it was right. Retraining is a new
+model, and starts again at the top of the list.
+
+{{% lectures/code %}}
+
 ``` r
 set.seed(1)
 alarms <- sapply(1:40, function(week) {
@@ -314,22 +353,7 @@ ggplot(data.frame(week = 1:40, alarms), aes(week, alarms)) +
   labs(x = "Week", y = "Share with an alarm")
 ```
 
-<figure id="fig-drift">
-<img src="figures/fig-drift-1.svg" alt="Dots for forty weeks. Up to week 25 they scatter around 0.43, between dashed lines at about 0.2 and 0.6, except that week 25 itself lies just above the upper one. From week 26, marked by a vertical line, they drop to around 0.25, and four of them fall below the lower dashed line." loading="lazy">
-<figcaption>Figure 3: Simulated: share of patients with an alarm in each week. The dashed lines are the limits of what the first twenty weeks lead us to expect.</figcaption>
-</figure>
-
-No error, no message. The machine went on giving neat answers, and from one week
-to the next it saw 43 alarms in 100 patients turn into
-25. The ill were still coming. In <a href="#fig-drift" class="quarto-xref">Figure 3</a> the drop is plain,
-because somebody drew the chart. Checking single weeks against the limits works less
-well. Only 4 of the 15 bad weeks fall below the lower line,
-and the first to cross any line was week 25, when nothing was wrong.
-
-Units change, devices change, the patients who are sent change, treatments change. This is called
-**drift**, and every model has it coming. So keep watching what goes in, what
-comes out and, when the diagnosis is known, how often it was right. Retraining is a new
-model, and starts again at the top of the list.
+{{% /lectures/code %}}
 
 ## What is new, and what is not
 

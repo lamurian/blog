@@ -113,7 +113,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -139,17 +139,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/mixed/figures/fig-bend-1.svg": "4c1f56a211e0acdc5c6bf3bcae81d3f2ec9606ca3ee0375d2499d53377a04642",
-    "content/lectures/stats-in-psych/mixed/figures/fig-patients-1.svg": "48e9e259ee5ca08f9166e8d58ba578ba9c0126d1752b243ad71d7eb339ab3623",
-    "content/lectures/stats-in-psych/mixed/figures/fig-qq-1.svg": "722d64c19f72d3d307ec61273a66b9b06e9d2bb9f31bcdef3a96f35d6147acc9",
-    "content/lectures/stats-in-psych/mixed/figures/fig-shrink-1.svg": "70200167d494224a837ec63cc2672ca2f320907d2f1a8635660589c65a30eced",
-    "content/lectures/stats-in-psych/mixed/figures/fig-therapists-1.svg": "0a8b29bb6cfdf62074b46cc7099fa072548911ef9020f9cd97c6809477fd60a0",
-    "content/lectures/stats-in-psych/mixed/index.md": "e8228968e797ca514d5ffa834316e471e626884389d5a6507b21336ebed9e2c2",
+    "content/lectures/stats-in-psych/mixed/figures/fig-bend-1.svg": "bda57c27ea8a89fbad825f76c5e50ab6e9e54a609ab87c21f7d5ad39eda9c129",
+    "content/lectures/stats-in-psych/mixed/figures/fig-patients-1.svg": "d2b01fd4590f7462f9cea2f378fe77aee4b97e3458a98ec2e4f928074774a88e",
+    "content/lectures/stats-in-psych/mixed/figures/fig-qq-1.svg": "7b5c6ceef4ef64979da8dfb4643cb633becbd3ffddf69d257c0a208a052e79e0",
+    "content/lectures/stats-in-psych/mixed/figures/fig-shrink-1.svg": "7afdbf1e87d48f98ddb700b5e6be22240800479c3c5d9cd25798c93b4fdf32d9",
+    "content/lectures/stats-in-psych/mixed/figures/fig-therapists-1.svg": "dd0e0109943a6e88dfbe61895308f86d343d0c1f2978de4ccee004c18811ba41",
+    "content/lectures/stats-in-psych/mixed/index.md": "5d3c6f1391a390f169abff91b7cc407baddde5652385a70e0067a9ed51e517e1",
     "content/lectures/stats-in-psych/mixed/index.qmd": "f0f11dcf395936544f69a4dad953cccaa824fe90550e6f52c8bb38f1357acb65",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

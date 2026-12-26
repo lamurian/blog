@@ -104,10 +104,10 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/independence/figures/fig-flip-1.svg": "dd37e2e363aca8b89432dfb830fc4c2029c8ccd544744e4e9ca40346ac037732",
-    "content/lectures/biostatistics/independence/figures/fig-hyper-1.svg": "3a3f05bdf08817fb984ce11b3737517780039f805a51822b61625bd5730b067b",
-    "content/lectures/biostatistics/independence/index.md": "a39fc3ef6988a37abce5ae4fe4b539beb01bf5e6ad02e268b5dd406ec397e904",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/biostatistics/independence/figures/fig-flip-1.svg": "fe38d9f7aec31375a6fd5025a9c00788c8494530d97d38a64e592a893a483547",
+    "content/lectures/biostatistics/independence/figures/fig-hyper-1.svg": "2e1e68349f4996f2e1712ca6747d5fa1fecc9755cbfb1bab223b78545150dfcf",
+    "content/lectures/biostatistics/independence/index.md": "74c9611bcf266d578b92c70b721b0dce18c94f319f0a30ff5e8fdfda99cbd253",
     "content/lectures/biostatistics/independence/index.qmd": "efcd20636de80482d1e61347f34cd3a281c2ae1b80421569ab14d912b2a5e870",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
@@ -134,10 +134,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

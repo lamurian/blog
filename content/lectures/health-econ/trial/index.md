@@ -40,6 +40,28 @@ and 0 is as good as dead, as in
 used into costs. The unit costs (US\$ 4 a session, 15 a visit, 60 a night in hospital)
 are **illustrative**: we invented them. All money is in US\$ of 2022.
 
+First we look. What does a patient cost, and how much of the file is empty?
+
+<figure id="fig-costs">
+<img src="figures/fig-costs-1.svg" alt="Two histograms, one above the other. In usual care most patients cost under US$ 100, with a long thin tail of single patients beyond 3,000. In the programme arm the bulk lies between 200 and 500, with a similar tail. In both arms the mean lies well away from the median, towards the tail." loading="lazy">
+<figcaption>Figure 1: First-year cost per patient in each arm, patients with known costs. Solid line: mean. Dashed line: median. Short marks under the bars: one per patient. Simulated trial, illustrative unit costs, US$ of 2022.</figcaption>
+</figure>
+
+The costs are **skewed**: most patients are cheap and a few, with many nights in
+hospital, are very expensive. The median is
+US\$ 232 and the largest bill
+US\$ 3,232. That is the first
+problem. The second is the empty cells: cost is unknown for
+23 patients
+(15%) in the
+programme and 27
+(18%) in usual care, and QALYs for
+33 and
+32. The third cannot be seen yet:
+the two outcomes belong to the same people.
+
+{{% lectures/code %}}
+
 ``` r
 trial <- read.csv("../../data/trial.csv", na.strings = "",
   colClasses = c(eq_0 = "character", eq_6 = "character",
@@ -61,8 +83,6 @@ trial$u_12[trial$died == 1 & trial$death_month < 12] <- 0
 trial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)
 trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
 ```
-
-First we look. What does a patient cost, and how much of the file is empty?
 
 ``` r
 trial$arm <- factor(trial$arm, levels = c("usual", "programme"))
@@ -102,42 +122,13 @@ ggplot(known, aes(cost, fill = arm)) +
   theme(legend.position = "none")
 ```
 
-<figure id="fig-costs">
-<img src="figures/fig-costs-1.svg" alt="Two histograms, one above the other. In usual care most patients cost under US$ 100, with a long thin tail of single patients beyond 3,000. In the programme arm the bulk lies between 200 and 500, with a similar tail. In both arms the mean lies well away from the median, towards the tail." loading="lazy">
-<figcaption>Figure 1: First-year cost per patient in each arm, patients with known costs. Solid line: mean. Dashed line: median. Short marks under the bars: one per patient. Simulated trial, illustrative unit costs, US$ of 2022.</figcaption>
-</figure>
-
-The costs are **skewed**: most patients are cheap and a few, with many nights in
-hospital, are very expensive. The median is
-US\$ 232 and the largest bill
-US\$ 3,232. That is the first
-problem. The second is the empty cells: cost is unknown for
-23 patients
-(15%) in the
-programme and 27
-(18%) in usual care, and QALYs for
-33 and
-32. The third cannot be seen yet:
-the two outcomes belong to the same people.
+{{% /lectures/code %}}
 
 ## The budget is paid in means
 
 With a tail like that, a statistics course suggests two cures: report the median,
 or take logarithms to pull the tail in. The logarithm of a zero cost does not
 exist, so people add a dollar first. Let us try all three summaries.
-
-``` r
-by_arm <- function(f) tapply(known$cost, known$arm, f)
-round(rbind(
-  mean = by_arm(mean),
-  median = by_arm(median),
-  from_logs = by_arm(function(x) exp(mean(log(x + 1))) - 1)))
-```
-
-              usual programme
-    mean        177       430
-    median       45       338
-    from_logs    31       355
 
 Now suppose the director treats 1,000 patients. The bill is the **mean** cost
 times 1,000, because the mean is by definition the total shared out evenly. The
@@ -151,6 +142,31 @@ decision about money needs.[^2]
 
 So we keep the mean, tail and all. A linear model with one predictor, the arm,
 gives the difference of the two means and its uncertainty.
+
+The programme costs US\$ 253 more per patient. The **standard error**, US\$ 53, says how much such a
+difference typically wobbles from one sample to the next. The 95% **confidence
+interval** runs from US\$ 148 to 357.
+
+Does skew spoil that interval? It assumes that the *mean* of each arm behaves like
+a bell curve, not that the patients do, and with over a hundred in each arm that is
+usually near enough. Thompson and Barber advise a check that assumes no shape,
+which we do below. Note also what `lm()` did without telling us: it dropped every
+patient with an unknown cost. We will come back for them.
+
+{{% lectures/code %}}
+
+``` r
+by_arm <- function(f) tapply(known$cost, known$arm, f)
+round(rbind(
+  mean = by_arm(mean),
+  median = by_arm(median),
+  from_logs = by_arm(function(x) exp(mean(log(x + 1))) - 1)))
+```
+
+              usual programme
+    mean        177       430
+    median       45       338
+    from_logs    31       355
 
 ``` r
 cost_model <- lm(cost ~ arm, trial)
@@ -169,21 +185,36 @@ round(ci)
      2.5 % 97.5 % 
        148    357 
 
-The programme costs US\$ 253 more per patient. The **standard error**, US\$ 53, says how much such a
-difference typically wobbles from one sample to the next. The 95% **confidence
-interval** runs from US\$ 148 to 357.
-
-Does skew spoil that interval? It assumes that the *mean* of each arm behaves like
-a bell curve, not that the patients do, and with over a hundred in each arm that is
-usually near enough. Thompson and Barber advise a check that assumes no shape,
-which we do below. Note also what `lm()` did without telling us: it dropped every
-patient with an unknown cost. We will come back for them.
+{{% /lectures/code %}}
 
 ## They did not start level
 
 A patient's QALYs for the year are the area under their utility, and
 that area includes the utility they **started** with. Chance need not hand out
 equal starts.
+
+The programme arm began
+0.017 lower than usual care.
+The plain difference of 0.037 QALYs carries that handicap,
+and the programme had nothing to do with it.
+
+The fix is a regression that compares patients who started at the same utility:
+
+$$\text{QALY}_i = \beta_0 + \beta_1\,\text{programme}_i + \beta_2\,u_{0i} + \varepsilon_i$$
+
+Here \(\text{programme}_i\) is 1 in the programme and 0 in usual care,
+\(u_{0i}\) is the utility at the start, \(\varepsilon_i\) is what is left over, and
+\(\beta_1\) is what we want: the extra QALYs at an equal start. It is
+0.050, with a standard error of 0.017.
+Manca, Hawkins and Sculpher showed that widely used ways of ignoring the start
+give wrong QALY differences when the arms begin unequal, whether or not the
+imbalance is "statistically significant".[^3]
+Subtracting each patient's start from their QALYs is not the same thing. That
+assumes each point of utility at the start carries over fully to the year, while
+the regression estimates how much does:
+\(\beta_2\) is 0.79.
+
+{{% lectures/code %}}
 
 ``` r
 round(tapply(trial$u_0, trial$arm, mean), 3)
@@ -210,26 +241,7 @@ round(effect, 3)
       Estimate Std. Error 
          0.050      0.017 
 
-The programme arm began
-0.017 lower than usual care.
-The plain difference of 0.037 QALYs carries that handicap,
-and the programme had nothing to do with it.
-
-The fix is a regression that compares patients who started at the same utility:
-
-$$\text{QALY}_i = \beta_0 + \beta_1\,\text{programme}_i + \beta_2\,u_{0i} + \varepsilon_i$$
-
-Here \(\text{programme}_i\) is 1 in the programme and 0 in usual care,
-\(u_{0i}\) is the utility at the start, \(\varepsilon_i\) is what is left over, and
-\(\beta_1\) is what we want: the extra QALYs at an equal start. It is
-0.050, with a standard error of 0.017.
-Manca, Hawkins and Sculpher showed that widely used ways of ignoring the start
-give wrong QALY differences when the arms begin unequal, whether or not the
-imbalance is "statistically significant".[^3]
-Subtracting each patient's start from their QALYs is not the same thing. That
-assumes each point of utility at the start carries over fully to the year, while
-the regression estimates how much does:
-\(\beta_2\) is 0.79.
+{{% /lectures/code %}}
 
 ## Keep the pairs together
 
@@ -239,6 +251,39 @@ We have extra cost and extra QALYs, so the ratio is
 US\$ 5,050 a QALY. How
 sure is it? We cannot treat the top and the bottom as two separate facts, since
 one person supplies both.
+
+A **correlation** of -0.23 means that patients
+who cost more tended to have fewer QALYs. A bad year brings both nights in
+hospital and poor health.
+
+The **bootstrap** imitates running the trial again. Within each arm we draw as
+many patients as the arm holds, at random and **with replacement**, so that one
+patient may be drawn twice and another not at all. Each drawn patient brings their
+cost *and* their QALYs. We recompute both differences, and repeat 2,000 times.
+
+The spread of the 2,000 cost differences, US\$ 55, is
+close to the standard error of the model, so the interval above was fine. The two
+differences correlate at -0.14. Had we
+redrawn costs and QALYs separately, we would have forced that to about zero. Here
+the link is weak and matters little. In another trial it can matter a lot.
+
+We fitted two separate equations, and the shared draws kept them tied. **Seemingly
+unrelated regression** instead fits both at once. With the same predictors in both
+it gives the same answers as fitting them apart. Ours differ only by the baseline. A tutorial by Ben
+and others combines it with the bootstrap.[^4]
+
+Now we draw every pair on the **cost-effectiveness plane**: extra QALYs across,
+extra cost up. A **threshold**, the most we would pay for a QALY, is a straight
+line through zero. A point below the line is worth it at that price. The four
+thresholds are those of [Is It Worth It?](/lectures/health-econ/comparison/):
+14% and 51% of Indonesia's GDP per person, from an estimate of what its health
+system gives up to pay for something new, and one and three times that GDP.
+
+<figure id="fig-cloud">
+<img src="figures/fig-cloud-1.svg" alt="A cloud of dots centred near 0.05 extra QALYs and 250 extra dollars, almost wholly right of zero QALYs. The lines for 662 and 2,413 pass below nearly all of it, the line for 4,731 cuts through its middle, and the line for 14,192 passes above nearly all of it." loading="lazy">
+<figcaption>Figure 2: Extra cost and extra QALYs, adjusted for the start, in 2,000 bootstrap draws. Lines: thresholds in US$ per QALY. Cross: the trial’s own estimate. Simulated trial, illustrative unit costs, US$ of 2022.</figcaption>
+</figure>
+{{% lectures/code %}}
 
 ``` r
 both <- trial[complete.cases(trial[c("cost", "qaly")]), ]
@@ -252,15 +297,6 @@ round(cor(both$cost, both$qaly), 2)
 ```
 
     [1] -0.23
-
-A **correlation** of -0.23 means that patients
-who cost more tended to have fewer QALYs. A bad year brings both nights in
-hospital and poor health.
-
-The **bootstrap** imitates running the trial again. Within each arm we draw as
-many patients as the arm holds, at random and **with replacement**, so that one
-patient may be drawn twice and another not at all. Each drawn patient brings their
-cost *and* their QALYs. We recompute both differences, and repeat 2,000 times.
 
 ``` r
 redraw <- function(d) {
@@ -285,24 +321,6 @@ round(cor(boot[, "cost"], boot[, "qaly"]), 2)
 ```
 
     [1] -0.14
-
-The spread of the 2,000 cost differences, US\$ 55, is
-close to the standard error of the model, so the interval above was fine. The two
-differences correlate at -0.14. Had we
-redrawn costs and QALYs separately, we would have forced that to about zero. Here
-the link is weak and matters little. In another trial it can matter a lot.
-
-We fitted two separate equations, and the shared draws kept them tied. **Seemingly
-unrelated regression** instead fits both at once. With the same predictors in both
-it gives the same answers as fitting them apart. Ours differ only by the baseline. A tutorial by Ben
-and others combines it with the bootstrap.[^4]
-
-Now we draw every pair on the **cost-effectiveness plane**: extra QALYs across,
-extra cost up. A **threshold**, the most we would pay for a QALY, is a straight
-line through zero. A point below the line is worth it at that price. The four
-thresholds are those of [Is It Worth It?](/lectures/health-econ/comparison/):
-14% and 51% of Indonesia's GDP per person, from an estimate of what its health
-system gives up to pay for something new, and one and three times that GDP.
 
 ``` r
 spending <- read.csv("../../data/spending.csv")
@@ -340,15 +358,45 @@ ggplot(as.data.frame(boot), aes(qaly, cost)) +
   labs(x = "Extra QALYs", y = "Extra cost (US$, 2022)")
 ```
 
-<figure id="fig-cloud">
-<img src="figures/fig-cloud-1.svg" alt="A cloud of dots centred near 0.05 extra QALYs and 250 extra dollars, almost wholly right of zero QALYs. The lines for 662 and 2,413 pass below nearly all of it, the line for 4,731 cuts through its middle, and the line for 14,192 passes above nearly all of it." loading="lazy">
-<figcaption>Figure 2: Extra cost and extra QALYs, adjusted for the start, in 2,000 bootstrap draws. Lines: thresholds in US$ per QALY. Cross: the trial’s own estimate. Simulated trial, illustrative unit costs, US$ of 2022.</figcaption>
-</figure>
+{{% /lectures/code %}}
 
 ## A ratio that falls off the edge
 
 It is tempting to report the middle 95% of the 2,000 ratios. We try it with the
 adjusted effect and, to see what can go wrong, with the unadjusted one.
+
+With the adjusted effect that range of ratios runs from about
+US\$ 2,200 to
+15,600, a wide and lopsided range.
+With the unadjusted one, 7% of the draws
+have no health gain at all, and the "interval" runs from a large negative number
+to a larger positive one. It is nonsense. As extra QALYs shrink towards zero the
+ratio shoots towards infinity, and past zero it returns from minus infinity. A
+negative ratio may even mean opposite things: costs more and does less, or saves
+money and does more. When the cloud touches the vertical axis, do not put an
+interval around the ratio.
+
+Ask instead about each threshold, written <span class="lc-nowrap">\(\lambda\).</span> The **net benefit** is the
+extra QALYs turned into money, less the extra cost:
+<span class="lc-nowrap">\(\lambda\,\Delta E - \Delta C\).</span> Above zero, the programme is worth it at that
+price. We count the share of draws above zero.
+
+Loosely, this is the **probability that the programme is cost-effective** at that
+threshold. Strictly, it is the share of redrawn trials in which the net benefit
+came out positive. Drawn for every threshold at once, it is the **cost-effectiveness
+acceptability curve**.[^5]
+
+<figure id="fig-ceac">
+<img src="figures/fig-ceac-1.svg" alt="A curve that stays at zero up to about 2,000 dollars a QALY, rises steeply, passes near 0.45 at 4,731, and levels off close to 1 by 15,000." loading="lazy">
+<figcaption>Figure 3: Share of bootstrap draws with a positive net benefit at each threshold. Dashed lines: the four thresholds. Simulated trial, illustrative unit costs, US$ of 2022, each outcome taken where known.</figcaption>
+</figure>
+
+At US\$ 662 and 2,413 the answer is a clear no or nearly so. At 4,731 it is close
+to a coin toss, and at 14,192 almost certainly yes. The curve cannot say which
+threshold is right. [How Wrong Could We Be?](/lectures/health-econ/uncertainty/)
+takes it further.
+
+{{% lectures/code %}}
 
 ``` r
 middle <- function(x) round(quantile(x, c(0.025, 0.975)))
@@ -372,22 +420,6 @@ middle(boot[, "cost"] / boot[, "raw"])
       2.5%  97.5% 
     -52837  74156 
 
-With the adjusted effect that range of ratios runs from about
-US\$ 2,200 to
-15,600, a wide and lopsided range.
-With the unadjusted one, 7% of the draws
-have no health gain at all, and the "interval" runs from a large negative number
-to a larger positive one. It is nonsense. As extra QALYs shrink towards zero the
-ratio shoots towards infinity, and past zero it returns from minus infinity. A
-negative ratio may even mean opposite things: costs more and does less, or saves
-money and does more. When the cloud touches the vertical axis, do not put an
-interval around the ratio.
-
-Ask instead about each threshold, written \(\lambda\). The **net benefit** is the
-extra QALYs turned into money, less the extra cost:
-\(\lambda\,\Delta E - \Delta C\). Above zero, the programme is worth it at that
-price. We count the share of draws above zero.
-
 ``` r
 chance <- function(draws, lambda) {
   sapply(lambda, function(l)
@@ -398,11 +430,6 @@ round(chance(boot, threshold), 2)
 
       662  2413  4731 14192 
      0.00  0.04  0.44  0.97 
-
-Loosely, this is the **probability that the programme is cost-effective** at that
-threshold. Strictly, it is the share of redrawn trials in which the net benefit
-came out positive. Drawn for every threshold at once, it is the **cost-effectiveness
-acceptability curve**.[^5]
 
 ``` r
 lambda <- seq(0, 20000, 250)
@@ -416,19 +443,35 @@ ggplot(curve, aes(lambda, share)) +
        y = "Share of draws worth it")
 ```
 
-<figure id="fig-ceac">
-<img src="figures/fig-ceac-1.svg" alt="A curve that stays at zero up to about 2,000 dollars a QALY, rises steeply, passes near 0.45 at 4,731, and levels off close to 1 by 15,000." loading="lazy">
-<figcaption>Figure 3: Share of bootstrap draws with a positive net benefit at each threshold. Dashed lines: the four thresholds. Simulated trial, illustrative unit costs, US$ of 2022, each outcome taken where known.</figcaption>
-</figure>
-
-At US\$ 662 and 2,413 the answer is a clear no or nearly so. At 4,731 it is close
-to a coin toss, and at 14,192 almost certainly yes. The curve cannot say which
-threshold is right. [How Wrong Could We Be?](/lectures/health-econ/uncertainty/)
-takes it further.
+{{% /lectures/code %}}
 
 ## Who is missing?
 
 Before repairing the gaps, we ask who has them.
+
+In both arms the patients with a gap had felt worse at the start. The last table
+is a **logistic regression** for the chance of having a gap. It works with odds,
+the chance of a gap divided by the chance of none. An odds ratio below 1 means
+gaps get rarer as the value goes up. Each extra 0.1 of starting utility goes
+with odds of a gap multiplied by 0.83.
+Men (sex 1) also have fewer gaps. We wrote the file without any such rule, so that
+is chance: a useful reminder.
+
+The gaps are therefore not **missing completely at random**, as if a clerk had
+spilled coffee on some pages. The most we can hope for is **missing at random**:
+among patients who look alike in what we *did* record, those with gaps are like
+those without. No test can show this, because the evidence would be in the empty
+cells.[^6] In this simulated file we made answers go missing according to the arm, the
+starting utility and chance, so it holds. With real patients, nobody knows.
+
+The naive repair is to delete everybody with a gap.
+
+This **complete case analysis** keeps 237 of 302 patients and gives US\$
+246 and
+0.050 QALYs. It throws away real answers, and
+it speaks only for people who returned every form.
+
+{{% lectures/code %}}
 
 ``` r
 trial$gap <- is.na(trial$qaly) | is.na(trial$cost)
@@ -462,23 +505,6 @@ round(exp(cbind(odds_ratio = coef(gaps),
     sex                0.47  0.25   0.88
     disease            1.68  0.89   3.19
 
-In both arms the patients with a gap had felt worse at the start. The last table
-is a **logistic regression** for the chance of having a gap. It works with odds,
-the chance of a gap divided by the chance of none. An odds ratio below 1 means
-gaps get rarer as the value goes up. Each extra 0.1 of starting utility goes
-with odds of a gap multiplied by 0.83.
-Men (sex 1) also have fewer gaps. We wrote the file without any such rule, so that
-is chance: a useful reminder.
-
-The gaps are therefore not **missing completely at random**, as if a clerk had
-spilled coffee on some pages. The most we can hope for is **missing at random**:
-among patients who look alike in what we *did* record, those with gaps are like
-those without. No test can show this, because the evidence would be in the empty
-cells.[^6] In this simulated file we made answers go missing according to the arm, the
-starting utility and chance, so it holds. With real patients, nobody knows.
-
-The naive repair is to delete everybody with a gap.
-
 ``` r
 round(differences(both), 3)
 ```
@@ -486,10 +512,7 @@ round(differences(both), 3)
        cost    qaly     raw 
     245.974   0.050   0.037 
 
-This **complete case analysis** keeps 237 of 302 patients and gives US\$
-246 and
-0.050 QALYs. It throws away real answers, and
-it speaks only for people who returned every form.
+{{% /lectures/code %}}
 
 ## Fill the gaps many times
 
@@ -507,6 +530,42 @@ helping to predict the others.
 Three rules come with it. Arms are filled separately. Sessions are known for
 everybody, so we impute only the cost of visits and nights. And the dead keep
 their utility of 0, and never lend a value to the living.
+
+We now have 25 complete files. A rule of thumb that Faria and others quote asks
+for at least as many files as the percentage of patients with gaps, here
+22. We analyse each one and combine the
+answers by **Rubin's rules**. The estimate is the average of the 25. Its variance
+adds two parts: the usual uncertainty inside a file, <span class="lc-nowrap">\(\bar{W}\),</span> the average of
+the squared standard errors, and the disagreement between files, <span class="lc-nowrap">\(B\),</span> the
+variance of the 25 estimates:
+
+$$T = \bar{W} + \left(1 + \frac{1}{M}\right) B, \qquad M = 25$$
+
+The square root of \(T\) is the standard error. The factor with \(M\) pays for
+using a finite number of files.
+
+For the cloud and the probabilities, we bootstrap each file 200 times and pool the
+draws.
+
+Imputation is not a way of finding the truth. It is the right arithmetic *if*
+missing at random holds. So we ask what happens if it does not. Suppose the
+patients who sent nothing back in the programme arm were worse off than their
+look-alikes, by some amount of utility. We subtract it from their imputed values
+and analyse again. This is a **sensitivity analysis**.
+
+<figure id="fig-shift">
+<img src="figures/fig-shift-1.svg" alt="A gently falling line with a shaded band. It starts just below the dashed line of the 0.053 QALYs needed at 4,731 dollars, stays far above the line of the 0.018 QALYs needed at 14,192 dollars, and its band reaches zero near a lowering of 0.2." loading="lazy">
+<figcaption>Figure 4: Extra QALYs after multiple imputation, with 95% confidence interval, when imputed utilities in the programme arm are lowered by a set amount. Dashed: the extra QALYs needed to be worth it at two thresholds. Simulated trial, illustrative unit costs.</figcaption>
+</figure>
+
+With nothing taken off we are under missing at random. Each further step makes
+the programme look poorer. A shortfall of 0.05 in utility lifts the ratio to about
+US\$ 5,900.
+At US\$ 14,192 the estimate stays on the right
+side even with 0.2 taken off, though its interval then reaches zero. At
+4,731 the question was never settled.
+
+{{% lectures/code %}}
 
 ``` r
 trial$other <- with(trial, 15 * visits + 60 * nights)
@@ -545,19 +604,6 @@ filled <- replicate(25, simplify = FALSE,
   do.call(rbind, lapply(split(trial, trial$arm), impute)))
 ```
 
-We now have 25 complete files. A rule of thumb that Faria and others quote asks
-for at least as many files as the percentage of patients with gaps, here
-22. We analyse each one and combine the
-answers by **Rubin's rules**. The estimate is the average of the 25. Its variance
-adds two parts: the usual uncertainty inside a file, \(\bar{W}\), the average of
-the squared standard errors, and the disagreement between files, \(B\), the
-variance of the 25 estimates:
-
-$$T = \bar{W} + \left(1 + \frac{1}{M}\right) B, \qquad M = 25$$
-
-The square root of \(T\) is the standard error. The factor with \(M\) pays for
-using a finite number of files.
-
 ``` r
 rubin <- function(formula, files = filled) {
   fits <- sapply(files, function(d)
@@ -576,9 +622,6 @@ round(pooled, 3)
     cost  250.172 50.025 152.122 348.222
     qaly    0.048  0.014   0.020   0.076
 
-For the cloud and the probabilities, we bootstrap each file 200 times and pool the
-draws.
-
 ``` r
 set.seed(92)
 boot_mi <- do.call(rbind, lapply(filled, function(d)
@@ -588,12 +631,6 @@ round(chance(boot_mi, threshold), 2)
 
       662  2413  4731 14192 
      0.00  0.02  0.39  0.98 
-
-Imputation is not a way of finding the truth. It is the right arithmetic *if*
-missing at random holds. So we ask what happens if it does not. Suppose the
-patients who sent nothing back in the programme arm were worse off than their
-look-alikes, by some amount of utility. We subtract it from their imputed values
-and analyse again. This is a **sensitivity analysis**.
 
 ``` r
 worse <- function(delta) {
@@ -639,17 +676,7 @@ ggplot(line, aes(delta, estimate)) +
        y = "Extra QALYs")
 ```
 
-<figure id="fig-shift">
-<img src="figures/fig-shift-1.svg" alt="A gently falling line with a shaded band. It starts just below the dashed line of the 0.053 QALYs needed at 4,731 dollars, stays far above the line of the 0.018 QALYs needed at 14,192 dollars, and its band reaches zero near a lowering of 0.2." loading="lazy">
-<figcaption>Figure 4: Extra QALYs after multiple imputation, with 95% confidence interval, when imputed utilities in the programme arm are lowered by a set amount. Dashed: the extra QALYs needed to be worth it at two thresholds. Simulated trial, illustrative unit costs.</figcaption>
-</figure>
-
-With nothing taken off we are under missing at random. Each further step makes
-the programme look poorer. A shortfall of 0.05 in utility lifts the ratio to about
-US\$ 5,900.
-At US\$ 14,192 the estimate stays on the right
-side even with 0.2 taken off, though its interval then reaches zero. At
-4,731 the question was never settled.
+{{% /lectures/code %}}
 
 ## A table fit for a paper
 
@@ -657,6 +684,60 @@ Guidance from the ISPOR task force on trials asks for analysis by **intention to
 treat**, with everybody counted in the arm they were randomised to, and for the
 uncertainty to be shown.[^7] Multiple imputation is our main analysis,
 because it keeps all 302. First we gather its numbers.
+
+**Table 1.** Main analysis of the **simulated** trial, first year, 25
+imputations. Costs are sessions, unplanned visits and hospital nights at
+**illustrative** (invented) unit costs, as seen by whoever pays for the care; paid
+work lost is not counted. One year, so nothing is discounted. Differences are
+computed before rounding.
+
+<div class="table-scroll">
+
+| Per patient, first year | Usual care | Programme | Difference (95% CI) |
+|:-----------------|-----------------:|-----------------:|-----------------:|
+| Patients randomised | 151 | 151 |  |
+| With a gap in cost or QALYs | 32 | 33 |  |
+| Mean cost, US\$ 2022 | 182 | 433 | 250 (152 to 348) |
+| Mean QALYs | 0.780 | 0.815 | 0.048 (0.020 to 0.076), adjusted |
+| Cost per QALY, US\$ 2022 |  |  | 5,230 |
+
+</div>
+
+**Table 2.** Share of 5,000 pooled bootstrap draws with a positive net benefit,
+**simulated** trial.
+
+<div class="table-scroll">
+
+| Threshold, US\$ per QALY (2022) |  662 | 2,413 | 4,731 | 14,192 |
+|:--------------------------------|-----:|------:|------:|-------:|
+| Probability worth it            | 0.00 |  0.02 |  0.39 |   0.98 |
+
+</div>
+
+**Table 3.** The same **simulated** trial with its empty cells treated in four
+ways, illustrative unit costs. QALY differences are adjusted for the start.
+
+<div class="table-scroll">
+
+| How the gaps were handled | Extra cost, US\$ 2022 | Extra QALYs | US\$ per QALY |
+|:-----------------|-----------------:|-----------------:|-----------------:|
+| Each outcome where known (the napkin) | 253 | 0.050 | 5,050 |
+| Complete cases only | 246 | 0.050 | 4,920 |
+| Multiple imputation | 250 | 0.048 | 5,230 |
+| Imputed, programme gaps 0.05 worse | 250 | 0.043 | 5,880 |
+
+</div>
+
+The first three rows of Table 3 agree closely, and nobody should expect that
+in general. A trial with many gaps, or with gaps tied to how patients fared, can
+change its answer with its method.
+
+Now a luxury that no real trial has. We made this one from a process whose average
+effect we know: about 0.051 QALYs and US\$ 245 a patient in the first year. We even
+picked a draw that lands near it, so that the chapter is about method. All our
+estimates are close, which proves none of the methods right. One sample cannot.
+
+{{% lectures/code %}}
 
 ``` r
 arm_mean <- function(v) {
@@ -674,45 +755,7 @@ usd <- function(x) format(round(x), big.mark = ",")
 f3 <- function(x) sprintf("%.3f", x)
 ```
 
-**Table 1.** Main analysis of the **simulated** trial, first year, 25
-imputations. Costs are sessions, unplanned visits and hospital nights at
-**illustrative** (invented) unit costs, as seen by whoever pays for the care; paid
-work lost is not counted. One year, so nothing is discounted. Differences are
-computed before rounding.
-
-| Per patient, first year | Usual care | Programme | Difference (95% CI) |
-|:-----------------|-----------------:|-----------------:|-----------------:|
-| Patients randomised | 151 | 151 |  |
-| With a gap in cost or QALYs | 32 | 33 |  |
-| Mean cost, US\$ 2022 | 182 | 433 | 250 (152 to 348) |
-| Mean QALYs | 0.780 | 0.815 | 0.048 (0.020 to 0.076), adjusted |
-| Cost per QALY, US\$ 2022 |  |  | 5,230 |
-
-**Table 2.** Share of 5,000 pooled bootstrap draws with a positive net benefit,
-**simulated** trial.
-
-| Threshold, US\$ per QALY (2022) |  662 | 2,413 | 4,731 | 14,192 |
-|:--------------------------------|-----:|------:|------:|-------:|
-| Probability worth it            | 0.00 |  0.02 |  0.39 |   0.98 |
-
-**Table 3.** The same **simulated** trial with its empty cells treated in four
-ways, illustrative unit costs. QALY differences are adjusted for the start.
-
-| How the gaps were handled | Extra cost, US\$ 2022 | Extra QALYs | US\$ per QALY |
-|:-----------------|-----------------:|-----------------:|-----------------:|
-| Each outcome where known (the napkin) | 253 | 0.050 | 5,050 |
-| Complete cases only | 246 | 0.050 | 4,920 |
-| Multiple imputation | 250 | 0.048 | 5,230 |
-| Imputed, programme gaps 0.05 worse | 250 | 0.043 | 5,880 |
-
-The first three rows of Table 3 agree closely, and nobody should expect that
-in general. A trial with many gaps, or with gaps tied to how patients fared, can
-change its answer with its method.
-
-Now a luxury that no real trial has. We made this one from a process whose average
-effect we know: about 0.051 QALYs and US\$ 245 a patient in the first year. We even
-picked a draw that lands near it, so that the chapter is about method. All our
-estimates are close, which proves none of the methods right. One sample cannot.
+{{% /lectures/code %}}
 
 ## What we can say
 

@@ -34,18 +34,6 @@ given usual care. **The trial is simulated.** Nobody was ever randomised. Only t
 patients' age, sex and diagnosis come from our folder,[^1] and nothing in it can
 show whether exercise works. It shows how to count.
 
-``` r
-trial <- read.csv("../../data/trial.csv", na.strings = "",
-  colClasses = c(eq_0 = "character", eq_6 = "character",
-                 eq_12 = "character")) # simulated
-programme <- subset(trial, arm == "programme")
-c(patients = nrow(programme), sessions = mean(programme$sessions),
-  dollars = mean(4 * programme$sessions))
-```
-
-     patients  sessions   dollars 
-    151.00000  69.57616 278.30464 
-
 The 151 patients offered the programme attended
 70 sessions each on average, so the sessions came
 to about US\$ 278 a patient, in US dollars of
@@ -59,6 +47,22 @@ nights in hospital, and a programme can change that too. The director is asking 
 the *difference* between two futures. For that we need everything that might differ,
 and a decision about whose money we count.
 
+{{% lectures/code %}}
+
+``` r
+trial <- read.csv("../../data/trial.csv", na.strings = "",
+  colClasses = c(eq_0 = "character", eq_6 = "character",
+                 eq_12 = "character")) # simulated
+programme <- subset(trial, arm == "programme")
+c(patients = nrow(programme), sessions = mean(programme$sessions),
+  dollars = mean(4 * programme$sessions))
+```
+
+     patients  sessions   dollars 
+    151.00000  69.57616 278.30464 
+
+{{% /lectures/code %}}
+
 ## Decide whose money it is
 
 A **cost** is the value of something used up. Who notices that it is used up depends
@@ -66,6 +70,8 @@ on where they stand. This standpoint is called the **perspective**, and three ar
 common. The **payer** is whoever pays for the care, such as a national insurance or a
 clinic. The **patient** sees what leaves their own pocket and their own day.
 **Society** sees everything that is used up, whoever pays.
+
+<div class="table-scroll">
 
 | What happens | Payer | Patient | Society |
 |:-----------------|:-----------------|:-----------------|:-----------------|
@@ -75,6 +81,8 @@ clinic. The **patient** sees what leaves their own pocket and their own day.
 | Hours spent getting there and exercising | does not see them | gives them up | counts them |
 | Paid work missed through illness | does not see it | may lose pay | counts it |
 | A fee the patient pays for a session | pays that much less | pays it | nothing extra |
+
+</div>
 
 The last line catches many people. A fee moves money from one hand to another. It
 uses up no room, nurse or hour, so society does not count it again. Such a payment is
@@ -99,7 +107,7 @@ Costing has three steps, best kept apart.
 2.  **Measure** how much of each, for every patient.
 3.  **Value** each unit with a price, or **unit cost**.
 
-For patient \(i\), the cost is every quantity times its unit cost, added up:
+For patient <span class="lc-nowrap">\(i\),</span> the cost is every quantity times its unit cost, added up:
 
 $$C_i = \sum_{j} q_{ij} \, c_j$$
 
@@ -107,6 +115,39 @@ Here \(q_{ij}\) is how much of resource \(j\) patient \(i\) used, and \(c_j\) is
 unit of it costs.
 
 The trial counted the quantities. The prices are in another file.
+
+These four are marked `illustrative`, a polite word for **invented by us**. Do not
+quote them to anybody. In real work they come from tariffs, accounts or a stopwatch,
+and they are often where the argument is. The same file holds two real hospital
+tariffs from Indonesia. The model in a later chapter uses the one for a heart attack.
+
+Now we value each patient's year. Some answers about visits and nights never came
+back, so first we see for whom we can do it.
+
+The cost is missing for 50 of the 302 patients. We
+leave them out here, which is fine for learning to count and risky for deciding
+anything. [The Trial with a Price Tag](/lectures/health-econ/trial/) deals with them.
+
+In the first year a patient on the programme cost US\$ 252.50 more,
+on average, than one in usual care. That is the payer's view, for patients with known
+costs, in this invented trial. A 95% confidence interval from a simple t test runs
+from US\$ 148 to
+357. Whether to trust it, with
+costs as lopsided as these, is also a question for the trial chapter.
+
+The average hides where the money goes, so we take it apart.
+
+<figure id="fig-parts">
+<img src="figures/fig-parts-1.svg" alt="Two panels of horizontal bars. In the programme arm, sessions cost about 278 dollars, nights about 120 and visits about 31. In usual care there are no sessions, nights cost about 137 and visits about 40." loading="lazy">
+<figcaption>Figure 1: Mean first-year cost per patient in US$ of 2022, by resource, in the two arms of the simulated trial. Unit costs are invented.</figcaption>
+</figure>
+
+In <a href="#fig-parts" class="quarto-xref">Figure 1</a> the sessions account for the whole difference, and a little more. The
+programme arm spends less on visits and nights, because we built the simulation that
+way. It is no discovery. It shows that the price of a programme and its extra cost are
+different numbers.
+
+{{% lectures/code %}}
 
 ``` r
 prices <- read.csv("../../data/unit-costs.csv")
@@ -119,14 +160,6 @@ prices[prices$source == "illustrative", c("item", "usd")]
     3    night  60
     4 day_lost  10
 
-These four are marked `illustrative`, a polite word for **invented by us**. Do not
-quote them to anybody. In real work they come from tariffs, accounts or a stopwatch,
-and they are often where the argument is. The same file holds two real hospital
-tariffs from Indonesia. The model in a later chapter uses the one for a heart attack.
-
-Now we value each patient's year. Some answers about visits and nights never came
-back, so first we see for whom we can do it.
-
 ``` r
 trial$cost <- with(trial, 4 * sessions + 15 * visits +
                             60 * nights)
@@ -138,10 +171,6 @@ table(trial$arm, is.na(trial$cost),
     arm         FALSE TRUE
       programme   128   23
       usual       124   27
-
-The cost is missing for 50 of the 302 patients. We
-leave them out here, which is fine for learning to count and risky for deciding
-anything. [The Trial with a Price Tag](/lectures/health-econ/trial/) deals with them.
 
 ``` r
 known <- subset(trial, !is.na(cost))
@@ -168,15 +197,6 @@ round(t.test(cost ~ arm, data = known)$conf.int[1:2])
 
     [1] 148 357
 
-In the first year a patient on the programme cost US\$ 252.50 more,
-on average, than one in usual care. That is the payer's view, for patients with known
-costs, in this invented trial. A 95% confidence interval from a simple t test runs
-from US\$ 148 to
-357. Whether to trust it, with
-costs as lopsided as these, is also a question for the trial chapter.
-
-The average hides where the money goes, so we take it apart.
-
 ``` r
 library(ggplot2)
 parts <- data.frame(
@@ -195,15 +215,7 @@ ggplot(parts, aes(usd, what, fill = arm)) +
         panel.grid.major.y = element_blank())
 ```
 
-<figure id="fig-parts">
-<img src="figures/fig-parts-1.svg" alt="Two panels of horizontal bars. In the programme arm, sessions cost about 278 dollars, nights about 120 and visits about 31. In usual care there are no sessions, nights cost about 137 and visits about 40." loading="lazy">
-<figcaption>Figure 1: Mean first-year cost per patient in US$ of 2022, by resource, in the two arms of the simulated trial. Unit costs are invented.</figcaption>
-</figure>
-
-In <a href="#fig-parts" class="quarto-xref">Figure 1</a> the sessions account for the whole difference, and a little more. The
-programme arm spends less on visits and nights, because we built the simulation that
-way. It is no discovery. It shows that the price of a programme and its extra cost are
-different numbers.
+{{% /lectures/code %}}
 
 ## Add the days of work
 
@@ -211,15 +223,6 @@ Now we step back to society's view. The trial also asked how many days of paid w
 each patient lost. The value of work not done is called a **productivity cost**, or an
 indirect cost, to set it apart from the **direct** cost of the care itself. We price a
 lost day at US\$ 10, again invented.
-
-``` r
-known$societal <- known$cost + 10 * known$days_lost
-wide <- tapply(known$societal, known$arm, mean)
-round(c(wide, extra = wide[["programme"]] - wide[["usual"]]), 2)
-```
-
-    programme     usual     extra 
-       474.09    227.62    246.47 
 
 The extra cost goes from US\$ 252.50 to
 US\$ 246.47. Both arms cost more,
@@ -237,6 +240,19 @@ US\$ 70, and each further dollar a
 session would add as much again. Society's view is only as wide as what somebody
 thought to record.
 
+{{% lectures/code %}}
+
+``` r
+known$societal <- known$cost + 10 * known$days_lost
+wide <- tapply(known$societal, known$arm, mean)
+round(c(wide, extra = wide[["programme"]] - wide[["usual"]]), 2)
+```
+
+    programme     usual     extra 
+       474.09    227.62    246.47 
+
+{{% /lectures/code %}}
+
 ## Count who else is in the room
 
 The director asked a second question: four dollars if how many turn up?
@@ -252,6 +268,24 @@ variable cost of one patient and \(n\) patients:
 
 $$\text{total} = F + vn, \qquad \text{average} = \frac{F}{n} + v,
 \qquad \text{marginal} = v$$
+
+<figure id="fig-group">
+<img src="figures/fig-group-1.svg" alt="A falling curve of average cost, from 13 dollars with 5 patients through 4 dollars with 20 to 2.20 with 50. A flat dashed line for marginal cost stays at 1 dollar." loading="lazy">
+<figcaption>Figure 2: Average and marginal cost per patient of one group session, by the number who come. Invented numbers: US$ 60 for the room and the physiotherapist, US$ 1 for each patient.</figcaption>
+</figure>
+
+So four dollars can be true, and true only for a room with 20 people in it. With 5
+it is US\$ 13, with 50 it is
+US\$ 2.20. Throughout, one more patient costs
+US\$ 1.
+
+Which number the director needs depends on the decision. To fill an empty place in a
+group that meets anyway, take the marginal cost. To start a new group, take the whole
+cost, room included. Patient number 51 is very expensive, because that one needs a
+second room. And even an empty room has a price if something else could use it:
+[nothing is free](/lectures/health-econ/scarcity/).
+
+{{% lectures/code %}}
 
 ``` r
 n <- c(5, 10, 20, 50)
@@ -286,21 +320,7 @@ ggplot(size, aes(patients, average)) +
        y = "Cost per patient (US$)")
 ```
 
-<figure id="fig-group">
-<img src="figures/fig-group-1.svg" alt="A falling curve of average cost, from 13 dollars with 5 patients through 4 dollars with 20 to 2.20 with 50. A flat dashed line for marginal cost stays at 1 dollar." loading="lazy">
-<figcaption>Figure 2: Average and marginal cost per patient of one group session, by the number who come. Invented numbers: US$ 60 for the room and the physiotherapist, US$ 1 for each patient.</figcaption>
-</figure>
-
-So four dollars can be true, and true only for a room with 20 people in it. With 5
-it is US\$ 13, with 50 it is
-US\$ 2.20. Throughout, one more patient costs
-US\$ 1.
-
-Which number the director needs depends on the decision. To fill an empty place in a
-group that meets anyway, take the marginal cost. To start a new group, take the whole
-cost, room included. Patient number 51 is very expensive, because that one needs a
-second room. And even an empty room has a price if something else could use it:
-[nothing is free](/lectures/health-econ/scarcity/).
+{{% /lectures/code %}}
 
 ## Bring old money up to date
 
@@ -314,6 +334,22 @@ Suppose a report puts a course of rehabilitation at Rp 10 million in 2018, an am
 we invent. We want it in US dollars of 2022. The indices and the exchange
 rates are real, from the World Bank.[^4]
 
+The column `rate` is the number of rupiah for one US dollar. There are two roads from
+2018 rupiah to 2022 dollars: raise the price in Indonesia first and then convert, or
+convert first and then raise it with prices in the United States.
+
+The roads end in different places, US\$ 748 and
+US\$ 819. Neither is a slip in arithmetic. They assume
+different things about which prices move the cost. Best is to treat what is local and
+what is traded across borders separately. When that cannot be done, a review of the
+methods recommends the first road, **inflate, then convert**, if most of what is used
+is local, such as staff and rooms, and the second if most of it is traded, such as
+imported drugs and equipment.[^5] Exercise sessions are mostly people and rooms,
+so we take the first. Say which road you took. A CPI is also about household
+shopping, not hospital care, so treat the result as an estimate.
+
+{{% lectures/code %}}
+
 ``` r
 spending <- read.csv("../../data/spending.csv")
 idn <- subset(spending, code == "IDN" & year %in% c(2018, 2022))
@@ -326,10 +362,6 @@ data.frame(year = idn$year, cpi = idn$cpi, rate = idn$rate,
     1 2018 146.73 14236.9 115.157
     2 2022 163.07 14849.9 134.211
 
-The column `rate` is the number of rupiah for one US dollar. There are two roads from
-2018 rupiah to 2022 dollars: raise the price in Indonesia first and then convert, or
-convert first and then raise it with prices in the United States.
-
 ``` r
 old <- 1e7 # rupiah of 2018, an invented amount
 inflate_first <- old * idn$cpi[2] / idn$cpi[1] / idn$rate[2]
@@ -341,15 +373,7 @@ round(c(inflate_first = inflate_first,
     inflate_first convert_first 
               748           819 
 
-The roads end in different places, US\$ 748 and
-US\$ 819. Neither is a slip in arithmetic. They assume
-different things about which prices move the cost. Best is to treat what is local and
-what is traded across borders separately. When that cannot be done, a review of the
-methods recommends the first road, **inflate, then convert**, if most of what is used
-is local, such as staff and rooms, and the second if most of it is traded, such as
-imported drugs and equipment.[^5] Exercise sessions are mostly people and rooms,
-so we take the first. Say which road you took. A CPI is also about household
-shopping, not hospital care, so treat the result as an estimate.
+{{% /lectures/code %}}
 
 ## Change the currency, and ask why
 
@@ -364,6 +388,24 @@ The **market exchange rate** is what a bank uses. **Purchasing power parity** (P
 is the rate at which the same basket of goods and services costs the same in both
 countries. Its unit is the **international dollar**, written Int\$ (PPP), which buys at
 home about what one US dollar buys in the United States.
+
+The same amount is about US\$ 2,144, at
+Rp 14,850 for a dollar in 2022, and about
+Int\$ (PPP) 6,474, at Rp 4,919 for an
+international dollar in 2022. The second is about
+3 times the first, and both are right, because they
+answer different questions.
+
+- **Market rate:** how many dollars is this? Use it to pay for imports, or to set it
+  beside other costs in US dollars, such as those of our trial.
+- **PPP:** how much would this money buy at home? Use it to compare how heavy a cost
+  is in different countries.
+
+PPP prices a basket from the whole economy, so it is no price list for hospitals.
+This course turns rupiah into US dollars at the market rate, and labels every amount
+adjusted for purchasing power as Int\$ (PPP).
+
+{{% lectures/code %}}
 
 ``` r
 amount <- 31843493 # rupiah of 2022
@@ -382,21 +424,7 @@ round(c(US_dollars = amount / now$rate,
          US_dollars Int_dollars_PPP 
                2144            6474 
 
-The same amount is about US\$ 2,144, at
-Rp 14,850 for a dollar in 2022, and about
-Int\$ (PPP) 6,474, at Rp 4,919 for an
-international dollar in 2022. The second is about
-3 times the first, and both are right, because they
-answer different questions.
-
-- **Market rate:** how many dollars is this? Use it to pay for imports, or to set it
-  beside other costs in US dollars, such as those of our trial.
-- **PPP:** how much would this money buy at home? Use it to compare how heavy a cost
-  is in different countries.
-
-PPP prices a basket from the whole economy, so it is no price list for hospitals.
-This course turns rupiah into US dollars at the market rate, and labels every amount
-adjusted for purchasing power as Int\$ (PPP).
+{{% /lectures/code %}}
 
 ## Money later is worth less
 
@@ -414,6 +442,24 @@ $$PV = \frac{C}{(1 + r)^t}$$
 Indonesia's guideline of 2017 asked for a rate of 3% a year,[^8] and the revision
 of 2022 kept it. What is US\$ 100 in 1, 10, 20 and 40 years worth today?
 
+A bill of US\$ 100 that arrives in 20 years counts as about
+US\$ 55 today. The rate matters more the further we
+look.
+
+<figure id="fig-discount">
+<img src="figures/fig-discount-1.svg" alt="Three lines start at 100. At 0 per cent the line stays at 100. At 3 per cent it falls to about 31 after 40 years, and at 5 per cent to about 14." loading="lazy">
+<figcaption>Figure 3: Present value of US$ 100 received or paid up to 40 years from now, at discount rates of 0%, 3% and 5% a year.</figcaption>
+</figure>
+
+Should a year of health in the future shrink in the same way as money? The Indonesian
+guideline says yes. Others argue for a lower rate for health, for instance because
+people may value health more as they grow richer, and in 2018 the national guidelines
+of Belgium, the Netherlands, Poland and Russia recommended different rates. The
+question is open, and it matters for prevention, which spends now and gains later.
+Our first year needs no discounting. The model in later chapters does.
+
+{{% lectures/code %}}
+
 ``` r
 present <- function(amount, years, rate) {
   amount / (1 + rate)^years
@@ -422,10 +468,6 @@ round(present(100, c(1, 10, 20, 40), 0.03), 1)
 ```
 
     [1] 97.1 74.4 55.4 30.7
-
-A bill of US\$ 100 that arrives in 20 years counts as about
-US\$ 55 today. The rate matters more the further we
-look.
 
 ``` r
 later <- expand.grid(years = 0:40, rate = c(0, 0.03, 0.05))
@@ -444,17 +486,7 @@ ggplot(later, aes(years, worth, colour = label,
   theme(legend.position = "none")
 ```
 
-<figure id="fig-discount">
-<img src="figures/fig-discount-1.svg" alt="Three lines start at 100. At 0 per cent the line stays at 100. At 3 per cent it falls to about 31 after 40 years, and at 5 per cent to about 14." loading="lazy">
-<figcaption>Figure 3: Present value of US$ 100 received or paid up to 40 years from now, at discount rates of 0%, 3% and 5% a year.</figcaption>
-</figure>
-
-Should a year of health in the future shrink in the same way as money? The Indonesian
-guideline says yes. Others argue for a lower rate for health, for instance because
-people may value health more as they grow richer, and in 2018 the national guidelines
-of Belgium, the Netherlands, Poland and Russia recommended different rates. The
-question is open, and it matters for prevention, which spends now and gains later.
-Our first year needs no discounting. The model in later chapters does.
+{{% /lectures/code %}}
 
 ## A big number that decides nothing
 
@@ -463,22 +495,6 @@ argument." A study that adds up everything a disease costs a population is calle
 **cost-of-illness** study. We can try one with a real survey of people in households in
 the United States in 2022, where each person stands for many others by their
 **weight**.[^9]
-
-``` r
-meps <- read.csv("../../data/meps.csv")
-adults <- subset(meps, !is.na(heart)) # heart: told of CHD
-adults$weight <- as.numeric(adults$weight)
-chd <- subset(adults, heart == 1)
-rest <- subset(adults, heart == 0)
-per_head <- c(chd = weighted.mean(chd$spending, chd$weight),
-              rest = weighted.mean(rest$spending, rest$weight))
-billion <- sum(chd$weight) / 1e9
-c(all = billion * per_head[["chd"]],
-  above_rest = billion * (per_head[["chd"]] - per_head[["rest"]]))
-```
-
-           all above_rest 
-      280.6210   191.0882 
 
 Adults who had been told that they have coronary heart disease had about
 US\$ 281 billion spent on their care in 2022.
@@ -496,6 +512,26 @@ hard to interpret.[^10] Our further point is that even a perfect total would not
 help the director. It does not say what an action would take off it, what the action
 costs, or what patients get. A large total can sit beside a useless programme.
 
+{{% lectures/code %}}
+
+``` r
+meps <- read.csv("../../data/meps.csv")
+adults <- subset(meps, !is.na(heart)) # heart: told of CHD
+adults$weight <- as.numeric(adults$weight)
+chd <- subset(adults, heart == 1)
+rest <- subset(adults, heart == 0)
+per_head <- c(chd = weighted.mean(chd$spending, chd$weight),
+              rest = weighted.mean(rest$spending, rest$weight))
+billion <- sum(chd$weight) / 1e9
+c(all = billion * per_head[["chd"]],
+  above_rest = billion * (per_head[["chd"]] - per_head[["rest"]]))
+```
+
+           all above_rest 
+      280.6210   191.0882 
+
+{{% /lectures/code %}}
+
 ## What we can tell the director
 
 > In a **simulated** trial, at **invented** unit costs, a patient offered the programme
@@ -512,6 +548,28 @@ year, or whether exercise does anything at all.
 
 The director reads it and circles two words. "*On average*. What does the usual
 patient cost?"
+
+<figure id="fig-spread">
+<img src="figures/fig-spread-1.svg" alt="Two histograms with long right tails. In usual care most patients are piled below 100 dollars, the mean line stands near 177 and a few reach beyond 1,000. In the programme arm most lie between 100 and 500 dollars around a mean near 430, with a tail beyond 3,000." loading="lazy">
+<figcaption>Figure 4: First-year cost of each patient with known costs in the simulated trial, US$ of 2022, at invented unit costs. The dashed line is the mean of each arm.</figcaption>
+</figure>
+
+Half of the patients in usual care cost
+US\$ 45 or less, while their mean is
+US\$ 177, and
+19% of them cost nothing at
+all. Over both arms, 62% of patients
+cost less than the mean of US\$ 305.
+
+The mean is still the number the budget needs, because mean times patients gives the
+total. But it says little about any one patient. Most patients cost little, a few cost a
+fortune, and a tidy bell curve describes neither. How to model
+costs like these is the business of
+[Most Patients Cost Nothing](/lectures/health-econ/expenditure/).
+
+For more on every step here, see the textbook by Drummond and colleagues.[^11]
+
+{{% lectures/code %}}
 
 ``` r
 with(known, tapply(cost, arm, median))
@@ -544,25 +602,7 @@ ggplot(known, aes(cost, fill = arm)) +
   theme(legend.position = "none")
 ```
 
-<figure id="fig-spread">
-<img src="figures/fig-spread-1.svg" alt="Two histograms with long right tails. In usual care most patients are piled below 100 dollars, the mean line stands near 177 and a few reach beyond 1,000. In the programme arm most lie between 100 and 500 dollars around a mean near 430, with a tail beyond 3,000." loading="lazy">
-<figcaption>Figure 4: First-year cost of each patient with known costs in the simulated trial, US$ of 2022, at invented unit costs. The dashed line is the mean of each arm.</figcaption>
-</figure>
-
-Half of the patients in usual care cost
-US\$ 45 or less, while their mean is
-US\$ 177, and
-19% of them cost nothing at
-all. Over both arms, 62% of patients
-cost less than the mean of US\$ 305.
-
-The mean is still the number the budget needs, because mean times patients gives the
-total. But it says little about any one patient. Most patients cost little, a few cost a
-fortune, and a tidy bell curve describes neither. How to model
-costs like these is the business of
-[Most Patients Cost Nothing](/lectures/health-econ/expenditure/).
-
-For more on every step here, see the textbook by Drummond and colleagues.[^11]
+{{% /lectures/code %}}
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

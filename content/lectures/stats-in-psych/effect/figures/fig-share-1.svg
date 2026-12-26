@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='288.00pt' viewBox='0 0 504.00 288.00'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='273.60pt' viewBox='0 0 439.20 273.60'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,51 +21,51 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA='>
-    <rect x='0.00' y='0.00' width='504.00' height='288.00' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='273.60' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
 <defs>
-  <clipPath id='cpNTMuODB8NDg2LjA3fDUxLjE1fDI0OC40OQ=='>
-    <rect x='53.80' y='51.15' width='432.27' height='197.34' />
+  <clipPath id='cpNTcuODN8NDIxLjI3fDUyLjU5fDIzMi4zOA=='>
+    <rect x='57.83' y='52.59' width='363.44' height='179.79' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNTMuODB8NDg2LjA3fDUxLjE1fDI0OC40OQ==)'>
-<polyline points='53.80,239.52 486.07,239.52 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='53.80,191.94 486.07,191.94 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='53.80,144.36 486.07,144.36 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='53.80,96.78 486.07,96.78 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='73.45,248.49 73.45,51.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='138.94,248.49 138.94,51.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='204.44,248.49 204.44,51.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='269.93,248.49 269.93,51.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='335.43,248.49 335.43,51.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='400.92,248.49 400.92,51.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='466.42,248.49 466.42,51.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<line x1='237.18' y1='248.49' x2='237.18' y2='51.15' style='stroke-width: 1.36; stroke-dasharray: 1.81,5.43; stroke-linecap: butt;' />
-<polyline points='73.45,90.73 106.19,90.73 106.19,114.95 138.94,114.95 138.94,142.63 171.69,142.63 171.69,159.93 204.44,159.93 204.44,172.05 237.18,172.05 237.18,182.43 269.93,182.43 269.93,198.00 302.68,198.00 302.68,220.49 335.43,220.49 335.43,227.41 368.18,227.41 368.18,230.87 400.92,230.87 400.92,234.33 433.67,234.33 433.67,237.79 466.42,237.79 466.42,239.52 ' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
-<polyline points='73.45,60.12 106.19,60.12 106.19,66.36 138.94,66.36 138.94,78.84 171.69,78.84 171.69,92.88 204.44,92.88 204.44,116.28 237.18,116.28 237.18,139.68 269.93,139.68 269.93,155.28 302.68,155.28 302.68,177.12 335.43,177.12 335.43,188.04 368.18,188.04 368.18,206.76 400.92,206.76 400.92,223.92 433.67,223.92 433.67,231.72 466.42,231.72 466.42,233.28 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<g clip-path='url(#cpNTcuODN8NDIxLjI3fDUyLjU5fDIzMi4zOA==)'>
+<polyline points='57.83,224.21 421.27,224.21 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='57.83,180.86 421.27,180.86 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='57.83,137.51 421.27,137.51 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='57.83,94.16 421.27,94.16 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='74.35,232.38 74.35,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='129.41,232.38 129.41,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='184.48,232.38 184.48,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='239.55,232.38 239.55,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='294.61,232.38 294.61,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='349.68,232.38 349.68,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='404.75,232.38 404.75,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='212.01' y1='232.38' x2='212.01' y2='52.59' style='stroke-width: 1.36; stroke-dasharray: 1.81,5.43; stroke-linecap: butt;' />
+<polyline points='74.35,88.65 101.88,88.65 101.88,110.71 129.41,110.71 129.41,135.94 156.95,135.94 156.95,151.70 184.48,151.70 184.48,162.73 212.01,162.73 212.01,172.19 239.55,172.19 239.55,186.38 267.08,186.38 267.08,206.87 294.61,206.87 294.61,213.17 322.15,213.17 322.15,216.32 349.68,216.32 349.68,219.48 377.21,219.48 377.21,222.63 404.75,222.63 404.75,224.21 ' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
+<polyline points='74.35,60.77 101.88,60.77 101.88,66.45 129.41,66.45 129.41,77.82 156.95,77.82 156.95,90.61 184.48,90.61 184.48,111.93 212.01,111.93 212.01,133.25 239.55,133.25 239.55,147.46 267.08,147.46 267.08,167.36 294.61,167.36 294.61,177.31 322.15,177.31 322.15,194.36 349.68,194.36 349.68,209.99 377.21,209.99 377.21,217.10 404.75,217.10 404.75,218.52 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
-<text x='47.52' y='243.59' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='18.05px' lengthAdjust='spacingAndGlyphs'>0%</text>
-<text x='47.52' y='196.01' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='24.61px' lengthAdjust='spacingAndGlyphs'>25%</text>
-<text x='47.52' y='148.43' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='24.84px' lengthAdjust='spacingAndGlyphs'>50%</text>
-<text x='47.52' y='100.85' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='24.00px' lengthAdjust='spacingAndGlyphs'>75%</text>
-<text x='73.45' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='138.94' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.83px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='204.44' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.23px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='269.93' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='335.43' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.92px' lengthAdjust='spacingAndGlyphs'>8</text>
-<text x='400.92' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.61px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='466.42' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.38px' lengthAdjust='spacingAndGlyphs'>12</text>
-<text x='269.93' y='279.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='188.67px' lengthAdjust='spacingAndGlyphs'>Improved by at least (points)</text>
-<text transform='translate(16.17,149.82) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='112.56px' lengthAdjust='spacingAndGlyphs'>Share of patients</text>
-<line x1='201.72' y1='21.59' x2='215.54' y2='21.59' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
-<line x1='257.04' y1='21.59' x2='270.86' y2='21.59' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
-<text x='224.24' y='25.66' style='font-size: 11.20px;fill: #161C26; font-family: "Inter";' textLength='24.09px' lengthAdjust='spacingAndGlyphs'>calls</text>
-<text x='279.56' y='25.66' style='font-size: 11.20px;fill: #161C26; font-family: "Inter";' textLength='60.31px' lengthAdjust='spacingAndGlyphs'>counselling</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
+<text x='51.55' y='228.94' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='20.97px' lengthAdjust='spacingAndGlyphs'>0%</text>
+<text x='51.55' y='185.59' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='28.59px' lengthAdjust='spacingAndGlyphs'>25%</text>
+<text x='51.55' y='142.24' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='28.88px' lengthAdjust='spacingAndGlyphs'>50%</text>
+<text x='51.55' y='98.89' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='27.91px' lengthAdjust='spacingAndGlyphs'>75%</text>
+<text x='74.35' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='129.41' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.92px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='184.48' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.39px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='239.55' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='294.61' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.05px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='349.68' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='404.75' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.20px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='239.55' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='188.67px' lengthAdjust='spacingAndGlyphs'>Improved by at least (points)</text>
+<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='112.56px' lengthAdjust='spacingAndGlyphs'>Share of patients</text>
+<line x1='163.15' y1='22.31' x2='178.13' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
+<line x1='223.84' y1='22.31' x2='238.81' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<text x='186.97' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>calls</text>
+<text x='247.66' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.16px' lengthAdjust='spacingAndGlyphs'>counselling</text>
 </g>
 </g>
 </svg>

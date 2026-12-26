@@ -97,7 +97,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -123,17 +123,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/equity/figures/fig-countries-1.svg": "29b3b493ddda02db6f4e82dd466b5aab23da8250c88fdd3bbf2bb528cd7cecbf",
-    "content/lectures/health-econ/equity/figures/fig-curve-1.svg": "50d04b18a3b75573c2355d50e6d1af08b9f394f218846f7452de652e76cacb75",
-    "content/lectures/health-econ/equity/figures/fig-insured-1.svg": "fe24c4bba815b32c29acc30fdd96ba10c8e5c2ec4e35e62d453655c5b10b4dd4",
-    "content/lectures/health-econ/equity/figures/fig-ladders-1.svg": "efd9553a49b95d40d6cee026b23e5baf73703b9bb86ecde40eedae8dfa85de92",
-    "content/lectures/health-econ/equity/figures/fig-threshold-1.svg": "c06f1acac63ff06c619d804527cf089dc75fd7d60b2c5aad4615798791be3053",
-    "content/lectures/health-econ/equity/index.md": "76aa4bde14337b3c28f4d86cf756d871dcbaee147c4a516ede73fa10266a5abc",
+    "content/lectures/health-econ/equity/figures/fig-countries-1.svg": "40b4f9d533e839139c604e6a909297e9af2a0e767a278d487474871cff5aa9eb",
+    "content/lectures/health-econ/equity/figures/fig-curve-1.svg": "93aadd23b4ef98d9519c6f161ad67ab0b07f7556c3e127f0a291b169b31b75ae",
+    "content/lectures/health-econ/equity/figures/fig-insured-1.svg": "7b0ffe64f6b1f6e59c78c332f3f9efe064317654bd139431cabe62c6dbce89b8",
+    "content/lectures/health-econ/equity/figures/fig-ladders-1.svg": "0a4559529cb9416e13b807db33c1ad8d561aefc97f9b5e01a4aaf954756302f6",
+    "content/lectures/health-econ/equity/figures/fig-threshold-1.svg": "b6dd44d35788e5df216dbfec1e47340bd7c7f3619708737dfdf4628f998dcfb8",
+    "content/lectures/health-econ/equity/index.md": "9280f2e03c6df24f4b1b921d25843fbc8c683c0eb941ad7f0938bef49efb3acc",
     "content/lectures/health-econ/equity/index.qmd": "0789349cdb4d80bed132846fc61fe9c3f95039d2419cfe21c706773f812b7ea2",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

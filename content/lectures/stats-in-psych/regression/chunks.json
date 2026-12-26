@@ -91,7 +91,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -117,15 +117,15 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/regression/figures/fig-collider-1.svg": "d2f1528c67464873d929198c131d9725927bf3cbc6dd83fffbb6cfa57bbe1999",
-    "content/lectures/stats-in-psych/regression/figures/fig-scale-1.svg": "5834adc6b1706cb54c3d2d349831c29de117b1a363baf1bfdafce1d79031b8e0",
-    "content/lectures/stats-in-psych/regression/figures/fig-slopes-1.svg": "5f951bec84b674464a82bfa7e3f6bfa3ed1a126d8acd600794a8c79bfc0a7014",
-    "content/lectures/stats-in-psych/regression/index.md": "fb846e56e340eaf8475696ba1dfffab00a6a34448b96ffcf6f92e7989532d04b",
+    "content/lectures/stats-in-psych/regression/figures/fig-collider-1.svg": "b9f5979b46726828ce4bd6110483362d15444d7257136f7989ab3b0d57b2c6d2",
+    "content/lectures/stats-in-psych/regression/figures/fig-scale-1.svg": "86c671b170673e3384cd2b42a9827e5a85a34aea656bb875d7065209bb204f06",
+    "content/lectures/stats-in-psych/regression/figures/fig-slopes-1.svg": "291dbbd9165e5b76f952119adce463cbfddbe6a8f09a90b0cb6d95bf27289320",
+    "content/lectures/stats-in-psych/regression/index.md": "976184ce39937b47c82786b3cbe9325f7bc57f5570664d2a3db346bb713def3f",
     "content/lectures/stats-in-psych/regression/index.qmd": "407b5c4343bbdb2f3746458c45a2051768c6a2c6794919a37d576201ca383261",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

@@ -32,6 +32,28 @@ it from the records of heart patients at the Cleveland Clinic, collected in the
 had been [turned around](/lectures/biostatistics/independence/), and count who had
 heart disease, with and without chest pain brought on by an exercise test.
 
+Columns `0` and `1` are without and with the pain. Here is the figure as it was sent,
+with 95% confidence intervals.
+
+<figure id="fig-journal">
+<img src="figures/fig-journal-1.svg" alt="Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain 77 percent, interval 67 to 84. Without pain 31 percent, interval 24 to 37." loading="lazy">
+<figcaption>Figure 1: The figure for the journal. Share of 302 heart clinic patients in whom heart disease was found, with 95% confidence intervals.</figcaption>
+</figure>
+
+The patient turns <a href="#fig-journal" class="quarto-xref">Figure 1</a> a little, as if that might help. "Which dot is me? And
+what are the sticks?"
+
+To a reader of medical journals this is an easy chart. It asks for percentages, a
+scale, two groups and an idea of what an interval is. Many people have not been given
+those tools. Researchers built a short test of **graph literacy**, the skill of reading
+health information from graphs, and gave it to national samples of adults aged 25 to
+69 in Germany and the United States. The abstract reports that about a third of each
+population had both low graph literacy and low **numeracy**, which is skill with
+numbers.[^2] One reader in three is not a rare case. It may well be the person
+at your desk.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed, see the statistics course
@@ -45,9 +67,6 @@ rbind(total, ill, percent = round(100 * ill / total))
     total   203 99
     ill      62 76
     percent  31 77
-
-Columns `0` and `1` are without and with the pain. Here is the figure as it was sent,
-with 95% confidence intervals.
 
 ``` r
 ci <- mapply(function(x, n) prop.test(x, n)$conf.int,
@@ -71,22 +90,7 @@ ggplot(pain, aes(percent, group)) +
        x = "Patients with heart disease (%)", y = NULL)
 ```
 
-<figure id="fig-journal">
-<img src="figures/fig-journal-1.svg" alt="Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain 77 percent, interval 67 to 84. Without pain 31 percent, interval 24 to 37." loading="lazy">
-<figcaption>Figure 1: The figure for the journal. Share of 302 heart clinic patients in whom heart disease was found, with 95% confidence intervals.</figcaption>
-</figure>
-
-The patient turns <a href="#fig-journal" class="quarto-xref">Figure 1</a> a little, as if that might help. "Which dot is me? And
-what are the sticks?"
-
-To a reader of medical journals this is an easy chart. It asks for percentages, a
-scale, two groups and an idea of what an interval is. Many people have not been given
-those tools. Researchers built a short test of **graph literacy**, the skill of reading
-health information from graphs, and gave it to national samples of adults aged 25 to
-69 in Germany and the United States. The abstract reports that about a third of each
-population had both low graph literacy and low **numeracy**, which is skill with
-numbers.[^2] One reader in three is not a rare case. It may well be the person
-at your desk.
+{{% /lectures/code %}}
 
 ## Neither number is your risk
 
@@ -127,6 +131,38 @@ how our own two figures would compare.
 No new package is needed. A person is a round head on a squarish body, both polygons.
 We draw one and copy it to a hundred places, ten to a row.
 
+A drawing of people needs no axes, and filled against outline tells them apart
+without any colour.
+
+Of every hundred patients without the pain, 31 had the disease,
+rounded to whole people. Which 31? The software does not care, so
+here they are twice: thrown in at random, and filled up from the bottom row.
+
+<figure id="fig-scattered">
+<img src="figures/fig-scattered-1.svg" alt="Two grids of 100 person symbols. In both, 31 are filled. On the left they are strewn over the whole grid and hard to count. On the right they fill the three bottom rows and one place in the fourth." loading="lazy">
+<figcaption>Figure 2: The same 31 of 100 people, scattered at random and sorted. Patients without chest pain in exercise, scaled to 100.</figcaption>
+</figure>
+
+Count the filled people on the left of <a href="#fig-scattered" class="quarto-xref">Figure 2</a>. On the right you count three
+rows and one. Scattering may look like chance, but it makes the number hard to read.
+Nothing we read tests this; it is a matter of what can be counted.
+
+Now both groups, and three rules that are ours rather than proven. Each group gets **a
+hundred people**, although one stands for 203 patients and the other for
+99, so that the reader compares like with like. Both are filled **the
+same way**, from the bottom. And the **real counts** stay in the caption, so that
+rounding hides nothing.
+
+<figure id="fig-arrays">
+<img src="figures/fig-arrays-1.svg" alt="Two grids of 100 person symbols. Without chest pain in the exercise test 31 are filled, a little over three rows. With chest pain 77 are filled, almost eight rows." loading="lazy">
+<figcaption>Figure 3: Heart disease in 100 patients of each group. Without chest pain in exercise 62 of 203 patients, with it 76 of 99.</figcaption>
+</figure>
+
+The patient counts rows in <a href="#fig-arrays" class="quarto-xref">Figure 3</a>. "Three, and nearly eight." That is the
+comparison, without a percentage, an axis or a stick.
+
+{{% lectures/code %}}
+
 ``` r
 turn <- seq(0, 2 * pi, length.out = 24)
 person <- rbind(
@@ -142,9 +178,6 @@ hundred <- function(found, panel) {
   merge(spot, person, by = NULL)
 }
 ```
-
-A drawing of people needs no axes, and filled against outline tells them apart
-without any colour.
 
 ``` r
 icons <- function(data) {
@@ -162,10 +195,6 @@ icons <- function(data) {
 }
 ```
 
-Of every hundred patients without the pain, 31 had the disease,
-rounded to whole people. Which 31? The software does not care, so
-here they are twice: thrown in at random, and filled up from the bottom row.
-
 ``` r
 set.seed(7) # the same throw every time
 few <- round(pain$percent[1])
@@ -175,21 +204,6 @@ both <- rbind(hundred(sample(sorted), "Scattered"),
 both$panel <- factor(both$panel, c("Scattered", "Sorted"))
 icons(both)
 ```
-
-<figure id="fig-scattered">
-<img src="figures/fig-scattered-1.svg" alt="Two grids of 100 person symbols. In both, 31 are filled. On the left they are strewn over the whole grid and hard to count. On the right they fill the three bottom rows and one place in the fourth." loading="lazy">
-<figcaption>Figure 2: The same 31 of 100 people, scattered at random and sorted. Patients without chest pain in exercise, scaled to 100.</figcaption>
-</figure>
-
-Count the filled people on the left of <a href="#fig-scattered" class="quarto-xref">Figure 2</a>. On the right you count three
-rows and one. Scattering may look like chance, but it makes the number hard to read.
-Nothing we read tests this; it is a matter of what can be counted.
-
-Now both groups, and three rules that are ours rather than proven. Each group gets **a
-hundred people**, although one stands for 203 patients and the other for
-99, so that the reader compares like with like. Both are filled **the
-same way**, from the bottom. And the **real counts** stay in the caption, so that
-rounding hides nothing.
 
 ``` r
 per100 <- round(pain$percent)
@@ -204,13 +218,7 @@ arrays$panel <- factor(arrays$panel, levels = words)
 icons(arrays)
 ```
 
-<figure id="fig-arrays">
-<img src="figures/fig-arrays-1.svg" alt="Two grids of 100 person symbols. Without chest pain in the exercise test 31 are filled, a little over three rows. With chest pain 77 are filled, almost eight rows." loading="lazy">
-<figcaption>Figure 3: Heart disease in 100 patients of each group. Without chest pain in exercise 62 of 203 patients, with it 76 of 99.</figcaption>
-</figure>
-
-The patient counts rows in <a href="#fig-arrays" class="quarto-xref">Figure 3</a>. "Three, and nearly eight." That is the
-comparison, without a percentage, an axis or a stick.
+{{% /lectures/code %}}
 
 ## Numbers first, ratios later
 
@@ -269,6 +277,35 @@ The doctor wants a second sheet for the ward, showing where our patients are, by
 and by highest heart rate in the test. We count them in boxes. Then we make two
 scales of 101 colours each, a rainbow and an even one, both from base R.
 
+To see what is left without colour, we take each colour's lightness and make a grey of
+the same lightness. The function `convertColor` measures it on a scale from 0 (black)
+to 100 (white).
+
+Read the columns from top to bottom, from the smallest amount to the largest. The even
+scale gets darker at every step, by roughly the same amount. The rainbow gets lighter,
+then darker, then lighter again. Its two ends are both a red of almost the same
+lightness. Now colour the boxes, with a key below each
+picture, and then take the colour away.
+
+<figure id="fig-colours">
+<img src="figures/fig-colours-1.svg" alt="Four panels of the same grid of 30 boxes with a colour key below each. In the rainbow, the fullest box and the empty boxes are the same red, and in grey the middle of the key is light while both ends are medium grey, so the order is lost. The even scale runs from pale yellow for none to dark purple for many, and in grey still from light to dark." loading="lazy">
+<figcaption>Figure 4: Number of the 302 patients by age (years, from) and highest heart rate (beats a minute, from), in a rainbow and in an even scale, each also in grey. The strip is the key.</figcaption>
+</figure>
+
+In <a href="#fig-colours" class="quarto-xref">Figure 4</a>, look at the rainbow in colour. The fullest box holds 26 patients,
+those under 45 with a highest heart rate from 160 to 179. It is red. So are the two boxes
+with nobody at all, for patients of 60 and over at 180 and over. In grey all three are the
+same middle grey, and the darkest boxes are not the fullest ones. The even scale reads both
+ways: darker means more.
+
+A paper on the misuse of colour in science makes the same case. Rainbow scales draw
+borders where the data have none, have no obvious order, and fail many readers with
+colour-vision deficiency. It recommends scales whose lightness changes evenly, which
+also survive printing in grey.[^6] It is advice with measurements of the colours,
+not a test of readers. Our test is cheaper still: print it in grey and look.
+
+{{% lectures/code %}}
+
 ``` r
 heart$years <- cut(heart$age, c(0, 44, 49, 54, 59, 64, 99),
   labels = c("<45", "45", "50", "55", "60", "65+"))
@@ -279,10 +316,6 @@ most <- max(boxes$Freq)
 scales <- list(Rainbow = rainbow(101),
                Even = hcl.colors(101, "viridis", rev = TRUE))
 ```
-
-To see what is left without colour, we take each colour's lightness and make a grey of
-the same lightness. The function `convertColor` measures it on a scale from 0 (black)
-to 100 (white).
 
 ``` r
 lightness <- function(colour) {
@@ -319,12 +352,6 @@ rainbow(101)[c(1, 101)]
 
     [1] "#FF0000" "#FF000F"
 
-Read the columns from top to bottom, from the smallest amount to the largest. The even
-scale gets darker at every step, by roughly the same amount. The rainbow gets lighter,
-then darker, then lighter again. Its two ends are both a red of almost the same
-lightness. Now colour the boxes, with a key below each
-picture, and then take the colour away.
-
 ``` r
 paint <- function(name, grey) {
   pick <- scales[[name]]
@@ -357,22 +384,7 @@ ggplot(painted, aes(x, y)) +
         axis.text = element_text(size = 12))
 ```
 
-<figure id="fig-colours">
-<img src="figures/fig-colours-1.svg" alt="Four panels of the same grid of 30 boxes with a colour key below each. In the rainbow, the fullest box and the empty boxes are the same red, and in grey the middle of the key is light while both ends are medium grey, so the order is lost. The even scale runs from pale yellow for none to dark purple for many, and in grey still from light to dark." loading="lazy">
-<figcaption>Figure 4: Number of the 302 patients by age (years, from) and highest heart rate (beats a minute, from), in a rainbow and in an even scale, each also in grey. The strip is the key.</figcaption>
-</figure>
-
-In <a href="#fig-colours" class="quarto-xref">Figure 4</a>, look at the rainbow in colour. The fullest box holds 26 patients,
-those under 45 with a highest heart rate from 160 to 179. It is red. So are the two boxes
-with nobody at all, for patients of 60 and over at 180 and over. In grey all three are the
-same middle grey, and the darkest boxes are not the fullest ones. The even scale reads both
-ways: darker means more.
-
-A paper on the misuse of colour in science makes the same case. Rainbow scales draw
-borders where the data have none, have no obvious order, and fail many readers with
-colour-vision deficiency. It recommends scales whose lightness changes evenly, which
-also survive printing in grey.[^6] It is advice with measurements of the colours,
-not a test of readers. Our test is cheaper still: print it in grey and look.
+{{% /lectures/code %}}
 
 ## Somebody only hears it
 
@@ -382,12 +394,16 @@ description that travels with an image.
 What should the description say? Lundgard and Satyanarayan sorted 2,147 sentences
 that people had written about charts into four levels.[^7]
 
+<div class="table-scroll">
+
 | Level | It says                    | For our figure                        |
 |:------|:---------------------------|:--------------------------------------|
 | 1     | what the chart is made of  | two grids of 100 symbols, some filled |
 | 2     | numbers and comparisons    | 77 of 100 against 31 of 100           |
 | 3     | the pattern you notice     | far more with the pain, but not all   |
 | 4     | what it means in the world | why this might matter to a clinic     |
+
+</div>
 
 Then 30 blind and 90 sighted readers ranked descriptions by how useful they were. The
 two groups did not agree. Sighted readers favoured levels 3 and 4. Blind readers
@@ -428,11 +444,15 @@ matching titles to compare with, and these were not patients. It is still a warn
 
 Try three titles on our sheet.
 
+<div class="table-scroll">
+
 | Title                            | What is wrong                    |
 |:---------------------------------|:---------------------------------|
 | Chest pain means heart disease   | 23 in 100 with the pain had none |
 | Your risk with chest pain is 77% | it is not yours, and not a risk  |
 | Chest pain and heart disease     | names the topic and says nothing |
+
+</div>
 
 A fourth try says who was counted, what was found and in which direction. "At a heart
 clinic, heart disease was found more often in patients with chest pain in the exercise
@@ -442,6 +462,25 @@ test." It is longer. Leaving any part out would say more than we know.
 
 Now the parts go together: the hundred people, the counts, the title, and the warning
 on the picture itself, in words that do not need a course.
+
+<figure id="fig-patient">
+<img src="figures/fig-patient-1.svg" alt="Heart disease was found in 77 of 100 patients with chest pain during an exercise test, and in 31 of 100 without it. So it was far more common with the pain, but the pain did not settle the matter either way. These were patients sent to a heart clinic in the 1980s. The numbers are not your risk." loading="lazy">
+<figcaption>Figure 5: For patients. Heart disease found in 76 of 99 patients with chest pain during an exercise test and in 62 of 203 without, each scaled to 100. Cleveland Clinic, 1980s.</figcaption>
+</figure>
+
+The alt text of <a href="#fig-patient" class="quarto-xref">Figure 5</a> is the better one from above, word for word.
+
+One test is left, from the first chapter. Give the sheet to somebody who has not been
+told, take it back, and ask what it said. Then ask a second question: "And what does it say about you?" If the answer is "I have a
+77 per cent chance", the sheet has failed, however handsome it is. Then
+change it and try a fresh reader. One or two readers are not a study, but they can
+catch a fault that you cannot.
+
+The patient at the desk reads it through once. "Most of the ones with the pain had it,
+and about three in ten of the others. These were people at a heart clinic a long time ago.
+So it is not about me." They fold the sheet, ask where to sit, and take it with them.
+
+{{% lectures/code %}}
 
 ``` r
 heading <- paste(
@@ -465,22 +504,7 @@ icons(arrays) +
         plot.margin = margin(6, 6, 6, 6))
 ```
 
-<figure id="fig-patient">
-<img src="figures/fig-patient-1.svg" alt="Heart disease was found in 77 of 100 patients with chest pain during an exercise test, and in 31 of 100 without it. So it was far more common with the pain, but the pain did not settle the matter either way. These were patients sent to a heart clinic in the 1980s. The numbers are not your risk." loading="lazy">
-<figcaption>Figure 5: For patients. Heart disease found in 76 of 99 patients with chest pain during an exercise test and in 62 of 203 without, each scaled to 100. Cleveland Clinic, 1980s.</figcaption>
-</figure>
-
-The alt text of <a href="#fig-patient" class="quarto-xref">Figure 5</a> is the better one from above, word for word.
-
-One test is left, from the first chapter. Give the sheet to somebody who has not been
-told, take it back, and ask what it said. Then ask a second question: "And what does it say about you?" If the answer is "I have a
-77 per cent chance", the sheet has failed, however handsome it is. Then
-change it and try a fresh reader. One or two readers are not a study, but they can
-catch a fault that you cannot.
-
-The patient at the desk reads it through once. "Most of the ones with the pain had it,
-and about three in ten of the others. These were people at a heart clinic a long time ago.
-So it is not about me." They fold the sheet, ask where to sit, and take it with them.
+{{% /lectures/code %}}
 
 ## What we can now say
 

@@ -128,14 +128,14 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/data/figures/fig-binom-1.svg": "107709464dafd0d65c83a8fa565d6936d55e9043cc9a90352d22c0450e9cc1c9",
-    "content/lectures/biostatistics/data/figures/fig-clt-1.svg": "501e72e81210e85f600cd1d53ea3d19c3652a3784be3273d6739dc8a73bca477",
-    "content/lectures/biostatistics/data/figures/fig-curve-1.svg": "33155f1fac1cab9088377fc6d933212eaa7c85aba5f42394e1b1d8804a0757ea",
-    "content/lectures/biostatistics/data/figures/fig-qq-1.svg": "150b0f0614a3709336406c5f9c859c8ca5dddfba7cd71b1428b3d13e34a82fe6",
-    "content/lectures/biostatistics/data/figures/fig-running-1.svg": "07dccb123b19b2cedc90f93034932998d5bdd60cdc5e0954ad28eea15de94274",
-    "content/lectures/biostatistics/data/figures/fig-wait-1.svg": "ebe992ebbf52b582e1856099c053959f32c0240f10406c84fd083462950f85c5",
-    "content/lectures/biostatistics/data/index.md": "3af77d8e0f36a09be67cbd5d5dd8cb397943d1e529830e61523cdb2487499cfa",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/biostatistics/data/figures/fig-binom-1.svg": "117cba83851f5b29e00da1228517097388e0943149a3330cb43726f487176b8b",
+    "content/lectures/biostatistics/data/figures/fig-clt-1.svg": "c0d5ea73c75b97e7840c3a5de1816bfd86c1540ac81b524309f476a26ec78ca7",
+    "content/lectures/biostatistics/data/figures/fig-curve-1.svg": "819dcf81691e78e4c68c12b75c45bc71150b3093dab884134310b77d4618db35",
+    "content/lectures/biostatistics/data/figures/fig-qq-1.svg": "37a8c2e73a559cba871411833e65aafbbd43947867afa081c107ab9bc4abb01c",
+    "content/lectures/biostatistics/data/figures/fig-running-1.svg": "3ae2635db68ef9ffa936eba27c99d06d23237140172ac2dbc0e1f685882d3524",
+    "content/lectures/biostatistics/data/figures/fig-wait-1.svg": "64e461896cff68bf547d227328bbe108e69642dbd3cb1dec83a474b76928a5dc",
+    "content/lectures/biostatistics/data/index.md": "88460ada20d1f639e6430c8eed84ad6b800a6f5113a480d9c848c2673527c2a6",
     "content/lectures/biostatistics/data/index.qmd": "1a0d54bf340f0b03d2171c2ede0e291d330ca4560ac43deda48b19b30082e631",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
@@ -162,10 +162,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

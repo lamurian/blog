@@ -35,6 +35,13 @@ It does not say that. Suppose a study found p = 0.05, and the truth is exactly
 the effect it found, which is generous. How often would a second study of the
 same size reach p below 0.05?
 
+About half the time, not 95 times in 100. [How Sure, How
+Many?](/lectures/biostatistics/power/) met these numbers as "observed power". A
+tiny p-value does better, if the next study is alike and the first estimate was
+not lucky.
+
+{{% lectures/code %}}
+
 ``` r
 p <- c(0.05, 0.01, 0.001)
 z <- qnorm(1 - p / 2) # how far out the first result was
@@ -44,10 +51,7 @@ setNames(round(pnorm(z - qnorm(0.975)), 2), p)
      0.05  0.01 0.001 
      0.50  0.73  0.91 
 
-About half the time, not 95 times in 100. [How Sure, How
-Many?](/lectures/biostatistics/power/) met these numbers as "observed power". A
-tiny p-value does better, if the next study is alike and the first estimate was
-not lucky.
+{{% /lectures/code %}}
 
 ## A hundred studies, done again
 
@@ -77,6 +81,20 @@ paths**.
 Let us try it where we know that **nothing works**. In a new simulation,
 separate from our trial, the arm has no effect on anything.
 
+The choices are three outcomes (depression, anxiety, their sum), with or
+without adjustment, and three sets of patients: 18 analyses of one trial.
+
+One analysis chosen beforehand raises a false alarm in
+6% of these trials, close to the promised
+5%. Report the best of the 18 and it is
+22%. Simmons, Nelson and Simonsohn showed
+with simulations and two experiments that such freedom in collecting and
+analysing data dramatically raises the rate of false positives.[^3]
+[Would You Believe This Study?](/lectures/biostatistics/appraisal/) asked many
+questions of one folder. Here there is one question, asked in 18 ways.
+
+{{% lectures/code %}}
+
 ``` r
 no_effect <- function(n = 40) {
   distress <- rnorm(2 * n)
@@ -87,9 +105,6 @@ no_effect <- function(n = 40) {
              sessions = rbinom(2 * n, 12, 0.75))
 }
 ```
-
-The choices are three outcomes (depression, anxiety, their sum), with or
-without adjustment, and three sets of patients: 18 analyses of one trial.
 
 ``` r
 outcomes <- c("dep", "anx", "I(dep + anx)")
@@ -117,14 +132,7 @@ alarms
        planned_one three_outcomes and_adjustment   and_patients 
              0.058          0.103          0.148          0.222 
 
-One analysis chosen beforehand raises a false alarm in
-6% of these trials, close to the promised
-5%. Report the best of the 18 and it is
-22%. Simmons, Nelson and Simonsohn showed
-with simulations and two experiments that such freedom in collecting and
-analysing data dramatically raises the rate of false positives.[^3]
-[Would You Believe This Study?](/lectures/biostatistics/appraisal/) asked many
-questions of one folder. Here there is one question, asked in 18 ways.
+{{% /lectures/code %}}
 
 ## Every road through our trial
 
@@ -145,6 +153,66 @@ choosing.[^4] The choices are:
   time, stress and insomnia;
 - therapists: ignored, with a level of their own, or (mixed models only) with
   their own effect of counselling too.
+
+One function turns a row of this table into a model, and returns the gap at
+week 12, counselling minus calls, with a 95% interval.
+
+These are roads without covariates. In 7 of the
+36 fits, `isSingular()` was TRUE: the data could not tell apart
+what we asked about therapists. We keep those fits and say so.
+
+Now all of them in one picture, a **specification curve**: the estimates sorted
+by size, and below each one the choices that made it.
+
+<figure id="fig-curve">
+<img src="figures/fig-curve-1.svg" alt="Top: points with vertical intervals rising gently from left to right, from about minus 2.9 to minus 2.4. Every interval lies wholly below the zero line. Bottom: a grid of dots for analysis, patients, covariates and therapists. Week 12 only and weekly means on complete patients gather on the right, nearer zero; straight lines on everybody and the change score gather on the left." loading="lazy">
+<figcaption>Figure 1: SIMULATED trial: the gap at week 12, counselling minus calls, from every analysis, sorted by size, with 95% intervals. The dots below show the choices behind each one. The triangle is the analysis written down beforehand.</figcaption>
+</figure>
+
+"5 points or more better" cannot share the axis, so we compare the shares of
+complete patients who got there.
+
+All 36 intervals in <a href="#fig-curve" class="quarto-xref">Figure 1</a> lie below zero. The gap runs
+from 2.4 to
+2.9 points: the direction does not depend on
+these choices, the size does. The analysis matters most. Week 12 alone gives
+2.44 points on average and the change
+score 2.83, mostly because of the chance
+gap at week 0. Keeping everybody in the mixed models gives
+2.72 points, complete patients only
+2.59. Covariates narrow the intervals, from
+2.08 to 1.79
+points wide. The therapist term barely moves them. And
+52% of counselled patients got
+5 points better, against
+30% of the others, a difference of 9 to 36 percentage
+points.
+
+The analysis written down beforehand (the triangle) gives
+2.93 points, at the large end.
+It stays the main result because it was chosen first, and an honest report says
+that most other roads find less.
+
+The picture does **not** show what all roads share: the same 302 invented
+patients, the same lot, therapists and questionnaire. If patients report better
+scores because they know they were counselled, or if those who left fared far
+worse than their last scores suggest, every dot is wrong together. A multiverse
+tests our choices, not our data. Drawn after seeing the results, it is
+**exploratory**.
+
+In a paper it would read like this:
+
+> In a simulated trial, we repeated the analysis in 36 ways that
+> differed in model, patients, covariates and treatment of therapists. The gap
+> at week 12 (counselling minus calls) ranged from
+> -2.93 to -2.40
+> PHQ-9 points, and all 95% intervals excluded zero. These analyses were not
+> planned and are reported as exploratory.
+
+The common misreading is "36 analyses agree, so it is true". They
+are one study, looked at 36 times.
+
+{{% lectures/code %}}
 
 ``` r
 library(lme4)
@@ -178,9 +246,6 @@ nrow(roads)
 ```
 
     [1] 36
-
-One function turns a row of this table into a model, and returns the gap at
-week 12, counselling minus calls, with a 95% interval.
 
 ``` r
 formulas <- c("week 12 only" = "end ~ arm",
@@ -236,13 +301,6 @@ cbind(roads[usual, c("analysis", "patients")],
     23 straight lines everybody -2.87 -3.83 -1.91
     24   weekly means everybody -2.61 -3.66 -1.56
 
-These are roads without covariates. In 7 of the
-36 fits, `isSingular()` was TRUE: the data could not tell apart
-what we asked about therapists. We keep those fits and say so.
-
-Now all of them in one picture, a **specification curve**: the estimates sorted
-by size, and below each one the choices that made it.
-
 ``` r
 library(ggplot2)
 roads <- roads[order(roads$gap), ]
@@ -275,11 +333,6 @@ both$heights[panels] <- grid::unit(c(8, 5, 2, 2, 3), "null")
 grid::grid.newpage()
 grid::grid.draw(both)
 ```
-
-<figure id="fig-curve">
-<img src="figures/fig-curve-1.svg" alt="Top: points with vertical intervals rising gently from left to right, from about minus 2.9 to minus 2.4. Every interval lies wholly below the zero line. Bottom: a grid of dots for analysis, patients, covariates and therapists. Week 12 only and weekly means on complete patients gather on the right, nearer zero; straight lines on everybody and the change score gather on the left." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: the gap at week 12, counselling minus calls, from every analysis, sorted by size, with 95% intervals. The dots below show the choices behind each one. The triangle is the analysis written down beforehand.</figcaption>
-</figure>
 
 ``` r
 c(analyses = nrow(roads), nearest_zero = max(roads$gap),
@@ -323,9 +376,6 @@ sapply(split(width[mixed], roads$therapists[mixed]), mean) |>
              ignored            level level and effect 
                 1.97             1.91             2.03 
 
-"5 points or more better" cannot share the axis, so we compare the shares of
-complete patients who got there.
-
 ``` r
 hits <- with(done, tapply(phq - end >= 5, arm, sum))
 patients <- as.vector(table(done$arm))
@@ -342,45 +392,7 @@ round(apart[1:2], 2) # counselling minus calls, 95% interval
 
     [1] 0.09 0.36
 
-All 36 intervals in <a href="#fig-curve" class="quarto-xref">Figure 1</a> lie below zero. The gap runs
-from 2.4 to
-2.9 points: the direction does not depend on
-these choices, the size does. The analysis matters most. Week 12 alone gives
-2.44 points on average and the change
-score 2.83, mostly because of the chance
-gap at week 0. Keeping everybody in the mixed models gives
-2.72 points, complete patients only
-2.59. Covariates narrow the intervals, from
-2.08 to 1.79
-points wide. The therapist term barely moves them. And
-52% of counselled patients got
-5 points better, against
-30% of the others, a difference of 9 to 36 percentage
-points.
-
-The analysis written down beforehand (the triangle) gives
-2.93 points, at the large end.
-It stays the main result because it was chosen first, and an honest report says
-that most other roads find less.
-
-The picture does **not** show what all roads share: the same 302 invented
-patients, the same lot, therapists and questionnaire. If patients report better
-scores because they know they were counselled, or if those who left fared far
-worse than their last scores suggest, every dot is wrong together. A multiverse
-tests our choices, not our data. Drawn after seeing the results, it is
-**exploratory**.
-
-In a paper it would read like this:
-
-> In a simulated trial, we repeated the analysis in 36 ways that
-> differed in model, patients, covariates and treatment of therapists. The gap
-> at week 12 (counselling minus calls) ranged from
-> -2.93 to -2.40
-> PHQ-9 points, and all 95% intervals excluded zero. These analyses were not
-> planned and are reported as exploratory.
-
-The common misreading is "36 analyses agree, so it is true". They
-are one study, looked at 36 times.
+{{% /lectures/code %}}
 
 ## A real trial is less kind
 
@@ -388,6 +400,16 @@ Real data can leave less room. `beatblues.csv` holds 100 patients of a **real**
 trial of Beating the Blues, a computer program for cognitive behavioural
 therapy, against usual care.[^5] A mixed model, with four choices of
 covariates:
+
+The score is the Beck Depression Inventory, higher is worse. With `drug`
+(taking antidepressants) and `episode` (how long the illness had lasted), p is
+0.17. Without them it is
+0.048. The estimate moves from
+2.4 to
+3.3 points, and `drug` does most of it. Whoever reports one of these
+should report the other.
+
+{{% lectures/code %}}
 
 ``` r
 blues <- read.csv("../../data/beatblues.csv") # real patients
@@ -412,13 +434,7 @@ round(real, 3)
     gap -3.261 -2.372  -3.217 -2.367
     p    0.048  0.168   0.053  0.171
 
-The score is the Beck Depression Inventory, higher is worse. With `drug`
-(taking antidepressants) and `episode` (how long the illness had lasted), p is
-0.17. Without them it is
-0.048. The estimate moves from
-2.4 to
-3.3 points, and `drug` does most of it. Whoever reports one of these
-should report the other.
+{{% /lectures/code %}}
 
 ## Do not plan for the effect you found
 
@@ -426,6 +442,23 @@ The team wants a second trial. The tempting plan is to power it for the gap we
 just saw. But published "significant" results, especially from small studies,
 tend to be too large. Imagine many trials of 25 patients an arm, when the true
 gap is 2 points.
+
+<figure id="fig-curse">
+<img src="figures/fig-curse-1.svg" alt="Two histograms of the gap found, one above the other. The upper one, trials without a significant result, is centred a little below the true value of 2. The lower one, significant trials, lies almost wholly to the right of it, mostly between 2 and 6 points." loading="lazy">
+<figcaption>Figure 2: Invented trials of 25 patients an arm with a true gap of 2 points (dashed line). The lower panel holds only the trials with p below 0.05.</figcaption>
+</figure>
+
+On average the trials find the truth. The
+36% that reach significance find
+3.3 points, more than the truth by a factor of
+1.6. This is often called the **winner's
+curse**. Gelman and Carlin advise estimating such exaggeration when planning a
+study.[^6] So we plan for the **smallest gap worth having**. The psychologist says 2 points at
+week 12, the bound of [How Big Is a
+Point?](/lectures/stats-in-psych/effect/). That is a judgement, and it is
+written down as one.
+
+{{% lectures/code %}}
 
 ``` r
 spread <- sd(done$end)         # of week 12 scores, simulated
@@ -451,20 +484,7 @@ ggplot(tried, aes(seen)) +
   labs(x = "Gap found (PHQ-9 points)", y = "Trials")
 ```
 
-<figure id="fig-curse">
-<img src="figures/fig-curse-1.svg" alt="Two histograms of the gap found, one above the other. The upper one, trials without a significant result, is centred a little below the true value of 2. The lower one, significant trials, lies almost wholly to the right of it, mostly between 2 and 6 points." loading="lazy">
-<figcaption>Figure 2: Invented trials of 25 patients an arm with a true gap of 2 points (dashed line). The lower panel holds only the trials with p below 0.05.</figcaption>
-</figure>
-
-On average the trials find the truth. The
-36% that reach significance find
-3.3 points, more than the truth by a factor of
-1.6. This is often called the **winner's
-curse**. Gelman and Carlin advise estimating such exaggeration when planning a
-study.[^6] So we plan for the **smallest gap worth having**. The psychologist says 2 points at
-week 12, the bound of [How Big Is a
-Point?](/lectures/stats-in-psych/effect/). That is a judgement, and it is
-written down as one.
+{{% /lectures/code %}}
 
 ## Rehearse the next trial
 
@@ -475,6 +495,47 @@ way we can put in everything we know.
 
 What we know comes from a mixed model of our (simulated) trial. The column
 `sdcor` holds how much patients and therapists differ, and the noise.
+
+The next trial measures at weeks 0, 6 and 12. The chance of leaving before the
+next visit rises with the last score. We assume that the gap is mostly there by
+week 6, as in our trial.
+
+Then the analysis that we intend to use: a mean for each visit in each arm, a
+level and a pace for each patient, a level and an effect for each therapist. We
+call the gap found if it is in the right direction and its t value passes the
+limit for one less than the number of therapists, a cautious choice when
+therapists are few.
+
+Each row is 150 invented trials, so a share near 0.8 has a Monte Carlo error of
+about 3 percentage points. Another seed
+would move it by that much. `flat` is again the share of singular fits, which are
+common when therapists are few.
+
+<figure id="fig-power">
+<img src="figures/fig-power-1.svg" alt="Two rising lines. Power climbs with the number of patients, from about half at 100 patients to between roughly 80 and 95 percent at 300. The line for 16 therapists, with triangles and dashed, lies at or above the line for 8 therapists, with circles and solid." loading="lazy">
+<figcaption>Figure 3: Invented trials based on the SIMULATED one: how often a true gap of 2 points is found, by number of patients and therapists, 150 trials each. Bars are 95% Monte Carlo intervals; the dotted line is 80%.</figcaption>
+</figure>
+
+With 100 patients and 8 therapists the trial finds a 2 point gap in about
+45% of runs, close to tossing a coin. With 200
+patients it is 71% with 8 therapists and
+85% with 16. With 300 it is
+78% and 96%. The row with
+gap 0 checks the test itself. Without any effect it cries "found" in
+2% of trials, where one side of a 5% test
+should give about 2 or 3%. So it is not too generous.
+
+The last row doubles how much therapists differ in what their counselling adds,
+from our 0.9 points. At 200 patients and 8 therapists the
+power goes from 71% to
+48%. We know that spread poorly, from 16
+therapists. More patients do not shrink it; more therapists average it out.
+
+The fewest patients that reach 80% here are 200, with
+16 therapists. A careful team takes a margin, because every
+input is a guess from one invented trial.
+
+{{% lectures/code %}}
 
 ``` r
 full <- lmer(phq ~ week * arm + (1 + week | patient) +
@@ -501,10 +562,6 @@ left_6 <- glm(is.na(phq.6) ~ phq.0, binomial, wide)
 left_12 <- glm(is.na(phq.12) ~ phq.6, binomial, wide,
                subset = !is.na(phq.6))
 ```
-
-The next trial measures at weeks 0, 6 and 12. The chance of leaving before the
-next visit rises with the last score. We assume that the gap is mostly there by
-week 6, as in our trial.
 
 ``` r
 gift <- 12 * v$sdcor[4] # therapist effects, week 12, in points
@@ -535,12 +592,6 @@ next_trial <- function(n, k, gap = 2, sd_gift = gift) {
         arm = factor(c("calls", "counselling")[arm[i] + 1]))
 }
 ```
-
-Then the analysis that we intend to use: a mean for each visit in each arm, a
-level and a pace for each patient, a level and an effect for each therapist. We
-call the gap found if it is in the right direction and its t value passes the
-limit for one less than the number of therapists, a cautious choice when
-therapists are few.
 
 ``` r
 primary <- phq ~ visit * arm + (1 + week | patient) +
@@ -581,11 +632,6 @@ plans
     7      200          8   0      1  0.02 0.15
     8      200          8   2      2  0.48 0.09
 
-Each row is 150 invented trials, so a share near 0.8 has a Monte Carlo error of
-about 3 percentage points. Another seed
-would move it by that much. `flat` is again the share of singular fits, which are
-common when therapists are few.
-
 ``` r
 shown <- subset(plans, gap == 2 & spread == 1)
 shown$mc <- sqrt(shown$found * (1 - shown$found) / 150)
@@ -603,29 +649,7 @@ ggplot(shown, aes(patients, found, colour = Therapists,
   labs(x = "Patients", y = "Gap found")
 ```
 
-<figure id="fig-power">
-<img src="figures/fig-power-1.svg" alt="Two rising lines. Power climbs with the number of patients, from about half at 100 patients to between roughly 80 and 95 percent at 300. The line for 16 therapists, with triangles and dashed, lies at or above the line for 8 therapists, with circles and solid." loading="lazy">
-<figcaption>Figure 3: Invented trials based on the SIMULATED one: how often a true gap of 2 points is found, by number of patients and therapists, 150 trials each. Bars are 95% Monte Carlo intervals; the dotted line is 80%.</figcaption>
-</figure>
-
-With 100 patients and 8 therapists the trial finds a 2 point gap in about
-45% of runs, close to tossing a coin. With 200
-patients it is 71% with 8 therapists and
-85% with 16. With 300 it is
-78% and 96%. The row with
-gap 0 checks the test itself. Without any effect it cries "found" in
-2% of trials, where one side of a 5% test
-should give about 2 or 3%. So it is not too generous.
-
-The last row doubles how much therapists differ in what their counselling adds,
-from our 0.9 points. At 200 patients and 8 therapists the
-power goes from 71% to
-48%. We know that spread poorly, from 16
-therapists. More patients do not shrink it; more therapists average it out.
-
-The fewest patients that reach 80% here are 200, with
-16 therapists. A careful team takes a margin, because every
-input is a guess from one invented trial.
+{{% /lectures/code %}}
 
 ## Write it down first
 
@@ -641,6 +665,8 @@ the paper then says why.
 
 Here is ours.
 
+<div class="table-scroll">
+
 | Item | Our next trial |
 |:-----------------------------------|:-----------------------------------|
 | Question | In our heart patients, does counselling lower the PHQ-9 more than friendly calls by week 12? |
@@ -655,11 +681,15 @@ Here is ours.
 | Safety | Any answer above 0 on item 9 (thoughts of death or self-harm) is followed up by a person the same day |
 | What would change our mind | Interval wholly below 2 points of benefit: we do not roll out. Interval holds both 0 and 2: we cannot tell, and say so |
 
+</div>
+
 ## Report it so that it can be checked
 
 The American Psychological Association's reporting standards, JARS, ask among
 other things to keep primary, secondary and exploratory hypotheses apart.[^9]
 A short selection, with where this course teaches each point:
+
+<div class="table-scroll">
 
 | Report | Taught in |
 |:-----------------------------------|:-----------------------------------|
@@ -672,11 +702,15 @@ A short selection, with where this course teaches each point:
 | Protection against many tests; planned and unplanned analyses | this chapter |
 | Who knew which arm a patient was in (blinding) | [hypothesis](/lectures/biostatistics/hypothesis/) |
 
+</div>
+
 Then share what lets a stranger repeat the numbers: code, seeds, versions, and
 the data if you may. Removing names does not make data anonymous, and answers
 about mood are sensitive. Share with consent, or share simulated data with the
 same structure and say so. `sessionInfo()` prints the versions; this is the part
 that matters here.
+
+{{% lectures/code %}}
 
 ``` r
 info <- sessionInfo()
@@ -693,6 +727,8 @@ sapply(used, function(p) p$Version)
        ggplot2       lme4     Matrix   lmerTest 
        "4.0.5" "1.1-35.3"    "1.6-5"    "3.1-3" 
 
+{{% /lectures/code %}}
+
 ## Where to go from here
 
 **Bayesian estimation** gives plausible values for the gap, given the data and a
@@ -705,18 +741,6 @@ a phone several times a day, follow one person's mood over time.[^13]
 ## The 125 patients
 
 The course began with a line in the folder.[^14]
-
-``` r
-heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see chapter 5 of Biostatistics
-heart$disease <- heart$target == 0
-well <- subset(heart, !disease)
-c(without_disease = nrow(well), chest_pain = sum(well$cp > 0),
-  typical_angina = sum(well$cp == 3))
-```
-
-    without_disease      chest_pain  typical_angina 
-                164             125              16 
 
 125 patients without heart disease still reported chest pain.
 What can the team say now?
@@ -753,6 +777,22 @@ What the team cannot say matters more. These patients never filled in a
 questionnaire in the real data. Everything about their mood in this course is
 simulated or borrowed. We have never shown that they are anxious or depressed,
 and their pain is not thereby explained.
+
+{{% lectures/code %}}
+
+``` r
+heart <- unique(read.csv("../../data/heart.csv"))
+# the label is reversed, see chapter 5 of Biostatistics
+heart$disease <- heart$target == 0
+well <- subset(heart, !disease)
+c(without_disease = nrow(well), chest_pain = sum(well$cp > 0),
+  typical_angina = sum(well$cp == 3))
+```
+
+    without_disease      chest_pain  typical_angina 
+                164             125              16 
+
+{{% /lectures/code %}}
 
 ## Monday
 

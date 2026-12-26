@@ -98,12 +98,12 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-calibration-1.svg": "794a0847bcf74e2ebae7e3a245bad54a111bf1a3c157c607602bc37da3db4059",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-prevalence-1.svg": "77e4b952383ece50a5d9dae712e1d6cf67dec794c5adf8af7f4da05b43f9e446",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-roc-1.svg": "23b7fc6e5760b6c192b3a395725c7b2efed6b3df042957c3ef1bd11466e32fe6",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-threshold-1.svg": "130101c0c9311e27e2483be1298400ab61d8659da07b29cc68fe9b0a3ffbaff2",
-    "content/lectures/artificial-intelligence/evaluation/index.md": "148796962b68d86bdacb33f1d9964574f9ee1e182ab87a24776cd492e0d0ee0a",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-calibration-1.svg": "bcdc59e2e5afbde7908fe4d13640a21e52a34cb956eeb5f7c3dfa41c93587cbc",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-prevalence-1.svg": "45bbaddbed92c4c899776ec088f1479bc103b36025e01f0c16fff94fc5a844d1",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-roc-1.svg": "620a5761e650bb9b4d5688689ef55edd9c1b4c3507ab520c965132e0339e9116",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-threshold-1.svg": "09c3374f46d78faa85d5e0afd554f1257541041e69f5ddfa86225ff0d5c8b881",
+    "content/lectures/artificial-intelligence/evaluation/index.md": "90d3db046a6cc846352a96be46f9569ac46b29442a1ba477dcfce2a238319a30",
     "content/lectures/artificial-intelligence/evaluation/index.qmd": "ecc2fd650f7cc9c49aff57ca3ddd1a66d3ef20ecc57e3ac061b311bb26a48d34",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
@@ -130,10 +130,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

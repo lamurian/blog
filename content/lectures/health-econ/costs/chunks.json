@@ -82,7 +82,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -108,16 +108,16 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/costs/figures/fig-discount-1.svg": "5a15145cd10107bb36adf6f3de4d749dff576fa720127a358f90b629a295432b",
-    "content/lectures/health-econ/costs/figures/fig-group-1.svg": "887378b9a8329b54340a150df21d9ff20691d1f44daf934b3846639d2054cd79",
-    "content/lectures/health-econ/costs/figures/fig-parts-1.svg": "8a39f78da05c23c537f754123407c712610ba2cf097465d3e1c8b8a974158d6b",
-    "content/lectures/health-econ/costs/figures/fig-spread-1.svg": "007d41bd5653a3866e8f61fcafe65982943b592795efe24c82794a6a35ecdc41",
-    "content/lectures/health-econ/costs/index.md": "8c1f154a63e2ae8233db330a63eef3cc03ed8eea0514af6b1f21116f55ddf50c",
+    "content/lectures/health-econ/costs/figures/fig-discount-1.svg": "8cce2cb64733d01a4a471790a60461d671a04f6d0177cac549791a7ca0d0585c",
+    "content/lectures/health-econ/costs/figures/fig-group-1.svg": "4e9a1ca0c249cb0388c84236b48c8cf5a1bc14aa8fb8fa75a1ca37aa11945ac9",
+    "content/lectures/health-econ/costs/figures/fig-parts-1.svg": "b9ea474490204be01884dfcb1bbeb8a7bdf101dbaa357e44d33622e7947ac085",
+    "content/lectures/health-econ/costs/figures/fig-spread-1.svg": "42940bbd30c1390cbb76c07997a9319c4966200aa71a67d0e8bd6a28ed61865e",
+    "content/lectures/health-econ/costs/index.md": "2a7dfab4437f30734b8014667a140dde2f1014af678e41d436689dfffd0f125b",
     "content/lectures/health-econ/costs/index.qmd": "3c273299aabb94de3d8652dce05f0fa7109f115def0c9de5ae1b62e328759db7",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

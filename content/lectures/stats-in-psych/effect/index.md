@@ -45,6 +45,13 @@ to friendly phone calls, and 16 therapists did both. There is one row per patien
 and week, from 0 (before the start) to 12. We need only the first and the last,
 side by side.
 
+The first table counts patients. The column `TRUE` holds those with no score at
+week 12, 70 of 302, because they left the
+trial. The second table gives average scores for the 232 who stayed.
+Both arms fell, and the counselled arm fell further.
+
+{{% lectures/code %}}
+
 ``` r
 th <- read.csv("../../data/therapy.csv") # SIMULATED
 start <- th[th$week == 0, c("patient", "arm", "phq")]
@@ -68,14 +75,34 @@ aggregate(cbind(phq_0, phq_12) ~ arm, data = done, FUN = mean)
     1       calls 11.51818 9.454545
     2 counselling 11.99180 7.000000
 
-The first table counts patients. The column `TRUE` holds those with no score at
-week 12, 70 of 302, because they left the
-trial. The second table gives average scores for the 232 who stayed.
-Both arms fell, and the counselled arm fell further.
+{{% /lectures/code %}}
 
 ## Ask the p-value how big
 
 The doctor's way first. Compare the two arms at week 12.
+
+The p-value is 0.00001. It says
+that a gap at least this large would be very rare if the arms did not differ.
+Does it say the gap is large? Keep the two averages and spreads exactly as they
+are, and change only the number of patients.
+
+With 12 patients in each arm the very same gap has a p-value of
+0.17, and we would have written "not significant". The
+gap did not shrink. We only became less sure of it.
+
+It also works the other way. In a public health survey of adults in the United
+States (NHANES), people who had been told of a heart condition score higher on
+the PHQ-9 than people who had not.[^2]
+
+This gap is *smaller* than the gap in our trial, 1.7
+points against 2.5, and its p-value is smaller by
+some 31 powers of ten. There are simply
+5,054 people in it. A p-value mixes the size
+of a difference with the number of people who were asked, which is what
+[How Sure, How Many?](/lectures/biostatistics/power/) is about. To learn the size,
+we have to look at the size.
+
+{{% lectures/code %}}
 
 ``` r
 t12 <- t.test(phq_12 ~ arm, data = done)
@@ -93,11 +120,6 @@ t12
           mean in group calls mean in group counselling 
                      9.454545                  7.000000 
 
-The p-value is 0.00001. It says
-that a gap at least this large would be very rare if the arms did not differ.
-Does it say the gap is large? Keep the two averages and spreads exactly as they
-are, and change only the number of patients.
-
 ``` r
 p_same_gap <- function(n) {
   m <- tapply(done$phq_12, done$arm, mean)
@@ -110,14 +132,6 @@ signif(sapply(c(12, 120, 1200), p_same_gap), 2)
 ```
 
     [1] 1.7e-01 9.0e-06 7.2e-45
-
-With 12 patients in each arm the very same gap has a p-value of
-0.17, and we would have written "not significant". The
-gap did not shrink. We only became less sure of it.
-
-It also works the other way. In a public health survey of adults in the United
-States (NHANES), people who had been told of a heart condition score higher on
-the PHQ-9 than people who had not.[^2]
 
 ``` r
 nhanes <- read.csv("../../data/nhanes.csv")
@@ -132,27 +146,12 @@ c(gap = mean(ill) - mean(well), p = big$p.value,
              gap            p       people 
     1.666799e+00 2.103409e-36 5.054000e+03 
 
-This gap is *smaller* than the gap in our trial, 1.7
-points against 2.5, and its p-value is smaller by
-some 31 powers of ten. There are simply
-5,054 people in it. A p-value mixes the size
-of a difference with the number of people who were asked, which is what
-[How Sure, How Many?](/lectures/biostatistics/power/) is about. To learn the size,
-we have to look at the size.
+{{% /lectures/code %}}
 
 ## Points first
 
 The plainest answer is the difference between the two averages, with its
 interval. It is already in the output above.
-
-``` r
-gap <- -diff(t12$estimate)[[1]] # calls minus counselling
-round(c(gap = gap, low = t12$conf.int[1],
-        high = t12$conf.int[2]), 2)
-```
-
-     gap  low high 
-    2.45 1.37 3.54 
 
 At week 12 the counselled patients score 2.5 points lower, 95%
 confidence interval 1.4 to
@@ -173,6 +172,19 @@ patients an arm the second is safe for scores like these. The first is doubtful,
 because patients share therapists. [Patients Belong to
 Therapists](/lectures/stats-in-psych/mixed/) returns to that.
 
+{{% lectures/code %}}
+
+``` r
+gap <- -diff(t12$estimate)[[1]] # calls minus counselling
+round(c(gap = gap, low = t12$conf.int[1],
+        high = t12$conf.int[2]), 2)
+```
+
+     gap  low high 
+    2.45 1.37 3.54 
+
+{{% /lectures/code %}}
+
 ## A ruler made of spread
 
 The director does not use the PHQ-9. "A point of what?" And another trial may
@@ -185,6 +197,28 @@ Two details matter in practice. The first is *which* standard deviation. We
 could take the spread before the trial, which no treatment has touched, or the
 spread at week 12, within the arms.[^3] The second: in small samples d is a
 little too large on average. Multiplying by a correction gives **Hedges' g**.
+
+The same 2.5 points are 0.63
+standard deviations by the first ruler and
+0.58 by the second. Scores were more spread out
+at week 12, so the later ruler is longer and the number smaller. The two are not
+even taken from the same people: the first uses all 302 patients, the
+second only those who stayed. Neither is wrong. Say which one you used. Dividing by the spread of each patient's
+*change* gives yet another number, and it should not be mixed with these.
+
+The correction J is 0.997 here, which changes nothing that we
+would report. With 12 patients in each arm it would be
+0.966.
+
+Like any estimate, g needs an interval. We draw new arms from our own patients,
+with replacement, many times, and compute g each time.
+
+So g is 0.58, 95% interval
+0.32 to
+0.87. The data allow anything from a modest
+effect to a large one.
+
+{{% lectures/code %}}
 
 ``` r
 pooled_sd <- function(x, y) {
@@ -210,21 +244,6 @@ c(g_start = J * gap / start_sd, g_end = J * gap / end_sd)
       g_start     g_end 
     0.6281028 0.5833659 
 
-The same 2.5 points are 0.63
-standard deviations by the first ruler and
-0.58 by the second. Scores were more spread out
-at week 12, so the later ruler is longer and the number smaller. The two are not
-even taken from the same people: the first uses all 302 patients, the
-second only those who stayed. Neither is wrong. Say which one you used. Dividing by the spread of each patient's
-*change* gives yet another number, and it should not be mixed with these.
-
-The correction J is 0.997 here, which changes nothing that we
-would report. With 12 patients in each arm it would be
-0.966.
-
-Like any estimate, g needs an interval. We draw new arms from our own patients,
-with replacement, many times, and compute g each time.
-
 ``` r
 set.seed(2026)
 boot <- replicate(4000, {
@@ -238,15 +257,33 @@ quantile(boot, c(0.025, 0.975))
          2.5%     97.5% 
     0.3248467 0.8706632 
 
-So g is 0.58, 95% interval
-0.32 to
-0.87. The data allow anything from a modest
-effect to a large one.
+{{% /lectures/code %}}
 
 ## Picture the overlap
 
 "0.58 of a standard deviation" helps nobody at a meeting. Look at the
 two arms instead.
+
+<figure id="fig-overlap">
+<img src="figures/fig-overlap-1.svg" alt="Two histograms, one above the other, of depression scores from 0 to 21. The counselling arm sits further left, with its average near 7, and the calls arm has its average near 9.5. The two histograms cover mostly the same scores." loading="lazy">
+<figcaption>Figure 1: PHQ-9 at week 12 in the two arms of the SIMULATED trial. Each vertical line is the average of its arm.</figcaption>
+</figure>
+
+<a href="#fig-overlap" class="quarto-xref">Figure 1</a> shows what an effect of this size looks like: a shift, and a great
+deal of common ground. Many counselled patients score worse than many patients
+who only got calls.
+
+We can turn this into a game. Pick one counselled patient and one from the calls
+arm, both at random. How often does the counselled one have the lower score?
+Trying every possible pair answers it, with a tie counted as half.
+
+67 times in 100. With no difference it would be
+50. This number is called the **probability of superiority**, or the common
+language effect size. The second line says that two bell curves this far
+apart would share 77% of their area.
+Our scores are not quite bell shaped, so take that one as a sketch.
+
+{{% lectures/code %}}
 
 ``` r
 library(ggplot2)
@@ -261,19 +298,6 @@ ggplot(done, aes(phq_12, fill = arm)) +
   labs(x = "PHQ-9 at week 12", y = "Patients") +
   theme(legend.position = "none")
 ```
-
-<figure id="fig-overlap">
-<img src="figures/fig-overlap-1.svg" alt="Two histograms, one above the other, of depression scores from 0 to 21. The counselling arm sits further left, with its average near 7, and the calls arm has its average near 9.5. The two histograms cover mostly the same scores." loading="lazy">
-<figcaption>Figure 1: PHQ-9 at week 12 in the two arms of the SIMULATED trial. Each vertical line is the average of its arm.</figcaption>
-</figure>
-
-<a href="#fig-overlap" class="quarto-xref">Figure 1</a> shows what an effect of this size looks like: a shift, and a great
-deal of common ground. Many counselled patients score worse than many patients
-who only got calls.
-
-We can turn this into a game. Pick one counselled patient and one from the calls
-arm, both at random. How often does the counselled one have the lower score?
-Trying every possible pair answers it, with a tie counted as half.
 
 ``` r
 lower <- mean(outer(talk, calls, "<"))
@@ -290,26 +314,13 @@ lower + tied / 2
 
     [1] 0.7697987
 
-67 times in 100. With no difference it would be
-50. This number is called the **probability of superiority**, or the common
-language effect size. The second line says that two bell curves this far
-apart would share 77% of their area.
-Our scores are not quite bell shaped, so take that one as a sketch.
+{{% /lectures/code %}}
 
 ## The same size in another coat
 
 Psychology also speaks in correlations. Code the arm as 0 or 1, and
 [correlate](/lectures/biostatistics/cor/) it with the score. The result, **r**,
 says the same thing as d on another dial.
-
-``` r
-r <- cor(done$phq_12, done$arm == "calls")
-d <- gap / end_sd
-c(r = r, from_d = d / sqrt(d^2 + 4), r_squared = r^2)
-```
-
-             r     from_d  r_squared 
-    0.28163355 0.28085926 0.07931746 
 
 With arms of similar size, d and r can be turned into each other, as the second
 number shows. The third is a trap. "Counselling explains
@@ -323,6 +334,27 @@ which puts our 0.28 near large. One result, two adjectives.
 The labels are habits, not laws. Funder and Ozer advise comparing an effect with
 findings that are already well understood. So we set ours beside two gaps from
 the survey.
+
+The gap in our invented trial is larger than the one between adults with and without a heart
+condition in this survey, and larger than the one between its women and men. Take
+this as a rough yardstick only. These are other people, asked by an interviewer,
+in a sample chosen to hold many heart patients.
+
+One more yardstick sits inside the trial. The calls arm itself fell by
+2.1 points in
+twelve weeks. People change anyway, which is why we compare arm with arm and not
+a patient's end with the same patient's beginning.
+
+{{% lectures/code %}}
+
+``` r
+r <- cor(done$phq_12, done$arm == "calls")
+d <- gap / end_sd
+c(r = r, from_d = d / sqrt(d^2 + 4), r_squared = r^2)
+```
+
+             r     from_d  r_squared 
+    0.28163355 0.28085926 0.07931746 
 
 ``` r
 g <- function(x, y) {
@@ -345,15 +377,7 @@ data.frame(
     2                 women or men    1.5 0.33
     3 calls or counselling (trial)    2.5 0.58
 
-The gap in our invented trial is larger than the one between adults with and without a heart
-condition in this survey, and larger than the one between its women and men. Take
-this as a rough yardstick only. These are other people, asked by an interviewer,
-in a sample chosen to hold many heart patients.
-
-One more yardstick sits inside the trial. The calls arm itself fell by
-2.1 points in
-twelve weeks. People change anyway, which is why we compare arm with arm and not
-a patient's end with the same patient's beginning.
+{{% /lectures/code %}}
 
 ## Does the patient notice?
 
@@ -379,6 +403,39 @@ no patient notices." The 5 is a change within one person. Our
 2.5 is a difference between two averages, made of patients who
 improved a lot, a little and not at all. So count the patients.
 
+At 5 points,
+52% of the
+counselled patients had improved and
+30% of the calls arm.
+The last line is the 95% interval for the difference between the two shares, from
+9 to
+36
+percentage points. It comes from the same two-by-two table as the tests in [The
+Label That Lied](/lectures/biostatistics/independence/). The shares move with the threshold,
+so choose it before looking, or show several, as <a href="#fig-share" class="quarto-xref">Figure 2</a> does.
+
+<figure id="fig-share">
+<img src="figures/fig-share-1.svg" alt="Two falling step lines. From 0 to 12 points of improvement, the line of the counselling arm, solid, stays above the line of the calls arm, dashed. At 5 points they stand near 52% and 30%." loading="lazy">
+<figcaption>Figure 2: Share of patients in the SIMULATED trial who improved by at least a given number of PHQ-9 points from week 0 to week 12. The dotted line marks 5 points.</figcaption>
+</figure>
+
+Do not call these patients "responders" to counselling. Many in the calls arm
+improved by as much, and no single row says what a patient would have done in the
+other arm. A single patient's change also holds measurement noise, the subject of
+[Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
+
+Then there are the empty chairs.
+
+Those who left had started higher. If we count all who were randomised, and treat
+a missing score as "not improved", the shares drop to
+41% and
+23%. That rule is severe, and
+counting only those who stayed is hopeful. Report how many are missing and which
+you did. [Patients Belong to Therapists](/lectures/stats-in-psych/mixed/) treats
+dropout properly.
+
+{{% lectures/code %}}
+
 ``` r
 trial$better <- trial$phq_0 - trial$phq_12 # positive is good
 done <- subset(trial, !is.na(better))
@@ -401,17 +458,6 @@ prop.test(rev(hits), rev(table(done$arm)))$conf.int
     attr(,"conf.level")
     [1] 0.95
 
-At 5 points,
-52% of the
-counselled patients had improved and
-30% of the calls arm.
-The last line is the 95% interval for the difference between the two shares, from
-9 to
-36
-percentage points. It comes from the same two-by-two table as the tests in [The
-Label That Lied](/lectures/biostatistics/independence/). The shares move with the threshold,
-so choose it before looking, or show several, as <a href="#fig-share" class="quarto-xref">Figure 2</a> does.
-
 ``` r
 share <- do.call(rbind, lapply(0:12, function(k) {
   p <- tapply(done$better >= k, done$arm, mean)
@@ -430,18 +476,6 @@ ggplot(share, aes(points, share, colour = arm, linetype = arm)) +
        y = "Share of patients", colour = NULL, linetype = NULL)
 ```
 
-<figure id="fig-share">
-<img src="figures/fig-share-1.svg" alt="Two falling step lines. From 0 to 12 points of improvement, the line of the counselling arm, solid, stays above the line of the calls arm, dashed. At 5 points they stand near 52% and 30%." loading="lazy">
-<figcaption>Figure 2: Share of patients in the SIMULATED trial who improved by at least a given number of PHQ-9 points from week 0 to week 12. The dotted line marks 5 points.</figcaption>
-</figure>
-
-Do not call these patients "responders" to counselling. Many in the calls arm
-improved by as much, and no single row says what a patient would have done in the
-other arm. A single patient's change also holds measurement noise, the subject of
-[Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
-
-Then there are the empty chairs.
-
 ``` r
 tapply(trial$phq_0, is.na(trial$phq_12), mean) # TRUE: left
 ```
@@ -457,13 +491,7 @@ round(tapply(yes, trial$arm, mean), 2)
           calls counselling 
            0.23        0.41 
 
-Those who left had started higher. If we count all who were randomised, and treat
-a missing score as "not improved", the shares drop to
-41% and
-23%. That rule is severe, and
-counting only those who stayed is hopeful. Report how many are missing and which
-you did. [Patients Belong to Therapists](/lectures/stats-in-psych/mixed/) treats
-dropout properly.
+{{% /lectures/code %}}
 
 ## "No difference" has to be shown
 
@@ -471,24 +499,6 @@ The doctor tries another claim. "Heart patients scored no higher in 2021 to 2023
 than in 2017 to 2018, pandemic or not." The survey can be asked. We take
 everybody in it with a heart condition from those two rounds. They are different
 people each time, US adults and not our patients.
-
-``` r
-sick <- subset(nhanes, heart == 1)
-before <- sick$phq[sick$cycle == 2017] # 2017 to 2018
-after <- sick$phq[sick$cycle == 2021]  # 2021 to 2023
-t.test(after, before)
-```
-
-        Welch Two Sample t-test
-
-    data:  after and before
-    t = 0.11609, df = 688.72, p-value = 0.9076
-    alternative hypothesis: true difference in means is not equal to 0
-    95 percent confidence interval:
-     -0.7228452  0.8136941
-    sample estimates:
-    mean of x mean of y 
-     4.527132  4.481707 
 
 The p-value is 0.91. The doctor
 says "no difference". But a large p-value also appears when a study is too small
@@ -507,6 +517,69 @@ better from those who felt the same, in the study above. In the psychologist's
 judgement, a smaller gap between two groups of heart patients would change
 nothing at the clinic. In base R each test is one `t.test()` with a `mu` and a
 direction.
+
+Both p-values are far below 0.05, so we reject both: a change of 2 points or
+more, up or down, does not fit these data. The last line is a
+shortcut to the same answer. Two one-sided tests at 5% pass exactly when the
+**90%** interval lies wholly inside the bounds. It does here, from
+-0.60 to
+0.69, and it would
+even fit inside bounds of 1 point. The answer is for heart patients only. Adults
+without a heart condition in the same two rounds scored
+0.65
+points higher in the later one.
+
+So two questions are on the table. Is it different from zero? And is it smaller
+than what matters? Each has a yes and a no, which makes four verdicts. We draw
+a comparison we have met for three of them, and a thought experiment for the
+fourth: the two arms of the trial *before* it started, as if it had only 12
+patients each.
+
+<figure id="fig-verdicts">
+<img src="figures/fig-verdicts-1.svg" alt="Four horizontal intervals. The trial gap at week 12 lies right of zero and crosses the upper bound: different. The change in heart patients between survey rounds covers zero and lies inside the bounds: equivalent. The gap between adults with and without a heart condition lies inside the bounds but right of zero: both. A wide interval for 12 patients per arm covers zero and both bounds: undecided." loading="lazy">
+<figcaption>Figure 3: Differences in PHQ-9 points against bounds of 2 points (dashed). Thick bar: 90% interval, for equivalence. Thin bar: 95% interval, for a difference from zero (solid line). The trial is SIMULATED; the survey rows are US adults; the last row is a thought experiment.</figcaption>
+</figure>
+
+Read <a href="#fig-verdicts" class="quarto-xref">Figure 3</a> from the top.
+
+- **Different.** The gap at week 12 differs from zero, but its interval crosses 2, so
+  we cannot say whether it is below or above the bound.
+- **Equivalent.** The change between survey rounds cannot be told from zero, and
+  we can say that it is under 2 points.
+- **Both.** The gap for a heart condition differs from zero and is smaller than 2
+  points. This sounds odd only if "significant" is heard as "important".
+- **Undecided.** With 12 an arm, zero is possible and so is a gap beyond either
+  bound. Report that the study cannot tell.
+
+The bound can decide the verdict. With all 302 patients, the gap at
+week 0, counselling minus calls, has a 90% interval from
+-0.37
+to
+1.11.
+It is equivalent with a bound of 2 and undecided with a bound of 1. That is why
+the bound is written down, with its reason, before anybody sees the data. (In a
+randomised trial any gap at the start is chance. The question is only whether
+chance gave us a gap large enough to matter.)
+
+{{% lectures/code %}}
+
+``` r
+sick <- subset(nhanes, heart == 1)
+before <- sick$phq[sick$cycle == 2017] # 2017 to 2018
+after <- sick$phq[sick$cycle == 2021]  # 2021 to 2023
+t.test(after, before)
+```
+
+        Welch Two Sample t-test
+
+    data:  after and before
+    t = 0.11609, df = 688.72, p-value = 0.9076
+    alternative hypothesis: true difference in means is not equal to 0
+    95 percent confidence interval:
+     -0.7228452  0.8136941
+    sample estimates:
+    mean of x mean of y 
+     4.527132  4.481707 
 
 ``` r
 bound <- 2
@@ -527,23 +600,6 @@ round(t.test(after, before, conf.level = 0.90)$conf.int, 2)
     [1] -0.60  0.69
     attr(,"conf.level")
     [1] 0.9
-
-Both p-values are far below 0.05, so we reject both: a change of 2 points or
-more, up or down, does not fit these data. The last line is a
-shortcut to the same answer. Two one-sided tests at 5% pass exactly when the
-**90%** interval lies wholly inside the bounds. It does here, from
--0.60 to
-0.69, and it would
-even fit inside bounds of 1 point. The answer is for heart patients only. Adults
-without a heart condition in the same two rounds scored
-0.65
-points higher in the later one.
-
-So two questions are on the table. Is it different from zero? And is it smaller
-than what matters? Each has a yes and a no, which makes four verdicts. We draw
-a comparison we have met for three of them, and a thought experiment for the
-fourth: the two arms of the trial *before* it started, as if it had only 12
-patients each.
 
 ``` r
 at_start <- split(trial$phq_0, trial$arm)
@@ -586,31 +642,7 @@ ggplot(four, aes(gap, row)) +
   labs(x = "Difference in PHQ-9 points", y = NULL)
 ```
 
-<figure id="fig-verdicts">
-<img src="figures/fig-verdicts-1.svg" alt="Four horizontal intervals. The trial gap at week 12 lies right of zero and crosses the upper bound: different. The change in heart patients between survey rounds covers zero and lies inside the bounds: equivalent. The gap between adults with and without a heart condition lies inside the bounds but right of zero: both. A wide interval for 12 patients per arm covers zero and both bounds: undecided." loading="lazy">
-<figcaption>Figure 3: Differences in PHQ-9 points against bounds of 2 points (dashed). Thick bar: 90% interval, for equivalence. Thin bar: 95% interval, for a difference from zero (solid line). The trial is SIMULATED; the survey rows are US adults; the last row is a thought experiment.</figcaption>
-</figure>
-
-Read <a href="#fig-verdicts" class="quarto-xref">Figure 3</a> from the top.
-
-- **Different.** The gap at week 12 differs from zero, but its interval crosses 2, so
-  we cannot say whether it is below or above the bound.
-- **Equivalent.** The change between survey rounds cannot be told from zero, and
-  we can say that it is under 2 points.
-- **Both.** The gap for a heart condition differs from zero and is smaller than 2
-  points. This sounds odd only if "significant" is heard as "important".
-- **Undecided.** With 12 an arm, zero is possible and so is a gap beyond either
-  bound. Report that the study cannot tell.
-
-The bound can decide the verdict. With all 302 patients, the gap at
-week 0, counselling minus calls, has a 90% interval from
--0.37
-to
-1.11.
-It is equivalent with a bound of 2 and undecided with a bound of 1. That is why
-the bound is written down, with its reason, before anybody sees the data. (In a
-randomised trial any gap at the start is chance. The question is only whether
-chance gave us a gap large enough to matter.)
+{{% /lectures/code %}}
 
 ## What goes into the paper
 

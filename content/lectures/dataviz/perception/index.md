@@ -30,14 +30,30 @@ read the folder as before, drop the row that appears twice and put the label rig
 If you are new here, the folder holds heart patients examined at the Cleveland
 Clinic in the 1980s.[^1]
 
+The column `cp` holds the kind of chest pain as a code from 0 to 3. We give the codes
+their names and count.
+
+Angina is chest pain that comes from a heart short of blood. The records sort it into
+typical and atypical, keep a class for pain that is not angina, and one for patients
+with no chest pain symptoms at all, the *asymptomatic*. And here is the figure the
+editor got.
+
+<figure id="fig-sent">
+<img src="figures/fig-sent-1.svg" alt="Two stacked bars, patients without and with heart disease, under the title: Most patients with heart disease had no symptoms of chest pain. Each bar has four coloured pieces named in a legend. The piece for no symptoms is on top of both bars, small and high up in the first, large and reaching far down in the second." loading="lazy">
+<figcaption>Figure 1: The figure as we sent it. Kind of chest pain in 302 patients examined at the Cleveland Clinic, without and with heart disease.</figcaption>
+</figure>
+
+Nothing in <a href="#fig-sent" class="quarto-xref">Figure 1</a> is wrong. It answers one question, the title says the answer,
+the labels are words and every patient is counted once. The title is even a surprise,
+which should help. Now try to check it against the picture.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed, see the statistics course
 heart$disease <- heart$target == 0
 ```
-
-The column `cp` holds the kind of chest pain as a code from 0 to 3. We give the codes
-their names and count.
 
 ``` r
 heart$kind <- factor(heart$cp, levels = 0:3, labels = c(
@@ -56,11 +72,6 @@ counts
       Non-anginal pain              68           18
       Typical angina                16            7
 
-Angina is chest pain that comes from a heart short of blood. The records sort it into
-typical and atypical, keep a class for pain that is not angina, and one for patients
-with no chest pain symptoms at all, the *asymptomatic*. And here is the figure the
-editor got.
-
 ``` r
 library(ggplot2)
 heading <- paste("Most patients with heart disease had",
@@ -71,14 +82,7 @@ ggplot(heart, aes(group, fill = kind)) +
   labs(title = heading, x = NULL, y = "Patients", fill = NULL)
 ```
 
-<figure id="fig-sent">
-<img src="figures/fig-sent-1.svg" alt="Two stacked bars, patients without and with heart disease, under the title: Most patients with heart disease had no symptoms of chest pain. Each bar has four coloured pieces named in a legend. The piece for no symptoms is on top of both bars, small and high up in the first, large and reaching far down in the second." loading="lazy">
-<figcaption>Figure 1: The figure as we sent it. Kind of chest pain in 302 patients examined at the Cleveland Clinic, without and with heart disease.</figcaption>
-</figure>
-
-Nothing in <a href="#fig-sent" class="quarto-xref">Figure 1</a> is wrong. It answers one question, the title says the answer,
-the labels are words and every patient is counted once. The title is even a surprise,
-which should help. Now try to check it against the picture.
+{{% /lectures/code %}}
 
 ## The eyes have errands to run
 
@@ -123,12 +127,16 @@ this time with people recruited on the web.[^5] Each person saw two marked value
 in a chart and made a quick judgment: what percentage is the smaller one of the
 larger? Dozens of people judged each chart. The order came out much as before.
 
+<div class="table-scroll">
+
 | The eye compares | As in | Accuracy in their test |
 |:-----------------------|:-----------------------|:-----------------------|
 | position on a common scale | dots, bars side by side | best |
 | length without a common start | pieces of a stacked bar | clearly worse |
 | angle | slices of a pie | about like length |
 | area | bubbles, treemaps | worst |
+
+</div>
 
 We met the short version of this list, and a pie chart that failed by it, in
 [Draw It Honestly](/lectures/artificial-intelligence/visualization/#the-eye-is-better-at-some-things).
@@ -141,6 +149,28 @@ Here are three pairs of shapes. For each, write down what percentage the smaller
 the larger. Look once, answer, move on. In panel 1 compare the areas of the circles,
 in panel 2 the lengths of the bars, and in panel 3 the heights of the dots above the
 line. The answers may or may not be alike, so judge each pair by itself.
+
+<figure id="fig-eyes">
+<img src="figures/fig-eyes-1.svg" alt="Three panels. Panel 1 shows a larger and a smaller circle. Panel 2 shows a shorter bar that starts high up and a longer bar that starts low. Panel 3 shows two dots at different heights above one shared line." loading="lazy">
+<figcaption>Figure 2: Three pairs. What percentage is the smaller of the larger? Areas in panel 1, lengths in panel 2, heights above the line in panel 3.</figcaption>
+</figure>
+
+All three pairs in <a href="#fig-eyes" class="quarto-xref">Figure 2</a> show the same two numbers, 39 and
+68: the patients without disease who had no symptoms, and those who had
+non-anginal pain. The smaller is 57% of the larger, every time.
+
+How far apart were your three answers? Perhaps not far. One reader and one try prove
+nothing, and the order above comes from many people judging many charts. But notice
+which panel you answered without hesitating.
+
+The order also has limits. It was built on this one task, reading the ratio of two
+values. Steven Franconeri, reviewing how viewers read charts, points out
+that for other tasks, such as judging the average or the spread of many values at
+once, the advantage of position can disappear or even reverse, with shades of colour
+doing better. Our title rests on a comparison of two values, so for us the order
+applies.
+
+{{% lectures/code %}}
 
 ``` r
 pair <- counts[c("No symptoms", "Non-anginal pain"), 1]
@@ -167,25 +197,7 @@ ggplot() +
   theme_void(base_size = 14)
 ```
 
-<figure id="fig-eyes">
-<img src="figures/fig-eyes-1.svg" alt="Three panels. Panel 1 shows a larger and a smaller circle. Panel 2 shows a shorter bar that starts high up and a longer bar that starts low. Panel 3 shows two dots at different heights above one shared line." loading="lazy">
-<figcaption>Figure 2: Three pairs. What percentage is the smaller of the larger? Areas in panel 1, lengths in panel 2, heights above the line in panel 3.</figcaption>
-</figure>
-
-All three pairs in <a href="#fig-eyes" class="quarto-xref">Figure 2</a> show the same two numbers, 39 and
-68: the patients without disease who had no symptoms, and those who had
-non-anginal pain. The smaller is 57% of the larger, every time.
-
-How far apart were your three answers? Perhaps not far. One reader and one try prove
-nothing, and the order above comes from many people judging many charts. But notice
-which panel you answered without hesitating.
-
-The order also has limits. It was built on this one task, reading the ratio of two
-values. Steven Franconeri, reviewing how viewers read charts, points out
-that for other tasks, such as judging the average or the spread of many values at
-once, the advantage of position can disappear or even reverse, with shades of colour
-doing better. Our title rests on a comparison of two values, so for us the order
-applies.
+{{% /lectures/code %}}
 
 ## Put the two numbers on one floor
 
@@ -193,33 +205,9 @@ Now we can repair the figure, and the order of work follows from what went wrong
 two numbers of the sentence should be positions on one scale, and they should be
 parts of comparable wholes. So we turn counts into percentages of each group.
 
-``` r
-percent <- 100 * prop.table(counts, margin = 2)
-round(percent)
-```
-
-                      
-                       Without disease With disease
-      No symptoms                   24           75
-      Atypical angina               25            7
-      Non-anginal pain              41           13
-      Typical angina                10            5
-
 The answer is already in the first row: 75% of the patients
 with disease had no symptoms, against 24% of those without.
 Instead of stacking the pieces, we stand them side by side.
-
-``` r
-rows <- as.data.frame(percent, responseName = "percent")
-names(rows)[1:2] <- c("kind", "group")
-rows$n <- as.vector(counts)
-two <- c("#0f7981", "#8a4b00")
-ggplot(rows, aes(kind, percent, fill = group)) +
-  geom_col(position = "dodge") +
-  scale_fill_manual(values = two) +
-  scale_x_discrete(labels = function(x) sub(" ", "\n", x)) +
-  labs(x = NULL, y = "Share of the group (%)", fill = NULL)
-```
 
 <figure id="fig-baseline">
 <img src="figures/fig-baseline-1.svg" alt="Four pairs of bars side by side, one pair for each kind of chest pain, with a legend for the two groups. In the pair for no symptoms the bar with disease reaches about 75 percent and the bar without about 24. In the other three pairs the bar without disease is the taller." loading="lazy">
@@ -233,6 +221,34 @@ subtracting anything.
 You still have to work a little. The legend is up there and the bars are down here.
 The four kinds come in the order of their codes, which means something to the file
 and nothing to you.
+
+{{% lectures/code %}}
+
+``` r
+percent <- 100 * prop.table(counts, margin = 2)
+round(percent)
+```
+
+                      
+                       Without disease With disease
+      No symptoms                   24           75
+      Atypical angina               25            7
+      Non-anginal pain              41           13
+      Typical angina                10            5
+
+``` r
+rows <- as.data.frame(percent, responseName = "percent")
+names(rows)[1:2] <- c("kind", "group")
+rows$n <- as.vector(counts)
+two <- c("#0f7981", "#8a4b00")
+ggplot(rows, aes(kind, percent, fill = group)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = two) +
+  scale_x_discrete(labels = function(x) sub(" ", "\n", x)) +
+  labs(x = NULL, y = "Share of the group (%)", fill = NULL)
+```
+
+{{% /lectures/code %}}
 
 ## Sort, pair and name
 
@@ -251,6 +267,18 @@ advice on real charts, so take it as sensible rather than proven.
 **Write the names on the data.** A legend makes the reader carry a colour across the
 page and back. A name beside the dot removes the journey.
 
+<figure id="fig-rows">
+<img src="figures/fig-rows-1.svg" alt="Dot chart with four rows joined by grey lines. The top row, no symptoms, has a dot without disease near 24 percent and a triangle with disease near 75, both named. Below come non-anginal pain, atypical angina and typical angina, where the triangles all lie left of the dots." loading="lazy">
+<figcaption>Figure 4: The same shares, sorted, with one row for each kind of chest pain. 164 patients without and 138 with heart disease.</figcaption>
+</figure>
+
+The shapes in <a href="#fig-rows" class="quarto-xref">Figure 4</a> differ as well as the colours, so the two groups stay apart
+on a black and white printer. The top row is the longest, and in the other three
+the two groups change places. That is the overall pattern, the fast thing, and it now agrees
+with what we want to say.
+
+{{% lectures/code %}}
+
 ``` r
 sick <- subset(rows, group == "With disease")
 rows$kind <- factor(rows$kind,
@@ -268,15 +296,7 @@ ggplot(rows, aes(percent, kind)) +
   theme(legend.position = "none")
 ```
 
-<figure id="fig-rows">
-<img src="figures/fig-rows-1.svg" alt="Dot chart with four rows joined by grey lines. The top row, no symptoms, has a dot without disease near 24 percent and a triangle with disease near 75, both named. Below come non-anginal pain, atypical angina and typical angina, where the triangles all lie left of the dots." loading="lazy">
-<figcaption>Figure 4: The same shares, sorted, with one row for each kind of chest pain. 164 patients without and 138 with heart disease.</figcaption>
-</figure>
-
-The shapes in <a href="#fig-rows" class="quarto-xref">Figure 4</a> differ as well as the colours, so the two groups stay apart
-on a black and white printer. The top row is the longest, and in the other three
-the two groups change places. That is the overall pattern, the fast thing, and it now agrees
-with what we want to say.
+{{% /lectures/code %}}
 
 ## Clear away, then point
 
@@ -288,34 +308,6 @@ without.
 
 Then we point. Only one row is the story, so it keeps its strong colours and gets the
 counts. The other rows turn pale, and stay. Last, the title says the whole sentence.
-
-``` r
-rows$main <- rows$kind == "No symptoms"
-rows$label <- paste0(round(rows$percent), "%")
-with_counts <- paste0(rows$label, "\n", rows$n, " of ",
-                      colSums(counts)[rows$group])
-rows$label[rows$main] <- with_counts[rows$main]
-# is this the right-hand dot of its row?
-right <- rows$percent == ave(rows$percent, rows$kind, FUN = max)
-heading <- paste("No symptoms of chest pain: three in four",
-  "patients\nwith heart disease, one in four without")
-ggplot(rows, aes(percent, kind, colour = group, alpha = main)) +
-  geom_line(aes(group = kind), colour = "grey60") +
-  geom_point(aes(shape = group), size = 3.5) +
-  geom_text(aes(label = label), alpha = 1, colour = "#161c26",
-            hjust = ifelse(right, 0, 1), lineheight = 0.9,
-            nudge_x = ifelse(right, 2.5, -2.5)) +
-  geom_text(aes(label = group), subset(rows, main),
-            vjust = -1.8, fontface = "bold") +
-  scale_colour_manual(values = two) +
-  scale_alpha_manual(values = c(0.35, 1)) +
-  scale_x_continuous(limits = c(-8, 100)) +
-  scale_y_discrete(expand = expansion(add = c(0.5, 0.9))) +
-  labs(title = heading, x = NULL, y = NULL) +
-  theme(legend.position = "none", axis.text.x = element_blank(),
-        panel.grid.major = element_blank(),
-        plot.title.position = "plot")
-```
 
 <figure id="fig-focus">
 <img src="figures/fig-focus-1.svg" alt="Dot chart under the title: No symptoms of chest pain: three in four patients with heart disease, one in four without. The top row is in strong colour: 24 percent, 39 of 164, without disease, and 75 percent, 104 of 138, with disease. Three pale rows follow: non-anginal pain 41 and 13 percent, atypical angina 25 and 7, typical angina 10 and 5, the smaller value being the group with disease." loading="lazy">
@@ -345,6 +337,38 @@ They had a point. Highlighting is choosing for the reader. That is why the other
 three rows are pale and not gone. A reader who doubts our story can check what we
 passed over, and will find three kinds of pain that were all more common *without*
 disease.
+
+{{% lectures/code %}}
+
+``` r
+rows$main <- rows$kind == "No symptoms"
+rows$label <- paste0(round(rows$percent), "%")
+with_counts <- paste0(rows$label, "\n", rows$n, " of ",
+                      colSums(counts)[rows$group])
+rows$label[rows$main] <- with_counts[rows$main]
+# is this the right-hand dot of its row?
+right <- rows$percent == ave(rows$percent, rows$kind, FUN = max)
+heading <- paste("No symptoms of chest pain: three in four",
+  "patients\nwith heart disease, one in four without")
+ggplot(rows, aes(percent, kind, colour = group, alpha = main)) +
+  geom_line(aes(group = kind), colour = "grey60") +
+  geom_point(aes(shape = group), size = 3.5) +
+  geom_text(aes(label = label), alpha = 1, colour = "#161c26",
+            hjust = ifelse(right, 0, 1), lineheight = 0.9,
+            nudge_x = ifelse(right, 2.5, -2.5)) +
+  geom_text(aes(label = group), subset(rows, main),
+            vjust = -1.8, fontface = "bold") +
+  scale_colour_manual(values = two) +
+  scale_alpha_manual(values = c(0.35, 1)) +
+  scale_x_continuous(limits = c(-8, 100)) +
+  scale_y_discrete(expand = expansion(add = c(0.5, 0.9))) +
+  labs(title = heading, x = NULL, y = NULL) +
+  theme(legend.position = "none", axis.text.x = element_blank(),
+        panel.grid.major = element_blank(),
+        plot.title.position = "plot")
+```
+
+{{% /lectures/code %}}
 
 ## What we can now say
 

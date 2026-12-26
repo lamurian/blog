@@ -104,7 +104,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -130,18 +130,18 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/outcomes/figures/fig-adjust-1.svg": "257cdde83ae9c3727ffc04105783e9a877c6b9971a36e023ddc25fdab2b3d369",
-    "content/lectures/health-econ/outcomes/figures/fig-all-1.svg": "964611bd44f2dae4409f1e06205bcb5264f2bb1a69a92b0f0645d37139619f28",
-    "content/lectures/health-econ/outcomes/figures/fig-daly-1.svg": "48b5ce79fc7b51cacf31e5b0d81c4f25b8d5354105b7ccb39daeb010bd203b49",
-    "content/lectures/health-econ/outcomes/figures/fig-patient-1.svg": "9c3e7cf74c4b467fbe447b8ba460f544899ebccee2e01ebc2ff143f777ca7d31",
-    "content/lectures/health-econ/outcomes/figures/fig-tto-1.svg": "20bf8ded8504c8c6b205fa6a1f786634fc69f30288873eb2077ef43376d17e97",
-    "content/lectures/health-econ/outcomes/figures/fig-values-1.svg": "15d983e15adcd9938bd4fb8589e2e5f9422a5466eaafa09d65c3394da1add9b4",
-    "content/lectures/health-econ/outcomes/index.md": "a9cf6cf547f214347e32c6b3c2d3f8e7d18bf5b761fa9890c2cb5d287b4836c5",
+    "content/lectures/health-econ/outcomes/figures/fig-adjust-1.svg": "7a9020e10cad4e50f7ec8bcd4dbfdf04503d0642bc3722325e2f8529c879a6ea",
+    "content/lectures/health-econ/outcomes/figures/fig-all-1.svg": "fb7614f19a3042520695b9d588d93ac3bcada83cdafd79332300d7d6cd48cebd",
+    "content/lectures/health-econ/outcomes/figures/fig-daly-1.svg": "f3bf591fecfbb11ebe3bad74cb0c4f195d58201233d2377f23cd98a99c45b925",
+    "content/lectures/health-econ/outcomes/figures/fig-patient-1.svg": "207b351195b8aba9cdcefc9eebf228dc0698c747f36007eb2877d5ca246a7ada",
+    "content/lectures/health-econ/outcomes/figures/fig-tto-1.svg": "d3cba40b50fb986dd49dcf9b2c8050e33b4d3a8a5fa554d57bbbfa76a35caff8",
+    "content/lectures/health-econ/outcomes/figures/fig-values-1.svg": "33e4d264b16644807bc68ccb1fb9d4e636449c30ff4c883e1b77902d8f9c05bf",
+    "content/lectures/health-econ/outcomes/index.md": "bb813ec3bdfd328f17d0e338d92f640a051a2980ac0697dbd2f842e226d24007",
     "content/lectures/health-econ/outcomes/index.qmd": "0ff412b852ca6b106a52b568bf5441ff3cda5da6c75cfcd689ccefffa7287580",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

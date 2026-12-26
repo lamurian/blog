@@ -25,19 +25,6 @@ gives the diagnosis
 [came to us reversed](/lectures/biostatistics/independence/), so we repair it
 first.
 
-``` r
-heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see chapter 5 of Biostatistics
-heart$disease <- heart$target == 0
-well <- heart[!heart$disease, ]
-c(without_disease = nrow(well),
-  chest_pain = sum(well$cp > 0),
-  typical_angina = sum(well$cp == 3))
-```
-
-    without_disease      chest_pain  typical_angina 
-                164             125              16 
-
 `cp` is the kind of chest pain a patient reported, and 0 means none. So
 125 of the 164 patients without heart disease still
 reported chest pain. For 16 of them it was typical angina,
@@ -51,6 +38,23 @@ The folder cannot say why these patients had pain. It records no mood, sleep or
 stress. Before the team asks them anything, it has to learn how a feeling
 becomes a number. We practise on people who have already answered such
 questions: students, far from our clinic.
+
+{{% lectures/code %}}
+
+``` r
+heart <- unique(read.csv("../../data/heart.csv"))
+# the label is reversed, see chapter 5 of Biostatistics
+heart$disease <- heart$target == 0
+well <- heart[!heart$disease, ]
+c(without_disease = nrow(well),
+  chest_pain = sum(well$cp > 0),
+  typical_angina = sum(well$cp == 3))
+```
+
+    without_disease      chest_pain  typical_angina 
+                164             125              16 
+
+{{% /lectures/code %}}
 
 ## Ask them what, exactly?
 
@@ -86,18 +90,6 @@ ladder like this are called **Likert** answers.
 Our file holds a random part of the answers of students at a medical university
 in China, collected online in 2021.[^2] Here are two of them.
 
-``` r
-raw <- read.csv("../../data/mind.csv")
-two <- raw[raw$person %in% c(2, 3809),
-           c("person", paste0("phq", 1:9))]
-two$total <- rowSums(two[-1])
-two
-```
-
-         person phq1 phq2 phq3 phq4 phq5 phq6 phq7 phq8 phq9 total
-    2         2    1    1    1    1    1    0    2    2    0     9
-    3809   3809    3    0    0    1    0    3    2    0    0     9
-
 The total on the right is the **sum score**, between 0 and 27. Both students
 reach 9, by very different routes. The first says "several days"
 to many things. The second says "nearly every day" to two of them, and "not at
@@ -112,20 +104,27 @@ Adding also assumes that the steps on the ladder are roughly equal. Whether that
 is safe is the question of
 [How Far Is "Often" from "Always"?](/lectures/stats-in-psych/ordinal/)
 
+{{% lectures/code %}}
+
+``` r
+raw <- read.csv("../../data/mind.csv")
+two <- raw[raw$person %in% c(2, 3809),
+           c("person", paste0("phq", 1:9))]
+two$total <- rowSums(two[-1])
+two
+```
+
+         person phq1 phq2 phq3 phq4 phq5 phq6 phq7 phq8 phq9 total
+    2         2    1    1    1    1    1    0    2    2    0     9
+    3809   3809    3    0    0    1    0    3    2    0    0     9
+
+{{% /lectures/code %}}
+
 ## A band is not a diagnosis
 
 A number on its own says little, so the authors of the PHQ-9 marked points on
 it: 5, 10, 15 and 20 stand for mild, moderate, moderately severe and severe
 depression.[^3] In R, `cut()` sorts scores into these **bands**.
-
-``` r
-bands <- c("minimal", "mild", "moderate",
-           "moderately severe", "severe")
-cut(two$total, c(-1, 4, 9, 14, 19, 27), labels = bands)
-```
-
-    [1] mild mild
-    Levels: minimal mild moderate moderately severe severe
 
 Both students land in "mild", one point under the next band. A patient with 9
 and one with 10 are nearly the same person, and they carry different words. The
@@ -144,7 +143,30 @@ items on anxiety, the Insomnia Severity Index seven on sleep, and the Perceived
 Stress Scale (PSS) fourteen on stress. Before we add any of them, we have to
 look at what is in the file.
 
+{{% lectures/code %}}
+
+``` r
+bands <- c("minimal", "mild", "moderate",
+           "moderately severe", "severe")
+cut(two$total, c(-1, 4, 9, 14, 19, 27), labels = bands)
+```
+
+    [1] mild mild
+    Levels: minimal mild moderate moderately severe severe
+
+{{% /lectures/code %}}
+
 ## Ages of 1 and 99
+
+The top row is an age, the row below it the number of records. A university
+student aged 1 does not exist. Most of the flagged records, though, are 17 year
+olds, who may well be real students. We leave them out too, because we study
+adults from 18 to 60. That is a choice, and it belongs in the report.
+
+Impossible ages announce themselves. A wrong answer on a stress item looks
+exactly like a right one.
+
+{{% lectures/code %}}
 
 ``` r
 range(raw$age)
@@ -160,13 +182,7 @@ table(raw$age[outside])
      1 10 13 17 99 
      1  1  1 32  1 
 
-The top row is an age, the row below it the number of records. A university
-student aged 1 does not exist. Most of the flagged records, though, are 17 year
-olds, who may well be real students. We leave them out too, because we study
-adults from 18 to 60. That is a choice, and it belongs in the report.
-
-Impossible ages announce themselves. A wrong answer on a stress item looks
-exactly like a right one.
+{{% /lectures/code %}}
 
 ## Do as the textbook says
 
@@ -184,6 +200,17 @@ it surely should. The tool is the
 [correlation](/lectures/biostatistics/cor/): 0 means no straight-line link, 1 a
 perfect one.
 
+Added as they are stored, stress and depression correlate at
+0.50. After doing the correct thing,
+0.14. Following the manual has nearly
+destroyed the most predictable link in psychology.
+
+We have seen this before, when
+[a label lied](/lectures/biostatistics/independence/). Perhaps somebody has
+already reversed these items, and we have just turned them back.
+
+{{% lectures/code %}}
+
 ``` r
 items <- paste0("pss", 1:14)
 turned <- c(4, 5, 6, 7, 9, 10, 13) # worded positively
@@ -197,36 +224,12 @@ c(as_stored = cor(rowSums(raw[items]), phq),
     as_stored  reversed 
     0.5042050 0.1376057 
 
-Added as they are stored, stress and depression correlate at
-0.50. After doing the correct thing,
-0.14. Following the manual has nearly
-destroyed the most predictable link in psychology.
-
-We have seen this before, when
-[a label lied](/lectures/biostatistics/independence/). Perhaps somebody has
-already reversed these items, and we have just turned them back.
+{{% /lectures/code %}}
 
 ## One row
 
 Look at a single student, first as the file has them, then with the seven
 values turned.
-
-``` r
-one <- rbind(in_the_file = unlist(raw[raw$person == 27, items]),
-             turned_back = unlist(flipped[raw$person == 27, ]))
-colnames(one) <- 1:14
-one
-```
-
-                1 2 3 4 5 6 7 8 9 10 11 12 13 14
-    in_the_file 1 1 1 5 5 5 5 1 5  5  1  1  5  1
-    turned_back 1 1 1 1 1 1 1 1 1  1  1  1  1  1
-
-``` r
-raw$pss_sec[raw$person == 27]
-```
-
-    [1] 0.51
 
 The first row has 1 on every negative item and 5 on every positive one. There
 are two ways to read it.
@@ -245,6 +248,27 @@ the scale. Half a second is very little for that. Still, one row cannot settle
 it, and 191
 records have exactly this pattern. We need the crowd.
 
+{{% lectures/code %}}
+
+``` r
+one <- rbind(in_the_file = unlist(raw[raw$person == 27, items]),
+             turned_back = unlist(flipped[raw$person == 27, ]))
+colnames(one) <- 1:14
+one
+```
+
+                1 2 3 4 5 6 7 8 9 10 11 12 13 14
+    in_the_file 1 1 1 5 5 5 5 1 5  5  1  1  5  1
+    turned_back 1 1 1 1 1 1 1 1 1  1  1  1  1  1
+
+``` r
+raw$pss_sec[raw$person == 27]
+```
+
+    [1] 0.51
+
+{{% /lectures/code %}}
+
 ## Ask the fast ones
 
 The two readings predict different things. Sort the students by how fast they
@@ -252,53 +276,9 @@ answered. For each group, add up the seven negative items, add up the seven
 positive items as they stand in the file, and correlate the two sums. Then
 correlate each of them with the PHQ-9.
 
-``` r
-negative <- rowSums(raw[items[-turned]])
-positive <- rowSums(raw[items[turned]])
-pace <- cut(raw$pss_sec, c(0, 1, 2, 3, 4, 5, Inf), right = FALSE,
-            labels = c("under 1", "1 to 2", "2 to 3",
-                       "3 to 4", "4 to 5", "5 or more"))
-speed <- do.call(rbind, lapply(split(seq_along(pace), pace),
-  function(i) {
-    data.frame(students = length(i),
-               two_kinds = cor(negative[i], positive[i]),
-               negative_phq = cor(negative[i], phq[i]),
-               positive_phq = cor(positive[i], phq[i]))
-  }))
-round(speed, 2)
-```
-
-              students two_kinds negative_phq positive_phq
-    under 1        597     -0.80         0.66        -0.47
-    1 to 2         320     -0.09         0.62         0.23
-    2 to 3         722      0.34         0.70         0.45
-    3 to 4         870      0.41         0.65         0.49
-    4 to 5         729      0.47         0.67         0.53
-    5 or more      762      0.43         0.67         0.46
-
 Read the column `two_kinds` from top to bottom. It is the correlation between
 the two sums, for each speed. <a href="#fig-speed" class="quarto-xref">Figure 1</a> draws it, with a 95% confidence
 interval: a range that shows how far chance alone could move each point.
-
-``` r
-library(ggplot2)
-speed$pace <- factor(rownames(speed), levels = rownames(speed))
-ends <- sapply(split(seq_along(pace), pace), function(i)
-  cor.test(negative[i], positive[i])$conf.int)
-speed$low <- ends[1, ]
-speed$high <- ends[2, ]
-ggplot(speed, aes(pace, two_kinds)) +
-  geom_hline(yintercept = 0, linetype = "dashed") +
-  geom_pointrange(aes(ymin = low, ymax = high), size = 0.8,
-                  colour = "#0f7981") +
-  geom_text(aes(label = sprintf("%.2f", two_kinds)),
-            nudge_x = 0.33) +
-  annotate("text", x = 5.5, y = -0.12, label = "pull apart") +
-  annotate("text", x = 5.5, y = 0.12, label = "rise together") +
-  scale_y_continuous(limits = c(-0.9, 0.6)) +
-  labs(x = "Seconds for one stress question",
-       y = "Negative with positive items")
-```
 
 <figure id="fig-speed">
 <img src="figures/fig-speed-1.svg" alt="Six points from left to right by answering speed. Under 1 second the correlation is strongly negative, near -0.8. From 1 to 2 seconds it is close to zero. From 2 seconds on it is positive, between about 0.3 and 0.5. A dashed line marks zero." loading="lazy">
@@ -328,6 +308,54 @@ turning the values back restores the button, and a high button on one sheet
 tends to go with a high button on the next. From 2 seconds up it is
 -0.03.
 
+{{% lectures/code %}}
+
+``` r
+negative <- rowSums(raw[items[-turned]])
+positive <- rowSums(raw[items[turned]])
+pace <- cut(raw$pss_sec, c(0, 1, 2, 3, 4, 5, Inf), right = FALSE,
+            labels = c("under 1", "1 to 2", "2 to 3",
+                       "3 to 4", "4 to 5", "5 or more"))
+speed <- do.call(rbind, lapply(split(seq_along(pace), pace),
+  function(i) {
+    data.frame(students = length(i),
+               two_kinds = cor(negative[i], positive[i]),
+               negative_phq = cor(negative[i], phq[i]),
+               positive_phq = cor(positive[i], phq[i]))
+  }))
+round(speed, 2)
+```
+
+              students two_kinds negative_phq positive_phq
+    under 1        597     -0.80         0.66        -0.47
+    1 to 2         320     -0.09         0.62         0.23
+    2 to 3         722      0.34         0.70         0.45
+    3 to 4         870      0.41         0.65         0.49
+    4 to 5         729      0.47         0.67         0.53
+    5 or more      762      0.43         0.67         0.46
+
+``` r
+library(ggplot2)
+speed$pace <- factor(rownames(speed), levels = rownames(speed))
+ends <- sapply(split(seq_along(pace), pace), function(i)
+  cor.test(negative[i], positive[i])$conf.int)
+speed$low <- ends[1, ]
+speed$high <- ends[2, ]
+ggplot(speed, aes(pace, two_kinds)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_pointrange(aes(ymin = low, ymax = high), size = 0.8,
+                  colour = "#0f7981") +
+  geom_text(aes(label = sprintf("%.2f", two_kinds)),
+            nudge_x = 0.33) +
+  annotate("text", x = 5.5, y = -0.12, label = "pull apart") +
+  annotate("text", x = 5.5, y = 0.12, label = "rise together") +
+  scale_y_continuous(limits = c(-0.9, 0.6)) +
+  labs(x = "Seconds for one stress question",
+       y = "Negative with positive items")
+```
+
+{{% /lectures/code %}}
+
 ## What the paper says
 
 Next, ask the people who made the data. Their article describes who answered
@@ -348,6 +376,34 @@ keep adults from 18 to 60, drop those who pressed one button for all fourteen
 stress items, and drop those with a median under one second per question on the
 PHQ-9 or the PSS.
 
+Turning the values back appears once more, in `pressed`, only to find what the
+finger did. The scores use the stored values. How much did each rule take?
+Records can break several rules, so we count them in order.
+
+Speed and the single button remove about
+19 in 100.
+No single check catches every kind of careless answer.[^6] Ours will have
+removed a few honest people, and kept a few who clicked at random.
+
+Now run the check that belongs to every new questionnaire. Correlate each item
+with the sum of the others. After any reversing, all should be positive.
+
+Thirteen items go with the rest. Item 12 does not. It asks about thinking of
+things you have to accomplish, which a calm, busy person may well do. We keep it,
+because that is the scale as published, and the chapter on
+[structure](/lectures/stats-in-psych/efa/) is the place to question it. Stress
+and depression now correlate at 0.65.
+Reverse the seven items once more and it is
+-0.01.
+
+The line at one second is a choice. So try others, keeping the other two rules.
+
+The link between stress and depression changes little. The mean depression score
+creeps up as the cut gets stricter, because hurried students tended to report
+less. Pick the cut before you see your result, and report it.
+
+{{% lectures/code %}}
+
 ``` r
 mind <- read.csv("../../data/mind.csv")
 # seven stress items are stored reversed, see "You Cannot Weigh Sadness"
@@ -364,10 +420,6 @@ mind$isi <- rowSums(mind[paste0("isi", 1:7)])
 mind$stress <- rowSums(mind[paste0("pss", 1:14)]) - 14 # 0 to 56
 ```
 
-Turning the values back appears once more, in `pressed`, only to find what the
-finger did. The scores use the stored values. How much did each rule take?
-Records can break several rules, so we count them in order.
-
 ``` r
 c(start = nrow(raw),
   age = sum(outside),
@@ -378,14 +430,6 @@ c(start = nrow(raw),
 
           start         age same_button    too_fast        left 
            4000          36         249         527        3188 
-
-Speed and the single button remove about
-19 in 100.
-No single check catches every kind of careless answer.[^6] Ours will have
-removed a few honest people, and kept a few who clicked at random.
-
-Now run the check that belongs to every new questionnaire. Correlate each item
-with the sum of the others. After any reversing, all should be positive.
 
 ``` r
 rest <- function(i) {
@@ -398,16 +442,6 @@ round(sapply(items, rest), 2)
      0.50  0.59  0.56  0.46  0.59  0.62  0.66  0.38  0.66  0.49  0.42 -0.08  0.58 
     pss14 
      0.56 
-
-Thirteen items go with the rest. Item 12 does not. It asks about thinking of
-things you have to accomplish, which a calm, busy person may well do. We keep it,
-because that is the scale as published, and the chapter on
-[structure](/lectures/stats-in-psych/efa/) is the place to question it. Stress
-and depression now correlate at 0.65.
-Reverse the seven items once more and it is
--0.01.
-
-The line at one second is a choice. So try others, keeping the other two rules.
 
 ``` r
 sapply(c("0.5 s" = 0.5, "1 s" = 1, "2 s" = 2), function(limit) {
@@ -426,9 +460,7 @@ sapply(c("0.5 s" = 0.5, "1 s" = 1, "2 s" = 2), function(limit) {
     mean_phq       3.31    3.44    3.91
     with_stress    0.60    0.65    0.66
 
-The link between stress and depression changes little. The mean depression score
-creeps up as the cut gets stricter, because hurried students tended to report
-less. Pick the cut before you see your result, and report it.
+{{% /lectures/code %}}
 
 ## Who answered?
 
@@ -448,49 +480,10 @@ says the same about a student and a heart patient. That last point gets
 
 ## Now there are scores
 
-``` r
-labels <- c("PHQ-9, 0 to 27", "GAD-7, 0 to 21",
-            "ISI, 0 to 28", "PSS-14, 0 to 56")
-scores <- data.frame(
-  scale = factor(rep(labels, each = nrow(mind)), levels = labels),
-  score = c(mind$phq, mind$gad, mind$isi, mind$stress))
-ggplot(scores, aes(score)) +
-  geom_histogram(binwidth = 1) +
-  facet_wrap(~scale, scales = "free") +
-  labs(x = "Sum score", y = "Students")
-```
-
 <figure id="fig-scores">
 <img src="figures/fig-scores-1.svg" alt="Four histograms. Depression, anxiety and insomnia scores pile up at or near zero and trail off to the right. Stress scores form a rough hill centred near 18." loading="lazy">
 <figcaption>Figure 2: The four sum scores of the students after cleaning. Each bar is one point of the score, and the panels have their own axes.</figcaption>
 </figure>
-
-``` r
-summary_of <- function(x) {
-  c(mean = mean(x), sd = sd(x), median = median(x),
-    zero = mean(x == 0))
-}
-four <- c("phq", "gad", "isi", "stress")
-round(sapply(mind[four], summary_of), 2)
-```
-
-            phq  gad  isi stress
-    mean   3.44 2.05 2.95  18.41
-    sd     3.55 2.87 3.42   8.19
-    median 3.00 1.00 2.00  18.00
-    zero   0.27 0.46 0.30   0.00
-
-``` r
-band <- cut(mind$phq, c(-1, 4, 9, 14, 19, 27), labels = bands)
-as.data.frame(table(band))
-```
-
-                   band Freq
-    1           minimal 2164
-    2              mild  847
-    3          moderate  133
-    4 moderately severe   37
-    5            severe    7
 
 Three of the four scores have a **floor**: many students sit at the lowest
 possible value, 46% of them on anxiety, and
@@ -522,6 +515,49 @@ repeat it.[^7] The common misreading of its last line is
 "6 in 100 students are depressed". They
 screened at 10 or more, on one occasion, on a form they filled in themselves.
 
+{{% lectures/code %}}
+
+``` r
+labels <- c("PHQ-9, 0 to 27", "GAD-7, 0 to 21",
+            "ISI, 0 to 28", "PSS-14, 0 to 56")
+scores <- data.frame(
+  scale = factor(rep(labels, each = nrow(mind)), levels = labels),
+  score = c(mind$phq, mind$gad, mind$isi, mind$stress))
+ggplot(scores, aes(score)) +
+  geom_histogram(binwidth = 1) +
+  facet_wrap(~scale, scales = "free") +
+  labs(x = "Sum score", y = "Students")
+```
+
+``` r
+summary_of <- function(x) {
+  c(mean = mean(x), sd = sd(x), median = median(x),
+    zero = mean(x == 0))
+}
+four <- c("phq", "gad", "isi", "stress")
+round(sapply(mind[four], summary_of), 2)
+```
+
+            phq  gad  isi stress
+    mean   3.44 2.05 2.95  18.41
+    sd     3.55 2.87 3.42   8.19
+    median 3.00 1.00 2.00  18.00
+    zero   0.27 0.46 0.30   0.00
+
+``` r
+band <- cut(mind$phq, c(-1, 4, 9, 14, 19, 27), labels = bands)
+as.data.frame(table(band))
+```
+
+                   band Freq
+    1           minimal 2164
+    2              mild  847
+    3          moderate  133
+    4 moderately severe   37
+    5            severe    7
+
+{{% /lectures/code %}}
+
 ## Is three points a lot?
 
 The team, meanwhile, has run a trial of
@@ -529,16 +565,6 @@ counselling in our heart patients, against friendly phone calls, with a PHQ-9
 every week. **The trial is simulated.** A script made up every answer in it, no
 patient was ever counselled, and it says nothing about whether counselling
 works. Only age, sex and diagnosis come from the folder.
-
-``` r
-therapy <- read.csv("../../data/therapy.csv") # SIMULATED
-last <- subset(therapy, week == 12 & !is.na(phq))
-aggregate(phq ~ arm, data = last, FUN = mean)
-```
-
-              arm      phq
-    1       calls 9.454545
-    2 counselling 7.000000
 
 After twelve weeks the simulated patients who got counselling score
 2.5 points lower than those
@@ -554,6 +580,20 @@ means. "Is that a lot?"
 We can now build a score and say what is in it. We cannot yet say how big a
 point is. That is the next chapter,
 [How Big Is a Point?](/lectures/stats-in-psych/effect/)
+
+{{% lectures/code %}}
+
+``` r
+therapy <- read.csv("../../data/therapy.csv") # SIMULATED
+last <- subset(therapy, week == 12 & !is.na(phq))
+aggregate(phq ~ arm, data = last, FUN = mean)
+```
+
+              arm      phq
+    1       calls 9.454545
+    2 counselling 7.000000
+
+{{% /lectures/code %}}
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

@@ -33,6 +33,24 @@ A digital picture is a grid. Every point holds a number, here 0 for black up to 
 for white. We draw one of 28 by 28 points: a dark, grainy field with a
 bright round spot.
 
+That is all the machine gets. You can see the edge of the spot in the numbers if you
+look for it. A real X-ray is the same thing with more rows and columns.
+
+Then why not use what we have? Turn the grid into one long row and give it to a
+[logistic regression](/lectures/biostatistics/glm/), or look for the
+[nearest neighbour](/lectures/artificial-intelligence/mathematics/). Two things go wrong.
+The first is size. A modest picture of 512 by 512 points has
+262,144 columns, and so as many weights to learn, from
+perhaps a few thousand patients. We
+[know how that ends](/lectures/artificial-intelligence/workflow/). The second is worse.
+
+By distance, the picture is closer to one with *no* spot than to one with the
+same spot a little further down and to the left. To a table, column 200 and column 201 are
+as different as age and cholesterol. It has no idea that they are
+neighbours, or that a spot is a spot wherever it sits.
+
+{{% lectures/code %}}
+
 ``` r
 set.seed(1)
 grain <- matrix(rnorm(28 * 28, mean = 0.3, sd = 0.06), 28)
@@ -51,17 +69,6 @@ round(picture[8:12, 13:19], 1) # a corner of it
     [4,]  0.4  0.2  0.3  0.6  0.6  0.7  0.7
     [5,]  0.3  0.3  0.3  0.7  0.7  0.6  0.7
 
-That is all the machine gets. You can see the edge of the spot in the numbers if you
-look for it. A real X-ray is the same thing with more rows and columns.
-
-Then why not use what we have? Turn the grid into one long row and give it to a
-[logistic regression](/lectures/biostatistics/glm/), or look for the
-[nearest neighbour](/lectures/artificial-intelligence/mathematics/). Two things go wrong.
-The first is size. A modest picture of 512 by 512 points has
-262,144 columns, and so as many weights to learn, from
-perhaps a few thousand patients. We
-[know how that ends](/lectures/artificial-intelligence/workflow/). The second is worse.
-
 ``` r
 distance <- function(a, b) sqrt(sum((a - b)^2))
 c(spot_gone = distance(picture, grain),
@@ -71,10 +78,7 @@ c(spot_gone = distance(picture, grain),
      spot_gone spot_moved 
       2.154066   3.046309 
 
-By distance, the picture is closer to one with *no* spot than to one with the
-same spot a little further down and to the left. To a table, column 200 and column 201 are
-as different as age and cholesterol. It has no idea that they are
-neighbours, or that a spot is a spot wherever it sits.
+{{% /lectures/code %}}
 
 ## Look through a small window
 
@@ -82,6 +86,27 @@ You do not look at a picture all at once either. Take a small window, say 3 by 3
 points. Slide it over the picture, and at each stop ask the same small question:
 how well does what I see match the pattern in my window? Multiply point by point,
 add up, write the sum down, move on.
+
+This window answers to places that are darker on the left and brighter on the right.
+Another one, of nine equal weights, takes the average and so smooths the grain away.
+
+<figure id="fig-window">
+<img src="figures/fig-window-1.svg" alt="Three square grey images. Left: a grainy dark field with a bright round spot. Middle: the edge window turns the left border of the spot bright and its right border dark, on an even grey. Right: the averaging window gives a smoother picture of the same spot." loading="lazy">
+<figcaption>Figure 1: An artificial picture, drawn by the code above, and what two sliding windows make of it.</figcaption>
+</figure>
+
+The operation is called **convolution**, and <a href="#fig-window" class="quarto-xref">Figure 1</a> shows why it suits pictures.
+The window has nine weights, however large the picture. And when the spot moves, the
+answer moves along with it and is otherwise the same. Learning to find something in one
+corner is learning to find it everywhere.
+
+We chose those nine numbers by hand, though. That should sound familiar. In the
+[first chapter](/lectures/artificial-intelligence/introduction/) the doctor said "55",
+and then we let the folder choose. Here too: leave the nine numbers open, and let
+examples settle them. For that we need a machine that can learn in several steps, one
+on top of the other.
+
+{{% lectures/code %}}
 
 ``` r
 slide_over <- function(image, window) {
@@ -101,9 +126,6 @@ edge
     [1,]   -1    0    1
     [2,]   -1    0    1
     [3,]   -1    0    1
-
-This window answers to places that are darker on the left and brighter on the right.
-Another one, of nine equal weights, takes the average and so smooths the grain away.
 
 ``` r
 library(ggplot2)
@@ -125,21 +147,7 @@ ggplot(three, aes(col, -row, fill = value)) +
   theme(legend.position = "none")
 ```
 
-<figure id="fig-window">
-<img src="figures/fig-window-1.svg" alt="Three square grey images. Left: a grainy dark field with a bright round spot. Middle: the edge window turns the left border of the spot bright and its right border dark, on an even grey. Right: the averaging window gives a smoother picture of the same spot." loading="lazy">
-<figcaption>Figure 1: An artificial picture, drawn by the code above, and what two sliding windows make of it.</figcaption>
-</figure>
-
-The operation is called **convolution**, and <a href="#fig-window" class="quarto-xref">Figure 1</a> shows why it suits pictures.
-The window has nine weights, however large the picture. And when the spot moves, the
-answer moves along with it and is otherwise the same. Learning to find something in one
-corner is learning to find it everywhere.
-
-We chose those nine numbers by hand, though. That should sound familiar. In the
-[first chapter](/lectures/artificial-intelligence/introduction/) the doctor said "55",
-and then we let the folder choose. Here too: leave the nine numbers open, and let
-examples settle them. For that we need a machine that can learn in several steps, one
-on top of the other.
+{{% /lectures/code %}}
 
 ## One unit is an old friend
 
@@ -163,6 +171,32 @@ The name comes from nerve cells, and that is about as far as the likeness goes.
 We take the training patients and leave the 90 in the drawer alone. They have had
 their day, in [the last chapter](/lectures/artificial-intelligence/evaluation/).
 
+How does it learn? By
+[walking downhill](/lectures/artificial-intelligence/mathematics/#walking-downhill).
+Start with random weights and measure how wrong the answers are. Then ask for each
+weight which way is less wrong, and take a small step. For the outer weights that
+question is easy. For the inner ones the blame has to be passed back through the layer
+in between, by the chain rule. This is **backpropagation**.
+
+The bend inside is `tanh`, another S-shaped curve. With eight units in the hidden layer
+there are 73 weights: eight for each unit (seven measurements and a
+constant), and nine to combine them. We hide 62 training patients, let the network learn
+from the others, and every 25 steps ask how wrong it is on both groups. "Wrong" is the
+**log loss** here, which punishes a confident mistake more than a timid one.
+
+<figure id="fig-learning">
+<img src="figures/fig-learning-1.svg" alt="Two curves against the number of steps. The loss on patients it saw falls steadily towards zero. The loss on hidden patients drops at once, reaches its lowest point at the dotted line near the left edge, and then climbs to well above where it began." loading="lazy">
+<figcaption>Figure 2: Loss of the network while it learns. The dotted line marks the step where the hidden patients were served best.</figcaption>
+</figure>
+
+You have seen the shape of <a href="#fig-learning" class="quarto-xref">Figure 2</a> before. On the patients it knows, the
+network keeps improving. On the hidden ones it is at its best after
+25 steps, and further study makes it worse. One cure is simply to stop
+there, called **early stopping**. Others charge for large weights, as ridge and the
+lasso did, or switch off random units during training, called **dropout**.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed, see the statistics course
@@ -176,13 +210,6 @@ train <- heart[-test_rows, ]
 x <- as.matrix(train[, -1])
 y <- as.numeric(train$disease == "yes")
 ```
-
-How does it learn? By
-[walking downhill](/lectures/artificial-intelligence/mathematics/#walking-downhill).
-Start with random weights and measure how wrong the answers are. Then ask for each
-weight which way is less wrong, and take a small step. For the outer weights that
-question is easy. For the inner ones the blame has to be passed back through the layer
-in between, by the chain rule. This is **backpropagation**.
 
 ``` r
 answer <- function(net, x) {
@@ -206,12 +233,6 @@ start <- function(inputs, units) {
        outer = rnorm(units + 1, sd = 0.5))
 }
 ```
-
-The bend inside is `tanh`, another S-shaped curve. With eight units in the hidden layer
-there are 73 weights: eight for each unit (seven measurements and a
-constant), and nine to combine them. We hide 62 training patients, let the network learn
-from the others, and every 25 steps ask how wrong it is on both groups. "Wrong" is the
-**log loss** here, which punishes a confident mistake more than a timid one.
 
 ``` r
 rescale <- function(new, by) {
@@ -250,21 +271,25 @@ ggplot(watch, aes(step, loss, colour = on, linetype = on)) +
        linetype = NULL)
 ```
 
-<figure id="fig-learning">
-<img src="figures/fig-learning-1.svg" alt="Two curves against the number of steps. The loss on patients it saw falls steadily towards zero. The loss on hidden patients drops at once, reaches its lowest point at the dotted line near the left edge, and then climbs to well above where it began." loading="lazy">
-<figcaption>Figure 2: Loss of the network while it learns. The dotted line marks the step where the hidden patients were served best.</figcaption>
-</figure>
-
-You have seen the shape of <a href="#fig-learning" class="quarto-xref">Figure 2</a> before. On the patients it knows, the
-network keeps improving. On the hidden ones it is at its best after
-25 steps, and further study makes it worse. One cure is simply to stop
-there, called **early stopping**. Others charge for large weights, as ridge and the
-lasso did, or switch off random units during training, called **dropout**.
+{{% /lectures/code %}}
 
 ## Was it worth it?
 
 Now a fair comparison with the plain logistic regression, on the same folds.
 The network gets 50 steps in one version and 2,000 in the other.
+
+The network that kept learning is wrong for
+33% of the hidden patients. Stopped early it comes
+to 23%, and the plain logistic regression to
+23%. All that machinery has bought us nothing.
+
+That is no accident. We have 212 patients and seven columns, each of which
+already means something. The doctor did the hard part when choosing what to measure. A
+neural network earns its keep when nobody can say which numbers matter, as with the
+points of a picture, and when there are a great many examples. On small tables, try the
+simple model first, and often last.
+
+{{% lectures/code %}}
 
 ``` r
 one_round <- function() {
@@ -292,16 +317,7 @@ round(wrong, 2)
          logistic stopped_early       network 
              0.23          0.23          0.33 
 
-The network that kept learning is wrong for
-33% of the hidden patients. Stopped early it comes
-to 23%, and the plain logistic regression to
-23%. All that machinery has bought us nothing.
-
-That is no accident. We have 212 patients and seven columns, each of which
-already means something. The doctor did the hard part when choosing what to measure. A
-neural network earns its keep when nobody can say which numbers matter, as with the
-points of a picture, and when there are a great many examples. On small tables, try the
-simple model first, and often last.
+{{% /lectures/code %}}
 
 ## Stack the windows
 
@@ -338,6 +354,34 @@ faint spot somewhere. There is one more thing. In this imaginary hospital the ve
 are X-rayed in bed, with a portable device that prints a small bright mark in the
 corner. So 9 in 10 of the ill have the mark, and 1 in 10 of the healthy.
 
+The model is a logistic regression on all 144 points, with a penalty. On new pictures
+from the same hospital it is right 89% of the time. In a
+second hospital, where the portable device is used for ill and healthy alike, it gets
+52%, and a coin gets 50. Where was it looking?
+
+<figure id="fig-shortcut">
+<img src="figures/fig-shortcut-1.svg" alt="A grid of 12 by 12 squares. The two squares in the top right corner, where the mark is printed, are the darkest. The others are pale, slightly green in the middle, with no clear shape." loading="lazy">
+<figcaption>Figure 3: The weight the model gives to each point of the artificial pictures. The mark is printed in the top right corner.</figcaption>
+</figure>
+
+Mostly at the mark (<a href="#fig-shortcut" class="quarto-xref">Figure 3</a>), with a pale haze over the middle, where spots may turn
+up. It learnt who gets X-rayed in bed. Such a rule is called a
+**shortcut**, and the model did nothing wrong by its own lights: the mark really was the
+best clue in the pile.
+
+It happens to real networks. In 2018 researchers trained networks to find pneumonia in
+158,323 chest X-rays from three hospital systems. A network could tell
+from the picture alone which of two systems it came from almost every time. Since
+pneumonia was far more common in one of them, that alone was worth a lot. The
+model that did best at home did clearly worse on pictures from the third.[^3]
+Something similar was found in systems that claimed to see COVID-19 on
+X-rays.[^4]
+
+No test set drawn from the same pile will show this. You have to take the machine
+somewhere else, and look at where it looks.
+
+{{% lectures/code %}}
+
 ``` r
 library(glmnet)
 one_picture <- function(ill, mark) {
@@ -371,11 +415,6 @@ round(result, 2)
          home elsewhere 
          0.89      0.52 
 
-The model is a logistic regression on all 144 points, with a penalty. On new pictures
-from the same hospital it is right 89% of the time. In a
-second hospital, where the portable device is used for ill and healthy alike, it gets
-52%, and a coin gets 50. Where was it looking?
-
 ``` r
 weights <- matrix(coef(model, s = "lambda.min")[-1], 12)
 map <- data.frame(row = c(row(weights)), col = c(col(weights)),
@@ -388,32 +427,28 @@ ggplot(map, aes(col, -row, fill = weight)) +
   theme_void(base_size = 14)
 ```
 
-<figure id="fig-shortcut">
-<img src="figures/fig-shortcut-1.svg" alt="A grid of 12 by 12 squares. The two squares in the top right corner, where the mark is printed, are the darkest. The others are pale, slightly green in the middle, with no clear shape." loading="lazy">
-<figcaption>Figure 3: The weight the model gives to each point of the artificial pictures. The mark is printed in the top right corner.</figcaption>
-</figure>
-
-Mostly at the mark (<a href="#fig-shortcut" class="quarto-xref">Figure 3</a>), with a pale haze over the middle, where spots may turn
-up. It learnt who gets X-rayed in bed. Such a rule is called a
-**shortcut**, and the model did nothing wrong by its own lights: the mark really was the
-best clue in the pile.
-
-It happens to real networks. In 2018 researchers trained networks to find pneumonia in
-158,323 chest X-rays from three hospital systems. A network could tell
-from the picture alone which of two systems it came from almost every time. Since
-pneumonia was far more common in one of them, that alone was worth a lot. The
-model that did best at home did clearly worse on pictures from the third.[^3]
-Something similar was found in systems that claimed to see COVID-19 on
-X-rays.[^4]
-
-No test set drawn from the same pile will show this. You have to take the machine
-somewhere else, and look at where it looks.
+{{% /lectures/code %}}
 
 ## Machines that read
 
 The same bricks, laid differently, read text. A **language model** does one thing: given
 the words so far, it says how likely each next word is. The smallest one only counts.
 Here are four **invented** notes.
+
+After "chest" it bets on "pain", 3 to 1. A large language model makes the same kind of
+bet, with two differences. It has read an enormous amount of text. And it looks back not
+at one word but at thousands, with a mechanism called **attention** that weighs which
+earlier words matter for the next one. Networks built around it are
+**transformers**.[^5]
+
+That explains both faces of these systems. To continue a text well you need grammar,
+facts and something that looks like reasoning, so they can summarise a letter or explain
+a result. But at the root they are trained to produce a *likely* text, and a likely
+sentence can be false. When they are wrong, they are wrong in the same confident tone,
+sometimes with a reference that does not exist. So use them where someone can check the
+answer, and think twice before you paste a patient into somebody else's computer.
+
+{{% lectures/code %}}
 
 ``` r
 notes <- "no chest pain at rest . chest pain on exercise .
@@ -435,18 +470,7 @@ after("pain")
        at    on since 
         1     1     1 
 
-After "chest" it bets on "pain", 3 to 1. A large language model makes the same kind of
-bet, with two differences. It has read an enormous amount of text. And it looks back not
-at one word but at thousands, with a mechanism called **attention** that weighs which
-earlier words matter for the next one. Networks built around it are
-**transformers**.[^5]
-
-That explains both faces of these systems. To continue a text well you need grammar,
-facts and something that looks like reasoning, so they can summarise a letter or explain
-a result. But at the root they are trained to produce a *likely* text, and a likely
-sentence can be false. When they are wrong, they are wrong in the same confident tone,
-sometimes with a reference that does not exist. So use them where someone can check the
-answer, and think twice before you paste a patient into somebody else's computer.
+{{% /lectures/code %}}
 
 ## What we ask the salesperson
 

@@ -28,6 +28,13 @@ places and is full while it is free. The instructor and the room are paid by the
 week, full or empty. A place costs what the course's list of unit costs gives for
 one supervised session, a number that we **invented**.
 
+The class costs US\$ 200 a week, in dollars of 2022, and a fee of US\$
+4 from 50 patients brings in US\$ 200. The sum hides an
+assumption: all who come for nothing will come for US\$ 4. For one patient
+that is small change. For another it is the bus home.
+
+{{% lectures/code %}}
+
 ``` r
 units <- read.csv("../../data/unit-costs.csv")
 fee <- units$usd[units$item == "session"] # invented, 2022 US$
@@ -40,16 +47,39 @@ c(cost = week_cost, income = week_income)
       cost income 
        200    200 
 
-The class costs US\$ 200 a week, in dollars of 2022, and a fee of US\$
-4 from 50 patients brings in US\$ 200. The sum hides an
-assumption: all who come for nothing will come for US\$ 4. For one patient
-that is small change. For another it is the bus home.
+{{% /lectures/code %}}
 
 ## Some stay away
 
 Economists call the amount of something that people will take at each price the
 **demand** for it, and the drawing of it against the price is a **demand curve**.
 We do not know ours, so we invent one to learn how to read it.
+
+Each row asks about the same patients: at this fee, how many would come? At
+nothing, all 50. At US\$ 4, only
+20.
+
+<figure id="fig-demand">
+<img src="figures/fig-demand-1.svg" alt="A line falls from 50 patients at no fee to 11 patients at a fee of 6 dollars. A shaded rectangle under the point at 4 dollars and 20 patients stands for an income of 80 dollars. A dashed curve of all fees and patient numbers that would bring in 200 dollars lies above and to the right of the demand line and never meets it." loading="lazy">
+<figcaption>Figure 1: An invented demand curve for a weekly class of 50 places. Fees in US$ of 2022. The shaded area is the income at a fee of US$ 4. On the dashed line, fee times patients equals the weekly cost of US$ 200.</figcaption>
+</figure>
+
+To read <a href="#fig-demand" class="quarto-xref">Figure 1</a>, start at a price on the left, go across to the solid line,
+then down to the number of patients. Economists put the price on the vertical
+axis, which looks sideways if you draw causes along the bottom. It is a custom of
+the trade.
+
+The line slopes downwards: the higher the price, the fewer come. The shaded
+rectangle, fee times patients, is the income: US\$
+80 of the US\$ 200 needed. Income is
+largest at US\$ 4 and falls after that, so
+on this invented curve no fee pays for the class.
+
+Had the clinic paid only for each patient who attends, the books would balance
+with 20 patients as well as with 50.
+Breaking even is easy if you do not mind who comes.
+
+{{% lectures/code %}}
 
 ``` r
 demand <- data.frame(fee = 0:6,  # invented, like the clinic
@@ -66,10 +96,6 @@ demand
     5   4       20     80
     6   5       15     75
     7   6       11     66
-
-Each row asks about the same patients: at this fee, how many would come? At
-nothing, all 50. At US\$ 4, only
-20.
 
 ``` r
 library(ggplot2)
@@ -93,25 +119,7 @@ ggplot(demand, aes(patients, fee)) +
        y = "Fee per session (US$, 2022)")
 ```
 
-<figure id="fig-demand">
-<img src="figures/fig-demand-1.svg" alt="A line falls from 50 patients at no fee to 11 patients at a fee of 6 dollars. A shaded rectangle under the point at 4 dollars and 20 patients stands for an income of 80 dollars. A dashed curve of all fees and patient numbers that would bring in 200 dollars lies above and to the right of the demand line and never meets it." loading="lazy">
-<figcaption>Figure 1: An invented demand curve for a weekly class of 50 places. Fees in US$ of 2022. The shaded area is the income at a fee of US$ 4. On the dashed line, fee times patients equals the weekly cost of US$ 200.</figcaption>
-</figure>
-
-To read <a href="#fig-demand" class="quarto-xref">Figure 1</a>, start at a price on the left, go across to the solid line,
-then down to the number of patients. Economists put the price on the vertical
-axis, which looks sideways if you draw causes along the bottom. It is a custom of
-the trade.
-
-The line slopes downwards: the higher the price, the fewer come. The shaded
-rectangle, fee times patients, is the income: US\$
-80 of the US\$ 200 needed. Income is
-largest at US\$ 4 and falls after that, so
-on this invented curve no fee pays for the class.
-
-Had the clinic paid only for each patient who attends, the books would balance
-with 20 patients as well as with 50.
-Breaking even is easy if you do not mind who comes.
+{{% /lectures/code %}}
 
 ## How much is "some"?
 
@@ -130,6 +138,17 @@ $$e = \frac{(q_2 - q_1) / q_1}{(p_2 - p_1) / p_1}$$
 Between US\$ 2 and US\$ 4 our class goes from 33 patients to 20. We compute it once
 as a rise in the fee, and once as a cut.
 
+The same two points give -0.39 going up and -1.3 coming
+down: inelastic one way, elastic the other. A percentage depends on where you
+start. The repair is to start in the middle. The **arc elasticity** divides each
+change by the average of the values before and after.
+
+$$e_{arc} = \frac{(q_2 - q_1) \,/\, \frac{1}{2}(q_1 + q_2)}{(p_2 - p_1) \,/\, \frac{1}{2}(p_1 + p_2)}$$
+
+Now both journeys give -0.74.
+
+{{% lectures/code %}}
+
 ``` r
 up <- ((20 - 33) / 33) / ((4 - 2) / 2)
 down <- ((33 - 20) / 20) / ((2 - 4) / 4)
@@ -138,13 +157,6 @@ round(c(up = up, down = down), 2)
 
        up  down 
     -0.39 -1.30 
-
-The same two points give -0.39 going up and -1.3 coming
-down: inelastic one way, elastic the other. A percentage depends on where you
-start. The repair is to start in the middle. The **arc elasticity** divides each
-change by the average of the values before and after.
-
-$$e_{arc} = \frac{(q_2 - q_1) \,/\, \frac{1}{2}(q_1 + q_2)}{(p_2 - p_1) \,/\, \frac{1}{2}(p_1 + p_2)}$$
 
 ``` r
 arc <- function(q1, q2, p1, p2) {
@@ -158,12 +170,23 @@ round(c(up = arc(33, 20, 2, 4), down = arc(20, 33, 4, 2)), 2)
        up  down 
     -0.74 -0.74 
 
-Now both journeys give -0.74.
+{{% /lectures/code %}}
 
 ## From free, percentages break
 
 Our patients pay nothing today. A rise from US\$ 0 to US\$ 4 is what percentage?
 Division by zero has no answer, though `R` bravely offers one.
+
+The first line says that nobody reacts at all, which is nonsense: it divided by
+an infinite percentage. The arc elasticity is -0.43.
+
+But look at the last two numbers. A fee of US\$ 4 and one of US\$ 400 give the same
+elasticity, if both leave 20 patients. From a price of zero, the change in price
+divided by the average price is always 2. The elasticity is half the relative
+change in patients, and the size of the fee has dropped out. We shall need this
+twice.
+
+{{% lectures/code %}}
 
 ``` r
 ((20 - 50) / 50) / ((4 - 0) / 0) # ordinary percentages
@@ -179,14 +202,7 @@ round(c(fee_4 = arc(50, 20, 0, 4),
       fee_4 fee_400 
       -0.43   -0.43 
 
-The first line says that nobody reacts at all, which is nonsense: it divided by
-an infinite percentage. The arc elasticity is -0.43.
-
-But look at the last two numbers. A fee of US\$ 4 and one of US\$ 400 give the same
-elasticity, if both leave 20 patients. From a price of zero, the change in price
-divided by the average price is always 2. The elasticity is half the relative
-change in patients, and the size of the fee has dropped out. We shall need this
-twice.
+{{% /lectures/code %}}
 
 ## The easy comparison fails
 
@@ -197,6 +213,52 @@ care, by anybody, apart from drugs bought without a prescription. Care that
 nobody paid for is mostly not counted. Each person has a `weight`, the number of
 residents that he or she stands for, so that our averages describe the US
 population outside institutions.
+
+We have 21,747 people. Counted with their weights,
+15% had no spending at all.
+
+Insurance lowers the price that a patient pays. So compare the insured with those
+who had no insurance all year: who used care, how much was spent in US\$ of 2022,
+and what percentage of it the family paid itself.
+
+It looks like an answer. The families of the uninsured paid
+35% of what was spent on them, against
+13% for the insured. Only
+45% of them had any spending, against
+88%, and on average US\$
+1,508 was spent
+against US\$ 7,127.
+
+Before you announce an elasticity, ask who these people are.
+
+These are percentages. Health was rated in the interview, heart disease means an
+adult was once told of coronary heart disease, and the last row counts the poor
+and nearly poor. The groups are not alike. Only 1% of the
+uninsured were 65 or older, because in the United States nearly everybody of that
+age has public insurance. And "insured" is two crowds: those with public
+insurance only are far more often old, unwell and poor than those with private
+insurance. So compare people of the same age.
+
+<figure id="fig-age">
+<img src="figures/fig-age-1.svg" alt="Two lines across five age groups. The insured line runs from about 78 to 97 percent, the uninsured line from about 34 to 72 percent. Both rise from young adulthood to old age, and the insured are far higher in every group." loading="lazy">
+<figcaption>Figure 2: People with any health care spending in 2022, by age and insurance, US households (MEPS), weighted. People without a recorded age are left out. Only 26 of the uninsured were 65 or older.</figcaption>
+</figure>
+
+The gap in <a href="#fig-age" class="quarto-xref">Figure 2</a> survives at every age. A linear regression, as in
+[Drawing the Line](/lectures/biostatistics/cor/), can hold more things equal at
+once. For adults from 18 to 64 we compare the gap before and after allowing for
+age, sex, rated health and income.
+
+The gap moves only from 40 to
+36 percentage points. (We give no confidence
+intervals, because our file lacks the variables that describe how the survey was
+sampled.) Is the rest the price? We cannot know. People who expect to need care
+have more reason to get insurance. Falling ill can be what gets somebody signed
+up, so the arrow also runs backwards. Trust in doctors, or a clinic round the
+corner, is in no column. Adjusting handles what was recorded, and price is
+tangled with much that was not.
+
+{{% lectures/code %}}
 
 ``` r
 meps <- read.csv("../../data/meps.csv")
@@ -212,13 +274,6 @@ round(100 * weighted.mean(!meps$any, meps$weight), 1)
 ```
 
     [1] 15.2
-
-We have 21,747 people. Counted with their weights,
-15% had no spending at all.
-
-Insurance lowers the price that a patient pays. So compare the insured with those
-who had no insurance all year: who used care, how much was spent in US\$ of 2022,
-and what percentage of it the family paid itself.
 
 ``` r
 meps$cover <- ifelse(meps$insurance == "none",
@@ -239,16 +294,6 @@ round(used)
     mean_usd      7127      1508
     family_pct      13        35
 
-It looks like an answer. The families of the uninsured paid
-35% of what was spent on them, against
-13% for the insured. Only
-45% of them had any spending, against
-88%, and on average US\$
-1,508 was spent
-against US\$ 7,127.
-
-Before you announce an elasticity, ask who these people are.
-
 ``` r
 pct <- function(x, w) 100 * weighted.mean(x, w, na.rm = TRUE)
 who <- function(d) c(
@@ -266,14 +311,6 @@ round(kinds)
     heart_disease    1       3     10
     poor_or_near    23       6     36
 
-These are percentages. Health was rated in the interview, heart disease means an
-adult was once told of coronary heart disease, and the last row counts the poor
-and nearly poor. The groups are not alike. Only 1% of the
-uninsured were 65 or older, because in the United States nearly everybody of that
-age has public insurance. And "insured" is two crowds: those with public
-insurance only are far more often old, unwell and poor than those with private
-insurance. So compare people of the same age.
-
 ``` r
 meps$years <- cut(meps$age, c(-1, 17, 34, 49, 64, 120),
   labels = c("0-17", "18-34", "35-49", "50-64", "65+"))
@@ -290,16 +327,6 @@ ggplot(ages, aes(years, share, colour = cover, shape = cover,
        colour = NULL, shape = NULL, linetype = NULL)
 ```
 
-<figure id="fig-age">
-<img src="figures/fig-age-1.svg" alt="Two lines across five age groups. The insured line runs from about 78 to 97 percent, the uninsured line from about 34 to 72 percent. Both rise from young adulthood to old age, and the insured are far higher in every group." loading="lazy">
-<figcaption>Figure 2: People with any health care spending in 2022, by age and insurance, US households (MEPS), weighted. People without a recorded age are left out. Only 26 of the uninsured were 65 or older.</figcaption>
-</figure>
-
-The gap in <a href="#fig-age" class="quarto-xref">Figure 2</a> survives at every age. A linear regression, as in
-[Drawing the Line](/lectures/biostatistics/cor/), can hold more things equal at
-once. For adults from 18 to 64 we compare the gap before and after allowing for
-age, sex, rated health and income.
-
 ``` r
 adults <- subset(meps, age >= 18 & age <= 64 & !is.na(health))
 plain <- lm(any ~ cover, data = adults, weights = weight)
@@ -313,14 +340,7 @@ round(gap)
     plain  held 
       -40   -36 
 
-The gap moves only from 40 to
-36 percentage points. (We give no confidence
-intervals, because our file lacks the variables that describe how the survey was
-sampled.) Is the rest the price? We cannot know. People who expect to need care
-have more reason to get insurance. Falling ill can be what gets somebody signed
-up, so the arrow also runs backwards. Trust in doctors, or a clinic round the
-corner, is in no column. Adjusting handles what was recorded, and price is
-tangled with much that was not.
+{{% /lectures/code %}}
 
 ## An experiment that set the price by lot
 
@@ -346,6 +366,46 @@ by Aron-Dine, Einav and Finkelstein, with their standard errors, adjusted for th
 place and month in which a family joined. Spending is per person and year, in US\$
 of 2011.
 
+`any_pct` is the percentage with any spending in a year. The averages are per
+person-year (one person for one year), but the lot was drawn for families, whose
+members are alike. The
+standard errors allow for that. Count families, not person-years, when you judge
+how much evidence there is.
+
+<figure id="fig-rand">
+<img src="figures/fig-rand-1.svg" alt="Two panels of points with horizontal intervals, one row for each of five plans with cost sharing. All points lie to the left of the zero line of free care. The share with any care is lower by 5 to 17 points, spending by about 380 to 850 dollars. The 95 percent plan is furthest left in both. The spending intervals are wide, and that of the 50 percent plan just crosses zero." loading="lazy">
+<figcaption>Figure 3: RAND Health Insurance Experiment, 1974 to 1981: each plan compared with free care, with 95% confidence intervals. On free care 93.1% had any spending in a year, and spending was US$ 2,170 per person (2011 US$). Published averages from Aron-Dine and others (2013), Table 2.</figcaption>
+</figure>
+
+Every plan with cost sharing used less than free care (the dashed line in
+<a href="#fig-rand" class="quarto-xref">Figure 3</a>). On the 95% plan, the share with any spending fell from 93.1% to
+76.1%. Spending fell from US\$ 2,170 to
+US\$ 1,325, a drop of
+39%, with a 95% confidence interval for
+the drop from US\$ 612 to
+US\$ 1,078.
+
+The plans do not form a neat ladder, and the small 50% plan has an interval that
+reaches past zero. In dollars, most of the drop is already there on the 25% plan:
+the big step is from free to paying something. Spending in hospital moved much
+less than spending outside it, perhaps because serious illness leaves less to
+choose.
+
+Now the elasticity, from free care to the 95% and the 25% plans.
+
+The paper reports -0.234 and -0.180. We get
+-0.242 and
+-0.176. Close, because from zero the price drops
+out. (With the ceiling, people on the 95% plan paid 76% of their bills on
+average; that would change nothing.) Not exact, though. Could rounding of the
+printed averages explain it?
+
+No. Their number rests on something that the printed table does not show. Our
+guess, and only a guess, is that they compared each pair of plans in a separate
+adjusted analysis.
+
+{{% lectures/code %}}
+
 ``` r
 plans <- c("Free care", "25% share", "Mixed", "50% share",
            "Individual deductible", "95% share")
@@ -370,12 +430,6 @@ rand[c("plan", "families", "any_pct", "usd")]
     5 Individual deductible      451    80.7 1697
     6             95% share      382    76.1 1325
 
-`any_pct` is the percentage with any spending in a year. The averages are per
-person-year (one person for one year), but the lot was drawn for families, whose
-members are alike. The
-standard errors allow for that. Count families, not person-years, when you judge
-how much evidence there is.
-
 ``` r
 two <- c("Any spending\n(percentage points)",
          "Spending per year\n(US$, 2011)")
@@ -393,27 +447,6 @@ ggplot(subset(both, plan != "Free care"), aes(diff, plan)) +
   labs(x = "Difference from free care", y = NULL)
 ```
 
-<figure id="fig-rand">
-<img src="figures/fig-rand-1.svg" alt="Two panels of points with horizontal intervals, one row for each of five plans with cost sharing. All points lie to the left of the zero line of free care. The share with any care is lower by 5 to 17 points, spending by about 380 to 850 dollars. The 95 percent plan is furthest left in both. The spending intervals are wide, and that of the 50 percent plan just crosses zero." loading="lazy">
-<figcaption>Figure 3: RAND Health Insurance Experiment, 1974 to 1981: each plan compared with free care, with 95% confidence intervals. On free care 93.1% had any spending in a year, and spending was US$ 2,170 per person (2011 US$). Published averages from Aron-Dine and others (2013), Table 2.</figcaption>
-</figure>
-
-Every plan with cost sharing used less than free care (the dashed line in
-<a href="#fig-rand" class="quarto-xref">Figure 3</a>). On the 95% plan, the share with any spending fell from 93.1% to
-76.1%. Spending fell from US\$ 2,170 to
-US\$ 1,325, a drop of
-39%, with a 95% confidence interval for
-the drop from US\$ 612 to
-US\$ 1,078.
-
-The plans do not form a neat ladder, and the small 50% plan has an interval that
-reaches past zero. In dollars, most of the drop is already there on the 25% plan:
-the big step is from free to paying something. Spending in hospital moved much
-less than spending outside it, perhaps because serious illness leaves less to
-choose.
-
-Now the elasticity, from free care to the 95% and the 25% plans.
-
 ``` r
 round(c(to_95 = arc(2170, 2170 - 845, 0, 0.95),
         to_25 = arc(2170, 2170 - 648, 0, 0.25)), 3)
@@ -421,13 +454,6 @@ round(c(to_95 = arc(2170, 2170 - 845, 0, 0.95),
 
      to_95  to_25 
     -0.242 -0.176 
-
-The paper reports -0.234 and -0.180. We get
--0.242 and
--0.176. Close, because from zero the price drops
-out. (With the ceiling, people on the 95% plan paid 76% of their bills on
-average; that would change nothing.) Not exact, though. Could rounding of the
-printed averages explain it?
 
 ``` r
 ends <- expand.grid(free = c(2169.5, 2170.5),
@@ -437,9 +463,7 @@ round(range(with(ends, arc(free, free - less, 0, 0.95))), 4)
 
     [1] -0.2420 -0.2415
 
-No. Their number rests on something that the printed table does not show. Our
-guess, and only a guess, is that they compared each pair of plans in a separate
-adjusted analysis.
+{{% /lectures/code %}}
 
 ## What the experiment does not settle
 
@@ -511,9 +535,24 @@ worth having.
 
 What can we tell the director? We have no elasticity for our patients, but we can
 ask what a range of them would mean. From free, the arc elasticity is
-\((q_2 - q_1) / (q_1 + q_2)\), which we turn round to find how many stay:
+<span class="lc-nowrap">\((q_2 - q_1) / (q_1 + q_2)\),</span> which we turn round to find how many stay:
 
 $$q_2 = q_1 \, \frac{1 + e}{1 - e}$$
+
+Even with the mildest reaction the class loses money, about
+US\$ 15 a week. With the strongest it loses
+US\$ 150 and most of its patients.
+
+These are not a forecast. The fee has dropped out of the formula, so the same
+patient numbers would appear for a fee of US\$ 400, which nobody believes. They
+were measured on other people, for other care, under plans with ceilings.
+
+One conclusion needs no elasticity at all. At a fee equal to the cost of a place,
+the class breaks even only if **not one patient** stays away. A higher fee needs
+fewer patients, at US\$ 8 only 25, but it asks more of each. If the
+clinic tries a fee, it should count who stops coming, and find out who they are.
+
+{{% lectures/code %}}
 
 ``` r
 e <- c(-0.04, -0.2, -0.6) # the range in the re-analysis
@@ -528,18 +567,7 @@ data.frame(elasticity = e, patients = round(stay, 1),
     2      -0.20     33.3    133    67
     3      -0.60     12.5     50   150
 
-Even with the mildest reaction the class loses money, about
-US\$ 15 a week. With the strongest it loses
-US\$ 150 and most of its patients.
-
-These are not a forecast. The fee has dropped out of the formula, so the same
-patient numbers would appear for a fee of US\$ 400, which nobody believes. They
-were measured on other people, for other care, under plans with ceilings.
-
-One conclusion needs no elasticity at all. At a fee equal to the cost of a place,
-the class breaks even only if **not one patient** stays away. A higher fee needs
-fewer patients, at US\$ 8 only 25, but it asks more of each. If the
-clinic tries a fee, it should count who stops coming, and find out who they are.
+{{% /lectures/code %}}
 
 ## What we can say
 

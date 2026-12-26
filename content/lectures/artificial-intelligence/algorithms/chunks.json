@@ -136,14 +136,14 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-importance-1.svg": "e69d4667ef4a9303c34324ad48a68f1045ac511caf713e0fb4be820b90cfce7e",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-k-1.svg": "5f84c62837be1f20e7eb618fa66bee2088743e1095ea16a539346603a9571ad6",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-noise-1.svg": "6d2afa3bd6eeaa6a16757de413eb4cf1b636bb1376fc3e6053df5743f01ee314",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-paths-1.svg": "2742013f43113da51673cbc09c6ac0f688af7b5ba302bbd3d6d7cbfaf5c40bd5",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-pca-1.svg": "6c9d2e471d42f66648f3638db75ff5162eb2d379aa2f0ea248c7469248fa3a78",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-tree-1.svg": "851741d7ddbfd3eb696364d78e9866f138e5358fca97f6ede3f104555ff260e8",
-    "content/lectures/artificial-intelligence/algorithms/index.md": "3e5cbfd7571bbfa06a5ad4d7ab2e3897a2f7db00152eef39d5d91abadbd83a8d",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-importance-1.svg": "ace50c8952ddd9899753a6437cb0aa55907170ec2366c7ffa1a7bda6b6730932",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-k-1.svg": "6a8e1edc2e5361ff70052b6adccf0ac66aa8fdc448ae09afb4ff2bc16366c956",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-noise-1.svg": "0e52ffee39ac675616e7fefbdc9a0b89d31141ef446e4e584459a2a44725662b",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-paths-1.svg": "44a0a0ffd330a6640eba3289dd46419a106c7bed48f99b120772c071f4dff8ae",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-pca-1.svg": "1f183afd44e59c60319a1c836be8e4164dda9afbb327fec8a3ac91a906a65a67",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-tree-1.svg": "8cfeadf01396c5cc6abf1acad9de02dad4931cc1dcf7a26ec968018cb6dcb433",
+    "content/lectures/artificial-intelligence/algorithms/index.md": "0d4bbeba8cdbde665d0f526f68f1e1349c168204792b5c1db1b8a096c63169ca",
     "content/lectures/artificial-intelligence/algorithms/index.qmd": "34344952c95fbc08b59cc733ce360d250b8252ad7891c4586e6f289f6f042641",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
@@ -170,10 +170,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

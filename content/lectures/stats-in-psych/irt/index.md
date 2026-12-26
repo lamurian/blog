@@ -42,6 +42,21 @@ mood in a person with a sick heart. Now we take it apart, answer by answer.
 The first idea is to compare the shares. We count an answer above "not at all"
 as yes, for all nine questions.
 
+People with a heart condition are more often tired:
+57% against 41%, as
+[an earlier chapter](/lectures/stats-in-psych/ordinal/) saw. But they also say
+yes more often to every other question, from little interest (`phq1`) to the
+last one. (Question 9, `phq9`, asks about thoughts of being better off dead or
+of self-harm. In a real clinic, a person follows up any answer to it above "not
+at all" the same day.)
+
+So the comparison says little. Perhaps these people are tired because they are
+lower in mood all round. The useful question is narrower: **among people with
+the same level of depression, do those with a heart condition say "tired" more
+often?** For that we need a level that is not just a count of boxes.
+
+{{% lectures/code %}}
+
 ``` r
 library(mirt)
 nhanes <- read.csv("../../data/nhanes.csv")
@@ -65,18 +80,7 @@ round(t(share), 3)
     phq8              0.094           0.165
     phq9              0.038           0.066
 
-People with a heart condition are more often tired:
-57% against 41%, as
-[an earlier chapter](/lectures/stats-in-psych/ordinal/) saw. But they also say
-yes more often to every other question, from little interest (`phq1`) to the
-last one. (Question 9, `phq9`, asks about thoughts of being better off dead or
-of self-harm. In a real clinic, a person follows up any answer to it above "not
-at all" the same day.)
-
-So the comparison says little. Perhaps these people are tired because they are
-lower in mood all round. The useful question is narrower: **among people with
-the same level of depression, do those with a heart condition say "tired" more
-often?** For that we need a level that is not just a count of boxes.
+{{% /lectures/code %}}
 
 ## A jumper and a bar
 
@@ -106,6 +110,8 @@ said "nearly every day", and they now count the same as "several days". The
 model** (2PL) gives each its own sharpness. Both are one line with the `mirt`
 package.[^2]
 
+{{% lectures/code %}}
+
 ``` r
 rasch <- mirt(yes, 1, itemtype = "Rasch", verbose = FALSE)
 two <- mirt(yes, 1, itemtype = "2PL", verbose = FALSE)
@@ -134,31 +140,12 @@ spread
 
     [1] 4.388294
 
+{{% /lectures/code %}}
+
 ## Read the curves
 
 Each question now has a curve: the chance of yes along the line. In the 2PL,
 0 is the average person in these data and 1 is one standard deviation above.
-
-``` r
-library(ggplot2)
-questions <- c("1 little interest", "2 feeling down", "3 sleep",
-  "4 tired", "5 appetite", "6 feeling a failure",
-  "7 concentration", "8 slow or restless",
-  "9 death or self-harm")
-line <- matrix(seq(-3, 4, 0.05))
-curves <- do.call(rbind, lapply(1:9, function(i)
-  data.frame(question = questions[i], theta = line[, 1],
-    p = probtrace(extract.item(two, i), line)[, 2])))
-half <- data.frame(question = questions, b = pars(two)[, "b"])
-ggplot(curves, aes(theta, p)) +
-  geom_vline(data = half, aes(xintercept = b),
-             linetype = "dotted") +
-  geom_line(colour = "#0f7981", linewidth = 1) +
-  facet_wrap(~question) +
-  scale_y_continuous(breaks = c(0, 0.5, 1)) +
-  labs(x = expression("Level of depression " * theta),
-       y = "Chance of yes")
-```
 
 <figure id="fig-curves">
 <img src="figures/fig-curves-1.svg" alt="Nine small panels, each with an S-shaped curve rising from 0 to 1. The curve for tired rises earliest, at the average level. The curve for thoughts of death or self-harm rises last, two standard deviations above. The curves for feeling down and little interest are steepest, the one for sleep the flattest." loading="lazy">
@@ -182,6 +169,34 @@ sharpness of \(\sqrt{4.4}\) =
 columns of difficulty number by number. Is the extra freedom of the 2PL worth
 it?
 
+The test asks whether all nine could be equally sharp. It rejects that
+(\(\chi^2\) = 201 on 8 df,
+\(p\) \< 0.001), and the AIC is lower for the 2PL. We let each question have its
+own sharpness.
+
+{{% lectures/code %}}
+
+``` r
+library(ggplot2)
+questions <- c("1 little interest", "2 feeling down", "3 sleep",
+  "4 tired", "5 appetite", "6 feeling a failure",
+  "7 concentration", "8 slow or restless",
+  "9 death or self-harm")
+line <- matrix(seq(-3, 4, 0.05))
+curves <- do.call(rbind, lapply(1:9, function(i)
+  data.frame(question = questions[i], theta = line[, 1],
+    p = probtrace(extract.item(two, i), line)[, 2])))
+half <- data.frame(question = questions, b = pars(two)[, "b"])
+ggplot(curves, aes(theta, p)) +
+  geom_vline(data = half, aes(xintercept = b),
+             linetype = "dotted") +
+  geom_line(colour = "#0f7981", linewidth = 1) +
+  facet_wrap(~question) +
+  scale_y_continuous(breaks = c(0, 0.5, 1)) +
+  labs(x = expression("Level of depression " * theta),
+       y = "Chance of yes")
+```
+
 ``` r
 compared <- anova(rasch, two)
 compared
@@ -191,10 +206,7 @@ compared
     rasch 36837.15 36870.66 36860.02 36902.43 -18408.58             
     two   36651.92 36712.23 36693.08 36769.42 -18307.96 201.231  8 0
 
-The test asks whether all nine could be equally sharp. It rejects that
-(\(\chi^2\) = 201 on 8 df,
-\(p\) \< 0.001), and the AIC is lower for the 2PL. We let each question have its
-own sharpness.
+{{% /lectures/code %}}
 
 ## Now all four answers
 
@@ -203,6 +215,18 @@ line for each question: one to pass from "not at all" to "several days", one
 more to "more than half the days", and one to "nearly every day". These are the
 fences of [the proportional odds model](/lectures/stats-in-psych/ordinal/),
 now with the unseen level of depression as the predictor.
+
+`b1` to `b3` are the fences: the level at which a person has an even chance of
+giving that answer or a higher one. For tired they stand at
+0.04, 1.08 and
+1.53. The gaps are unequal, as we suspected of
+ordered answers.
+
+<figure id="fig-answers">
+<img src="figures/fig-answers-1.svg" alt="Four curves. Not at all starts near 1 and falls. Several days and more than half the days are hills, the first peaking at about half a standard deviation above average. Nearly every day rises from near 0 to near 1." loading="lazy">
+<figcaption>Figure 2: Chance of each of the four answers to “tired or little energy” along the line, graded response model, US adults. Dotted lines mark the three fences.</figcaption>
+</figure>
+{{% lectures/code %}}
 
 ``` r
 graded <- mirt(items, 1, itemtype = "graded", verbose = FALSE)
@@ -221,12 +245,6 @@ round(g, 2)
     phq8 2.15 1.46 2.07 2.48
     phq9 2.38 2.02 2.58 2.85
 
-`b1` to `b3` are the fences: the level at which a person has an even chance of
-giving that answer or a higher one. For tired they stand at
-0.04, 1.08 and
-1.53. The gaps are unequal, as we suspected of
-ordered answers.
-
 ``` r
 answers <- c("not at all", "several days",
              "more than half the days", "nearly every day")
@@ -244,10 +262,7 @@ ggplot(tired, aes(theta, p, colour = answer,
        y = "Chance", colour = NULL, linetype = NULL)
 ```
 
-<figure id="fig-answers">
-<img src="figures/fig-answers-1.svg" alt="Four curves. Not at all starts near 1 and falls. Several days and more than half the days are hills, the first peaking at about half a standard deviation above average. Nearly every day rises from near 0 to near 1." loading="lazy">
-<figcaption>Figure 2: Chance of each of the four answers to “tired or little energy” along the line, graded response model, US adults. Dotted lines mark the three fences.</figcaption>
-</figure>
+{{% /lectures/code %}}
 
 ## Where the questionnaire sees well
 
@@ -256,31 +271,7 @@ people far from them. IRT calls this **information**. The information of the
 nine questions adds up to that of the test, and the **standard error** of a
 person's level is one divided by its square root.
 
-``` r
-score <- fscores(graded, full.scores = TRUE,
-                 full.scores.SE = TRUE)
-nhanes$theta <- score[, "F1"]
-nhanes$se <- score[, "SE_F1"]
-nhanes$total <- rowSums(items)
-```
-
 `fscores()` estimates each person's place on the line.
-
-``` r
-grid <- matrix(seq(-1.5, 3.5, 0.05))
-info <- testinfo(graded, grid)
-panels <- c("Information", "Standard error", "People")
-seen <- data.frame(theta = grid[, 1], y = c(info, 1 / sqrt(info)),
-  panel = factor(rep(panels[1:2], each = nrow(grid)), panels))
-people <- data.frame(theta = nhanes$theta,
-                     panel = factor("People", panels))
-ggplot(seen, aes(theta)) +
-  geom_line(aes(y = y), colour = "#0f7981", linewidth = 1) +
-  geom_histogram(data = people, binwidth = 0.2,
-                 fill = "#0f7981") +
-  facet_wrap(~panel, ncol = 1, scales = "free_y") +
-  labs(x = expression("Level of depression " * theta), y = NULL)
-```
 
 <figure id="fig-info">
 <img src="figures/fig-info-1.svg" alt="Three panels over the same line. Information is near zero one standard deviation below average and high from 1 to 2.5. The standard error falls from above 1.5 on the left to under 0.3 between 1 and 2. The histogram has a tall bar at the far left and most people at or below average." loading="lazy">
@@ -302,6 +293,34 @@ gave one standard error of measurement for everybody and warned that this was a
 simplification. The picture shows why. `mirt` can still average it into one
 reliability, 0.72, which hides the shape.
 
+{{% lectures/code %}}
+
+``` r
+score <- fscores(graded, full.scores = TRUE,
+                 full.scores.SE = TRUE)
+nhanes$theta <- score[, "F1"]
+nhanes$se <- score[, "SE_F1"]
+nhanes$total <- rowSums(items)
+```
+
+``` r
+grid <- matrix(seq(-1.5, 3.5, 0.05))
+info <- testinfo(graded, grid)
+panels <- c("Information", "Standard error", "People")
+seen <- data.frame(theta = grid[, 1], y = c(info, 1 / sqrt(info)),
+  panel = factor(rep(panels[1:2], each = nrow(grid)), panels))
+people <- data.frame(theta = nhanes$theta,
+                     panel = factor("People", panels))
+ggplot(seen, aes(theta)) +
+  geom_line(aes(y = y), colour = "#0f7981", linewidth = 1) +
+  geom_histogram(data = people, binwidth = 0.2,
+                 fill = "#0f7981") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = expression("Level of depression " * theta), y = NULL)
+```
+
+{{% /lectures/code %}}
+
 ## A score with its error bar
 
 Each person now has a level and a standard error. By default `fscores()` also
@@ -310,6 +329,23 @@ is drawn towards the middle. Everybody with a sum of 0 gets the same level,
 -0.94, with a standard error of
 0.7. How do these levels
 compare with the plain sum?
+
+The rank correlation is
+0.98: the
+two put people in nearly the same order. For many purposes the sum is enough.
+
+Yet the same sum can hide different places. The
+94 people with a total of 10 lie between
+0.77 and 1.37. Our two
+invented patients both score 10. One ticks sleep, tiredness and appetite, the
+other interest, mood and failure. The second pattern comes from the sharper
+questions, and the model places it higher:
+1.34 against
+0.90, each with a standard error of about
+0.3. The model sees a difference,
+and for one person it lies within the error.
+
+{{% lectures/code %}}
 
 ``` r
 cor(nhanes$theta, nhanes$total, method = "spearman")
@@ -335,22 +371,22 @@ cbind(total = rowSums(invented), patterns)
     body    10 0.9024772 0.3248625
     mind    10 1.3367308 0.3363693
 
-The rank correlation is
-0.98: the
-two put people in nearly the same order. For many purposes the sum is enough.
-
-Yet the same sum can hide different places. The
-94 people with a total of 10 lie between
-0.77 and 1.37. Our two
-invented patients both score 10. One ticks sleep, tiredness and appetite, the
-other interest, mood and failure. The second pattern comes from the sharper
-questions, and the model places it higher:
-1.34 against
-0.90, each with a standard error of about
-0.3. The model sees a difference,
-and for one person it lies within the error.
+{{% /lectures/code %}}
 
 ## Does the model fit?
+
+`M2` compares what the model expects of single answers and pairs of answers
+with what was seen. The exact test rejects, as is usual with thousands of
+people. The size of the misfit is small by the
+[usual indices](/lectures/stats-in-psych/cfa/): RMSEA
+0.050, CFI 0.988, SRMSR
+0.040. So one dimension serves well enough here. The
+model also assumes that two answers have nothing in common beyond <span class="lc-nowrap">\(\theta\).</span>
+`Q3` looks for pairs that still go together after the level is taken out. Its
+largest value, 0.08, for concentration and
+slowness, is small.
+
+{{% lectures/code %}}
 
 ``` r
 fit <- M2(graded, type = "C2")
@@ -368,16 +404,7 @@ max(q3, na.rm = TRUE)
 
     [1] 0.07777257
 
-`M2` compares what the model expects of single answers and pairs of answers
-with what was seen. The exact test rejects, as is usual with thousands of
-people. The size of the misfit is small by the
-[usual indices](/lectures/stats-in-psych/cfa/): RMSEA
-0.050, CFI 0.988, SRMSR
-0.040. So one dimension serves well enough here. The
-model also assumes that two answers have nothing in common beyond \(\theta\).
-`Q3` looks for pairs that still go together after the level is taken out. Its
-largest value, 0.08, for concentration and
-slowness, is small.
+{{% /lectures/code %}}
 
 ## The same question for both?
 
@@ -390,6 +417,35 @@ take to work alike in both groups. They tie the two groups to one ruler, and
 the question under test is left free to differ. We first hold all nine equal,
 while the mean and spread of the heart group may differ. Then we free one
 question at a time, so that the other eight are its anchors.
+
+Each row is a likelihood ratio test: does the model fit better when this
+question has its own sharpness (`a1`) and fences (`d1` to `d3`, which `mirt`
+keeps in another form than `b`) in each group? We ran nine tests, so chance had
+[nine tries](/lectures/biostatistics/hypothesis/). `holm` corrects for that.
+
+Tired stands out: \(\chi^2\) = 31 on 4 df, still
+\(p\) \< 0.001 after correction. No other question comes near:
+the smallest of their uncorrected p-values is
+0.06. That does not prove that they are alike.
+It says we did not see a difference. Sleep, which showed a slightly larger gap
+than expected in the last chapter, does not stand out here
+(\(p\) = 0.13).
+
+One snag: while testing the others, tired was among their anchors. So we free
+tired for good and test the other eight again.
+
+Nothing new turns up, so we keep all eight as anchors.
+
+What is different about tiredness? We look at its discrimination and fences in
+each group. Here 0 is the average of those without a heart condition.
+
+With a heart condition the fences stand a little lower, so each answer is
+reached at a slightly lower level. The estimate of \(a\) is also smaller,
+1.8 against 2.2: in a
+heart patient, the tired question seems to say a bit less about the level. The test
+was for all four numbers together, so we do not read much into any one.
+
+{{% lectures/code %}}
 
 ``` r
 same <- multipleGroup(items, 1, group = nhanes$group,
@@ -413,22 +469,6 @@ round(tests, 3)
     phq8  3.266  4 0.514 1.000
     phq9  5.656  4 0.226 1.000
 
-Each row is a likelihood ratio test: does the model fit better when this
-question has its own sharpness (`a1`) and fences (`d1` to `d3`, which `mirt`
-keeps in another form than `b`) in each group? We ran nine tests, so chance had
-[nine tries](/lectures/biostatistics/hypothesis/). `holm` corrects for that.
-
-Tired stands out: \(\chi^2\) = 31 on 4 df, still
-\(p\) \< 0.001 after correction. No other question comes near:
-the smallest of their uncorrected p-values is
-0.06. That does not prove that they are alike.
-It says we did not see a difference. Sleep, which showed a slightly larger gap
-than expected in the last chapter, does not stand out here
-(\(p\) = 0.13).
-
-One snag: while testing the others, tired was among their anchors. So we free
-tired for good and test the other eight again.
-
 ``` r
 odd <- multipleGroup(items, 1, group = nhanes$group,
   itemtype = "graded", verbose = FALSE, SE = TRUE,
@@ -440,11 +480,6 @@ round(setNames(p.adjust(again$p, "holm"), rownames(again)), 2)
 
     phq1 phq2 phq3 phq5 phq6 phq7 phq8 phq9 
     1.00 1.00 0.56 1.00 1.00 0.67 1.00 1.00 
-
-Nothing new turns up, so we keep all eight as anchors.
-
-What is different about tiredness? We look at its discrimination and fences in
-each group. Here 0 is the average of those without a heart condition.
 
 ``` r
 by_group <- coef(odd, IRTpars = TRUE, simplify = TRUE)
@@ -459,16 +494,65 @@ round(own, 2)
     b2               1.38            1.25
     b3               1.85            1.74
 
-With a heart condition the fences stand a little lower, so each answer is
-reached at a slightly lower level. The estimate of \(a\) is also smaller,
-1.8 against 2.2: in a
-heart patient, the tired question seems to say a bit less about the level. The test
-was for all four numbers together, so we do not read much into any one.
+{{% /lectures/code %}}
 
 ## How much does it matter?
 
 A small p-value does not say that a difference is large. So we ask the model: at the same level, what answer from 0
 to 3 does it expect in each group?
+
+<figure id="fig-dif">
+<img src="figures/fig-dif-1.svg" alt="Upper panel: two rising curves from 0 to 3 that lie very close, the dashed one for a heart condition slightly higher between minus 1 and 2. Lower panel: their difference, a low hill that peaks at about 0.16 points and dips just below zero above 2." loading="lazy">
+<figcaption>Figure 4: Expected answer to “tired or little energy” at each level of depression for US adults with and without a heart condition, and the difference between the two curves.</figcaption>
+</figure>
+
+At the same level, people with a heart condition lean a little more towards
+"tired", most around the average, and not at all far up the line. At most the
+gap is 0.16 points on a scale of 0 to 3.
+
+Now the total. The other eight questions are held equal, so the whole effect
+comes from this one. We average it
+over the levels of the heart group, and split the gap between the totals.
+
+The totals differ by 1.67 points. The model's own
+version of that gap is 1.62, close and not equal,
+because it takes the levels to follow a normal curve. Of this, the odd
+behaviour of the tired question makes 0.11 points.
+The rest, 1.51 points, comes from the
+heart group standing higher on the line, by
+0.38 standard deviations in this matched sample.
+
+How sure is the small number? We draw the estimates many times from their
+uncertainty and compute it each time.
+
+The odd behaviour of the tired question adds 0.11
+points (95% interval 0.06 to
+0.16), about 7% of the
+gap between the totals. It is far below the 2 to 5 points that
+[How Big Is a Point?](/lectures/stats-in-psych/effect/) discussed as changes
+that matter.
+
+So here is the honest answer to the title. On the tired question itself, the
+groups differ by 0.37 points. About
+0.11 of that, roughly
+31%, is not explained by the level
+that the other symptoms show. The rest of the extra tiredness goes with that
+level, and so does nearly all of the gap in the totals.
+
+The size depends on the model. The last chapter, with a linear factor model,
+put the extra of the tired question at 0.15 points. Ours is
+0.11, and 0.15 lies inside our interval. With ordered
+answers, a factor model there found only weak evidence for any difference. With
+two factors, one of them bodily, the sign of trouble in tiredness grew much
+weaker. Our figure assumes one dimension, so take it as an estimate under that
+assumption and not as settled.
+
+The data cannot say that the heart causes the unexplained part. Medicines such
+as beta blockers, poor sleep, other illness or age could each do it. The method also leans on its anchors. If a
+heart condition pushed all nine answers in step, it would look like a higher
+level and no DIF at all.
+
+{{% lectures/code %}}
 
 ``` r
 expected <- function(group, theta) {
@@ -497,19 +581,6 @@ ggplot(both, aes(theta, y, colour = group, linetype = group)) +
   labs(x = expression("Level of depression " * theta),
        y = "Points", colour = NULL, linetype = NULL)
 ```
-
-<figure id="fig-dif">
-<img src="figures/fig-dif-1.svg" alt="Upper panel: two rising curves from 0 to 3 that lie very close, the dashed one for a heart condition slightly higher between minus 1 and 2. Lower panel: their difference, a low hill that peaks at about 0.16 points and dips just below zero above 2." loading="lazy">
-<figcaption>Figure 4: Expected answer to “tired or little energy” at each level of depression for US adults with and without a heart condition, and the difference between the two curves.</figcaption>
-</figure>
-
-At the same level, people with a heart condition lean a little more towards
-"tired", most around the average, and not at all far up the line. At most the
-gap is 0.16 points on a scale of 0 to 3.
-
-Now the total. The other eight questions are held equal, so the whole effect
-comes from this one. We average it
-over the levels of the heart group, and split the gap between the totals.
 
 ``` r
 moments <- coef(odd, simplify = TRUE)
@@ -540,17 +611,6 @@ gap(nhanes$phq4) # the tired question alone
 
     [1] 0.3731698
 
-The totals differ by 1.67 points. The model's own
-version of that gap is 1.62, close and not equal,
-because it takes the levels to follow a normal curve. Of this, the odd
-behaviour of the tired question makes 0.11 points.
-The rest, 1.51 points, comes from the
-heart group standing higher on the line, by
-0.38 standard deviations in this matched sample.
-
-How sure is the small number? We draw the estimates many times from their
-uncertainty and compute it each time.
-
 ``` r
 v <- mod2values(odd)
 v <- v[v$est, ]
@@ -572,32 +632,7 @@ round(ci, 2)
      2.5% 97.5% 
      0.06  0.16 
 
-The odd behaviour of the tired question adds 0.11
-points (95% interval 0.06 to
-0.16), about 7% of the
-gap between the totals. It is far below the 2 to 5 points that
-[How Big Is a Point?](/lectures/stats-in-psych/effect/) discussed as changes
-that matter.
-
-So here is the honest answer to the title. On the tired question itself, the
-groups differ by 0.37 points. About
-0.11 of that, roughly
-31%, is not explained by the level
-that the other symptoms show. The rest of the extra tiredness goes with that
-level, and so does nearly all of the gap in the totals.
-
-The size depends on the model. The last chapter, with a linear factor model,
-put the extra of the tired question at 0.15 points. Ours is
-0.11, and 0.15 lies inside our interval. With ordered
-answers, a factor model there found only weak evidence for any difference. With
-two factors, one of them bodily, the sign of trouble in tiredness grew much
-weaker. Our figure assumes one dimension, so take it as an estimate under that
-assumption and not as settled.
-
-The data cannot say that the heart causes the unexplained part. Medicines such
-as beta blockers, poor sleep, other illness or age could each do it. The method also leans on its anchors. If a
-heart condition pushed all nine answers in step, it would look like a higher
-level and no DIF at all.
+{{% /lectures/code %}}
 
 ## What to do in a clinic
 

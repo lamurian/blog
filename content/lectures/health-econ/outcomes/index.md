@@ -58,6 +58,22 @@ health judged as good as \(t\) years in the state, the utility is
 
 $$u = \frac{x}{t}$$
 
+<figure id="fig-tto">
+<img src="figures/fig-tto-1.svg" alt="Two shaded rectangles. The left one is ten years long and 0.7 high, the right one seven years long and 1 high. Each is labelled with an area of 7 healthy years." loading="lazy">
+<figcaption>Figure 1: A time trade-off. Ten years at a utility of 0.7 and seven years in full health cover the same area.</figcaption>
+</figure>
+
+The two shapes in <a href="#fig-tto" class="quarto-xref">Figure 1</a> have the same area. Keep that picture.
+
+Some states are so bad that a person would rather die than spend ten years in
+them. Then the question changes. One life is \(x\) years in full health. The other
+is ten years in full health followed by ten years in the state. Suppose you cannot
+choose when \(x\) is 4. The second life, with its ten good years and ten bad ones,
+is worth only 4 good years. So the bad ten are worth \(4 - 10 = -6\) good years, and
+each of them is worth -0.6. A utility below zero means **worse than dead**.
+
+{{% lectures/code %}}
+
 ``` r
 library(ggplot2)
 same <- data.frame(
@@ -76,19 +92,7 @@ ggplot(same) +
   labs(x = "Years", y = "Utility")
 ```
 
-<figure id="fig-tto">
-<img src="figures/fig-tto-1.svg" alt="Two shaded rectangles. The left one is ten years long and 0.7 high, the right one seven years long and 1 high. Each is labelled with an area of 7 healthy years." loading="lazy">
-<figcaption>Figure 1: A time trade-off. Ten years at a utility of 0.7 and seven years in full health cover the same area.</figcaption>
-</figure>
-
-The two shapes in <a href="#fig-tto" class="quarto-xref">Figure 1</a> have the same area. Keep that picture.
-
-Some states are so bad that a person would rather die than spend ten years in
-them. Then the question changes. One life is \(x\) years in full health. The other
-is ten years in full health followed by ten years in the state. Suppose you cannot
-choose when \(x\) is 4. The second life, with its ten good years and ten bad ones,
-is worth only 4 good years. So the bad ten are worth \(4 - 10 = -6\) good years, and
-each of them is worth -0.6. A utility below zero means **worse than dead**.
+{{% /lectures/code %}}
 
 ## Or would you take a gamble?
 
@@ -97,7 +101,7 @@ of your life, for certain. Or you can take a treatment. With probability \(p\) i
 gives you full health for the same time, and with probability \(1 - p\) it kills
 you at once. We change \(p\) until you cannot choose.
 
-Suppose you stop at \(p = 0.85\). You would accept up to 15
+Suppose you stop at <span class="lc-nowrap">\(p = 0.85\).</span> You would accept up to 15
 chances in 100 of dying to be rid of the chest pain, and no more. The utility of
 the state is \(p\) itself, 0.85.
 
@@ -121,6 +125,8 @@ worst 55555, and there are \(5^5 =\) 3,125 in all.
 In our simulated trial, patients answered at the start, at six months and at twelve.
 We read the file.
 
+{{% lectures/code %}}
+
 ``` r
 trial <- read.csv("../../data/trial.csv", na.strings = "",
   colClasses = c(eq_0 = "character", eq_6 = "character",
@@ -135,6 +141,8 @@ head(trial[c("patient", "arm", "eq_0", "eq_6", "eq_12")], 4)
     3       3     usual 11111 11111 11111
     4       4     usual 21121 11131 11112
 
+{{% /lectures/code %}}
+
 ## What each answer takes off
 
 To turn digits into a utility we need a **value set**: a number for every one of
@@ -145,6 +153,19 @@ others. A statistical model joined both kinds of answer and filled in the rest.
 
 The result is short enough to print. Each row is a level, each column a question,
 and each entry is what that answer takes off full health.
+
+<figure id="fig-values">
+<img src="figures/fig-values-1.svg" alt="Five small bar charts, one for each question, with levels 1 to 5. All bars rise with the level. Mobility rises furthest, to about 0.6 at level 5. Activities reaches nearly 0.4, self-care and anxiety about 0.3, and pain about 0.25." loading="lazy">
+<figcaption>Figure 2: What each level of each of the five questions takes off full health, Indonesian value set.</figcaption>
+</figure>
+
+Mobility weighs most. Being unable to walk takes off
+0.613, extreme pain only
+0.246. The steps are uneven too. In
+<a href="#fig-values" class="quarto-xref">Figure 2</a>, going from moderate to severe trouble with walking costs far more than
+going from slight to moderate.
+
+{{% lectures/code %}}
 
 ``` r
 dimensions <- unique(values$dimension)
@@ -170,16 +191,7 @@ ggplot(cbind(values, headings), aes(level, loss)) +
        y = "Taken off full health")
 ```
 
-<figure id="fig-values">
-<img src="figures/fig-values-1.svg" alt="Five small bar charts, one for each question, with levels 1 to 5. All bars rise with the level. Mobility rises furthest, to about 0.6 at level 5. Activities reaches nearly 0.4, self-care and anxiety about 0.3, and pain about 0.25." loading="lazy">
-<figcaption>Figure 2: What each level of each of the five questions takes off full health, Indonesian value set.</figcaption>
-</figure>
-
-Mobility weighs most. Being unable to walk takes off
-0.613, extreme pain only
-0.246. The steps are uneven too. In
-<a href="#fig-values" class="quarto-xref">Figure 2</a>, going from moderate to severe trouble with walking costs far more than
-going from slight to moderate.
+{{% /lectures/code %}}
 
 ## Score one answer by hand
 
@@ -187,15 +199,17 @@ Take the answer 21232: slight problems in walking, none in washing, slight ones 
 usual activities, moderate pain and slight anxiety. Start at 1 and take off the five
 entries from the table.
 
+This state is worth 0.617. The chapters of this course that need a
+utility let one function do the looking up.
+
+{{% lectures/code %}}
+
 ``` r
 took <- c(0.119, 0, 0.090, 0.095, 0.079) # 2, 1, 2, 3, 2
 1 - sum(took)
 ```
 
     [1] 0.617
-
-This state is worth 0.617. The chapters of this course that need a
-utility let one function do the looking up.
 
 ``` r
 utility <- function(answers) {
@@ -210,10 +224,28 @@ utility(c("21232", "11111"))
 
     [1] 0.617 1.000
 
+{{% /lectures/code %}}
+
 ## Why not simply add the digits?
 
 It is tempting to skip the value set. Add the five digits, and 5 is best, 25 is
 worst. Here are three answers with the same sum.
+
+The sum calls them equal. The first person cannot walk and has no other problem,
+the second has no trouble except extreme anxiety or depression, and the third has a
+little of nearly everything. The Indonesian values put them far apart, from
+0.387 to 0.695. A sum treats every question and
+every step as equal, and it has no place for dead.
+
+Now score every possible answer.
+
+The worst state, 55555, is worth -0.865, and 1108 states, or
+35%, lie below zero. Read that with care. It is a
+judgement by the people asked, about states that they imagined: rather no more life
+than ten years like that. It is not a verdict on any patient, and nobody was asked
+whether their own life was worth living.
+
+{{% lectures/code %}}
 
 ``` r
 three <- c("51111", "11115", "22221")
@@ -227,14 +259,6 @@ data.frame(answers = three,
     1   51111   9   0.387
     2   11115   9   0.695
     3   22221   9   0.604
-
-The sum calls them equal. The first person cannot walk and has no other problem,
-the second has no trouble except extreme anxiety or depression, and the third has a
-little of nearly everything. The Indonesian values put them far apart, from
-0.387 to 0.695. A sum treats every question and
-every step as equal, and it has no place for dead.
-
-Now score every possible answer.
 
 ``` r
 states <- do.call(paste0, expand.grid(1:5, 1:5, 1:5, 1:5, 1:5))
@@ -251,11 +275,7 @@ range(every)
 
     [1] -0.865  1.000
 
-The worst state, 55555, is worth -0.865, and 1108 states, or
-35%, lie below zero. Read that with care. It is a
-judgement by the people asked, about states that they imagined: rather no more life
-than ten years like that. It is not a verdict on any patient, and nobody was asked
-whether their own life was worth living.
+{{% /lectures/code %}}
 
 ## A year has length and depth
 
@@ -266,6 +286,34 @@ changes over time, QALYs are the **area** under the curve of utility.
 
 We turn every answer in the trial into a utility. Death counts as 0 from then on.
 
+We have three snapshots of a year, so we must say what happened in between. Here is
+the first patient in the file, drawn in two ways: with straight lines between the
+answers, or with each answer held until the next one.
+
+<figure id="fig-patient">
+<img src="figures/fig-patient-1.svg" alt="Two panels with the same three dots, at months 0, 6 and 12, at about 0.63, 0.56 and 0.92. Left, straight lines join the dots. Right, each value is held flat until the next, so the last dot sits far above the shaded area." loading="lazy">
+<figcaption>Figure 3: Utility of the first patient over one year, and the area under it, under two assumptions about the months between the answers. Simulated data.</figcaption>
+</figure>
+
+The same answers give 0.668 or 0.594 QALYs. Keep the
+gap of 0.074 in mind for what comes below. Nobody asked at
+month 3, so neither is the truth. Straight lines are the usual convention. Each half
+year then counts the average of its two ends, and the year comes to
+
+$$\text{QALYs} = \frac{u_0 + 2\,u_6 + u_{12}}{4}$$
+
+The next lines apply this to everybody. They also add up what each patient used, at
+prices in US\$ of 2022 which we **invented** for sessions, visits and nights in
+hospital. We need that at the end.
+
+Patient 10 of the simulated trial started in full health and died at month
+3.5. The code puts 0 at month 6 and draws a straight line down
+to it, which gives 0.25 QALYs. Holding full health until the death
+itself would give 0.29. That is a convention
+again. What matters is that the dead are counted, with zero, and not dropped.
+
+{{% lectures/code %}}
+
 ``` r
 trial$u_0 <- utility(trial$eq_0)
 trial$u_6 <- utility(trial$eq_6)
@@ -274,10 +322,6 @@ trial$u_12 <- utility(trial$eq_12)
 trial$u_6[trial$died == 1 & trial$death_month < 6] <- 0
 trial$u_12[trial$died == 1 & trial$death_month < 12] <- 0
 ```
-
-We have three snapshots of a year, so we must say what happened in between. Here is
-the first patient in the file, drawn in two ways: with straight lines between the
-answers, or with each answer held until the next one.
 
 ``` r
 first <- unlist(trial[1, c("u_0", "u_6", "u_12")])
@@ -301,22 +345,6 @@ ggplot(paths, aes(month, u)) +
   labs(x = "Month", y = "Utility")
 ```
 
-<figure id="fig-patient">
-<img src="figures/fig-patient-1.svg" alt="Two panels with the same three dots, at months 0, 6 and 12, at about 0.63, 0.56 and 0.92. Left, straight lines join the dots. Right, each value is held flat until the next, so the last dot sits far above the shaded area." loading="lazy">
-<figcaption>Figure 3: Utility of the first patient over one year, and the area under it, under two assumptions about the months between the answers. Simulated data.</figcaption>
-</figure>
-
-The same answers give 0.668 or 0.594 QALYs. Keep the
-gap of 0.074 in mind for what comes below. Nobody asked at
-month 3, so neither is the truth. Straight lines are the usual convention. Each half
-year then counts the average of its two ends, and the year comes to
-
-$$\text{QALYs} = \frac{u_0 + 2\,u_6 + u_{12}}{4}$$
-
-The next lines apply this to everybody. They also add up what each patient used, at
-prices in US\$ of 2022 which we **invented** for sessions, visits and nights in
-hospital. We need that at the end.
-
 ``` r
 trial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)
 trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
@@ -328,15 +356,33 @@ trial[c(1, 10), c("patient", "u_0", "u_6", "u_12",
     1        1 0.626 0.562 0.921        33.7 0.66775
     10      10 1.000 0.000 0.000         3.5 0.25000
 
-Patient 10 of the simulated trial started in full health and died at month
-3.5. The code puts 0 at month 6 and draws a straight line down
-to it, which gives 0.25 QALYs. Holding full health until the death
-itself would give 0.29. That is a convention
-again. What matters is that the dead are counted, with zero, and not dropped.
+{{% /lectures/code %}}
 
 ## Then everybody
 
 A QALY needs all three utilities, and people skip questionnaires.
+
+In the programme group 33 patients
+have no QALY, and in usual care
+32. Here we use only the 237 with complete
+answers. That is safe only if those who stayed silent are like those who answered,
+which is doubtful. [The Trial with a Price Tag](/lectures/health-econ/trial/) deals
+with it.
+
+<figure id="fig-all">
+<img src="figures/fig-all-1.svg" alt="Two panels, usual care and programme. In each, a dense web of thin lines, many of them at 1, a few falling to 0. The thick mean line lies near 0.8. It drifts down slightly in usual care and rises slightly, then levels off, in the programme." loading="lazy">
+<figcaption>Figure 4: Utility of every patient with complete answers, by arm, and the mean of each arm (thick line). Simulated data.</figcaption>
+</figure>
+
+People differ far more than the arms do. We compare the mean QALYs, with a 95%
+confidence interval.
+
+The programme group had 0.037 QALYs more. The
+interval runs from -0.012 to
+0.087, so these data fit a small loss as well as a
+sizeable gain.
+
+{{% lectures/code %}}
 
 ``` r
 trial$arm <- factor(trial$arm, c("usual", "programme"))
@@ -352,13 +398,6 @@ table(trial$arm, missing = is.na(trial$qaly))
 known <- trial[!is.na(trial$qaly), ]
 ```
 
-In the programme group 33 patients
-have no QALY, and in usual care
-32. Here we use only the 237 with complete
-answers. That is safe only if those who stayed silent are like those who answered,
-which is doubtful. [The Trial with a Price Tag](/lectures/health-econ/trial/) deals
-with it.
-
 ``` r
 long <- data.frame(patient = known$patient, arm = known$arm,
   month = rep(c(0, 6, 12), each = nrow(known)),
@@ -372,14 +411,6 @@ ggplot(long, aes(month, u)) +
   labs(x = "Month", y = "Utility")
 ```
 
-<figure id="fig-all">
-<img src="figures/fig-all-1.svg" alt="Two panels, usual care and programme. In each, a dense web of thin lines, many of them at 1, a few falling to 0. The thick mean line lies near 0.8. It drifts down slightly in usual care and rises slightly, then levels off, in the programme." loading="lazy">
-<figcaption>Figure 4: Utility of every patient with complete answers, by arm, and the mean of each arm (thick line). Simulated data.</figcaption>
-</figure>
-
-People differ far more than the arms do. We compare the mean QALYs, with a 95%
-confidence interval.
-
 ``` r
 gain <- function(model)
   round(c(gain = coef(model)[["armprogramme"]],
@@ -391,23 +422,11 @@ gain(plain)
       gain  2.5 % 97.5 % 
      0.037 -0.012  0.087 
 
-The programme group had 0.037 QALYs more. The
-interval runs from -0.012 to
-0.087, so these data fit a small loss as well as a
-sizeable gain.
+{{% /lectures/code %}}
 
 ## They did not start in the same place
 
 Look at where each arm began, and where it went.
-
-``` r
-arms <- aggregate(cbind(u_0, u_6, u_12, qaly) ~ arm, known, mean)
-print(arms, digits = 3)
-```
-
-            arm   u_0   u_6  u_12  qaly
-    1     usual 0.816 0.780 0.773 0.787
-    2 programme 0.800 0.836 0.826 0.825
 
 The programme group started at 0.800 and usual care at
 0.816. Chance does that, even with random allocation.
@@ -424,6 +443,45 @@ $$\text{QALYs} = \beta_0 + \beta_1 \times \text{programme} + \beta_2 \times u_0 
 Here \(u_0\) is the utility at the start, and \(\beta_1\) is the gain we want. Manca
 and colleagues showed why this should be done whether or not the difference at the
 start is "significant".[^3]
+
+<figure id="fig-adjust">
+<img src="figures/fig-adjust-1.svg" alt="Scatter plot of starting utility against QALYs, circles for usual care and triangles for the programme. Both rise together. Two parallel fitted lines run through the cloud, the one for the programme slightly higher. A few points lie far below both." loading="lazy">
+<figcaption>Figure 5: QALYs in the year against utility at the start, with the fitted lines. The vertical gap between the lines is the adjusted gain. Simulated data.</figcaption>
+</figure>
+
+The adjusted gain is **0.050 QALYs**, with a 95%
+confidence interval from 0.017 to
+0.083. You can rebuild it by hand. Usual care
+began 0.016 higher in utility. A whole unit of utility at the start goes
+with 0.79 more QALYs, so that head start flatters usual care. Hand it back:
+<span class="lc-nowrap">\(0.037 + 0.79 \times 0.016 = 0.050\).</span>
+The interval is also narrower, because the start explains much of why patients
+differ.
+
+The regression assumes one slope for both arms. We check by letting each arm have
+its own, with the start measured from its average.
+
+The slopes do differ, 0.91 in usual care and
+0.69 in the programme. The gain at the
+average start, the second number, is still 0.050.
+The interval also assumes that patients scatter about the lines evenly and in
+roughly a bell shape. They do not: <a href="#fig-adjust" class="quarto-xref">Figure 5</a> has a long tail downwards, much of
+it from deaths. Treat the ends of the interval as approximate.
+
+What is 0.050 of a QALY? As much as
+18 more days in full health in the year, averaged
+over patients. It is not 18 days for each of them.
+
+{{% lectures/code %}}
+
+``` r
+arms <- aggregate(cbind(u_0, u_6, u_12, qaly) ~ arm, known, mean)
+print(arms, digits = 3)
+```
+
+            arm   u_0   u_6  u_12  qaly
+    1     usual 0.816 0.780 0.773 0.787
+    2 programme 0.800 0.836 0.826 0.825
 
 ``` r
 adjusted <- lm(qaly ~ arm + u_0, known)
@@ -447,23 +505,6 @@ ggplot(known, aes(u_0, qaly, colour = arm, shape = arm)) +
        colour = NULL, shape = NULL, linetype = NULL)
 ```
 
-<figure id="fig-adjust">
-<img src="figures/fig-adjust-1.svg" alt="Scatter plot of starting utility against QALYs, circles for usual care and triangles for the programme. Both rise together. Two parallel fitted lines run through the cloud, the one for the programme slightly higher. A few points lie far below both." loading="lazy">
-<figcaption>Figure 5: QALYs in the year against utility at the start, with the fitted lines. The vertical gap between the lines is the adjusted gain. Simulated data.</figcaption>
-</figure>
-
-The adjusted gain is **0.050 QALYs**, with a 95%
-confidence interval from 0.017 to
-0.083. You can rebuild it by hand. Usual care
-began 0.016 higher in utility. A whole unit of utility at the start goes
-with 0.79 more QALYs, so that head start flatters usual care. Hand it back:
-\(0.037 + 0.79 \times 0.016 = 0.050\).
-The interval is also narrower, because the start explains much of why patients
-differ.
-
-The regression assumes one slope for both arms. We check by letting each arm have
-its own, with the start measured from its average.
-
 ``` r
 apart <- lm(qaly ~ arm * I(u_0 - mean(u_0)), known)
 round(unname(coef(apart)), 3)
@@ -471,16 +512,7 @@ round(unname(coef(apart)), 3)
 
     [1]  0.780  0.050  0.908 -0.215
 
-The slopes do differ, 0.91 in usual care and
-0.69 in the programme. The gain at the
-average start, the second number, is still 0.050.
-The interval also assumes that patients scatter about the lines evenly and in
-roughly a bell shape. They do not: <a href="#fig-adjust" class="quarto-xref">Figure 5</a> has a long tail downwards, much of
-it from deaths. Treat the ends of the interval as approximate.
-
-What is 0.050 of a QALY? As much as
-18 more days in full health in the year, averaged
-over patients. It is not 18 days for each of them.
+{{% /lectures/code %}}
 
 ## The same idea, upside down
 
@@ -501,6 +533,19 @@ people and ask who is healthier.[^5]
 Take an invented man. He has moderate angina, chest pain on walking uphill, from
 age 55, and dies at 65. The organisation's weight for that angina is 0.080, and its
 table says that a death between 65 and 69 loses 26.21 years.
+
+<figure id="fig-daly">
+<img src="figures/fig-daly-1.svg" alt="Health plotted against age from 55 to about 91. From 55 to 65 a grey block reaches almost to 1, with a thin orange strip on top. From 65 onwards a tall teal block fills the whole height: the years of life lost, far larger than the strip." loading="lazy">
+<figcaption>Figure 6: The DALYs of an invented man: a thin slice for ten years with angina, and a large block for the years lost by dying at 65.</figcaption>
+</figure>
+
+He counts for 27.01 DALYs, nearly all of them from dying. Two
+cautions. A disability weight is not one minus an EQ-5D utility, since other people
+were asked another question, so do not swap the units. And the first DALY of the
+1990s gave less weight to the young and the old and counted later years for less.
+The organisation has since dropped both.
+
+{{% lectures/code %}}
 
 ``` r
 weight <- 0.080 # moderate angina
@@ -530,16 +575,7 @@ ggplot() +
   labs(x = "Age", y = "Health (1 = full)")
 ```
 
-<figure id="fig-daly">
-<img src="figures/fig-daly-1.svg" alt="Health plotted against age from 55 to about 91. From 55 to 65 a grey block reaches almost to 1, with a thin orange strip on top. From 65 onwards a tall teal block fills the whole height: the years of life lost, far larger than the strip." loading="lazy">
-<figcaption>Figure 6: The DALYs of an invented man: a thin slice for ten years with angina, and a large block for the years lost by dying at 65.</figcaption>
-</figure>
-
-He counts for 27.01 DALYs, nearly all of them from dying. Two
-cautions. A disability weight is not one minus an EQ-5D utility, since other people
-were asked another question, so do not swap the units. And the first DALY of the
-1990s gave less weight to the young and the old and counted later years for less.
-The organisation has since dropped both.
+{{% /lectures/code %}}
 
 ## What the number leaves out
 
@@ -592,6 +628,14 @@ five questions caught what patients care about.
 pay for them?" The mean cost of each arm, among patients with known costs, is one line
 away.
 
+The programme costs about US\$ 250 more per patient in
+the first year (US\$ of 2022, at our invented prices). So one side of the director's
+napkin now reads about US\$ 250, and the other
+0.050 QALYs. Is that a good exchange? That is the
+question of [Is It Worth It?](/lectures/health-econ/comparison/).
+
+{{% lectures/code %}}
+
 ``` r
 money <- aggregate(cost ~ arm, trial, mean)
 print(money, digits = 3)
@@ -601,11 +645,7 @@ print(money, digits = 3)
     1     usual  177
     2 programme  430
 
-The programme costs about US\$ 250 more per patient in
-the first year (US\$ of 2022, at our invented prices). So one side of the director's
-napkin now reads about US\$ 250, and the other
-0.050 QALYs. Is that a good exchange? That is the
-question of [Is It Worth It?](/lectures/health-econ/comparison/).
+{{% /lectures/code %}}
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

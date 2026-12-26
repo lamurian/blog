@@ -79,7 +79,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -105,15 +105,15 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/effect/figures/fig-overlap-1.svg": "4707b1d088e194b2483c6fc210e1bef0ae4a024d37c7e3fdec72fd16d5e572d1",
-    "content/lectures/stats-in-psych/effect/figures/fig-share-1.svg": "71b800ee83aa255e693eef93eb436fd21af57b1942fbeb9c3146ed499afb00a1",
-    "content/lectures/stats-in-psych/effect/figures/fig-verdicts-1.svg": "cc9de0ebeed84191b49b1dd33bd1d62e2ba108d11a7146927fe46400a43dd5a4",
-    "content/lectures/stats-in-psych/effect/index.md": "e8c1f04e078ff13c8e35328ab77d27fc9b18f7eb9559f0e396a81c8bf1dde68b",
+    "content/lectures/stats-in-psych/effect/figures/fig-overlap-1.svg": "ef9b556e2d1c3187ff9ef1873f90a98f85905c842a5b26b23b844b2553745151",
+    "content/lectures/stats-in-psych/effect/figures/fig-share-1.svg": "f50440aa18fd6e643326695ab4fd1981932e03cd2df2340c600cf75e90ad0cc2",
+    "content/lectures/stats-in-psych/effect/figures/fig-verdicts-1.svg": "16302786d292f731537dba7dc8379443bd5f53278d101369629d262435eab0e3",
+    "content/lectures/stats-in-psych/effect/index.md": "98cf0ede94b0787e666883e4e34985a8c1054693741a63b270de939748c199a9",
     "content/lectures/stats-in-psych/effect/index.qmd": "b27f32d194d345ccd53caadc2b3e556d277c37aa4f7699f53391037586563467",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='288.00pt' viewBox='0 0 504.00 288.00'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='273.60pt' viewBox='0 0 439.20 273.60'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,312 +21,312 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA='>
-    <rect x='0.00' y='0.00' width='504.00' height='288.00' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='273.60' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
 <defs>
-  <clipPath id='cpNDIuODR8MjUwLjA2fDI3LjY5fDI0OC40OQ=='>
-    <rect x='42.84' y='27.69' width='207.21' height='220.80' />
+  <clipPath id='cpNDUuMDh8MjE3LjU3fDI5LjQwfDIzMi4zOA=='>
+    <rect x='45.08' y='29.40' width='172.49' height='202.97' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNDIuODR8MjUwLjA2fDI3LjY5fDI0OC40OQ==)'>
-<polyline points='42.84,238.46 250.06,238.46 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='42.84,192.84 250.06,192.84 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='42.84,147.22 250.06,147.22 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='42.84,101.60 250.06,101.60 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='42.84,55.98 250.06,55.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='52.26,248.49 52.26,27.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='146.45,248.49 146.45,27.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='240.64,248.49 240.64,27.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='52.26,183.71 146.45,183.71 240.64,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,101.60 146.45,83.35 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,174.59 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,183.71 146.45,174.59 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,83.35 146.45,128.97 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,101.60 240.64,92.47 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,165.46 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,101.60 240.64,92.47 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,83.35 146.45,147.22 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,138.09 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,101.60 146.45,110.72 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,138.09 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,156.34 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,165.46 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,174.59 146.45,229.33 240.64,229.33 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,92.47 146.45,110.72 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,192.84 146.45,156.34 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,156.34 240.64,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,101.60 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,128.97 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,156.34 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,138.09 240.64,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,183.71 146.45,156.34 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,183.71 146.45,192.84 240.64,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,119.84 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,183.71 146.45,238.46 240.64,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,174.59 146.45,201.96 240.64,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,74.22 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,165.46 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,65.10 146.45,110.72 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,238.46 240.64,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,65.10 146.45,110.72 240.64,101.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,110.72 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,165.46 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,165.46 146.45,183.71 240.64,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,83.35 146.45,92.47 240.64,83.35 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,74.22 146.45,119.84 240.64,92.47 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,101.60 146.45,110.72 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,138.09 240.64,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,92.47 146.45,128.97 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,138.09 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,192.84 146.45,183.71 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,147.22 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,201.96 146.45,183.71 240.64,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,128.97 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,119.84 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,156.34 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,201.96 240.64,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,174.59 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,92.47 146.45,101.60 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,174.59 146.45,138.09 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,101.60 146.45,138.09 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,119.84 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,156.34 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,138.09 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,156.34 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,92.47 146.45,55.98 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,156.34 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,110.72 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,138.09 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,65.10 146.45,128.97 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,174.59 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,101.60 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,183.71 240.64,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,101.60 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,156.34 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,192.84 240.64,220.21 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,192.84 240.64,229.33 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,183.71 146.45,174.59 240.64,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,165.46 146.45,183.71 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,174.59 146.45,220.21 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,92.47 146.45,101.60 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,101.60 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,147.22 240.64,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,110.72 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,101.60 146.45,192.84 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,74.22 146.45,119.84 240.64,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,138.09 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,192.84 146.45,183.71 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,156.34 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,55.98 146.45,101.60 240.64,101.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,165.46 146.45,147.22 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,101.60 146.45,156.34 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,138.09 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,165.46 146.45,165.46 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,101.60 240.64,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,174.59 146.45,165.46 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,211.08 240.64,220.21 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,92.47 146.45,128.97 240.64,83.35 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,229.33 146.45,238.46 240.64,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,74.22 146.45,101.60 240.64,101.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,119.84 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,201.96 240.64,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,128.97 146.45,147.22 240.64,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,46.85 146.45,101.60 240.64,92.47 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,138.09 146.45,165.46 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,156.34 240.64,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,147.22 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,165.46 240.64,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,201.96 240.64,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,101.60 146.45,165.46 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,192.84 146.45,174.59 240.64,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,174.59 240.64,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,110.72 240.64,101.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,183.71 240.64,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,110.72 146.45,110.72 240.64,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,147.22 146.45,165.46 240.64,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,192.84 240.64,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,119.84 146.45,110.72 240.64,92.47 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,156.34 146.45,174.59 240.64,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='52.26,133.36 146.45,148.54 240.64,152.19 ' style='stroke-width: 3.84; stroke: #8A4B00; stroke-linecap: butt;' />
+<g clip-path='url(#cpNDUuMDh8MjE3LjU3fDI5LjQwfDIzMi4zOA==)'>
+<polyline points='45.08,223.15 217.57,223.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='45.08,181.22 217.57,181.22 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='45.08,139.28 217.57,139.28 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='45.08,97.34 217.57,97.34 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='45.08,55.41 217.57,55.41 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='52.92,232.38 52.92,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='131.33,232.38 131.33,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='209.73,232.38 209.73,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='52.92,172.83 131.33,172.83 209.73,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,97.34 131.33,80.57 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,164.44 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,172.83 131.33,164.44 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,80.57 131.33,122.50 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,97.34 209.73,88.95 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,156.05 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,97.34 209.73,88.95 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,80.57 131.33,139.28 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,130.89 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,97.34 131.33,105.73 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,130.89 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,147.67 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,156.05 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,164.44 131.33,214.76 209.73,214.76 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,88.95 131.33,105.73 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,181.22 131.33,147.67 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,147.67 209.73,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,97.34 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,122.50 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,147.67 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,130.89 209.73,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,172.83 131.33,147.67 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,172.83 131.33,181.22 209.73,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,114.12 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,172.83 131.33,223.15 209.73,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,164.44 131.33,189.60 209.73,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,72.18 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,156.05 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,63.79 131.33,105.73 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,223.15 209.73,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,63.79 131.33,105.73 209.73,97.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,105.73 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,156.05 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,156.05 131.33,172.83 209.73,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,80.57 131.33,88.95 209.73,80.57 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,72.18 131.33,114.12 209.73,88.95 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,97.34 131.33,105.73 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,130.89 209.73,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,88.95 131.33,122.50 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,130.89 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,181.22 131.33,172.83 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,139.28 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,189.60 131.33,172.83 209.73,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,122.50 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,114.12 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,147.67 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,189.60 209.73,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,164.44 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,88.95 131.33,97.34 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,164.44 131.33,130.89 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,97.34 131.33,130.89 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,114.12 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,147.67 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,130.89 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,147.67 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,88.95 131.33,55.41 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,147.67 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,105.73 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,130.89 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,63.79 131.33,122.50 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,164.44 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,97.34 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,172.83 209.73,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,97.34 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,147.67 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,181.22 209.73,206.38 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,181.22 209.73,214.76 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,172.83 131.33,164.44 209.73,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,156.05 131.33,172.83 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,164.44 131.33,206.38 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,88.95 131.33,97.34 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,97.34 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,139.28 209.73,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,105.73 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,97.34 131.33,181.22 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,72.18 131.33,114.12 209.73,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,130.89 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,181.22 131.33,172.83 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,147.67 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,55.41 131.33,97.34 209.73,97.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,156.05 131.33,139.28 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,97.34 131.33,147.67 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,130.89 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,156.05 131.33,156.05 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,97.34 209.73,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,164.44 131.33,156.05 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,197.99 209.73,206.38 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,88.95 131.33,122.50 209.73,80.57 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,214.76 131.33,223.15 209.73,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,72.18 131.33,97.34 209.73,97.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,114.12 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,189.60 209.73,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,122.50 131.33,139.28 209.73,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,47.02 131.33,97.34 209.73,88.95 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,130.89 131.33,156.05 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,147.67 209.73,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,139.28 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,156.05 209.73,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,189.60 209.73,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,97.34 131.33,156.05 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,181.22 131.33,164.44 209.73,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,164.44 209.73,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,105.73 209.73,97.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,172.83 209.73,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,105.73 131.33,105.73 209.73,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,139.28 131.33,156.05 209.73,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,181.22 209.73,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,114.12 131.33,105.73 209.73,88.95 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,147.67 131.33,164.44 209.73,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='52.92,126.55 131.33,140.50 209.73,143.85 ' style='stroke-width: 3.84; stroke: #8A4B00; stroke-linecap: butt;' />
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
 <defs>
-  <clipPath id='cpMjc4Ljg2fDQ4Ni4wN3wyNy42OXwyNDguNDk='>
-    <rect x='278.86' y='27.69' width='207.21' height='220.80' />
+  <clipPath id='cpMjQ4Ljc3fDQyMS4yN3wyOS40MHwyMzIuMzg='>
+    <rect x='248.77' y='29.40' width='172.49' height='202.97' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMjc4Ljg2fDQ4Ni4wN3wyNy42OXwyNDguNDk=)'>
-<polyline points='278.86,238.46 486.07,238.46 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='278.86,192.84 486.07,192.84 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='278.86,147.22 486.07,147.22 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='278.86,101.60 486.07,101.60 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='278.86,55.98 486.07,55.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='288.27,248.49 288.27,27.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='382.46,248.49 382.46,27.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='476.65,248.49 476.65,27.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='288.27,174.59 382.46,211.08 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,174.59 382.46,201.96 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,192.84 382.46,192.84 476.65,229.33 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,46.85 382.46,138.09 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,220.21 382.46,229.33 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,201.96 382.46,238.46 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,183.71 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,74.22 382.46,156.34 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,92.47 382.46,83.35 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,156.34 476.65,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,183.71 476.65,220.21 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,165.46 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,165.46 476.65,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,238.46 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,156.34 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,147.22 476.65,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,192.84 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,128.97 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,174.59 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,147.22 382.46,220.21 476.65,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,201.96 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,174.59 382.46,165.46 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,92.47 382.46,138.09 476.65,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,74.22 382.46,110.72 476.65,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,165.46 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,211.08 382.46,201.96 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,156.34 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,192.84 476.65,220.21 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,138.09 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,65.10 382.46,147.22 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,211.08 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,147.22 382.46,201.96 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,138.09 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,183.71 382.46,220.21 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,147.22 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,92.47 382.46,147.22 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,138.09 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,174.59 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,55.98 382.46,138.09 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,138.09 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,183.71 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,165.46 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,165.46 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,128.97 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,119.84 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,165.46 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,165.46 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,92.47 476.65,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,183.71 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,183.71 382.46,183.71 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,165.46 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,174.59 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,192.84 476.65,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,147.22 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,74.22 476.65,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,147.22 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,238.46 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,220.21 382.46,238.46 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,83.35 382.46,229.33 476.65,229.33 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,201.96 476.65,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,156.34 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,165.46 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,128.97 476.65,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,156.34 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,156.34 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,183.71 476.65,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,229.33 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,83.35 382.46,92.47 476.65,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,192.84 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,211.08 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,83.35 382.46,165.46 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,174.59 476.65,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,156.34 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,147.22 382.46,165.46 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,138.09 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,128.97 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,156.34 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,174.59 476.65,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,165.46 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,128.97 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,65.10 382.46,92.47 476.65,119.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,101.60 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,174.59 382.46,211.08 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,183.71 382.46,220.21 476.65,220.21 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,174.59 476.65,238.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,138.09 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,55.98 382.46,83.35 476.65,92.47 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,37.73 382.46,74.22 476.65,46.85 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,147.22 382.46,138.09 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,147.22 476.65,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,192.84 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,74.22 382.46,119.84 476.65,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,147.22 382.46,192.84 476.65,220.21 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,156.34 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,147.22 382.46,183.71 476.65,229.33 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,211.08 382.46,201.96 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,65.10 382.46,65.10 476.65,92.47 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,156.34 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,211.08 476.65,229.33 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,110.72 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,174.59 382.46,229.33 476.65,229.33 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,74.22 382.46,55.98 476.65,101.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,211.08 476.65,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,147.22 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,174.59 382.46,174.59 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,138.09 476.65,138.09 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,119.84 382.46,165.46 476.65,201.96 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,138.09 476.65,174.59 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,74.22 382.46,119.84 476.65,128.97 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,183.71 382.46,211.08 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,165.46 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,128.97 476.65,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,192.84 382.46,201.96 476.65,211.08 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,92.47 382.46,138.09 476.65,147.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,138.09 382.46,165.46 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,128.97 382.46,165.46 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,55.98 382.46,92.47 476.65,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,156.34 382.46,165.46 476.65,192.84 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,101.60 382.46,74.22 476.65,110.72 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,165.46 382.46,192.84 476.65,183.71 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,110.72 382.46,165.46 476.65,156.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,46.85 382.46,147.22 476.65,165.46 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
-<polyline points='288.27,129.04 382.46,162.25 476.65,174.59 ' style='stroke-width: 3.84; stroke: #0F7981; stroke-linecap: butt;' />
+<g clip-path='url(#cpMjQ4Ljc3fDQyMS4yN3wyOS40MHwyMzIuMzg=)'>
+<polyline points='248.77,223.15 421.27,223.15 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='248.77,181.22 421.27,181.22 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='248.77,139.28 421.27,139.28 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='248.77,97.34 421.27,97.34 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='248.77,55.41 421.27,55.41 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='256.61,232.38 256.61,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='335.02,232.38 335.02,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='413.43,232.38 413.43,29.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='256.61,164.44 335.02,197.99 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,164.44 335.02,189.60 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,181.22 335.02,181.22 413.43,214.76 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,47.02 335.02,130.89 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,206.38 335.02,214.76 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,189.60 335.02,223.15 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,172.83 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,72.18 335.02,147.67 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,88.95 335.02,80.57 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,147.67 413.43,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,172.83 413.43,206.38 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,156.05 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,156.05 413.43,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,223.15 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,147.67 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,139.28 413.43,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,181.22 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,122.50 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,164.44 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,139.28 335.02,206.38 413.43,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,189.60 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,164.44 335.02,156.05 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,88.95 335.02,130.89 413.43,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,72.18 335.02,105.73 413.43,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,156.05 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,197.99 335.02,189.60 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,147.67 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,181.22 413.43,206.38 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,130.89 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,63.79 335.02,139.28 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,197.99 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,139.28 335.02,189.60 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,130.89 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,172.83 335.02,206.38 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,139.28 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,88.95 335.02,139.28 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,130.89 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,164.44 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,55.41 335.02,130.89 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,130.89 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,172.83 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,156.05 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,156.05 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,122.50 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,114.12 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,156.05 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,156.05 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,88.95 413.43,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,172.83 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,172.83 335.02,172.83 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,156.05 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,164.44 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,181.22 413.43,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,139.28 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,72.18 413.43,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,139.28 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,223.15 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,206.38 335.02,223.15 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,80.57 335.02,214.76 413.43,214.76 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,189.60 413.43,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,147.67 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,156.05 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,122.50 413.43,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,147.67 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,147.67 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,172.83 413.43,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,214.76 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,80.57 335.02,88.95 413.43,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,181.22 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,197.99 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,80.57 335.02,156.05 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,164.44 413.43,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,147.67 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,139.28 335.02,156.05 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,130.89 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,122.50 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,147.67 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,164.44 413.43,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,156.05 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,122.50 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,63.79 335.02,88.95 413.43,114.12 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,97.34 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,164.44 335.02,197.99 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,172.83 335.02,206.38 413.43,206.38 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,164.44 413.43,223.15 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,130.89 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,55.41 335.02,80.57 413.43,88.95 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,38.63 335.02,72.18 413.43,47.02 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,139.28 335.02,130.89 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,139.28 413.43,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,181.22 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,72.18 335.02,114.12 413.43,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,139.28 335.02,181.22 413.43,206.38 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,147.67 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,139.28 335.02,172.83 413.43,214.76 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,197.99 335.02,189.60 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,63.79 335.02,63.79 413.43,88.95 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,147.67 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,197.99 413.43,214.76 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,105.73 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,164.44 335.02,214.76 413.43,214.76 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,72.18 335.02,55.41 413.43,97.34 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,197.99 413.43,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,139.28 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,164.44 335.02,164.44 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,130.89 413.43,130.89 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,114.12 335.02,156.05 413.43,189.60 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,130.89 413.43,164.44 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,72.18 335.02,114.12 413.43,122.50 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,172.83 335.02,197.99 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,156.05 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,122.50 413.43,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,181.22 335.02,189.60 413.43,197.99 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,88.95 335.02,130.89 413.43,139.28 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,130.89 335.02,156.05 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.50 335.02,156.05 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,55.41 335.02,88.95 413.43,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,147.67 335.02,156.05 413.43,181.22 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,97.34 335.02,72.18 413.43,105.73 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,156.05 335.02,181.22 413.43,172.83 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,105.73 335.02,156.05 413.43,147.67 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,47.02 335.02,139.28 413.43,156.05 ' style='stroke-width: 1.36; stroke: #8C8C8C; stroke-opacity: 0.30; stroke-linecap: butt;' />
+<polyline points='256.61,122.57 335.02,153.10 413.43,164.44 ' style='stroke-width: 3.84; stroke: #0F7981; stroke-linecap: butt;' />
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
 <defs>
-  <clipPath id='cpNDIuODR8MjUwLjA2fDUuOTh8MjcuNjk='>
-    <rect x='42.84' y='5.98' width='207.21' height='21.71' />
+  <clipPath id='cpNDUuMDh8MjE3LjU3fDUuOTh8MjkuNDA='>
+    <rect x='45.08' y='5.98' width='172.49' height='23.43' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNDIuODR8MjUwLjA2fDUuOTh8MjcuNjk=)'>
-<text x='48.42' y='20.90' style='font-size: 11.20px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='25.52px' lengthAdjust='spacingAndGlyphs'>calls</text>
+<g clip-path='url(#cpNDUuMDh8MjE3LjU3fDUuOTh8MjkuNDA=)'>
+<text x='50.66' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='29.64px' lengthAdjust='spacingAndGlyphs'>calls</text>
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
 <defs>
-  <clipPath id='cpMjc4Ljg2fDQ4Ni4wN3w1Ljk4fDI3LjY5'>
-    <rect x='278.86' y='5.98' width='207.21' height='21.71' />
+  <clipPath id='cpMjQ4Ljc3fDQyMS4yN3w1Ljk4fDI5LjQw'>
+    <rect x='248.77' y='5.98' width='172.49' height='23.43' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMjc4Ljg2fDQ4Ni4wN3w1Ljk4fDI3LjY5)'>
-<text x='284.43' y='20.90' style='font-size: 11.20px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='63.44px' lengthAdjust='spacingAndGlyphs'>counselling</text>
+<g clip-path='url(#cpMjQ4Ljc3fDQyMS4yN3w1Ljk4fDI5LjQw)'>
+<text x='254.35' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='73.70px' lengthAdjust='spacingAndGlyphs'>counselling</text>
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
-<text x='52.26' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='146.45' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='240.64' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.38px' lengthAdjust='spacingAndGlyphs'>12</text>
-<text x='288.27' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='382.46' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='476.65' y='262.90' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.38px' lengthAdjust='spacingAndGlyphs'>12</text>
-<text x='36.57' y='242.52' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='36.57' y='196.90' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.80px' lengthAdjust='spacingAndGlyphs'>5</text>
-<text x='36.57' y='151.28' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.61px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='36.57' y='105.66' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='11.34px' lengthAdjust='spacingAndGlyphs'>15</text>
-<text x='36.57' y='60.04' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.89px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text x='264.46' y='279.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='37.09px' lengthAdjust='spacingAndGlyphs'>Week</text>
-<text transform='translate(16.17,138.09) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='86.08px' lengthAdjust='spacingAndGlyphs'>PHQ-9 score</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
+<text x='52.92' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='131.33' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='209.73' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.20px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='256.61' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='335.02' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='413.43' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.20px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='38.80' y='227.88' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='38.80' y='185.95' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='38.80' y='144.01' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='38.80' y='102.07' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.19px' lengthAdjust='spacingAndGlyphs'>15</text>
+<text x='38.80' y='60.14' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.12px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='233.17' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='37.09px' lengthAdjust='spacingAndGlyphs'>Week</text>
+<text transform='translate(16.17,130.89) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='86.08px' lengthAdjust='spacingAndGlyphs'>PHQ-9 score</text>
 </g>
 </g>
 </svg>

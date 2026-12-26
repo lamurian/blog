@@ -35,6 +35,16 @@ disease?[^1] Ninety patients are locked in a drawer as the test set, and nothing
 this chapter will look at them. All learning and choosing happens on the others, and
 every choice is judged on patients the machine has not seen.
 
+The lazy guess to beat says "no disease" to everybody:
+
+It is right for 110 of 212 patients, about
+52%.
+
+First we hand the machine the measurements together with the right answers, which is
+supervised learning. Later we take the answers away.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed
@@ -48,8 +58,6 @@ train <- heart[-test_rows, ]
 test <- heart[test_rows, ]
 ```
 
-The lazy guess to beat says "no disease" to everybody:
-
 ``` r
 table(train$disease)
 ```
@@ -57,11 +65,7 @@ table(train$disease)
      no yes 
     110 102 
 
-It is right for 110 of 212 patients, about
-52%.
-
-First we hand the machine the measurements together with the right answers, which is
-supervised learning. Later we take the answers away.
+{{% /lectures/code %}}
 
 ## A perfect score that means nothing
 
@@ -74,6 +78,19 @@ cholesterol spreads over hundreds of units, while exercise pain is 0 or 1. Left
 alone, cholesterol would decide who is similar. So we give every column a mean of
 0 and a standard deviation of 1, using numbers learnt from the training patients
 only.
+
+Every single patient correct. Do not tell the doctor yet. Each patient's nearest
+neighbour was that very patient.
+
+To imitate new patients without opening the drawer, hide some training patients
+from the machine. Let it memorise 150 and ask it about the other 62.
+
+The error climbs from zero to 35%.
+The machine had learnt the patients, quirks and all, as if they were the disease. It
+is the same overfitting that let a model learn from columns of noise. Memory is all this
+one has.
+
+{{% lectures/code %}}
 
 ``` r
 library(class)
@@ -88,12 +105,6 @@ mean(again == train$disease)
 
     [1] 1
 
-Every single patient correct. Do not tell the doctor yet. Each patient's nearest
-neighbour was that very patient.
-
-To imitate new patients without opening the drawer, hide some training patients
-from the machine. Let it memorise 150 and ask it about the other 62.
-
 ``` r
 set.seed(2020)
 new <- sample(nrow(train), 62)
@@ -105,16 +116,22 @@ mean(guess != train$disease[new])
 
     [1] 0.3548387
 
-The error climbs from zero to 35%.
-The machine had learnt the patients, quirks and all, as if they were the disease. It
-is the same overfitting that let a model learn from columns of noise. Memory is all this
-one has.
+{{% /lectures/code %}}
 
 ## Ask more than one neighbour
 
 One neighbour may be an odd case. So ask the \(k\) most similar patients and let
 them vote. This is **k nearest neighbours**, or kNN. Here are the seven
 neighbours of the first patient we hid:
+
+The majority says no. The patient has the disease. A vote of neighbours can be
+wrong, so we count mistakes over many patients. There is no training in any real sense: kNN stores every
+patient and does all its work when you ask. We measured straight-line
+(Euclidean) distance. Manhattan distance adds up the gaps column by column,
+Minkowski distance covers both with one extra setting, and Hamming distance
+counts mismatches between categories.
+
+{{% lectures/code %}}
 
 ``` r
 near <- rescale(known, known)
@@ -133,12 +150,7 @@ train$disease[new[1]] # the truth
     [1] yes
     Levels: no yes
 
-The majority says no. The patient has the disease. A vote of neighbours can be
-wrong, so we count mistakes over many patients. There is no training in any real sense: kNN stores every
-patient and does all its work when you ask. We measured straight-line
-(Euclidean) distance. Manhattan distance adds up the gaps column by column,
-Minkowski distance covers both with one extra setting, and Hamming distance
-counts mismatches between categories.
+{{% /lectures/code %}}
 
 ## How many neighbours?
 
@@ -147,8 +159,41 @@ beforehand. Such a setting is a **hyperparameter**.
 
 One group of 62 hidden patients would give an answer that depends on who is in it, so
 we use the ten-fold cross-validation from the plan. (Its full name is k-fold, with
-another \(k\), sorry.) The scaling is learnt afresh inside each fold, or the hidden
+another <span class="lc-nowrap">\(k\),</span> sorry.) The scaling is learnt afresh inside each fold, or the hidden
 patients would leak into it.
+
+One division into ten parts is still a matter of luck, so we draw twenty of them
+and average.
+
+<figure id="fig-k">
+<img src="figures/fig-k-1.svg" alt="Line chart. The dashed training error starts at zero for one neighbour, rises quickly and levels off near 0.22. The solid cross-validation error starts near 0.27, stays fairly flat around 0.22 to 0.26 and is lowest near 29 neighbours. The faint single divisions wiggle widely around it." loading="lazy">
+<figcaption>Figure 1: Error against the number of neighbours. Solid: cross-validation, averaged over twenty divisions (each faint line is one). Dashed: error on the patients the machine learnt from.</figcaption>
+</figure>
+
+The dashed line in <a href="#fig-k" class="quarto-xref">Figure 1</a> is the flatterer: perfect at <span class="lc-nowrap">\(k = 1\).</span> The solid line
+tells what to expect from strangers. Too few neighbours follow every quirk. Very
+many would drown the neighbourhood in the whole clinic. The lowest average is at
+<span class="lc-nowrap">\(k = 29\),</span> with 23% wrong. But the
+valley is flat, and single divisions picked anything from
+3 to
+55. And because we *chose* \(k\) by this
+number, it now flatters us a little too.
+
+Was the scaling worth it?
+
+Without it, 38%
+wrong, against 23% with it and
+48% for the lazy guess. Letting the
+unscaled columns choose their own \(k\) does not close the gap.
+
+Ten folds is a habit, not a law. Hiding one patient at a time is
+**leave-one-out**; hiding every possible group of \(p\) is leave-\(p\)-out, which
+soon takes forever. None of these suit data that arrive in time, because they let
+the model learn from next year to predict last year. There, use **rolling
+validation**: learn from the past, test on the period just after, move forward,
+repeat.
+
+{{% lectures/code %}}
 
 ``` r
 cv_error <- function(k, fold, prepare = rescale) {
@@ -162,9 +207,6 @@ cv_error <- function(k, fold, prepare = rescale) {
   mean(guess != train$disease)
 }
 ```
-
-One division into ten parts is still a matter of luck, so we draw twenty of them
-and average.
 
 ``` r
 set.seed(1)
@@ -205,22 +247,6 @@ ggplot(curve, aes(k, error)) +
        linetype = NULL)
 ```
 
-<figure id="fig-k">
-<img src="figures/fig-k-1.svg" alt="Line chart. The dashed training error starts at zero for one neighbour, rises quickly and levels off near 0.22. The solid cross-validation error starts near 0.27, stays fairly flat around 0.22 to 0.26 and is lowest near 29 neighbours. The faint single divisions wiggle widely around it." loading="lazy">
-<figcaption>Figure 1: Error against the number of neighbours. Solid: cross-validation, averaged over twenty divisions (each faint line is one). Dashed: error on the patients the machine learnt from.</figcaption>
-</figure>
-
-The dashed line in <a href="#fig-k" class="quarto-xref">Figure 1</a> is the flatterer: perfect at \(k = 1\). The solid line
-tells what to expect from strangers. Too few neighbours follow every quirk. Very
-many would drown the neighbourhood in the whole clinic. The lowest average is at
-\(k = 29\), with 23% wrong. But the
-valley is flat, and single divisions picked anything from
-3 to
-55. And because we *chose* \(k\) by this
-number, it now flatters us a little too.
-
-Was the scaling worth it?
-
 ``` r
 raw <- function(new, by) new # leave the units as they are
 mean(apply(folds, 2, cv_error, k = best_k, prepare = raw))
@@ -228,17 +254,7 @@ mean(apply(folds, 2, cv_error, k = best_k, prepare = raw))
 
     [1] 0.3768868
 
-Without it, 38%
-wrong, against 23% with it and
-48% for the lazy guess. Letting the
-unscaled columns choose their own \(k\) does not close the gap.
-
-Ten folds is a habit, not a law. Hiding one patient at a time is
-**leave-one-out**; hiding every possible group of \(p\) is leave-\(p\)-out, which
-soon takes forever. None of these suit data that arrive in time, because they let
-the model learn from next year to predict last year. There, use **rolling
-validation**: learn from the past, test on the period just after, move forward,
-repeat.
+{{% /lectures/code %}}
 
 ## Asking questions instead
 
@@ -249,6 +265,27 @@ separates sick from healthy, then repeats inside each answer.
 "Best" needs a score. If a share \(p\) of a group is sick, \(2p(1-p)\) says how
 mixed it is: zero for a pure group, largest at half and half. For every column we
 try every cut and keep the one that leaves the least mixture.
+
+The winner is `oldpeak`, the ECG dip, cut at 1.85 mm. `exang` comes so close that
+a few different patients would swap them. Now repeat among those below the cut:
+
+Here exercise pain asks the best question. Two questions give three groups:
+
+Drawn on the data, the two questions look like this.
+
+<figure id="fig-tree">
+<img src="figures/fig-tree-1.svg" alt="Dots of training patients by ECG dip and exercise pain. A vertical line at 1.85 mm cuts off a right-hand region that is mostly diseased. A horizontal line divides the left region into patients without pain, mostly healthy, and with pain, mostly diseased." loading="lazy">
+<figcaption>Figure 2: Two questions drawn on the data. First: is the ECG dip 1.85 mm or more? If not: was there pain on exercise?</figcaption>
+</figure>
+
+In <a href="#fig-tree" class="quarto-xref">Figure 2</a>, 41 of the
+47 patients with a deep dip are sick, and so are
+30 of the 46
+with pain only. Of the 119 with neither, just
+31 are. A tree is easy to explain at the bedside. It is also
+unsteady, and if you let it keep asking, it memorises like our nearest neighbour.
+
+{{% lectures/code %}}
 
 ``` r
 mixed <- function(sick) {
@@ -277,9 +314,6 @@ do.call(rbind, lapply(names(x), best_cut, d = train))
     6    exang   0.50 0.4125255
     7  oldpeak   1.85 0.4120993
 
-The winner is `oldpeak`, the ECG dip, cut at 1.85 mm. `exang` comes so close that
-a few different patients would swap them. Now repeat among those below the cut:
-
 ``` r
 low <- subset(train, oldpeak < 1.85)
 do.call(rbind, lapply(names(x), best_cut, d = low))
@@ -294,8 +328,6 @@ do.call(rbind, lapply(names(x), best_cut, d = low))
     6    exang   0.50 0.4043534
     7  oldpeak   0.75 0.4390460
 
-Here exercise pain asks the best question. Two questions give three groups:
-
 ``` r
 leaf <- with(train, ifelse(oldpeak >= 1.85, "deep dip",
                     ifelse(exang == 1, "pain", "neither")))
@@ -307,8 +339,6 @@ table(leaf, disease = train$disease)
       deep dip  6  41
       neither  88  31
       pain     16  30
-
-Drawn on the data, the two questions look like this.
 
 ``` r
 set.seed(1)
@@ -323,17 +353,7 @@ ggplot(train, aes(oldpeak, exang)) +
   labs(x = "ECG dip, oldpeak (mm)", y = "Pain on exercise")
 ```
 
-<figure id="fig-tree">
-<img src="figures/fig-tree-1.svg" alt="Dots of training patients by ECG dip and exercise pain. A vertical line at 1.85 mm cuts off a right-hand region that is mostly diseased. A horizontal line divides the left region into patients without pain, mostly healthy, and with pain, mostly diseased." loading="lazy">
-<figcaption>Figure 2: Two questions drawn on the data. First: is the ECG dip 1.85 mm or more? If not: was there pain on exercise?</figcaption>
-</figure>
-
-In <a href="#fig-tree" class="quarto-xref">Figure 2</a>, 41 of the
-47 patients with a deep dip are sick, and so are
-30 of the 46
-with pain only. Of the 119 with neither, just
-31 are. A tree is easy to explain at the bedside. It is also
-unsteady, and if you let it keep asking, it memorises like our nearest neighbour.
+{{% /lectures/code %}}
 
 ## Five hundred trees that disagree
 
@@ -341,6 +361,29 @@ A **random forest** turns the unsteadiness to use. It grows many trees, each on 
 random resample of the patients (drawn with replacement, so some appear twice and
 others not at all), and at every question it lets the tree consider
 only a few randomly drawn columns. Then the trees vote.
+
+The trees cannot even agree on the first question, partly because each may look
+at only two columns there. Averaging many differing opinions is steadier than
+trusting one.
+
+The next chapter explains the confusion matrix printed there. Look
+at the error labelled OOB, for **out of bag**. Each tree's resample misses
+about a third of the patients, so every patient can be judged by the trees that
+never saw them. It is a test on new patients that comes for free:
+25% wrong. On the patients it learnt
+from, the same forest makes
+0% errors. We know
+what to think of that.
+
+The forest's own dials are the number of trees, the number of columns tried at
+each question (`mtry`), and how small a group may get before the questions stop.
+More trees do no harm beyond the waiting. For `mtry`, we ask the OOB error:
+
+Here, trying fewer columns does better. With all seven, the trees grow more
+alike, and averaging them helps less. We stay with the default, two, though one
+does a little better here.
+
+{{% lectures/code %}}
 
 ``` r
 library(randomForest)
@@ -372,23 +415,6 @@ forest
     no  88  22   0.2000000
     yes 31  71   0.3039216
 
-The trees cannot even agree on the first question, partly because each may look
-at only two columns there. Averaging many differing opinions is steadier than
-trusting one.
-
-The next chapter explains the confusion matrix printed there. Look
-at the error labelled OOB, for **out of bag**. Each tree's resample misses
-about a third of the patients, so every patient can be judged by the trees that
-never saw them. It is a test on new patients that comes for free:
-25% wrong. On the patients it learnt
-from, the same forest makes
-0% errors. We know
-what to think of that.
-
-The forest's own dials are the number of trees, the number of columns tried at
-each question (`mtry`), and how small a group may get before the questions stop.
-More trees do no harm beyond the waiting. For `mtry`, we ask the OOB error:
-
 ``` r
 sapply(c(one = 1, two = 2, four = 4, all = 7), function(m) {
   mean(sapply(1:10, function(seed) {
@@ -401,14 +427,30 @@ sapply(c(one = 1, two = 2, four = 4, all = 7), function(m) {
           one       two      four       all 
     0.2250000 0.2481132 0.2773585 0.2891509 
 
-Here, trying fewer columns does better. With all seven, the trees grow more
-alike, and averaging them helps less. We stay with the default, two, though one
-does a little better here.
+{{% /lectures/code %}}
 
 ## Which measurements matter?
 
 A forest can report how much it leaned on each column. To see whether to believe
 it, we slip in a column of pure random numbers.
+
+The first measure adds up how much each column reduced the mixture. The second
+shuffles a column among the out-of-bag patients and records how much accuracy is
+lost.
+
+<figure id="fig-importance">
+<img src="figures/fig-importance-1.svg" alt="Two dot charts. In the left one, mixture removed, the noise column scores higher than sex, exercise pain and blood pressure. In the right one, accuracy lost when shuffled, noise sits at about zero with cholesterol, and the ECG dip is clearly first." loading="lazy">
+<figcaption>Figure 3: Two measures of importance, with a column of random noise (triangle) added to the seven measurements.</figcaption>
+</figure>
+
+According to the left panel of <a href="#fig-importance" class="quarto-xref">Figure 3</a>, random noise matters more than
+sex or exercise pain. A column with many different values offers many places to
+cut, and some cut always looks useful by chance. Shuffling is not fooled so
+easily. Even so, importance has limits. Correlated columns share the credit. It
+does not say in which direction a column acts. And it describes what this model
+used, not what causes disease.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(1)
@@ -417,10 +459,6 @@ suspect <- randomForest(disease ~ ., noisy, importance = TRUE)
 by_gini <- importance(suspect, type = 2)[, 1]
 by_shuffle <- importance(suspect, type = 1, scale = FALSE)[, 1]
 ```
-
-The first measure adds up how much each column reduced the mixture. The second
-shuffles a column among the out-of-bag patients and records how much accuracy is
-lost.
 
 ``` r
 order_by <- names(sort(by_shuffle))
@@ -436,23 +474,19 @@ ggplot(scores, aes(score, column)) +
   labs(x = NULL, y = NULL)
 ```
 
-<figure id="fig-importance">
-<img src="figures/fig-importance-1.svg" alt="Two dot charts. In the left one, mixture removed, the noise column scores higher than sex, exercise pain and blood pressure. In the right one, accuracy lost when shuffled, noise sits at about zero with cholesterol, and the ECG dip is clearly first." loading="lazy">
-<figcaption>Figure 3: Two measures of importance, with a column of random noise (triangle) added to the seven measurements.</figcaption>
-</figure>
-
-According to the left panel of <a href="#fig-importance" class="quarto-xref">Figure 3</a>, random noise matters more than
-sex or exercise pain. A column with many different values offers many places to
-cut, and some cut always looks useful by chance. Shuffling is not fooled so
-easily. Even so, importance has limits. Correlated columns share the credit. It
-does not say in which direction a column acts. And it describes what this model
-used, not what causes disease.
+{{% /lectures/code %}}
 
 ## A number instead of a vote
 
 For a number, such as the highest heart rate, the same machines take an
 **average** where they took a vote. kNN averages its neighbours; a forest
 averages its trees.
+
+The forest misses by about 20 beats per minute,
+against 23 for guessing the average every time. A real
+gain, and a modest one. Neither method can predict beyond the values it has seen.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(1)
@@ -469,9 +503,7 @@ sd(train$thalach)   # typical miss if we guess the mean
 
     [1] 23.39156
 
-The forest misses by about 20 beats per minute,
-against 23 for guessing the average every time. A real
-gain, and a modest one. Neither method can predict beyond the values it has seen.
+{{% /lectures/code %}}
 
 ## Too many columns
 
@@ -479,6 +511,44 @@ What if measurements matter in pairs, such as pain on exercise *at a certain
 age*? Adding the product of every pair turns 7 columns into 28. We first try the
 logistic regression from
 [predicting yes or no](/lectures/biostatistics/glm/):
+
+It looks good on the patients it saw and much worse on the others. With 29
+numbers to estimate from 212 patients, it has room to chase noise. (To
+save lines, the columns here were scaled once, using all training patients. For
+plain logistic regression this changes no prediction. For the penalised fits
+below it lets each hidden part into the means and spreads, a small leak.)
+
+**Regularisation** charges the model for large coefficients. Instead of only
+fitting the data as well as possible, it minimises
+
+$$\text{misfit} + \lambda \sum_j \left( \alpha |\beta_j| + \frac{1 - \alpha}{2} \beta_j^2 \right)$$
+
+The \(\beta_j\) are the coefficients and \(\lambda\) is the price. With
+\(\alpha = 0\) we charge for squares, called **ridge**, which shrinks all
+coefficients but removes none. With \(\alpha = 1\) we charge for absolute sizes,
+the **lasso**, which pushes many to exactly zero. In between lies the **elastic
+net**. The package `glmnet` fits them all, and `cv.glmnet` picks \(\lambda\) by
+cross-validation.
+
+We took `lambda.1se`, the strongest penalty whose error is within one standard
+error of the best, in other words within the noise. It is a simpler model that is
+about as good. Ridge keeps all 28.
+The lasso keeps 7: six of the original measurements and one
+product, and drops cholesterol. How often does it err on hidden patients?
+
+About 22% of the time, a
+figure that flatters a little, since the same folds chose the penalty.
+
+<figure id="fig-paths">
+<img src="figures/fig-paths-1.svg" alt="Twenty-eight lines start at zero on the left, where the penalty is strong, and spread apart as it weakens. The ECG dip, exercise pain and, in the negative direction, heart rate leave zero first and are among the seven coloured lines. Most other lines stay at zero until well past the chosen penalty." loading="lazy">
+<figcaption>Figure 4: Lasso coefficient paths. The penalty weakens from left to right. Coloured lines are the terms kept at the chosen penalty (vertical line).</figcaption>
+</figure>
+
+Read <a href="#fig-paths" class="quarto-xref">Figure 4</a> from left to right: a strong penalty silences everything, and as
+it weakens the columns speak up one by one. A dropped column is not proved
+useless. Of two similar ones, the lasso may keep either.
+
+{{% lectures/code %}}
 
 ``` r
 X <- model.matrix(~ .^2, as.data.frame(z))[, -1]
@@ -499,24 +569,6 @@ sum(missed) / nrow(train)
 ```
 
     [1] 0.259434
-
-It looks good on the patients it saw and much worse on the others. With 29
-numbers to estimate from 212 patients, it has room to chase noise. (To
-save lines, the columns here were scaled once, using all training patients. For
-plain logistic regression this changes no prediction. For the penalised fits
-below it lets each hidden part into the means and spreads, a small leak.)
-
-**Regularisation** charges the model for large coefficients. Instead of only
-fitting the data as well as possible, it minimises
-
-$$\text{misfit} + \lambda \sum_j \left( \alpha |\beta_j| + \frac{1 - \alpha}{2} \beta_j^2 \right)$$
-
-The \(\beta_j\) are the coefficients and \(\lambda\) is the price. With
-\(\alpha = 0\) we charge for squares, called **ridge**, which shrinks all
-coefficients but removes none. With \(\alpha = 1\) we charge for absolute sizes,
-the **lasso**, which pushes many to exactly zero. In between lies the **elastic
-net**. The package `glmnet` fits them all, and `cv.glmnet` picks \(\lambda\) by
-cross-validation.
 
 ``` r
 library(glmnet)
@@ -546,12 +598,6 @@ data.frame(coefficient = round(kept[kept != 0], 2))
     oldpeak            0.52
     age:thalach        0.14
 
-We took `lambda.1se`, the strongest penalty whose error is within one standard
-error of the best, in other words within the noise. It is a simpler model that is
-about as good. Ridge keeps all 28.
-The lasso keeps 7: six of the original measurements and one
-product, and drops cholesterol. How often does it err on hidden patients?
-
 ``` r
 wrong <- cv.glmnet(X, train$disease, family = "binomial",
                    foldid = folds[, 1], type.measure = "class")
@@ -559,9 +605,6 @@ wrong$cvm[fits$lasso$index["1se", ]]
 ```
 
     [1] 0.2216981
-
-About 22% of the time, a
-figure that flatters a little, since the same folds chose the penalty.
 
 ``` r
 path <- fits$lasso$glmnet.fit
@@ -588,14 +631,7 @@ ggplot(paths, aes(penalty, beta, group = term)) +
   labs(x = "Penalty (lambda)", y = "Coefficient")
 ```
 
-<figure id="fig-paths">
-<img src="figures/fig-paths-1.svg" alt="Twenty-eight lines start at zero on the left, where the penalty is strong, and spread apart as it weakens. The ECG dip, exercise pain and, in the negative direction, heart rate leave zero first and are among the seven coloured lines. Most other lines stay at zero until well past the chosen penalty." loading="lazy">
-<figcaption>Figure 4: Lasso coefficient paths. The penalty weakens from left to right. Coloured lines are the terms kept at the chosen penalty (vertical line).</figcaption>
-</figure>
-
-Read <a href="#fig-paths" class="quarto-xref">Figure 4</a> from left to right: a strong penalty silences everything, and as
-it weakens the columns speak up one by one. A dropped column is not proved
-useless. Of two similar ones, the lasso may keep either.
+{{% /lectures/code %}}
 
 ## Boundaries from bell curves
 
@@ -611,6 +647,10 @@ and `oldpeak` is skewed. Equal spread fails too, with a standard deviation of
 against 1.32 in the sick. Both
 still run, and `CV = TRUE` gives leave-one-out guesses:
 
+They classify reasonably anyway. Do not trust their stated probabilities.
+
+{{% lectures/code %}}
+
 ``` r
 library(MASS)
 mean(lda(disease ~ ., train, CV = TRUE)$class != train$disease)
@@ -624,7 +664,7 @@ mean(qda(disease ~ ., train, CV = TRUE)$class != train$disease)
 
     [1] 0.254717
 
-They classify reasonably anyway. Do not trust their stated probabilities.
+{{% /lectures/code %}}
 
 ## Now hide the diagnosis
 
@@ -632,6 +672,37 @@ Suppose nobody had recorded who was sick. Can the machine find groups by itself?
 **k-means** places \(k\) centres, gives each patient to the nearest one, moves
 each centre to the middle of its patients, and repeats. We ask for two groups,
 and only afterwards open the diagnosis.
+
+The group numbers are arbitrary. Matched the best way round, they agree with the
+diagnosis for 158 of
+212 patients. That is far from perfect, and far better than
+52%, from a method that never saw an
+answer.
+
+**Hierarchical clustering** starts with every patient alone and keeps merging the
+two closest groups until one remains, giving a tree you can cut anywhere. But
+"closest groups" can be defined in several ways, called linkage.
+
+Ward's linkage agrees for only
+140 patients. Complete linkage, on
+the same data, puts 210 patients in one group and
+2 in the other.
+
+**Density-based clustering** (`dbscan`) looks for crowded regions separated by
+emptier ones, and may leave loners in group 0 as noise. You set how near is near
+(`eps`) and how many make a crowd (`minPts`).
+
+It found three crowds: women without exercise pain, men without it, and men with
+it. The women with pain became noise. It has rediscovered our two yes-or-no
+columns. After scaling, the two values of each stand about two standard
+deviations apart, a gap wider than `eps`. The crowds differ in how many are sick,
+but only because sex and pain are tied to the diagnosis. With `eps` at 2.2 the
+gaps close, and the number of crowds drops to 1.
+
+(A random forest can cluster too, by counting how often two patients land in the
+same leaf.)
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(1)
@@ -643,16 +714,6 @@ table(group = means$cluster, disease = train$disease)
     group no yes
         1 86  30
         2 24  72
-
-The group numbers are arbitrary. Matched the best way round, they agree with the
-diagnosis for 158 of
-212 patients. That is far from perfect, and far better than
-52%, from a method that never saw an
-answer.
-
-**Hierarchical clustering** starts with every patient alone and keeps merging the
-two closest groups until one remains, giving a tree you can cut anywhere. But
-"closest groups" can be defined in several ways, called linkage.
 
 ``` r
 ward <- cutree(hclust(dist(z), "ward.D2"), k = 2)
@@ -673,15 +734,6 @@ table(complete)
       1   2 
     210   2 
 
-Ward's linkage agrees for only
-140 patients. Complete linkage, on
-the same data, puts 210 patients in one group and
-2 in the other.
-
-**Density-based clustering** (`dbscan`) looks for crowded regions separated by
-emptier ones, and may leave loners in group 0 as noise. You set how near is near
-(`eps`) and how many make a crowd (`minPts`).
-
 ``` r
 library(dbscan)
 dense <- dbscan(z, eps = 1.8, minPts = 5)
@@ -696,20 +748,23 @@ table(group = dense$cluster,
         2          0          0         89          0
         3          0          0          0         47
 
-It found three crowds: women without exercise pain, men without it, and men with
-it. The women with pain became noise. It has rediscovered our two yes-or-no
-columns. After scaling, the two values of each stand about two standard
-deviations apart, a gap wider than `eps`. The crowds differ in how many are sick,
-but only because sex and pain are tied to the diagnosis. With `eps` at 2.2 the
-gaps close, and the number of crowds drops to 1.
-
-(A random forest can cluster too, by counting how often two patients land in the
-same leaf.)
+{{% /lectures/code %}}
 
 ## It always finds something
 
 Here are 212 points scattered completely at random. There are no
 groups in them. We ask for two anyway.
+
+<figure id="fig-noise">
+<img src="figures/fig-noise-1.svg" alt="A square evenly filled with random dots. k-means has coloured one half as one group and the other half as another, with a straight border through the middle." loading="lazy">
+<figcaption>Figure 5: Points drawn uniformly at random, split by k-means into two groups.</figcaption>
+</figure>
+
+<a href="#fig-noise" class="quarto-xref">Figure 5</a> looks most convincing, and means nothing. A clustering method returns
+groups because that is its job. Whether they exist is a question you have to put
+separately.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(1)
@@ -722,20 +777,28 @@ ggplot(data.frame(nothing), aes(X1, X2)) +
   labs(x = NULL, y = NULL, colour = "Group", shape = "Group")
 ```
 
-<figure id="fig-noise">
-<img src="figures/fig-noise-1.svg" alt="A square evenly filled with random dots. k-means has coloured one half as one group and the other half as another, with a straight border through the middle." loading="lazy">
-<figcaption>Figure 5: Points drawn uniformly at random, split by k-means into two groups.</figcaption>
-</figure>
-
-<a href="#fig-noise" class="quarto-xref">Figure 5</a> looks most convincing, and means nothing. A clustering method returns
-groups because that is its job. Whether they exist is a question you have to put
-separately.
+{{% /lectures/code %}}
 
 ## Seven dimensions on a flat page
 
 We cannot draw seven columns. **Principal component analysis** (PCA) builds new
 axes as weighted sums of them: the first along the direction in which patients
 differ most, the second along the most of what is left, at right angles.
+
+<figure id="fig-pca">
+<img src="figures/fig-pca-1.svg" alt="Scatter plot of the first two components. Diseased patients lie mostly to the right and healthy ones mostly to the left, with a broad overlap in the middle." loading="lazy">
+<figcaption>Figure 6: Training patients on the first two principal components, marked by the diagnosis that PCA never saw.</figcaption>
+</figure>
+
+The first axis runs towards older age, a lower heart rate, exercise pain and a
+deeper ECG dip. The sick tend that way in <a href="#fig-pca" class="quarto-xref">Figure 6</a>, with much overlap. These two
+axes hold 48% of the variation, so
+the page hides the rest. PCA seeks spread, not disease, and the two need not point
+the same way. Related tools: independent component analysis unmixes overlapping
+signals, like voices at a party, and factor analysis explains columns by a few
+hidden traits.
+
+{{% lectures/code %}}
 
 ``` r
 pca <- prcomp(x, scale. = TRUE)
@@ -766,18 +829,7 @@ ggplot(places, aes(PC1, PC2)) +
   scale_colour_manual(values = c("#0f7981", "#8a4b00"))
 ```
 
-<figure id="fig-pca">
-<img src="figures/fig-pca-1.svg" alt="Scatter plot of the first two components. Diseased patients lie mostly to the right and healthy ones mostly to the left, with a broad overlap in the middle." loading="lazy">
-<figcaption>Figure 6: Training patients on the first two principal components, marked by the diagnosis that PCA never saw.</figcaption>
-</figure>
-
-The first axis runs towards older age, a lower heart rate, exercise pain and a
-deeper ECG dip. The sick tend that way in <a href="#fig-pca" class="quarto-xref">Figure 6</a>, with much overlap. These two
-axes hold 48% of the variation, so
-the page hides the rest. PCA seeks spread, not disease, and the two need not point
-the same way. Related tools: independent component analysis unmixes overlapping
-signals, like voices at a party, and factor analysis explains columns by a few
-hidden traits.
+{{% /lectures/code %}}
 
 ## Answers, but are they good?
 

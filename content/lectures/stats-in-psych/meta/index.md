@@ -42,6 +42,23 @@ it](/lectures/data/insomnia.csv).
 One row compares one therapy group with one control group, at the end of
 treatment, on the severity of insomnia.
 
+`g` is Hedges' g and `se` its standard error: how far this g could easily be off
+by chance. `therapy` is CBT-I (`cbt`), behavioural therapy (`bt`), cognitive or
+third wave therapy (`ct`) or relaxation (`re`). `control` says what the other
+group got: a waiting list (`wl`), nothing (`nt`), a placebo or attention
+(`plb`), or education, mostly about sleep (`pe`). `rob` is the reviewers' rating
+of the **risk of bias**.
+
+**A positive g favours the therapy**: that group ended with less severe
+insomnia. This holds also for questionnaires where a higher score means better
+sleep, which the source has turned round. We compared the sign of g with the two
+group averages in the source file to be sure.
+
+These are mostly **not heart patients**. The trials recruited all sorts of
+adults with insomnia, and only a handful chose people with heart disease.
+
+{{% lectures/code %}}
+
 ``` r
 library(metafor)
 insomnia <- read.csv("../../data/insomnia.csv") # real trials
@@ -67,26 +84,19 @@ insomnia[insomnia$study == "Redeker, 2022",
                 study therapy control rob    g     se
     213 Redeker, 2022     cbt      pe low 0.57 0.1544
 
-`g` is Hedges' g and `se` its standard error: how far this g could easily be off
-by chance. `therapy` is CBT-I (`cbt`), behavioural therapy (`bt`), cognitive or
-third wave therapy (`ct`) or relaxation (`re`). `control` says what the other
-group got: a waiting list (`wl`), nothing (`nt`), a placebo or attention
-(`plb`), or education, mostly about sleep (`pe`). `rob` is the reviewers' rating
-of the **risk of bias**.
-
-**A positive g favours the therapy**: that group ended with less severe
-insomnia. This holds also for questionnaires where a higher score means better
-sleep, which the source has turned round. We compared the sign of g with the two
-group averages in the source file to be sure.
-
-These are mostly **not heart patients**. The trials recruited all sorts of
-adults with insomnia, and only a handful chose people with heart disease.
+{{% /lectures/code %}}
 
 ## One row for each trial
 
 Some trials have several rows, for instance two ways of giving CBT-I against
 one control group. We keep CBT-I only, and from each trial the row with the most
 patients. The rule uses size, never the result.
+
+So 167 trials, published from 1993 to
+2025. Their g runs from -0.40 to
+3.10.
+
+{{% lectures/code %}}
 
 ``` r
 cbt <- subset(insomnia, therapy == "cbt")
@@ -100,14 +110,24 @@ c(rows = nrow(cbt), trials = nrow(one),
             rows       trials size_unknown 
              187          167            6 
 
-So 167 trials, published from 1993 to
-2025. Their g runs from -0.40 to
-3.10.
+{{% /lectures/code %}}
 
 ## Counting winners
 
 The quickest summary counts the trials with a clear result: those whose 95%
 interval lies above zero. This is **vote counting**.
+
+"127 for, 40 against," says the doctor.
+
+Not against. 31 of those
+40 still have a g above zero. The second table shows the
+deeper fault. The average g is much the same in small and large trials. The
+share of "clear" results climbs from 64% to
+92%. A vote count mixes the size of an effect with
+[the size of the studies](/lectures/biostatistics/power/), and it never says how
+large the effect is.
+
+{{% lectures/code %}}
 
 ``` r
 one$clear <- one$g - 1.96 * one$se > 0
@@ -131,19 +151,19 @@ aggregate(cbind(share_clear = clear, mean_g = g) ~ size,
     3 61 to 110   0.7317073 0.8587098
     4  over 110   0.9250000 0.8838025
 
-"127 for, 40 against," says the doctor.
-
-Not against. 31 of those
-40 still have a g above zero. The second table shows the
-deeper fault. The average g is much the same in small and large trials. The
-share of "clear" results climbs from 64% to
-92%. A vote count mixes the size of an effect with
-[the size of the studies](/lectures/biostatistics/power/), and it never says how
-large the effect is.
+{{% /lectures/code %}}
 
 ## A plain average
 
 Better to average the g's.
+
+The plain mean is 0.91. It lets a trial of
+10 people count as much as a trial of
+1,875, although the standard error
+of the small one is 15
+times as large.
+
+{{% lectures/code %}}
 
 ``` r
 mean(one$g)
@@ -160,11 +180,7 @@ one[which(one$n %in% range(one$n, na.rm = TRUE)),
     8   Arnedt, 2011   10 1.4370 0.7370
     86 Freeman, 2017 1875 0.7103 0.0487
 
-The plain mean is 0.91. It lets a trial of
-10 people count as much as a trial of
-1,875, although the standard error
-of the small one is 15
-times as large.
+{{% /lectures/code %}}
 
 ## A precise study speaks louder
 
@@ -175,7 +191,7 @@ measuring.
 Picture many archers. In the first story, all aim at **one** target, and their
 arrows differ only because hands shake. A steady hand, a large study, tells us
 more about where the target is. This is the **common effect** model, with weight
-\(1 / se^2\).
+<span class="lc-nowrap">\(1 / se^2\).</span>
 
 In the second story, each archer aims at a target of their own, and the targets
 are scattered around a centre. Trials differ in their patients, their version of
@@ -195,6 +211,50 @@ effect, a random intercept, and its chance error is known from `se`.
 `rma()` from the package `metafor` fits it. `REML` estimates tau, and
 `test = "knha"` (Knapp and Hartung) makes the interval allow for the fact that
 tau is only estimated. A comparison by simulation recommends both.[^3]
+
+Read it from the bottom.
+
+- `estimate` is the centre of the targets: g = 0.87, with a 95%
+  interval from `ci.lb` 0.79 to `ci.ub` 0.96. `tval`,
+  `df` and `pval` test it against zero.
+- `Test for Heterogeneity` asks whether all trials could share one target. If
+  so, `Q` would be near its degrees of freedom, 166. It is far above,
+  at 731, so they do not.
+- `tau` is 0.45, in units of g. True effects typically lie
+  about this far from the centre, roughly half the average effect.
+- `I^2` is 84.6%. Of the spread we see among the g's, about this
+  **share** reflects real differences between trials, and the rest is chance.
+
+I² is a share, not an amount.[^4] Suppose every trial had four times as
+many patients. Chance error would shrink, tau would stay, and I² would rise to
+about 96% without any trial
+differing more. For the amount, read tau.
+
+Or better, read the **prediction interval**.
+
+`ci` says how well we know the **average**. `pi` says where the **true effect of
+one more trial**, in a setting like these, would plausibly lie: from
+-0.03 to 1.78. That runs from about
+no effect to a very large one. For a clinic that wants to know what may happen at
+home, this is the most useful number in the output.[^5] It leans on the
+assumption that the true effects form something like a bell curve.
+
+What did the weights do?
+
+<figure id="fig-weights">
+<img src="figures/fig-weights-1.svg" alt="Dots and crosses against the number of patients on a logarithmic scale. The common effect weights, crosses, climb steeply from near zero to above 9 percent for the largest trial. The random effects weights, dots, rise from about 0.2 percent and level off near 0.8 percent." loading="lazy">
+<figcaption>Figure 1: The share of the total weight that each CBT-I trial gets, against its number of patients (real published trials; trials of unknown size left out). The dashed line is the equal share of a plain mean.</figcaption>
+</figure>
+
+In <a href="#fig-weights" class="quarto-xref">Figure 1</a>, the common effect model lets the largest trial have
+9.3% of the whole vote. With random effects no trial
+has more than 0.8%. However many patients one trial has,
+it shows only one target. So the random effects average lies close to the plain
+mean here. The common effect model answers
+0.82 (0.79 to 0.85), with a
+narrow interval that rests on a story the `Q` test has just rejected.
+
+{{% lectures/code %}}
 
 ``` r
 fit <- rma(g, sei = se, data = one, method = "REML",
@@ -220,41 +280,12 @@ fit
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-Read it from the bottom.
-
-- `estimate` is the centre of the targets: g = 0.87, with a 95%
-  interval from `ci.lb` 0.79 to `ci.ub` 0.96. `tval`,
-  `df` and `pval` test it against zero.
-- `Test for Heterogeneity` asks whether all trials could share one target. If
-  so, `Q` would be near its degrees of freedom, 166. It is far above,
-  at 731, so they do not.
-- `tau` is 0.45, in units of g. True effects typically lie
-  about this far from the centre, roughly half the average effect.
-- `I^2` is 84.6%. Of the spread we see among the g's, about this
-  **share** reflects real differences between trials, and the rest is chance.
-
-I² is a share, not an amount.[^4] Suppose every trial had four times as
-many patients. Chance error would shrink, tau would stay, and I² would rise to
-about 96% without any trial
-differing more. For the amount, read tau.
-
-Or better, read the **prediction interval**.
-
 ``` r
 predict(fit)
 ```
 
        pred     se  ci.lb  ci.ub   pi.lb  pi.ub 
      0.8740 0.0425 0.7901 0.9579 -0.0275 1.7755 
-
-`ci` says how well we know the **average**. `pi` says where the **true effect of
-one more trial**, in a setting like these, would plausibly lie: from
--0.03 to 1.78. That runs from about
-no effect to a very large one. For a clinic that wants to know what may happen at
-home, this is the most useful number in the output.[^5] It leans on the
-assumption that the true effects form something like a bell curve.
-
-What did the weights do?
 
 ``` r
 library(ggplot2)
@@ -275,18 +306,7 @@ ggplot(subset(shares, !is.na(n)),
        colour = NULL, shape = NULL)
 ```
 
-<figure id="fig-weights">
-<img src="figures/fig-weights-1.svg" alt="Dots and crosses against the number of patients on a logarithmic scale. The common effect weights, crosses, climb steeply from near zero to above 9 percent for the largest trial. The random effects weights, dots, rise from about 0.2 percent and level off near 0.8 percent." loading="lazy">
-<figcaption>Figure 1: The share of the total weight that each CBT-I trial gets, against its number of patients (real published trials; trials of unknown size left out). The dashed line is the equal share of a plain mean.</figcaption>
-</figure>
-
-In <a href="#fig-weights" class="quarto-xref">Figure 1</a>, the common effect model lets the largest trial have
-9.3% of the whole vote. With random effects no trial
-has more than 0.8%. However many patients one trial has,
-it shows only one target. So the random effects average lies close to the plain
-mean here. The common effect model answers
-0.82 (0.79 to 0.85), with a
-narrow interval that rests on a story the `Q` test has just rejected.
+{{% /lectures/code %}}
 
 ## Twenty trials and two lines at the bottom
 
@@ -294,6 +314,16 @@ A **forest plot** shows each trial's result with its interval, and the summary
 below. [Predicting Yes or No](/lectures/biostatistics/glm/) drew one for odds
 ratios. With 167 rows nobody can read it, so we draw 20 trials at random,
 with a fixed seed, and keep the summary of all of them.
+
+<figure id="fig-forest">
+<img src="figures/fig-forest-1.svg" alt="A forest plot. Twenty trials, shown as squares with lines, mostly lie between 0 and 2, several with intervals that cross zero, and two, Farsani 2021 and Desai 2024, lie near 3. The average, a diamond at 0.87, has a very short interval. The prediction interval below it is a long line from about zero to 1.8." loading="lazy">
+<figcaption>Figure 2: Hedges’ g with 95% intervals for 20 of the CBT-I trials, drawn at random (real published trials), then the average of all 167 and its prediction interval. Positive values favour CBT-I.</figcaption>
+</figure>
+
+The squares scatter far more than their own intervals allow. The short interval
+of the average and the long one below it answer two different questions.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(2026)
@@ -321,36 +351,12 @@ ggplot(rows, aes(g, study, colour = what, shape = what)) +
   theme(legend.position = "none")
 ```
 
-<figure id="fig-forest">
-<img src="figures/fig-forest-1.svg" alt="A forest plot. Twenty trials, shown as squares with lines, mostly lie between 0 and 2, several with intervals that cross zero, and two, Farsani 2021 and Desai 2024, lie near 3. The average, a diamond at 0.87, has a very short interval. The prediction interval below it is a long line from about zero to 1.8." loading="lazy">
-<figcaption>Figure 2: Hedges’ g with 95% intervals for 20 of the CBT-I trials, drawn at random (real published trials), then the average of all 167 and its prediction interval. Positive values favour CBT-I.</figcaption>
-</figure>
-
-The squares scatter far more than their own intervals allow. The short interval
-of the average and the long one below it answer two different questions.
+{{% /lectures/code %}}
 
 ## The odd ones
 
 Before trusting a summary, look at its strangest members. Here is the whole
 file.
-
-``` r
-range(insomnia$g)
-```
-
-    [1] -1.5820  4.8062
-
-``` r
-insomnia[insomnia$g < -1 | insomnia$g > 2.7,
-         c("study", "therapy", "instrument", "g")]
-```
-
-                study therapy instrument       g
-    48    Desai, 2024     cbt       waso  3.1023
-    78  Farsani, 2021     cbt        isi  2.7050
-    88   Garcia, 2018      ct        isi  4.8062
-    153   Luyan, 2024      re        isi -1.0629
-    154   Luyan, 2024      re        isi -1.5820
 
 Garcia 2018 and Luyan 2024 are not CBT-I trials, so they are not in our average.
 Desai 2024 and Farsani 2021 are.
@@ -373,6 +379,34 @@ of Farsani 2021 is 1.87, not
 Does the summary hang on a few trials? `leave1out()` refits the model
 167 times, each time without one trial. Then we drop every g of 2 or more,
 a line that we drew after looking.
+
+No single trial moves the average by more than
+0.02. Dropping the 7
+largest together lowers it to 0.81. The prediction interval
+changes more: its lower end moves from -0.03 to
+0.10. So the average is sturdy. The claim that CBT-I may
+do nothing in some new setting rests partly on a handful of very high values that
+stretch tau. Report both.
+
+{{% lectures/code %}}
+
+``` r
+range(insomnia$g)
+```
+
+    [1] -1.5820  4.8062
+
+``` r
+insomnia[insomnia$g < -1 | insomnia$g > 2.7,
+         c("study", "therapy", "instrument", "g")]
+```
+
+                study therapy instrument       g
+    48    Desai, 2024     cbt       waso  3.1023
+    78  Farsani, 2021     cbt        isi  2.7050
+    88   Garcia, 2018      ct        isi  4.8062
+    153   Luyan, 2024      re        isi -1.0629
+    154   Luyan, 2024      re        isi -1.5820
 
 ``` r
 loo <- leave1out(fit)
@@ -397,19 +431,36 @@ rbind(all = short(fit), g_below_2 = short(below))
     all       167 0.87  -0.03    1.78 0.45
     g_below_2 160 0.81   0.10    1.53 0.36
 
-No single trial moves the average by more than
-0.02. Dropping the 7
-largest together lowers it to 0.81. The prediction interval
-changes more: its lower end moves from -0.03 to
-0.10. So the average is sturdy. The claim that CBT-I may
-do nothing in some new setting rests partly on a handful of very high values that
-stretch tau. Report both.
+{{% /lectures/code %}}
 
 ## Why do they differ?
 
 A study-level variable that may explain the spread is a **moderator**. The
 obvious one here is what the control group got. `mods` adds it, as a regression
 on trials.
+
+The `intrcpt` line is the waiting list, g = 1.04. The other
+lines are **differences** from it. Against education the gain is
+0.37 smaller, and against placebo
+0.27 smaller. `Test of Moderators` asks whether the four
+kinds differ at all (p = 0.0016). `R^2` says
+that the control group accounts for about 10% of the
+variance of the true effects. Most of the spread stays.
+
+So CBT-I looks better beside a waiting list. That makes sense: people
+who are told to wait have little reason to report sleeping better. But the
+trials were not randomised to their controls. **This comparison between studies
+is observational**, however well each study was done. Kinds of control differ in
+other ways too.
+
+Of 73 waiting list trials,
+1 was rated at low risk
+of bias, against 11 of the
+47 with education. One small trial, Edinger
+2005, did both: its g was 1.07 against a waiting list and
+-0.39 against education. Our one-row rule kept the second.
+
+{{% lectures/code %}}
 
 ``` r
 one$control <- factor(one$control,
@@ -445,20 +496,6 @@ by_control
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-The `intrcpt` line is the waiting list, g = 1.04. The other
-lines are **differences** from it. Against education the gain is
-0.37 smaller, and against placebo
-0.27 smaller. `Test of Moderators` asks whether the four
-kinds differ at all (p = 0.0016). `R^2` says
-that the control group accounts for about 10% of the
-variance of the true effects. Most of the spread stays.
-
-So CBT-I looks better beside a waiting list. That makes sense: people
-who are told to wait have little reason to report sleeping better. But the
-trials were not randomised to their controls. **This comparison between studies
-is observational**, however well each study was done. Kinds of control differ in
-other ways too.
-
 ``` r
 table(one$control, one$rob)
 ```
@@ -470,12 +507,7 @@ table(one$control, one$rob)
       placebo         5   8            19
       education      21  11            15
 
-Of 73 waiting list trials,
-1 was rated at low risk
-of bias, against 11 of the
-47 with education. One small trial, Edinger
-2005, did both: its g was 1.07 against a waiting list and
--0.39 against education. Our one-row rule kept the second.
+{{% /lectures/code %}}
 
 ## Small trials and missing trials
 
@@ -489,6 +521,52 @@ The catch is in the standard error of g. It grows with g itself:
 
 $$se^2 = \frac{1}{n_1} + \frac{1}{n_2} + \frac{g^2}{2(n_1 + n_2)}$$
 
+The ratios are all close to 1, so this file builds `se` that way. A large g
+brings a large `se` with it, at any size of trial. So we draw the funnel twice,
+the second time with a standard error from the group sizes alone.
+
+<figure id="fig-funnel">
+<img src="figures/fig-funnel-1.svg" alt="Two funnel plots side by side, with standard error growing downwards. In both, many dots fall outside the dashed funnel. In the left panel, with the reported standard error, the solid line tilts, so that less precise trials have larger g. In the right panel, with a standard error from group sizes, the line is nearly upright." loading="lazy">
+<figcaption>Figure 3: Funnel plots of the CBT-I trials of known size (real published trials). Dashed lines: the average plus and minus 1.96 standard errors. Solid line: the slope of g on the standard error.</figcaption>
+</figure>
+
+35% of trials fall outside the dashed funnel, where chance
+alone would put 5%. That is tau again.
+
+**Egger's test** asks whether g rises with the standard error. It comes in more
+than one form.
+
+The first says p = 0.004, and many papers would stop
+there. But the usual tests raise false alarms too often with
+standardised mean differences, because of the link we have just seen. A
+standard error from the group sizes mends that.[^6] With it,
+p = 0.53. The classic form sits between, at
+0.12. In this pile the evidence that small trials report more is
+weak, as the table under vote counting already hinted. We have not shown that
+nothing is missing: these tests can miss a real bias too.
+
+A tilted funnel would not prove publication bias either. Weak methods in small
+trials, true differences (small trials may give more intensive therapy),
+selective reporting and chance can all tilt it.[^7]
+
+Several methods try to **correct** for missing trials. Each invents the missing
+part in its own way.
+
+Trim and fill found 0 trials to add. The next two follow the regression to
+a perfect trial, with a standard error of zero, using the standard error or its
+square. They are often called PET and PEESE, and both inherit the fault above.
+The selection model supposes that results without a clear positive p-value had a
+lower chance to appear; it puts that chance at 0.59 of the
+others (p = 0.06 for a test of any such selection). The last
+regresses on group sizes.
+
+The answers run from 0.58 to 0.87. The lowest comes
+from the standard error that is tied to g. **Report the range as a sensitivity
+analysis.** No one of them is the truth, because none can
+see the trials that are not there.
+
+{{% lectures/code %}}
+
 ``` r
 one$se_n <- sqrt(1 / one$n_therapy + 1 / one$n_control)
 sizes <- subset(one, !is.na(se_n))
@@ -497,10 +575,6 @@ range(sizes$se / rebuilt)
 ```
 
     [1] 0.9994179 1.0285568
-
-The ratios are all close to 1, so this file builds `se` that way. A large g
-brings a large `se` with it, at any size of trial. So we draw the funnel twice,
-the second time with a standard error from the group sizes alone.
 
 ``` r
 reported <- rma(g, sei = se, mods = ~ se, data = sizes,
@@ -531,17 +605,6 @@ ggplot(both, aes(g, se)) +
   labs(x = "Hedges' g", y = "Standard error")
 ```
 
-<figure id="fig-funnel">
-<img src="figures/fig-funnel-1.svg" alt="Two funnel plots side by side, with standard error growing downwards. In both, many dots fall outside the dashed funnel. In the left panel, with the reported standard error, the solid line tilts, so that less precise trials have larger g. In the right panel, with a standard error from group sizes, the line is nearly upright." loading="lazy">
-<figcaption>Figure 3: Funnel plots of the CBT-I trials of known size (real published trials). Dashed lines: the average plus and minus 1.96 standard errors. Solid line: the slope of g on the standard error.</figcaption>
-</figure>
-
-35% of trials fall outside the dashed funnel, where chance
-alone would put 5%. That is tau again.
-
-**Egger's test** asks whether g rises with the standard error. It comes in more
-than one form.
-
 ``` r
 egger <- regtest(fit)                  # random effects version
 classic <- regtest(fit, model = "lm")  # weighted regression
@@ -551,22 +614,6 @@ c(random = egger$pval, classic = classic$pval,
 
          random     classic group_sizes 
           0.004       0.115       0.532 
-
-The first says p = 0.004, and many papers would stop
-there. But the usual tests raise false alarms too often with
-standardised mean differences, because of the link we have just seen. A
-standard error from the group sizes mends that.[^6] With it,
-p = 0.53. The classic form sits between, at
-0.12. In this pile the evidence that small trials report more is
-weak, as the table under vote counting already hinted. We have not shown that
-nothing is missing: these tests can miss a real bias too.
-
-A tilted funnel would not prove publication bias either. Weak methods in small
-trials, true differences (small trials may give more intensive therapy),
-selective reporting and chance can all tilt it.[^7]
-
-Several methods try to **correct** for missing trials. Each invents the missing
-part in its own way.
 
 ``` r
 filled <- trimfill(fit)            # mirror the lonely side
@@ -581,24 +628,21 @@ c(as_is = coef(fit)[[1]], trim_fill = coef(filled)[[1]],
           as_is   trim_fill  to_se_zero to_var_zero   selection group_sizes 
            0.87        0.87        0.58        0.72        0.79        0.80 
 
-Trim and fill found 0 trials to add. The next two follow the regression to
-a perfect trial, with a standard error of zero, using the standard error or its
-square. They are often called PET and PEESE, and both inherit the fault above.
-The selection model supposes that results without a clear positive p-value had a
-lower chance to appear; it puts that chance at 0.59 of the
-others (p = 0.06 for a test of any such selection). The last
-regresses on group sizes.
-
-The answers run from 0.58 to 0.87. The lowest comes
-from the standard error that is tied to g. **Report the range as a sensitivity
-analysis.** No one of them is the truth, because none can
-see the trials that are not there.
+{{% /lectures/code %}}
 
 ## Several rows from one trial
 
 Why not use all 187 CBT-I rows? `rma()` would treat a trial with four
 rows as four trials. `rma.mv()` can be told which rows belong together, with a
 random effect for the study and one for each row inside it.
+
+The answer barely moves, to 0.89, partly because only
+18 trials have more than one row. The variance within
+a study comes out near zero. Rows that share one control group also share its
+chance errors, which this short model ignores; `vcalc()` in `metafor` can
+describe that.
+
+{{% lectures/code %}}
 
 ``` r
 cbt$row <- seq_len(nrow(cbt))
@@ -616,11 +660,7 @@ predict(several)
        pred     se  ci.lb  ci.ub   pi.lb  pi.ub 
      0.8855 0.0415 0.8035 0.9674 -0.0292 1.8001 
 
-The answer barely moves, to 0.89, partly because only
-18 trials have more than one row. The variance within
-a study comes out near zero. Rows that share one control group also share its
-chance errors, which this short model ignores; `vcalc()` in `metafor` can
-describe that.
+{{% /lectures/code %}}
 
 ## What it means for our clinic
 
@@ -628,20 +668,6 @@ describe that.
 Point?](/lectures/stats-in-psych/effect/) did. Most trials used the Insomnia
 Severity Index, 0 to 28. The spread within a group is typically near 5 points
 in the source file; we assume 5.
-
-``` r
-gs <- c(p$pi.lb, p$pred, p$pi.ub)
-names(gs) <- c("pi_low", "average", "pi_high")
-sd_isi <- 5 # assumed spread on the index, in points
-rbind(points = gs * sd_isi,
-      better_than = 100 * pnorm(gs),
-      superiority = 100 * pnorm(gs / sqrt(2))) |> round(1)
-```
-
-                pi_low average pi_high
-    points        -0.1     4.4     8.9
-    better_than   48.9    80.9    96.2
-    superiority   49.2    73.2    89.5
 
 In these trials, on average, the typical person after CBT-I reported milder
 insomnia than about 81% of the control group,
@@ -668,6 +694,24 @@ Three cautions for our clinic.
   what it left out, and whether its plan was registered beforehand. The PRISMA
   2020 checklist asks for all of this.[^8] It is a list for reporting, not a
   seal of quality. The review behind our file gives a public registration.
+
+{{% lectures/code %}}
+
+``` r
+gs <- c(p$pi.lb, p$pred, p$pi.ub)
+names(gs) <- c("pi_low", "average", "pi_high")
+sd_isi <- 5 # assumed spread on the index, in points
+rbind(points = gs * sd_isi,
+      better_than = 100 * pnorm(gs),
+      superiority = 100 * pnorm(gs / sqrt(2))) |> round(1)
+```
+
+                pi_low average pi_high
+    points        -0.1     4.4     8.9
+    better_than   48.9    80.9    96.2
+    superiority   49.2    73.2    89.5
+
+{{% /lectures/code %}}
 
 ## In the paper
 

@@ -35,6 +35,25 @@ You need to know what [a regression line](/lectures/biostatistics/cor/) is.
 The file has one row per patient and week, 0 to 12. After a patient leaves,
 the score is empty.
 
+Every therapist has 9 or
+10 patients in each arm. The quickest
+analysis puts all 3,487 scores into one
+regression. The term `week * arm` gives each arm its own straight line.
+
+`lm()` believes that every row is a new, unrelated person. Asking one person 13
+times is not asking 13 people. We can catch it at week 0, where each patient has
+one score and a plain t-test is honest.
+
+The standard error says how unsure we are about the gap between the arms at the
+start. From 302 patients it is
+0.45 points. The regression claims
+0.26, as if it
+had far more patients than exist. For comparisons *between* patients, its
+intervals are too narrow. For changes *within* patients the error can go the
+other way. We compare when we have something better.
+
+{{% lectures/code %}}
+
 ``` r
 therapy <- read.csv("../../data/therapy.csv") # SIMULATED
 therapy$arm <- factor(therapy$arm,
@@ -55,11 +74,6 @@ range(table(start$therapist, start$arm))
 
     [1]  9 10
 
-Every therapist has 9 or
-10 patients in each arm. The quickest
-analysis puts all 3,487 scores into one
-regression. The term `week * arm` gives each arm its own straight line.
-
 ``` r
 naive <- lm(phq ~ week * arm, data = therapy)
 round(summary(naive)$coefficients, 3)
@@ -71,10 +85,6 @@ round(summary(naive)$coefficients, 3)
     armcounselling         0.011      0.257   0.043    0.966
     week:armcounselling   -0.228      0.038  -6.028    0.000
 
-`lm()` believes that every row is a new, unrelated person. Asking one person 13
-times is not asking 13 people. We can catch it at week 0, where each patient has
-one score and a plain t-test is honest.
-
 ``` r
 at_start <- t.test(phq ~ arm, data = start, var.equal = TRUE)
 c(t_test = at_start$stderr,
@@ -84,17 +94,34 @@ c(t_test = at_start$stderr,
        t_test     naive 
     0.4487599 0.2574611 
 
-The standard error says how unsure we are about the gap between the arms at the
-start. From 302 patients it is
-0.45 points. The regression claims
-0.26, as if it
-had far more patients than exist. For comparisons *between* patients, its
-intervals are too narrow. For changes *within* patients the error can go the
-other way. We compare when we have something better.
+{{% /lectures/code %}}
 
 ## Look at people first
 
 Here are twelve patients, drawn at random, each with a line of their own.
+
+<figure id="fig-patients">
+<img src="figures/fig-patients-1.svg" alt="Twelve small panels of weekly scores with a fitted line. The lines start at very different heights, from about 6 to about 20 points, and slope differently: most fall, some steeply, a few are flat or rise. Points scatter a couple of points around each line." loading="lazy">
+<figcaption>Figure 1: SIMULATED trial: weekly PHQ-9 of twelve patients drawn at random, each with a straight line fitted to that patient alone.</figcaption>
+</figure>
+
+Everybody has a level of their own and a slope of their own. So we describe one
+average line for each arm, plus each person's **deviation** from it. For
+patient \(p\) with therapist \(t\) in week <span class="lc-nowrap">\(w\),</span> in the calls arm:
+
+$$\text{score} = (b_0 + u_p + v_t) + (b_1 + s_p)\,w + \text{noise}$$
+
+Here \(b_0\) and \(b_1\) are the average start and the average weekly change. The
+patient's own shift in level, <span class="lc-nowrap">\(u_p\),</span> is a **random intercept**. The own shift in
+slope, <span class="lc-nowrap">\(s_p\),</span> is a **random slope**. The therapist adds <span class="lc-nowrap">\(v_t\).</span> Counselling adds
+its own terms to \(b_0\) and <span class="lc-nowrap">\(b_1\).</span>
+
+"Random" does not mean haphazard. It means that we treat these patients and
+therapists as drawn from a larger crowd, and estimate how much the crowd
+varies. The averages \(b\) are the **fixed effects**. A model with both kinds is a
+**mixed model**.
+
+{{% lectures/code %}}
 
 ``` r
 library(ggplot2)
@@ -113,26 +140,7 @@ ggplot(twelve, aes(week, phq, colour = arm, shape = arm)) +
        shape = NULL, linetype = NULL)
 ```
 
-<figure id="fig-patients">
-<img src="figures/fig-patients-1.svg" alt="Twelve small panels of weekly scores with a fitted line. The lines start at very different heights, from about 6 to about 20 points, and slope differently: most fall, some steeply, a few are flat or rise. Points scatter a couple of points around each line." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: weekly PHQ-9 of twelve patients drawn at random, each with a straight line fitted to that patient alone.</figcaption>
-</figure>
-
-Everybody has a level of their own and a slope of their own. So we describe one
-average line for each arm, plus each person's **deviation** from it. For
-patient \(p\) with therapist \(t\) in week \(w\), in the calls arm:
-
-$$\text{score} = (b_0 + u_p + v_t) + (b_1 + s_p)\,w + \text{noise}$$
-
-Here \(b_0\) and \(b_1\) are the average start and the average weekly change. The
-patient's own shift in level, \(u_p\), is a **random intercept**. The own shift in
-slope, \(s_p\), is a **random slope**. The therapist adds \(v_t\). Counselling adds
-its own terms to \(b_0\) and \(b_1\).
-
-"Random" does not mean haphazard. It means that we treat these patients and
-therapists as drawn from a larger crowd, and estimate how much the crowd
-varies. The averages \(b\) are the **fixed effects**. A model with both kinds is a
-**mixed model**.
+{{% /lectures/code %}}
 
 ## One model for everybody
 
@@ -140,6 +148,41 @@ varies. The averages \(b\) are the **fixed effects**. A model with both kinds is
 `(1 + week | patient)` asks for an own level and slope for each patient,
 `(1 | therapist)` for an own level for each therapist. Rows with an empty score
 are dropped, not whole patients.
+
+Read it from the top. `REML` is the usual way of estimating these models.
+`Random effects` are spreads, and `Std.Dev.` is the column to read, in points.
+
+- Patients differ in starting level with a standard deviation of
+  3.5 points.
+- They differ in pace by 0.21 points a week, which over
+  12 weeks is 2.5 points.
+- `Corr` of -0.15: a slight tendency for those who start
+  higher to fall faster.
+- Therapists differ in level by 0.9 points.
+- `Residual`, 1.9 points, is the week to week wobble
+  around a patient's own line.
+
+`Fixed effects` describe the average lines. `(Intercept)`: the calls arm starts
+at 11.8. `week`: it falls
+0.20 points a week. `armcounselling`: the gap **at week
+0**, 0.04 points, is what chance left after the lot.
+`week:armcounselling` **answers the question**: counselled patients fall
+0.24 points a week *more*.
+
+The `df` column holds degrees of freedom by Satterthwaite's approximation, a
+few hundred at most and nowhere near 3,487. The
+model knows how many people it has. (The other common method, Kenward-Roger,
+needs the package `pbkrtest`, which is not installed here.)
+
+How much of the variation at week 0 belongs to whom? Each variance divided by
+their sum is an **intraclass correlation**, ICC.
+
+Lasting differences between patients make up
+72%, therapists
+5%, the rest is wobble. That first number is
+why 13 scores are not 13 people.
+
+{{% lectures/code %}}
 
 ``` r
 library(lme4)
@@ -177,34 +220,6 @@ summary(fit, correlation = FALSE)
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-Read it from the top. `REML` is the usual way of estimating these models.
-`Random effects` are spreads, and `Std.Dev.` is the column to read, in points.
-
-- Patients differ in starting level with a standard deviation of
-  3.5 points.
-- They differ in pace by 0.21 points a week, which over
-  12 weeks is 2.5 points.
-- `Corr` of -0.15: a slight tendency for those who start
-  higher to fall faster.
-- Therapists differ in level by 0.9 points.
-- `Residual`, 1.9 points, is the week to week wobble
-  around a patient's own line.
-
-`Fixed effects` describe the average lines. `(Intercept)`: the calls arm starts
-at 11.8. `week`: it falls
-0.20 points a week. `armcounselling`: the gap **at week
-0**, 0.04 points, is what chance left after the lot.
-`week:armcounselling` **answers the question**: counselled patients fall
-0.24 points a week *more*.
-
-The `df` column holds degrees of freedom by Satterthwaite's approximation, a
-few hundred at most and nowhere near 3,487. The
-model knows how many people it has. (The other common method, Kenward-Roger,
-needs the package `pbkrtest`, which is not installed here.)
-
-How much of the variation at week 0 belongs to whom? Each variance divided by
-their sum is an **intraclass correlation**, ICC.
-
 ``` r
 at_0 <- subset(as.data.frame(VarCorr(fit)), is.na(var2) &
                  (is.na(var1) | var1 == "(Intercept)"))
@@ -215,15 +230,22 @@ round(share, 2)
       patient therapist  Residual 
          0.72      0.05      0.22 
 
-Lasting differences between patients make up
-72%, therapists
-5%, the rest is wobble. That first number is
-why 13 scores are not 13 people.
+{{% /lectures/code %}}
 
 ## Twelve weeks of a small weekly number
 
 "A quarter of a point a week" means little at a meeting. At week 12 the gap is
 the gap at week 0 plus 12 times the extra weekly change.
+
+The mixed model says counselled patients end
+2.87 points lower, the analysis of covariance of
+the earlier chapter 2.75. They agree well,
+and they are not the same calculation. ANCOVA uses two scores of the
+232 patients who have both. The mixed model uses every
+score of all 302, assumes straight lines, and handles the start
+differently. We test the first two differences below.
+
+{{% lectures/code %}}
 
 ``` r
 week_12 <- c(0, 0, 1, 12) # 1 x gap at week 0, 12 x extra
@@ -246,18 +268,25 @@ round(c(gap = coef(ancova)[[3]], confint(ancova)[3, ]), 2)
        gap  2.5 % 97.5 % 
      -2.75  -3.61  -1.89 
 
-The mixed model says counselled patients end
-2.87 points lower, the analysis of covariance of
-the earlier chapter 2.75. They agree well,
-and they are not the same calculation. ANCOVA uses two scores of the
-232 patients who have both. The mixed model uses every
-score of all 302, assumes straight lines, and handles the start
-differently. We test the first two differences below.
+{{% /lectures/code %}}
 
 ## What the naive fit got wrong
 
 In the middle of the comparison is a model in which patients differ in level
 only.
+
+For `armcounselling`, a comparison between patients, the naive error is far too
+small. For `week:armcounselling` it is *larger* than the mixed model's, because
+`lm()` does not use the fact that each patient is compared with themselves.
+Allowing levels only goes too far the other way: it takes every patient to
+change at the same pace, and is too sure by a wide margin.
+
+The estimates differ too. `lm()` has the calls arm falling
+0.23 a week instead of
+0.20. It averages whoever is still there,
+and, as we will see, those who left had been scoring higher.
+
+{{% lectures/code %}}
 
 ``` r
 intercepts <- lmer(phq ~ week * arm + (1 | patient) +
@@ -283,16 +312,7 @@ round(cbind(naive = coef(naive), slopes = fixef(fit)), 3)
     armcounselling       0.011  0.036
     week:armcounselling -0.228 -0.242
 
-For `armcounselling`, a comparison between patients, the naive error is far too
-small. For `week:armcounselling` it is *larger* than the mixed model's, because
-`lm()` does not use the fact that each patient is compared with themselves.
-Allowing levels only goes too far the other way: it takes every patient to
-change at the same pace, and is too sure by a wide margin.
-
-The estimates differ too. `lm()` has the calls arm falling
-0.23 a week instead of
-0.20. It averages whoever is still there,
-and, as we will see, those who left had been scoring higher.
+{{% /lectures/code %}}
 
 ## Two reviews do not make a ranking
 
@@ -303,6 +323,22 @@ restaurant. With 200 reviews you would believe them.
 The mixed model does the same with patients. Below, three patients who left
 early and had the steepest lines of their own, and three drawn at random from
 those with all 13 scores.
+
+<figure id="fig-shrink">
+<img src="figures/fig-shrink-1.svg" alt="Six panels. In the top row each patient has only a few points, and the dashed line from those points alone shoots steeply up or down, leaving the range of the scale, while the solid line stays much closer to the dotted average. In the bottom row, with thirteen points each, dashed and solid lines almost coincide." loading="lazy">
+<figcaption>Figure 2: SIMULATED trial: a line fitted to each patient alone (dashed), the mixed model’s line for that patient (solid) and the average of their arm (dotted). Top row: left early, steepest own lines. Bottom row: drawn from the complete patients.</figcaption>
+</figure>
+
+With few scores the model leans towards the average: this is **partial
+pooling**, and the pull is called **shrinkage**. With 13 scores the patient's
+own data win. The same happens to every patient's slope.
+
+Alone, the slopes run from -2.0 to
+3.0 points a week. Kept up for 12 weeks,
+the steepest would cover 36 points, on a
+scale that ends at 27. The model does not believe that, and neither should you.
+
+{{% lectures/code %}}
 
 ``` r
 own <- t(sapply(split(scored, scored$patient),
@@ -338,15 +374,6 @@ ggplot(six, aes(week)) +
   labs(x = "Week", y = "PHQ-9 score", linetype = NULL)
 ```
 
-<figure id="fig-shrink">
-<img src="figures/fig-shrink-1.svg" alt="Six panels. In the top row each patient has only a few points, and the dashed line from those points alone shoots steeply up or down, leaving the range of the scale, while the solid line stays much closer to the dotted average. In the bottom row, with thirteen points each, dashed and solid lines almost coincide." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: a line fitted to each patient alone (dashed), the mixed model’s line for that patient (solid) and the average of their arm (dotted). Top row: left early, steepest own lines. Bottom row: drawn from the complete patients.</figcaption>
-</figure>
-
-With few scores the model leans towards the average: this is **partial
-pooling**, and the pull is called **shrinkage**. With 13 scores the patient's
-own data win. The same happens to every patient's slope.
-
 ``` r
 b <- coef(fit)$patient # average plus the patient's own shift
 counselled <- start$arm[match(rownames(b), start$patient)] ==
@@ -362,15 +389,76 @@ round(slopes, 1)
     alone         -2.0     3.0
     mixed_model   -0.8     0.3
 
-Alone, the slopes run from -2.0 to
-3.0 points a week. Kept up for 12 weeks,
-the steepest would cover 36 points, on a
-scale that ends at 27. The model does not believe that, and neither should you.
+{{% /lectures/code %}}
 
 ## Was it the therapist?
 
 Do therapists differ at all? `ranova()` removes each random term in turn and
 asks how much worse the model fits.
+
+The line `(1 | therapist)` has p =
+0.009: their patients score at
+different levels. How different is poorly known. The interval for the standard
+deviation runs from 0.3 to
+1.6 points. A level shared by both arms also cancels
+when we compare arms within a therapist.
+
+The director means something else: does counselling work better with some
+therapists? The obvious move is a random slope of `arm`.
+
+Two alarms. **Failed to converge**: the computer climbs towards the best fitting
+numbers, and cannot confirm that it stands on top. And a `Corr` of 1.000 between
+therapist level and effect. A correlation stuck at 1 or -1, or a variance at 0,
+is called a **singular** fit: the data cannot tell apart the things you asked
+for. `isSingular()` answers FALSE here, because its tolerance is strict, so
+read the correlations yourself.
+
+Do not ignore it, and do not delete terms until the warning stops. `lme4`'s own
+advice is to try other optimisers, other ways of climbing, with `allFit()`.
+
+All optimisers reach the same height, so the computer did find the top, and by
+`lme4`'s advice the convergence warning is then a false alarm. The correlation
+of 1 is no false alarm: it stays. Simplify the term, or ask a better one, and
+report what you did. Here the term asks the wrong question. `arm` is the gap **at week 0**, before anybody had been
+counselled. The effect of counselling is the extra *weekly* change, so that is
+what must be allowed to differ.
+
+No warning now. Therapists' effects spread by
+0.076 points a week, about
+0.9 points over the trial. The test does not
+show that this is more than chance (p = 0.19), which is
+not showing that all therapists are alike. But look at the answer to the trial:
+the estimate hardly moves, its error grows, and the `df` fall from
+260 to
+40. If therapists may differ, we
+are learning partly from 16 therapists and not from
+302 patients. We keep the term: the design has therapists delivering
+the treatment.
+
+<figure id="fig-therapists">
+<img src="figures/fig-therapists-1.svg" alt="Two panels of sixteen dots with horizontal intervals, one row per therapist. Nearly all intervals cross zero and overlap one another heavily; only one therapist, at the bottom of the level panel, stands clear of zero." loading="lazy">
+<figcaption>Figure 3: SIMULATED trial: each therapist’s deviation from the average, with 95% intervals. Left: level of their patients. Right: extra PHQ-9 change over 12 weeks under counselling (negative is better).</figcaption>
+</figure>
+
+This is a **caterpillar plot**. Read the overlap, not the order. And never rank
+therapists by their raw average scores.
+
+The raw averages name therapist 8 as best, the model
+therapist 3. Raw averages mix in which arm a patient was
+in, who left and pure luck, and they spread
+4.2 points against the model's
+2.6.
+
+So, was it the therapist? Not the gap between the arms: a therapist who is good
+with everybody lifts both arms alike. The *size* of the gap
+may depend somewhat on who gives the counselling.
+
+Sixteen therapists are few. A study of 1,800 therapists in
+everyday practice cites a review that puts their share of outcome differences at
+about 5%, and concludes that estimating such a share well takes at least 40
+therapists with 30 patients each.[^3]
+
+{{% lectures/code %}}
 
 ``` r
 ranova(fit)
@@ -395,16 +483,6 @@ confint(fit, "sd_(Intercept)|therapist", oldNames = FALSE,
                                  2.5 %   97.5 %
     sd_(Intercept)|therapist 0.3338483 1.585259
 
-The line `(1 | therapist)` has p =
-0.009: their patients score at
-different levels. How different is poorly known. The interval for the standard
-deviation runs from 0.3 to
-1.6 points. A level shared by both arms also cancels
-when we compare arms within a therapist.
-
-The director means something else: does counselling work better with some
-therapists? The obvious move is a random slope of `arm`.
-
 ``` r
 first_try <- lmer(phq ~ week * arm + (1 + week | patient) +
                     (1 + arm | therapist), data = therapy)
@@ -424,16 +502,6 @@ VarCorr(first_try)
                armcounselling 0.27901  1.000 
      Residual                 1.92562        
 
-Two alarms. **Failed to converge**: the computer climbs towards the best fitting
-numbers, and cannot confirm that it stands on top. And a `Corr` of 1.000 between
-therapist level and effect. A correlation stuck at 1 or -1, or a variance at 0,
-is called a **singular** fit: the data cannot tell apart the things you asked
-for. `isSingular()` answers FALSE here, because its tolerance is strict, so
-read the correlations yourself.
-
-Do not ignore it, and do not delete terms until the warning stops. `lme4`'s own
-advice is to try other optimisers, other ways of climbing, with `allFit()`.
-
 ``` r
 tries <- summary(allFit(first_try, verbose = FALSE))
 round(cbind(loglik = tries$llik,
@@ -446,13 +514,6 @@ round(cbind(loglik = tries$llik,
     nlminbwrap                    -7932.162    1
     nloptwrap.NLOPT_LN_NELDERMEAD -7932.162    1
     nloptwrap.NLOPT_LN_BOBYQA     -7932.162    1
-
-All optimisers reach the same height, so the computer did find the top, and by
-`lme4`'s advice the convergence warning is then a false alarm. The correlation
-of 1 is no false alarm: it stays. Simplify the term, or ask a better one, and
-report what you did. Here the term asks the wrong question. `arm` is the gap **at week 0**, before anybody had been
-counselled. The effect of counselling is the extra *weekly* change, so that is
-what must be allowed to differ.
 
 ``` r
 therapy$counselled_week <- with(therapy,
@@ -491,18 +552,6 @@ anova(fit, by_therapist, refit = FALSE)
     fit             9 15883 15938 -7932.3    15865                     
     by_therapist   11 15883 15951 -7930.6    15861 3.3227  2     0.1899
 
-No warning now. Therapists' effects spread by
-0.076 points a week, about
-0.9 points over the trial. The test does not
-show that this is more than chance (p = 0.19), which is
-not showing that all therapists are alike. But look at the answer to the trial:
-the estimate hardly moves, its error grows, and the `df` fall from
-260 to
-40. If therapists may differ, we
-are learning partly from 16 therapists and not from
-302 patients. We keep the term: the design has therapists delivering
-the treatment.
-
 ``` r
 effects <- as.data.frame(ranef(by_therapist, condVar = TRUE))
 effects <- subset(effects, grpvar == "therapist")
@@ -524,14 +573,6 @@ ggplot(effects, aes(value, grp)) +
   labs(x = "PHQ-9 points from the average", y = "Therapist")
 ```
 
-<figure id="fig-therapists">
-<img src="figures/fig-therapists-1.svg" alt="Two panels of sixteen dots with horizontal intervals, one row per therapist. Nearly all intervals cross zero and overlap one another heavily; only one therapist, at the bottom of the level panel, stands clear of zero." loading="lazy">
-<figcaption>Figure 3: SIMULATED trial: each therapist’s deviation from the average, with 95% intervals. Left: level of their patients. Right: extra PHQ-9 change over 12 weeks under counselling (negative is better).</figcaption>
-</figure>
-
-This is a **caterpillar plot**. Read the overlap, not the order. And never rank
-therapists by their raw average scores.
-
 ``` r
 end <- subset(scored, week == 12)
 raw <- tapply(end$phq, end$therapist, mean)
@@ -550,35 +591,11 @@ round(c(raw = diff(range(raw)), model = diff(range(level))), 1)
       raw model 
       4.2   2.6 
 
-The raw averages name therapist 8 as best, the model
-therapist 3. Raw averages mix in which arm a patient was
-in, who left and pure luck, and they spread
-4.2 points against the model's
-2.6.
-
-So, was it the therapist? Not the gap between the arms: a therapist who is good
-with everybody lifts both arms alike. The *size* of the gap
-may depend somewhat on who gives the counselling.
-
-Sixteen therapists are few. A study of 1,800 therapists in
-everyday practice cites a review that puts their share of outcome differences at
-about 5%, and concludes that estimating such a share well takes at least 40
-therapists with 30 patients each.[^3]
+{{% /lectures/code %}}
 
 ## Those who left
 
 Now the second promise.
-
-``` r
-last <- tapply(scored$week, scored$patient, max)
-arm_of <- start$arm[match(names(last), start$patient)]
-table(arm_of, left = last < 12)
-```
-
-                 left
-    arm_of        FALSE TRUE
-      calls         110   34
-      counselling   122   36
 
 70 patients left before week 12. Their scores up to then are all
 in the fit. The model assumes that they are **missing at random**. That does not
@@ -590,6 +607,40 @@ leaving and the score belongs in the model.
 
 What difference does keeping them make? We fit the same model to complete
 patients only.
+
+The complete patients started lower, and their gap at week 12 is
+2.62 points against
+2.87 for everybody. Throwing people away changes
+who the answer is about.
+
+No data can tell us whether "missing at random" is true, because the evidence
+would be in the scores we do not have. What we can do is ask: how wrong would it
+have to be? Suppose that the counselled patients who left did *worse* than the
+model expects, by some number of points, while those who left the calls did as
+expected. That moves the gap by that number times the share who left.
+
+The interval first reaches zero when the counselled leavers are
+8.3 points worse than expected, about
+3 times the gap itself. Whether that could happen is a question for the clinic, not for R. If
+leavers in *both* arms were worse by the same amount, the gap would barely move,
+because about as many left each. This shortcut keeps the width of the interval.
+The full version fills in the missing scores many times, as [The Trial with a
+Price Tag](/lectures/health-econ/trial/) does with multiple imputation. Schafer
+and Graham recommend that or likelihood methods like ours, and discuss what to
+do when data are not missing at random.[^4]
+
+{{% lectures/code %}}
+
+``` r
+last <- tapply(scored$week, scored$patient, max)
+arm_of <- start$arm[match(names(last), start$patient)]
+table(arm_of, left = last < 12)
+```
+
+                 left
+    arm_of        FALSE TRUE
+      calls         110   34
+      counselling   122   36
 
 ``` r
 stayed <- subset(therapy,
@@ -606,17 +657,6 @@ round(sapply(list(complete_only = fit_stayed, everybody = fit),
     start_calls          11.40     11.81
     extra_a_week         -0.23     -0.24
     gap_12               -2.62     -2.87
-
-The complete patients started lower, and their gap at week 12 is
-2.62 points against
-2.87 for everybody. Throwing people away changes
-who the answer is about.
-
-No data can tell us whether "missing at random" is true, because the evidence
-would be in the scores we do not have. What we can do is ask: how wrong would it
-have to be? Suppose that the counselled patients who left did *worse* than the
-model expects, by some number of points, while those who left the calls did as
-expected. That moves the gap by that number times the share who left.
 
 ``` r
 gone <- tapply(last < 12, arm_of, mean)
@@ -640,19 +680,39 @@ round(tip, 1)
 
     [1] 8.3
 
-The interval first reaches zero when the counselled leavers are
-8.3 points worse than expected, about
-3 times the gap itself. Whether that could happen is a question for the clinic, not for R. If
-leavers in *both* arms were worse by the same amount, the gap would barely move,
-because about as many left each. This shortcut keeps the width of the interval.
-The full version fills in the missing scores many times, as [The Trial with a
-Price Tag](/lectures/health-econ/trial/) does with multiple imputation. Schafer
-and Graham recommend that or likelihood methods like ours, and discuss what to
-do when data are not missing at random.[^4]
+{{% /lectures/code %}}
 
 ## Check the model
 
 Residuals and random effects should look roughly normal: points near the line.
+
+<figure id="fig-qq">
+<img src="figures/fig-qq-1.svg" alt="Three panels of points against a straight line. In each the points follow the line closely, with only the last few at the ends straying a little." loading="lazy">
+<figcaption>Figure 4: SIMULATED trial: normal quantile plots of the residuals, the patients’ levels and the patients’ slopes.</figcaption>
+</figure>
+
+The points stray a little at the ends, which is no cause for complaint. The
+scale stops at 0, and
+3% of the scores sit on that floor, too few
+to worry much about. The bigger question is the straight line. A model with
+`factor(week)` gives every week its own mean.
+
+<figure id="fig-bend">
+<img src="figures/fig-bend-1.svg" alt="Two falling lines over 12 weeks, counselling below calls, with points around them. The counselling points drop faster than the line during the first six weeks and then level off, crossing below the line in the middle." loading="lazy">
+<figcaption>Figure 5: SIMULATED trial: average PHQ-9 by week and arm from the straight-line model (lines) and from the model with a separate mean for each week (points).</figcaption>
+</figure>
+
+The weekly means fit better (smaller `AIC`): counselled patients improve fast in
+the first half and slowly after. So "0.24 a week" is an
+average pace, not a constant one. At week 12 the free model has a gap of
+2.61 points, a little less than the straight
+line's 2.87. The answer survives.
+
+This also shows that the near agreement with ANCOVA's
+2.75 is partly luck. Keeping those who left
+made the gap larger, and so did the straight line.
+
+{{% lectures/code %}}
 
 ``` r
 normal <- rbind(
@@ -667,17 +727,6 @@ ggplot(normal, aes(sample = x)) +
   facet_wrap(~part, scales = "free") +
   labs(x = "Normal quantile", y = "Value")
 ```
-
-<figure id="fig-qq">
-<img src="figures/fig-qq-1.svg" alt="Three panels of points against a straight line. In each the points follow the line closely, with only the last few at the ends straying a little." loading="lazy">
-<figcaption>Figure 4: SIMULATED trial: normal quantile plots of the residuals, the patients’ levels and the patients’ slopes.</figcaption>
-</figure>
-
-The points stray a little at the ends, which is no cause for complaint. The
-scale stops at 0, and
-3% of the scores sit on that floor, too few
-to worry much about. The bigger question is the straight line. A model with
-`factor(week)` gives every week its own mean.
 
 ``` r
 free <- lmer(phq ~ factor(week) * arm + (1 + week | patient) +
@@ -695,11 +744,6 @@ ggplot(grid, aes(week, colour = arm)) +
   labs(x = "Week", y = "Mean PHQ-9 score", colour = NULL,
        linetype = NULL, shape = NULL)
 ```
-
-<figure id="fig-bend">
-<img src="figures/fig-bend-1.svg" alt="Two falling lines over 12 weeks, counselling below calls, with points around them. The counselling points drop faster than the line during the first six weeks and then level off, crossing below the line in the middle." loading="lazy">
-<figcaption>Figure 5: SIMULATED trial: average PHQ-9 by week and arm from the straight-line model (lines) and from the model with a separate mean for each week (points).</figcaption>
-</figure>
 
 ``` r
 anova(fit, free)
@@ -724,15 +768,7 @@ round(setNames(weekly_gap, 0:12)[c("0", "6", "12")], 2)
         0     6    12 
      0.38 -1.78 -2.61 
 
-The weekly means fit better (smaller `AIC`): counselled patients improve fast in
-the first half and slowly after. So "0.24 a week" is an
-average pace, not a constant one. At week 12 the free model has a gap of
-2.61 points, a little less than the straight
-line's 2.87. The answer survives.
-
-This also shows that the near agreement with ANCOVA's
-2.75 is partly luck. Keeping those who left
-made the gap larger, and so did the straight line.
+{{% /lectures/code %}}
 
 ## A real trial looks duller
 
@@ -741,6 +777,26 @@ therapy. `beatblues.csv` holds 100 patients from a real trial of it against
 usual care.[^5] The outcome is the Beck Depression Inventory, where higher
 is worse. There are no therapists in the file, so only patients get a random
 part. The score before treatment goes in as a covariate, as in ANCOVA.
+
+Only 52 of 100 patients have a score at month 8. The
+first column also adjusts for antidepressants (`drug`) and for how long the
+illness had lasted (`episode`), as recorded at entry. With them, the program arm
+scores 2.4 points lower on average over the
+follow-up, interval -5.7 to
+1.0: these 100 patients cannot rule out no
+difference. Without them, the gap is 3.3 and
+the interval just excludes zero.
+
+So one defensible choice says "p = 0.17" and
+another "p = 0.048". The data did not change. That
+is why the model is written down before anybody looks. The published report of
+this trial describes 167 adults, and its abstract reports significantly greater
+improvement in depression and anxiety with the program, at the end of treatment
+and up to six months later. We have a part of it, and we cannot check the rest.
+The model again assumes that the missing are missing at random, and here nobody
+wrote it so.
+
+{{% lectures/code %}}
 
 ``` r
 blues <- read.csv("../../data/beatblues.csv") # real patients
@@ -775,23 +831,7 @@ round(rows, 3)
     high             0.997  -0.063
     p                0.171   0.048
 
-Only 52 of 100 patients have a score at month 8. The
-first column also adjusts for antidepressants (`drug`) and for how long the
-illness had lasted (`episode`), as recorded at entry. With them, the program arm
-scores 2.4 points lower on average over the
-follow-up, interval -5.7 to
-1.0: these 100 patients cannot rule out no
-difference. Without them, the gap is 3.3 and
-the interval just excludes zero.
-
-So one defensible choice says "p = 0.17" and
-another "p = 0.048". The data did not change. That
-is why the model is written down before anybody looks. The published report of
-this trial describes 167 adults, and its abstract reports significantly greater
-improvement in depression and anxiety with the program, at the end of treatment
-and up to six months later. We have a part of it, and we cannot check the rest.
-The model again assumes that the missing are missing at random, and here nobody
-wrote it so.
+{{% /lectures/code %}}
 
 ## What was built in
 

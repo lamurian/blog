@@ -85,7 +85,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -111,17 +111,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/dataviz/reporting/figures/fig-final-1.svg": "90944b94ea83af32a7c6acd6c5b90469fa6e6d163321d2e0937a6ef498d61adf",
-    "content/lectures/dataviz/reporting/figures/fig-flow-1.svg": "2d3ed0baa8fbdab80eab237021d5c83f58b735083502e27f9ca453ad438994d5",
-    "content/lectures/dataviz/reporting/figures/fig-four-1.svg": "0b581ad578bf09664edca3d4f147d0ff893aa604c17393c460d40cba35d70c5a",
-    "content/lectures/dataviz/reporting/figures/fig-sent-1.svg": "0741b677704c7662c6ff2fb9fa856e1a28092381353d14ebdb3476f31f3da2e4",
-    "content/lectures/dataviz/reporting/figures/fig-vessels-1.svg": "9eb9022a3bbb14408bf9c1327915061ad0b13df68381b2faed45bc9e6126a918",
-    "content/lectures/dataviz/reporting/index.md": "f368a91d2bae9b1e4af86afaf0f2e30c4f33034d6f76b88fa72a15811f707691",
+    "content/lectures/dataviz/reporting/figures/fig-final-1.svg": "5ca642a7d666dc63731a89844e0abf73880445f9aa1f860e0fd812b4c2c139bb",
+    "content/lectures/dataviz/reporting/figures/fig-flow-1.svg": "2509584b186031630508bb3cdec5c721a6d0f3f4edc00b257e12443d2a86405b",
+    "content/lectures/dataviz/reporting/figures/fig-four-1.svg": "44aa3f717b8491f28b1d96f692e320dd24898adcfa10a18c062f052fbe54539a",
+    "content/lectures/dataviz/reporting/figures/fig-sent-1.svg": "b7dc375107465446138d11bc0dd00c39eb2df3bd63af42c94e38e9a5ff72f62f",
+    "content/lectures/dataviz/reporting/figures/fig-vessels-1.svg": "af9dfed1338c44f6ada2a302aaea91e9b3791c81aecac1e1c60125e342390463",
+    "content/lectures/dataviz/reporting/index.md": "b5da3f654fce6bed2d8b37713a1b923135285b4171e2d957e590599fde2cf649",
     "content/lectures/dataviz/reporting/index.qmd": "77548bb9ac6ca8af5d90a0278477720fa8f1582f3e1b0a1832ebf117a381a83a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

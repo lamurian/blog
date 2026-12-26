@@ -70,7 +70,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -96,16 +96,16 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/insurance/figures/fig-pool-1.svg": "faacf420cfce714ee046e002ecac22988a4ff489fcad3cea3c88983299be95ff",
-    "content/lectures/health-econ/insurance/figures/fig-spiral-1.svg": "878b6305a134b310e422840e3a9fcd878babb41a5f3904f78ddde901b7759bb5",
-    "content/lectures/health-econ/insurance/figures/fig-unequal-1.svg": "14f345b8bde8aa0711689b4aab2d53f53f3b2e850299509e00dc47b94cd16295",
-    "content/lectures/health-econ/insurance/figures/fig-utility-1.svg": "df25b7b16422688275a0ad049bb719a389e3c8df396215932be0c38f9f6148a3",
-    "content/lectures/health-econ/insurance/index.md": "0e1feeb622d0888be4f6c5f13054f0050fa65caa6d6a1174549a0ce2fbbb7a47",
+    "content/lectures/health-econ/insurance/figures/fig-pool-1.svg": "a3e5f30156a1aaf241037527d278d4d05ea1b804354b847051743d3872b942cc",
+    "content/lectures/health-econ/insurance/figures/fig-spiral-1.svg": "e323c5cf75b0f2f6f6db9d25444be8b29b32c12cb4ff38ed3545b5e592c0542f",
+    "content/lectures/health-econ/insurance/figures/fig-unequal-1.svg": "bc5ef1a658d9e4c1ffd398afac52467b899ef2a60defee274a92fc24f55a3c63",
+    "content/lectures/health-econ/insurance/figures/fig-utility-1.svg": "0c6f1cc03086efe634399550b34cbe1cd6ab6cfa6619e8e8a26043fc3530ee79",
+    "content/lectures/health-econ/insurance/index.md": "0a196cb2be82f1030a89a7c1b5dc04dc826736edb0ac1dbde9d85f9725cbb37c",
     "content/lectures/health-econ/insurance/index.qmd": "8adf1df523c46b2bf690950818d5b47266bf3c245e48ed08c9562045cd937227",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

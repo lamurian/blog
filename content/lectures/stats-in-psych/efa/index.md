@@ -39,6 +39,13 @@ The first lines clean the file, as in
 [You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/). Then the
 students are cut into two halves at random.
 
+We look at `explore`, 1,594 students, as
+freely as we like. `confirm` goes into a drawer. Whatever we find today was
+shaped by these particular students, chance and all. To test it we need students
+who had no part in shaping it, and that is the work of the next chapter.
+
+{{% lectures/code %}}
+
 ``` r
 mind <- read.csv("../../data/mind.csv")
 # seven stress items are stored reversed, see "You Cannot Weigh Sadness"
@@ -65,10 +72,7 @@ dim(x)
 
     [1] 1594   23
 
-We look at `explore`, 1,594 students, as
-freely as we like. `confirm` goes into a drawer. Whatever we find today was
-shaped by these particular students, chance and all. To test it we need students
-who had no part in shaping it, and that is the work of the next chapter.
+{{% /lectures/code %}}
 
 ## Look before you count
 
@@ -76,6 +80,33 @@ Start with a picture of how each of the 23 questions goes with
 each other one. There are 253 pairs. Each cell shows a
 correlation times 100, so 45 means 0.45. The darker the cell, the higher the
 number, and the lines separate the three questionnaires.
+
+<figure id="fig-heat">
+<img src="figures/fig-heat-1.svg" alt="Square grid of 23 by 23 numbered cells, darker where the number is higher. All numbers are positive. The darkest block is among the seven anxiety questions, a second block among the seven insomnia questions, and the nine depression questions form a paler block that is hard to tell from their links with anxiety." loading="lazy">
+<figcaption>Figure 1: Correlations, times 100, among the 23 questions in the explore half of the students. Lines separate PHQ-9, GAD-7 and ISI.</figcaption>
+</figure>
+
+Every number is positive. A student who reports more of one trouble tends to
+report more of the others, which speaks for "one distress". Yet there are darker
+blocks in <a href="#fig-heat" class="quarto-xref">Figure 1</a>, which speaks for "several".
+
+The quick answer is "three questionnaires, so three things". That is what the
+authors of the questionnaires set out to ask. It need not be what the answers
+did. Average the correlations block by block.
+
+The depression questions agree with each other at
+0.40 on average, and with the anxiety
+questions at 0.40. These averages show no
+border between those two. Sorting 253 pairs
+by eye will not settle it.
+
+You may think of
+[principal component analysis](/lectures/artificial-intelligence/algorithms/#seven-dimensions-on-a-flat-page).
+It summarises *all* the variation in the answers, including what each question
+keeps to itself. We want to explain only what the questions **share**, which is
+another question.
+
+{{% lectures/code %}}
 
 ``` r
 library(ggplot2)
@@ -97,19 +128,6 @@ ggplot(cells, aes(factor(Var1, items),
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
 ```
 
-<figure id="fig-heat">
-<img src="figures/fig-heat-1.svg" alt="Square grid of 23 by 23 numbered cells, darker where the number is higher. All numbers are positive. The darkest block is among the seven anxiety questions, a second block among the seven insomnia questions, and the nine depression questions form a paler block that is hard to tell from their links with anxiety." loading="lazy">
-<figcaption>Figure 1: Correlations, times 100, among the 23 questions in the explore half of the students. Lines separate PHQ-9, GAD-7 and ISI.</figcaption>
-</figure>
-
-Every number is positive. A student who reports more of one trouble tends to
-report more of the others, which speaks for "one distress". Yet there are darker
-blocks in <a href="#fig-heat" class="quarto-xref">Figure 1</a>, which speaks for "several".
-
-The quick answer is "three questionnaires, so three things". That is what the
-authors of the questionnaires set out to ask. It need not be what the answers
-did. Average the correlations block by block.
-
 ``` r
 sheet <- factor(rep(c("PHQ", "GAD", "ISI"), c(9, 7, 7)),
                 c("PHQ", "GAD", "ISI"))
@@ -123,17 +141,7 @@ round(tapply(R[up], list(sheet[row(R)[up]], sheet[col(R)[up]]),
     GAD  NA 0.53 0.34
     ISI  NA   NA 0.46
 
-The depression questions agree with each other at
-0.40 on average, and with the anxiety
-questions at 0.40. These averages show no
-border between those two. Sorting 253 pairs
-by eye will not settle it.
-
-You may think of
-[principal component analysis](/lectures/artificial-intelligence/algorithms/#seven-dimensions-on-a-flat-page).
-It summarises *all* the variation in the answers, including what each question
-keeps to itself. We want to explain only what the questions **share**, which is
-another question.
+{{% /lectures/code %}}
 
 ## A wind behind the trees
 
@@ -165,6 +173,30 @@ off, like the rubble (the *scree*) at the foot of a cliff. But even pure random
 numbers give eigenvalues above zero. **Parallel analysis** therefore makes data
 with no factors at all, of the same size, and keeps only the factors that beat
 them.[^3]
+
+<figure id="fig-scree">
+<img src="figures/fig-scree-1.svg" alt="Two lines across factors 1 to 10. The students' line, solid with circles, falls steeply from above the frame to 1.3 and 0.6, then flattens, and crosses the dashed line of random data, with triangles, between the fifth and the sixth factor." loading="lazy">
+<figcaption>Figure 2: Scree plot for the 23 questions of students in the explore half, with the average of random data of the same size. The first factor lies above the frame.</figcaption>
+</figure>
+
+One factor towers over the rest, then comes the bend. `fa.parallel()` counts the
+factors that beat 95 in 100 of the random data sets (the dashed line of
+<a href="#fig-scree" class="quarto-xref">Figure 2</a> shows their average), and says 5.
+
+Take that as advice. The same function also counts 2
+"components". These come from the eigenvalues of the plain correlation matrix,
+which is how Horn first proposed the test. The third of them is a near tie with
+the random data, and with most other seeds that count is 3. The advice also
+depends on how many students answered. With more, random data become flatter, and ever smaller
+leftovers beat them. Here are five random groups of 300 from our half.
+
+With 300 students the advice is 3 or 4,
+with 1,594 it is 5. In a large
+clinical sample of 22,362 patients, parallel analysis mostly found four factors
+in the PHQ-9 alone.[^4] A factor can be more than chance and still too
+small to mean much.
+
+{{% lectures/code %}}
 
 ``` r
 library(psych)
@@ -206,22 +238,6 @@ ggplot(scree, aes(factor, value, colour = data, shape = data,
        shape = NULL, linetype = NULL)
 ```
 
-<figure id="fig-scree">
-<img src="figures/fig-scree-1.svg" alt="Two lines across factors 1 to 10. The students' line, solid with circles, falls steeply from above the frame to 1.3 and 0.6, then flattens, and crosses the dashed line of random data, with triangles, between the fifth and the sixth factor." loading="lazy">
-<figcaption>Figure 2: Scree plot for the 23 questions of students in the explore half, with the average of random data of the same size. The first factor lies above the frame.</figcaption>
-</figure>
-
-One factor towers over the rest, then comes the bend. `fa.parallel()` counts the
-factors that beat 95 in 100 of the random data sets (the dashed line of
-<a href="#fig-scree" class="quarto-xref">Figure 2</a> shows their average), and says 5.
-
-Take that as advice. The same function also counts 2
-"components". These come from the eigenvalues of the plain correlation matrix,
-which is how Horn first proposed the test. The third of them is a near tie with
-the random data, and with most other seeds that count is 3. The advice also
-depends on how many students answered. With more, random data become flatter, and ever smaller
-leftovers beat them. Here are five random groups of 300 from our half.
-
 ``` r
 set.seed(2020)
 small <- sapply(1:5, function(i) {
@@ -234,17 +250,40 @@ small
 
     [1] 4 4 4 3 4
 
-With 300 students the advice is 3 or 4,
-with 1,594 it is 5. In a large
-clinical sample of 22,362 patients, parallel analysis mostly found four factors
-in the PHQ-9 alone.[^4] A factor can be more than chance and still too
-small to mean much.
+{{% /lectures/code %}}
 
 ## Three, four or five
 
 So we fit three, four and five, and list for each factor the questions that load
 0.3 or more on it. `rotate` is explained in a moment, and `fm = "minres"` looks
 for the loadings that leave the smallest correlations unexplained.
+
+The last line is the share of the answers' variation that the factors explain.
+It climbs only from 49% with
+three to 53% with five. `psych`
+calls the factors MR1, MR2 and so on. In the three-factor solution MR1 holds the
+anxiety questions, MR2 the sleep questions and MR3 the first depression
+questions.
+
+The fourth factor cuts the ISI nearly in two. Questions 5 to 7 (whether the
+poor sleep interferes, shows and worries) get a factor of their own, apart from
+the trouble with the night itself. Question 7 belongs to both. The fifth is a
+stub. Only one question,
+phq8 (slow or restless), reaches 0.3 on it. A factor with
+fewer than three questions is generally weak and unstable.[^5]
+
+Now the honest part. The five-factor solution has virtues. Its anxiety factor is
+exactly the GAD-7, and its depression factor holds
+8 of the nine
+PHQ-9 questions. In the three-factor solution, PHQ-9 questions 6 to 9 sit with
+anxiety. A reader who chose four or five would not be wrong.
+
+We choose **three**. Our question is whether the sheet holds different kinds of
+complaint. The fourth factor is a finer cut of one kind, sleep, and the fifth is
+almost empty. This is a judgement, and we say so. What changes with the number,
+such as where PHQ-9 questions 6 to 9 belong, we will not lean on.
+
+{{% lectures/code %}}
 
 ``` r
 solve_for <- function(k) {
@@ -304,30 +343,7 @@ sapply(list(three = three, four = four, five = five),
     three  four  five 
     0.489 0.510 0.529 
 
-The last line is the share of the answers' variation that the factors explain.
-It climbs only from 49% with
-three to 53% with five. `psych`
-calls the factors MR1, MR2 and so on. In the three-factor solution MR1 holds the
-anxiety questions, MR2 the sleep questions and MR3 the first depression
-questions.
-
-The fourth factor cuts the ISI nearly in two. Questions 5 to 7 (whether the
-poor sleep interferes, shows and worries) get a factor of their own, apart from
-the trouble with the night itself. Question 7 belongs to both. The fifth is a
-stub. Only one question,
-phq8 (slow or restless), reaches 0.3 on it. A factor with
-fewer than three questions is generally weak and unstable.[^5]
-
-Now the honest part. The five-factor solution has virtues. Its anxiety factor is
-exactly the GAD-7, and its depression factor holds
-8 of the nine
-PHQ-9 questions. In the three-factor solution, PHQ-9 questions 6 to 9 sit with
-anxiety. A reader who chose four or five would not be wrong.
-
-We choose **three**. Our question is whether the sheet holds different kinds of
-complaint. The fourth factor is a finer cut of one kind, sleep, and the fifth is
-almost empty. This is a judgement, and we say so. What changes with the number,
-such as where PHQ-9 questions 6 to 9 belong, we will not lean on.
+{{% /lectures/code %}}
 
 ## Turn the map until the streets run with the page
 
@@ -339,6 +355,18 @@ move so that each question leans mainly on one.
 **Varimax**, long popular, keeps the factors at right angles, which means
 uncorrelated. **Oblimin** is *oblique*: it lets them correlate. Moods do not come
 in sealed boxes, so we let them, and then look how much they do.
+
+The first table holds the correlations between the factors:
+0.61, 0.56 and
+0.43. That is a lot. Varimax pretends they are
+all 0. The shared part has to go somewhere, so it leaks into small loadings
+everywhere. "Cannot stop worrying" (`gad2`) is a clear one-factor question under
+oblimin and spreads over three under varimax. A second loading of 0.2 or more
+appears in 8 questions with oblimin and in
+22 with varimax. If factors really are
+uncorrelated, oblimin finds that too, as Costello and Osborne point out.
+
+{{% lectures/code %}}
 
 ``` r
 upright <- fa(x, nfactors = 3, rotate = "varimax", fm = "minres")
@@ -371,37 +399,14 @@ c(oblimin = sum(second(three) >= 0.2),
     oblimin varimax 
           8      22 
 
-The first table holds the correlations between the factors:
-0.61, 0.56 and
-0.43. That is a lot. Varimax pretends they are
-all 0. The shared part has to go somewhere, so it leaks into small loadings
-everywhere. "Cannot stop worrying" (`gad2`) is a clear one-factor question under
-oblimin and spreads over three under varimax. A second loading of 0.2 or more
-appears in 8 questions with oblimin and in
-22 with varimax. If factors really are
-uncorrelated, oblimin finds that too, as Costello and Osborne point out.
+{{% /lectures/code %}}
 
 ## Read the loadings line by line
 
 Now we name the factors, after looking at what loads on them. The table puts
 each question under its largest loading. `own` is the uniqueness.
 
-``` r
-asks <- c("little interest", "feeling down", "sleep", "tired",
-  "appetite", "feeling a failure", "concentration",
-  "slow or restless", "better off dead, self-harm",
-  "nervous", "cannot stop worrying", "worrying too much",
-  "trouble relaxing", "restless", "irritable", "afraid",
-  "falling asleep", "staying asleep", "waking early",
-  "dissatisfied", "interferes", "noticeable", "worried")
-L <- unclass(three$loadings)
-colnames(L) <- c("anxiety", "insomnia", "low_mood")
-tab <- data.frame(item = items, asks = asks,
-  round(L[, c("low_mood", "anxiety", "insomnia")], 2),
-  own = round(three$uniquenesses, 2))
-tab <- tab[order(c(2, 3, 1)[max.col(L)], -apply(L, 1, max)), ]
-knitr::kable(tab, row.names = FALSE)
-```
+<div class="table-scroll">
 
 | item | asks                       | low_mood | anxiety | insomnia |  own |
 |:-----|:---------------------------|---------:|--------:|---------:|-----:|
@@ -429,23 +434,7 @@ knitr::kable(tab, row.names = FALSE)
 | isi5 | interferes                 |     0.22 |    0.04 |     0.50 | 0.58 |
 | isi6 | noticeable                 |     0.06 |    0.14 |     0.40 | 0.71 |
 
-``` r
-long <- data.frame(item = factor(paste(items, asks),
-    rev(paste(items, asks))),
-  sheet = sheet,
-  loading = c(L[, "low_mood"], L[, "anxiety"], L[, "insomnia"]),
-  factor = factor(rep(c("low mood", "anxiety", "insomnia"),
-    each = 23), c("low mood", "anxiety", "insomnia")))
-ggplot(long, aes(loading, item, shape = sheet, colour = sheet)) +
-  geom_vline(xintercept = 0.3, linetype = "dashed") +
-  geom_segment(aes(xend = 0, yend = item)) +
-  geom_point(size = 2.5) +
-  facet_wrap(~factor) +
-  scale_colour_manual(
-    values = c("#0f7981", "#8a4b00", "#161c26")) +
-  labs(x = "Loading", y = NULL, shape = NULL, colour = NULL)
-```
-
+</div>
 <figure id="fig-loadings">
 <img src="figures/fig-loadings-1.svg" alt="Three panels of horizontal bars ending in points, one per factor. On low mood, the long bars belong to depression questions 1, 2 and 4. On anxiety, to the seven anxiety questions, with depression questions 6 to 9 shorter. On insomnia, to the seven sleep questions and depression question 3." loading="lazy">
 <figcaption>Figure 3: Loadings of the 23 questions on three obliquely rotated factors, students in the explore half. The dashed line marks 0.3.</figcaption>
@@ -484,16 +473,48 @@ factors too, though the pull from low mood grew a little. Nobody told the analys
 depression and also a complaint of its own, and we carry this question to the
 next chapter.
 
+{{% lectures/code %}}
+
+``` r
+asks <- c("little interest", "feeling down", "sleep", "tired",
+  "appetite", "feeling a failure", "concentration",
+  "slow or restless", "better off dead, self-harm",
+  "nervous", "cannot stop worrying", "worrying too much",
+  "trouble relaxing", "restless", "irritable", "afraid",
+  "falling asleep", "staying asleep", "waking early",
+  "dissatisfied", "interferes", "noticeable", "worried")
+L <- unclass(three$loadings)
+colnames(L) <- c("anxiety", "insomnia", "low_mood")
+tab <- data.frame(item = items, asks = asks,
+  round(L[, c("low_mood", "anxiety", "insomnia")], 2),
+  own = round(three$uniquenesses, 2))
+tab <- tab[order(c(2, 3, 1)[max.col(L)], -apply(L, 1, max)), ]
+knitr::kable(tab, row.names = FALSE)
+```
+
+``` r
+long <- data.frame(item = factor(paste(items, asks),
+    rev(paste(items, asks))),
+  sheet = sheet,
+  loading = c(L[, "low_mood"], L[, "anxiety"], L[, "insomnia"]),
+  factor = factor(rep(c("low mood", "anxiety", "insomnia"),
+    each = 23), c("low mood", "anxiety", "insomnia")))
+ggplot(long, aes(loading, item, shape = sheet, colour = sheet)) +
+  geom_vline(xintercept = 0.3, linetype = "dashed") +
+  geom_segment(aes(xend = 0, yend = item)) +
+  geom_point(size = 2.5) +
+  facet_wrap(~factor) +
+  scale_colour_manual(
+    values = c("#0f7981", "#8a4b00", "#161c26")) +
+  labs(x = "Loading", y = NULL, shape = NULL, colour = NULL)
+```
+
+{{% /lectures/code %}}
+
 ## Answers that come in steps
 
 The answers are not measurements on a ruler. They are steps, and most students
 stand on the lowest one.
-
-``` r
-round(range(colMeans(x == 0)), 2)
-```
-
-    [1] 0.43 0.93
 
 Between 43% and
 93% answer 0, depending on the question. So
@@ -502,17 +523,35 @@ likelihood (`fm = "ml"`) is the other common method, and it assumes bell-shaped
 answers. For answers far from that, Costello and Osborne advise principal axis
 factoring, to which minres is a close relative.
 
+It hardly matters: no loading differs by more than that. The second check matters
+more. Ordinary correlations between such lopsided steps come out low. A **polychoric
+correlation** supposes a smooth quantity behind each set of steps and estimates
+the correlation of those. One argument to `fa()` asks for it.
+
+`psych` warns here, and our page hides it: not all questions have the same number
+of answers, and some pairs of answers occurred in no student, so it added a
+little to the empty cells. The broad picture stays. The sleep questions, `phq3`
+among them, hold together, and so do the anxiety questions. But
+phq2 and phq5 change sides, from low mood to
+anxiety. Both sit near the fence in either version. The factor correlations rise
+as well, up to 0.69. So the
+border between low mood and anxiety is drawn faintly: questions cross it when
+the method changes.
+
+{{% lectures/code %}}
+
+``` r
+round(range(colMeans(x == 0)), 2)
+```
+
+    [1] 0.43 0.93
+
 ``` r
 ml <- fa(x, nfactors = 3, rotate = "oblimin", fm = "ml")
 round(max(abs(unclass(ml$loadings) - unclass(three$loadings))), 2)
 ```
 
     [1] 0.03
-
-It hardly matters: no loading differs by more than that. The second check matters
-more. Ordinary correlations between such lopsided steps come out low. A **polychoric
-correlation** supposes a smooth quantity behind each set of steps and estimates
-the correlation of those. One argument to `fa()` asks for it.
 
 ``` r
 poly <- fa(x, nfactors = 3, rotate = "oblimin", fm = "minres",
@@ -540,15 +579,7 @@ round(poly$Phi, 2)
     MR2 0.69 1.00 0.39
     MR3 0.55 0.39 1.00
 
-`psych` warns here, and our page hides it: not all questions have the same number
-of answers, and some pairs of answers occurred in no student, so it added a
-little to the empty cells. The broad picture stays. The sleep questions, `phq3`
-among them, hold together, and so do the anxiety questions. But
-phq2 and phq5 change sides, from low mood to
-anxiety. Both sit near the fence in either version. The factor correlations rise
-as well, up to 0.69. So the
-border between low mood and anxiety is drawn faintly: questions cross it when
-the method changes.
+{{% /lectures/code %}}
 
 ## A question for the stress scale
 
@@ -556,6 +587,17 @@ the method changes.
 12 of the 14-question stress scale, thinking about things you have to
 accomplish, did not go with the rest. Half of that scale is worded as trouble,
 half as coping (already reversed in the file). We ask for one factor, then two.
+
+With one factor, `pss12` loads
+-0.06: it shares almost nothing with what
+the others share. With two, MR2 gathers exactly the seven positively worded
+questions, 4 to 7, 9, 10 and 13, and MR1 those worded as trouble. `pss12` goes a
+little with the trouble questions, and a little with feeling able. The split
+follows the wording. It may be only wording, or feeling overwhelmed and feeling
+able may be two things. These answers cannot tell which. The scale stays as
+published, `pss12` included.
+
+{{% lectures/code %}}
 
 ``` r
 pss <- explore[paste0("pss", 1:14)]
@@ -580,14 +622,7 @@ round(cbind(one = one$loadings[, 1], unclass(two$loadings)), 2)
     pss13  0.65  0.30  0.46
     pss14  0.59  0.61  0.09
 
-With one factor, `pss12` loads
--0.06: it shares almost nothing with what
-the others share. With two, MR2 gathers exactly the seven positively worded
-questions, 4 to 7, 9, 10 and 13, and MR1 those worded as trouble. `pss12` goes a
-little with the trouble questions, and a little with feeling able. The split
-follows the wording. It may be only wording, or feeling overwhelmed and feeling
-able may be two things. These answers cannot tell which. The scale stays as
-published, `pss12` included.
+{{% /lectures/code %}}
 
 ## What a factor is not
 
@@ -599,13 +634,6 @@ third factor "loss of energy".
 The **common misreading** is "factor analysis proved that there are three
 disorders". A second one treats a factor's score for one student as exact.
 
-``` r
-setNames(round(three$R2.scores, 2), colnames(L))
-```
-
-     anxiety insomnia low_mood 
-        0.90     0.90     0.81 
-
 These numbers say how much of each factor an estimated score can recover, at
 best 1. Low mood, with few strong questions, does worst. A score is an estimate
 with error, as in [Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
@@ -613,6 +641,17 @@ with error, as in [Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
 Does this forbid adding up the PHQ-9? No. The study of 22,362 patients found
 more than one factor in both the PHQ-9 and the GAD-7, closely correlated, and
 still judged their sum scores justified as measures of severity.
+
+{{% lectures/code %}}
+
+``` r
+setNames(round(three$R2.scores, 2), colnames(L))
+```
+
+     anxiety insomnia low_mood 
+        0.90     0.90     0.81 
+
+{{% /lectures/code %}}
 
 ## The sentence for a paper
 

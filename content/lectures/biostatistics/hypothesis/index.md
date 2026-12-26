@@ -36,6 +36,28 @@ looks like a five-minute job.
 The obvious move is to split the patients by the pain and compare their
 cholesterol.
 
+There it is. Patients with the pain average
+251 mg/dL, patients without it
+244. Among those at or above 240,
+37% have the pain, against
+28% of the rest. The doctor was
+right, and it is not even lunch.
+
+<figure id="fig-naive">
+<img src="figures/fig-naive-1.svg" alt="Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly to the right of the box of those without, and the two overlap almost completely." loading="lazy">
+<figcaption>Figure 1: Cholesterol of patients with and without chest pain in exercise.</figcaption>
+</figure>
+
+Then look at <a href="#fig-naive" class="quarto-xref">Figure 1</a>. The two groups sit almost on top of each other, and one
+box is a little further to the right. What does that little step prove? That
+cholesterol causes the pain? That the step would still be there with other
+patients? We have a difference and no idea what it is worth.
+
+The claim was not fair yet, and neither was our test of it. Let us take both
+apart.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- read.csv("../../data/heart.csv")
 aggregate(chol ~ exang, data = heart,
@@ -54,13 +76,6 @@ tapply(heart$exang, high, mean)
         FALSE      TRUE 
     0.2770270 0.3741935 
 
-There it is. Patients with the pain average
-251 mg/dL, patients without it
-244. Among those at or above 240,
-37% have the pain, against
-28% of the rest. The doctor was
-right, and it is not even lunch.
-
 ``` r
 library(ggplot2)
 heart$pain <- factor(heart$exang, labels = c("no pain", "pain"))
@@ -71,18 +86,7 @@ ggplot(heart, aes(chol, pain, colour = pain)) +
   labs(x = "Cholesterol (mg/dL)", y = NULL)
 ```
 
-<figure id="fig-naive">
-<img src="figures/fig-naive-1.svg" alt="Two box plots of cholesterol side by side. The box of the patients with exercise angina sits slightly to the right of the box of those without, and the two overlap almost completely." loading="lazy">
-<figcaption>Figure 1: Cholesterol of patients with and without chest pain in exercise.</figcaption>
-</figure>
-
-Then look at <a href="#fig-naive" class="quarto-xref">Figure 1</a>. The two groups sit almost on top of each other, and one
-box is a little further to the right. What does that little step prove? That
-cholesterol causes the pain? That the step would still be there with other
-patients? We have a difference and no idea what it is worth.
-
-The claim was not fair yet, and neither was our test of it. Let us take both
-apart.
+{{% /lectures/code %}}
 
 ## What did we actually compare?
 
@@ -122,35 +126,12 @@ way, not an outsider.)
 
 The folder has a candidate: sex, coded 0 for female and 1 for male.
 
-``` r
-aggregate(cbind(chol, exang) ~ sex, data = heart, FUN = mean)
-```
-
-      sex     chol     exang
-    1   0 261.3021 0.2291667
-    2   1 239.2899 0.3719807
-
 Women here have the higher cholesterol, about
 261 against
 239. But they have the pain less often,
 23% against
 37% of men. Sex touches both
 ends of the doctor's sentence.
-
-``` r
-boxes <- data.frame(x = c(0.5, 0, 1), y = c(1, 0, 0),
-  name = c("Sex", "Cholesterol", "Chest pain\nin exercise"))
-tip <- arrow(length = unit(3, "mm"), type = "closed")
-ggplot(boxes, aes(x, y)) +
-  annotate("segment", x = c(0.4, 0.6), y = 0.9,
-           xend = c(0.07, 0.93), yend = 0.17, arrow = tip) +
-  annotate("segment", x = 0.24, y = 0, xend = 0.76, yend = 0,
-           linetype = "dashed", arrow = tip) +
-  annotate("text", x = 0.5, y = 0.1, label = "?", size = 8) +
-  geom_label(aes(label = name), size = 5) +
-  coord_cartesian(xlim = c(-0.2, 1.2), ylim = c(-0.15, 1.1)) +
-  theme_void()
-```
 
 <figure id="fig-confounding">
 <img src="figures/fig-confounding-1.svg" alt="Diagram with three boxes. Sex at the top has arrows down to Cholesterol and to Chest pain in exercise. A dashed arrow with a question mark runs from Cholesterol to Chest pain in exercise." loading="lazy">
@@ -161,18 +142,6 @@ The remedy is plain: compare like with like. Look at women alone, then at men
 alone. Within each group, sex cannot explain anything, because everybody shares
 it. This is called **stratifying**. We write a small function for the gap, the
 mean cholesterol with pain minus the mean without.
-
-``` r
-gap <- function(d) {
-  mean(d$chol[d$exang == 1]) - mean(d$chol[d$exang == 0])
-}
-c(everyone = gap(heart),
-  women = gap(subset(heart, sex == 0)),
-  men = gap(subset(heart, sex == 1)))
-```
-
-     everyone     women       men 
-     7.394385 14.527027  9.361139 
 
 Look at that. The gap is 7 for everyone together, yet
 15 among women and
@@ -189,6 +158,50 @@ A third variable can also lend a link that is not earned. Cholesterol rises with
 age in this folder, and the pain is more common from 50 on. Let us split by age,
 then average the gaps, each weighted by the size of its group.
 
+Comparing within age groups shrinks the gap from 7.4 to
+5.5, so part of the original step was age in
+disguise. Comparing within each sex raises it to
+11. The "difference in cholesterol" depends on what
+we hold still. None of these gaps is precise, as we will see below. And there are
+possible confounders we never recorded: smoking, weight, medicines.
+
+{{% lectures/code %}}
+
+``` r
+aggregate(cbind(chol, exang) ~ sex, data = heart, FUN = mean)
+```
+
+      sex     chol     exang
+    1   0 261.3021 0.2291667
+    2   1 239.2899 0.3719807
+
+``` r
+boxes <- data.frame(x = c(0.5, 0, 1), y = c(1, 0, 0),
+  name = c("Sex", "Cholesterol", "Chest pain\nin exercise"))
+tip <- arrow(length = unit(3, "mm"), type = "closed")
+ggplot(boxes, aes(x, y)) +
+  annotate("segment", x = c(0.4, 0.6), y = 0.9,
+           xend = c(0.07, 0.93), yend = 0.17, arrow = tip) +
+  annotate("segment", x = 0.24, y = 0, xend = 0.76, yend = 0,
+           linetype = "dashed", arrow = tip) +
+  annotate("text", x = 0.5, y = 0.1, label = "?", size = 8) +
+  geom_label(aes(label = name), size = 5) +
+  coord_cartesian(xlim = c(-0.2, 1.2), ylim = c(-0.15, 1.1)) +
+  theme_void()
+```
+
+``` r
+gap <- function(d) {
+  mean(d$chol[d$exang == 1]) - mean(d$chol[d$exang == 0])
+}
+c(everyone = gap(heart),
+  women = gap(subset(heart, sex == 0)),
+  men = gap(subset(heart, sex == 1)))
+```
+
+     everyone     women       men 
+     7.394385 14.527027  9.361139 
+
 ``` r
 heart$age_group <- cut(heart$age, c(0, 49, 59, 100),
                        c("under 50", "50s", "60 and over"))
@@ -204,12 +217,7 @@ c(nothing = gap(heart),
       nothing       sex       age 
      7.394385 10.997856  5.522699 
 
-Comparing within age groups shrinks the gap from 7.4 to
-5.5, so part of the original step was age in
-disguise. Comparing within each sex raises it to
-11. The "difference in cholesterol" depends on what
-we hold still. None of these gaps is precise, as we will see below. And there are
-possible confounders we never recorded: smoking, weight, medicines.
+{{% /lectures/code %}}
 
 ## Who is not in the folder
 
@@ -221,6 +229,17 @@ Nobody has measured the town around the clinic, so let us invent one. The number
 here are simulated. In this town, high cholesterol and exercise pain have nothing
 to do with each other. People are sent to us mostly for pain, sometimes for high
 cholesterol, and now and then for neither.
+
+In the town, about one person in five has the pain, whatever their cholesterol
+(`FALSE` and `TRUE` are the columns). Inside the clinic, pain looks far *less*
+common with high cholesterol. Nothing protects anybody. A person with normal
+cholesterol needed another reason to come, and pain was usually it.
+
+So a link seen among referred patients may be weaker, stronger, reversed or
+missing altogether in people at large. **Random sampling**, where chance picks who is studied, is the
+cure. A clinic cannot do it, but it can say whom its results describe.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(3)
@@ -237,14 +256,7 @@ rbind(town = tapply(town$pain, town$high_chol, mean),
     town   0.2002490 0.1978949
     clinic 0.6035388 0.3243293
 
-In the town, about one person in five has the pain, whatever their cholesterol
-(`FALSE` and `TRUE` are the columns). Inside the clinic, pain looks far *less*
-common with high cholesterol. Nothing protects anybody. A person with normal
-cholesterol needed another reason to come, and pain was usually it.
-
-So a link seen among referred patients may be weaker, stronger, reversed or
-missing altogether in people at large. **Random sampling**, where chance picks who is studied, is the
-cure. A clinic cannot do it, but it can say whom its results describe.
+{{% /lectures/code %}}
 
 ## The clinic can bend the numbers too
 
@@ -289,6 +301,13 @@ folder as the truth, draw studies of various sizes from it, and then break the
 machine. Say the blood of patients with pain goes to a second analyser, which
 reads 10 mg/dL too high.
 
+The spread, the typical size of the random error, roughly halves each time we
+take four times as many patients. The broken machine stays about 10 off in every
+column. A huge study with a systematic error gives a very precise wrong answer.
+Calibrate the machine; more patients will not do it for you.
+
+{{% lectures/code %}}
+
 ``` r
 one_study <- function(n, fault = 0) {
   d <- heart[sample(nrow(heart), n, replace = TRUE), ]
@@ -311,15 +330,14 @@ round(errors, 1)
     broken  17.0  17.4   17.5
     spread  10.9   5.5    2.7
 
-The spread, the typical size of the random error, roughly halves each time we
-take four times as many patients. The broken machine stays about 10 off in every
-column. A huge study with a systematic error gives a very precise wrong answer.
-Calibrate the machine; more patients will not do it for you.
+{{% /lectures/code %}}
 
 ## Five ways to answer the doctor
 
 How could we get an answer that deserves belief? Each **study design** below is a
 stronger reply than the one before, on the question of cause.
+
+<div class="table-scroll">
 
 | Design | What we would do | What it cannot settle |
 |:-----------------------|:-----------------------|:-----------------------|
@@ -328,6 +346,8 @@ stronger reply than the one before, on the question of cause.
 | Cohort | Measure cholesterol in people without pain, follow them for years | Confounding |
 | Randomised trial | Let chance decide who gets a cholesterol-lowering treatment | Whether it holds outside the kind of people enrolled |
 | Systematic review | Collect and judge all studies of the question | Anything the studies themselves got wrong |
+
+</div>
 
 Our folder is **cross-sectional**, a snapshot. It is quick and cheap, and it can
 say how common things are and which go together. It cannot say which came first.
@@ -370,13 +390,39 @@ there is one. With \(\mu_1\) the mean cholesterol of patients with the pain and
 $$H_0: \mu_1 = \mu_0 \qquad H_1: \mu_1 \neq \mu_0$$
 
 This \(H_1\) is **two-sided**: a difference either way counts. The doctor's claim
-points one way, so we could write \(H_1: \mu_1 > \mu_0\), a **one-sided**
+points one way, so we could write <span class="lc-nowrap">\(H_1: \mu_1 > \mu_0\),</span> a **one-sided**
 hypothesis. That choice must be made before seeing the data. We have seen it, so
 two-sided it is.
 
-How do we test \(H_0\)? Imagine it is true, and pain has nothing to do with
+How do we test <span class="lc-nowrap">\(H_0\)?</span> Imagine it is true, and pain has nothing to do with
 cholesterol. Then the "pain" and "no pain" tags are arbitrary, and we may shuffle
 them among the patients. Each shuffle shows a gap that luck alone produced.
+
+This is a **p-value**: the probability of a gap at least this large, in either
+direction, *if \(H_0\) is true*. About
+24 shuffles in 100 give a gap
+as large as ours or larger, one way or the other. It is not the probability that \(H_0\) is true. The shuffle assumes that
+patients are independent of each other, one row each, and that under \(H_0\) the
+two groups have the same distribution of cholesterol, so any patient could carry
+either tag. A single patient entered twice is too little to matter here.
+
+A gap that luck produces this easily is no reason to drop <span class="lc-nowrap">\(H_0\).</span> We **fail to
+reject** it. That is not the same as accepting it. Here is the gap with its 95%
+confidence interval, the range of true differences that fit our data reasonably
+well. The 95% describes the method: over many studies, about 95 in 100 intervals
+built this way contain the true difference. The usual method, Welch's, comes in a
+later chapter and needs independent patients and groups large enough for their
+means to behave.
+
+It runs from about -5 to
+20 mg/dL. No difference fits, and so does a difference
+of 15. Had we **rejected** <span class="lc-nowrap">\(H_0\),</span> we could have said that data like ours would
+be surprising without a difference. We still could not have said that cholesterol
+causes anything: confounders, selection and the snapshot would all still be there.
+Where to draw the line between rejecting and not, and how often either decision
+is wrong, the next chapter takes up.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(2020)
@@ -390,22 +436,6 @@ mean(abs(shuffled) >= abs(gap(heart)))
 
     [1] 0.2433
 
-This is a **p-value**: the probability of a gap at least this large, in either
-direction, *if \(H_0\) is true*. About
-24 shuffles in 100 give a gap
-as large as ours or larger, one way or the other. It is not the probability that \(H_0\) is true. The shuffle assumes that
-patients are independent of each other, one row each, and that under \(H_0\) the
-two groups have the same distribution of cholesterol, so any patient could carry
-either tag. A single patient entered twice is too little to matter here.
-
-A gap that luck produces this easily is no reason to drop \(H_0\). We **fail to
-reject** it. That is not the same as accepting it. Here is the gap with its 95%
-confidence interval, the range of true differences that fit our data reasonably
-well. The 95% describes the method: over many studies, about 95 in 100 intervals
-built this way contain the true difference. The usual method, Welch's, comes in a
-later chapter and needs independent patients and groups large enough for their
-means to behave.
-
 ``` r
 welch <- t.test(heart$chol[heart$exang == 1],
                 heart$chol[heart$exang == 0])
@@ -414,13 +444,7 @@ c(welch$conf.int)
 
     [1] -4.826846 19.615616
 
-It runs from about -5 to
-20 mg/dL. No difference fits, and so does a difference
-of 15. Had we **rejected** \(H_0\), we could have said that data like ours would
-be surprising without a difference. We still could not have said that cholesterol
-causes anything: confounders, selection and the snapshot would all still be there.
-Where to draw the line between rejecting and not, and how often either decision
-is wrong, the next chapter takes up.
+{{% /lectures/code %}}
 
 ## What we can tell the doctor
 

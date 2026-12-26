@@ -35,6 +35,21 @@ want to know how one goes with the other.
 
 ## The cloud leans
 
+One point per patient, age across and highest heart rate up. The dashed lines
+mark the two means.
+
+<figure id="fig-cloud">
+<img src="figures/fig-cloud-1.svg" alt="Scatter plot of highest heart rate against age. The points form a wide cloud that falls from upper left to lower right. Dashed lines at age 54 and heart rate 150 cut it into four quarters, with more points in the upper left and lower right." loading="lazy">
+<figcaption>Figure 1: Age and highest heart rate of 303 patients. The dashed lines are the two means.</figcaption>
+</figure>
+
+The cloud in <a href="#fig-cloud" class="quarto-xref">Figure 1</a> leans: high on the left, low on the right. It is also
+wide. "Older means slower" is true here as a tendency, and false for plenty of
+pairs of patients. And "it leans" does not answer the doctor, who asked how
+much.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- read.csv("../../data/heart.csv")
 # the label is reversed, see chapter 5
@@ -50,9 +65,6 @@ range(heart$thalach)
 
     [1]  71 202
 
-One point per patient, age across and highest heart rate up. The dashed lines
-mark the two means.
-
 ``` r
 library(ggplot2)
 ggplot(heart, aes(age, thalach)) +
@@ -63,15 +75,7 @@ ggplot(heart, aes(age, thalach)) +
   labs(x = "Age (years)", y = "Highest heart rate (beats/min)")
 ```
 
-<figure id="fig-cloud">
-<img src="figures/fig-cloud-1.svg" alt="Scatter plot of highest heart rate against age. The points form a wide cloud that falls from upper left to lower right. Dashed lines at age 54 and heart rate 150 cut it into four quarters, with more points in the upper left and lower right." loading="lazy">
-<figcaption>Figure 1: Age and highest heart rate of 303 patients. The dashed lines are the two means.</figcaption>
-</figure>
-
-The cloud in <a href="#fig-cloud" class="quarto-xref">Figure 1</a> leans: high on the left, low on the right. It is also
-wide. "Older means slower" is true here as a tendency, and false for plenty of
-pairs of patients. And "it leans" does not answer the doctor, who asked how
-much.
+{{% /lectures/code %}}
 
 ## Deviations, now in pairs
 
@@ -89,6 +93,13 @@ the **covariance**:
 $$s_{xy} = \frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})$$
 
 The covariance of a variable with itself is its variance.
+
+The sign is negative, as the picture promised. The size is another matter. It is
+-82.9 in "years times beats per minute", and
+if we count age in months it becomes twelve times as large without a single heart
+noticing. A covariance cannot say whether a lean is strong.
+
+{{% lectures/code %}}
 
 ``` r
 dx <- heart$age - mean(heart$age)
@@ -111,10 +122,7 @@ cov(12 * heart$age, heart$thalach)
 
     [1] -994.8398
 
-The sign is negative, as the picture promised. The size is another matter. It is
--82.9 in "years times beats per minute", and
-if we count age in months it becomes twelve times as large without a single heart
-noticing. A covariance cannot say whether a lean is strong.
+{{% /lectures/code %}}
 
 ## Take the units away
 
@@ -123,8 +131,17 @@ and beats cancel. What is left is **Pearson's correlation coefficient**:
 
 $$r = \frac{s_{xy}}{s_x \, s_y}$$
 
-It always lies between \(-1\) and \(1\). At \(-1\) or \(1\) the points sit exactly
+It always lies between \(-1\) and <span class="lc-nowrap">\(1\).</span> At \(-1\) or \(1\) the points sit exactly
 on a straight line, falling or rising. At 0 there is no straight-line tendency.
+
+Here \(r\) is -0.4, in years or in months. The
+last command gives a **correlation matrix**, every pair at once, a quick first
+look before any model. (`cov()` on several columns gives a covariance matrix.)
+
+Note that \(r\) is not the steepness of the cloud. It says how closely the points
+keep to *some* straight line.
+
+{{% lectures/code %}}
 
 ``` r
 cor(heart$age, heart$thalach)
@@ -147,12 +164,7 @@ round(cor(heart[, c("age", "thalach", "oldpeak")]), 2)
     thalach -0.40    1.00   -0.34
     oldpeak  0.21   -0.34    1.00
 
-Here \(r\) is -0.4, in years or in months. The
-last command gives a **correlation matrix**, every pair at once, a quick first
-look before any model. (`cov()` on several columns gives a covariance matrix.)
-
-Note that \(r\) is not the steepness of the cloud. It says how closely the points
-keep to *some* straight line.
+{{% /lectures/code %}}
 
 ## Could chance have tilted it?
 
@@ -163,22 +175,6 @@ then under the assumptions below the following has a t distribution with
 \(n - 2\) degrees of freedom:
 
 $$t = r \sqrt{\frac{n-2}{1-r^2}}$$
-
-``` r
-pearson <- cor.test(heart$age, heart$thalach)
-pearson
-```
-
-        Pearson's product-moment correlation
-
-    data:  heart$age and heart$thalach
-    t = -7.5386, df = 301, p-value = 5.628e-13
-    alternative hypothesis: true correlation is not equal to 0
-    95 percent confidence interval:
-     -0.4892312 -0.2992831
-    sample estimates:
-           cor 
-    -0.3985219 
 
 A correlation this far from 0, in either direction, would be very rare if
 \(\rho\) were 0: the p-value is far below 0.001. More useful is the confidence
@@ -196,18 +192,50 @@ rejects normality for each variable alone (p =
 rate), so ours cannot be exactly that. With this many patients the t test stands
 up well to that, and a method that uses only ranks, further down, will agree.
 
+{{% lectures/code %}}
+
+``` r
+pearson <- cor.test(heart$age, heart$thalach)
+pearson
+```
+
+        Pearson's product-moment correlation
+
+    data:  heart$age and heart$thalach
+    t = -7.5386, df = 301, p-value = 5.628e-13
+    alternative hypothesis: true correlation is not equal to 0
+    95 percent confidence interval:
+     -0.4892312 -0.2992831
+    sample estimates:
+           cor 
+    -0.3985219 
+
+{{% /lectures/code %}}
+
 ## One number, four stories
 
-Before believing any \(r\), plot the data. The statistician Francis Anscombe made
+Before believing any <span class="lc-nowrap">\(r\),</span> plot the data. The statistician Francis Anscombe made
 four small data sets to show why, and they come with `R` as `anscombe`.
+
+Four correlations that agree to two decimals. Now look.
+
+<figure id="fig-anscombe">
+<img src="figures/fig-anscombe-1.svg" alt="Four scatter plots with the same rising straight line. The first is an ordinary noisy trend, the second a smooth curve, the third a perfect line with one point far above it, and the fourth a vertical column of points plus a single point far to the right." loading="lazy">
+<figcaption>Figure 2: Anscombe’s four data sets. All have r close to 0.82 and almost the same fitted line.</figcaption>
+</figure>
+
+Only the first set is what you imagine on hearing "\(r = 0.82\)". The second is a
+curve. In the third, one point spoils a perfect line. In the
+fourth, one point makes the whole correlation: remove it and \(x\) does not vary
+at all.
+
+{{% lectures/code %}}
 
 ``` r
 sapply(1:4, function(i) cor(anscombe[, i], anscombe[, i + 4]))
 ```
 
     [1] 0.8164205 0.8162365 0.8162867 0.8165214
-
-Four correlations that agree to two decimals. Now look.
 
 ``` r
 quartet <- data.frame(
@@ -221,27 +249,13 @@ ggplot(quartet, aes(x, y)) +
   facet_wrap(~set)
 ```
 
-<figure id="fig-anscombe">
-<img src="figures/fig-anscombe-1.svg" alt="Four scatter plots with the same rising straight line. The first is an ordinary noisy trend, the second a smooth curve, the third a perfect line with one point far above it, and the fourth a vertical column of points plus a single point far to the right." loading="lazy">
-<figcaption>Figure 2: Anscombe’s four data sets. All have r close to 0.82 and almost the same fitted line.</figcaption>
-</figure>
-
-Only the first set is what you imagine on hearing "\(r = 0.82\)". The second is a
-curve. In the third, one point spoils a perfect line. In the
-fourth, one point makes the whole correlation: remove it and \(x\) does not vary
-at all.
+{{% /lectures/code %}}
 
 ## When order is enough
 
 The doctor now asks about `oldpeak`, the dip in the ECG trace during exercise. Does
 a deeper dip go with a lower highest heart rate? `oldpeak` is strongly skewed,
 and 99 patients have exactly 0.
-
-``` r
-ggplot(heart, aes(oldpeak, thalach)) +
-  geom_point(alpha = 0.6) +
-  labs(x = "oldpeak (mm)", y = "Highest heart rate (beats/min)")
-```
 
 <figure id="fig-oldpeak">
 <img src="figures/fig-oldpeak-1.svg" alt="Scatter plot of highest heart rate against oldpeak. A tall column of points stands at zero, and the rest spread to the right, thinning out up to a single point at 6.2, drifting downwards." loading="lazy">
@@ -250,6 +264,34 @@ ggplot(heart, aes(oldpeak, thalach)) +
 
 Pearson's \(r\) uses distances, so a few far points weigh a lot. Suppose a tired
 typist turned the largest value, 6.2, into 62.
+
+One wrong number out of 303, and \(r\) loses most of its size. The second pair of
+numbers does not move at all. It is **Spearman's \(\rho\)**, which replaces every value by its
+rank (1 for the smallest, 2 for the next, ties sharing the average rank) and then
+computes Pearson's correlation of the ranks. The typist left the largest value
+the largest, so no rank changed. (The same letter \(\rho\) also stands for the
+population value of Pearson's <span class="lc-nowrap">\(r\),</span> a different thing.) We can check the recipe
+by ranking the columns ourselves.
+
+Spearman's \(\rho\) is
+-0.43: a deeper
+dip tends to come with a lower highest heart rate. It assumes independent
+patients and values that can be put in order, and it describes a tendency in one
+direction, not a straight line. `cor.test()` gives no interval for it, so we
+resample the patients, as if the folder were the population. The middle 95% of
+the results serves as an interval.
+
+For age and heart rate, Spearman's \(\rho\) is
+-0.4, the same as
+\(r\) to two decimals. No outlier was carrying our result.
+
+{{% lectures/code %}}
+
+``` r
+ggplot(heart, aes(oldpeak, thalach)) +
+  geom_point(alpha = 0.6) +
+  labs(x = "oldpeak (mm)", y = "Highest heart rate (beats/min)")
+```
 
 ``` r
 typo <- heart$oldpeak
@@ -270,27 +312,11 @@ cor(both, heart$thalach, method = "spearman")
     as_recorded -0.4332405
     with_typo   -0.4332405
 
-One wrong number out of 303, and \(r\) loses most of its size. The second pair of
-numbers does not move at all. It is **Spearman's \(\rho\)**, which replaces every value by its
-rank (1 for the smallest, 2 for the next, ties sharing the average rank) and then
-computes Pearson's correlation of the ranks. The typist left the largest value
-the largest, so no rank changed. (The same letter \(\rho\) also stands for the
-population value of Pearson's \(r\), a different thing.) We can check the recipe
-by ranking the columns ourselves.
-
 ``` r
 cor(rank(heart$oldpeak), rank(heart$thalach))
 ```
 
     [1] -0.4332405
-
-Spearman's \(\rho\) is
--0.43: a deeper
-dip tends to come with a lower highest heart rate. It assumes independent
-patients and values that can be put in order, and it describes a tendency in one
-direction, not a straight line. `cor.test()` gives no interval for it, so we
-resample the patients, as if the folder were the population. The middle 95% of
-the results serves as an interval.
 
 ``` r
 set.seed(1)
@@ -304,9 +330,7 @@ quantile(again, c(0.025, 0.975))
           2.5%      97.5% 
     -0.5220933 -0.3351913 
 
-For age and heart rate, Spearman's \(\rho\) is
--0.4, the same as
-\(r\) to two decimals. No outlier was carrying our result.
+{{% /lectures/code %}}
 
 ## A correlation does not predict
 
@@ -316,11 +340,28 @@ For age and heart rate, Spearman's \(\rho\) is
 
 $$\hat{y} = b_0 + b_1 x$$
 
-Here \(\hat{y}\) is the predicted heart rate at age \(x\), \(b_1\) the **slope**
+Here \(\hat{y}\) is the predicted heart rate at age <span class="lc-nowrap">\(x\),</span> \(b_1\) the **slope**
 and \(b_0\) the **intercept**. But which line? Let us be naive and try a few,
 all through the point of means, with different slopes. Each line misses each
 patient by some vertical distance, vertical because heart rate is what we
 predict. As with the variance, we square the misses and add them up.
+
+<figure id="fig-valley">
+<img src="figures/fig-valley-1.svg" alt="A smooth U-shaped curve of total squared miss against slope. It is lowest at a slope of about minus 1 and rises on both sides." loading="lazy">
+<figcaption>Figure 4: The total squared miss for every slope. The lowest point is the best line.</figcaption>
+</figure>
+
+The curve in <a href="#fig-valley" class="quarto-xref">Figure 4</a> has one bottom. Algebra finds it exactly, and [the last section](#where-the-best-line-comes-from)
+shows how. The line with the smallest sum of squares, the **least squares** line,
+has
+
+$$b_1 = \frac{s_{xy}}{s_x^2} = r \, \frac{s_y}{s_x}, \qquad
+b_0 = \bar{y} - b_1 \bar{x}$$
+
+The slope is the covariance over the variance of age. `lm()`, for *linear model*,
+does the sums.
+
+{{% lectures/code %}}
 
 ``` r
 miss <- function(b1) {
@@ -349,21 +390,6 @@ ggplot(grid, aes(slope, total)) +
        y = "Sum of squared misses")
 ```
 
-<figure id="fig-valley">
-<img src="figures/fig-valley-1.svg" alt="A smooth U-shaped curve of total squared miss against slope. It is lowest at a slope of about minus 1 and rises on both sides." loading="lazy">
-<figcaption>Figure 4: The total squared miss for every slope. The lowest point is the best line.</figcaption>
-</figure>
-
-The curve in <a href="#fig-valley" class="quarto-xref">Figure 4</a> has one bottom. Algebra finds it exactly, and [the last section](#where-the-best-line-comes-from)
-shows how. The line with the smallest sum of squares, the **least squares** line,
-has
-
-$$b_1 = \frac{s_{xy}}{s_x^2} = r \, \frac{s_y}{s_x}, \qquad
-b_0 = \bar{y} - b_1 \bar{x}$$
-
-The slope is the covariance over the variance of age. `lm()`, for *linear model*,
-does the sums.
-
 ``` r
 fit <- lm(thalach ~ age, data = heart)
 coef(summary(fit))
@@ -387,6 +413,8 @@ cov(heart$age, heart$thalach) / var(heart$age)
 
     [1] -1.005077
 
+{{% /lectures/code %}}
+
 ## What the two numbers say
 
 The slope is -1.01: between patients one year apart in age,
@@ -398,8 +426,8 @@ have not watched anybody's heart slow down.
 The intercept is 204, the predicted highest heart rate at age
 0. We have no newborns, and would not put one on a treadmill. The intercept is
 only where the line has to start in order to pass through the cloud. Our
-seventy-year-old gets \(204.3 - 1.005
-\times 70\), about
+seventy-year-old gets <span class="lc-nowrap">\(204.3 - 1.005
+\times 70\),</span> about
 134. The 130 on the treadmill is a
 little below that. Whether a little matters depends on how widely patients
 scatter around the line, which we come to.
@@ -407,8 +435,24 @@ scatter around the line, which we come to.
 ## The rule everybody knows
 
 "We never needed your line," says the doctor. "The highest heart rate is 220
-minus age." That rule of thumb has a slope of \(-1\). Ours is
+minus age." That rule of thumb has a slope of <span class="lc-nowrap">\(-1\).</span> Ours is
 -1.01. Do they agree?
+
+<figure id="fig-rule">
+<img src="figures/fig-rule-1.svg" alt="The scatter plot of heart rate against age with two falling lines that are nearly parallel. The dashed line of the rule runs about 16 beats above the solid fitted line, so most points lie below it." loading="lazy">
+<figcaption>Figure 5: The least squares line (solid) and the rule 220 minus age (dashed).</figcaption>
+</figure>
+
+The lines in <a href="#fig-rule" class="quarto-xref">Figure 5</a> are nearly parallel, and ours runs far lower. On average a
+patient stays 16 beats short of the rule (95% interval
+14 to 18), and only
+21% exceed it. This does not show that the rule is
+wrong. These patients came with a suspected heart problem, and some may have had
+to stop early. Even those without disease fall short, by
+9 beats. It shows that the rule is a poor
+expectation for *this* clinic.
+
+{{% lectures/code %}}
 
 ``` r
 gap <- heart$thalach - (220 - heart$age)
@@ -446,19 +490,7 @@ ggplot(heart, aes(age, thalach)) +
   labs(x = "Age (years)", y = "Highest heart rate (beats/min)")
 ```
 
-<figure id="fig-rule">
-<img src="figures/fig-rule-1.svg" alt="The scatter plot of heart rate against age with two falling lines that are nearly parallel. The dashed line of the rule runs about 16 beats above the solid fitted line, so most points lie below it." loading="lazy">
-<figcaption>Figure 5: The least squares line (solid) and the rule 220 minus age (dashed).</figcaption>
-</figure>
-
-The lines in <a href="#fig-rule" class="quarto-xref">Figure 5</a> are nearly parallel, and ours runs far lower. On average a
-patient stays 16 beats short of the rule (95% interval
-14 to 18), and only
-21% exceed it. This does not show that the rule is
-wrong. These patients came with a suspected heart problem, and some may have had
-to stop early. Even those without disease fall short, by
-9 beats. It shows that the rule is a poor
-expectation for *this* clinic.
+{{% /lectures/code %}}
 
 ## How much does age explain?
 
@@ -466,6 +498,14 @@ Without knowing age, our best guess for anyone is the mean. With age, it is the
 line. Compare the squared misses of the two:
 
 $$R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$$
+
+The line removes 16% of the variation; with
+one predictor, \(R^2\) is simply <span class="lc-nowrap">\(r^2\).</span> The typical miss, the *residual
+standard error*, shrinks only from 22.9 to
+21 beats. A p-value can be tiny while the predictions
+remain rough. They answer different questions.
+
+{{% lectures/code %}}
 
 ``` r
 summary(fit)$r.squared
@@ -491,27 +531,15 @@ sd(heart$thalach)
 
     [1] 22.90516
 
-The line removes 16% of the variation; with
-one predictor, \(R^2\) is simply \(r^2\). The typical miss, the *residual
-standard error*, shrinks only from 22.9 to
-21 beats. A p-value can be tiny while the predictions
-remain rough. They answer different questions.
+{{% /lectures/code %}}
 
 ## What the line leaves behind
 
 The model says \(y_i = \beta_0 + \beta_1 x_i + \varepsilon_i\). The
 \(\beta\)'s are the unknown population line and \(\varepsilon_i\) is the unknown
-error of patient \(i\). What we can see is the **residual**,
-\(e_i = y_i - \hat{y}_i\), our estimate of it. If the model is right, the
+error of patient <span class="lc-nowrap">\(i\).</span> What we can see is the **residual**,
+<span class="lc-nowrap">\(e_i = y_i - \hat{y}_i\),</span> our estimate of it. If the model is right, the
 residuals should look like noise.
-
-``` r
-heart$residual <- resid(fit)
-ggplot(heart, aes(age, residual)) +
-  geom_point(alpha = 0.6) +
-  geom_hline(yintercept = 0) +
-  labs(x = "Age (years)", y = "Residual (beats/min)")
-```
 
 <figure id="fig-resid">
 <img src="figures/fig-resid-1.svg" alt="Residuals of the line plotted against age, scattered around a horizontal line at zero with no clear curve or funnel. The points reach further below zero than above it." loading="lazy">
@@ -521,6 +549,38 @@ ggplot(heart, aes(age, residual)) +
 No bend and no funnel is obvious. To ask more sharply: does adding a curve,
 age squared, help? And do the *squared* residuals change with age? The second is
 the Breusch-Pagan test, in Koenker's form, short enough to write ourselves.
+
+Neither gives a reason to reject a straight line with even spread, which is not
+proof that both hold. Now normality, with a plot that would give a straight
+diagonal for bell-shaped residuals.
+
+<figure id="fig-qq">
+<img src="figures/fig-qq-1.svg" alt="Quantile-quantile plot. The points follow the diagonal in the middle but fall below it at the lower end and flatten under it at the upper end, the shape of a skew towards low values." loading="lazy">
+<figcaption>Figure 7: Normal quantile plot of the residuals. The lower end bends away from the line.</figcaption>
+</figure>
+
+Not normal: the long tail points downwards. How much that matters depends on what
+you want from the model.
+
+<div class="table-scroll">
+
+| Assumption | If it fails | Here |
+|:-----------------------|:-----------------------|:-----------------------|
+| Straight line | the slope describes the wrong shape | no sign of a curve |
+| Independent patients | standard errors are wrong | one duplicated row |
+| Even spread | intervals are too wide in places, too narrow in others | no sign against it |
+| Normal errors | prediction intervals are off; the slope's interval hardly, with many patients | does not hold |
+
+</div>
+{{% lectures/code %}}
+
+``` r
+heart$residual <- resid(fit)
+ggplot(heart, aes(age, residual)) +
+  geom_point(alpha = 0.6) +
+  geom_hline(yintercept = 0) +
+  labs(x = "Age (years)", y = "Residual (beats/min)")
+```
 
 ``` r
 curve <- lm(thalach ~ age + I(age^2), data = heart)
@@ -543,10 +603,6 @@ pchisq(bp, df = 1, lower.tail = FALSE)
 
     [1] 0.3443381
 
-Neither gives a reason to reject a straight line with even spread, which is not
-proof that both hold. Now normality, with a plot that would give a straight
-diagonal for bell-shaped residuals.
-
 ``` r
 ggplot(heart, aes(sample = residual)) +
   geom_qq() +
@@ -560,20 +616,7 @@ shapiro.test(heart$residual)
     data:  heart$residual
     W = 0.96181, p-value = 3.824e-07
 
-<figure id="fig-qq">
-<img src="figures/fig-qq-1.svg" alt="Quantile-quantile plot. The points follow the diagonal in the middle but fall below it at the lower end and flatten under it at the upper end, the shape of a skew towards low values." loading="lazy">
-<figcaption>Figure 7: Normal quantile plot of the residuals. The lower end bends away from the line.</figcaption>
-</figure>
-
-Not normal: the long tail points downwards. How much that matters depends on what
-you want from the model.
-
-| Assumption | If it fails | Here |
-|:-----------------------|:-----------------------|:-----------------------|
-| Straight line | the slope describes the wrong shape | no sign of a curve |
-| Independent patients | standard errors are wrong | one duplicated row |
-| Even spread | intervals are too wide in places, too narrow in others | no sign against it |
-| Normal errors | prediction intervals are off; the slope's interval hardly, with many patients | does not hold |
+{{% /lectures/code %}}
 
 ## Holding the others constant
 
@@ -584,6 +627,31 @@ $$\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + \dots + b_k x_k$$
 
 Least squares works as before. A yes-or-no variable enters as 0 or 1. We add sex
 (1 male), chest pain in exercise (`exang`) and disease.
+
+Read each coefficient as a comparison of patients who *differ in that variable
+and are alike in the others*. For the same sex, chest pain and disease status,
+a year of age goes with 0.79 beats less, not
+1.01: part of the raw slope came from older patients being
+more often sick. Exercise angina and disease each go with about 12 beats less. For sex,
+the interval reaches from -3.4 to
+6.4: we cannot tell, which is not the same as no
+difference. \(R^2\) rose to 0.32.
+
+\(R^2\) never falls when you add a variable, even a useless one. To ask whether
+the three newcomers are worth it together, compare the two models with an
+**F test**.
+
+They are.
+
+The model has a habit to watch: it gives everybody the same age slope. Let the
+slope differ by disease and see.
+
+It fits better: a year of age goes with about
+1.0 beats less without disease, and
+0.4 less with it. We went looking for that, so treat it
+as a lead to follow, not a finding.
+
+{{% lectures/code %}}
 
 ``` r
 more <- lm(thalach ~ age + sex + exang + disease, data = heart)
@@ -603,19 +671,6 @@ summary(more)$r.squared
 
     [1] 0.3227643
 
-Read each coefficient as a comparison of patients who *differ in that variable
-and are alike in the others*. For the same sex, chest pain and disease status,
-a year of age goes with 0.79 beats less, not
-1.01: part of the raw slope came from older patients being
-more often sick. Exercise angina and disease each go with about 12 beats less. For sex,
-the interval reaches from -3.4 to
-6.4: we cannot tell, which is not the same as no
-difference. \(R^2\) rose to 0.32.
-
-\(R^2\) never falls when you add a variable, even a useless one. To ask whether
-the three newcomers are worth it together, compare the two models with an
-**F test**.
-
 ``` r
 anova(fit, more)
 ```
@@ -629,11 +684,6 @@ anova(fit, more)
     2    298 107303  3     25976 24.047 5.79e-14 ***
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-They are.
-
-The model has a habit to watch: it gives everybody the same age slope. Let the
-slope differ by disease and see.
 
 ``` r
 differ <- lm(thalach ~ age * disease + sex + exang, data = heart)
@@ -657,14 +707,35 @@ coef(differ)[c("age", "age:diseaseTRUE")]
                 age age:diseaseTRUE 
          -1.0230247       0.6184454 
 
-It fits better: a year of age goes with about
-1.0 beats less without disease, and
-0.4 less with it. We went looking for that, so treat it
-as a lead to follow, not a finding.
+{{% /lectures/code %}}
 
 ## For the average, or for one patient?
 
 Ask the line about age 55 and it can mean two things.
+
+The **confidence interval** is about the average of all patients aged 55: where
+is the population line? The **prediction interval** is about the next single
+patient of 55, who brings an error of their own on top of our doubt about the
+line.
+
+<figure id="fig-bands">
+<img src="figures/fig-bands-1.svg" alt="Scatter plot with the fitted line. A narrow dark band hugs the line, widening a little at both ends. A much wider pale band contains nearly all the points." loading="lazy">
+<figcaption>Figure 8: The narrow band is the 95% confidence interval for the line, the wide band the 95% prediction interval for a new patient.</figcaption>
+</figure>
+
+At 55 the line is pinned down to within a few beats. The patient is not: anything
+from about 108 to 190 is unremarkable. More patients would narrow the first band
+towards nothing and leave the second much as it is. And since the errors are not
+normal, check where the misses fall.
+
+About
+96%
+fall inside, as advertised, but nearly all the rest fall below.
+
+So, the patient on the treadmill. At 70 the prediction interval runs from about
+92 to 176, and 130 is well inside it.
+
+{{% lectures/code %}}
 
 ``` r
 new <- data.frame(age = 55)
@@ -681,11 +752,6 @@ predict(fit, new, interval = "prediction")
          fit      lwr      upr
     1 149.01 107.5323 190.4877
 
-The **confidence interval** is about the average of all patients aged 55: where
-is the population line? The **prediction interval** is about the next single
-patient of 55, who brings an error of their own on top of our doubt about the
-line.
-
 ``` r
 ages <- data.frame(age = 29:77)
 band <- cbind(ages, predict(fit, ages, interval = "prediction"))
@@ -698,16 +764,6 @@ ggplot(heart, aes(age)) +
   labs(x = "Age (years)", y = "Highest heart rate (beats/min)")
 ```
 
-<figure id="fig-bands">
-<img src="figures/fig-bands-1.svg" alt="Scatter plot with the fitted line. A narrow dark band hugs the line, widening a little at both ends. A much wider pale band contains nearly all the points." loading="lazy">
-<figcaption>Figure 8: The narrow band is the 95% confidence interval for the line, the wide band the 95% prediction interval for a new patient.</figcaption>
-</figure>
-
-At 55 the line is pinned down to within a few beats. The patient is not: anything
-from about 108 to 190 is unremarkable. More patients would narrow the first band
-towards nothing and leave the second much as it is. And since the errors are not
-normal, check where the misses fall.
-
 ``` r
 # R warns that these are the patients we fitted on; we know
 p <- suppressWarnings(predict(fit, interval = "prediction"))
@@ -718,12 +774,7 @@ c(below = sum(heart$thalach < p[, "lwr"]),
     below above 
        12     1 
 
-About
-96%
-fall inside, as advertised, but nearly all the rest fall below.
-
-So, the patient on the treadmill. At 70 the prediction interval runs from about
-92 to 176, and 130 is well inside it.
+{{% /lectures/code %}}
 
 ## Where the line stops
 
@@ -762,12 +813,19 @@ diagnosis, or less than none. Yes or no needs a different curve, and that is
 **Kendall's \(\tau\)** is a second measure built on order. Take two patients. They
 are *concordant* if the one with the larger `oldpeak` also has the larger heart
 rate, and *discordant* if it is the other way round. With \(n_c\) concordant and
-\(n_d\) discordant pairs out of \(n_0 = n(n-1)/2\), and ties allowed for,
+\(n_d\) discordant pairs out of <span class="lc-nowrap">\(n_0 = n(n-1)/2\),</span> and ties allowed for,
 
 $$\tau_b = \frac{n_c - n_d}{\sqrt{(n_0 - n_x)(n_0 - n_y)}}$$
 
 where \(n_x\) and \(n_y\) count the pairs tied in each variable. For `oldpeak` and
 heart rate:
+
+It is on a different scale from Spearman's <span class="lc-nowrap">\(\rho\),</span> so do not compare the two.
+
+None of these measures agreement: a thermometer that reads ten degrees high
+correlates perfectly with a correct one.
+
+{{% lectures/code %}}
 
 ``` r
 cor(heart$oldpeak, heart$thalach, method = "kendall")
@@ -775,10 +833,7 @@ cor(heart$oldpeak, heart$thalach, method = "kendall")
 
     [1] -0.3068433
 
-It is on a different scale from Spearman's \(\rho\), so do not compare the two.
-
-None of these measures agreement: a thermometer that reads ten degrees high
-correlates perfectly with a correct one.
+{{% /lectures/code %}}
 
 ## The line has met your t test
 
@@ -786,6 +841,12 @@ A line with only the 0 or 1 of disease as predictor is the equal-variance t test
 of [chapter 6](/lectures/biostatistics/par-meandiff/). The slope is the
 difference between the two means, and t is the same apart from its sign. With
 three or more groups the same model is one-way ANOVA.
+
+One warning for models with many predictors: if two of them nearly repeat each
+other, their coefficients become unstable. This is **multicollinearity**, and it
+is not our trouble here, where age is only weakly related to the other three.
+
+{{% lectures/code %}}
 
 ``` r
 coef(summary(lm(thalach ~ disease, data = heart)))
@@ -803,9 +864,7 @@ two$statistic
            t 
     8.069703 
 
-One warning for models with many predictors: if two of them nearly repeat each
-other, their coefficients become unstable. This is **multicollinearity**, and it
-is not our trouble here, where age is only weakly related to the other three.
+{{% /lectures/code %}}
 
 ## Where the best line comes from
 
@@ -814,17 +873,17 @@ We want the \(b_0\) and \(b_1\) that make this sum as small as possible:
 $$S(b_0, b_1) = \sum_{i=1}^n (y_i - b_0 - b_1 x_i)^2$$
 
 **Step 1.** At the minimum, both partial derivatives are zero (a partial
-derivative changes one unknown and holds the other still). For \(b_0\):
+derivative changes one unknown and holds the other still). For <span class="lc-nowrap">\(b_0\):</span>
 
 $$\frac{\partial S}{\partial b_0} = -2 \sum (y_i - b_0 - b_1 x_i) = 0$$
 
-so \(\sum y_i - n b_0 - b_1 \sum x_i = 0\). Divide by \(n\):
+so <span class="lc-nowrap">\(\sum y_i - n b_0 - b_1 \sum x_i = 0\).</span> Divide by <span class="lc-nowrap">\(n\):</span>
 
 $$b_0 = \bar{y} - b_1 \bar{x}$$
 
 The best line passes through the point of means.
 
-**Step 2.** Put this \(b_0\) back into \(S\), which leaves one unknown:
+**Step 2.** Put this \(b_0\) back into <span class="lc-nowrap">\(S\),</span> which leaves one unknown:
 
 $$S(b_1) = \sum \big( (y_i - \bar{y}) - b_1 (x_i - \bar{x}) \big)^2$$
 
@@ -840,7 +899,7 @@ $$b_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}
 Dividing top and bottom by \(n - 1\) gives covariance over variance.
 
 **Step 5.** A zero derivative could also be a maximum. It is not: \(S(b_1)\) is a
-parabola in \(b_1\) whose squared term, \(b_1^2 \sum (x_i - \bar{x})^2\), is
+parabola in \(b_1\) whose squared term, <span class="lc-nowrap">\(b_1^2 \sum (x_i - \bar{x})^2\),</span> is
 positive, so it opens upwards, as <a href="#fig-valley" class="quarto-xref">Figure 4</a> showed.
 
 With more predictors there is one such equation per coefficient, solved together

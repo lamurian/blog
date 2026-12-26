@@ -27,22 +27,6 @@ We have the result of [the model](/lectures/health-econ/model/). It follows hear
 patients from age 55 for the rest of their lives, once with three years of the
 exercise programme and once with usual care.
 
-``` r
-source("../../data/model.R", chdir = TRUE)
-one <- compare()
-round(one, 3)
-```
-
-       cost    qaly 
-    601.995   0.283 
-
-``` r
-ratio <- one[["cost"]] / one[["qaly"]]    # US$ per QALY
-round(ratio)
-```
-
-    [1] 2128
-
 For each patient the programme adds US\$ 602 (2022) of cost and
 0.283 **quality-adjusted life years** (QALYs), which are years
 of life weighted by how good they are. Both are discounted at 3% a year. That is US\$
@@ -59,16 +43,30 @@ Remember what is underneath. The model takes much of its input from a **simulate
 trial of 302 patients, in which only age, sex and diagnosis are real. These numbers
 let us practise the method. They do not show that exercise works.
 
+{{% lectures/code %}}
+
+``` r
+source("../../data/model.R", chdir = TRUE)
+one <- compare()
+round(one, 3)
+```
+
+       cost    qaly 
+    601.995   0.283 
+
+``` r
+ratio <- one[["cost"]] / one[["qaly"]]    # US$ per QALY
+round(ratio)
+```
+
+    [1] 2128
+
+{{% /lectures/code %}}
+
 ## A sum that looks right
 
 The director asked about money, and we have money per patient. Suppose 1,000 patients
 a year could have the programme. Multiply.
-
-``` r
-1000 * one[["cost"]]
-```
-
-    [1] 601995.4
 
 About US\$ 602,000. It is quick, and it is not next January's bill.
 
@@ -78,11 +76,23 @@ second year new patients arrive while last year's are still exercising.
 
 The director asked what leaves the account, and when.
 
+{{% lectures/code %}}
+
+``` r
+1000 * one[["cost"]]
+```
+
+    [1] 601995.4
+
+{{% /lectures/code %}}
+
 ## Two questions, two sums
 
 The second sum has a name. A **budget impact analysis** works out what adopting
 something does to the spending of one particular payer, year by year. It sits beside
 the cost-effectiveness analysis and does not replace it.
+
+<div class="table-scroll">
 
 |                | Cost-effectiveness | Budget impact                    |
 |:---------------|:-------------------|:---------------------------------|
@@ -92,6 +102,8 @@ the cost-effectiveness analysis and does not replace it.
 | Later money    | discounted         | not discounted                   |
 | Health         | counted, as QALYs  | not counted                      |
 | Result         | cost per QALY      | money per year                   |
+
+</div>
 
 A task force of ISPOR, the society for health economics and outcomes research, lists
 what goes in: who is eligible, what care they get now and would get then, how many
@@ -111,6 +123,17 @@ real budget would add price rises.
 
 How many patients are there? We invent a district and narrow it down.
 
+**Every number in this table is invented.** The shares say nothing about how common
+heart disease is in Indonesia or anywhere else.
+In real work these four lines deserve most of the effort.
+
+A patient is **eligible** when they meet the conditions for being offered the
+programme. We have 1,000 new ones each year. People who
+already live with heart disease are not in this count. They form a waiting list, which
+a real analysis has to count. We come back to them.
+
+{{% lectures/code %}}
+
 ``` r
 funnel <- data.frame(
   step = c("live in the district",
@@ -128,14 +151,7 @@ funnel
     3 reached by a clinic with the programme 0.500          2000
     4             able to exercise: eligible 0.500          1000
 
-**Every number in this table is invented.** The shares say nothing about how common
-heart disease is in Indonesia or anywhere else.
-In real work these four lines deserve most of the effort.
-
-A patient is **eligible** when they meet the conditions for being offered the
-programme. We have 1,000 new ones each year. People who
-already live with heart disease are not in this count. They form a waiting list, which
-a real analysis has to count. We come back to them.
+{{% /lectures/code %}}
 
 ## Five years, cohort by cohort
 
@@ -145,6 +161,49 @@ one, then 40%, 60%, 80% and 80%.
 
 Those who join in the same year are a **cohort**, and each stays on the programme for
 three years. Here are the places needed, before anybody dies.
+
+A row follows one cohort, and a column is one budget year. Year
+one needs 200 places. Year five needs
+2,200.
+
+Now the money. The model reports the cost of every year after joining, not
+discounted, as `yearly_cost`. The difference between its two runs is what one patient
+adds. We split it into what we **spend** on the programme and what we **save**, or
+add, in other care. Every newcomer is treated like the model's patient of 55.
+
+The columns are years since joining, and a minus sign is a saving. While the
+programme runs, each patient costs about US\$ 220 a year more.
+Afterwards the spending stops and a small saving remains, because fewer of these
+patients have had a heart attack. The saving fades.
+
+For budget year <span class="lc-nowrap">\(y\),</span> we add up all cohorts, each at its own stage. With \(n_k\)
+patients joining in year <span class="lc-nowrap">\(k\),</span> and \(d_s\) the net cost of one patient in the
+\(s\)th year after joining:
+
+$$B_y = \sum_{k=1}^{y} n_k \, d_{\,y-k+1}$$
+
+<figure id="fig-budget">
+<img src="figures/fig-budget-1.svg" alt="Bars for five budget years. Spending above zero rises from 50 to 539 thousand dollars. Savings below zero are small, growing from 5 to 66 thousand. The net, marked with dots, rises from 45 to 473 thousand." loading="lazy">
+<figcaption>Figure 1: What the programme adds to the district’s budget, in thousands of US$ (2022), not discounted. Above zero: spending on the programme. Below zero: savings in other care. Dots: the net, also written above each bar. The model rests partly on the simulated trial; the district and the uptake are invented.</figcaption>
+</figure>
+
+The programme adds US\$ 45,000 in year one and
+US\$ 473,000 in year five. Over five years it adds
+US\$ 1,307,000: spending of
+US\$ 1,475,000, less savings of
+US\$ 168,000.
+
+The quick sum was far too high for year one, and less than half of the five-year
+bill. A director who approves the small bill of year one has also
+approved year five.
+
+Nor does the bill go away. Suppose 800 patients keep joining each year, and look at
+years 5, 6, 10 and 15.
+
+In the model it settles at about US\$ 480,000 a year and stays
+there.
+
+{{% lectures/code %}}
 
 ``` r
 uptake <- c(0.2, 0.4, 0.6, 0.8, 0.8)        # invented
@@ -172,15 +231,6 @@ colSums(places)
        1    2    3    4    5 
      200  600 1200 1800 2200 
 
-A row follows one cohort, and a column is one budget year. Year
-one needs 200 places. Year five needs
-2,200.
-
-Now the money. The model reports the cost of every year after joining, not
-discounted, as `yearly_cost`. The difference between its two runs is what one patient
-adds. We split it into what we **spend** on the programme and what we **save**, or
-add, in other care. Every newcomer is treated like the model's patient of 55.
-
 ``` r
 with_it <- run_model(programme = TRUE)
 without <- run_model()
@@ -199,17 +249,6 @@ round(first)
     spent 250 245 239   0   0  0
     saved -25 -28 -29 -12 -10 -8
     net   225 217 210 -12 -10 -8
-
-The columns are years since joining, and a minus sign is a saving. While the
-programme runs, each patient costs about US\$ 220 a year more.
-Afterwards the spending stops and a small saving remains, because fewer of these
-patients have had a heart attack. The saving fades.
-
-For budget year \(y\), we add up all cohorts, each at its own stage. With \(n_k\)
-patients joining in year \(k\), and \(d_s\) the net cost of one patient in the
-\(s\)th year after joining:
-
-$$B_y = \sum_{k=1}^{y} n_k \, d_{\,y-k+1}$$
 
 ``` r
 by_year <- function(per_patient, joiners) {
@@ -248,24 +287,6 @@ ggplot(parts, aes(year, amount)) +
   labs(x = "Budget year", y = "Thousand US$ (2022)", fill = NULL)
 ```
 
-<figure id="fig-budget">
-<img src="figures/fig-budget-1.svg" alt="Bars for five budget years. Spending above zero rises from 50 to 539 thousand dollars. Savings below zero are small, growing from 5 to 66 thousand. The net, marked with dots, rises from 45 to 473 thousand." loading="lazy">
-<figcaption>Figure 1: What the programme adds to the district’s budget, in thousands of US$ (2022), not discounted. Above zero: spending on the programme. Below zero: savings in other care. Dots: the net, also written above each bar. The model rests partly on the simulated trial; the district and the uptake are invented.</figcaption>
-</figure>
-
-The programme adds US\$ 45,000 in year one and
-US\$ 473,000 in year five. Over five years it adds
-US\$ 1,307,000: spending of
-US\$ 1,475,000, less savings of
-US\$ 168,000.
-
-The quick sum was far too high for year one, and less than half of the five-year
-bill. A director who approves the small bill of year one has also
-approved year five.
-
-Nor does the bill go away. Suppose 800 patients keep joining each year, and look at
-years 5, 6, 10 and 15.
-
 ``` r
 later <- c(joiners, rep(800, 10))           # 800 go on joining
 round(by_year(net, later)[c(5, 6, 10, 15)] / 1000)
@@ -273,27 +294,12 @@ round(by_year(net, later)[c(5, 6, 10, 15)] / 1000)
 
     [1] 473 509 489 484
 
-In the model it settles at about US\$ 480,000 a year and stays
-there.
+{{% /lectures/code %}}
 
 ## Is that a lot?
 
 US\$ 473,000 means little on its own. Two comparisons
 help. The first is what we would spend on the same patients anyway.
-
-``` r
-usual <- by_year(without$yearly_cost, joiners)
-round(usual / 1000)
-```
-
-    [1]  68 206 418 703 997
-
-``` r
-round(100 * budget["net", ] / usual)        # extra, in percent
-```
-
-    year 1 year 2 year 3 year 4 year 5 
-        66     65     63     56     47 
 
 In year five the programme adds 47% to the
 cost of looking after these patients.
@@ -311,12 +317,50 @@ lives, for a lifetime extra cost of about
 US\$ 1,690,000. Both are discounted,
 unlike the budget figures.
 
+{{% lectures/code %}}
+
+``` r
+usual <- by_year(without$yearly_cost, joiners)
+round(usual / 1000)
+```
+
+    [1]  68 206 418 703 997
+
+``` r
+round(100 * budget["net", ] / usual)        # extra, in percent
+```
+
+    year 1 year 2 year 3 year 4 year 5 
+        66     65     63     56     47 
+
+{{% /lectures/code %}}
+
 ## A freed bed is not a refund
 
 The savings deserve a second look. Some are in the model, as fewer heart attacks.
 Others are hidden inside its US\$ 252 for a year of the
 programme, which is the difference in cost between the two arms of the simulated
 trial. We open it up. The unit costs are invented.
+
+The sessions themselves cost US\$ 278 a patient. Fewer visits
+take off US\$ 9 and fewer nights in hospital
+US\$ 16. What is left, US\$ 252.5, the model
+takes as US\$ 252. How sure are we of the nights?
+
+Not sure at all. The programme arm had 0.27 fewer nights a patient,
+with a 95% confidence interval from 1.44 more nights to
+1.99 fewer. Suppose the estimate is right, and holds in
+each year of the programme. Year five then frees about 600
+nights: the same as 1.7 beds kept full all year, spread across
+every ward that admits these patients.
+
+No money comes back for that. The next patient lies down in the bed, and the nurses
+are paid as before. That is worth having, since somebody else gets care, but it is
+**capacity** and not **cash**. Cash appears when you stop buying something: a closed
+ward, a cancelled shift, a smaller order. The sessions, meanwhile, have to be paid
+for. A careful director asks what the bill is if no saving ever arrives.
+
+{{% lectures/code %}}
 
 ``` r
 trial <- read.csv("../../data/trial.csv", na.strings = "",
@@ -365,11 +409,6 @@ round(sum(extra), 1)
 
     [1] 252.5
 
-The sessions themselves cost US\$ 278 a patient. Fewer visits
-take off US\$ 9 and fewer nights in hospital
-US\$ 16. What is left, US\$ 252.5, the model
-takes as US\$ 252. How sure are we of the nights?
-
 ``` r
 test <- t.test(nights ~ factor(arm, c("usual", "programme")),
                data = trial)
@@ -387,23 +426,36 @@ round(test$conf.int, 2)   # nights saved per patient: 95% CI
     attr(,"conf.level")
     [1] 0.95
 
-Not sure at all. The programme arm had 0.27 fewer nights a patient,
-with a 95% confidence interval from 1.44 more nights to
-1.99 fewer. Suppose the estimate is right, and holds in
-each year of the programme. Year five then frees about 600
-nights: the same as 1.7 beds kept full all year, spread across
-every ward that admits these patients.
-
-No money comes back for that. The next patient lies down in the bed, and the nurses
-are paid as before. That is worth having, since somebody else gets care, but it is
-**capacity** and not **cash**. Cash appears when you stop buying something: a closed
-ward, a cancelled shift, a smaller order. The sessions, meanwhile, have to be paid
-for. A careful director asks what the bill is if no saving ever arrives.
+{{% /lectures/code %}}
 
 ## Change the guesses
 
 Price, uptake and patient numbers are guesses. One function lets us change them one at
 a time. As the price of a programme year we take the model's extra cost.
+
+The last row of the scenarios is the careful director's: every session paid at
+US\$ 278 a year, and not one dollar saved.
+
+<figure id="fig-scenarios">
+<img src="figures/fig-scenarios-1.svg" alt="Dot plot of five-year cost. It runs from 0.57 million at half price to 2.61 million with 2,000 eligible a year. The first calculation is at 1.31 million. Counting no savings in cash raises it to 1.63 million." loading="lazy">
+<figcaption>Figure 2: Extra spending over five years under ten scenarios, in millions of US$ (2022), not discounted. The dashed line is the first calculation. The district, the uptake and the changes of price are invented, and the model rests partly on the simulated trial.</figcaption>
+</figure>
+
+In <a href="#fig-scenarios" class="quarto-xref">Figure 2</a> the five-year bill runs from
+US\$ 569,000 to
+US\$ 2,614,000. It moves in simple proportion with
+the number of eligible patients: twice the patients, twice the bill. A lower price
+cuts it more than in proportion, because the savings stay the same. A waiting list
+makes the first year much dearer. Counting no savings raises the five years to
+US\$ 1,629,000.
+
+What do these changes do to value?
+
+A lower price improves the bill and the value together. Uptake and numbers change the
+bill and leave the cost per QALY exactly where it was, at least in a model where
+patient number 2,000 is treated as cheaply and as well as number one.
+
+{{% lectures/code %}}
 
 ``` r
 impact <- function(price = 252, uptake = c(.2, .4, .6, .8, .8),
@@ -417,9 +469,6 @@ impact <- function(price = 252, uptake = c(.2, .4, .6, .8, .8),
   by_year(d, joiners)
 }
 ```
-
-The last row of the scenarios is the careful director's: every session paid at
-US\$ 278 a year, and not one dollar saved.
 
 ``` r
 scenarios <- list(
@@ -462,21 +511,6 @@ ggplot(five, aes(cost, reorder(scenario, cost))) +
   labs(x = "Million US$ (2022) over five years", y = NULL)
 ```
 
-<figure id="fig-scenarios">
-<img src="figures/fig-scenarios-1.svg" alt="Dot plot of five-year cost. It runs from 0.57 million at half price to 2.61 million with 2,000 eligible a year. The first calculation is at 1.31 million. Counting no savings in cash raises it to 1.63 million." loading="lazy">
-<figcaption>Figure 2: Extra spending over five years under ten scenarios, in millions of US$ (2022), not discounted. The dashed line is the first calculation. The district, the uptake and the changes of price are invented, and the model rests partly on the simulated trial.</figcaption>
-</figure>
-
-In <a href="#fig-scenarios" class="quarto-xref">Figure 2</a> the five-year bill runs from
-US\$ 569,000 to
-US\$ 2,614,000. It moves in simple proportion with
-the number of eligible patients: twice the patients, twice the bill. A lower price
-cuts it more than in proportion, because the savings stay the same. A waiting list
-makes the first year much dearer. Counting no savings raises the five years to
-US\$ 1,629,000.
-
-What do these changes do to value?
-
 ``` r
 sapply(c(full = 252, quarter_less = 189, half = 126),
   function(price) {
@@ -490,9 +524,7 @@ sapply(c(full = 252, quarter_less = 189, half = 126),
             full quarter_less         half 
             2128         1508          887 
 
-A lower price improves the bill and the value together. Uptake and numbers change the
-bill and leave the cost per QALY exactly where it was, at least in a model where
-patient number 2,000 is treated as cheaply and as well as number one.
+{{% /lectures/code %}}
 
 ## Good value, and still too big
 
@@ -509,6 +541,33 @@ has a budget and a cost per QALY, and a high cost per QALY means little health
 for the money. All four are below the threshold of one GDP a head. The director would
 give up the weakest first.
 
+Take our programme for 100 patients, and then for all 2,800. To keep
+it simple, we charge each patient's US\$ 602 at once.
+
+<figure id="fig-margin">
+<img src="figures/fig-margin-1.svg" alt="Four grey steps falling from 4,500 to 900 dollars per QALY, each wider than the one before. A dashed line at 2,128 lies below the first two steps and above the last two. A small programme takes money only from the first step; the full one reaches deep into the last." loading="lazy">
+<figcaption>Figure 3: The health that the budget now buys, weakest first: four invented services. Dashed: our programme’s cost per QALY, from a model that rests partly on the simulated trial. Dotted: the money needed for 100 patients and for all joiners.</figcaption>
+</figure>
+
+For 100 patients the district gives up 13 QALYs and
+gains 28. A good swap. For all joiners it
+gives up 1,406 and gains
+792. Health is lost, although the programme,
+its price and its cost per QALY have not changed, and it still passes that threshold.
+
+In <a href="#fig-margin" class="quarto-xref">Figure 3</a>, money from a step above the dashed line buys more health with us, and
+from a step below it, less.
+
+The ladder is made up, the point is not. Bilinski and colleagues argue that health
+budgets are often too small for everything under a threshold, so that an intervention
+can be good value and unaffordable. They ask analysts to report budget impact beside
+cost-effectiveness, to set it against the current budget, and to say what might be
+cut to make room. In a registry of cost-effectiveness studies from low- and
+middle-income countries, they found a formal budget impact analysis in 12 of 384
+articles.
+
+{{% lectures/code %}}
+
 ``` r
 services <- data.frame(                     # all invented
   service = c("A", "B", "C", "D"),
@@ -520,9 +579,6 @@ given_up <- function(money) {
   sum(taken / services$per_qaly)            # QALYs lost
 }
 ```
-
-Take our programme for 100 patients, and then for all 2,800. To keep
-it simple, we charge each patient's US\$ 602 at once.
 
 ``` r
 patients <- c(small = 100, all = sum(joiners))
@@ -557,27 +613,7 @@ ggplot(services) +
        y = "US$ per QALY given up")
 ```
 
-<figure id="fig-margin">
-<img src="figures/fig-margin-1.svg" alt="Four grey steps falling from 4,500 to 900 dollars per QALY, each wider than the one before. A dashed line at 2,128 lies below the first two steps and above the last two. A small programme takes money only from the first step; the full one reaches deep into the last." loading="lazy">
-<figcaption>Figure 3: The health that the budget now buys, weakest first: four invented services. Dashed: our programme’s cost per QALY, from a model that rests partly on the simulated trial. Dotted: the money needed for 100 patients and for all joiners.</figcaption>
-</figure>
-
-For 100 patients the district gives up 13 QALYs and
-gains 28. A good swap. For all joiners it
-gives up 1,406 and gains
-792. Health is lost, although the programme,
-its price and its cost per QALY have not changed, and it still passes that threshold.
-
-In <a href="#fig-margin" class="quarto-xref">Figure 3</a>, money from a step above the dashed line buys more health with us, and
-from a step below it, less.
-
-The ladder is made up, the point is not. Bilinski and colleagues argue that health
-budgets are often too small for everything under a threshold, so that an intervention
-can be good value and unaffordable. They ask analysts to report budget impact beside
-cost-effectiveness, to set it against the current budget, and to say what might be
-cut to make room. In a registry of cost-effectiveness studies from low- and
-middle-income countries, they found a formal budget impact analysis in 12 of 384
-articles.
+{{% /lectures/code %}}
 
 ## Three ways to make it fit
 
@@ -595,6 +631,20 @@ sessions, does the same good. Nobody has tested that.
 equal halves, with 6 and 14 heart attacks per 100 patients a year where the model uses
 10. These rates are invented, and we assume the programme lowers both in the same
 proportion.
+
+Serving only the higher-risk half costs
+US\$ 628,000 over five years. Value improves
+only a little: US\$ 2,024 per QALY in that half, against
+US\$ 2,128 for everyone and US\$ 2,410 in the
+half turned away. About 49% of the model's gain comes from
+feeling better while on the programme, and that does not depend on risk.
+
+So targeting halves the bill mostly by helping half as many. Each patient turned away
+would have gained 0.259 QALYs, against
+0.292 for those let in. A risk score also makes
+mistakes. Somebody has to explain the line to the patient just below it.
+
+{{% lectures/code %}}
 
 ``` r
 halves <- sapply(c(lower = 0.06, higher = 0.14), function(rate) {
@@ -614,17 +664,7 @@ t(halves)
     lower      684774     0.259     2410
     higher     627545     0.292     2024
 
-Serving only the higher-risk half costs
-US\$ 628,000 over five years. Value improves
-only a little: US\$ 2,024 per QALY in that half, against
-US\$ 2,128 for everyone and US\$ 2,410 in the
-half turned away. About 49% of the model's gain comes from
-feeling better while on the programme, and that does not depend on risk.
-
-So targeting halves the bill mostly by helping half as many. Each patient turned away
-would have gained 0.259 QALYs, against
-0.292 for those let in. A risk score also makes
-mistakes. Somebody has to explain the line to the patient just below it.
+{{% /lectures/code %}}
 
 ## How Indonesia asks for both
 
@@ -636,6 +676,8 @@ at what a technology does, what it costs and what follows from paying for it.[^3
 The guideline of 2022 treats budget impact as an inseparable part of the report: every
 economic evaluation comes with one.[^4] Set our sum beside what it asks.
 
+<div class="table-scroll">
+
 | The guideline asks for                 | What we did     |
 |:---------------------------------------|:----------------|
 | The payer's view, direct medical costs | the same        |
@@ -644,6 +686,8 @@ economic evaluation comes with one.[^4] Set our sum beside what it asks.
 | A realistic course of implementation   | invented uptake |
 | Alternative scenarios                  | nine            |
 | Patients already ill, and new ones     | new ones only   |
+
+</div>
 
 The last row is our gap. The guideline wants **prevalent** patients, who already have
 the disease, counted beside **incident** ones, newly found, since people treated today

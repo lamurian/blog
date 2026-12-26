@@ -50,6 +50,8 @@ So we keep seven measurements that are ready when the test ends. A model that pe
 at anything from later is said to have a **leak**. It is the most common way to be
 brilliant on paper.
 
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed, see the statistics course
@@ -62,23 +64,14 @@ dim(heart)
 
     [1] 302   8
 
+{{% /lectures/code %}}
+
 ## Hide some patients first
 
 The question is about the *next* patient, and we do not have that one. So we make some.
 We take 90 patients at random, put them in a drawer and lock it. This is the **test
 set**. The others are the **training set**, and all learning, trying and choosing
 happens there.
-
-``` r
-set.seed(2020)
-test_rows <- sample(nrow(heart), 90)
-train <- heart[-test_rows, ]
-test <- heart[test_rows, ]
-c(train = nrow(train), test = nrow(test))
-```
-
-    train  test 
-      212    90 
 
 The drawer is opened once, at the very end, when nothing can be changed any more.
 Open it earlier, change something, and open it again, and the test patients have
@@ -95,14 +88,29 @@ draws from the sick and the healthy separately. That is a **stratified** split.
 Before leaving the drawer alone, we also write down the score to beat. The laziest
 model says "no disease" to everybody.
 
+A model that is right 52% of the time has
+learnt nothing yet.
+
+{{% lectures/code %}}
+
+``` r
+set.seed(2020)
+test_rows <- sample(nrow(heart), 90)
+train <- heart[-test_rows, ]
+test <- heart[test_rows, ]
+c(train = nrow(train), test = nrow(test))
+```
+
+    train  test 
+      212    90 
+
 ``` r
 mean(train$disease == "no")
 ```
 
     [1] 0.5188679
 
-A model that is right 52% of the time has
-learnt nothing yet.
+{{% /lectures/code %}}
 
 ## A machine that learns noise
 
@@ -115,6 +123,27 @@ numbers, made up on the spot, which have nothing to do with anybody's heart. An
 honest learner would ignore them. To see whether this one does, we hold back 62
 training patients, called a **validation set** or hold-out, and count its mistakes on them as
 well.
+
+<figure id="fig-noise">
+<img src="figures/fig-noise-1.svg" alt="Two lines starting close together, at about 0.21 and 0.25. As noise columns are added, the error on seen patients falls almost to zero at 60 columns, while the error on hidden patients climbs to about 0.4." loading="lazy">
+<figcaption>Figure 1: Share of wrong answers as columns of pure noise are added, averaged over 30 repetitions.</figcaption>
+</figure>
+
+Follow the two lines in <a href="#fig-noise" class="quarto-xref">Figure 1</a>. The more rubbish we add, the *better* the model
+does on the patients it has seen, until it makes no mistakes at all. On the hidden
+ones it gets steadily worse, up to 39% wrong. It
+found, among many random numbers, the ones that happen to separate these particular patients,
+and learnt them by heart.
+
+This is **overfitting**: learning the examples instead of what they have in
+common. The opposite is **underfitting**, a model too simple to pick up what is there, like
+our lazy one. It does badly on everybody, seen and hidden. In
+between lies the model we want, and only the hidden patients can tell us where.
+
+So nothing in this course will be judged on patients it learnt from. A score on
+them measures memory.
+
+{{% lectures/code %}}
 
 ``` r
 share_wrong <- function(model, patients) {
@@ -158,29 +187,30 @@ ggplot(curve, aes(extra, wrong, colour = on, linetype = on)) +
        colour = NULL, linetype = NULL)
 ```
 
-<figure id="fig-noise">
-<img src="figures/fig-noise-1.svg" alt="Two lines starting close together, at about 0.21 and 0.25. As noise columns are added, the error on seen patients falls almost to zero at 60 columns, while the error on hidden patients climbs to about 0.4." loading="lazy">
-<figcaption>Figure 1: Share of wrong answers as columns of pure noise are added, averaged over 30 repetitions.</figcaption>
-</figure>
-
-Follow the two lines in <a href="#fig-noise" class="quarto-xref">Figure 1</a>. The more rubbish we add, the *better* the model
-does on the patients it has seen, until it makes no mistakes at all. On the hidden
-ones it gets steadily worse, up to 39% wrong. It
-found, among many random numbers, the ones that happen to separate these particular patients,
-and learnt them by heart.
-
-This is **overfitting**: learning the examples instead of what they have in
-common. The opposite is **underfitting**, a model too simple to pick up what is there, like
-our lazy one. It does badly on everybody, seen and hidden. In
-between lies the model we want, and only the hidden patients can tell us where.
-
-So nothing in this course will be judged on patients it learnt from. A score on
-them measures memory.
+{{% /lectures/code %}}
 
 ## Hidden once is luck
 
 One validation set, then, and we are safe? Hide 62 other patients, and see. The model
 is the plain one, without any noise.
+
+The same recipe on the same folder is wrong for anything from
+18% to 40% of the hidden patients,
+depending on who was hidden. If you try ten models, each with its own hidden group, the
+winner may simply have had an easy group.
+
+A fairer way is to let everybody be hidden once. Deal the patients into ten
+groups. Hide the first, learn from the other nine, and count the mistakes. Then hide
+the second, and so on. This is **cross-validation**, and each group is a **fold**.
+
+Ten repetitions now agree much better, between
+23% and 25%. The model learns
+from more patients each time, and every patient counts exactly once. It costs
+ten trainings instead of one, which is usually cheap. The price is that it
+judges a *recipe*, not one finished model. When the recipe is chosen, train
+it once more on everybody outside the drawer.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(2020)
@@ -193,15 +223,6 @@ round(sort(once), 2)
 ```
 
      [1] 0.18 0.23 0.27 0.27 0.27 0.29 0.29 0.31 0.31 0.40
-
-The same recipe on the same folder is wrong for anything from
-18% to 40% of the hidden patients,
-depending on who was hidden. If you try ten models, each with its own hidden group, the
-winner may simply have had an easy group.
-
-A fairer way is to let everybody be hidden once. Deal the patients into ten
-groups. Hide the first, learn from the other nine, and count the mistakes. Then hide
-the second, and so on. This is **cross-validation**, and each group is a **fold**.
 
 ``` r
 cross_validate <- function(patients) {
@@ -220,12 +241,7 @@ round(sort(often), 2)
 
      [1] 0.23 0.23 0.24 0.24 0.24 0.24 0.25 0.25 0.25 0.25
 
-Ten repetitions now agree much better, between
-23% and 25%. The model learns
-from more patients each time, and every patient counts exactly once. It costs
-ten trainings instead of one, which is usually cheap. The price is that it
-judges a *recipe*, not one finished model. When the recipe is chosen, train
-it once more on everybody outside the drawer.
+{{% /lectures/code %}}
 
 ## The careful check that was fooled
 
@@ -238,6 +254,28 @@ a model on those ten. Sensible?
 Let us do it with **made-up data**: 1,000 columns of random numbers and a
 "diagnosis" decided by chance. There is nothing to find. Any honest check must
 report about 50% wrong.
+
+Picking the columns first gives 30% wrong, far better than
+chance. There is a paper in that, and every word of it would be false. The hidden
+patients were hidden from the *model*, but they had already voted on the columns.
+Pick the ten columns anew inside each fold, from the nine groups that are not hidden,
+and the miracle is gone: 48% wrong.
+
+So the rule is wider than it seemed. **Everything that learns from the data belongs
+inside the fold**: choosing columns, filling in gaps, computing the mean and spread for
+scaling. Other leaks to look for:
+
+- **The same patient on both sides.** Our file had one patient twice. In
+  imaging, one person may have five scans. Split by person, not by row.
+- **The future.** With data collected over years, learn from the earlier ones and test on
+  the later ones, as you will have to in real life.
+- **A telltale column.** A ward number, a drug, a type of scanner, any trace of a
+  decision already made by somebody who knew.
+
+If a result is too good to be true, look for the leak before you look for a
+journal.
+
+{{% lectures/code %}}
 
 ``` r
 one_check <- function(pick_first) {
@@ -267,29 +305,13 @@ round(c(pick_first = first, pick_inside = inside), 2)
      pick_first pick_inside 
            0.30        0.48 
 
-Picking the columns first gives 30% wrong, far better than
-chance. There is a paper in that, and every word of it would be false. The hidden
-patients were hidden from the *model*, but they had already voted on the columns.
-Pick the ten columns anew inside each fold, from the nine groups that are not hidden,
-and the miracle is gone: 48% wrong.
-
-So the rule is wider than it seemed. **Everything that learns from the data belongs
-inside the fold**: choosing columns, filling in gaps, computing the mean and spread for
-scaling. Other leaks to look for:
-
-- **The same patient on both sides.** Our file had one patient twice. In
-  imaging, one person may have five scans. Split by person, not by row.
-- **The future.** With data collected over years, learn from the earlier ones and test on
-  the later ones, as you will have to in real life.
-- **A telltale column.** A ward number, a drug, a type of scanner, any trace of a
-  decision already made by somebody who knew.
-
-If a result is too good to be true, look for the leak before you look for a
-journal.
+{{% /lectures/code %}}
 
 ## The whole road
 
 Training was one line. Around it lies the rest of the work.
+
+<div class="table-scroll">
 
 | Step | The question it answers | What goes wrong without it |
 |:-----------------------|:-----------------------|:-----------------------|
@@ -301,6 +323,8 @@ Training was one line. Around it lies the rest of the work.
 | Test, once | How good is the final one? | believing your own hope |
 | Try elsewhere | Does it hold in another clinic? | a model of one building |
 | Use and watch | Does it help, and still next year? | trust that outlives its reason |
+
+</div>
 
 People draw this as a circle, since what you learn in one step often sends you back
 to an earlier one. You may go back as often as you like, with one exception: the

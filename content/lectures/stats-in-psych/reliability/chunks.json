@@ -107,7 +107,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -133,15 +133,15 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/reliability/figures/fig-agree-1.svg": "6da0878077baee7285cccd49ee79b4c70c489220ee8404ded98f61f8205b1a3a",
-    "content/lectures/stats-in-psych/reliability/figures/fig-change-1.svg": "1768f706e1078dcac38797a5e2e4336ca9a24bc600951e84415cf45699b3ed00",
-    "content/lectures/stats-in-psych/reliability/figures/fig-length-1.svg": "fffb64b16738094714d8e0179b2466918d102424e43b72effaa03540631f5999",
-    "content/lectures/stats-in-psych/reliability/index.md": "7c36143ac148b28eba2cc54a4dd8b2544a33f207111ddc945dcad590bf8b4585",
+    "content/lectures/stats-in-psych/reliability/figures/fig-agree-1.svg": "5a441adc7c556d9a8aeb39c3d49c3a5ce1c1a4258714c71e121ffd3d343b8905",
+    "content/lectures/stats-in-psych/reliability/figures/fig-change-1.svg": "872a397bd0c244fb140258ab455c7bb8e2459df8b9a4432bfac87d556621e4cf",
+    "content/lectures/stats-in-psych/reliability/figures/fig-length-1.svg": "1580d7938a93a277ec15683785c20f20de0bdab56838c5468ffe1317d4754564",
+    "content/lectures/stats-in-psych/reliability/index.md": "0535485a34afacc2128e5cd6c8eecca6a797981df15e3696604a11049d7cd001",
     "content/lectures/stats-in-psych/reliability/index.qmd": "f908b8e79e40726489f9a30c55e457a45d5fcb5ab0cbfe1d90c120aefda45894",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

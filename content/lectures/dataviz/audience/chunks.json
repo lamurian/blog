@@ -73,7 +73,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -99,17 +99,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/dataviz/audience/figures/fig-arrays-1.svg": "1605a8ddf7a5ef3af84b5d73d5c87afa75cf334dda171ccbf31dfc67efd8cd1d",
-    "content/lectures/dataviz/audience/figures/fig-colours-1.svg": "4935eff9edc6553ca35e70daab717ef94f4af70598b6f0a1a07c9fc32279b4c8",
-    "content/lectures/dataviz/audience/figures/fig-journal-1.svg": "26d61d68c82eed156d6122281a5e8d5de5c55270b8ca33bb3a20b536ce357e11",
-    "content/lectures/dataviz/audience/figures/fig-patient-1.svg": "31f2e0a75a5c6bd325d8e29a3a49057f3284bbfaeb03c364fd652dc0d70bb291",
-    "content/lectures/dataviz/audience/figures/fig-scattered-1.svg": "881fc62911b449f9c051e0a85583c85765125f197d2cd25cdb21c11043d2c43c",
-    "content/lectures/dataviz/audience/index.md": "752411a281b525fcaab14348a7e62a6322dc4092ed48eb2266375c6044e08c64",
+    "content/lectures/dataviz/audience/figures/fig-arrays-1.svg": "bc517286e2a4fc973565453eeeba7f6811f6b0afa36ed96deedf9d405a75e69a",
+    "content/lectures/dataviz/audience/figures/fig-colours-1.svg": "b715dc64eca812836a72d7d374b2cfed7ea1ea493e5c03d0a8a77fc3c4975c32",
+    "content/lectures/dataviz/audience/figures/fig-journal-1.svg": "2f79656fad0ffd4e3eae9ae8b78b501016e506ddc94cbf1e00df384498f734e2",
+    "content/lectures/dataviz/audience/figures/fig-patient-1.svg": "68919b000898f748f1fd197e46bae0719eac0ed30508e73978aa938f392ca048",
+    "content/lectures/dataviz/audience/figures/fig-scattered-1.svg": "908a921dcf1371020ee7f67949ded67f90cee1ac6945aa3ee35b7c379aa7e472",
+    "content/lectures/dataviz/audience/index.md": "3ec3647e1fc26be841163cd4c9ce983bd244db385ff54bba3db79bd4be25c0fc",
     "content/lectures/dataviz/audience/index.qmd": "642755342f91bc65ff934de9dc75e9efdb3539b99a20ffdca0741cdee2284e1f",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

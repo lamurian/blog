@@ -101,7 +101,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -127,17 +127,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/expenditure/figures/fig-log-1.svg": "e024c87961d6030047e38c86910f8910c48d8e98f52d620cd14b2d55bcad9307",
-    "content/lectures/health-econ/expenditure/figures/fig-lorenz-1.svg": "f408f425c52cb3cf0389345e94abd10831e29cf0d298518d4197f47b91a3c8b1",
-    "content/lectures/health-econ/expenditure/figures/fig-spread-1.svg": "c88c39c2b2761c86475a87eeb842faec262daf1bc9831851e302a99cb2d0df83",
-    "content/lectures/health-econ/expenditure/figures/fig-tail-1.svg": "bc177c9928a89743a1d47dd5a600207ec31b7a6ff89fd88c2305de14490e5868",
-    "content/lectures/health-econ/expenditure/figures/fig-tenths-1.svg": "533658b409edc2c9b14860d2b2640fb4db84830c5cf2f0faba18bc03003e5d27",
-    "content/lectures/health-econ/expenditure/index.md": "98132ff9507e9867ddfbdaf5b5565b0ba11ed56fbde6af750e2fd56a8a477569",
+    "content/lectures/health-econ/expenditure/figures/fig-log-1.svg": "c8ff8722ac2cc4ad6b211c0279489f9d4298f2b0301afa57ae8a737f110f9e89",
+    "content/lectures/health-econ/expenditure/figures/fig-lorenz-1.svg": "3aa68845d12545655e367aca7623be015573949e7bb0ee571e49c53f5ebf759e",
+    "content/lectures/health-econ/expenditure/figures/fig-spread-1.svg": "7d95da4ce9ee0682083c3bd80c95c020c6885c5dc0aef988276d812af3bc8af6",
+    "content/lectures/health-econ/expenditure/figures/fig-tail-1.svg": "ae1021bda9121ab552714fdbcc732bbcf9c0c07f2e23ebb8ef6270908ebe08ef",
+    "content/lectures/health-econ/expenditure/figures/fig-tenths-1.svg": "5b42b330b94387910ebcdf3630095f2b6e5109e98e1136a24a2d389a111ee19e",
+    "content/lectures/health-econ/expenditure/index.md": "99e42085d468f255c06d17c9dcadb244ff90d52eb3bc9c2e95b044e45799ecf8",
     "content/lectures/health-econ/expenditure/index.qmd": "f5754bf908d58cf3af5cb4105c8ffc9f4b260c4cfdad7a2e6bbf93cda54a954b",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

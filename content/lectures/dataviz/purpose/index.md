@@ -34,6 +34,23 @@ can [download the file](/lectures/data/heart.csv). We read it, drop a row that a
 twice, and put right a label that had been
 [turned around](/lectures/biostatistics/independence/).
 
+That leaves 302 patients. The examination found heart disease in
+138 of them. And this is the figure we sent:
+
+<figure id="fig-sent">
+<img src="figures/fig-sent-1.svg" alt="Two panels of overlapping dots, for patients without and with heart disease. Position shows age and highest heart rate, four colours show the kind of chest pain, and circles or triangles show chest pain in exercise. Heart rate falls with age, one colour is more frequent among patients with disease, and so are the triangles; nothing says which of these is the point." loading="lazy">
+<figcaption>Figure 1: The figure as we sent it. Age, highest heart rate, kind of chest pain (cp), chest pain in exercise (exang) and heart disease in 302 patients.</figcaption>
+</figure>
+
+Look at <a href="#fig-sent" class="quarto-xref">Figure 1</a> for ten seconds and say what it shows.
+
+There is nothing false in it. Five columns of the folder are there, for every
+patient, and no axis has been bent. You could find the 58-year-old with the
+highest heart rate, if you had an afternoon. What you cannot do is name its point. A
+dozen things can be compared, and the picture does not say which of them matters.
+
+{{% lectures/code %}}
+
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
 # the label is reversed, see the statistics course
@@ -49,9 +66,6 @@ sum(heart$disease)
 
     [1] 138
 
-That leaves 302 patients. The examination found heart disease in
-138 of them. And this is the figure we sent:
-
 ``` r
 library(ggplot2)
 ggplot(heart, aes(age, thalach, colour = factor(cp),
@@ -61,17 +75,7 @@ ggplot(heart, aes(age, thalach, colour = factor(cp),
   labs(colour = "cp", shape = "exang")
 ```
 
-<figure id="fig-sent">
-<img src="figures/fig-sent-1.svg" alt="Two panels of overlapping dots, for patients without and with heart disease. Position shows age and highest heart rate, four colours show the kind of chest pain, and circles or triangles show chest pain in exercise. Heart rate falls with age, one colour is more frequent among patients with disease, and so are the triangles; nothing says which of these is the point." loading="lazy">
-<figcaption>Figure 1: The figure as we sent it. Age, highest heart rate, kind of chest pain (cp), chest pain in exercise (exang) and heart disease in 302 patients.</figcaption>
-</figure>
-
-Look at <a href="#fig-sent" class="quarto-xref">Figure 1</a> for ten seconds and say what it shows.
-
-There is nothing false in it. Five columns of the folder are there, for every
-patient, and no axis has been bent. You could find the 58-year-old with the
-highest heart rate, if you had an afternoon. What you cannot do is name its point. A
-dozen things can be compared, and the picture does not say which of them matters.
+{{% /lectures/code %}}
 
 ## We knew the answer
 
@@ -113,11 +117,15 @@ which is honest work, but its charts are
 
 <a href="#fig-sent" class="quarto-xref">Figure 1</a> fails here at once, because it answers at least three questions.
 
+<div class="table-scroll">
+
 | The reader asks | The columns it needs |
 |:-----------------------------------|:-----------------------------------|
 | Do patients with pain in exercise have the disease more often? | `exang`, `disease` |
 | Does the highest heart rate fall with age? | `age`, `thalach` |
 | Which kind of chest pain goes with the disease? | `cp`, `disease` |
+
+</div>
 
 Each is a fair question, and each gets by with two columns. We put them all into one
 picture to save space, and lost all three. So we choose. The article is about the first
@@ -130,17 +138,6 @@ what else you looked at. A figure is a claim with its evidence, not the storeroo
 
 We have the question. For the answer we count.
 
-``` r
-total <- tapply(heart$disease, heart$exang, length)
-ill <- tapply(heart$disease, heart$exang, sum)
-rbind(total, ill, percent = round(100 * ill / total))
-```
-
-              0  1
-    total   203 99
-    ill      62 76
-    percent  31 77
-
 Of the 99 patients with chest pain in exercise, 76 had the
 disease. Of the 203 without, 62 had it. Now the sentence
 almost writes itself:
@@ -152,6 +149,39 @@ almost writes itself:
 And the figure has only to show that. We also want to say how unsure each percentage
 is, so we add its 95% confidence interval, the range of true percentages that fit
 the data reasonably well.
+
+<figure id="fig-answer">
+<img src="figures/fig-answer-1.svg" alt="Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain, 76 of 99 patients, 77 percent, interval 67 to 84. Without pain, 62 of 203 patients, 31 percent, interval 24 to 37. The intervals are far apart." loading="lazy">
+<figcaption>Figure 2: Share of patients in whom heart disease was found, with 95% confidence intervals. 302 patients examined for a suspected heart problem at the Cleveland Clinic.</figcaption>
+</figure>
+
+Compare <a href="#fig-answer" class="quarto-xref">Figure 2</a> with what the editor got. Four things changed, and all four
+followed from the sentence.
+
+- The **title** says the answer. The old figure had none, and left the reader to
+  guess.
+- The **labels** are words. `exang`, `cp` and `TRUE` are names for a computer.
+- The **counts** are in the picture, so the reader sees that the
+  77% rests on 99 patients.
+- Everything that did not serve the sentence is **gone**: age, heart rate, the four
+  colours.
+
+The caption does the rest. It says what the dots and lines are, who the patients were
+and where they came from. Captions are not optional: a figure cannot
+explain how to read itself.[^3]
+
+{{% lectures/code %}}
+
+``` r
+total <- tapply(heart$disease, heart$exang, length)
+ill <- tapply(heart$disease, heart$exang, sum)
+rbind(total, ill, percent = round(100 * ill / total))
+```
+
+              0  1
+    total   203 99
+    ill      62 76
+    percent  31 77
 
 ``` r
 share <- function(ill, total) {
@@ -182,25 +212,7 @@ ggplot(pain, aes(percent, group)) +
        x = "Patients with heart disease (%)", y = NULL)
 ```
 
-<figure id="fig-answer">
-<img src="figures/fig-answer-1.svg" alt="Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain, 76 of 99 patients, 77 percent, interval 67 to 84. Without pain, 62 of 203 patients, 31 percent, interval 24 to 37. The intervals are far apart." loading="lazy">
-<figcaption>Figure 2: Share of patients in whom heart disease was found, with 95% confidence intervals. 302 patients examined for a suspected heart problem at the Cleveland Clinic.</figcaption>
-</figure>
-
-Compare <a href="#fig-answer" class="quarto-xref">Figure 2</a> with what the editor got. Four things changed, and all four
-followed from the sentence.
-
-- The **title** says the answer. The old figure had none, and left the reader to
-  guess.
-- The **labels** are words. `exang`, `cp` and `TRUE` are names for a computer.
-- The **counts** are in the picture, so the reader sees that the
-  77% rests on 99 patients.
-- Everything that did not serve the sentence is **gone**: age, heart rate, the four
-  colours.
-
-The caption does the rest. It says what the dots and lines are, who the patients were
-and where they came from. Captions are not optional: a figure cannot
-explain how to read itself.[^3]
+{{% /lectures/code %}}
 
 ## Where the sentence stops
 
@@ -229,41 +241,9 @@ so for the women too?"
 
 We can answer with a table or with a graph. Here is the table.
 
-``` r
-parts <- aggregate(disease ~ exang + sex, heart, function(x)
-  c(ill = sum(x), total = length(x)))
-sexes <- cbind(parts[c("exang", "sex")],
-               share(parts$disease[, "ill"],
-                     parts$disease[, "total"]))
-sexes$sex <- c("Women", "Men")[sexes$sex + 1]
-sexes$exang <- c("No pain", "Pain")[sexes$exang + 1]
-print(sexes, digits = 2, row.names = FALSE)
-```
-
-       exang   sex ill total percent low high
-     No pain Women  10    74      14   7   24
-        Pain Women  14    22      64  41   82
-     No pain   Men  52   129      40  32   49
-        Pain   Men  62    77      81  70   88
-
 Every number is there, to be looked up and copied. Now answer the doctor from it. You
 have to find two rows, subtract, remember the result, find two more, and subtract
 again. The table holds the answer, and leaves the work to you.
-
-``` r
-sexes$panel <- factor(sexes$sex, levels = c("Women", "Men"))
-ggplot(sexes, aes(exang, percent, group = panel)) +
-  geom_line(colour = "grey60") +
-  geom_pointrange(aes(ymin = low, ymax = high),
-                  colour = "#0f7981") +
-  geom_text(aes(label = paste(ill, "of", total)),
-            hjust = -0.2) +
-  facet_wrap(~panel) +
-  scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +
-  scale_y_continuous(limits = c(0, 100)) +
-  labs(x = "Chest pain in exercise",
-       y = "Patients with heart disease (%)")
-```
 
 <figure id="fig-sexes">
 <img src="figures/fig-sexes-1.svg" alt="Two panels, women and men. In each, a line rises from patients without pain to patients with pain: among women from 14 to 64 percent, among men from 40 to 81 percent. The interval for women with pain is wide, from about 41 to 82 percent, and rests on 22 patients." loading="lazy">
@@ -289,14 +269,54 @@ same space. A table wins when the reader wants the exact number, for instance to
 in a calculation. They were also honest about the price: a good graph takes more work,
 for the author and at first for the reader.
 
+<div class="table-scroll">
+
 | The reader wants to           | Give them  |
 |:------------------------------|:-----------|
 | compare, or see a pattern     | a graph    |
 | look up or reuse exact values | a table    |
 | know one or two numbers       | a sentence |
 
+</div>
+
 The last row is easy to forget. Our two percentages would also fit in the text. They
 earn a figure because the whole article rests on them.
+
+{{% lectures/code %}}
+
+``` r
+parts <- aggregate(disease ~ exang + sex, heart, function(x)
+  c(ill = sum(x), total = length(x)))
+sexes <- cbind(parts[c("exang", "sex")],
+               share(parts$disease[, "ill"],
+                     parts$disease[, "total"]))
+sexes$sex <- c("Women", "Men")[sexes$sex + 1]
+sexes$exang <- c("No pain", "Pain")[sexes$exang + 1]
+print(sexes, digits = 2, row.names = FALSE)
+```
+
+       exang   sex ill total percent low high
+     No pain Women  10    74      14   7   24
+        Pain Women  14    22      64  41   82
+     No pain   Men  52   129      40  32   49
+        Pain   Men  62    77      81  70   88
+
+``` r
+sexes$panel <- factor(sexes$sex, levels = c("Women", "Men"))
+ggplot(sexes, aes(exang, percent, group = panel)) +
+  geom_line(colour = "grey60") +
+  geom_pointrange(aes(ymin = low, ymax = high),
+                  colour = "#0f7981") +
+  geom_text(aes(label = paste(ill, "of", total)),
+            hjust = -0.2) +
+  facet_wrap(~panel) +
+  scale_x_discrete(expand = expansion(add = c(0.4, 0.9))) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Chest pain in exercise",
+       y = "Patients with heart disease (%)")
+```
+
+{{% /lectures/code %}}
 
 ## Ask somebody who does not know
 
