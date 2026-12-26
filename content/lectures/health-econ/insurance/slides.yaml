@@ -1,0 +1,230 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One bad night, and who pays for it
+
+slides:
+  - layout: statement
+    body: |
+      "Then who pays when somebody falls ill?"
+
+      An **invented** patient: a year's wage of US$&nbsp;6,000, savings of US$&nbsp;4,000,
+      and one night that costs **US$ 8,400**.
+    notes: |
+      All amounts are US dollars of 2022 and all are made up. The bill is 1.4
+      years of wages and leaves US$ 1,600 to live on. Ask: what would you advise
+      this person to have done?
+
+  - layout: content
+    heading: A few people spend most of the money
+    chunk: top
+    show: [output]
+    body: |
+      MEPS, United States, 2022: what **everyone** paid for each person's care.
+    notes: |
+      A survey of households, weighted: 21,747 records stand for 333 million
+      people. People in institutions are not in it. The average is US$ 6,765 a
+      person, the median US$ 1,361, and 15% cost nothing.
+
+  - layout: figure
+    heading: The shape that matters
+    chunk: fig-unequal
+    notes: |
+      Top 1%: 22% of spending. Top 5%: 50%. Top 10%: 66%. The cheaper half: 3%.
+      The level of the amounts is American; do not carry it elsewhere.
+
+  - layout: statement
+    heading: Nobody can save for it alone
+    body: |
+      The top 1% begins at **US$ 80,990** in a year.
+
+      Saving the average each year, that takes **12 years**.
+    notes: |
+      We know fairly well how often expensive years happen, and hardly at all
+      whose they will be.
+
+  - layout: content
+    heading: Put the money together
+    chunk: pool
+    show: [output]
+    body: |
+      2,000 groups of each size. Cost per member, then the share of groups above
+      twice the average:
+    notes: |
+      Each pays a premium into a pool and the pool pays the bills. These are
+      simulated draws from the MEPS records. The second table is the share of
+      groups that cost more than twice the average.
+
+  - layout: figure
+    heading: The average settles down
+    chunk: fig-pool
+    notes: |
+      The law of large numbers. With 1,000 members, 95 groups in 100 cost between
+      US$ 5,600 and 8,300 a head.
+
+  - layout: content
+    heading: What pooling does not do
+    steps: true
+    body: |
+      - It does not make care cheaper
+      - It turns a small chance of a large loss into a sure, modest one
+      - It needs risks that are **independent**
+    notes: |
+      The average bill is unchanged. In an epidemic many are ill at once, and a
+      large pool is not much safer.
+
+  - layout: content
+    heading: Why pay more than you expect to lose?
+    body: |
+      Each extra dollar adds less **utility** than the one before.
+
+      $$EU = (1 - p)\, u(W) + p\, u(W - L)$$
+
+      Invented: \( p = 0.1 \), \( W = 10{,}000 \), \( L = 8{,}400 \),
+      \( u = \sqrt{\text{money}} \).
+    notes: |
+      The bad night comes to one in ten. Expected loss: US$ 840. The square root
+      is a choice for the example, not a measurement of anybody.
+
+  - layout: figure
+    heading: A curve that bends over
+    chunk: fig-utility
+    notes: |
+      A sure 8,836 is worth as much to this person as the gamble, which averages
+      9,160. Preferring the sure amount is risk aversion.
+
+  - layout: statement
+    heading: Room for an insurer
+    body: |
+      Expects to lose **US$ 840**.
+
+      Would pay up to **US$ 1,164** to be certain.
+    notes: |
+      A premium between the two, after the insurer's costs, suits both sides.
+      A model of choice; many real people cannot pay any premium.
+
+  - layout: statement
+    heading: Adverse selection
+    body: |
+      One price for everybody. The buyer knows their own risk better than the
+      seller does.
+
+      Who buys?
+    notes: |
+      Akerlof showed the mechanism with used cars, Rothschild and Stiglitz worked
+      it out for insurance.
+
+  - layout: content
+    heading: What people can expect to cost (US$ of 2022)
+    chunk: groups
+    show: [output]
+    notes: |
+      MEPS, by age and self-rated health: from 1,780 for a child in excellent
+      health to 34,329 for a person of 65 or more in poor health.
+
+  - layout: content
+    heading: A simulated market, and its assumptions
+    steps: true
+    body: |
+      - Each person expects the average cost of their group
+      - One price: the average expected cost of those who buy, no office costs
+      - Buy if price ≤ a multiple of your expected cost
+      - Insurance does not change spending
+    notes: |
+      Say that it is only as good as these assumptions. Start with a multiple of
+      1: nobody pays a cent above what they expect to cost.
+
+  - layout: content
+    heading: The healthy walk out
+    chunk: spiral
+    show: [output]
+    notes: |
+      Price 6,554 with everybody, then 10,318 with 47% left, up to 34,329 with
+      0.7%. A death spiral. Ask why round 6 is the same as round 5.
+
+  - layout: figure
+    heading: Willing to pay more
+    chunk: fig-spiral
+    notes: |
+      At up to 1.25 times their cost 12% stay, at twice 49%. Not a forecast of any
+      real market: insurers can ask, charge by age or offer thinner cover.
+
+  - layout: content
+    heading: Make everybody join
+    steps: true
+    body: |
+      - Everybody in: price US$ 6,554
+      - 53% pay more than they expect to cost this year
+      - Indonesia's JKN is compulsory, yet many meant to pay their own premium
+        do not
+    notes: |
+      The healthy help to pay for the sick. Who should help whom is a choice about
+      fairness. JKN: the state pays for the poor and near-poor; the report on
+      non-payment is Pratiwi and others, 2021.
+
+  - layout: content
+    heading: Do the insured use more?
+    chunk: cover
+    show: [output]
+    body: |
+      MEPS, under 65. An **association**, not an effect.
+    notes: |
+      Insured and uninsured differ in age, income and health, and those who expect
+      to need care have a reason to get covered.
+
+  - layout: content
+    heading: A lottery settles more
+    body: |
+      Oregon, 2008: names drawn for public insurance. After about a year, cover
+      meant:
+
+      - more hospital admissions and outpatient visits
+      - fewer people paying out of pocket
+      - better self-reported health
+    notes: |
+      Admissions up 2.1 points (about 30%), outpatient visits 35%. Using more
+      because insured is moral hazard: some of it needed care, some perhaps of
+      little value. Finkelstein and others, 2012.
+
+  - layout: content
+    heading: Cost sharing gives up protection
+    chunk: sharing
+    show: [output]
+    body: |
+      Invented patient; the bill does not change.
+    notes: |
+      A fifth of the bill lowers worth by only 8, no insurance by 324. With less
+      money the same share bites harder, and cost sharing can deter needed care.
+
+  - layout: content
+    heading: Paying the provider
+    body: |
+      | Way | Paid for | Rewards |
+      |---|---|---|
+      | Fee for service | each service | doing more |
+      | Capitation | each person, per period | spending little on each |
+      | Case-based | each admission, by type | more cases, each cheaper |
+    notes: |
+      Worries: needless care; too little care and sending patients on; early
+      discharge and recording cases as more severe. Ask which would suit our
+      exercise programme.
+
+  - layout: content
+    heading: Recording can follow payment
+    body: |
+      Indonesia: hospitals paid by case group (INA-CBG), three levels of severity.
+
+      Price gaps narrowed. Recorded as most severe: **6.05%** in 2015, **5.46%**
+      in 2017.
+    notes: |
+      Primary care is mostly paid by capitation. The authors attribute only part
+      of the fall to prices; there is no comparison group and the effect is small.
+      Chalkley and others, 2022.
+
+  - layout: statement
+    heading: '"Now tell me about the people it does not cover"'
+    body: |
+      Two households get the same bill.
+
+      Do they feel the same thing?
+    notes: |
+      What we can say: pooling protects, voluntary pools can shrink, cover changes
+      use, payment changes incentives. The next chapter: Who Pays?
