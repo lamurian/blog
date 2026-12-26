@@ -15,17 +15,9 @@
 
 .lectures .prose > :first-child { margin-top: 0; }
 
-/* Tables from R may carry inline widths; they still scroll inside their own box. */
-.lectures .prose table { min-width: 0 !important; max-width: 100% !important; }
-.lectures .prose iframe { height: auto; aspect-ratio: 16 / 9; }
-
 /* Display math scrolls in its own box, in the body and in course descriptions. */
 .lectures .katex { position: relative; }
 .lectures .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
-/* KaTeX pins a \tag label to the right edge, over a wide equation; let it follow the equation.
-   katex.min.css loads later, so these selectors must be more specific than its own. */
-.lectures .katex-display > .katex > .katex-html { display: inline-block; min-width: 100%; }
-.lectures .katex-display > .katex > .katex-html > .katex-tag { position: relative; display: inline-block; margin-left: 1em; }
 
 /* What the code above printed: a plain block, unlike highlighted code. */
 .lectures .prose > pre { margin-top: -0.6em; background: none; border-left: 3px solid var(--turquoise); }

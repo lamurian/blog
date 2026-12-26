@@ -36,7 +36,7 @@ Story the home page must tell, in this order:
 | Notes visibility | Opt-out: every note is published unless its frontmatter has `publish: false` |
 | Draft manuscripts | Shown as "in preparation", title only |
 | Sync tool language | Go, in this repo under `cmd/sync` |
-| JavaScript | Site works fully without it. Search and keyboard shortcuts are enhancements |
+| JavaScript | Site works fully without it, lecture slides apart. Search and keyboard shortcuts are enhancements |
 | Analytics, comments, share buttons | None |
 
 ## 3. Repository consolidation
@@ -50,10 +50,10 @@ Target:
 - Import `blog-content` into `content/` with history preserved
   (`git subtree add` or equivalent). Remove the submodule entry.
 - Delete both theme submodules and `.gitmodules`.
-- Stop tracking rendered output: `index_files/`, `static/rmarkdown-libs/`,
-  `resources/`, `public/`, `.hugo_build.lock`. Add them to `.gitignore`.
-  Existing lecture pages must still render (keep the rendered `.md`; move their
-  figures to page bundles).
+- Stop tracking rendered output: `index_files/`, `resources/`, `public/`,
+  `.hugo_build.lock`. Add them to `.gitignore`. The results of the lecture
+  chapters are the exception: they are committed, so that building the site
+  needs neither R nor Quarto.
 - Upgrade Hugo to the latest stable release. Fix every deprecation the new
   version reports; the build must be warning-free.
 - Replace Netlify with GitHub Pages: delete `netlify.toml` and the Netlify
@@ -75,14 +75,16 @@ Target layout:
 ```text
 hugo.toml  go.mod  .github/workflows/pages.yml
 cmd/sync/            Go tool: fetches external content, writes generated files
-internal/...         Go packages for the tool, with tests
+cmd/render/          Go tool: runs the R code of the lecture chapters
+internal/...         Go packages for the tools and the site check, with tests
+_quarto.yml  quarto/  renv.lock      how the chapters are rendered
 layouts/  assets/  static/
 content/
   _index.md          home (hand-written)
   work/              case studies (hand-written)
   research/          generated from study repos   (gitignored)
   notes/             generated from cognoscere    (gitignored)
-  lectures/          migrated existing content
+  lectures/          courses, chapters and their data
   cv/                page shell; data generated
 data/generated/      studies, cv, notes index     (gitignored)
 docs/spec.md  docs/plan.md
@@ -97,11 +99,13 @@ docs/spec.md  docs/plan.md
 | `/research/`, `/research/<repo>/`, `/research/<repo>/<manuscript>/` | Research lines and manuscripts |
 | `/notes/`, `/notes/<slug>/` | Notes index and note pages |
 | `/tags/`, `/tags/<tag>/` | One taxonomy shared by notes, research, lectures and work |
-| `/lectures/`, `/lectures/<course>/<session>/` | Courses |
+| `/lectures/`, `/lectures/<course>/<session>/` | Courses; a chapter's slides are at `slide/` under it |
 | `/cv/`, `/cv.txt` | CV as HTML and as plain text |
 
 Old URLs under `/note/...` must redirect to their new `/lectures/...` location
-using Hugo `aliases` in frontmatter (GitHub Pages has no redirect file).
+using Hugo `aliases` in frontmatter (GitHub Pages has no redirect file). So
+must the addresses of sessions that were merged into another (decision 29 in
+`docs/plan.md`). The addresses of the removed neuroscience course are gone.
 
 ## 5. Design
 
@@ -191,8 +195,11 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
 
 ### Lectures and CV
 
-- Lectures: grouped by course. Chapters are being rewritten around one dataset
-  (decision 28 in `docs/plan.md`); the others are as migrated.
+- Lectures: grouped by course. Ten chapters of biostatistics and three of
+  artificial intelligence follow one dataset (decisions 28 and 29 in
+  `docs/plan.md`). A chapter is written in `index.qmd` and `slides.yaml`; Quarto
+  and R render its text and figures, and Hugo builds its reveal.js deck. See
+  `docs/lectures.md`.
 - CV: sections from caddie's `history/` in this order: employment,
   consultancies, education, research, teaching, publication, presentation.
   `/cv.txt` is the same content as plain text, at most 80 columns.
@@ -281,7 +288,7 @@ Parse `history/*.md` using the schema in caddie's `history/README.md`. Write
 - No `@` email address appears in `public/` except in `mailto:` links written
   by hand in `content/`.
 - Each page type renders at 390px and 1280px without horizontal scroll.
-- Pages are readable with CSS only (no JavaScript).
+- Pages are readable with CSS only (no JavaScript), lecture decks apart.
 - Every internal URL and asset goes through Hugo's URL functions, so the site
   works both at a domain root and under a subpath such as `/blog/`.
 
@@ -289,5 +296,4 @@ Parse `history/*.md` using the schema in caddie's `history/README.md`. Write
 
 - Changes to any other repository. List them as follow-ups instead.
 - Cross-repo rebuild triggers, ORCID or Crossref lookups, dark mode.
-- Re-rendering lectures with Quarto.
 - DNS, repository and Pages settings, pushing to the default branch, deploying.

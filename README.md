@@ -45,8 +45,7 @@ mise run render                                             # every chapter
 mise run render content/lectures/biostat-ukrida/01-intro    # one chapter
 ```
 
-`mise run test` fails when a chapter was not rendered after such a change. Older
-chapters without an `index.qmd` are not checked.
+`mise run test` fails when a chapter was not rendered after such a change.
 
 This needs R 4.3 or later (install it yourself, then run `renv::restore()` in the
 repository once). mise fetches Quarto for this task.
