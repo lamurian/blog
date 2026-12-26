@@ -8,64 +8,68 @@
       "code": "ends_in_0 <- function(x) round(100 * mean(x %% 10 == 0))\nsapply(heart[c(\"trestbps\", \"chol\", \"thalach\")], ends_in_0)",
       "output": "trestbps     chol  thalach \n      54        9       13 "
     },
+    "errorbars": {
+      "code": "bars_of <- function(x) {\n  se <- sd(x) / sqrt(length(x))\n  c(sd = sd(x), se = se, t.test(x)$conf.int)\n}\nthree <- sapply(split(heart$chol, heart$disease), bars_of)\nround(three, 1)",
+      "output": "      no   yes\nsd  53.5  49.5\nse   4.2   4.2\n   234.4 242.8\n   250.9 259.4"
+    },
     "fig-ages": {
-      "alt": "Dot chart of six age groups in order. 55 to 59 is the largest with 69 patients, then 50 to 54 with 56, under 45 with 55, 60 to 64 with 49, 65 and over with 41, and 45 to 49 the smallest with 32.",
+      "alt": "Dot chart of six age groups in order. 55-59 is the largest with 69 patients, then 50-54 with 56, under 45 with 55, 60-64 with 49, 65 and over with 41, and 45-49 the smallest with 32.",
       "caption": "The same six numbers, as positions on one axis.",
       "code": "ggplot(by_age, aes(Freq, group)) +\n  geom_segment(aes(xend = 0), colour = \"grey80\") +\n  geom_point(size = 3) +\n  geom_text(aes(label = Freq), hjust = -0.8) +\n  scale_x_continuous(limits = c(0, 75)) +\n  labs(x = \"Patients\", y = NULL)",
       "figure": "figures/fig-ages-1.svg",
       "output": ""
     },
     "fig-cut": {
-      "alt": "Two bars. The bar for patients with disease reaches 251 and looks several times as tall as the bar for patients without, which reaches 243. The vertical axis starts at 240 instead of zero.",
+      "alt": "Two bars. The bar for patients with disease reaches 251 mg/dL and looks several times as tall as the bar for patients without, which reaches 243. The upright axis starts at 240 instead of zero.",
       "caption": "The slide from the meeting: mean cholesterol, on an axis that starts at 240.",
-      "code": "library(ggplot2)\nbars <- ggplot(means, aes(disease, chol)) +\n  geom_col(width = 0.6) +\n  labs(x = \"Heart disease\", y = \"Mean cholesterol (mg/dL)\")\nbars + coord_cartesian(ylim = c(240, 252),\n                       expand = c(bottom = FALSE))",
+      "code": "library(ggplot2)\nbars <- ggplot(means, aes(disease, chol)) +\n  geom_col(width = 0.6) +\n  scale_x_discrete(labels = c(\"No disease\", \"Disease\")) +\n  labs(x = NULL, y = \"Mean cholesterol (mg/dL)\")\nbars + coord_cartesian(ylim = c(240, 252),\n                       expand = c(bottom = FALSE))",
       "figure": "figures/fig-cut-1.svg",
       "output": ""
     },
     "fig-final": {
-      "alt": "Two rows of dots under the title: Patients with heart disease reach a lower heart rate. Those with disease average about 139 beats a minute, those without about 158. The rows overlap, but the means are clearly apart.",
-      "caption": "The slide we would hand back. Each dot is a patient; the marker is the mean with its 95% confidence interval.",
-      "code": "set.seed(1)\nggplot(heart, aes(thalach, disease)) +\n  geom_jitter(height = 0.15, width = 0, colour = \"grey65\") +\n  stat_summary(fun.data = interval, colour = \"#8a4b00\",\n               linewidth = 1, size = 0.8, orientation = \"y\") +\n  scale_y_discrete(labels = c(\"No disease\", \"Disease\")) +\n  labs(\n    title = \"Patients with heart disease reach a lower heart rate\",\n    x = \"Highest heart rate in an exercise test (beats a minute)\",\n    y = NULL)",
+      "alt": "Two rows of dots under the title: Patients with heart disease reach a lower heart rate. Those with disease average about 139 beats a minute, those without about 158. The rows overlap, but the boxes around the two means are clearly apart.",
+      "caption": "The slide we would hand back. Each dot is a patient. The line in each box is the mean, and the box is its 95% confidence interval.",
+      "code": "set.seed(1)\nggplot(heart, aes(thalach, disease)) +\n  geom_jitter(height = 0.2, width = 0, colour = \"grey65\") +\n  stat_summary(fun.data = interval, geom = \"crossbar\",\n               width = 0.6, colour = \"#8a4b00\", fill = \"white\",\n               alpha = 0.6, linewidth = 0.7, orientation = \"y\") +\n  scale_y_discrete(labels = c(\"No disease\", \"Disease\")) +\n  labs(\n    title = \"Patients with heart disease reach a lower heart rate\",\n    x = \"Highest heart rate (beats a minute)\",\n    y = NULL) +\n  theme(plot.title.position = \"plot\")",
       "figure": "figures/fig-final-1.svg",
       "output": ""
     },
     "fig-heaping": {
-      "alt": "Comb-like bar chart. Tall spikes stand at 110, 120, 130, 140, 150 and 160, with much lower bars at the even numbers between them and hardly any at odd numbers.",
+      "alt": "Comb-like bar chart. Tall spikes stand at 110, 120, 130, 140, 150 and 160, with much lower bars at the values between them and few at odd numbers.",
       "caption": "Resting blood pressure, one bar for each value in mm Hg.",
-      "code": "ggplot(heart, aes(trestbps)) +\n  geom_bar(width = 0.8) +\n  scale_x_continuous(breaks = seq(100, 200, 10)) +\n  labs(x = \"Resting blood pressure (mm Hg)\", y = \"Patients\")",
+      "code": "ggplot(heart, aes(trestbps)) +\n  geom_bar(width = 0.9, colour = NA) +\n  scale_x_continuous(breaks = seq(100, 200, 20)) +\n  labs(x = \"Resting blood pressure (mm Hg)\", y = \"Patients\")",
       "figure": "figures/fig-heaping-1.svg",
       "output": ""
     },
     "fig-panels": {
       "alt": "Two panels with the same axes. Among men the line for patients with disease runs below the line for those without, and both fall with age. Among women the line for patients with disease rises and meets the falling line of the others near 65. The women's panel has far fewer patients with disease, 24 against 114 among men.",
       "caption": "Highest heart rate against age, for women and men, with a straight line for each group.",
-      "code": "heart$who <- factor(heart$sex, labels = c(\"Women\", \"Men\"))\nggplot(heart, aes(age, thalach, colour = disease,\n                  shape = disease)) +\n  geom_point(size = 1.8, alpha = 0.6) +\n  geom_smooth(method = \"lm\", se = FALSE, linewidth = 1) +\n  facet_wrap(~who) +\n  scale_colour_manual(values = two) +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\",\n       colour = \"Heart disease\", shape = \"Heart disease\")",
+      "code": "heart$who <- factor(heart$sex, labels = c(\"Women\", \"Men\"))\nggplot(heart, aes(age, thalach, colour = disease,\n                  shape = disease)) +\n  geom_point(size = 1.8, alpha = 0.5) +\n  geom_smooth(method = \"lm\", se = FALSE, linewidth = 1.2) +\n  facet_wrap(~who) +\n  scale_colour_manual(values = two) +\n  labs(x = \"Age (years)\",\n       y = \"Highest heart rate\\n(beats a minute)\",\n       colour = \"Heart disease\", shape = \"Heart disease\")",
       "figure": "figures/fig-panels-1.svg",
       "output": ""
     },
     "fig-patients": {
-      "alt": "Two columns of dots, both spreading from about 130 to 410 with one dot at 564 among those without disease. The columns overlap almost completely. The two means, with short error bars, sit close together near 243 and 251.",
-      "caption": "Cholesterol of every patient (dots), with the mean of each group and its 95% confidence interval.",
-      "code": "set.seed(1) # scatter the dots the same way every time\nggplot(heart, aes(disease, chol)) +\n  geom_jitter(width = 0.15, height = 0, colour = \"grey65\") +\n  stat_summary(fun.data = interval, colour = \"#8a4b00\",\n               linewidth = 1, size = 0.8) +\n  labs(x = \"Heart disease\", y = \"Cholesterol (mg/dL)\")",
+      "alt": "Two columns of dots, both spreading from about 130 to 410 mg/dL, with one dot at 564 among those without disease. The columns overlap almost completely. The two means, each in a narrow box, sit close together near 243 and 251.",
+      "caption": "Cholesterol of every patient (dots). The line in each box is the mean of the group, and the box is its 95% confidence interval.",
+      "code": "set.seed(1) # scatter the dots the same way every time\nggplot(heart, aes(disease, chol)) +\n  geom_jitter(width = 0.2, height = 0, colour = \"grey65\") +\n  stat_summary(fun.data = interval, geom = \"crossbar\",\n               width = 0.6, colour = \"#8a4b00\",\n               fill = \"white\", alpha = 0.85, linewidth = 0.6) +\n  scale_x_discrete(labels = c(\"No disease\", \"Disease\")) +\n  labs(x = NULL, y = \"Cholesterol (mg/dL)\")",
       "figure": "figures/fig-patients-1.svg",
       "output": ""
     },
     "fig-pie": {
-      "alt": "Pie chart with six slices in shades of one colour. Apart from the smallest slice, the sizes are hard to rank by eye.",
+      "alt": "Pie chart with six slices, one for each age group, in shades of one colour. Apart from the smallest slice, the sizes are hard to rank by eye.",
       "caption": "Patients by age group, as angles. Which slice is third largest?",
       "code": "ggplot(by_age, aes(\"\", Freq, fill = group)) +\n  geom_col(width = 1, colour = \"white\") +\n  coord_polar(theta = \"y\") +\n  scale_fill_brewer(palette = \"BuGn\") +\n  labs(x = NULL, y = NULL, fill = NULL) +\n  theme(axis.text = element_blank(), panel.grid = element_blank(),\n        legend.position = \"right\")",
       "figure": "figures/fig-pie-1.svg",
       "output": ""
     },
     "fig-scatter": {
-      "alt": "Scatter plot. Heart rate falls with age in both groups. Triangles for patients with disease lie mostly below the circles for patients without, with much overlap.",
+      "alt": "Scatter plot. Heart rate falls with age overall. Triangles for patients with disease tend to lie below the circles for patients without, with much overlap.",
       "caption": "Age and highest heart rate. Colour and shape both tell who has heart disease.",
-      "code": "two <- c(\"#0f7981\", \"#8a4b00\")\nggplot(heart, aes(age, thalach, colour = disease,\n                  shape = disease)) +\n  geom_point(size = 2, alpha = 0.7) +\n  scale_colour_manual(values = two) +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\",\n       colour = \"Heart disease\", shape = \"Heart disease\")",
+      "code": "two <- c(\"#0f7981\", \"#8a4b00\")\nggplot(heart, aes(age, thalach, colour = disease,\n                  shape = disease)) +\n  geom_point(size = 2, alpha = 0.7) +\n  scale_colour_manual(values = two) +\n  labs(x = \"Age (years)\",\n       y = \"Highest heart rate\\n(beats a minute)\",\n       colour = \"Heart disease\", shape = \"Heart disease\")",
       "figure": "figures/fig-scatter-1.svg",
       "output": ""
     },
     "fig-zero": {
-      "alt": "Two bars of nearly the same height, about 243 and 251, on an axis that starts at zero.",
+      "alt": "Two bars of nearly the same height, about 243 and 251 mg/dL, on an axis that starts at zero.",
       "caption": "The same two means, with bars that start at zero.",
       "code": "bars",
       "figure": "figures/fig-zero-1.svg",
@@ -74,6 +78,10 @@
     "gap": {
       "code": "rate <- aggregate(thalach ~ disease, heart, mean)\nround(rate$thalach)",
       "output": "[1] 158 139"
+    },
+    "gap-interval": {
+      "code": "round(t.test(thalach ~ disease, heart)$conf.int, 1)",
+      "output": "[1] 14.5 24.1\nattr(,\"conf.level\")\n[1] 0.95"
     },
     "interval": {
       "code": "interval <- function(x) {\n  ci <- t.test(x)$conf.int\n  data.frame(y = mean(x), ymin = ci[1], ymax = ci[2])\n}\nt.test(chol ~ disease, heart)$conf.int",
@@ -95,16 +103,16 @@
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/artificial-intelligence/visualization/figures/fig-ages-1.svg": "b8bd2800717c8e58b69c1b1074062723f62f1fb99ec2fb0303481e710f1e5855",
-    "content/lectures/artificial-intelligence/visualization/figures/fig-cut-1.svg": "39b436397ec5bf7504042ebc800a87b301068df340359ab0563ac1e54f647bf7",
-    "content/lectures/artificial-intelligence/visualization/figures/fig-final-1.svg": "181ac4970af2338fcc55a3e313dad51cbdf22b708fbedeceafeb5b539bacdcd7",
-    "content/lectures/artificial-intelligence/visualization/figures/fig-heaping-1.svg": "030a56884af09363f1e1fea2906cbc8e1e5b148134bc93481059ca9af2944f02",
-    "content/lectures/artificial-intelligence/visualization/figures/fig-panels-1.svg": "c98ed538d1902bff3cf510907a856d7d8117f469d8ba0adcf4357bb9043e086d",
-    "content/lectures/artificial-intelligence/visualization/figures/fig-patients-1.svg": "9e1721f20c359d44ee984522e5f2344695c1e97e3958d16f8bbfb7b62c3874cc",
+    "content/lectures/artificial-intelligence/visualization/figures/fig-cut-1.svg": "eb84daeb628a13a42aef7c9033b67461f9da5c3c7878cca51bc975ec93ad4611",
+    "content/lectures/artificial-intelligence/visualization/figures/fig-final-1.svg": "dac0e87e7e575b921967127fb3eda3e718930bbbb2673f62f37e27cdd3ce36bd",
+    "content/lectures/artificial-intelligence/visualization/figures/fig-heaping-1.svg": "d6e474f581c988c9c815a576406c6b538432e217fd198e504ef0348440f3a5f6",
+    "content/lectures/artificial-intelligence/visualization/figures/fig-panels-1.svg": "21c17062de96cd9e6b917d76d5e8a4ebaf25c54e87375889bfc154dd2263836a",
+    "content/lectures/artificial-intelligence/visualization/figures/fig-patients-1.svg": "83cfb2526ff90a71cdd1d63b71c639732e41e4295dbddf06c61a51921e40cb71",
     "content/lectures/artificial-intelligence/visualization/figures/fig-pie-1.svg": "4dd7850869f591ae8b4003ae3d54c0daea112682a003460b48e112ae3e72f85a",
-    "content/lectures/artificial-intelligence/visualization/figures/fig-scatter-1.svg": "24ca7b8354b18562291b0c295dfd6e1e0660da026aa6af69d7ec9673dce95a8d",
-    "content/lectures/artificial-intelligence/visualization/figures/fig-zero-1.svg": "d53c4b1c44181b81d02054da631eb70bb0f62258b1fe831074ee1ad47c2c1081",
-    "content/lectures/artificial-intelligence/visualization/index.md": "d840fbbaa93993435cedca6dcbea23eacb9e1e2e89014713bb474269a956ebbe",
-    "content/lectures/artificial-intelligence/visualization/index.qmd": "64f65d00dc0f01f815e9ae6daf3eb727cf48e0e5c60179286abf6a11e6febd94",
+    "content/lectures/artificial-intelligence/visualization/figures/fig-scatter-1.svg": "7015af152749e3d3871c87c71b0748b544278d60a9a5f506e1b8bae6fde8cf2e",
+    "content/lectures/artificial-intelligence/visualization/figures/fig-zero-1.svg": "3525994fe21a423d55971d958953f08e5ef8724641f33a8a288c6643a8ff4dc3",
+    "content/lectures/artificial-intelligence/visualization/index.md": "b53e35dea57fe5d7c4d678d25d015889f38027da3ef9aff1842b5576750735bf",
+    "content/lectures/artificial-intelligence/visualization/index.qmd": "e37c9586625eab2af7a363329b0895810663c0bf69f4833684a498eefa789ab2",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
