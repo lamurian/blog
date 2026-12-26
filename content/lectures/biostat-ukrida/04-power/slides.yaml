@@ -43,6 +43,8 @@ slides:
 
       $$\Pr(X = k) = \binom{n}{k} P^k (1 - P)^{n - k}$$
 
+      for \(k\) men among \(n\) patients.
+
       How often does chance land at least as far from five as we did?
     notes: |
       Assumption: each record has the same chance of being a man, independently of
@@ -76,9 +78,9 @@ slides:
     chunk: line
     show: [code, output]
     body: |
-      Reject when \(p \le \alpha\), chosen **before** we look.
+      Reject when \(p \le \alpha\), chosen **before** we look. 0.05 is a habit.
 
-      0.05 is a habit.
+      Output: the counts in 100 that reject, then the real false alarm risk.
     notes: |
       Fisher suggested 0.05 in the 1920s as a convenient line. With 100 patients we
       reject at 39 men or fewer, or 61 or more. The real risk of a false alarm is
@@ -91,7 +93,7 @@ slides:
     show: [code, output]
     body: |
       1,000 invented claims: 900 with nothing going on, 100 real effects, 80 of them
-      found.
+      found. Output: the share of "significant" results that are false alarms.
     notes: |
       The p-value is computed by assuming H0, so it cannot say how likely H0 is.
       Here 36% of the significant results are false alarms, not 5%. The share
@@ -113,7 +115,7 @@ slides:
     chunk: movers
     show: [code, output]
     body: |
-      Two groups, heart rate: 10 beats apart, SD 23, 50 in each.
+      Power. Start: two groups of 50, heart rates 10 beats apart, SD 23.
     notes: |
       Change one thing at a time: a larger effect, less noise, a looser alpha, more
       patients. The test assumes independent patients and, in each group, a roughly
@@ -132,10 +134,12 @@ slides:
     chunk: pilot
     show: [code, output]
     body: |
-      Is exercise chest pain (`exang`) more common in men than in women?
+      More exercise pain in men (1)? Interval: women minus men.
     notes: |
-      0 is women, 1 is men: 23% against 37%. The 95% interval puts men ahead by 4
-      to 25 points, p = 0.014. Independent patients, at least 22 in every cell.
+      Is exercise chest pain (exang) more common in men than in women? The output
+      gives the shares, a 95% interval and the p-value. 23% against 37%; the
+      interval puts men ahead by 4 to 25 points, p = 0.014. Independent patients,
+      at least 22 in every cell.
       A difference, not proof of a cause.
 
   - layout: content
@@ -143,7 +147,8 @@ slides:
     chunk: simulate
     show: [code, output]
     body: |
-      Pretend 23% and 37% are the truth. Recruit 100 of each, 5,000 times.
+      Pretend 23% and 37% are the truth. Recruit 100 of each, 5,000 times. Output:
+      the share of studies with \(p < 0.05\).
     notes: |
       The study finds the difference only 58% of the time. About four times in ten
       we would miss a real effect.
@@ -153,7 +158,8 @@ slides:
     chunk: howmany
     show: [code, output]
     body: |
-      Leave `n` out, and `R` solves for it.
+      Leave `n` out, and `R` solves for it: patients of each sex. Then the share of
+      rehearsals that size which find the difference.
     notes: |
       168 of each sex for 80% power; 224 for 90%. If the true gap is 10 points, we
       need 316 per group. With one record in ten unusable, recruit 187. This is for
@@ -199,9 +205,10 @@ slides:
   - layout: content
     heading: The formulas, in one place
     body: |
-      With \(z_a = z_{1-\alpha/2}\) and \(z_b = z_{1-\beta}\), per group:
+      With \(z_a = z_{1-\alpha/2}\), \(z_b = z_{1-\beta}\), difference \(\delta\) and
+      standard deviation \(\sigma\):
 
-      $$n = \frac{2 (z_a + z_b)^2 \sigma^2}{\delta^2} \quad \text{(two means)}$$
+      $$n = \frac{2 (z_a + z_b)^2 \sigma^2}{\delta^2} \quad \text{(two means, each group)}$$
 
       $$n = \frac{(z_a + z_b)^2 \sigma^2}{\delta^2} \quad \text{(one mean, or pairs)}$$
 
