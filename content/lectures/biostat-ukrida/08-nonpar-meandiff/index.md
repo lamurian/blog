@@ -23,14 +23,15 @@ params:
 ---
 
 
-The doctor is back, holding a printout of an electrocardiogram. "During the
-exercise test," the doctor says, "the stretch after the tall spike can sink
-lower than it sits at rest. We call it ST depression, and it can mean the heart
-muscle is short of blood. Do the sick patients have more of it?"
+The column the doctor slid across the desk, `oldpeak`, comes from the exercise
+test. "On the electrocardiogram," the doctor explains, "the stretch after the
+tall spike can sink lower than it sits at rest. We call it ST depression, and it
+can mean the heart muscle is short of blood. Do the sick patients have more of
+it?"
 
-The column is `oldpeak`, in millimetres. We [compared two
-groups](/lectures/biostat-ukrida/06-par-meandiff/) with averages before, so this
-looks like a five-minute job. First we load the folder and repair the label.
+It is measured in millimetres. "Do the same" means [comparing two
+groups](/lectures/biostat-ukrida/06-par-meandiff/), this time on a column that is
+no bell. First we load the folder and repair the label.
 
 ``` r
 heart <- read.csv("../../data/heart.csv")
@@ -113,10 +114,10 @@ t.test(few)$conf.int
     [1] 0.95
 
 The interval starts below zero, at a depression that cannot exist. It also lies
-entirely below the folder's mean of 1.04. I chose
+entirely below the folder's mean of 1.04. We picked
 this draw to make the point, so it proves nothing on its own. To be fair, we
-draw ten thousand times and count, building the same interval from its formula. A good 95% interval should miss the truth on
-each side about 2.5% of the time.
+draw ten thousand times and count, building the same interval from its formula.
+A good 95% interval should miss the truth on each side about 2.5% of the time.
 
 ``` r
 truth <- mean(heart$oldpeak)
@@ -193,9 +194,9 @@ assumptions, and we will name them.
 "One millimetre," the doctor says, "is a common line for calling an exercise test
 positive. Are my sick patients typically past it?"
 
-The bluntest way to ask is to note, for each patient, only the side of the line. If 1 mm really were the middle of such
-patients, one who is off the line would be as likely to be above it as below,
-like a fair coin. That is the
+The bluntest way to ask is to note, for each patient, only the side of the line.
+If 1 mm really were the middle of such patients, one who is off the line would be
+as likely to be above it as below, like a fair coin. That is the
 **sign test**, and it is the [binomial test](/lectures/biostat-ukrida/05-independence/)
 under another name. The 10 patients at exactly 1 mm take neither side
 and are left out.
@@ -246,14 +247,15 @@ c(median = median(s), low = s[k], high = s[length(s) + 1 - k])
        1.4    1.2    1.8 
 
 The median of the patients with disease is 1.4 mm, with a 95%
-interval (a little generous) from 1.2 to 1.8 mm.
+interval from 1.2 to 1.8 mm.
 
 ## One group: the signed-rank test
 
 The sign test treats 1.1 mm and 6 mm alike. The **Wilcoxon signed-rank test**
 listens a little more. Take each patient's distance from 1 mm, rank the distances
-by size, then add up the ranks of those above the line and those below. Here are
-the five sick patients from our ten.
+by size, then add up the ranks of those above the line and those below. Patients
+exactly on the line are left out again. Here are the five sick patients from our
+ten.
 
 ``` r
 d <- round(ten$oldpeak[1:5] - 1, 1) # rounding keeps ties tied
@@ -384,9 +386,8 @@ ties counting half, with probability 0.74 (95% interval 0.68 to
 0.80), where 0.5 would mean no tendency either way. The p-value is
 tiny. Medians of 1.4 mm and 0.2 mm tell the same story.
 
-With groups of this size R does not count all possible rankings. It uses a normal
-approximation, corrected for the many ties, especially at zero. The details are
-at the end of this chapter.
+R uses a normal approximation here, corrected for ties. The details are at the
+end of this chapter.
 
 ## What the rank-sum test does not test
 
@@ -446,7 +447,8 @@ table(change)
 
 The same person was measured twice, so the two columns are not independent, and we
 work with each patient's change. A negative number means less breathless. The
-sign test asks only for the direction.
+sign test asks only for the direction, and it leaves out those who did not
+change. So does the signed-rank test.
 
 ``` r
 better <- sum(change < 0)
@@ -548,7 +550,8 @@ variation in ranks. Like its two-group cousin, the test assumes independent
 patients, and reads as a test of medians only if the shapes match. In <a href="#fig-pain" class="quarto-xref">Figure 3</a>
 they do not.
 
-It says that *something* differs, not what. For that we test the pairs, with the
+It says that *something* differs, not what. For that we test the pairs, each
+ranked on its own, with the
 **Holm correction**: the smallest of the six p-values is multiplied by 6, the next
 by 5, and so on, and no adjusted value may be smaller than the one before it.
 This keeps the chance of even one false alarm at 5% or less.
@@ -610,23 +613,25 @@ which of your three visits was your best, which your worst?
 visit <- c("breath_0", "breath_3", "breath_6")
 breath <- as.matrix(follow[visit])
 ranks <- t(apply(breath, 1, rank))
+colnames(ranks) <- c("rank_0", "rank_3", "rank_6")
 cbind(breath, ranks)[1:4, ]
 ```
 
-         breath_0 breath_3 breath_6 breath_0 breath_3 breath_6
-    [1,]        2        2        1      2.5      2.5      1.0
-    [2,]        3        3        2      2.5      2.5      1.0
-    [3,]        2        1        1      3.0      1.5      1.5
-    [4,]        3        2        2      3.0      1.5      1.5
+         breath_0 breath_3 breath_6 rank_0 rank_3 rank_6
+    [1,]        2        2        1    2.5    2.5    1.0
+    [2,]        3        3        2    2.5    2.5    1.0
+    [3,]        2        1        1    3.0    1.5    1.5
+    [4,]        3        2        2    3.0    1.5    1.5
 
 ``` r
 colMeans(ranks)
 ```
 
-    breath_0 breath_3 breath_6 
+      rank_0   rank_3   rank_6 
     2.466667 2.058333 1.475000 
 
-Everyone is compared only with themselves.
+Rank 1 goes to a patient's least breathless visit and rank 3 to the worst, with
+ties sharing. Here are the three visits side by side.
 
 ``` r
 long <- data.frame(
@@ -662,7 +667,8 @@ kendall
     [1] 0.356986
 
 The average rank falls from visit to visit, and <a href="#fig-breath" class="quarto-xref">Figure 4</a> shows the same drift.
-The statistic is large for 2 degrees of freedom. Kendall's \(W\), here
+If the three scores of each patient could have come in any order, a statistic
+this large, on 2 degrees of freedom, would be very unlikely. Kendall's \(W\), here
 0.36, runs from 0 (the patients disagree about which visit was
 worst) to 1 (they all rank the visits the same way). The test assumes that
 patients are independent of each other; the visits of one patient need not be.
@@ -693,7 +699,7 @@ p-values below 0.05. Remember that these patients are invented.
 
 ## The price of ranks
 
-Ignoring distance also has a cost. Make the worst value among the sick ten times larger.
+Ignoring distance has a price. Make the worst value among the sick ten times larger.
 
 ``` r
 far <- sick
@@ -740,8 +746,8 @@ round(t.test(sick, well)$conf.int, 2)
     [1] 0.95
 
 On average the sick have 0.75 to
-1.25 mm more depression. That is a useful
-sentence to report next to the probability.
+1.25 mm more depression, worth reporting beside
+the probability.
 
 And if the data really are bell-shaped, ranks waste a little. In large samples the
 rank-sum test then needs about 5% more patients than the t-test for the same
@@ -754,7 +760,7 @@ test and then letting it pick is a poor rule. It flags harmless departures in
 large samples, misses serious ones in small samples, and the final p-value no
 longer means quite what it says.
 
-| Question | Parametric | Rank-based |
+| Question | Parametric | Non-parametric |
 |:-----------------------|:-----------------------|:-----------------------|
 | One group against a value | one-sample t-test | sign test; signed-rank |
 | Two separate groups | Welch t-test | rank-sum (Mann-Whitney) |

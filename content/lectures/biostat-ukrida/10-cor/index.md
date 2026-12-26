@@ -68,8 +68,8 @@ ggplot(heart, aes(age, thalach)) +
 
 The cloud in <a href="#fig-cloud" class="quarto-xref">Figure 1</a> leans: high on the left, low on the right. It is also
 wide. "Older means slower" is true here as a tendency, and false for plenty of
-pairs of patients. "It leans" will not survive the doctor's next question, which
-is how much.
+pairs of patients. And "it leans" does not answer the doctor, who asked how
+much.
 
 ## Deviations, now in pairs
 
@@ -80,8 +80,9 @@ in age and one in heart rate. Multiply them.
 A patient older than average with a slower heart than average gives a positive
 number times a negative one, which is negative. So does a young patient with a
 fast heart. The other two quarters of the plot give positive products. Add up all
-the products and the quarters with more, and more distant, patients win. Averaged
-the same way as the variance, this is the **covariance**:
+the products, and the sign of the total shows which pair of quarters has more
+patients, farther from the middle. Averaged the same way as the variance, this is
+the **covariance**:
 
 $$s_{xy} = \frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})$$
 
@@ -181,8 +182,7 @@ A correlation this far from 0, in either direction, would be very rare if
 \(\rho\) were 0: the p-value is far below 0.001. More useful is the confidence
 interval, from -0.49 to
 -0.3. A weak to
-moderate downward tendency, and the interval stays well away from 0. (The interval is computed on a stretched scale,
-\(\operatorname{artanh} r\), because \(r\) cannot pass \(\pm 1\).)
+moderate downward tendency, and the interval stays well away from 0.
 
 The test asks for three things. The patients must be independent of each other;
 one row of the file appears twice, which we accept as harmless among 303. The
@@ -252,35 +252,29 @@ typist turned the largest value, 6.2, into 62.
 ``` r
 typo <- heart$oldpeak
 typo[which.max(typo)] <- 62
-cor(heart$oldpeak, heart$thalach)
+both <- cbind(as_recorded = heart$oldpeak, with_typo = typo)
+cor(both, heart$thalach) # Pearson
 ```
 
-    [1] -0.3441869
+                      [,1]
+    as_recorded -0.3441869
+    with_typo   -0.1188299
 
 ``` r
-cor(typo, heart$thalach)
+cor(both, heart$thalach, method = "spearman")
 ```
 
-    [1] -0.1188299
+                      [,1]
+    as_recorded -0.4332405
+    with_typo   -0.4332405
 
-``` r
-cor(heart$oldpeak, heart$thalach, method = "spearman")
-```
-
-    [1] -0.4332405
-
-``` r
-cor(typo, heart$thalach, method = "spearman")
-```
-
-    [1] -0.4332405
-
-One wrong number out of 303, and \(r\) loses most of its size. The last two do not
-move at all. They are **Spearman's \(\rho\)**, which replaces every value by its
+One wrong number out of 303, and \(r\) loses most of its size. The second pair of
+numbers does not move at all. It is **Spearman's \(\rho\)**, which replaces every value by its
 rank (1 for the smallest, 2 for the next, ties sharing the average rank) and then
 computes Pearson's correlation of the ranks. The typist left the largest value
-the largest. (The same letter
-serves for Pearson's population correlation, a different thing.)
+the largest, so no rank changed. (The same letter \(\rho\) also stands for the
+population value of Pearson's \(r\), a different thing.) We can check the recipe
+by ranking the columns ourselves.
 
 ``` r
 cor(rank(heart$oldpeak), rank(heart$thalach))
@@ -288,43 +282,11 @@ cor(rank(heart$oldpeak), rank(heart$thalach))
 
     [1] -0.4332405
 
-Books often give a shortcut with the rank differences \(d_i\),
-\(\rho = 1 - \frac{6 \sum d_i^2}{n(n^2-1)}\). It is exact only without ties, and
-we have plenty.
-
-**Kendall's \(\tau\)** asks something even plainer. Take two patients. They are
-*concordant* if the one with the larger `oldpeak` also has the larger heart rate,
-and *discordant* if it is the other way round. With \(n_c\) concordant and \(n_d\)
-discordant pairs out of \(n_0 = n(n-1)/2\),
-
-$$\tau_a = \frac{n_c - n_d}{n_0}, \qquad
-\tau_b = \frac{n_c - n_d}{\sqrt{(n_0 - n_x)(n_0 - n_y)}}$$
-
-where \(n_x\) and \(n_y\) count the pairs tied in each variable. `R` computes
-\(\tau_b\), which allows for ties. A third kind, \(\tau_c\), is for ordinal
-tables with unequal numbers of categories.
-
-``` r
-cor.test(heart$oldpeak, heart$thalach,
-         method = "kendall", exact = FALSE)
-```
-
-        Kendall's rank correlation tau
-
-    data:  heart$oldpeak and heart$thalach
-    z = -7.5439, p-value = 4.56e-14
-    alternative hypothesis: true tau is not equal to 0
-    sample estimates:
-           tau 
-    -0.3068433 
-
-So \(\tau_b\) is -0.31
-and Spearman's \(\rho\) is
--0.43. They are on
-different scales, so do not compare one with the other. Both say: a deeper dip
-tends to come with a lower highest heart rate. Both assume independent patients
-and values that can be put in order, and they describe a tendency in one
-direction, not a straight line. `cor.test()` gives no interval for them, so we
+Spearman's \(\rho\) is
+-0.43: a deeper
+dip tends to come with a lower highest heart rate. It assumes independent
+patients and values that can be put in order, and it describes a tendency in one
+direction, not a straight line. `cor.test()` gives no interval for it, so we
 resample the patients, as if the folder were the population. The middle 95% of
 the results serves as an interval.
 
@@ -434,10 +396,11 @@ have not watched anybody's heart slow down.
 The intercept is 204, the predicted highest heart rate at age
 0. We have no newborns, and would not put one on a treadmill. The intercept is
 only where the line has to start in order to pass through the cloud. Our
-seventy-year-old gets \(204 - 1.01
+seventy-year-old gets \(204.3 - 1.005
 \times 70\), about
-134. The 130 on the treadmill is
-ordinary.
+134. The 130 on the treadmill is a
+little below that. Whether a little matters depends on how widely patients
+scatter around the line, which we come to.
 
 ## The rule everybody knows
 
@@ -494,11 +457,6 @@ wrong. These patients came with a suspected heart problem, and some may have had
 to stop early. Even those without disease fall short, by
 9 beats. It shows that the rule is a poor
 expectation for *this* clinic.
-
-Nor can \(r\) measure agreement. A thermometer that reads
-ten degrees high correlates perfectly with a correct one. To compare two ways of
-measuring the same thing, look at the differences, or use a concordance or
-intraclass correlation.
 
 ## How much does age explain?
 
@@ -646,15 +604,15 @@ summary(more)$r.squared
 Read each coefficient as a comparison of patients who *differ in that variable
 and are alike in the others*. For the same sex, chest pain and disease status,
 a year of age goes with 0.79 beats less, not
-1.01: part of the raw slope belonged to the company that
-age keeps. Exercise angina and disease each go with about 12 beats less. For sex,
+1.01: part of the raw slope came from older patients being
+more often sick. Exercise angina and disease each go with about 12 beats less. For sex,
 the interval reaches from -3.4 to
 6.4: we cannot tell, which is not the same as no
 difference. \(R^2\) rose to 0.32.
 
 \(R^2\) never falls when you add a variable, even a useless one. To ask whether
 the three newcomers are worth it together, compare the two models with an
-**F test**, or compare *adjusted* \(R^2\).
+**F test**.
 
 ``` r
 anova(fit, more)
@@ -670,27 +628,7 @@ anova(fit, more)
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-They are. The same tool covers what you already know. A line with only the 0 or 1
-of disease is the equal-variance t test from
-[chapter 6](/lectures/biostat-ukrida/06-par-meandiff/): the slope is the
-difference between the two means, and t is the same apart from its sign. With three or more groups it is one-way ANOVA,
-and with groups plus a number like age it is called ANCOVA.
-
-``` r
-coef(summary(lm(thalach ~ disease, data = heart)))
-```
-
-                 Estimate Std. Error   t value      Pr(>|t|)
-    (Intercept) 158.46667   1.619508 97.848655 3.258501e-230
-    diseaseTRUE -19.36522   2.399744 -8.069703  1.697338e-14
-
-``` r
-two <- t.test(thalach ~ disease, data = heart, var.equal = TRUE)
-two$statistic
-```
-
-           t 
-    8.069703 
+They are.
 
 The model has a habit to watch: it gives everybody the same age slope. Let the
 slope differ by disease and see.
@@ -717,17 +655,12 @@ coef(differ)[c("age", "age:diseaseTRUE")]
                 age age:diseaseTRUE 
          -1.0230247       0.6184454 
 
-It fits better: about 1.0 beats per year without
-disease, and 0.4 with
-it. We went looking for that, so treat it as a lead to follow, not a finding.
+It fits better: a year of age goes with about
+1.0 beats less without disease, and
+0.4 less with it. We went looking for that, so treat it
+as a lead to follow, not a finding.
 
-Two more cautions. Predictors that nearly repeat each other make coefficients
-unstable (**multicollinearity**; age is only weakly related to the other three
-here). And *stepwise* selection, where a computer adds and drops variables until
-the scores look pleasant, overstates what was found. With many candidates,
-ridge or lasso regression is a better start.
-
-## For the average, or for her?
+## For the average, or for one patient?
 
 Ask the line about age 55 and it can mean two things.
 
@@ -748,7 +681,8 @@ predict(fit, new, interval = "prediction")
 
 The **confidence interval** is about the average of all patients aged 55: where
 is the population line? The **prediction interval** is about the next single
-patient of 55, who has her own error on top of our doubt about the line.
+patient of 55, who brings an error of their own on top of our doubt about the
+line.
 
 ``` r
 ages <- data.frame(age = 29:77)
@@ -773,6 +707,7 @@ towards nothing and leave the second much as it is. And since the errors are not
 normal, check where the misses fall.
 
 ``` r
+# R warns that these are the patients we fitted on; we know
 p <- suppressWarnings(predict(fit, interval = "prediction"))
 c(below = sum(heart$thalach < p[, "lwr"]),
   above = sum(heart$thalach > p[, "upr"]))
@@ -781,10 +716,12 @@ c(below = sum(heart$thalach < p[, "lwr"]),
     below above 
        12     1 
 
-(The warning we silenced says these are intervals for new patients, tried on old
-ones.) About
+About
 96%
 fall inside, as advertised, but nearly all the rest fall below.
+
+So, the patient on the treadmill. At 70 the prediction interval runs from about
+92 to 176, and 130 is well inside it.
 
 ## Where the line stops
 
@@ -792,8 +729,8 @@ Two temptations remain.
 
 The first is to read a cause. Age and heart rate move together, and so do
 `oldpeak` and heart rate. Neither shows that one produces the other. A third
-thing may move both, the arrow may point the other way (a sick heart can end the
-test early), and holding three variables constant holds nothing else constant.
+thing may move both: a sick heart might deepen the dip and also end the test
+early. And holding three variables constant holds nothing else constant.
 
 The second is to leave the data. Our patients are 29 to
 77 years old. The line will cheerfully tell you about a
@@ -814,9 +751,59 @@ the range it was fitted to.
 The doctor nods, and looks at the treadmill. "Fine. But I do not treat heart
 rates. I want a yes or a no. Does *this* patient have the disease?"
 
-A line predicts a number, and it is happy to predict 1.3 or \(-0.2\) of a
-diagnosis. Yes or no needs a different curve, and that is
+A line predicts a number, and it is happy to predict more than one whole
+diagnosis, or less than none. Yes or no needs a different curve, and that is
 [Predicting Yes or No](/lectures/biostat-ukrida/12-glm/).
+
+## Other ways to go together
+
+**Kendall's \(\tau\)** is a second measure built on order. Take two patients. They
+are *concordant* if the one with the larger `oldpeak` also has the larger heart
+rate, and *discordant* if it is the other way round. With \(n_c\) concordant and
+\(n_d\) discordant pairs out of \(n_0 = n(n-1)/2\), and ties allowed for,
+
+$$\tau_b = \frac{n_c - n_d}{\sqrt{(n_0 - n_x)(n_0 - n_y)}}$$
+
+where \(n_x\) and \(n_y\) count the pairs tied in each variable. For `oldpeak` and
+heart rate:
+
+``` r
+cor(heart$oldpeak, heart$thalach, method = "kendall")
+```
+
+    [1] -0.3068433
+
+It is on a different scale from Spearman's \(\rho\), so do not compare the two.
+
+None of these measures agreement: a thermometer that reads ten degrees high
+correlates perfectly with a correct one.
+
+## The line has met your t test
+
+A line with only the 0 or 1 of disease as predictor is the equal-variance t test
+of [chapter 6](/lectures/biostat-ukrida/06-par-meandiff/). The slope is the
+difference between the two means, and t is the same apart from its sign. With
+three or more groups the same model is one-way ANOVA.
+
+``` r
+coef(summary(lm(thalach ~ disease, data = heart)))
+```
+
+                 Estimate Std. Error   t value      Pr(>|t|)
+    (Intercept) 158.46667   1.619508 97.848655 3.258501e-230
+    diseaseTRUE -19.36522   2.399744 -8.069703  1.697338e-14
+
+``` r
+two <- t.test(thalach ~ disease, data = heart, var.equal = TRUE)
+two$statistic
+```
+
+           t 
+    8.069703 
+
+One warning for models with many predictors: if two of them nearly repeat each
+other, their coefficients become unstable. This is **multicollinearity**, and it
+is not our trouble here, where age is only weakly related to the other three.
 
 ## Where the best line comes from
 
@@ -848,21 +835,11 @@ $$-2 \sum (x_i - \bar{x}) \big( (y_i - \bar{y}) - b_1 (x_i - \bar{x}) \big) = 0$
 $$b_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}
 = \frac{s_{xy}}{s_x^2}$$
 
-It is one sum divided by another, not a sum of fractions. Dividing top and bottom
-by \(n - 1\) gives covariance over variance.
+Dividing top and bottom by \(n - 1\) gives covariance over variance.
 
 **Step 5.** A zero derivative could also be a maximum. It is not: \(S(b_1)\) is a
 parabola in \(b_1\) whose squared term, \(b_1^2 \sum (x_i - \bar{x})^2\), is
 positive, so it opens upwards, as <a href="#fig-valley" class="quarto-xref">Figure 4</a> showed.
 
 With more predictors there is one such equation per coefficient, solved together
-with matrices. There is also a second road to the same line. If the errors are
-independent and normal with variance \(\sigma^2\), the log-likelihood of the data
-is
-
-$$\ell = -\frac{n}{2} \ln(2 \pi \sigma^2) - \frac{S(\beta_0, \beta_1)}{2 \sigma^2}$$
-
-Making it as large as possible over the \(\beta\)'s means making \(S\) as small as
-possible: **maximum likelihood** and least squares agree. They differ slightly on
-the spread, where likelihood divides \(S\) by \(n\) and `lm()` reports the square
-root of \(S/(n-2)\), a correction in the spirit of Bessel's.
+with matrices.
