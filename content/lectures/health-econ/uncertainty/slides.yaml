@@ -1,0 +1,248 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One number, twelve inputs and what nobody draws
+
+slides:
+  - layout: statement
+    body: |
+      Our report: a little over **US$ 2,000** of 2022 for each extra year of good
+      life.
+
+      "Two thousand dollars a QALY. **Exactly?**"
+    notes: |
+      The director holds the budget. A QALY is one year of life in full health.
+      The number is extra cost divided by extra QALYs, the ICER.
+
+  - layout: split
+    heading: The base case
+    chunk: base
+    show: [code, output]
+    body: |
+      Our trial of 302 patients is **simulated**. It cannot show that exercise
+      works.
+    notes: |
+      The Markov model: stable, after a heart attack, dead. US$ 602 and 0.283
+      QALYs extra, 2,128 per QALY. Running it again gives the same digits, which
+      is not certainty. Only age and sex of the trial's patients are real.
+
+  - layout: content
+    heading: One number stands on twelve others
+    chunk: inputs
+    show: [output]
+    body: |
+      Where does each come from? Look at the last column.
+    notes: |
+      Ask what they trust. Some from the simulated trial, one from a tariff, six
+      assumed. The programme's cost uses unit prices that we invented. The column
+      se is our statement of how far off each could be.
+
+  - layout: content
+    heading: Good value compared with what?
+    body: |
+      Thresholds for Indonesia, US$ of 2022 per QALY
+
+      | Threshold | Share of GDP a head |
+      |---:|:--|
+      | 662 and 2,413 | 14% and 51% |
+      | 4,731 | one |
+      | 14,192 | three |
+    notes: |
+      662 and 2,413: what the health system may give up elsewhere (Woods and
+      others 2016, rough). 14,192 is an old upper limit. The base case sits under
+      some and over others, so the spread matters.
+
+  - layout: content
+    heading: Three ways of not knowing
+    steps: true
+    body: |
+      - **Chance** between patients: it evens out over many
+      - Doubt about the **inputs**: it does not
+      - Doubt about the **structure**: there is no standard error for it
+    notes: |
+      Briggs and others 2012. Differences we can see, such as age, are
+      heterogeneity, not doubt: run separate groups.
+
+  - layout: content
+    heading: Eight identical patients
+    chunk: chance
+    show: [code, output]
+    body: |
+      Years until a first heart attack, all with the same risk.
+    notes: |
+      From 1.4 to 28.9 years. Knowing the rate exactly does not say who is who.
+      The director pays for hundreds, so luck largely evens out. The Markov
+      model computes the average directly.
+
+  - layout: content
+    heading: One doubt at a time
+    body: |
+      Move **one** input to each end of its **95% range**.
+
+      Leave all others at the base case. Run the model twice.
+    notes: |
+      One-way sensitivity analysis. A range that follows from what we know, not
+      plus or minus a fifth for everything: we know some inputs far better than
+      others.
+
+  - layout: figure
+    heading: The tornado (simulated trial inside)
+    chunk: fig-tornado
+    notes: |
+      The hazard ratio: range 0.45 to 1.15, ICER 1,155 to 11,522. The only one
+      that alone crosses 4,731. Cost of a programme year and utility gain cross
+      2,413. Each bar holds the others still, and says nothing about how likely
+      its end is.
+
+  - layout: content
+    heading: All at once, each with its own shape
+    body: |
+      | Input | Distribution |
+      |:--|:--|
+      | shares, utilities | beta: between 0 and 1 |
+      | costs, attack rate | gamma: positive, long right tail |
+      | ratios | lognormal |
+      | utility gain | normal: may fall below 0 |
+    notes: |
+      Probabilistic sensitivity analysis: draw every input, run the model, repeat
+      2,000 times with set.seed(1).
+
+  - layout: figure
+    heading: Four inputs, 2,000 draws each
+    chunk: fig-shapes
+    body: |
+      Hazard ratio, programme cost and utility gain: from the **simulated** trial.
+    notes: |
+      Point out the skew of the hazard ratio and the cost. The hazard ratio, the
+      programme's cost and the utility gain rest on the simulated trial.
+
+  - layout: figure
+    heading: The cloud (simulated trial inside)
+    chunk: fig-plane
+    notes: |
+      Extra QALYs across, extra cost up. Below a line is good value at that
+      threshold. All 2,000 draws cost more; 18 also give fewer QALYs.
+
+  - layout: content
+    heading: 2,128 or 2,259?
+    chunk: means
+    show: [output]
+    body: |
+      Means over 2,000 draws of a model fed partly by the **simulated** trial.
+    notes: |
+      The means of the draws give 2,259, the base case 2,128. The model is not a
+      straight line, and lognormal draws of the hazard ratio have mean 0.74, not
+      0.72. Divide mean by mean; never average ratios. Also a cut corner: inputs
+      drawn independently, so in 7 draws life after an attack beat life before.
+
+  - layout: content
+    heading: Turn each draw into money
+    chunk: accept
+    show: [output]
+    body: |
+      Net monetary benefit = threshold × QALYs − cost
+    notes: |
+      The share of draws above zero is the chance of good value. The mean tells
+      which option is better on average. 1,500 and 3,000 are round values added
+      to our four thresholds.
+
+  - layout: figure
+    heading: The acceptability curve (simulated trial inside)
+    chunk: fig-ceac
+    notes: |
+      At 662: 11 draws of 2,000. At 2,413: 55%, close to a coin toss. At 4,731:
+      88%. It never reaches 100%. With 2,000 draws, one standard error is about
+      1.1 points near the middle.
+
+  - layout: content
+    heading: What the curve does not say
+    steps: true
+    body: |
+      - It is **not** a p-value
+      - It is **not** the size of a mistake
+      - It does **not** choose: the **mean** net benefit does
+    notes: |
+      Fenwick and others 2006; Claxton 1999. Between 2,238 and 2,259 the
+      programme wins more draws than it loses and still loses on average. At
+      2,413 the mean net benefit is US$ 42, at 1,500 it is minus US$ 205.
+
+  - layout: content
+    heading: What would a perfect answer be worth?
+    body: |
+      The best choice **in each draw**, on average,
+
+      minus the best choice **on average**.
+
+      $$\text{EVPI} = \overline{\max(\text{NB}, 0)} - \max(\overline{\text{NB}}, 0)$$
+    notes: |
+      Expected value of perfect information. NB is the net benefit of a draw;
+      usual care counts as 0. Research is worth something only if it could change
+      the decision.
+
+  - layout: figure
+    heading: Worth most where the choice is closest
+    chunk: fig-evpi
+    body: |
+      Per patient. Model partly fed by the **simulated** trial.
+    notes: |
+      US$ 0.3, 27, 115, 79, 37, 15 at the six thresholds. Peak at 2,259. For an
+      INVENTED 10,000 patients: about US$ 1.2 million at 2,413 and 370,000 at
+      4,731. A ceiling for research costs (Rothery and others 2020).
+
+  - layout: content
+    heading: Which doubt to remove?
+    chunk: partial
+    show: [output]
+    body: |
+      Value of learning one input exactly, US$ per patient at a threshold of 2,413.
+      Perfect knowledge of everything: 115.
+    notes: |
+      Value of learning one input, US$ per patient at 2,413, by regression on the
+      draws (Strong and others 2014, with simpler curves). Hazard ratio 96 of 115.
+      Study the effect on heart attacks. These do not add up.
+
+  - layout: content
+    heading: Change the model itself
+    chunk: structure
+    show: [output]
+    body: |
+      US$ of 2022 per QALY: years of programme, discount rate, no effect on heart
+      attacks. Simulated trial inside.
+    notes: |
+      ICER per QALY. Length of programme, discount rate, and no effect on attacks
+      (5,040, just above 4,731). Only the programme for life crosses 2,413.
+      Simulated trial inside.
+
+  - layout: content
+    heading: The assumptions nobody draws
+    body: |
+      - A constant rate of attacks
+      - People keep coming
+      - The effect stops when the programme stops
+      - Only one heart attack counts
+
+      No number of draws questions these.
+    notes: |
+      The survival chapter: several curves fit the trial and part later. This
+      doubt may be at least as large as the one we measured.
+
+  - layout: content
+    heading: What we can tell the director
+    body: |
+      | Threshold | The programme |
+      |---:|:--|
+      | 662 | not worth it |
+      | 2,413 | close to a toss-up, 55% |
+      | 4,731 | probably worth it, 88% |
+
+      All from a model fed partly by a **simulated** trial.
+    notes: |
+      We cannot say that exercise works, that our assumed ranges are right, or
+      that the model is the right kind of model.
+
+  - layout: statement
+    heading: '"I can work with probably"'
+    body: |
+      "But I have to pay for it **this year**, for everybody who walks in."
+
+      What does that come to?
+    notes: |
+      The next chapter: Worth It, but Can We Pay?
