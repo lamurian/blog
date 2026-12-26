@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='316.80pt' viewBox='0 0 504.00 316.80'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwzMTYuODA='>
+    <rect x='0.00' y='0.00' width='504.00' height='316.80' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpNDcuNjJ8NDg2LjA3fDExNi4zOHwyOTMuOTk='>
+    <rect x='47.62' y='116.38' width='438.44' height='177.61' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNDcuNjJ8NDg2LjA3fDExNi4zOHwyOTMuOTk=)'>
+<polyline points='47.62,285.92 486.07,285.92 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='47.62,236.69 486.07,236.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='47.62,187.46 486.07,187.46 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='47.62,138.24 486.07,138.24 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='167.20,293.99 167.20,116.38 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='366.49,293.99 366.49,116.38 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<rect x='107.41' y='124.45' width='119.58' height='38.40' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #F8766D;' />
+<rect x='107.41' y='162.85' width='119.58' height='40.37' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #7CAE00;' />
+<rect x='107.41' y='203.22' width='119.58' height='66.95' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #00BFC4;' />
+<rect x='107.41' y='270.16' width='119.58' height='15.75' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #C77CFF;' />
+<rect x='306.70' y='150.05' width='119.58' height='102.39' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #F8766D;' />
+<rect x='306.70' y='252.44' width='119.58' height='8.86' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #7CAE00;' />
+<rect x='306.70' y='261.30' width='119.58' height='17.72' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #00BFC4;' />
+<rect x='306.70' y='279.03' width='119.58' height='6.89' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #C77CFF;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzMTYuODA=)'>
+<text x='41.35' y='289.99' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='41.35' y='240.76' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.86px' lengthAdjust='spacingAndGlyphs'>50</text>
+<text x='41.35' y='191.53' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='18.67px' lengthAdjust='spacingAndGlyphs'>100</text>
+<text x='41.35' y='142.30' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='18.41px' lengthAdjust='spacingAndGlyphs'>150</text>
+<text x='167.20' y='308.40' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='84.89px' lengthAdjust='spacingAndGlyphs'>Without disease</text>
+<text x='366.49' y='308.40' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='67.92px' lengthAdjust='spacingAndGlyphs'>With disease</text>
+<text transform='translate(16.17,205.18) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='53.02px' lengthAdjust='spacingAndGlyphs'>Patients</text>
+<rect x='154.12' y='54.83' width='15.48' height='15.48' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #F8766D;' />
+<rect x='154.12' y='79.08' width='15.48' height='15.48' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #7CAE00;' />
+<rect x='266.52' y='54.83' width='15.48' height='15.48' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #00BFC4;' />
+<rect x='266.52' y='79.08' width='15.48' height='15.48' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #C77CFF;' />
+<text x='177.47' y='66.63' style='font-size: 11.20px;fill: #161C26; font-family: "Inter";' textLength='73.05px' lengthAdjust='spacingAndGlyphs'>No symptoms</text>
+<text x='177.47' y='90.89' style='font-size: 11.20px;fill: #161C26; font-family: "Inter";' textLength='81.17px' lengthAdjust='spacingAndGlyphs'>Atypical angina</text>
+<text x='289.87' y='66.63' style='font-size: 11.20px;fill: #161C26; font-family: "Inter";' textLength='90.61px' lengthAdjust='spacingAndGlyphs'>Non-anginal pain</text>
+<text x='289.87' y='90.89' style='font-size: 11.20px;fill: #161C26; font-family: "Inter";' textLength='76.31px' lengthAdjust='spacingAndGlyphs'>Typical angina</text>
+<text x='47.62' y='18.20' style='font-size: 16.80px;fill: #161C26; font-family: "Inter";' textLength='296.86px' lengthAdjust='spacingAndGlyphs'>Most patients with heart disease had </text>
+<text x='47.62' y='36.35' style='font-size: 16.80px;fill: #161C26; font-family: "Inter";' textLength='215.02px' lengthAdjust='spacingAndGlyphs'>no symptoms of chest pain</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,93 @@
+{
+  "chunks": {
+    "arrays": {
+      "code": "per100 <- round(pain$percent)\nwords <- paste0(c(\"No chest pain\", \"Chest pain\"),\n                \" in the test\\n\", per100, \" of 100 had disease\")\narrays <- rbind(hundred(seq_len(100) <= per100[1], words[1]),\n                hundred(seq_len(100) <= per100[2], words[2]))\narrays$panel <- factor(arrays$panel, levels = words)",
+      "output": ""
+    },
+    "boxes": {
+      "code": "heart$years <- cut(heart$age, c(0, 44, 49, 54, 59, 64, 99),\n  labels = c(\"<45\", \"45\", \"50\", \"55\", \"60\", \"65+\"))\nheart$rate <- cut(heart$thalach, c(0, 119, 139, 159, 179, 250),\n  labels = c(\"<120\", \"120\", \"140\", \"160\", \"180+\"))\nboxes <- as.data.frame(table(x = heart$years, y = heart$rate))\nmost <- max(boxes$Freq)\nscales <- list(Rainbow = rainbow(101),\n               Even = hcl.colors(101, \"viridis\", rev = TRUE))",
+      "output": ""
+    },
+    "draw": {
+      "code": "icons <- function(data) {\n  ggplot(data, aes(col + px, row + py, fill = disease,\n                   group = interaction(col, row, part))) +\n    geom_polygon(colour = \"#161c26\", linewidth = 0.3) +\n    facet_wrap(~panel) +\n    coord_equal() +\n    scale_fill_manual(values = c(\"Found\" = \"#8a4b00\",\n                                 \"Not found\" = \"white\")) +\n    labs(fill = \"Heart disease\") +\n    theme_void(base_size = 14, base_family = \"sans\") +\n    theme(legend.position = \"top\",\n          strip.text = element_text(margin = margin(b = 6)))\n}",
+      "output": ""
+    },
+    "fig-arrays": {
+      "alt": "Two grids of 100 person symbols. Without chest pain in the exercise test 31 are filled, a little over three rows. With chest pain 77 are filled, almost eight rows.",
+      "caption": "Heart disease in 100 patients of each group. Without chest pain in exercise 62 of 203 patients, with it 76 of 99.",
+      "code": "icons(arrays)",
+      "figure": "figures/fig-arrays-1.svg",
+      "output": ""
+    },
+    "fig-colours": {
+      "alt": "Four panels of the same grid of 30 boxes with a colour key below each. In the rainbow, the fullest box and the empty boxes are the same red, and in grey the middle of the key is light while both ends are medium grey, so the order is lost. The even scale runs from pale yellow for none to dark purple for many, and in grey still from light to dark.",
+      "caption": "Number of the 302 patients by age (years, from) and highest heart rate (beats a minute, from), in a rainbow and in an even scale, each also in grey. The strip is the key.",
+      "code": "ggplot(painted, aes(x, y)) +\n  geom_tile(aes(width = wide, height = tall, fill = colour)) +\n  geom_text(aes(x, -0.9, label = label), ends, size = 3.5) +\n  facet_wrap(~panel, ncol = 2) +\n  scale_fill_identity() +\n  scale_x_continuous(breaks = 1:6, labels = levels(boxes$x)) +\n  scale_y_continuous(breaks = 1:5, labels = levels(boxes$y)) +\n  labs(x = \"Age, from (years)\", y = \"Highest heart rate, from\") +\n  theme(panel.grid = element_blank(),\n        text = element_text(size = 16),\n        axis.text = element_text(size = 12))",
+      "figure": "figures/fig-colours-1.svg",
+      "output": ""
+    },
+    "fig-journal": {
+      "alt": "Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain 77 percent, interval 67 to 84. Without pain 31 percent, interval 24 to 37.",
+      "caption": "The figure for the journal. Share of 302 heart clinic patients in whom heart disease was found, with 95% confidence intervals.",
+      "code": "library(ggplot2)\nggplot(pain, aes(percent, group)) +\n  geom_pointrange(aes(xmin = low, xmax = high), size = 0.8,\n                  linewidth = 1, colour = \"#0f7981\") +\n  geom_text(aes(label = paste0(round(percent), \"%\")),\n            vjust = -1.1) +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(title = paste(\"Heart disease was more common in\",\n                     \"patients\\nwith chest pain in exercise\"),\n       x = \"Patients with heart disease (%)\", y = NULL)",
+      "figure": "figures/fig-journal-1.svg",
+      "output": ""
+    },
+    "fig-patient": {
+      "alt": "Heart disease was found in 77 of 100 patients with chest pain during an exercise test, and in 31 of 100 without it. So it was far more common with the pain, but the pain did not settle the matter either way. These were patients sent to a heart clinic in the 1980s. The numbers are not your risk.",
+      "caption": "For patients. Heart disease found in 76 of 99 patients with chest pain during an exercise test and in 62 of 203 without, each scaled to 100. Cleveland Clinic, 1980s.",
+      "code": "heading <- paste(\n  \"At a heart clinic, heart disease was\",\n  \"found more often in patients with\",\n  \"chest pain in the exercise test\",\n  sep = \"\\n\")\nwarning_text <- paste(\n  \"These patients had been sent to a heart clinic in the 1980s.\",\n  \"These numbers are not your risk.\",\n  \"They do not say what will happen to you.\",\n  \"The counts are not exact.\",\n  sep = \"\\n\")\nicons(arrays) +\n  labs(title = heading, caption = warning_text) +\n  theme(plot.title = element_text(face = \"bold\"),\n        plot.title.position = \"plot\",\n        plot.caption = element_text(hjust = 0, size = 14,\n                                    margin = margin(t = 10)),\n        plot.caption.position = \"plot\",\n        plot.margin = margin(6, 6, 6, 6))",
+      "figure": "figures/fig-patient-1.svg",
+      "output": ""
+    },
+    "fig-scattered": {
+      "alt": "Two grids of 100 person symbols. In both, 31 are filled. On the left they are strewn over the whole grid and hard to count. On the right they fill the three bottom rows and one place in the fourth.",
+      "caption": "The same 31 of 100 people, scattered at random and sorted. Patients without chest pain in exercise, scaled to 100.",
+      "code": "set.seed(7) # the same throw every time\nfew <- round(pain$percent[1])\nsorted <- seq_len(100) <= few\nboth <- rbind(hundred(sample(sorted), \"Scattered\"),\n              hundred(sorted, \"Sorted\"))\nboth$panel <- factor(both$panel, c(\"Scattered\", \"Sorted\"))\nicons(both)",
+      "figure": "figures/fig-scattered-1.svg",
+      "output": ""
+    },
+    "grey": {
+      "code": "lightness <- function(colour) {\n  rgb1 <- t(col2rgb(colour)) / 255\n  convertColor(rgb1, \"sRGB\", \"Lab\")[, \"L\"]\n}\nto_grey <- function(colour) {\n  lab <- cbind(lightness(colour), 0, 0)\n  grey_rgb <- convertColor(lab, \"Lab\", \"sRGB\")\n  rgb(pmin(pmax(grey_rgb, 0), 1))\n}\nsteps <- c(\"none\" = 1, \"a quarter\" = 26, \"half\" = 51,\n           \"three quarters\" = 76, \"most\" = 101)\nsapply(scales, function(s)\n  setNames(round(lightness(s[steps])), names(steps)))",
+      "output": "               Rainbow Even\nnone                53   90\na quarter           90   73\nhalf                91   58\nthree quarters      39   36\nmost                54   16"
+    },
+    "interval": {
+      "code": "ci <- mapply(function(x, n) prop.test(x, n)$conf.int,\n             ill, total)\npain <- data.frame(\n  group = c(\"No pain in exercise\", \"Pain in exercise\"),\n  percent = 100 * ill / total,\n  low = 100 * ci[1, ], high = 100 * ci[2, ])",
+      "output": ""
+    },
+    "paint": {
+      "code": "paint <- function(name, grey) {\n  pick <- scales[[name]]\n  if (grey) pick <- to_grey(pick)\n  data.frame(\n    x = c(as.numeric(boxes$x), seq(0.5, 6.5, length = 101)),\n    y = c(as.numeric(boxes$y), rep(-0.2, 101)),\n    wide = c(rep(0.96, nrow(boxes)), rep(0.07, 101)),\n    tall = c(rep(0.96, nrow(boxes)), rep(0.5, 101)),\n    colour = c(pick[1 + round(100 * boxes$Freq / most)], pick),\n    panel = paste(name, if (grey) \"in grey\" else \"in colour\"))\n}\npainted <- rbind(paint(\"Rainbow\", FALSE), paint(\"Rainbow\", TRUE),\n                 paint(\"Even\", FALSE), paint(\"Even\", TRUE))\npainted$panel <- factor(painted$panel, unique(painted$panel))\nends <- data.frame(x = c(0.5, 6.5), label = c(0, most))",
+      "output": ""
+    },
+    "person": {
+      "code": "turn <- seq(0, 2 * pi, length.out = 24)\nperson <- rbind(\n  data.frame(part = \"head\", px = 0.17 * cos(turn),\n             py = 0.24 + 0.17 * sin(turn)),\n  data.frame(part = \"body\",\n             px = c(-0.3, -0.3, -0.15, 0.15, 0.3, 0.3),\n             py = c(-0.43, -0.07, 0.04, 0.04, -0.07, -0.43)))\nhundred <- function(found, panel) {\n  spot <- expand.grid(col = 1:10, row = 1:10)\n  spot$disease <- ifelse(found, \"Found\", \"Not found\")\n  spot$panel <- panel\n  merge(spot, person, by = NULL)\n}",
+      "output": ""
+    },
+    "read": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nheart$disease <- heart$target == 0\ntotal <- tapply(heart$disease, heart$exang, length)\nill <- tapply(heart$disease, heart$exang, sum)\nrbind(total, ill, percent = round(100 * ill / total))",
+      "output": "          0  1\ntotal   203 99\nill      62 76\npercent  31 77"
+    },
+    "turns": {
+      "code": "round(lightness(scales$Rainbow[c(1, 101)]))\nrainbow(101)[c(1, 101)]",
+      "output": "[1] 53 54\n[1] \"#FF0000\" \"#FF000F\""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/dataviz/audience/figures/fig-arrays-1.svg": "1605a8ddf7a5ef3af84b5d73d5c87afa75cf334dda171ccbf31dfc67efd8cd1d",
+    "content/lectures/dataviz/audience/figures/fig-colours-1.svg": "4935eff9edc6553ca35e70daab717ef94f4af70598b6f0a1a07c9fc32279b4c8",
+    "content/lectures/dataviz/audience/figures/fig-journal-1.svg": "26d61d68c82eed156d6122281a5e8d5de5c55270b8ca33bb3a20b536ce357e11",
+    "content/lectures/dataviz/audience/figures/fig-patient-1.svg": "31f2e0a75a5c6bd325d8e29a3a49057f3284bbfaeb03c364fd652dc0d70bb291",
+    "content/lectures/dataviz/audience/figures/fig-scattered-1.svg": "881fc62911b449f9c051e0a85583c85765125f197d2cd25cdb21c11043d2c43c",
+    "content/lectures/dataviz/audience/index.md": "752411a281b525fcaab14348a7e62a6322dc4092ed48eb2266375c6044e08c64",
+    "content/lectures/dataviz/audience/index.qmd": "642755342f91bc65ff934de9dc75e9efdb3539b99a20ffdca0741cdee2284e1f",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}

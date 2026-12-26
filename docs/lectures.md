@@ -51,6 +51,60 @@ cross-validates on everybody.
 Pictures are drawn by the chapter's own code. **Say that they are artificial**, in
 the text, on the slide and in the caption.
 
+### Data Visualization
+
+The study is written up, and the journal sends
+the figures back. Each chapter repairs one figure. The course is about reporting data
+so that a reader gets it at once (chapters 1, 2 and 7) and can check it (3 to 6 and 8).
+It is for health students and researchers. A reader may start here, as in the course
+before. The papers behind each chapter are in
+[dataviz-references.md](dataviz-references.md).
+
+By the end you can choose a figure for a question and a reader, show data and
+uncertainty without distortion, spot a misleading figure, and hand in one that others
+can rebuild.
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `purpose` | What Is This Figure For? | The editor: "We could not tell what your figures say" | We know the message. Why do readers miss it? |
+| 20 | `perception` | What the Eye Does First | A correct chart that nobody understands in ten seconds | It reads easily. But it is still a bar with a mean |
+| 30 | `distribution` | Nobody Lives in the Bar | A mean `oldpeak` of 0.59 without disease, and 73 of those 164 patients at exactly 0 | The patients are visible. How sure are we of the gap? |
+| 40 | `uncertainty` | Which Error Bar? | One gap in heart rate, 158 against 139, and whiskers that nobody named | That was one moment. What happens over time? |
+| 50 | `change` | The Average Went Down | Mean cholesterol falls from 285 to 264, and rises in 8 of 60 patients | Every number is right. Can the picture still lie? |
+| 60 | `distortion` | True Numbers, False Picture | Cut cholesterol at 280: disease in 59% against 42%. Cut it at 300: 48% against 45% | It is honest for a colleague. What does a patient see? |
+| 70 | `audience` | A Figure for the Patient | "So what is my risk?" | They can read it. Can anyone check it? |
+| 80 | `reporting` | Show Your Work | The editor asks for the data, the code and the missing patients | The first figure, handed in again, beside the original |
+
+What each one teaches:
+
+- `purpose`: exploring or explaining, one question for a figure, what the author knows
+  and the reader does not, graph or table.
+- `perception`: how well we judge position, length and area; grouping, sorting and
+  labels on the data; clear away, then point.
+- `distribution`: dots, histograms, box, violin and raincloud plots, when each of them
+  misleads, and what sample size changes.
+- `uncertainty`: SD, SE, confidence and prediction interval; saying which one it is;
+  drawing the difference itself; dots for possible outcomes.
+- `change`: a line for every patient, paired differences, two vertical axes. The
+  follow-up is simulated and has no comparison group, so no figure may suggest that
+  the programme works.
+- `distortion`: axis limits beyond bars, the shape of the plot, bins and cut-offs, the
+  best of twenty charts, and the line-up: can you find the real plot among noise?
+- `audience`: frequencies and icon arrays, readers who do not read graphs, colour
+  maps, alt text, titles that say what the data say. These patients were sent for
+  a heart examination, so their share with disease is nobody's risk in the street.
+- `reporting`: captions that stand alone; how many, who is left out and why (the row
+  that appears twice, the missing `ca` and `thal`, the repaired label); harms; data and
+  code; a checklist on one page.
+
+The numbers leave out the row that appears twice, so they count 302 patients. Write them
+as inline R all the same.
+
+**Do not repeat, link to it**: the bar cut off at 240, the rounded blood pressures, the
+pie chart and the panels for women and men are in `visualization` of the AI course;
+Anscombe's four data sets in `cor`; the forest plot in `glm`. Survival curves get a
+sentence and a reference, because we have no data on time to an event.
+
 ### Names and order
 
 - Name a directory for its topic, in lower case, without a number or the name of an
@@ -92,7 +146,7 @@ patient, a woman of 60 with disease, who is missing from this copy.
 
 The reversed `target` is the turn of the story, in chapter 5. **Chapters 2, 3 and 4
 do not use, plot or explain it**; for an outcome they use `exang`. Chapter 5 finds
-the fault and proves it. Every later chapter, in both courses, starts from the
+the fault and proves it. Every later chapter, in every course, starts from the
 repaired label, in these words:
 
 ```r
