@@ -1,0 +1,221 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The two ways of being wrong, and the price of avoiding them
+
+slides:
+  - layout: statement
+    body: |
+      A court. Somebody is accused.
+
+      "We take them to be innocent until the evidence is too strong for that.
+      Tell me what can go wrong."
+    notes: |
+      The last chapter left two questions: how sure must we be, and how many
+      patients do we need? Let them name both mistakes before showing the table.
+
+  - layout: content
+    heading: Two ways to be wrong
+    body: |
+      | Verdict | Truly innocent | Truly guilty |
+      |---|---|---|
+      | Convict (reject \(H_0\)) | **Type I**, false alarm | Correct |
+      | Acquit (fail to reject) | Correct | **Type II**, miss |
+
+      "Not guilty" is not "innocent".
+    notes: |
+      A court that convicts nobody makes no type I error and misses every guilty
+      one. Only better evidence lowers both errors. In a clinic that mostly means
+      more patients.
+
+  - layout: content
+    heading: Six men out of ten
+    chunk: ten
+    show: [code, output]
+    body: |
+      "Do we see more men than women here?"
+    notes: |
+      Ten records drawn at random from the folder. Ask: may we say 60% are men?
+      If men and women came in equal numbers, could ten records still show six?
+
+  - layout: content
+    heading: Assume nothing is going on
+    body: |
+      \(H_0\): the share of men, \(P\), is one half.
+
+      $$\Pr(X = k) = \binom{n}{k} P^k (1 - P)^{n - k}$$
+
+      How often does chance land at least as far from five as we did?
+    notes: |
+      Assumption: each record has the same chance of being a man, independently of
+      the others. Ten random records out of 303 come close enough.
+      Exactly six has a chance of 21%, but any exact count becomes rare with many
+      patients, so we add up everything at least as far from five.
+
+  - layout: figure
+    heading: Add up everything at least as far out
+    chunk: fig-ten
+    body: |
+      The filled bars add up to **0.75**.
+    notes: |
+      That is the p-value: the probability of data at least this extreme if the
+      null hypothesis is true. binom.test(6, 10) does the same sum and gives a 95%
+      interval for the share of men, 26% to 88%. We cannot reject, and we have not
+      shown that the shares are equal.
+
+  - layout: figure
+    heading: Same share, 100 patients
+    chunk: fig-hundred
+    body: |
+      60 men in 100: the p-value is **0.057**.
+    notes: |
+      A supposed result, not one from the folder. A share of 100 patients stays
+      much closer to the truth than a share of 10. The whole folder: 207 men in
+      303, p below one in a billion. Ten records were too few to show it.
+
+  - layout: content
+    heading: Where to draw the line
+    chunk: line
+    show: [code, output]
+    body: |
+      Reject when \(p \le \alpha\), chosen **before** we look.
+
+      0.05 is a habit.
+    notes: |
+      Fisher suggested 0.05 in the 1920s as a convenient line. With 100 patients we
+      reject at 39 men or fewer, or 61 or more. The real risk of a false alarm is
+      3.5%, because patients come whole. A costly false alarm deserves a stricter
+      line, at the price of more misses.
+
+  - layout: content
+    heading: It is not the chance that \(H_0\) is true
+    chunk: claims
+    show: [code, output]
+    body: |
+      1,000 invented claims: 900 with nothing going on, 100 real effects, 80 of them
+      found.
+    notes: |
+      The p-value is computed by assuming H0, so it cannot say how likely H0 is.
+      Here 36% of the significant results are false alarms, not 5%. The share
+      depends on how many claims were true to begin with.
+
+  - layout: figure
+    heading: Alpha, beta and power
+    chunk: fig-curves
+    body: |
+      30 patients, true share 0.68: power only about **0.51**.
+    notes: |
+      Solid curve: the share is 0.50. Dashed curve: the share is 0.68. Beyond the
+      lines we reject. Alpha is the solid curve's tails, beta the dashed curve
+      between the lines, power the rest of the dashed curve. Bell-curve
+      approximation. With 10 records the exact power was only 12%.
+
+  - layout: content
+    heading: What moves the power
+    chunk: movers
+    show: [code, output]
+    body: |
+      Two groups, heart rate: 10 beats apart, SD 23, 50 in each.
+    notes: |
+      Change one thing at a time: a larger effect, less noise, a looser alpha, more
+      patients. The test assumes independent patients and, in each group, a roughly
+      bell-shaped measurement with similar spread.
+
+  - layout: figure
+    heading: Small effects are expensive
+    chunk: fig-power
+    notes: |
+      Halving the difference from 10 to 5 costs about four times the patients.
+      Effect size is difference over standard deviation. Take it from published
+      work, a pilot study, or the smallest difference that would change what we do.
+
+  - layout: content
+    heading: A real question, with a pilot
+    chunk: pilot
+    show: [code, output]
+    body: |
+      Is exercise chest pain (`exang`) more common in men than in women?
+    notes: |
+      0 is women, 1 is men: 23% against 37%. The 95% interval puts men ahead by 4
+      to 25 points, p = 0.014. Independent patients, at least 22 in every cell.
+      A difference, not proof of a cause.
+
+  - layout: content
+    heading: Rehearse the study first
+    chunk: simulate
+    show: [code, output]
+    body: |
+      Pretend 23% and 37% are the truth. Recruit 100 of each, 5,000 times.
+    notes: |
+      The study finds the difference only 58% of the time. About four times in ten
+      we would miss a real effect.
+
+  - layout: content
+    heading: How many patients, then?
+    chunk: howmany
+    show: [code, output]
+    body: |
+      Leave `n` out, and `R` solves for it.
+    notes: |
+      168 of each sex for 80% power; 224 for 90%. If the true gap is 10 points, we
+      need 316 per group. With one record in ten unusable, recruit 187. This is for
+      the test without continuity correction.
+
+  - layout: content
+    heading: No power after the fact
+    chunk: observed
+    show: [code, output]
+    body: |
+      "What was our power?", computed from the observed effect.
+    notes: |
+      It is the p-value written in another way: p = 0.05 always gives about 50%.
+      After a study, report the confidence interval. Compute power before, from the
+      effect that would matter.
+
+  - layout: figure
+    heading: The top of the pile
+    chunk: fig-sampling
+    body: |
+      All 303: **33%** have chest pain in exercise. The first 100: **16%**.
+    notes: |
+      The folder plays the population. None of 10,000 random samples of 100 went
+      below 18%. Something ordered the folder, and it was not chance.
+
+  - layout: content
+    heading: Let chance choose
+    body: |
+      | Sample | How |
+      |---|---|
+      | Simple | Draw from a list of everybody |
+      | Systematic | Every \(k\)th, after a random start |
+      | Stratified | Draw within every group |
+      | Cluster | Draw whole groups |
+      | Convenience (no chance) | Whoever is at hand |
+      | Quota (no chance) | At hand, until quotas are full |
+    notes: |
+      Systematic fails if the list has a rhythm that matches k. Stratified keeps
+      every group in its share. Cluster is cheaper but needs more patients. A quota
+      sample looks right on the quotas only.
+      Our folder: patients who came to one hospital. A convenience sample.
+
+  - layout: content
+    heading: The formulas, in one place
+    body: |
+      With \(z_a = z_{1-\alpha/2}\) and \(z_b = z_{1-\beta}\), per group:
+
+      $$n = \frac{2 (z_a + z_b)^2 \sigma^2}{\delta^2} \quad \text{(two means)}$$
+
+      $$n = \frac{(z_a + z_b)^2 \sigma^2}{\delta^2} \quad \text{(one mean, or pairs)}$$
+
+      Proportions, paired data, cross-sectional and case-control studies are in the
+      chapter.
+    notes: |
+      z_a is 1.96 for alpha 0.05, z_b is 0.84 for 80% power. These normal
+      approximations give a patient or two less than R's t-based functions.
+
+  - layout: statement
+    heading: Enough planning
+    body: |
+      The folder has a column called `target`: the diagnosis.
+
+      Do the sick and the healthy differ?
+    notes: |
+      The next chapter. We have 303 patients already.
