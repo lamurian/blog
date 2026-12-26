@@ -40,24 +40,31 @@
       "code": "differ <- sapply(1:303, function(i) {\n  nearest(two, i) != nearest(std, i)\n})\nsum(differ)",
       "output": "[1] 152"
     },
+    "fig-line": {
+      "alt": "Scatter plot of highest heart rate against age. Heart rate falls with age, with wide scatter. A solid line runs through the middle of the cloud. A dashed line through two large dots falls more steeply and lies above the cloud at young ages.",
+      "caption": "Age and highest heart rate. The dashed line runs through patients 1 and 2 (large dots). The solid line is the best straight line for all patients.",
+      "code": "library(ggplot2)\nbest <- coef(lm(thalach ~ age, heart))\nboth <- data.frame(\n  which = c(\"best line\", \"through patients 1 and 2\"),\n  start = c(best[1], line[1]), slope = c(best[2], line[2]))\nggplot(heart, aes(age, thalach)) +\n  geom_point(colour = \"grey70\") +\n  geom_abline(aes(intercept = start, slope = slope,\n                  colour = which, linetype = which),\n              data = both, linewidth = 1) +\n  geom_point(data = heart[1:2, ], size = 4, colour = \"black\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-line-1.svg",
+      "output": ""
+    },
     "fig-neighbour": {
       "alt": "Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, a large dot, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, a large triangle, aged 43, cholesterol 315, directly below the cross.",
-      "caption": "The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in raw numbers, A (patient 162). The solid ellipse reaches the nearest after standardising, B (patient 99).",
-      "code": "library(ggplot2)\nme <- two[216, ]\nturn <- seq(0, 2 * pi, length.out = 200)\nstd <- Z[, c(\"age\", \"chol\")]\nr_raw <- sqrt(sum((two[a, ] - me)^2))\nr_std <- sqrt(sum((std[99, ] - std[216, ])^2))\nring <- function(rx, ry, ruler) data.frame(\n  age = me[\"age\"] + rx * cos(turn),\n  chol = me[\"chol\"] + ry * sin(turn), ruler = ruler)\nrings <- rbind(\n  ring(r_raw, r_raw, \"raw\"),\n  ring(r_std * sd(X[, \"age\"]), r_std * sd(X[, \"chol\"]),\n       \"standardised\"))\npick <- data.frame(two[c(a, 99), ])\nnames_ab <- paste(c(\"A: patient\", \"B: patient\"), c(a, 99))\nggplot(heart, aes(age, chol)) +\n  geom_point(colour = \"grey70\") +\n  geom_path(aes(colour = ruler, linetype = ruler), data = rings,\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n  annotate(\"point\", x = me[\"age\"], y = me[\"chol\"], shape = 4,\n           size = 4, stroke = 1.5, colour = \"black\") +\n  geom_point(data = pick, size = 4, shape = c(16, 17),\n             colour = c(\"#8a4b00\", \"#0f7981\")) +\n  annotate(\"label\", x = pick$age + c(3, -3), y = pick$chol,\n           hjust = c(0, 1), label = names_ab) +\n  coord_fixed(xlim = c(2, 92), ylim = c(306, 372)) +\n  labs(x = \"Age (years)\", y = \"Cholesterol (mg/dL)\")",
+      "caption": "The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in years and mg/dL, A (patient 162). The solid ellipse reaches the nearest in standard deviations, B (patient 99).",
+      "code": "library(ggplot2)\nme <- two[216, ]\nturn <- seq(0, 2 * pi, length.out = 200)\nstd <- Z[, c(\"age\", \"chol\")]\nr_raw <- sqrt(sum((two[a, ] - me)^2))\nr_std <- sqrt(sum((std[99, ] - std[216, ])^2))\nring <- function(rx, ry, ruler) data.frame(\n  age = me[\"age\"] + rx * cos(turn),\n  chol = me[\"chol\"] + ry * sin(turn), ruler = ruler)\nrings <- rbind(\n  ring(r_raw, r_raw, \"years and mg/dL\"),\n  ring(r_std * sd(X[, \"age\"]), r_std * sd(X[, \"chol\"]),\n       \"standard deviations\"))\npick <- data.frame(two[c(a, 99), ])\nnames_ab <- paste(c(\"A: patient\", \"B: patient\"), c(a, 99))\nggplot(heart, aes(age, chol)) +\n  geom_point(colour = \"grey70\") +\n  geom_path(aes(colour = ruler, linetype = ruler), data = rings,\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  annotate(\"point\", x = me[\"age\"], y = me[\"chol\"], shape = 4,\n           size = 4, stroke = 1.5, colour = \"black\") +\n  annotate(\"text\", x = me[\"age\"], y = 372, label = \"newcomer\") +\n  geom_point(data = pick, size = 4, shape = c(16, 17),\n             colour = c(\"#8a4b00\", \"#0f7981\")) +\n  annotate(\"label\", x = pick$age + c(3, -3), y = pick$chol,\n           hjust = c(0, 1), label = names_ab) +\n  coord_fixed(xlim = c(10, 76), ylim = c(308, 374)) +\n  labs(x = \"Age (years)\", y = \"Cholesterol (mg/dL)\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-neighbour-1.svg",
       "output": ""
     },
     "fig-prior": {
-      "alt": "A rising curve from zero to one. The horizontal axis is the chance of disease before the test, the vertical axis the chance after exercise pain. The curve lies above the diagonal. A dot at 1% before gives about 4% after; a dot at 46% before gives 77% after.",
+      "alt": "A rising curve from 0 to 100 per cent. The horizontal axis is the chance of disease before the test, the vertical axis the chance after exercise pain. The curve lies above the dashed diagonal. A dot at 1% before gives about 4% after; a dot at 46% before gives 77% after.",
       "caption": "Chance of disease after exercise pain, for each chance before the test. The dots mark the rare crowd (1%) and the folder.",
-      "code": "odds <- data.frame(prior = seq(0, 1, 0.005))\nodds$after <- bayes(odds$prior)\nmarks <- data.frame(prior = c(0.01, mean(heart$disease)))\nmarks$after <- bayes(marks$prior)\nggplot(odds, aes(prior, after)) +\n  geom_abline(linetype = \"dashed\", colour = \"grey55\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = marks, size = 3, colour = \"#8a4b00\") +\n  labs(x = \"Chance of disease before the test\",\n       y = \"Chance after exercise pain\")",
+      "code": "odds <- data.frame(prior = seq(0, 1, 0.005))\nodds$after <- bayes(odds$prior)\nmarks <- data.frame(prior = c(0.01, mean(heart$disease)))\nmarks$after <- bayes(marks$prior)\npercent <- function(v) paste0(100 * v, \"%\")\nggplot(odds, aes(prior, after)) +\n  geom_abline(linetype = \"dashed\", colour = \"grey55\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = marks, size = 3, colour = \"#8a4b00\") +\n  annotate(\"text\", x = marks$prior + c(0.04, -0.03),\n           y = marks$after + c(-0.03, 0.03), hjust = c(0, 1),\n           label = c(\"rare crowd\", \"our folder\")) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Chance of disease before the test\",\n       y = \"Chance after exercise pain\")",
       "figure": "figures/fig-prior-1.svg",
       "output": ""
     },
     "fig-walk": {
-      "alt": "Two panels showing the same parabola with its lowest point near a slope of minus 9. With rate 0.1 the points move down one side to the bottom. With rate 1.05 the points zigzag from side to side, each higher than the last.",
-      "caption": "Cost against the slope b, with a held at its best value, and ten steps from b = 0. Small steps slide to the bottom; steps that are too big climb.",
-      "code": "curve <- data.frame(b = seq(-32, 14, 0.5))\npaths <- rbind(\n  data.frame(rate = \"rate 0.1\", b = walk(0.1, 10)[, \"b\"]),\n  data.frame(rate = \"rate 1.05\", b = walk(1.05, 10)[, \"b\"]))\nheight <- function(b) sapply(b, cost, a = mean(y))\ncurve$cost <- height(curve$b)\npaths$cost <- height(paths$b)\nggplot(paths, aes(b, cost)) +\n  geom_line(data = curve, colour = \"grey55\") +\n  geom_path(colour = \"#8a4b00\") +\n  geom_point(colour = \"#8a4b00\", size = 2) +\n  facet_wrap(~rate) +\n  labs(x = \"Slope b\", y = \"Cost\")",
+      "alt": "Two panels showing the same U-shaped curve with its lowest point near a slope of minus 9. With rate 0.1 the points move down one side to the bottom. With rate 1.05 the points zigzag from side to side, each higher than the last.",
+      "caption": "The cost for each slope of the line, with its height held at the best value, and ten steps from a flat line. Small steps slide to the bottom; steps that are too big climb.",
+      "code": "curve <- data.frame(b = seq(-32, 14, 0.5))\npaths <- rbind(\n  data.frame(rate = \"rate 0.1: settles\",\n             b = walk(0.1, 10)[, \"b\"]),\n  data.frame(rate = \"rate 1.05: climbs\",\n             b = walk(1.05, 10)[, \"b\"]))\nheight <- function(b) sapply(b, cost, a = mean(y))\ncurve$cost <- height(curve$b)\npaths$cost <- height(paths$b)\nggplot(paths, aes(b, cost)) +\n  geom_line(data = curve, colour = \"grey55\") +\n  geom_path(colour = \"#8a4b00\") +\n  geom_point(colour = \"#8a4b00\", size = 2) +\n  facet_wrap(~rate) +\n  labs(x = \"Slope of the line\", y = \"Cost\")",
       "figure": "figures/fig-walk-1.svg",
       "output": ""
     },
@@ -108,11 +115,12 @@
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/artificial-intelligence/mathematics/figures/fig-neighbour-1.svg": "f67120f10ad5840832c8be0fec009c6b649a25bfc2b4f6a2d844682236cd7431",
-    "content/lectures/artificial-intelligence/mathematics/figures/fig-prior-1.svg": "41b41f68b720495f790806bb30018223dfaa2cbbdb733789b951e76b7ea78e4d",
-    "content/lectures/artificial-intelligence/mathematics/figures/fig-walk-1.svg": "1d8b3489dde41f98040ad67b0f36ad7b6324060a5895024f03be57a8e41c73de",
-    "content/lectures/artificial-intelligence/mathematics/index.md": "50720fac9dc21f8af3935e9876db7b6435478e8cd6e83559b8866f3a51a1f2c7",
-    "content/lectures/artificial-intelligence/mathematics/index.qmd": "a0edee23050210a9fc887f9d7288546ff22949cea19620248ec0f1d88946eddb",
+    "content/lectures/artificial-intelligence/mathematics/figures/fig-line-1.svg": "4450ea78395ca97e09883a94b9bb2eaa2cd0077ae15e0d5e9eb9150ecb4164e0",
+    "content/lectures/artificial-intelligence/mathematics/figures/fig-neighbour-1.svg": "2ddcc5284fb429bacf702c848eb5e014d88875df0b47e04bbaabc2fdb65958bd",
+    "content/lectures/artificial-intelligence/mathematics/figures/fig-prior-1.svg": "90a0b9349087fa04e30aa361f4a07d530160180965cca393a51c0348f0b39c8c",
+    "content/lectures/artificial-intelligence/mathematics/figures/fig-walk-1.svg": "ef23515fead927483b36078aab3ac0529a4dcb743e750aada72d8220e0aea8e8",
+    "content/lectures/artificial-intelligence/mathematics/index.md": "5082210f48af4390bd34b6ad1f638bbb4c70e190e43f115dc448081f6531affd",
+    "content/lectures/artificial-intelligence/mathematics/index.qmd": "042d91508a2572e0d51bf18932f967ae9af4cbec6b0eca7905c405430b12a716",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",

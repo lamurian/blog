@@ -97,7 +97,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNTMuNDJ8MjMzLjg2fDUuOTh8MjkuNDA=)'>
-<text x='59.00' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='45.31px' lengthAdjust='spacingAndGlyphs'>rate 0.1</text>
+<text x='59.00' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='95.42px' lengthAdjust='spacingAndGlyphs'>rate 0.1: settles</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
@@ -107,7 +107,7 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMjQwLjgzfDQyMS4yN3w1Ljk4fDI5LjQw)'>
-<text x='246.41' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='54.80px' lengthAdjust='spacingAndGlyphs'>rate 1.05</text>
+<text x='246.41' y='22.42' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='104.23px' lengthAdjust='spacingAndGlyphs'>rate 1.05: climbs</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 <text x='68.76' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='22.08px' lengthAdjust='spacingAndGlyphs'>-30</text>
@@ -125,7 +125,7 @@
 <text x='47.15' y='137.85' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.56px' lengthAdjust='spacingAndGlyphs'>700</text>
 <text x='47.15' y='103.24' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.45px' lengthAdjust='spacingAndGlyphs'>800</text>
 <text x='47.15' y='68.63' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.47px' lengthAdjust='spacingAndGlyphs'>900</text>
-<text x='237.34' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='50.02px' lengthAdjust='spacingAndGlyphs'>Slope b</text>
+<text x='237.34' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='107.11px' lengthAdjust='spacingAndGlyphs'>Slope of the line</text>
 <text transform='translate(16.17,130.89) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='30.59px' lengthAdjust='spacingAndGlyphs'>Cost</text>
 </g>
 </g>
