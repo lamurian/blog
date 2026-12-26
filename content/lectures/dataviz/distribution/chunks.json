@@ -14,63 +14,63 @@
     },
     "fig-bar": {
       "alt": "Two bars. The bar for patients without heart disease reaches about 0.6 mm, the bar for patients with disease about 1.6 mm. There is nothing else in the picture.",
-      "caption": "The figure as it came back: mean ST depression in exercise, without and with heart disease, in 302 patients.",
+      "caption": "The figure as it came back: two means, and none of the 302 patients.",
       "code": "library(ggplot2)\nggplot(means, aes(group, oldpeak)) +\n  geom_col(width = 0.6) +\n  labs(x = NULL, y = \"Mean ST depression (mm)\")",
       "figure": "figures/fig-bar-1.svg",
       "output": ""
     },
     "fig-box": {
       "alt": "Two horizontal box plots. Without disease the box runs from 0 to about 1 mm with the median line close to its left end, and no whisker on the left. With disease the box runs from 0.6 to 2.5 mm with the median at 1.4, and whiskers from 0 to about 4.4. A few single dots lie to the right of both.",
-      "caption": "Box plots of ST depression: median, middle half of the patients, whiskers, and single patients far out.",
+      "caption": "Box plots keep the middle and the ends, not the pile at zero.",
       "code": "dots + geom_boxplot(width = 0.5)",
       "figure": "figures/fig-box-1.svg",
       "output": ""
     },
     "fig-dots": {
       "alt": "Two horizontal bands of dots. Without disease most dots crowd at the far left, at zero and just above, and a few reach 4 mm. With disease the dots spread from zero to about 6 mm, again with a dense clump at zero.",
-      "caption": "ST depression in exercise, one dot for each of 302 patients, scattered up and down within their group.",
+      "caption": "One dot for each of 302 patients. The groups share most of the scale.",
       "code": "set.seed(3) # the same scatter every time\ntwo <- c(\"#0f7981\", \"#8a4b00\")\ndots <- ggplot(heart, aes(oldpeak, group, colour = group)) +\n  scale_colour_manual(values = two, guide = \"none\") +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"ST depression (mm)\", y = NULL)\ndots + geom_jitter(width = 0, height = 0.25, alpha = 0.5)",
       "figure": "figures/fig-dots-1.svg",
       "output": ""
     },
     "fig-eight": {
       "alt": "Four panels, each with two groups of eight dots behind a violin and a box. The shapes differ from panel to panel: bulges, waists and box widths change, and the gap between the groups looks large in some draws and smaller in others.",
-      "caption": "Four random draws of eight patients per group from the same 302, each shown as violin, box plot and dots.",
+      "caption": "Eight patients per group, four times over: the shapes change each time.",
       "code": "set.seed(5)\ndraws <- do.call(rbind, lapply(1:4, function(i) {\n  rows <- sapply(split(seq_len(nrow(heart)), heart$group),\n                 sample, size = 8)\n  data.frame(heart[rows, c(\"oldpeak\", \"group\")],\n             draw = paste(\"Draw\", i))\n}))\nggplot(draws, aes(oldpeak, group, colour = group)) +\n  geom_violin(fill = \"grey90\") +\n  geom_boxplot(width = 0.2, outlier.shape = NA) +\n  geom_point(size = 1.8) +\n  facet_wrap(~draw) +\n  scale_colour_manual(values = two, guide = \"none\") +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"ST depression (mm)\", y = NULL)",
       "figure": "figures/fig-eight-1.svg",
       "output": ""
     },
     "fig-final": {
       "alt": "Under the title, two rainclouds. Without heart disease, a tall, three column block of dots at zero, short stacks up to about 2 mm, a sharp cloud peak at zero and a box from 0 to about 1 mm. With heart disease, one column at zero, stacks spread as far as 4 mm, a box from 0.6 to 2.5 mm and single dots out to about 6 mm. The two groups overlap over most of the scale.",
-      "caption": "ST depression in exercise in 302 patients examined at the Cleveland Clinic. Cloud: density, folded at zero. Box: median and middle half. Each dot is one patient; equal values are stacked downward, 25 to a column.",
-      "code": "rain +\n  geom_point(data = heart, aes(x_dot, y_dot), size = 0.55) +\n  facet_wrap(~group, ncol = 1,\n             labeller = as_labeller(heads)) +\n  labs(title = paste(\"The trace sank further with heart\",\n                     \"disease,\\nbut the groups overlap\"))",
+      "caption": "ST depression in 302 patients examined at the Cleveland Clinic. Cloud: density, folded at zero. Box: median and middle half. One dot a patient, 25 to a column.",
+      "code": "rain +\n  geom_point(data = heart, aes(x_dot, y_dot), size = 0.7, shape = 16) +\n  facet_wrap(~group, ncol = 1,\n             labeller = as_labeller(heads)) +\n  labs(title = paste(\"The trace sank further with heart\",\n                     \"disease,\\nbut the groups overlap\"))",
       "figure": "figures/fig-final-1.svg",
       "output": ""
     },
     "fig-hist": {
       "alt": "Four histograms. With bins of 1 mm, both groups fall off step by step from a tall first bar, gently among patients with disease. With bins of 0.1 mm, both show a tall spike at exactly zero, and patients with disease show a second heap around 1 to 1.4 mm. The narrow bars have a comb shape, with even tenths taller than odd ones.",
-      "caption": "The same ST depression values in bins of 1 mm (top) and of 0.1 mm (bottom), for patients without and with heart disease.",
+      "caption": "With disease, wide bins (top) hide a second heap that narrow bins (bottom) show.",
       "code": "wide <- transform(heart, bins = \"Bins of 1 mm\")\nnarrow <- transform(heart, bins = \"Bins of 0.1 mm\")\nbinned <- function(d, width) {\n  geom_histogram(data = d, colour = NA,\n                 breaks = seq(-0.05, 6.95, width))\n}\nggplot(mapping = aes(oldpeak)) +\n  binned(wide, 1) +\n  binned(narrow, 0.1) +\n  facet_grid(factor(bins, c(\"Bins of 1 mm\", \"Bins of 0.1 mm\")) ~\n               group, scales = \"free_y\") +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
       "figure": "figures/fig-hist-1.svg",
       "output": ""
     },
     "fig-rain": {
       "alt": "Two panels. In each, a filled curve above, a slim box plot under it and a band of dots at the bottom. The curve for patients without disease is a tall sharp peak at zero with a long low tail. The curve for patients with disease is much lower, highest at zero, with a shoulder near 1.2 mm.",
-      "caption": "Raincloud plot of ST depression: a density curve folded at zero, a box plot, and one jittered dot for each of 302 patients.",
+      "caption": "A curve, a box and one dot per patient, in three layers.",
       "code": "set.seed(3)\nrain <- ggplot(heart, aes(oldpeak, colour = group)) +\n  geom_ribbon(data = clouds, aes(x, ymin = 0, ymax = height),\n              inherit.aes = FALSE, fill = \"grey80\") +\n  geom_boxplot(aes(y = -0.1), width = 0.12,\n               outlier.shape = NA) +\n  facet_wrap(~group, ncol = 1) +\n  scale_colour_manual(values = two, guide = \"none\") +\n  labs(x = \"ST depression (mm)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())\nrain + geom_point(aes(y = -0.33), size = 1.2, alpha = 0.5,\n    position = position_jitter(width = 0, height = 0.1))",
       "figure": "figures/fig-rain-1.svg",
       "output": ""
     },
     "fig-spread": {
       "alt": "The same two bars with a vertical line on each. The line on the bar for patients without disease reaches below zero, to about minus 0.2 mm. A dashed line marks zero.",
-      "caption": "The quick repair: mean ST depression, with a line from one standard deviation below the mean to one above.",
+      "caption": "The quick repair: without disease, the line runs below zero (dashed).",
       "code": "stats$group <- factor(rownames(stats), levels(heart$group))\nggplot(stats, aes(group, mean)) +\n  geom_col(width = 0.6) +\n  geom_linerange(aes(ymin = mean - sd, ymax = mean + sd),\n                 linewidth = 0.8) +\n  geom_hline(yintercept = 0, linetype = 2) +\n  labs(x = NULL, y = \"ST depression (mm)\")",
       "figure": "figures/fig-spread-1.svg",
       "output": ""
     },
     "fig-violin": {
       "alt": "Two violin shapes of equal greatest width. The one for patients without disease has a large bulge at zero and a small one near 1.4 mm. The one for patients with disease is broad, with a slight bulge at zero and the widest part near 1.2 mm. Both reach left of the zero line, where no value can be.",
-      "caption": "Violin plots of ST depression, drawn without cutting the curves at the smallest and largest value. The dashed line is zero.",
+      "caption": "The curves, not cut off, run past zero (dashed), where nobody is.",
       "code": "dots + geom_violin(trim = FALSE, scale = \"width\") +\n  geom_vline(xintercept = 0, linetype = 2)",
       "figure": "figures/fig-violin-1.svg",
       "output": ""
@@ -96,7 +96,7 @@
       "output": "No disease    Disease \n        25         12 "
     },
     "stack": {
-      "code": "k <- ave(heart$oldpeak, heart$group, heart$oldpeak,\n         FUN = seq_along) - 1 # 0, 1, 2 for equal values\nheart$x_dot <- heart$oldpeak + 0.025 * (k %/% 25)\nheart$y_dot <- -0.22 - 0.03 * (k %% 25)\nheads <- paste0(rownames(stats), \": \", stats$n, \" patients,\\n\",\n  stats$zero, \" at exactly 0, median \", stats$median, \" mm\")\nnames(heads) <- rownames(stats)",
+      "code": "k <- ave(heart$oldpeak, heart$group, heart$oldpeak,\n         FUN = seq_along) - 1 # 0, 1, 2 for equal values\nheart$x_dot <- heart$oldpeak + 0.035 * (k %/% 25)\nheart$y_dot <- -0.22 - 0.03 * (k %% 25)\nheads <- paste0(rownames(stats), \": \", stats$n, \" patients,\\n\",\n  stats$zero, \" at exactly 0, median \", stats$median, \" mm\")\nnames(heads) <- rownames(stats)",
       "output": ""
     },
     "stats": {
@@ -135,13 +135,13 @@
     "content/lectures/dataviz/distribution/figures/fig-box-1.svg": "d806d44cdaeb4d89f49390343b1dab0c50fde1d419e3b635e885ed0ea358a826",
     "content/lectures/dataviz/distribution/figures/fig-dots-1.svg": "bff82c4368d7611e52f7482846d7bb76ede88a5a410ccdd245f96420c037a59f",
     "content/lectures/dataviz/distribution/figures/fig-eight-1.svg": "905f8c3acbdaef0e068c8cee2009091693aa794b473becad95074b4e6c4ebf28",
-    "content/lectures/dataviz/distribution/figures/fig-final-1.svg": "28be42378257e054740318f1392477958b316a2b07bb0bea1c4328e2dd1643b1",
+    "content/lectures/dataviz/distribution/figures/fig-final-1.svg": "ee871f5a9a6d2bb63baca7769dbbab7911e9f5d17c50625cf4c6121063e5bc84",
     "content/lectures/dataviz/distribution/figures/fig-hist-1.svg": "22101ee0c69f35539402efe49b6ab351dc49246571a3af304000629afcfae65b",
     "content/lectures/dataviz/distribution/figures/fig-rain-1.svg": "38788d5f5b424957080551fa991db2590201827ee5496c5f7341f25e1ee39f7a",
     "content/lectures/dataviz/distribution/figures/fig-spread-1.svg": "b46849b5acf9b018f1481304b165adb4212af4755055622c9e3cd8d4d920aef1",
     "content/lectures/dataviz/distribution/figures/fig-violin-1.svg": "ba342fe3bf434f74e165026b852e69f52a6ad102a1ceaea492adc0600fef04ef",
-    "content/lectures/dataviz/distribution/index.md": "4f170a8b448065975b807cf180855533ae224c31aa12d851208bad78cf76970b",
-    "content/lectures/dataviz/distribution/index.qmd": "0482b4ca9fa9c5fdd7b21af076de597bdfd800b3d273e24a28c179f505db58ca",
+    "content/lectures/dataviz/distribution/index.md": "e7e4a6c62771f07133be96bb8c6485ced59690eb27a3de465f404228939cbd0a",
+    "content/lectures/dataviz/distribution/index.qmd": "efec93cfb37dacf602e8bb128d4252e2282a3391215162be250d0716589fab95",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
