@@ -1,0 +1,252 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Year two, year twenty, and a thousand patients we invent
+
+slides:
+  - layout: statement
+    body: |
+      "What happens in year two? And in year twenty?"
+    notes: |
+      The director has read the trial report: about US$ 5,050 per QALY in the first
+      year. The trial is simulated: only age, sex and diagnosis are real, and nothing
+      says that exercise works. The doctor says the patients are still alive and
+      still better off. How many, how much, and who is paying?
+
+  - layout: content
+    heading: Two easy answers, twenty times apart
+    body: |
+      From a **simulated** trial: US$ 252 and 0.050 QALYs in year one.
+
+      | The assumption | US$ per QALY |
+      |---|---|
+      | Every year is like the first, paid each year | 5,040 |
+      | Pay once, keep the gain 20 years | 252 |
+    notes: |
+      A QALY is a year in full health. Neither answer follows from the data. The
+      trial counted costs for one year and followed people for three at most. A
+      model is a set of assumptions written so precisely that a computer can follow
+      them and a colleague can quarrel with them.
+
+  - layout: figure
+    heading: A tree is enough for one year (simulated inputs)
+    chunk: fig-tree
+    notes: |
+      Square: we choose. Circle: chance chooses. Weigh each end by its chance and
+      add. In one year the programme costs US$ 231 more and prevents 26 attacks in
+      a thousand people. Costs in US$ of 2022. Inputs from the simulated trial.
+
+  - layout: statement
+    heading: Then year two comes
+    body: |
+      Every branch grows a new tree.
+
+      Two possibilities a year, 45 years: **35 million million** ends.
+    notes: |
+      The tree also cannot easily say when something happens. People age, and money
+      later counts for less.
+
+  - layout: figure
+    heading: Three states and no memory
+    chunk: fig-states
+    notes: |
+      A Markov model, one kind of state-transition model. A cohort moves once a
+      year. An attack last month and one ten years ago are the same to it: wrong in
+      medicine, and the price of simplicity. It does know age and whether the
+      programme is running.
+
+  - layout: content
+    heading: A rate is not a probability
+    chunk: rate
+    show: [code, output]
+    body: |
+      \(p = 1 - e^{-rt}\), and attack and death **compete**.
+    notes: |
+      A rate of 0.1 a year gives 0.259 within three years, not 0.3. With two ways to
+      leave, add the rates, convert the sum, then share it out. The death rate is
+      the WHO life table of Indonesia, 2019, times an assumed 1.3.
+
+  - layout: content
+    heading: Twelve numbers go in
+    body: |
+      | From | Inputs |
+      |---|---|
+      | **Simulated** trial | attack rate, hazard ratio, two utilities, programme cost |
+      | Assumed | fatal share, two death factors, utility and costs of states |
+      | Published tariff | hospital care for an attack, US$ 816 |
+    notes: |
+      The programme cost, US$ 252, rests on unit costs that we invented. The attack
+      rate can be rebuilt: 30 survived attacks in usual care over 332.7 patient-years,
+      divided by 0.9 for the fatal ones, gives 0.100. The hazard ratio is for attack or
+      death, but the model applies it to attacks only. The tariff
+      is Indonesia's case-based price of 2016, Rp 12,118,800, turned into dollars at
+      the 2022 rate and not raised for inflation. Costs are in US$ of 2022.
+
+  - layout: split
+    heading: One year is a small table
+    chunk: year-table
+    show: [code, output]
+    body: |
+      Rows: where a patient starts.
+
+      Columns: where they are a year later.
+    notes: |
+      A function, built in the chapter, makes the table from the death rate at this
+      age and whether the programme is running. Each row adds to one. Multiply the cohort by the table: of 1,000 stable people, 893
+      stay stable, 85 are alive after an attack and 22 are dead.
+
+  - layout: content
+    heading: Then do it forty-five times
+    chunk: follow
+    show: [code]
+    notes: |
+      From 55 to 100. Each year: look up the death rate at the new age, ask whether
+      the programme is on, move the cohort, store it. The record is the trace. After
+      three years 774 of 1,000 are stable with the programme and 712 without.
+
+  - layout: figure
+    heading: Watch the cohort (simulated inputs)
+    chunk: fig-trace
+    notes: |
+      The lines nearly lie on each other. That is the honest size of the effect.
+
+  - layout: figure
+    heading: The lead melts (simulated inputs)
+    chunk: fig-gap
+    notes: |
+      In three years the programme prevents 64 attacks per 1,000. Over the whole
+      life only 16. Those spared run the usual risk again afterwards. Most of what
+      we buy is delay.
+
+  - layout: content
+    heading: Half a year, and money next year
+    steps: true
+    body: |
+      - People move mid-year: average the start and the end (**half-cycle**)
+      - Later counts for less: **3%** a year, costs and QALYs
+      - Weight of year \(t\): \(1 / 1.03^{\,t-0.5}\)
+      - Discount **inside** the model
+    notes: |
+      Life years per patient without the programme: 16.21 counting at the start of
+      each year, 15.21 at the end, 15.71 in between. The 3% is what Indonesia's
+      guideline of 2017 asks.
+
+  - layout: content
+    heading: Does our code say what the file says?
+    chunk: check-file
+    show: [code, output]
+    notes: |
+      The model built here is stored in model.R, which later lectures load.
+
+  - layout: split
+    heading: A whole life (simulated inputs)
+    chunk: results
+    show: [output]
+    body: |
+      **US$ 602** more, **0.283** QALYs more.
+
+      **US$ 2,128** per QALY.
+    notes: |
+      Three years of programme, costs in US$ of 2022, costs and QALYs discounted,
+      life years not. Under one GDP a head (US$ 4,731) and near the top of the
+      range of Woods and others (US$ 662 to 2,413).
+
+  - layout: figure
+    heading: Year two, year twenty (simulated inputs)
+    chunk: fig-horizon
+    notes: |
+      Stop counting after three years: US$ 3,983 a QALY. After ten: 2,708. Under
+      the top of Woods's range by fifteen. The programme is paid early and pays
+      back for decades.
+
+  - layout: content
+    heading: Why so much better than the first year?
+    body: |
+      | Effects switched on | QALYs | US$ per QALY |
+      |---|---|---|
+      | Both | 0.283 | 2,128 |
+      | Feeling better only | 0.139 | 5,040 |
+      | Fewer attacks only | 0.144 | 4,195 |
+
+      Hazard ratio **0.72**, 95% interval **0.45 to 1.14**.
+    notes: |
+      Simulated trial. Feeling better alone is almost the first-year answer. Avoided
+      attacks add QALYs and cut US$ 98 off the bill, much of it late. The interval
+      includes no effect on attacks, and then the ratio is above both thresholds.
+
+  - layout: content
+    heading: '"Why not for life?"'
+    body: |
+      | Years of programme | 1 | 3 | 5 | 45 |
+      |---|---|---|---|---|
+      | US$ per QALY | 2,036 | 2,128 | 2,213 | 2,692 |
+    notes: |
+      Simulated inputs. A longer programme buys more QALYs at a higher price for
+      each: older patients have less life ahead. For life also assumes decades of
+      exercise with the same effect and cost.
+
+  - layout: content
+    heading: Try to catch it out
+    steps: true
+    body: |
+      - Everybody is in one state, every year
+      - No effect at all: US$ 700 spent, **0** QALYs
+      - No heart disease: life expectancy **22.8** years, as in the life table
+      - Heart patients: **15.7** years, as we assumed
+    notes: |
+      Arithmetic first, then extreme values, then something from outside the model.
+
+  - layout: content
+    heading: The model fails a test (simulated trial)
+    body: |
+      | By year three | Usual care | Programme |
+      |---|---|---|
+      | Attack or death, trial | 28.1% | 21.9% |
+      | Attack or death, model | 28.8% | 22.6% |
+      | Dead, trial | **13.5%** | **10.2%** |
+      | Dead, model | **6.7%** | **6.0%** |
+    notes: |
+      Trial figures are Kaplan-Meier estimates. First events agree, but the attack
+      rate came from this trial. Deaths: the usual-care interval is 7.8 to 18.9%,
+      and the model is below it. Starting everyone at 55 explains little (the trial's
+      ages raise the life table rate by only 9%). The assumed death factors may be
+      too low: after a survived attack the trial has 0.20 deaths a year (15 in 54
+      patients), the model 0.03.
+
+  - layout: content
+    heading: Does it matter? (simulated trial)
+    body: |
+      | Death factors | Dead at year three | US$ per QALY |
+      |---|---|---|
+      | As built | 6.7% | 2,128 |
+      | After an attack doubled | 7.4% | 1,928 |
+      | Stable tripled | 13.0% | 3,049 |
+      | Both | 13.6% | 2,467 |
+    notes: |
+      A quick test, not a calibration. With deaths near the trial's, the ratio is
+      above the range of Woods and others (up to US$ 2,413) and under one GDP a
+      head. A published Indonesian model (Dewi and others 2024) also has higher death
+      chances after an attack. A serious analyst would recalibrate, say how, and
+      rerun everything. We leave the shared model as built and report the failure.
+
+  - layout: content
+    heading: What the model leaves out
+    steps: true
+    body: |
+      - Three states, and only **one** attack
+      - A hazard ratio for attack **or death**, used on attacks
+      - The effect **stops** with the programme
+      - Other deaths unchanged; perhaps some gain **counted twice**
+      - Everyone starts at 55
+    notes: |
+      Each is a choice. A reader who disagrees can change the line of code and look.
+
+  - layout: statement
+    heading: '"Where do the later numbers come from?"'
+    body: |
+      An attack rate of 0.1 a year, at 55 and at 80. The trial stops at three years.
+
+      The answer is a **curve** drawn past the end of the data.
+    notes: |
+      We can say what the model gives under its assumptions, on simulated data, and that
+      it has too few deaths. We cannot say that exercise works, nor yet how sure we
+      are. Next lecture: After
+      the Trial Ends.
