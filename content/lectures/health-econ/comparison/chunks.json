@@ -1,0 +1,114 @@
+{
+  "chunks": {
+    "arms": {
+      "code": "trial$arm <- factor(trial$arm, c(\"usual\", \"programme\"))\nfit <- lm(qaly ~ arm + u_0, data = trial)\nstart <- mean(trial$u_0[!is.na(trial$qaly)])\narms <- data.frame(arm = factor(levels(trial$arm),\n                                levels(trial$arm)))\narms$cost <- as.vector(tapply(trial$cost, trial$arm, mean,\n                              na.rm = TRUE))\narms$qaly <- unname(predict(fit,\n  data.frame(arm = arms$arm, u_0 = start)))\ndata.frame(arm = arms$arm, cost = round(arms$cost),\n           qaly = round(arms$qaly, 3),\n           cost_per_qaly = round(arms$cost / arms$qaly))",
+      "output": "        arm cost  qaly cost_per_qaly\n1     usual  177 0.781           227\n2 programme  430 0.831           517"
+    },
+    "fig-frontier": {
+      "alt": "Cost against QALYs for six options. A rising line joins usual care, leaflet, group and one to one, growing steeper at each step: 2,000, 6,000 and 22,000 dollars per QALY. The phone coach lies above the line, extendedly dominated. The app lies above and to the left of the group, dominated.",
+      "caption": "Six invented ways to deliver rehabilitation. The line is the efficiency frontier, and the figure on each step is its ICER in US$ per QALY.",
+      "code": "rehab$on <- rehab$option %in% efficient$option\nrehab$label <- rehab$option\nrehab$label[3] <- \"Phone coach\\n(extendedly dominated)\"\nrehab$label[5] <- \"App (dominated)\"\n# where each name sits beside its point\nrehab$x <- rehab$qaly + c(0, 0.0012, -0.0012, 0.0012, -0.0012, 0)\nrehab$y <- rehab$cost + c(-30, -22, 28, -20, 14, 30)\nggplot(rehab, aes(qaly, cost)) +\n  geom_line(data = efficient, linewidth = 1, colour = \"#0f7981\") +\n  geom_point(aes(colour = on, shape = on), size = 3.5) +\n  geom_text(aes(x, y, label = label), size = 3.6,\n            hjust = c(0.3, 0, 1, 0, 1, 1), lineheight = 0.95) +\n  annotate(\"text\", x = c(0.7945, 0.8185, 0.8352),\n           y = c(218, 290, 520), hjust = c(1, 0, 1),\n           colour = \"#0f7981\",\n           label = format(efficient$icer[-1], big.mark = \",\",\n                          trim = TRUE)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  coord_cartesian(xlim = c(0.782, 0.846), ylim = c(130, 640)) +\n  labs(x = \"QALYs per patient\",\n       y = \"Cost per patient (US$, 2022)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-frontier-1.svg",
+      "output": ""
+    },
+    "fig-lines": {
+      "alt": "Five straight lines rising with the price of a QALY. Usual care is the zero line. The highest is usual care up to 2,000 dollars, then the leaflet up to 6,000, then the group up to 22,000, then one to one. The phone coach and the app are never highest.",
+      "caption": "Net monetary benefit of each invented option, minus that of usual care, at prices of a QALY from 0 to 30,000 US$. The highest line wins and the wide pale band follows it. Dotted: the price at which the winner changes.",
+      "code": "k <- seq(0, 30000, 500)\nlines <- do.call(rbind, lapply(1:6, function(i) data.frame(\n  option = rehab$option[i], on = rehab$on[i], k = k,\n  gain = k * (rehab$qaly[i] - rehab$qaly[1]) -\n    (rehab$cost[i] - rehab$cost[1]))))\ntop <- aggregate(gain ~ k, data = lines, FUN = max)\nends <- subset(lines, k == 30000)\nends$y <- ends$gain + c(0, 0, 0, -30, 0, 45)\nggplot(lines, aes(k, gain)) +\n  geom_line(data = top, linewidth = 5, colour = \"#0f7981\",\n            alpha = 0.2) +\n  geom_vline(xintercept = efficient$icer[-1],\n             linetype = \"dotted\") +\n  annotate(\"text\", x = efficient$icer[-1] + 300, y = 1150,\n           hjust = 0, size = 3.4,\n           label = format(efficient$icer[-1], big.mark = \",\",\n                          trim = TRUE)) +\n  geom_line(aes(group = option, linetype = on, colour = on),\n            linewidth = 0.9) +\n  geom_text(data = ends, aes(y = y, label = option), hjust = 0,\n            nudge_x = 500, size = 3.6) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"42\", \"solid\")) +\n  scale_x_continuous(breaks = c(0, 10000, 20000, 30000),\n    labels = c(\"0\", \"10,000\", \"20,000\", \"30,000\")) +\n  coord_cartesian(xlim = c(0, 37000)) +\n  labs(x = \"Price of a QALY, k (US$, 2022)\",\n       y = \"Net benefit over usual care (US$)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-lines-1.svg",
+      "output": ""
+    },
+    "fig-napkin": {
+      "alt": "Two points close together near 0.8 QALYs, usual care low at about 180 dollars and the programme high at about 430. Two gentle dashed lines run to them from the origin. A short, much steeper solid line joins the two points.",
+      "caption": "Mean cost against mean QALYs in the first year. Dashed: the two ratios on the napkin, each measured from nothing. Solid: the step from usual care to the programme. Simulated data, invented unit costs.",
+      "code": "library(ggplot2)\nggplot(arms, aes(qaly, cost)) +\n  geom_segment(aes(x = 0, y = 0, xend = qaly, yend = cost),\n               linetype = \"dashed\", colour = \"grey55\") +\n  geom_line(linewidth = 1.2) +\n  geom_point(aes(colour = arm, shape = arm), size = 3.5) +\n  annotate(\"text\", x = c(0.77, 0.80), y = c(465, 150),\n           hjust = c(1, 0),\n           label = c(\"programme\", \"usual care\")) +\n  annotate(\"text\", x = 0.84, y = 290, hjust = 0,\n           label = \"the step\\nwe can buy\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  coord_cartesian(xlim = c(0, 1), ylim = c(0, 500)) +\n  labs(x = \"QALYs per patient\",\n       y = \"Cost per patient (US$, 2022)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-napkin-1.svg",
+      "output": ""
+    },
+    "fig-plane": {
+      "alt": "A square divided into four quadrants. Top right: more health, more money, a question of price. Top left: less health, more money, reject. Bottom right: more health, less money, accept. Bottom left: less health, less money, a question of price. A diagonal line through the centre has the area below it shaded. Our point lies in the top right quadrant, just above the line.",
+      "caption": "The cost-effectiveness plane. The point is the programme against usual care in the first year. The line is a price of US$ 4,731 per QALY, explained below; the shaded side of it is good value at that price. Simulated data, invented unit costs.",
+      "code": "price <- 4731 # one GDP per person, computed further down\ncorner <- data.frame(\n  x = c(0.004, -0.098, 0.098, -0.004),\n  y = c(525, 525, -525, -525), side = c(0, 0, 1, 1),\n  text = c(\"more health, more money:\\nis it worth the price?\",\n           \"less health, more money:\\nno (dominated)\",\n           \"more health, less money:\\nyes (dominant)\",\n           \"less health, less money:\\nis the saving enough?\"))\nggplot() +\n  annotate(\"polygon\", x = c(-0.1, 0.1, 0.1, -0.1),\n           y = c(-0.1 * price, 0.1 * price, -590, -590),\n           fill = \"#0f7981\", alpha = 0.1) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 0) +\n  geom_abline(slope = price, linetype = \"dashed\") +\n  geom_text(data = corner, aes(x, y, label = text, hjust = side),\n            size = 3.6, lineheight = 0.95) +\n  annotate(\"point\", x = extra_qaly, y = extra_cost, size = 4,\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = extra_qaly - 0.004, y = extra_cost + 20,\n           label = \"our trial\", hjust = 1, vjust = 0) +\n  coord_cartesian(xlim = c(-0.1, 0.1), ylim = c(-590, 590),\n                  expand = FALSE) +\n  labs(x = \"Extra QALYs per patient\",\n       y = \"Extra cost per patient (US$, 2022)\")",
+      "figure": "figures/fig-plane-1.svg",
+      "output": ""
+    },
+    "fig-thresholds": {
+      "alt": "Four lines of different steepness from the origin, for 662, 2,413, 4,731 and 14,192 dollars per QALY. The point at 0.05 QALYs and 253 dollars lies above the three flatter lines, only just above the 4,731 line, and well below the 14,192 line. A wide horizontal bar runs from 0.017 to 0.083 QALYs, and a shorter vertical one from about 150 to 360 dollars.",
+      "caption": "Our first-year result against four thresholds, in US$ of 2022 per QALY. A point below a line is good value at that threshold. The bars are 95% confidence intervals, each difference on its own. Simulated data, invented unit costs.",
+      "code": "money <- function(x) format(round(x), big.mark = \",\")\nends <- data.frame(k = k, x = pmin(0.105, 540 / k))\nends$y <- ends$k * ends$x\nends$label <- paste(money(k), c(\"(14% of GDP)\", \"(51% of GDP)\",\n                    \"(1 x GDP)\", \"(3 x GDP)\"))\ncost_range <- t.test(paid$programme, paid$usual)$conf.int\nggplot(ends) +\n  geom_segment(aes(x = 0, y = 0, xend = x, yend = y),\n               colour = \"grey45\") +\n  geom_text(aes(x, y + 8, label = label), size = 3.6,\n            hjust = c(1, 1, 1, 0), vjust = 0) +\n  annotate(\"segment\", x = gain_range[1], xend = gain_range[2],\n           y = extra_cost, colour = \"#8a4b00\", linewidth = 1) +\n  annotate(\"segment\", x = extra_qaly, y = cost_range[1],\n           yend = cost_range[2], colour = \"#8a4b00\",\n           linewidth = 1) +\n  annotate(\"point\", x = extra_qaly, y = extra_cost, size = 4,\n           colour = \"#8a4b00\") +\n  coord_cartesian(xlim = c(0, 0.108), ylim = c(0, 580),\n                  expand = FALSE) +\n  labs(x = \"Extra QALYs per patient\",\n       y = \"Extra cost per patient (US$, 2022)\")",
+      "figure": "figures/fig-thresholds-1.svg",
+      "output": ""
+    },
+    "frontier": {
+      "code": "frontier <- function(d) {\n  d <- d[order(d$cost, -d$qaly), ]\n  # dominated: a cheaper option gives at least as much health\n  best <- c(-Inf, head(cummax(d$qaly), -1))\n  d <- d[d$qaly > best, ]\n  repeat {\n    icer <- diff(d$cost) / diff(d$qaly)\n    skip <- which(diff(icer) < 0) # the next step is cheaper\n    if (length(skip) == 0) break\n    d <- d[-(skip[1] + 1), ]\n  }\n  d$icer <- c(NA, round(diff(d$cost) / diff(d$qaly)))\n  d\n}\nefficient <- frontier(rehab)\nefficient",
+      "output": "      option cost qaly  icer\n1 Usual care  180 0.79    NA\n2    Leaflet  200 0.80  2000\n4      Group  380 0.83  6000\n6 One to one  600 0.84 22000"
+    },
+    "icer": {
+      "code": "extra_cost <- diff(arms$cost)\nextra_qaly <- diff(arms$qaly)\ndata.frame(extra_cost, extra_qaly = round(extra_qaly, 3),\n           icer = round(extra_cost / extra_qaly))",
+      "output": "  extra_cost extra_qaly icer\n1    252.501       0.05 5053"
+    },
+    "intervals": {
+      "code": "gain_range <- confint(fit)[\"armprogramme\", ]\ngain_range\npaid <- split(trial$cost, trial$arm)\nt.test(paid$programme, paid$usual)$conf.int",
+      "output": "     2.5 %     97.5 % \n0.01680987 0.08312252 \n[1] 147.9703 357.0317\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "load": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nvalues <- read.csv(\"../../data/eq5d.csv\")\nutility <- function(answers) {\n  loss <- sapply(1:5, function(d) {\n    level <- as.integer(substr(answers, d, d))\n    values$loss[5 * (d - 1) + level]\n  })\n  1 - rowSums(loss)\n}\ntrial$u_0 <- utility(trial$eq_0)\ntrial$u_6 <- utility(trial$eq_6)\ntrial$u_12 <- utility(trial$eq_12)\n# from death on, the utility is 0\ntrial$u_6[trial$died == 1 & trial$death_month < 6] <- 0\ntrial$u_12[trial$died == 1 & trial$death_month < 12] <- 0\ntrial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)\ntrial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)",
+      "output": ""
+    },
+    "mix": {
+      "code": "share <- (0.808 - 0.800) / (0.830 - 0.800)\nc(share_in_group = share,\n  cost = 200 + share * (380 - 200))",
+      "output": "share_in_group           cost \n     0.2666667    248.0000000 "
+    },
+    "negative": {
+      "code": "two <- data.frame(option = c(\"A\", \"B\"),\n                  cost = c(500, -500), qaly = c(-0.05, 0.05))\ntwo$icer <- two$cost / two$qaly\ntwo",
+      "output": "  option cost  qaly   icer\n1      A  500 -0.05 -10000\n2      B -500  0.05 -10000"
+    },
+    "netbenefit": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\ngdp <- with(spending, gdp_usd[code == \"IDN\" & year == 2022])\nnet <- transform(rehab[c(\"option\", \"cost\", \"qaly\")],\n                 nmb = round(gdp * qaly - cost))\nnet[order(-net$nmb), ]",
+      "output": "       option cost  qaly  nmb\n2     Leaflet  200 0.800 3585\n1  Usual care  180 0.790 3557\n4       Group  380 0.830 3547\n3 Phone coach  320 0.808 3503\n5         App  450 0.818 3420\n6  One to one  600 0.840 3374"
+    },
+    "rehab": {
+      "code": "rehab <- data.frame(\n  option = c(\"Usual care\", \"Leaflet\", \"Phone coach\", \"Group\",\n             \"App\", \"One to one\"),\n  cost = c(180, 200, 320, 380, 450, 600),\n  qaly = c(0.790, 0.800, 0.808, 0.830, 0.818, 0.840)) # invented\ntransform(rehab, average = round(cost / qaly))",
+      "output": "       option cost  qaly average\n1  Usual care  180 0.790     228\n2     Leaflet  200 0.800     250\n3 Phone coach  320 0.808     396\n4       Group  380 0.830     458\n5         App  450 0.818     550\n6  One to one  600 0.840     714"
+    },
+    "steps": {
+      "code": "left <- subset(rehab, option != \"App\") # dominated by Group\nleft$icer <- c(NA, round(diff(left$cost) / diff(left$qaly)))\nleft",
+      "output": "       option cost  qaly  icer\n1  Usual care  180 0.790    NA\n2     Leaflet  200 0.800  2000\n3 Phone coach  320 0.808 15000\n4       Group  380 0.830  2727\n6  One to one  600 0.840 22000"
+    },
+    "thresholds": {
+      "code": "k <- c(woods_low = 0.14, woods_high = 0.51,\n       one_gdp = 1, three_gdp = 3) * gdp\ndata.frame(threshold = round(k),\n           net_benefit = round(k * extra_qaly - extra_cost),\n           qaly_given_up = round(extra_cost / k, 3))",
+      "output": "           threshold net_benefit qaly_given_up\nwoods_low        662        -219         0.381\nwoods_high      2413        -132         0.105\none_gdp         4731         -16         0.053\nthree_gdp      14192         457         0.018"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/health-econ/comparison/figures/fig-frontier-1.svg": "7518a67f9acddffda12d1f9b42f21e138e60d4710649ba5026ae128a9c020ad5",
+    "content/lectures/health-econ/comparison/figures/fig-lines-1.svg": "5b562c50b53ab8deb717a47f14591beeeb0716d201998fdd71a911093bc18799",
+    "content/lectures/health-econ/comparison/figures/fig-napkin-1.svg": "08a657cf0885ea484b29b66204010f9f024b15310a1cacc7b2276ce65230a8c4",
+    "content/lectures/health-econ/comparison/figures/fig-plane-1.svg": "6d5a820bfddb95cb07dd2ce3250c59bdf00d3a4f722280cd1042d8c23fdacf69",
+    "content/lectures/health-econ/comparison/figures/fig-thresholds-1.svg": "e7d77e5802e05ca4b2dc7436b2debe786eed3713df244f3077d4027486f7b1c6",
+    "content/lectures/health-econ/comparison/index.md": "166353356b65db542bd762fabc6a26c681ddc739a63b5d47cb280cfda83da323",
+    "content/lectures/health-econ/comparison/index.qmd": "b14b5a1edcd99a2ec2bef6a846f0a2e1096846fe48cba27248f6d3ddce77eb94",
+    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
+    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "renv.lock": "5d09b375f06cca1660bdcb68f678f94d22ee055b6277cca11427c5f00854964a"
+  }
+}
