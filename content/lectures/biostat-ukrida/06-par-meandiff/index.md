@@ -90,7 +90,7 @@ max(abs(gaps))
     [1] 8.805665
 
 Meaningless groups typically differ by around 2.7 beats, and
-in 5,000 tries never by more than 8.8. Our real gap is
+in these 5,000 tries never by more than 8.8. Our real gap is
 19.4.
 
 ``` r
@@ -198,9 +198,8 @@ $$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
 The curve has one setting, the **degrees of freedom**, \(\nu\), here \(n - 1\).
 It counts the deviations that are free to vary: they always add to zero, so once you know
 \(n - 1\) of them, the last is fixed, as we saw in
-[chapter 1](/lectures/biostat-ukrida/01-intro/). Its density is
-
-$$f(t) = \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\;\Gamma\left(\frac{\nu}{2}\right)} \left(1 + \frac{t^2}{\nu}\right)^{-(\nu+1)/2}$$
+[chapter 1](/lectures/biostat-ukrida/01-intro/).
+The formula of the curve is [at the end](#the-curve-behind-t).
 
 ``` r
 x <- seq(-4, 4, 0.05)
@@ -270,7 +269,9 @@ of freedom.
 $$s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}$$
 
 What happens when the variances are not the same? Again, make both groups have the
-same true mean, so that every "significant" result is a false alarm.
+same true mean, so that every "significant" result is a false alarm. Draw 20
+values with a standard deviation of 30 and 100 values with one of 10, all from
+normal curves.
 
 ``` r
 set.seed(1)
@@ -288,8 +289,9 @@ rowMeans(alarm)
 
 Student's test cries wolf 28 times in 100 instead
 of 5. Welch's stays near 5. Put the wide spread
-in the large group and Student errs the other way, far too timid. When the
-variances are equal, Welch loses very little. So use Welch unless you have a good
+in the large group and Student errs the other way, far too timid. With two groups
+of equal size Student would stay near 5: the harm comes from unequal spreads and
+unequal sizes together. When the variances are equal, Welch loses very little. So use Welch unless you have a good
 reason not to, and `t.test()` does so by default. There is no need to test the
 variances first and choose afterwards.
 
@@ -461,7 +463,7 @@ ggplot(before_after, aes(month, chol, group = patient)) +
 ```
 
 <figure id="fig-paired">
-<img src="figures/fig-paired-1.svg" alt="Sixty lines joining each patient's two values. Patients differ widely in level, from about 210 to over 400, but most lines slope gently downwards." loading="lazy">
+<img src="figures/fig-paired-1.svg" alt="Sixty lines joining each patient's two values. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards." loading="lazy">
 <figcaption>Figure 4: SIMULATED follow-up: cholesterol of 60 patients at month 0 and month 6, one line each. Solid lines fall, dashed lines rise.</figcaption>
 </figure>
 
@@ -518,8 +520,8 @@ a patient who starts high tends to stay high (correlation
 0.85), and subtracting each patient
 from themselves removes it. That is what pairing buys.
 
-It does not buy a cause. With no comparison group, a real fall like this could
-also come from diet, medicine, time, or from having picked people because their
+It does not buy a cause. With no comparison group, such a fall in real patients
+could also come from diet, medicine, time, or from having picked people because their
 cholesterol was high.
 
 ## Four kinds of chest pain, six chances to be wrong
@@ -657,16 +659,19 @@ max(shuffled)
 
     [1] 7.881763
 
-Welch's \(F\) is much like ours, and 2,000 shuffles never produced more than
+Welch's \(F\) is much like ours, and these 2,000 shuffles never produced more than
 7.9. All three say the same: the four means are not all
-equal.
+equal. How much of
+the variation kind of pain accounts for is worked out
+[at the end](#how-much-of-the-variation).
 
 ## Which ones, then?
 
 "Not all equal" is a dull thing to report. **Tukey's honestly significant
 difference** compares every pair while holding the chance of *any* false alarm in
-the whole family at 5%. It was made for this, and it allows for unequal group
-sizes. It shares ANOVA's assumptions.
+the whole family at 5%. With unequal group sizes like ours, `R` uses an
+adjustment (Tukey-Kramer) that keeps the chance at 5% or a little under. The
+method shares ANOVA's assumptions.
 
 ``` r
 tukey <- as.data.frame(TukeyHSD(fit)$pain)
@@ -842,10 +847,47 @@ Sphericity fails here, so we read the corrected value. It is larger than the
 uncorrected one and still tiny. The residuals show no sign against normality. In
 the simulated patients, mean cholesterol was not the same at all three visits.
 
-## How much does it explain?
+## What we tell the doctor
 
-The F-test says *whether*; we also want *how much*. **Eta squared** is the share
-of all the variation that the factor accounts for:
+> Patients with heart disease reached on average
+> 19 beats a minute less than those without
+> (95% interval 15 to 24), a
+> large gap, though they were also older. Of the four kinds of chest pain, the
+> patients without symptoms stand apart. The gap may be wider in men; we are not
+> sure. In the *simulated* follow-up, cholesterol fell, which says nothing about
+> any real programme.
+
+The doctor seems pleased, and slides another column across the desk. "Good. Now do
+the same with `oldpeak`."
+
+``` r
+ggplot(heart, aes(oldpeak)) +
+  geom_histogram(binwidth = 0.25, boundary = 0) +
+  labs(x = "ST depression (mm)", y = "Patients")
+```
+
+<figure id="fig-oldpeak">
+<img src="figures/fig-oldpeak-1.svg" alt="A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm." loading="lazy">
+<figcaption>Figure 9: ST depression (oldpeak) in all 303 patients.</figcaption>
+</figure>
+
+Every test here leaned on a bell curve, and `oldpeak` does not look like one.
+About a third of the patients, 99 of them, sit at exactly
+zero, and the rest trail off to one side. A
+mean and a standard deviation describe it poorly. What we do then is the subject
+of [When the Bell Curve Breaks](/lectures/biostat-ukrida/08-nonpar-meandiff/).
+
+## The curve behind t
+
+This section and the next are for the curious. The density of Student's t-distribution with
+\(\nu\) degrees of freedom is
+
+$$f(t) = \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\;\Gamma\left(\frac{\nu}{2}\right)} \left(1 + \frac{t^2}{\nu}\right)^{-(\nu+1)/2}$$
+
+## How much of the variation?
+
+An F-test says *whether*, not *how much*. There is **eta squared**, the share of all
+the variation that the factor accounts for:
 
 $$\eta^2 = \frac{SS_{effect}}{SS_{total}}$$
 
@@ -885,33 +927,3 @@ ss_month[1] / sum(ss_month)
 The month accounts for 27% of what is left
 once each patient's own level is set aside. The two kinds of eta squared have
 different bottoms, so do not rank one against the other.
-
-## What we tell the doctor
-
-> Patients with heart disease reached on average
-> 19 beats a minute less than those without
-> (95% interval 15 to 24), a
-> large gap, though they were also older. Of the four kinds of chest pain, the
-> patients without symptoms stand apart. The gap may be wider in men; we are not
-> sure. In the *simulated* follow-up, cholesterol fell, which says nothing about
-> any real programme.
-
-The doctor seems pleased, and slides another column across the desk. "Good. Now do
-the same with `oldpeak`."
-
-``` r
-ggplot(heart, aes(oldpeak)) +
-  geom_histogram(binwidth = 0.25, boundary = 0) +
-  labs(x = "ST depression (mm)", y = "Patients")
-```
-
-<figure id="fig-oldpeak">
-<img src="figures/fig-oldpeak-1.svg" alt="A histogram with a tall bar at zero, about a third of all patients, then falling away in a long tail that reaches beyond 6 mm." loading="lazy">
-<figcaption>Figure 9: ST depression (oldpeak) in all 303 patients.</figcaption>
-</figure>
-
-Every test here leaned on a bell curve, and `oldpeak` does not look like one.
-About a third of the patients, 99 of them, sit at exactly
-zero, and the rest trail off to one side. A
-mean and a standard deviation describe it poorly. What we do then is the subject
-of [When the Bell Curve Breaks](/lectures/biostat-ukrida/08-nonpar-meandiff/).

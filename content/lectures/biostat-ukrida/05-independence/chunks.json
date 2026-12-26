@@ -75,7 +75,7 @@
       "output": "[1] 0"
     },
     "repair": {
-      "code": "heart$disease <- heart$target == 0 # the label is reversed, see chapter 5\nrepaired <- table(exang = heart$exang, disease = heart$disease)\nrepaired\nchisq.test(repaired)",
+      "code": "# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nrepaired <- table(exang = heart$exang, disease = heart$disease)\nrepaired\nchisq.test(repaired)",
       "output": "     disease\nexang FALSE TRUE\n    0   142   62\n    1    23   76\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  repaired\nX-squared = 55.945, df = 1, p-value = 7.454e-14"
     },
     "sick": {
@@ -107,8 +107,8 @@
     "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
     "content/lectures/biostat-ukrida/05-independence/figures/fig-flip-1.svg": "dd37e2e363aca8b89432dfb830fc4c2029c8ccd544744e4e9ca40346ac037732",
     "content/lectures/biostat-ukrida/05-independence/figures/fig-hyper-1.svg": "3a3f05bdf08817fb984ce11b3737517780039f805a51822b61625bd5730b067b",
-    "content/lectures/biostat-ukrida/05-independence/index.md": "368e1a9f0fbb6fc2b5b3896fb5ae2bf4951901fd58769a5dd6b29764e0cea193",
-    "content/lectures/biostat-ukrida/05-independence/index.qmd": "9f293091f6f72cbee2ecedf9b6364d025da2ab1d058256c240835fed349f4561",
+    "content/lectures/biostat-ukrida/05-independence/index.md": "4089064b23e6ef39fbaf939d009139d6f227be7bb635d3c81625015514567b56",
+    "content/lectures/biostat-ukrida/05-independence/index.qmd": "4d5431b12ccb4b8f9bcbccbc4475ba2876f2a2ef98f237291d28be38beb753b4",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
