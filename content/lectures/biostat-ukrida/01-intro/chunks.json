@@ -5,7 +5,7 @@
       "output": "[1] 39.44"
     },
     "bessel": {
-      "code": "set.seed(1)\nguesses <- replicate(10000, {\n  x <- sample(heart$chol, 5, replace = TRUE)\n  squares <- (x - mean(x))^2\n  c(divide_by_n = sum(squares) / 5, divide_by_n_minus_1 = sum(squares) / 4)\n})\nrowMeans(guesses)\n# The true variance of the folder\nmean((heart$chol - mean(heart$chol))^2)",
+      "code": "set.seed(1)\nguesses <- replicate(10000, {\n  x <- sample(heart$chol, 5, replace = TRUE)\n  squares <- (x - mean(x))^2\n  c(divide_by_n = sum(squares) / 5,\n    divide_by_n_minus_1 = sum(squares) / 4)\n})\nrowMeans(guesses)\n# The true variance of the folder\nmean((heart$chol - mean(heart$chol))^2)",
       "output": "        divide_by_n divide_by_n_minus_1 \n           2182.111            2727.638 \n[1] 2677.561"
     },
     "cancel": {
@@ -27,7 +27,7 @@
     "fig-box": {
       "alt": "Horizontal box plot of cholesterol. The box runs from 211 to about 275 with a line at 240. The whiskers reach from 126 to about 360, and five separate points lie beyond them, the last at 564.",
       "caption": "The box holds the middle half of the patients, and the thick line in it is the median. Points far from the box are drawn one by one.",
-      "code": "ggplot(heart, aes(chol)) +\n  geom_boxplot() +\n  labs(x = \"Cholesterol (mg/dL)\") +\n  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())",
+      "code": "ggplot(heart, aes(chol)) +\n  geom_boxplot() +\n  labs(x = \"Cholesterol (mg/dL)\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-box-1.svg",
       "output": ""
     },
@@ -79,8 +79,8 @@
     "content/lectures/biostat-ukrida/01-intro/figures/fig-box-1.svg": "9a4fd119d6b116b99c24f961c8fb38d8cbbfca84f09d73a5467511c93109d608",
     "content/lectures/biostat-ukrida/01-intro/figures/fig-centre-1.svg": "b31690e88cef729e39213c8043b08f3cb9a80397fc8d79844c09a619ea333661",
     "content/lectures/biostat-ukrida/01-intro/figures/fig-groups-1.svg": "29923c046044a572875736f87f1a0fdc0a622b676951553ea894319f80901fce",
-    "content/lectures/biostat-ukrida/01-intro/index.md": "6898c2140ac44e803245447dcc4d05d47c13e6d16c3c51fb4a144a710b6092b9",
-    "content/lectures/biostat-ukrida/01-intro/index.qmd": "dd89910b7ea5b67a440c9aea79f10a7aa4d79645a6006476fb381ba6ed420ba7",
+    "content/lectures/biostat-ukrida/01-intro/index.md": "1a556b67c31a5ab3658ebb53201c48cd9b48961e99acfeeee81bd9936b48884f",
+    "content/lectures/biostat-ukrida/01-intro/index.qmd": "70ac04d4fce520293e8338d3766bfce0fd9268cce70a4d4c2dfe12a89ef0349d",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",

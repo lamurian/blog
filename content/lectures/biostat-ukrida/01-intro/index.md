@@ -333,7 +333,8 @@ set.seed(1)
 guesses <- replicate(10000, {
   x <- sample(heart$chol, 5, replace = TRUE)
   squares <- (x - mean(x))^2
-  c(divide_by_n = sum(squares) / 5, divide_by_n_minus_1 = sum(squares) / 4)
+  c(divide_by_n = sum(squares) / 5,
+    divide_by_n_minus_1 = sum(squares) / 4)
 })
 rowMeans(guesses)
 ```
@@ -377,7 +378,8 @@ in the **interquartile range**. A box plot is a drawing of these numbers:
 ggplot(heart, aes(chol)) +
   geom_boxplot() +
   labs(x = "Cholesterol (mg/dL)") +
-  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
 ```
 
 <figure id="fig-box">
@@ -434,7 +436,7 @@ letters. You will meet these throughout the course.
 | Correlation coefficient | \(r\)              | \(\rho\)               |
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
-    *Heart Disease* \[Dataset\]. UCI Machine Learning Repository.
+    *Heart Disease* (data set). UCI Machine Learning Repository.
     <https://doi.org/10.24432/C52P4X>. Licensed under
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use the
     Cleveland records in the widely shared `heart.csv` version, which has its own

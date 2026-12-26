@@ -111,8 +111,8 @@
       "output": "[1] 0.07000236"
     },
     "tail": {
-      "code": "above <- sum(heart$chol > m + 3 * s)\nc(observed = above, expected = n * pnorm(-3))\nfit <- binom.test(above, n, p = pnorm(-3))\nfit$p.value\nfit$conf.int",
-      "output": " observed  expected \n4.0000000 0.4090191 \n[1] 0.0008294428\n[1] 0.003608315 0.033453846\nattr(,\"conf.level\")\n[1] 0.95"
+      "code": "above <- sum(heart$chol > m + 3 * s)\nc(observed = above, expected = n * pnorm(-3))\nfit <- binom.test(above, n, p = pnorm(-3))\nfit$p.value\nc(fit$conf.int)",
+      "output": " observed  expected \n4.0000000 0.4090191 \n[1] 0.0008294428\n[1] 0.003608315 0.033453846"
     },
     "three": {
       "code": "n <- nrow(heart)\nk <- sum(heart$chol >= 240)\nk / n * (k - 1) / (n - 1) * (k - 2) / (n - 2)",
@@ -135,8 +135,8 @@
     "content/lectures/biostat-ukrida/02-data/figures/fig-qq-1.svg": "150b0f0614a3709336406c5f9c859c8ca5dddfba7cd71b1428b3d13e34a82fe6",
     "content/lectures/biostat-ukrida/02-data/figures/fig-running-1.svg": "07dccb123b19b2cedc90f93034932998d5bdd60cdc5e0954ad28eea15de94274",
     "content/lectures/biostat-ukrida/02-data/figures/fig-wait-1.svg": "ebe992ebbf52b582e1856099c053959f32c0240f10406c84fd083462950f85c5",
-    "content/lectures/biostat-ukrida/02-data/index.md": "90b83d75b2f7a10df442a2ebee83fd43e03edc5b665b9f6ada814b37f3dcf72d",
-    "content/lectures/biostat-ukrida/02-data/index.qmd": "4da8efeaa7e2c952e78411a275b09a7e744439af24f0942665748e72c3bca3d5",
+    "content/lectures/biostat-ukrida/02-data/index.md": "0de28327fb3363565800765b5f1ab1d369bdfce443f9c5efd881c5e0ca59a738",
+    "content/lectures/biostat-ukrida/02-data/index.qmd": "1f2ee3269eb503e2127b8944aa01273f1154495b4037566e6901d1c68b405962",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
