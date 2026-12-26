@@ -23,21 +23,21 @@
     "fig-balance": {
       "alt": "Five horizontal bars start at the mean, 255.4 mg/dL, one for each patient. Four reach to the left, by 22.4, 5.4, 51.4 and 19.4. One reaches to the right, by 98.6, as far as the other four together.",
       "caption": "Four of the five patients lie below their mean of 255.4 mg/dL and one far above it.",
-      "code": "who <- paste(\"Patient\", 1:5)\ngap <- data.frame(patient = factor(who, levels = rev(who)),\n                  chol = five, away = five - mean(five))\ngap$side <- ifelse(gap$away < 0, \"below\", \"above\")\ngap$label <- sprintf(\"%+.1f\", gap$away)\ngap$nudge <- ifelse(gap$away < 0, 1.2, -0.2)\nggplot(gap, aes(chol, patient, colour = side)) +\n  geom_vline(xintercept = mean(five), linewidth = 0.6) +\n  geom_segment(aes(xend = mean(five), yend = patient),\n               linewidth = 2) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = label, hjust = nudge), size = 4.2) +\n  scale_colour_manual(\n    values = c(above = \"#8a4b00\", below = \"#0f7981\"),\n    guide = \"none\"\n  ) +\n  scale_x_continuous(limits = c(178, 385)) +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL)",
+      "code": "who <- paste(\"Patient\", 1:5)\ngap <- data.frame(patient = factor(who, levels = rev(who)),\n                  chol = five, away = five - mean(five))\ngap$side <- ifelse(gap$away < 0, \"below\", \"above\")\ngap$label <- sprintf(\"%+.1f\", gap$away)\ngap$nudge <- ifelse(gap$away < 0, 1.2, -0.2)\nggplot(gap, aes(chol, patient, colour = side)) +\n  geom_vline(xintercept = mean(five), linewidth = 0.6) +\n  geom_segment(aes(xend = mean(five), yend = patient),\n               linewidth = 2) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = label, hjust = nudge)) +\n  scale_colour_manual(\n    values = c(above = \"#8a4b00\", below = \"#0f7981\"),\n    guide = \"none\"\n  ) +\n  scale_x_continuous(limits = c(178, 385)) +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL)",
       "figure": "figures/fig-balance-1.svg",
       "output": ""
     },
     "fig-box": {
       "alt": "Box plot of cholesterol. The box, marked middle half, runs from 211 to 274.5 with a line at 240. Lines reach out from it to 126 and to 360, and five separate dots lie beyond, the last at 564.",
       "caption": "The box holds the middle half of the patients, and the thick line in it is the median. Patients far from the box are drawn one by one.",
-      "code": "ggplot(heart, aes(chol)) +\n  geom_boxplot() +\n  annotate(\"text\", x = median(heart$chol), y = 0.55, size = 4.2,\n           label = \"middle half\") +\n  annotate(\"text\", x = 470, y = 0.2, size = 4.2,\n           label = \"far from the rest\") +\n  scale_y_continuous(limits = c(-0.45, 0.65)) +\n  labs(x = \"Cholesterol (mg/dL)\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "code": "ggplot(heart, aes(chol)) +\n  geom_boxplot() +\n  annotate(\"text\", x = median(heart$chol), y = 0.55,\n           label = \"middle half\") +\n  annotate(\"text\", x = 470, y = 0.2, label = \"far from the rest\") +\n  scale_y_continuous(limits = c(-0.45, 0.65)) +\n  labs(x = \"Cholesterol (mg/dL)\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-box-1.svg",
       "output": ""
     },
     "fig-centre": {
       "alt": "Histogram of cholesterol. Most patients lie between 150 and 350 mg/dL, with a long thin tail to the right that ends in a single patient at 564. The mean, 246, stands slightly to the right of the median, 240.",
       "caption": "All 303 patients. A thin tail reaches to the right, and the mean (solid line) stands a little above the median (dashed line), the value in the middle.",
-      "code": "library(ggplot2)\nggplot(heart, aes(chol)) +\n  geom_histogram(binwidth = 15) +\n  geom_vline(xintercept = mean(heart$chol), colour = \"#8a4b00\",\n             linewidth = 0.8) +\n  geom_vline(xintercept = median(heart$chol),\n             linetype = \"dashed\", linewidth = 0.8) +\n  annotate(\"text\", x = mean(heart$chol) + 8, y = Inf,\n           label = \"mean\", hjust = 0, vjust = 1.5,\n           size = 4.2, colour = \"#8a4b00\") +\n  annotate(\"text\", x = median(heart$chol) - 8, y = Inf,\n           label = \"median\", hjust = 1, vjust = 1.5,\n           size = 4.2) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Patients\")",
+      "code": "library(ggplot2)\nggplot(heart, aes(chol)) +\n  geom_histogram(binwidth = 15) +\n  geom_vline(xintercept = mean(heart$chol), colour = \"#8a4b00\",\n             linewidth = 0.8) +\n  geom_vline(xintercept = median(heart$chol),\n             linetype = \"dashed\", linewidth = 0.8) +\n  annotate(\"text\", x = mean(heart$chol) + 8, y = Inf,\n           label = \"mean\", hjust = 0, vjust = 1.5,\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = median(heart$chol) - 8, y = Inf,\n           label = \"median\", hjust = 1, vjust = 1.5) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"Patients\")",
       "figure": "figures/fig-centre-1.svg",
       "output": ""
     },
@@ -90,13 +90,13 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/intro/figures/fig-balance-1.svg": "6b5bc6fd481d4d59eedf410291b304ae69ac619bf95f3987881779f3e147715f",
-    "content/lectures/biostatistics/intro/figures/fig-box-1.svg": "3b3fc9ba2a5be4fba575ca6f8704a7d9e70221a2b0b3a8c44c9b183377c5d5de",
-    "content/lectures/biostatistics/intro/figures/fig-centre-1.svg": "cbec7ca9e2a6d2920f06517d031b11aacea66a83fd3941ef6842f07d4669d169",
-    "content/lectures/biostatistics/intro/figures/fig-groups-1.svg": "77af05a4cd9967d2c702650c60f2f2654771f961abeb147f4ac5b6ca80991ffc",
-    "content/lectures/biostatistics/intro/index.md": "66018ced26580874b7993f7521045bbea2255238ddbb5626a73dbb0ef7c4bdc0",
-    "content/lectures/biostatistics/intro/index.qmd": "6d6c9e41e6d0cb0d9e4599fce664ff7567fc26221c26974c4280e0d07d7c98dd",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/biostatistics/intro/figures/fig-balance-1.svg": "2e79f8cb0a5f0bcb3569bc1b567bfca218f41178ca965747c27ee03888154e79",
+    "content/lectures/biostatistics/intro/figures/fig-box-1.svg": "591a3f63b52d477312a4092ac31158134dbfea211f77f199beafb9af2c0152fa",
+    "content/lectures/biostatistics/intro/figures/fig-centre-1.svg": "ec9e7377d5787afe1b8c8039741574d5a96819e825017683a27bb9984b5f0f54",
+    "content/lectures/biostatistics/intro/figures/fig-groups-1.svg": "d6fdf8daf3a39f96bf37a4f6ad674399be3c8541dbb7ffb68f07e7d89484b7e6",
+    "content/lectures/biostatistics/intro/index.md": "c3d06bbc17e4004920a43468b0d7946c4e7696729786a09e7c40910bf39de955",
+    "content/lectures/biostatistics/intro/index.qmd": "f39122b84b3ce584b2fd65c38faa4ded2688c63c1d8009cb5611bed38c6f3acb",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -122,10 +122,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "8972ee3a9e79af7aab67f9cc6caef219e4cacad3a39f7c2489154e26e85b2016",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "7051b4daa20255768a6d049e8d3d28abd80bd2bc377a48a04bc08608938e6f89",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

@@ -4,7 +4,7 @@ For whoever writes or changes a chapter. Read it through before you start; of th
 course outlines and data further down, you need your own course's and the shared
 `heart.csv`. The commands are in the README.
 `content/lectures/biostatistics/intro/` is the model: read its `index.qmd` and
-`slides.yaml` before writing.
+`slides.yaml`, and look at its page, before writing.
 
 ## The reader
 
@@ -18,8 +18,9 @@ whatever a chapter teaches is still there, on the page or folded.
 ## Two layers
 
 The **main path** is what shows while everything is folded. It has 1,500 to 2,000
-words. Walkthroughs, key numbers, takeaways, captions and tables count; code,
-the formulas inside walkthroughs, "Going deeper" boxes and footnotes do not.
+words. Walkthroughs (the numbers in their steps too), key numbers, takeaways,
+captions and tables count; code, the formulas inside walkthroughs, "Going
+deeper" boxes and footnotes do not.
 Count on the rendered file:
 
 ```sh
@@ -659,7 +660,7 @@ fenced divs (`:::`), never HTML or shortcodes. The looks are in
 
 | Written as | Reader sees | How many in a chapter |
 |---|---|---|
-| any chunk that shows code | a folded "R code" line: the code and what it printed | as few as you can |
+| any chunk that shows code | nothing in place: see "Where the code goes" | one "R code" line a section |
 | `fig-` chunk, `kable()` | a figure or a table with a caption, on the page | where they help |
 | `.walkthrough` | "Work it out": numbered steps and a result, always open | up to three, never more than four |
 | `.keynumber` | one large number and its meaning | one, at most two |
@@ -669,6 +670,22 @@ fenced divs (`:::`), never HTML or shortcodes. The looks are in
 Restraint is what makes a box stand out. Never put two boxes (walkthrough, key
 number, takeaway, "Going deeper") back to back: at least a sentence of story goes
 between them.
+
+### Where the code goes
+
+The code of the chunks and what they printed fold into "R code" lines, by
+themselves:
+
+- one at the end of each section (from a `##` heading to the next, `###` does not
+  split; the text before the first heading is a section too), with every chunk
+  that stands outside a box, those in lists and quotes included;
+- one in each walkthrough and each "Going deeper" box, with the chunks of that box.
+
+Where the code of a box runs after code of its section, the section's line says
+"then the code of: ..." at that place. So put a chunk wherever it reads well in
+`index.qmd`, above the first words that quote it: the reader does not see where
+it stands, no sentence has to introduce or follow it, and code may use whatever
+an earlier chunk made. Figures and tables stay where their chunk is.
 
 ### What a printout becomes
 
@@ -685,9 +702,10 @@ between them.
 | a simulation | its result in a sentence or a figure |
 | assumption checks, a second method or package | a sentence at most; the rest in "Going deeper" |
 
-A table on the main path has at most about six rows and five columns, plain
-column names, sensible rounding and a caption that states the point. Use a figure
-instead when the pattern matters. A new figure that replaces a printout is
+A table has at most about four short columns: a fifth scrolls out of sight on a
+phone. On the main path it has at most about six rows, plain column names,
+sensible rounding and a caption that states the point. Use a figure instead when
+the pattern matters. A new figure that replaces a printout is
 welcome. A figure or table that the main path refers to never sits in a folded
 box.
 
@@ -724,7 +742,8 @@ After: the same chunk, so the slide that shows it does not change. In a step, th
 first paragraph is the words and each further paragraph, after a blank line, is
 set as numbers: keep those short. Write the chunk first in the box, so that R has
 run it before the steps quote its values; it folds to the bottom by itself, below
-the formula.
+the formula. With two chunks in a walkthrough, inline R may use only what ran
+before it: a step cannot quote a value from a chunk further down.
 
 ````
 One number should stand for everybody's cholesterol. The average is the obvious
@@ -789,7 +808,8 @@ Text, math, footnotes, tables, chunks and figures.
 ### Tables and figures
 
 A chunk may print a raw result and `kable()` a table of it: the text goes to the
-drawer, and to the slides that show the chunk's output, and the table to the page.
+"R code" line, and to the slides that show the chunk's output, and the table to
+the page.
 
 ````
 ```{r}
@@ -809,10 +829,37 @@ knitr::kable(data.frame(Sex = c("Women", "Men"), by_sex$chol),
   number, leave the label out. A Markdown table takes a line `: Caption.` under it.
 - Numeric columns align right by themselves; columns of formatted text
   (`sprintf`) need `align = "lrr"`.
+- `kable()` of a named vector, or of a data frame with row names (from
+  `aggregate()` it has none, from `rbind()` or `coef()` it often has), adds a
+  column of names. Say `row.names = FALSE` unless that column is the point.
 - A figure chunk is labelled `fig-...` and has `fig-cap` and `fig-alt`; cite it
   as `@fig-name`. A new caption still states the point.
 - A number in a caption or alt text can be computed from an earlier chunk:
   `#| fig-cap: !expr sprintf("All %d patients.", nrow(heart))`.
+
+### Size of figures
+
+A figure fills the column: 350px on a phone, 676px on a wide screen. With no
+settings (6.1 by 3.8, `_quarto.yml` and `quarto/theme.R`) its text is about 10px
+on the one and 21px on the other. So:
+
+- Leave `fig-width` out, and take it out where a chapter has it. Wider makes every
+  letter too small on a phone, narrower makes it too big on a desktop. Choose only
+  `fig-height`: about 2.4 for one strip, 3.8 by default, up to 7 for panels on top
+  of each other.
+- Set no text sizes: `geom_text()` and `annotate("text", ...)` without `size` are
+  as large as the axis labels. If a size is unavoidable, at least `size = 4.6`
+  there and `size = 13` in `element_text()`.
+- No `theme_void()` or other complete theme, which brings back small text. Blank
+  what you do not want with `theme(axis.text = element_blank(), ...)`.
+- Many panels: one column (`ncol = 1`), or two with short panel titles, and a
+  taller figure. More than about four panels with their own labels: draw the few
+  that make the point, and the rest in "Going deeper". Many tiny panels without
+  any text, one a patient, are fine.
+- Long category names go on the vertical axis, broken with `\n` if need be. A
+  legend or title that runs off the side is shortened; the caption carries the
+  message.
+- Slides show the same figure. Look at the slide too.
 
 ### Pitfalls
 
@@ -824,7 +871,10 @@ knitr::kable(data.frame(Sex = c("Women", "Men"), by_sex$chol),
   `value` (key number).
 - A box cannot sit inside a list or a quote, a walkthrough cannot hold another,
   and headings stay out of walkthroughs, key numbers and takeaways.
-- A chunk inside a list works, but its code line moves to after the list.
+- One short formula on each display line: two side by side, or a long chain,
+  scroll sideways on a phone.
+- A typed non-ASCII character in an R string, such as "²", comes out as
+  `<U+00B2>` in figures and results. Write `"\u00b2"`.
 - The render stops and names the chapter for an unknown class (a raw
   `<div class=...>` too), a missing title or value, a walkthrough without steps, a
   box never closed, a fence it cannot read, two chunks with one name, a named
@@ -844,10 +894,10 @@ knitr::kable(data.frame(Sex = c("Women", "Men"), by_sex$chol),
 - Every analysis stays in a chunk that shows its code, and the code runs when
   copied in order. `#| include: false` is only for helpers that format or pick
   values for the text. `#| echo: false` is only for a chunk that lays out earlier
-  results for the page: it has no drawer, and any text it prints shows.
-- Few drawers: merge neighbouring chunks. A drawer belongs to the sentence or
-  figure above it, so put a chunk after the words that ask for it and before the
-  words that quote it.
+  results for the page: its code is in no "R code" line, and any text it prints
+  shows.
+- There is no need to merge chunks to save "R code" lines: the page does it. The
+  chunks of `index.qmd` in order are the program.
 - Chunks that `slides.yaml` names keep their name and the parts the slide shows.
   Do not merge two of them, and add no code to a chunk whose code a slide shows,
   nor printing to one whose output it shows. Where the slide shows the code, make
@@ -883,6 +933,7 @@ knitr::kable(data.frame(Sex = c("Women", "Men"), by_sex$chol),
 - The rules on simulated data, care and statistics are kept.
 - `mise run render content/lectures/<course>/<chapter>` and `mise run build` pass;
   the build checks `slides.yaml`.
-- You looked at the page on a phone and a desktop width, folded and opened.
+- You looked at the page on a phone and a desktop width, folded and opened, and
+  could read every figure on the phone.
 - A rewrite changes only the chapter's own directory. A wish for another
   component, other data or a change of `_index.md` goes to whoever asked for it.

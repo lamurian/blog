@@ -166,7 +166,6 @@ Does this still happen with the whole folder? Draw all the patients at once, in 
 #| label: fig-centre
 #| fig-cap: !expr 'sprintf("All %d patients. A thin tail reaches to the right, and the mean (solid line) stands a little above the median (dashed line), the value in the middle.", folder_size)'
 #| fig-alt: "Histogram of cholesterol. Most patients lie between 150 and 350 mg/dL, with a long thin tail to the right that ends in a single patient at 564. The mean, 246, stands slightly to the right of the median, 240."
-#| fig-width: 5.5
 library(ggplot2)
 ggplot(heart, aes(chol)) +
   geom_histogram(binwidth = 15) +
@@ -176,10 +175,9 @@ ggplot(heart, aes(chol)) +
              linetype = "dashed", linewidth = 0.8) +
   annotate("text", x = mean(heart$chol) + 8, y = Inf,
            label = "mean", hjust = 0, vjust = 1.5,
-           size = 4.2, colour = "#8a4b00") +
+           colour = "#8a4b00") +
   annotate("text", x = median(heart$chol) - 8, y = Inf,
-           label = "median", hjust = 1, vjust = 1.5,
-           size = 4.2) +
+           label = "median", hjust = 1, vjust = 1.5) +
   labs(x = "Cholesterol (mg/dL)", y = "Patients")
 ```
 
@@ -216,9 +214,8 @@ suppose the highest of the five had `r num(10 * max(five))` instead of
 stay at `r median(five)`, because it cares about the order and not the distance.
 
 With an even number of patients nobody stands exactly in the middle, so we go
-halfway between the two closest to it.
-
-The whole folder has an odd number, so no halving is needed.
+halfway between the two closest to it. The whole folder has an odd number, so no
+halving is needed.
 
 ```{r}
 #| chunk: centre
@@ -283,7 +280,6 @@ everything we have learnt so far, these are the same patients. Now look at them.
 #| label: fig-groups
 #| fig-cap: "Two chest-pain groups with nearly the same mean (the upright line) and a different scatter."
 #| fig-alt: "Two rows of dots, one dot for each patient, each with a line at its mean near 244 mg/dL. With atypical angina the dots stay between 157 and 342. With non-anginal pain they stretch from 126 to 417, and one patient stands far off at 564."
-#| fig-width: 5.5
 #| fig-height: 3.4
 kinds <- c("Atypical angina", "Non-anginal pain")
 pain$kind <- factor(pain$cp, labels = kinds)
@@ -326,7 +322,6 @@ deviation
 #| label: fig-balance
 #| fig-cap: !expr 'sprintf("Four of the five patients lie below their mean of %s mg/dL and one far above it.", format(mean(five)))'
 #| fig-alt: "Five horizontal bars start at the mean, 255.4 mg/dL, one for each patient. Four reach to the left, by 22.4, 5.4, 51.4 and 19.4. One reaches to the right, by 98.6, as far as the other four together."
-#| fig-width: 5.5
 #| fig-height: 3
 who <- paste("Patient", 1:5)
 gap <- data.frame(patient = factor(who, levels = rev(who)),
@@ -339,7 +334,7 @@ ggplot(gap, aes(chol, patient, colour = side)) +
   geom_segment(aes(xend = mean(five), yend = patient),
                linewidth = 2) +
   geom_point(size = 3.5) +
-  geom_text(aes(label = label, hjust = nudge), size = 4.2) +
+  geom_text(aes(label = label, hjust = nudge)) +
   scale_colour_manual(
     values = c(above = "#8a4b00", below = "#0f7981"),
     guide = "none"
@@ -557,14 +552,12 @@ between those two. The width of that stretch,
 #| label: fig-box
 #| fig-cap: "The box holds the middle half of the patients, and the thick line in it is the median. Patients far from the box are drawn one by one."
 #| fig-alt: "Box plot of cholesterol. The box, marked middle half, runs from 211 to 274.5 with a line at 240. Lines reach out from it to 126 and to 360, and five separate dots lie beyond, the last at 564."
-#| fig-width: 5.5
 #| fig-height: 2.4
 ggplot(heart, aes(chol)) +
   geom_boxplot() +
-  annotate("text", x = median(heart$chol), y = 0.55, size = 4.2,
+  annotate("text", x = median(heart$chol), y = 0.55,
            label = "middle half") +
-  annotate("text", x = 470, y = 0.2, size = 4.2,
-           label = "far from the rest") +
+  annotate("text", x = 470, y = 0.2, label = "far from the rest") +
   scale_y_continuous(limits = c(-0.45, 0.65)) +
   labs(x = "Cholesterol (mg/dL)") +
   theme(axis.text.y = element_blank(),

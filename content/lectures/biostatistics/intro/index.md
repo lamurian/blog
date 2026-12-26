@@ -36,23 +36,8 @@ The obvious way to get to know the patients is to read about them. The folder is
 one big table: a row for each patient, a column for each thing the clinic wrote
 down.
 
-{{% lectures/code %}}
-
-``` r
-heart <- read.csv("../../data/heart.csv")
-head(heart[, c("age", "sex", "trestbps", "chol", "thalach")])
-```
-
-      age sex trestbps chol thalach
-    1  63   1      145  233     150
-    2  37   1      130  250     187
-    3  41   0      130  204     172
-    4  56   1      120  236     178
-    5  57   0      120  354     163
-    6  57   1      140  192     148
-
-{{% /lectures/code %}}
 {{% lectures/table %}}
+<div class="table-scroll">
 
 | Age | Sex   | Blood pressure | Cholesterol |
 |----:|:------|---------------:|------------:|
@@ -63,6 +48,7 @@ head(heart[, c("age", "sex", "trestbps", "chol", "thalach")])
 |  57 | Woman |            120 |         354 |
 |  57 | Man   |            140 |         192 |
 
+</div>
 <!--slot-->
 The first six patients. Blood pressure at rest is in mm Hg, cholesterol in mg/dL.
 {{% /lectures/table %}}
@@ -85,9 +71,46 @@ something that no single row contains.
 So we need to replace many numbers with a few, and lose as little as possible on
 the way. Doing that is called **descriptive statistics**.
 
+{{% lectures/code %}}
+
+``` r
+heart <- read.csv("../../data/heart.csv")
+head(heart[, c("age", "sex", "trestbps", "chol", "thalach")])
+```
+
+      age sex trestbps chol thalach
+    1  63   1      145  233     150
+    2  37   1      130  250     187
+    3  41   0      130  204     172
+    4  56   1      120  236     178
+    5  57   0      120  354     163
+    6  57   1      140  192     148
+
+{{% /lectures/code %}}
+
 ## Counting is already an answer
 
 Start with the simplest thing we can do to a pile of records: count it.
+
+There are 303 patients, and 207 of them are men.
+
+On its own, "207 men" says little: nearly everybody in a
+folder of 210, almost nobody in a folder of ten thousand. A count needs its total
+beside it. Divide the one by the other and you have a
+**proportion**, the share of the whole. Here it is
+68 men in every 100 patients, about two in
+three.
+
+Now a question with some medicine in it. By a common rule of thumb,
+a cholesterol of 240 mg/dL or more counts as high. How many of our patients are
+that high?
+
+155 of them, or 51%:
+roughly every second patient.
+
+Now we have something to say at noon: *two in three are men, and half have high
+cholesterol.* But "high" squeezes a 241 and a 400 into the same word. The doctor
+will ask how high.
 
 {{% lectures/code %}}
 
@@ -103,23 +126,6 @@ sum(heart$sex == 1)
 
     [1] 207
 
-{{% /lectures/code %}}
-
-There are 303 patients, and 207 of them are men.
-
-On its own, "207 men" says little: nearly everybody in a
-folder of 210, almost nobody in a folder of ten thousand. A count needs its total
-beside it. Divide the one by the other and you have a
-**proportion**, the share of the whole. Here it is
-68 men in every 100 patients, about two in
-three.
-
-Now a question with some medicine in it. By a common rule of thumb,
-a cholesterol of 240 mg/dL or more counts as high. How many of our patients are
-that high?
-
-{{% lectures/code %}}
-
 ``` r
 mean(heart$chol >= 240)
 ```
@@ -127,13 +133,6 @@ mean(heart$chol >= 240)
     [1] 0.5115512
 
 {{% /lectures/code %}}
-
-155 of them, or 51%:
-roughly every second patient.
-
-Now we have something to say at noon: *two in three are men, and half have high
-cholesterol.* But "high" squeezes a 241 and a 400 into the same word. The doctor
-will ask how high.
 
 ## The average lies
 
@@ -164,7 +163,7 @@ The average is 255.4 mg/dL, and
 $$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
 
 \(x_i\) is the value of one patient, \(n\) the number of patients, and
-\(\bar{x}\), said "x bar", their average. The sign \(\sum\) means "add them all
+<span class="lc-nowrap">\(\bar{x}\),</span> said "x bar", their average. The sign \(\sum\) means "add them all
 up".
 
 {{% /lectures/formula %}}
@@ -197,26 +196,6 @@ Does this still happen with the whole folder? Draw all the patients at once, in 
 <img src="figures/fig-centre-1.svg" alt="Histogram of cholesterol. Most patients lie between 150 and 350 mg/dL, with a long thin tail to the right that ends in a single patient at 564. The mean, 246, stands slightly to the right of the median, 240." loading="lazy">
 <figcaption>Figure 1: All 303 patients. A thin tail reaches to the right, and the mean (solid line) stands a little above the median (dashed line), the value in the middle.</figcaption>
 </figure>
-{{% lectures/code %}}
-
-``` r
-library(ggplot2)
-ggplot(heart, aes(chol)) +
-  geom_histogram(binwidth = 15) +
-  geom_vline(xintercept = mean(heart$chol), colour = "#8a4b00",
-             linewidth = 0.8) +
-  geom_vline(xintercept = median(heart$chol),
-             linetype = "dashed", linewidth = 0.8) +
-  annotate("text", x = mean(heart$chol) + 8, y = Inf,
-           label = "mean", hjust = 0, vjust = 1.5,
-           size = 4.2, colour = "#8a4b00") +
-  annotate("text", x = median(heart$chol) - 8, y = Inf,
-           label = "median", hjust = 1, vjust = 1.5,
-           size = 4.2) +
-  labs(x = "Cholesterol (mg/dL)", y = "Patients")
-```
-
-{{% /lectures/code %}}
 
 It does, more gently. Most patients in <a href="#fig-centre" class="quarto-xref">Figure 1</a> stand together, but a thin
 tail reaches to the right, all the way to one woman of
@@ -232,6 +211,25 @@ equal share. It misleads us when we take it for the patient in the middle.
 The mean tells you about the total, not about the patient in the middle.
 
 {{% /lectures/takeaway %}}
+{{% lectures/code %}}
+
+``` r
+library(ggplot2)
+ggplot(heart, aes(chol)) +
+  geom_histogram(binwidth = 15) +
+  geom_vline(xintercept = mean(heart$chol), colour = "#8a4b00",
+             linewidth = 0.8) +
+  geom_vline(xintercept = median(heart$chol),
+             linetype = "dashed", linewidth = 0.8) +
+  annotate("text", x = mean(heart$chol) + 8, y = Inf,
+           label = "mean", hjust = 0, vjust = 1.5,
+           colour = "#8a4b00") +
+  annotate("text", x = median(heart$chol) - 8, y = Inf,
+           label = "median", hjust = 1, vjust = 1.5) +
+  labs(x = "Cholesterol (mg/dL)", y = "Patients")
+```
+
+{{% /lectures/code %}}
 
 ## Ask the one in the middle
 
@@ -240,22 +238,6 @@ patients up from lowest to highest, like children for a class photograph,
 and point at the third: 204, 233,
 **236**, 250, 354.
 
-{{% lectures/code %}}
-
-``` r
-sort(five)
-```
-
-    [1] 204 233 236 250 354
-
-``` r
-median(five)
-```
-
-    [1] 236
-
-{{% /lectures/code %}}
-
 This is the **median**, the value in the middle once everybody is in line. Now
 suppose the highest of the five had 3,540 instead of
 354. The mean would jump to
@@ -263,25 +245,9 @@ suppose the highest of the five had 3,540 instead of
 stay at 236, because it cares about the order and not the distance.
 
 With an even number of patients nobody stands exactly in the middle, so we go
-halfway between the two closest to it.
+halfway between the two closest to it. The whole folder has an odd number, so no
+halving is needed.
 
-The whole folder has an odd number, so no halving is needed.
-
-{{% lectures/code %}}
-
-``` r
-mean(heart$chol)
-```
-
-    [1] 246.264
-
-``` r
-median(heart$chol)
-```
-
-    [1] 240
-
-{{% /lectures/code %}}
 {{% lectures/keynumber %}}
 240
 <!--slot-->
@@ -334,25 +300,43 @@ median(six)
 So the typical patient has a cholesterol of about 240. It is a
 quarter to twelve. Are we done?
 
+{{% lectures/code %}}
+
+``` r
+sort(five)
+```
+
+    [1] 204 233 236 250 354
+
+``` r
+median(five)
+```
+
+    [1] 236
+
+``` r
+mean(heart$chol)
+```
+
+    [1] 246.264
+
+``` r
+median(heart$chol)
+```
+
+    [1] 240
+
+{{% lectures/then %}}
+The median with an odd and an even number
+{{% /lectures/then %}}
+{{% /lectures/code %}}
+
 ## Two groups, one average
 
 Before you close the folder, try one more thing. The clinic noted what kind of
 chest pain each patient described. *Angina* is the pain of a heart that gets too
 little blood. **Atypical angina** is only partly like it, and **non-anginal
 pain** does not sound as if it comes from the heart. Compare these two groups.
-
-{{% lectures/code %}}
-
-``` r
-pain <- subset(heart, cp %in% c(1, 2))
-aggregate(chol ~ cp, data = pain, FUN = mean)
-```
-
-      cp     chol
-    1  1 244.7800
-    2  2 243.1724
-
-{{% /lectures/code %}}
 
 The first group has 50 patients and a mean cholesterol of
 245 mg/dL. The second has
@@ -363,7 +347,30 @@ everything we have learnt so far, these are the same patients. Now look at them.
 <img src="figures/fig-groups-1.svg" alt="Two rows of dots, one dot for each patient, each with a line at its mean near 244 mg/dL. With atypical angina the dots stay between 157 and 342. With non-anginal pain they stretch from 126 to 417, and one patient stands far off at 564." loading="lazy">
 <figcaption>Figure 2: Two chest-pain groups with nearly the same mean (the upright line) and a different scatter.</figcaption>
 </figure>
+
+Each dot in <a href="#fig-groups" class="quarto-xref">Figure 2</a> is a patient. The first group keeps fairly close
+together, from 157 to
+342. The second wanders further out on both sides,
+from 126 to 564. Tell
+the doctor "about 240" for both, and you would be right on
+average and wrong about a good number of people. What differs is the **spread**:
+how far the patients lie from one another.
+
+{{% lectures/takeaway %}}
+
+A centre without a spread is half an answer.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
+
+``` r
+pain <- subset(heart, cp %in% c(1, 2))
+aggregate(chol ~ cp, data = pain, FUN = mean)
+```
+
+      cp     chol
+    1  1 244.7800
+    2  2 243.1724
 
 ``` r
 kinds <- c("Atypical angina", "Non-anginal pain")
@@ -381,64 +388,16 @@ ggplot(pain, aes(chol, 0)) +
 
 {{% /lectures/code %}}
 
-Each dot in <a href="#fig-groups" class="quarto-xref">Figure 2</a> is a patient. The first group keeps fairly close
-together, from 157 to
-342. The second wanders further out on both sides,
-from 126 to 564. Tell
-the doctor "about 240" for both, and you would be right on
-average and wrong about a good number of people. What differs is the **spread**:
-how far the patients lie from one another.
-
-{{% lectures/takeaway %}}
-
-A centre without a spread is half an answer.
-
-{{% /lectures/takeaway %}}
-
 ## The distances that cancel out
 
 Can spread be a number too? Stand at the mean and measure how far each patient is
 from you, and on which side. That is the patient's **deviation**: the value minus
 the mean, below zero for a patient under it, above zero for one over it.
 
-{{% lectures/code %}}
-
-``` r
-deviation <- five - mean(five)
-deviation
-```
-
-    [1] -22.4  -5.4 -51.4 -19.4  98.6
-
-{{% /lectures/code %}}
 <figure id="fig-balance">
 <img src="figures/fig-balance-1.svg" alt="Five horizontal bars start at the mean, 255.4 mg/dL, one for each patient. Four reach to the left, by 22.4, 5.4, 51.4 and 19.4. One reaches to the right, by 98.6, as far as the other four together." loading="lazy">
 <figcaption>Figure 3: Four of the five patients lie below their mean of 255.4 mg/dL and one far above it.</figcaption>
 </figure>
-{{% lectures/code %}}
-
-``` r
-who <- paste("Patient", 1:5)
-gap <- data.frame(patient = factor(who, levels = rev(who)),
-                  chol = five, away = five - mean(five))
-gap$side <- ifelse(gap$away < 0, "below", "above")
-gap$label <- sprintf("%+.1f", gap$away)
-gap$nudge <- ifelse(gap$away < 0, 1.2, -0.2)
-ggplot(gap, aes(chol, patient, colour = side)) +
-  geom_vline(xintercept = mean(five), linewidth = 0.6) +
-  geom_segment(aes(xend = mean(five), yend = patient),
-               linewidth = 2) +
-  geom_point(size = 3.5) +
-  geom_text(aes(label = label, hjust = nudge), size = 4.2) +
-  scale_colour_manual(
-    values = c(above = "#8a4b00", below = "#0f7981"),
-    guide = "none"
-  ) +
-  scale_x_continuous(limits = c(178, 385)) +
-  labs(x = "Cholesterol (mg/dL)", y = NULL)
-```
-
-{{% /lectures/code %}}
 
 We want one number for all five, so we take the mean, as before. Watch what
 happens.
@@ -504,6 +463,41 @@ mean(abs(deviation))
 The zero in step two is no accident. The mean is the balance point of the data,
 like the pivot of a seesaw, so the distances below it always cancel the distances
 above it. More patients will not save us.
+
+{{% lectures/code %}}
+
+``` r
+deviation <- five - mean(five)
+deviation
+```
+
+    [1] -22.4  -5.4 -51.4 -19.4  98.6
+
+``` r
+who <- paste("Patient", 1:5)
+gap <- data.frame(patient = factor(who, levels = rev(who)),
+                  chol = five, away = five - mean(five))
+gap$side <- ifelse(gap$away < 0, "below", "above")
+gap$label <- sprintf("%+.1f", gap$away)
+gap$nudge <- ifelse(gap$away < 0, 1.2, -0.2)
+ggplot(gap, aes(chol, patient, colour = side)) +
+  geom_vline(xintercept = mean(five), linewidth = 0.6) +
+  geom_segment(aes(xend = mean(five), yend = patient),
+               linewidth = 2) +
+  geom_point(size = 3.5) +
+  geom_text(aes(label = label, hjust = nudge)) +
+  scale_colour_manual(
+    values = c(above = "#8a4b00", below = "#0f7981"),
+    guide = "none"
+  ) +
+  scale_x_continuous(limits = c(178, 385)) +
+  labs(x = "Cholesterol (mg/dL)", y = NULL)
+```
+
+{{% lectures/then %}}
+How far are the five patients from their mean, on average?
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Square them, then go back
 
@@ -579,24 +573,15 @@ nobody has a feeling for those. Its square root is the **standard deviation**,
 back in mg/dL: a kind of typical distance from the mean. The larger it is, the
 more the patients differ. Now compare the two chest-pain groups properly.
 
-{{% lectures/code %}}
-
-``` r
-aggregate(chol ~ cp, data = pain, FUN = sd)
-```
-
-      cp     chol
-    1  1 43.22617
-    2  2 60.25685
-
-{{% /lectures/code %}}
 {{% lectures/table %}}
+<div class="table-scroll">
 
 | Chest pain       | Mean | Standard deviation |
 |:-----------------|-----:|-------------------:|
 | Atypical angina  |  245 |                 43 |
 | Non-anginal pain |  243 |                 60 |
 
+</div>
 <!--slot-->
 Cholesterol in mg/dL: the same centre, a different spread.
 {{% /lectures/table %}}
@@ -629,6 +614,26 @@ population, so that we know the true variance. Then draw five patients at random
 putting each one back before the next draw. Guess the variance both ways, and
 repeat ten thousand times.
 
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Way of guessing   | Variance |
+|:------------------|---------:|
+| Divide by 5       |    2,182 |
+| Divide by 4       |    2,728 |
+| The true variance |    2,678 |
+
+</div>
+<!--slot-->
+Average of 10,000 guesses, in squared mg/dL.
+{{% /lectures/table %}}
+
+Dividing by the number of patients falls well short of the truth. Dividing by one
+less lands close to it. This is **Bessel's correction**, and the functions for
+variance and standard deviation in `R` apply it for you. With five patients it
+matters a lot; with 303 you would hardly notice. Strictly, it mends
+the variance: its square root, the standard deviation, still runs a touch low.
+
 {{% lectures/code %}}
 
 ``` r
@@ -653,45 +658,31 @@ mean((heart$chol - mean(heart$chol))^2)
     [1] 2677.561
 
 {{% /lectures/code %}}
-{{% lectures/table %}}
-
-| Way of guessing   | Variance |
-|:------------------|---------:|
-| Divide by 5       |    2,182 |
-| Divide by 4       |    2,728 |
-| The true variance |    2,678 |
-
-<!--slot-->
-Average of 10,000 guesses, in squared mg/dL.
-{{% /lectures/table %}}
-
-Dividing by the number of patients falls well short of the truth. Dividing by one
-less lands close to it. This is **Bessel's correction**, and the functions for
-variance and standard deviation in `R` apply it for you. With five patients it
-matters a lot; with 303 you would hardly notice. Strictly, it mends
-the variance: its square root, the standard deviation, still runs a touch low.
-
 {{% /lectures/deeper %}}
 
 The standard deviation is measured from the mean, so it inherits the mean's
 weakness for extreme values.
+
+{{% lectures/code %}}
+
+``` r
+aggregate(chol ~ cp, data = pain, FUN = sd)
+```
+
+      cp     chol
+    1  1 43.22617
+    2  2 60.25685
+
+{{% lectures/then %}}
+Why divide by one less?
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Cut the line into equal parts
 
 If we trust the median more, we can describe the spread in the same spirit. The
 median cuts the line of patients in half. Cut it into four equal parts instead,
 and the three cut points are the **quartiles**.
-
-{{% lectures/code %}}
-
-``` r
-quantile(heart$chol)
-```
-
-       0%   25%   50%   75%  100% 
-    126.0 211.0 240.0 274.5 564.0 
-
-{{% /lectures/code %}}
 
 About a quarter of the patients are below 211, and
 about a quarter are above 274.5. The middle half lives
@@ -703,22 +694,6 @@ between those two. The width of that stretch,
 <img src="figures/fig-box-1.svg" alt="Box plot of cholesterol. The box, marked middle half, runs from 211 to 274.5 with a line at 240. Lines reach out from it to 126 and to 360, and five separate dots lie beyond, the last at 564." loading="lazy">
 <figcaption>Figure 4: The box holds the middle half of the patients, and the thick line in it is the median. Patients far from the box are drawn one by one.</figcaption>
 </figure>
-{{% lectures/code %}}
-
-``` r
-ggplot(heart, aes(chol)) +
-  geom_boxplot() +
-  annotate("text", x = median(heart$chol), y = 0.55, size = 4.2,
-           label = "middle half") +
-  annotate("text", x = 470, y = 0.2, size = 4.2,
-           label = "far from the rest") +
-  scale_y_continuous(limits = c(-0.45, 0.65)) +
-  labs(x = "Cholesterol (mg/dL)") +
-  theme(axis.text.y = element_blank(),
-        panel.grid.major.y = element_blank())
-```
-
-{{% /lectures/code %}}
 
 The woman at 564 stands alone on the far right. Had her value
 been 1,000, the box would not have moved, and the plot would still not hide her.
@@ -741,6 +716,11 @@ for drawing. It does not say that their values are wrong.
 The two kinds of spread need not agree. Here is the width of the middle half in
 the two chest-pain groups:
 
+It is 70 mg/dL for atypical angina and
+56 for non-anginal pain, so the group with
+the larger standard deviation has the narrower middle half. The standard
+deviation listens to the few patients far out, and the quartiles do not.
+
 {{% lectures/code %}}
 
 ``` r
@@ -752,13 +732,32 @@ aggregate(chol ~ cp, data = pain, FUN = IQR)
     2  2   56
 
 {{% /lectures/code %}}
-
-It is 70 mg/dL for atypical angina and
-56 for non-anginal pain, so the group with
-the larger standard deviation has the narrower middle half. The standard
-deviation listens to the few patients far out, and the quartiles do not.
-
 {{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+quantile(heart$chol)
+```
+
+       0%   25%   50%   75%  100% 
+    126.0 211.0 240.0 274.5 564.0 
+
+``` r
+ggplot(heart, aes(chol)) +
+  geom_boxplot() +
+  annotate("text", x = median(heart$chol), y = 0.55,
+           label = "middle half") +
+  annotate("text", x = 470, y = 0.2, label = "far from the rest") +
+  scale_y_continuous(limits = c(-0.45, 0.65)) +
+  labs(x = "Cholesterol (mg/dL)") +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+{{% lectures/then %}}
+Quantiles, and where the lines of a box plot stop
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Five minutes to noon
 
@@ -775,7 +774,7 @@ Our cholesterol has a tail, so we take the second.
 For a report, and the symbols in one place
 <!--slot-->
 
-Call the number of patients \(n\) and the size of the group we care about \(g\).
+Call the number of patients \(n\) and the size of the group we care about <span class="lc-nowrap">\(g\).</span>
 The proportion is then
 
 $$p = \frac{g}{n}$$
@@ -786,7 +785,7 @@ and 0, and the mean of ones and zeros is the share of ones.
 
 A sentence in a paper says which pair it gives. For balanced data: "cholesterol
 was 246 ± 52 mg/dL (mean ±
-standard deviation)", written \(\bar{x} \pm s\). For data with a tail, like ours:
+standard deviation)", written <span class="lc-nowrap">\(\bar{x} \pm s\).</span> For data with a tail, like ours:
 "median cholesterol was 240 mg/dL (first and third quartile
 211 and 274.5)". A proportion
 goes with its count, as in "207 of 303
@@ -795,6 +794,8 @@ many people stand behind it.
 
 Statistics keeps the sample and the population apart by giving them different
 letters. You will meet these throughout the course.
+
+<div class="table-scroll">
 
 | Meaning                 | Sample (statistic) | Population (parameter) |
 |:------------------------|:-------------------|:-----------------------|
@@ -807,6 +808,7 @@ letters. You will meet these throughout the course.
 | Variance                | \(s^2\)            | \(\sigma^2\)           |
 | Correlation coefficient | \(r\)              | \(\rho\)               |
 
+</div>
 {{% /lectures/deeper %}}
 
 This is the note that goes back to the doctor:

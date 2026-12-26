@@ -142,7 +142,8 @@ Tokens (from Konsulin's `DESIGN_TOKENS.md`), as CSS custom properties:
 
 Type: JetBrains Mono (400, 500, 600, 700) for labels, nav, metadata, code.
 Source Serif 4 (400, 600) for headings and body prose. Self-host both fonts.
-Body prose 18 to 20px, line height about 1.55, measure at most 70 characters.
+Body prose 18 to 20px, line height about 1.55, measure at most 70 characters,
+lectures apart.
 
 Lectures add, within these rules (`assets/css/pages/lectures*.css`):
 
@@ -150,6 +151,11 @@ Lectures add, within these rules (`assets/css/pages/lectures*.css`):
 - A numbered path of chapters: numbers in circles joined by a line.
 - One family of boxes in chapters, told apart by a small mono label and quiet
   colour. Folded parts are native `<details>`, so no JavaScript is needed.
+- One column: paragraphs, lists, headings, quotes, captions, boxes, figures,
+  tables and code share one left and one right edge at every window size, on
+  chapter pages and in the description and path of `/lectures/` and the courses.
+  It is the content column of the page, about 70 to 75 characters a line on a
+  wide screen. The course cards of `/lectures/` use the full page width.
 
 If `docs/mock/` exists it holds HTML exports of the approved mock. Match it for
 layout and spacing; this spec wins where they differ.
@@ -211,7 +217,8 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
     and subtitle. No chapter lists. The cards use the full page width: one to a
     row on a phone; on a wide screen two on the first row and three on the
     second.
-  - Course: NAME, DESCRIPTION (cover, `coverNote` if any, introduction), then
+  - Course: NAME, DESCRIPTION (cover in a frame as wide as the column,
+    `coverNote` if any, introduction), then
     CHAPTERS: one numbered path under the titles of `params.parts`, each row the
     chapter's title and the question it answers. The build stops if a chapter is
     missing from `parts` or listed twice.
@@ -221,8 +228,9 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
     course.
 - A chapter is written in `index.qmd` and `slides.yaml`. Quarto and R compute
   its numbers, tables and figures, Hugo lays them out and builds its reveal.js
-  deck. The code of each chunk and what it printed are folded ("R code"), and
-  boxes written as fenced divs ("Work it out", a key number, a takeaway, "Going
+  deck. The code of the chunks and what they printed are folded ("R code"): one
+  line at the end of each section, and one in each walkthrough or "Going deeper"
+  box. Boxes written as fenced divs ("Work it out", a key number, a takeaway, "Going
   deeper") carry calculations and detail (`quarto/*.lua`,
   `layouts/_partials/lectures/`). Tables and figures show with their captions.
 - CV: sections from caddie's `history/` in this order: employment,

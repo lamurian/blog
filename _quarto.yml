@@ -10,8 +10,11 @@ format:
     # Also accept math in \( \), as in the rest of the site; Pandoc would
     # otherwise drop the backslashes without a word.
     from: markdown+tex_math_single_backslash
-    fig-width: 7
-    fig-height: 4
+    # A figure is as wide as the text: 350px on a phone, 676px on a wide screen.
+    # At this width the text of quarto/theme.R reads well on both, so a chapter
+    # changes only the height.
+    fig-width: 6.1
+    fig-height: 3.8
     fig-format: svg
 
 filters:
@@ -32,5 +35,6 @@ knitr:
     fig.ext: svg
     dev.args:
       bg: transparent
+      pointsize: 13 # text of base graphics
     # Quarto's default, index_files/, is ignored by git.
     fig.path: figures/

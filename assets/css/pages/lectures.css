@@ -31,8 +31,9 @@
 }
 
 /* Course page */
-.course-cover { max-width: 30rem; margin: 0 0 1.5rem; }
-.course-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+.course-cover { margin: 0 0 1.5rem; }
+/* A frame as wide as the text, with the picture in the middle of it. */
+.course-cover img { display: block; width: 100%; height: auto; max-height: 18rem; aspect-ratio: 3 / 2; object-fit: contain; background: var(--surface); border: var(--hairline); border-radius: var(--radius); }
 .course-cover figcaption { margin-top: 0.5rem; }
 
 /* Numbered path: a line runs from the first number to the last, past the part titles. */
@@ -52,7 +53,7 @@
 .path__link:focus-visible::after { outline: 2px solid var(--turquoise-deep); }
 .path__step:hover .path__link { color: var(--turquoise-darker); text-decoration: underline; }
 .path__step:hover .path__num { background: var(--turquoise); }
-.path__question { max-width: 55ch; margin: -0.25rem 0 0; }
+.path__question { margin: -0.25rem 0 0; }
 
 /* Chapter page */
 .chapter-place { margin: -0.4rem 0 0; font: 400 0.8125rem/1.5 var(--mono); color: var(--charcoal-600); }
@@ -76,7 +77,14 @@
 .lectures .prose h4 { font-size: 1.3em; }
 .lectures .prose h5 { font-size: 1.12em; }
 
+/* One column: words, figures, tables, boxes and code share its two edges, about
+   72 characters a line on a wide screen. */
+.lectures .prose :is(p, ul, ol, dl, blockquote, h1, h2, h3, h4, h5, h6) { max-width: none; }
+
 .lectures .prose > :first-child { margin-top: 0; }
+
+/* A short formula and the comma or full stop after it stay on one line. */
+.lectures .lc-nowrap { white-space: nowrap; }
 
 /* Display math scrolls in its own box. */
 .lectures .katex { position: relative; }
@@ -86,4 +94,4 @@
 .lectures .prose > pre { margin-top: -0.6em; background: none; border-left: 3px solid var(--turquoise); }
 
 .lectures .prose figure img { width: 100%; margin: 0 0 0.5rem; }
-.lectures .prose figcaption { max-width: 55ch; font-size: 0.875em; color: var(--charcoal-600); }
+.lectures .prose figcaption { font-size: 0.875em; color: var(--charcoal-600); }

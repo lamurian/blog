@@ -3,7 +3,7 @@
 -- A chunk's name is its figure label (fig-...) or its "chunk" option.
 -- It also checks the components of the chapter (hugo.lua), while the fenced
 -- divs are still as written, and marks where each chunk with code starts and
--- ends, for its code drawer.
+-- ends, so that hugo.lua can move its code into a drawer.
 
 -- Quarto only logs a Lua error and reports success, so end the render instead.
 local function fail(message)

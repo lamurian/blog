@@ -82,9 +82,10 @@ numbers in sentences as inline R, so that they follow the data. Name a chunk tha
 the slides use: a figure with `#| label: fig-name`, anything else with
 `#| chunk: name`. A figure needs `fig-cap` and `fig-alt`. Set a seed before anything random.
 
-**Components.** The code of a chunk and what it printed fold away by themselves,
-and fenced divs in `index.qmd` make a walkthrough, a key number, a takeaway or a
-folded "Going deeper" box. Their syntax, and when to use which, is in
+**Components.** The code of the chunks and what they printed fold away by
+themselves, into one "R code" line at the end of each section. Fenced divs in
+`index.qmd` make a walkthrough, a key number, a takeaway or a folded "Going
+deeper" box. Their syntax, and when to use which, is in
 [docs/lectures.md](docs/lectures.md#components).
 
 **Slides.** Hugo turns `slides.yaml` into a deck at `slide/` under the chapter.
