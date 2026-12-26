@@ -238,9 +238,10 @@
 <circle cx='404.17' cy='67.78' r='5.51' style='stroke-width: 1.42; stroke: #161C26;' />
 <line x1='283.96' y1='18.67' x2='331.85' y2='30.28' style='stroke-width: 1.36; stroke-linecap: butt;' />
 <line x1='386.21' y1='94.13' x2='401.54' y2='72.85' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<text x='176.26' y='128.58' style='font-size: 11.38px; font-family: "Inter";' textLength='52.06px' lengthAdjust='spacingAndGlyphs'>Indonesia</text>
-<text x='279.84' y='22.80' text-anchor='end' style='font-size: 11.38px; font-family: "Inter";' textLength='33.08px' lengthAdjust='spacingAndGlyphs'>Japan</text>
-<text x='400.62' y='106.65' text-anchor='end' style='font-size: 11.38px; font-family: "Inter";' textLength='72.05px' lengthAdjust='spacingAndGlyphs'>United States</text>
+<line x1='265.05' y1='176.69' x2='172.94' y2='119.29' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<text x='270.47' y='191.10' style='font-size: 13.00px; font-family: "Inter";' textLength='59.50px' lengthAdjust='spacingAndGlyphs'>Indonesia</text>
+<text x='279.84' y='23.40' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='37.78px' lengthAdjust='spacingAndGlyphs'>Japan</text>
+<text x='402.68' y='107.25' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='82.34px' lengthAdjust='spacingAndGlyphs'>United States</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 <text x='38.94' y='191.10' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.27px' lengthAdjust='spacingAndGlyphs'>60</text>

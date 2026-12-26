@@ -231,6 +231,10 @@
 <circle cx='63.89' cy='145.42' r='2.49' style='stroke-width: 0.90; stroke: #0F7981; stroke-opacity: 0.60; fill: #0F7981; fill-opacity: 0.60;' />
 <circle cx='63.47' cy='168.47' r='2.49' style='stroke-width: 0.90; stroke: #0F7981; stroke-opacity: 0.60; fill: #0F7981; fill-opacity: 0.60;' />
 <polygon points='59.43,114.48 65.22,108.69 71.00,114.48 65.22,120.26 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<line x1='110.14' y1='176.69' x2='70.76' y2='121.87' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<text x='104.19' y='194.32' style='font-size: 13.00px; font-family: "Inter";' textLength='59.50px' lengthAdjust='spacingAndGlyphs'>Indonesia</text>
+<text x='404.17' y='88.21' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='40.17px' lengthAdjust='spacingAndGlyphs'>United</text>
+<text x='404.17' y='106.93' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='38.52px' lengthAdjust='spacingAndGlyphs'>States</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 <text x='38.94' y='191.10' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.27px' lengthAdjust='spacingAndGlyphs'>60</text>
