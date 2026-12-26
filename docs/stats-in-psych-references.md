@@ -234,6 +234,16 @@ We saw the contents, not the pages, so cite them as further reading only.
   likelihood and diagonally weighted least squares. *Behavior Research Methods*, 48(3),
   936–949. <https://doi.org/10.3758/s13428-015-0619-7> MLR against WLSMV for ordered
   answers. Open.
+- MacCallum et al. (1992). Model modifications in covariance structure analysis: The
+  problem of capitalization on chance. *Psychological Bulletin*, 111(3), 490–504.
+  <https://doi.org/10.1037/0033-2909.111.3.490> *Read: abstract.*
+- Bonifay and Cai (2017). On the complexity of item response theory models. *Multivariate
+  Behavioral Research*, 52(4), 465–484. <https://doi.org/10.1080/00273171.2017.1309262>
+  *Read: abstract.* Bifactor models fit almost anything.
+- Xia and Yang (2019). RMSEA, CFI, and TLI in structural equation modeling with ordered
+  categorical data. *Behavior Research Methods*, 51(1), 409–428.
+  <https://doi.org/10.3758/s13428-018-1055-2> *Read: abstract.* Cut-offs do not carry over
+  to ordered answers.
 
 ## 9. `invariance`
 

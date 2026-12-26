@@ -282,6 +282,7 @@ you notice when yours differ.
 | Parallel analysis of the 23 items in `explore` | suggests 5; three can be named | `efa`, `cfa` |
 | Three factors in `confirm`, MLR, robust | CFI 0.912, RMSEA 0.065, SRMR 0.048; one factor: CFI 0.787 | `cfa`, `sem` |
 | The same, with `phq3` (sleep) on insomnia too | CFI 0.931, RMSEA 0.058 | `cfa`, `sem` |
+| The rival from `explore` (PHQ-9 items 6 to 9 on anxiety, `phq3` on insomnia) | CFI 0.930: as good. `sem` says so | `cfa`, `sem` |
 | PHQ-9 in `nhanes`, one factor, two groups: configural, metric, scalar | CFI 0.943, 0.942, 0.938 | `invariance` |
 | DIF in `nhanes`: `phq4`, tired | clear (chi-squared 31 on 4); no other item | `irt`, `invariance` |
 | Trial, week 12: counselling against calls, given the score at week 0 | -2.75 points (-3.61 to -1.89), 232 of 302 patients | `effect`, `anova`, `path`, `replication` |
