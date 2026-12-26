@@ -1,10 +1,10 @@
 ---
 title: "How Wrong Could We Be?"
 description: >-
-  Our model, fed partly by a simulated trial, says an exercise programme costs
-  about two thousand dollars for each year of good life it adds. We move its inputs one at a time, then all at once,
-  draw an acceptability curve, ask what a perfect answer would be worth, and end
-  with the assumptions that no simulation can see.
+  Our answer, about two thousand dollars for each extra year of good life, rests
+  on twelve guesses, some taken from a simulated trial. We move them one at a
+  time, then all together, count how often the programme is worth its price, and
+  ask what it would be worth to know more.
 date: 2026-12-26
 weight: 120
 tags: ["health-economics", "r"]
@@ -12,6 +12,13 @@ math: true
 params:
   kind: lecture
 ---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+n0 <- function(x) formatC(x, format = "f", digits = 0, big.mark = ",")
+pct <- function(x) paste0(round(100 * x), "%")
+```
 
 The director holds the clinic's budget, and has our report open at the page with
 the one number on it. The exercise programme for our heart patients, it says,
@@ -21,23 +28,17 @@ life.
 "Two thousand dollars a QALY," says the director. "Exactly?"
 
 A **QALY**, a quality-adjusted life year, is one year of life
-[in full health](/lectures/health-econ/outcomes/). Two years at half of full
-health also make one. The number on the page is the extra cost divided by the
-extra QALYs, the [incremental cost-effectiveness
-ratio](/lectures/health-econ/comparison/), or ICER. It comes from
-[a model](/lectures/health-econ/model/) that follows heart patients from middle
-age, year by year, through three states: stable, after a heart attack, and dead.
+[in full health](/lectures/health-econ/outcomes/). The number on the page is the
+[incremental cost-effectiveness ratio](/lectures/health-econ/comparison/), or
+ICER: the extra cost over usual care, divided by the extra QALYs. It comes from [a model](/lectures/health-econ/model/) that follows heart patients
+from middle age, year by year, as they stay stable, have a heart attack or die.
 
-Part of what goes into that model comes from our trial of
+Part of what goes into the model comes from our trial of
 `r nrow(read.csv("../../data/trial.csv"))` patients, and that trial is
-**simulated**. Their ages and sexes are real. The exercise, the heart
-attacks and the answers about health never happened. Nothing here shows that
-exercise works.
+**simulated**. Their ages and sexes are real, but the exercise and the heart
+attacks never happened. Nothing here shows that exercise works.
 
 ## One number stands on twelve others
-
-We load the model and run it once, with our best guess for every input. This is
-called the **base case**.
 
 ```{r}
 #| chunk: base
@@ -48,32 +49,25 @@ base_icer <- extra[["cost"]] / extra[["qaly"]]
 round(base_icer)
 ```
 
-The programme adds US$ `r round(extra[["cost"]])` (of 2022) and
-`r round(extra[["qaly"]], 3)` QALYs for each patient, which gives US$
-`r format(round(base_icer), big.mark = ",")` per QALY. Run it again and we get the
-same digits. A computer is very consistent. That is not the same as being sure.
+We run the model once with our best guess for everything, the **base case**. For each patient the programme adds US$
+`r n0(extra[["cost"]])` of cost and `r round(extra[["qaly"]], 3)` QALYs, which is
+US$ `r n0(base_icer)` per QALY. Run it again and we get the same digits. A computer
+is very consistent. That is not the same as being sure.
 
-The model has `r nrow(inputs)` **inputs**, the numbers we have to give it before
-it can answer.
-
-```{r}
-#| chunk: inputs
-inputs[, c("name", "value", "se", "source")]
-```
-
-The column `source` is the first confession. Some inputs come from the simulated
-trial, one from a hospital tariff, and `r sum(inputs$source == "assumed")` are
-assumed: we chose them. The column `se` is the **standard error**, our statement
-of how far off each value could be. Even the cost of the programme, which we
-"measured", multiplies simulated sessions, visits and nights by unit prices
-that are illustrative, which means that we invented them. A supervised session costs US$
+The model had to be told `r nrow(inputs)` numbers, its
+**inputs**. Of these,
+`r sum(inputs$source == "trial")` come from the simulated trial,
+`r sum(inputs$source == "tariff")` from a hospital price list, and
+`r sum(inputs$source == "assumed")` we chose ourselves. Even the cost of the
+programme, which we "measured", multiplies simulated sessions and visits by unit
+prices that we invented. A supervised
+session costs US$
 `r with(read.csv("../../data/unit-costs.csv"), usd[item == "session"])` because
 we said so.
 
-Whether US$ `r format(round(base_icer), big.mark = ",")` is good value depends on
-the **threshold**, the most a health system should pay for one QALY. For
-Indonesia we have several, and they are all shares of **GDP a head**, the yearly
-output of the economy divided by its people.
+Whether US$ `r n0(base_icer)` is good value depends on the **threshold**, the most
+a health system should pay for one QALY. Indonesia has several, all shares of
+**GDP a head**, the yearly output of the economy divided by its people.
 
 ```{r}
 #| chunk: thresholds
@@ -84,22 +78,20 @@ lim
 usd <- format(lim, big.mark = ",", trim = TRUE)
 ```
 
-The first two, US$ `r usd[1]` and `r usd[2]` per QALY, are estimates of what the
-health system gives up elsewhere when it spends money here.[^woods] Then come
-one GDP a head, US$ `r usd[3]`, and three, US$ `r usd[4]`, the limits in the
-Indonesian guideline of 2022.
-The base case lies under some of these and over others, so how far it could
-move matters.
+US$ `r usd[1]` and `r usd[2]` are a low and a high estimate of what the health
+system gives up elsewhere when it spends money here.[^woods] US$ `r usd[3]` and `r usd[4]`,
+one and three times GDP a head, are limits in the Indonesian guideline of 2022.
+How far could our answer move?
 
 ## Three ways of not knowing
 
-"Uncertain" covers three different things, and they need different
-treatment.[^briggs] The advice in this chapter on ranges and shapes comes from
-the same report.
+Think of a game of dice. Even with a fair die, nobody can name the next roll.
+Whether the die is fair is a second doubt, and whether the game is played with
+dice at all is a third. Our report has all three.[^briggs]
 
-The first is **chance between patients**, or stochastic uncertainty. Take eight patients who are identical,
-each with the model's rate of a heart attack, `r base$rate_event` per year. We
-ask how long each waits for the first one, if nothing else happens to them.
+The first is **chance between patients**. Take eight identical patients, each with
+the model's rate of heart attacks, `r base$rate_event` a year, and let a computer
+play out how long each waits for the first one, if nothing else happens.
 
 ```{r}
 #| chunk: chance
@@ -108,38 +100,27 @@ wait <- rexp(8, rate = base$rate_event)
 round(sort(wait), 1)
 ```
 
-Same patient, same risk, and waits from `r round(min(wait), 1)` to
-`r round(max(wait), 1)` years. Knowing the rate exactly would not tell us who is
-who. But the director pays for hundreds of patients, and over hundreds luck
-largely evens out. Our model does not roll dice at all: it works out the average
-directly.
+The waits run from `r round(min(wait), 1)` to `r round(max(wait), 1)` years. Over
+the hundreds of patients that the director pays for, such luck largely evens out.
 
-The second is **doubt about the inputs**, or parameter uncertainty. Is the rate really
-`r base$rate_event`, or is it 0.08? This does not even out over patients. If the
-rate is wrong, it is wrong for every one of them. A larger study would shrink the
-doubt. It is the difference between a standard deviation and a
-[standard error](/lectures/dataviz/uncertainty/).
+The second is **doubt about the inputs**. Is the rate really
+`r base$rate_event`, or 0.08? Only better evidence shrinks this doubt.
 
-The third is **doubt about the structure**, or structural uncertainty: whether three states and our rules
-for moving between them are a fair picture at all. There is no standard error for
-that.
+The third is **doubt about the structure**: whether three states (stable, after a
+heart attack, dead) and our rules for moving between them are a fair picture at
+all. No range on an input measures that.
 
-Patients also differ in ways we can see, such as age. That is not doubt. It is
-called heterogeneity, and it is a reason to run the model separately for separate
-groups.
+::: {.takeaway}
+Chance evens out over many patients. Doubt about an input does not.
+:::
 
 ## One doubt at a time
 
-The simplest test is to move one input to the low end of what we believe, run the
-model, move it to the high end, run it again, and leave all others at the base
-case. This is a **one-way sensitivity analysis**.
-
-How far should we move it? Moving everything by a fifth is easy and arbitrary,
-because we know some inputs much better than others. Instead we take the
-range that holds the middle 95% of what we believe about each input. For that,
-each input needs a **distribution**, a curve that says which values are likely.
-The column `dist` in the inputs names it, and the next section says why. This
-function returns the value below which a given share of the distribution lies.
+Think of the model as a machine with `r nrow(inputs)` dials, one for each input.
+The simplest test turns one dial to the low end of what we believe, then to the
+high end, and leaves the others alone: a **one-way sensitivity analysis**. Each
+dial gets its own range, because we know some inputs far better than others. The
+range holds the middle 95% of what we believe.
 
 ```{r}
 #| chunk: limits
@@ -155,9 +136,6 @@ limits <- function(name, share) {
     })
 }
 ```
-
-Then we run the model at both ends of each input, and sort the inputs by how far
-the ICER travels.
 
 ```{r}
 #| chunk: oneway
@@ -178,46 +156,46 @@ data.frame(input = tornado$input, at_low = round(tornado$at_low),
            at_high = round(tornado$at_high))[1:4, ]
 ```
 
-A picture of this table, longest bar on top, is called a **tornado diagram**,
-after its shape.
+Stack the results for every input, longest bar on top, and we have a **tornado
+diagram**.
 
 ```{r}
 #| label: fig-tornado
-#| fig-cap: "ICER when one input moves to either end of its 95% range and the others stay at the base case. Solid line: base case. Dashed lines: thresholds. Inputs partly from a simulated trial, partly assumed. US$ of 2022."
-#| fig-alt: "Tornado diagram of twelve inputs. The hazard ratio of the programme is by far the longest bar, from about 1,200 to 11,500 dollars per QALY. The cost of a programme year runs from about 1,300 to 3,100 and the utility gain from about 1,650 to 3,000. The other nine bars are short and stay below 2,400."
-#| fig-height: 5
+#| fig-cap: "Cost per QALY with one input at either end of its 95% range. Solid line: base case. Dashed: thresholds. Inputs partly from a simulated trial, partly assumed. US$ of 2022."
+#| fig-alt: "Tornado diagram of twelve inputs. The programme's effect on heart attacks is by far the longest bar, from about 1,200 to 11,500 dollars per QALY. The cost of a programme year runs from about 1,300 to 3,100 and the quality of life gained in the programme from about 1,650 to 3,000. The other nine bars are short and stay below 2,400."
+#| fig-height: 5.2
 library(ggplot2)
 nice <- c(rate_event = "Rate of heart attacks",
-  hr_event = "Hazard ratio of programme",
+  hr_event = "Effect on heart attacks",
   p_fatal = "Attacks that kill at once",
-  smr_stable = "Death rate, stable",
-  smr_after = "Death rate, after attack",
-  u_stable = "Utility, stable",
-  u_after = "Utility, after attack",
-  u_gain = "Utility gain in programme",
+  smr_stable = "Death rate when stable",
+  smr_after = "Death rate after attack",
+  u_stable = "Quality of life, stable",
+  u_after = "Quality after attack",
+  u_gain = "Quality gain, programme",
   c_programme = "Cost of programme year",
-  c_stable = "Cost of year, stable",
-  c_after = "Cost of year, after attack",
+  c_stable = "Cost of a stable year",
+  c_after = "Cost of year after attack",
   c_event = "Cost of a heart attack")
-ends <- data.frame(input = rep(tornado$input, 2),
+bars <- data.frame(input = rep(tornado$input, 2),
   icer = c(tornado$at_low, tornado$at_high),
   end = factor(rep(c("low", "high"), each = nrow(tornado)),
                c("low", "high")))
-ends$label <- factor(nice[ends$input],
+bars$label <- factor(nice[bars$input],
                      levels = rev(nice[tornado$input]))
-ggplot(ends, aes(icer, label, colour = end, shape = end)) +
+ggplot(bars, aes(icer, label, colour = end, shape = end)) +
   geom_vline(xintercept = base_icer) +
   geom_vline(xintercept = lim[2:3], linetype = "dashed") +
   geom_segment(aes(xend = base_icer, yend = label),
                linewidth = 3) +
   geom_point(size = 3) +
-  annotate("text", x = lim[2:3] + 140, y = 2, hjust = 0,
+  annotate("text", x = lim[2:3] + 200, y = c(3, 1), hjust = 0,
            label = usd[2:3]) +
   scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  scale_x_continuous(breaks = seq(2000, 12000, 2000),
-    labels = function(x) format(x, big.mark = ",")) +
-  labs(x = "Extra cost per extra QALY (US$ of 2022)", y = NULL,
-       colour = "Input at its", shape = "Input at its")
+  scale_x_continuous(breaks = c(2000, 5000, 8000, 11000),
+    labels = n0) +
+  labs(x = "US$ per QALY", y = NULL,
+       colour = "Input set", shape = "Input set")
 ```
 
 ```{r}
@@ -227,43 +205,26 @@ tornado$input[top > lim[2]]
 tornado$input[top > lim[3]]
 ```
 
-One bar dwarfs the rest. The **hazard ratio** says how the rate of heart attacks
-with the programme compares with the rate without it: `r base$hr_event` means
-`r round(100 * (1 - base$hr_event))`% lower. Its range runs from
+One bar in @fig-tornado dwarfs the rest: the programme's effect on heart
+attacks. It is a **hazard ratio**, the rate of attacks with the programme against the
+rate without. Our guess, `r base$hr_event`, means
+`r pct(1 - base$hr_event)` fewer. Its range runs from
 `r round(tornado$low[1], 2)`, far fewer attacks, to
-`r round(tornado$high[1], 2)`, somewhat more. Over that range the ICER goes from
-US$ `r format(round(tornado$at_low[1]), big.mark = ",")` to US$
-`r format(round(tornado$at_high[1]), big.mark = ",")`. It is the only input that
-can, on its own, push the answer past US$ `r usd[3]`. Past US$ `r usd[2]`, the
-cost of the programme and the utility gain can push it too. (**Utility** is how
-good a year is, on a scale where full health is 1.) The other
-`r sum(top <= lim[2])` hardly matter here.
+`r round(tornado$high[1], 2)`, somewhat more. That alone moves the cost of a QALY
+from US$ `r n0(tornado$at_low[1])` to `r n0(tornado$at_high[1])`. No other input
+can push it past US$ `r usd[3]` on its own. The cost of the programme and the gain in quality of
+life can push it past US$ `r usd[2]`. The other `r sum(top <= lim[2])` inputs hardly
+matter here.
 
-Even at the high end the ICER stays positive, although the programme is then assumed
-to cause more attacks. The model still gives patients a better year of life while they
-exercise, so some QALYs are gained, and they are expensive ones.
-
-The tornado has a weakness. Each bar assumes that everything else sits exactly
-where we guessed. In the real world the programme can cost more than we thought
-*and* help less than we hoped. Nor does the picture say how likely the end of a
-bar is.
+Each bar assumes that everything else sits exactly where we guessed. In the real
+world the programme can cost more than we thought *and* help less than we hoped.
+Nor does the picture say how likely the end of a bar is.
 
 ## All the doubts at once
 
-So we let every input move together. We draw one value for each input from its
-distribution, run the model, write down the result, and repeat. This is a
-**probabilistic sensitivity analysis**. The shape of each distribution follows
-from what kind of number the input is.
-
-| Input | Distribution | Why |
-|:--|:--|:--|
-| shares and utilities | beta | stays between 0 and 1 |
-| costs, the attack rate | gamma | never negative, with a long right tail |
-| hazard and death rate ratios | lognormal | a ratio: half and double are equally far from 1 |
-| utility gain | normal | a difference, which may fall below 0 |
-
-The function `draw_inputs()` of the model file does one such draw. We make
-2,000.
+So we turn all the dials together, drawing each input at random, likely values
+more often than unlikely ones. We run the model and repeat 2,000 times. This is a **probabilistic sensitivity analysis**. Each draw is one version
+of the world that our inputs allow.
 
 ```{r}
 #| chunk: draws
@@ -273,31 +234,98 @@ results <- as.data.frame(t(sapply(draws, compare)))
 round(head(results, 3), 3)
 ```
 
+::: {.deeper title="The twelve inputs, how they are drawn, and a corner we cut"}
+These are all the numbers the model is told. The **standard error** is our
+statement of how far off each could be. Utility is how good a year of life is, on
+a scale where full health is 1; the table calls it quality of life.
+
+```{r}
+#| chunk: inputs
+inputs[, c("name", "value", "se", "source")]
+```
+
+```{r}
+#| echo: false
+show <- function(x) ifelse(x > 10, n0(x), as.character(x))
+knitr::kable(
+  data.frame(unname(nice[inputs$name]), show(inputs$value),
+             show(inputs$se), inputs$source),
+  col.names = c("Input", "Guess", "Std. error", "Source"),
+  align = "lrrl"
+)
+```
+
+Knowing the rate of attacks exactly would not tell us who is who. That is chance,
+and the model does not roll dice over it: it works out the average directly.
+
+Doubt about an input and chance between patients differ as a
+[standard error differs from a standard deviation](/lectures/dataviz/uncertainty/).
+
+Moving every input by a fifth for the tornado would be easy and arbitrary. For the
+95% ranges, and for the draws, each input needs a **distribution**, a curve
+that says which values are likely. The shape follows from what kind of number it
+is, after the same report as above.
+
+| Input | Distribution | Why |
+|:--|:--|:--|
+| shares, quality of life | beta | stays between 0 and 1 |
+| costs, attack rate | gamma | never negative, long right tail |
+| ratios of rates | lognormal | half and double are equally far from 1 |
+| gain in quality of life | normal | a difference, may fall below 0 |
+
+The function `limits()` gives the value below which a chosen share of a
+distribution lies, and `draw_inputs()` of the model file does one random draw of
+all twelve. @fig-shapes shows 2,000 draws of four of them.
+
 ```{r}
 #| label: fig-shapes
-#| fig-cap: "2,000 drawn values of four inputs, one of each kind of distribution. The hazard ratio, the cost of a programme year and the utility gain rest on the simulated trial."
-#| fig-alt: "Four histograms. The hazard ratio is skewed to the right, from about 0.35 to 1.4, centred near 0.72. The cost of a programme year runs from about 120 to 430 dollars. The utility after an attack is a hump around 0.68. The utility gain is a symmetric bell around 0.05 that almost reaches 0."
-#| fig-height: 4.2
-pick <- c(hr_event = "Hazard ratio (lognormal)",
-  c_programme = "Programme year, US$ (gamma)",
-  u_after = "Utility after attack (beta)",
-  u_gain = "Utility gain (normal)")
+#| fig-cap: "2,000 drawn values of four inputs, one of each kind of distribution. The effect on attacks, the cost of a programme year and the quality gain rest on the simulated trial."
+#| fig-alt: "Four histograms. The hazard ratio is skewed to the right, from about 0.35 to 1.4, centred near 0.72. The cost of a programme year runs from about 120 to 430 dollars. The quality of life after an attack is a hump around 0.68. The gain in quality of life is a symmetric bell around 0.05 that almost reaches 0."
+#| fig-height: 4.8
+pick <- c(hr_event = "Hazard ratio\n(lognormal)",
+  c_programme = "Programme, US$\n(gamma)",
+  u_after = "After attack\n(beta)",
+  u_gain = "Quality gain\n(normal)")
 shapes <- do.call(rbind, lapply(names(pick), function(n) {
   data.frame(input = pick[[n]],
              value = sapply(draws, function(p) p[[n]]))
 }))
+shapes$input <- factor(shapes$input, levels = pick)
 ggplot(shapes, aes(value)) +
   geom_histogram(bins = 30) +
-  facet_wrap(~input, scales = "free") +
+  facet_wrap(~input, scales = "free", ncol = 2) +
+  scale_x_continuous(n.breaks = 3) +
   labs(x = NULL, y = "Draws")
 ```
 
-Each result is one version of the world that our inputs allow. We plot them on
-the **cost-effectiveness plane**: extra QALYs across, extra cost up.
+Even with the hazard ratio at the high end of its range, the cost of a QALY stays
+positive, although the programme is then assumed to cause more attacks. The model
+still gives patients a better year of life while they exercise, so some QALYs are
+gained, and they are expensive ones.
+
+Why do the draws give a different ratio from the base case? Nothing has gone
+wrong. The model is not a straight line: the average of its answers is not its answer at the average
+inputs. The drawn hazard ratios have their middle near `r base$hr_event` but their
+mean at `r round(mean(sapply(draws, function(p) p$hr_event)), 2)`. The ratio from
+the draws is the mean cost divided by the mean QALYs. We never average 2,000
+ratios: a negative ratio from a programme that does harm looks like a bargain.
+
+We have also cut a corner. We drew every input on its own. In
+`r sum(sapply(draws, function(p) p$u_after > p$u_stable))` of the draws, life
+after a heart attack came out better than life before one. Inputs estimated
+together, from the same patients, should be drawn together.
+
+Differences that we can see between patients, such as age, are not doubt. They are
+called heterogeneity, and they call for running the model group by group.
+:::
+
+On the **cost-effectiveness plane** each draw is a dot. Further right means more
+QALYs, higher up means more cost, and a dot below a dashed line is good value at
+that threshold.
 
 ```{r}
 #| label: fig-plane
-#| fig-cap: "Extra cost and extra QALYs per patient in 2,000 draws. Diamond: mean of the draws. Cross: base case. A draw below a dashed line is good value at that threshold (US$ per QALY). Inputs partly from a simulated trial. US$ of 2022."
+#| fig-cap: "Extra cost and health per patient in 2,000 draws. Diamond: their mean. Cross: base case. Lines: thresholds. Inputs partly from a simulated trial."
 #| fig-alt: "A cloud of 2,000 points, nearly all with extra QALYs between 0 and 0.5 and extra cost between 200 and 1,000 dollars. A few lie left of zero QALYs. Three dashed lines rise from the origin: the line for 662 runs under almost the whole cloud, the line for 2,413 cuts through its middle, and the line for 4,731 passes above most of it."
 #| fig-height: 4.8
 ggplot(results, aes(qaly, cost)) +
@@ -306,13 +334,13 @@ ggplot(results, aes(qaly, cost)) +
   geom_point(alpha = 0.2, size = 1) +
   geom_abline(slope = lim[1:3], intercept = 0,
               linetype = "dashed") +
-  annotate("text", x = c(0.63, 0.545, 0.245),
-           y = c(490, 1340, 1340), label = usd[1:3]) +
-  annotate("point", shape = 23, size = 4, fill = "#8a4b00",
+  annotate("label", x = c(0.58, 0.51, 0.255),
+           y = c(0.58, 0.51, 0.255) * lim[1:3], label = usd[1:3]) +
+  annotate("point", shape = 23, size = 5, fill = "#8a4b00",
            colour = "white", x = mean(results$qaly),
            y = mean(results$cost)) +
   annotate("point", x = extra[["qaly"]], y = extra[["cost"]],
-           shape = 4, size = 4, stroke = 1.5) +
+           shape = 4, size = 4, stroke = 1.8) +
   coord_cartesian(xlim = c(-0.1, 0.65), ylim = c(0, 1350)) +
   labs(x = "Extra QALYs", y = "Extra cost (US$ of 2022)")
 ```
@@ -326,32 +354,18 @@ c(costs_more = sum(results$cost > 0),
   fewer_qalys = sum(results$qaly < 0))
 ```
 
-All `r format(sum(results$cost > 0), big.mark = ",")` draws cost more than usual
-care. In `r sum(results$qaly < 0)` of them the programme also gives fewer QALYs,
-so it loses on both counts. That is why we divide the mean cost by the mean
-QALYs, and never average 2,000 ratios: a negative ratio from a programme that
-harms looks like a bargain.
+In all `r n0(sum(results$cost > 0))` draws the programme costs more than usual
+care. In `r sum(results$qaly < 0)` it also gives fewer QALYs.
 
-The means of the draws give US$
-`r format(round(mean_icer), big.mark = ",")` per QALY, not
-`r format(round(base_icer), big.mark = ",")`. Nothing has gone wrong. The model is
-not a straight line, and some distributions are lopsided: the drawn hazard ratios
-have their middle near `r base$hr_event` but their mean at
-`r round(mean(sapply(draws, function(p) p$hr_event)), 2)`. For such a model the
-mean over the draws is usually taken as the better estimate of what to expect.
-
-We have also cut a corner. We drew every input on its own. In
-`r sum(sapply(draws, function(p) p$u_after > p$u_stable))` of the draws, life
-after a heart attack came out better than life before one. Inputs estimated
-together, from the same patients, should be drawn together.
+The average of the draws gives US$ `r n0(mean_icer)` per QALY, a little more
+than the base case. For a model like ours, it is usually taken as the better
+estimate of what to expect.
 
 ## How often would we be right?
 
-A cloud is hard to hand over in a meeting. For a given threshold, we can turn each
-draw into money. The **net monetary benefit** is what the extra QALYs are worth at
-the threshold, minus the extra cost. Above zero, that draw favours the programme.
-We count how many do, and also take the average. To our four thresholds we add
-1,500 and 3,000, two round values in between.
+A cloud is hard to hand over in a meeting. But for a given threshold we can turn
+each dot into money: what its extra QALYs are worth, minus its extra cost. This is
+the **net monetary benefit**. Above zero, that world favours the programme.
 
 ```{r}
 #| chunk: accept
@@ -363,12 +377,53 @@ data.frame(threshold = thresholds, chance = round(chance, 4),
            mean_net = round(mean_net))
 ```
 
-Doing this for every threshold gives the **cost-effectiveness acceptability
-curve**.
+::: {.walkthrough title="Is the programme good value in one possible world?"}
+```{r}
+#| chunk: three
+three <- data.frame(qaly = round(results$qaly[1:3], 3),
+                    cost = round(results$cost[1:3]))
+three$worth <- round(lim[2] * three$qaly)
+three$net <- three$worth - three$cost
+three
+```
+
+1. The first draw gains `r three$qaly[1]` QALYs. Price them at US$ `r usd[2]`
+   each.
+
+   `r usd[2]` × `r three$qaly[1]` = `r n0(three$worth[1])`
+
+2. Take away what it costs, US$ `r n0(three$cost[1])`.
+
+   `r n0(three$worth[1])` - `r n0(three$cost[1])` = `r n0(three$net[1])`
+
+3. Below zero: not worth it there. The second draw, `r three$qaly[2]` QALYs for
+   US$ `r n0(three$cost[2])`, does better.
+
+   `r n0(three$worth[2])` - `r n0(three$cost[2])` = `r n0(three$net[2])`
+
+4. Do the same for all 2,000 draws and count those above zero.
+
+   `r n0(sum(net(lim[2]) > 0))` of 2,000
+
+::: {.result}
+At US$ `r usd[2]` a QALY, the programme is good value in
+`r pct(mean(net(lim[2]) > 0))` of the possible worlds.
+:::
+
+::: {.formula}
+$$\text{NB} = k \times \text{QALYs} - \text{cost}$$
+
+NB is the net benefit and \(k\) the threshold. QALYs and cost are the extra ones,
+over usual care.
+:::
+:::
+
+Count at every threshold, join the points, and we have the **cost-effectiveness
+acceptability curve**.
 
 ```{r}
 #| label: fig-ceac
-#| fig-cap: "Share of 2,000 draws in which the programme has a positive net benefit, by threshold. Inputs partly from a simulated trial, partly assumed. US$ of 2022."
+#| fig-cap: "Share of draws in which the programme is good value. Inputs partly from a simulated trial, partly assumed. US$ of 2022."
 #| fig-alt: "An S-shaped curve from 0 at a threshold of zero, rising steeply between 1,000 and 3,000 dollars per QALY and flattening below 100%. Marked points: 0.55% at 662, 21% at 1,500, 55% at 2,413, 69% at 3,000, 88% at 4,731 and 98% at 14,192."
 #| fig-height: 3.8
 grid <- seq(0, 15000, 50)
@@ -376,43 +431,52 @@ curve <- data.frame(k = grid,
   chance = sapply(grid, function(k) mean(net(k) > 0)))
 points <- data.frame(k = thresholds, chance = chance,
   label = paste0(signif(100 * chance, 2), "%"),
-  above = c(-0.8, 1.3, 1.3, 1.3, 1.3, 1.3))
+  above = c(-0.6, 0.8, 0.8, 1.3, 1.6, 1.6))
 ggplot(curve, aes(k, chance)) +
   geom_line(colour = "#0f7981", linewidth = 1) +
   geom_point(data = points, size = 3) +
   geom_text(data = points, aes(label = label, vjust = above),
-            hjust = -0.15) +
-  scale_x_continuous(breaks = c(0, lim[2:3], 10000, lim[4]),
-    labels = function(x) format(x, big.mark = ",")) +
-  scale_y_continuous(limits = c(0, 1.02),
+            hjust = -0.2) +
+  scale_x_continuous(breaks = c(0, lim[3], 10000, lim[4]),
+    labels = n0) +
+  scale_y_continuous(limits = c(0, 1.06),
     labels = function(y) paste0(100 * y, "%")) +
-  labs(x = "Threshold (US$ of 2022 per QALY)",
-       y = "Chance of good value")
+  labs(x = "Threshold (US$ per QALY)",
+       y = "Draws that are good value")
 ```
 
-Read it upwards from a threshold. At US$ `r usd[1]` the programme is good value
-in `r sum(net(lim[1]) > 0)` of the 2,000 draws: as good as never. At US$
-`r usd[2]` it is so in `r round(100 * mean(net(lim[2]) > 0))`% of draws, close to
-a coin toss. At US$ `r usd[3]` it is `r round(100 * mean(net(lim[3]) > 0))`%. The
-curve never reaches 100%, because no threshold can rescue a draw that loses
-QALYs. With another seed these shares move a little: at 2,000 draws one standard
-error is about `r round(100 * sqrt(0.25 / 2000), 1)` points near the middle.
+Read @fig-ceac upwards from a threshold. At US$ `r usd[1]` the programme is good
+value in `r sum(net(lim[1]) > 0)` of the 2,000 draws, as good as never. At US$
+`r usd[2]` it is close to a coin toss. The curve never reaches 100%, because no price rescues a
+draw that loses QALYs.
+
+::: {.keynumber value="`r pct(mean(net(lim[3]) > 0))`"}
+of the draws favour the programme when a QALY is worth US$ `r usd[3]`, one GDP a
+head.
+:::
 
 It is just as important to know what the curve does *not* say.[^fenwick]
 
-- It is not a p-value. A [p-value](/lectures/biostatistics/hypothesis/) is the
-  chance of data this extreme if a null hypothesis is true. The curve is the
-  chance that the programme is good value at a threshold, given our data, our
-  model and our distributions.
-- It is not the size of a mistake. A
-  `r round(100 * mean(net(lim[2]) <= 0))`% chance of being wrong could mean wrong
-  by a few dollars or by a few thousand.
-- It does not choose for us. A decision that has to be made now should follow the
-  mean net benefit, not wait for 95%.[^claxton] The most probable winner and the
-  best on average can even differ, and so it was proposed to draw a second line
-  that follows the best on average, the cost-effectiveness frontier.[^frontier]
+- It is not a [p-value](/lectures/biostatistics/hypothesis/), the chance of data
+  at least this extreme if there were no effect. It is the chance that the
+  programme is good value, given our data, model and ranges.
+- It is not the size of a mistake. A `r pct(mean(net(lim[2]) <= 0))` chance of
+  being wrong could mean wrong by a few dollars or by thousands.
+- It does not choose for us. A decision due now should follow the net benefit
+  averaged over all draws, not wait for 95%.[^claxton]
 
-In our draws they differ only in a sliver of thresholds, but we can find it.
+On today's evidence, at US$ `r usd[2]` that average is US$ `r round(mean(net(lim[2])))` per patient, so
+the programme is the better choice. At US$ 1,500 it is minus US$
+`r abs(round(mean(net(1500))))`, so usual care is.
+
+::: {.deeper title="When the likeliest winner is not the best on average"}
+In the figures we mark our four thresholds and two round values between them,
+1,500 and 3,000.
+
+The option that wins most draws and the option that is best on average can differ,
+and so it was proposed to draw a second line that follows the
+best option on average, the cost-effectiveness frontier.[^frontier] In our draws
+they differ only in a sliver of thresholds, but we can find it.
 
 ```{r}
 #| chunk: sliver
@@ -422,29 +486,22 @@ odd <- sapply(k, function(x) mean(net(x) > 0) > 0.5 &
 range(k[odd])
 ```
 
-Between US$ `r format(min(k[odd]), big.mark = ",")` and
-`r format(max(k[odd]), big.mark = ",")` per QALY the programme wins more draws
-than it loses, and still loses on average.
+Between US$ `r n0(min(k[odd]))` and `r n0(max(k[odd]))` per QALY the programme
+wins more draws than it loses, and still loses on average.
 
-So on today's evidence the programme is the better choice at US$ `r usd[2]`,
-where its mean net benefit is US$ `r round(mean(net(lim[2])))` per patient. At
-US$ 1,500 usual care is the better choice: there the programme's mean net benefit
-is minus US$ `r abs(round(mean(net(1500))))`.
+The curve itself carries a little luck. With another set of random draws the
+shares move: with 2,000 draws one standard error is about
+`r round(100 * sqrt(0.25 / 2000), 1)` points near the middle.
+:::
 
-## What would a perfect answer be worth?
+## Should we study it more?
 
 "Fifty-five per cent," says the director. "Should we study it more?"
 
-A study is worth something only if it could change what we do, and then only as
-much as the better choice gains. Imagine that before deciding, somebody tells us
-which of the 2,000 worlds is the real one. We would pick the better option in
-that world, and never be wrong. Today we must pick one option for all worlds,
-the one with the higher average. The difference between these two is the
-**expected value of perfect information**, or EVPI:
-
-$$\text{EVPI} = \text{mean}(\max(\text{net benefit}, 0)) - \max(\text{mean}(\text{net benefit}), 0)$$
-
-Zero stands for usual care, whose extra net benefit is nothing by definition.
+A study is worth something only if it could change what we do. Think of an
+umbrella. Without a forecast you choose once for all days; with a perfect one, day
+by day. Our possible worlds are the days, and what knowing the real one would gain
+is the **expected value of perfect information**.
 
 ```{r}
 #| chunk: evpi
@@ -457,8 +514,61 @@ data.frame(threshold = thresholds, evpi = round(value, 1))
 ```
 
 ```{r}
+#| chunk: partial
+drawn <- do.call(rbind, lapply(draws, as.data.frame))
+partial <- function(name, k) {
+  fit <- fitted(lm(net(k) ~ poly(drawn[[name]], 4)))
+  mean(pmax(fit, 0)) - max(mean(fit), 0)
+}
+one <- sapply(inputs$name, partial, k = lim[2])
+round(sort(one, decreasing = TRUE)[1:4], 1)
+```
+
+```{r}
+#| chunk: population
+patients <- 10000 # invented
+signif(patients * c(evpi(lim[2]), evpi(lim[3])), 2)
+```
+
+At US$ `r usd[2]` a QALY it is worth US$ `r round(evpi(lim[2]))` per patient.
+Suppose the decision will cover 10,000 patients, a number we have **invented** to
+show the sum. Then knowing every input exactly would be worth about US$
+`r n0(signif(patients * evpi(lim[2]), 2))`. No real study tells us everything, so
+this is a ceiling: a study that costs more is not worth doing, and one that costs
+less may be.[^rothery]
+
+And what should we study? Learning only the programme's effect on heart attacks
+would be worth US$ `r round(one[["hr_event"]])` of the
+US$ `r round(evpi(lim[2]))`. So study whether the programme prevents
+heart attacks, and follow people long enough to
+[see them](/lectures/health-econ/survival/). The cost of a
+programme year we can pin down far more cheaply, with a price list and an
+attendance sheet.
+
+::: {.deeper title="How the value of knowing is worked out"}
+Take only the first three draws, at US$ `r usd[2]` a QALY. Their net benefits are
+`r n0(three$net[1])`, `r n0(three$net[2])` and `r n0(three$net[3])`. Today we
+must choose once for all three: on average the programme gains
+`r n0(mean(three$net))`, so we choose it. If somebody told us which world is real,
+we would take the programme only where it wins, and get
+`r n0(mean(pmax(three$net, 0)))` on average. Knowing is worth the difference,
+`r n0(mean(pmax(three$net, 0)) - mean(three$net))` per patient in this small
+example. With all 2,000 draws it is `r round(evpi(lim[2]))`.
+
+In symbols, with NB for net benefit:
+
+$$A = \text{mean}(\max(\text{NB}, 0))$$
+
+$$B = \max(\text{mean}(\text{NB}), 0)$$
+
+$$\text{EVPI} = A - B$$
+
+Zero stands for usual care, whose extra net benefit is nothing by definition. The
+value changes with the threshold, as @fig-evpi shows.
+
+```{r}
 #| label: fig-evpi
-#| fig-cap: "Expected value of perfect information per patient, by threshold. Inputs partly from a simulated trial, partly assumed. US$ of 2022."
+#| fig-cap: "What perfect knowledge would be worth for one patient, by threshold. Inputs partly from a simulated trial, partly assumed. US$ of 2022."
 #| fig-alt: "A curve that is zero at low thresholds, climbs to a sharp peak of about 130 dollars near 2,300 dollars per QALY, and falls away to about 15 dollars at 14,192."
 #| fig-height: 3.6
 fine <- data.frame(k = sort(c(grid, mean_icer)))
@@ -470,73 +580,48 @@ ggplot(fine, aes(k, evpi)) +
   geom_point(data = points, size = 3) +
   geom_text(data = points, aes(label = label),
             hjust = -0.3, vjust = -0.4) +
-  scale_x_continuous(breaks = c(0, lim[2:3], 10000, lim[4]),
-    labels = function(x) format(x, big.mark = ",")) +
+  scale_x_continuous(breaks = c(0, lim[3], 10000, lim[4]),
+    labels = n0) +
   ylim(0, 145) +
-  labs(x = "Threshold (US$ of 2022 per QALY)",
-       y = "EVPI per patient (US$)")
+  labs(x = "Threshold (US$ per QALY)",
+       y = "Value per patient (US$)")
 ```
 
-At US$ `r usd[1]` perfect knowledge is worth US$ `r round(evpi(lim[1]), 1)` per
-patient: we would say no, and we are hardly ever wrong. At US$ `r usd[2]` it is
-worth US$ `r round(evpi(lim[2]))`, and at US$ `r usd[3]` only US$
-`r round(evpi(lim[3]))`. The peak sits where the choice is closest, at US$
-`r format(round(mean_icer), big.mark = ",")`, where the mean net benefit of the
-programme is zero.
+At US$ `r usd[1]` perfect knowledge is worth US$ `r round(evpi(lim[1]), 1)`: we
+would say no, and are hardly ever wrong. At US$ `r usd[3]` it is worth US$
+`r round(evpi(lim[3]))`, or about US$ `r n0(signif(patients * evpi(lim[3]), 2))`
+for 10,000 patients. The peak sits where the choice is closest, at US$
+`r n0(mean_icer)`, where the programme's average net benefit is zero. A real count
+would also discount future patients, and stop where the answer goes out of date.
 
-A study serves more than one patient. Suppose the decision will cover 10,000
-patients, a number we have **invented** to show the sum.
+Learning a single input is harder to value. Across the draws, we find the average net benefit for each value of the one
+input, by fitting a smooth curve to the 2,000 points with regression. That curve
+is what we would expect if we knew this input and nothing else. Then we apply the
+same sum as before to the curve instead of the draws.[^strong] The function
+`partial()` does this.
 
 ```{r}
-#| chunk: population
-patients <- 10000 # invented
-signif(patients * c(evpi(lim[2]), evpi(lim[3])), 2)
+#| echo: false
+knitr::kable(
+  data.frame(c("Effect on heart attacks", "Cost of a programme year",
+               "Gain in quality of life", "All twelve inputs"),
+             round(c(one[["hr_event"]], one[["c_programme"]],
+                     one[["u_gain"]], evpi(lim[2])))),
+  col.names = c("If we learnt exactly", "Worth per patient (US$)"),
+  caption = paste0("At a threshold of US$ ", usd[2], " per QALY.")
+)
 ```
 
-At US$ `r usd[2]` perfect information is worth about US$
-`r format(signif(patients * evpi(lim[2]), 2), big.mark = ",", scientific = FALSE)`,
-and at US$ `r usd[3]` about US$
-`r format(signif(patients * evpi(lim[3]), 2), big.mark = ",", scientific = FALSE)`.
-This is a ceiling. No real study tells us everything, so a study that costs more
-than the ceiling is not worth doing. One that costs less may be.[^rothery] A real
-count would also discount future patients, and stop where the answer goes out of
-date.
-
-## Which doubt to remove
-
-A study does not measure everything. We can ask what it is worth to learn *one*
-input exactly. The idea: across the draws, find the average net benefit for each
-value of that input, by fitting a curve with regression. Then apply the EVPI sum
-to the curve.[^strong]
-
-```{r}
-#| chunk: partial
-drawn <- do.call(rbind, lapply(draws, as.data.frame))
-partial <- function(name, k) {
-  fit <- fitted(lm(net(k) ~ poly(drawn[[name]], 4)))
-  mean(pmax(fit, 0)) - max(mean(fit), 0)
-}
-one <- sapply(inputs$name, partial, k = lim[2])
-round(sort(one, decreasing = TRUE)[1:4], 1)
-```
-
-At US$ `r usd[2]`, knowing the hazard ratio is worth US$
-`r round(one[["hr_event"]])` of the US$ `r round(evpi(lim[2]))`. The cost of the
-programme is worth US$ `r round(one[["c_programme"]])` and the utility gain US$
-`r round(one[["u_gain"]])`. These do not add up to the whole, and need not. The
-advice is clear all the same: if we study one thing, study whether the programme
-prevents heart attacks, and follow people long enough to
-[see them](/lectures/health-econ/survival/). The cost of a programme year we can
-pin down far more cheaply, with a price list and an attendance sheet.
+The single values do not add up to the whole, and need not.
+:::
 
 ## The assumptions nobody draws
 
 Every one of the 2,000 worlds has three states, a constant rate of attacks and a
 programme whose effect stops the day it ends. The draws cannot question what they
-all share. For that we change the model itself, one assumption at a time, and
-look at what happens. We can change how long the programme lasts, the discount
-rate (how much less a dollar or a QALY counts for each year we wait for it), and
-whether the programme affects heart attacks at all.
+all share. For that we change the model itself, one assumption at a time. The
+**discount rate** is how much less a dollar or a QALY counts for each year we
+wait for it.
 
 ```{r}
 #| chunk: structure
@@ -556,45 +641,54 @@ rates
 c(no_effect_on_attacks = scenario(no_effect))
 ```
 
-From one year of programme to 45, the ICER moves from US$
-`r format(years[[1]], big.mark = ",")` to
-`r format(years[[4]], big.mark = ",")`. From no discounting to 5%, it moves from
-US$ `r format(rates[[1]], big.mark = ",")` to
-`r format(rates[[3]], big.mark = ",")`. None of these crosses US$ `r usd[3]`, and
-only the programme for life crosses US$ `r usd[2]`. Take away the effect on heart attacks altogether, and the
-ICER is US$ `r format(scenario(no_effect), big.mark = ",")`: all that remains is
-feeling better during the programme, and at US$ `r usd[3]` that is not quite
-enough.
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Nothing (base case)", "Programme of 1 year, not 3",
+      "Programme for life (45 years)", "No discounting",
+      "Discounting 5% a year, not 3%", "No effect on heart attacks"),
+    n0(c(base_icer, years[[1]], years[[4]], rates[[1]],
+         rates[[3]], scenario(no_effect)))),
+  col.names = c("What we change", "US$ per QALY"),
+  align = "lr",
+  caption = "Each change alone. Model fed partly by a simulated trial."
+)
+```
+
+Of the changes to length and discounting, only the programme for life passes US$
+`r usd[2]`, and none passes US$ `r usd[3]`. Take away the effect on heart attacks
+altogether, and all that remains is feeling better during
+the programme. At US$ `r usd[3]` that is not quite enough to make it good
+value.
 
 One assumption has already failed a test. In three years the model lets
-[fewer patients die](/lectures/health-econ/model/) than died in the simulated trial.
+[fewer patients die](/lectures/health-econ/model/) than died in the simulated
+trial.
 
-These are only the assumptions that we thought of and could switch. What if the
+These are only the assumptions that we could switch. What if the
 rate of attacks rises with age instead of staying constant, a choice of
 [curve](/lectures/health-econ/survival/) our data cannot settle? What if people
-stop coming, if the benefit fades slowly, if a second attack matters, or if
-exercise changes who dies of other causes? No number of draws will say. All we
-can do is list such assumptions, test those we can, and admit that the doubt they
-leave may be at least as large as the doubt we measured.
+stop coming, the benefit fades slowly, a second attack matters, or exercise
+changes who dies of other causes? No number of draws will say. All we can do is list such assumptions, test those we can, and
+admit that their doubt may be at least as large as the doubt we measured.
 
 ## What we can tell the director
 
 "So, exactly?" No. Here is what we can say, all of it about a model fed partly by
 a simulated trial.
 
-- Our best estimate is between US$
-  `r format(round(base_icer), big.mark = ",")` and
-  `r format(round(mean_icer), big.mark = ",")` per QALY.
+- Our best estimate is between US$ `r n0(base_icer)` and `r n0(mean_icer)` per
+  QALY.
 - At US$ `r usd[3]`, one GDP a head, the programme is probably worth it: the
-  chance is `r round(100 * mean(net(lim[3]) > 0))`%.
+  chance is `r pct(mean(net(lim[3]) > 0))`.
 - At US$ `r usd[2]` it is close to a toss-up, leaning to yes. At US$ `r usd[1]`
   it is not worth it.
 - The doubt that matters most is whether the programme prevents heart attacks.
 
-And what we cannot say. We cannot say whether exercise works: our trial never
-happened. We cannot say that the 95% ranges are right: for the assumed inputs we
-chose the widths ourselves. We cannot put a probability on the model being the
-right kind of model.
+We cannot say whether exercise works: our trial never happened. Nor that the 95%
+ranges are right, since we chose some widths ourselves, nor how likely it is that
+the model is the right kind of model.
 
 The director thinks about it. "Probably worth it, at the higher threshold. I can
 work with probably." Then the director turns to the last page, which is empty.

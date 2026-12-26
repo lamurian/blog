@@ -38,7 +38,6 @@
 <polyline points='50.64,75.43 421.27,75.43 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='50.64,8.97 421.27,8.97 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='67.49,217.98 67.49,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='121.69,217.98 121.69,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='173.76,217.98 173.76,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='292.11,217.98 292.11,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='386.27,217.98 386.27,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
@@ -61,13 +60,12 @@
 <text x='44.36' y='146.61' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>50</text>
 <text x='44.36' y='80.16' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.69px' lengthAdjust='spacingAndGlyphs'>100</text>
 <text x='44.36' y='13.70' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.39px' lengthAdjust='spacingAndGlyphs'>150</text>
-<text x='67.49' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.48px' lengthAdjust='spacingAndGlyphs'>     0</text>
-<text x='121.69' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='36.78px' lengthAdjust='spacingAndGlyphs'> 2,413</text>
-<text x='173.76' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='35.62px' lengthAdjust='spacingAndGlyphs'> 4,731</text>
+<text x='67.49' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='173.76' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='31.97px' lengthAdjust='spacingAndGlyphs'>4,731</text>
 <text x='292.11' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='41.19px' lengthAdjust='spacingAndGlyphs'>10,000</text>
 <text x='386.27' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='37.12px' lengthAdjust='spacingAndGlyphs'>14,192</text>
-<text x='235.95' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='231.66px' lengthAdjust='spacingAndGlyphs'>Threshold (US$ of 2022 per QALY)</text>
-<text transform='translate(16.17,111.98) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='148.75px' lengthAdjust='spacingAndGlyphs'>EVPI per patient (US$)</text>
+<text x='235.95' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='175.78px' lengthAdjust='spacingAndGlyphs'>Threshold (US$ per QALY)</text>
+<text transform='translate(16.17,111.98) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='154.61px' lengthAdjust='spacingAndGlyphs'>Value per patient (US$)</text>
 </g>
 </g>
 </svg>

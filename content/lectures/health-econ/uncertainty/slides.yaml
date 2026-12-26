@@ -208,8 +208,8 @@ slides:
       US$ of 2022 per QALY: years of programme, discount rate, no effect on heart
       attacks. Simulated trial inside.
     notes: |
-      ICER per QALY. Length of programme, discount rate, and no effect on attacks
-      (5,040, just above 4,731). Only the programme for life crosses 2,413.
+      ICER per QALY. Of the changes to length and discount rate, only the programme
+      for life crosses 2,413. No effect on attacks gives 5,040, just above 4,731.
       Simulated trial inside.
 
   - layout: content
