@@ -298,6 +298,11 @@ weaker with two factors or with ordered answers. It depends on the model: say so
 steeper with more insomnia; on a logarithm or a ratio it is flatter, and with curved terms
 the interaction mostly goes. No chapter may say that poor sleep "amplifies" stress.
 
+**The change in the trial is not straight.** Counselled patients improve faster in the first
+six weeks. The gap at week 12 is -2.87 with straight lines and everybody, -2.61 with a mean
+for each week, -2.75 with ANCOVA. In `beatblues` the answer hangs on the covariates: p is
+0.17 with `drug` and `episode`, 0.048 without. Never give one without the other.
+
 **Exploration did not find the three questionnaires.** With three factors in `explore`,
 PHQ-9 items 6 to 9 lean on anxiety, low mood rests on items 1, 2 and 4, and `phq3` sits with
 insomnia (0.60). Three was a judgement. So the model of three questionnaires in `cfa` and
