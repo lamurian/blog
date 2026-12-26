@@ -1,424 +1,810 @@
 ---
-title: "Non-parametric: Differences in Two Groups"
+title: When the Bell Curve Breaks
 description: >-
-  A parametric test requires us to assume or hypothesize parameters in a
-  population. Often, a small sample size or a highly-skewed distribution does not
-  resemble a normal distribution. In such a case, it becomes impertinent to
-  assume normality in our data. Even though parametric tests are quite robust
-  against non-normal data to a certain degree, it still requires a large number
-  of sample. With larger \(n\) and homogeneous intergroup variance, the parametric
-  test may have a sufficient power to correctly reject the \(H_0\). However, if we
-  cannot satisfy the required assumption, we need to drop our hypothesized claim
-  of population parameters. In other words, we are employing a non-parametric
-  test to measure observed differences.
-date: 2020-11-15
-weight: 8
-tags: ["r", "hypothesis"]
+  A third of the patients sit at exactly zero and a long tail runs to the right,
+  so the average describes nobody. Replacing measurements by their ranks gives
+  tests for one group, two groups, repeated visits and several groups, at a
+  price worth knowing.
+date: 2020-11-15T00:00:00.000Z
+weight: 7
+tags:
+  - r
+  - hypothesis
 math: true
-slides: slide/
 aliases:
   - /note/biostat-ukrida/08-nonpar-meandiff/
   - /note/biostat-ukrida/08-nonpar-meandiff/slide/
+  - /lectures/biostat-ukrida/09-nonpar-meandiff-2/
+  - /lectures/biostat-ukrida/09-nonpar-meandiff-2/slide/
+  - /note/biostat-ukrida/09-nonpar-meandiff-2/
+  - /note/biostat-ukrida/09-nonpar-meandiff-2/slide/
 params:
   kind: lecture
 ---
 
-A parametric test requires us to assume or hypothesize parameters in a
-population. Often, a small sample size or a highly-skewed distribution does not
-resemble a normal distribution. In such a case, it becomes impertinent to
-assume normality in our data. Even though parametric tests are quite robust
-against non-normal data to a certain degree, it still requires a large number
-of sample. With larger \(n\) and homogeneous intergroup variance, the parametric
-test may have a sufficient power to correctly reject the \(H_0\). However, if we
-cannot satisfy the required assumption, we need to drop our hypothesized claim
-of population parameters. In other words, we are employing a non-parametric
-test to measure observed differences.
 
-# Non-Parametric Test
+The doctor is back, holding a printout of an electrocardiogram. "During the
+exercise test," the doctor says, "the stretch after the tall spike can sink
+lower than it sits at rest. We call it ST depression, and it can mean the heart
+muscle is short of blood. Do the sick patients have more of it?"
 
-Given a small sample size, it is difficult for us to ascertain normality. As we
-have previously discussed, a large sample size merits a high statistical power.
-Conversely, when we have a low sample size, it is just natural to expect a
-lower statistical power. Asides from normality assumption, parametric tests are
-also sensitive to a severe skewness, because the average value will not
-represent the central tendency. Non-parametric test neither assume normality
-nor symmetricity, thus providing a legible approach for data unsuitable for
-parametric tests. However, having a more lenient assumption means to neglect
-some information in the data, resulting in a lower statistical power compared to
-the parametric test given its assumptions fulfilled. Following figures
-represent how the \(\mu\) not describing the central tendency in a skewed data
-(bottom).
-
-<img src="figures/plt.data-1.png" width="100%" />
-
-<img src="figures/plt.data.skew-1.png" width="100%" />
-
-As a summary, we should consider using a non-parametric test in the case of
-having a small sample size. If our data is not asymptotically normal, then
-employing a non-parametric test might be a more appropriate step. The presence
-of extreme outliers or severe skewness may impair the parametric test, so using
-a non-parametric test is desirable. In conducting a non-parametric test, we
-hypothesize on the difference in our observation compared to its reference. To
-describe the difference, we shall use its median value \(M\), therefore:
-
--   \(H_0:\ M_1 = M_2\)
--   \(H_1:\ M_1 \neq M_2\)
-
-# One-Sample Test
-
-Similar to the parametric test, in one-sample test we only have one group of
-observation. We would like to know whether our group deviates from the
-hypothesized median. We may employ two type of test, i.e. a one-sample sign
-test and one-sample Wilcoxon signed rank test. Only the one-sample Wilcoxon
-test is analogous to the one-sample T-Test
-
-## One-Sample Sign Test
-
-A one-sample sign test does not assume normality nor symmetric distribution. It
-is useful in a skewed data, where the statistics follow a binomial
-distribution. In fact, it is an extension to the binomial test, which we have
-discussed in the [previous lecture](/lectures/biostat-ukrida/05-independence/).
-In this test, we know that our statistics \(B_s \sim B(n, p)\) with \(0=0.5\). We
-set the probability \(p=0.5\) because the random chance of having \(M_1 \neq M_0\)
-is 0.5, as the median is the midpoint.
-
-To calculate one-sample sign test, we need to:
-
--   Find the residual between our observation and hypothesized median
--   Omit all 0
--   Disregard the magnitude, take only its sign
--   Calculate the frequency of positive and negative signs
--   Let \(B_s\) be the resultant \(\to B_s \sim B(n, 0.5)\)
-
-Essentially, we only have two outcome of interest, i.e. having a positive or
-negative sign. Assuming I.I.D in each of our observation, we have a Bernoulli
-trial with \(p=0.5\), such that we can model our probability as a Binomial
-distribution.
-
-### Example, please?
+The column is `oldpeak`, in millimetres. We [compared two
+groups](/lectures/biostat-ukrida/06-par-meandiff/) with averages before, so this
+looks like a five-minute job. First we load the folder and repair the label.
 
 ``` r
-# Generate a skewed data using a Chi-squared distribution
+heart <- read.csv("../../data/heart.csv")
+# the label is reversed, see chapter 5
+heart$disease <- heart$target == 0
+heart$group <- ifelse(heart$disease, "Disease", "No disease")
+sick <- heart$oldpeak[heart$disease]
+well <- heart$oldpeak[!heart$disease]
+```
+
+## The average describes nobody
+
+Before any test, we look.
+
+``` r
+mean(heart$oldpeak)
+```
+
+    [1] 1.039604
+
+``` r
+median(heart$oldpeak)
+```
+
+    [1] 0.8
+
+``` r
+sum(heart$oldpeak == 0)
+```
+
+    [1] 99
+
+``` r
+library(ggplot2)
+ggplot(heart, aes(oldpeak)) +
+  geom_histogram(binwidth = 0.1, colour = NA) +
+  geom_vline(xintercept = mean(heart$oldpeak)) +
+  geom_vline(xintercept = median(heart$oldpeak),
+             linetype = "dashed") +
+  labs(x = "ST depression (mm)", y = "Patients")
+```
+
+<figure id="fig-oldpeak">
+<img src="figures/fig-oldpeak-1.svg" alt="Bar chart of ST depression. A very tall bar at zero holds 99 patients. The rest are low bars that thin out to the right as far as 6.2 mm. The mean line stands to the right of the median line." loading="lazy">
+<figcaption>Figure 1: ST depression in all 303 patients. The solid line is the mean, the dashed line the median.</figcaption>
+</figure>
+
+<a href="#fig-oldpeak" class="quarto-xref">Figure 1</a> is no bell. 99 patients, about a third, sit
+at exactly zero. To the right, a long thin tail runs out
+to 6.2 mm. The mean is 1.04 mm.
+59% of the patients are
+below it, and the crowd at zero is a whole millimetre away.
+
+## Would the t-test really break?
+
+It is tempting to say that the data are not normal, so the t-test is forbidden.
+That is too quick. The t-test leans on the bell shape of the *mean*, not of the
+patients, and the [central limit theorem](/lectures/biostat-ukrida/02-data/)
+pushes averages towards a bell as groups grow. With well over a hundred patients
+in each of our groups, the t-test is fairly robust.
+
+The trouble shows in small groups. Suppose we had only ten patients. We draw ten
+at random from the folder and ask the one-sample t-test machinery for a 95%
+confidence interval of the mean.
+
+``` r
+set.seed(2)
+few <- sample(heart$oldpeak, 10)
+few
+```
+
+     [1] 0.2 0.0 1.0 1.6 0.0 0.0 0.2 0.0 0.0 0.0
+
+``` r
+t.test(few)$conf.int
+```
+
+    [1] -0.09470879  0.69470879
+    attr(,"conf.level")
+    [1] 0.95
+
+The interval starts below zero, at a depression that cannot exist. It also lies
+entirely below the folder's mean of 1.04. I chose
+this draw to make the point, so it proves nothing on its own. To be fair, we
+draw ten thousand times and count, building the same interval from its formula. A good 95% interval should miss the truth on
+each side about 2.5% of the time.
+
+``` r
+truth <- mean(heart$oldpeak)
+misses <- function(n) {
+  rowMeans(replicate(10000, {
+    x <- sample(heart$oldpeak, n, replace = TRUE)
+    ci <- mean(x) + c(-1, 1) * qt(0.975, n - 1) * sd(x) / sqrt(n)
+    c(all_below = ci[2] < truth, all_above = ci[1] > truth)
+  }))
+}
+```
+
+Now we run it with ten patients, and with as many as the folder holds.
+
+``` r
 set.seed(1)
-x <- rchisq(10, 4) %T>% print()
+small <- misses(10)
+large <- misses(303)
+rbind(ten = small, all_303 = large)
 ```
 
-    |  [1] 1.66 7.14 6.93 4.10 7.77 5.08 4.58 2.30 1.36 1.67
+            all_below all_above
+    ten        0.0717    0.0062
+    all_303    0.0290    0.0188
 
-In this example, we have \(X \sim \chi^2(4)\), presenting as a skewed data.
-Should we let \(H_0\) be \(M=5\) and we are interested to conduct a two-tailed
-test, we can proceed using a one-sample sign test.
+With ten patients the interval misses 7.8% of the
+time instead of 5%, and nearly all the misses are on one side:
+7.2% fall wholly below the truth and
+0.6% wholly above. With 303 the total is
+4.8%, close to what was promised.
+
+So the t-test did not collapse. What broke first is the mean as a summary, and
+after it the small-sample promises.
+
+## Keep the order, drop the distance
+
+Line the patients up from lowest to highest and give them numbers: 1 for the
+smallest, 2 for the next, and so on. Each number is a **rank**. When several
+patients tie, they share the average of the places they occupy.
+
+We try it on ten patients, five with disease and five without.
 
 ``` r
-# Set M and find the residual (difference)
-M <- 5
-diff <- {x - M}
-
-# Make a data frame
-tbl <- data.frame(x=x, abs.diff=abs(diff), sign=sign(diff))
+set.seed(1)
+pick <- c(sample(which(heart$disease), 5),
+          sample(which(!heart$disease), 5))
+ten <- heart[pick, c("group", "oldpeak")]
+ten$rank <- rank(ten$oldpeak)
+ten[order(ten$rank), ]
 ```
 
-|    x | abs.diff | sign |
-|-----:|---------:|-----:|
-| 1.66 |    3.338 |   -1 |
-| 7.14 |    2.142 |    1 |
-| 6.93 |    1.926 |    1 |
-| 4.10 |    0.898 |   -1 |
-| 7.77 |    2.771 |    1 |
-| 5.08 |    0.081 |    1 |
-| 4.58 |    0.424 |   -1 |
-| 2.30 |    2.701 |   -1 |
-| 1.36 |    3.638 |   -1 |
-| 1.67 |    3.329 |   -1 |
+             group oldpeak rank
+    74  No disease     0.0  1.0
+    21  No disease     0.5  2.0
+    85  No disease     0.6  3.0
+    233    Disease     0.8  4.5
+    294    Disease     0.8  4.5
+    7   No disease     1.3  6.0
+    106 No disease     1.5  7.0
+    179    Disease     2.5  8.0
+    208    Disease     2.6  9.0
+    216    Disease     3.0 10.0
+
+Two patients at 0.8 wanted places 4 and 5, so each got 4.5. The patient at 3 got
+rank 10, and would still get rank 10 with a value of 30. Ranks keep who is above
+whom and forget by how much, so a long tail cannot drag them anywhere.
+
+Methods built this way are often called **non-parametric**: they do not assume
+that the data follow a bell or any other particular curve. They do still make
+assumptions, and we will name them.
+
+## One group: the sign test
+
+"One millimetre," the doctor says, "is a common line for calling an exercise test
+positive. Are my sick patients typically past it?"
+
+The bluntest way to ask is to note, for each patient, only the side of the line. If 1 mm really were the middle of such
+patients, one who is off the line would be as likely to be above it as below,
+like a fair coin. That is the
+**sign test**, and it is the [binomial test](/lectures/biostat-ukrida/05-independence/)
+under another name. The 10 patients at exactly 1 mm take neither side
+and are left out.
 
 ``` r
-# Perform a binomial test
-res <- lapply(c(-1, 1), function(sign) {
-    binom.test(sum(tbl$sign==sign), nrow(tbl), 0.5) %>%
-        broom::tidy()
+above <- sum(sick > 1)
+below <- sum(sick < 1)
+c(above = above, below = below)
+```
+
+    above below 
+       82    46 
+
+``` r
+sign_test <- binom.test(above, above + below)
+sign_test$p.value
+```
+
+    [1] 0.001862469
+
+The same test object holds a 95% interval for the share above the line.
+
+``` r
+sign_test$conf.int
+```
+
+    [1] 0.5510952 0.7234869
+    attr(,"conf.level")
+    [1] 0.95
+
+Of the patients off the line, 82 are above and 46 below, a share of
+0.64 above, with a 95% interval from
+0.55 to 0.72. A
+split at least this lopsided would be rare if both sides were equally likely
+(*p* = 0.0019). The test assumes only that the patients
+are a fair sample and independent of one another.
+
+For a figure in millimetres, give the median with its own interval. It comes from
+the sorted values, again using the binomial distribution.
+
+``` r
+s <- sort(sick)
+k <- qbinom(0.025, length(s), 0.5)
+c(median = median(s), low = s[k], high = s[length(s) + 1 - k])
+```
+
+    median    low   high 
+       1.4    1.2    1.8 
+
+The median of the patients with disease is 1.4 mm, with a 95%
+interval (a little generous) from 1.2 to 1.8 mm.
+
+## One group: the signed-rank test
+
+The sign test treats 1.1 mm and 6 mm alike. The **Wilcoxon signed-rank test**
+listens a little more. Take each patient's distance from 1 mm, rank the distances
+by size, then add up the ranks of those above the line and those below. Here are
+the five sick patients from our ten.
+
+``` r
+d <- round(ten$oldpeak[1:5] - 1, 1) # rounding keeps ties tied
+data.frame(distance = d, rank = rank(abs(d)), side = sign(d))
+```
+
+      distance rank side
+    1     -0.2  1.5   -1
+    2     -0.2  1.5   -1
+    3      1.6  4.0    1
+    4      1.5  3.0    1
+    5      2.0  5.0    1
+
+``` r
+c(above = sum(rank(abs(d))[d > 0]),
+  below = sum(rank(abs(d))[d < 0]))
+```
+
+    above below 
+       12     3 
+
+The two patients below the line were only just below it, so they get the lowest
+ranks. The test turns this imbalance into a p-value. On all the patients with
+disease:
+
+``` r
+signed <- wilcox.test(round(sick - 1, 1), conf.int = TRUE)
+signed$p.value
+```
+
+    [1] 1.062564e-05
+
+``` r
+1 + signed$estimate
+```
+
+    (pseudo)median 
+          1.550008 
+
+The p-value is far smaller than the sign test's. Before we celebrate, we check
+the assumption that comes with it. Ranking distances from both sides together
+only makes sense if the values are **symmetric** around their centre: a distance
+of 2 mm should be about as likely downwards as upwards.
+
+``` r
+quantile(sick)
+```
+
+      0%  25%  50%  75% 100% 
+     0.0  0.6  1.4  2.5  6.2 
+
+It is not so. From the median you can go 1.4 mm down and
+4.8 mm up. The upper quartile is further from the median
+than the lower one. A small p-value from this test can then come from the lopsided
+shape as well as from the location, and its estimate
+(1.55 mm, a "pseudomedian") is not the
+median. For the doctor's question we report the sign test. More power is no use
+when the assumption that buys it is false.
+
+## Two groups: the rank-sum test
+
+Back to the first question: disease against no disease.
+
+``` r
+ggplot(heart, aes(oldpeak, fill = group)) +
+  geom_histogram(binwidth = 0.2, center = 0, colour = NA) +
+  facet_wrap(~group, ncol = 1) +
+  scale_fill_manual(values = c("#8a4b00", "#0f7981"),
+                    guide = "none") +
+  labs(x = "ST depression (mm)", y = "Patients")
+```
+
+<figure id="fig-two">
+<img src="figures/fig-two-1.svg" alt="Two bar charts, one above the other. Without disease, nearly half the patients are at zero and few pass 2 mm. With disease, fewer are at zero and the values spread as far as 6 mm." loading="lazy">
+<figcaption>Figure 2: ST depression in patients without and with heart disease.</figcaption>
+</figure>
+
+<a href="#fig-two" class="quarto-xref">Figure 2</a> shows two different shapes. The **Wilcoxon rank-sum test**, also called
+the **Mann-Whitney U test**, ranks everybody together and adds up the ranks of
+one group. In our ten patients the sick have ranks 4.5, 4.5, 8, 9 and 10, a sum
+of 36. Five patients cannot have a sum below 1 + 2 + 3 + 4 + 5 = 15, so take
+that away. What is left, 21, is called \(U\).
+
+It has a second meaning. Pair each sick patient with each healthy one, which
+makes 5 × 5 = 25 pairs, and count the pairs where the sick one is higher (a tie
+counts half). You get 21 again. So \(U\) divided by the number of pairs estimates
+something you can say to the doctor: the chance that a random patient with disease
+has more ST depression than a random patient without.
+
+$$\hat{P} = \frac{U}{n_1 n_2} \quad \text{estimates} \quad P(X > Y) + \tfrac{1}{2} P(X = Y)$$
+
+Here \(X\) is a value from the first group, \(Y\) one from the second, and
+\(n_1\), \(n_2\) are the group sizes. For all 303 patients we count every pair,
+and repeat the count on resampled patients (a **bootstrap**) to get an interval.
+
+``` r
+beats <- function(x, y) {
+  mean(outer(x, y, ">") + outer(x, y, "==") / 2)
+}
+p_hat <- beats(sick, well)
+set.seed(1)
+again <- replicate(2000, {
+  beats(sample(sick, replace = TRUE),
+        sample(well, replace = TRUE))
 })
-
-# Two-tailed test on sign=-1
-knitr::kable(res[[1]], format="simple")
+ci <- quantile(again, c(0.025, 0.975))
+c(estimate = p_hat, ci)
 ```
 
-| estimate | statistic | p.value | parameter | conf.low | conf.high | method              | alternative |
-|---------:|----------:|--------:|----------:|---------:|----------:|:--------------------|:------------|
-|      0.6 |         6 |   0.754 |        10 |    0.262 |     0.878 | Exact binomial test | two.sided   |
+     estimate      2.5%     97.5% 
+    0.7399209 0.6845389 0.7962286 
+
+Then the test.
 
 ``` r
-# Two-tailed test on sign=1
-knitr::kable(res[[2]], format="simple")
+two <- wilcox.test(sick, well)
+two
 ```
 
-| estimate | statistic | p.value | parameter | conf.low | conf.high | method              | alternative |
-|---------:|----------:|--------:|----------:|---------:|----------:|:--------------------|:------------|
-|      0.4 |         4 |   0.754 |        10 |    0.122 |     0.738 | Exact binomial test | two.sided   |
+        Wilcoxon rank sum test with continuity correction
 
-As we have demonstrated, a non-parametric test is straightforward and simple.
-Statistics obtained from a one-sample sign test only taking into account the
-difference and neglecting the magnitude. This test is suitable to avoid
-incorrectly rejecting the \(H_0\) due to biased calculation in the presence of
-severe skewness.
+    data:  sick and well
+    W = 16848, p-value = 2.407e-13
+    alternative hypothesis: true location shift is not equal to 0
 
-## One-Sample Wilcoxon Signed Rank Test
+R calls its statistic `W`; it is our \(U\). A sick patient beats a healthy one,
+ties counting half, with probability 0.74 (95% interval 0.68 to
+0.80), where 0.5 would mean no tendency either way. The p-value is
+tiny. Medians of 1.4 mm and 0.2 mm tell the same story.
 
-Similar to the one-sample sign test, one-sample Wilcoxon test also does not
-assume normality. Contrarily, it assumes a symmetric distribution because
-one-sample Wilcoxon test is not suitable for a severely-skewed data. We may
-start to wonder, what distribution has a symmetric shape but not normal? Well,
-that is a fair question, because so far we rarely discuss about non-normally
-distributed symmetric data. Though, we have briefly mentioned one of them in
-the second lecture, the uniform distribution. Of course, there are more
-examples such as Cauchy distribution, a generalized normal distribution (which
-is not normal!), and so on. We will not dig too much into this topic, but
-please be aware that we may have a symmetric but non-normally distributed data.
+With groups of this size R does not count all possible rankings. It uses a normal
+approximation, corrected for the many ties, especially at zero. The details are
+at the end of this chapter.
 
-One-sample Wilcoxon test has a similar procedure to one-sample sign test.
-However, we assign ranks based on computed differences. The statistics is the
-resultants of signed rank, where we only consider the minimum value between
-both the sum of positive and negative ranks. Thus, we sometimes refer
-one-sample Wilcoxon as a sum rank signed test.
+## What the rank-sum test does not test
 
-### Example, please?
-
-To keep a consistent remark, we shall re-use the previous data. Please be
-advised, we need to ascertain symmetricity before proceeding with a one-sample
-Wilcoxon test. To do so, we may refer to a skewness measure of our data. When
-we have a negative value, it means our data is left skewed, *vice versa*.
-Acquiring the skewness, we may use the range of \([-1, 1]\) to decide that our
-data does not present with a severe skewness impairing its symmetricity.
+It is often called a test of medians. It is not, in general. Its null hypothesis
+is that both groups come from one distribution, and it notices when values from
+one group tend to be larger than values from the other. Look at
+two sets of invented numbers, not patients, built to have the same median.
 
 ``` r
-# Generate a skewed data using a Chi-squared distribution
+a <- c(rep(0, 40), rep(1, 21), rep(1.2, 40))
+b <- c(rep(0.8, 40), rep(1, 21), rep(3, 40))
+c(median(a), median(b))
+```
+
+    [1] 1 1
+
+``` r
+beats(b, a)
+```
+
+    [1] 0.6568474
+
+``` r
+wilcox.test(b, a)$p.value
+```
+
+    [1] 8.500107e-05
+
+Both medians are 1, yet `b` beats `a` with probability
+0.66 and the p-value is very small. You may read the test as
+a difference in medians only if the two distributions have the same shape and
+differ by a shift. Ours do not: compare the two panels of <a href="#fig-two" class="quarto-xref">Figure 2</a>. So we report
+the probability, and the two medians beside it as description.
+
+The test also assumes that the patients are independent, within and between the
+groups. It does not assume a bell, or symmetry.
+
+## The same people twice
+
+"And the exercise programme?" the doctor asks. "Are they less short of breath?"
+
+For this we have a follow-up of 60 patients. **It is simulated**: these visits
+never happened, and the numbers are here to practise on. Each patient rated
+breathlessness from 0 (none) to 4 (severe) at month 0, 3 and 6. This is
+**ordinal** data. A 3 is worse than a 2, but nothing says the step from 1 to 2
+equals the step from 3 to 4.
+
+``` r
+follow <- read.csv("../../data/followup.csv")
+change <- follow$breath_6 - follow$breath_0
+table(change)
+```
+
+    change
+    -2 -1  0  1 
+     9 35 11  5 
+
+The same person was measured twice, so the two columns are not independent, and we
+work with each patient's change. A negative number means less breathless. The
+sign test asks only for the direction.
+
+``` r
+better <- sum(change < 0)
+worse <- sum(change > 0)
+paired_sign <- binom.test(better, better + worse)
+paired_sign$p.value
+```
+
+    [1] 7.597158e-09
+
+``` r
+paired_sign$conf.int
+```
+
+    [1] 0.7777233 0.9660283
+    attr(,"conf.level")
+    [1] 0.95
+
+Of the 49 patients who changed, 44 got better and
+5 got worse; 11 did not change. The share improving
+among those who changed is 0.9
+(0.78 to
+0.97). The paired signed-rank test also uses the
+size of each change.
+
+``` r
+paired <- wilcox.test(follow$breath_6, follow$breath_0,
+                      paired = TRUE, exact = FALSE)
+paired$p.value
+```
+
+    [1] 5.207886e-08
+
+Both point the same way. The signed-rank test assumes that the changes are
+symmetric when nothing is going on, and it takes their sizes as comparable, which
+is a mild stretch for a 0 to 4 score. The sign test needs neither. And neither can
+say the *programme* did it: there is no comparison group.
+
+## Several groups: Kruskal-Wallis
+
+"Chest pain," says the doctor. "We record four kinds. Does the depression differ
+between them?"
+
+Six pairs of groups could mean six tests, and each new test is another chance of
+a false alarm. The **Kruskal-Wallis test** asks one question first. It ranks all
+303 patients together and checks whether the average rank differs between groups
+by more than chance would produce.
+
+Here are the mean depression and the mean rank in each group.
+
+``` r
+heart$pain <- factor(heart$cp, levels = 0:3, labels = c(
+  "no symptoms", "atypical", "non-anginal", "typical"
+))
+heart$rank <- rank(heart$oldpeak)
+aggregate(cbind(oldpeak, rank) ~ pain, data = heart, FUN = mean)
+```
+
+             pain   oldpeak     rank
+    1 no symptoms 1.3832168 176.9720
+    2    atypical 0.3160000  92.2000
+    3 non-anginal 0.7977011 136.4770
+    4     typical 1.3913043 185.4565
+
+``` r
 set.seed(1)
-x <- rchisq(10, 4) %T>% print()
+ggplot(heart, aes(oldpeak, pain)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(height = 0.2, width = 0, alpha = 0.3) +
+  labs(x = "ST depression (mm)", y = NULL)
 ```
 
-    |  [1] 1.66 7.14 6.93 4.10 7.77 5.08 4.58 2.30 1.36 1.67
+<figure id="fig-pain">
+<img src="figures/fig-pain-1.svg" alt="Four horizontal box plots. The groups with no symptoms and with typical angina have medians near 1.2 mm. The non-anginal group is lower and the atypical group has a median of zero." loading="lazy">
+<figcaption>Figure 3: ST depression by kind of chest pain. Each dot is a patient, the box holds the middle half.</figcaption>
+</figure>
 
 ``` r
-# Add columns to data frame
-tbl$ranked <- rank(tbl$abs.diff)
+kw <- kruskal.test(oldpeak ~ pain, data = heart)
+kw
 ```
 
-|    x | abs.diff | sign | ranked |
-|-----:|---------:|-----:|-------:|
-| 1.66 |    3.338 |   -1 |      9 |
-| 7.14 |    2.142 |    1 |      5 |
-| 6.93 |    1.926 |    1 |      4 |
-| 4.10 |    0.898 |   -1 |      3 |
-| 7.77 |    2.771 |    1 |      7 |
-| 5.08 |    0.081 |    1 |      1 |
-| 4.58 |    0.424 |   -1 |      2 |
-| 2.30 |    2.701 |   -1 |      6 |
-| 1.36 |    3.638 |   -1 |     10 |
-| 1.67 |    3.329 |   -1 |      8 |
+        Kruskal-Wallis rank sum test
+
+    data:  oldpeak by pain
+    Kruskal-Wallis chi-squared = 42.512, df = 3, p-value = 3.124e-09
 
 ``` r
-# Calculate the statistics
-W <- tapply(tbl$ranked, tbl$sign, sum) %>% min() %T>% print()
+unname(kw$statistic) / (nrow(heart) - 1)
 ```
 
-    | [1] 17
+    [1] 0.1407679
+
+A difference this large in average rank would be very unlikely if all four groups
+shared one distribution (*H* = 42.5, 3 degrees of
+freedom). The last number, often called epsilon squared, says that the group
+explains about 14% of the
+variation in ranks. Like its two-group cousin, the test assumes independent
+patients, and reads as a test of medians only if the shapes match. In <a href="#fig-pain" class="quarto-xref">Figure 3</a>
+they do not.
+
+It says that *something* differs, not what. For that we test the pairs, with the
+**Holm correction**: the smallest of the six p-values is multiplied by 6, the next
+by 5, and so on, and no adjusted value may be smaller than the one before it.
+This keeps the chance of even one false alarm at 5% or less.
 
 ``` r
-# Find the p-value for a two-tailed test
-psignrank(W, nrow(tbl)) * 2
+pairwise.wilcox.test(heart$oldpeak, heart$pain,
+                     p.adjust.method = "holm", exact = FALSE)
 ```
 
-    | [1] 0.322
+        Pairwise comparisons using Wilcoxon rank sum test with continuity correction 
+
+    data:  heart$oldpeak and heart$pain 
+
+                no symptoms atypical non-anginal
+    atypical    3.4e-08     -        -          
+    non-anginal 0.0021      0.0044   -          
+    typical     0.7979      1.8e-05  0.0200     
+
+    P value adjustment method: holm 
 
 ``` r
-# Built-in test
-wilcox.test(x, data=tbl, mu=5)
+none <- heart$oldpeak[heart$pain == "no symptoms"]
+atyp <- heart$oldpeak[heart$pain == "atypical"]
+typ <- heart$oldpeak[heart$pain == "typical"]
+c(vs_atypical = beats(none, atyp), vs_typical = beats(none, typ))
 ```
 
-    | 
-    |   Wilcoxon signed rank exact test
-    | 
-    | data:  x
-    | V = 17, p-value = 0.3
-    | alternative hypothesis: true location is not equal to 5
-
-# Two-Sample Test
-
-Mann-Whitney U test is an unpaired two-sample Wilcoxon test. As in other
-non-parametric tests, it does not assume normality, although it requires the
-data be I.I.D. Mann-Whitney U test can also handle skewed data with a small
-sample size. The concept in Mann-Whitney U test is the sum of ranks, where we
-pooled all the data elements from both groups. Then we sorted pooled values,
-starting from the smallest to largest. Similar to one-sample Wilcoxon test, we
-have to assign a rank to each value in order to compare both groups.
-
-## Example, please?
+    vs_atypical  vs_typical 
+      0.7720979   0.4832776 
 
 ``` r
-# We will use x as the first group
-x
+set.seed(1)
+quantile(replicate(2000, beats(sample(none, replace = TRUE),
+                               sample(typ, replace = TRUE))),
+         c(0.025, 0.975))
 ```
 
-    |  [1] 1.66 7.14 6.93 4.10 7.77 5.08 4.58 2.30 1.36 1.67
+         2.5%     97.5% 
+    0.3686379 0.5985102 
+
+Five of the six pairs differ at the 5% level. The exception is no symptoms against
+typical angina, at \(\hat{P}\) = 0.48, with a wide interval
+because only 23 patients had typical angina. That is not proof that
+the two are alike; we just cannot tell them apart. Compare no symptoms with
+atypical angina, where the first wins
+77% of pairings.
+
+Most patients with no symptoms turned out to have disease, as we saw in
+[chapter 5](/lectures/biostat-ukrida/05-independence/). The kind of pain is
+associated with ST depression; it is not shown to cause it.
+
+## Three visits: Friedman
+
+The follow-up has a third time point. Kruskal-Wallis would treat the 180 scores as
+180 different people. The **Friedman test** ranks *within each patient* instead:
+which of your three visits was your best, which your worst?
 
 ``` r
-# Assign x+4 as the second group, make a data frame
-tbl <- data.frame(
-    obs=c(x, x+4), 
-    group=rep(c("1", "2"), each=length(x)) %>% factor()
-) %T>% str()
+visit <- c("breath_0", "breath_3", "breath_6")
+breath <- as.matrix(follow[visit])
+ranks <- t(apply(breath, 1, rank))
+cbind(breath, ranks)[1:4, ]
 ```
 
-    | 'data.frame': 20 obs. of  2 variables:
-    |  $ obs  : num  1.66 7.14 6.93 4.1 7.77 ...
-    |  $ group: Factor w/ 2 levels "1","2": 1 1 1 1 1 1 1 1 1 1 ...
+         breath_0 breath_3 breath_6 breath_0 breath_3 breath_6
+    [1,]        2        2        1      2.5      2.5      1.0
+    [2,]        3        3        2      2.5      2.5      1.0
+    [3,]        2        1        1      3.0      1.5      1.5
+    [4,]        3        2        2      3.0      1.5      1.5
 
 ``` r
-# Goodness of fit test to determine the distribution
-tapply(tbl$obs, tbl$group, ks.test, pnorm) %>% lapply(broom::tidy) %>%
-    lapply(data.frame) %>% {do.call(rbind, .)} %>% kable(format="simple")
+colMeans(ranks)
 ```
 
-| statistic | p.value | method                                   | alternative |
-|----------:|--------:|:-----------------------------------------|:------------|
-|     0.913 |       0 | Exact one-sample Kolmogorov-Smirnov test | two-sided   |
-|     1.000 |       0 | Exact one-sample Kolmogorov-Smirnov test | two-sided   |
+    breath_0 breath_3 breath_6 
+    2.466667 2.058333 1.475000 
 
-<img src="figures/plt.tbl-1.png" width="100%" />
-
-As we can see, both data presented with a non-normal distribution. Thus,
-comparing both observations will require a non-parametric test. Here we employ
-Mann-Whitney U test and compute the effect size.
+Everyone is compared only with themselves.
 
 ``` r
-wilcox.test(obs ~ group, data=tbl, conf.int=TRUE)
+long <- data.frame(
+  month = rep(paste("Month", c(0, 3, 6)), each = nrow(follow)),
+  score = c(breath)
+)
+ggplot(long, aes(score)) +
+  geom_bar() +
+  facet_wrap(~month) +
+  labs(x = "Breathlessness (0 none, 4 severe)", y = "Patients")
 ```
 
-    | 
-    |   Wilcoxon rank sum exact test
-    | 
-    | data:  obs by group
-    | W = 12, p-value = 0.003
-    | alternative hypothesis: true location shift is not equal to 0
-    | 95 percent confidence interval:
-    |  -6.74 -1.26
-    | sample estimates:
-    | difference in location 
-    |                     -4
+<figure id="fig-breath">
+<img src="figures/fig-breath-1.svg" alt="Three bar charts of scores 0 to 4. From month 0 to month 6 the bars move towards the low scores: fewer patients score 3 or 4 and more score 0 or 1." loading="lazy">
+<figcaption>Figure 4: Breathlessness at three visits in the simulated follow-up of 60 patients.</figcaption>
+</figure>
 
 ``` r
-rstatix::wilcox_effsize(obs ~ group, data=tbl)
+fr <- friedman.test(breath)
+fr
 ```
 
-    | # A tibble: 1 × 7
-    |   .y.   group1 group2 effsize    n1    n2 magnitude
-    | * <chr> <chr>  <chr>    <dbl> <int> <int> <ord>    
-    | 1 obs   1      2        0.642    10    10 large
+        Friedman rank sum test
 
-# Paired Test
-
-In previous tests, we always assume I.I.D. In case of paired data, i.e. when an
-observation influencing another, we need to take into consideration their
-relationship. Unfortunately, Mann-Whitney U could not discern such a relation
-between data point, as it only looks at the difference in rank. In paired
-Wilcoxon test, we do not assume I.I.D., and procedure-wise it is akin to
-one-sample Wilcoxon test. To understand this concept, please kindly recall how
-paired T-Test relates to one-sample T-Test. Although paired Wilcoxon test does
-not assume the shape of our distribution, a symmetric data is still a plus.
-
-To conduct a paired Wilcoxon test, we first measure the difference between
-paired data points by taking their residuals. Similar observations will result
-in 0 residual, which we have to omit out of our observation. We assign rank to
-the absolute value of computed residual then calculate the statistics as we
-previously demonstrated in the one-sample Wilcoxon test.
-
-## Example, please?
-
-In the previous lecture about ANOVA, we are using `ChickWeight` dataset. We
-happened to observe a non-normally distributed data for two group of times.
-Here, we will further examine both groups to understand the difference.
+    data:  breath
+    Friedman chi-squared = 42.838, df = 2, p-value = 4.986e-10
 
 ``` r
-# We will use the ChickWeight dataset
-str(ChickWeight)
+kendall <- unname(fr$statistic) / (nrow(breath) * 2)
+kendall
 ```
 
-    | Classes 'nfnGroupedData', 'nfGroupedData', 'groupedData' and 'data.frame':    578 obs. of  4 variables:
-    |  $ weight: num  42 51 59 64 76 93 106 125 149 171 ...
-    |  $ Time  : num  0 2 4 6 8 10 12 14 16 18 ...
-    |  $ Chick : Ord.factor w/ 50 levels "18"<"16"<"15"<..: 15 15 15 15 15 15 15 15 15 15 ...
-    |  $ Diet  : Factor w/ 4 levels "1","2","3","4": 1 1 1 1 1 1 1 1 1 1 ...
-    |  - attr(*, "formula")=Class 'formula'  language weight ~ Time | Chick
-    |   .. ..- attr(*, ".Environment")=<environment: R_EmptyEnv> 
-    |  - attr(*, "outer")=Class 'formula'  language ~Diet
-    |   .. ..- attr(*, ".Environment")=<environment: R_EmptyEnv> 
-    |  - attr(*, "labels")=List of 2
-    |   ..$ x: chr "Time"
-    |   ..$ y: chr "Body weight"
-    |  - attr(*, "units")=List of 2
-    |   ..$ x: chr "(days)"
-    |   ..$ y: chr "(gm)"
+    [1] 0.356986
+
+The average rank falls from visit to visit, and <a href="#fig-breath" class="quarto-xref">Figure 4</a> shows the same drift.
+The statistic is large for 2 degrees of freedom. Kendall's \(W\), here
+0.36, runs from 0 (the patients disagree about which visit was
+worst) to 1 (they all rank the visits the same way). The test assumes that
+patients are independent of each other; the visits of one patient need not be.
+
+Which visits differ? Pairwise signed-rank tests, again with Holm.
 
 ``` r
-# Assess normality
-tapply(ChickWeight$weight, ChickWeight$Time, shapiro.test) %>% lapply(broom::tidy) %>%
-    lapply(data.frame) %>% {do.call(rbind, .)} %>% knitr::kable(format="simple")
+pairs <- list("0 to 3" = c(1, 2), "3 to 6" = c(2, 3),
+              "0 to 6" = c(1, 3))
+result <- sapply(pairs, function(i) {
+  d <- breath[, i[2]] - breath[, i[1]]
+  p <- wilcox.test(breath[, i[2]], breath[, i[1]],
+                   paired = TRUE, exact = FALSE)$p.value
+  c(better = sum(d < 0), worse = sum(d > 0), p = p)
+})
+result <- data.frame(t(result))
+result$p <- signif(p.adjust(result$p, "holm"), 2)
+result
 ```
 
-|     | statistic | p.value | method                      |
-|-----|----------:|--------:|:----------------------------|
-| 0   |     0.890 |   0.000 | Shapiro-Wilk normality test |
-| 2   |     0.873 |   0.000 | Shapiro-Wilk normality test |
-| 4   |     0.973 |   0.315 | Shapiro-Wilk normality test |
-| 6   |     0.982 |   0.648 | Shapiro-Wilk normality test |
-| 8   |     0.980 |   0.577 | Shapiro-Wilk normality test |
-| 10  |     0.981 |   0.616 | Shapiro-Wilk normality test |
-| 12  |     0.983 |   0.686 | Shapiro-Wilk normality test |
-| 14  |     0.973 |   0.325 | Shapiro-Wilk normality test |
-| 16  |     0.986 |   0.830 | Shapiro-Wilk normality test |
-| 18  |     0.991 |   0.975 | Shapiro-Wilk normality test |
-| 20  |     0.991 |   0.968 | Shapiro-Wilk normality test |
-| 21  |     0.986 |   0.869 | Shapiro-Wilk normality test |
+           better worse       p
+    0 to 3     24     7 4.2e-03
+    3 to 6     29     5 8.1e-05
+    0 to 6     44     5 1.6e-07
 
-After assessing normality, we see that both \(T=0\) and \(T=2\) not to follow a
-normal distribution.
+All three comparisons show more patients improving than worsening, with adjusted
+p-values below 0.05. Remember that these patients are invented.
+
+## The price of ranks
+
+Ignoring distance also has a cost. Make the worst value among the sick ten times larger.
 
 ``` r
-# Subset the dataset to exclude normally distributed data
-tbl <- subset(ChickWeight, subset={ChickWeight$Time %in% c(0, 2)})
-
-# Make Time as a factor
-tbl$Time %<>% factor(levels=c(0, 2))
+far <- sick
+far[which.max(far)] <- 10 * max(sick)
+c(mean(sick), mean(far))
 ```
 
-Since we are interested to observe differences in non-normal distribution, here
-we subset the data to only include observation in group \(T_0\) and \(T_2\). Then
-we turn our variables into a factor, where we set \(T_0\) as our group of
-reference.
+    [1] 1.585507 1.989855
 
 ``` r
-# Perform a paired Wilcoxon test
-wilcox.test(weight ~ Time, data=tbl, paired=TRUE, conf.int=TRUE)
+c(median(sick), median(far))
 ```
 
-    | 
-    |   Wilcoxon signed rank test with continuity correction
-    | 
-    | data:  weight by Time
-    | V = 8, p-value = 1e-09
-    | alternative hypothesis: true location shift is not equal to 0
-    | 95 percent confidence interval:
-    |  -9.0 -7.5
-    | sample estimates:
-    | (pseudo)median 
-    |           -8.5
+    [1] 1.4 1.4
 
 ``` r
-rstatix::wilcox_effsize(weight ~ Time, data=tbl, paired=TRUE)
+wilcox.test(sick, well)$statistic
 ```
 
-    | # A tibble: 1 × 7
-    |   .y.    group1 group2 effsize    n1    n2 magnitude
-    | * <chr>  <chr>  <chr>    <dbl> <int> <int> <ord>    
-    | 1 weight 0      2        0.862    50    50 large
+        W 
+    16848 
 
-Lastly, we can perform a paired Wilcoxon test and its associated effect size.
+``` r
+wilcox.test(far, well)$statistic
+```
+
+        W 
+    16848 
+
+The mean moves; the median and the rank test do not. If that value is a typing
+error, good. If it is a patient whose heart is in real trouble, the rank test
+cannot tell that from merely being the highest.
+
+Nor do ranks easily give an answer in millimetres. R can estimate a shift from
+them, but only by assuming that the two shapes match. The t-test still works
+here, and it says something useful:
+
+``` r
+round(t.test(sick, well)$conf.int, 2)
+```
+
+    [1] 0.75 1.25
+    attr(,"conf.level")
+    [1] 0.95
+
+On average the sick have 0.75 to
+1.25 mm more depression. That is a useful
+sentence to report next to the probability.
+
+And if the data really are bell-shaped, ranks waste a little. In large samples the
+rank-sum test then needs about 5% more patients than the t-test for the same
+power; the sign test needs over half as many again. With heavy tails it can be the
+other way round.
+
+So choose by the question and the design, before looking at the results: which
+quantity do you care about, and were the measurements paired? Running a normality
+test and then letting it pick is a poor rule. It flags harmless departures in
+large samples, misses serious ones in small samples, and the final p-value no
+longer means quite what it says.
+
+| Question | Parametric | Rank-based |
+|:-----------------------|:-----------------------|:-----------------------|
+| One group against a value | one-sample t-test | sign test; signed-rank |
+| Two separate groups | Welch t-test | rank-sum (Mann-Whitney) |
+| Same people twice | paired t-test | signed-rank; sign test |
+| Three or more groups | one-way ANOVA | Kruskal-Wallis |
+| Same people, three or more times | repeated-measures ANOVA | Friedman |
+
+The note for the doctor reads:
+
+> ST depression is skewed, with a third of patients at zero. Pair a patient with
+> disease and one without, and the sick one has more of it about
+> 74% of the time, a tie counting half. The medians are
+> 1.4 and 0.2 mm.
+
+We can tell groups apart. But age is not a group. How does the highest heart rate change with age? That is for
+[Drawing the Line](/lectures/biostat-ukrida/10-cor/).
+
+## The arithmetic behind the p-values
+
+For the rank-sum test, if the two distributions are the same, \(U\) has a mean of
+\(n_1 n_2 / 2\). Its spread shrinks when values are tied, because tied patients
+carry less information. With \(N = n_1 + n_2\), and \(t_j\) patients sharing the
+\(j\)-th distinct value:
+
+$$\sigma_U^2 = \frac{n_1 n_2}{12} \left( N + 1 - \frac{\sum_j (t_j^3 - t_j)}{N (N - 1)} \right)$$
+
+``` r
+n1 <- length(sick)
+n2 <- length(well)
+N <- n1 + n2
+t_j <- table(c(sick, well))
+sigma <- sqrt(n1 * n2 / 12 *
+  (N + 1 - sum(t_j^3 - t_j) / (N * (N - 1))))
+z <- (p_hat * n1 * n2 - n1 * n2 / 2 - 0.5) / sigma
+2 * pnorm(-z)
+```
+
+    [1] 2.406979e-13
+
+The 0.5 is a continuity correction, because \(U\) moves in steps and the normal
+curve does not. The result is the p-value that `wilcox.test` printed.
+
+Kruskal-Wallis compares the rank sum \(R_i\) of each of \(k\) groups of size
+\(n_i\). Friedman does the same with the rank sum \(R_j\) of each of \(k\) visits
+over \(n\) patients. Without ties:
+
+$$H = \frac{12}{N (N + 1)} \sum_{i=1}^{k} \frac{R_i^2}{n_i} - 3 (N + 1)$$
+
+$$Q = \frac{12}{n k (k + 1)} \sum_{j=1}^{k} R_j^2 - 3 n (k + 1)$$
+
+When nothing is going on, both follow roughly a \(\chi^2\) distribution with
+\(k - 1\) degrees of freedom. Only large values count against the null
+hypothesis. R applies a correction for ties to both.
