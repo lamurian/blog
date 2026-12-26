@@ -65,13 +65,13 @@ slides:
   - layout: content
     heading: One figure, three questions
     body: |
-      | The reader asks | Columns |
+      | The reader asks | It needs |
       |---|---|
-      | Pain in exercise: more disease? | `exang`, `disease` |
-      | Does heart rate fall with age? | `age`, `thalach` |
-      | Which pain goes with disease? | `cp`, `disease` |
+      | Pain in exercise: more disease? | pain in exercise, disease |
+      | Does heart rate fall with age? | age, heart rate |
+      | Which pain goes with disease? | kind of pain, disease |
     notes: |
-      Each needs two columns. We put them together to save space and lost all three.
+      Each needs two things. We put them together to save space and lost all three.
       Dropping the others is not hiding, as long as the text says what we looked at.
 
   - layout: content
@@ -171,7 +171,7 @@ slides:
       Most of the repair was not drawing.
 
   - layout: statement
-    heading: '"I still have to look three times"'
+    heading: '"I still have to look at it three times"'
     body: |
       One sentence, one question, and still hard to read.
 

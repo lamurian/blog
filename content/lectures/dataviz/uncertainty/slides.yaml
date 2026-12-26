@@ -7,8 +7,8 @@ slides:
     body: |
       "What are these?"
     notes: |
-      The doctor wanted to know how sure we are of the gap in highest heart rate.
-      The editor wants to know what we drew.
+      The doctor asked how sure we are of a gap between two means. Here the gap is in
+      highest heart rate. The editor wants to know what we drew.
 
   - layout: figure
     heading: The figure we sent
@@ -30,7 +30,7 @@ slides:
       what the bars are. Rule 2: state n.
 
   - layout: content
-    heading: Four bars, the same patients
+    heading: Four whiskers, the same patients
     chunk: spread
     show: [output]
     body: |
@@ -176,10 +176,10 @@ slides:
       14 to 24. It does not show cause: the patients with disease are also older.
 
   - layout: content
-    heading: Before you draw a bar
+    heading: Before you draw an error bar
     steps: true
     body: |
-      1. **Name** the bar and give **n**
+      1. **Name** the whisker and give **n**
       2. For a difference, draw the **difference**
       3. Show the **patients** too
       4. Check what the interval **assumes**
@@ -190,7 +190,7 @@ slides:
   - layout: statement
     heading: '"Do our patients get better over time?"'
     body: |
-      These bars compare **different** people.
+      These whiskers compare **different** people.
     notes: |
-      Bars on two means say nothing about change within the same patient. Next: The
+      Whiskers on two means say nothing about change within the same patient. Next: The
       Average Went Down.

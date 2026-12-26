@@ -109,7 +109,7 @@ slides:
       17 read under 240 at month 6, none could at month 0. Simulated data.
 
   - layout: content
-    heading: '"Put breathlessness on the right axis"'
+    heading: '"Put both on one plot"'
     body: |
       mg/dL and a score from 0 to 4 have **no conversion**.
 

@@ -11,9 +11,8 @@ params:
   kind: lecture
 ---
 
-The next figure in the editor's pile is easy to read. It has one question, two bars
-and a clear answer. You are about to tick it off when the doctor reads over your
-shoulder.
+The next figure the journal sent back is easy to read. It has one question, two
+bars and a clear answer. The doctor has read it in one look, and is still not satisfied.
 
 The bars come from an exercise test, during which an ECG records the heart's
 electrical signal. One stretch of each beat on that trace, the **ST segment**, may
@@ -63,7 +62,7 @@ starts at zero, and the
 [trick with the cut off bar](/lectures/artificial-intelligence/visualization/#the-bar-that-towers)
 is nowhere in sight.
 
-The doctor looks at it for a moment. "And where are the patients?"
+The doctor taps the bars. "And where are the patients?"
 
 ## The bar says less, and suggests more
 

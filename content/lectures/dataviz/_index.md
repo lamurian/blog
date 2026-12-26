@@ -30,7 +30,7 @@ params:
           question: "What must we hand over so that others can check our figures?"
 ---
 
-The study of the 303 heart patients is written up, and the journal sends the
+The study of the heart patients is written up, and the journal sends the
 figures back. Eight chapters repair them until a reader sees the point at a
 glance and can check that it is true. You can start here without R or
 statistics; the R code behind every number is one click away, and every chapter

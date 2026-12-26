@@ -801,7 +801,7 @@ improved? Not necessarily, and here they have not. And the editor's second
 question, what lowered it, is answered too: with these data we cannot say. That is
 an answer, and it fits in a subtitle.
 
-The doctor reads it twice, mourns the old headline briefly, and signs. Then they
+The doctor mourns the old headline briefly, and signs. Then they
 take the next figure from the pile and hold it at arm's length. "Every number in
 this one is right. I have checked them myself. So why do I not believe it?"
 

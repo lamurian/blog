@@ -440,7 +440,7 @@ ggplot(rows, aes(percent, kind, colour = group, alpha = main)) +
 
 ## What we can now say
 
-You take the new figure to the nurse at the front desk, for ten seconds. "Most of
+You take the new figure to the nurse at the front desk again, for ten seconds. "Most of
 the sick ones had no symptoms. Most of the others had some." That is the sentence, from
 somebody who was not told it.
 

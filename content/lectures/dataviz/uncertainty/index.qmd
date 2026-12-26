@@ -12,13 +12,14 @@ params:
   kind: lecture
 ---
 
-The patients are on the page at last, and the doctor has been looking at them.
-"One group sits lower than the other, I see that. How sure are we of the gap?"
+The patients are on the page at last, and the doctor's question is still open. On
+the heart tracing the two means are a millimetre apart. How sure are we of that?
 
-As it happens, the editor wants to know too. The next figure in the returned pile
+The editor has a similar question about another gap. The next figure in the returned pile
 compares the highest heart rate that patients reached in an exercise test, without
 and with heart disease. It shows two averages, each a dot with a little line
-through it. Such a line is an **error bar**, or whisker. The editor has circled
+through it. Such a line is an **error bar**, or whisker (not the whisker of a box plot, which
+reaches out to patients). The editor has circled
 them and written three words: "What are these?"
 
 ## Two dots and some whiskers
@@ -297,7 +298,8 @@ A whisker with hard ends also invites a yes or no reading, inside or outside.
 Michael Correll and Michael Gleicher tested alternatives to bars with error bars,
 among them two without hard ends. A **gradient** interval is solid within the 95%
 interval and fades out beyond it. A **violin** is wide where the true mean is more
-plausible and narrow where it is less.[^correll]
+plausible and narrow where it is less.[^correll] It has the shape of a violin plot,
+but it describes the mean, not the patients.
 
 ```{r}
 #| label: fig-shapes
@@ -345,7 +347,8 @@ The doctor has found a shortcut. "So if the two whiskers do not touch, the
 difference is real, and if they do, it is not."
 
 For heart rate the whiskers are so far apart that the shortcut does no harm. Try it
-on blood pressure at rest in the same patients, counted in mm Hg.
+on blood pressure at rest in the same patients, counted in millimetres of mercury
+(mm Hg).
 
 ```{r}
 #| chunk: pressure
@@ -412,7 +415,7 @@ the right is the difference itself.
    √(`r sprintf("%.2f", bp["CI", "Disease"])`² + `r sprintf("%.2f", bp["CI", "No disease"])`²) = `r sprintf("%.2f", sqrt(sum(bp["CI", ]^2)))`
 
 ::: {.result}
-The difference is `r sprintf("%.1f", mean(ill) - mean(well))` mm Hg, and plausible
+The difference is about `r sprintf("%.0f", mean(ill) - mean(well))` mm Hg, and plausible
 values run from `r sprintf("%.1f", test$conf.int[1])` to
 `r sprintf("%.1f", test$conf.int[2])` (a 95% confidence interval). Zero is not
 among them, although the two groups' intervals overlap.

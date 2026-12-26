@@ -14,8 +14,8 @@ params:
 ---
 
 
-The editor did not complain about the next figure. The doctor does. They hold it at arm's length, as if it might go off. "I checked the numbers. Every
-one is right. I still do not believe it."
+The editor did not complain about the next figure. The doctor does. They hold it at arm's length, as if it might go off. "Every number in this one is right. I
+have checked them myself. So why do I not believe it?"
 
 You know the figure. You drew it.
 
@@ -190,7 +190,7 @@ picked one that flattered the story.
 
 Worse, the interval at 280 does not know that we searched. How often does such a
 search find something where there is nothing? We **shuffle** the diagnoses among
-the patients, like a pack of cards, so that cholesterol has nothing to do with
+the patients, so that cholesterol has nothing to do with
 them. Then we try every cut-off, and do all this a thousand times.
 
 {{% lectures/keynumber %}}
@@ -628,8 +628,8 @@ ggplot(chol$data, aes(disease, chol)) +
 
 ## Now you may know
 
-The heart rates are real in panel 2. The cholesterol is real in panel
-9.
+In the first line-up the real heart rates are in panel 2. In the second,
+the real cholesterol is in panel 9.
 
 If you found the first, that counts: a blind guess hits it one time in twenty,
 the same odds as the usual 0.05. The second is harder. The real gap between

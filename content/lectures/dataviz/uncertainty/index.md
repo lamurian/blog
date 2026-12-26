@@ -16,13 +16,14 @@ params:
 ---
 
 
-The patients are on the page at last, and the doctor has been looking at them.
-"One group sits lower than the other, I see that. How sure are we of the gap?"
+The patients are on the page at last, and the doctor's question is still open. On
+the heart tracing the two means are a millimetre apart. How sure are we of that?
 
-As it happens, the editor wants to know too. The next figure in the returned pile
+The editor has a similar question about another gap. The next figure in the returned pile
 compares the highest heart rate that patients reached in an exercise test, without
 and with heart disease. It shows two averages, each a dot with a little line
-through it. Such a line is an **error bar**, or whisker. The editor has circled
+through it. Such a line is an **error bar**, or whisker (not the whisker of a box plot, which
+reaches out to patients). The editor has circled
 them and written three words: "What are these?"
 
 ## Two dots and some whiskers
@@ -339,7 +340,8 @@ A whisker with hard ends also invites a yes or no reading, inside or outside.
 Michael Correll and Michael Gleicher tested alternatives to bars with error bars,
 among them two without hard ends. A **gradient** interval is solid within the 95%
 interval and fades out beyond it. A **violin** is wide where the true mean is more
-plausible and narrow where it is less.[^6]
+plausible and narrow where it is less.[^6] It has the shape of a violin plot,
+but it describes the mean, not the patients.
 
 <figure id="fig-shapes">
 <img src="figures/fig-shapes-1.svg" alt="Two panels with the same two groups. In the left panel each mean is a solid block, about 155 to 161 without disease and 135 to 143 with, with soft ends. In the right panel each is a spindle shape, widest at 158 and 139, tapering away. The two groups do not touch." loading="lazy">
@@ -410,7 +412,8 @@ The doctor has found a shortcut. "So if the two whiskers do not touch, the
 difference is real, and if they do, it is not."
 
 For heart rate the whiskers are so far apart that the shortcut does no harm. Try it
-on blood pressure at rest in the same patients, counted in mm Hg.
+on blood pressure at rest in the same patients, counted in millimetres of mercury
+(mm Hg).
 
 <figure id="fig-overlap">
 <img src="figures/fig-overlap-1.svg" alt="Left panel: two means, about 129 and 134 mm Hg, whose confidence intervals overlap a little, near 131. Right panel: the difference, about 5 mm Hg, with an interval from about 1 to 9 that stays above the dashed line at zero." loading="lazy">
@@ -446,7 +449,7 @@ Do two overlapping intervals mean no difference?
 
 {{% lectures/result %}}
 
-The difference is 5.1 mm Hg, and plausible
+The difference is about 5 mm Hg, and plausible
 values run from 1.1 to
 9.2 (a 95% confidence interval). Zero is not
 among them, although the two groups' intervals overlap.

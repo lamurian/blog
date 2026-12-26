@@ -33,7 +33,7 @@ exercise test. We first dropped a row listed twice and repaired a
 [reversed diagnosis](/lectures/biostatistics/independence/).
 
 <figure id="fig-journal">
-<img src="figures/fig-journal-1.svg" alt="Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain 77 percent, interval 67 to 84. Without pain 31 percent, interval 24 to 37." loading="lazy">
+<img src="figures/fig-journal-1.svg" alt="Two dots with horizontal intervals under the title: Heart disease was more common in patients with chest pain in exercise. With pain in exercise, 76 of 99 patients: 77 percent, interval 67 to 84. Without, 62 of 203 patients: 31 percent, interval 24 to 37." loading="lazy">
 <figcaption>Figure 1: The figure for the journal. Heart disease in 302 heart clinic patients, with 95% confidence intervals.</figcaption>
 </figure>
 
@@ -80,7 +80,8 @@ rbind(total, ill, percent = round(100 * ill / total))
 ci <- mapply(function(x, n) prop.test(x, n)$conf.int,
              ill, total)
 pain <- data.frame(
-  group = c("No pain in exercise", "Pain in exercise"),
+  group = paste0(c("No pain", "Pain"), " in exercise\n",
+                 ill, " of ", total, " patients"),
   percent = 100 * ill / total,
   low = 100 * ci[1, ], high = 100 * ci[2, ])
 ```
