@@ -1,20 +1,16 @@
 ---
-title: "Data: Type and Distribution"
+title: What Counts as Unusual?
 description: >-
-  To comprehend our surroundings, we rely on processed sensory inputs and infer
-  the best action to respond with. In a more complex (or complicated)
-  situation, we often find recorded inputs more reliable than our sole
-  perception. Recorded inputs are data, which may or may not follow a certain
-  structure. In essence, data is distinguishable based on their properties,
-  resulting in different data types. With more collected data, a particular
-  pattern emerges, where we can observe a peculiar behaviour from one pattern
-  compared to the other. Here we discuss the nature of data, viz. its type
-  and distribution.
-date: 2020-09-15
+  One patient has a cholesterol of 564. Saying how surprised to be means
+  learning what chance does on its own: probability, distributions, the bell
+  curve, and why averages behave better than people.
+date: 2020-09-15T00:00:00.000Z
 weight: 2
-tags: ["descriptive-statistics", "r", "probability-theory"]
+tags:
+  - descriptive-statistics
+  - r
+  - probability-theory
 math: true
-slides: slide/
 aliases:
   - /note/biostat-ukrida/02-data/
   - /note/biostat-ukrida/02-data/slide/
@@ -22,740 +18,718 @@ params:
   kind: lecture
 ---
 
-To comprehend our surroundings, we rely on processed sensory inputs and infer
-the best action to respond with. In a more complex (or complicated) situation, we
-often find recorded inputs more reliable than our sole perception. Recorded
-inputs are data, which may or may not follow a certain structure. In essence,
-data is distinguishable based on their properties, resulting in different data
-types. With more collected data, a particular pattern emerges, where we can
-observe a peculiar behaviour from one pattern compared to the other. Here we
-discuss the nature of data, *viz.* its type and distribution.
 
-# Type of Data
+The doctor still has your note in hand. "This woman with 564. Is that *unusual*,
+or do we just see such a patient now and then?"
 
-Exist are numerous conventions in describing data. However, we shall keep in
-mind that understanding the nature behind categorical and numeric data is more
-important. We may further divide categorical data into nominal and ordinal,
-while numeric into discrete and continuous. Looking at continuous data, it is
-also of interest to distinguish interval and ratio data.
+"Unusual" is a claim about chance. To judge it we need to know what chance does
+when nothing special is going on.
 
-## Categorical - Nominal
+## One of a kind is not enough
 
-Nominal data are observable through its distinctive characteristics.
-Differences seen in nominal data is not directly comparable, where it subsists
-only to help identifying one object from another. The example of nominal data
-includes genders, brand of a certain product, animal species, type of tea, and
-the list goes further. It is important to notice that nominal data does not
-only come in two classes, but also multiple classes.
+The quick answer: only one patient in 303 has a cholesterol of 564, so it is
+rare. But how many other values are held by a single patient?
 
-<img src="https://www.incimages.com/uploaded_files/image/970x450/male-female-sign-1940x900_35330.jpg" width="100%">
+``` r
+heart <- read.csv("../../data/heart.csv")
+counts <- table(heart$chol)
+length(counts)
+```
 
-## Categorical - Ordinal
+    [1] 152
 
-The defining attribute of ordinal data is existing stratification among its
-member, enable a direct comparison. There are numerous examples on ordinal
-data, where spiciness level, education background, malignancy and severity are
-to name but a few. As we shall imagine, we can directly compare spicy foods to
-less spicy ones. We could not confidently say the same with nominal data, as we
-cannot determine which brand is more than another. For instances, we cannot say
-Anchor as being more butter compared to Wijsman, that does not make any sense.
-But we can say cayenne peppers as being spicier compared to bird’s eye chili
-peppers.
+``` r
+sum(counts == 1)
+```
 
-<img src="https://static.vecteezy.com/system/resources/previews/000/680/216/original/spicy-level-of-red-hot-pepper.jpg" width="100%">
+    [1] 62
 
-## Numeric - Discrete
+Of the 152 different values in the folder, 62
+belong to exactly one patient. Being the only one is nothing special. With fine
+enough measurements, everybody is the only one.
 
-A discrete data is countable, indicating its availability to a subset of
-arithmetical operations, including addition and subtraction. Any frequency
-measure is a type of discrete numeric data. Previously, we have seen the
-difference between ordinal and nominal data. However, any class from ordinal or
-nominal is a subject to frequency measure. It means that we can count the
-number of female students in a university, also the how many bird’s eye chilli
-peppers we have in a box. In such a situation, both female student and a
-particular type of chilli pepper still belongs categorical data, respectively.
-But we shall see that the count is a discrete numeric data. So, in essence,
-discrete data is the result of frequency counting. In other words,
-**countable** defines the discrete numeric data. Other examples of discrete
-data includes the number of apples in a store, jugs arranged in a shelf,
-plastic bottle wastes on the shore, and so on.
+The better question is how often chance produces a value *at least this high*.
+Counting gives one in 303 again, which only says that she is the highest. Somebody
+has to be. For more we need a model of how values arise, and the model depends on
+what kind of value we have.
 
-<img src="https://nypost.com/wp-content/uploads/sites/2/2018/03/180315-water-bottles-feature-image.jpg?quality=90&strip=all&w=1200" width="100%">
+## What kind of number is this
 
-## Numeric - Continuous
+Every column in the file is stored as a number, and `R` will average any of them
+without complaint. Here is the kind of chest pain.
 
-If being countable belongs to discrete data, then **measurable** is the main
-characteristics of continuous numeric data. Continuous data assumes the
-availability of its subjects to a certain measurement instrument. In measuring
-an object, we may stumble upon a problem of whether we are looking at its
-interval or the actual ratio. What is the difference?
+``` r
+mean(heart$cp)
+```
 
-<img src="https://livelaughloveandlose.files.wordpress.com/2016/05/weighing-scales.jpg" width="100%">
+    [1] 0.9669967
 
-### Interval
+``` r
+table(heart$cp)
+```
 
-Interval data has no absolute zero, but it presents with a **fixed distance**.
-Some arithmetical operations are applicable, including addition and
-subtraction. Examples of this data type includes temperature in scales other
-than Kelvin. To make sense interval data, imagine it this way: you are
-measuring water temperature using a thermometer. Suppose you have two cups of
-water, one filled with hot and another with cold water. You measured both cups,
-where the hot one is about 40<sup>o</sup>C, and the cold one is 20<sup>o</sup>C. We can say the
-hot cup as being warmer, but we cannot state 40<sup>o</sup>C being twice as hot as
-20<sup>o</sup>C because Celcius is a relative measure. We shall see how Kelvin differ in
-that respect.
+      0   1   2   3 
+    143  50  87  23 
 
-### Ratio
+The average chest pain is 0.97, which means nothing. The
+codes are names: 0 is no symptoms, 1 atypical angina, 2 pain that is not angina,
+3 typical angina. Swap them and the patients stay the same while the average
+changes. Counting each name, as `table()` does, makes sense.
 
-In ratio data, we do not assume a fixed distance, as the measure may take an
-infinitesimal values. However, ratio has an absolute zero. Meaning that any
-measurement of \(x\) has elements of positive real number \(\mathbb{R}\), with zero being
-the lower bound, or simply \(x \in \mathbb{R}: x \geqslant 0\). Examples on ratio
-data includes weight, volume and temperature in Kelvin. Kelvin approximates an
-entropy within a system, meaning that it standardizes the amount of heat
-dissipated or taken by a particular object. So in case we have two cups with
-different temperature measured in Kelvin, we can argue one being a few times
-hotter than the other.
+Data come in a few kinds, and the kind decides which arithmetic makes sense.
 
-# A Glimpse Into Probability
+| Kind       | What the values are | In the folder            | What makes sense    |
+|:-----------|:--------------------|:-------------------------|:--------------------|
+| Nominal    | names               | `sex`, `cp`              | counts, proportions |
+| Ordinal    | names with an order | `slope`                  | also the median     |
+| Discrete   | counts              | `ca`                     | also the mean       |
+| Continuous | measurements        | `chol`, `age`, `thalach` | also the mean       |
 
-Being able to collect data means we can process them to produce an inference of
-our surrounding. I may overuse (or even tend to abuse) the word “inference” in
-this post, but please bear with it. We want to make sense of our world using
-the data we have. For example, suppose we are ordering food which came with
-cayenne chilli peppers. We knew from previous experience that out of ten times
-consuming cayenne peppers, three resulted in having a diarrhoea. Now, we would
-like to know the possibility of having diarrhoea if we proceed to eat this chilli
-pepper. In essence, we are facing a probability problem, i.e. what is the
-chance of having a diarrhoea after consuming cayenne chilli pepper?
+`slope` records whether part of the heart tracing goes down, stays flat or goes up
+during exercise. The order is real, but "up minus flat" is not a quantity. A pain
+score from 0 to 10 is the same: people average it anyway, and so assume that all
+its steps are equal.
 
-In less sophisticated manner, we may regard probability as a relative
-frequency. It means that we are estimating the parameter proportion using
-statistical approach. If out of ten times we got three occurrences, we are
-more inclined to say that our chance is roughly 30%. In measuring probability,
-we need to know the event and its sample space. An event \(E\) is an expected result,
-whereas the sample space \(S\) is all possible outcomes. Therefore, we can
-calculate the probability of a particular event as follow:
+`ca` counts blood vessels seen on an X-ray, so it cannot be 1.5. Mind the trap:
+in this file 4 means *missing*. Cholesterol is continuous. It is written in whole
+mg/dL, but nothing in the blood jumps from 240 to 241.
 
-$$P(E=e) = \frac{E}{S}$$
+Numeric data split once more. A **ratio** scale has a true zero, so "twice as
+much" means something: 400 mg/dL is twice 200. An **interval** scale has equal
+steps but an arbitrary zero, like temperature in Celsius. All the measurements in
+our folder are ratio scales. We can turn one into an interval scale by moving its
+zero to the average:
 
-Now suppose we have a fair coin and we intend to flip it 10 times, where `H`
-indicates the head and `T` the tail. In such a case, our sample space is:
+``` r
+two <- c(200, 400)
+two[2] / two[1]
+```
+
+    [1] 2
+
+``` r
+moved <- two - mean(heart$chol)
+moved[2] / moved[1]
+```
+
+    [1] -3.323013
+
+``` r
+diff(moved)
+```
+
+    [1] 200
+
+After the move, 400 is apparently -3.3 times 200.
+The ratio is nonsense; the difference of 200 has survived.
+
+## Chance is counting patients
+
+Pick one patient's record from the folder at random, each equally likely. The
+**probability** of an event is then the share of records in which it happens.
+(Outcomes that are not equally likely need more care than counting.) Take chest
+pain brought on by the exercise test, the column `exang`:
+
+``` r
+mean(heart$exang == 1)
+```
+
+    [1] 0.3267327
+
+The probability is 0.327. Now suppose somebody tells us
+which kind of chest pain the patient reported at the start. Does the number stay
+put?
+
+``` r
+mean(heart$exang[heart$cp == 0])
+```
+
+    [1] 0.5594406
+
+``` r
+mean(heart$exang[heart$cp != 0])
+```
+
+    [1] 0.11875
+
+It does not. Among patients classed as asymptomatic (code 0) it is
+0.56, and among the rest
+0.12. This is a
+**conditional probability**, written \(P(A \mid B)\): the probability of \(A\)
+among the cases where \(B\) is true.
+
+When knowing \(B\) changes nothing, the two events are **independent**, and the
+probability that both happen is the product \(P(A)\,P(B)\). In general it is
+\(P(A)\,P(B \mid A)\). Fasting blood sugar above 120 mg/dL (`fbs`) is a good
+candidate for independence from exercise pain:
+
+``` r
+sugar <- heart$fbs == 1
+pain <- heart$exang == 1
+mean(sugar & pain)
+```
+
+    [1] 0.05280528
+
+``` r
+mean(sugar) * mean(pain)
+```
+
+    [1] 0.04852465
+
+0.053 against
+0.049: close. Real data
+rarely match exactly, and judging when a gap is more than chance comes later.
+
+The product rule also handles several draws. How likely is it that three
+different patients all have cholesterol of 240 or more? After each high one is
+taken, fewer remain. Each step is a branch of a tree, and we multiply along it.
+
+``` r
+n <- nrow(heart)
+k <- sum(heart$chol >= 240)
+k / n * (k - 1) / (n - 1) * (k - 2) / (n - 2)
+```
+
+    [1] 0.1325952
+
+If arithmetic is not to your taste, let the computer draw three patients a hundred
+thousand times and count.
 
 ``` r
 set.seed(1)
-S <- sample(c("H", "T"), 10, replace=TRUE, prob=rep(1/2, 2)) %T>% print()
+all_high <- replicate(100000,
+  all(sample(heart$chol, 3) >= 240))
+mean(all_high)
 ```
 
-    |  [1] "T" "T" "H" "H" "T" "H" "H" "H" "H" "T"
+    [1] 0.13406
 
-Let the head be our expected outcomes, so we can list our event as:
+Both give about 0.13. Simulation is how we will check any
+answer we are unsure of.
+
+## Small samples are wild
+
+Chance is not tidy in the short run. Draw patients one at a time, putting each
+record back, and after every draw compute the share with exercise pain so far.
 
 ``` r
-E <- S[which(S == "H")] %T>% print()
+library(ggplot2)
+set.seed(3)
+picked <- sample(heart$exang, 3000, replace = TRUE)
+running <- data.frame(draws = 1:3000,
+                      share = cumsum(picked) / 1:3000)
+ggplot(running, aes(draws, share)) +
+  geom_line() +
+  geom_hline(yintercept = mean(heart$exang),
+             linetype = "dashed") +
+  scale_x_log10() +
+  labs(x = "Patients drawn", y = "Share with pain")
 ```
 
-    | [1] "H" "H" "H" "H" "H" "H"
+<figure id="fig-running">
+<img src="figures/fig-running-1.svg" alt="A line that swings widely over the first few dozen draws, then settles closer and closer to a dashed horizontal line near 0.33." loading="lazy">
+<figcaption>Figure 1: Share of drawn patients with chest pain on exercise, as more are drawn. The dashed line is the share in the folder. The horizontal axis is logarithmic.</figcaption>
+</figure>
 
-Thus, we can regard the probability of having a desired outcome as a relative
-frequency of events in a given sample space:
+The line in <a href="#fig-running" class="quarto-xref">Figure 1</a> jumps about at first and then calms down. The typical
+error of a share from \(n\) independent draws is \(\sqrt{p(1-p)/n}\). It shrinks
+with the *square root* of \(n\): to make it ten times smaller we need a hundred
+times as many patients.
+
+## Of ten patients, how many
+
+"Of the next ten patients, how many will have chest pain on exercise?" Nobody
+knows. But we can list every possible answer with its probability. A number
+decided by chance is a **random variable**, and that list is its
+**distribution**.
+
+We need three assumptions. Each patient either has the pain or does not. Each has
+the same probability, for which we borrow the folder's
+0.327. And one patient's answer tells us nothing about
+the next. Then the count follows the **binomial** distribution, which `R` computes
+with `dbinom()`.
 
 ``` r
-length(E) / length(S)
+p <- mean(heart$exang)
+ten <- data.frame(patients = 0:10,
+                  probability = dbinom(0:10, 10, p))
+ggplot(ten, aes(patients, probability)) +
+  geom_col() +
+  scale_x_continuous(breaks = 0:10) +
+  labs(x = "Patients with pain, out of ten", y = "Probability")
 ```
 
-    | [1] 0.6
-
-So, ten flips using a fair coin resulted in a
-60% chance of having heads. The method we use so
-far to determine the probability is an enumeration, i.e. listing all desired
-events and dividing it to the sample space. However, higher sample space makes
-it harder to solve, and it is more apparent with a sequential problem. In a
-sequential problem, we have to calculate the probability from multiple
-instances, e.g.: having two heads consecutively.
-
-Other methods in estimating the probability is the tree diagram and resampling
-method. The tree diagram is available to solve a more complex probability
-problem. Suppose we have an urn evenly filled with identical balls, which only
-difference is their colours. Let the color be red and blue, which our urn
-contains 50 and 30 balls of each red and blue, respectively. If we take three
-balls without replacement, how high is the chance of getting three blue balls?
-This is the urn problem, a classic from statistics and probability theory. If
-we were to build a tree diagram, it will look as follow (`B` stands for blue
-and `R` for red):
-
-                            / B (28/78)
-                   B (29/79)
-                 /          \ R (50/78)
-        B (30/80)
-       /         \
-      /            R (50/79)
-    80
-      \
-       \          
-        R (50/80)
-
-Please note it is an incomplete tree diagram. Of course, you may fill out the
-rest, but we are only interested with the probability of having three blue
-balls. If we take only the upper branches, representing three consecutive draws
-of the blue ball, we get the probability of
-0.0494. For this type of problem, tree diagram is
-practically easier than listing all probable outcomes and desired events.
-
-To understand the resampling method, we will conduct a quick experiment, where
-we roll a dice numerous times. Since we do not physically own a dice –even
-if we do, I would not suggest doing this experiment physically– we will make a
-simple function to do the dice roll for us. I will call this function `dice`.
-Very creative, huh? ;)
+<figure id="fig-binom">
+<img src="figures/fig-binom-1.svg" alt="Bar chart over 0 to 10 patients. The tallest bar is at 3, about 0.26, with 2 and 4 next. Bars beyond 7 are barely visible." loading="lazy">
+<figcaption>Figure 2: Probability of each possible number of patients with chest pain on exercise among ten.</figcaption>
+</figure>
 
 ``` r
-dice <- function(n) {
-    sample(1:6, n, replace=TRUE, prob=rep(1/6, 6))
+sum(dbinom(6:10, size = 10, prob = p))
+```
+
+    [1] 0.07000236
+
+The most likely answer is three, yet anything from one to five would be
+unremarkable. Six or more happens about
+7 times in 100 with nothing going on at
+all. If the doctor sees six on a Tuesday and announces an epidemic, you have a
+number to offer.
+
+## How long until the first
+
+A student wants to examine one patient with exercise pain. How many patients must
+they see? Keep the same assumptions, but now we count the wait. This is the
+**geometric** distribution.
+
+``` r
+1 / p
+```
+
+    [1] 3.060606
+
+``` r
+dgeom(0:3, prob = p)
+```
+
+    [1] 0.32673267 0.21997843 0.14810429 0.09971378
+
+``` r
+(1 - p)^5
+```
+
+    [1] 0.1383368
+
+On average the student sees 3.1 patients, counting the one they
+wanted. The second line is the chance of 0, 1, 2 and 3 patients *without* pain
+before the first with it, because that is what `dgeom()` counts. The most likely
+single outcome is success with the very first patient. Still, there is a
+14% chance that the first five patients all disappoint.
+
+## How many walk in this hour
+
+The folder has no arrival times, so here we suppose: walk-in patients arrive at an
+average of 4 an hour, independently of one another, at a steady rate. The number
+in one hour then follows the **Poisson** distribution.
+
+``` r
+dpois(0, lambda = 4)
+```
+
+    [1] 0.01831564
+
+``` r
+ppois(7, lambda = 4, lower.tail = FALSE)
+```
+
+    [1] 0.05113362
+
+An hour with nobody has probability 0.018. Eight or more
+arrivals has 0.051, about one hour in
+20, with nothing unusual happening.
+Booked appointments would break the assumption of independent arrivals.
+
+If exactly one patient came between nine and ten, at which minute? Under the same
+assumptions no minute is favoured. That is the **uniform** distribution: every
+value in a range equally likely. It is also what a computer draws from when it
+randomises patients to groups.
+
+## How long until the next one
+
+Now turn the question round: how long until the next patient walks in? Waiting
+time in this setting follows the **exponential** distribution. The wait for the
+third patient, three exponential waits end to end, follows the **gamma**.
+
+``` r
+rate <- 4 / 60 # arrivals a minute
+minutes <- 0:90
+waits <- rbind(
+  data.frame(minutes, wait = "next patient",
+             density = dexp(minutes, rate)),
+  data.frame(minutes, wait = "third patient",
+             density = dgamma(minutes, 3, rate)))
+ggplot(waits, aes(minutes, density, colour = wait,
+                  linetype = wait)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  labs(x = "Minutes", y = "Density", colour = NULL,
+       linetype = NULL)
+```
+
+<figure id="fig-wait">
+<img src="figures/fig-wait-1.svg" alt="Two curves over 0 to 90 minutes. The curve for the next patient starts high and falls steadily. The curve for the third patient starts at zero, peaks around 30 minutes and then falls." loading="lazy">
+<figcaption>Figure 3: Waiting times at 4 arrivals an hour: for the next patient (exponential) and for the third (gamma).</figcaption>
+</figure>
+
+A waiting time can be any number of minutes, so the probability of one exact
+instant is zero. The curves in <a href="#fig-wait" class="quarto-xref">Figure 3</a> show **density**, and
+probability is the *area* under a stretch of curve.
+
+``` r
+pexp(30, rate, lower.tail = FALSE)
+```
+
+    [1] 0.1353353
+
+``` r
+pgamma(60, shape = 3, rate = rate, lower.tail = FALSE)
+```
+
+    [1] 0.2381033
+
+``` r
+ppois(2, lambda = 4)
+```
+
+    [1] 0.2381033
+
+The chance of waiting more than half an hour for the next patient is
+0.135. The last two lines agree at
+0.238, and they should: "the third patient takes over an hour"
+and "at most two arrive in that hour" are the same event.
+
+## A curve for measurements
+
+Many measurements on people pile up in the middle and thin out evenly on both
+sides. The usual model is the **normal** curve, the bell. Two numbers fix it: the
+mean says where it stands, the standard deviation how wide it is. About 68% of
+its area lies within one standard deviation of the mean, 95% within two and 99.7%
+within three. Do our patients oblige?
+
+``` r
+m <- mean(heart$chol)
+s <- sd(heart$chol)
+sapply(1:3, function(k) mean(abs(heart$chol - m) < k * s))
+```
+
+    [1] 0.7293729 0.9636964 0.9867987
+
+``` r
+pnorm(1:3) - pnorm(-(1:3))
+```
+
+    [1] 0.6826895 0.9544997 0.9973002
+
+Close, but not the same. More patients huddle within one standard deviation than
+the curve allows, and more stray beyond three. So look.
+
+## Does cholesterol follow it
+
+Draw the histogram with the fitted bell on top. For comparison we add a second
+candidate with a longer right tail: the **log-normal**, which says that the
+*logarithm* of cholesterol is normal.
+
+``` r
+mlog <- mean(log(heart$chol))
+slog <- sd(log(heart$chol))
+x <- 100:580
+curves <- rbind(
+  data.frame(x, density = dnorm(x, m, s), curve = "normal"),
+  data.frame(x, density = dlnorm(x, mlog, slog),
+             curve = "log-normal"))
+ggplot(heart, aes(chol)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 15,
+                 fill = "grey80") +
+  geom_line(aes(x, density, linetype = curve, colour = curve),
+            data = curves, linewidth = 0.8) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_linetype_manual(values = c("dashed", "solid")) +
+  labs(x = "Cholesterol (mg/dL)", y = "Density",
+       colour = NULL, linetype = NULL)
+```
+
+<figure id="fig-curve">
+<img src="figures/fig-curve-1.svg" alt="Histogram of cholesterol with two bell-shaped curves. The dashed curve peaks a little left of and above the solid one and follows the bars better. Far to the right, past 400, both curves are almost flat, and one small bar stands at 564." loading="lazy">
+<figcaption>Figure 4: Cholesterol of 303 patients with two fitted curves: normal (solid) and log-normal (dashed).</figcaption>
+</figure>
+
+A histogram is a poor judge of tails. A **Q-Q plot** is better: it plots each of
+our values, in order, against the value a normal curve would put in that
+position. Normal data follow a straight line.
+
+``` r
+both <- rbind(
+  data.frame(value = heart$chol, scale = "cholesterol"),
+  data.frame(value = log(heart$chol), scale = "logarithm"))
+ggplot(both, aes(sample = value)) +
+  stat_qq() +
+  stat_qq_line() +
+  facet_wrap(~scale, scales = "free_y") +
+  labs(x = "Normal curve", y = "Our patients")
+```
+
+<figure id="fig-qq">
+<img src="figures/fig-qq-1.svg" alt="Two panels of points with a straight reference line. In the panel for cholesterol the points at the upper right bend above the line, one far above. In the panel for the logarithm the points follow the line much more closely, with small departures at both ends and the highest point still above." loading="lazy">
+<figcaption>Figure 5: Normal Q-Q plots of cholesterol and of its logarithm.</figcaption>
+</figure>
+
+On the left of <a href="#fig-qq" class="quarto-xref">Figure 5</a> the upper end bends away from the line. After taking
+logarithms the points follow it much better. The ends still wander a little, and
+one familiar point stays well above.
+
+The **Shapiro-Wilk test** puts a number on that straightness. Its null hypothesis
+is that the values are independent draws from a normal distribution.
+
+``` r
+shapiro.test(heart$chol)$p.value
+```
+
+    [1] 5.364848e-09
+
+``` r
+shapiro.test(log(heart$chol))$p.value
+```
+
+    [1] 0.1197786
+
+For cholesterol the p-value is far below 0.001: a sample at least this far from
+normal would be very surprising if the population were normal, so we reject that.
+For the logarithm it is 0.12,
+and we fail to reject. That does not prove the log-normal right. It says these
+patients give no clear reason to doubt it.
+
+(One patient appears twice in the file, against the independence assumption.
+Dropping the copy changes none of the conclusions here.)
+
+## Testing the fit where it matters
+
+A **goodness-of-fit** test asks whether data agree with a claimed distribution. We
+care about the far right, so test the claim there. A normal curve puts
+0.13% of patients more than three standard deviations
+above the mean. Each patient is either beyond that line or not, which makes this
+a job for the **binomial test**.
+
+``` r
+above <- sum(heart$chol > m + 3 * s)
+c(observed = above, expected = n * pnorm(-3))
+```
+
+     observed  expected 
+    4.0000000 0.4090191 
+
+``` r
+fit <- binom.test(above, n, p = pnorm(-3))
+fit$p.value
+```
+
+    [1] 0.0008294428
+
+``` r
+fit$conf.int
+```
+
+    [1] 0.003608315 0.033453846
+    attr(,"conf.level")
+    [1] 0.95
+
+We expected 0.4 patients out there and found 4.
+The p-value is 0.0008, and the 95%
+confidence interval puts
+the true share between 0.4% and
+3.3%, well above the claimed
+0.13%. We drew the line from the same
+patients, and chose to look there after seeing them, so read the p-value as a
+guide rather than an exact figure.
+
+The **Kolmogorov-Smirnov test** compares the whole curve. It finds the largest gap
+between the share of patients below a value and the share the curve predicts.
+
+``` r
+ks <- suppressWarnings(ks.test(heart$chol, "pnorm", m, s))
+ks$p.value
+```
+
+    [1] 0.3096507
+
+A p-value of 0.31, right after Shapiro-Wilk rejected the same
+curve. The trouble is that this test assumes the mean and standard deviation were
+fixed *before* seeing the data. We fitted them to the data, so the curve hugs the
+patients more closely than it should, and the p-value comes out too large. (It
+also dislikes tied values, hence the warning we silenced.)
+
+We can repair this by simulating folders that really are normal, fitting a curve
+to each in the same way, and seeing how often the gap is as large as ours.
+
+``` r
+gap <- function(x) {
+  test <- ks.test(x, "pnorm", mean(x), sd(x))
+  unname(test$statistic)
 }
+set.seed(1)
+fake <- suppressWarnings(replicate(10000,
+  gap(round(rnorm(n, m, s)))))
+mean(fake >= suppressWarnings(gap(heart$chol)))
 ```
 
-We want to know whether our function work:
+    [1] 0.033
+
+Only about
+3% of truly normal
+folders show a gap as large as ours. That is the honest p-value, and the normal
+curve is in trouble again. The **Anderson-Darling test** is a relative that gives
+more weight to the tails, which is where our problem lives.
+
+One more warning about all of these. With thousands of patients they reject curves
+that are good enough for any practical purpose. With twenty they can let through
+curves that are badly wrong. Always look at the plot beside the p-value.
+
+## How surprised should we be
+
+At last we can answer. Ask each curve how likely a patient is to have 564 or more.
 
 ``` r
-dice(1)
+(564 - m) / s
 ```
 
-    | [1] 3
+    [1] 6.13026
 
-It does! Now, we can safely proceed and roll the dice ten times. Let 4 be our
-outcome of interest. How high is the probability of having the event within 10
-trials?
+``` r
+tail <- c(
+  normal = pnorm(564, m, s, lower.tail = FALSE),
+  lognormal = plnorm(564, mlog, slog, lower.tail = FALSE))
+1 / tail
+```
+
+          normal    lognormal 
+    2.279575e+09 6.518159e+04 
+
+She is 6.1 standard deviations above the mean. The normal
+curve says one patient in
+2,300,000,000.
+The log-normal says one in
+65,000.
+Same patient, same folder, and the answers differ by a factor of
+35,000.
+The normal curve failed our checks, so its answer is the one to distrust.
+
+There is one more correction. We did not pick this patient at random. We picked
+her *because* she is the highest of 303. The fair question is how often a folder
+of this size contains anyone so high.
+
+``` r
+1 - (1 - tail)^n
+```
+
+          normal    lognormal 
+    1.329195e-07 4.637800e-03 
+
+Under the normal curve, almost never. Under the log-normal, about one folder in
+220. That is unusual, but it is
+the kind of unusual that happens.
+
+The answer rests on the curve being right where we have hardly any patients: only
+4 are above 400. A curve fitted to the middle of the crowd
+is guessing out there. It also says nothing about *why*. A
+value like hers deserves a second measurement before it deserves a theory.
+
+## Averages behave
+
+Single patients are unruly. What about averages? Draw 1, 5 or 30 patients at
+random, average their cholesterol, and repeat ten thousand times for each size.
 
 ``` r
 set.seed(1)
-roll <- dice(10) %T>% print()
-```
-
-    |  [1] 3 4 5 1 3 1 1 5 5 2
-
-Turns out, the probability of getting 4 is
-1/10. As we have a fair dice, why is
-the probability not 1/6? The clue is a sample and the population. We only have
-a subset of its population. Ideally, we will need to roll the dice \(n\) number
-of time, with \(n \to \infty\). The more sample we have, the closer it is to
-represent the population. What will we get with different number of rolls?
-
-``` r
-roll <- c(10, 100, 1000, 10000, 100000, 1000000, 10000000)
-prob <- sapply(roll, function(n) {
-    set.seed(1); roll <- dice(n)
-    sum(roll==4) / length(roll)
-})
-```
-
-Theoretically, the error of estimated probability is inversely proportional to
-the number of trial, where we can compute as:
-
-$$\epsilon = \sqrt{\frac{\hat{p} (1-\hat{p})}{N}},\ where:$$
-
-\(\epsilon\): Error  
-\(\hat{p}\): Estimated probability (current trial)  
-\(N\): Number of resampling
-
-To compute the error in our experiment, we will make a function as follow:
-
-``` r
-epsilon <- function(p.hat, n) {
-    sqrt({p.hat * (1-p.hat)}/n)
+sizes <- c("1 patient", "average of 5", "average of 30")
+many <- function(size) {
+  replicate(10000,
+    mean(sample(heart$chol, size, replace = TRUE)))
 }
+means <- data.frame(
+  size = factor(rep(sizes, each = 10000), levels = sizes),
+  mean = c(many(1), many(5), many(30)))
+ggplot(means, aes(mean)) +
+  geom_histogram(binwidth = 6) +
+  facet_wrap(~size, ncol = 1, scales = "free_y") +
+  labs(x = "Cholesterol (mg/dL)", y = "Draws")
 ```
+
+<figure id="fig-clt">
+<img src="figures/fig-clt-1.svg" alt="Three histograms stacked. Single patients are widely spread with a long right tail. Averages of five are narrower and still slightly skewed. Averages of thirty form a narrow symmetric bell near 246." loading="lazy">
+<figcaption>Figure 6: Cholesterol of single patients, and averages of 5 and of 30 patients, each drawn 10,000 times from the folder.</figcaption>
+</figure>
+
+The skew and the lonely 564 are there at the top and have all but vanished at the
+bottom. This is the **central limit theorem**: the average of many independent
+draws from one distribution is close to normal when there are enough of them,
+whatever the shape of the original, provided its variance is finite. The more
+skewed the original, the more draws it takes.
+
+The bell also has a known width: the standard deviation of the single values
+divided by \(\sqrt{n}\).
 
 ``` r
-df <- data.frame(list("roll"=roll, "prob"=prob))
+sd(means$mean[means$size == "average of 30"])
 ```
+
+    [1] 9.540851
 
 ``` r
-df$error <- mapply(function(p.hat, n) {
-    epsilon(p.hat, n)
-}, p.hat=df$prob, n=df$roll) %T>% print()
+s / sqrt(30)
 ```
 
-    | [1] 0.0948683 0.0433013 0.0126491 0.0037773 0.0011769 0.0003724 0.0001178
-
-<img src="figures/plt.trial-1.png" width="100%" />
-
-With more trials, we get closer to the expected probability in a fair dice,
-which is 1/6, or equivalently 0.1667.
-
-<img src="figures/plt.error-1.png" width="100%" />
-
-Following previous theory, the error is decreasing proportionally to the number
-of sample.
-
-# Random Variables
-
-We often heard, or at least will often hear, about independent and identically
-distributed (I.I.D) random variables. I.I.D simply states all sampled random
-variables should be independent from one another. Each sampling instance should
-also follow an identical procedure. With I.I.D, we can do a better probability
-approximation using:
-
--   Probability Mass Function (PMF) in discrete variable
--   Probability Density Function (PDF) in continuous variable
-
-The function explained in this section is arbitrary, where we will
-take a deeper look on most used ones. Mathematically, we can have any
-probability function as long as it satisfies following rules:
-
-$$\begin{align} P(E=e) &= f(e) > 0: E \in S \tag{1} \\ \displaystyle \sum_{e \in S} f(e) &= 1 \tag{2} \\ P(E \in A) &= \displaystyle \sum_{e \in A} f(x) \tag{3}: A \subset S \end{align}$$
-
-# Discrete Distribution
-
-In previous subsection explaining probability theory, we have done coin
-flipping to see how probability works. Coin flipping is a situation where we
-expect two possible outcomes, in which we desire a certain event to happen. In
-essence, we have conducted a Bernoulli trial, which is:
-
--   An experiment with only two outcomes
--   All trials being independent from each other
--   All instances have an identical probability
-
-We shall see some probability functions describing series of Bernoulli event.
-
-## Binomial Distribution
-
-Binomial is a type of discrete distribution with an identical iteration over
-\(n\) times of trial. Each iteration is an independent instances corresponding to
-a Bernoulli trial. Binomial distribution uses the following PMF, which explain
-the probability of having desired outcome (an event) within a certain amount of
-time given \(n\) times of trial.
-
-$$\begin{align} f(x) &= \binom{n}{x} p^x (1-p)^{n-x} \tag{1} \\ \binom{n}{x} &= \frac{n!}{x! (n-x)!} \end{align}$$
-
-Or simply denoted as: \(X \sim B(n, p)\)
-
-Knowing the PMF and its parameters, we can calculate the descriptive
-statistics. From this point onward, this post will only consider explaining
-mean and standard deviation. We will find their use in comprehending the
-Central Limit Theorem (CLT).
-
-$$\begin{align} \mu &= n \cdot p \\ \sigma &= \sqrt{\mu \cdot (1-p)} \end{align}$$
-
-By changing the parameters, we can see the behaviour of binomial distribution
-as depicted by following figures:
-
-<img src="figures/plt.binom.n-1.png" width="100%" />
-
-<img src="figures/plt.binom.p-1.png" width="100%" />
-
-## Geometric Distribution
-
-Suppose we are conducting Bernoulli trials, then we are interested to see the
-number of trial to conduct before getting an event. In other words, we are
-looking for a way to calculate the probability of having a particular event
-after \(k\)-th number of failures. Geometric distribution is a derivation of
-binomial distribution, where we use \(x=1\) in \(n\) number of trials. So we can
-formulate geometric distribution as:
-
-$$f(n) = P(X=n) = p (1-p)^{n-1}, with:$$
-
-\(n\): Number of trials to get an event  
-\(p\): The probability of getting an event  
-Or simply denoted as \(X \sim G(p)\)
-
-$$\begin{align} \mu &= \frac{1}{p} \\ \sigma &= \sqrt{\frac{1-p}{p^2}} \end{align}$$
-
-Using different value of \(p\) as its parameter, we can obtain following
-probability distribution:
-
-<img src="figures/plt.geom-1.png" width="100%" />
-
-## Poisson Distribution
-
-Suppose we know the rate of certain outcomes, then Poisson distribution may
-define the probability of an outcome happening \(x\) times. The time unit in
-Poisson distribution is discrete, as we only limit our observation within a
-particular time frame (observation period). Poisson distribution uses following
-PMF:
-
-$$f(x) = \frac{e^{-\lambda}\lambda^x}{x!},\ with:$$
-
-\(x\): The number of expected events  
-\(e\): Euler’s number  
-\(\lambda\): Average number of events in one time frame
-
-Or simply denoted as \(X \sim P(\lambda)\)
-
-$$\begin{align} \mu &= \lambda \\ \sigma &= \sqrt{\lambda} \end{align}$$
-
-Altering the \(\lambda\) in its parameter, we can see how Poisson distribution
-behave:
-
-<img src="figures/plt.pois-1.png" width="100%" />
-
-# Continuous Distribution
-
-So far, we have seen three commonly used distributions in explaining discrete
-variables, which often came from a Bernoulli trial. Understanding the essence
-behind probability distribution has tempted us to find a plausible explanation
-on continuous distributions. However, since we consider continuity, it makes no
-sense to use PMF, because PMF defines a probability in a given discrete
-measure. We will look into a probability density function (PDF) and use
-histogram with density plot to depict probabilities in continuous measure.
-
-## Uniform Distribution
-
-As its name suggests, the uniform distribution is a type of continuous
-distribution which describe (drum roll intensifies) uniform probabilities. We
-may not find its potential uses in common statistical procedure, but the
-uniform distribution is a capable tool to generate random numbers. This is
-useful when you need a properly randomized situation. For example, when you
-randomly assign patient groups in a clinical trials.
-
-$$f(x) = \frac{1}{b-a}$$
-
-Or simply denoted as \(X \sim U(a,b)\)
-
-$$\begin{align} \mu &= \frac{b+a}{2} \\ \sigma &= \frac{(b-a)^2}{12} \end{align}$$
-
-<img src="figures/plt.unif-1.png" width="100%" />
-
-## Exponential Distribution
-
-Previously, we used Poisson distribution to find the probability of having \(n\)
-number of events given a particular occurrence rate. If we are interested in
-finding the minimum required time to observe an event, we shall re-parameterize
-Poisson distribution. Exponential PDF calculate the probability of spending a
-certain amount of time to observe an event in a Poisson process. Please be
-advised though, as it is not always about the time. Time frame is an intangible
-definition, as it could be other continuous measures in a Poisson process such
-as mileage, weight, volume, etc.
-
-$$f(x) = \lambda e^{-x \lambda}, with:$$
-
-\(x\): Time needed to observe an event  
-\(\lambda\): The rate for a certain event
-
-Or simply denoted as \(X \sim Exponential(\lambda)\)
-
-$$\mu = \sigma = \frac{1}{\lambda}$$
-
-Changing the \(\lambda\) parameters may result in following figure:
-
-<img src="figures/plt.exp-1.png" width="100%" />
-
-## Gamma Distribution
-
-Exponential distribution is a good approximate to surmise the probability on
-spending a particular amount of time for **one** event to occur. However, when
-we are interested to find the probability over **numerous** amount of events,
-then Gamma PDF can model a more suitable distribution. Gamma PDF only differs
-to the exponential PDF with respect to its shape parameter. When we set the
-shape \(\alpha=1\) in Gamma PDF, we can get the exponential PDF.
-
-$$\begin{align} f(x) &= \frac{\beta^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-x \beta} \\ \Gamma(\alpha) &= \displaystyle \int_0^\infty y^{\alpha -1} e^{-y}\ dy,\ with: \end{align}$$
-
-\(\beta\): Rate ( \(\lambda\) in exponential PDF)  
-\(\alpha\): Shape  
-\(\Gamma\): Gamma function  
-\(e\): Euler number
-
-Or simply denoted as \(X \sim \Gamma(\alpha, \beta)\)
-
-$$\begin{align} \mu &= \frac{\alpha}{\beta} \\ \sigma &= \frac{\sqrt{\alpha}}{\beta} \end{align}$$
-
-In exponential distribution, we observed how the distribution changes over
-different \(\lambda\) values. Since the effect of rate \(\beta\) parameter is
-somewhat similar in Gamma PDF, we will see how the distribution looks over
-different values of shape \(\alpha\) parameter.
-
-<img src="figures/plt.gamma-1.png" width="100%" />
-
-## \(\chi^2\) Distributions
-
-As special cases of Gamma distribution, \(\chi^2\) PDF defines a family of
-distributions widely used in statistical inferences. This post will not go in a
-full length to describe the \(\chi^2\) distributions. Instead, we shall take a
-look at the general form and later see its application on upcoming lectures.
-
-$$f(x) = \frac{1}{\Gamma (k/2) 2^{k/2}} x^{k/2 - 1} e^{-x/2},\ with:$$
-
-\(k\): Degree of freedom  
-The rest are Gamma PDF derivations
-
-Or simply denoted as \(X \sim \chi^2(k)\)
-
-$$\begin{align} \mu &= k \\ \sigma &= \sqrt{2k} \end{align}$$
-
-<img src="figures/plt.chisq-1.png" width="100%" />
-
-## Normal Distribution
-
-Normal PDF is arguably the most ubiquitous probability function in modelling real-world
-data. It is a symmetric distribution where \(\mu\) and \(\sigma\) completely
-describe the probability.
-
-$$f(x) = \frac{1}{\sigma \sqrt{2\pi}}exp \bigg\{ -\frac12 \bigg( \frac{x-\mu}{\sigma} \bigg)^2 \bigg\},\ with:$$
-
-\(x \in \mathbb{R}: -\infty < x < \infty\)  
-\(\mu \in \mathbb{R}: -\infty < \mu < \infty\)  
-\(\sigma \in \mathbb{R}: 0 < \sigma < \infty\)
-
-Or simply denoted as \(X \sim N(\mu, \sigma)\)
-
-By alternating the parameter \(\mu\), we may observe following instances:
-
-<img src="figures/plt.norm.mu-1.png" width="100%" />
-
-While changing the parameter \(\sigma\) will result as follow:
-
-<img src="figures/plt.norm.sigma-1.png" width="100%" />
-
-# Goodness of Fit Test
-
-To determine whether our data follow a particular distribution, we ought to
-conduct a statistical analysis called goodness of fit test. Numerous methods
-exist, but we will dig into more popular ones. Given correct parameters, some
-methods can fully describe the data. Since we consider doing a statistical
-analysis, it is always a good practice to clearly state the hypothesis:
-
--   \(H_0\): Given data follow a certain distribution
--   \(H_1\): Given data does not follow a certain distribution
-
-## Binomial Test
-
-As a goodness of fit measure, binomial test is an adaptation of binomial PMF.
-It determines whether acquired relative frequency is following after Bernoulli trial’s
-probability. First we need to compute the probability using given parameters:
-
-$$Pr(X=k) = \binom{n}{k}p^k (1-p)^{n-k}$$
-
-Remember we previously tossed a coin 10 times? We will use that example to
-perform a binomial test.
+    [1] 9.462957
+
+The two agree. So about 95 averages of 30 patients in 100
+fall within 19 mg/dL of 246. We cannot say
+what the next patient's cholesterol will be, but we can say quite well where the
+average of thirty more patients like these will land.
+
+## Squares of bells
+
+One last distribution, for the chapters to come. Square \(k\) independent values
+from the standard normal curve (mean 0, standard deviation 1) and add them up.
+The total follows the **chi-squared** distribution with \(k\)
+**degrees of freedom**.
 
 ``` r
 set.seed(1)
-S <- sample(c("H", "T"), 10, replace=TRUE, prob=rep(1/2, 2)) %T>% print()
+z <- matrix(rnorm(3 * 10000), ncol = 3)
+total <- rowSums(z^2)
+c(mean = mean(total), variance = var(total))
 ```
 
-    |  [1] "T" "T" "H" "H" "T" "H" "H" "H" "H" "T"
+        mean variance 
+    3.021785 5.868483 
 
 ``` r
-length(E) / length(S)
+mean(total > qchisq(0.95, df = 3))
 ```
 
-    | [1] 0.6
+    [1] 0.0491
 
-If it corresponds with a Bernoulli trial, it should satisfy \(P(X=6)\) in such a way
-that we cannot reject the \(H_0\) when calculating its probability:
+The mean is close to 3, the variance close to 6, and about 5% of totals lie
+beyond the point that `qchisq()` gives. Tests of counted data add up squared, scaled
+gaps in much this way.
 
-$$P(X=6) = \binom{10}{6}0.5^6(1-0.5)^4$$
+## What we tell the doctor
 
-Luckily, we do not need to compute it by hand (yet). We can use following
-function in `R`.
+> She is far above the rest and very rare under the curve that fits better. Just
+> how rare, our patients cannot pin down. Measure her again. Averages over groups
+> are another matter, and those we can predict.
 
-``` r
-binom.test(x=6, n=10, p=0.5)
-```
+The doctor seems satisfied, which is suspicious, and has the next thing ready. "So here is what I think. High cholesterol is why these people get
+chest pain when they exercise."
 
-    | 
-    |   Exact binomial test
-    | 
-    | data:  6 and 10
-    | number of successes = 6, number of trials = 10, p-value = 0.8
-    | alternative hypothesis: true probability of success is not equal to 0.5
-    | 95 percent confidence interval:
-    |  0.2624 0.8784
-    | sample estimates:
-    | probability of success 
-    |                    0.6
+Averages are predictable even when patients are not. That gives us a way to test
+a claim about groups. Can we show it? First we have to turn it into
+[a fair question](/lectures/biostat-ukrida/03-hypothesis/).
 
-Interpreting the p-value, we cannot reject the \(H_0\), so our coin toss followed
-a Bernoulli trial’s probability after all.
+## The distributions in one place
 
-## Kolmogorov-Smirnov Test
+In `R`, prefix the name with `d` for probability or density, `p` for cumulative
+probability, `q` for its reverse, and `r` for random draws.
 
-Often referred as KS test, it is available to determine various distributions
-using a non-parametric method. Power-wise, it is pretty much robust and
-comparable to the Anderson-Darling test and Shapiro-Wilk on normal
-distribution. In following example, we will demonstrate how to conduct a KS
-test over an exponential distribution.
+| Name | Probability or density | Mean | Variance | R |
+|:--------------|:--------------|:--------------|:--------------|:--------------|
+| Binomial | \(\binom{n}{x} p^x (1-p)^{n-x}\) | \(np\) | \(np(1-p)\) | `binom` |
+| Geometric (trials) | \(p(1-p)^{x-1}\) | \(\frac{1}{p}\) | \(\frac{1-p}{p^2}\) | `geom` |
+| Poisson | \(\frac{e^{-\lambda}\lambda^x}{x!}\) | \(\lambda\) | \(\lambda\) | `pois` |
+| Uniform | \(\frac{1}{b-a}\) | \(\frac{a+b}{2}\) | \(\frac{(b-a)^2}{12}\) | `unif` |
+| Exponential | \(\lambda e^{-\lambda x}\) | \(\frac{1}{\lambda}\) | \(\frac{1}{\lambda^2}\) | `exp` |
+| Gamma | \(\frac{\beta^\alpha x^{\alpha-1} e^{-\beta x}}{\Gamma(\alpha)}\) | \(\frac{\alpha}{\beta}\) | \(\frac{\alpha}{\beta^2}\) | `gamma` |
+| Normal | \(\frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}\) | \(\mu\) | \(\sigma^2\) | `norm` |
+| Chi-squared | gamma with \(\alpha = \frac{k}{2}\), \(\beta = \frac{1}{2}\) | \(k\) | \(2k\) | `chisq` |
 
-Let \(X \sim Exponential(2): n = 100\)
-
-``` r
-set.seed(1)
-X <- rexp(n=100, rate=2)
-```
-
-By imputing \(\lambda\) variable, Kolmogorov-Smirnov can compute its goodness of fit
-
-``` r
-ks.test(X, pexp, rate=2)
-```
-
-    | 
-    |   Asymptotic one-sample Kolmogorov-Smirnov test
-    | 
-    | data:  X
-    | D = 0.084, p-value = 0.5
-    | alternative hypothesis: two-sided
-
-With p-value \> 0.05, we can confidently keep the \(H_0\), that our data follow a
-certain distribution. In this case, \(X \sim Exponential(2)\).
-
-## Visual Examination
-
-Conducting a numerical analysis gives us various advantage when reporting our
-results. However, in a large sample, even a small deviation will result in
-\(H_0\) rejection. Which mean, previously mentioned tests are of no use! Still,
-we can rely on some visual cues to determine the distribution. For this
-demonstration we will again use the previous object of \(X\).
-
-<img src="figures/plt.gof.hist-1.png" width="100%" />
-
-That is a good start! Sadly, this does not give a clear indication on which
-distribution it follows.
-
-<img src="figures/plt.gof.qq-1.png" width="100%" />
-
-Quantile-Quantile Plot (QQ Plot) can give a better visual cue :)
-
-# Test of Normality
-
-Normality test is practically a subset of goodness of fit test, as it only
-describes the normal distribution. Some tests are more appropriate under
-certain circumstances. Following sections will look at widely used normality
-tests in statistics. As always, we will begin by stating the hypothesis:
-
--   \(H_0\): Sample follows the normal distribution
--   \(H_0\): Sample does not follow the normal distribution
-
-For demonstration purpose, we will populate normally-distributed data into an
-object called \(X\), where we let \(X \sim N(0, 1): n=100\).
-
-``` r
-set.seed(1)
-X <- rnorm(n=100, mean=0, sd=1)
-```
-
-## Shapiro-Wilk Test
-
-Shapiro-Wilk is a well-established normality test to assess (*ahem*) normality.
-It can tolerate skewness to a certain degree. Its implementation in `R` has a
-constraint, where the sample size of \(n\) should be \(3 \leqslant n \leqslant 5000\).
-
-``` r
-shapiro.test(X)
-```
-
-    | 
-    |   Shapiro-Wilk normality test
-    | 
-    | data:  X
-    | W = 1, p-value = 1
-
-## Anderson-Darling Test
-
-Compared to Shapiro-Wilk and Kolmogorov-Smirnov, Anderson-Darling test is less
-well known. However, we ought to know this test because Anderson-Darling gives
-more weight to the tails when testing for normality. It means, some data with
-higher frequencies on its tails, may receive better justification using
-Anderson-Darling test. Anderson-Darling implementation in `R` requires the
-package `nortest`, and it needs at minimum a sample size \(n\) of 7.
-
-``` r
-nortest::ad.test(X)
-```
-
-    | 
-    |   Anderson-Darling normality test
-    | 
-    | data:  X
-    | A = 0.16, p-value = 0.9
-
-## Visual Examination
-
-<img src="figures/nortest.demo4-1.png" width="100%" />
-
-## \(\chi^2\) and Normal Distribution
-
-We previously mentioned \(\chi^2\) distributions as special cases of Gamma
-distribution. It turned out, if we raise a normally-distributed data to the
-power of 2, it behaves as a \(\chi^2\) distribution with 1 degree of freedom.
-The following example on \(X \sim N(0,1): n=100\) will demonstrate how \(X^2 \sim \chi^2(1)\). We previously tested \(X\) against Shapiro-Wilk and Anderson-Darling
-test to indicate normality.
-
-``` r
-set.seed(1)
-X <- rnorm(n=100, mean=0, sd=1)
-```
-
-First, we raised \(X\) to the power of two.
-
-``` r
-X2 <- X^2
-```
-
-``` r
-shapiro.test(X2)
-```
-
-    | 
-    |   Shapiro-Wilk normality test
-    | 
-    | data:  X2
-    | W = 0.7, p-value = 5e-13
-
-<img src="figures/plt.chisq.demo1-1.png" width="100%" />
-
-Shapiro-Wilk and visual examination suggested \(X^2\) does not follow a normal
-distribution. But, does it follow a \(\chi^2\) distribution?
-
-``` r
-ks.test(X2, pchisq, df=1)
-```
-
-    | 
-    |   Asymptotic one-sample Kolmogorov-Smirnov test
-    | 
-    | data:  X2
-    | D = 0.1, p-value = 0.2
-    | alternative hypothesis: two-sided
-
-<img src="figures/plt.chisq.demo2-1.png" width="100%" />
-
-So we can safely conclude that raising a normal distribution to the power of
-two resulted in a \(\chi^2\) distribution with a parameter of \(k=1\).
-
-# Central Limit Theorem
-
-So far, we have learnt sampling distributions, where we see different
-implementation on probability functions in discrete and continuous variables.
-We are also able to compute the mean and standard deviation based on their
-parameters. It just happened that the sample mean follows a normal
-distribution ;) Central Limit Theorem (CLT) delineates such an occurrence,
-applicable to both discrete and continuous distributions.
-
-$$\bar{X} \xrightarrow{d} N \bigg(\mu, \frac{\sigma}{\sqrt{n}} \bigg) as\ n \to \infty$$
-
-The equation above basically tells us that the sample mean distribution
-\(\bar{X}\) have a convergence upon random variables to follow a normal
-distribution with mean of \(\mu\) and standard deviation of \(\frac{\sigma^2}{n}\).
-Each \(\mu\) and \(\sigma\) corresponds to computed values acquired from the
-sampled distribution.
-
-The caveat (or the perk) with CLT is we need a sufficiently large sample number
-of \(n\). The number of sample depends on data skewness, where more skewed data
-requires a higher value of \(n\). We can determine \(n\) using a simple simulation,
-using following steps:
-
-1.  Choose any distribution
-2.  Generate \(n\) random numbers using specified parameters
-3.  Compute the mean and variance based on previous parameters \(\to\) Use it to generate a normal distribution
-4.  Reuse the parameters to re-iterate step 2
-5.  Conduct the simulation for an arbitrary number of times (e.g. for convenience, 1000)
-6.  Calculate mean from all generated data \(\to\) Make a histogram and compare it with step 3
-7.  Does not fit normal distribution? \(\to\) Increase \(n\)
-
-Why should we care about CLT if we can do statistical inferences without it? In
-a research settings, we may find a differing average values despite following
-the exact procedure. It could be frustrating! Knowing CLT, we can prove the
-difference is indeed within expectation. As a final excerpt, CLT describes a
-tendency of a mean to follow normal distribution, but it requires a sufficient
-number of \(n\).
+`dgeom()` counts the failures before the first success, one fewer than the trials
+in the table.

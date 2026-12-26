@@ -1,0 +1,216 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One patient at 564, and what chance can do
+
+slides:
+  - layout: statement
+    body: |
+      "This woman with **564**. Is that unusual, or do we just see such a patient now and then?"
+    notes: |
+      The question left over from the last chapter. Ask the room to vote, and to
+      say what "unusual" would mean as a number.
+
+  - layout: split
+    heading: One of a kind is not enough
+    chunk: once
+    show: [code, output]
+    body: |
+      She is 1 in 303. So are the holders of 61 other values.
+    notes: |
+      152 different values, 62 of them held by one patient only. Being the only one
+      is nothing special. "At least this high" is better, but she is the highest, and
+      somebody has to be.
+
+  - layout: split
+    heading: Every column is a number. Not every number is
+    chunk: codes
+    show: [code, output]
+    body: |
+      What is an average chest pain of 0.97?
+    notes: |
+      The codes are names: 0 no symptoms, 1 atypical angina, 2 non-anginal pain,
+      3 typical angina. Swap them and the average changes. Count instead.
+
+  - layout: content
+    heading: What kind of number is it
+    body: |
+      | Kind | In the folder | What makes sense |
+      |---|---|---|
+      | Nominal | `sex`, `cp` | counts, proportions |
+      | Ordinal | `slope` | also the median |
+      | Discrete | `ca` | also the mean |
+      | Continuous | `chol`, `age` | also the mean |
+
+      A true zero makes a **ratio** scale: 400 is twice 200. Without one it is **interval**.
+    notes: |
+      In ca, 4 means missing. A pain score from 0 to 10 is ordinal: averaging it
+      assumes equal steps. All the measurements in the folder are ratio scales;
+      subtract the mean from cholesterol and "twice" stops meaning anything.
+
+  - layout: split
+    heading: Chance is counting patients
+    chunk: given
+    show: [code, output]
+    body: |
+      Overall, 0.327 have pain on exercise. Told the chest-pain code, would you still say so?
+    notes: |
+      Pick a record at random, each equally likely. Probability is a share.
+      Among patients without symptoms (code 0) 0.56, among the rest 0.12.
+      This is a conditional probability, P(A | B).
+
+  - layout: split
+    heading: Close to independent
+    chunk: indep
+    show: [code, output]
+    body: |
+      \(P(A \text{ and } B) = P(A)\,P(B)\) when knowing one tells nothing about the other.
+    notes: |
+      fbs is fasting blood sugar above 120 mg/dL. 0.053 against 0.049: close, not
+      equal. Real data rarely match exactly.
+
+  - layout: figure
+    heading: Small samples are wild
+    chunk: fig-running
+    body: |
+      Ten times less error needs a hundred times the patients.
+    notes: |
+      Draws with replacement from the folder. The typical error of a share is
+      the square root of p(1 - p) / n.
+
+  - layout: figure
+    heading: Of ten patients, how many?
+    chunk: fig-binom
+    body: |
+      **Binomial**. Six or more happens about 7 times in 100 by chance.
+    notes: |
+      Assumptions: two outcomes, the same probability for each patient (0.327),
+      patients independent. A list of possible values with their probabilities is
+      the distribution of a random variable.
+
+  - layout: content
+    heading: How long until the first?
+    chunk: first
+    show: [code, output]
+    body: |
+      **Geometric**: count the patients until one has the pain.
+    notes: |
+      About 3 patients on average, counting the one wanted. dgeom counts the ones
+      without pain before the first with it. 14% chance that the first five all lack it.
+
+  - layout: split
+    heading: How many walk in this hour?
+    chunk: arrivals
+    show: [code, output]
+    body: |
+      **Poisson**. Suppose 4 walk-ins an hour, independent, at a steady rate.
+    notes: |
+      The folder has no arrival times, the rate is made up for the example.
+      Nobody: 0.018. Eight or more: 0.051, about one hour in 20. Booked
+      appointments would break the assumption. Given exactly one arrival in an
+      hour, its minute is uniform; the same distribution randomises patients.
+
+  - layout: figure
+    heading: How long until the next one?
+    chunk: fig-wait
+    body: |
+      **Exponential** for the next patient, **gamma** for the third.
+    notes: |
+      Density: probability is the area under the curve. Waiting over 30 minutes
+      for the next patient: 0.135. Third patient takes over an hour: 0.238, the same
+      as at most two arrivals in the hour.
+
+  - layout: figure
+    heading: A curve for measurements
+    chunk: fig-curve
+    body: |
+      Solid: **normal**. Dashed: **log-normal**, a normal curve for the logarithm.
+    notes: |
+      A normal curve promises 68, 95 and 99.7% within 1, 2 and 3 standard
+      deviations. Our cholesterol gives 73, 96 and 98.7%.
+
+  - layout: figure
+    heading: A Q-Q plot shows the tail
+    chunk: fig-qq
+    body: |
+      On a straight line, the data are normal.
+    notes: |
+      Left: the upper end bends away. Right: after the logarithm the fit is much
+      better, though the ends still wander and one point stays well above.
+
+  - layout: split
+    heading: Shapiro-Wilk puts a number on it
+    chunk: shapiro
+    show: [code, output]
+    body: |
+      Null hypothesis: independent draws from a normal distribution.
+    notes: |
+      Cholesterol: p far below 0.001, reject. Logarithm: p = 0.12, fail to
+      reject. That does not prove the log-normal right. One patient is in the file
+      twice; dropping the copy changes no conclusion.
+
+  - layout: split
+    heading: Test the fit where it matters
+    chunk: tail
+    show: [code, output]
+    body: |
+      Beyond 3 standard deviations: 0.4 patients expected, 4 found.
+    notes: |
+      Binomial test: each patient is beyond the line or not. The 95% interval for the
+      share is 0.4 to 3.3%, against 0.13% claimed. The line came from the same
+      patients, so the p-value is a guide.
+
+  - layout: content
+    heading: Kolmogorov-Smirnov needs care
+    chunk: honest
+    show: [code, output]
+    notes: |
+      The test compares the whole curve. With the mean and standard deviation
+      fitted to the same data, ks.test gives p = 0.31. Simulating normal folders
+      and fitting each in the same way gives about 0.03. Anderson-Darling weights
+      the tails more. Large n rejects trivial misfits, small n misses big ones.
+
+  - layout: content
+    heading: How surprised should we be?
+    chunk: rare
+    show: [code, output]
+    body: |
+      One in 2.3 billion, or one in 65,000. Same patient, two curves.
+    notes: |
+      6.1 standard deviations. The answers differ by a factor of about 35,000.
+      She was also picked for being highest: a folder of 303 holds someone that
+      high about one time in 220 under the log-normal, almost never under the
+      normal, which also failed our checks. Only 4 patients are above 400, so the tail is a guess.
+
+  - layout: figure
+    heading: Averages behave
+    chunk: fig-clt
+    notes: |
+      The central limit theorem: averages of many independent draws are close to
+      normal, if the variance is finite. Spread of the average is s divided by the
+      square root of n. About 95 averages of 30 in 100 lie within 19 mg/dL of 246.
+
+  - layout: split
+    heading: Squares of bells
+    chunk: chisq
+    show: [code, output]
+    body: |
+      Sum \(k\) squared standard normals: **chi-squared**, \(k\) degrees of freedom.
+    notes: |
+      Mean k, variance 2k. It returns in tests of counted data.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Very rare under the better curve. How rare, we cannot pin down. **Measure her again.**
+
+      Averages over groups are another matter. Those we can predict.
+    notes: |
+      A value like hers deserves a second measurement before it deserves a theory.
+
+  - layout: statement
+    heading: '"So here is what I think."'
+    body: |
+      "High cholesterol is why these people get chest pain when they exercise."
+
+      Can we show it?
+    notes: |
+      Next chapter: asking a fair question.
