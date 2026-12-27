@@ -1,0 +1,188 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What do two hospital computers say to each other?
+
+slides:
+  - layout: statement
+    body: |
+      Three in the morning.
+
+      Everybody is asleep.
+
+      A laboratory computer sends ours a few lines of **bars and carets**.
+    notes: |
+      Ask who they think wrote it. Nobody did: an event in the laboratory made it.
+
+  - layout: content
+    heading: What arrived
+    chunk: message
+    show: [output]
+    body: |
+      One row of our folder. Name, number, dates and places are **invented**.
+    notes: |
+      Age 63, sex and cholesterol 233 are real study data (Cleveland Clinic, UCI,
+      CC BY 4.0). Everything that identifies anybody is invented.
+
+  - layout: statement
+    heading: '"Did the cat walk on the keyboard?"'
+    body: |
+      The records officer says it is a complete report.
+    notes: |
+      Let them guess what they can read in it before we explain anything.
+
+  - layout: statement
+    heading: A sentence will not do
+    body: |
+      "Mr Contoh's cholesterol was 233."
+
+      "233 (Contoh, B., cholest.)"
+
+      A person reads both. A program needs **agreed places**.
+    notes: |
+      The first attempt. Link back to the chapter on structure: places within one
+      record. Now the two sides must agree on the places.
+
+  - layout: content
+    heading: An event makes a message
+    body: |
+      - Something happens: a result is ready
+      - A message goes out, unasked
+      - **HL7 version 2.5.1** (2007) says how to write it
+      - `ORU^R01`: an observation result, unsolicited
+    notes: |
+      HL7 stands for Health Level Seven. Version 2 dates from 1988.
+
+  - layout: content
+    heading: Four segments
+    body: |
+      | Segment | What it holds |
+      |---|---|
+      | `MSH` | from whom, to whom, what kind |
+      | `PID` | the patient |
+      | `OBR` | the request the result answers |
+      | `OBX` | one result |
+    notes: |
+      One line, one segment, three letters at its start. Six results would be six
+      OBX lines.
+
+  - layout: statement
+    heading: The punctuation is announced
+    body: |
+      `MSH|^~\&|`
+
+      The bar separates fields. Four more marks cut and repeat inside them.
+    notes: |
+      The caret separates components, the tilde repeats a field, the backslash
+      escapes, the ampersand cuts a component smaller.
+
+  - layout: figure
+    heading: Cut and count
+    chunk: fig-fields
+    notes: |
+      No labels: the place is the label. Point at the empty field 4: it keeps its
+      number. Field 6 has an empty piece in the middle too.
+
+  - layout: content
+    heading: Two times in one message
+    body: |
+      - Message written: **03:00** on 25 March, in the header
+      - Blood taken: **10:15** the day before, field 7 of `OBR`
+    notes: |
+      The misreading to watch for. A program that takes the header time for the
+      time of the blood is wrong by most of a day. All times are invented.
+
+  - layout: content
+    heading: There and back again
+    chunk: return
+    show: [code, output]
+    body: |
+      The form survives the trip. Whether the value is right, it cannot say.
+    notes: |
+      A wrong tube gives a wrong value in perfect order.
+
+  - layout: content
+    heading: A bar inside the text
+    chunk: escape
+    show: [output]
+    body: |
+      The remark `cloudy|repeat`, as it travels and as it arrives.
+    notes: |
+      The sender swaps the bar for backslash F backslash, the receiver swaps it
+      back. The backslash must be swapped first.
+
+  - layout: statement
+    heading: Did you get it?
+    body: |
+      A sender may not assume a message arrived until an **acknowledgement** comes
+      back.
+    notes: |
+      The standard says so in chapter 2.
+
+  - layout: content
+    heading: A very short answer
+    chunk: answer
+    show: [output]
+    body: |
+      `AA` accepted · `AE` something is wrong · `AR` rejected
+    notes: |
+      The reply names the number of the message it answers, L000417. Ask: who in
+      your hospital reads the errors and rejections?
+
+  - layout: figure
+    heading: The reply gets lost
+    chunk: fig-ack
+    notes: |
+      A lost message and a lost reply look the same to the sender. It must send
+      again. The receiver must notice the number.
+
+  - layout: split
+    heading: 1,000 results, one reply in ten lost
+    chunk: simulate
+    show: [output]
+    body: |
+      A **simulation**. Without the check, 104 results are filed more than once.
+      With it, none.
+    notes: |
+      About one in ten, as expected. The check works only if the
+      copy carries the same number. The clinic still answers AA to a copy.
+
+  - layout: content
+    heading: Two invented hospitals
+    chunk: two-hospitals
+    show: [output]
+    body: |
+      Same result, same reader. No error is raised.
+    notes: |
+      B writes 1 for male, a code of its own, no unit, and its own file number
+      first. Our reader would look for the wrong man.
+
+  - layout: statement
+    heading: A saying of the trade
+    body: |
+      "If you have seen one interface, you have seen one."
+
+      So **write down** your version of the standard.
+    notes: |
+      The saying has no known author. The written agreement is called a message
+      profile. Ask for it on Monday.
+
+  - layout: content
+    heading: Four ways to send
+    body: |
+      | Parcel | Good for |
+      |---|---|
+      | Message | telling at once |
+      | Document (CDA) | reading, signing, keeping |
+      | Picture (DICOM) | scans and X-rays |
+      | Service | fetching only what is needed |
+    notes: |
+      A document is kept, whole and signed. A message passes. The service comes in
+      the next chapters.
+
+  - layout: statement
+    heading: '"Do I have to send the whole folder?"'
+    body: |
+      A message pushes the whole parcel, packed by the sender.
+
+      The other doctor wants only the blood pressure.
+    notes: |
+      Next: FHIR, small pieces that point at each other.
