@@ -114,6 +114,15 @@ course. Cite them as further reading only.
   behind the data.
 - The four levels are those of HIMSS; its page is closed to programs. The National Library
   of Medicine tells them at <https://www.nlm.nih.gov/oet/ed/healthdatastandards/01-300.html>
+- de Mello, Rigo, da Costa et al. (2022): see `context`. One passage used: HIMSS once listed
+  three levels.
+- What the makers of standards say of themselves: <https://www.dicomstandard.org/about>,
+  <https://www.snomed.org/what-is-snomed-ct>,
+  <https://www.regenstrief.org/real-world-solutions/loinc/>,
+  <https://www.who.int/standards/classifications/classification-of-diseases>,
+  <https://www.ihe.net/about_ihe/>, and for HL7
+  <https://www.nlm.nih.gov/oet/ed/healthdatastandards/03-200.html>. Lehne 2019 was read in
+  full, of Detrano 1989 the abstract.
 
 ## 4. `exchange`
 
@@ -211,6 +220,10 @@ course. Cite them as further reading only.
   <https://hl7.org/fhir/R4/terminologies.html>
 - International Patient Summary: <https://hl7.org/fhir/uv/ips/STU1.1/design.html>
 - SATUSEHAT: <https://satusehat.kemkes.go.id/platform/docs/id/fhir/resources/patient/>
+- Read by the writer: the FHIR R4 pages on conformance rules, profiling, terminologies, data
+  absent reasons and vital signs; the International Patient Summary 1.1.0 and 2.0.1;
+  Heryawan 2025 in full; the abstract of Kay 2020; SATUSEHAT's page on patients as it was in
+  December 2026.
 
 ## 10. `classification`
 
@@ -227,6 +240,14 @@ course. Cite them as further reading only.
 - ICD-10, version of 2019: <https://icd.who.int/browse10/2019/en>
 - The cause groups of the US file:
   <https://data.cdc.gov/NCHS/Weekly-Counts-of-Deaths-by-State-and-Select-Causes/3yf8-kanr>
+- Anderson, Rosenberg (2003). Disease classification: measuring the effect of the Tenth
+  Revision of the International Classification of Diseases on cause-of-death data in the
+  United States. *Statistics in Medicine*, 22(9), 1551-1570.
+  <https://doi.org/10.1002/sim.1511> Abstract only: jumps when ICD-9 became ICD-10.
+- ICD-10, volume 2 (2019), sections 2.3, 2.4, 4.1 and 4.5:
+  <https://icd.who.int/browse10/Content/statichtml/ICD10Volume2_en_2019.pdf> The drawers
+  called other, the underlying cause, the main condition. O'Malley 2005, Chute 2000 and
+  Harrison 2021 were read in full.
 
 ## 11. `terminology`
 
@@ -244,6 +265,11 @@ course. Cite them as further reading only.
   SNOMED CT, LOINC, and RxNorm. *Yearbook of Medical Informatics*, 27(01), 129-139.
   <https://doi.org/10.1055/s-0038-1667077> Open: PMC6115234. Three terminologies.
 - SNOMED CT starter guide: <https://docs.snomed.org/>
+- Read by the writer: Cimino 1998 and Vuokko 2023 in full; the abstract of Rector 1999; of
+  SNOMED International the starter guide, the glossary and the quick reference of the
+  Expression Constraint Language 2.3, <https://docs.snomed.org/>. For coronary artery
+  disease in ICD-10 (I25.1, an ischaemic heart disease there):
+  <https://icd.who.int/browse10/2019/en>
 
 ## 12. `laboratory`
 
@@ -270,6 +296,10 @@ course. Cite them as further reading only.
   <https://doi.org/10.1055/s-0038-1667077> Open: PMC6115234.
 - ConceptMap in FHIR R4: <https://hl7.org/fhir/R4/conceptmap.html>; R5 renamed the
   relations.
+- National Library of Medicine. *SNOMED CT to ICD-10-CM Map*:
+  <https://www.nlm.nih.gov/research/umls/mapping_projects/snomedct_to_icd10cm.html> Two
+  people map apart, a third settles. Also read: Andrews 2007, and the FHIR pages on
+  ConceptMap and ValueSet (R4) and on map relationships (R5).
 
 ## 14. `context`
 

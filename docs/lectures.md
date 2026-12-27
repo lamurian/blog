@@ -1016,7 +1016,7 @@ differ:
 |---|---|---|
 | `chol` | LOINC 2093-3, unit mg/dL | equal |
 | `trestbps` | LOINC 8480-6, unit mm[Hg] | equal ("at rest" is lost) |
-| `thalach` | LOINC 8867-4, unit /min | our code is narrower: the highest in an exercise test |
+| `thalach` | LOINC 8867-4, unit /min | the standard is wider: ours is the highest in an exercise test |
 | `oldpeak` | no code on our list | none: keep the local code and the words |
 | `cp` 3 typical angina | SNOMED CT 429559004 | equal |
 | `cp` 1 atypical angina | SNOMED CT 371807002 | equal |
