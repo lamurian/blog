@@ -1,0 +1,187 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Can one country bend the line for all?"
+
+slides:
+  - layout: statement
+    body: |
+      Rich countries that spend more on health tend to have longer lives.
+
+      One dot drags the line down.
+
+      "Can one country spoil the line for all the others?"
+    notes: |
+      The doctor's question. Each dot is a country in 2019, World Bank data, the
+      64 that the Bank counts as high income today. Spending is per person, in
+      international dollars. Countries, not people, and no causes.
+
+  - layout: figure
+    heading: One dot, far out and low
+    chunk: fig-rich
+    body: |
+      **1.33** years of life expectancy per extra 1,000 Int$.
+    notes: |
+      The United States is the dot at the far right. The other marked dot is
+      Naoero, better known as Nauru. Ask who would delete the far dot.
+
+  - layout: statement
+    heading: Two quick answers, both poor
+    body: |
+      Delete it: the slope becomes **1.59**.
+
+      Keep it and say nothing.
+    notes: |
+      "It did not fit" is no rule: by that rule you can remove dot after dot.
+      Silence hides that one country in 64 has a large say. So judge the line
+      first.
+
+  - layout: content
+    heading: The line made four promises
+    body: |
+      1. **Straight**
+      2. **Equal scatter**
+      3. **No strings** between dots
+      4. Misses roughly a **bell**
+    notes: |
+      The promises are about residuals, observed minus predicted. The fourth
+      matters least with many points and none that dominates.
+
+  - layout: figure
+    heading: Lay the line flat
+    chunk: fig-broken
+    body: |
+      Simulated: each panel breaks one promise.
+    notes: |
+      Residual plots of invented data: a bend, a funnel, neighbours alike,
+      lopsided misses.
+
+  - layout: figure
+    heading: Which panel is ours?
+    chunk: fig-lineup
+    body: |
+      All 193 countries. Eight panels are simulated.
+    notes: |
+      Take a vote before saying. A line-up (Buja and others, 2009): if you can
+      pick out the real data, the model misses something.
+
+  - layout: statement
+    heading: Panel 4
+    body: |
+      It arches. The line in dollars has the wrong shape.
+    notes: |
+      Low where spending is smallest, high further along, low again at the far
+      end. Had nobody found it, that would be little reason to doubt the line,
+      and no proof that it is right.
+
+  - layout: content
+    heading: Three words
+    body: |
+      **Leverage:** how far out.
+
+      **Residual:** how far off.
+
+      **Influence:** how much the line changes without it.
+    notes: |
+      A seesaw: a heavy child over the pivot tilts nothing, a child at the end
+      does.
+
+  - layout: figure
+    heading: Far out and far off
+    chunk: fig-three
+    body: |
+      Two invented dots, then the United States.
+    notes: |
+      The first dot is far out on the line: slope unchanged. The second is far
+      off in the middle: the line drops a little. The third is both, and tilts
+      it.
+
+  - layout: content
+    heading: One country in 64
+    chunk: report
+    show: [code, output]
+    body: |
+      Slope **1.33** with it, **1.59** without. Cook's distance **0.86**.
+    notes: |
+      Years of life expectancy per extra 1,000 Int$, with usual 95% intervals.
+      The next highest Cook's distance is 0.34. The leverage of the United
+      States is 0.17, the average 0.03. Its residual is 9.7 years below the
+      line.
+
+  - layout: content
+    heading: Ask before you delete
+    body: |
+      1. Is it a mistake?
+      2. Does it belong to the question?
+      3. Does the answer depend on it?
+    notes: |
+      The two values match the World Bank. The question was about rich
+      countries. The answer does change, so show both: 1.33 (0.91 to 1.75) and
+      1.59 (1.16 to 2.02), usual 95% intervals.
+
+  - layout: figure
+    heading: Count in doublings
+    chunk: fig-log
+    body: |
+      **3.4** years per doubling, all 193 countries.
+    notes: |
+      The line accounts for 69% of the variance between countries, against 49%
+      in dollars. The Central African Republic stands at 31.5 years in the World
+      Bank's series, between 52.3 and 50.6 in the years around it. Ask the
+      makers of the estimate. Without it: 3.25 years per doubling instead of
+      3.38.
+
+  - layout: content
+    heading: Does it still bend?
+    body: |
+      | Rich countries | With US | Without |
+      |:--|--:|--:|
+      | Per 1,000 Int$ | 1.33 | 1.59 |
+      | Per doubling | 3.95 | 4.25 |
+
+      Cook's distance: 0.86, then **0.26**.
+    notes: |
+      Less, on the ruler of doublings. Now Naoero has the largest Cook's
+      distance, 0.53. Influence belongs to a point and a line together.
+
+  - layout: content
+    heading: Same slope, wider margin
+    body: |
+      Scatter is unequal.
+
+      | Slope 1.33 | Standard error |
+      |:--|--:|
+      | usual | 0.21 |
+      | robust (HC3) | 0.32 |
+    notes: |
+      Rich countries, line in dollars. With HC3 the 95% interval runs from 0.68
+      to 1.98. The slope does not move.
+
+  - layout: content
+    heading: A line that listens less
+    body: |
+      | Slope | With US | Without |
+      |:--|--:|--:|
+      | Least squares | 1.33 | 1.59 |
+      | Huber | 1.26 | 1.41 |
+      | MM | 1.25 | 1.30 |
+    notes: |
+      Huber goes the other way, because it also turns down Naoero, which had
+      made the line steeper. And the United States still moves it: Huber judges
+      how far off, not how far out. MM holds better.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Yes, one country can bend the line.
+
+      Look at what the line leaves over, and report it with and without.
+    notes: |
+      1.33 years per extra 1,000 Int$ (HC3 95% interval 0.68 to 1.98), 1.59
+      without the United States. Countries only. Nothing about what spending
+      more would do.
+
+  - layout: statement
+    heading: Next
+    body: |
+      What if nature itself bends?
+    notes: |
+      The Line That Saw Nothing: curves.

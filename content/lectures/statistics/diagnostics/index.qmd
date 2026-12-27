@@ -1,0 +1,986 @@
+---
+title: "The Country That Bends the Line"
+description: >-
+  Rich countries that spend more on health tend to have longer lives, and one
+  country drags the line through them down. How to check what a line promised,
+  find the points that bend it, and report them without sweeping anything away.
+date: 2021-01-09
+weight: 110
+tags: ["regression", "uncertainty", "health-economics", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(round(x, d) < 0, "\u2212", ""), s)
+}
+# Tables take an ordinary hyphen: a typed minus sign breaks there.
+plain <- function(x, d = 2) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+```
+
+The statistician has pinned a new plot to the wall. Each dot is a country that
+the World Bank counts as high income today.[^wb] Across is what it spent on
+health for each person in 2019, in international dollars (Int$), which buy about
+the same everywhere. Up is its life expectancy at birth: the years a newborn
+would live if the death rates of that year stayed as they were.
+
+```{r}
+#| chunk: open
+spending <- read.csv("../../data/spending.csv")
+y2019 <- subset(spending, year == 2019 & !is.na(life) &
+                  !is.na(health_ppp))
+y2019$k <- y2019$health_ppp / 1000 # spending in 1,000 Int$
+rich <- subset(y2019, income == "High income")
+c(all = nrow(y2019), rich = nrow(rich))
+us <- rich$code == "USA"
+fit <- lm(life ~ k, data = rich)
+coef(fit)
+```
+
+```{r}
+#| chunk: without
+usa <- rich[us, ]
+nauru <- rich[rich$code == "NRU", ]
+b0 <- coef(fit)[[1]] # intercept and slope with all rich countries
+b1 <- coef(fit)[[2]]
+without <- lm(life ~ k, data = rich[!us, ])
+a0 <- coef(without)[[1]] # the same without the United States
+a1 <- coef(without)[[2]]
+c(a0, a1)
+```
+
+```{r}
+#| include: false
+n_all <- nrow(y2019)
+n_rich <- nrow(rich)
+```
+
+```{r}
+#| label: fig-rich
+#| fig-cap: !expr sprintf("The %d high-income countries in 2019, one dot each, with the straight line that fits them best.", nrow(rich))
+#| fig-alt: !expr sprintf("Scatter plot of life expectancy against health spending per person. A straight line rises from about %.0f years at the left to about %.0f at the right. Most dots cluster near it between 1,000 and 8,500 international dollars. The United States stands alone at the far right, near %.0f years, well below the line. Naoero is far below the line at the left.", b0 + b1 * min(rich$k), b0 + b1 * max(rich$k), rich$life[us])
+library(ggplot2)
+marked <- rich[rich$code %in% c("USA", "NRU"), ]
+ggplot(rich, aes(k, life)) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "#161c26", linewidth = 0.8) +
+  geom_point(alpha = 0.7, size = 2) +
+  geom_point(data = marked, colour = "#8a4b00", shape = 18,
+             size = 5) +
+  annotate("text", x = usa$k, y = usa$life - 2.2, hjust = 0.9,
+           label = "United States") +
+  annotate("text", x = nauru$k + 0.35, y = nauru$life, hjust = 0,
+           label = "Naoero (Nauru)") +
+  scale_x_continuous(limits = c(0, 11), breaks = seq(0, 10, 2)) +
+  labs(x = "Health spending a person (1,000 Int$)",
+       y = "Life expectancy (years)")
+```
+
+The line in @fig-rich climbs by `r num(b1, 2)` years for each extra 1,000 Int$.
+One dot sits far to the right of the others, well below the line: the United
+States. The line describes how countries differ. It says nothing about any one
+person, or about what spending more would do.
+
+"My trouble is that dot," says the doctor. "Can one country spoil the line for
+all the others?"
+
+## Two quick answers, both poor
+
+The doctor's first answer is to take the dot out. Without the United States the
+line is steeper, `r num(a1, 2)` years, and the doctor likes it much better.
+
+"By what rule did it leave?" asks the statistician.
+
+"It did not fit."
+
+By that rule you can remove dot after dot until what is left agrees with you.
+
+The second answer, keeping the dot and saying nothing, is no better. A reader
+would not know that one country in `r n_rich` has a large say in
+`r num(b1, 2)`. So before we judge the dot, we judge the line.
+
+## The line made four promises
+
+A dot's **residual** is its height above or below the line: observed minus what
+the line says. A straight line, as in
+[One Model Underneath](/lectures/statistics/linear-model/), with its usual
+margin of error, promises four things about them.
+
+1. **Straight.** The middle of the dots follows the line all the way.
+2. **Equal scatter.** Dots stray about as far at one end as at the other.
+3. **No strings.** One country's miss tells nothing about another's.
+4. **Roughly a bell.** Small misses are common, large ones rare, up as down.
+
+The fourth matters least when there are many points and none dominates. To
+test the promises, lay the line flat and plot the residuals. @fig-broken shows
+each promise broken, in simulated data.
+
+```{r}
+#| label: fig-broken
+#| fig-cap: "Simulated residuals, each breaking one promise. The horizontal line is the fitted line, laid flat."
+#| fig-alt: "Four small residual plots of simulated data. First, a bend: points below the line at both ends and above it in the middle. Second, a funnel: the scatter grows from left to right. Third, neighbours alike: small columns of points, each column sitting high or low together. Fourth, lopsided: many points a little above the line and a few far below."
+#| fig-height: 4.8
+set.seed(1)
+x <- sort(runif(120, 0, 10))
+group <- rep(1:12, each = 10)
+kinds <- c("A bend", "A funnel", "Neighbours alike", "Lopsided")
+broken <- data.frame(
+  at = c(x, x, group + runif(120, -0.15, 0.15), x),
+  miss = c(
+    3 - 0.45 * (x - 5)^2 + rnorm(120, 0, 1.2),
+    rnorm(120, 0, 0.3 + 0.45 * x),
+    rep(rnorm(12, 0, 3), each = 10) + rnorm(120, 0, 0.7),
+    4 * (1 - rexp(120))),
+  kind = factor(rep(kinds, each = 120), levels = kinds))
+ggplot(broken, aes(at, miss)) +
+  geom_hline(yintercept = 0) +
+  geom_point(alpha = 0.6, size = 1.3) +
+  facet_wrap(~kind, ncol = 2, scales = "free") +
+  labs(x = NULL, y = "Residual") +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+Eyes find patterns even in pure noise, so here is a fair test of the line
+through all `r n_all` countries, rich and poor. In @fig-lineup, eight panels are
+simulated to keep every promise: that line plus random, bell-shaped misses. One
+panel is real. Find it.
+
+```{r}
+#| chunk: lineup
+line_all <- lm(life ~ k, data = y2019)
+set.seed(8)
+real <- sample(9, 1) # where the real panel goes
+panels <- lapply(1:9, function(i) {
+  miss <- resid(line_all)
+  if (i != real) { # invent a world that keeps the promises
+    made <- fitted(line_all) +
+      rnorm(nrow(y2019), 0, sigma(line_all))
+    miss <- resid(lm(made ~ y2019$k))
+  }
+  data.frame(k = y2019$k, miss = miss, panel = i)
+})
+```
+
+```{r}
+#| label: fig-lineup
+#| fig-cap: !expr sprintf("Residuals of a straight line for %d countries, spending across on a stretched scale, with a smooth curve through each panel. Eight panels are simulated, one is real.", nrow(y2019))
+#| fig-alt: "Nine small residual plots, numbered. In eight of them the points form an even cloud around zero and the curve through them is nearly flat. In one the curve bends like an arch, and a few points hang far below all the others."
+#| fig-height: 5.2
+ggplot(do.call(rbind, panels), aes(k, miss)) +
+  geom_hline(yintercept = 0, colour = "#b4b7ba") +
+  geom_point(alpha = 0.5, size = 0.8) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE,
+              colour = "#8a4b00", linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 3) +
+  scale_x_sqrt() +
+  labs(x = "Spending", y = "Residual") +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+Ours is panel `r real`. Its curve arches: countries lie low where spending is
+smallest, high further along, and low again at the far end. The line in dollars
+has the wrong shape. This test is called a **line-up**, after the one at a
+police station.[^buja] Had you failed to pick out the real panel, the plot would
+have given you little reason to doubt the line, which is not proof that the line
+is right. The third promise is doubtful from the start, since neighbouring
+countries share history and trade.
+
+::: {.deeper title="Checking the four promises more sharply"}
+**Bell-shaped misses.** A **quantile plot** sets the residuals, smallest to
+largest, against where a bell curve would put them. To see how far from the
+diagonal they may wander by luck, simulate again: 2,000 sets of countries that
+keep every promise, each refitted. The band holds the middle 95% at each place.
+The residuals are **studentised**, scaled as in the next box.
+
+```{r}
+#| chunk: envelope
+set.seed(2)
+sims <- replicate(2000, {
+  made <- fitted(fit) + rnorm(nrow(rich), 0, sigma(fit))
+  sort(rstudent(lm(made ~ rich$k)))
+})
+band <- data.frame(
+  expected = qnorm(ppoints(nrow(rich))),
+  seen = sort(rstudent(fit)),
+  low = apply(sims, 1, quantile, 0.025),
+  high = apply(sims, 1, quantile, 0.975))
+outside <- with(band, sum(seen < low | seen > high))
+# the same count in each simulated set, where all is well
+by_luck <- colSums(sims < band$low | sims > band$high)
+c(ours = outside, quantile(by_luck, c(0.5, 0.95)))
+```
+
+```{r}
+#| label: fig-qq
+#| fig-cap: "Studentised residuals of the rich-country line against a bell curve, with a simulated band."
+#| fig-alt: "Quantile plot. Most points run along the diagonal inside a shaded band. The lowest points fall well below the band."
+ggplot(band, aes(expected)) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#0f7981",
+              alpha = 0.2) +
+  geom_abline(colour = "#161c26") +
+  geom_point(aes(y = seen), size = 1.6) +
+  labs(x = "Expected from a bell curve", y = "Seen")
+```
+
+The band is for one place at a time, so some strays are no surprise: 95 in 100
+of the simulated sets have at most `r num(quantile(by_luck, 0.95))` points outside. We
+have `r outside` of `r n_rich`. The misses are lopsided, with a long tail downwards and a
+short one upwards, so the fourth promise does not hold here either.
+
+**Equal scatter.** The Breusch-Pagan test, in Koenker's form, asks whether the
+*squared* residuals change with spending.
+
+```{r}
+#| chunk: bp
+bp_test <- function(model) {
+  square <- resid(model)^2
+  column <- model.matrix(model)[, 2]
+  stat <- length(square) * summary(lm(square ~ column))$r.squared
+  c(statistic = stat, p = pchisq(stat, 1, lower.tail = FALSE))
+}
+bp_test(fit) # rich countries, spending in dollars
+bp_test(lm(life ~ log2(health_ppp), data = y2019)) # doublings
+```
+
+For the rich-country line, a relation this strong or stronger would turn up in
+about `r num(100 * bp_test(fit)[[2]])` of 100 data sets with equal scatter. Yet
+allowing for unequal scatter makes its margin of error half as wide again, as we
+will see. A test answers one narrow question, sees little with
+`r n_rich` points and sees trifles with thousands. A plot shows what kind of
+trouble there is and where. Long and Ervin advise against letting a screening
+test decide which standard error to use. For the line in doublings through
+all countries the same figure is about
+`r num(100 * bp_test(lm(life ~ log2(health_ppp), data = y2019))[[2]])` in 100.
+[Do the Sick Differ?](/lectures/biostatistics/par-meandiff/) checks such promises
+for a t test.
+
+**Neighbours.** If countries of one region miss in the same direction, the file
+holds less news than its number of rows suggests, and the usual standard error
+tends to be too small.
+
+```{r}
+#| chunk: regions
+by_region <- sapply(split(resid(fit), rich$region),
+  function(e) c(countries = length(e), mean_miss = mean(e)))
+t(round(by_region, 1))
+```
+
+The Middle Eastern countries (the Bank's group also holds North Africa,
+Afghanistan and Pakistan) lie above the line on average, those of East Asia and
+of Latin America below. With groups this small it is a hint.
+[Seven Thousand Answers](/lectures/statistics/dependence/) shows what to do with
+strings between rows.
+
+**Several columns.** When a model has more than one column, a residual plot
+cannot say which column is bent. A **partial residual** plot can: to each
+residual, add back the fitted share of one column. Here the model also holds the
+percentage of health spending that patients pay themselves.
+
+```{r}
+#| chunk: partial
+both <- lm(life ~ k + oop, data = y2019)
+part <- resid(both) + coef(both)[["k"]] * y2019$k
+# R's own version differs only by a constant
+r_own <- residuals(both, type = "partial")[, "k"]
+range(part - r_own)
+```
+
+```{r}
+#| label: fig-partial
+#| fig-cap: "Partial residuals for spending. The bend shows with the other column held in the model."
+#| fig-alt: "Scatter plot of partial residuals against spending. A smooth curve rises steeply at low spending, then flattens and turns down, unlike the straight fitted line."
+ggplot(data.frame(k = y2019$k, part), aes(k, part)) +
+  geom_point(alpha = 0.5) +
+  geom_abline(slope = coef(both)[["k"]], intercept = 0) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE,
+              colour = "#8a4b00") +
+  coord_cartesian(ylim = c(-20, 35)) +
+  labs(x = "Health spending a person (1,000 Int$)",
+       y = "Partial residual (years)")
+```
+:::
+
+## Far out, far off, and bending the line
+
+Picture the line as a seesaw that turns about the middle of the dots, here
+near `r num(round(1000 * mean(rich$k), -2))` Int$. A child sitting over that
+point can be as heavy as you like and the plank will not tilt. At the far end,
+a child tilts it.
+
+**Leverage** is how far out a point is along the bottom: how much say it *can*
+have. The **residual** is how far off the line it is. **Influence** is how much
+the line changes when the point is left out: the say it does have. @fig-three
+takes the other `r n_rich - 1` countries and adds one dot at a time.
+
+```{r}
+#| chunk: three
+base <- rich[!us, ]
+middle <- mean(base$k)
+gap <- usa$life - predict(without, usa) # how far off the US is
+extra <- data.frame(
+  k = c(usa$k, middle, usa$k),
+  life = c(predict(without, usa),
+           predict(without, data.frame(k = middle)) + gap,
+           usa$life))
+slopes <- sapply(1:3, function(i) {
+  coef(lm(life ~ k, rbind(base[c("k", "life")], extra[i, ])))[[2]]
+})
+data.frame(added = c("far out", "far off", "both"),
+           slope_without = round(a1, 2),
+           slope_with = round(slopes, 2))
+```
+
+```{r}
+#| label: fig-three
+#| fig-cap: "Solid line: with the added dot. Dashed: without it. Only the dot that is both far out and far off tilts the line. The first two dots are invented; the third is the United States."
+#| fig-alt: "Three panels with the same cloud of rich countries. In the first, an invented dot far to the right lies on the line, and the line with it covers the line without it. In the second, an invented dot far below the middle of the cloud barely shifts the line down. In the third, the United States, far to the right and far below, pulls the line flatter."
+#| fig-height: 5.6
+titles <- c("Far out, but on the line (invented)",
+            "Far off, but in the middle (invented)",
+            "Far out and far off: United States")
+titles <- factor(titles, levels = titles)
+added <- cbind(extra, panel = titles)
+cloud <- do.call(rbind, lapply(titles, function(p) {
+  cbind(base[c("k", "life")], panel = p)
+}))
+lines <- data.frame(panel = titles,
+  slope = slopes,
+  start = sapply(1:3, function(i) coef(lm(life ~ k,
+    rbind(base[c("k", "life")], extra[i, ])))[[1]]),
+  label = sprintf("slope %.2f, with dot %.2f", a1, slopes))
+ggplot(cloud, aes(k, life)) +
+  geom_point(colour = "#9aa0a6", size = 1.3) +
+  geom_abline(data = lines, aes(slope = slope, intercept = start),
+              linewidth = 0.9) +
+  geom_abline(slope = a1, intercept = a0, linetype = "dashed",
+              linewidth = 0.9, colour = "#8a4b00") +
+  geom_point(data = added, colour = "#8a4b00", shape = 17,
+             size = 4) +
+  geom_text(data = lines, aes(x = 11, y = 66, label = label),
+            hjust = 1) +
+  facet_wrap(~panel, ncol = 1) +
+  coord_cartesian(xlim = c(0, 11), ylim = c(59, 93)) +
+  labs(x = "Health spending a person (1,000 Int$)",
+       y = "Life expectancy (years)")
+```
+
+The dot far out but on the line leaves the slope as it was. The dot far off in
+the middle lowers the whole line a little, without tilting it. The United States
+is both far out and far off.
+
+::: {.walkthrough title="How much does the United States move the line?"}
+1. With all `r n_rich` countries, the line says this many years at United
+   States spending, `r num(1000 * usa$k)` Int$.
+
+   `r num(b0, 2)` + `r num(b1, 3)` × `r num(usa$k, 2)` = `r num(b0 + b1 * usa$k, 1)`
+
+2. The observed value is `r num(usa$life, 1)`. The residual is the miss.
+
+   `r num(usa$life, 1)` &minus; `r num(b0 + b1 * usa$k, 1)` =
+   `r num(resid(fit)[us], 1)` years
+
+3. Fit again without the United States and compare the slopes.
+
+   `r num(a1, 2)` &minus; `r num(b1, 2)` = `r num(a1 - b1, 2)`
+
+::: {.result}
+One country in `r n_rich` lowers the slope from `r num(a1, 2)` to
+`r num(b1, 2)` years per 1,000 Int$, a drop of `r num(a1 - b1, 2)`.
+:::
+
+::: {.formula}
+$$e_i = y_i - \hat{y}_i$$
+
+\(y_i\) is the life expectancy of one country and \(\hat{y}_i\) what the line
+says for its spending.
+:::
+:::
+
+```{r}
+#| chunk: cook
+d <- cooks.distance(fit)
+h <- hatvalues(fit)
+sort(d, decreasing = TRUE)[1:2]
+c(leverage = h[us], average = mean(h))
+```
+
+```{r}
+#| include: false
+second <- sort(d[!us], decreasing = TRUE)[[1]]
+stopifnot(names(which.max(d[!us])) == rownames(nauru))
+```
+
+One number for influence is **Cook's distance**:[^cook] how far the whole line
+moves when a point is left out, on a fixed scale. The United States scores
+`r num(d[us], 2)`. The next highest is `r num(second, 2)`, for Naoero, the
+island better known as Nauru. The leverage of the United States is `r num(h[us], 2)`,
+where the average country has `r num(mean(h), 2)`.
+
+::: {.keynumber value="`r num(a1, 2)`"}
+years of life expectancy for each extra 1,000 Int$, among rich countries without
+the United States. With it, `r num(b1, 2)`.
+:::
+
+So the answer to the doctor's question is yes. One country can.
+
+::: {.takeaway}
+To tilt a line, a point must be far out and far off at once.
+:::
+
+In a small study of patients, one patient can do the same.
+
+::: {.deeper title="Leverage, residual and Cook's distance in formulas"}
+**Leverage.** Every fitted value is a weighted sum of all the observed ones,
+\(\hat{y} = H y\) with \(H = X(X^{\top}X)^{-1}X^{\top}\). The weight that
+country \(i\) has on its own fitted value is its leverage, \(h_i\). For one
+straight line, with \(S_{xx} = \sum (x_j - \bar{x})^2\),
+
+$$h_i = \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{xx}}$$
+
+The leverages add up to the number of coefficients, \(p = 2\). A leverage
+depends on spending alone, not on life expectancy.
+
+**Residuals on one scale.** A point with high leverage drags the line towards
+itself, so its residual \(e_i\) is small for the wrong reason: its variance is
+\(\sigma^2 (1 - h_i)\). Dividing that out gives
+
+$$r_i = \frac{e_i}{s \sqrt{1 - h_i}}$$
+
+where \(s\) is the typical miss. The **externally studentised** residual
+\(t_i\) uses \(s_{(i)}\), worked out without country \(i\), so that an odd point
+cannot inflate its own yardstick.
+
+**Cook's distance** compares the fitted values with and without country \(i\):
+
+$$D_i = \frac{\sum_j (\hat{y}_j - \hat{y}_{j(i)})^2}{p\,s^2}$$
+
+This equals, with no refitting at all,
+
+$$D_i = \frac{r_i^2}{p} \cdot \frac{h_i}{1 - h_i}$$
+
+Large residual times large leverage. The change in the slope has its own short
+form:
+
+$$b_1 - b_{1(i)} = \frac{(x_i - \bar{x})\, e_i}{(1 - h_i)\, S_{xx}}$$
+
+It is zero if the point is at the mean of \(x\) or on the line.
+
+```{r}
+#| chunk: hand
+x <- rich$k
+e <- resid(fit)
+Sxx <- sum((x - mean(x))^2)
+lev <- 1 / length(x) + (x - mean(x))^2 / Sxx
+std <- e / (sigma(fit) * sqrt(1 - lev))
+cook <- std^2 / 2 * lev / (1 - lev)
+out <- sigma(without) # s without the United States
+rbind(by_hand = c(leverage = lev[us], cook = cook[[which(us)]],
+        student = e[[which(us)]] / (out * sqrt(1 - lev[us])),
+        slope_change = (x[us] - mean(x)) * e[[which(us)]] /
+          ((1 - lev[us]) * Sxx)),
+      by_R = c(hatvalues(fit)[us], cooks.distance(fit)[us],
+        rstudent(fit)[us], b1 - a1))
+```
+
+Books give cut-offs for \(D_i\), such as 1, or 4 divided by the number of
+points. They disagree about our `r num(d[us], 2)`. Fit again without the point
+and see whether the answer changes in a way that matters.
+
+**Masking: odd points hide each other.** Invent twins of the United States, at
+exactly the same spot, and watch each one's Cook's distance.
+
+```{r}
+#| chunk: masking
+i <- which(us)
+twins <- t(sapply(1:4, function(copies) {
+  data <- rich[c(seq_len(nrow(rich)), rep(i, copies - 1)), ]
+  all_in <- lm(life ~ k, data)
+  c(dots_there = copies,
+    cook_each = cooks.distance(all_in)[[i]],
+    slope = coef(all_in)[[2]],
+    drop_one = coef(lm(life ~ k, data[-i, ]))[[2]],
+    drop_all = a1)
+}))
+round(twins, 2)
+```
+
+With four dots on the spot (three of them invented), each scores only
+`r num(twins[4, "cook_each"], 2)`, and leaving one out moves the slope from
+`r num(twins[4, "slope"], 2)` to `r num(twins[4, "drop_one"], 2)`. Leaving out
+all four moves it to `r num(a1, 2)`. A measure that removes one point at a time
+can badly understate what a group does together. Look at the plot, and refit
+without the whole group.
+:::
+
+## Ask before you delete
+
+The statistician has three questions, in this order.
+
+**Is it a mistake?** A slipped decimal can move a result as far as any country,
+as the typist in [Drawing the Line](/lectures/biostatistics/cor/) showed. The
+two United States values are what the World Bank publishes.
+
+**Does it belong to the question?** The question was about rich countries, and
+the United States is one.
+
+**Does the answer depend on it?** It does, so show both answers, as in
+@tbl-both.
+
+```{r}
+#| chunk: report
+rbind(with_US = c(b1, confint(fit)["k", ]),
+      without_US = c(a1, confint(without)["k", ]))
+```
+
+```{r}
+#| label: tbl-both
+#| tbl-cap: "Report both lines. Years of life expectancy per extra 1,000 Int$."
+#| echo: false
+ranges <- rbind(confint(fit)["k", ], confint(without)["k", ])
+knitr::kable(
+  data.frame(c("With the United States", "Without it"),
+             plain(c(b1, a1)),
+             paste(plain(ranges[, 1]), "to", plain(ranges[, 2]))),
+  col.names = c("Line", "Slope", "95% interval"),
+  align = "lrr", row.names = FALSE)
+```
+
+These countries are not a random sample from anywhere. A 95% confidence
+interval here says how firmly the line is held if each country's distance from
+it is treated as chance.
+
+Delete a point only when you can name what is wrong with its value, or when it
+falls outside the question, and settle that rule before you see which way the
+answer moves. "It does not fit" is neither.
+
+## Count in doublings
+
+A straight line in dollars says that the step from 9,000 to 10,000 Int$ goes
+with as many years as the step from 100 to 1,100. The arch says otherwise. So
+change the ruler and count **doublings**, on which 500, 1,000, 2,000 and 4,000
+stand equally far apart. This is the **logarithm** of spending, and
+[Health Has a Price](/lectures/health-econ/scarcity/) tells the story of the
+curve.
+
+```{r}
+#| chunk: log
+line_log <- lm(life ~ log2(health_ppp), data = y2019)
+coef(line_log)
+c(dollars = summary(line_all)$r.squared,
+  doublings = summary(line_log)$r.squared)
+```
+
+```{r}
+#| include: false
+per <- coef(line_log)[[2]]
+r2_k <- summary(line_all)$r.squared
+r2_log <- summary(line_log)$r.squared
+```
+
+```{r}
+#| chunk: republic
+car <- y2019[y2019$code == "CAF", ] # Central African Republic
+years <- spending[spending$code == "CAF", c("year", "life")]
+years[years$year %in% 2018:2020, ]
+no_car <- coef(lm(life ~ log2(health_ppp),
+                  data = y2019[y2019$code != "CAF", ]))[[2]]
+no_car
+```
+
+```{r}
+#| include: false
+in_year <- function(y) years$life[years$year == y]
+```
+
+```{r}
+#| label: fig-log
+#| fig-cap: !expr sprintf("All %d countries, with spending counted in doublings. Brown diamonds mark the United States and the Central African Republic.", nrow(y2019))
+#| fig-alt: "Scatter plot of life expectancy against health spending on a logarithmic scale. The points rise in a band along a straight line, wide at low spending and narrow at high. The Central African Republic lies far below the line at the left, and the United States lies below it at the right."
+called <- y2019[y2019$code %in% c("USA", "CAF"), ]
+ggplot(y2019, aes(health_ppp, life)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "#161c26", linewidth = 0.8) +
+  geom_point(data = called, colour = "#8a4b00", shape = 18,
+             size = 5) +
+  annotate("text", x = 10550, y = 72, hjust = 0.95,
+           label = "United States") +
+  annotate("text", x = 105, y = car$life + 3, hjust = 0,
+           label = "Central African\nRepublic",
+           lineheight = 0.95) +
+  scale_x_log10(breaks = c(50, 200, 800, 3200, 12800),
+    labels = c("50", "200", "800", "3,200", "12,800")) +
+  labs(x = "Health spending a person (Int$, doublings)",
+       y = "Life expectancy (years)")
+```
+
+In @fig-log the cloud is close to straight. Each doubling of spending goes with
+`r num(per, 1)` more years of life expectancy, and the line accounts for
+`r num(100 * r2_log)`% of the differences between countries (of their variance),
+against `r num(100 * r2_k)`% for the line in dollars.
+
+::: {.walkthrough title="What goes with an extra 1,000 Int$, low down and high up?"}
+```{r}
+#| chunk: steps
+c(low = log2(2000 / 1000), high = log2(11000 / 10000))
+```
+
+1. From 1,000 to 2,000 Int$ spending doubles once.
+
+   `r num(per, 2)` × 1 = `r num(per, 1)` years
+
+2. From 10,000 to 11,000 Int$ it grows by a tenth, which is
+   `r num(log2(1.1), 2)` of a doubling.
+
+   `r num(per, 2)` × `r num(log2(1.1), 2)` = `r num(per * log2(1.1), 1)` years
+
+::: {.result}
+The same 1,000 Int$ goes with `r num(per, 1)` years low on the scale and
+`r num(per * log2(1.1), 1)` of a year high up. This compares countries at
+different levels, and is not what a country would gain by spending it.
+:::
+:::
+
+The Central African Republic stands at `r num(car$life, 1)` years. A typing
+error? Not one of ours: the World Bank publishes exactly that, between
+`r num(in_year(2018), 1)` for the year before and `r num(in_year(2020), 1)` for
+the year after. A swing like that is a reason to ask the makers of the estimate
+before building on it. We keep it, and note that without it a doubling goes
+with `r num(no_car, 2)` years instead of `r num(per, 2)`.
+
+And does the United States still bend the rich-country line?
+
+```{r}
+#| chunk: rulers
+rich_log <- lm(life ~ log2(health_ppp), data = rich)
+rich_log_no <- update(rich_log, data = rich[!us, ])
+rbind(with_US = coef(rich_log), without_US = coef(rich_log_no))
+d_log <- cooks.distance(rich_log)
+sort(d_log, decreasing = TRUE)[1:2]
+rich[names(sort(d_log, decreasing = TRUE)[1:2]), "country"]
+```
+
+```{r}
+#| include: false
+stopifnot(rich$code[which.max(d_log)] == "NRU")
+w_log <- coef(rich_log)[[2]]
+o_log <- coef(rich_log_no)[[2]]
+```
+
+```{r}
+#| label: tbl-rulers
+#| tbl-cap: "Rich countries: the United States bends less on the ruler of doublings."
+#| echo: false
+knitr::kable(
+  data.frame(c("Per 1,000 Int$", "Per doubling"),
+             plain(c(b1, w_log)), plain(c(a1, o_log)),
+             plain(c(d[us], d_log[us]))),
+  col.names = c("Years", "With US", "Without", "Cook's distance"),
+  align = "lrrr", row.names = FALSE)
+```
+
+It does, by less (@tbl-rulers), and the largest Cook's distance now belongs to
+Naoero, `r num(max(d_log), 2)`. Influence belongs to a point and a line
+together. We chose the new ruler because of the arch. Choosing one because it
+quietens an awkward dot would be deleting the dot politely.
+
+## A right line with the wrong certainty
+
+Look at @fig-log again. The second promise is broken: in the third of countries
+that spend least, the typical miss is about twice that in the third that spend
+most.
+
+```{r}
+#| chunk: thirds
+third <- cut(y2019$health_ppp,
+  quantile(y2019$health_ppp, 0:3 / 3), include.lowest = TRUE)
+tapply(resid(line_log), third, sd)
+```
+
+Unequal scatter does not push the slope up or down on average. It spoils the
+margin of error. The usual **standard error**, how far a slope typically
+strays by chance, assumes one scatter everywhere. A **robust** or **sandwich**
+standard error lets each country's own miss speak for the scatter at its
+place.[^white] The version for small and middling data sets is called
+HC3.[^long]
+
+```{r}
+#| chunk: sandwich
+hc <- function(model, kind = "HC3") {
+  X <- model.matrix(model)
+  e <- resid(model)
+  h <- hatvalues(model)
+  weight <- switch(kind,
+    HC0 = e^2,
+    HC1 = e^2 * nrow(X) / (nrow(X) - ncol(X)),
+    HC2 = e^2 / (1 - h),
+    HC3 = e^2 / (1 - h)^2)
+  bread <- solve(crossprod(X))
+  meat <- crossprod(X * sqrt(weight))
+  sqrt(diag(bread %*% meat %*% bread))
+}
+se_usual <- sqrt(vcov(fit)["k", "k"])
+se_hc3 <- hc(fit)[["k"]]
+c(usual = se_usual, HC3 = se_hc3)
+margin <- qt(0.975, nrow(rich) - 2) * se_hc3
+hc_low <- b1 - margin # 95% interval with HC3
+hc_high <- b1 + margin
+c(hc_low, hc_high)
+```
+
+The rich countries scatter unevenly too. For their line in dollars the usual
+standard error is `r num(se_usual, 2)` and HC3 gives `r num(se_hc3, 2)`. The interval
+becomes `r num(hc_low, 2)` to `r num(hc_high, 2)`, and the slope does not move at all.
+For the line in doublings through all countries the change is smaller, from
+`r num(sqrt(vcov(line_log)[2, 2]), 2)` to `r num(hc(line_log)[[2]], 2)`.
+
+::: {.deeper title="HC0 to HC3, and how often they catch the truth"}
+For any line the slopes are \(b = (X^{\top}X)^{-1}X^{\top}y\). If country \(i\)
+has its own error variance \(\sigma_i^2\) and errors are independent, then
+
+$$\operatorname{Var}(b) = B\, X^{\top} \Omega X\, B$$
+
+with \(B = (X^{\top}X)^{-1}\) and \(\Omega\) the diagonal table of the
+\(\sigma_i^2\). The \(B\)'s are the bread of the sandwich. If every
+\(\sigma_i^2\) is the same \(\sigma^2\), the whole thing shrinks to
+\(\sigma^2 B\), the usual formula. If not, stand in for \(\sigma_i^2\) with:
+
+| Kind | Stand-in |
+|:--|:--|
+| HC0 | \(e_i^2\) |
+| HC1 | \(e_i^2 \, n / (n - p)\) |
+| HC2 | \(e_i^2 / (1 - h_i)\) |
+| HC3 | \(e_i^2 / (1 - h_i)^2\) |
+
+White proposed HC0. The others make up for residuals being smaller than
+errors, most of all where leverage is high. HC3 has a second reading: it adds up
+the squared changes in the slope from leaving out one point at a time. That
+gives an exact check.
+
+```{r}
+#| chunk: check
+change <- sapply(seq_len(nrow(rich)), function(i) {
+  coef(fit)[[2]] - coef(lm(life ~ k, data = rich[-i, ]))[[2]]
+})
+c(refitting = sqrt(sum(change^2)), formula = hc(fit)[["k"]])
+round(sapply(c("HC0", "HC1", "HC2", "HC3"),
+             function(kind) hc(fit, kind)[["k"]]), 3)
+```
+
+For the straight line in dollars through all `r n_all` countries, counted per
+single Int$, HC3 is `r sprintf("%.5f", hc(line_all)[["k"]] / 1000)` against the
+usual `r sprintf("%.5f", sqrt(vcov(line_all)["k", "k"]) / 1000)`. That line has
+the wrong shape, which no standard error repairs.
+
+**Does a 95% interval catch the truth 95 times in 100?** Simulate 20,000 data
+sets with the spending of our rich countries, bell-shaped errors and a true slope
+that we know (here 0: the coverage is the same for any slope). Once the scatter
+is equal, once it grows in proportion to spending.
+
+```{r}
+#| chunk: coverage
+X <- cbind(1, rich$k)
+B <- solve(crossprod(X))
+pick <- as.vector(B[2, ] %*% t(X)) # slope = sum of pick * y
+lev <- rowSums((X %*% B) * X)
+cover <- function(spread) {
+  Y <- matrix(rnorm(64 * 20000) * spread, 64)
+  b <- B %*% crossprod(X, Y)
+  E <- Y - X %*% b
+  variance <- list(
+    usual = colSums(E^2) / 62 * B[2, 2],
+    HC0 = colSums(pick^2 * E^2),
+    HC3 = colSums(pick^2 * E^2 / (1 - lev)^2))
+  sapply(variance, function(v)
+    100 * mean(abs(b[2, ]) <= qt(0.975, 62) * sqrt(v)))
+}
+set.seed(1)
+caught <- rbind(equal = cover(rep(1, 64)),
+                growing = cover(rich$k))
+round(caught, 1)
+```
+
+With equal scatter, nothing is lost: HC3 catches the truth
+`r num(caught["equal", "HC3"])` times in 100. With growing scatter the usual
+interval catches it only `r num(caught["growing", "usual"])` times in 100, HC0
+`r num(caught["growing", "HC0"])` and HC3 `r num(caught["growing", "HC3"])`.
+Long and Ervin, simulating other designs, also found HC3 the one to use with up
+to 250 observations. It does not repair a bent line or strings between
+rows.
+:::
+
+Why not a line that is harder to push around?
+
+## A line that listens less
+
+The usual line, **least squares**, makes the sum of squared misses as small as
+it can, so a miss of 10 counts 100 times as much as a miss of 1. Huber proposed
+counting large misses only in proportion, which gives far-off points a weight
+below 1.[^huber] This is **robust regression**.
+[The Best Guess](/lectures/statistics/estimation/) listened less to wild values
+when looking for a centre. Here it is done for a line.
+
+```{r}
+#| chunk: robust
+library(MASS)
+huber <- rlm(life ~ k, data = rich, maxit = 100)
+set.seed(1) # the MM recipe starts from random picks
+mm <- rlm(life ~ k, data = rich, method = "MM", maxit = 100)
+huber_no <- rlm(life ~ k, data = rich[!us, ], maxit = 100)
+set.seed(1)
+mm_no <- rlm(life ~ k, data = rich[!us, ], method = "MM",
+             maxit = 100)
+slopes3 <- rbind(
+  least_squares = c(b1, a1),
+  Huber = c(coef(huber)[[2]], coef(huber_no)[[2]]),
+  MM = c(coef(mm)[[2]], coef(mm_no)[[2]]))
+colnames(slopes3) <- c("with_US", "without_US")
+round(slopes3, 2)
+```
+
+```{r}
+#| label: tbl-robust
+#| tbl-cap: "Three recipes for the rich-country line. Years per extra 1,000 Int$."
+#| echo: false
+knitr::kable(
+  data.frame(c("Least squares", "Huber", "MM"),
+             plain(slopes3[, 1]), plain(slopes3[, 2])),
+  col.names = c("Recipe", "With US", "Without US"),
+  align = "lrr", row.names = FALSE)
+```
+
+```{r}
+#| include: false
+w_us <- huber$w[us]
+w_nr <- huber$w[rich$code == "NRU"]
+```
+
+The doctor expects Huber's line to land near the one without the United States.
+In @tbl-robust it goes the other way. It does turn the United States down, to a
+weight of `r num(w_us, 2)`. It also turns down Naoero, to `r num(w_nr, 2)`, and
+Naoero, low and far to the left, had been making the line steeper.
+
+Comparing the columns shows a limit: the United States still moves Huber's line.
+The recipe judges a point by how far off it is, not how far out, and a far-out
+point drags the line towards itself until it looks less far off. A later recipe,
+MM, holds better. A robust line is a useful second opinion. It cannot tell you
+whether the odd point belongs.
+
+::: {.deeper title="Huber's and Tukey's weights, and their limit"}
+Let \(u\) be a residual divided by a robust measure of scatter, the median
+absolute residual divided by 0.6745. Each recipe gives the point a weight
+\(w(u)\) and fits weighted least squares, again and again until nothing moves.
+
+$$w_{\text{Huber}}(u) = \min\left(1, \frac{1.345}{|u|}\right)$$
+
+$$w_{\text{Tukey}}(u) = \left(1 - \frac{u^2}{4.685^2}\right)^2$$
+
+Tukey's weight, the **bisquare**, is 0 once \(|u|\) passes 4.685. The two
+constants are chosen so that on clean bell-shaped errors the slope is about 95%
+as precise as with least squares.
+
+```{r}
+#| label: fig-weights
+#| fig-cap: "How much say a point keeps, by its distance from the line. Huber turns it down, Tukey in the end switches it off."
+#| fig-alt: "Two curves of weight against scaled residual. Huber's is flat at 1 near zero and then falls slowly. Tukey's falls from 1 in a bell shape and reaches 0 near plus and minus 4.7."
+u <- seq(-7, 7, 0.05)
+w <- data.frame(u = u,
+  w = c(psi.huber(u), psi.bisquare(u)),
+  who = rep(c("Huber", "Tukey"), each = length(u)))
+ggplot(w, aes(u, w, linetype = who, colour = who)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  labs(x = "Distance from the line, scaled", y = "Weight",
+       linetype = NULL, colour = NULL)
+```
+
+Written out by hand, this repeated fitting gives the same Huber line as `rlm()`.
+
+```{r}
+#| chunk: loop
+w <- rep(1, nrow(rich))
+for (step in 1:100) {
+  now <- lm(life ~ k, data = rich, weights = w)
+  s <- median(abs(resid(now))) / 0.6745
+  w <- pmin(1, 1.345 / abs(resid(now) / s))
+}
+rbind(by_hand = coef(now), rlm = coef(huber))
+```
+
+**MM** first finds a fit that stays put even when many points are wild, takes
+the scatter from that fit, and then applies Tukey's weights with the scatter
+held fixed. To see the difference, invent one country very far out and far off:
+20,000 Int$ and 70 years.
+
+```{r}
+#| chunk: far
+made <- rbind(rich[c("k", "life")], data.frame(k = 20, life = 70))
+set.seed(1)
+far <- c(
+  least_squares = coef(lm(life ~ k, made))[[2]],
+  Huber = coef(rlm(life ~ k, made, maxit = 100))[[2]],
+  MM = coef(rlm(life ~ k, made, method = "MM", maxit = 100))[[2]])
+round(far, 2)
+```
+
+The invented point drags least squares to `r num(far[["least_squares"]], 2)` and
+Huber to `r num(far[["Huber"]], 2)`. MM stays at `r num(far[["MM"]], 2)`. No
+recipe can know whether a far point is a blunder or the most informative one in
+the file.
+:::
+
+## What we tell the doctor
+
+> Yes, one country can bend the line. Among `r n_rich` high-income countries in
+> 2019, each extra 1,000 Int$ of health spending a person went with
+> `r num(b1, 2)` more years of life expectancy (95% interval `r num(hc_low, 2)`
+> to `r num(hc_high, 2)`, allowing for unequal scatter), and `r num(a1, 2)` without
+> the United States. We report both. A line in doublings fits better and is bent less. This compares
+> countries. It does not say what spending more would do, or anything about one
+> person.
+
+The statistician nods, and points at the arch in the line-up. Here a ruler of
+doublings straightened the cloud. What if nature itself bends, up and then
+down, and no change of ruler helps? That is
+[The Line That Saw Nothing](/lectures/statistics/curves/).
+
+[^wb]: World Bank. *World Development Indicators*. Current health expenditure
+    per person in international dollars, life expectancy at birth, and the
+    Bank's present income groups. <https://data.worldbank.org>.
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our extract is
+    [spending.csv](/lectures/data/spending.csv). The values named for the United
+    States and the Central African Republic matched the Bank's online service
+    in December 2026.
+
+[^buja]: Buja, A., Cook, D., Hofmann, H., Lawrence, M., Lee, E.-K., Swayne,
+    D. F., & Wickham, H. (2009). Statistical inference for exploratory data
+    analysis and model diagnostics. *Philosophical Transactions of the Royal
+    Society A*, 367(1906), 4361-4383.
+    <https://doi.org/10.1098/rsta.2009.0120>
+
+[^cook]: Cook, R. D. (1977). Detection of influential observation in linear
+    regression. *Technometrics*, 19(1), 15-18.
+    <https://doi.org/10.1080/00401706.1977.10489493>
+
+[^white]: White, H. (1980). A heteroskedasticity-consistent covariance matrix
+    estimator and a direct test for heteroskedasticity. *Econometrica*, 48(4),
+    817. <https://doi.org/10.2307/1912934>
+
+[^long]: Long, J. S., & Ervin, L. H. (2000). Using heteroscedasticity consistent
+    standard errors in the linear regression model. *The American
+    Statistician*, 54(3), 217-224.
+    <https://doi.org/10.1080/00031305.2000.10474549>
+
+[^huber]: Huber, P. J. (1964). Robust estimation of a location parameter. *The
+    Annals of Mathematical Statistics*, 35(1), 73-101. It treats a single
+    centre; the same idea carries over to lines.
+    <https://doi.org/10.1214/aoms/1177703732>
