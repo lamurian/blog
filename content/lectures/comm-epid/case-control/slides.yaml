@@ -1,0 +1,229 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Can we find a cause by starting from the sick?"
+
+slides:
+  - layout: statement
+    body: |
+      "I have the sick here already," says the doctor. "Why wait?"
+
+      "And compare them with whom?" asks the health officer.
+    notes: |
+      Last chapter we waited eleven years. Let the room say what they would do with
+      a folder of sick people, and write down who they would compare them with.
+      We come back to their answers.
+
+  - layout: content
+    heading: A shortcut, tried where we know the answer
+    body: |
+      - **9,218** US adults aged 40 to 79, examined 2005 to 2010
+      - "The sick": the **1,221** who died within nine years
+      - The **exposure**: high blood pressure, measured or treated
+
+      Real people, but not our district's.
+    notes: |
+      NHANES with the public linked mortality file, not weighted. In a real study
+      the cases would be people with a new disease, such as a first stroke.
+      We know the answer of the whole cohort: risk ratio 2.38, odds ratio 2.70.
+
+  - layout: statement
+    heading: Seven in ten of the dead
+    body: |
+      **846 of 1,221** who died had high blood pressure.
+
+      So what?
+    notes: |
+      69 in 100. If 69 in 100 of everybody had it, this would mean as much as
+      "most of the dead owned shoes". We need to know what is usual.
+
+  - layout: content
+    heading: The case-control study
+    steps: true
+    body: |
+      - Take people with the sickness: the **cases**
+      - Take people without it: the **controls**
+      - Ask what each had **before**
+      - Compare
+    notes: |
+      A cohort watches the film from the start. A case-control study walks in at
+      the end and asks what happened at the beginning.
+
+  - layout: content
+    heading: One study, in one afternoon
+    chunk: sample
+    show: [output]
+    body: |
+      All the deaths, and as many survivors drawn by lot.
+    notes: |
+      2,442 people looked up instead of 9,218. Ask: of those with high pressure,
+      what share died? Let somebody compute it from the table.
+
+  - layout: statement
+    heading: Do not read across
+    body: |
+      "62 in 100 with high pressure died" is nonsense.
+
+      **We** chose one control for each death.
+    notes: |
+      Half the table is dead whatever blood pressure does. No risk, no risk ratio,
+      no difference in risk can come from this table.
+
+  - layout: content
+    heading: Read downwards
+    body: |
+      | | With high pressure to one without |
+      |---|---:|
+      | Cases | 2.26 |
+      | Controls | 0.75 |
+
+      Odds ratio **3.01** (95% interval 2.55 to 3.56). Whole cohort: **2.70**.
+    notes: |
+      These are odds. Divide cases by controls. This draw came out high; its
+      interval still holds the cohort's 2.70. The cohort's interval is 2.38 to
+      3.08, somewhat narrower, from almost four times as many people.
+
+  - layout: figure
+    heading: Which healthy people?
+    chunk: fig-moments
+    notes: |
+      A drawing, not data. Somebody who dies in year seven was alive at the start:
+      a healthy person or a case? All three answers are honest. In the third, the
+      control is matched on time and may die later.
+
+  - layout: content
+    heading: Same deaths, three answers
+    body: |
+      | Controls | Ratio | It is the |
+      |---|---:|---|
+      | Survivors | 2.70 | odds ratio |
+      | Everybody at the start | 2.38 | risk ratio |
+      | Matched on time | 2.51 | rate ratio |
+    notes: |
+      Whole cohort as controls, so no luck involved. Odds among cases 2.256,
+      divided by 0.835, 0.947 and 0.899. The second is exactly the risk ratio.
+      The third is close to the hazard ratio over the same nine years, 2.53, the
+      exact aim of pairs matched on time.
+
+  - layout: statement
+    body: |
+      Who may be a control decides which ratio a case-control study gives.
+    notes: |
+      Say which you used. When the sickness is common the choice matters: at the
+      church supper of the outbreak chapter, well guests as controls give 23.5 for
+      the vanilla ice cream, all guests give 5.6.
+
+  - layout: figure
+    heading: Two thousand studies before lunch
+    chunk: fig-repeat
+    notes: |
+      Each study: the same 1,221 deaths, a fresh draw of 1,221 controls. Typical
+      answers: 2.71, 2.39 and 2.53, against targets 2.70, 2.38 and 2.53. The last
+      target is the hazard ratio over nine years.
+
+  - layout: content
+    heading: One study is less sharp
+    body: |
+      95 studies in 100 fell between:
+
+      - survivors: **2.45 and 3.00**
+      - everybody at the start: **2.15 and 2.66**
+      - matched on time: **2.25 and 2.88**
+    notes: |
+      The piles overlap. A number alone does not say which ratio it is after. The
+      description of the controls does. Only the luck of the controls is counted
+      here, so these spreads are narrower than a study's own interval.
+
+  - layout: statement
+    heading: Controls from the wrong door
+    body: |
+      "Why draw lots? My heart clinic is full of people who did not die."
+    notes: |
+      Ask them to guess the odds ratio before the next slide. We take the 495
+      survivors who already had heart disease when examined.
+
+  - layout: figure
+    heading: The link can no longer be seen
+    chunk: fig-usual
+    body: |
+      Odds ratio **0.93** (95% interval 0.74 to 1.16).
+    notes: |
+      The deaths did not change. The idea of what is usual did: heart patients
+      have high blood pressure about as often as the dead. They are older too.
+
+  - layout: content
+    heading: Two questions for every control
+    body: |
+      - Had they fallen ill, would they have been one of your cases?
+      - Did the exposure affect their chance of being picked?
+    notes: |
+      Controls are there to show how common the exposure is where the cases came
+      from, not to be healthy. Wacholder and others (1992) call the first idea the
+      study base.
+
+  - layout: content
+    heading: A classic from London wards, 1950
+    body: |
+      | Men | Never smoked | All |
+      |---|---:|---:|
+      | Lung cancer | 2 | 649 |
+      | Other patients | 27 | 649 |
+
+      Odds ratio about **14** (95% interval 3 to 59), our arithmetic.
+    notes: |
+      Doll and Hill. Controls: same sex, five-year age group, hospital and time, no
+      cancer. Our ratio ignores the pairs, which the paper does not list. A wide interval because only 2 cases never smoked. The odds ratio
+      is not in the paper's tables. Patients wrongly thought to have lung cancer smoked like
+      the other patients: a check on the interviewers.
+
+  - layout: content
+    heading: Ask the sick, and they remember
+    body: |
+      **Invented** forgetting, applied to our study:
+
+      | Who forgets high pressure | Odds ratio |
+      |---|---:|
+      | Nobody | 3.01 |
+      | 1 control in 5 | 4.33 |
+      | 1 in 5 in both groups | 2.39 |
+    notes: |
+      Recall bias. Forgetting that differs between groups can push the ratio
+      away from the truth; here away from 1. The same in both pulls towards 1.
+      Records made before the illness protect against it.
+
+  - layout: content
+    heading: A partner of the same age and sex
+    body: |
+      Only the pairs that **disagree** count.
+
+      - only the case had high pressure: **326**
+      - only the control had it: **213**
+
+      $$OR = \frac{326}{213} = 1.53$$
+    notes: |
+      Matched on age, sex and time. 95% interval 1.29 to 1.82. Over 1,000 draws
+      the typical answer is 1.47; the whole cohort, comparing people of the same
+      age and sex, gives 1.49. Without matching on age and sex it was 2.53.
+
+  - layout: content
+    heading: A vaccine, judged at the clinic door
+    body: |
+      **Invented** numbers: fever and cough, everybody swabbed.
+
+      | | Flu | No flu |
+      |---|---:|---:|
+      | Vaccinated | 20 | 100 |
+      | Not vaccinated | 80 | 200 |
+
+      Effectiveness: \( 1 - 0.50 = \) **50%** (95% interval 14% to 71%)
+    notes: |
+      The test-negative design. Both groups chose to come. It assumes that the
+      vaccine does not change the chance of the other illnesses. Not randomised.
+
+  - layout: statement
+    heading: Ratios, not yet causes
+    body: |
+      With well-chosen controls, starting from the sick finds the **link**.
+
+      Is it a cause?
+    notes: |
+      In our replay somebody had already done the waiting. Matching on age and sex
+      shrank the ratio from about 2.5 to 1.5. Next: The Smokers Looked Fine.

@@ -1,0 +1,191 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Did the new rule work, or would it have happened anyway?"
+
+slides:
+  - layout: statement
+    body: |
+      "The capital made its public places smoke-free, and heart attacks fell."
+
+      Admissions in 2020: **3,718**. In 2021, with the rule: **3,450**.
+    notes: |
+      The health officer is reading this from a newspaper. Ask the room: did the
+      rule do it? What else would you want to know? These are simulated numbers.
+
+  - layout: content
+    heading: Two invented cities
+    body: |
+      - The capital: smoke-free public places from January 2021
+      - The neighbour: no rule
+      - 72 months of admissions for a heart attack, 2018 to 2023
+
+      **All numbers about them are simulated.** They are not our district.
+    notes: |
+      No coin decides which city gets a law, unlike the trial of the last chapter.
+      Because we wrote the script, there is a true answer. Keep it hidden until
+      the comparison with the neighbour.
+
+  - layout: content
+    heading: Somebody has tried this
+    body: |
+      Piedmont, Italy, February to June 2005 against the same months of 2004.
+
+      - Under 60: 11% lower rate of heart attack admissions (plausibly 2% to 19%)
+      - 60 and over: no effect found
+    notes: |
+      Barone-Adesi and others, European Heart Journal 2006: 922 admissions before,
+      832 with the ban, in people under 60. One region, five months, one age group.
+      A Cochrane review of 2016 (77 studies, none randomised) found consistent
+      evidence that national bans help hearts. Each rule still has to be judged.
+
+  - layout: figure
+    heading: Before and after says almost nothing
+    chunk: fig-before
+    body: |
+      Simulated data. **3% fewer**, from 7% fewer to 2% more.
+    notes: |
+      13.8 admissions per 100,000 people a month before, 13.4 with the rule.
+      Does that mean the rule failed?
+
+  - layout: content
+    heading: Pick your two years
+    body: |
+      | From | To | The rate |
+      |---|---|---|
+      | 2018 | 2019 (no rule) | rose 8% |
+      | 2020 | 2021 (rule starts) | fell 8% |
+      | 2021 | 2022 (rule stays) | rose 8% |
+    notes: |
+      One year against the next can tell almost any story. Simulated data.
+
+  - layout: statement
+    heading: The fair comparison
+    body: |
+      Not with how things **were**, but with how they **were about to be**.
+    notes: |
+      A patient whose weight has crept up for years starts a diet, and the average
+      afterwards equals the average before. Did the diet do nothing? In the
+      simulated capital the rate was creeping up too: 13.1 in 2018, 14.1 in 2020.
+
+  - layout: content
+    heading: Carry the old line forward
+    steps: true
+    body: |
+      - **Counterfactual**: what would have happened without the rule
+      - We never see it. We build a careful guess from the past
+      - **Interrupted time series**: one measure over time, broken at a known moment
+      - Say the expected shape first: a step down, then the same rise
+    notes: |
+      The shape comes from what is known about smoke and the heart, not from
+      looking at the data.
+
+  - layout: content
+    heading: Allow for the rise, then the seasons
+    chunk: trend
+    show: [code, output]
+    notes: |
+      Simulated data. Each line of output: per cent fewer, then the ends of the 95%
+      interval. Trend: 10% (1 to 18). With seasons: still 10%, but tighter
+      (3 to 17), because January is no longer a surprise.
+
+  - layout: content
+    heading: Something else happened in 2020
+    chunk: pandemic
+    show: [code, output]
+    body: |
+      April to December 2020: people stayed away from hospitals.
+    notes: |
+      Simulated data. The dip sits at the end of "before" and pulls the old line
+      down. Told about it, the model says 15% fewer (6 to 23). The second output
+      is the size of the pandemic dip, about 6%.
+
+  - layout: figure
+    heading: The guess of what would have been
+    chunk: fig-counter
+    body: |
+      Simulated data. The gap between the lines is the estimate.
+    notes: |
+      One worry remains: anything else that began around January 2021 would be
+      counted as the rule.
+
+  - layout: content
+    heading: Ask the city next door
+    body: |
+      | | Before | With rule | Factor |
+      |---|---|---|---|
+      | Capital | 13.79 | 13.42 | 0.973 |
+      | Neighbour | 12.45 | 14.14 | 1.136 |
+
+      $$\frac{0.973}{1.136} = 0.856$$
+    notes: |
+      Simulated data. Admissions per 100,000 people a month. The neighbour, with no
+      rule, went up. This is a controlled interrupted time series.
+
+  - layout: statement
+    heading: 14% fewer
+    body: |
+      Plausibly from **10%** to **19%** fewer.
+
+      The script took **12%** off.
+    notes: |
+      Open the envelope. The model compares the two simulated cities month by
+      month. About 1,800 admissions kept away in three years (1,100 to 2,500):
+      admissions, not lives and not different people.
+
+  - layout: figure
+    heading: Was the yardstick any good?
+    chunk: fig-ratio
+    body: |
+      Simulated data. The capital was gaining on its neighbour before the rule.
+    notes: |
+      About 7% a year. If the two truly moved together, a drift this steep would
+      turn up in about 4 studies in 1,000. It was luck here, since the script gave
+      both the same rise. With real data you would not know.
+
+  - layout: figure
+    heading: Six answers from one file
+    chunk: fig-answers
+    body: |
+      Simulated data. Truth: 12%.
+    notes: |
+      Own trends: 23% (14 to 30), which misses the truth. State in advance which
+      analysis is the main one, choose the comparison city before seeing results,
+      and show the others.
+
+  - layout: content
+    heading: When a rule follows a bad year
+    chunk: towns
+    show: [code, output]
+    body: |
+      1,000 simulated towns, nothing done. The 100 worst: **74**, then **60**.
+    notes: |
+      Regression to the mean: 19% fewer without any rule. They were not sicker
+      towns, only unluckier ones.
+
+  - layout: content
+    heading: The number cannot say why
+    steps: true
+    body: |
+      1. The rule is announced and enforced
+      2. Public places are free of smoke
+      3. Others breathe less smoke, some smokers cut down
+      4. Fewer heart attacks
+    notes: |
+      A logic model. Links 1 to 3 are process, link 4 is outcome. Our simulated
+      file holds only link 4. Ask how each link could be measured, and when.
+
+  - layout: content
+    heading: What we can tell the officer
+    body: |
+      - In these simulated cities: about 14% fewer admissions than expected
+      - More, if the capital's earlier climb was real
+      - Not a trial: another event in the capital alone would look the same
+      - It does not say **how** the rule worked
+    notes: |
+      The intervals cover chance, not a wrong choice of yardstick.
+
+  - layout: statement
+    heading: '"Good. We do the same."'
+    body: |
+      It worked in a capital. Is a district of villages the same place?
+    notes: |
+      Next chapter: Will It Work Here?

@@ -1,0 +1,233 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "One table, four numbers. How much more risk is that?"
+
+slides:
+  - layout: statement
+    body: |
+      "High blood pressure doubles the risk," says the doctor.
+
+      "**Of what?** And **from what?**" asks the health officer.
+    notes: |
+      The doctor means death within nine years, and twice as much as without
+      high pressure. Ask the room what they would need to check that.
+
+  - layout: content
+    heading: We borrow the data
+    body: |
+      - **9,218 US adults** aged 40 to 79
+      - examined 2005 to 2010, deaths known to the end of 2019
+      - **high blood pressure**: 140/90 mm Hg or more, or treated
+      - outcome: **died within nine years**
+    notes: |
+      Our district (an invented one, in Indonesia) has no such records. These
+      are US adults from the National Health and Nutrition Examination Survey.
+      They show how to count, not what the risk is in our villages. Elsewhere in
+      the course, "ever told" also counts as high pressure; this file lacks it.
+
+  - layout: statement
+    heading: A first try that fails
+    body: |
+      **69** in every 100 deaths had high pressure.
+
+      So did **45** in every 100 survivors.
+    notes: |
+      The share of the dead with high pressure is not a risk. Turn it round: of
+      those with high pressure, how many died?
+
+  - layout: content
+    heading: Four counts in a box
+    chunk: table
+    show: [code, output]
+    body: |
+      Sort everybody twice.
+    notes: |
+      A two by two table. Read it across: 4,484 people with high pressure, 846
+      of them died. 4,734 without, 375 of them died. Everything that follows
+      comes from these four counts.
+
+  - layout: content
+    heading: Divide, or take away
+    body: |
+      Risk with high pressure: \(846 / 4484 = 0.189\)
+
+      Risk without: \(375 / 4734 = 0.079\)
+
+      **Risk ratio**: \(0.1887 / 0.0792 = 2.38\)
+
+      **Risk difference**: \(0.1887 - 0.0792 = 0.1095\)
+    notes: |
+      Let them compute it by hand first. The risk ratio is also called the
+      relative risk. The difference is 10.9 deaths per 100 people.
+
+  - layout: figure
+    heading: From 8 in 100 to 19 in 100
+    chunk: fig-hundred
+    notes: |
+      Say "out of 100 people like these". Most in both groups were alive after
+      nine years.
+
+  - layout: statement
+    heading: A ratio does not say where you start
+    body: |
+      1 in 1,000 against 2.4 in 1,000 is **the same ratio**.
+
+      The difference is only **1.4 in 1,000**.
+    notes: |
+      Relative and absolute. The ratio speaks of the strength of a link, the
+      difference of how many people. Give both, with the two risks.
+
+  - layout: content
+    heading: One for every nine
+    body: |
+      $$\frac{1}{0.1095} = 9.1$$
+
+      The **number needed to harm**.
+
+      It does **not** say: treat 9 people and save one.
+    notes: |
+      No treatment was tested, many in the high group were already treated, and
+      age is mixed in. In a trial of a treatment the same sum gives the number
+      needed to treat.
+
+  - layout: content
+    heading: How far could chance move it?
+    body: |
+      Standard error of \(\ln 2.38\) from the counts: \(0.0584\)
+
+      $$\exp(\ln 2.38 \pm 1.96 \times 0.0584)$$
+
+      Risk ratio **2.38**, 95% interval **2.12 to 2.67**
+    notes: |
+      The method that draws such an interval catches the true value in about 95
+      of 100 studies, if only chance is at work. It says nothing about
+      confounding or poor measurement. The survey drew areas, then people;
+      allowing for that gives about 2.10 to 2.70.
+
+  - layout: content
+    heading: The difference has one too
+    body: |
+      | Measure | Estimate | 95% interval |
+      |:--|--:|--:|
+      | Difference, per 100 | 10.9 | 9.6 to 12.3 |
+      | Number needed to harm | 9.1 | 8.1 to 10.5 |
+    notes: |
+      For the number needed, take one over each end of the interval of the
+      difference and swap them. When that interval includes zero, the number
+      needed runs through infinity: see the chapter.
+
+  - layout: statement
+    heading: Could it be chance alone?
+    body: |
+      Expected with no link: **594** deaths with high pressure.
+
+      Seen: **846**.
+    notes: |
+      If blood pressure had nothing to do with dying, a gap this large would
+      turn up in fewer than 1 study in 1,000 (chi-squared test, p < 0.001).
+      Fisher's exact test is for small counts. Neither speaks of cause.
+
+  - layout: content
+    heading: The odds count differently
+    body: |
+      Dead against living, not dead out of all.
+
+      $$\frac{846 / 3638}{375 / 4359} = \frac{0.2325}{0.0860} = 2.70$$
+
+      **Odds ratio 2.70**, 95% interval 2.38 to 3.08
+    notes: |
+      A risk of 1 in 5 is odds of 1 to 4. The shortcut is the cross product:
+      846 times 4359, divided by 3638 times 375.
+
+  - layout: statement
+    heading: The number that gets misread
+    body: |
+      \(2.70 \times 7.92 = 21.4\) in 100.
+
+      The table says **18.9**.
+
+      An odds ratio of 2.7 does not mean 2.7 times the risk.
+    notes: |
+      Ask who has read "2.7 times the risk" next to an odds ratio. The risk is
+      2.38 times as high; the odds are 2.70 times as high.
+
+  - layout: figure
+    heading: Twice the risk, but what odds ratio?
+    chunk: fig-drift
+    notes: |
+      Arithmetic only, no patients. The risk ratio is held at 2. At a risk of 10
+      in 100 the odds ratio is 2.25, at 40 in 100 it is 6. With a rare outcome
+      the two nearly agree.
+
+  - layout: content
+    heading: Not every study gives every number
+    body: |
+      | Study | Ratio it can give |
+      |:--|:--|
+      | Cross-sectional | prevalence |
+      | Cohort | risk, rate, hazard |
+      | Case-control | odds |
+      | Trial | as a cohort |
+    notes: |
+      A case-control study picks how many sick and healthy to study, so it has
+      no risks, no risk ratio and no difference. An odds ratio can be computed
+      from any two by two table. In a randomised trial chance gives out the
+      treatment.
+
+  - layout: content
+    heading: One look gives a prevalence ratio
+    body: |
+      Told of diabetes, at the examination:
+
+      **25.2** in 100 with high pressure, **8.1** in 100 without.
+
+      Prevalence ratio **3.1** (2.8 to 3.5). Odds ratio **3.8**.
+    notes: |
+      A cross-section: we cannot say which came first. The ratio is crude. Again
+      the odds ratio sits further from 1.
+
+  - layout: content
+    heading: When needs time
+    body: |
+      - **Rate ratio**: deaths per year of follow-up
+      - **Hazard ratio**: how fast deaths come among those still alive
+
+      Neither comes from a two by two table.
+    notes: |
+      Our table only records whether somebody died within nine years. The
+      chapter Eleven Years Later computes both.
+
+  - layout: content
+    heading: Who has high blood pressure?
+    body: |
+      Older people. Median age **63** against **51**.
+
+      | Died, per 100 | Not high | High |
+      |:--|--:|--:|
+      | In their 40s | 2 | 7 |
+      | In their 50s | 6 | 11 |
+      | In their 60s | 12 | 17 |
+      | In their 70s | 30 | 33 |
+    notes: |
+      Our 2.38 is crude. Within age groups the extra deaths are 3 to 5 in 100,
+      not 11, and the ratio runs from 1.1 to 3.1. This is confounding; a later
+      chapter takes it apart. Age is not the only suspect.
+
+  - layout: content
+    heading: What we can say
+    body: |
+      - **19** in 100 died with high pressure, **8** in 100 without
+      - risk ratio **2.4**, difference **11** in 100, both crude
+      - US adults, not our district
+      - a comparison of groups, not yet a cause
+    notes: |
+      So does it double the risk? Crudely, more than double. Among people of the
+      same age, mostly less.
+
+  - layout: statement
+    heading: Next
+    body: |
+      For our own district we have no such table.
+
+      Somebody has to knock on doors.
+    notes: |
+      The next chapter, Thirty Villages: whom to visit, and how many.

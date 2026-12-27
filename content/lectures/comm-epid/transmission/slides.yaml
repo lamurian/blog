@@ -1,0 +1,196 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Who gave it to whom, and will it stop?"
+
+slides:
+  - layout: statement
+    body: |
+      One child has measles. Then thirty.
+
+      No dish does that. **Who gave it to whom, and will it stop?**
+    notes: |
+      The supper of the last lecture was one meal and one evening. Now one sick
+      person makes another sick. Ask: what would you write down about each child?
+
+  - layout: statement
+    heading: A village that wrote it down
+    body: |
+      Hagelloch, Germany, 1861.
+
+      **188 children** with measles. **12 died**, 9 of them too young for school.
+    notes: |
+      Real children of another time and place, not the people of our district.
+      The record is by Albert Pfeilsticker (1863), added to by Heike Oesterle
+      (1992), taken from the R package outbreaks. Say it plainly and kindly:
+      each row was somebody's child.
+
+  - layout: figure
+    heading: A line from each child to the next
+    chunk: fig-tree
+    notes: |
+      A transmission tree: a dot for a child, a line to its likely source, time
+      from left to right. Nobody saw measles pass. The sources were worked out
+      long afterwards, so read every line as "probably". 184 have a source, 4
+      have none. The child who fell ill in January is left out.
+
+  - layout: content
+    heading: How long from one child to the next?
+    chunk: gaps
+    show: [code, output]
+    body: |
+      **Serial interval**: mean 10.4 days, from 7 to 16.
+    notes: |
+      From first symptoms of the source to first symptoms of the child it
+      infected. It is not a pure measurement: a likely source is partly chosen
+      because the dates fit.
+
+  - layout: content
+    heading: How many did each infect?
+    chunk: average
+    show: [code, output]
+    body: |
+      184 lines, 188 children: less than one each.
+    notes: |
+      Let them be puzzled. A child is infected only once, so over a whole
+      epidemic the average is close to one for any disease. It mixes early
+      children with late ones.
+
+  - layout: content
+    heading: Ask about one generation at a time
+    body: |
+      | Generation | Children | They infected | Each |
+      |---|---|---|---|
+      | No known source | 4 | 8 | 2.0 |
+      | First | 8 | 50 | 6.2 |
+      | Second | 50 | 102 | 2.0 |
+      | Third | 102 | 22 | 0.2 |
+      | Fourth | 22 | 2 | 0.1 |
+      | Fifth | 2 | 0 | 0.0 |
+    notes: |
+      Generation: how many steps down the tree. The chain swells and dies. One
+      child supplies 30 of the 50 in the second row.
+
+  - layout: statement
+    heading: The reproduction number
+    body: |
+      The average number of others that one case infects.
+
+      **Above one** an epidemic grows. **Below one** it fades.
+    notes: |
+      Effective: counted as things are, with some already immune or ill. Basic:
+      where nobody is immune. Keep the two apart.
+
+  - layout: figure
+    heading: Most children infected nobody
+    chunk: fig-spread
+    notes: |
+      126 infected nobody, one is given 30. Uneven spread is common in
+      infections and is called superspreading (Lloyd-Smith and others, 2005).
+
+  - layout: content
+    heading: Thirty, with two cautions
+    body: |
+      - **Timing**: 112 of the 126 who infected nobody fell ill from 27 November,
+        when few were left
+      - **Method**: the 30 come from how the tree was rebuilt
+
+      It is nobody's fault.
+    notes: |
+      He was 7, and 26 of the 30 are his classmates. A later analysis of the same
+      dates could not tell how many children even the busiest child of its own
+      tree had infected: from 4 to 34 (Groendyke and others, 2012).
+
+  - layout: figure
+    heading: It runs out of children
+    chunk: fig-decline
+    notes: |
+      Upper panel: children falling ill each day. Lower: others infected by each,
+      by week of first symptoms. 4.3, then 2.0, then 0.2. The first weeks hold
+      only a handful of children.
+
+  - layout: statement
+    heading: Children ran out sooner than it looked
+    body: |
+      On 27 November, **123** had not yet fallen ill.
+
+      **74** of them fell ill within that week. They had very likely caught it
+      already.
+    notes: |
+      A child who has caught measles shows nothing for a while. In a running
+      epidemic there is a second trap: the newest cases have had no time to
+      infect anybody, so the latest number looks too low.
+
+  - layout: statement
+    heading: Is there a kinder way?
+    body: |
+      A child would pass measles to 12. If 11 of those 12 are immune, only one
+      falls ill.
+
+      The chain no longer grows.
+    notes: |
+      The basic number for measles is often quoted as 12 to 18, and a review
+      found that estimates vary more than that (Guerra and others, 2017). Our
+      village does not give it: its adults were immune.
+
+  - layout: split
+    heading: How many must be immune?
+    chunk: threshold
+    show: [code, output]
+    body: |
+      $$p_c = 1 - \frac{1}{R_0}$$
+
+      About **92 to 94 in 100**.
+    notes: |
+      This is the herd immunity threshold: immune people stand between the sick
+      and the others.
+
+  - layout: content
+    heading: A rough guide
+    body: |
+      - It takes for granted that everybody meets everybody alike
+      - A school where few are immune can still have an outbreak
+      - No vaccine works in every child, so vaccinate more than the threshold
+    notes: |
+      Fine, Eames and Heymann (2011) call their paper a rough guide. How well a
+      vaccine works belongs to the lecture on case-control studies.
+
+  - layout: content
+    heading: While it is running
+    steps: true
+    body: |
+      - **Contact tracing**: who was near the sick person?
+      - **Isolation**: keep the sick apart
+      - **Quarantine**: keep the exposed but well apart
+    notes: |
+      The words are often mixed up. Ask for an example of each.
+
+  - layout: statement
+    heading: The rash comes late
+    body: |
+      The rash came a median of **4 days** after the first symptoms.
+
+      A worker who waits for it is days behind.
+    notes: |
+      Median: the value in the middle. The later analysis assumed a child could
+      pass measles on from the day before the first symptoms, which makes about 5
+      days of spreading before the rash. New cases followed 7 to 16 days after
+      their source, so watch contacts for longer than a week.
+
+  - layout: statement
+    heading: Will it stop?
+    body: |
+      Yes, once each case passes it, on average, to fewer than one other.
+
+      Here the price was **12 children**.
+    notes: |
+      That share belongs to 1861, not to measles today. We want the chain to fail
+      because children were immune before the first case.
+
+  - layout: statement
+    heading: '"And something slow?"'
+    body: |
+      Infections come and go in weeks. High blood pressure takes years to hurt
+      anybody.
+
+      **How do we study something so slow?**
+    notes: |
+      The next lecture: people examined once and followed for years.

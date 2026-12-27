@@ -1,0 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "What should the district do first?"
+
+slides:
+  - layout: statement
+    body: |
+      "One page. Ten minutes on Thursday. And the people round that table have
+      other worries," says the health officer.
+    notes: |
+      The doctor has written down everything the course found: four pages. Ask the
+      room: what would you put on one page, and what would you leave off?
+
+  - layout: statement
+    heading: What should the district do first?
+    body: |
+      The district is invented. **Every number about it is simulated.**
+    notes: |
+      96 villages, 8 health centres. No number here is evidence about Indonesia.
+
+  - layout: content
+    heading: Five problems
+    body: |
+      | Problem | In the district |
+      |---|---|
+      | High pressure, never told | 4,918 adults |
+      | Told, pressure still high | 1,138 adults |
+      | Smoking | 7,174 adults |
+      | Missed vaccines | 486 children |
+      | Watery diarrhoea | 1,796 visits a year |
+    notes: |
+      Simulated data. High blood pressure: 140/90 or more, or ever told, or
+      treated. Still high: told, and still 140/90 or more when measured. Missed
+      vaccines: children of 1 to 4 without all basic vaccines. Diarrhoea counts
+      visits, not people.
+
+  - layout: content
+    heading: Three questions, three winners
+    steps: true
+    body: |
+      - **Most heads:** smoking, 7,174 adults
+      - **Biggest share of its group:** hidden pressure, 73 in 100
+      - **Widest gap:** vaccines missed by 56 in 100 of the poorest, 17 of the
+        richest
+    notes: |
+      Simulated data. Among all adults, hidden pressure is only 24 in 100: the
+      group you divide by changes the winner. No single count can rank them.
+
+  - layout: content
+    heading: Our own four questions
+    body: |
+      | Question | Points |
+      |---|---|
+      | How many? | 1 below 1,000, 3 from 4,000 |
+      | How unfair? (poorest against richest) | 1 below 10 points, 3 from 30 |
+      | How bad if left? | our judgement |
+      | Can we act? | our judgement |
+    notes: |
+      2 points for what lies between, and for a gap that is not recorded. This is
+      our scoring, not a standard method. A 2023 review found more than 300
+      criteria in 40 studies.
+
+  - layout: content
+    heading: The scores
+    chunk: scores
+    show: [output]
+    body: |
+      Simulated data. **many** and **unfair** follow a rule; **harm** and **act**
+      are our judgement.
+    notes: |
+      In the US cohort, adults with high pressure died 1.40 times as fast as
+      others of the same age and sex, current smokers 2.69 times as fast as never
+      smokers. Observational, and the pressure figure rests mostly on people
+      already treated. With a high reading and no
+      treatment it was 1.19. Score the harm of hidden pressure 2 and
+      vaccines lead alone. Smoking's 1 for action reflects what we studied, not what
+      is known. At 3 it would tie at 10.
+
+  - layout: statement
+    heading: 10 and 10
+    body: |
+      Hidden high pressure and missed vaccines share first place.
+    notes: |
+      Simulated data. The sum does not decide. What breaks the tie is what you
+      think matters.
+
+  - layout: figure
+    heading: Change the weights, change the order
+    chunk: fig-places
+    body: |
+      Simulated data. 1 is first place.
+    notes: |
+      Each column lets one question count three times as much as each other one.
+      Hidden pressure leads when numbers weigh more, the children when unfairness
+      or action do.
+
+  - layout: content
+    heading: When does the order flip?
+    body: |
+      | | Many | Unfair | Bad | Act |
+      |---|---|---|---|---|
+      | Never told | 3 | 2 | 3 | 2 |
+      | Vaccines | 1 | 3 | 3 | 3 |
+
+      Pressure leads only if **many** weighs more than the average of **unfair**
+      and **act**.
+    notes: |
+      Work it out on the board. It is 2 points ahead on many and 1 behind on each
+      of the other two. How bad is level.
+
+  - layout: statement
+    heading: 135 of 255
+    body: |
+      sets of weights put the missed children first, alone or shared. **135** do
+      the same for hidden pressure.
+    notes: |
+      Every weight from 0 to 3, all zeros left out, ties counted for both. Smoking
+      is never first alone, diarrhoea never. A count of weights, not a chance of
+      being right.
+
+  - layout: statement
+    heading: Even the sum is a choice
+    body: |
+      Multiply the scores instead: pressure **36**, vaccines **27**.
+    notes: |
+      And if each judged score may be one point off, even diarrhoea can come
+      first. A score does not make the choice. It shows the choice you made.
+
+  - layout: content
+    heading: Ask the villages why
+    steps: true
+    body: |
+      - The table says **how many** were missed, not **why**
+      - How much unfairness counts is a question of values
+      - Sit down with kader and parents **before** the page is final
+    notes: |
+      A review of 131 controlled studies in mostly rich countries (113 in the US)
+      found that programmes that involved disadvantaged communities did better on
+      average. It cannot say which part did the work.
+
+  - layout: content
+    heading: The page
+    body: |
+      1. **First:** find the 486 missed children
+      2. **With it:** follow up 1,138 adults still high
+      3. **As care allows:** check 4,918 never told
+      4. **Keep:** the Monday report
+      5. **Decide together:** smoking
+
+      The order is our choice: 1 and 3 tie on our scores.
+    notes: |
+      Simulated data. Item 2 scores less than item 3. We put it ahead because
+      finding more people helps little while those already found stay high.
+      Also on the page: not known are heart disease, causes of
+      death, costs, and whether these steps work here. In a year, the same counts
+      and definitions. The tie was broken by us: the widest gap, a known step, a
+      job with an end. Healthy years saved, which we did not count, might put
+      pressure first.
+
+  - layout: figure
+    heading: Who carries each problem
+    chunk: fig-page
+    body: |
+      Simulated data. Diarrhoea is not recorded by wealth.
+    notes: |
+      Each share is of its own group. A real office would have a survey, with a
+      range around each figure, and no list of missed children.
+
+  - layout: content
+    heading: A table can give a family away
+    body: |
+      **43 of 96** villages have 1 to 4 children without all their vaccines.
+
+      Our own rule: print no count from 1 to 4.
+    notes: |
+      Simulated data. Villages have 5 to 30 children of this age. The page goes no
+      finer than the district. By health centre the lowest count is 26. The list
+      of names for visits is kept apart and safe.
+
+  - layout: content
+    heading: Hiding one number is not enough (invented)
+    steps: true
+    body: |
+      - Total 30. Villages: 12, 9, 7, "fewer than 5"
+      - \(30 - 28 = 2\)
+      - Hide the 7 too, or leave out the total
+    notes: |
+      These four numbers are invented. With two hidden, they make 9: 1 and 8, 2
+      and 7, 3 and 6, or 4 and 5.
+
+  - layout: content
+    heading: Monday comes round again
+    body: |
+      | How often | Typical work |
+      |---|---|
+      | Week | Reports, blanks, alarms |
+      | Month | Missed visits, drugs |
+      | Year | Population, this page, the villages |
+      | Few years | A new survey |
+    notes: |
+      Typical work, not a rule of any country. Same definitions each year. A better
+      number is not proof that the plan did it.
+
+  - layout: content
+    heading: To write it up
+    body: |
+      - **STROBE:** observational studies
+      - **RECORD:** routine records
+      - **GATHER:** estimates of a population's health
+
+      Left out here: laboratory, genomic, transmission and spatial methods, and
+      qualitative work in depth.
+    notes: |
+      The checklists guide reporting. They do not score quality. We also do not
+      know what people in the district die of.
+
+  - layout: statement
+    heading: The folder again
+    body: |
+      303 patients arrived. The page is mostly about people who did not.
+    notes: |
+      Real patients of an American clinic, ours in the story. Of heart disease in
+      the district we still have no figure. On Monday eight numbers arrive.

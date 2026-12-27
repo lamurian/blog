@@ -1,4 +1,4 @@
-# Draws the covers of the five courses, assets/illustrations/<course>.svg, from
+# Draws the covers of the six courses, assets/illustrations/<course>.svg, from
 # the data of the lectures. Run from the root of the repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
 library(ggplot2)
@@ -209,3 +209,26 @@ draw("stats-in-psych",
   strokes(path(counselling, 1), accent, thick),
   dots(scores(calls$week, calls$phq), dark, dot * 1.5),
   dots(scores(counselling$week, counselling$phq), accent, dot * 1.5))
+
+# Community epidemiology ---------------------------------------------------
+# One square for each of the 96 villages of the SIMULATED district. The darker
+# ones are thirty drawn by lot, as for a survey. One of those, not at the edge,
+# is picked out.
+villages <- read.csv(data_file("villages.csv"))
+set.seed(6)
+across <- 12
+down <- nrow(villages) / across
+cell <- min((right - left) / across, (top - bottom) / down)
+column <- (villages$village - 1) %% across + 1
+row <- (villages$village - 1) %/% across + 1
+square <- data.frame(x = width / 2 + cell * (column - (across + 1) / 2),
+                     y = height / 2 - cell * (row - (down + 1) / 2))
+drawn <- sample(nrow(square), 30)
+inner <- column > 2 & column < across - 1 & row > 2 & row < down - 1
+one <- drawn[inner[drawn]][1]
+square$colour <- pale
+square$colour[drawn] <- grey
+square$colour[one] <- accent
+draw("comm-epid",
+  geom_tile(aes(x, y), square, fill = square$colour, colour = NA,
+            width = cell - 5, height = cell - 5))

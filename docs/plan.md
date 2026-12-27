@@ -530,6 +530,14 @@ Where the spec is silent, the simplest option was chosen.
     2022-03-05 (artificial intelligence), 2022-09-03 (data visualization), 2023-07-01
     (psychology) and 2024-07-06 (health economics). A course has the date of its first
     chapter. Biostatistics keeps its dates of 2020. Some chapters cite later sources.
+35. **A course on community epidemiology**, at the owner's request, in
+    `content/lectures/comm-epid/`: twenty-one chapters that leave the clinic for the
+    villages of a simulated Indonesian district, from the basics to routine work. The
+    outline and the data are in `docs/lectures.md`, the references in
+    `docs/comm-epid-references.md`. Only openly licensed, public domain or simulated data
+    are used: the Sicilian smoking ban (no licence found) and the Indonesian DHS (terms
+    unclear) were left out. Data files are shared by all chapters, so all were rendered
+    again; none changed. Dates: Saturdays from 2025-01-04.
 
 ## Risks
 

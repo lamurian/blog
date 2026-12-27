@@ -1,0 +1,140 @@
+{
+  "chunks": {
+    "acf": {
+      "code": "gap <- log(capital$rate / neighbour$rate)\nline <- glm(gap ~ capital$after)\nleft <- residuals(line, \"response\")\nround(acf(left, plot = FALSE, lag.max = 12)$acf[-1], 2)\nround(2 / sqrt(72), 2)",
+      "output": " [1]  0.13 -0.03  0.10  0.06 -0.09 -0.06  0.00  0.03 -0.11  0.02 -0.15 -0.10\n[1] 0.24"
+    },
+    "city-model": {
+      "code": "compare <- glm(attacks ~ city + factor(month) + rule +\n                 offset(log(people)),\n               family = quasipoisson, data = smoke)\nround(fewer(compare, \"rule\"), 1)",
+      "output": "[1] 14.4  9.6 18.9"
+    },
+    "early": {
+      "code": "before <- data.frame(gap = log(capital$rate / neighbour$rate),\n                     month = capital$month)[capital$after == 0, ]\nearly <- lm(gap ~ month, data = before)\nsummary(early)$coefficients\nown <- update(compare, . ~ . + city:month)\nround(fewer(own, \"rule\"), 1)",
+      "output": "               Estimate  Std. Error    t value    Pr(>|t|)\n(Intercept) 0.002524467 0.036660473 0.06886074 0.945503865\nmonth       0.005346925 0.001727871 3.09451583 0.003928869\n[1] 22.5 13.7 30.4"
+    },
+    "fig-answers": {
+      "alt": "Six estimates of the fall in admissions. Before against after gives 3%, adding the trend 10%, adding the seasons 10%, adding the pandemic 15%, using the neighbour 14%, and giving each city its own trend 23%. The dashed line at 12% lies inside the intervals of all but the first and the last.",
+      "caption": "Simulated data. Six answers from the same file, each with its 95% interval. The dashed line is the 12% written into the script.",
+      "code": "steps <- c(\"Before, after\", \"+ trend\", \"+ seasons\",\n           \"+ pandemic\", \"Neighbour\", \"Own trends\")\nanswers <- rbind(\n  fewer(simple, \"after\"), fewer(trend, \"after\"),\n  fewer(seasons, \"after\"), fewer(pandemic, \"after\"),\n  fewer(compare, \"rule\"), fewer(own, \"rule\"))\nanswers <- data.frame(step = factor(steps, rev(steps)),\n                      est = answers[, 1], low = answers[, 2],\n                      high = answers[, 3])\nggplot(answers, aes(est, step)) +\n  geom_vline(xintercept = 0, colour = \"grey60\") +\n  geom_vline(xintercept = 12, linetype = \"42\") +\n  geom_segment(aes(x = low, xend = high, yend = step),\n               linewidth = 0.9, colour = \"#0f7981\") +\n  geom_point(size = 3) +\n  labs(x = \"Fewer admissions (%)\", y = NULL)",
+      "figure": "figures/fig-answers-1.svg",
+      "output": ""
+    },
+    "fig-before": {
+      "alt": "Monthly admissions per 100,000 people in the capital from 2018 to 2023, between about 11 and 17, with a wave that peaks around the start of each year. A dotted line marks the rule in January 2021. The average before it is 13.8 and the average after it 13.4.",
+      "caption": "Simulated data. Heart attack admissions in the capital each month. The two level lines, the average before the rule and the average with it, are nearly the same height.",
+      "code": "library(ggplot2)\nlevel <- aggregate(cbind(attacks, people) ~ after, capital, sum)\nlevel$rate <- level$attacks / level$people * 100000\nlevel$from <- as.Date(c(\"2018-01-01\", \"2021-01-01\"))\nlevel$to <- as.Date(c(\"2020-12-01\", \"2023-12-01\"))\nggplot(capital, aes(day, rate)) +\n  geom_line(colour = \"grey65\") +\n  geom_point(size = 1.6) +\n  geom_segment(data = level, linewidth = 1.3,\n               aes(x = from, xend = to, yend = rate)) +\n  geom_vline(xintercept = as.Date(\"2021-01-01\"),\n             linetype = \"dotted\", linewidth = 0.8) +\n  annotate(\"text\", x = as.Date(\"2021-02-01\"), y = Inf,\n           label = \"rule\", hjust = 0, vjust = 1.4) +\n  labs(x = NULL, y = \"Per 100,000 a month\")",
+      "figure": "figures/fig-before-1.svg",
+      "output": ""
+    },
+    "fig-counter": {
+      "alt": "Monthly admissions per 100,000 people in the capital as dots, with a wavy fitted line. It dips during the shaded pandemic months of 2020. From January 2021 the solid line, with the rule, runs clearly below a dashed line that shows the guess without the rule.",
+      "caption": "Simulated data. The capital, with a model that knows the trend, the seasons and the pandemic months (shaded). The dashed line is its guess of what would have come without the rule.",
+      "code": "capital$with <- fitted(pandemic) / capital$people * 100000\nno_rule <- transform(capital, after = 0)\ncapital$without <- predict(pandemic, no_rule, type = \"response\") /\n  capital$people * 100000\nggplot(capital, aes(day)) +\n  annotate(\"rect\", xmin = as.Date(\"2020-04-01\"),\n           xmax = as.Date(\"2020-12-31\"), ymin = -Inf, ymax = Inf,\n           fill = \"grey80\", alpha = 0.5) +\n  geom_point(aes(y = rate), colour = \"grey55\", size = 1.4) +\n  geom_line(aes(y = without, linetype = \"without the rule\"),\n            data = subset(capital, after == 1),\n            colour = \"#8a4b00\", linewidth = 0.9) +\n  geom_line(aes(y = with, linetype = \"model\"),\n            colour = \"#0f7981\", linewidth = 0.9) +\n  scale_linetype_manual(\n    NULL, breaks = c(\"model\", \"without the rule\"),\n    values = c(\"solid\", \"42\")) +\n  labs(x = NULL, y = \"Per 100,000 a month\")",
+      "figure": "figures/fig-counter-1.svg",
+      "output": ""
+    },
+    "fig-ratio": {
+      "alt": "Dots for 72 months, scattered between about 0.75 and 1.3. Before 2021 their average is 1.11 and they drift upwards, shown by a dashed line. With the rule the average drops to 0.95.",
+      "caption": "Simulated data. The capital’s rate divided by the neighbour’s, month by month. Level lines are the averages before and with the rule; the dashed line shows that the capital was already gaining on its neighbour.",
+      "code": "ratios <- data.frame(day = capital$day, after = capital$after,\n                     value = capital$rate / neighbour$rate)\nlevel$value <- level$rate / both$rate[3:4]\nggplot(ratios, aes(day, value)) +\n  geom_point(size = 1.6) +\n  geom_segment(data = level, linewidth = 1.3,\n               aes(x = from, xend = to, yend = value)) +\n  geom_smooth(data = subset(ratios, after == 0), method = \"lm\",\n              formula = y ~ x, se = FALSE, colour = \"#8a4b00\",\n              linetype = \"42\", linewidth = 0.9) +\n  geom_vline(xintercept = as.Date(\"2021-01-01\"),\n             linetype = \"dotted\", linewidth = 0.8) +\n  labs(x = NULL, y = \"Capital / neighbour\")",
+      "figure": "figures/fig-ratio-1.svg",
+      "output": ""
+    },
+    "load": {
+      "code": "smoke <- read.csv(\"../../data/smokefree.csv\") # simulated\nsmoke$rate <- smoke$attacks / smoke$people * 100000\nsmoke$day <- as.Date(paste0(smoke$date, \"-01\"))\nsmoke$year <- substr(smoke$date, 1, 4)\nsmoke$after <- as.integer(smoke$date >= \"2021-01\")\nsmoke$covid <- as.integer(smoke$date >= \"2020-04\" &\n                            smoke$date <= \"2020-12\")\ncapital <- subset(smoke, city == \"capital\")\nneighbour <- subset(smoke, city == \"neighbour\")\n\nyearly <- aggregate(cbind(attacks, people) ~ year, capital, sum)\nyearly$rate <- yearly$attacks / yearly$people * 100000\nyearly",
+      "output": "  year attacks   people     rate\n1 2018    3376 25807116 13.08166\n2 2019    3700 26084460 14.18469\n3 2020    3718 26361804 14.10374\n4 2021    3450 26639148 12.95086\n5 2022    3754 26916492 13.94684\n6 2023    3629 27193836 13.34494"
+    },
+    "newey": {
+      "code": "X <- model.matrix(line)\nu <- X * left                  # each month's pull on the fit\nmiddle <- crossprod(u)\nfor (l in 1:3) {\n  near <- crossprod(u[-(1:l), ], u[1:(72 - l), ])\n  middle <- middle + (1 - l / 4) * (near + t(near))\n}\nbread <- solve(crossprod(X))\nse <- sqrt(diag(bread %*% middle %*% bread))[2]\n100 * (1 - exp(coef(line)[2] + c(0, 1.96, -1.96) * se))",
+      "output": "[1] 14.269958  8.839179 19.377206"
+    },
+    "pandemic": {
+      "code": "pandemic <- update(seasons, . ~ . + covid)\nround(fewer(pandemic, \"after\"), 1)\n100 * (1 - exp(coef(pandemic)[\"covid\"]))",
+      "output": "[1] 14.8  5.7 22.9\n   covid \n5.980509 "
+    },
+    "placebo": {
+      "code": "fake <- update(pandemic, data = neighbour)\nround(fewer(fake, \"after\"), 1)\napart <- (1 - fewer(pandemic, \"after\")[1] / 100) /\n  (1 - fewer(fake, \"after\")[1] / 100)\n100 * (1 - apart)",
+      "output": "[1]  -7.7 -18.8   2.5\n[1] 20.82189"
+    },
+    "slope": {
+      "code": "slopes <- update(pandemic, . ~ . + I((month - 37) * after))\nround(fewer(slopes, \"after\"), 1)\nstep <- \"I((month - 37) * after)\"\n100 * (exp(coef(slopes)[step]) - 1)\nsummary(slopes)$coefficients[step, \"Pr(>|t|)\"]",
+      "output": "[1] 19.0  9.6 27.4\nI((month - 37) * after) \n             -0.4826858 \n[1] 0.0477093"
+    },
+    "towns": {
+      "code": "set.seed(19)\nfirst <- rpois(1000, 60)\nsecond <- rpois(1000, 60)\nworst <- order(first, decreasing = TRUE)[1:100]\nc(first = mean(first[worst]), second = mean(second[worst]))",
+      "output": " first second \n 73.88  59.59 "
+    },
+    "trend": {
+      "code": "# per cent fewer, with the ends of its 95% interval\nfewer <- function(model, term) {\n  row <- summary(model)$coefficients[term, ]\n  100 * (1 - exp(row[1] + c(0, 1.96, -1.96) * row[2]))\n}\ntrend <- glm(attacks ~ month + after + offset(log(people)),\n             family = quasipoisson, data = capital)\nround(fewer(trend, \"after\"), 1)\nseasons <- update(trend, . ~ . + cos(2 * pi * month / 12) +\n                                 sin(2 * pi * month / 12))\nround(fewer(seasons, \"after\"), 1)",
+      "output": "[1] 10.0  1.2 18.0\n[1] 10.4  2.8 17.3"
+    },
+    "walk-before": {
+      "code": "level[, c(\"after\", \"attacks\", \"people\", \"rate\")]\nlevel$rate[2] / level$rate[1]\nsimple <- glm(attacks ~ after + offset(log(people)),\n              family = quasipoisson, data = capital)\n100 * (exp(confint.default(simple)[\"after\", ]) - 1)",
+      "output": "  after attacks   people     rate\n1     0   10794 78253380 13.79365\n2     1   10833 80749476 13.41557\n[1] 0.9725898\n    2.5 %    97.5 % \n-7.256500  1.994314 "
+    },
+    "walk-city": {
+      "code": "both <- aggregate(cbind(attacks, people) ~ after + city,\n                  data = smoke, FUN = sum)\nboth$rate <- both$attacks / both$people * 100000\nboth\nchange <- both$rate[c(2, 4)] / both$rate[c(1, 3)]\nchange            # capital, neighbour\nchange[1] / change[2]",
+      "output": "  after      city attacks   people     rate\n1     0   capital   10794 78253380 13.79365\n2     1   capital   10833 80749476 13.41557\n3     0 neighbour    8013 64357920 12.45068\n4     1 neighbour    9393 66410784 14.14379\n[1] 0.9725898 1.1359849\n[1] 0.8561644"
+    },
+    "walk-prevented": {
+      "code": "had <- sum(capital$attacks[capital$after == 1])\nexpected <- had / (1 - fewer(compare, \"rule\") / 100)\nround(expected - had)",
+      "output": "[1] 1820 1148 2529"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/comm-epid/evaluation/figures/fig-answers-1.svg": "e617c32404aaa121d03944919a11b07f572830362992974669029c492f9b5fd9",
+    "content/lectures/comm-epid/evaluation/figures/fig-before-1.svg": "41f46569e48c8bca045c111bcaa2e1eb3182395e04fb7087053e1040d108fc4b",
+    "content/lectures/comm-epid/evaluation/figures/fig-counter-1.svg": "ba40082aa92404971f4d80bf69fccb847ca0f59bf4a7357ce5e58547c39bfa6e",
+    "content/lectures/comm-epid/evaluation/figures/fig-ratio-1.svg": "0f55a7394ea43e94bad621f85ea46b7d49f34b16647c58207b2a7da78f484f95",
+    "content/lectures/comm-epid/evaluation/index.md": "36ce98fdaed6292a0a2e428d03d5bf83f10c3391039c7e3e54ebaa2f4ac7fcb3",
+    "content/lectures/comm-epid/evaluation/index.qmd": "2bd19c1d6bcbd2da1281d9f0411326ea9f479ee091fffe7f001034eab4fa18e8",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
