@@ -87,7 +87,7 @@
 <text x='366.66' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>9</text>
 <text x='404.32' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
 <text x='234.86' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='41.88px' lengthAdjust='spacingAndGlyphs'>Factor</text>
-<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='72.12px' lengthAdjust='spacingAndGlyphs'>Eigenvalue</text>
+<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='113.77px' lengthAdjust='spacingAndGlyphs'>Size (eigenvalue)</text>
 <line x1='128.69' y1='22.31' x2='143.67' y2='22.31' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt;' />
 <circle cx='136.18' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
 <line x1='214.36' y1='22.31' x2='229.34' y2='22.31' style='stroke-width: 1.36; stroke: #8A4B00; stroke-dasharray: 3.62,3.62; stroke-linecap: butt;' />
