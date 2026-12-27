@@ -1078,7 +1078,7 @@ differ:
   simulated genes and its traps (pleiotropy). Villages were drawn, not children, and the counts
   do not show villages: the errors are too small, say so. Children died: plain and kind.
 - `threshold` (`meps`): most US residents get Medicare at 65; the uninsured share jumps down by
-  about 4 points (bandwidths of 5 to 10 years: 4.6, 4.4, 3.7), out-of-pocket spending and
+  about 4 points (weighted: 4.4 with 5 ages a side, 3.6 with 10), out-of-pocket spending and
   visits do not visibly jump (wide intervals); **regression discontinuity**: what is compared,
   lines on each side, bandwidth, placebo ages, heaping, age in whole years as a limit, fuzzy
   jumps (link to `instruments`); retirement also happens near 65. Survey weights: say what was
