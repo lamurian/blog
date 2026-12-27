@@ -520,6 +520,13 @@ course. Cite them as further reading only.
   141-145. <https://doi.org/10.1197/jamia.M2334> Open: PMC2213467. The road map.
 - CDS Hooks: <https://cds-hooks.hl7.org/>
 - CQL: <https://cql.hl7.org/>
+- Blecker, Pandya, Stork et al. (2019). Interruptive versus noninterruptive clinical
+  decision support: usability study. *JMIR Human Factors*, 6(2), e12469.
+  <https://doi.org/10.2196/12469> The five rights (after a guidebook by Osheroff; the road
+  map of 2007 does not have them) and a small study of 12 prescribers.
+- CQL 1.5, reference: <https://cql.hl7.org/2020May/09-b-cqlreference.html> (ballot text);
+  CDS Hooks 2.0: <https://cds-hooks.hl7.org/2.0/> Read in full: van der Sijs 2006, Ancker
+  2017, Kawamoto 2005, Bates 2003.
 
 ## 23. `adoption`
 
@@ -539,6 +546,13 @@ course. Cite them as further reading only.
   Theorizing and Evaluating Nonadoption, Abandonment, and Challenges to the Scale-Up,
   Spread, and Sustainability of Health and Care Technologies. *Journal of Medical Internet
   Research*, 19(11), e367. <https://doi.org/10.2196/jmir.8775> Open: PMC5688245. NASSS.
+- Koppel, Wetterneck, Telles, Karsh (2008). Workarounds to barcode medication administration
+  systems. *JAMIA*. <https://doi.org/10.1197/jamia.M2616> 15 workarounds, 31 kinds of cause,
+  nothing malicious.
+- Poissant, Pereira, Tamblyn, Kawasumi (2005). The impact of electronic health records on
+  time efficiency of physicians and nurses. *JAMIA*. <https://doi.org/10.1197/jamia.M1700>
+  Abstract: less time for nurses, more for doctors. Read in full: Sittig 2010, Harrison
+  2007, Greenhalgh 2017; of Koppel 2005 the abstract.
 
 ## 24. `practice`
 
