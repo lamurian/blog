@@ -1,0 +1,883 @@
+---
+title: "What the Residuals Say"
+description: >-
+  A Cox model answers whatever we ask and never says that it is wrong. We look
+  at what it leaves unexplained: who it expected to die, whether its ratios hold
+  over time, and whether one patient moves the answer.
+date: 2021-10-09
+weight: 60
+tags: ["survival-analysis", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  sub("-", "\u2212", formatC(x, format = "f", digits = d,
+                             big.mark = ","))
+}
+in100 <- function(x, d = 0) num(100 * x, d)
+pv <- function(p) ifelse(p < 0.001, "< 0.001",
+  ifelse(p < 0.01, num(p, 3), num(p, 2)))
+```
+
+```{r}
+#| chunk: read
+library(survival)
+library(ggplot2)
+# the 312 patients of the trial; death is the event, and a
+# new liver ends the watching, as in the last chapter
+liver <- pbc[!is.na(pbc$trt), ]
+liver$dead <- as.numeric(liver$status == 2)
+# the model of the last chapter
+full <- coxph(Surv(time, dead) ~ age + edema + log(bili) +
+              log(albumin) + log(protime), data = liver)
+round(summary(full)$coefficients[, c(1, 3)], 3)
+c(patients = nrow(liver), died = sum(liver$dead),
+  new_liver = sum(liver$status == 1))
+```
+
+```{r}
+#| chunk: absurd
+# an imaginary patient: 95 years old, bilirubin 40, no
+# swelling, middling albumin and clotting time
+doctors <- data.frame(age = 95, bili = 40, edema = 0,
+  albumin = median(liver$albumin),
+  protime = median(liver$protime))
+answer <- summary(survfit(full, newdata = doctors),
+                  times = 365.25)
+round(100 * c(alive_after_a_year = answer$surv,
+              low = answer$lower, high = answer$upper))
+c(oldest = max(liver$age), highest_bili = max(liver$bili))
+```
+
+```{r}
+#| chunk: without
+# one patient left out, and the model fitted again
+slow <- which.max(liver$protime) # longest clotting time
+less <- update(full, data = liver[-slow, ])
+per10 <- function(m) exp(coef(m)[["log(protime)"]] * log(1.1))
+round(c(all = per10(full), one_left_out = per10(less)), 2)
+```
+
+The doctor's imaginary patient, `r doctors$age` years old with a bilirubin of
+`r doctors$bili`, has had an answer. With no swelling and middling values for the rest,
+the model puts `r in100(answer$surv)` in 100 alive a year later (95% confidence
+interval `r in100(answer$lower)` to `r in100(answer$upper)`). Nobody in the file
+is older than `r floor(max(liver$age))` or has a bilirubin above
+`r num(max(liver$bili))`. The model did not mention it.
+
+The statistician strikes one patient from the file and fits the model again. With
+everybody in, a clotting time 10% longer went with `r num(per10(full), 2)` times
+the hazard. Without that one patient it is `r num(per10(less), 2)`.
+
+"Nothing told us," says the doctor. Nothing will. The model answers whatever we
+ask it. How would we notice that it is wrong?
+
+The model is the **Cox model** of [The Baseline Nobody
+Needs](/lectures/survival/cox/), fitted to `r nrow(liver)` patients with a liver
+disease called primary biliary cholangitis, from a Mayo Clinic trial run from
+1974 to 1984. It gives each patient slips in a hat: when somebody in the
+**room**, those still watched, dies, a patient with twice the slips is twice as
+likely to be the one. The slips come from age, swelling, bilirubin (a pigment
+that the liver should remove), albumin (a protein it makes) and clotting time.
+We count death, `r sum(liver$dead)` in all, and as there we stop watching a
+patient on the day of a new liver (`r sum(liver$status == 1)` got one).
+
+## A good score can hide a bad shape
+
+The doctor's first idea is a score. A common one takes every pair of patients in which we can tell who died first, and asks
+whether the model had given that one more slips. Ours is right in
+`r in100(concordance(full)$concordance)` of 100 such pairs.
+
+Now we spoil it on purpose. Our model counts bilirubin in doublings, so that the
+step from 1 to 2 mg/dL weighs as much as the step from 8 to 16. We put it in as
+it stands instead, so that 1 to 2 weighs as much as 21 to 22.
+
+```{r}
+#| chunk: scores
+# the same model with bilirubin as it stands
+straight <- update(full, . ~ . - log(bili) + bili)
+round(c(doublings = concordance(full)$concordance,
+        as_it_stands = concordance(straight)$concordance), 3)
+AIC(full, straight)
+```
+
+The spoiled model is right in `r in100(concordance(straight)$concordance)` of
+100. A score for the whole file does not say where a model goes wrong. For that
+we go back to the patients, one at a time.
+
+## What was expected of each patient
+
+[Two Curves, One Question](/lectures/survival/logrank/) set the deaths seen in a
+group against the deaths expected. The same can be done for one person.
+
+Picture a meter of danger for the room, like the trip meter of [The Shape of
+Danger](/lectures/survival/hazard/). At each death it climbs by one divided by
+the slips in the room. A patient's own reading is the meter times their slips,
+taken when they leave. That is the number of deaths the model expected of them
+while we watched. What happened is 1 or 0.
+
+We take six patients of the last chapter. One with high bilirubin, above 2 mg/dL,
+holds 2 slips and one with low 1.
+
+```{r}
+#| chunk: six
+liver$high <- as.numeric(liver$bili > 2)
+# the six of the last chapter, in order of leaving
+six <- liver[match(c(12, 3, 26, 5, 6, 2), liver$id), ]
+six$who <- LETTERS[1:6]
+six$slips <- ifelse(six$high == 1, 2, 1)
+# at each death, the meter climbs by 1 / slips in the room
+death_time <- six$time[six$dead == 1]
+room_slips <- sapply(death_time,
+  function(t) sum(six$slips[six$time >= t]))
+meter <- sapply(six$time,
+  function(t) sum(1 / room_slips[death_time <= t]))
+six$expected <- six$slips * meter
+six$left <- six$dead - six$expected
+print(six[, c("who", "slips", "dead", "expected", "left")],
+      digits = 2, row.names = FALSE)
+```
+
+::: {.walkthrough title="Was the model surprised by patients C and D?"}
+1. The meter climbs when A, B and C die. The rooms then hold
+   `r room_slips[1]`, `r room_slips[2]` and `r room_slips[3]` slips.
+
+   1/`r room_slips[1]` + 1/`r room_slips[2]` + 1/`r room_slips[3]` =
+   `r num(meter[3], 2)`
+
+2. C has high bilirubin, so `r six$slips[3]` slips, and dies at the third death.
+
+   expected: `r six$slips[3]` &times; `r num(meter[3], 2)` =
+   `r num(six$expected[3], 2)`
+
+   seen minus expected: 1 − `r num(six$expected[3], 2)` =
+   `r num(six$left[3], 2)`
+
+3. D, also high, gets a new liver just after. No death was seen.
+
+   expected: `r num(six$expected[4], 2)`
+
+   seen minus expected: 0 − `r num(six$expected[4], 2)` =
+   `r num(six$left[4], 2)`
+
+::: {.result}
+C's death was about what was due. D passed through most of one death's worth of
+danger and did not die while we watched.
+:::
+
+::: {.formula}
+$$M = \delta - w \sum_{t_j \le T} \frac{1}{S_j}$$
+
+\(\delta\) is 1 for a death seen and 0 otherwise, \(w\) the patient's slips,
+\(T\) the day they left, and \(S_j\) the slips in the room at the death on day
+\(t_j\).
+:::
+:::
+
+Seen minus expected, for one patient, is called a **martingale
+residual**.[^therneau] A **residual** is what a model leaves unexplained, as in
+[The Country That Bends the Line](/lectures/statistics/diagnostics/). Above zero,
+the patient died sooner than expected. Below zero, they lasted. The six were due
+`r num(sum(six$expected))` deaths between them and had `r sum(six$dead)`.
+
+```{r}
+#| chunk: extremes
+left <- residuals(full) # seen minus expected, five measurements
+due <- liver$dead - left
+ends <- c(which.max(left), which.min(left))
+data.frame(liver[ends, c("age", "bili", "edema", "dead")],
+           years = round(liver$time[ends] / 365.25, 1),
+           due = signif(due[ends], 2))
+```
+
+```{r}
+#| include: false
+top <- liver[which.max(left), ]
+low <- liver[which.min(left), ]
+```
+
+With all five measurements, look at the two ends. A patient of
+`r floor(top$age)` with fairly good values died after
+`r num(top$time / 30.44)` months, when the model had expected
+`r num(due[which.max(left)], 3)` of a death. Nobody can end above 1, since we die
+once. Below there is no floor. A patient of `r floor(low$age)` with lasting
+swelling was alive after `r num(low$time / 365.25, 1)` years, having been due
+`r num(due[which.min(left)], 1)` deaths, for the meter can pass 1.
+
+::: {.deeper title="Martingale residuals for all 312, by hand"}
+With several measurements a patient's slips are \(e^{\beta^\top x}\), and the
+meter is Breslow's estimate of the cumulative shared hazard:
+
+$$\hat H_0(t) = \sum_{t_j \le t}
+  \frac{d_j}{\sum_{k \in R_j} e^{\hat\beta^\top x_k}}$$
+
+$$\hat M_i = \delta_i - \hat H_0(T_i)\, e^{\hat\beta^\top x_i}$$
+
+\(d_j\) die on day \(t_j\), and \(R_j\) is the room then. We build both from sums
+and compare with `residuals`. To compare like with like we take Breslow's way
+with tied days.
+
+```{r}
+#| chunk: by-hand
+breslow <- update(full, ties = "breslow")
+w <- exp(drop(model.matrix(breslow) %*% coef(breslow)))
+days <- sort(unique(liver$time[liver$dead == 1]))
+jump <- sapply(days, function(t) {
+  sum(liver$dead[liver$time == t]) / sum(w[liver$time >= t])
+})
+H0 <- sapply(liver$time, function(t) sum(jump[days <= t]))
+gap <- max(abs(liver$dead - H0 * w - residuals(breslow)))
+# and the six, with the ratio held at 2
+two <- coxph(Surv(time, dead) ~ high, data = six,
+             ties = "breslow", init = log(2),
+             control = coxph.control(iter.max = 0))
+rbind(by_hand = six$left, residuals = residuals(two))
+c(largest_gap_312 = gap, sum = sum(left))
+```
+
+Over the `r nrow(liver)` patients the two never differ by more than rounding
+error, far less than a millionth. The six agree too, with the ratio held at 2.
+
+Martingale residuals are lopsided. **Deviance residuals** stretch them towards a
+more even spread around zero,
+\(\operatorname{sign}(M)\sqrt{-2\,[M + \delta \log(\delta - M)]}\), which helps
+when hunting single patients. Ours run from
+`r num(min(residuals(full, "deviance")), 1)` to
+`r num(max(residuals(full, "deviance")), 1)`. With a skewed cloud, draw the
+smooth line by `lowess` with `iter = 0`. Its default extra rounds treat the long
+tail as outliers and pull the line away from the average, which is the thing we
+want to see.
+:::
+
+## What a healthy model leaves behind
+
+Before judging our leftovers we need to see good ones. They never form an even
+cloud around zero, even when all is well.
+
+So we **simulate**. We keep the `r nrow(liver)` patients and their measurements,
+and let a computer decide who dies when, by the model's own kind of rule. These
+deaths are invented, and for them the model is right by construction.
+
+```{r}
+#| chunk: simulate
+# a Weibull fit gives a complete rule for who dies when
+rule <- survreg(Surv(time, dead) ~ age + edema + log(bili) +
+                log(albumin) + log(protime), data = liver)
+invent <- function() { # SIMULATED deaths, real measurements
+  s <- liver[, c("age", "edema", "bili", "albumin", "protime")]
+  death <- rweibull(nrow(s), shape = 1 / rule$scale,
+                    scale = exp(predict(rule, type = "lp")))
+  stop <- runif(nrow(s), 2.3, 12.5) * 365.25 # watching ends
+  s$time <- pmin(death, stop)
+  s$dead <- as.numeric(death <= stop)
+  s
+}
+set.seed(60)
+fake <- invent()
+healthy <- update(full, data = fake)
+c(real_deaths = sum(liver$dead), simulated = sum(fake$dead))
+```
+
+```{r}
+#| label: fig-healthy
+#| fig-cap: !expr sprintf("Simulated deaths for %d real patients' measurements. The model is right here.", nrow(liver))
+#| fig-alt: "Points of seen minus expected against bilirubin on a scale of doublings. Those who died spread from below zero up to 1, those not seen to die lie below zero, a few far down. A smooth line through all of them stays close to zero from left to right."
+#| fig-height: 4.2
+# one point a patient, and the average leftover as a line
+points_of <- function(d, m, panel) {
+  data.frame(bili = d$bili, left = m, panel = panel,
+    end = ifelse(d$dead == 1, "Died", "Not seen to die"))
+}
+line_of <- function(d, m, panel) {
+  s <- lowess(log2(d$bili), m, iter = 0)
+  data.frame(bili = 2^s$x, left = s$y, panel = panel)
+}
+leftovers <- function(points, lines) {
+  ggplot(points, aes(bili, left)) +
+    geom_hline(yintercept = 0, colour = "grey50",
+               linetype = "dashed") +
+    geom_point(aes(colour = end, shape = end), size = 1.8) +
+    geom_line(data = lines, linewidth = 1.2) +
+    scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+    scale_shape_manual(values = c(16, 1)) +
+    scale_x_continuous(transform = "log2",
+                       breaks = c(0.5, 1, 2, 4, 8, 16)) +
+    labs(x = "Bilirubin (mg/dL)", y = "Seen minus expected",
+         colour = NULL, shape = NULL) +
+    theme(legend.position = "top")
+}
+fake_left <- residuals(healthy)
+leftovers(points_of(fake, fake_left, ""),
+          line_of(fake, fake_left, ""))
+```
+
+@fig-healthy has two clouds. Those who died reach up towards 1, those not seen to
+die sit below 0, and a few trail far down. None of that is a fault. What matters
+is the line, the average leftover at each bilirubin. Near zero means that about
+as many die as expected. Even here it wanders a little, by luck.
+
+## Counting in doublings holds up
+
+The last chapter left a question: are doublings the right shape for bilirubin?
+@fig-shape asks the real patients, with each model in turn.
+
+```{r}
+#| label: fig-shape
+#| fig-cap: "The real patients. With bilirubin as it stands, the line bends. In doublings it is much flatter."
+#| fig-alt: "Two panels of the real patients' leftovers against bilirubin. In the upper one, bilirubin as it stands, the smooth line is below zero at low values, rises above zero between 2 and 8 and falls below zero again at high values. In the lower one, in doublings, the line stays near zero and dips only at the highest values."
+#| fig-height: 5.4
+ways <- c("Bilirubin as it stands", "Bilirubin in doublings")
+ways <- factor(ways, levels = ways)
+bent <- residuals(straight)
+leftovers(
+  rbind(points_of(liver, bent, ways[1]),
+        points_of(liver, left, ways[2])),
+  rbind(line_of(liver, bent, ways[1]),
+        line_of(liver, left, ways[2]))) +
+  facet_wrap(~panel, ncol = 1)
+```
+
+```{r}
+#| chunk: groups
+band <- cut(liver$bili, c(0, 1, 2, 4, 8, Inf))
+sums <- function(x) c(tapply(x, band, sum))
+groups <- cbind(patients = c(table(band)), died = sums(liver$dead),
+  as_it_stands = sums(liver$dead - residuals(straight)),
+  doublings = sums(due))
+round(groups, 1)
+```
+
+We can also cut the patients into five groups by bilirubin and add up, in each,
+the deaths seen and expected.
+
+```{r}
+#| label: tbl-groups
+#| tbl-cap: "Deaths seen and expected. The straight version misses badly."
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Up to 1", "1 to 2", "2 to 4", "4 to 8", "Over 8"),
+    num(groups[, "died"]), num(groups[, "as_it_stands"]),
+    num(groups[, "doublings"])),
+  col.names = c("Bilirubin", "Died", "Expected, as it stands",
+                "Expected, doublings"),
+  align = "lrrr", row.names = FALSE)
+```
+
+::: {.keynumber value="`r num(groups[1, 'as_it_stands'])`"}
+deaths were expected among the `r num(groups[1, "patients"])` patients with a
+bilirubin up to 1 mg/dL, when bilirubin enters as it stands.
+`r num(groups[1, "died"])` died.
+:::
+
+In doublings the gaps mostly close. From 2 to 4 mg/dL, `r num(groups[3, "died"])` died where `r num(groups[3, "doublings"])` were
+expected, but a more flexible curve does not fit clearly better, so we keep the
+doublings. Above 1 mg/dL, then, a step from 1 to 2 tells
+about as much as one from 8 to 16.
+
+::: {.deeper title="How to find the shape of a measurement"}
+To ask what shape a measurement wants, leave it out, fit the rest, and plot the
+leftovers against it. @fig-null does that for bilirubin.
+
+```{r}
+#| label: fig-null
+#| fig-cap: "Leftovers of a model without bilirubin, on a scale of doublings. Above 1 mg/dL the line climbs about evenly."
+#| fig-alt: "Leftovers against bilirubin on a scale of doublings, from a model without bilirubin. The smooth line is flat and below zero up to about 1, then climbs steadily to well above zero."
+#| fig-height: 4.2
+without_bili <- update(full, . ~ . - log(bili))
+r0 <- residuals(without_bili)
+leftovers(points_of(liver, r0, ""), line_of(liver, r0, ""))
+```
+
+A roughly straight climb on a scale says that the scale is about right. Here the
+line is flat below 1 mg/dL, so the doubling rule is rough at the bottom. The
+second check is to let the data bend the curve, with a natural spline of three
+pieces in place of each straight term, and to see whether the fit gains enough.
+
+```{r}
+#| chunk: splines
+library(splines)
+bend <- sapply(c("age", "log(bili)", "log(albumin)",
+                 "log(protime)"), function(v) {
+  f <- update(full, as.formula(
+    paste(". ~ . -", v, "+ ns(", v, ", 3)")))
+  c(p = anova(full, f)[2, 4], AIC_change = AIC(f) - AIC(full))
+})
+round(bend, 2)
+free <- update(full, . ~ . - log(bili) + ns(log(bili), 3))
+round(sums(liver$dead - residuals(free)), 1)
+```
+
+If bilirubin's effect were straight in doublings, a bend at least as large as the
+one fitted would turn up in about `r in100(bend["p", "log(bili)"])` files in 100
+(p = `r pv(bend["p", "log(bili)"])`), and AIC, where lower is better, changes by
+only `r num(bend["AIC_change", "log(bili)"], 1)`. For age, albumin and clotting
+time the splines raise AIC. That is no proof of straightness: `r sum(liver$dead)`
+deaths cannot see gentle bends. Compare the spoiled model: its AIC is
+`r num(AIC(straight) - AIC(full))` higher than ours.
+:::
+
+## Is the ratio the same all along?
+
+The model also promises **proportional hazards**: whoever holds twice my slips
+today holds twice in year eight. A leftover cannot tell early from late, so at
+each death we ask who died, compared with who could have.
+
+::: {.walkthrough title="Was the one who died high more often than the room?"}
+```{r}
+#| chunk: schoen
+# at each death: the trait of who died, minus the room's
+# average, each person counted by their slips
+dies <- which(six$dead == 1)
+# slips in the room that belong to patients with high bilirubin
+high_slips <- sapply(dies, function(i) {
+  sum((six$slips * six$high)[six$time >= six$time[i]])
+})
+room_high <- high_slips / room_slips
+differ <- six$high[dies] - room_high
+data.frame(who = six$who[dies], high = six$high[dies],
+  room = round(room_high, 2), difference = round(differ, 2))
+```
+
+Count high as 1 and low as 0. At each death, subtract the average of the room,
+weighted by slips, from the value of the one who died.
+
+1. A dies, high. Of the `r room_slips[1]` slips, `r high_slips[1]` are on high.
+
+   1 − `r high_slips[1]`/`r room_slips[1]` = `r num(differ[1], 2)`
+
+2. B dies, low. Of `r room_slips[2]` slips, `r high_slips[2]` are on high.
+
+   0 − `r high_slips[2]`/`r room_slips[2]` = `r num(differ[2], 2)`
+
+3. C dies, high. Of `r room_slips[3]` slips, `r high_slips[3]` are on high.
+
+   1 − `r high_slips[3]`/`r room_slips[3]` = `r num(differ[3], 2)`
+
+4. E dies, and only low patients are left.
+
+   0 − 0 = `r num(differ[4])`
+
+::: {.result}
+The differences add to `r num(sum(differ), 2)`, close to zero: a ratio of 2 is
+near the best for these six.
+:::
+
+::: {.formula}
+$$r_j = x_j - \bar{x}_j$$
+
+\(x_j\) belongs to the one who died on day \(t_j\), and \(\bar{x}_j\) is the
+average of the room, each person weighted by their slips.
+:::
+:::
+
+Each difference is a **Schoenfeld residual**.[^schoenfeld] If high bilirubin
+mattered more early than late, early ones would lean above zero and late ones
+below. Rescaled, each gives a very rough reading of the ratio at that death, and
+a smooth line through the readings shows how the ratio moves.[^grambsch]
+@fig-time does it for clotting time, where the drift is clearest.
+
+```{r}
+#| chunk: zph
+real_zph <- cox.zph(full)
+fake_zph <- cox.zph(healthy)
+real_zph
+# readings that fall outside the frame of the figure
+outside <- function(z) {
+  ratio <- exp(z$y[, "log(protime)"] * log(1.1))
+  sum(ratio < 0.35 | ratio > 12)
+}
+```
+
+```{r}
+#| label: fig-time
+#| fig-cap: !expr sprintf("The hazard ratio for a 10%% longer clotting time, death by death, in our patients (top) and in simulated ones whose ratio never changes (bottom). Outside the frame lie %d and %d dots.", outside(real_zph), outside(fake_zph))
+#| fig-alt: "Two panels over about 11 years, one dot for each death, widely scattered, with a smooth line and band. In our patients the line starts a little above 2, falls to about 1 by year four and stays near there. In the simulated patients it wanders up and down between about 0.6 and 2, with no steady direction."
+#| fig-height: 5.6
+readings <- function(z, panel) {
+  data.frame(years = z$time / 365.25, panel = panel,
+    ratio = exp(z$y[, "log(protime)"] * log(1.1)))
+}
+both <- c("Our patients", "Simulated: never changes")
+rd <- rbind(readings(real_zph, both[1]),
+            readings(fake_zph, both[2]))
+rd$panel <- factor(rd$panel, levels = both)
+ggplot(rd, aes(years, ratio)) +
+  geom_hline(yintercept = 1, linetype = "dashed",
+             colour = "grey50") +
+  geom_point(colour = "#0f7981", alpha = 0.6, size = 1.6) +
+  geom_smooth(method = "lm", formula = y ~ splines::ns(x, 4),
+              colour = "#8a4b00", fill = "#8a4b00",
+              alpha = 0.2) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_y_log10(breaks = c(0.5, 1, 2, 4, 8)) +
+  scale_x_continuous(breaks = seq(0, 12, 2)) +
+  coord_cartesian(ylim = c(0.35, 12)) +
+  labs(x = "Years since joining", y = "Hazard ratio")
+```
+
+In our patients the line starts high and sinks towards 1, no difference. A slow
+clot seems to have said much in the first two years and little later. The
+simulated line is not flat either: luck alone moves it.
+
+A test puts a number on the drift, taking the shapes to be right and supposing
+that leaving the study says nothing about danger. If the ratio for clotting time
+were the same all along, a drift at least this marked would turn up in about
+`r in100(real_zph$table["log(protime)", "p"])` studies in 100 (p =
+`r pv(real_zph$table["log(protime)", "p"])`). For swelling the figure is
+`r in100(real_zph$table["edema", "p"])` in 100, and for all five together
+`r in100(real_zph$table["GLOBAL", "p"])` in 100.
+
+```{r}
+#| chunk: flags
+# 500 simulated files in which no ratio ever changes
+set.seed(1)
+flags <- replicate(500, {
+  s <- invent()
+  f <- update(full, data = s)
+  p <- cox.zph(f)$table[, "p"]
+  b <- coef(f)
+  names(b) <- paste("weight", names(b))
+  c(p < 0.05, any_of_five = any(p[1:5] < 0.05), b)
+})
+round(rowMeans(flags), 3)
+```
+
+We took five looks. In `r ncol(flags)` simulated files where no ratio ever changes, at least
+one of the five fell below 0.05 in `r in100(mean(flags["any_of_five", ]))` of
+100. So ours is a warning worth following up, and no proof. Nor would a large
+p-value prove a ratio constant.
+
+Get the shapes right first. With bilirubin as it stands, the same test points
+sharply at bilirubin itself
+(p `r pv(cox.zph(straight)$table["bili", "p"])`). In doublings it does not (p =
+`r pv(real_zph$table["log(bili)", "p"])`). A wrong shape can pose as a changing
+ratio.
+
+::: {.deeper title="The test, rebuilt from sums"}
+Let the weight of measurement \(j\) drift as \(\beta_j + \gamma_j g(t)\). The
+test asks whether \(\gamma_j = 0\). It is a **score test**: it needs only sums at
+the fitted model, with each death's Schoenfeld residual \(r\) and the spread
+\(V\) of the room around its average.
+
+$$U = \sum_{\text{deaths}} g(t)\, r$$
+
+$$I = \sum_{\text{deaths}}
+  \begin{pmatrix} V & gV \\ gV & g^2 V \end{pmatrix}$$
+
+The statistic is \(U^\top I^{-1} U\), with zeros in the first part of \(U\) and
+only the tested \(\gamma\) in the second. It is compared with a chi-squared
+distribution with one degree of freedom for each \(\gamma\). For \(g\),
+`cox.zph` takes by default the share already dead, from the Kaplan-Meier curve
+just before each death.
+
+```{r}
+#| chunk: zph-by-hand
+X <- model.matrix(breslow)
+km <- survfit(Surv(time, dead) ~ 1, data = liver)
+before <- findInterval(liver$time, km$time, left.open = TRUE)
+g <- 1 - c(1, km$surv)[before + 1]
+g <- g - mean(g[liver$dead == 1])
+U <- 0; I11 <- 0; I12 <- 0; I22 <- 0; res <- NULL
+for (i in which(liver$dead == 1)) {
+  room <- liver$time >= liver$time[i]
+  share <- w[room] / sum(w[room])
+  mid <- colSums(share * X[room, ])
+  dev <- sweep(X[room, ], 2, mid)
+  V <- crossprod(dev * sqrt(share))
+  r <- X[i, ] - mid
+  res <- rbind(res, r)
+  U <- U + g[i] * r
+  I11 <- I11 + V
+  I12 <- I12 + g[i] * V
+  I22 <- I22 + g[i]^2 * V
+}
+one <- sapply(1:5, function(j) {
+  I <- rbind(cbind(I11, I12[, j]), c(I12[j, ], I22[j, j]))
+  u <- c(rep(0, 5), U[j])
+  sum(u * solve(I, u))
+})
+I <- rbind(cbind(I11, I12), cbind(t(I12), I22))
+u <- c(rep(0, 5), U)
+ours <- c(one, sum(u * solve(I, u)))
+theirs <- cox.zph(breslow)$table[, "chisq"]
+round(rbind(by_hand = ours, cox.zph = theirs), 3)
+# the residuals themselves
+in_order <- res[order(liver$time[liver$dead == 1]), ]
+max(abs(in_order - residuals(breslow, "schoenfeld")))
+```
+
+Built from sums, the five statistics and the overall one equal those of
+`cox.zph`: `r num(ours[5], 2)` for clotting time, for instance. Other choices of \(g\), the days themselves or their ranks, give
+somewhat different p-values: decide which before looking.
+
+The simulation is the check on the method. With no drift put in, each single
+test fell below 0.05 in `r in100(min(rowMeans(flags)[1:5]))` to
+`r in100(max(rowMeans(flags)[1:5]))` files of 100, close to the 5 promised, and
+the overall test in `r in100(mean(flags["GLOBAL", ]))`. The single simulated file
+of @fig-time was itself not spotless: its swelling gave p =
+`r pv(fake_zph$table["edema", "p"])`. The fits also find the weights that were
+put in: for log bilirubin `r num(-coef(rule)[["log(bili)"]] / rule$scale, 2)`,
+and on average `r num(mean(flags["weight log(bili)", ]), 2)` came back.
+:::
+
+## One patient alone
+
+The statistician found that patient by striking out each in turn, in
+`r nrow(liver)` new fits.
+
+```{r}
+#| chunk: leave
+# refit 312 times, each time without one patient
+jack <- t(sapply(seq_len(nrow(liver)), function(i) {
+  coef(update(full, data = liver[-i, ]))
+}))
+per_age <- exp(10 * jack[, "age"])
+per_clot <- exp(log(1.1) * jack[, "log(protime)"])
+old <- which.max(liver$age)
+round(rbind(all = exp(10 * coef(full)[["age"]]),
+            without_oldest = per_age[old]), 2)
+```
+
+```{r}
+#| label: fig-leave
+#| fig-cap: !expr sprintf("Each dot is the answer with one of the %d patients left out. The dashed line is the answer with all of them.", nrow(liver))
+#| fig-alt: !expr sprintf("Two panels of %d dots each, lying almost on one level line. For ten years of age the ratio is %.2f, and one dot stands alone at %.2f. For 10%% longer to clot it is %.2f, and one dot stands alone at %.2f.", nrow(liver), exp(10 * coef(full)[["age"]]), per_age[old], per10(full), per_clot[slow])
+#| fig-height: 5.2
+what <- c("10 years older", "10% longer to clot")
+dots <- data.frame(patient = rep(seq_len(nrow(liver)), 2),
+  ratio = c(per_age, per_clot),
+  what = factor(rep(what, each = nrow(liver)), what))
+all_in <- data.frame(what = factor(what, what),
+  ratio = c(exp(10 * coef(full)[["age"]]), per10(full)))
+odd <- dots[c(old, nrow(liver) + slow), ]
+odd$name <- c("aged 78", "clot 17.1")
+ggplot(dots, aes(patient, ratio)) +
+  geom_hline(data = all_in, aes(yintercept = ratio),
+             linetype = "dashed", colour = "grey50") +
+  geom_point(colour = "#0f7981", size = 1.2) +
+  geom_point(data = odd, colour = "#8a4b00", size = 3.5,
+             shape = 18) +
+  geom_text(data = odd, aes(label = name), hjust = 1.15) +
+  facet_wrap(~what, ncol = 1, scales = "free_y") +
+  labs(x = "Patient left out (number in the file)",
+       y = "Hazard ratio")
+```
+
+Almost anybody can leave without a trace. How far the answer moves when one does
+is that patient's **influence**, and @fig-leave shows two with much of it.
+
+One is aged `r floor(liver$age[old])`, the oldest in the file, and alive after
+`r num(liver$time[old] / 365.25, 1)` years. Without them, ten more years of age
+go with `r num(per_age[old], 2)` times the hazard instead of
+`r num(exp(10 * coef(full)[["age"]]), 2)`.
+
+The other is the patient of our opening. Their blood took
+`r num(liver$protime[slow], 1)` seconds to clot, the longest of all, a sign of
+danger. Yet their bilirubin was low and they were alive after
+`r num(liver$time[slow] / 365.25, 1)` years.
+
+Influence is not guilt. First [ask whether it is a
+mistake](/lectures/statistics/diagnostics/). Here we can.
+
+```{r}
+#| chunk: record
+# the same patients' first visit, from the file of all visits
+first <- pbcseq[pbcseq$day == 0, ]
+first <- first[match(liver$id, first$id), ]
+differs <- abs(first$protime - liver$protime) > 0.01
+data.frame(id = liver$id, original = liver$protime,
+           later = first$protime)[differs, ]
+mended <- liver
+mended$protime[slow] <- first$protime[slow]
+repaired <- update(full, data = mended)
+round(exp(log(1.1) * c(per10 = coef(repaired)[["log(protime)"]],
+      confint(repaired)["log(protime)", ])), 2)
+```
+
+```{r}
+#| include: false
+ci <- exp(log(1.1) * confint(repaired)["log(protime)", ])
+```
+
+The same software package holds a second file, of these patients' visits. Its help
+page says that some first values differ from the original, and names errors in
+clotting time and age found after the first analysis. For this patient it gives `r num(first$protime[slow], 1)` seconds, and no other first
+clotting time differs. With the new value the ratio is
+`r num(per10(repaired), 2)` (95% confidence interval `r num(ci[1], 2)` to
+`r num(ci[2], 2)`), as with the patient left out. The `r num(per10(full), 2)` of
+the last chapter leaned, it seems, on a wrong entry.
+
+::: {.deeper title="The shortcut called dfbeta, and the rest of the record"}
+Refitting once for each patient is honest and, today, quick. The shortcut, called
+**dfbeta**, estimates each patient's effect from one fit. A patient's **score
+residual** is their own Schoenfeld residual, if they died, minus their share of
+every death they sat in the room for. Multiplied by the variance of the weights
+it approximates the change on leaving them out:
+
+$$\text{dfbeta}_i \approx \hat\beta - \hat\beta_{(i)}$$
+
+\(\hat\beta_{(i)}\) is the weight fitted without patient \(i\). For the six
+patients, at the best ratio, the sums by hand give the same six values as
+`residuals` does.
+
+```{r}
+#| chunk: dfbeta
+best <- coxph(Surv(time, dead) ~ high, data = six,
+              ties = "breslow")
+w6 <- exp(coef(best))^six$high
+in_room <- function(i) six$time >= six$time[i]
+S <- sapply(dies, function(i) sum(w6[in_room(i)]))
+avg <- sapply(dies, function(i) {
+  sum((w6 * six$high)[in_room(i)]) / sum(w6[in_room(i)])
+})
+score <- sapply(1:6, function(k) {
+  x <- six$high[k]
+  own <- if (six$dead[k] == 1) x - avg[dies == k] else 0
+  sat <- six$time[dies] <= six$time[k]
+  own - w6[k] * sum((x - avg[sat]) / S[sat])
+})
+info <- sum(avg * (1 - avg))
+rbind(by_hand = score / info,
+      residuals = residuals(best, "dfbeta"))
+```
+
+```{r}
+#| chunk: shortcut
+quick <- residuals(full, "dfbeta")
+exact <- sweep(-jack, 2, coef(full), "+")
+round(rbind(age_quick = quick[old, 1], age_refit = exact[old, 1],
+  clot_quick = quick[slow, 5], clot_refit = exact[slow, 5]), 4)
+```
+
+For all `r nrow(liver)` patients we can set the shortcut against the refit. For
+what the oldest patient does to the weight of age, the shortcut says
+`r num(quick[old, 1], 4)` and the refit `r num(exact[old, 1], 4)`. For what the
+slow clot does to the weight of clotting time, `r num(quick[slow, 5], 2)` and
+`r num(exact[slow, 5], 2)`. The shortcut finds the right people and understates
+how far they reach, here by
+`r in100(1 - quick[old, 1] / exact[old, 1])`% and
+`r in100(1 - quick[slow, 5] / exact[slow, 5])`%. Use it to choose whom to look at,
+then refit.
+
+```{r}
+#| chunk: all-first
+later <- liver
+vars <- c("age", "bili", "albumin", "protime", "edema")
+later[, vars] <- first[, vars]
+again <- update(full, data = later)
+other <- which(abs(first$bili - liver$bili) > 0.01)
+step <- c(10, 1, log(2), log(0.9), log(1.1))
+round(exp(rbind(original = coef(full),
+                later = coef(again)) %*% diag(step)), 2)
+round(cox.zph(again)$table[, "p"], 3)
+```
+
+The two files differ in more than clotting time: a bilirubin of
+`r num(first$bili[other], 1)` instead of
+`r num(liver$bili[other], 1)` for another patient, and some changes in
+swelling.
+
+With every first value of the later file in place of the original, ten more years
+of age go with `r num(exp(10 * coef(again)[["age"]]), 2)` times the hazard
+instead of `r num(exp(10 * coef(full)[["age"]]), 2)`, a doubled bilirubin with
+`r num(exp(log(2) * coef(again)[["log(bili)"]]), 2)` instead of
+`r num(exp(log(2) * coef(full)[["log(bili)"]]), 2)`, and 10% longer to clot with
+`r num(per10(again), 2)` instead of `r num(per10(full), 2)`. The test for swelling
+now gives p = `r pv(cox.zph(again)$table["edema", "p"])`. The broad picture
+stands. We keep the original file, as the last chapter did, and say so. In a
+study of our own we would correct the record and report both.
+
+**How many deaths per measurement.** The file holds more than the five.
+
+```{r}
+#| chunk: tried
+measured <- setdiff(names(pbc),
+                    c("id", "time", "status", "trt"))
+length(measured)
+```
+
+Had all `r length(measured)` been in the running, there would be about
+`r num(sum(liver$dead) / length(measured))` deaths for each.
+
+**For a paper.** "We checked the model with martingale residuals (shape of each
+measurement), scaled Schoenfeld residuals (proportional hazards) and dfbeta
+(influence). One patient's clotting time, entered as
+`r num(liver$protime[slow], 1)` seconds, is given as
+`r num(first$protime[slow], 1)` in a later file; with that value the hazard ratio
+for a 10% longer time was `r num(per10(repaired), 2)` instead of
+`r num(per10(full), 2)`."
+:::
+
+## What we do with what we find
+
+| What we see | What we do |
+|---|---|
+| Leftovers bend along a measurement | Change its shape, and say how we chose |
+| A ratio drifts with time | Let it change, the next chapter's work |
+| One patient moves the answer | Check the record, and show both answers |
+| Some patients far off | Ask what they share: something unmeasured? |
+
+: What each finding calls for.
+
+One more check needs no plot. What a survival model can carry is set by its
+deaths more than its patients. We have `r sum(liver$dead)` deaths for five
+numbers, `r num(sum(liver$dead) / 5)` each. A well-known simulation study found trouble
+below about 10.[^peduzzi] A later one found that rule too strict in a range of
+settings,[^vitt] and for a model meant to predict, the advice is to work the
+number out.[^riley] Every measurement that was tried should be counted, and a Mayo
+group had chosen these five from a richer file on these very
+patients.[^dickson] [Does It Work in Budapest?](/lectures/statistics/selection/)
+shows what such choosing does.
+
+So is the model wrong? In places: one entry moved the clotting ratio, and two
+ratios may drift. No check can speak for a 95-year-old, since none is in the file.
+
+::: {.takeaway}
+A plot can show that a model is wrong. It cannot show that a model is right.
+:::
+
+A calm plot says only that we found nothing where we looked. It cannot show a
+measurement nobody took. And numbers from 1974 to 1984 are no forecast for a
+patient today.
+
+Of all the model's promises, one deserves a chapter of its own: that a ratio
+stays the same over the years. [When the Ratio
+Changes](/lectures/survival/non-proportional/) asks what to do when it does not.
+
+[^therneau]: Therneau, T. M., Grambsch, P. M., & Fleming, T. R. (1990).
+    Martingale-based residuals for survival models. *Biometrika*, 77(1), 147-160.
+    <https://doi.org/10.1093/biomet/77.1.147>
+
+[^schoenfeld]: Schoenfeld, D. (1982). Partial residuals for the proportional
+    hazards regression model. *Biometrika*, 69(1), 239-241.
+    <https://doi.org/10.1093/biomet/69.1.239>
+
+[^grambsch]: Grambsch, P. M., & Therneau, T. M. (1994). Proportional hazards
+    tests and diagnostics based on weighted residuals. *Biometrika*, 81(3),
+    515-526. <https://doi.org/10.1093/biomet/81.3.515>
+
+[^peduzzi]: Peduzzi, P., Concato, J., Feinstein, A. R., & Holford, T. R. (1995).
+    Importance of events per independent variable in proportional hazards
+    regression analysis II. Accuracy and precision of regression estimates.
+    *Journal of Clinical Epidemiology*, 48(12), 1503-1510.
+    <https://doi.org/10.1016/0895-4356(95)00048-8>
+
+[^vitt]: Vittinghoff, E., & McCulloch, C. E. (2007). Relaxing the rule of ten
+    events per variable in logistic and Cox regression. *American Journal of
+    Epidemiology*, 165(6), 710-718. <https://doi.org/10.1093/aje/kwk052>
+
+[^riley]: Riley, R. D., et al. (2019). Minimum sample size for developing a
+    multivariable prediction model: part II, binary and time-to-event outcomes.
+    *Statistics in Medicine*, 38(7), 1276-1296.
+    <https://doi.org/10.1002/sim.7992>
+
+[^dickson]: Dickson, E. R., Grambsch, P. M., Fleming, T. R., Fisher, L. D., &
+    Langworthy, A. (1989). Prognosis in primary biliary cirrhosis: model for
+    decision making. *Hepatology*, 10(1), 1-7.
+    <https://doi.org/10.1002/hep.1840100102>
