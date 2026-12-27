@@ -869,8 +869,8 @@ differ:
   kilometres; what must be true: nothing else changed that month. Segmented regression with a
   comparison city is in `comm-epid/evaluation`: link, do not repeat.
 - `excess` (`weekly-deaths`): expected deaths from the years before; five baselines side by
-  side; for 2020 a trend and season from 2015 to 2019 gives about 486,000 more than expected,
-  without a trend about 600,000, against 358,000 with COVID-19 as underlying cause; the error
+  side; for 2020 a trend and season from 2015 to 2019 gives about 481,000 more than expected
+  (95% interval 393,000 to 569,000), without a trend about 601,000, against 358,000 with COVID-19 as underlying cause; the error
   of the baseline, not only of the week; the years after, when many had already died; week 53;
   provisional counts at the end of the file are incomplete (drop the last weeks, say so).
   Death certificates and excess deaths answer different questions. Plain and kind.

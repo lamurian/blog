@@ -62,6 +62,12 @@ further reading only.
 - Gabry, J., et al. (2019). Visualization in Bayesian Workflow. *Journal of the Royal
   Statistical Society Series A: Statistics in Society*, 182(2), 389-402.
   <https://doi.org/10.1111/rssa.12378>
+- Soll, J. B., & Klayman, J. (2004). Overconfidence in Interval Estimates. *Journal of
+  Experimental Psychology: Learning, Memory, and Cognition*, 30(2), 299-314.
+  <https://doi.org/10.1037/0278-7393.30.2.299>
+- Parmar, M. K. B., et al. (2001). Monitoring of large randomised clinical trials: a new
+  approach with Bayesian methods. *The Lancet*, 358(9279), 375-381.
+  <https://doi.org/10.1016/S0140-6736(01)05558-1>
 
 ## 4. `computation`
 

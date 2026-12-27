@@ -166,6 +166,19 @@ further reading only.
 - Karlinsky, A., & Kobak, D. (2021). Tracking excess mortality across countries during
   the COVID-19 pandemic with the World Mortality Dataset. *eLife*, 10.
   <https://doi.org/10.7554/eLife.69336>
+- Nepomuceno, M. R., Klimkin, I., Jdanov, D. A., Alustiza-Galarza, A., & Shkolnikov,
+  V. M. (2022). Sensitivity Analysis of Excess Mortality due to the COVID-19 Pandemic.
+  *Population and Development Review*, 48(2), 279-302.
+  <https://doi.org/10.1111/padr.12475>
+- Msemburi, W., et al. (2023). The WHO estimates of excess mortality associated with the
+  COVID-19 pandemic. *Nature*, 613(7942), 130-137.
+  <https://doi.org/10.1038/s41586-022-05522-2>
+- Rossen, L. M., et al. (2020). Excess Deaths Associated with COVID-19, by Age and Race
+  and Ethnicity, United States, January 26-October 3, 2020. *Morbidity and Mortality
+  Weekly Report*, 69(42), 1522-1527. <https://doi.org/10.15585/mmwr.mm6942e2>
+- Stokes, A. C., et al. (2021). COVID-19 and excess mortality in the United States: A
+  county-level analysis. *PLOS Medicine*, 18(5), e1003571.
+  <https://doi.org/10.1371/journal.pmed.1003571>
 
 ## 12. `state-space`
 
