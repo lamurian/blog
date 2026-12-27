@@ -939,7 +939,7 @@ differ:
   already reversed and do not say so (link to `constructs`): the direction of a score is
   context too.
 - `identity` (`registers`, **simulated**): clinic and health centre share 254 people. The
-  number finds 160 of them, and makes 3 false pairs (numbers lent by relatives); name, birth
+  number finds 160 of them, and makes 3 false pairs (a number that was not their own); name, birth
   date and sex, all exact, find 195; **weights** by hand for one pair (Fellegi and Sunter): a
   shared rare thing counts for more, and 1 January counts for little; two thresholds with a
   pile for a person between; missed against false in one picture; twins; single names; who is

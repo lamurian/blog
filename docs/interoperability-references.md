@@ -361,6 +361,9 @@ course. Cite them as further reading only.
 - Harron, Dibben, Boyd et al. (2017). Challenges in administrative data linkage for
   research. *Big Data & Society*, 4(2), 205395171774567.
   <https://doi.org/10.1177/2053951717745678> Open: PMC6187070. Who is missed.
+- FHIR R4, Patient and the operation `$match`:
+  <https://hl7.org/fhir/R4/patient-operation-match.html> Read: Harron 2017 and Gilbert 2017
+  in full; of Fellegi and Sunter 1969 and of Jaro 1995 only the abstracts.
 
 ## 16. `quality`
 
@@ -422,6 +425,18 @@ course. Cite them as further reading only.
   scientific data management and stewardship. *Scientific Data*, 3(1), 160018.
   <https://doi.org/10.1038/sdata.2016.18> Open: PMC4792175. The principles; read Box 2.
 - GO FAIR, the principles one by one: <https://www.go-fair.org/fair-principles/>
+- Wilson, Bryan, Cranston et al. (2017). Good enough practices in scientific computing.
+  *PLOS Computational Biology*, 13(6), e1005510.
+  <https://doi.org/10.1371/journal.pcbi.1005510> The habits for Monday.
+- Vines, Albert, Andrew et al. (2014). The availability of research data declines rapidly
+  with article age. *Current Biology*, 24(1), 94-97.
+  <https://doi.org/10.1016/j.cub.2013.11.014> Abstract: 516 articles, odds down 17% a year.
+- Krans, Ammar, Nymark et al. (2022). FAIR assessment tools: evaluating use and performance.
+  *NanoImpact*, 27, 100402. <https://doi.org/10.1016/j.impact.2022.100402> Abstract: ten
+  tools, varying results.
+- Gebru, Morgenstern, Vecchione et al. (2021). Datasheets for datasets. *Communications of
+  the ACM*, 64(12), 86-92. <https://doi.org/10.1145/3458723>; RFC 6151 on MD5:
+  <https://www.rfc-editor.org/rfc/rfc6151>; <https://schema.org> 22.0
 
 ## 20. `privacy`
 
