@@ -1,0 +1,186 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Six words, one disease
+
+slides:
+  - layout: statement
+    body: |
+      A pile of ward notes.
+
+      "How many of these are about a **heart attack**? You have a computer."
+    notes: |
+      The notes are invented, by us, so that the right answer is known. They are
+      not from the 303 patients.
+
+  - layout: content
+    heading: Six people, six habits
+    body: |
+      - heart attack
+      - MI
+      - myocardial infarction
+      - cardiac infarction
+      - a coronary
+      - myocardial infarct
+    notes: |
+      Ask the room for more. There are always more, which is the point.
+
+  - layout: content
+    heading: A search finds letters
+    chunk: search
+    show: [code, output]
+    notes: |
+      36 invented lines, 24 of them about a heart attack. One word finds 4. All six
+      find the 24 and 5 others: 3 about a leaking valve, 2 about arteries.
+
+  - layout: statement
+    heading: One word, two things
+    body: |
+      **MI**: a heart attack, or a valve that fails to close.
+
+      A **cold**: an illness, or the state of your feet.
+    notes: |
+      Synonyms are many words for one thing. The other trouble is one word for
+      many things. A person reads the rest of the line; a search does not.
+      Cimino (1998) uses "MI" as his example.
+
+  - layout: figure
+    heading: Put something in the middle
+    chunk: fig-concept
+    notes: |
+      The concept is the meaning. Terms are its words. The code is what the
+      computer compares. The telephone does this with its contacts.
+
+  - layout: content
+    heading: A number that says nothing
+    body: |
+      - **22298006** tells you nothing about hearts
+      - So it need not change when our ideas do
+      - Keep the writer's words beside it
+    notes: |
+      Compare ICD-10: I21 shows where the drawer stands. Handy until the drawer has
+      to move, or the thing belongs in two.
+
+  - layout: content
+    heading: SNOMED CT
+    body: |
+      Systematized Nomenclature of Medicine, Clinical Terms.
+
+      Concepts, their names, and the links between them: a **terminology**.
+
+      "Heart attack" is one of the names of 22298006.
+
+      "A coronary" is not.
+    notes: |
+      International Edition of 1 July 2026. A licence is needed; it costs nothing
+      for the international edition in member countries.
+
+  - layout: figure
+    heading: One concept, two parents
+    chunk: fig-tree
+    notes: |
+      Each line reads upwards as "is a". Angina is a heart disease and a chest pain.
+      Only concepts on our short list are drawn; steps between are left out.
+
+  - layout: content
+    heading: One question, a whole family
+    chunk: descendants
+    show: [code, output]
+    notes: |
+      Children, their children, and so on. On our list: 4, 3, 6 and 1, which makes
+      14 narrower kinds of heart disease.
+
+  - layout: statement
+    heading: '"Now ischaemic heart disease"'
+    body: |
+      303 real patients, each with a code for chest pain.
+
+      **138** also have a code for coronary arteriosclerosis.
+    notes: |
+      Ask: will the question "ischaemic heart disease and everything below" find
+      them? Let people vote before the next slide. The diagnosis in our copy is
+      written backwards and has been put right.
+
+  - layout: figure
+    heading: The question stops short
+    chunk: fig-catch
+    notes: |
+      Coronary arteriosclerosis sits under disorder of coronary artery, outside
+      ischaemic heart disease.
+
+  - layout: statement
+    heading: 122 of 138
+    body: |
+      Patients with a narrowed vessel, missed.
+
+      No error. No warning. A tidy list of 73.
+    notes: |
+      16 came in through their angina code. 57 on the list had no vessel narrowed
+      by more than half, among them the patient who travelled.
+
+  - layout: content
+    heading: Who draws the line?
+    body: |
+      | List | Narrowed coronary artery |
+      |---|---|
+      | SNOMED CT | not under ischaemic heart disease |
+      | ICD-10 | under ischaemic heart diseases |
+    notes: |
+      A shortage of blood happens to the muscle, a narrowing to the pipe. Both
+      lists can be defended. The danger is not knowing which one you asked.
+
+  - layout: content
+    heading: Test it on cases you know
+    chunk: tests
+    show: [output]
+    notes: |
+      Invented cases with the answer written down first. The narrowed artery fails
+      with one branch and passes with two.
+
+  - layout: content
+    heading: Two branches
+    chunk: branches
+    show: [code, output]
+    notes: |
+      All 138 are found, and 57 whose only ticket is the kind of pain. Whether that
+      counts is a decision to take and to write down.
+
+  - layout: content
+    heading: What makes a list last
+    body: |
+      - One concept, one meaning
+      - A meaning never changes; old concepts are retired, not reused
+      - The number says nothing
+      - More than one parent
+      - Fine and coarse detail
+      - No "not elsewhere classified"
+    notes: |
+      Cimino's wishes of 1998. For each, ask which drawer breaks it.
+
+  - layout: content
+    heading: One to record, one to count
+    body: |
+      | | Record | Count |
+      |---|---|---|
+      | Kind | Terminology | Classification |
+      | Example | SNOMED CT | ICD-10 |
+      | A case goes | in several families | in one drawer |
+    notes: |
+      Both are needed. Carrying codes from one to the other is mapping, later.
+
+  - layout: content
+    heading: On Monday
+    steps: true
+    body: |
+      - Pick by any name; keep the words typed
+      - Ask for a family, not a list of words
+      - Write down which families you asked for
+      - Test the question on cases you know
+      - Check the licence
+    notes: |
+      Each of these can be asked of whoever runs the record system.
+
+  - layout: statement
+    heading: We can name a disease
+    body: |
+      What about a number from a laboratory?
+    notes: |
+      Next chapter: Two Hundred of What?
