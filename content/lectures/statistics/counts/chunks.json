@@ -1,0 +1,192 @@
+{
+  "chunks": {
+    "chains": {
+      "code": "# play 4,000 outbreaks; stop one at 100 cases in a generation\nset.seed(4)\nfizzles <- function(k) {\n  cases <- 1\n  while (cases > 0 && cases < 100)\n    cases <- sum(rnbinom(cases, size = k, mu = 3))\n  cases == 0\n}\nrbind(k = c(0.16, k, 1),\n      formula = sapply(c(0.16, k, 1), function(k) dies(3, k)),\n      played = sapply(c(0.16, k, 1),\n        function(k) mean(replicate(4000, fizzles(k)))))",
+      "output": "             [,1]      [,2]      [,3]\nk       0.1600000 0.2547410 1.0000000\nformula 0.7621883 0.6658784 0.3333331\nplayed  0.7572500 0.6600000 0.3270000"
+    },
+    "chances": {
+      "code": "set.seed(1)\n# a made-up child, 100 others, each with a chance of 1 in 100\ncaught <- rbinom(10000, size = 100, prob = 0.01)\ntable(caught)\nc(mean = mean(caught), variance = var(caught))",
+      "output": "caught\n   0    1    2    3    4    5    6    7 \n3675 3624 1868  655  155   21    1    1 \n     mean  variance \n1.0063000 0.9955599 "
+    },
+    "check-mix": {
+      "code": "set.seed(3)\nrate <- rgamma(1e5, shape = k, rate = k / m)\ny <- rpois(1e5, rate)\nrbind(simulated = c(var(y), mean(y == 0)),\n      formula = c(m + m^2 / k, (1 + m / k)^-k))\n# k matched to mean and variance alone\nm^2 / (var(infected) - m)\n# the probabilities by hand, and R's own\nj <- 0:3\nrbind(by_hand = gamma(j + k) / (gamma(k) * factorial(j)) *\n        (k / (k + m))^k * (m / (k + m))^j,\n      built_in = dnbinom(j, size = k, mu = m))\n# without the child with 30\nglm.nb(infected[-big] ~ 1)$theta",
+      "output": "              [,1]      [,2]\nsimulated 4.689786 0.6699700\nformula   4.739012 0.6691067\n[1] 0.1615369\n              [,1]     [,2]       [,3]       [,4]\nby_hand  0.6691067 0.135247 0.06732633 0.04015075\nbuilt_in 0.6691067 0.135247 0.06732633 0.04015075\n[1] 0.3200932"
+    },
+    "compare": {
+      "code": "aic_hurdle <- AIC(goes) + 2 * often$value + 2 * 5\nc(negbin = AIC(nb), hurdle = aic_hurdle)\nround(exp(rbind(first = coef(goes)[2],\n                second = often$par[2])), 2)\nse2 <- sqrt(diag(solve(often$hessian)))[2]\nround(exp(often$par[2] + c(-1.96, 1.96) * se2), 2)",
+      "output": "  negbin   hurdle \n101178.7 100096.1 \n       heart\nfirst   2.22\nsecond  1.32\n[1] 1.19 1.46"
+    },
+    "extinct": {
+      "code": "# chance that a chain from one case dies out: solve q = G(q)\ndies <- function(R, k) {\n  G <- function(q) (1 + R * (1 - q) / k)^-k\n  uniroot(function(q) G(q) - q, c(0, 0.999))$root\n}\nc(alike = dies(3, 1e6), unequal = dies(3, k))",
+      "output": "     alike    unequal \n0.05952037 0.66587839 "
+    },
+    "fig-nb": {
+      "alt": "The same bar chart with triangles for the negative binomial. The triangle at zero sits on the bar at 126. The other triangles fall off gently and stay close to the bars, out to a small one for 9 or more. No child infected five, though the model expects about 3.",
+      "caption": "The same bars. Triangles: a negative binomial with k = 0.25, fitted to the children.",
+      "code": "counts$negbin_n <- 188 * c(dnbinom(0:8, size = k, mu = m),\n  1 - pnbinom(8, size = k, mu = m))\nggplot(counts, aes(made, seen)) +\n  geom_col(aes(fill = \"Children seen\"), width = 0.75) +\n  geom_point(aes(y = negbin_n, shape = \"Negative binomial\"),\n             colour = \"#8a4b00\", size = 3.2) +\n  scale_fill_manual(values = \"#0f7981\", name = NULL) +\n  scale_shape_manual(values = 17, name = NULL) +\n  labs(x = \"Others one child infected\", y = \"Children\")",
+      "figure": "figures/fig-nb-1.svg",
+      "output": ""
+    },
+    "fig-poisson": {
+      "alt": "Bar chart of how many others each child infected, from 0 to 8 and 9 or more, with dots for the Poisson. The bar at zero stands at 126, far above its dot near 71. At one and two the dots, near 69 and 34, stand far above the bars. From four on the bars are small but real, and the dots lie on the floor.",
+      "caption": "Bars: the children of Hagelloch. Dots: what the Poisson expects from children who are all alike.",
+      "code": "library(ggplot2)\nmade <- factor(c(0:8, \"9+\"), levels = c(0:8, \"9+\"))\nseen <- tabulate(pmin(infected, 9) + 1, nbins = 10)\nm <- mean(infected)\npoisson_n <- 188 * c(dpois(0:8, m), 1 - ppois(8, m))\ncounts <- data.frame(made, seen, poisson_n)\nggplot(counts, aes(made, seen)) +\n  geom_col(aes(fill = \"Children seen\"), width = 0.75) +\n  geom_point(aes(y = poisson_n, shape = \"Poisson expects\"),\n             colour = \"#8a4b00\", size = 3.2) +\n  scale_fill_manual(values = \"#0f7981\", name = NULL) +\n  scale_shape_manual(values = 16, name = NULL) +\n  labs(x = \"Others one child infected\", y = \"Children\")",
+      "figure": "figures/fig-poisson-1.svg",
+      "output": ""
+    },
+    "fig-root": {
+      "alt": "Two panels of bars hanging from a curve. In the Poisson panel bars reach far below the zero line at none to two visits, stop well above it from about four to fourteen, and cross it again slightly beyond about twenty. In the negative binomial panel nearly all bars end close to the zero line.",
+      "caption": "Hanging rootograms, 0 to 30 visits. Above, the Poisson; below, the negative binomial.",
+      "code": "n <- nrow(adults)\nobs <- sqrt(n * seen_v / 100)\nroot <- data.frame(lines_v, obs = rep(obs, 2),\n                   exp = sqrt(n * lines_v$share / 100))\nroot$model <- factor(root$model,\n  levels = c(\"Poisson\", \"Negative binomial\"))\nggplot(root) +\n  geom_rect(aes(xmin = visits - 0.4, xmax = visits + 0.4,\n                ymin = exp - obs, ymax = exp), fill = \"#b4b7ba\") +\n  geom_line(aes(visits, exp), colour = \"#8a4b00\") +\n  geom_hline(yintercept = 0) +\n  facet_wrap(~model, ncol = 1) +\n  labs(x = \"Visits in the year\", y = \"Square root of adults\")",
+      "figure": "figures/fig-root-1.svg",
+      "output": ""
+    },
+    "fig-variance": {
+      "alt": "Twenty dots for groups with mean visits from about 2 to 13 and variances from about 30 to 305, rising with the mean. A line where variance equals mean runs far below them. The quasi-Poisson line runs through the dots. The negative binomial line is steeper, below the dots where visits are few.",
+      "caption": "Adults in 20 groups by expected visits: the variance in each group against its mean, on log scales. The Poisson line is far below.",
+      "code": "group <- cut(rank(mu, ties.method = \"first\"), 20)\nvm <- data.frame(mean = tapply(adults$visits, group, mean),\n                 var = tapply(adults$visits, group, var))\nat <- seq(min(vm$mean), max(vm$mean), length.out = 50)\nkinds <- c(\"Poisson\", \"Quasi-Poisson\", \"Neg. binomial\")\ncurves <- data.frame(mean = rep(at, 3),\n  var = c(at, phi * at, at + at^2 / nb$theta),\n  model = factor(rep(kinds, each = 50), levels = kinds))\nggplot(vm, aes(mean, var)) +\n  geom_point(size = 2.2, colour = \"#161c26\") +\n  geom_line(data = curves, linewidth = 0.9,\n            aes(colour = model, linetype = model)) +\n  scale_colour_manual(values = c(\"grey50\", \"#0f7981\", \"#8a4b00\"),\n                      name = NULL) +\n  scale_linetype_manual(values = c(\"13\", \"solid\", \"52\"),\n                        name = NULL) +\n  scale_x_log10() + scale_y_log10() +\n  labs(x = \"Mean visits\", y = \"Variance\")",
+      "figure": "figures/fig-variance-1.svg",
+      "output": ""
+    },
+    "fig-visits": {
+      "alt": "A histogram of visits a year, highest at zero with about one adult in four, then falling steadily with a long tail. The Poisson line starts near zero, rises to a hump around five or six visits and drops to the floor by twenty. The negative binomial line falls with the bars from zero onwards.",
+      "caption": "Visits in a year (bars, up to 30; 5 in 100 adults had more). The Poisson line misses both ends. The negative binomial line follows the bars.",
+      "code": "library(MASS)\nnb <- glm.nb(visits ~ heart + age + sex, data = adults)\nn_visits <- 0:30\nshare <- function(p)\n  sapply(n_visits, function(y) 100 * mean(p(y)))\nseen_v <- share(function(y) adults$visits == y)\nlines_v <- data.frame(\n  visits = rep(n_visits, 2),\n  share = c(share(function(y) dpois(y, mu)),\n    share(function(y) dnbinom(y, nb$theta, mu = fitted(nb)))),\n  model = rep(c(\"Poisson\", \"Negative binomial\"), each = 31))\nggplot(lines_v, aes(visits, share)) +\n  geom_col(data = data.frame(visits = n_visits, share = seen_v),\n           fill = \"#b4b7ba\", width = 0.8) +\n  geom_line(aes(colour = model, linetype = model),\n            linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      name = NULL) +\n  scale_linetype_manual(values = c(\"solid\", \"42\"), name = NULL) +\n  labs(x = \"Visits in the year\", y = \"Adults (%)\")",
+      "figure": "figures/fig-visits-1.svg",
+      "output": ""
+    },
+    "fig-zeros": {
+      "alt": "Two panels, without and with heart disease, each with three age groups, showing the share with no visit, dots as seen and triangles as the model says. Without heart disease the dots fall with age from 37 in 100 to 9, while the triangles fall much less. With heart disease the dots lie at 17, 10 and 5 in 100, each well left of its triangle.",
+      "caption": "Share with no visit at all. The negative binomial gets the total right and several of the groups wrong.",
+      "code": "ggplot(nil, aes(y = band)) +\n  geom_point(aes(seen, shape = \"Seen\"), size = 3.5) +\n  geom_point(aes(model, shape = \"Negative binomial\"),\n             colour = \"#8a4b00\", size = 3.5) +\n  scale_shape_manual(values = c(17, 16), name = NULL) +\n  facet_wrap(~told, ncol = 1) +\n  scale_y_discrete(limits = rev) +\n  xlim(0, 45) +\n  labs(x = \"Adults with no visit (%)\", y = NULL)",
+      "figure": "figures/fig-zeros-1.svg",
+      "output": ""
+    },
+    "groups": {
+      "code": "band <- cut(adults$age, c(17, 49, 64, 85),\n            labels = c(\"18 to 49\", \"50 to 64\", \"65 and over\"))\ntold <- factor(adults$heart, labels =\n  c(\"No heart disease\", \"Heart disease\"))\np0 <- dnbinom(0, size = nb$theta, mu = fitted(nb))\nnil <- aggregate(\n  cbind(seen = 100 * (adults$visits == 0), model = 100 * p0),\n  by = list(band = band, told = told), FUN = mean)\nnil",
+      "output": "         band             told      seen    model\n1    18 to 49 No heart disease 36.863624 29.66264\n2    50 to 64 No heart disease 20.624409 23.67984\n3 65 and over No heart disease  9.257999 20.16904\n4    18 to 49    Heart disease 16.981132 23.70189\n5    50 to 64    Heart disease  9.545455 20.59634\n6 65 and over    Heart disease  5.426357 17.44854"
+    },
+    "hurdle": {
+      "code": "# part 1: any visit at all\nadults$any <- adults$visits > 0\ngoes <- glm(any ~ heart + age + sex, family = binomial,\n            data = adults)\n# part 2: how many, among those who went (zero cut off)\nwent <- adults[adults$any, ]\nW <- model.matrix(~ heart + age + sex, went)\nminus_loglik <- function(p) {\n  mu <- exp(drop(W %*% p[1:4]))\n  size <- exp(p[5])\n  -sum(dnbinom(went$visits, size, mu = mu, log = TRUE) -\n         log1p(-dnbinom(0, size, mu = mu)))\n}\noften <- optim(c(coef(nb), log(nb$theta)), minus_loglik,\n               method = \"BFGS\", hessian = TRUE)\n# two women of 65, without and with heart disease\ntwo <- data.frame(heart = 0:1, age = 65, sex = 0)\ngo <- predict(goes, two, type = \"response\")\nmu65 <- exp(drop(model.matrix(~ heart + age + sex, two) %*%\n                   often$par[1:4]))\nsize <- exp(often$par[5])\nif_go <- mu65 / (1 - dnbinom(0, size, mu = mu65))\nrbind(go_at_all = go, visits_if_go = if_go)",
+      "output": "                      1          2\ngo_at_all     0.8863647  0.9453149\nvisits_if_go 11.9304110 15.0772375"
+    },
+    "hurdle-groups": {
+      "code": "# no visit at all, by group, as the hurdle's first part sees it\nnil$hurdle <- aggregate(100 * (1 - fitted(goes)),\n  by = list(band, told), FUN = mean)$x\nnil",
+      "output": "         band             told      seen    model    hurdle\n1    18 to 49 No heart disease 36.863624 29.66264 36.836440\n2    50 to 64 No heart disease 20.624409 23.67984 18.862683\n3 65 and over No heart disease  9.257999 20.16904 10.994936\n4    18 to 49    Heart disease 16.981132 23.70189 16.854078\n5    50 to 64    Heart disease  9.545455 20.59634  9.805161\n6 65 and over    Heart disease  5.426357 17.44854  5.361238"
+    },
+    "irls": {
+      "code": "irls <- function(X, y, family) {\n  eta <- rep(family$linkfun(mean(y)), length(y))\n  for (step in 1:25) {\n    mu <- family$linkinv(eta)\n    d <- family$mu.eta(eta)        # slope of mu in eta\n    w <- d^2 / family$variance(mu) # weights\n    z <- eta + (y - mu) / d        # working response\n    beta <- solve(crossprod(X, w * X), crossprod(X, w * z))\n    eta <- drop(X %*% beta)\n  }\n  drop(beta)\n}\nround(rbind(ours = irls(X, adults$visits, poisson()),\n            glm = coef(pois)), 5)\nround(rbind(ours = irls(X, adults$any, binomial()),\n            glm = coef(goes)), 5)",
+      "output": "     (Intercept)   heart     age      sex\nours     1.18809 0.28335 0.01763 -0.37755\nglm      1.18809 0.28335 0.01763 -0.37755\n     (Intercept)   heart    age      sex\nours    -0.50709 0.79579 0.0394 -0.57767\nglm     -0.50709 0.79579 0.0394 -0.57767"
+    },
+    "limit": {
+      "code": "rbind(binomial = dbinom(0:3, 10000, 0.98 / 10000),\n      poisson = dpois(0:3, 0.98))",
+      "output": "              [,1]      [,2]      [,3]       [,4]\nbinomial 0.3752931 0.3678233 0.1802330 0.05887012\npoisson  0.3753111 0.3678049 0.1802244 0.05887330"
+    },
+    "meps": {
+      "code": "meps <- read.csv(\"../../data/meps.csv\")\nadults <- meps[which(meps$age >= 18 & !is.na(meps$heart)), ]\nnrow(adults)\naggregate(visits ~ heart, data = adults, FUN = mean)",
+      "output": "[1] 17264\n  heart    visits\n1     0  7.295739\n2     1 12.591213"
+    },
+    "mixture": {
+      "code": "set.seed(2)\n# step 1: an expected number for each of 188 made-up children\nexpected <- rgamma(188, shape = 0.25, rate = 0.25)\n# step 2: luck\nmade_up <- rpois(188, expected)\ntable(made_up)",
+      "output": "made_up\n  0   1   2   3   4   5   6   7   8   9  14  15 \n125  26  10   8   7   2   3   2   2   1   1   1 "
+    },
+    "negbin": {
+      "code": "library(MASS)\nnegbin <- glm.nb(infected ~ 1)\nk <- negbin$theta\nc(mean = exp(coef(negbin))[[1]], k = k, se = negbin$SE.theta)\n188 * dnbinom(0, size = k, mu = mean(infected))",
+      "output": "      mean          k         se \n0.97872340 0.25474096 0.04981091 \n[1] 125.7921"
+    },
+    "offset": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$years <- cohort$months / 12\ncohort <- cohort[cohort$years > 0, ]\nrate <- glm(died ~ offset(log(years)), family = poisson,\n            data = cohort)\nc(model = exp(coef(rate))[[1]],\n  by_hand = sum(cohort$died) / sum(cohort$years))",
+      "output": "     model    by_hand \n0.01726478 0.01726478 "
+    },
+    "open": {
+      "code": "measles <- read.csv(\"../../data/measles.csv\")\n# how many others each child is the likely source of\ninfected <- tabulate(measles$infector, nbins = nrow(measles))\nc(children = length(infected), infections = sum(infected),\n  mean = mean(infected), variance = var(infected))\ntable(infected)",
+      "output": "   children  infections        mean    variance \n188.0000000 184.0000000   0.9787234   6.9086358 \ninfected\n  0   1   2   3   4   6   7   8  30 \n126  21  16  12   6   2   3   1   1 "
+    },
+    "poisson": {
+      "code": "pois <- glm(visits ~ heart + age + sex, family = poisson,\n               data = adults) # sex: 1 male, 0 female\nround(exp(coef(pois)), 3)",
+      "output": "(Intercept)       heart         age         sex \n      3.281       1.328       1.018       0.686 "
+    },
+    "repairs": {
+      "code": "# robust (\"sandwich\") standard error, by hand\nX <- model.matrix(pois)\nV <- vcov(pois)\nrobust <- V %*% crossprod(X * (adults$visits - mu)) %*% V\nfits <- rbind(\n  poisson = c(coef(pois)[[\"heart\"]], se),\n  quasi = c(coef(pois)[[\"heart\"]], se * sqrt(phi)),\n  robust = c(coef(pois)[[\"heart\"]],\n             sqrt(robust[\"heart\", \"heart\"])),\n  negbin = c(coef(nb)[[\"heart\"]],\n             sqrt(vcov(nb)[\"heart\", \"heart\"])))\nrepairs <- data.frame(\n  ratio = exp(fits[, 1]),\n  low = exp(fits[, 1] - 1.96 * fits[, 2]),\n  high = exp(fits[, 1] + 1.96 * fits[, 2]),\n  times_se = fits[, 2] / se)\nround(repairs, 2)",
+      "output": "        ratio  low high times_se\npoisson  1.33 1.30 1.35     1.00\nquasi    1.33 1.22 1.45     4.73\nrobust   1.33 1.22 1.45     4.66\nnegbin   1.37 1.25 1.50     4.86"
+    },
+    "spread": {
+      "code": "# squared misses, each over the variance the Poisson promises\nmu <- fitted(pois)\nphi <- sum((adults$visits - mu)^2 / mu) / df.residual(pois)\nphi\nc(seen = mean(adults$visits == 0), poisson = mean(dpois(0, mu)))",
+      "output": "[1] 22.38652\n       seen     poisson \n0.240210843 0.005176153 "
+    },
+    "tests": {
+      "code": "X2 <- sum((adults$visits - mu)^2 / mu)\nc(X2 = X2, df = df.residual(pois),\n  p = pchisq(X2, df.residual(pois), lower.tail = FALSE))\nextra <- ((adults$visits - mu)^2 - adults$visits) / mu\nsummary(lm(extra ~ 0 + mu))$coefficients",
+      "output": "      X2       df        p \n386391.4  17260.0      0.0 \n   Estimate Std. Error t value     Pr(>|t|)\nmu 2.367896  0.1707318 13.8691 1.668642e-43"
+    },
+    "widen": {
+      "code": "est <- coef(pois)[[\"heart\"]]\nse <- sqrt(vcov(pois)[\"heart\", \"heart\"])\nc(log_ratio = est, se = se, stretched = se * sqrt(phi))\nexp(est + c(-1.96, 1.96) * se * sqrt(phi))",
+      "output": "  log_ratio          se   stretched \n0.283349209 0.009550175 0.045186080 \n[1] 1.215049 1.450508"
+    },
+    "zeros": {
+      "code": "m <- mean(infected)\nc(share = exp(-m), children = length(infected) * exp(-m))\ndpois(0, m) # the same from R's own Poisson",
+      "output": "     share   children \n 0.3757905 70.6486188 \n[1] 0.3757905"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/counts/figures/fig-nb-1.svg": "937a50e6aea93fb64c2d0f7b0f977eac6a1d8c3b758f7c94b03d0b6d5660d0dc",
+    "content/lectures/statistics/counts/figures/fig-poisson-1.svg": "7184a08f4e2007a3624397c7485db34b7769146f02d9087098373db34392b41a",
+    "content/lectures/statistics/counts/figures/fig-root-1.svg": "a253c3f1007c608693e4db029c7e605e01aec0f04dfb6a0e9ddb099a6943a98b",
+    "content/lectures/statistics/counts/figures/fig-variance-1.svg": "e75669192edb82314922b1a7439552751bfa9fe88d16ae26a77716a71a9b1648",
+    "content/lectures/statistics/counts/figures/fig-visits-1.svg": "377fdb59696a754e12998bfbdcdc6696a230342f7dfa814006e43efe6a341e85",
+    "content/lectures/statistics/counts/figures/fig-zeros-1.svg": "b21d04ed3ede6d36fae868b692c395cd9b89c0990d89b7d4eb0ff0c52e3ee536",
+    "content/lectures/statistics/counts/index.md": "0c30dbdfa19d71b8fc7026e891247210610d2a1d987f2b08092c6d82eba9f804",
+    "content/lectures/statistics/counts/index.qmd": "62389c272a2163aa13d7428a92ad226db19fa27bf307f56c91f1b6269ce68066",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
