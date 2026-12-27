@@ -1,0 +1,177 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Are deaths going up, or is it only winter?
+
+slides:
+  - layout: statement
+    body: |
+      Week ending 9 September 2017: **50,983** deaths in the United States.
+
+      Week ending 13 January 2018: **67,501**.
+
+      "Are deaths going up, or is it only winter?"
+    notes: |
+      Real, final counts of deaths from all causes (National Center for Health
+      Statistics). Ask the room before going on.
+
+  - layout: content
+    heading: Three things in one line
+    steps: true
+    body: |
+      - **Trend**: the slow drift underneath
+      - **Season**: the rise and fall that returns with the calendar
+      - **Rest**: what neither explains
+    notes: |
+      Pulling them apart is called decomposition. Each week stands for tens of
+      thousands of people.
+
+  - layout: figure
+    heading: A ruler gives any answer you like
+    chunk: fig-ruler
+    notes: |
+      A straight line through one full year. Started in April 2016 it climbs
+      9,000 a week in a year, in January it falls 2,900, in October 5,200. The
+      season has to come out first.
+
+  - layout: figure
+    heading: Average the year away
+    chunk: fig-average
+    body: |
+      Each week replaced by the average of 53 weeks around it.
+    notes: |
+      It climbs from about 50,500 to 54,750. It loses half a year at each end,
+      and gives no season. STL goes further, and must be told how long the
+      season is.
+
+  - layout: content
+    heading: Let the line show its own shapes
+    steps: true
+    body: |
+      **Singular spectrum analysis (SSA)**
+
+      - **Embedding**: cut the series into overlapping windows, side by side
+      - **Decomposition**: find the few shapes that build them
+      - **Grouping**: put shapes into trend, season, rest
+      - **Diagonal averaging**: turn each group back into a line
+    notes: |
+      Golyandina and colleagues. No period and no model in advance. The window
+      and the grouping are our choices.
+
+  - layout: content
+    heading: A window of two, by hand
+    body: |
+      Six weeks, thousands: 61, 66, 68, 65, 63, 61
+
+      | | | | | |
+      |---|---|---|---|---|
+      | 61 | 66 | 68 | 65 | 63 |
+      | 66 | 68 | 65 | 63 | 61 |
+    notes: |
+      The six weeks from the one ending 30 December 2017, rounded. Each column
+      is one window. Because the first and last value are equal, the two shapes
+      are exactly "both the same" and "one up, one down".
+
+  - layout: content
+    heading: Keep one shape, average the copies
+    body: |
+      Weight of "both the same": 41,767. Of "one up, one down": 23.
+
+      Each column becomes its average: 63.5, 67, 66.5, 64, 62.
+
+      Back in one line: **63.5, 65.25, 66.75, 65.25, 63, 62**
+    notes: |
+      An inner week is a quarter of the week before, half of itself and a
+      quarter of the week after: a moving average again. With long windows the
+      shapes are no longer ours to guess.
+
+  - layout: figure
+    heading: First, a series whose parts we know
+    chunk: fig-sim
+    body: |
+      **Simulated** data.
+    notes: |
+      Simulated: a bent trend, a growing season, noise. Over 20 series SSA
+      missed the trend by about 350 deaths a week and the season by 400; STL by
+      290 and 510.
+
+  - layout: figure
+    heading: The shapes in the real deaths
+    chunk: fig-shapes
+    notes: |
+      Window of 156 weeks. A wave needs two shapes, a quarter of a wave apart,
+      with nearly equal weight. Of the weight after the trend, the yearly pair
+      holds 81%.
+
+  - layout: content
+    heading: Do the parts keep to themselves?
+    body: |
+      | Pair | w-correlation |
+      |---|---|
+      | Two halves of the yearly wave | 0.99 |
+      | Trend and season | 0.00 |
+    notes: |
+      Near 1: they belong together. Near 0: they share nothing. A tidy pair of
+      39 weeks fits no calendar and stays in the rest; that is our judgement.
+
+  - layout: figure
+    heading: SSA beside STL
+    chunk: fig-parts
+    notes: |
+      Much the same story. STL accepts any pattern that repeats every 52 weeks;
+      our season is three smooth waves, so part of a narrow peak lands in the
+      rest.
+
+  - layout: content
+    heading: That January week, part by part
+    body: |
+      | From September to January | Deaths a week |
+      |---|---|
+      | Trend | +293 |
+      | Usual season | +9,898 |
+      | Rest | +6,327 |
+      | **Total** | **+16,518** |
+    notes: |
+      Nearly all winter: a usual one and a hard one on top. STL would call more
+      of it usual. Neither says why. Influenza or pneumonia was the underlying cause of 2,886 deaths
+      that week.
+
+  - layout: content
+    heading: But yes, deaths went up
+    body: |
+      | Rise of the trend, 2014 to 2019 | Deaths a week |
+      |---|---|
+      | Plain yearly averages | 4,300 |
+      | SSA, three-year window | 4,400 |
+      | SSA, two-year window | 4,100 |
+      | SSA, two passes | 3,700 |
+      | STL | 4,500 |
+      | STL, odd weeks played down | 4,800 |
+    notes: |
+      The spread shows what our choices do. It is not a confidence interval.
+      Part of the rise is more people. The yearly season swings by 8,000 to
+      10,800, about twice the rise.
+
+  - layout: figure
+    heading: '"Seasonally adjusted"'
+    chunk: fig-adjusted
+    notes: |
+      The count with the season taken away. It hides the winter itself (67,501
+      people died that week, the adjusted figure says 61,355), depends on the
+      method, and its newest values still move.
+
+  - layout: figure
+    heading: A season that changes
+    chunk: fig-dengue
+    body: |
+      Monthly dengue cases, Indonesia. Two blank months filled in.
+    notes: |
+      The filled values are an invention to let the method run. Two passes of
+      SSA find a 12-month pair whose swing shrinks, from 3.3 times to 2.3. Ten
+      years cannot settle whether that change is lasting.
+
+  - layout: statement
+    heading: What is left over still wanders
+    body: |
+      Is it going anywhere, or only walking?
+    notes: |
+      The rest of the deaths has an autocorrelation of 0.78 from week to week.
+      Next chapter: The Drunkard's Walk.

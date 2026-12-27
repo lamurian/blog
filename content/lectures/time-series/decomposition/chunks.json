@@ -1,0 +1,210 @@
+{
+  "chunks": {
+    "adjusted": {
+      "code": "adjusted <- deaths - ssa_season\nround(adjusted[c(september, january)])\nround(deaths[january] - stl_season[january])\n# what we would have said with data only up to that week\nthen <- ssa(deaths[1:january], 156, keep = 1)$parts[january, 1]\nround(c(trend_then = then, trend_later = ssa_trend[january]))",
+      "output": "[1] 54735 61355\n[1] 60257\n trend_then trend_later \n      55089       54096 "
+    },
+    "average": {
+      "code": "year_wide <- as.vector(\n  stats::filter(deaths, rep(1 / 53, 53), sides = 2))\nhave <- which(!is.na(year_wide))\nround(year_wide[range(have)])\nweekly$ending[range(have)]",
+      "output": "[1] 50480 54754\n[1] \"2014-07-05\" \"2019-06-29\""
+    },
+    "dengue": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nmonthly <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum))\nlogs <- log(monthly)\ngap <- which(is.na(logs))\nlogs[gap] <- (logs[gap - 1] + logs[gap + 1]) / 2\nyear <- rep(2015:2024, each = 12)\ntapply(monthly, year, function(x) diff(range(x, na.rm = TRUE)))\nslow <- ssa(logs, 12, keep = 1)$parts[, 1]\nseason_fit <- ssa(logs - slow, 60)\ndengue_season <- rowSums(season_fit$parts[, 1:2])\nround(sapply(1:2, function(i) period(season_fit$shapes[, i])), 1)\n# the top of each year's season, divided by its bottom\ntimes <- function(s) exp(tapply(s, year, function(x)\n  diff(range(x))))\ndengue_stl <- stl(ts(logs, frequency = 12),\n                  s.window = \"periodic\")$time.series\nround(times(dengue_season), 1)\nround(times(dengue_stl[, \"seasonal\"]), 1)",
+      "output": " 2015  2016  2017  2018  2019  2020  2021  2022  2023  2024 \n16412 22939  9161  2386 23290 17274 10137 11551  4665 21322 \n[1] 12.1 12.0\n2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 \n 3.3  3.0  2.7  2.6  2.5  2.4  2.3  2.3  2.3  2.3 \n2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 \n 2.8  2.8  2.8  2.8  2.8  2.8  2.8  2.8  2.8  2.8 "
+    },
+    "fig-adjusted": {
+      "alt": "Seasonally adjusted weekly deaths in grey around a smooth rising trend line. The adjusted values mostly stay within about two thousand of it, except for a sharp spike of about seven thousand above it in January 2018.",
+      "caption": "Deaths with SSA’s season taken away. The winter of 2017 to 2018 still stands out.",
+      "code": "ggplot(weekly, aes(ending, adjusted / 1000)) +\n  geom_line(colour = \"#80868d\", linewidth = 0.6) +\n  geom_line(aes(y = ssa_trend / 1000), colour = \"#0f7981\",\n            linewidth = 1.2) +\n  labs(x = NULL, y = \"Adjusted deaths (thousands)\")",
+      "figure": "figures/fig-adjusted-1.svg",
+      "output": ""
+    },
+    "fig-average": {
+      "alt": "Weekly deaths in grey with their 53-week moving average as a nearly smooth line, rising from about 50,500 in mid-2014 to about 54,800 in mid-2019. The line is missing for the first and last half year.",
+      "caption": "The 53-week moving average climbs steadily. It stops half a year short of each end.",
+      "code": "ggplot(weekly, aes(ending, deaths / 1000)) +\n  geom_line(colour = \"#9aa0a6\", linewidth = 0.6) +\n  geom_line(aes(y = year_wide / 1000), colour = \"#0f7981\",\n            linewidth = 1.3, na.rm = TRUE) +\n  labs(x = NULL, y = \"Deaths a week (thousands)\")",
+      "figure": "figures/fig-average-1.svg",
+      "output": ""
+    },
+    "fig-dengue": {
+      "alt": "Two panels, 2015 to 2024. On top, monthly cases on a logarithmic scale with a slow wavy trend that sinks around 2017 and 2021 and rises to its highest in 2024. Below, the season as a factor around 1. STL repeats the same shape every year. SSA's wave is larger in the early years, from a top-to-bottom ratio of 3.3 in 2015 to 2.3 in 2024.",
+      "caption": "Dengue: cases with SSA’s slow trend, and the season as a factor on that trend, by SSA (solid) and STL (dashed).",
+      "code": "month <- seq(as.Date(\"2015-01-01\"), by = \"month\",\n             length.out = 120)\npanels <- c(\"Cases and trend (thousands)\", \"Season (times)\")\ncurve <- function(value, panel, method) {\n  data.frame(month, value, method = method,\n             panel = factor(panel, levels = panels))\n}\nwaves <- rbind(curve(exp(slow) / 1000, panels[1], \"SSA\"),\n  curve(exp(dengue_season), panels[2], \"SSA\"),\n  curve(exp(dengue_stl[, \"seasonal\"]), panels[2], \"STL\"))\ncases <- curve(monthly / 1000, panels[1], \"data\")\nggplot(waves, aes(month, value)) +\n  geom_line(data = cases, colour = \"#80868d\", linewidth = 0.6,\n            na.rm = TRUE) +\n  geom_line(aes(colour = method, linetype = method),\n            linewidth = 1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_y_log10(breaks = function(r) {\n    if (max(r) > 3) c(3, 10, 30) else c(0.6, 1, 1.6)\n  }) +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL, values = c(\"solid\", \"longdash\")) +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-dengue-1.svg",
+      "output": ""
+    },
+    "fig-parts": {
+      "alt": "Three panels, 2014 to 2019. In the first, weekly deaths in grey with two trend lines that rise together from near 50,100 to near 55,600; STL's starts lower and bends more. In the second, two seasonal waves peaking each winter, STL's with sharper peaks. In the third, the rest from SSA, mostly small, with a tall spike in January 2018.",
+      "caption": "Real deaths taken apart by SSA (solid) and STL (dashed).",
+      "code": "panels <- c(\"Deaths and trend (thousands)\", \"Season (thousands)\",\n            \"Rest, SSA (thousands)\")\nlong <- function(value, panel, method) {\n  data.frame(ending = weekly$ending, value = value / 1000,\n             panel = factor(panel, levels = panels),\n             method = method)\n}\nboth <- rbind(long(ssa_trend, panels[1], \"SSA\"),\n  long(stl_trend, panels[1], \"STL\"),\n  long(ssa_season, panels[2], \"SSA\"),\n  long(stl_season, panels[2], \"STL\"),\n  long(ssa_rest, panels[3], \"SSA\"))\nraw <- long(deaths, panels[1], \"data\")\nggplot(both, aes(ending, value)) +\n  geom_line(data = raw, colour = \"#b0b4b8\", linewidth = 0.5) +\n  geom_line(aes(colour = method, linetype = method),\n            linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL, values = c(\"solid\", \"longdash\")) +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-parts-1.svg",
+      "output": ""
+    },
+    "fig-ruler": {
+      "alt": "Weekly deaths from 2014 to 2019, high every winter and low every summer. Three straight lines each cover one year. The one starting in April 2016 rises steeply, about 9,000 a year. Those starting in January and October 2016 fall.",
+      "caption": "Three straight lines, each fitted to one year of weekly deaths. The starting month decides the direction.",
+      "code": "library(ggplot2)\nlines3 <- do.call(rbind, lapply(names(rulers), function(m) {\n  data.frame(rulers[[m]]$data, start = paste(\"From\", m))\n}))\nggplot(weekly, aes(ending, deaths / 1000)) +\n  geom_line(colour = \"#9aa0a6\", linewidth = 0.6) +\n  geom_line(data = lines3,\n            aes(y = fit / 1000, colour = start, linetype = start),\n            linewidth = 1.2) +\n  scale_colour_manual(NULL,\n    values = c(\"#8a4b00\", \"#0f7981\", \"#161c26\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"solid\", \"longdash\", \"11\")) +\n  labs(x = NULL, y = \"Deaths a week (thousands)\")",
+      "figure": "figures/fig-ruler-1.svg",
+      "output": ""
+    },
+    "fig-shapes": {
+      "alt": "Four panels over a window of 156 weeks. The first is a single gently rising line. The second shows two waves a year long, one a quarter of a wave behind the other. The third shows two waves half a year long, and the fourth two waves a quarter of a year long.",
+      "caption": "Shapes SSA found in three-year windows of real deaths: the trend, then three pairs of waves.",
+      "code": "kinds <- c(\"Trend\", \"A wave a year long\", \"Half a year long\",\n           \"A quarter of a year long\")\npicked <- c(1, 2, 3, 4, 5, 12, 13)\nsign1 <- sign(sum(fit$shapes[, 1]))\nshown <- data.frame(\n  week = rep(1:156, length(picked)),\n  value = as.vector(fit$shapes[, picked]) *\n    rep(c(sign1, rep(1, 6)), each = 156),\n  kind = factor(rep(kinds[c(1, 2, 2, 3, 3, 4, 4)], each = 156),\n                levels = kinds),\n  which = rep(c(\"a\", \"a\", \"b\", \"a\", \"b\", \"a\", \"b\"), each = 156))\nggplot(shown, aes(week, value, colour = which,\n                  linetype = which)) +\n  geom_line(linewidth = 0.8, show.legend = FALSE) +\n  facet_wrap(~kind, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  labs(x = \"Week within the window\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-shapes-1.svg",
+      "output": ""
+    },
+    "fig-sim": {
+      "alt": "Two panels on simulated data over 313 weeks. In the trend panel, the true line climbs with a gentle bend; SSA gives a straighter line close to it and STL follows the bend with more wiggle. In the season panel, the true waves grow over the years; SSA grows with them, while STL repeats the same year, too large early and too small late.",
+      "caption": "Simulated data: the truth (thick), and what SSA and STL recovered.",
+      "code": "sim_stl <- stl(ts(made_up, frequency = 52),\n               s.window = \"periodic\")$time.series\nwho <- c(\"Truth\", \"SSA\", \"STL\")\npanels <- c(\"Trend (thousands)\", \"Season (thousands)\")\nseen <- data.frame(\n  week = t,\n  value = c(truth$trend, sim$parts[, 1], sim_stl[, \"trend\"],\n            truth$season, rowSums(sim$parts[, 2:5]),\n            sim_stl[, \"seasonal\"]) / 1000,\n  who = factor(rep(rep(who, each = n_weeks), 2), levels = who),\n  panel = factor(rep(panels, each = 3 * n_weeks),\n                 levels = panels))\nggplot(seen, aes(week, value, colour = who, linetype = who,\n                 linewidth = who)) +\n  geom_line() +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(NULL,\n    values = c(\"#b0b4b8\", \"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"solid\", \"solid\", \"longdash\")) +\n  scale_linewidth_manual(NULL, values = c(2.4, 0.9, 0.7)) +\n  labs(x = \"Week (simulated)\", y = NULL)",
+      "figure": "figures/fig-sim-1.svg",
+      "output": ""
+    },
+    "filter-check": {
+      "code": "year_window <- ssa(deaths, 52)\nu <- year_window$shapes[, 1]\nL <- 52\ncj <- sapply(-(L - 1):(L - 1), function(j)\n  sum(u[1:(L - abs(j))] * u[(1 + abs(j)):L]) / L)\nmiddle <- L:(n_weeks - L + 1)\nby_filter <- as.vector(stats::filter(deaths, cj))[middle]\nlargest_gap <- max(abs(by_filter - year_window$parts[middle, 1]))\nlargest_gap\nstopifnot(largest_gap < 1e-6)\nall_parts <- ssa(deaths, 52, keep = 52)$parts\nmax(abs(rowSums(all_parts) - deaths)) # the parts add up",
+      "output": "[1] 1.018634e-10\n[1] 1.382432e-10"
+    },
+    "group": {
+      "code": "ssa_trend <- fit$parts[, 1]\nssa_season <- rowSums(fit$parts[, c(2:5, 12, 13)])\nssa_rest <- deaths - ssa_trend - ssa_season\nwcor <- function(parts, times) {\n  G <- crossprod(parts * sqrt(times))\n  G / sqrt(outer(diag(G), diag(G)))\n}\nwithin <- wcor(fit$parts[, 2:3], fit$times)[1, 2]\nbetween <- wcor(cbind(ssa_trend, ssa_season, ssa_rest),\n                fit$times)\nround(within, 2)\nround(between, 3)",
+      "output": "[1] 0.99\n           ssa_trend ssa_season ssa_rest\nssa_trend          1      0.000    0.000\nssa_season         0      1.000    0.014\nssa_rest           0      0.014    1.000"
+    },
+    "method": {
+      "code": "ssa <- function(x, L, keep = 14) {\n  X <- t(embed(x, L))[L:1, ]      # windows side by side\n  s <- svd(X)                     # shapes and their sizes\n  week <- row(X) + col(X) - 1     # the week in each cell\n  times <- tabulate(week)         # copies of each week\n  back <- function(M) as.vector(rowsum(c(M), c(week))) / times\n  parts <- sapply(seq_len(min(keep, L)), function(i)\n    back(s$d[i] * tcrossprod(s$u[, i], s$v[, i])))\n  list(shapes = s$u, weights = s$d^2, parts = parts,\n       times = times)\n}",
+      "output": ""
+    },
+    "mixed": {
+      "code": "one_window <- ssa(logs, 60)\nround(100 * one_window$weights[2:5] /\n        sum(one_window$weights[-1]), 1)\ntangle <- wcor(one_window$parts[, 2:5], one_window$times)\nround(tangle, 2)\nround(wcor(season_fit$parts[, 1:4], season_fit$times), 2)",
+      "output": "[1] 18.0 17.6 15.7 13.6\n     [,1] [,2] [,3] [,4]\n[1,] 1.00 0.73 0.94 0.84\n[2,] 0.73 1.00 0.83 0.83\n[3,] 0.94 0.83 1.00 0.89\n[4,] 0.84 0.83 0.89 1.00\n     [,1] [,2] [,3] [,4]\n[1,] 1.00 0.99 0.02 0.01\n[2,] 0.99 1.00 0.01 0.01\n[3,] 0.02 0.01 1.00 1.00\n[4,] 0.01 0.01 1.00 1.00"
+    },
+    "real": {
+      "code": "fit <- ssa(deaths, 156)\nperiod <- function(u) {   # the length of the strongest wave\n  s <- spec.pgram(u, pad = 20, taper = 0, demean = FALSE,\n                  detrend = FALSE, plot = FALSE)\n  1 / s$freq[which.max(s$spec)]\n}\nrest_share <- fit$weights / sum(fit$weights[-1])\ndata.frame(shape = 2:13,\n  weeks = round(sapply(2:13, function(i) period(fit$shapes[, i])),\n                1),\n  percent = round(100 * rest_share[2:13], 1))",
+      "output": "   shape weeks percent\n1      2  52.7    40.8\n2      3  51.1    40.2\n3      4  26.0     2.6\n4      5  25.8     2.6\n5      6 146.7     1.2\n6      7  75.0     0.9\n7      8 116.4     0.9\n8      9  39.2     0.8\n9     10  37.5     0.7\n10    11  75.0     0.6\n11    12  13.1     0.6\n12    13  13.0     0.6"
+    },
+    "recover": {
+      "code": "miss <- function(found, true) sqrt(mean((found - true)^2))\nscore <- function(y, truth, fit = ssa(y, 156, keep = 5)) {\n  s <- stl(ts(y, frequency = 52),\n           s.window = \"periodic\")$time.series\n  c(ssa_trend = miss(fit$parts[, 1], truth$trend),\n    ssa_season = miss(rowSums(fit$parts[, 2:5]), truth$season),\n    stl_trend = miss(s[, \"trend\"], truth$trend),\n    stl_season = miss(s[, \"seasonal\"], truth$season))\n}\nmany <- rowMeans(sapply(1:20, function(seed)\n  score(draw(truth, seed), truth)))\nround(many)",
+      "output": " ssa_trend ssa_season  stl_trend stl_season \n       354        401        291        511 "
+    },
+    "ruler": {
+      "code": "ruler <- function(start) {\n  i <- which(weekly$ending >= as.Date(start))[1] + 0:51\n  line <- lm(deaths[i] ~ i)\n  list(data = data.frame(ending = weekly$ending[i],\n                         fit = fitted(line)),\n       a_year = unname(coef(line)[2]) * 52)\n}\nstarts <- c(January = \"2016-01-01\", April = \"2016-04-01\",\n            October = \"2016-10-01\")\nrulers <- lapply(starts, ruler)\nround(sapply(rulers, function(r) r$a_year))",
+      "output": "January   April October \n  -2910    9011   -5185 "
+    },
+    "shrink": {
+      "code": "round(times(stl(ts(logs, frequency = 12),\n  s.window = 7)$time.series[, \"seasonal\"]), 1)\nnarrow <- rowSums(ssa(logs - slow, 48)$parts[, 1:2])\nround(times(narrow), 1)\n# one yearly wave fitted to each year on its own\nm <- rep(1:12, 10)\nalone <- sapply(2015:2024, function(a) {\n  i <- year == a\n  wave <- lm((logs - slow)[i] ~ cos(2 * pi * m[i] / 12) +\n               sin(2 * pi * m[i] / 12))\n  exp(2 * sqrt(sum(coef(wave)[2:3]^2)))\n})\nround(alone, 1)",
+      "output": "2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 \n 3.2  3.2  3.2  3.1  3.2  3.1  2.5  2.3  2.3  2.3 \n2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 \n 2.7  2.6  2.5  2.6  2.6  2.5  2.3  2.1  2.0  1.9 \n [1] 4.4 2.7 1.8 1.6 4.9 4.8 1.9 1.2 1.6 3.8"
+    },
+    "simulate": {
+      "code": "t <- 1:n_weeks\nwave <- 2 * pi * (t - 2) / (365.25 / 7) # one turn a year\npretend <- function(bend) {\n  list(trend = 50000 + 4500 * (t - 1) / (n_weeks - 1) +\n         bend * sin(2 * pi * (t - 1) / (n_weeks - 1)),\n       season = (3500 + 1500 * (t - 1) / (n_weeks - 1)) *\n         cos(wave) + 900 * cos(2 * wave))\n}\ntruth <- pretend(600)\ndraw <- function(truth, seed) {\n  set.seed(seed)\n  noise <- arima.sim(list(ar = 0.7), n_weeks, sd = 700)\n  truth$trend + truth$season + as.vector(noise)\n}\nmade_up <- draw(truth, 1)\nsim <- ssa(made_up, 156)\nround(100 * sim$weights[2:5] / sum(sim$weights[-1]), 1)",
+      "output": "[1] 44.6 44.2  2.1  2.0"
+    },
+    "six": {
+      "code": "in_peak <- weekly$ending >= as.Date(\"2017-12-30\") &\n  weekly$ending <= as.Date(\"2018-02-03\")\nsix <- round(deaths[in_peak] / 1000)\nsix\nthree <- stats::filter(six, rep(1 / 3, 3), sides = 2)\nround(as.vector(three), 1)",
+      "output": "[1] 61 66 68 65 63 61\n[1]   NA 65.0 66.3 65.3 63.0   NA"
+    },
+    "stl": {
+      "code": "stl_fit <- stl(ts(deaths, frequency = 52),\n               s.window = \"periodic\")$time.series\nstl_trend <- as.vector(stl_fit[, \"trend\"])\nstl_season <- as.vector(stl_fit[, \"seasonal\"])\nround(stl_trend[c(1, n_weeks)])\nround(range(stl_season))",
+      "output": "[1] 48449 55462\n[1] -3823  7244"
+    },
+    "stl-settings": {
+      "code": "rise <- function(trend) {\n  mean(trend[weekly$year == 2019]) -\n    mean(trend[weekly$year == 2014])\n}\nsettings <- expand.grid(season = c(\"periodic\", \"13\"),\n                        robust = c(FALSE, TRUE))\nsettings$rise <- mapply(function(s, r) {\n  if (s != \"periodic\") s <- as.numeric(s)\n  rise(stl(ts(deaths, frequency = 52), s.window = s,\n           robust = r)$time.series[, \"trend\"])\n}, as.character(settings$season), settings$robust)\nsettings\nlog_fit <- stl(ts(log(deaths), frequency = 52),\n               s.window = \"periodic\")$time.series\nround(c(added = rise(stl_trend),\n        multiplied = rise(exp(log_fit[, \"trend\"]))))",
+      "output": "    season robust     rise\n1 periodic  FALSE 4489.293\n2       13  FALSE 4534.322\n3 periodic   TRUE 4757.621\n4       13   TRUE 4711.496\n     added multiplied \n      4489       4472 "
+    },
+    "swing": {
+      "code": "swing <- tapply(ssa_season, weekly$year,\n                function(x) diff(range(x)))\nround(swing)\npasses <- two_passes(deaths)\nnarrower <- ssa(deaths, 104, keep = 5)\nyear_mean <- tapply(deaths, weekly$year, mean)\nrises <- c(plain = year_mean[[\"2019\"]] - year_mean[[\"2014\"]],\n           three_years = rise(ssa_trend),\n           two_years = rise(narrower$parts[, 1]),\n           passes = rise(passes$trend),\n           stl = rise(stl_trend),\n           robust = rise(stl(ts(deaths, frequency = 52),\n             s.window = \"periodic\",\n             robust = TRUE)$time.series[, \"trend\"]))\nround(rises)",
+      "output": " 2014  2015  2016  2017  2018  2019 \n 8031  8447  8984  9640 10563 10814 \n      plain three_years   two_years      passes         stl      robust \n       4250        4413        4079        3723        4489        4758 "
+    },
+    "two-passes": {
+      "code": "two_passes <- function(y, small = 52, large = 156) {\n  trend <- ssa(y, small, keep = 1)$parts[, 1]\n  rest <- ssa(y - trend, large, keep = 6)\n  list(trend = trend, season = rowSums(rest$parts[, 1:4]),\n       rest = rest)\n}\nends <- c(1:26, n_weeks - 0:25) # half a year at each end\nby_bend <- sapply(c(0, 600, 1200), function(bend) {\n  truth <- pretend(bend)\n  rowMeans(sapply(1:10, function(seed) {\n    y <- draw(truth, seed)\n    one <- ssa(y, 156, keep = 1)$parts[, 1]\n    both <- two_passes(y)$trend\n    loess <- stl(ts(y, frequency = 52),\n                 s.window = \"periodic\")$time.series[, \"trend\"]\n    c(one = miss(one, truth$trend),\n      two = miss(both, truth$trend),\n      stl = miss(loess, truth$trend),\n      one_middle = miss(one[-ends], truth$trend[-ends]),\n      one_ends = miss(one[ends], truth$trend[ends]))\n  }))\n})\ncolnames(by_bend) <- c(\"none\", \"ours\", \"double\")\nround(by_bend)",
+      "output": "           none ours double\none         161  339    618\ntwo         239  260    314\nstl         291  293    296\none_middle  143  232    389\none_ends    217  643   1239"
+    },
+    "two-weeks": {
+      "code": "split_weeks <- data.frame(total = deaths, trend = ssa_trend,\n  season = ssa_season, rest = ssa_rest)[c(september, january), ]\nround(split_weeks)\nchange <- diff(as.matrix(split_weeks))[1, ]\nround(change)",
+      "output": "    total trend season rest\n193 50983 53803  -3752  932\n211 67501 54096   6146 7259\n total  trend season   rest \n 16518    293   9898   6327 "
+    },
+    "weekly": {
+      "code": "weekly <- read.csv(\"../../data/weekly-deaths.csv\")\nweekly <- subset(weekly, year <= 2019)\nweekly$ending <- as.Date(weekly$ending)\ndeaths <- weekly$all\nn_weeks <- length(deaths)\ntable(weekly$year) # 2014 has 53 weeks\nseptember <- which(weekly$ending == as.Date(\"2017-09-09\"))\njanuary <- which(weekly$ending == as.Date(\"2018-01-13\"))\nweekly[c(september, january), c(\"ending\", \"all\")]\n# that January week against the same week of the other years\nwith(subset(weekly, week == week[january]),\n     setNames(influenza, year))",
+      "output": "\n2014 2015 2016 2017 2018 2019 \n  53   52   52   52   52   52 \n        ending   all\n193 2017-09-09 50983\n211 2018-01-13 67501\n2014 2015 2016 2017 2018 2019 \n1910 2368 1260 1599 2886 1316 "
+    },
+    "window-two": {
+      "code": "X <- rbind(six[-6], six[-1])      # the five windows\nX\nweight <- c(same = sum(colSums(X)^2) / 2,\n            step = sum(diff(X)^2) / 2)\nweight\naverage <- colMeans(X)\naverage\nsmooth2 <- ssa(six, 2)$parts[, 1] # the same, by machine\nsmooth2",
+      "output": "     [,1] [,2] [,3] [,4] [,5]\n[1,]   61   66   68   65   63\n[2,]   66   68   65   63   61\n same  step \n41767    23 \n[1] 63.5 67.0 66.5 64.0 62.0\n[1] 63.50 65.25 66.75 65.25 63.00 62.00"
+    },
+    "windows": {
+      "code": "widths <- c(26, 52, 104, 156)\nby_window <- sapply(widths, function(L) {\n  rowMeans(sapply(1:5, function(seed) {\n    y <- draw(truth, seed)\n    score(y, truth, ssa(y, L, keep = 5))[1:2]\n  }))\n})\ncolnames(by_window) <- widths\nround(by_window)",
+      "output": "             26  52 104 156\nssa_trend  1306 225 292 323\nssa_season 1439 514 393 388"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/decomposition/figures/fig-adjusted-1.svg": "bc87566c7f4dfd37e9af857be641bc666ec2c4475123b62fbcd99544e9c30763",
+    "content/lectures/time-series/decomposition/figures/fig-average-1.svg": "7b8efbf2486a60e93bf6ea91dbcca9fa1b7e95772fb681287c47df176f6bcd13",
+    "content/lectures/time-series/decomposition/figures/fig-dengue-1.svg": "d265ec1e49d2db9a58362429903539800fa9c8712a760f6b4f8fff06777bfbf0",
+    "content/lectures/time-series/decomposition/figures/fig-parts-1.svg": "1245b777c00029645b08a0743b20d4a04e42e789a824cf50c2b8a228ce4083a6",
+    "content/lectures/time-series/decomposition/figures/fig-ruler-1.svg": "0e502a6e3bcf5364fcb02f74c2e70d15b13f5fe118c21e1effb876f0964b566f",
+    "content/lectures/time-series/decomposition/figures/fig-shapes-1.svg": "654b2bb74c8a44e0bfcdd607e4ca6fa005b602aed721c6abea21571acd833789",
+    "content/lectures/time-series/decomposition/figures/fig-sim-1.svg": "08b11482019382633d436dcfb317916e3dfba7e3db2fa420a0b39975ad5f8952",
+    "content/lectures/time-series/decomposition/index.md": "46d003d015dc0fb285b9a4544c33c155d11e25f61d4e6c29b345e5a18fef3cd3",
+    "content/lectures/time-series/decomposition/index.qmd": "64b9be6be1d14e5a26422b9add2d1ed5e0bda152dfa5431a5554eda538b7127c",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
