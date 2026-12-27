@@ -1,0 +1,186 @@
+{
+  "chunks": {
+    "bell": {
+      "code": "average <- mean(learn, na.rm = TRUE)\nspread <- sd(learn, na.rm = TRUE)\nbell <- average + qnorm(c(0.05, 0.95)) * spread\nbelow <- pnorm(0, average, spread)\nround(c(average = average, spread = spread, low = bell[1],\n        high = bell[2], below_zero = below), 2)",
+      "output": "   average     spread        low       high below_zero \n      4.32       4.24      -2.65      11.28       0.15 "
+    },
+    "centre5": {
+      "code": "centres <- sapply(entries, `[[`, \"centre\")\nyears <- cbind(wave, week / 52.18) # the season and a trend\nat5 <- sapply(entries[centres == 5], function(e) {\n  past <- counts[1:(e$t - 1), 5]\n  trend <- fit(past, X = years)\n  past[60:64] <- NA # the outbreak weeks hidden\n  calm_past <- fit(past)\n  mark <- function(f, x) {\n    mu <- exp(sum(x[e$t, ] * f$beta))\n    q <- qnbinom(probs, size = f$k, mu = mu)\n    2 * mean((e$y - q) * (probs - (e$y < q)))\n  }\n  c(with_trend = mark(trend, years),\n    outbreak_hidden = mark(calm_past, wave))\n})\nround(rowMeans(at5), 2)",
+      "output": "     with_trend outbreak_hidden \n           1.37            1.17 "
+    },
+    "chances": {
+      "code": "plain <- fit(learn, poisson = TRUE)\nnext_nb <- usual[105]\nnext_pois <- exp(sum(wave[105, ] * plain$beta))\nrange_nb <- qnbinom(c(0.15, 0.85), size = season$k, mu = next_nb)\nrange_pois <- qpois(c(0.15, 0.85), next_pois)\nrbind(negative_binomial = c(expect = next_nb, range_nb),\n      poisson = c(next_pois, range_pois))",
+      "output": "                    expect     \nnegative_binomial 5.637608 2 10\npoisson           5.567455 3  8"
+    },
+    "check": {
+      "code": "rbind(ours = c(season$beta, k = season$k),\n      package = c(coef(model), model$theta))",
+      "output": "                                            k\nours    1.395001 0.4430803 0.3012406 3.084848\npackage 1.395001 0.4430803 0.3012405 3.084848"
+    },
+    "checks": {
+      "code": "use <- !is.na(learn)\nleft <- (learn - usual[1:104]) /\n  sqrt(usual[1:104] + usual[1:104]^2 / season$k)\ndispersion <- sum(left[use]^2) / (sum(use) - 3)\np_mu <- exp(drop(wave[1:104, ] %*% plain$beta))[use]\ndispersion_pois <- sum((learn[use] - p_mu)^2 / p_mu) /\n  (sum(use) - 3)\nzeros <- c(seen = sum(learn[use] == 0),\n  negbin = sum(dnbinom(0, size = season$k,\n                       mu = usual[1:104][use])),\n  poisson = sum(dpois(0, p_mu)))\nfollow <- cor(left[-1], left[-104], use = \"complete.obs\")\nc(dispersion = dispersion, poisson = dispersion_pois,\n  follows = follow)\nround(zeros, 1)",
+      "output": "dispersion    poisson    follows \n 1.0353066  2.7625518  0.3587305 \n   seen  negbin poisson \n    5.0     8.9     3.4 "
+    },
+    "fig-bell": {
+      "alt": "A bar chart of weekly counts from 0 to 28, piled up between 1 and 5 with a long thin tail to the right. A smooth bell curve over it is centred near 4.3 and runs well to the left of zero, where no bar can be.",
+      "caption": "Simulated. How many of 101 weeks at centre 5 had each count, and the bell curve with the same average and spread. The shaded part lies below zero.",
+      "code": "pile <- data.frame(cases = 0:max(learn, na.rm = TRUE))\npile$weeks <- tabulate(learn + 1, nbins = nrow(pile))\ncurve <- data.frame(x = seq(-9, 29, 0.1))\ncurve$weeks <- sum(!is.na(learn)) *\n  dnorm(curve$x, average, spread)\nggplot(pile, aes(cases, weeks)) +\n  geom_col(width = 0.8, fill = \"#0f7981\", colour = NA) +\n  geom_area(data = curve[curve$x <= 0, ], aes(x),\n            fill = \"#8a4b00\", alpha = 0.45) +\n  geom_line(data = curve, aes(x), linewidth = 0.9) +\n  geom_vline(xintercept = 0, linetype = \"22\") +\n  labs(x = \"Patients in a week\", y = \"Weeks\")",
+      "figure": "figures/fig-bell-1.svg",
+      "output": ""
+    },
+    "fig-chances": {
+      "alt": "Bars for counts from 0 to 18, rising from a small bar at zero to the tallest at 3 and 4 and then falling slowly. Dots for the Poisson stand higher than the bars in the middle and lower at both ends. A dashed line marks the 5 patients who came.",
+      "caption": "Simulated. The chance of each count in the first week of 2024, forecast from 2022 and 2023. Bars: negative binomial. Dots: Poisson. The week brought 5.",
+      "code": "jars <- data.frame(cases = 0:18,\n  nb = dnbinom(0:18, size = season$k, mu = next_nb),\n  poisson = dpois(0:18, next_pois))\nggplot(jars, aes(cases)) +\n  geom_col(aes(y = 100 * nb), width = 0.8, fill = \"#0f7981\",\n           colour = NA) +\n  geom_point(aes(y = 100 * poisson), colour = \"#8a4b00\",\n             size = 2.4) +\n  geom_vline(xintercept = y[105], linetype = \"22\") +\n  labs(x = \"Patients next week\", y = \"Chance (in 100)\")",
+      "figure": "figures/fig-chances-1.svg",
+      "output": ""
+    },
+    "fig-season": {
+      "alt": "Weekly counts over 2022 and 2023 as dots. A wavy line, high early in each year and low in the middle, runs through them inside a shaded band that widens when the line is high and stops at or above zero. Five triangles early in 2023 stand high, up to 28, most of them far above the band.",
+      "caption": "Simulated. The expected count at centre 5 (line) and the range that should hold 90 weeks in 100 (band). The band never goes below zero. Triangles are the five planted outbreak weeks.",
+      "code": "past <- data.frame(week_of = monday[1:104], count = learn,\n  usual = usual[1:104],\n  low = qnbinom(0.05, size = season$k, mu = usual[1:104]),\n  high = qnbinom(0.95, size = season$k, mu = usual[1:104]),\n  planted = 1:104 %in% 60:64)\nggplot(past, aes(week_of)) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.2) +\n  geom_line(aes(y = usual), colour = \"#0f7981\", linewidth = 1) +\n  geom_point(aes(y = count, shape = planted, colour = planted),\n             size = 1.9, na.rm = TRUE) +\n  scale_shape_manual(values = c(16, 17), guide = \"none\") +\n  scale_colour_manual(values = c(\"#161c26\", \"#8a4b00\"),\n                      guide = \"none\") +\n  labs(x = NULL, y = \"Patients in the week\")",
+      "figure": "figures/fig-season-1.svg",
+      "output": ""
+    },
+    "fig-total": {
+      "alt": "A histogram of four-week totals, a lopsided hill that peaks a little below 24 and trails off to the right. A dashed line at 38 marks the point below which nine runs in ten fall.",
+      "caption": "Simulated futures: patients at centre 5 in the first four weeks of 2024 together. Nine runs in ten stay at or below the dashed line, 38.",
+      "code": "ggplot(data.frame(total = total), aes(total)) +\n  geom_histogram(binwidth = 2, fill = \"#0f7981\", colour = NA) +\n  geom_vline(xintercept = quantile(total, 0.9),\n             linetype = \"22\", linewidth = 0.9) +\n  coord_cartesian(xlim = c(0, 70)) +\n  labs(x = \"Patients in four weeks\", y = \"Runs\")",
+      "figure": "figures/fig-total-1.svg",
+      "output": ""
+    },
+    "fig-truth": {
+      "alt": "Three histograms of estimated shares from 0 to 0.7. Top, true share 0.4: a hill centred near 0.37. Middle, no memory and season in the model: a tall spike at zero. Bottom, no memory and season left out: a hill centred near 0.22, well away from the dashed line at zero.",
+      "caption": "Simulated series whose truth we chose: the share of last week that the model found. Dashed line: the truth.",
+      "code": "kinds <- c(\"True share 0.4\", \"No memory, season in model\",\n           \"No memory, season left out\")\nanswers <- data.frame(\n  share = c(found, none[\"knows\", ], none[\"ignores\", ]),\n  kind = factor(rep(kinds, each = 300), levels = kinds))\ntruths <- data.frame(kind = factor(kinds, levels = kinds),\n                     share = c(0.4, 0, 0))\nggplot(answers, aes(share)) +\n  geom_histogram(binwidth = 0.04, boundary = -0.02,\n                 fill = \"#0f7981\", colour = NA) +\n  geom_vline(data = truths, aes(xintercept = share),\n             linetype = \"22\", linewidth = 0.9) +\n  facet_wrap(~kind, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Share of last week that was found\", y = \"Series\")",
+      "figure": "figures/fig-truth-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "# the season: a wave one year long\nweek <- 1:156\nwave <- cbind(1, sin(2 * pi * week / 52.18),\n                 cos(2 * pi * week / 52.18))\n# y: counts from the first week on, fitted by likelihood\nfit <- function(y, memory = FALSE, poisson = FALSE, share = NULL,\n                X = wave) {\n  X <- X[seq_along(y), , drop = FALSE]\n  before <- c(NA, y[-length(y)]) # last week's count\n  use <- !is.na(y) & !(memory & is.na(before))\n  n <- ncol(X)\n  free <- memory && is.null(share)\n  a_of <- function(p) {\n    if (free) plogis(p[n + 1]) else if (memory) share else 0\n  }\n  k_of <- function(p) if (poisson) Inf else exp(p[length(p)])\n  minus_loglik <- function(p) {\n    mu <- exp(drop(X[use, , drop = FALSE] %*% p[1:n]))\n    if (memory) mu <- mu + a_of(p) * before[use]\n    -sum(dnbinom(y[use], mu = mu, size = k_of(p), log = TRUE))\n  }\n  start <- c(log(mean(y[use])), rep(0, n - 1),\n             if (free) -1.4, if (!poisson) 1)\n  best <- optim(start, minus_loglik, method = \"BFGS\",\n                control = list(maxit = 1000, reltol = 1e-10))\n  list(beta = best$par[1:n], a = a_of(best$par),\n       k = k_of(best$par), loglik = -best$value)\n}\nseason <- fit(learn)\nusual <- exp(drop(wave %*% season$beta))\nc(k = season$k, busiest = max(usual[1:52]),\n  quietest = min(usual[1:52]))",
+      "output": "       k  busiest quietest \n3.084848 6.894733 2.361594 "
+    },
+    "gaps": {
+      "code": "# weeks hang together: draw blocks of four weeks, many times\nset.seed(1)\ndraws <- replicate(2000, {\n  first <- sample(105:153, 13, replace = TRUE)\n  tabulate(c(outer(first, 0:3, \"+\")) - 104, nbins = 52)\n})\ngap <- function(a, b) { # score of a minus score of b\n  d <- score[, a] - score[, b]\n  sums <- tapply(d, factor(when, 105:156), sum)\n  n <- tabulate(when - 104, nbins = 52)\n  redrawn <- colSums(draws * c(sums)) / colSums(draws * n)\n  c(gap = mean(d), quantile(redrawn, c(0.025, 0.975)))\n}\ngaps <- rbind(bell = gap(\"bell\", \"negbin\"),\n  poisson = gap(\"poisson\", \"negbin\"),\n  last = gap(\"last\", \"negbin\"),\n  logs = gap(\"logs\", \"negbin\"))\nround(gaps, 3)\nlower_end <- sum(quantiles(\"bell\")[, 1] < 0)\ncame <- sum(truth)\nexpected <- c(\n  with_1 = sum(sapply(entries, function(e) e$logs$expect)),\n  with_tenth = sum(sapply(entries, function(e) e$tenth$expect)),\n  negbin = sum(sapply(entries, function(e) e$negbin$expect)))\nc(came = came, round(expected))",
+      "output": "           gap   2.5% 97.5%\nbell     0.165  0.083 0.249\npoisson  0.062  0.025 0.100\nlast    -0.001 -0.016 0.010\nlogs    -0.001 -0.017 0.013\n      came     with_1 with_tenth     negbin \n      1705       1687       2030       1652 "
+    },
+    "last": {
+      "code": "base <- background[105]\nif_seven <- base + mem$a * learn[104]\nif_none <- base\n# had last week's report been missing: expect it first\nguess <- background[104] + mem$a * learn[103]\nif_blank <- base + mem$a * guess\nround(c(base = base, seven = if_seven, none = if_none,\n        blank = if_blank), 2)",
+      "output": " base seven  none blank \n 4.35  6.18  4.35  6.13 "
+    },
+    "logs": {
+      "code": "three <- learn[57:59]\n# average the logarithms, then go back\ntypical <- function(x, add) exp(mean(log(x + add))) - add\nthree\nc(add_1 = typical(three, 1), add_tenth = typical(three, 0.1))",
+      "output": "[1] 4 7 0\n    add_1 add_tenth \n 2.419952  1.327844 "
+    },
+    "logscore": {
+      "code": "sapply(c(\"poisson\", \"negbin\", \"last\"), function(m) {\n  -mean(sapply(entries, function(e) e[[m]]$logp))\n})\n# the score by centre\nround(t(sapply(split(data.frame(score),\n  sapply(entries, `[[`, \"centre\")), colMeans)), 2)",
+      "output": " poisson   negbin     last \n2.577289 2.394320 2.403194 \n  bell logs tenth poisson negbin last truth\n1 1.70 1.50  1.66    1.51   1.47 1.48  1.47\n2 2.18 1.90  2.06    2.06   1.90 1.90  1.98\n3 1.28 1.14  1.17    1.14   1.13 1.13  1.10\n4 1.24 1.21  1.34    1.29   1.21 1.20  1.23\n5 1.35 1.21  1.34    1.32   1.24 1.23  1.13\n6 1.50 1.33  1.51    1.39   1.32 1.33  1.32\n7 1.53 1.42  1.44    1.48   1.45 1.45  1.40\n8 1.40 1.15  1.32    1.18   1.15 1.14  1.14"
+    },
+    "memory": {
+      "code": "mem <- fit(learn, memory = TRUE)\nbackground <- exp(drop(wave %*% mem$beta))\n# plausible shares: those nearly as likely as the best one\nshares <- seq(0, 0.7, 0.02)\nheight <- sapply(shares, function(a) {\n  fit(learn, memory = TRUE, share = a)$loglik\n})\nlikely <- range(shares[height > mem$loglik - qchisq(0.95, 1) / 2])\nhidden <- learn\nhidden[60:64] <- NA # the five weeks of the outbreak\ncalm <- fit(hidden, memory = TRUE)\ncalm_height <- sapply(shares, function(a) {\n  fit(hidden, memory = TRUE, share = a)$loglik\n})\ncalm_likely <- range(shares[calm_height >\n                     calm$loglik - qchisq(0.95, 1) / 2])\nothers <- sapply(c(1:4, 6:8), function(centre) {\n  fit(counts[1:104, centre], memory = TRUE)$a\n})\nround(c(share = mem$a, low = likely[1], high = likely[2],\n        without_outbreak = calm$a, low = calm_likely[1],\n        high = calm_likely[2]), 2)\nround(others, 2)",
+      "output": "           share              low             high without_outbreak \n            0.26             0.10             0.44             0.09 \n             low             high \n            0.00             0.28 \n[1] 0.00 0.00 0.00 0.00 0.00 0.00 0.05"
+    },
+    "open": {
+      "code": "reports <- read.csv(\"../../data/reports.csv\") # simulated\ncounts <- matrix(reports$cases, nrow = 156)   # weeks by centres\nmonday <- as.Date(\"2022-01-03\") + 7 * (0:155)\ny <- counts[, 5]     # health centre 5\nlearn <- y[1:104]    # 2022 and 2023; 2024 stays hidden\nc(last_week = learn[104], weeks = sum(!is.na(learn)),\n  blank = sum(is.na(learn)))",
+      "output": "last_week     weeks     blank \n        7       101         3 "
+    },
+    "paths": {
+      "code": "play <- function(last, f, weeks = 105:108, runs = 10000) {\n  out <- matrix(0, runs, length(weeks))\n  for (h in seq_along(weeks)) {\n    mu <- exp(sum(wave[weeks[h], ] * f$beta)) + f$a * last\n    out[, h] <- rnbinom(runs, size = f$k, mu = mu)\n    last <- out[, h]\n  }\n  out\n}\nset.seed(11)\npaths <- play(learn[104], mem)\ntotal <- rowSums(paths)\nquantile(total, c(0.15, 0.5, 0.85, 0.9))\nends <- apply(paths, 2, quantile, 0.9)\nc(sum_of_weekly_ends = sum(ends))\necho <- Reduce(function(last, t) background[t] + mem$a * last,\n               105:108, accumulate = TRUE, init = 22)[-1]\nround(echo, 1)",
+      "output": "15% 50% 85% 90% \n 15  24  35  38 \nsum_of_weekly_ends \n                48 \n[1] 10.1  7.2  6.5  6.5"
+    },
+    "race": {
+      "code": "probs <- c(0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.85, 0.9, 0.95)\n# the truth, from district.R: only an invented place has one\nvillages <- read.csv(\"../../data/villages.csv\")\nserved <- tapply(villages$people, villages$centre, sum)\ntrue_mean <- function(centre, t) {\n  served[[centre]] * 1.15 / 1000 *\n    (1 + 0.45 * cos(2 * pi * (t - 4) / 52.18))\n}\n# logarithms: fit a wave to log(count + add), then go back\non_logs <- function(past, t, add = 1) {\n  x <- wave[seq_along(past), ]\n  line <- lm(log(past + add) ~ x[, 2] + x[, 3])\n  mid <- sum(coef(line) * wave[t, ])\n  s <- summary(line)$sigma\n  list(q = exp(qnorm(probs, mid, s)) - add,\n       expect = exp(mid + s^2 / 2) - add)\n}\n# the model's forecast of week t from the weeks before it\ncounted <- function(past, t, came, ...) {\n  f <- fit(past, ...)\n  full <- past # blanks get their expected value\n  base <- exp(drop(wave %*% f$beta))\n  for (i in which(is.na(full))) {\n    full[i] <- base[i] + f$a * c(0, full)[i]\n  }\n  mu <- base[t] + f$a * full[t - 1]\n  list(q = qnbinom(probs, size = f$k, mu = mu), expect = mu,\n       logp = dnbinom(came, size = f$k, mu = mu, log = TRUE))\n}\nentries <- list()\nfor (centre in 1:8) {\n  for (t in 105:156) {\n    y_now <- counts[t, centre]\n    if (is.na(y_now)) next # a blank week cannot be marked\n    past <- counts[1:(t - 1), centre]\n    all_past <- qnorm(probs, mean(past, na.rm = TRUE),\n                      sd(past, na.rm = TRUE))\n    entries[[length(entries) + 1]] <- list(\n      centre = centre, t = t, y = y_now,\n      bell = list(q = all_past),\n      logs = on_logs(past, t),\n      tenth = on_logs(past, t, 0.1),\n      poisson = counted(past, t, y_now, poisson = TRUE),\n      negbin = counted(past, t, y_now),\n      last = counted(past, t, y_now, memory = TRUE),\n      truth = list(q = qnbinom(probs, size = 6,\n                               mu = true_mean(centre, t))))\n  }\n}\ntruth <- sapply(entries, `[[`, \"y\")\nwhen <- sapply(entries, `[[`, \"t\")\nquantiles <- function(m) t(sapply(entries, function(e) e[[m]]$q))\nwis <- function(q) { # as in \"Seventy Per Cent Sure\"\n  loss <- 0\n  for (j in seq_along(probs)) {\n    miss <- truth - q[, j]\n    loss <- loss + miss * (probs[j] - (miss < 0))\n  }\n  2 * loss / length(probs)\n}\nwho <- c(\"bell\", \"logs\", \"tenth\", \"poisson\", \"negbin\", \"last\",\n         \"truth\")\nscore <- sapply(who, function(m) wis(quantiles(m)))\nheld <- sapply(who, function(m) {\n  q <- quantiles(m)\n  mean(truth >= q[, 3] & truth <= q[, 7])\n})\nround(rbind(score = colMeans(score), held = held), 3)",
+      "output": "       bell  logs tenth poisson negbin  last truth\nscore 1.528 1.362 1.487   1.426  1.363 1.362 1.349\nheld  0.751 0.725 0.813   0.668  0.777 0.782 0.777"
+    },
+    "ratio": {
+      "code": "# busiest over quietest week, and how sure we are of it\nmodel <- glm.nb(count ~ s + c, data = data.frame(count = learn,\n  s = wave[1:104, 2], c = wave[1:104, 3]))\nset.seed(2)\ndraws <- mvrnorm(10000, coef(model), vcov(model))\nratio <- quantile(exp(2 * sqrt(draws[, 2]^2 + draws[, 3]^2)),\n                  c(0.025, 0.975))\nround(ratio, 1)",
+      "output": " 2.5% 97.5% \n  2.0   4.5 "
+    },
+    "say": {
+      "code": "least <- qnbinom(0.9, size = season$k, mu = next_nb)\nc(expect = next_nb, low = range_nb[1], high = range_nb[2],\n  nine_in_ten = least)",
+      "output": "     expect         low        high nine_in_ten \n   5.637608    2.000000   10.000000   11.000000 "
+    },
+    "six": {
+      "code": "six <- learn[99:104] # the last six weeks of 2023\nm <- mean(six)\nv <- var(six)\nk_six <- m^2 / (v - m)\nc(mean = m, variance = v, k = k_six)",
+      "output": "    mean variance        k \n5.000000 8.800000 6.578947 "
+    },
+    "trend": {
+      "code": "two_years <- data.frame(count = learn, s = wave[1:104, 2],\n  c = wave[1:104, 3], years = week[1:104] / 52.18)\nyearly <- function(data) { # factor a year, 95% interval\n  model <- glm.nb(count ~ s + c + years, data = data)\n  row <- coef(summary(model))[\"years\", ]\n  exp(row[[1]] + c(0, -1.96, 1.96) * row[[2]])\n}\nwith_outbreak <- yearly(two_years)\nwithout <- yearly(two_years[-(60:64), ]) # five weeks left out\nthree_years <- yearly(data.frame(count = y, s = wave[, 2],\n  c = wave[, 3], years = week / 52.18))\nround(rbind(with_outbreak, without, three_years), 2)",
+      "output": "              [,1] [,2] [,3]\nwith_outbreak 1.39 1.06 1.81\nwithout       1.20 0.93 1.54\nthree_years   1.03 0.89 1.19"
+    },
+    "truth": {
+      "code": "# simulated series: a season, a share of last week, k = 5\nmake <- function(share, level) {\n  x <- numeric(156)\n  last <- 4\n  for (t in week) {\n    mu <- exp(sum(wave[t, ] * c(log(level), 0.3, 0.4)))\n    x[t] <- rnbinom(1, size = 5, mu = mu + share * last)\n    last <- x[t]\n  }\n  x\n}\nset.seed(8)\nfound <- replicate(300, fit(make(0.4, 2.5), memory = TRUE)$a)\nset.seed(9)\nnone <- replicate(300, {\n  x <- make(0, 4)\n  c(knows = fit(x, memory = TRUE)$a,\n    ignores = fit(x, memory = TRUE, X = wave[, 1, drop = FALSE])$a)\n})\nquantile(found, c(0.025, 0.5, 0.975))\napply(none, 1, median)",
+      "output": "     2.5%       50%     97.5% \n0.1662756 0.3680871 0.5227754 \n       knows      ignores \n8.484466e-05 2.166194e-01 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/counts/figures/fig-bell-1.svg": "f3e49e2822e2f7c792c6fddf1e33f09e23a2d352787311c504dcec1fd5a86cf9",
+    "content/lectures/time-series/counts/figures/fig-chances-1.svg": "9b201388b5998cdf0ac38b78222d4cc053d1295c7b45dee0ba19e979f124055c",
+    "content/lectures/time-series/counts/figures/fig-season-1.svg": "788655f4daf1cf97fcc76e47435eb7ef0330934ee2fca661fa22b5373be556f2",
+    "content/lectures/time-series/counts/figures/fig-total-1.svg": "87ab0d0e8acac9ece5e1e52a3576deb32277ec2291ac4e260292d30089c6784a",
+    "content/lectures/time-series/counts/figures/fig-truth-1.svg": "fe870712723e60d9aa2af7bf5c75de0b817b8304556f88b196688e014d0596ec",
+    "content/lectures/time-series/counts/index.md": "7a29aca974d9782185d503d81b092a28e27dda585b44933e8a95a78f51b30f1d",
+    "content/lectures/time-series/counts/index.qmd": "314177bc39f92379c3618cbe5501dd55a7df8fd62272a88b925c2333257f4b08",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
