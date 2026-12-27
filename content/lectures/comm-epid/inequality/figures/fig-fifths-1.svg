@@ -49,11 +49,11 @@
 <rect x='102.56' y='121.36' width='222.07' height='22.90' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='102.56' y='156.59' width='251.16' height='22.90' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <line x1='292.96' y1='189.18' x2='292.96' y2='5.98' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
-<text x='229.52' y='31.85' text-anchor='end' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='29.55px' lengthAdjust='spacingAndGlyphs'>44%</text>
-<text x='251.83' y='67.08' text-anchor='end' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='25.95px' lengthAdjust='spacingAndGlyphs'>51%</text>
-<text x='288.49' y='102.31' text-anchor='end' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='28.86px' lengthAdjust='spacingAndGlyphs'>63%</text>
-<text x='319.04' y='137.54' text-anchor='end' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='27.94px' lengthAdjust='spacingAndGlyphs'>73%</text>
-<text x='347.95' y='172.77' text-anchor='end' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='28.84px' lengthAdjust='spacingAndGlyphs'>83%</text>
+<text x='107.11' y='31.85' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='29.55px' lengthAdjust='spacingAndGlyphs'>44%</text>
+<text x='107.11' y='67.08' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='25.95px' lengthAdjust='spacingAndGlyphs'>51%</text>
+<text x='107.11' y='102.31' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='28.86px' lengthAdjust='spacingAndGlyphs'>63%</text>
+<text x='107.11' y='137.54' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='27.94px' lengthAdjust='spacingAndGlyphs'>73%</text>
+<text x='107.11' y='172.77' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='28.84px' lengthAdjust='spacingAndGlyphs'>83%</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMzAuNDA=)'>
 <text x='81.10' y='172.77' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='73.25px' lengthAdjust='spacingAndGlyphs'>Richest fifth</text>

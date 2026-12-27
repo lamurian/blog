@@ -78,8 +78,8 @@ all_share <- mean(children$vaccinated)
 ggplot(by_fifth, aes(100 * share, fifth)) +
   geom_col(width = 0.65) +
   geom_vline(xintercept = 100 * all_share, linetype = "dashed") +
-  geom_text(aes(label = paste0(round(100 * share), "%")),
-            hjust = 1.2, colour = "white") +
+  geom_text(aes(x = 1.5, label = paste0(round(100 * share), "%")),
+            hjust = 0, colour = "white") +
   scale_x_continuous(limits = c(0, 100)) +
   labs(x = "Children with all basic vaccines (%)", y = NULL)
 ```

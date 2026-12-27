@@ -11,7 +11,7 @@
     "fig-fifths": {
       "alt": "Five bars, one for each wealth fifth. The share of children with all basic vaccines rises steadily: 44, 51, 63, 73, 83 per cent. A dashed line marks all children together at 63 per cent.",
       "caption": "Each step up in wealth, more children have their vaccines. The district average (dashed line) describes the middle fifth and hides both ends (simulated district).",
-      "code": "library(ggplot2)\nall_share <- mean(children$vaccinated)\nggplot(by_fifth, aes(100 * share, fifth)) +\n  geom_col(width = 0.65) +\n  geom_vline(xintercept = 100 * all_share, linetype = \"dashed\") +\n  geom_text(aes(label = paste0(round(100 * share), \"%\")),\n            hjust = 1.2, colour = \"white\") +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(x = \"Children with all basic vaccines (%)\", y = NULL)",
+      "code": "library(ggplot2)\nall_share <- mean(children$vaccinated)\nggplot(by_fifth, aes(100 * share, fifth)) +\n  geom_col(width = 0.65) +\n  geom_vline(xintercept = 100 * all_share, linetype = \"dashed\") +\n  geom_text(aes(x = 1.5, label = paste0(round(100 * share), \"%\")),\n            hjust = 0, colour = \"white\") +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(x = \"Children with all basic vaccines (%)\", y = NULL)",
       "figure": "figures/fig-fifths-1.svg",
       "output": ""
     },
@@ -80,11 +80,11 @@
   },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/inequality/figures/fig-fifths-1.svg": "7563bcea6ef1a8a36110cb40d0efcca704640a7e1a5086eccce9bf4dfa7693fb",
+    "content/lectures/comm-epid/inequality/figures/fig-fifths-1.svg": "35d4c37f8e353b105c591c2d7789f6b98cf8c7f6adb5e65d7cea4b5199dfa1b7",
     "content/lectures/comm-epid/inequality/figures/fig-places-1.svg": "710213378d12bd8be1276347492450e3c45c73c0c4352b914732d0747a012bf6",
     "content/lectures/comm-epid/inequality/figures/fig-slope-1.svg": "bd41e90a51fbca7709b8134156279287adce8b8346d302552d8c1a4f1587be88",
-    "content/lectures/comm-epid/inequality/index.md": "2e4a4e2db54ffcd5ac79e803320d361cef2ce9e3d34aaaf1d495893cb0d2c67a",
-    "content/lectures/comm-epid/inequality/index.qmd": "3c11eb618d1fb52c3cea4d0afbbfa48c7a669813b2bd97328c6139d90e74aca5",
+    "content/lectures/comm-epid/inequality/index.md": "192dadc65f514c09ca2183e6c3d8119cfb721139d54480430b1f428f65a5d067",
+    "content/lectures/comm-epid/inequality/index.qmd": "0d47997ba56154fab6505d9d0dd3f202b736d63c1ab1d07b9608d779b87c4fab",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
