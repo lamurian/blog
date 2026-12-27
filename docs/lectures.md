@@ -1097,11 +1097,11 @@ differ:
   mistakes in one table: starting the clock late, counting those already treated, sorting by
   the future (**immortal time**, link to `survival/time-dependent`); start within two visits
   against never: **clone, censor, weight**; the truth from `clinic.R` for "from the first
-  visit" and "never": 8.9% and 17.2% within three years; TARGET reporting.
+  visit" and "never": 8.9% and 17.3% within three years; TARGET reporting.
 - `time-varying` (`clinic`, **simulated**): pressure brings the medicine, the medicine lowers
   the pressure: adjusting for pressure hides part of the effect, not adjusting leaves the
   confounding; **marginal structural model** with stabilised weights; the **g-formula** by
-  simulating visit after visit; both near the truth of 8.9 against 17.2% where the crude
+  simulating visit after visit; both near the truth of 8.9 against 17.3% where the crude
   comparison sees nothing (weights give about 8.4 and 15.8); patients who left. It solves the
   riddle of `question`, and opens `clinic.R` at its end.
 - `heterogeneity` (`ghana`, a **real** trial with 32 centres; simulation, **say so**): the
@@ -1549,7 +1549,7 @@ whose data it uses, and say it when we add noise, hide values or invent a trial.
 | `donors.csv` | 27 US states (one is the District of Columbia), six quarters from the end of 2010: `state`, `period` (1 to 6), `quarter`, `rate` (share of people who register as organ donors when they get a driving licence). California changed the question in period 4. Kessler and Roth (2014), <https://doi.org/10.3386/w20378>, from the R package causaldata, MIT |
 | `jobs.csv` | `source` (`trial` 445 people, `survey` 15,992), `training` (1 given; only in the trial), `age`, `school` (years), `black`, `hispanic`, `married`, `no_degree`, `pay_74`, `pay_75`, `pay_78` (US$ a year; many zeros). The National Supported Work Demonstration as selected by Dehejia and Wahba (1999), <https://doi.org/10.1080/01621459.1999.10473858>, and the Current Population Survey; from causaldata, MIT |
 | `vitamin-a.csv` | a **real** trial in 450 villages of Aceh: `offered`, `received`, `children`, `deaths` within a year. Counts published by Sommer and Zeger (1991), <https://doi.org/10.1002/sim.4780100110>; we compared them with the Stan case study that reprints them, not with the paper itself |
-| `clinic.csv` | **simulated**, 2,500 patients with high blood pressure at visits every three months for three years: `patient`, `visit` (0 to 11), `age`, `female`, `smoker`, `diabetes`, `pressure` (mm Hg, at the visit), `medicine` (1 from the visit at which it starts; never stopped), `event` (heart attack or stroke before the next visit), `left` (stopped coming). Nobody in it exists. The truth is in `clinic.R`: with the medicine from the first visit 8.9% have an event within three years, without it 17.2% |
+| `clinic.csv` | **simulated**, 2,500 patients with high blood pressure at visits every three months for three years: `patient`, `visit` (0 to 11), `age`, `female`, `smoker`, `diabetes`, `pressure` (mm Hg, at the visit), `medicine` (1 from the visit at which it starts; never stopped), `event` (heart attack or stroke before the next visit), `left` (stopped coming). Nobody in it exists. The truth is in `clinic.R`: with the medicine from the first visit 8.9% have an event within three years, without it 17.3% |
 
 **Say that `clinic.csv` is simulated at its first use in every chapter, in the text and on a
 slide, and in the caption of every figure drawn from it.** It says nothing about any medicine.
