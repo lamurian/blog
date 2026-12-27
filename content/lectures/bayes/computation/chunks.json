@@ -1,0 +1,202 @@
+{
+  "chunks": {
+    "agree": {
+      "code": "# the skateboard on the round hill\nset.seed(6)\nquick <- lapply(round_starts, skateboard, 1100, 0.1, 16, round2)\ndraws <- list(\n  turns = do.call(rbind, lapply(round_hill, function(r) {\n    r[seq(203, 2001, 2), ]\n  })),\n  skate = do.call(rbind,\n                  lapply(quick, function(r) r[-(1:100), ])),\n  stan = as.matrix(fit)[, c(\"b_Intercept\", \"b_decades\")]\n)\nsummarise <- function(d) {\n  o <- exp(quantile(d[, 2], c(0.5, 0.025, 0.975)))\n  p <- plogis(d[, 1] + d[, 2] * (65 - mean(heart$age)) / 10)\n  c(o, median(p))\n}\nfour <- rbind(grid = c(odds, at(65)[1]),\n              t(sapply(draws, summarise)))\ncolnames(four) <- c(\"odds\", \"low\", \"high\", \"at65\")\nround(four, 2)",
+      "output": "      odds  low high at65\ngrid  1.66 1.28 2.19 0.59\nturns 1.67 1.28 2.17 0.59\nskate 1.66 1.28 2.18 0.59\nstan  1.65 1.29 2.19 0.59"
+    },
+    "brm": {
+      "code": "suppressPackageStartupMessages(library(brms))\ntwo_data <- data.frame(y = y, decades = x)\nfit <- brm(\n  y ~ decades, data = two_data, family = bernoulli(),\n  prior = c(prior(normal(0, 1.5), class = Intercept),\n            prior(normal(0, 1), class = b)),\n  chains = 4, iter = 2000, cores = 1, seed = 5,\n  refresh = 0, silent = 2\n)\nfixef(fit)",
+      "output": "            Estimate Est.Error       Q2.5     Q97.5\nIntercept -0.1878469 0.1172589 -0.4129182 0.0332919\ndecades    0.5100380 0.1380677  0.2519944 0.7833314"
+    },
+    "count": {
+      "code": "values <- 100                       # for each unknown\npoints <- values^c(1, 2, 10)\npoints\nseconds <- points[3] / 1e6          # a million points a second\nyears <- seconds / (60 * 60 * 24 * 365.25)\nyears",
+      "output": "[1] 1e+02 1e+04 1e+20\n[1] 3168809"
+    },
+    "diagnose": {
+      "code": "check <- function(fit) {\n  nuts <- nuts_params(fit)\n  table <- summary(fit)$fixed\n  diverged <- nuts$Value[nuts$Parameter == \"divergent__\"]\n  c(divergences = sum(diverged),\n    rhat = max(table$Rhat),\n    ess = min(table$Bulk_ESS, table$Tail_ESS))\n}\nchecks <- check(big)\nchecks",
+      "output": "divergences        rhat         ess \n   0.000000    1.002206 2931.873876 "
+    },
+    "fig-energy": {
+      "alt": "Two panels showing the change in total energy along 100 steps. With steps of 0.025 it stays within a fraction of one unit of where it began. With steps of 0.05 it climbs to thousands of units and stays there, jumping up and down.",
+      "caption": "The same push with two step lengths. With the longer one the total energy leaps into the thousands.",
+      "code": "drift <- function(step) {\n  r <- skate(c(-3, 0.5), step, 100, ridge2, v = c(-0.6, 0.2))\n  data.frame(n = 0:100, rise = r$total - r$total[1],\n             kind = paste(\"Steps of\", step))\n}\nenergy <- rbind(drift(0.025), drift(0.05))\nggplot(energy, aes(n, rise)) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_line(colour = \"#8a4b00\", linewidth = 0.8) +\n  facet_wrap(~kind, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Step along one ride\", y = \"Change in total energy\")",
+      "figure": "figures/fig-energy-1.svg",
+      "output": ""
+    },
+    "fig-gibbs": {
+      "alt": "Three panels with contour lines and a path on each. First, a long thin slanting ridge on which a random walker has covered only a short stretch. Second, the same ridge with a path of tiny right-angled zigzags that also covers a small part. Third, a round hill on which long horizontal and vertical moves cross the whole of it.",
+      "caption": "Paths from one start (dot). On the ridge both methods creep. On the round hill, one direction at a time roams freely.",
+      "code": "panels <- c(\"Ridge: walker, 100 steps\",\n            \"Ridge: one at a time, 50 turns\",\n            \"Round hill: one at a time, 50 turns\")\npath <- function(run, rows, panel) {\n  data.frame(a = run[rows, 1], b = run[rows, 2],\n             panel = factor(panels[panel], panels))\n}\npaths <- rbind(path(walked[[3]], 1:101, 1),\n               path(turned[[3]], 1:101, 2),\n               path(round_hill[[3]], 1:101, 3))\n# contour lines of each hill\nhill <- function(a, b, f, panel) {\n  g <- expand.grid(a = a, b = b)\n  h <- f(g$a, g$b)\n  g$z <- h - max(h)\n  g$panel <- factor(panels[panel], panels)\n  g\n}\nthin <- hill(seq(-6, 0, length.out = 241),\n             seq(0, 1.05, length.out = 101), ridge, 1)\nhills <- rbind(thin,\n               transform(thin, panel = factor(panels[2], panels)),\n               hill(seq(-0.75, 0.4, length.out = 101),\n                    seq(0, 1.05, length.out = 101), height, 3))\nggplot(paths, aes(a, b)) +\n  geom_contour(data = hills, aes(z = z), colour = \"#9aa0a6\",\n               breaks = -c(8, 4.6, 2, 0.5)) +\n  geom_path(colour = \"#8a4b00\", linewidth = 0.6) +\n  geom_point(data = paths[seq(1, nrow(paths), 101), ],\n             size = 3, colour = \"#161c26\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free\") +\n  labs(x = \"Level\", y = \"Tilt\") +\n  theme(axis.text = element_blank())",
+      "figure": "figures/fig-gibbs-1.svg",
+      "output": ""
+    },
+    "fig-grid": {
+      "alt": "A map over two unknowns: the chance of disease at the average age across, what ten years do to the odds upwards. One round dark hill has its top near 45 in 100 and near times 1.7, with two oval contour lines around it.",
+      "caption": "The posterior as a map: darker means more believable. The inner line holds half of the belief, the outer one 95%.",
+      "code": "library(ggplot2)\n# the height at which the top of the hill holds a share of belief\ncut_at <- function(share) {\n  s <- sort(grid$p, decreasing = TRUE)\n  s[which(cumsum(s) >= share)[1]]\n}\nshares <- c(0.35, 0.4, 0.45, 0.5, 0.55, 0.6)\ntimes <- c(1, 1.25, 1.5, 2, 2.5)\nggplot(grid, aes(a, b)) +\n  geom_raster(aes(fill = p)) +\n  geom_contour(aes(z = p), colour = \"#161c26\",\n               breaks = c(cut_at(0.95), cut_at(0.5))) +\n  scale_fill_gradient(low = \"white\", high = \"#0f7981\",\n                      guide = \"none\") +\n  scale_x_continuous(breaks = qlogis(shares),\n                     labels = paste0(100 * shares, \"%\"),\n                     expand = c(0, 0)) +\n  scale_y_continuous(breaks = log(times),\n                     labels = paste(\"x\", times),\n                     expand = c(0, 0)) +\n  coord_cartesian(xlim = c(-0.66, 0.3), ylim = c(0.05, 0.95)) +\n  labs(x = \"Level: chance at the average age\",\n       y = \"Tilt: ten years, odds times\")",
+      "figure": "figures/fig-grid-1.svg",
+      "output": ""
+    },
+    "fig-skate": {
+      "alt": "Contour lines of the long thin slanting ridge. Six paths, each starting where the last ended, swing from side to side of the ridge while travelling along it, and together reach over much of its length.",
+      "caption": "Six pushes on the ridge. Each line is one ride, and each dot where it ended.",
+      "code": "set.seed(11)\nnow <- c(-1.6, 0.26)\nrides <- list()\nfor (i in 1:6) {\n  # finer steps than in the sampler, to draw a smooth line\n  ride <- skate(now, 0.01, 3 * sample(30:60, 1), ridge2)\n  rides[[i]] <- data.frame(a = ride$path[, 1], b = ride$path[, 2],\n                           push = i)\n  now <- ride$q\n}\nends <- do.call(rbind, lapply(rides, function(r) r[nrow(r), ]))\nggplot(do.call(rbind, rides), aes(a, b)) +\n  geom_contour(data = thin, aes(z = z), colour = \"#9aa0a6\",\n               breaks = -c(8, 4.6, 2, 0.5)) +\n  geom_path(aes(group = push), colour = \"#8a4b00\",\n            linewidth = 0.6) +\n  geom_point(data = ends, size = 3.2, colour = \"#161c26\") +\n  labs(x = \"Level\", y = \"Tilt\") +\n  theme(axis.text = element_blank())",
+      "figure": "figures/fig-skate-1.svg",
+      "output": ""
+    },
+    "fig-ten": {
+      "alt": "Nine horizontal intervals on a scale of odds multipliers. Well to the right of 1: male sex, no chest pain and the ST dip. Well to the left: a higher highest heart rate. Fasting sugar sits on 1. Age, blood pressure, cholesterol and pain in exercise lean right, age, pressure and cholesterol with intervals that reach below 1.",
+      "caption": "Nine of the ten unknowns, each as a middle value and a 95% credible interval (the tenth is the level). Right of the line: disease more often.",
+      "code": "names9 <- c(\"Age\", \"Male sex\", \"No chest pain\", \"Blood pressure\",\n            \"Cholesterol\", \"Fasting sugar\", \"Highest heart rate\",\n            \"Pain in exercise\", \"ST dip in ECG\")\nnine <- data.frame(\n  what = factor(names9, rev(names9)),\n  mid = stan10[-1, \"Estimate\"],\n  low = stan10[-1, \"Q2.5\"], high = stan10[-1, \"Q97.5\"])\nratios <- c(0.5, 1, 2, 4)\nggplot(nine, aes(mid, what)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = what),\n               linewidth = 0.9, colour = \"#0f7981\") +\n  geom_point(size = 3) +\n  scale_x_continuous(breaks = log(ratios),\n                     labels = paste(\"x\", ratios)) +\n  labs(x = \"One typical step: odds times\", y = NULL)",
+      "figure": "figures/fig-ten-1.svg",
+      "output": ""
+    },
+    "fig-trace": {
+      "alt": "Two panels of four traces each over 200 draws. In the upper panel the four lines drift slowly and stay mostly apart. In the lower panel all four jump quickly over the same band and cover one another.",
+      "caption": "The tilt in four chains, one colour each. Above, chains that have not met. Below, chains that tell one story.",
+      "code": "kinds <- c(\"One at a time, on the ridge\", \"Stan\")\nstan4 <- as.array(fit)[1:200, , \"b_decades\"]\ntrace <- data.frame(\n  draw = rep(1:200, 8), tilt = c(early, stan4),\n  chain = factor(rep(rep(1:4, each = 200), 2)),\n  kind = factor(rep(kinds, each = 800), kinds))\nggplot(trace, aes(draw, tilt, colour = chain)) +\n  geom_line(linewidth = 0.4) +\n  facet_wrap(~kind, ncol = 1) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\", \"#9aa0a6\"),\n    guide = \"none\") +\n  scale_y_continuous(breaks = log(c(1, 1.5, 2, 2.5)),\n                     labels = paste(\"x\", c(1, 1.5, 2, 2.5))) +\n  labs(x = \"Draw\", y = \"Tilt: ten years, odds times\")",
+      "figure": "figures/fig-trace-1.svg",
+      "output": ""
+    },
+    "grid": {
+      "code": "# log of prior times likelihood, for many pairs at once\nheight <- function(a, b) {\n  n <- max(length(a), length(b))\n  a <- rep_len(a, n)\n  b <- rep_len(b, n)\n  eta <- outer(rep(1, length(x)), a) + outer(x, b)\n  colSums(plogis((2 * y - 1) * eta, log.p = TRUE)) +\n    dnorm(a, 0, 1.5, log = TRUE) + dnorm(b, 0, 1, log = TRUE)\n}\ngrid <- expand.grid(a = seq(-0.9, 0.55, length.out = 201),\n                    b = seq(-0.05, 1.1, length.out = 201))\nh <- height(grid$a, grid$b)\ngrid$p <- exp(h - max(h))\ngrid$p <- grid$p / sum(grid$p)      # the posterior",
+      "output": ""
+    },
+    "grid-answer": {
+      "code": "# middle value and 95% range of anything computed on the grid\nmiddle <- function(v, w) {\n  o <- order(v)\n  approx(cumsum(w[o]) - w[o] / 2, v[o], c(0.5, 0.025, 0.975),\n         ties = \"ordered\")$y\n}\nodds <- exp(middle(grid$b, grid$p)) # ten years: odds times\nat <- function(age) {\n  middle(plogis(grid$a + grid$b * (age - mean(heart$age)) / 10),\n         grid$p)\n}\nrbind(odds = odds, at40 = at(40), at65 = at(65))",
+      "output": "          [,1]      [,2]      [,3]\nodds 1.6615485 1.2827420 2.1896681\nat40 0.2852568 0.1997340 0.3844193\nat65 0.5883173 0.5010704 0.6720191"
+    },
+    "hills": {
+      "code": "logistic <- function(X, spread) {  # spread: the priors' s\n  list(\n    height = function(q) {\n      sum(plogis((2 * y - 1) * (X %*% q), log.p = TRUE)) +\n        sum(dnorm(q, 0, spread, log = TRUE))\n    },\n    slope = function(q) {\n      as.vector(crossprod(X, y - plogis(X %*% q))) - q / spread^2\n    })\n}\nround2 <- logistic(cbind(1, x), c(1.5, 1))\n# the ridge: the same hill, level counted at birth\nridge2 <- list(\n  height = function(q) round2$height(c(q[1] + q[2] * m, q[2])),\n  slope = function(q) {\n    s <- round2$slope(c(q[1] + q[2] * m, q[2]))\n    c(s[1], s[2] + m * s[1])\n  })",
+      "output": ""
+    },
+    "known": {
+      "code": "S <- solve(matrix(c(1, 0.95, 0.95, 1), 2))\ninvented <- list(\n  height = function(q) -sum(q * (S %*% q)) / 2,\n  slope = function(q) -as.vector(S %*% q))\nset.seed(2)\ntest <- skateboard(c(2, 2), 4000, 0.25, 16, invented)\nknown <- c(mean = mean(test[, 1]), sd = sd(test[, 1]),\n           correlation = cor(test)[1, 2])\nround(known, 2)",
+      "output": "       mean          sd correlation \n      -0.01        1.04        0.95 "
+    },
+    "open": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\ny <- as.numeric(heart$disease)      # 1: heart disease\nx <- (heart$age - mean(heart$age)) / 10 # decades from the average",
+      "output": ""
+    },
+    "program": {
+      "code": "program <- \"\ndata {\n  int<lower=0> N;                  // patients\n  int<lower=1> K;                  // unknowns\n  matrix[N, K] X;                  // measurements, ones first\n  array[N] int<lower=0, upper=1> y; // disease\n  vector<lower=0>[K] spread;       // of the priors\n}\nparameters {\n  vector[K] beta;                  // what we do not know\n}\nmodel {\n  beta ~ normal(0, spread);        // prior\n  y ~ bernoulli_logit(X * beta);   // likelihood\n}\n\"\ncompiled <- rstan::stan_model(model_code = program)\nby_hand <- rstan::sampling(\n  compiled, refresh = 0, chains = 4, iter = 2000, cores = 1,\n  seed = 9,\n  data = list(N = length(y), K = 10, X = X10, y = y,\n              spread = c(1.5, rep(1, 9))))\nprogram10 <- rstan::summary(by_hand, pars = \"beta\")$summary\ngap2 <- max(abs(program10[, \"mean\"] - stan10[, \"Estimate\"]))\ngap2",
+      "output": "[1] 0.003637428"
+    },
+    "push": {
+      "code": "set.seed(8)\npush <- rnorm(2)\nride <- skate(c(-1.6, 0.26), 0.03, 40, ridge2, v = push)\ntop <- -optim(c(-3, 0.5), function(q) -ridge2$height(q),\n              method = \"BFGS\",\n              control = list(reltol = 1e-12))$value\nup <- top - c(ridge2$height(c(-1.6, 0.26)),\n              ridge2$height(ride$q))   # height above the bottom\ntotal <- ride$total[c(1, 41)] + top    # height plus motion\nmoving <- total - up                   # energy of motion\nrise <- total[2] - total[1]\nround(rbind(up, moving, total), 2)\nexp(-rise)",
+      "output": "       [,1] [,2]\nup     1.72 0.79\nmoving 0.36 1.64\ntotal  2.07 2.43\n[1] 0.7013645"
+    },
+    "skate": {
+      "code": "# one push, rolled for n small steps\nskate <- function(q, step, n, hill, v = rnorm(length(q))) {\n  energy <- function() -hill$height(q) + sum(v^2) / 2\n  path <- matrix(q, n + 1, length(q), byrow = TRUE)\n  total <- rep(energy(), n + 1)\n  g <- hill$slope(q)\n  for (i in seq_len(n)) {\n    v <- v + step / 2 * g              # half from the slope\n    q <- q + step * v                  # roll\n    g <- hill$slope(q)                 # the slope here\n    v <- v + step / 2 * g              # the other half\n    path[i + 1, ] <- q\n    total[i + 1] <- energy()\n  }\n  list(q = q, path = path, total = total)\n}",
+      "output": ""
+    },
+    "skate-runs": {
+      "code": "set.seed(3)\nskated <- lapply(starts, skateboard, 1100, 0.03, 60, ridge2)\nworth_skate <- rstan::ess_bulk(\n  sapply(skated, function(r) r[-(1:100), 2]))\nset.seed(4)\n# the same height as ridge(), written for one spot at a time\nridge_height <- function(a0, b) {\n  a <- a0 + b * m\n  sum(plogis((2 * y - 1) * (a + b * x), log.p = TRUE)) -\n    (a / 1.5)^2 / 2 - b^2 / 2\n}\nlong <- lapply(starts, walker, 45000, ridge_height, stride = 0.1)\nworth_long <- rstan::ess_bulk(\n  sapply(long, function(r) r[-(1:100), 2]))\nround(c(skateboard = worth_skate, walker_45_times = worth_long))",
+      "output": "     skateboard walker_45_times \n           3968             238 "
+    },
+    "skateboard": {
+      "code": "# many pushes, each from where the last one ended\nskateboard <- function(q, draws, step, most, hill) {\n  out <- matrix(q, draws, length(q), byrow = TRUE)\n  for (i in seq_len(draws)) {\n    n <- sample(round(most / 2):most, 1)\n    ride <- skate(q, step, n, hill)\n    rise <- ride$total[n + 1] - ride$total[1]\n    if (isTRUE(log(runif(1)) < -rise)) q <- ride$q\n    out[i, ] <- q\n  }\n  out\n}",
+      "output": ""
+    },
+    "ten": {
+      "code": "ten <- data.frame(\n  age = heart$age, male = heart$sex,\n  no_pain = as.numeric(heart$cp == 0),\n  pressure = heart$trestbps, cholesterol = heart$chol,\n  sugar = heart$fbs, heart_rate = heart$thalach,\n  exercise_pain = heart$exang, st_dip = heart$oldpeak)\nten <- as.data.frame(scale(ten))  # in standard deviations\nten$y <- y\n# the same kind of model: reuse the compiled program\nbig <- update(\n  fit, formula. = y ~ age + male + no_pain + pressure +\n    cholesterol + sugar + heart_rate + exercise_pain + st_dip,\n  newdata = ten, recompile = FALSE, chains = 4, iter = 2000,\n  cores = 1, seed = 7, refresh = 0, silent = 2\n)\nstan10 <- fixef(big)\nround(stan10, 2)",
+      "output": "              Estimate Est.Error  Q2.5 Q97.5\nIntercept        -0.22      0.16 -0.54  0.10\nage               0.21      0.19 -0.15  0.59\nmale              0.92      0.19  0.56  1.30\nno_pain           0.94      0.17  0.62  1.29\npressure          0.28      0.17 -0.05  0.64\ncholesterol       0.30      0.17 -0.03  0.63\nsugar             0.00      0.16 -0.33  0.31\nheart_rate       -0.59      0.21 -1.01 -0.19\nexercise_pain     0.38      0.18  0.04  0.74\nst_dip            0.74      0.19  0.37  1.10"
+    },
+    "ten-check": {
+      "code": "# our own sampler on the same ten unknowns\nX10 <- cbind(1, as.matrix(ten[, 1:9]))\nhill10 <- logistic(X10, c(1.5, rep(1, 9)))\nset.seed(8)\nown <- do.call(rbind, lapply(1:4, function(i) {\n  skateboard(rnorm(10, 0, 0.5), 1100, 0.1, 20, hill10)[-(1:100), ]\n}))\ngap <- max(abs(colMeans(own) - stan10[, \"Estimate\"]))\ngap",
+      "output": "[1] 0.006512011"
+    },
+    "tools": {
+      "code": "round(rbind(two = check(fit), ten = check(big)), 3)\nround(range(neff_ratio(big)), 2)\nrstan::get_num_max_treedepth(big$fit)",
+      "output": "    divergences  rhat      ess\ntwo           0 1.001 2634.828\nten           0 1.002 2931.874\n[1] 0.43 0.90\n[1] 0"
+    },
+    "traces": {
+      "code": "early <- sapply(turned, function(r) r[seq(3, 401, 2), 2])\nrhat_bad <- rstan::Rhat(early)\nrhat_bad",
+      "output": "[1] 1.835551"
+    },
+    "volume": {
+      "code": "# share of a grid reaching 5 standard deviations each way that\n# lies inside the region holding 99% of a bell-shaped hill\nuseful <- function(d) {\n  pi^(d / 2) * qchisq(0.99, d)^(d / 2) / gamma(d / 2 + 1) / 10^d\n}\nuseful(c(1, 2, 10))",
+      "output": "[1] 0.515165861 0.289351376 0.001717409"
+    },
+    "walk-runs": {
+      "code": "# four starts along the ridge: level at birth, tilt\nstarts <- list(c(-0.8, 0.1), c(-5.1, 0.9),\n               c(-1.8, 0.3), c(-4, 0.7))\nstreets <- list(seq(-6, 0, 0.05), seq(0, 1.1, 0.01))\nset.seed(1)\nwalked <- lapply(starts, walker, 1000, ridge, stride = 0.1)\nturned <- lapply(starts, one_at_a_time, 1000, ridge, streets)\n# the same method with age counted from its average\nround_starts <- list(c(-0.7, 0), c(0.4, 1.1),\n                     c(0.4, 0), c(-0.7, 1.1))\nround_streets <- list(seq(-0.9, 0.5, 0.04), seq(0, 1.1, 0.04))\nround_hill <- lapply(round_starts, one_at_a_time, 1000, height,\n                     round_streets)\n\n# tilts of the four chains side by side, after 100 to settle\ntilts <- function(runs, every = 1) {\n  sapply(runs, function(r) {\n    r[seq(1, nrow(r), every), 2][102:1001]\n  })\n}\nworth <- c(walker = rstan::ess_bulk(tilts(walked)),\n           one_at_a_time = rstan::ess_bulk(tilts(turned, 2)),\n           round_hill = rstan::ess_bulk(tilts(round_hill, 2)))\nround(worth)",
+      "output": "       walker one_at_a_time    round_hill \n            6            51          3515 "
+    },
+    "walkers": {
+      "code": "m <- mean(heart$age) / 10\n# the same beliefs, with the level counted at birth\nridge <- function(a0, b) height(a0 + b * m, b)\n\nwalker <- function(q, steps, height, stride) {\n  out <- matrix(q, steps + 1, 2, byrow = TRUE)\n  h <- height(q[1], q[2])\n  for (i in seq_len(steps)) {\n    there <- q + rnorm(2, 0, stride)\n    h_there <- height(there[1], there[2])\n    if (log(runif(1)) < h_there - h) {\n      q <- there\n      h <- h_there\n    }\n    out[i + 1, ] <- q\n  }\n  out\n}\none_at_a_time <- function(q, turns, height, streets) {\n  out <- matrix(q, 2 * turns + 1, 2, byrow = TRUE)\n  for (i in seq_len(2 * turns)) {\n    d <- 2 - i %% 2                  # level, tilt, level, ...\n    s <- streets[[d]]\n    h <- if (d == 1) height(s, q[2]) else height(q[1], s)\n    q[d] <- sample(s, 1, prob = exp(h - max(h))) +\n      runif(1, -0.5, 0.5) * (s[2] - s[1])\n    out[i + 1, ] <- q\n  }\n  out\n}",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/bayes/computation/figures/fig-energy-1.svg": "75c3d6b629194ebf484369f43e50e853e955eb5e800fd5b839c122ae82af0fff",
+    "content/lectures/bayes/computation/figures/fig-gibbs-1.svg": "bd855df34dc40e529d093b9b76875b3d0d253e42c0d5d49d2c8634b0a6bd46e4",
+    "content/lectures/bayes/computation/figures/fig-grid-1.svg": "9592926dab729422b2eb73abd893c01527fbe993b1f198c30eadcc95fe37c47a",
+    "content/lectures/bayes/computation/figures/fig-skate-1.svg": "1378302495feb8517fcea859b74f0f63d534d3150d51ae2991aeea3d2447b722",
+    "content/lectures/bayes/computation/figures/fig-ten-1.svg": "efbf4f84eb493a7205e070e9e1df2dbe59c7b14bbd1b042e489beb873d68d224",
+    "content/lectures/bayes/computation/figures/fig-trace-1.svg": "d57a7ebd8db1d60cffaed070c8975442c870d45ac896cbb3fc559d7c0e38d884",
+    "content/lectures/bayes/computation/index.md": "86c03577f38705c2358ba0a9874f16cb813128f4e7660ca09e3016823497ea25",
+    "content/lectures/bayes/computation/index.qmd": "13267cdcde9d241ea210603b5d138f7aca682692e0a679a48bcb0af691a6916c",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
