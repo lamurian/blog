@@ -194,6 +194,9 @@ course. Cite them as further reading only.
   <https://doi.org/10.1093/jamia/ocx079> Open: PMC7651916. Synthea.
 - FHIR R4: <https://hl7.org/fhir/R4/>, its history (R5 in March 2023):
   <https://hl7.org/fhir/history.html>
+- Read by the writer: the FHIR R4 pages on Observation, Patient, Encounter, Condition,
+  Bundle, references and vital signs; the R5 page on Encounter; Ayaz 2021 in full; the
+  abstract and discussion of Walonoski (online 2017, printed 2018).
 
 ## 8. `requests`
 
@@ -205,6 +208,11 @@ course. Cite them as further reading only.
 - FHIR R4, RESTful API: <https://hl7.org/fhir/R4/http.html>, search:
   <https://hl7.org/fhir/R4/search.html>
 - Bulk data: <https://hl7.org/fhir/uv/bulkdata/>
+- Bulk Data Access 2.0.0 (2021), the version current at the date of the chapter:
+  <https://hl7.org/fhir/uv/bulkdata/STU2/export.html>
+- Fielding, Nottingham, Reschke (2022). *HTTP Semantics*, RFC 9110, section 9.2.2.
+  <https://doi.org/10.17487/RFC9110> What may be repeated without harm. Also read: the FHIR
+  R4 pages on the RESTful API, search, vital signs and `$lastn`; Mandel 2016.
 
 ## 9. `profiles`
 
@@ -284,6 +292,15 @@ course. Cite them as further reading only.
   SNOMED CT, LOINC, and RxNorm. *Yearbook of Medical Informatics*, 27(01), 129-139.
   <https://doi.org/10.1055/s-0038-1667077> Open: PMC6115234.
 - UCUM: <https://ucum.org/ucum>
+- Miller, Myers, Lou Gantzer et al. (2011). Roadmap for harmonization of clinical laboratory
+  measurement procedures. *Clinical Chemistry*.
+  <https://doi.org/10.1373/clinchem.2011.164012> Abstract: methods that are not harmonised
+  give different numbers.
+- Stram, Seheult, Sinard et al. (2020). A survey of LOINC code selection practices.
+  *Archives of Pathology & Laboratory Medicine*. <https://doi.org/10.5858/arpa.2019-0276-OA>
+  Abstract: 54 of 275 codes were wrong.
+- NGSP, the equation between the two units of HbA1c: <https://ngsp.org/ifcc.asp> Also read:
+  Schadow 1999 and Bodenreider 2018 in full, McDonald 2003 as abstract.
 
 ## 13. `mapping`
 

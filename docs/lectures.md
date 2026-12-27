@@ -814,9 +814,9 @@ it, judge an alert, and plan an exchange that people will use. The papers are in
 | 70 | `resources` | Small Pieces That Point at Each Other | "The other doctor only needs the blood pressures" | We can cut a folder into pieces. How does the other side ask for one? |
 | 80 | `requests` | Ask Politely | "Give me the last three blood pressures of this patient" | It answers whatever we ask. And what if the answer is empty and correct? |
 | 90 | `profiles` | Optional Means Missing | A record that passes every check and says nothing | The places are filled. With which words? |
-| 100 | `classification` | The Drawer Called Other | "Which code?" "Which one pays?" | A drawer is for counting. How do we say what a patient really has? |
+| 100 | `classification` | The Drawer Called Other | "Which code?" "Which one pays?" | A drawer is for counting. How do we say what the man has? |
 | 110 | `terminology` | A Heart by Any Other Name | Six people write down one disease in six ways | We can name a disease. What about a number from a laboratory? |
-| 120 | `laboratory` | Two Hundred of What? | One tube of blood, three laboratories: 201, 5.2 and "198" with no unit | Three lists became one. Can we do that with anything? |
+| 120 | `laboratory` | Two Hundred of What? | One tube of blood, three laboratories: 202, 5.3 and "202" with no unit | Three lists became one. Can we do that with anything? |
 | 130 | `mapping` | Lost in Translation | Our chest pain goes to the other code and back, and is not what it was | The codes fit. Then why is the record wrong? |
 | 140 | `context` | Not Her, Her Mother | "Heart attack" is in the record. It was her mother's | We know what was said. Are we sure about whom? |
 | 150 | `identity` | Is This the Same Person? | One name, two birthdays | One person, one record. Is what it says any good? |
