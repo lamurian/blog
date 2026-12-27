@@ -1,0 +1,1002 @@
+---
+title: "Everything Unknown Is a Parameter"
+description: >-
+  At one hospital nobody's cholesterol was measured, a cuff wobbles, and many
+  patients outlive the study. All three leave a number that we do not know. We
+  treat each as one, and see what still has to be taken on trust.
+date: 2022-12-03
+weight: 120
+tags: ["missing-data", "measurement-error", "uncertainty", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  out <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(round(x, d) < 0, "\u2212", ""), out)
+}
+pc <- function(x) num(100 * x)    # a share as "so many in 100"
+up <- function(x) num(100 * (x - 1)) # an odds ratio as "% higher"
+```
+
+The doctor closes [the magnesium trials](/lectures/bayes/evidence/) with a
+complaint. Those tables were complete, and ours never are. At one hospital
+nobody's cholesterol was measured. A cuff gives a different number each time.
+When a study closes, many patients are still alive. "Three troubles, three
+repairs?"
+
+"One," says the statistician. "Each time there is a number you do not know."
+
+## Nobody measured it
+
+The blanks come from three other hospitals of the Heart Disease collection:
+real patients of the 1980s, not ours.[^heart]
+
+```{r}
+#| chunk: hospitals
+h <- read.csv("../../data/hospitals.csv")
+h$chol[h$chol == 0] <- NA      # a zero means: not measured
+h$disease <- as.numeric(h$num > 0)
+counts <- data.frame(
+  patients = c(table(h$hospital)),
+  blank = c(tapply(is.na(h$chol), h$hospital, sum)),
+  ill = c(tapply(h$disease, h$hospital, mean)))
+counts
+```
+
+```{r}
+#| chunk: quick
+filled <- mean(h$chol, na.rm = TRUE)   # the average of the rest
+ill <- tapply(h$disease, is.na(h$chol), mean)
+c(average = filled, ill_measured = ill[["FALSE"]],
+  ill_blank = ill[["TRUE"]])
+```
+
+Cholesterol is missing for `r counts["budapest", "blank"]` of
+`r counts["budapest", "patients"]` patients in Budapest,
+`r counts["longbeach", "blank"]` of `r counts["longbeach", "patients"]` in Long
+Beach, California, and all `r counts["switzerland", "patients"]` in Zurich and
+Basel, filed as Switzerland. A written zero counts as blank, a disguise that
+[What the Blanks Know](/lectures/statistics/missing/) unmasked.
+
+We could drop all `r sum(is.na(h$chol))` patients with a blank. Then Switzerland
+is gone, and the loss is not a fair sample: `r pc(ill[["TRUE"]])` in 100 of them
+had heart disease, against `r pc(ill[["FALSE"]])` of the rest. Or we could write
+the others' average, `r num(filled)` mg/dL, into every blank. Then they all
+share one value, and since it lies above 240, a common limit for high
+cholesterol, every one of them counts as high.
+
+We know a better way. Nobody has seen the slope of a line either, so we
+hold a spread of values, each believed more or less: before the data the
+**prior**, after them the **posterior**
+([One Patient at a Time](/lectures/bayes/updating/)). A blank is also a number
+that nobody has seen. Any unknown number that a model holds a belief about is a
+**parameter**. We can build the belief about one blank by hand.
+
+::: {.walkthrough title="What is this Swiss patient's cholesterol?"}
+```{r}
+#| chunk: lookalikes
+swiss_man <- which(h$hospital == "switzerland" & h$sex == 1 &
+                     h$age == 56 & h$cp == 4)[1]
+like <- h$chol[!is.na(h$chol) & h$sex == 1 & h$cp == 4 &
+                 h$age >= 50 & h$age <= 59]
+c(look_alikes = length(like), high = sum(like >= 240))
+quantile(like, c(0.025, 0.5, 0.975))
+```
+
+1. The patient is a man of 56 without chest pain. In the other two hospitals,
+   find the men in their fifties without chest pain who were measured.
+
+   `r length(like)` look-alikes
+
+2. Leaving out the few at either end, 95 in 100 of their values lie between, in
+   mg/dL,
+
+   `r num(quantile(like, 0.025))` and `r num(quantile(like, 0.975))`
+
+3. Count those with 240 or more.
+
+   `r sum(like >= 240)` / `r length(like)` = `r num(mean(like >= 240), 2)`
+
+::: {.result}
+The value stays unknown. It is probably between
+`r num(quantile(like, 0.025))` and `r num(quantile(like, 0.975))`, and 240 or
+more with a chance of about `r pc(mean(like >= 240))` in 100.
+:::
+
+::: {.formula}
+$$P(\text{high}) \approx \frac{\text{high look-alikes}}{\text{all look-alikes}}$$
+:::
+:::
+
+That is a **distribution**: the values it may take, and how often each turns up
+among people alike. It rests on a Swiss man being like men measured elsewhere.
+
+## The blanks are filled while the model learns
+
+A model can match on more things than look-alikes allow. One line says what
+cholesterol to expect from age, sex, chest pain and hospital, with people
+scattered around it ([A Line with a Doubt](/lectures/bayes/regression/)). A
+second says how the chance of heart disease goes with cholesterol and the same
+things ([Yes, No, How Many](/lectures/bayes/outcomes/)). Both are fitted at
+once, and every blank is one more unknown beside their slopes. Think of turns:
+given the lines, draw each blank; given the filled table, draw the lines again
+([From a Grid to a Skateboard](/lectures/bayes/computation/)).[^tanner]
+
+```{r}
+#| chunk: two-lines
+suppressPackageStartupMessages(library(brms))
+# cholesterol on a ratio scale: it leans to the right
+to_step <- function(mg) log(mg / 250) / 0.2
+to_mg <- function(step) 250 * exp(0.2 * step)
+blanks <- data.frame(
+  disease = h$disease,
+  chol = to_step(h$chol),       # NA where blank
+  age = (h$age - 55) / 10,      # decades from 55
+  male = h$sex,
+  nopain = as.numeric(h$cp == 4),
+  longbeach = as.numeric(h$hospital == "longbeach"),
+  swiss = as.numeric(h$hospital == "switzerland"))
+two_lines <-
+  bf(disease ~ mi(chol) + age + male + nopain + longbeach +
+       swiss, family = bernoulli()) +
+  bf(chol | mi() ~ 0 + Intercept + age + male + nopain +
+       longbeach + swiss, family = gaussian()) +
+  set_rescor(FALSE)
+priors <- c(
+  prior(normal(0, 1.5), class = Intercept, resp = disease),
+  prior(normal(0, 1.5), class = b, resp = disease),
+  prior(normal(0, 0.4), class = b, resp = chol),
+  prior(normal(0, 1), class = b, coef = Intercept, resp = chol),
+  prior(exponential(1), class = sigma, resp = chol))
+fit <- brm(two_lines, data = blanks, prior = priors,
+           chains = 4, iter = 3000, cores = 1, seed = 1,
+           refresh = 0, silent = 2)
+fixef(fit)
+```
+
+```{r}
+#| chunk: other-ways
+# the same compiled program on the other two tables
+drop_rows <- update(
+  fit, newdata = blanks[!is.na(blanks$chol), ], recompile = FALSE,
+  chains = 4, iter = 2000, cores = 1, seed = 2,
+  refresh = 0, silent = 2)
+averaged <- blanks
+averaged$chol[is.na(averaged$chol)] <- to_step(filled)
+use_average <- update(
+  fit, newdata = averaged, recompile = FALSE,
+  chains = 4, iter = 2000, cores = 1, seed = 3,
+  refresh = 0, silent = 2)
+```
+
+```{r}
+#| chunk: compare
+w <- as.matrix(fit)
+guess <- to_mg(w[, grep("^Ymi_chol", colnames(w))])
+high <- function(x) x >= 239.5     # 240 or more, as recorded
+seen <- h$chol[!is.na(h$chol)]
+# share with high cholesterol among all, one for each draw
+share <- (sum(high(seen)) + rowSums(high(guess))) / nrow(h)
+middle <- function(v) {
+  unname(quantile(v, c(0.5, 0.025, 0.975)))
+}
+# odds of disease: 275 mg/dL against 225
+odds <- function(f) {
+  slope <- as.matrix(f)[, "bsp_disease_michol"]
+  middle(exp(slope * (to_step(275) - to_step(225))))
+}
+ways <- rbind(drop = odds(drop_rows), average = odds(use_average),
+              inside = odds(fit))
+highs <- c(drop = mean(high(seen)),
+           average = (sum(high(seen)) + sum(is.na(h$chol)) *
+                        high(filled)) / nrow(h))
+round(ways, 2)
+round(c(highs, inside = middle(share)), 3)
+```
+
+```{r}
+#| chunk: one-blank
+his <- guess[, which(which(is.na(h$chol)) == swiss_man)]
+round(middle(his))
+mean(high(his))
+# the look-alikes of each hospital
+where <- h$hospital[!is.na(h$chol) & h$sex == 1 & h$cp == 4 &
+                      h$age >= 50 & h$age <= 59]
+local <- tapply(like >= 240, where, mean)
+local
+```
+
+::: {.keynumber value="`r sum(is.na(h$chol))`"}
+more unknowns, one for each blank, beside the dozen or so that describe the two
+lines.
+:::
+
+The model also knows that this patient has heart disease. In its draws the value
+is 240 or more with a chance of `r pc(mean(high(his)))` in 100,
+against `r pc(mean(like >= 240))` by hand (@fig-one). Much of the gap is the choice of
+look-alikes: `r pc(local[["budapest"]])` in 100 of the Budapest men are that
+high and `r pc(local[["longbeach"]])` of the Long Beach men, and we told the
+model to take the Swiss for Budapest's kind.
+
+```{r}
+#| label: fig-one
+#| fig-cap: "One blank, seen two ways. Darker: 240 or more. The line is the average that would be filled in."
+#| fig-alt: "Two histograms of cholesterol, one above the other. Both are broad humps from about 100 to 400 mg/dL or beyond, with the bars from 240 up shaded darker. A single vertical line at 247 cuts through each."
+#| fig-height: 4.8
+library(ggplot2)
+panels <- c("Look-alikes", "Model, same patient")
+two <- rbind(data.frame(chol = like, panel = panels[1]),
+             data.frame(chol = c(his), panel = panels[2]))
+two$panel <- factor(two$panel, panels)
+two$high <- two$chol >= 240
+ggplot(two, aes(chol, fill = high)) +
+  geom_histogram(binwidth = 20, boundary = 240) +
+  geom_vline(xintercept = filled, linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_fill_manual(values = c("#9aa0a6", "#8a4b00"),
+                    guide = "none") +
+  coord_cartesian(xlim = c(60, 480)) +
+  labs(x = "Cholesterol (mg/dL)", y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+Two questions for all `r num(nrow(h))`: how many have high cholesterol, and how
+do the odds of heart disease change from 225 to 275 mg/dL, other things equal?
+
+```{r}
+#| label: tbl-ways
+#| tbl-cap: "High: 240 mg/dL or more. Odds times: at 275 mg/dL against 225."
+#| echo: false
+m <- middle(share)
+knitr::kable(
+  data.frame(
+    c("Drop them", "Fill the average", "Inside the model"),
+    num(c(length(seen), nrow(h), nrow(h))),
+    c(pc(highs[1]), pc(highs[2]),
+      sprintf("%s (%s to %s)", pc(m[1]), pc(m[2]), pc(m[3]))),
+    num(ways[, 1], 2)),
+  col.names = c("The blanks", "Patients", "High, in 100",
+                "Odds times"),
+  align = "lrrr", row.names = FALSE
+)
+```
+
+The count in @tbl-ways moves a lot. The average says two in three are high. The
+model says about half, somewhere from `r pc(m[2])` to `r pc(m[3])` in 100.
+Dropping rows speaks of `r length(seen)` patients and not of Switzerland.
+
+::: {.takeaway}
+A blank is a number to be unsure about. Filling it in once hides the doubt.
+:::
+
+The odds hardly move: `r num(ways["inside", 1], 2)` inside the model (95%
+**credible interval**, the range that holds it with 95% probability given model
+and prior, `r num(ways["inside", 2], 2)` to `r num(ways["inside", 3], 2)`).
+Blanks do not always bite. These sit in a predictor, mostly where nearly
+everybody is ill, which tells little either way. And odds among hospital
+patients do not show what cholesterol *causes*.
+
+::: {.deeper title="The two lines written out, `mi()`, and the checks"}
+Cholesterol leans to the right, so the first line is for its logarithm,
+\(c_i = \log(\text{mg/dL} / 250) / 0.2\). One step is about a fifth more. Call
+the other things \(x_i\). The two lines are
+
+$$c_i \sim \text{Normal}(x_i \gamma, \; \sigma)$$
+
+$$\text{logit}\, p_i = x_i \beta + \theta c_i$$
+
+where \(p_i\) is the chance of disease. The unknowns are
+\(\gamma, \sigma, \beta, \theta\) **and every \(c_i\) that is blank**. For a
+blank one, the belief given everything else is the product of both lines:
+
+$$p(c_i) \propto N(c_i \mid x_i \gamma, \sigma)\, P(y_i \mid c_i)$$
+
+\(y_i\) is 1 for disease. The first factor is the look-alikes, the second the
+patient's own outcome. A model that fills blanks without the outcome assumes
+\(\theta = 0\) while filling, and pulls \(\theta\) towards nothing.
+
+In `brms`, `chol | mi()` says "this column has blanks, give each a parameter",
+and `mi(chol)` uses the filled column as a predictor. The Stan program that
+`brms` writes lists the blanks among its parameters, as unknown numbers like any
+slope.
+
+```{r}
+#| chunk: stancode
+program <- strsplit(stancode(fit), "\n")[[1]]
+block <- grep("^parameters \\{", program)
+cat(program[block + 0:7], sep = "\n")
+```
+
+**Priors.** Intercepts and slopes of the disease curve: normal with mean 0 and
+standard deviation 1.5. Slopes of the cholesterol line: 0.4 steps, which is
+about 8 in 100, or 20 mg/dL. That includes the Swiss one, for which there is no
+datum. `0 + Intercept` keeps `brms` from centring the columns, which this empty
+one would otherwise make hard to sample. The `r sum(h$hospital == "switzerland")`
+Swiss blanks and the Swiss slope also move together, which slows the engine, so
+this fit runs longer than the others.
+
+**Does the line fit?** For the patients whose cholesterol we know, the model
+should expect about as many high values as there are.
+
+```{r}
+#| chunk: fits-seen
+cols <- c("Intercept", "age", "male", "nopain", "longbeach",
+          "swiss")
+X <- cbind(1, as.matrix(blanks[!is.na(blanks$chol), cols[-1]]))
+mu <- w[, paste0("b_chol_", cols)] %*% t(X)
+expected_high <- rowMeans(pnorm(to_step(239.5), mu,
+                                w[, "sigma_chol"],
+                                lower.tail = FALSE))
+round(c(model = middle(expected_high), real = mean(high(seen))), 3)
+```
+
+It expects `r pc(middle(expected_high)[1])` in 100
+(`r pc(middle(expected_high)[2])` to `r pc(middle(expected_high)[3])`), and
+`r pc(mean(high(seen)))` are. A line for cholesterol itself, without the
+logarithm, expects too many.
+
+```{r}
+#| chunk: checks
+check <- function(f) {
+  s <- summary(f)
+  tab <- rbind(s$fixed[, 5:7], s$spec_pars[, 5:7])
+  nuts <- nuts_params(f)
+  c(diverged = sum(nuts$Value[nuts$Parameter == "divergent__"]),
+    rhat = max(tab[, 1]), ess = min(tab[, 2:3]))
+}
+checks <- t(sapply(list(inside = fit, drop = drop_rows,
+                        average = use_average), check))
+round(checks, 3)
+```
+
+Divergences: `r sum(checks[, "diverged"])`. Largest R-hat:
+`r num(max(checks[, "rhat"]), 3)`. Smallest effective sample size: about
+`r num(signif(min(checks[, "ess"]), 2))`. These are explained in
+[From a Grid to a Skateboard](/lectures/bayes/computation/).
+
+**What to report.** "Cholesterol was missing in `r sum(is.na(h$chol))` of
+`r num(nrow(h))` patients (all `r sum(h$hospital == "switzerland")` in Switzerland among them). It was modelled jointly with
+disease (`brms`, `mi()`), assuming missingness unrelated to the value given age,
+sex, chest pain and hospital, and Swiss cholesterol like that of Budapest
+patients with a prior standard deviation of 20 mg/dL."
+:::
+
+## A reading that wobbles
+
+Now nothing is blank. Take `r num(9218)` real US adults of 40 to
+79 from a national health survey, 2005 to 2010, linked to death records up to
+2019, in which a few details are altered to protect people.[^nhanes] We ask how
+death within nine years goes with systolic pressure, the upper number. We take
+pressure alone, so older age rides along: this compares people and shows no
+effect of pressure.
+
+```{r}
+#| chunk: cohort
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+dead <- as.numeric(cohort$died == 1 & cohort$months <= 108)
+c(people = nrow(cohort), died_in_9_years = sum(dead))
+```
+
+```{r}
+#| chunk: wobble
+set.seed(1)   # the noise is ours, typically 15 mm Hg
+reading <- cohort$sbp + rnorm(nrow(cohort), 0, 15)
+line <- function(p) {
+  g <- glm(dead ~ I(p / 10), family = binomial)
+  setNames(exp(c(coef(g)[2], confint.default(g)[2, ])),
+           c("odds", "low", "high"))
+}
+recorded <- line(cohort$sbp)
+believed <- line(reading)
+round(rbind(recorded, believed), 3)
+```
+
+As recorded, each 10 mm Hg goes with `r up(recorded[1])`% higher odds of death.
+**Now we add noise ourselves** to every reading, up or down, typically 15 mm Hg,
+as a poor cuff would. The same sum gives `r up(believed[1])`%. Noise in a
+predictor pulls its slope towards zero, however many people we count
+([The Ruler That Wobbles](/lectures/statistics/error/)). The repair needs one
+fact from outside, the size of the noise. Then each person's true pressure is one
+more unknown, with a clue: the reading.
+
+::: {.walkthrough title="A cuff that errs by 15 reads 170. What is the pressure?"}
+```{r}
+#| chunk: by-hand
+# rounded as in the steps
+all_var <- round(var(reading))
+noise_var <- 15^2
+kept <- round((all_var - noise_var) / all_var, 2)
+crowd <- round(mean(reading))
+best <- crowd + kept * (170 - crowd)
+give <- sqrt(kept * noise_var)
+c(all = all_var, kept = kept, best = best, give = give)
+```
+
+1. Readings differ from person to person, with a variance (the spread,
+   squared) of `r num(all_var)` in all. The cuff's own part of that is
+
+   15² = `r noise_var`
+
+2. The rest belongs to the people. As a share:
+
+   (`r num(all_var)` - `r noise_var`) / `r num(all_var)` = `r num(kept, 2)`
+
+3. From the average reading, `r crowd`, go only that share of the way to 170.
+
+   `r crowd` + `r num(kept, 2)` x (170 - `r crowd`) = `r num(best)`
+
+4. The doubt that is left is typically
+
+   √(`r num(kept, 2)` x `r noise_var`) = `r num(give)` mm Hg
+
+::: {.result}
+The pressure is most plausibly about `r num(best)`, and with 95% probability
+between `r num(best - 1.96 * give)` and `r num(best + 1.96 * give)`.
+:::
+
+::: {.formula}
+$$\text{best} = \bar{w} + \lambda\,(w - \bar{w})$$
+
+$$\lambda = 1 - \frac{\sigma_u^2}{s_w^2}$$
+
+\(w\) is the reading, \(\bar{w}\) and \(s_w^2\) the average and variance of all
+readings, \(\sigma_u\) the cuff's error. It takes pressures to follow a bell
+curve.
+:::
+:::
+
+A high reading is partly high pressure and partly bad luck: the weighted average
+of [Curves That Stay in the Family](/lectures/bayes/families/). The full model
+takes turns again. It draws a true pressure for each person, from the reading
+and from whether they died, learns how pressures are spread, and then learns the
+line for death from them.[^richardson]
+
+```{r}
+#| chunk: sampler
+sampler <- function(reading, dead, error, draws = 2500) {
+  n <- length(reading)
+  p <- reading                    # true pressures: a first guess
+  centre <- mean(reading)
+  spread <- sqrt(var(reading) - error^2)
+  start <- glm(dead ~ I((reading - 130) / 10), family = binomial)
+  line <- unname(coef(start))
+  step <- t(chol(vcov(start))) * 1.7
+  loglik <- function(line, p) {   # for each person
+    eta <- line[1] + line[2] * (p - 130) / 10
+    dead * eta - log1p(exp(eta))
+  }
+  now <- loglik(line, p)
+  out <- matrix(NA, draws, 2)
+  for (i in seq_len(draws)) {
+    # 1. each true pressure, from its reading and the outcome
+    part <- spread^2 / (spread^2 + error^2)
+    new <- rnorm(n, centre + part * (reading - centre),
+                 sqrt(part) * error)
+    then <- loglik(line, new)
+    keep <- log(runif(n)) < then - now
+    p[keep] <- new[keep]
+    now[keep] <- then[keep]
+    # 2. the crowd of pressures, from the true ones
+    centre <- rnorm(1, mean(p), spread / sqrt(n))
+    spread <- sqrt(sum((p - centre)^2) / rchisq(1, n))
+    # 3. the line for death, from the true pressures
+    new <- line + as.vector(step %*% rnorm(2))
+    then <- loglik(new, p)
+    if (log(runif(1)) < sum(then) - sum(now)) {
+      line <- new
+      now <- then
+    }
+    out[i, ] <- line
+  }
+  out[-(1:500), ]                 # drop the warm-up
+}
+four <- function(...) {           # four chains
+  lapply(1:4, function(k) {
+    set.seed(k)
+    sampler(...)
+  })
+}
+```
+
+```{r}
+#| chunk: run-sampler
+chains <- four(reading, dead, error = 15)
+slopes <- sapply(chains, function(ch) ch[, 2])
+modelled <- middle(exp(slopes))
+round(modelled, 3)
+```
+
+```{r}
+#| label: fig-slope
+#| fig-cap: "Noise that is believed flattens the slope. Modelled, it comes back, with more doubt."
+#| fig-alt: "Three horizontal intervals for how much the odds of death rise per 10 mm Hg. As recorded, about 1.16. With added noise taken at face value, clearly lower, about 1.11. With the noise modelled, back up to about 1.18, with a wider interval that covers the recorded value."
+#| fig-height: 2.8
+rows <- c("As recorded", "Noise added,\nbelieved",
+          "Noise added,\nmodelled")
+three <- data.frame(rbind(recorded, believed, modelled))
+names(three) <- c("mid", "low", "high")
+three$what <- factor(rows, rev(rows))
+ggplot(three, aes(mid, what)) +
+  geom_vline(xintercept = recorded[1], linetype = "dashed") +
+  geom_segment(aes(x = low, xend = high, yend = what),
+               linewidth = 1, colour = "#0f7981") +
+  geom_point(size = 3.2) +
+  labs(x = "Odds of death per 10 mm Hg, times", y = NULL)
+```
+
+The model says `r up(modelled[1])`% higher odds (95% credible interval
+`r up(modelled[2])` to `r up(modelled[3])`) in @fig-slope, where the spoiled
+readings, taken at their word, said `r up(believed[1])`%, and the recorded ones,
+our stand-in for the truth, `r up(recorded[1])`%. It is a little high, and less sure:
+knowing that a ruler wobbles does not steady it.
+
+::: {.deeper title="The sampler: its steps, its checks, a known truth"}
+The unknowns are the line \((a, b)\), the crowd \((m, \tau)\) and all true
+pressures \(p_i\). The reading is \(w_i = p_i + u_i\), with
+\(u_i \sim N(0, 15^2)\) and \(p_i \sim N(m, \tau^2)\).
+
+Without the outcome, \(p_i\) given \(w_i\) is normal, with the middle and spread
+of the walkthrough. Step 1 proposes from that and keeps the proposal with a
+chance that depends only on how well it explains whether this person died, a
+**Metropolis** step. Step 3 is the walker of
+[What We Believed Before](/lectures/statistics/bayes/#a-walker-in-the-fog) on
+the line. The priors are flat.
+
+```{r}
+#| chunk: calibrate
+fix_by <- function(error) {
+  lambda <- 1 - error^2 / var(reading)
+  exp(log(believed[1]) / lambda)
+}
+round(sapply(c(ten = 10, fifteen = 15, twenty = 20), fix_by), 3)
+```
+
+A shortcut agrees. Dividing the shrunken slope (on the log odds scale) by
+\(\lambda\) is called **regression calibration**. On the same readings it gives
+`r up(fix_by(15))`% higher odds, the sampler `r up(modelled[1])`%.
+
+The recorded pressures are no true truth, so we also try an invented one, a
+**simulation**: `r num(9218)` people, bell-shaped pressures, and odds that rise
+by exactly 16% per 10 mm Hg.
+
+```{r}
+#| chunk: invented
+set.seed(11)
+true_p <- rnorm(9218, 127, 19)
+died <- rbinom(9218, 1, plogis(-2 + log(1.16) * (true_p - 130) / 10))
+noisy_p <- true_p + rnorm(9218, 0, 15)
+slope_of <- function(y, p) {
+  coef(glm(y ~ I(p / 10), family = binomial))[[2]]
+}
+test <- sapply(four(noisy_p, died, error = 15),
+               function(ch) ch[, 2])
+known <- c(perfect = exp(slope_of(died, true_p)),
+           believed = exp(slope_of(died, noisy_p)),
+           middle(exp(test)))
+round(known, 3)
+# 100 more such data sets, with the shortcut in place of sampling
+many <- sapply(1:100, function(i) {
+  p <- rnorm(9218, 127, 19)
+  y <- rbinom(9218, 1, plogis(-2 + log(1.16) * (p - 130) / 10))
+  w <- p + rnorm(9218, 0, 15)
+  b <- slope_of(y, w)
+  exp(c(believed = b, mended = b / (1 - 15^2 / var(w))))
+})
+round(rowMeans(many), 3)
+ess <- c(real = rstan::ess_bulk(slopes), known = rstan::ess_bulk(test))
+rhat <- c(real = rstan::Rhat(slopes), known = rstan::Rhat(test))
+round(rbind(ess, rhat), 3)
+```
+
+One data set carries its own luck. Here the true pressures would give
+`r up(known[1])`%, the noisy readings give `r up(known[2])`%, and the sampler
+`r up(known[3])`% (`r up(known[4])` to `r up(known[5])`), an interval that holds
+the 16 we put in. Over 100 such data sets the shortcut averages
+`r up(mean(many["mended", ]))`%, and believing the readings
+`r up(mean(many["believed", ]))`%.
+R-hat is at most `r num(max(rhat), 3)` and the effective sample size at least
+about `r num(signif(min(ess), 2))`.
+
+`brms` writes the same kind of model as
+`bf(dead ~ mi(reading), family = bernoulli()) + bf(reading | mi(error) ~ 1)`,
+with the size of the noise in a column `error`. Its Stan program lists the true
+values among the parameters. We read that program and did not fit it.
+:::
+
+A yes or no at nine years threw something away: *when*.
+
+## Alive at least this long
+
+For those who died, the time watched is the time of death.
+For the living, the time of death is a number that nobody knows yet, but it is
+larger than the time watched. Such a time is **censored**
+([When Does the Clock Start?](/lectures/survival/time-zero/)): a blank with a
+floor.
+
+To test a model past what it saw, we draw 2,000 of these adults by lot and
+**pretend that the study closed after 4 years**.
+
+```{r}
+#| chunk: early
+set.seed(1)
+few <- cohort[sample(nrow(cohort), 2000), ]
+few$years <- few$months / 12
+early <- data.frame(
+  years = pmin(few$years, 4),                 # time watched
+  alive = as.numeric(!(few$died == 1 & few$years <= 4)),
+  p = (few$sbp - 130) / 10,
+  age = (few$age - 60) / 10,
+  male = as.numeric(few$sex == "male"))
+table(alive = early$alive)
+```
+
+By then `r num(sum(1 - early$alive))` had died and `r num(sum(early$alive))` were
+alive. Writing "died at 4 years" for the living would kill everybody, and
+dropping them leaves a study in which everybody died.
+
+Instead we give the time of death a curve, the **Weibull**, whose danger rises or
+falls steadily, shifted by age, sex and pressure
+([Time That Stretches](/lectures/survival/aft/)). A death tells it a time. A
+living person tells it "later than 4".
+
+```{r}
+#| chunk: weibull
+floor_fit <- brm(
+  years | cens(alive) ~ p + age + male, data = early,
+  family = weibull(),
+  prior = c(prior(normal(3.5, 1.5), class = Intercept),
+            prior(normal(0, 0.5), class = b),
+            prior(gamma(4, 3), class = shape)),
+  chains = 4, iter = 1000, cores = 1, seed = 4,
+  refresh = 0, silent = 2)
+fixef(floor_fit)
+```
+
+```{r}
+#| chunk: curves
+d <- as.matrix(floor_fit)
+k <- d[, "shape"]
+B <- d[, c("b_Intercept", "b_p", "b_age", "b_male")]
+# Weibull scale, one row a draw and one column a person
+scale_of <- function(X) exp(B %*% t(X)) / gamma(1 + 1 / k)
+# a man of 70 with a pressure of 150
+one <- scale_of(rbind(c(1, 2, 1, 1)))
+at4 <- median(exp(-(4 / one)^k))
+at8 <- median(exp(-(8 / one)^k))
+round(1000 * c(at4, at8))
+```
+
+::: {.walkthrough title="Alive when we stopped looking. Alive at eight years?"}
+Take a man of 70 with a pressure of 150, alive at 4 years.
+
+1. Of 1,000 such men, the fitted curve has this many alive at 4 years and at 8.
+
+   `r num(1000 * at4)` and `r num(1000 * at8)`
+
+2. Our man is one of the `r num(1000 * at4)`. The others drop out.
+
+3. Among those, count who reach 8 years.
+
+   `r num(1000 * at8)` / `r num(1000 * at4)` =
+   `r num(round(1000 * at8) / round(1000 * at4), 2)`
+
+::: {.result}
+The time of death is beyond 8 years with a probability of about
+`r pc(at8 / at4)` in 100, and between 4 and 8 years with about
+`r pc(1 - at8 / at4)`.
+:::
+
+::: {.formula}
+$$P(T > 8 \mid T > 4) = \frac{S(8)}{S(4)}$$
+
+\(T\) is the unknown time of death and \(S(t)\) the curve's share still alive at
+\(t\) years.
+:::
+:::
+
+Now draw every living person a time of death beyond 4 years, again and again.
+
+```{r}
+#| chunk: ahead
+living <- which(early$alive == 1)
+X <- cbind(1, early$p, early$age, early$male)
+scales <- scale_of(X)
+set.seed(5)
+# Weibull times that are known to be beyond 4 years
+luck <- matrix(rexp(length(k) * length(living)), length(k))
+death <- scales[, living] * ((4 / scales[, living])^k + luck)^(1 / k)
+expected <- middle(rowSums(death <= 8))
+actual <- sum(few$died == 1 & few$years > 4 & few$months <= 96)
+c(expected = expected, actual = actual)
+```
+
+```{r}
+#| label: fig-ahead
+#| fig-cap: "The model saw only what is left of the dashed line. Band: its 95% credible interval for the share dead. Line: what happened."
+#| fig-alt: "Share dead against years since the examination. A stepped line of what happened and a shaded band from the model rise together up to 4 years. After the dashed line at 4 years the observed line runs near the upper edge of the band, which widens."
+years <- seq(0, 8, 0.25)
+ahead <- t(sapply(years, function(t) {
+  middle(rowMeans(1 - exp(-(t / scales)^k)))
+}))
+ahead <- data.frame(years = years, mid = ahead[, 1],
+                    low = ahead[, 2], high = ahead[, 3])
+ahead$real <- sapply(years, function(t) {
+  mean(few$died == 1 & few$months <= 12 * t)
+})
+ggplot(ahead, aes(years)) +
+  geom_ribbon(aes(ymin = 100 * low, ymax = 100 * high),
+              fill = "#0f7981", alpha = 0.3) +
+  geom_step(aes(y = 100 * real), linewidth = 0.9) +
+  geom_vline(xintercept = 4, linetype = "dashed") +
+  annotate("text", x = 3.8, y = 11, label = "study closes",
+           hjust = 1) +
+  scale_y_continuous(breaks = c(0, 5, 10)) +
+  labs(x = "Years since the examination",
+       y = "Dead, in 100")
+```
+
+It expects `r num(expected[1])` of the `r num(length(living))` to die between
+years 4 and 8 (95% range `r num(expected[2])` to `r num(expected[3])`). In fact
+`r actual` did: inside the range, near its top, and the middle guess fell
+`r pc(1 - expected[1] / actual)`% short (@fig-ahead). The curve's shape filled
+in the unseen years, and we took it on trust.
+
+::: {.deeper title="The likelihood with a floor, `cens()`, and the checks"}
+A person who died at \(t\) contributes the density \(f(t)\) to the likelihood. A
+person alive at \(c\) contributes the chance of lasting longer:
+
+$$S(c) = \int_c^\infty f(t)\, dt$$
+
+The right side says: every possible value of the unknown time, weighted by how
+likely it is. So there are two ways to the same posterior. Give each censored
+time a parameter with a floor and draw it, or add them all up at once, which is
+what Stan does with `years | cens(alive)`
+([likelihood](/lectures/statistics/likelihood/)). We drew the times afterwards.
+For a Weibull with shape \(k\) and scale \(s\), a time beyond \(c\) is
+
+$$T = s \left( (c/s)^k + E \right)^{1/k}$$
+
+where \(E\) is a draw from the exponential distribution with mean 1. In `brms`
+the line predicts the logarithm of the *mean* time \(\mu\), so
+\(s = \mu / \Gamma(1 + 1/k)\).
+
+The priors are normal around 3.5 (standard deviation 1.5) for the log mean time
+of an average person, normal around 0 (0.5) for slopes, and Gamma(4, 3) for the
+shape.
+
+```{r}
+#| chunk: weibull-checks
+s <- summary(floor_fit)
+round(rbind(s$fixed, s$spec_pars)[, c(1, 3:6)], 3)
+floor_check <- check(floor_fit)
+round(floor_check, 3)
+```
+
+Divergences: `r floor_check[["diverged"]]`. The shape is
+`r num(s$spec_pars[1, 1], 2)`: a danger that rises with time, if at all, slowly.
+The mean survival that such a fit implies lies far beyond anything watched, and
+should not be quoted.
+
+**What to report.** "Time to death was modelled with a Weibull regression on
+systolic pressure, age and sex (`brms`), follow-up cut at 4 years, with
+censored times entered as such. Predictions beyond 4 years extrapolate the
+Weibull shape."
+:::
+
+## One repair, three clues
+
+Each unknown gets a distribution, and later sums carry its doubt, which a value
+filled in once cannot. Statisticians have long put blanks
+and censored values under one roof, as data only coarsely known.[^heitjan] Even
+"which of two kinds of patient is this?" is an unknown number, which a **mixture
+model** draws with the rest.
+[Multiple imputation](/lectures/statistics/missing/) does the same in separate
+steps.
+
+::: {.takeaway}
+A blank has no clue of its own, a noisy reading has a blurred one, and a
+censored time has a floor.
+:::
+
+## What we still take on trust
+
+A model always returns a distribution. Whether it sits in the right place, it
+cannot check.
+
+**Why is it blank?** We **simulate** 600 patients whose cholesterol we know, and
+hide about a third in three ways: by lot; more often in the old, whose age is
+written down; and more often when the cholesterol itself is high.
+
+```{r}
+#| chunk: town
+set.seed(5)
+n <- 600
+age <- rnorm(n)
+male <- rbinom(n, 1, 0.75)
+nopain <- rbinom(n, 1, 0.5)
+cholest <- 0.4 * age + 1.2 * rnorm(n)  # in the model's steps
+p_ill <- plogis(-1 + 0.4 * cholest + 0.5 * age + male +
+                  1.5 * nopain)
+town <- data.frame(disease = rbinom(n, 1, p_ill), chol = cholest,
+                   age, male, nopain, longbeach = 0, swiss = 0)
+chance <- list(lot = rep(1 / 3, n),
+               age = plogis(-1 + 2 * age),
+               value = plogis(-1.2 + 2 * cholest / 1.2))
+u <- runif(n)
+truth <- mean(high(to_mg(cholest)))
+truth
+```
+
+```{r}
+#| chunk: hide
+hidden <- lapply(chance, function(p) {
+  d <- town
+  d$chol[u < p] <- NA
+  f <- update(fit, newdata = d, recompile = FALSE, chains = 4,
+              iter = 1000, cores = 1, seed = 7,
+              refresh = 0, silent = 2)
+  draws <- as.matrix(f)
+  g <- to_mg(draws[, grep("^Ymi_chol", colnames(draws))])
+  left <- to_mg(d$chol[!is.na(d$chol)])
+  list(seen = mean(high(left)),
+       model = middle((sum(high(left)) + rowSums(high(g))) / n),
+       odds = odds(f),
+       check = check(f))
+})
+res <- t(sapply(hidden, function(x) c(seen = x$seen, x$model)))
+round(res, 3)
+```
+
+```{r}
+#| label: fig-trust
+#| fig-cap: "Simulated patients, share with high cholesterol. Line: truth. Cross: values seen. Dot: model, 95% interval."
+#| fig-alt: "Three rows. Hidden by lot: cross and dot both lie near the line of the truth, 59 in 100. Old hidden more often: the cross falls a little to the left, the dot sits on the line. High values hidden more often: cross and dot both lie far to the left, near 40 in 100, with a narrow interval."
+#| fig-height: 3
+why <- c("Hidden by lot", "Old hidden\nmore often",
+         "High values\nhidden more")
+tr <- data.frame(why = factor(why, rev(why)), 100 * res)
+names(tr)[2:5] <- c("seen", "mid", "low", "high")
+ggplot(tr, aes(mid, why)) +
+  geom_vline(xintercept = 100 * truth, linewidth = 0.8) +
+  geom_segment(aes(x = low, xend = high, yend = why),
+               linewidth = 1, colour = "#0f7981") +
+  geom_point(size = 3.2, colour = "#0f7981") +
+  geom_point(aes(x = seen), shape = 4, size = 3.5, stroke = 1.2,
+             colour = "#8a4b00") +
+  labs(x = "High cholesterol, in 100", y = NULL)
+```
+
+The truth is `r pc(truth)` in 100. By lot, the model says `r pc(res[1, 2])`.
+When the old go unmeasured, the values seen run low (`r pc(res[2, 1])`) and the
+model puts them right (`r pc(res[2, 2])`), because it knows each age. When high
+values hide themselves, it says `r pc(res[3, 2])` (`r pc(res[3, 3])` to
+`r pc(res[3, 4])`): badly wrong, and as sure as before (@fig-trust).
+
+A real file does not say which of the three it is. Blanks that do not depend on
+the hidden value, given what is written down, are called **missing at random**,
+and that is assumed, never shown.[^rubin]
+
+**Are the Swiss like the others?** The file cannot say. We told the model: like Budapest patients of the same age, sex and chest pain, give
+or take 8 in 100, about 20 mg/dL.
+
+```{r}
+#| chunk: swiss
+shift <- 20 * w[, "b_chol_swiss"]  # per cent, nearly
+round(c(mean = mean(shift), sd = sd(shift)), 1)
+swiss_guess <- guess[, h$hospital[is.na(h$chol)] == "switzerland"]
+moved <- sapply(c(lower = -30, as_told = 0, higher = 30),
+                function(by) median(rowMeans(high(swiss_guess + by))))
+round(moved, 2)
+```
+
+```{r}
+#| label: fig-swiss
+#| fig-cap: "Swiss against Budapest: what we told the model (line) and what it believes after the data (bars)."
+#| fig-alt: "A histogram of the model's draws for the Swiss difference, a bell centred on zero and spread from about minus 25 to plus 25 per cent, lying exactly under the smooth curve of the prior."
+#| fig-height: 2.8
+ggplot(data.frame(shift = shift), aes(shift)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1.6,
+                 fill = "#9aa0a6") +
+  stat_function(fun = dnorm, args = list(0, 8), linewidth = 0.9) +
+  labs(x = "Swiss against Budapest (%)", y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+The model learnt nothing and handed our assumption back (@fig-swiss). Had Swiss
+cholesterol run 30 mg/dL higher, about `r pc(moved[3])` in 100 Swiss patients
+would be high rather than `r pc(moved[2])`; 30 lower, about `r pc(moved[1])`.
+
+**Other givens.** We knew the cuff's error because we made it. Believe 10 mm Hg
+and the slope from the same readings is `r up(fix_by(10))`%; believe 20, and it
+is `r up(fix_by(20))`%. A real study must measure it, by reading people twice. A
+censored time assumes that those no longer watched fare like those watched.
+
+::: {.deeper title="When the blank depends on itself"}
+Let \(R\) say that a value is seen. The model uses
+\(p(\text{values} \mid \ldots)\) learnt from the seen ones, and gives it to the
+unseen. That is right if
+
+$$P(R \mid c, x, y) = P(R \mid x, y)$$
+
+so that the chance of being seen does not depend on the value \(c\) once the
+rest is given. If it does, the seen are a filtered crowd, and no amount of them
+shows what was filtered out.
+
+The honest moves are to add columns that explain who is missing, and to vary the
+guess and report what changes: shift the imputed values, as above, or write a
+model for \(R\) itself, which rests on assumptions just as strong. See
+[What the Blanks Know](/lectures/statistics/missing/) for the shift, and
+[The Missing Rows](/lectures/causal/selection/) for what missing rows do to
+questions about causes.
+
+```{r}
+#| chunk: hide-slopes
+round(t(sapply(hidden, function(x) x$odds)), 2)
+hide_checks <- t(sapply(hidden, function(x) x$check))
+round(hide_checks, 3)
+```
+
+In our simulation the slope fared better than the share. In truth the odds at
+275 mg/dL are `r num(exp(0.4 * (to_step(275) - to_step(225))), 2)` times those
+at 225. The fits say `r num(hidden$lot$odds[1], 2)` with hiding by lot,
+`r num(hidden$age$odds[1], 2)` by age and `r num(hidden$value$odds[1], 2)` by the
+value itself. All three intervals hold the truth, though all sit above it, the
+luck of one draw of patients. A hiding that depends on the predictor alone can
+leave a regression slope roughly in place while it wrecks the predictor's
+average.
+Divergences in the three fits: `r sum(hide_checks[, "diverged"])`.
+:::
+
+## What we tell the doctor
+
+> About `r pc(m[1])` in 100 of the `r num(nrow(h))` patients have high
+> cholesterol (`r pc(m[2])` to `r pc(m[3])`), if blanks do not hide high or low
+> values and the Swiss resemble patients elsewhere. The second cannot be checked
+> at all.
+
+A drawn value is for counting. It never goes into a patient's record: a patient
+who needs a cholesterol needs a blood test.
+
+"So a blank borrows from its own row," says the doctor. "Our next report is by
+province, and some provinces have hardly any people. Can a place borrow from
+next door?"
+
+Next: [Neighbours Know Something](/lectures/bayes/maps/).
+
+[^heart]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
+    *Heart Disease* [Dataset]. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. Licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The `mi()` terms
+    below come from `brms`: Bürkner, P.-C. (2017). *Journal of Statistical
+    Software*, 80(1). <https://doi.org/10.18637/jss.v080.i01>
+
+[^nhanes]: National Center for Health Statistics. *National Health and
+    Nutrition Examination Survey*, 2005-2010, with the public-use linked
+    mortality files. <https://wwwn.cdc.gov/nchs/nhanes/>. US government data.
+    Our analyses do not use the survey's weights.
+
+[^tanner]: Tanner, M. A., & Wong, W. H. (1987). The calculation of posterior
+    distributions by data augmentation. *Journal of the American Statistical
+    Association*, 82(398), 528-540.
+    <https://doi.org/10.1080/01621459.1987.10478458>
+
+[^richardson]: Richardson, S., & Gilks, W. R. (1993). A Bayesian approach to
+    measurement error problems in epidemiology using conditional independence
+    models. *American Journal of Epidemiology*, 138(6), 430-442.
+    <https://doi.org/10.1093/oxfordjournals.aje.a116875>
+
+[^heitjan]: Heitjan, D. F., & Rubin, D. B. (1991). Ignorability and coarse
+    data. *The Annals of Statistics*, 19(4), 2244-2253.
+    <https://doi.org/10.1214/aos/1176348396>
+
+[^rubin]: Rubin, D. B. (1976). Inference and missing data. *Biometrika*, 63(3),
+    581-592. <https://doi.org/10.1093/biomet/63.3.581>. For Bayesian analysis
+    the process that makes blanks may then be left out, if its parameters are
+    also separate from those of interest.
