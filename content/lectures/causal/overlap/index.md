@@ -16,7 +16,7 @@ params:
 ---
 
 
-[Twins on Paper](/lectures/causal/matching/) left some patients without a
+[Twins on Paper](/lectures/causal/matching/) left some people without a
 double. The statistician stops hunting for one and lets the patients we do have
 stand for more than themselves. "This one
 here," says the statistician, "counts for forty-four."
