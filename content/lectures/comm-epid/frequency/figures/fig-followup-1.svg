@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='216.00pt' viewBox='0 0 439.20 216.00'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyMTYuMDA='>
+    <rect x='0.00' y='0.00' width='439.20' height='216.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMTYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMzguNDV8NDIxLjI3fDUyLjU5fDE3NC43OA=='>
+    <rect x='38.45' y='52.59' width='382.81' height='122.19' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzguNDV8NDIxLjI3fDUyLjU5fDE3NC43OA==)'>
+<polyline points='55.85,174.78 55.85,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='127.86,174.78 127.86,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='199.86,174.78 199.86,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='271.86,174.78 271.86,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='343.86,174.78 343.86,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='415.87,174.78 415.87,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='55.85' y1='66.69' x2='403.87' y2='66.69' style='stroke-width: 2.56; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='55.85' y1='90.19' x2='167.86' y2='90.19' style='stroke-width: 2.56; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='55.85' y1='113.69' x2='387.87' y2='113.69' style='stroke-width: 2.56; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='55.85' y1='137.18' x2='375.87' y2='137.18' style='stroke-width: 2.56; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='55.85' y1='160.68' x2='287.86' y2='160.68' style='stroke-width: 2.56; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='271.86' y1='174.78' x2='271.86' y2='52.59' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<circle cx='403.87' cy='66.69' r='5.26' style='stroke-width: 1.98; stroke: #161C26;' />
+<line x1='162.60' y1='95.45' x2='173.12' y2='84.93' style='stroke-width: 1.98; stroke: #161C26;' />
+<line x1='162.60' y1='84.93' x2='173.12' y2='95.45' style='stroke-width: 1.98; stroke: #161C26;' />
+<circle cx='387.87' cy='113.69' r='5.26' style='stroke-width: 1.98; stroke: #161C26;' />
+<circle cx='375.87' cy='137.18' r='5.26' style='stroke-width: 1.98; stroke: #161C26;' />
+<line x1='282.60' y1='165.94' x2='293.12' y2='155.42' style='stroke-width: 1.98; stroke: #161C26;' />
+<line x1='282.60' y1='155.42' x2='293.12' y2='165.94' style='stroke-width: 1.98; stroke: #161C26;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMTYuMDA=)'>
+<text x='32.18' y='165.41' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.81px' lengthAdjust='spacingAndGlyphs'>E</text>
+<text x='32.18' y='141.91' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='9.38px' lengthAdjust='spacingAndGlyphs'>D</text>
+<text x='32.18' y='118.42' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='9.50px' lengthAdjust='spacingAndGlyphs'>C</text>
+<text x='32.18' y='94.92' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.50px' lengthAdjust='spacingAndGlyphs'>B</text>
+<text x='32.18' y='71.42' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.97px' lengthAdjust='spacingAndGlyphs'>A</text>
+<text x='55.85' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='127.86' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='199.86' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='271.86' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>9</text>
+<text x='343.86' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.20px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='415.87' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.19px' lengthAdjust='spacingAndGlyphs'>15</text>
+<text x='229.86' y='207.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='185.02px' lengthAdjust='spacingAndGlyphs'>Years since the examination</text>
+<text transform='translate(16.17,113.69) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='46.33px' lengthAdjust='spacingAndGlyphs'>Person</text>
+<circle cx='181.05' cy='22.31' r='5.26' style='stroke-width: 1.98; stroke: #161C26;' />
+<line x1='238.38' y1='27.57' x2='248.90' y2='17.05' style='stroke-width: 1.98; stroke: #161C26;' />
+<line x1='238.38' y1='17.05' x2='248.90' y2='27.57' style='stroke-width: 1.98; stroke: #161C26;' />
+<text x='197.38' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='29.92px' lengthAdjust='spacingAndGlyphs'>Alive</text>
+<text x='259.97' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='28.06px' lengthAdjust='spacingAndGlyphs'>Died</text>
+</g>
+</g>
+</svg>

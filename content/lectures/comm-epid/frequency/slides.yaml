@@ -3,5 +3,219 @@ subtitle: "How common is it, and how fast does it arrive?"
 
 slides:
   - layout: statement
-    body: This lecture is being written.
-    notes: To come.
+    body: |
+      Watery diarrhoea, September to November 2022.
+
+      Health centre 2 saw **62** patients. Health centre 4 saw **61**.
+
+      Which one is worse?
+
+      An invented district: every number about it is **simulated**.
+    notes: |
+      Let the room answer. Simulated numbers are no evidence about any real place. A puskesmas is the public health
+      centre that serves a subdistrict. We picked these centres and months because
+      the counts come out nearly equal.
+
+  - layout: content
+    heading: Say what counts before you count
+    body: |
+      | A case needs | For this count |
+      |:--|:--|
+      | Person | any age |
+      | Place | lives in that centre's villages and was seen there |
+      | Time | 1 September to 30 November 2022 |
+      | Symptoms | three or more watery stools in 24 hours |
+    notes: |
+      This is a case definition. The symptom rule is our own choice for the course,
+      and we take it that both centres applied it. Ask what happens to the count if
+      two stools are enough.
+
+  - layout: content
+    heading: Out of how many?
+    chunk: tally
+    show: [code, output]
+    body: |
+      The **denominator**: who could have turned up. Centres 2 and 4.
+    notes: |
+      A classroom and a stadium with sixty people coughing. The count of cases is the
+      numerator. It holds visits, not people, and only those who came.
+
+  - layout: figure
+    heading: The same count, a different place
+    chunk: fig-centres
+    body: |
+      Per 1,000 people: **13.7** at centre 2, **18.9** at centre 4 (simulated).
+    notes: |
+      Divide, then say it per 1,000. Read the upper panel first and ask which two
+      bars look alike, then the lower one. Simulated data.
+
+  - layout: statement
+    heading: Is the gap real?
+    body: |
+      Centre 4 saw about **1.4 times** as many for its size.
+
+      Plausible values run from **0.95 to 1.99** (95% confidence interval).
+
+      We cannot rule out that the two are alike.
+    notes: |
+      With equal true frequencies, a gap at least this large, either way, would turn
+      up in about 8 studies in 100. We went looking for this pair, too. Cases of
+      diarrhoea can bring other cases, so the real doubt is wider. And these are
+      visits: distance and habits decide who comes.
+
+  - layout: figure
+    heading: Ill today, or ill this year?
+    chunk: fig-lines
+    body: |
+      Ten invented people, one year. Who is ill, and who *becomes* ill?
+    notes: |
+      The people are made up for the drawing. Thick line: ill. Dashed line: 1 July.
+      Let them count before naming anything.
+
+  - layout: content
+    heading: One drawing, three numbers
+    steps: true
+    body: |
+      - **Point prevalence**, ill on 1 July: 2 / 10 = 20%
+      - **Period prevalence**, ill at any time in the year: 5 / 10 = 50%
+      - **Risk**, fell ill among those free on 1 January: 3 / 8 = 38%
+    notes: |
+      Prevalence looks at who is ill. Incidence looks at new cases. Two of the ten
+      were ill already on 1 January, so they could not fall ill anew. Do not read a
+      prevalence as a risk.
+
+  - layout: content
+    heading: How common in the district?
+    chunk: district
+    show: [code, output]
+    body: |
+      Hypertension in **32.8%** of adults, a point prevalence (simulated).
+    notes: |
+      Simulated census of all 20,399 adults on one day, which no real census can do.
+      Hypertension here: mean pressure 140/90 mm Hg or higher, or ever told, or on
+      treatment. No sampling luck, since everybody is counted.
+
+  - layout: statement
+    heading: A risk needs a deadline
+    body: |
+      **13.2%** of 9,218 US adults aged 40 to 79 died within 9 years of their
+      examination.
+    notes: |
+      Real people from the US survey NHANES, examined 2005 to 2010 and followed to
+      the end of 2019. They say nothing about our district. Without "within 9
+      years" the number means nothing. 25 people alive when last seen, a little
+      short of 9 years, count as alive.
+
+  - layout: figure
+    heading: Watched for different lengths
+    chunk: fig-followup
+    body: |
+      Five US adults from a health survey. Is each of them "one"?
+    notes: |
+      A cross is a death, a circle means alive when last seen. Real US adults,
+      picked from neighbouring rows because two of them died.
+
+  - layout: content
+    heading: Count the time, not the heads
+    steps: true
+    body: |
+      - Months watched: 174 + 56 + 166 + 160 + 116 = 672
+      - That is **56 person-years**
+      - 2 deaths / 56 = **36 per 1,000 person-years**
+    notes: |
+      One person for one year is one person-year, and so are two people for six
+      months. New cases divided by person-time is the incidence rate.
+
+  - layout: content
+    heading: Everybody in the survey
+    chunk: rate
+    show: [code, output]
+    body: |
+      **17.3** deaths per 1,000 person-years (US adults).
+    notes: |
+      US adults who started aged 40 to 79. A rate is a speed, like kilometres in an
+      hour. It has no upper limit of 1, because it depends on the unit of time.
+
+  - layout: content
+    heading: The two centres, as speeds
+    body: |
+      A village is no fixed list. Take the people living there, times the time.
+
+      | Simulated | Centre 2 | Centre 4 |
+      |:--|--:|--:|
+      | Visits per 1,000 person-years | 55 | 76 |
+    notes: |
+      4,523 people for a quarter of a year are about 1,127 person-years. An autumn
+      pace, not a yearly figure. Source for person-time in a changing population:
+      Vandenbroucke and Pearce (2012), International Journal of Epidemiology.
+
+  - layout: statement
+    heading: A slow drain fills the tub
+    body: |
+      The tap: new cases.
+
+      The water: everybody ill now.
+
+      The drain: recovery and death.
+    notes: |
+      Ask what makes the water stand high. A hard-running tap, or a slow drain.
+
+  - layout: figure
+    heading: Same tap, different tub
+    chunk: fig-duration
+    body: |
+      One new patient a month in both. Invented example.
+    notes: |
+      The illness lasting six months leaves six people ill on 1 July, the short one
+      leaves one. Under steady conditions: number ill is new cases per month times
+      months each lasts.
+
+  - layout: statement
+    heading: The trap
+    body: |
+      Keep patients alive without curing them, and **prevalence rises**.
+
+      No more people have fallen ill.
+    notes: |
+      Also the reverse: a disease that kills within days can stay rare while many
+      catch it. Diarrhoea: if a bout lasts 5 days (our assumption), only about 3 of
+      centre 2's 62 were ill on an average day.
+
+  - layout: split
+    heading: Odds, the same fact as a bet
+    chunk: odds
+    show: [code, output]
+    body: |
+      With it divided by **without** it: about one to two (simulated).
+    notes: |
+      Simulated district. A share of one in three is odds of one to two. For rare
+      conditions share and odds nearly agree. The chapter on association compares
+      odds between groups.
+
+  - layout: content
+    heading: Four ways to divide a count
+    body: |
+      | Measure | Divide | By |
+      |:--|:--|:--|
+      | Prevalence | people who have it | all the people |
+      | Risk | new cases in a set time | people free of it at the start |
+      | Rate | new cases | person-time watched |
+      | Odds | people with it | people without it |
+    notes: |
+      Ask of any figure in a report: which of these is it, out of whom, and over
+      how long?
+
+  - layout: statement
+    body: |
+      A count does not say how common something is until you say **out of whom**,
+      and **over how long**.
+    notes: |
+      Go back to the slip of paper: 62 and 61 were never the same news.
+
+  - layout: statement
+    heading: '"What if one place is older?"'
+    body: |
+      We divided by people as if they were all alike. Age changes who falls ill and
+      who dies.
+    notes: |
+      Next chapter: Old Is Not Sick, comparing places fairly.
