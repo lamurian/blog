@@ -136,7 +136,7 @@ differ:
 - `variation` (`cohort`, 9,218 people as if they were everybody in a town: a pretence, say
   so): population, parameter, sample, statistic, sampling variation, bias against variance
   as two ways to miss, the **sampling distribution** seen by drawing 5,000 samples; its
-  spread for 25, 100 and 400 people (3.8, 1.9, 0.95 mm Hg around 127.3), so four times the
+  spread for 25, 100 and 400 people (3.9, 1.9, 0.94 mm Hg around 127.3), so four times the
   people for half the scatter; the cycle question, plan, data, analysis, answer.
 - `probability` (`measles`): what a probability is (long run, and degree of belief, in a
   sentence each), sample space, the addition and multiplication rules, conditional
@@ -186,7 +186,8 @@ differ:
 - `design` (`isis2`, `ghana`): why the lottery makes the test valid, **randomisation test**
   worked from the lottery itself; blocking and stratifying, comparing like with like within
   a block; the **factorial** trial: 13.2, 10.4, 10.7 and 8.0 deaths in 100, two questions
-  for one price, additive on the scale of odds (interaction ratio 0.95, p = 0.58); the
+  for one price, no sign that they get in each other's way (ratio of odds ratios 0.95,
+  0.78 to 1.15; the deaths prevented add up too: 2.8 and 2.5 against 5.2); the
   crossover and its carry-over; allocation concealment. Whatever is simulated: say so.
 - `multiplicity` (simulation, `mind`): looking 1, 2, 5, 10 and 20 times at a treatment that
   does nothing gives a false alarm about 5, 8, 14, 19 and 25 times in 100; Pocock,
