@@ -1,0 +1,204 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "What did we believe before, and what now?"
+
+slides:
+  - layout: statement
+    body: |
+      A health centre: **16 of 19** patients with blood pressure under control.
+
+      "Send everybody there," says the doctor.
+    notes: |
+      A real trial in 32 health centres in Kumasi, Ghana (Ogedegbe and others,
+      2018). All centres together: 323 of 638, about half. Under control means
+      below 140/90 mm Hg a year later. We count only full readings.
+
+  - layout: statement
+    heading: '"What would you have said yesterday?"'
+    body: |
+      Would you have bet on all of them? On none?
+
+      Then you **did** believe something.
+    notes: |
+      The statistician's question. Writing that belief down is the start of
+      Bayesian statistics. This is a short introduction to it, a look through the
+      door.
+
+  - layout: figure
+    heading: Somebody has to be top
+    chunk: fig-luck
+    body: |
+      Below, **simulated**: every centre has the same chance, 51 in 100.
+    notes: |
+      The first attempt is to rank. Identical centres also have a winner,
+      typically 74 in 100, and a loser, 27. Only about 5 simulated districts in
+      100 have a winner as high as 84. A ranking cannot say how much is luck.
+
+  - layout: content
+    heading: Start small
+    body: |
+      Ten patients, **six** with chest pain in the exercise test.
+
+      Before them, the doctor thought: about **3 in 10** (a memory we invented).
+    notes: |
+      The ten of the likelihood chapter. A world is a possible share of all such
+      patients. The prior puts a height over every world: how much we believe in
+      it before seeing a patient.
+
+  - layout: figure
+    heading: Prior, data, posterior
+    chunk: fig-update
+    body: |
+      Multiply world by world, then make the area 1 again.
+    notes: |
+      The likelihood says how often each world would hand us six of ten. A world
+      stays high only if it was believable before and explains the data. The
+      posterior is what to believe afterwards.
+
+  - layout: content
+    heading: A prior is worth imaginary patients
+    chunk: counting
+    show: [code, output]
+    body: |
+      **9 of 20**: 45 in 100.
+    notes: |
+      For shares and this family of curves, multiplying is counting. The doctor
+      has "seen" 3 with pain and 7 without. Add the 6 and 4. The best single
+      figure moves from 30 to 45, short of the 60 in the ten.
+
+  - layout: statement
+    heading: Now you may say it
+    body: |
+      Flat prior, six of ten:
+
+      **given this prior and this model**, the share lies between **31 and 83**
+      in 100 with a probability of 95%.
+    notes: |
+      A 95% credible interval. The middle of the posterior is at 59. The model
+      takes the ten as a fair draw, each with the same chance of pain. If the
+      prior or the model is wrong, the 95% is wrong with it.
+
+  - layout: content
+    heading: Two kinds of 95%
+    body: |
+      | Interval | The 95% is about |
+      |:--|:--|
+      | **Confidence** | the recipe, over many samples |
+      | **Credible** | this range, given prior and model |
+    notes: |
+      A confidence interval gives no probability to the range in your hand. A
+      credible interval does, and pays for it with a prior.
+
+  - layout: figure
+    heading: Two colleagues, two priors
+    chunk: fig-priors
+    body: |
+      Invented priors. 10 patients: **45** and **65**. 302: **33** and **34**.
+    notes: |
+      The colleague, also invented, would have said 7 in 10, just as firmly. Ten
+      patients cannot settle it. Enough data shout down a moderate prior.
+
+  - layout: content
+    heading: Treat the prior as part of the method
+    body: |
+      - Write it down **before** the results
+      - Say where it comes from
+      - Try other reasonable priors: **sensitivity analysis**
+    notes: |
+      Sources of priors: earlier studies, experts asked in a structured way, or a
+      deliberately mild one that rules out only the absurd. A world that the
+      prior calls impossible stays impossible.
+
+  - layout: statement
+    heading: A walker in the fog
+    body: |
+      Higher? Go.
+
+      Lower? Go with a chance equal to the **ratio of the heights**.
+
+      Otherwise stay, and count the spot again.
+    notes: |
+      For most models there is no tidy curve. But for any single world we can
+      work out prior times likelihood, the height of the hill. The Metropolis
+      algorithm, 1953. Markov chain Monte Carlo.
+
+  - layout: content
+    heading: The walker in a dozen lines
+    chunk: walker
+    show: [code]
+    body: |
+      No scaling constant: it cancels in the ratio.
+    notes: |
+      Here the hill is the one for six of ten with a flat prior, so that we can
+      check against the formula. A step outside 0 to 1 has height 0 and is
+      refused.
+
+  - layout: figure
+    heading: Four walkers, one story
+    chunk: fig-walk
+    body: |
+      Simulated, the first 100 steps.
+    notes: |
+      They start at 2, 35, 75 and 98 in 100 and soon find the hill. If walkers
+      end up in different places, trust none. Agreement is good news and no
+      proof. R-hat puts a number on it.
+
+  - layout: figure
+    heading: The footprints are the posterior
+    chunk: fig-draws
+    body: |
+      Walkers: **32 to 83**. Formula: **31 to 83**.
+    notes: |
+      Four walkers, 5,000 steps each, the first 500 dropped. The middle is at 59
+      by both roads. The walkers never saw the curve.
+
+  - layout: content
+    heading: A prior that nobody invented
+    chunk: fit
+    show: [code, output]
+    body: |
+      The centres are worth **23** imaginary patients.
+    notes: |
+      A hierarchical model: patients inside centres, centres inside a city. The
+      32 results together say how much centres truly differ: 95 in 100 between
+      31 and 70 in 100. About 11.6 of the 23 have their pressure under control.
+
+  - layout: figure
+    heading: The centres borrow from each other
+    chunk: fig-pull
+    body: |
+      Ring: own share. Dot: after borrowing.
+    notes: |
+      This pull is shrinkage, or partial pooling. With 14 patients, 62 in 100 of
+      the answer is borrowed; with 26, 47. Centre 23 goes from 84 to 66.
+
+  - layout: statement
+    heading: Does it stay wonderful?
+    body: |
+      **66 in 100** (95% credible interval 51 to 79).
+
+      Better than average: 98 in 100. The best of 32: only **34 in 100**.
+    notes: |
+      All given the model. This simple version, empirical Bayes, treats the
+      fitted prior as known, so the range is a little too narrow.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Probably a good centre. Probably less good than it looks.
+
+      Do not move anybody yet. Look, and count the next patients.
+    notes: |
+      Nothing here says why. Chance decided which centres got nurses trained to
+      treat, and centre 23 is one of 16 that did. Nobody was assigned by chance
+      to this one centre.
+
+  - layout: statement
+    heading: Next
+    body: |
+      More tools than questions.
+
+      Which one, and who decides?
+    notes: |
+      Left out here: Stan and other engines, comparing models, Bayes factors.
+      Bayes Rules! is a free next step. The last chapter: Ten Analysts, Ten
+      Answers.
