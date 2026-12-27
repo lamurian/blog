@@ -1,0 +1,188 @@
+{
+  "chunks": {
+    "answer": {
+      "code": "both <- sapply(0:1, function(k) {\n  weighted.mean(smokers$gain[q == k], weight[q == k])\n})\neffect <- both[2] - both[1]\nc(none_stop = both[1], all_stop = both[2], effect = effect)",
+      "output": "none_stop  all_stop    effect \n 1.779838  5.220442  3.440603 "
+    },
+    "att": {
+      "code": "att <- gap(ifelse(q == 1, 1, score / (1 - score)))\natt",
+      "output": "[1] 3.336237"
+    },
+    "balance": {
+      "code": "x <- with(smokers, cbind(\n  \"Age\" = age, \"Cigarettes a day\" = cigarettes,\n  \"Years of smoking\" = years, \"Weight at start\" = weight_71,\n  \"Men\" = sex == \"male\", \"White\" = race == \"white\",\n  \"Least schooling\" = education == 1,\n  \"Most schooling\" = education == 5,\n  \"Little exercise\" = exercise == \"little\",\n  \"Much exercise\" = exercise == \"much\",\n  \"Inactive days\" = active == \"inactive\",\n  \"Very active days\" = active == \"very\"))\n# difference of weighted means, in standard deviations\ngap_sd <- function(v, w) {\n  part <- sapply(0:1, function(k) {\n    v <- v[q == k]\n    w <- w[q == k]\n    centre <- weighted.mean(v, w)\n    spread <- sum(w) / (sum(w)^2 - sum(w^2)) *\n      sum(w * (v - centre)^2)\n    c(centre, spread)\n  })\n  (part[1, 2] - part[1, 1]) / sqrt(mean(part[2, ]))\n}\nbefore <- apply(x, 2, gap_sd, w = rep(1, n))\nafter <- apply(x, 2, gap_sd, w = weight)\nround(cbind(before, after), 3)",
+      "output": "                 before  after\nAge               0.282  0.006\nCigarettes a day -0.217 -0.025\nYears of smoking  0.159 -0.004\nWeight at start   0.133 -0.009\nMen               0.160  0.003\nWhite             0.177 -0.007\nLeast schooling   0.052 -0.027\nMost schooling    0.166  0.001\nLittle exercise   0.057 -0.028\nMuch exercise    -0.124 -0.012\nInactive days     0.074 -0.018\nVery active days -0.072 -0.018"
+    },
+    "bench": {
+      "code": "yes <- with(smokers, cbind(\n  old = age >= 50, light = cigarettes < 15,\n  long = years >= 30, heavy = weight_71 >= 80,\n  man = sex == \"male\", white = race == \"white\",\n  school = education == 5, idle = active == \"inactive\",\n  sport = exercise == \"much\"))\nup <- function(x) pmax(x, 1 / x) # a ratio, turned above 1\nties <- data.frame(\n  au = up(apply(yes, 2, function(u) mean(u[q == 1]) /\n                  mean(u[q == 0]))),\n  uy = up(apply(yes, 2, function(u) mean(big[u]) /\n                  mean(big[!u]))))\nround(ties, 2)",
+      "output": "         au   uy\nold    1.42 2.08\nlight  1.58 1.08\nlong   1.27 1.55\nheavy  1.12 1.11\nman    1.17 1.02\nwhite  1.07 1.14\nschool 1.56 1.09\nidle   1.25 1.46\nsport  1.30 1.07"
+    },
+    "boot": {
+      "code": "redraw <- function(i) {\n  b <- smokers[sample(n, replace = TRUE), ]\n  p <- fitted(glm(model_quit, binomial, b))\n  w <- ifelse(b$quit == 1, 1 / p, 1 / (1 - p))\n  mean_w <- function(y, k) {\n    weighted.mean(y[b$quit == k], w[b$quit == k])\n  }\n  s <- standardise(b)\n  big <- b$gain > 10 # used further down\n  c(weighted = mean_w(b$gain, 1) - mean_w(b$gain, 0),\n    standardised = s[[\"all\"]] - s[[\"none\"]],\n    ratio = mean_w(big, 1) / mean_w(big, 0))\n}\nset.seed(1)\nredrawn <- sapply(1:2000, redraw)\nlimits <- apply(redrawn, 1, quantile, c(0.025, 0.975))\nround(limits, 2)\nlim_w <- limits[, \"weighted\"]\nlim_s <- limits[, \"standardised\"]",
+      "output": "      weighted standardised ratio\n2.5%      2.50         2.57  2.20\n97.5%     4.41         4.50  3.68"
+    },
+    "censored": {
+      "code": "tapply(is.na(nhefs$gain), nhefs$quit, mean)\ntapply(nhefs$weight_71, is.na(nhefs$gain), mean)\np_quit <- fitted(glm(model_quit, binomial, nhefs))\nnhefs$seen <- !is.na(nhefs$gain)\np_seen <- fitted(glm(update(model_quit, seen ~ quit + .),\n                     binomial, nhefs))\nw_all <- ifelse(nhefs$quit == 1, 1 / p_quit, 1 / (1 - p_quit))\nw_all <- (w_all / p_seen)[nhefs$seen]\ncensor <- gap(w_all)\ncensor",
+      "output": "         0          1 \n0.03164030 0.05841121 \n   FALSE     TRUE \n70.83092 76.55079 \n[1] 3.496549"
+    },
+    "check": {
+      "code": "b <- function(au, uy) au * uy / (au + uy - 1)\nc(bound_at_evalue = b(ev, ev), observed = ratio)",
+      "output": "bound_at_evalue        observed \n       2.856473        2.856473 "
+    },
+    "doubly": {
+      "code": "aipw <- function(y, a, m1, m0, e) {\n  mean(m1 + a * (y - m1) / e) -\n    mean(m0 + (1 - a) * (y - m0) / (1 - e))\n}\nfit <- lm(model_gain, smokers)\nm1 <- predict(fit, transform(smokers, quit = 1))\nm0 <- predict(fit, transform(smokers, quit = 0))\nrobust2 <- aipw(smokers$gain, q, m1, m0, score)\nrobust2",
+      "output": "[1] 3.457357"
+    },
+    "evalue": {
+      "code": "big <- smokers$gain > 10\nrisk <- sapply(0:1, function(k) {\n  weighted.mean(big[q == k], weight[q == k])\n})\nratio <- risk[2] / risk[1]\nevalue <- function(rr) rr + sqrt(rr * (rr - 1))\nc(none_stop = risk[1], all_stop = risk[2], ratio = ratio)\nev <- evalue(ratio)\nev_low <- evalue(limits[[1, \"ratio\"]])\nc(estimate = ev, lower_limit = ev_low)",
+      "output": " none_stop   all_stop      ratio \n0.09337279 0.26671683 2.85647274 \n   estimate lower_limit \n   5.159289    3.823212 "
+    },
+    "fig-age": {
+      "alt": "Two panels over five age groups from 25 to 74 years. Top: the share who stopped rises from 21 in 100 in the youngest group to about 36 in the two oldest. Bottom: mean weight change falls with age in both groups, from a gain to a loss of about 4 kg in the oldest. Quitters lie above the others in the four younger groups and level with them in the oldest.",
+      "caption": "US smokers, 1971 to 1982. Older smokers more often stopped, and older people gained less weight, or lost some, whether they stopped or not.",
+      "code": "library(ggplot2)\nbrown <- \"#8a4b00\" # those who stopped, in every figure\nteal <- \"#0f7981\"  # those who did not\nages <- cut(smokers$age, c(24, 34, 44, 54, 64, 74),\n  labels = c(\"25-34\", \"35-44\", \"45-54\", \"55-64\", \"65-74\"))\npanel <- c(\"Share who stopped (in 100)\",\n           \"Mean weight change (kg)\")\npanel <- factor(panel, panel)\nshare <- data.frame(age = factor(levels(ages)), panel = panel[1],\n  y = 100 * as.vector(tapply(q, ages, mean)))\nwho <- c(\"Did not stop\", \"Stopped\")\ngains <- as.data.frame(as.table(\n  tapply(smokers$gain, list(age = ages, who = who[q + 1]), mean)),\n  responseName = \"y\")\ngains$panel <- panel[2]\nggplot(gains, aes(age, y)) +\n  geom_col(data = share, fill = \"#b4b7ba\", width = 0.7) +\n  geom_hline(data = gains, yintercept = 0, linewidth = 0.3) +\n  geom_line(aes(group = who, colour = who)) +\n  geom_point(aes(colour = who, shape = who), size = 3.2) +\n  scale_colour_manual(values = c(teal, brown)) +\n  scale_shape_manual(values = c(16, 17)) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Age at first examination\", y = NULL,\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-age-1.svg",
+      "output": ""
+    },
+    "fig-answer": {
+      "alt": "Three estimates with intervals. As the groups come: 2.5 kg. After weighting: 3.4 kg. After standardising: 3.5 kg. The intervals of the last two are alike and overlap the first only in part.",
+      "caption": "Extra weight gain with stopping, three ways, with 95% confidence intervals. The two corrected answers agree.",
+      "code": "rows <- c(\"As they come\", \"Weighted\", \"Standardised\")\nways <- data.frame(way = factor(rows, rev(rows)),\n  kg = c(crude, effect, std),\n  low = c(crude_ci[1], lim_w[1], lim_s[1]),\n  high = c(crude_ci[2], lim_w[2], lim_s[2]))\nggplot(ways, aes(kg, way)) +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.25,\n                colour = teal, orientation = \"y\") +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.1f\", kg)), vjust = -0.8) +\n  scale_x_continuous(limits = c(0, 5)) +\n  scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +\n  labs(x = \"Extra gain with stopping (kg)\", y = NULL)",
+      "figure": "figures/fig-answer-1.svg",
+      "output": ""
+    },
+    "fig-balance": {
+      "alt": "Dot chart of twelve characteristics. Before weighting several gaps lie outside the dashed lines at plus and minus 0.1, the largest for age at 0.28 and for cigarettes a day at -0.22. After weighting all twelve dots sit close to zero, none further than 0.03.",
+      "caption": "How far those who stopped differed from the others, before weighting (open circles) and after (dots).",
+      "code": "love <- data.frame(\n  what = factor(colnames(x), rev(colnames(x))),\n  gap = c(before, after),\n  when = factor(rep(c(\"Before\", \"After\"), each = ncol(x)),\n                c(\"Before\", \"After\")))\nggplot(love, aes(gap, what, shape = when)) +\n  geom_vline(xintercept = 0, linewidth = 0.3) +\n  geom_vline(xintercept = c(-0.1, 0.1), linetype = \"dashed\") +\n  geom_point(size = 3) +\n  scale_shape_manual(values = c(1, 16)) +\n  labs(x = \"Gap, in standard deviations\", y = NULL,\n       shape = NULL)",
+      "figure": "figures/fig-balance-1.svg",
+      "output": ""
+    },
+    "fig-evalue": {
+      "alt": "A curve falling from top left to bottom right: the pairs of ties that could explain the risk ratio away. A triangle on it marks equal ties of 5.2. All nine measured things sit in the lower left corner, their tie with stopping below 1.6.",
+      "caption": "A hidden cause on or above the line could explain all of the risk ratio. The dots are things we measured, far below it.",
+      "code": "au <- seq(ratio + 0.25, 12, length.out = 200)\ncurve <- data.frame(au,\n  uy = ratio * (au - 1) / (au - ratio))\nggplot(curve, aes(au, uy)) +\n  geom_line(linewidth = 0.8, colour = brown) +\n  geom_point(data = ties) +\n  annotate(\"point\", x = ev, y = ev, shape = 17, size = 4) +\n  annotate(\"text\", x = ev + 0.3, y = ev + 0.5, hjust = 0,\n           label = sprintf(\"Both %.1f\", ev)) +\n  coord_cartesian(xlim = c(1, 12), ylim = c(1, 12)) +\n  labs(x = \"Tie with stopping (risk ratio)\",\n       y = \"Tie with a large gain (risk ratio)\")",
+      "figure": "figures/fig-evalue-1.svg",
+      "output": ""
+    },
+    "fig-piles": {
+      "alt": "Two histograms of the chance of stopping, one above and one below a common line. Both run from about 5 to about 78 in 100 with most people between 10 and 40. The upper pile, those who stopped, is smaller and leans a little further to the right. Above 60 in 100 there are few people in either.",
+      "caption": "Each smoker’s estimated chance of stopping. Upwards those who did, downwards those who did not. The two piles cover much the same ground.",
+      "code": "piles <- data.frame(p = 100 * score, quit = q)\nbars <- function(who, sign, colour) {\n  geom_histogram(data = piles[piles$quit == who, ],\n    aes(y = sign * after_stat(count)), fill = colour,\n    binwidth = 2.5, boundary = 0)\n}\nggplot(piles, aes(p)) +\n  bars(1, 1, brown) + bars(0, -1, teal) +\n  geom_hline(yintercept = 0) +\n  annotate(\"text\", x = 80, y = c(50, -80), hjust = 1,\n           label = c(\"Stopped\", \"Did not stop\")) +\n  scale_y_continuous(labels = abs) +\n  labs(x = \"Chance of stopping (in 100)\", y = \"Smokers\")",
+      "figure": "figures/fig-piles-1.svg",
+      "output": ""
+    },
+    "groups": {
+      "code": "start <- c(\"age\", \"cigarettes\", \"years\", \"weight_71\")\naggregate(smokers[start], list(quit = q), mean)\ntapply(smokers$sex == \"male\", q, mean)",
+      "output": "  quit      age cigarettes    years weight_71\n1    0 42.78848   21.19175 24.08770  70.30284\n2    1 46.17370   18.60298 26.03226  72.35489\n        0         1 \n0.4660361 0.5459057 "
+    },
+    "hidden": {
+      "code": "u <- rnorm(m) # a second confounder that nobody records\na <- rbinom(m, 1, plogis(-1 + 0.8 * l + 0.8 * u))\ny <- ifelse(a == 1, y1, y0) - 2 * u\ne_hat <- fitted(glm(a ~ l, binomial))\nw <- ifelse(a == 1, 1 / e_hat, 1 / (1 - e_hat))\nhidden <- diff_w(w)\nhidden",
+      "output": "[1] 1.550715"
+    },
+    "open": {
+      "code": "nhefs <- read.csv(\"../../data/nhefs.csv\")\nnrow(nhefs)\n# quit: stopped smoking by 1982; gain: weight change in kg\ntable(quit = nhefs$quit, no_weight = is.na(nhefs$gain))\nsmokers <- nhefs[!is.na(nhefs$gain), ]\nn <- nrow(smokers)\nq <- smokers$quit # 1 stopped, 0 did not\nmeans <- tapply(smokers$gain, q, mean)\nmeans\ncrude <- means[[\"1\"]] - means[[\"0\"]]\ncrude_ci <- t.test(gain ~ I(quit == 0), data = smokers)$conf.int\ncrude_ci",
+      "output": "[1] 1629\n    no_weight\nquit FALSE TRUE\n   0  1163   38\n   1   403   25\n       0        1 \n1.984359 4.524913 \n[1] 1.583260 3.497847\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "rough": {
+      "code": "d <- effect / sd(smokers$gain)\nd_low <- lim_w[1] / sd(smokers$gain)\nrr_kg <- exp(0.91 * c(d, d_low))\nev_kg <- evalue(rr_kg)\nround(rbind(d = c(d, d_low), rr = rr_kg, evalue = ev_kg), 2)",
+      "output": "            2.5%\nd      0.44 0.32\nrr     1.49 1.33\nevalue 2.34 2.00"
+    },
+    "sandwich": {
+      "code": "part <- sapply(0:1, function(k) {\n  w <- weight[q == k]\n  y <- smokers$gain[q == k]\n  sum(w^2 * (y - weighted.mean(y, w))^2) / sum(w)^2\n})\nrobust <- sqrt(sum(part))\nc(se = robust, low = gap(weight) - 1.96 * robust,\n  high = gap(weight) + 1.96 * robust)",
+      "output": "       se       low      high \n0.5255023 2.4106189 4.4705879 "
+    },
+    "score": {
+      "code": "model_quit <- quit ~ sex + race + age + I(age^2) +\n  factor(education) + cigarettes + I(cigarettes^2) +\n  years + I(years^2) + exercise + active +\n  weight_71 + I(weight_71^2)\nscore <- fitted(glm(model_quit, binomial, smokers))\ntapply(score, q, range)\ntapply(score, q, mean)",
+      "output": "$`0`\n[1] 0.05100076 0.68149552\n\n$`1`\n[1] 0.0598799 0.7768887\n        0         1 \n0.2392928 0.3094353 "
+    },
+    "spoil": {
+      "code": "set.seed(4)\nl <- rnorm(1e5) # simulated, as before\na <- rbinom(1e5, 1, plogis(-1 + 0.8 * l))\ny <- 2 - 2 * l + a * (3 + l) + rnorm(1e5, sd = 3)\nright_e <- fitted(glm(a ~ l, binomial))\nwrong_e <- rep(mean(a), 1e5) # ignores l\neveryone <- data.frame(y, l)\nmodel <- function(f, k) {\n  predict(lm(f, everyone[a == k, ]), everyone)\n}\nr1 <- model(y ~ l, 1); r0 <- model(y ~ l, 0)\nw1 <- model(y ~ 1, 1); w0 <- model(y ~ 1, 0) # ignores l\nspoil <- c(\n  both_right = aipw(y, a, r1, r0, right_e),\n  score_wrong = aipw(y, a, r1, r0, wrong_e),\n  outcome_wrong = aipw(y, a, w1, w0, right_e),\n  both_wrong = aipw(y, a, w1, w0, wrong_e))\nround(spoil, 2)",
+      "output": "   both_right   score_wrong outcome_wrong    both_wrong \n         3.01          3.01          3.01          2.09 "
+    },
+    "spread": {
+      "code": "cor(smokers[c(\"age\", \"weight_71\")], smokers$gain)\nrange(smokers$gain[q == 1])",
+      "output": "                [,1]\nage       -0.2272884\nweight_71 -0.1473233\n[1] -22.23  47.51"
+    },
+    "stable": {
+      "code": "share <- mean(q)\nstable <- weight * ifelse(q == 1, share, 1 - share)\nc(range(stable), mean = mean(stable))\ngap <- function(w, y = smokers$gain, quit = q) {\n  weighted.mean(y[quit == 1], w[quit == 1]) -\n    weighted.mean(y[quit == 0], w[quit == 0])\n}\nc(plain = gap(weight), stabilised = gap(stable))\n# cut the most extreme weights back to a percentile\ntrim <- function(k) {\n  lim <- quantile(stable, c(k, 1 - k))\n  gap(pmin(pmax(stable, lim[1]), lim[2]))\n}\ntrimmed <- c(trim(0.01), trim(0.05))\ntrimmed\n# effective size of each group\ntapply(stable, q, function(w) sum(w)^2 / sum(w^2))",
+      "output": "                         mean \n0.3312489 4.2976616 0.9988443 \n     plain stabilised \n  3.440603   3.440603 \n[1] 3.448681 3.331064\n        0         1 \n1128.6099  325.9747 "
+    },
+    "standard": {
+      "code": "model_gain <- update(model_quit, gain ~ quit +\n                       quit:cigarettes + .)\nstandardise <- function(data) {\n  fit <- lm(model_gain, data)\n  c(all = mean(predict(fit, transform(data, quit = 1))),\n    none = mean(predict(fit, transform(data, quit = 0))))\n}\nworlds <- standardise(smokers)\nworlds\nstd <- worlds[[\"all\"]] - worlds[[\"none\"]]\nstd",
+      "output": "     all     none \n5.273491 1.756057 \n[1] 3.517434"
+    },
+    "strata": {
+      "code": "older <- factor(smokers$age >= 50, c(FALSE, TRUE),\n                c(\"under 50\", \"50 and over\"))\nsize <- table(older)\nslice <- tapply(smokers$gain, list(older, quit = q), mean)\nsize\nslice\nwithin <- slice[, \"1\"] - slice[, \"0\"]\nsum(within * size / n)",
+      "output": "older\n   under 50 50 and over \n       1041         525 \n             quit\n                       0        1\n  under 50     3.0599753 6.286043\n  50 and over -0.4938352 2.183526\n[1] 3.042115"
+    },
+    "weights": {
+      "code": "weight <- ifelse(q == 1, 1 / score, 1 / (1 - score))\n# for each group, the smoker nearest a chance of 10 and of 50\nnear <- function(who, p) {\n  rows <- which(q == who)\n  rows[which.min(abs(score[rows] - p))]\n}\nex <- c(near(1, 0.1), near(1, 0.5), near(0, 0.1), near(0, 0.5))\ndata.frame(smokers[ex, c(\"quit\", \"age\", \"cigarettes\")],\n           chance = score[ex], weight = weight[ex])\nrange(weight)\ntapply(weight, q, sum)",
+      "output": "     quit age cigarettes    chance   weight\n1551    1  37         20 0.1021875 9.785935\n320     1  51         20 0.5002050 1.999181\n1121    0  50         18 0.1000472 1.111169\n546     0  64          2 0.5017789 2.007141\n[1]  1.053742 16.700094\n       0        1 \n1565.357 1560.824 "
+    },
+    "world": {
+      "code": "set.seed(3)\nm <- 1e5 # simulated people\nl <- rnorm(m)\ne <- plogis(-1 + 0.8 * l)\na <- rbinom(m, 1, e)\ny0 <- 2 - 2 * l + rnorm(m, sd = 3)\ny1 <- y0 + 3 + l          # both futures, for everybody\ny <- ifelse(a == 1, y1, y0) # the one that we get to see\ne_hat <- fitted(glm(a ~ l, binomial))\nw <- ifelse(a == 1, 1 / e_hat, 1 / (1 - e_hat))\ndiff_w <- function(w) {\n  weighted.mean(y[a == 1], w[a == 1]) -\n    weighted.mean(y[a == 0], w[a == 0])\n}\nsim <- c(truth = mean(y1 - y0),\n  simple = mean(y[a == 1]) - mean(y[a == 0]),\n  weighted = diff_w(w))\nround(sim, 2)",
+      "output": "   truth   simple weighted \n    3.00     2.04     2.95 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/causal/figures/fig-age-1.svg": "a190232c06321e56f3c65895e5ade4feb0b08181c183464d09575db241437a47",
+    "content/lectures/statistics/causal/figures/fig-answer-1.svg": "2ad4fd88f4122a61aaacafba073d0278a45a67515afc04a3fb6039deb341598e",
+    "content/lectures/statistics/causal/figures/fig-balance-1.svg": "3685ff39c772beb22cf6c11bf45d2e1834bfde36c114556f93686b6184afd3cd",
+    "content/lectures/statistics/causal/figures/fig-evalue-1.svg": "bc504773c7548119cb0455d1bdada11bff7c034a9f9b44e27b58515c87202642",
+    "content/lectures/statistics/causal/figures/fig-piles-1.svg": "113fbc59fad26a6066575874bfd88e88f2d35956f2ee8445946f2830704f1fd9",
+    "content/lectures/statistics/causal/index.md": "2fc17566bed23fa345d4162a30f5b4351a5222c499faee854cd3c02950795a8e",
+    "content/lectures/statistics/causal/index.qmd": "c5df71a30c07fcde4ba3a3eb31eed8f6d3ff1e3c1787da677f9b5b646857e370",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
