@@ -60,6 +60,16 @@ course. Cite them as further reading only.
   Informatics Association (IMIA) on Education in Biomedical and Health Informatics: Second
   Revision. *International Journal of Medical Informatics*, 170, 104908.
   <https://doi.org/10.1016/j.ijmedinf.2022.104908> What is taught worldwide; abstract only.
+- Read by the writer: Friedman 2009 and Kulikowski 2012 in full; the page on
+  interoperability of the National Library of Medicine,
+  <https://www.nlm.nih.gov/oet/ed/healthdatastandards/01-300.html>, for the definition of
+  HIMSS; the file `heart-disease.names` of the dataset.
+- Zins (2007). Conceptual approaches for defining data, information, and knowledge. *Journal
+  of the American Society for Information Science and Technology*, 58(4), 479-493.
+  <https://doi.org/10.1002/asi.20508> Abstract only: 130 definitions, 45 scholars.
+- Frické (2009). The knowledge pyramid: a critique of the DIKW hierarchy. *Journal of
+  Information Science*, 35(2), 131-142. <https://doi.org/10.1177/0165551508094050> Abstract
+  only.
 
 ## 2. `records`
 
@@ -73,6 +83,24 @@ course. Cite them as further reading only.
   record. *Journal of the American Medical Informatics Association*, 25(3), 230-238.
   <https://doi.org/10.1093/jamia/ocx079> Open: PMC7651916. How invented records are made.
 - ISO/TR 14639 and similar papers are not open: do not cite them.
+- Tang, Ash, Bates et al. (2006). Personal Health Records: Definitions, Benefits, and
+  Strategies for Overcoming Barriers to Adoption. *Journal of the American Medical
+  Informatics Association*, 13(2), 121-126. <https://doi.org/10.1197/jamia.M2025> Open:
+  PMC1447551. Read in full; uses EHR and EMR as one.
+- Safran, Bloomrosen, Hammond et al. (2007). Toward a National Framework for the Secondary
+  Use of Health Data. *Journal of the American Medical Informatics Association*, 14(1), 1-9.
+  <https://doi.org/10.1197/jamia.M2273> Primary and secondary use; payment counted as
+  secondary.
+- Gliklich, Leavy, Dreyer (Eds.). (2020). *Registries for Evaluating Patient Outcomes: A
+  User's Guide* (4th ed.). Agency for Healthcare Research and Quality.
+  <https://doi.org/10.23970/AHRQEPCREGISTRIES4> Chapters 1 and 6.
+- Garrett, Seidman (2011). EMR vs EHR: what is the difference? Office of the National
+  Coordinator for Health Information Technology.
+  <https://healthit.gov/blog/electronic-health-and-medical-records/emr-vs-ehr-difference/>
+- Saleem, Russ, Justice et al. (2009). Exploring the persistence of paper with the
+  electronic health record. *International Journal of Medical Informatics*, 78(9), 618-628.
+  <https://doi.org/10.1016/j.ijmedinf.2009.04.001> Abstract only.
+- The review of IMIA and the paper on Synthea were not used.
 
 ## 3. `levels`
 

@@ -1040,7 +1040,7 @@ the course. Inside the course, each idea in bold above belongs to its chapter; e
 sentence and a link.
 
 **An excerpt may show.** A message or a resource is the subject here, so the main path may show
-up to two of them, at most twelve lines of at most 48 characters, printed by R from the data:
+up to two of them, at most twelve lines of at most 34 characters (a phone shows no more), printed by R from the data:
 make the object in a chunk with its code, and print it in the next with `#| echo: false`. The
 text explains each part it needs in plain words. Everything else about code holds: names of
 fields only where they are what is taught, and never of our own columns.
