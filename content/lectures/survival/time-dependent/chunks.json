@@ -1,0 +1,186 @@
+{
+  "chunks": {
+    "adjusted": {
+      "code": "full <- merge(rows, j[, c(\"id\", \"age\", \"accept.dt\", \"surgery\")])\nfull$year <- as.numeric(full$accept.dt -\n                        as.Date(\"1967-11-01\")) / 365.25\nadj <- coxph(Surv(start, stop, died) ~ heart + age + year +\n             surgery, data = full)\nadj_hr <- ratio(adj)\nround(adj_hr, 2)\nzph <- cox.zph(daily)\nzph",
+      "output": "        2.5 % 97.5 % \n  0.99   0.54   1.83 \n       chisq df    p\nheart  0.088  1 0.77\nGLOBAL 0.088  1 0.77"
+    },
+    "bili": {
+      "code": "start <- coxph(Surv(futime, status == 2) ~ log2(bili),\n               data = first)\nmoving <- coxph(Surv(day, until, dies) ~ log2(bili), data = seen)\nbili_hr <- rbind(day_one = ratio(start),\n                 latest = ratio(moving))\nround(bili_hr, 2)",
+      "output": "             2.5 % 97.5 %\nday_one 2.09  1.84   2.37\nlatest  2.44  2.18   2.74"
+    },
+    "daily": {
+      "code": "daily <- coxph(Surv(start, stop, died) ~ heart, data = rows)\ndaily_hr <- ratio(daily)\nround(daily_hr, 2)\ndaily_p <- summary(daily)$coefficients[1, \"Pr(>|z|)\"]\ndaily_p",
+      "output": "        2.5 % 97.5 % \n  1.14   0.63   2.05 \n[1] 0.6728806"
+    },
+    "days": {
+      "code": "had <- !is.na(five$swap)\nwaited <- ifelse(had, five$swap, five$days)\nafter <- five$days - waited\nnever_d <- sum(five$days[!had])\never_d <- sum(five$days[had])\nrbind(by_end = c(never = never_d, ever = ever_d),\n      by_day = c(sum(waited), sum(after)))\ndeaths <- c(sum(five$fustat[!had]), sum(five$fustat[had]))\nper1000 <- function(d, t) 1000 * d / t\nper1000(deaths, c(never_d, ever_d))\nper1000(deaths, c(sum(waited), sum(after)))",
+      "output": "       never ever\nby_end    91  411\nby_day   236  266\n[1] 21.97802  7.29927\n[1]  8.474576 11.278195"
+    },
+    "fig-bili": {
+      "alt": "Four small panels of bilirubin over years on a doubling scale. Patient P rises steeply before death within about two years. Patient Q stays low for years and then rises before death. Patient R stays low and dies all the same. Patient S rises slowly and is alive when last seen.",
+      "caption": "Bilirubin of four patients. Each step holds the last value until the next visit. A cross is a death, a circle means alive when last seen.",
+      "code": "ids <- c(17, 8, 6, 2) # picked by hand\nwho <- paste(\"Patient\", c(\"P\", \"Q\", \"R\", \"S\"))\nfour <- seen[seen$id %in% ids, ]\nfour$name <- factor(who[match(four$id, ids)], who)\nends <- four[!duplicated(four$id, fromLast = TRUE), ]\nends$end <- ifelse(ends$status == 2, \"Died\", \"Alive\")\npath <- rbind(four[, c(\"name\", \"day\", \"bili\")],\n  data.frame(name = ends$name, day = ends$futime,\n             bili = ends$bili))\npath <- path[order(path$name, path$day), ]\nggplot(path, aes(day / 365.25, bili)) +\n  geom_step(colour = \"#0f7981\", linewidth = 0.9) +\n  geom_point(data = four, size = 2) +\n  geom_point(data = ends, aes(x = futime / 365.25, shape = end),\n             size = 3.5, stroke = 1.4, colour = \"#161c26\") +\n  scale_shape_manual(values = c(Died = 4, Alive = 1)) +\n  scale_y_log10(breaks = c(0.5, 1, 2, 5, 10)) +\n  facet_wrap(~name, ncol = 2) +\n  labs(x = \"Years\", y = \"Bilirubin (mg/dL)\", shape = NULL)",
+      "figure": "figures/fig-bili-1.svg",
+      "output": ""
+    },
+    "fig-landmark": {
+      "alt": "Two panels of step curves. Counted from day 30, the curves of 33 people with a new heart and 46 without cross early and then stay fairly close. Counted from day 90, the curve with a new heart lies above the curve of the 11 people without one.",
+      "caption": "Survival counted from a landmark day, for those alive then, by whether they had a new heart by that day.",
+      "code": "panel <- paste(\"From day\", c(30, 90))\nboth <- do.call(rbind, lapply(1:2, function(i) {\n  d <- standing(c(30, 90)[i])\n  f <- survfit(Surv(on, fustat) ~ had, data = d)\n  s <- summary(f, times = 0:700, extend = TRUE)\n  data.frame(on = s$time, alive = 100 * s$surv,\n    group = ifelse(s$strata == \"had=1\", \"New heart by then\",\n                   \"Not yet\"),\n    panel = panel[i])\n}))\nggplot(both, aes(on, alive, colour = group)) +\n  geom_line(aes(linetype = group), linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Days after the landmark day\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-landmark-1.svg",
+      "output": ""
+    },
+    "fig-lines": {
+      "alt": "Five horizontal lines from day zero, patients A to E. A and B never got a heart and their lines are dashed throughout, ending in death at days 6 and 85. C, D and E are dashed until days 36, 83 and 26, then solid until death at days 39, 219 and 153.",
+      "caption": "Five patients. The dashed part of a line is the wait, the thick solid part is life with the new heart. A cross is a death.",
+      "code": "states <- c(\"Waiting\", \"With a new heart\")\ngot <- five[!is.na(five$swap), ]\nparts <- rbind(\n  data.frame(who = five$who, from = 0, state = states[1],\n    to = ifelse(is.na(five$swap), five$days, five$swap)),\n  data.frame(who = got$who, from = got$swap, state = states[2],\n             to = got$days))\nlevel <- paste(\"Patient\", rev(five$who))\nparts$name <- factor(paste(\"Patient\", parts$who), level)\nfive$name <- factor(paste(\"Patient\", five$who), level)\nggplot(parts, aes(y = name)) +\n  geom_segment(aes(x = from, xend = to, yend = name,\n                   colour = state, linetype = state,\n                   linewidth = state)) +\n  geom_point(data = five, aes(x = days), shape = 4, size = 3.5,\n             stroke = 1.4, colour = \"#161c26\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"22\", \"solid\")) +\n  scale_linewidth_manual(values = c(1, 2.4)) +\n  labs(x = \"Days since acceptance\", y = NULL, colour = NULL,\n       linetype = NULL, linewidth = NULL)",
+      "figure": "figures/fig-lines-1.svg",
+      "output": ""
+    },
+    "fig-naive": {
+      "alt": "Two falling step curves of the share still alive against days since acceptance. The curve of those who ever got a new heart lies far above the curve of those who did not. Half of the first group had died by day 285, half of the second by day 21.",
+      "caption": "People sorted by whether they ever got a new heart. The curves lie far apart, and the comparison is unfair.",
+      "code": "steps <- summary(ever_km, times = 0:1000, extend = TRUE)\ndrawn <- data.frame(day = steps$time, alive = 100 * steps$surv,\n  group = ifelse(steps$strata == \"transplant=1\",\n                 \"Got a heart\", \"Did not\"))\nggplot(drawn, aes(day, alive, colour = group)) +\n  geom_line(aes(linetype = group), linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"longdash\", \"solid\")) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Days since acceptance\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-naive-1.svg",
+      "output": ""
+    },
+    "fig-nothing": {
+      "alt": "Three histograms of hazard ratios from simulated studies. With labels from the end of the story they pile up around 0.16, far below the truth of 1. With the label of each day, and with a start on day 30, they pile up around 1.",
+      "caption": "1,000 simulated programmes in which a new heart does nothing, so that the true ratio is 1 (solid line). The dotted line is the ratio that the real file gave with labels from the end.",
+      "code": "ways <- c(\"Ever got a heart\", \"Label of the day\",\n          \"Start on day 30\")\nmany <- data.frame(ratio = c(t(sims[1:3, ])[, 1:3]),\n  way = factor(rep(ways, each = ncol(sims)), ways))\nggplot(many, aes(ratio)) +\n  geom_histogram(bins = 45, fill = \"#0f7981\", colour = \"white\") +\n  geom_vline(xintercept = 1) +\n  geom_vline(data = data.frame(way = factor(ways[1], ways)),\n             aes(xintercept = ever_hr[1]), linetype = \"dotted\",\n             linewidth = 1.1, colour = \"#8a4b00\") +\n  scale_x_log10(breaks = c(0.1, 0.25, 0.5, 1, 2)) +\n  facet_wrap(~way, ncol = 1) +\n  labs(x = \"Hazard ratio, new heart against none\",\n       y = \"Simulated studies\")",
+      "figure": "figures/fig-nothing-1.svg",
+      "output": ""
+    },
+    "landmark": {
+      "code": "# those still watched after day L, labelled as of day L\nstanding <- function(L) {\n  d <- j[j$days > L, ]\n  d$had <- as.numeric(!is.na(d$swap) & d$swap <= L)\n  d$on <- d$days - L\n  d\n}\nat_day <- function(L) {\n  d <- standing(L)\n  fit <- coxph(Surv(on, fustat) ~ had, data = d)\n  c(day = L, people = nrow(d), with_heart = sum(d$had),\n    got_one_later = sum(d$had == 0 & d$transplant == 1),\n    deaths = sum(d$fustat), hr = ratio(fit))\n}\nmarks <- t(sapply(c(30, 60, 90), at_day))\ncolnames(marks)[6:8] <- c(\"hr\", \"low\", \"high\")\nround(marks, 2)",
+      "output": "     day people with_heart got_one_later deaths   hr  low high\n[1,]  30     79         33            30     52 1.05 0.61 1.83\n[2,]  60     64         45            11     39 0.81 0.41 1.60\n[3,]  90     51         40             5     26 0.57 0.23 1.45"
+    },
+    "level": {
+      "code": "half <- scale * log(2)^(1 / shape) # middle lifetime, days\nset.seed(91)\nlevel <- replicate(1000, programme(1, half / log(2)))\nlevel_mid <- median(level[\"ever\", ])\nround(level_mid, 2)",
+      "output": "[1] 0.25"
+    },
+    "many-days": {
+      "code": "more <- t(sapply(c(7, 14, 30, 45, 60, 90, 120, 180), at_day))\ncolnames(more)[6:8] <- c(\"hr\", \"low\", \"high\")\nround(more[, c(\"day\", \"people\", \"with_heart\", \"hr\", \"low\",\n               \"high\")], 2)",
+      "output": "     day people with_heart   hr  low high\n[1,]   7     92         13 1.68 0.88 3.23\n[2,]  14     88         21 1.44 0.81 2.56\n[3,]  30     79         33 1.05 0.61 1.83\n[4,]  45     68         41 1.01 0.55 1.87\n[5,]  60     64         45 0.81 0.41 1.60\n[6,]  90     51         40 0.57 0.23 1.45\n[7,] 120     46         37 0.53 0.19 1.46\n[8,] 180     41         35 1.20 0.27 5.23"
+    },
+    "naive": {
+      "code": "ever_km <- survfit(Surv(days, fustat) ~ transplant, data = j)\never_km\never <- coxph(Surv(days, fustat) ~ transplant, data = j)\never_hr <- ratio(ever)\nround(ever_hr, 2)",
+      "output": "Call: survfit(formula = Surv(days, fustat) ~ transplant, data = j)\n\n              n events median 0.95LCL 0.95UCL\ntransplant=0 34     30     21      12      50\ntransplant=1 69     45    285     153     852\n        2.5 % 97.5 % \n  0.27   0.17   0.43 "
+    },
+    "nothing": {
+      "code": "# time to death without a new heart, and time to a heart\nw <- rows[rows$heart == 0, ]\nalive_fit <- survreg(Surv(stop, died) ~ 1, data = w)\nwaits <- survreg(Surv(stop, !is.na(j$swap)) ~ 1, data = w)\nwatch <- as.numeric(as.Date(\"1974-04-01\") - j$accept.dt) + 1\n\n# one SIMULATED programme; the new heart does nothing\nprogramme <- function(shape, scale, n = nrow(j)) {\n  death <- ceiling(rweibull(n, shape, scale))\n  wait <- ceiling(rweibull(n, 1 / waits$scale,\n                           exp(coef(waits))))\n  end <- pmin(death, sample(watch, n, replace = TRUE))\n  died <- as.numeric(end == death)\n  got <- wait < end\n  two <- data.frame(start = c(rep(0, n), wait[got]),\n    stop = c(ifelse(got, wait, end), end[got]),\n    died = c(ifelse(got, 0, died), died[got]),\n    heart = rep(0:1, c(n, sum(got))))\n  on <- end > 30 # still there on day 30\n  had <- (got & wait <= 30)[on]\n  by_end <- coxph(Surv(end, died) ~ got)\n  by_day <- coxph(Surv(start, stop, died) ~ heart, data = two)\n  by_mark <- coxph(Surv(end[on] - 30, died[on]) ~ had)\n  c(ever = exp(coef(by_end))[[1]], daily = exp(coef(by_day))[[1]],\n    day30 = exp(coef(by_mark))[[1]], hearts = sum(got),\n    deaths = sum(died),\n    false_win = coef(by_end)[[1]] < 0 &&\n      summary(by_end)$coefficients[1, 5] < 0.05,\n    daily_alarm = summary(by_day)$coefficients[1, 5] < 0.05)\n}\nset.seed(90)\nshape <- 1 / alive_fit$scale\nscale <- exp(coef(alive_fit))[[1]]\nsims <- replicate(1000, programme(shape, scale))\nmiddle <- apply(sims[1:3, ], 1, median)\nspread <- quantile(sims[\"ever\", ], c(0.025, 0.975))\nround(rbind(middle), 2)\nround(spread, 2)\nround(rowMeans(sims[c(\"hearts\", \"deaths\", \"false_win\",\n                      \"daily_alarm\"), ]), 3)\nas_low <- mean(sims[\"ever\", ] <= ever_hr[1])\nas_low",
+      "output": "       ever daily day30\nmiddle 0.16  1.01     1\n 2.5% 97.5% \n 0.08  0.28 \n     hearts      deaths   false_win daily_alarm \n     69.641      87.542       1.000       0.052 \n[1] 0.96"
+    },
+    "phases": {
+      "code": "# split the days with a new heart, 60 days after the operation\nhearts <- rows[rows$heart == 1, ]\nat <- hearts$start + 60\nearly <- hearts\nearly$stop <- pmin(hearts$stop, at)\nearly$died <- hearts$died * (hearts$stop <= at)\nlate <- hearts[hearts$stop > at, ]\nlate$start <- late$start + 60\nthree <- rbind(cbind(rows[rows$heart == 0, ], phase = \"wait\"),\n  cbind(early, phase = \"early\"), cbind(late, phase = \"late\"))\nthree$phase <- factor(three$phase, c(\"wait\", \"early\", \"late\"))\nby_phase <- coxph(Surv(start, stop, died) ~ phase, data = three)\nphase_hr <- cbind(exp(coef(by_phase)), exp(confint(by_phase)))\nround(phase_hr, 2)",
+      "output": "                2.5 % 97.5 %\nphaseearly 1.20  0.64   2.27\nphaselate  0.97  0.39   2.42"
+    },
+    "poisson": {
+      "code": "pm <- glm(died ~ heart + factor(stretch) + offset(log(len)),\n          family = poisson, data = pieces)\nby_stretch <- exp(c(coef(pm)[[\"heart\"]],\n                    confint.default(pm)[\"heart\", ]))\nround(by_stretch, 2)",
+      "output": "        2.5 % 97.5 % \n  0.99   0.57   1.72 "
+    },
+    "rates": {
+      "code": "tally <- function(deaths, days) {\n  c(deaths = sum(deaths), days = round(sum(days)),\n    per_1000 = 1000 * sum(deaths) / sum(days))\n}\nall_rates <- with(rows, rbind(\n  never = tally(j$fustat[is.na(j$swap)], j$days[is.na(j$swap)]),\n  ever = tally(g$fustat, g$days),\n  waiting = tally(died[heart == 0], (stop - start)[heart == 0]),\n  new_heart = tally(died[heart == 1], (stop - start)[heart == 1])))\nround(all_rates, 2)",
+      "output": "          deaths  days per_1000\nnever         30  3287     9.13\never          45 28667     1.57\nwaiting       30  5956     5.04\nnew_heart     45 25998     1.73"
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\nj <- jasa # one row for each person accepted\nj$id <- seq_len(nrow(j))\n# days watched, the day of acceptance counted as day 1\nj$days <- j$futime + 1\nc(people = nrow(j), new_heart = sum(j$transplant),\n  died = sum(j$fustat))\nsummary(j$wait.time) # days from acceptance to a new heart",
+      "output": "   people new_heart      died \n      103        69        75 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's \n   0.00    9.00   25.00   37.68   45.00  309.00      34 "
+    },
+    "room": {
+      "code": "day <- five$days[1]\nroom <- j[j$days >= day, ]\nnow <- sum(!is.na(room$swap) & room$swap < day)\nsomeday <- sum(room$transplant)\nc(day = day, in_room = nrow(room), new_heart_by_then = now,\n  new_heart_someday = someday,\n  died_that_day = sum(room$days == day & room$fustat == 1))",
+      "output": "              day           in_room new_heart_by_then new_heart_someday \n                6                94                12                68 \n    died_that_day \n                2 "
+    },
+    "rows": {
+      "code": "before <- data.frame(id = j$id, start = 0,\n  stop = ifelse(is.na(j$swap), j$days, j$swap),\n  died = ifelse(is.na(j$swap), j$fustat, 0), heart = 0)\ng <- j[!is.na(j$swap), ]\nlater <- data.frame(id = g$id, start = g$swap, stop = g$days,\n  died = g$fustat, heart = 1)\nrows <- rbind(before, later)\nrows <- rows[order(rows$id, rows$start), ]\nc(people = nrow(j), rows = nrow(rows), deaths = sum(rows$died))",
+      "output": "people   rows deaths \n   103    172     75 "
+    },
+    "split": {
+      "code": "# swap: the day from which the new heart counts\nj$swap <- j$wait.time + 1\n# one person had the operation and died on the same day:\n# that person gets half a day with the new heart\nsame <- which(j$swap == j$days)\nj$swap[same] <- j$swap[same] - 0.5\nfive <- j[c(2, 9, 4, 24, 11), ] # picked by hand\nfive$who <- LETTERS[1:5]\nfive[, c(\"who\", \"wait.time\", \"days\", \"fustat\")]",
+      "output": "   who wait.time days fustat\n2    A        NA    6      1\n9    B        NA   85      1\n4    C        35   39      1\n24   D        82  219      1\n11   E        25  153      1"
+    },
+    "stretches": {
+      "code": "pieces <- survSplit(Surv(start, stop, died) ~ ., data = rows,\n                    cut = c(30, 90, 365), episode = \"stretch\")\npieces$len <- pieces$stop - pieces$start\ns <- aggregate(cbind(died, len) ~ heart + stretch, pieces, sum)\ns$per_1000 <- 1000 * s$died / s$len\ns",
+      "output": "  heart stretch died     len   per_1000\n1     0       1   17  2039.5  8.3353763\n2     1       1    6   591.5 10.1437025\n3     0       2    9  1308.0  6.8807339\n4     1       2   17  2508.0  6.7783094\n5     0       3    4  1509.0  2.6507621\n6     1       3   14  8979.0  1.5591937\n7     0       4    0  1099.0  0.0000000\n8     1       4    8 13920.0  0.5747126"
+    },
+    "tmerge": {
+      "code": "facts <- j[, c(\"id\", \"days\", \"swap\", \"fustat\")]\nbuilt <- tmerge(facts, facts, id = id,\n  death = event(days, fustat), new = tdc(swap))\nby_tmerge <- coxph(Surv(tstart, tstop, death) ~ new, data = built)\nready <- coxph(Surv(start, stop, event) ~ transplant,\n               data = heart)\nround(rbind(ours = daily_hr, tmerge = ratio(by_tmerge),\n            ready_made = ratio(ready)), 3)",
+      "output": "                 2.5 % 97.5 %\nours       1.136 0.629  2.049\ntmerge     1.136 0.629  2.049\nready_made 1.136 0.629  2.049"
+    },
+    "visits": {
+      "code": "# every visit of the trial's patients; status 2 is death\nseen <- pbcseq\nlast <- !duplicated(seen$id, fromLast = TRUE)\nseen$until <- ifelse(last, seen$futime, c(seen$day[-1], 0))\nseen$dies <- as.numeric(last & seen$status == 2)\nfirst <- seen[!duplicated(seen$id), ]\nc(patients = nrow(first), visits = nrow(seen),\n  deaths = sum(seen$dies))\nc(rows_that_go_backwards = sum(seen$until <= seen$day))",
+      "output": "patients   visits   deaths \n     312     1945      140 \nrows_that_go_backwards \n                     0 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival/time-dependent/figures/fig-bili-1.svg": "3adc4cfde6271e7d473a945949e4091648f544e6dcdf89723a0130a538f1dd06",
+    "content/lectures/survival/time-dependent/figures/fig-landmark-1.svg": "2313a9f50ca593ca8d3f1af1a936520e0e481de968ff52717110cbeed5feb44c",
+    "content/lectures/survival/time-dependent/figures/fig-lines-1.svg": "907044a4492f03772103100eee4190200312bbf18df4c5df2c82970d4b383cb8",
+    "content/lectures/survival/time-dependent/figures/fig-naive-1.svg": "afa815d3e0b39dd1c5b8eb13a7a1ad920e9f4bdd5e8573bf58a17bca2b413e63",
+    "content/lectures/survival/time-dependent/figures/fig-nothing-1.svg": "657b5c68e6f12aaf31609be0f11b62ca3869eb41d50cb9ecbbe66c353b87fd52",
+    "content/lectures/survival/time-dependent/index.md": "87e293754eaa0de6fb540ca2d4269458b493da2c9f260cfb0b26888d3f717d7f",
+    "content/lectures/survival/time-dependent/index.qmd": "2130491a145d41728d34b0edb8fb576bb0852d16e31be4ce4c9ed4baa95b52c8",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
