@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "as-number": {
+      "code": "typed <- reg$number[reg$number != \"\"]\nas_number <- sprintf(\"%.0f\", as.numeric(typed))\nsum(as_number != typed)\nc(typed[as_number != typed][1], as_number[as_number != typed][1])",
+      "output": "[1] 372\n[1] \"9999617767147719\" \"9999617767147720\""
+    },
+    "blocking": {
+      "code": "block <- a$village == b$village |\n  substr(a$born, 1, 4) == substr(b$born, 1, 4)\nc(pairs = sum(block), true = sum(block & truth))",
+      "output": "pairs  true \n 4517   254 "
+    },
+    "broke": {
+      "code": "x <- a[truth, ]\ny <- b[truth, ]\nname_off <- x$name != y$name\nborn_off <- x$born != y$born\npart <- function(d, from, to) substr(d, from, to)\nturned <- born_off & part(x$born, 1, 4) == part(y$born, 1, 4) &\n  part(x$born, 6, 7) == part(y$born, 9, 10) &\n  part(x$born, 9, 10) == part(y$born, 6, 7)\nyear_off <- born_off & part(x$born, 1, 4) != part(y$born, 1, 4)\njumbled <- name_off & digits(x$name) == digits(y$name)\nc(name = sum(name_off), jumbled = sum(jumbled),\n  born = sum(born_off), turned = sum(turned),\n  year_off = sum(year_off), both = sum(name_off & born_off))",
+      "output": "    name  jumbled     born   turned year_off     both \n      33       19       28        6       22        2 "
+    },
+    "chances": {
+      "code": "levels_of <- function(clue) {\n  c(\"same\", if (clue == \"name\") \"close\", \"other\")\n}\n# half a pair is added to each count, so that no share is zero\nshare <- function(x, levels) {\n  n <- table(factor(x, levels))\n  setNames(as.vector((n + 0.5) / sum(n + 0.5)), levels)\n}\nm <- u <- list()\nfor (clue in names(seen)) {\n  m[[clue]] <- share(seen[[clue]][truth], levels_of(clue))\n  u[[clue]] <- share(seen[[clue]][!truth], levels_of(clue))\n}\nround(100 * c(true = m$sex[\"same\"], stranger = u$sex[\"same\"]), 1)\nround(100 * c(true = m$village[\"same\"],\n              stranger = u$village[\"same\"]), 1)",
+      "output": "    true.same stranger.same \n         99.8          50.0 \n    true.same stranger.same \n         95.9           1.1 "
+    },
+    "compare": {
+      "code": "# adist counts the letters to add, drop or change\napart <- adist(clinic$name, centre$name)[cbind(i, j)]\nanswer <- function(same) ifelse(same, \"same\", \"other\")\nseen <- data.frame(\n  number = ifelse(empty, \"empty\", answer(a$number == b$number)),\n  name = ifelse(apart == 0, \"same\",\n                ifelse(apart <= 2, \"close\", \"other\")),\n  day = answer(substr(a$born, 6, 10) == substr(b$born, 6, 10)),\n  year = answer(substr(a$born, 1, 4) == substr(b$born, 1, 4)),\n  sex = answer(a$sex == b$sex),\n  village = answer(a$village == b$village)\n)",
+      "output": ""
+    },
+    "either": {
+      "code": "either <- by_number | by_name\nc(found = sum(either & truth), missed = sum(!either & truth),\n  strangers = sum(either & !truth))",
+      "output": "    found    missed strangers \n      228        26         3 "
+    },
+    "em": {
+      "code": "key <- do.call(paste, seen)     # pairs that answer alike\nonce <- !duplicated(key)\nn <- as.vector(table(factor(key, levels = key[once])))\nx <- do.call(cbind, lapply(names(seen), function(clue)\n  sapply(levels_of(clue), function(v) seen[[clue]][once] == v)))\nlevel <- lapply(names(seen), levels_of)\nclue_of <- rep(names(seen), lengths(level))\nsame <- unlist(level) == \"same\"\np <- 0.01                       # share of true pairs: a guess\nm1 <- ifelse(same, 0.9, 0.1)    # shares among true pairs\nu1 <- ifelse(same, 0.1, 0.9)    # and among strangers\nshares <- function(weight) {\n  s <- colSums(x * weight) + 0.5\n  s / ave(s, clue_of, FUN = sum)\n}\nfor (step in 1:100) {\n  yes <- p * exp(x %*% log(m1))\n  no <- (1 - p) * exp(x %*% log(u1))\n  g <- as.vector(yes / (yes + no))  # chance of each pattern\n  p <- sum(n * g) / sum(n)\n  m1 <- shares(n * g)\n  u1 <- shares(n * (1 - g))\n}\nestimated <- log2(m1 / u1)[same]\nround(p * sum(n))               # true pairs it believes in",
+      "output": "[1] 264"
+    },
+    "exact": {
+      "code": "by_name <- a$name == b$name & a$born == b$born & a$sex == b$sex\nsum(by_name & truth)\nsum(by_name & !truth)",
+      "output": "[1] 195\n[1] 0"
+    },
+    "false-number": {
+      "code": "wrong <- which(by_number & !truth)\nshown <- c(\"name\", \"born\", \"sex\", \"village\")\na[wrong[1], shown]\nb[wrong[1], shown]",
+      "output": "                name       born  sex village\n81.13 Ahmad Prasetyo 1997-05-29 male      37\n         name       born    sex village\n351.80 Aminah 1975-04-17 female      90"
+    },
+    "fig-points": {
+      "alt": "Two histograms of points, one above the other. Pairs that are one person lie mostly between 25 and 45 points, with a few below. Pairs of two different people lie mostly below 8 points, with a small group between 20 and 27, short of the second dashed line at 28.",
+      "caption": "Pairs that scored above zero, in the simulated registers. Left of the first dashed line nothing is linked, right of the second everything is.",
+      "code": "library(ggplot2)\nkinds <- c(\"One person\", \"Two different people\")\nabove <- data.frame(\n  score = score[score > 0],\n  kind = factor(kinds[2 - truth[score > 0]], kinds)\n)\nggplot(above, aes(score, fill = kind)) +\n  geom_histogram(binwidth = 2, boundary = 0,\n                 show.legend = FALSE) +\n  geom_vline(xintercept = c(lower, upper), linetype = \"dashed\") +\n  facet_wrap(~kind, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Points\", y = \"Pairs\")",
+      "figure": "figures/fig-points-1.svg",
+      "output": ""
+    },
+    "fig-wealth": {
+      "alt": "Two bar charts. Linking by number alone misses about half of the true pairs in the three poorer groups and about one in five in the two richer groups. Points and a person miss a few per cent in the three poorer groups and none in the two richer.",
+      "caption": "Share of true pairs missed, by household wealth, in the simulated district. The lower panel supposes that the person at the desk never errs.",
+      "code": "ways <- c(\"Number alone\", \"Points and a person\")\ngroups <- c(\"poorest\", \"second\", \"middle\", \"fourth\", \"richest\")\nlost <- data.frame(\n  way = factor(rep(ways, each = 5), ways),\n  group = factor(rep(groups, 2), rev(groups)),\n  share = 100 * c(tapply(!by_number[truth], wealth, mean),\n                  tapply(score[truth] < lower, wealth, mean))\n)\nggplot(lost, aes(share, group)) +\n  geom_col(fill = \"#0f7981\") +\n  geom_text(aes(label = paste0(round(share), \"%\")),\n            hjust = -0.2) +\n  facet_wrap(~way, ncol = 1) +\n  scale_x_continuous(limits = c(0, 70)) +\n  labs(x = \"True pairs missed (%)\", y = NULL)",
+      "figure": "figures/fig-wealth-1.svg",
+      "output": ""
+    },
+    "lines": {
+      "code": "lower <- 8\nupper <- 28\nzone <- cut(score, c(-Inf, lower, upper, Inf), right = FALSE,\n            labels = c(\"no link\", \"a person looks\", \"link\"))\ntable(zone, truth)",
+      "output": "                truth\nzone              FALSE   TRUE\n  no link        150372      8\n  a person looks     13     66\n  link                0    180"
+    },
+    "number": {
+      "code": "by_number <- a$number != \"\" & a$number == b$number\nsum(by_number & truth)    # true pairs found\nsum(by_number & !truth)   # strangers joined",
+      "output": "[1] 160\n[1] 3"
+    },
+    "one-partner": {
+      "code": "keep <- logical(length(score))\nused_a <- used_b <- c()\nfor (k in order(-score)) {\n  if (score[k] < lower) break\n  if (!a$record[k] %in% used_a && !b$record[k] %in% used_b) {\n    keep[k] <- TRUE\n    used_a <- c(used_a, a$record[k])\n    used_b <- c(used_b, b$record[k])\n  }\n}\nc(true = sum(keep & truth), strangers = sum(keep & !truth))",
+      "output": "     true strangers \n      246         2 "
+    },
+    "pairs": {
+      "code": "# every clinic record beside every health centre record\ni <- rep(seq_len(nrow(clinic)), times = nrow(centre))\nj <- rep(seq_len(nrow(centre)), each = nrow(clinic))\na <- clinic[i, ]\nb <- centre[j, ]\ntruth <- a$person == b$person   # the covered column\nnrow(a)\nsum(truth)",
+      "output": "[1] 150639\n[1] 254"
+    },
+    "read": {
+      "code": "reg <- read.csv(\"../files/registers.csv\",\n                colClasses = c(number = \"character\"))\nclinic <- reg[reg$register == \"clinic\", ]\ncentre <- reg[reg$register == \"centre\", ]\nsaputra <- reg[reg$record %in% c(273, 341, 466), ]\nsaputra[, c(\"register\", \"name\", \"born\", \"village\")]",
+      "output": "    register            name       born village\n273   clinic Yohanes Saputra 1983-07-02      71\n341   centre Yohanes Saputra 1983-02-07      71\n466   centre Yohanes Saputra 1976-03-17      90"
+    },
+    "saputra": {
+      "code": "k_y <- which(a$record == 273 & b$record == 341)\nk_z <- which(a$record == 273 & b$record == 466)\nround(pts[k_y, ], 1)\nround(score[c(k_y, k_z)], 1)\ntruth[c(k_y, k_z)]",
+      "output": " number    name     day    year     sex village \n    0.0     7.6    -3.3     5.7     1.0     6.4 \n[1] 17.5 -6.6\n[1]  TRUE FALSE"
+    },
+    "score": {
+      "code": "worth <- Map(function(m, u) log2(m / u), m, u)\npts <- sapply(names(seen), function(clue) {\n  p <- unname(worth[[clue]][seen[[clue]]])\n  ifelse(is.na(p), 0, p)          # an empty number says nothing\n})\n# a name, and a day and month, count by how common they are\ncommon <- function(all, x) as.vector(table(all)[x]) / length(all)\ns <- seen$name == \"same\"\npts[s, \"name\"] <- log2(m$name[\"same\"] /\n                         common(centre$name, b$name[s]))\nday <- substr(centre$born, 6, 10)\ns <- seen$day == \"same\"\npts[s, \"day\"] <- log2(m$day[\"same\"] /\n                        common(day, substr(b$born[s], 6, 10)))\nscore <- rowSums(pts)",
+      "output": ""
+    },
+    "twins": {
+      "code": "k_t <- which(a$record == 112 & b$record == 384)\na[k_t, c(\"name\", \"born\", \"village\", \"number\")]\nb[k_t, c(\"name\", \"born\", \"village\", \"number\")]\nround(score[k_t], 1)\n# are all the strangers in the pile twins?\ns <- which(zone == \"a person looks\" & !truth)\nfamily <- function(name) sub(\".* \", \"\", name)\nsum(a$born[s] == b$born[s] & a$village[s] == b$village[s] &\n      family(a$name[s]) == family(b$name[s]))",
+      "output": "               name       born village           number\n112.46 Rini Lestari 1966-02-17      66 9903195996861904\n                name       born village           number\n384.111 Rina Lestari 1966-02-17      66 9990219733444973\n[1] 22.1\n[1] 13"
+    },
+    "walk": {
+      "code": "k <- which(a$record == 192 & b$record == 468)\na[k, c(\"name\", \"born\", \"sex\", \"village\", \"number\")]\nb[k, c(\"name\", \"born\", \"sex\", \"village\", \"number\")]\njan <- mean(day == \"01-01\")\nround(pts[k, ], 1)\nround(score[k], 1)",
+      "output": "           name       born  sex village           number\n192.130 Susnato 1959-01-01 male      24 9969203643058426\n           name       born  sex village number\n468.191 Susanto 1959-01-01 male      24       \n number    name     day    year     sex village \n    0.0     5.3     3.7     5.7     1.0     6.4 \n[1] 22.1"
+    },
+    "wealth": {
+      "code": "district <- read.csv(\"../../data/district.csv\")\nwealth <- district$wealth[match(a$person[truth], district$person)]\nround(100 * tapply(!by_number[truth], wealth, mean))\nround(100 * tapply(score[truth] < lower, wealth, mean))\nround(100 * tapply(empty[truth], wealth, mean))\ntable(wealth[score[truth] < lower])",
+      "output": " 1  2  3  4  5 \n49 45 55 19 21 \n1 2 3 4 5 \n7 4 6 0 0 \n 1  2  3  4  5 \n47 45 47 16 13 \n\n1 2 3 \n3 2 3 "
+    },
+    "why-missed": {
+      "code": "empty <- a$number == \"\" | b$number == \"\"\ndiffers <- truth & !empty & a$number != b$number\n# the same digits in another order: two of them changed places\ndigits <- function(x) {\n  vapply(strsplit(x, \"\"),\n         function(z) paste(sort(z), collapse = \"\"), \"\")\n}\nswapped <- digits(a$number[differs]) == digits(b$number[differs])\nc(empty = sum(truth & empty), differs = sum(differs),\n  swapped = sum(swapped))",
+      "output": "  empty differs swapped \n     83      11       7 "
+    },
+    "worth": {
+      "code": "w <- function(clue, level) {\n  if (level %in% names(worth[[clue]])) {\n    num(worth[[clue]][level], 1)\n  } else \"\"\n}\nclue <- c(\"number\", \"name\", \"day\", \"year\", \"sex\", \"village\")\ntable_of_points <- data.frame(\n  clue = clue,\n  agrees = sapply(clue, w, \"same\"),\n  nearly = sapply(clue, w, \"close\"),\n  differs = sapply(clue, w, \"other\"),\n  row.names = NULL\n)\ntable_of_points",
+      "output": "     clue agrees nearly differs\n1  number   14.7           -3.9\n2    name    8.1    5.3    -5.5\n3     day    6.9           -3.3\n4    year    5.7           -3.5\n5     sex    1.0           -8.0\n6 village    6.4           -4.6"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
+    "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
+    "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",
+    "content/lectures/interoperability/files/exchange.R": "25a0656aea4009a74c8a9dc9757d9557b2e5e83c69adc5f1aaeb47076e630c98",
+    "content/lectures/interoperability/files/registers.csv": "cf450f78009e3f0f91882842dc28c6269260f8f959d6560b5dd06aff42a7931f",
+    "content/lectures/interoperability/files/results.csv": "6f3a74446e5122d0b33f57f5a28a67bf0eb45aab63692d7d6dc56649eb847b5c",
+    "content/lectures/interoperability/files/standards.R": "61b4ea7bab3817ca9f7e7ece9e6fe6bceede54b4d6547ea87bd0edc8ddf19ff3",
+    "content/lectures/interoperability/files/terms.csv": "8e299c75ef57199de4e8b05d3c39e33bbb77032ff16e1ebde2b83499f994850e",
+    "content/lectures/interoperability/identity/figures/fig-points-1.svg": "8dada80a552e332de952941f26e61fae2bf988000d6fe89a0495be19af86b57e",
+    "content/lectures/interoperability/identity/figures/fig-wealth-1.svg": "8cc47ca5701278b5ec6342410c3e9ccfc8d5ecb1e8b98a51d4347fafca4b2622",
+    "content/lectures/interoperability/identity/index.md": "6aa083c2a8072af13a0f27694104c22f97ff5a9446e0536d3b0d19c8595fc702",
+    "content/lectures/interoperability/identity/index.qmd": "9f6d82841579ea63f496b45792d1feb839c13fc6f8e01179689a9a0440bfed75",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

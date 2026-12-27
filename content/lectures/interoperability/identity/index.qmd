@@ -1,0 +1,739 @@
+---
+title: "Is This the Same Person?"
+description: >-
+  Two printouts carry one name and two birthdays. We try the identity number,
+  then exact names and dates, then points for every clue that agrees, and ask
+  who is still missed. All on simulated registers.
+date: 2023-07-29
+weight: 150
+tags: ["record-linkage", "r", "interoperability"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+pct <- function(x, d = 0) paste0(num(100 * x, d), "%")
+day_in_words <- function(x) {
+  trimws(format(as.Date(x), "%e %B %Y"))
+}
+```
+
+```{r}
+#| chunk: read
+reg <- read.csv("../files/registers.csv",
+                colClasses = c(number = "character"))
+clinic <- reg[reg$register == "clinic", ]
+centre <- reg[reg$register == "centre", ]
+saputra <- reg[reg$record %in% c(273, 341, 466), ]
+saputra[, c("register", "name", "born", "village")]
+```
+
+The records officer puts three printouts on the doctor's desk. All say Yohanes
+Saputra, all say male. One comes from the clinic and two from the health
+centre, and neither of those two has the clinic's birthday.
+
+"Same man," says the doctor, pointing at the two from village
+`r saputra$village[1]`.
+
+"Born on two different days," says the records officer. "Show me."
+
+```{r}
+#| label: tbl-pair
+#| echo: false
+#| tbl-cap: "One name, three printouts. Simulated registers."
+knitr::kable(
+  data.frame(
+    From = c("Clinic", "Health centre", "Health centre"),
+    Born = day_in_words(saputra$born),
+    Village = saputra$village
+  ),
+  align = "llr"
+)
+```
+
+A **register** is the list of people that a place keeps for itself. Ours are
+**simulated**: people, names and identity numbers are invented. That buys us
+one thing no real file has. The script noted who each record truly belongs to.
+We cover that column while we work, and peek to mark our answers.
+
+[The last chapter](/lectures/interoperability/context/) found a heart attack
+that belonged to somebody's mother. Today a whole record may belong to
+somebody else. How do you know that two records belong to one person?
+
+## Use the number
+
+```{r}
+#| chunk: pairs
+# every clinic record beside every health centre record
+i <- rep(seq_len(nrow(clinic)), times = nrow(centre))
+j <- rep(seq_len(nrow(centre)), each = nrow(clinic))
+a <- clinic[i, ]
+b <- centre[j, ]
+truth <- a$person == b$person   # the covered column
+nrow(a)
+sum(truth)
+```
+
+The clinic and the health centre have `r sum(truth)` people in common. A
+computer can lay every clinic record beside every centre record, which gives
+`r num(nrow(a))` pairs. In `r sum(truth)` of them the two records are one
+person: call those the **true pairs**. All the others are two strangers.
+
+```{r}
+#| chunk: number
+by_number <- a$number != "" & a$number == b$number
+sum(by_number & truth)    # true pairs found
+sum(by_number & !truth)   # strangers joined
+```
+
+The first idea needs no thought. Link two records when their identity numbers
+are equal.
+
+```{r}
+#| chunk: why-missed
+empty <- a$number == "" | b$number == ""
+differs <- truth & !empty & a$number != b$number
+# the same digits in another order: two of them changed places
+digits <- function(x) {
+  vapply(strsplit(x, ""),
+         function(z) paste(sort(z), collapse = ""), "")
+}
+swapped <- digits(a$number[differs]) == digits(b$number[differs])
+c(empty = sum(truth & empty), differs = sum(differs),
+  swapped = sum(swapped))
+```
+
+This finds `r sum(by_number & truth)` of the true pairs. In
+`r sum(truth & empty)` of the others at least one record has no number. In
+`r sum(differs)` the two numbers differ: `r sum(swapped)` times two digits
+changed places under somebody's fingers, and `r sum(!swapped)` times the
+number is another one altogether.
+
+```{r}
+#| chunk: false-number
+wrong <- which(by_number & !truth)
+shown <- c("name", "born", "sex", "village")
+a[wrong[1], shown]
+b[wrong[1], shown]
+```
+
+Missing people is not the worst of it. The rule also joins
+`r sum(by_number & !truth)` pairs of strangers. It declares, for one, that a
+man called `r a$name[wrong[1]]` and a woman called `r b$name[wrong[1]]` are
+one person,
+because somebody gave a number that was not their own. Merge them, and her
+allergy to a medicine, say, now stands in his record. Joining two people is a
+**false match**. Leaving one person in two is a **missed match**.
+
+::: {.deeper title="Why the number is read as text"}
+A number of 16 digits is longer than R, and many other programs, can hold
+exactly when they treat it as a number. Read as numbers, some identity numbers
+quietly change their last digits.
+
+```{r}
+#| chunk: as-number
+typed <- reg$number[reg$number != ""]
+as_number <- sprintf("%.0f", as.numeric(typed))
+sum(as_number != typed)
+c(typed[as_number != typed][1], as_number[as_number != typed][1])
+```
+
+Here `r sum(as_number != typed)` of `r length(typed)` numbers would change.
+Nobody calculates with an identity number. Store it as text, and check that
+the spreadsheet on the way does so too.
+:::
+
+So the number is not enough. What else does a person carry?
+
+## Then the name
+
+A name, a date of birth and a sex need no card. Link two records when all
+three are exactly the same.
+
+```{r}
+#| chunk: exact
+by_name <- a$name == b$name & a$born == b$born & a$sex == b$sex
+sum(by_name & truth)
+sum(by_name & !truth)
+```
+
+This finds `r sum(by_name & truth)` true pairs and joins
+`r if (sum(by_name & !truth) == 0) "no" else sum(by_name & !truth)`
+strangers. It beats the number, and still misses
+`r sum(truth & !by_name)`.
+
+```{r}
+#| chunk: broke
+x <- a[truth, ]
+y <- b[truth, ]
+name_off <- x$name != y$name
+born_off <- x$born != y$born
+part <- function(d, from, to) substr(d, from, to)
+turned <- born_off & part(x$born, 1, 4) == part(y$born, 1, 4) &
+  part(x$born, 6, 7) == part(y$born, 9, 10) &
+  part(x$born, 9, 10) == part(y$born, 6, 7)
+year_off <- born_off & part(x$born, 1, 4) != part(y$born, 1, 4)
+jumbled <- name_off & digits(x$name) == digits(y$name)
+c(name = sum(name_off), jumbled = sum(jumbled),
+  born = sum(born_off), turned = sum(turned),
+  year_off = sum(year_off), both = sum(name_off & born_off))
+```
+
+In `r sum(name_off)` of those pairs the names differ: letters changed places,
+Susanto into Ssuanto, or the spelling changed, Yusuf into Jusuf. In
+`r sum(born_off)` the birth dates differ: `r sum(turned)` have day and month
+turned round, and `r sum(year_off)` give another year.
+`r sum(name_off & born_off)` pairs have both faults. And
+`r pct(mean(!grepl(" ", reg$name)))` of our records carry one name only, such
+as Susanto, which a form with two boxes does not know what to do with.
+
+1 January, typed when nobody knows the day, splits none of our true pairs,
+since both places were told the same. It does give strangers a birthday in
+common.
+
+```{r}
+#| chunk: either
+either <- by_number | by_name
+c(found = sum(either & truth), missed = sum(!either & truth),
+  strangers = sum(either & !truth))
+```
+
+Let either rule be enough to link, and we find
+`r sum(either & truth)` true pairs, still miss `r sum(!either & truth)`, and
+keep all `r sum(either & !truth)` false matches. A rule that answers yes or
+no cannot say "probably". We need something that can.
+
+## Weigh the clues
+
+A detective rarely has one clue that settles the case. Brown shoes mean
+little, because half the town wears them. A limp and a green hat mean far
+more.
+
+So take each clue about a pair of records and ask two questions. Among true
+pairs, how often does it agree? Among strangers, how often does it agree by
+chance?
+
+```{r}
+#| chunk: compare
+# adist counts the letters to add, drop or change
+apart <- adist(clinic$name, centre$name)[cbind(i, j)]
+answer <- function(same) ifelse(same, "same", "other")
+seen <- data.frame(
+  number = ifelse(empty, "empty", answer(a$number == b$number)),
+  name = ifelse(apart == 0, "same",
+                ifelse(apart <= 2, "close", "other")),
+  day = answer(substr(a$born, 6, 10) == substr(b$born, 6, 10)),
+  year = answer(substr(a$born, 1, 4) == substr(b$born, 1, 4)),
+  sex = answer(a$sex == b$sex),
+  village = answer(a$village == b$village)
+)
+```
+
+```{r}
+#| chunk: chances
+levels_of <- function(clue) {
+  c("same", if (clue == "name") "close", "other")
+}
+# half a pair is added to each count, so that no share is zero
+share <- function(x, levels) {
+  n <- table(factor(x, levels))
+  setNames(as.vector((n + 0.5) / sum(n + 0.5)), levels)
+}
+m <- u <- list()
+for (clue in names(seen)) {
+  m[[clue]] <- share(seen[[clue]][truth], levels_of(clue))
+  u[[clue]] <- share(seen[[clue]][!truth], levels_of(clue))
+}
+round(100 * c(true = m$sex["same"], stranger = u$sex["same"]), 1)
+round(100 * c(true = m$village["same"],
+              stranger = u$village["same"]), 1)
+```
+
+Sex agrees in practically every true pair, and also in every second pair of
+strangers. It is a poor clue. The village agrees in
+`r pct(m$village["same"])` of true pairs and `r pct(u$village["same"], 1)` of
+stranger pairs, which is a good one.
+
+Divide the first share by the second to see how loudly a clue speaks. So that
+clues can be added, we count doublings. One **point** means that what we see
+is twice as common among true pairs as among strangers, two points four times,
+ten points about a thousand times. A clue that disagrees usually earns points
+below zero.
+
+This is **probabilistic record linkage**, set out by Fellegi and Sunter in
+1969[^fs] and described for large health files by Jaro.[^jaro] We take the
+shares from the covered column. A real project has to estimate them.
+
+```{r}
+#| chunk: score
+worth <- Map(function(m, u) log2(m / u), m, u)
+pts <- sapply(names(seen), function(clue) {
+  p <- unname(worth[[clue]][seen[[clue]]])
+  ifelse(is.na(p), 0, p)          # an empty number says nothing
+})
+# a name, and a day and month, count by how common they are
+common <- function(all, x) as.vector(table(all)[x]) / length(all)
+s <- seen$name == "same"
+pts[s, "name"] <- log2(m$name["same"] /
+                         common(centre$name, b$name[s]))
+day <- substr(centre$born, 6, 10)
+s <- seen$day == "same"
+pts[s, "day"] <- log2(m$day["same"] /
+                        common(day, substr(b$born[s], 6, 10)))
+score <- rowSums(pts)
+```
+
+Take a pair that both rules missed: Susnato at the clinic, Susanto at the
+health centre, both male, born 1 January 1959, village 24. Only the clinic has
+a number.
+
+::: {.walkthrough title="Are Susnato and Susanto one person?"}
+```{r}
+#| chunk: walk
+k <- which(a$record == 192 & b$record == 468)
+a[k, c("name", "born", "sex", "village", "number")]
+b[k, c("name", "born", "sex", "village", "number")]
+jan <- mean(day == "01-01")
+round(pts[k, ], 1)
+round(score[k], 1)
+```
+
+1. The names are one or two letters apart, which happens in this share of
+   true pairs and of strangers.
+
+   `r pct(m$name["close"], 1)` / `r pct(u$name["close"], 2)` = `r num(m$name["close"] / u$name["close"])` times
+
+   `r num(pts[k, "name"], 1)` points
+
+2. Day and month agree, as in `r pct(m$day["same"])` of true pairs. But this
+   day is 1 January, which `r sum(day == "01-01")` of the `r nrow(centre)`
+   health centre records carry.
+
+   `r pct(m$day["same"], 1)` / `r pct(jan, 1)` = `r num(m$day["same"] / jan)` times
+
+   `r num(pts[k, "day"], 1)` points
+
+3. The year agrees: `r pct(m$year["same"])` of true pairs, `r pct(u$year["same"], 1)`
+   of strangers.
+
+   `r num(pts[k, "year"], 1)` points
+
+4. Sex and village agree. A missing number says nothing, for or against.
+
+   `r num(pts[k, "sex"], 1)` and `r num(pts[k, "village"], 1)` and 0 points
+
+5. Add them up.
+
+   `r paste(num(pts[k, c("name", "day", "year", "sex", "village")], 1), collapse = " + ")` = `r num(score[k], 1)`
+
+::: {.result}
+With `r num(score[k], 1)` points, what we see is over
+`r num(floor(2^score[k] / 1e6))` million times more common among true pairs
+than among strangers. The covered column says: one person.
+:::
+:::
+
+Millions sound like proof, but they are not yet a probability. Strangers
+outnumber true pairs about `r num(sum(!truth) / sum(truth))` to 1 here, so a
+pair needs a little over `r num(floor(log2(sum(!truth) / sum(truth))))` points
+to be even an even bet. The sum also supposes that every clue is a separate
+witness. Hold that thought until the twins arrive.
+
+Notice that 1 January earned only `r num(pts[k, "day"], 1)` points, where a day found
+on one health centre record would have earned
+`r num(log2(m$day["same"] * nrow(centre)), 1)`. Names behave alike: a shared
+rare thing tells more than a shared common one.
+
+```{r}
+#| chunk: worth
+w <- function(clue, level) {
+  if (level %in% names(worth[[clue]])) {
+    num(worth[[clue]][level], 1)
+  } else ""
+}
+clue <- c("number", "name", "day", "year", "sex", "village")
+table_of_points <- data.frame(
+  clue = clue,
+  agrees = sapply(clue, w, "same"),
+  nearly = sapply(clue, w, "close"),
+  differs = sapply(clue, w, "other"),
+  row.names = NULL
+)
+table_of_points
+```
+
+```{r}
+#| label: tbl-worth
+#| echo: false
+#| tbl-cap: "Typical points for each clue. A rare name or day earns more than this, a common one less."
+shown_points <- table_of_points
+shown_points$clue <- c("Identity number", "Name", "Day and month",
+                       "Year of birth", "Sex", "Village")
+knitr::kable(shown_points,
+             col.names = c("Clue", "Agrees", "Nearly", "Differs"),
+             align = "lrrr")
+```
+
+::: {.deeper title="The sum as a formula"}
+For one clue, let \(m\) be the share of true pairs that give a certain answer
+(same, nearly, different) and \(u\) the share of stranger pairs that give it.
+The points of that answer are
+
+$$w = \log_2 \frac{m}{u}$$
+
+and the score of a pair is the sum over its clues,
+
+$$S = w_1 + w_2 + \dots + w_6$$
+
+Adding logarithms is multiplying ratios, and that is right only if the clues
+are independent of one another among true pairs, and again among strangers.
+They never quite are.
+
+The odds that a pair with score \(S\) is a true pair are, under the same
+assumption,
+
+$$\text{odds} = \frac{p}{1 - p} \times 2^{S}$$
+
+where \(p\) is the share of true pairs among all pairs. For a name, and for day
+and month, that agree we replaced \(u\) by the share of health centre records
+that carry the very value in question.
+:::
+
+The shares themselves can be had without peeking.
+
+::: {.deeper title="Finding the shares without knowing the truth"}
+Start with a guess of the shares. With it, work out for each pair the chance
+that it is a true pair. With those chances, count the shares again. Repeat
+until nothing moves. This is the **EM algorithm**, the usual tool for the
+job, and the one that Jaro's paper describes.
+
+```{r}
+#| chunk: em
+key <- do.call(paste, seen)     # pairs that answer alike
+once <- !duplicated(key)
+n <- as.vector(table(factor(key, levels = key[once])))
+x <- do.call(cbind, lapply(names(seen), function(clue)
+  sapply(levels_of(clue), function(v) seen[[clue]][once] == v)))
+level <- lapply(names(seen), levels_of)
+clue_of <- rep(names(seen), lengths(level))
+same <- unlist(level) == "same"
+p <- 0.01                       # share of true pairs: a guess
+m1 <- ifelse(same, 0.9, 0.1)    # shares among true pairs
+u1 <- ifelse(same, 0.1, 0.9)    # and among strangers
+shares <- function(weight) {
+  s <- colSums(x * weight) + 0.5
+  s / ave(s, clue_of, FUN = sum)
+}
+for (step in 1:100) {
+  yes <- p * exp(x %*% log(m1))
+  no <- (1 - p) * exp(x %*% log(u1))
+  g <- as.vector(yes / (yes + no))  # chance of each pattern
+  p <- sum(n * g) / sum(n)
+  m1 <- shares(n * g)
+  u1 <- shares(n * (1 - g))
+}
+estimated <- log2(m1 / u1)[same]
+round(p * sum(n))               # true pairs it believes in
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    Clue = c("Identity number", "Name", "Day and month",
+             "Year of birth", "Sex", "Village"),
+    num(sapply(worth, function(v) v[["same"]]), 1),
+    num(estimated, 1)
+  ),
+  col.names = c("Clue that agrees", "From truth", "Estimated"),
+  align = "lrr", row.names = FALSE
+)
+```
+
+Without seeing the covered column it believes in `r num(p * sum(n))` true
+pairs, against `r sum(truth)`, and its points come close. It worked well
+here, where the clues are good. With poor clues it can settle on the wrong two
+groups, so look at the pairs it picks.
+:::
+
+Now every pair has a score. Where does yes begin?
+
+## Two lines and a pile
+
+```{r}
+#| chunk: lines
+lower <- 8
+upper <- 28
+zone <- cut(score, c(-Inf, lower, upper, Inf), right = FALSE,
+            labels = c("no link", "a person looks", "link"))
+table(zone, truth)
+```
+
+We score all `r num(nrow(a))` pairs. Most strangers land far below zero.
+@fig-points shows the rest.
+
+```{r}
+#| label: fig-points
+#| fig-cap: "Pairs that scored above zero, in the simulated registers. Left of the first dashed line nothing is linked, right of the second everything is."
+#| fig-alt: "Two histograms of points, one above the other. Pairs that are one person lie mostly between 25 and 45 points, with a few below. Pairs of two different people lie mostly below 8 points, with a small group between 20 and 27, short of the second dashed line at 28."
+#| fig-height: 4.2
+library(ggplot2)
+kinds <- c("One person", "Two different people")
+above <- data.frame(
+  score = score[score > 0],
+  kind = factor(kinds[2 - truth[score > 0]], kinds)
+)
+ggplot(above, aes(score, fill = kind)) +
+  geom_histogram(binwidth = 2, boundary = 0,
+                 show.legend = FALSE) +
+  geom_vline(xintercept = c(lower, upper), linetype = "dashed") +
+  facet_wrap(~kind, ncol = 1) +
+  scale_fill_manual(values = c("#0f7981", "#8a4b00")) +
+  labs(x = "Points", y = "Pairs")
+```
+
+One line cannot do the job, so we draw two. Above `r upper` points there is no
+stranger, and `r sum(zone == "link" & truth)` true pairs are linked without
+anybody looking. Below `r lower` we link nothing, at the price of
+`r sum(zone == "no link" & truth)` true pairs. What lies between goes to a
+person. The theory of 1969 already had these three answers: link, no link and
+possible link.
+
+::: {.keynumber value="`r sum(zone == 'a person looks')`"}
+pairs out of `r num(nrow(a))` need a person:
+`r sum(zone == "a person looks" & truth)` true pairs and
+`r sum(zone == "a person looks" & !truth)` pairs of strangers.
+:::
+
+```{r}
+#| chunk: saputra
+k_y <- which(a$record == 273 & b$record == 341)
+k_z <- which(a$record == 273 & b$record == 466)
+round(pts[k_y, ], 1)
+round(score[c(k_y, k_z)], 1)
+truth[c(k_y, k_z)]
+```
+
+Yohanes Saputra of village `r saputra$village[1]` is in that pile, with
+`r num(score[k_y], 1)` points: enough for a second look, not enough for the
+computer to say yes. The third printout, from village
+`r saputra$village[3]`, scores `r if (score[k_z] < 0) "below zero"`
+against the clinic's: another man. If the person looking judges every pair rightly, which is
+generous, we find `r sum(score >= lower & truth)` of the `r sum(truth)` and
+join no strangers. The strangers in the pile are the hard part, because all
+`r sum(zone == "a person looks" & !truth)` pairs of them are twins.
+
+```{r}
+#| chunk: twins
+k_t <- which(a$record == 112 & b$record == 384)
+a[k_t, c("name", "born", "village", "number")]
+b[k_t, c("name", "born", "village", "number")]
+round(score[k_t], 1)
+# are all the strangers in the pile twins?
+s <- which(zone == "a person looks" & !truth)
+family <- function(name) sub(".* ", "", name)
+sum(a$born[s] == b$born[s] & a$village[s] == b$village[s] &
+      family(a$name[s]) == family(b$name[s]))
+```
+
+```{r}
+#| label: tbl-twins
+#| echo: false
+#| tbl-cap: "Two sisters, not one woman. Simulated registers."
+twin <- rbind(a[k_t, ], b[k_t, ])
+knitr::kable(
+  data.frame(
+    What = c("Name", "Born", "Village", "Number ends in"),
+    rbind(twin$name, day_in_words(twin$born), twin$village,
+          substr(twin$number, 13, 16))
+  ),
+  col.names = c("", "Clinic", "Health centre"),
+  row.names = FALSE
+)
+```
+
+Rini and Rina are one letter apart, which our sum takes for a slip of the
+keys. The numbers differ, but that costs only
+`r num(-pts[k_t, "number"], 1)` points, since one person too can turn up with
+two numbers. The sisters score `r num(score[k_t], 1)`, as much as Susnato and
+Susanto, who are one person. No line through the points separates the two
+cases. The witnesses were not separate: twins share birthday, village and
+family name for one reason. Somebody has to ask them.
+
+Where the lines go depends on which mistake you can afford. In care, a false
+match puts another person's allergy into a record, and a missed match hides
+the patient's own. In counting, a false match turns two people into one, and a
+missed match counts one person twice. We placed our lines knowing the truth. A real team reads samples
+of pairs near them and moves them until it can live with what it sees.[^harron]
+
+::: {.takeaway}
+A score ranks the pairs. People decide what counts as yes.
+:::
+
+So `r sum(truth & score < lower)` pairs are lost. Lost at random?
+
+## Who gets missed
+
+```{r}
+#| chunk: wealth
+district <- read.csv("../../data/district.csv")
+wealth <- district$wealth[match(a$person[truth], district$person)]
+round(100 * tapply(!by_number[truth], wealth, mean))
+round(100 * tapply(score[truth] < lower, wealth, mean))
+round(100 * tapply(empty[truth], wealth, mean))
+table(wealth[score[truth] < lower])
+```
+
+A second simulated file sorts the district's households into five equal groups
+from poorest to richest. @fig-wealth shows the true pairs that each method
+misses, group by group.
+
+```{r}
+#| label: fig-wealth
+#| fig-cap: "Share of true pairs missed, by household wealth, in the simulated district. The lower panel supposes that the person at the desk never errs."
+#| fig-alt: "Two bar charts. Linking by number alone misses about half of the true pairs in the three poorer groups and about one in five in the two richer groups. Points and a person miss a few per cent in the three poorer groups and none in the two richer."
+#| fig-height: 4.6
+ways <- c("Number alone", "Points and a person")
+groups <- c("poorest", "second", "middle", "fourth", "richest")
+lost <- data.frame(
+  way = factor(rep(ways, each = 5), ways),
+  group = factor(rep(groups, 2), rev(groups)),
+  share = 100 * c(tapply(!by_number[truth], wealth, mean),
+                  tapply(score[truth] < lower, wealth, mean))
+)
+ggplot(lost, aes(share, group)) +
+  geom_col(fill = "#0f7981") +
+  geom_text(aes(label = paste0(round(share), "%")),
+            hjust = -0.2) +
+  facet_wrap(~way, ncol = 1) +
+  scale_x_continuous(limits = c(0, 70)) +
+  labs(x = "True pairs missed (%)", y = NULL)
+```
+
+```{r}
+#| include: false
+no_number <- as.vector(tapply(empty[truth], wealth, mean))
+poorer <- range(no_number[1:3])
+richer <- range(no_number[4:5])
+```
+
+By number alone, the three poorer groups lose about half of their true pairs,
+the two richer about one in five, mostly because the poorer more often have no
+number. With points and a person, `r sum(truth & score < lower)` pairs are
+still lost, all in the three poorer groups. We wrote into the script that the
+poor lack papers more often, so this proves nothing about any real place. It
+shows what to look for. Harron and others warn that deprived groups can link
+less well, and then results lean towards everybody else.
+
+So ask for more than one percentage. The GUILD guidance lists, among other
+things, how many records were and were not linked, how the two sorts differ,
+what method was used, and how the error rates were estimated.[^guild]
+
+## On Monday
+
+A hospital keeps its answers in a **master patient index**: one list that
+says, for each person, under which record number each department knows them.
+
+FHIR (Fast Healthcare Interoperability Resources) is a standard for passing
+[health records around](/lectures/interoperability/resources/). Its release R4
+(2019) describes such an index and how to ask it: send what you know about a
+patient, and get back candidates, each with a score from 0 to 1 and a grade of
+certain, probable, possible or certainly not.[^fhir] That is two lines and a
+pile, written into a standard.
+
+The standard also lets one record say that another has replaced it, without
+erasing anything. Prefer that to pouring two records into one. Once two are
+mixed, new results land in the mixture, and splitting it again is hard.
+
+The cheapest linkage happens earlier, at the desk:
+
+- Ask people to spell their name and say their date of birth. If you read it
+  out and ask whether it is right, you will mostly hear yes.
+- If only the year of birth is known, write only the year, which FHIR allows.
+  1 January is not a way of saying "not known".
+- Never link on a number alone.
+- Note in both records that a person is a twin.
+- Report an error to the place that holds the record, or it will be back.
+
+Sensible people disagree on a larger remedy, one national identity number in
+every health record. Present and typed right, it spares much of this work. It
+also ties a diagnosis to everything else that the number opens.
+
+Our own counts say only how well the method suits the script that made the
+faults. In a real register, both kinds of error have to be estimated from
+pairs that people check.
+
+The records officer telephones the man in village `r saputra$village[1]`, then
+files the three
+printouts, two together and one apart. One person, one record. Is what it says
+any good? That is [Good Enough for What?](/lectures/interoperability/quality/).
+
+::: {.deeper title="Fewer comparisons, one partner each"}
+Every record beside every record grows fast: ten times the records, a hundred
+times the pairs. Large projects compare only pairs that already share
+something, which is called **blocking**.
+
+```{r}
+#| chunk: blocking
+block <- a$village == b$village |
+  substr(a$born, 1, 4) == substr(b$born, 1, 4)
+c(pairs = sum(block), true = sum(block & truth))
+```
+
+Keeping the pairs that share a village or a birth year leaves
+`r num(sum(block))` of `r num(nrow(a))`, and here still
+`r sum(block & truth)` of the `r sum(truth)` true pairs. A pair that differs in
+both would never be seen.
+
+A second trick uses the fact that a person has one record in each of these two
+files. Take the pairs from the highest score down, and let no record be used
+twice.
+
+```{r}
+#| chunk: one-partner
+keep <- logical(length(score))
+used_a <- used_b <- c()
+for (k in order(-score)) {
+  if (score[k] < lower) break
+  if (!a$record[k] %in% used_a && !b$record[k] %in% used_b) {
+    keep[k] <- TRUE
+    used_a <- c(used_a, a$record[k])
+    used_b <- c(used_b, b$record[k])
+  }
+}
+c(true = sum(keep & truth), strangers = sum(keep & !truth))
+```
+
+Linking every pair above the lower line in this way would join
+`r sum(keep & truth)` true pairs and `r sum(keep & !truth)` pairs of
+strangers, down from `r sum(score >= lower & !truth)`: a twin usually takes
+the right partner first. Jaro's method settles all partners at once rather than one by
+one. Real files hold duplicates within themselves, where this rule would be
+wrong.
+:::
+
+[^fs]: Fellegi IP, Sunter AB (1969). A theory for record linkage. *Journal of
+    the American Statistical Association*.
+    <https://doi.org/10.1080/01621459.1969.10501049>
+
+[^jaro]: Jaro MA (1995). Probabilistic linkage of large public health data
+    files. *Statistics in Medicine*.
+    <https://doi.org/10.1002/sim.4780140510>
+
+[^harron]: Harron K, Dibben C, Boyd J, Hjern A, Azimaee M, Barreto ML,
+    Goldstein H (2017). Challenges in administrative data linkage for research.
+    *Big Data & Society*. <https://doi.org/10.1177/2053951717745678>
+
+[^guild]: Gilbert R, Lafferty R, Hagger-Johnson G, Harron K, Zhang LC, Smith P,
+    Dibben C, Goldstein H (2017). GUILD: GUidance for Information about Linking
+    Data sets. *Journal of Public Health*.
+    <https://doi.org/10.1093/pubmed/fdx037>
+
+[^fhir]: HL7 International (2019). FHIR release 4: Patient, and the operation
+    match. <https://hl7.org/fhir/R4/patient.html>,
+    <https://hl7.org/fhir/R4/patient-operation-match.html>
