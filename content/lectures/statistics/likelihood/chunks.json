@@ -1,0 +1,212 @@
+{
+  "chunks": {
+    "ages": {
+      "code": "later <- function(from, to) { # deaths per 1,000, in a window\n  in_window <- pmax(0, pmin(cohort$years, to) - from)\n  dead <- cohort$died == 1 & cohort$years > from &\n    cohort$years <= to\n  1000 * sum(dead) / sum(in_window)\n}\nearly <- later(0, 5)\nlate <- later(10, 16)\nc(first_5 = early, after_10 = late)",
+      "output": " first_5 after_10 \n12.56053 24.26133 "
+    },
+    "all": {
+      "code": "mean(heart$exang) # all patients\ndhyper(6, sum(heart$exang), sum(1 - heart$exang), 10)",
+      "output": "[1] 0.3278146\n[1] 0.0514495"
+    },
+    "climb": {
+      "code": "minus <- function(p) -dbinom(6, 10, p, log = TRUE)\nfit <- optim(0.5, minus, method = \"L-BFGS-B\",\n             lower = 0.001, upper = 0.999, hessian = TRUE)\nc(top = fit$par, se = 1 / sqrt(fit$hessian[1, 1]))\nsqrt(0.6 * 0.4 / 10) # the formula",
+      "output": "      top        se \n0.5999997 0.1549186 \n[1] 0.1549193"
+    },
+    "coins": {
+      "code": "loglik <- function(y) {\n  sum(dbinom(y, 1, mean(y), log = TRUE))\n}\nreal <- as.numeric(logLik(two) - logLik(one)) # gain of sex\nset.seed(1)\ngain <- replicate(10000, {\n  coin <- rbinom(nrow(heart), 1, 0.5)\n  loglik(heart$exang[coin == 1]) +\n    loglik(heart$exang[coin == 0]) - loglik(heart$exang)\n})\nmean(gain >= real) # coins that do as well as sex",
+      "output": "[1] 0.0114"
+    },
+    "count": {
+      "code": "c(deaths = sum(cohort$died), years = sum(cohort$years))",
+      "output": "  deaths    years \n 1712.00 99161.42 "
+    },
+    "coverage": {
+      "code": "p <- seq(0.001, 0.999, 0.001) # the worlds\ncoverage <- function(ruler, n = 10) {\n  r <- sapply(0:n, ruler, n = n) # a range for every count\n  sapply(p, function(w)\n    sum(dbinom(0:n, n, w) * (r[1, ] <= w & w <= r[2, ])))\n}\ncovers <- list(Wald = coverage(wald),\n               \"Score (Wilson)\" = coverage(score),\n               \"Likelihood ratio\" = coverage(lr_range))\nsapply(covers, mean)\nsapply(covers, min)\n# in the worlds of 1, 3 and 5 in 10\nsapply(covers, function(x) x[c(100, 300, 500)])",
+      "output": "            Wald   Score (Wilson) Likelihood ratio \n       0.7698579        0.9542317        0.9458730 \n            Wald   Score (Wilson) Likelihood ratio \n       0.0099550        0.8424326        0.8349687 \n          Wald Score (Wilson) Likelihood ratio\n[1,] 0.6496866      0.9298092        0.9872048\n[2,] 0.8400996      0.9244035        0.9611604\n[3,] 0.8906250      0.9785156        0.8906250"
+    },
+    "delta": {
+      "code": "risk <- 1 - exp(-10 * rate)\nse_risk <- 10 * exp(-10 * rate) * rate / sqrt(d)\nwatched <- cohort$years[cohort$died == 0]\nset.seed(3)\nagain <- replicate(2000, {\n  end <- sample(watched, nrow(cohort), replace = TRUE)\n  t <- rexp(nrow(cohort), rate)\n  h <- sum(t <= end) / sum(pmin(t, end))\n  1 - exp(-10 * h)\n})\nc(risk = risk, delta = se_risk, simulated = sd(again))",
+      "output": "       risk       delta   simulated \n0.158566081 0.003510987 0.003517953 "
+    },
+    "distances": {
+      "code": "l <- function(p) dbinom(6, 10, p, log = TRUE)\nU <- function(p) (6 - 10 * p) / (p * (1 - p))\ninfo <- function(p) 10 / (p * (1 - p))\nc(W = (0.6 - 0.3)^2 * info(0.6), S = U(0.3)^2 / info(0.3),\n  LR = 2 * (l(0.6) - l(0.3)), limit = qchisq(0.95, 1))",
+      "output": "       W        S       LR    limit \n3.750000 4.285714 3.840840 3.841459 "
+    },
+    "edge": {
+      "code": "set.seed(4)\nmean_hat <- replicate(100000, max(0, mean(rnorm(20))))\nlr <- 20 * mean_hat^2\nc(zero = mean(lr == 0), passes = mean(lr > qchisq(0.95, 1)))",
+      "output": "   zero  passes \n0.49781 0.02524 "
+    },
+    "fig-coverage": {
+      "alt": "Three jagged curves over worlds from 0 to 100 percent. Wald stays mostly below the 95 line and plunges to nearly zero at both ends. Score and likelihood ratio jump up and down around 95, mostly between 85 and 100.",
+      "caption": "Ten patients: how often each range contains the truth. Line: the promised 95.",
+      "code": "caught <- data.frame(\n  p = p, hit = 100 * unlist(covers),\n  ruler = factor(rep(names(covers), each = length(p)),\n                 levels = names(covers)))\nggplot(caught, aes(p, hit)) +\n  geom_hline(yintercept = 95, colour = \"#8a4b00\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.6) +\n  facet_wrap(~ruler, ncol = 1) +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  scale_y_continuous(limits = c(0, 100),\n                     breaks = c(0, 50, 95)) +\n  labs(x = \"True share in that world\",\n       y = \"Ranges that catch it, in 100\")",
+      "figure": "figures/fig-coverage-1.svg",
+      "output": ""
+    },
+    "fig-curve": {
+      "alt": "A smooth curve over worlds from 0 to 100 percent. It rises from nothing, peaks at 60 percent at a height of about 25 percent, and falls back to nothing. Dots at every tenth: the one at 30 percent is low, at 60 percent on the top, at 90 percent very low.",
+      "caption": "The likelihood: the chance of six in ten, world by world.",
+      "code": "curve6 <- data.frame(p = seq(0, 1, 0.005))\ncurve6$chance <- dbinom(6, 10, curve6$p)\nfew <- data.frame(p = (1:9) / 10)\nfew$chance <- dbinom(6, 10, few$p)\nfew$dealt <- (1:9) %in% c(3, 6, 9)\npercent <- function(x) paste0(round(100 * x), \"%\")\nggplot(curve6, aes(p, chance)) +\n  geom_segment(data = few, aes(xend = p, yend = 0),\n               colour = \"#b4b7ba\") +\n  geom_line(linewidth = 1, colour = \"#0f7981\") +\n  geom_point(data = few, aes(colour = dealt), size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"World: share who get pain\",\n       y = \"Chance of six in ten\")",
+      "figure": "figures/fig-curve-1.svg",
+      "output": ""
+    },
+    "fig-deal": {
+      "alt": "Three bar charts, one for each world, of the number of patients with pain among ten. In the world of 3 in 10 the bars peak at 3 and the bar at 6 is small, 4 in 100. In the world of 6 in 10 they peak at 6, which is 25 in 100. In the world of 9 in 10 they peak at 9 and the bar at 6 is barely visible, 1 in 100.",
+      "caption": "Simulated: three worlds, 10,000 groups of ten from each. Brown: six with pain.",
+      "code": "library(ggplot2)\nworlds <- c(0.3, 0.6, 0.9)\nnames_w <- paste(\"World:\", 10 * worlds, \"in 10 get pain\")\nset.seed(1)\ndealt <- do.call(rbind, lapply(1:3, function(i) {\n  pain <- rbinom(10000, 10, worlds[i])\n  data.frame(pain = 0:10, world = names_w[i],\n             in100 = tabulate(pain + 1, 11) / 100)\n}))\nsix <- dealt[dealt$pain == 6, ]\nggplot(dealt, aes(pain, in100)) +\n  geom_col() +\n  geom_col(data = six, fill = \"#8a4b00\") +\n  geom_text(data = six, vjust = -0.4, colour = \"#8a4b00\",\n            aes(y = pmax(in100, 29),\n                label = paste(\"six:\", round(in100), \"in 100\"))) +\n  facet_wrap(~world, ncol = 1) +\n  scale_x_continuous(breaks = 0:10) +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.3))) +\n  labs(x = \"Patients with pain, out of ten\", y = \"Groups in 100\")",
+      "figure": "figures/fig-deal-1.svg",
+      "output": ""
+    },
+    "fig-rate": {
+      "alt": "A narrow bell-shaped curve over death rates from 16 to 19 per 1,000 person-years, with its top at 17.3 and a shaded range from about 16.5 to 18.1.",
+      "caption": "A constant death rate, 9,218 US adults. Shaded: the 95% range.",
+      "code": "grid <- data.frame(h = seq(16, 18.8, 0.005) / 1000)\nlogl <- d * log(grid$h) - grid$h * years\ngrid$rel <- exp(logl - (d * log(rate) - rate * years))\nggplot(grid, aes(1000 * h, rel)) +\n  geom_area(data = grid[grid$rel >= exp(-1.92), ],\n            fill = \"#0f7981\", alpha = 0.25) +\n  geom_line(linewidth = 0.9, colour = \"#0f7981\") +\n  geom_vline(xintercept = 1000 * rate, linetype = \"dashed\") +\n  scale_y_continuous(breaks = c(0, 0.5, 1)) +\n  labs(x = \"Deaths per 1,000 person-years\",\n       y = \"Relative likelihood\")",
+      "figure": "figures/fig-rate-1.svg",
+      "output": ""
+    },
+    "fig-rulers": {
+      "alt": "The logarithm of the relative likelihood for six of ten, a hill with its top at 60 percent, and a dashed parabola that matches it at the top. At 30 percent three marks: a horizontal line to the top labelled distance, a short tangent labelled slope, and a vertical line labelled drop. A dotted line at minus 1.92 passes through the point. On the right the parabola lies well above the curve.",
+      "caption": "Six of ten, seen from the world at 30%. Dashed: Wald’s parabola.",
+      "code": "hill <- data.frame(p = seq(0.1, 0.95, 0.002))\nhill$log <- dbinom(6, 10, hill$p, log = TRUE) -\n  dbinom(6, 10, 0.6, log = TRUE)\nhill$parab <- -(hill$p - 0.6)^2 / (2 * 0.6 * 0.4 / 10)\nat <- dbinom(6, 10, 0.3, log = TRUE) -\n  dbinom(6, 10, 0.6, log = TRUE)\nslope <- 6 / 0.3 - 4 / 0.7\nggplot(hill, aes(p)) +\n  geom_hline(yintercept = -qchisq(0.95, 1) / 2,\n             linetype = \"dotted\") +\n  geom_line(aes(y = parab), linetype = \"dashed\",\n            colour = \"#8a4b00\", linewidth = 0.8) +\n  geom_line(aes(y = log), colour = \"#0f7981\", linewidth = 1) +\n  annotate(\"segment\", x = 0.3, xend = 0.6, y = 0, yend = 0) +\n  annotate(\"segment\", x = 0.3, xend = 0.3, y = at, yend = 0) +\n  annotate(\"segment\", x = 0.23, xend = 0.37,\n           y = at - 0.07 * slope, yend = at + 0.07 * slope,\n           linewidth = 1.4) +\n  annotate(\"point\", x = 0.3, y = at, size = 3) +\n  annotate(\"text\", x = 0.45, y = 0.28, label = \"distance\") +\n  annotate(\"text\", x = 0.28, y = -0.7, label = \"drop\",\n           hjust = 1) +\n  annotate(\"text\", x = 0.34, y = -2.5, label = \"slope\",\n           hjust = 0) +\n  annotate(\"text\", x = 0.62, y = -2.8, label = \"solid: curve\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 0.62, y = -3.4,\n           label = \"dashed: parabola\", colour = \"#8a4b00\") +\n  coord_cartesian(ylim = c(-4, 0.4)) +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  labs(x = \"World: share who get pain\",\n       y = \"Log relative likelihood\")",
+      "figure": "figures/fig-rulers-1.svg",
+      "output": ""
+    },
+    "fig-width": {
+      "alt": "Two curves of relative likelihood, both with their top at 60 percent. The curve for 6 of 10 is broad, with a shaded range from 30 to 85 percent. The curve for 60 of 100 is narrow, shaded from 50 to 69 percent.",
+      "caption": "10 patients, and 100 (invented). Shaded: worlds that reach 0.147 of the best.",
+      "code": "sizes <- c(\"6 of 10\", \"60 of 100\")\nhills <- do.call(rbind, lapply(1:2, function(i) {\n  p <- seq(0.001, 0.999, 0.001)\n  k <- c(6, 60)[i]\n  n <- c(10, 100)[i]\n  rel <- dbinom(k, n, p) / dbinom(k, n, k / n)\n  data.frame(p, rel, size = factor(sizes[i], levels = sizes))\n}))\ncut_at <- exp(-qchisq(0.95, 1) / 2) # 0.147\nggplot(hills, aes(p, rel)) +\n  geom_area(data = hills[hills$rel >= cut_at, ],\n            fill = \"#0f7981\", alpha = 0.25) +\n  geom_line(linewidth = 0.9, colour = \"#0f7981\") +\n  geom_hline(yintercept = cut_at, linetype = \"dashed\") +\n  facet_wrap(~size, ncol = 1) +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  scale_y_continuous(breaks = c(0, 0.5, 1)) +\n  labs(x = \"World: share who get pain\",\n       y = \"Relative likelihood\")",
+      "figure": "figures/fig-width-1.svg",
+      "output": ""
+    },
+    "full": {
+      "code": "k <- sum(heart$exang)\nn <- nrow(heart)\nrbind(wald = wald(k, n), score = score(k, n),\n      ratio = lr_range(k, n), exact = exact(k, n))",
+      "output": "           [,1]      [,2]\nwald  0.2748722 0.3807569\nscore 0.2773240 0.3826305\nratio 0.2764845 0.3820535\nexact 0.2751380 0.3839095"
+    },
+    "groups": {
+      "code": "table(heart$sex, heart$exang) # sex 1: men\none <- glm(exang ~ 1, binomial, data = heart)\ntwo <- glm(exang ~ sex, binomial, data = heart)\nrbind(one = c(logLik(one), AIC(one)),\n      two = c(logLik(two), AIC(two)))\nanova(one, two, test = \"Chisq\")",
+      "output": "   \n      0   1\n  0  74  22\n  1 129  77\n         [,1]     [,2]\none -191.0513 384.1026\ntwo -187.8273 379.6547\nAnalysis of Deviance Table\n\nModel 1: exang ~ 1\nModel 2: exang ~ sex\n  Resid. Df Resid. Dev Df Deviance Pr(>Chi)  \n1       301     382.10                       \n2       300     375.65  1   6.4479  0.01111 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "kinds": {
+      "code": "chance <- dbinom(6, 10, c(0.3, 0.6)) # six of ten in each kind\nchance\n# how often the second kind is behind a six\nequal <- chance[2] / sum(chance)\nrare <- 0.01 * chance[2] / sum(c(0.99, 0.01) * chance)\nc(equal = equal, rare = rare)",
+      "output": "[1] 0.03675691 0.25082266\n     equal       rare \n0.87218525 0.06448287 "
+    },
+    "km": {
+      "code": "library(survival) # a curve that assumes no constant rate\nkm <- survfit(Surv(years, died) ~ 1, data = cohort)\ndead_by <- 1 - summary(km, times = c(5, 10))$surv\nrbind(kaplan_meier = dead_by,\n      constant_rate = 1 - exp(-c(5, 10) * rate))",
+      "output": "                    [,1]      [,2]\nkaplan_meier  0.06096767 0.1508215\nconstant_rate 0.08270293 0.1585661"
+    },
+    "lean": {
+      "code": "set.seed(2)\nml <- replicate(100000, {\n  x <- rnorm(5) # five values, true variance 1\n  sum((x - mean(x))^2) / 5\n})\nmean(ml)",
+      "output": "[1] 0.798417"
+    },
+    "logodds": {
+      "code": "k <- sum(heart$exang)\nn <- nrow(heart)\nc(log_odds = log(k / (n - k)), se = sqrt(1 / k + 1 / (n - k)))\ncoef(summary(glm(exang ~ 1, binomial, heart)))[1:2]",
+      "output": "  log_odds         se \n-0.7180861  0.1225851 \n[1] -0.7180861  0.1225851"
+    },
+    "none": {
+      "code": "rbind(wald = wald(0, 10), score = score(0, 10),\n      ratio = lr_range(0, 10), exact = exact(0, 10))",
+      "output": "      [,1]      [,2]\nwald     0 0.0000000\nscore    0 0.2775328\nratio    0 0.1747533\nexact    0 0.3084971"
+    },
+    "pairs": {
+      "code": "set.seed(5)\nlevel <- rnorm(5000, 130, 15)\nfirst <- level + rnorm(5000, 0, 1) # true variance 1\nsecond <- level + rnorm(5000, 0, 1)\nmiddle <- (first + second) / 2\nsum((first - middle)^2 + (second - middle)^2) / 10000",
+      "output": "[1] 0.5027945"
+    },
+    "ranges": {
+      "code": "# worlds within 1.92 of the top, for k patients of n\nlr_range <- function(k, n) {\n  drop <- qchisq(0.95, 1) / 2\n  above <- function(p) {\n    dbinom(k, n, p, log = TRUE) -\n      dbinom(k, n, k / n, log = TRUE) + drop\n  }\n  c(if (k == 0) 0 else\n      uniroot(above, c(1e-9, k / n), tol = 1e-9)$root,\n    if (k == n) 1 else\n      uniroot(above, c(k / n, 1 - 1e-9), tol = 1e-9)$root)\n}\nsmall <- lr_range(6, 10)\nlarge <- lr_range(60, 100)\nline <- exp(-qchisq(0.95, 1) / 2)",
+      "output": ""
+    },
+    "rate": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\ncohort$years <- cohort$months / 12 # time watched\nd <- sum(cohort$died)\nyears <- sum(cohort$years)\nc(people = nrow(cohort), deaths = d, years = years)\nrate <- d / years\nrate_ci <- rate * exp(c(-1.96, 1.96) / sqrt(d))\n1000 * c(rate = rate, low = rate_ci[1], high = rate_ci[2])",
+      "output": "  people   deaths    years \n 9218.00  1712.00 99161.42 \n    rate      low     high \n17.26478 16.46601 18.10229 "
+    },
+    "rate-climb": {
+      "code": "minus <- function(logh) -(d * logh - exp(logh) * years)\nfit <- optim(log(0.01), minus, method = \"BFGS\", hessian = TRUE)\nc(rate = 1000 * exp(fit$par), se_log = 1 / sqrt(fit$hessian),\n  formula = 1 / sqrt(d))\nbelow <- function(h) {\n  d * log(h / rate) - (h - rate) * years + qchisq(0.95, 1) / 2\n}\n1000 * c(uniroot(below, c(0.014, rate), tol = 1e-9)$root,\n         uniroot(below, c(rate, 0.021), tol = 1e-9)$root)\n1000 * rate_ci # Wald, on the log scale",
+      "output": "       rate      se_log     formula \n17.26477278  0.02416841  0.02416841 \n[1] 16.45982 18.09556\n[1] 16.46601 18.10229"
+    },
+    "roots": {
+      "code": "a <- qnorm(0.975)^2 / 10\nhalf <- sqrt(a * 0.6 * 0.4 + a^2 / 4)\n(0.6 + a / 2 + c(-1, 1) * half) / (1 + a)\nscore(6, 10)",
+      "output": "[1] 0.3126738 0.8318197\n[1] 0.3126738 0.8318197"
+    },
+    "ten": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\nfor (seed in 1:1000) {\n  set.seed(seed)\n  ten <- heart$exang[sample(nrow(heart), 10)] # 1: had pain\n  if (sum(ten) == 6) break\n}\nseed\nten",
+      "output": "[1] 69\n [1] 1 0 0 1 0 1 1 0 1 1"
+    },
+    "three": {
+      "code": "wald <- function(k, n) {\n  p <- k / n\n  p + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p) / n)\n}\nscore <- function(k, n) {\n  prop.test(k, n, correct = FALSE)$conf.int[1:2]\n}\nexact <- function(k, n) binom.test(k, n)$conf.int[1:2]\nrbind(wald = wald(6, 10), score = score(6, 10),\n      ratio = lr_range(6, 10), exact = exact(6, 10))",
+      "output": "           [,1]      [,2]\nwald  0.2963637 0.9036363\nscore 0.3126738 0.8318197\nratio 0.2999783 0.8543581\nexact 0.2623781 0.8784477"
+    },
+    "two-rates": {
+      "code": "deaths <- tapply(cohort$died, cohort$high, sum)\ntime <- tapply(cohort$years, cohort$high, sum)\ntop <- function(d, t) d * log(d / t) - d # log likelihood there\ngain_rate <- sum(top(deaths, time)) - top(sum(deaths), sum(time))\nc(ratio_digits = gain_rate / log(10))",
+      "output": "ratio_digits \n    67.67861 "
+    },
+    "wilks": {
+      "code": "c(passes_3.84 = mean(2 * gain > qchisq(0.95, 1)),\n  theory = 0.05)\nc(passes_2 = mean(2 * gain > 2),\n  theory = pchisq(2, 1, lower.tail = FALSE))",
+      "output": "passes_3.84      theory \n     0.0478      0.0500 \n passes_2    theory \n0.1662000 0.1572992 "
+    },
+    "worse": {
+      "code": "best <- dbinom(6, 10, 0.6)\nother <- dbinom(6, 10, 0.3)\nc(best = best, other = other, relative = other / best)\nlog(other / best)",
+      "output": "      best      other   relative \n0.25082266 0.03675691 0.14654541 \n[1] -1.92042"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/likelihood/figures/fig-coverage-1.svg": "78404288979da6dfdc8b35e9e026a98c99e1c180f3b49e5c1f784d0daaa9c008",
+    "content/lectures/statistics/likelihood/figures/fig-curve-1.svg": "9c6d526de59b32e44806afdae6de479069785c7374a43f40465a9e349ec41700",
+    "content/lectures/statistics/likelihood/figures/fig-deal-1.svg": "87695965026b50d3dfbbe475126ab61a035c94f4c778cb668befcc04c7bbf4a8",
+    "content/lectures/statistics/likelihood/figures/fig-rate-1.svg": "bcaf16d786491f35b90a43089cf901fed960c5b832e2ed99be2aaeff6f32673e",
+    "content/lectures/statistics/likelihood/figures/fig-rulers-1.svg": "cbbb7b5de138086d13d1453758a9f82e806adeb0f085e266943915a1aba076a3",
+    "content/lectures/statistics/likelihood/figures/fig-width-1.svg": "658201d3ea3e9363c876de914e6ecd6773d0d92290f3076a295aa029e6a12bc0",
+    "content/lectures/statistics/likelihood/index.md": "150a8ce96b5ce6fa6832cdd4ea5ba32b4aa9cdf241e892df6108e1224c5bd272",
+    "content/lectures/statistics/likelihood/index.qmd": "e0df7f224bfbbcdc8f64301b536d0bf487d94d685acfef893f5f3cb7113461c0",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
