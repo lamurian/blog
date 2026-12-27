@@ -26,22 +26,22 @@
     },
     "fig-forest": {
       "alt": "A forest plot. Twenty trials, shown as squares with lines, mostly lie between 0 and 2, several with intervals that cross zero, and two, Farsani 2021 and Desai 2024, lie near 3. The average, a diamond at 0.87, has a very short interval. The prediction interval below it is a long line from about zero to 1.8.",
-      "caption": "Hedges’ g with 95% intervals for 20 of the CBT-I trials, drawn at random (real published trials), then the average of all 167 and its prediction interval. Positive values favour CBT-I.",
-      "code": "set.seed(2026)\nsome <- one[sample(nrow(one), 20), ]\nsome <- some[order(some$g), ]\np <- predict(fit)\nrows <- rbind(\n  data.frame(study = some$study, g = some$g,\n             low = some$g - 1.96 * some$se,\n             high = some$g + 1.96 * some$se, what = \"one trial\"),\n  data.frame(study = \"Average of all\", g = p$pred,\n             low = p$ci.lb, high = p$ci.ub, what = \"average\"),\n  data.frame(study = \"Prediction interval\", g = p$pred,\n             low = p$pi.lb, high = p$pi.ub, what = \"new trial\"))\nrows$study <- factor(rows$study, levels = rev(rows$study))\nggplot(rows, aes(g, study, colour = what, shape = what)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low, xmax = high)) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(average = \"#8a4b00\",\n    \"new trial\" = \"#8a4b00\", \"one trial\" = \"#0f7981\")) +\n  scale_shape_manual(values = c(average = 18,\n    \"new trial\" = 1, \"one trial\" = 15)) +\n  labs(x = \"Hedges' g (positive favours CBT-I)\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "caption": "20 real trials drawn at random, then the average of all 167 (diamond) and its prediction interval. Right of the dashed line favours CBT-I.",
+      "code": "set.seed(2026)\nsome <- one[sample(nrow(one), 20), ]\nsome <- some[order(some$g), ]\np <- predict(fit)\nrows <- rbind(\n  data.frame(study = some$study, g = some$g,\n             low = some$g - 1.96 * some$se,\n             high = some$g + 1.96 * some$se, what = \"one trial\"),\n  data.frame(study = \"Average of all\", g = p$pred,\n             low = p$ci.lb, high = p$ci.ub, what = \"average\"),\n  data.frame(study = \"One more trial\", g = p$pred,\n             low = p$pi.lb, high = p$pi.ub, what = \"new trial\"))\nrows$study <- factor(rows$study, levels = rev(rows$study))\nggplot(rows, aes(g, study, colour = what, shape = what)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low, xmax = high)) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(average = \"#8a4b00\",\n    \"new trial\" = \"#8a4b00\", \"one trial\" = \"#0f7981\")) +\n  scale_shape_manual(values = c(average = 18,\n    \"new trial\" = 1, \"one trial\" = 15)) +\n  labs(x = \"Hedges' g\", y = NULL) +\n  theme(legend.position = \"none\")",
       "figure": "figures/fig-forest-1.svg",
       "output": ""
     },
     "fig-funnel": {
       "alt": "Two funnel plots side by side, with standard error growing downwards. In both, many dots fall outside the dashed funnel. In the left panel, with the reported standard error, the solid line tilts, so that less precise trials have larger g. In the right panel, with a standard error from group sizes, the line is nearly upright.",
-      "caption": "Funnel plots of the CBT-I trials of known size (real published trials). Dashed lines: the average plus and minus 1.96 standard errors. Solid line: the slope of g on the standard error.",
-      "code": "reported <- rma(g, sei = se, mods = ~ se, data = sizes,\n                test = \"knha\")\nsized <- rma(g, sei = se, mods = ~ se_n, data = sizes,\n             test = \"knha\")\nrulers <- c(\"reported se\", \"se from group sizes\")\npoints_of <- function(se, ruler) {\n  data.frame(g = sizes$g, se = se, ruler = ruler)\n}\nline_of <- function(m, se, ruler) {\n  data.frame(g = coef(m)[[1]] + coef(m)[[2]] * range(se),\n             se = range(se), ruler = ruler)\n}\nboth <- rbind(points_of(sizes$se, rulers[1]),\n              points_of(sizes$se_n, rulers[2]))\nslopes <- rbind(line_of(reported, sizes$se, rulers[1]),\n                line_of(sized, sizes$se_n, rulers[2]))\nedge <- expand.grid(se = c(0, max(both$se)),\n                    side = c(-1.96, 1.96))\nedge$g <- coef(fit) + edge$side * edge$se\nggplot(both, aes(g, se)) +\n  geom_point(alpha = 0.6) +\n  geom_line(aes(group = side), data = edge, linetype = \"dashed\") +\n  geom_line(data = slopes, colour = \"#8a4b00\", linewidth = 1) +\n  facet_wrap(~ruler) +\n  scale_y_reverse() +\n  labs(x = \"Hedges' g\", y = \"Standard error\")",
+      "caption": "The same real trials twice. The trend line (solid) tilts on the left and hardly on the right.",
+      "code": "reported <- rma(g, sei = se, mods = ~ se, data = sizes,\n                test = \"knha\")\nsized <- rma(g, sei = se, mods = ~ se_n, data = sizes,\n             test = \"knha\")\nrulers <- c(\"reported error\", \"from group sizes\")\npoints_of <- function(se, ruler) {\n  data.frame(g = sizes$g, se = se, ruler = ruler)\n}\nline_of <- function(m, se, ruler) {\n  data.frame(g = coef(m)[[1]] + coef(m)[[2]] * range(se),\n             se = range(se), ruler = ruler)\n}\nboth <- rbind(points_of(sizes$se, rulers[1]),\n              points_of(sizes$se_n, rulers[2]))\nboth$ruler <- factor(both$ruler, levels = rulers)\nslopes <- rbind(line_of(reported, sizes$se, rulers[1]),\n                line_of(sized, sizes$se_n, rulers[2]))\nslopes$ruler <- factor(slopes$ruler, levels = rulers)\nedge <- expand.grid(se = c(0, max(both$se)),\n                    side = c(-1.96, 1.96))\nedge$g <- coef(fit) + edge$side * edge$se\nggplot(both, aes(g, se)) +\n  geom_point(alpha = 0.6) +\n  geom_line(aes(group = side), data = edge, linetype = \"dashed\") +\n  geom_line(data = slopes, colour = \"#8a4b00\", linewidth = 1) +\n  facet_wrap(~ruler) +\n  scale_y_reverse() +\n  labs(x = \"Hedges' g\", y = \"Standard error\")",
       "figure": "figures/fig-funnel-1.svg",
       "output": ""
     },
     "fig-weights": {
       "alt": "Dots and crosses against the number of patients on a logarithmic scale. The common effect weights, crosses, climb steeply from near zero to above 9 percent for the largest trial. The random effects weights, dots, rise from about 0.2 percent and level off near 0.8 percent.",
-      "caption": "The share of the total weight that each CBT-I trial gets, against its number of patients (real published trials; trials of unknown size left out). The dashed line is the equal share of a plain mean.",
-      "code": "library(ggplot2)\ncommon <- rma(g, sei = se, data = one, method = \"EE\")\nshares <- rbind(\n  data.frame(n = one$n, weight = weights(common),\n             model = \"common effect\"),\n  data.frame(n = one$n, weight = weights(fit),\n             model = \"random effects\"))\nggplot(subset(shares, !is.na(n)),\n       aes(n, weight, colour = model, shape = model)) +\n  geom_hline(yintercept = 100 / nrow(one), linetype = \"dashed\") +\n  geom_point() +\n  scale_x_log10(breaks = c(10, 30, 100, 300, 1000)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(4, 16)) +\n  labs(x = \"Patients in the trial\", y = \"Weight (%)\",\n       colour = NULL, shape = NULL)",
+      "caption": "With a target each (random effects), no trial takes over. Real trials; dashed line: an equal share.",
+      "code": "library(ggplot2)\ncommon <- rma(g, sei = se, data = one, method = \"EE\")\nshares <- rbind(\n  data.frame(n = one$n, weight = weights(common),\n             model = \"common effect\"),\n  data.frame(n = one$n, weight = weights(fit),\n             model = \"random effects\"))\nggplot(subset(shares, !is.na(n)),\n       aes(n, weight, colour = model, shape = model)) +\n  geom_hline(yintercept = 100 / nrow(one), linetype = \"dashed\") +\n  geom_point(size = 2) +\n  scale_x_log10(breaks = c(10, 30, 100, 300, 1000)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(4, 16)) +\n  labs(x = \"Patients in the trial\", y = \"Share of the weight (%)\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-weights-1.svg",
       "output": ""
     },
@@ -83,7 +83,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -109,15 +109,15 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/meta/figures/fig-forest-1.svg": "1477e4ee92bb64bb17f148b0ce74414e1aa13cf76ecd76ff4ce28747707f98bf",
-    "content/lectures/stats-in-psych/meta/figures/fig-funnel-1.svg": "7059145dd35cd314a033a24622586f00c72672f16666ef8eab945c9bdc290aa7",
-    "content/lectures/stats-in-psych/meta/figures/fig-weights-1.svg": "5858cd294dc2b2e73211835736365ea08af2b8db1545b92ba4e60860c3a9d1c5",
-    "content/lectures/stats-in-psych/meta/index.md": "35664c3eedd7b1ccf87b0fac3878e91070214b6318be48472a9e28172e4d2605",
-    "content/lectures/stats-in-psych/meta/index.qmd": "ae935c3d413fa59616b500486e95ae967b50ee267f3a63c229242326f18777aa",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/stats-in-psych/meta/figures/fig-forest-1.svg": "902e77d60291f4b12af67b70c2463b4a0e74037e510c3c5210cc1ab6d64836ae",
+    "content/lectures/stats-in-psych/meta/figures/fig-funnel-1.svg": "78aec294d7c84705c9ced96aa4b582d277519ed0fb9d9084f0030668ba4cadb7",
+    "content/lectures/stats-in-psych/meta/figures/fig-weights-1.svg": "8d58a85b7ea8be4957a3dcbefb6e7b5c478108d0f445a6c2e2403c1101704dcf",
+    "content/lectures/stats-in-psych/meta/index.md": "4f63ed6ce9804ee555bb800f75b4bace67b1598f63ccd5d2c1e34927ebe04f6e",
+    "content/lectures/stats-in-psych/meta/index.qmd": "501985e65dea24e496c7ac5be28c26f7f4cc9fe7cecec8899ba0c346bab292d1",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

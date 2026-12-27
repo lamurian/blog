@@ -152,7 +152,7 @@ slides:
       |---|---|
       | Lifetime: extra cost, extra QALYs (simulated trial) | US$ 602, 0.283 |
       | Per QALY, US$ of 2022 | US$ 2,128 |
-      | First year of the trial alone, per QALY | US$ 5,053 |
+      | First year of the trial alone, per QALY | US$ 5,050 |
       | Hazard ratio, heart attack or death | 0.72 (0.45 to 1.14) |
       | Inputs of the model that we assumed | 6 of 12 |
       | Unit costs of sessions, visits, nights | invented |
@@ -189,7 +189,7 @@ slides:
       We hold ourselves to the standard we held the paper to. CHEERS item 17 asks
       how a model was checked. What would settle it: fit the death rates to the
       trial and run the model again. We have not. A quick test in the model chapter moved the
-      ratio both ways, in one case above US$ 2,413.
+      ratio both ways, in two of three tries above US$ 2,413.
 
   - layout: content
     heading: Who can come to every session?
@@ -284,5 +284,5 @@ slides:
 
       For one year and a hundred places. The next meeting is on the page.
     notes: |
-      The end of the courses. All chapters are on the course page,
+      The end of the course. All chapters are on the course page,
       /lectures/health-econ/.

@@ -4,7 +4,7 @@ subtitle: 167 real trials of one sleep therapy, and what they add up to
 slides:
   - layout: statement
     body: |
-      "Our model fits our data. What did everyone else find?"
+      "Our model fits our students. What did everyone else find?"
 
       **167 trials, and one afternoon.**
     notes: |
@@ -232,8 +232,8 @@ slides:
   - layout: content
     heading: The sentence for the paper
     body: |
-      > In 167 randomised trials, self-reported insomnia was less severe after
-      > CBT for insomnia than in control groups (g = 0.87, 95% CI 0.79 to 0.96;
+      > In 167 randomised trials, insomnia, mostly self-reported, was less severe
+      > after CBT for insomnia than in control groups (g = 0.87, 95% CI 0.79 to 0.96;
       > prediction interval -0.03 to 1.78; tau = 0.45, I² = 84.6%). Effects were
       > larger against waiting lists; corrected estimates ranged from 0.58 to
       > 0.87.

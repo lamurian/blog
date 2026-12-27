@@ -9,30 +9,30 @@
       "output": "    label   est ci.lower ci.upper\n        a -5.00    -6.80   -3.207\n  c_prime -0.96    -1.95    0.032\n        b  0.30     0.23    0.366\n indirect -1.50    -2.13   -0.864\n    label   est ci.lower ci.upper\n        a -2.45    -3.53     -1.4\n  c_prime -2.96    -4.58     -1.3\n        b  0.83     0.65      1.0\n indirect -2.05    -3.05     -1.0"
     },
     "fig-arrows": {
-      "alt": "Three boxes. Counselling at week 0 on the left, avoidance at week 6 at the top, PHQ-9 at week 12 on the right. An arrow marked a = -5.37 runs from counselling up to avoidance, an arrow marked b = 0.27 from avoidance down to PHQ-9, and a straight arrow marked c' = -1.30 from counselling to PHQ-9.",
-      "caption": "SIMULATED trial: the three arrows with their slopes. The regressions behind a, b and c’ also hold avoidance and PHQ-9 at week 0.",
-      "code": "library(ggplot2)\ndraw_paths <- function(a, b, direct) {\n  boxes <- data.frame(x = c(0, 3, 6), y = c(0, 2, 0),\n    name = c(\"Counselling\\n(week 0)\", \"Avoidance\\n(week 6)\",\n             \"PHQ-9\\n(week 12)\"))\n  arrows <- data.frame(x = c(0.3, 3.8, 1),\n    y = c(0.42, 1.68, 0), xend = c(2.2, 5.7, 5.25),\n    yend = c(1.68, 0.42, 0))\n  ggplot(boxes, aes(x, y)) +\n    geom_segment(data = arrows, aes(xend = xend, yend = yend),\n      arrow = arrow(length = unit(8, \"pt\")), colour = \"#484d54\") +\n    geom_label(aes(label = name), size = 5,\n      label.r = unit(0, \"pt\"), label.padding = unit(8, \"pt\")) +\n    annotate(\"text\", x = c(1.8, 4.2, 3), y = c(0.75, 0.75, -0.3),\n             label = c(a, b, direct), size = 5) +\n    coord_cartesian(xlim = c(-0.8, 7), ylim = c(-0.5, 2.4)) +\n    theme_void()\n}\nslopes <- sprintf(c(\"a = %.2f\", \"b = %.2f\", \"c' = %.2f\"),\n                  c(a, b, direct))\ndraw_paths(slopes[1], slopes[2], slopes[3])",
+      "alt": "Three boxes. Counselling at week 0 on the left, avoidance at week 6 at the top, PHQ-9 at week 12 on the right. The arrow from counselling up to avoidance says 5.4 points less avoidance. The arrow from avoidance down to PHQ-9 says 0.27 PHQ-9 points for each point. The straight arrow from counselling to PHQ-9 says 1.30 points lower, directly.",
+      "caption": "SIMULATED trial: the three arrows with their slopes. Each compares patients who scored alike at week 0.",
+      "code": "library(ggplot2)\ndraw_paths <- function(a, b, direct, b_at = c(5.65, 1.3)) {\n  boxes <- data.frame(x = c(0, 3, 6), y = c(0, 2, 0),\n    name = c(\"Counselling\\n(week 0)\", \"Avoidance\\n(week 6)\",\n             \"PHQ-9\\n(week 12)\"))\n  arrows <- data.frame(x = c(0.3, 3.8, 1),\n    y = c(0.42, 1.68, 0), xend = c(2.2, 5.7, 5.25),\n    yend = c(1.68, 0.42, 0))\n  ggplot(boxes, aes(x, y)) +\n    geom_segment(data = arrows, aes(xend = xend, yend = yend),\n      arrow = arrow(length = unit(8, \"pt\")), colour = \"#484d54\") +\n    geom_label(aes(label = name), label.r = unit(0, \"pt\"),\n               label.padding = unit(7, \"pt\")) +\n    annotate(\"text\", x = c(0.35, b_at[1], 3.1),\n             y = c(1.3, b_at[2], -0.35), label = c(a, b, direct),\n             lineheight = 1) +\n    coord_cartesian(xlim = c(-0.8, 6.8), ylim = c(-0.55, 2.35)) +\n    theme(axis.text = element_blank(), axis.title = element_blank(),\n          panel.grid.major = element_blank())\n}\ndraw_paths(sprintf(\"%.1f points\\nless avoidance\", -a),\n           sprintf(\"%.2f PHQ-9\\nfor each point\", b),\n           sprintf(\"%.2f points lower, directly\", -direct))",
       "figure": "figures/fig-arrows-1.svg",
       "output": ""
     },
     "fig-boot": {
       "alt": "A histogram centred near -1.45, running from about -2.5 to -0.7, with a somewhat longer tail to the left. A dashed bell curve follows it closely but not exactly. Two vertical lines stand near -2.07 and -0.98, both well left of zero.",
-      "caption": "SIMULATED trial: the indirect effect in 5,000 bootstrap samples. Solid lines bound the middle 95%. The dashed curve is the bell that the standard error assumes.",
-      "code": "est <- parameterEstimates(fit)\nind <- est[est$label == \"indirect\", ]\nggplot(draws, aes(indirect)) +\n  geom_histogram(aes(y = after_stat(density)), binwidth = 0.05) +\n  stat_function(fun = dnorm, linetype = \"dashed\",\n    args = list(mean = ind$est, sd = ind$se)) +\n  geom_vline(xintercept = ci[, \"indirect\"]) +\n  labs(x = \"Indirect effect (PHQ-9 points)\", y = \"Density\")",
+      "caption": "SIMULATED trial: the route through avoidance in 5,000 redrawn samples; below zero means a lower depression score. Solid lines hold the middle 95%. The dashed curve is the bell of the usual error bar.",
+      "code": "est <- parameterEstimates(fit)\nind <- est[est$label == \"indirect\", ]\nbell <- function(x) dnorm(x, ind$est, ind$se) * nrow(draws) * 0.05\nggplot(draws, aes(indirect)) +\n  geom_histogram(binwidth = 0.05) +\n  stat_function(fun = bell, linetype = \"dashed\") +\n  geom_vline(xintercept = ci[, \"indirect\"]) +\n  labs(x = \"Through avoidance (PHQ-9 points)\", y = \"Samples\")",
       "figure": "figures/fig-boot-1.svg",
       "output": ""
     },
     "fig-hidden": {
-      "alt": "The same three boxes and arrows as before, now without numbers but with letters a, b and c'. A dashed oval labelled hope sits at the top right, with one dashed arrow to the avoidance box and one dashed arrow down to the PHQ-9 box.",
-      "caption": "SIMULATED trial: a hidden cause, drawn dashed, of both the step in between and the outcome.",
-      "code": "angle <- seq(0, 2 * pi, length.out = 60)\ndraw_paths(\"a\", \"b?\", \"c'?\") +\n  annotate(\"path\", x = 6 + 0.7 * cos(angle),\n           y = 2 + 0.3 * sin(angle), linetype = \"dashed\") +\n  annotate(\"text\", x = 6, y = 2, label = \"hope\", size = 5) +\n  annotate(\"segment\", x = c(5.25, 6), xend = c(3.85, 6),\n           y = c(2, 1.67), yend = c(2, 0.45), linetype = \"dashed\",\n           arrow = arrow(length = unit(8, \"pt\")))",
+      "alt": "The same three boxes and arrows. A dashed oval labelled hope sits at the top right, with one dashed arrow to the avoidance box and one dashed arrow down to the PHQ-9 box. The arrow from avoidance to PHQ-9 is marked too large, and the straight arrow from counselling to PHQ-9 is marked too small.",
+      "caption": "SIMULATED trial: a hidden cause of both the step in between and the outcome, drawn dashed, and what it does to two of our numbers.",
+      "code": "angle <- seq(0, 2 * pi, length.out = 60)\ndraw_paths(\"\", \"comes out\\ntoo large\", \"comes out too small\",\n           b_at = c(4.25, 0.65)) +\n  annotate(\"path\", x = 6 + 0.65 * cos(angle),\n           y = 2 + 0.3 * sin(angle), linetype = \"dashed\") +\n  annotate(\"text\", x = 6, y = 2, label = \"hope\") +\n  annotate(\"segment\", x = c(5.3, 6), xend = c(4, 6),\n           y = c(2, 1.67), yend = c(2, 0.45), linetype = \"dashed\") +\n  annotate(\"segment\", x = c(4.05, 6), xend = c(4, 6),\n           y = c(2, 0.5), yend = c(2, 0.45),\n           arrow = arrow(length = unit(8, \"pt\")))",
       "figure": "figures/fig-hidden-1.svg",
       "output": ""
     },
     "fig-sensitivity": {
       "alt": "A line that rises from about -2.1 at a correlation of -0.2 to about +1.1 at 0.6, inside a grey band. It crosses zero at a correlation of about 0.40. The upper edge of the band reaches zero earlier, near 0.29. A dotted vertical line marks correlation zero, where the line is at -1.47.",
-      "caption": "SIMULATED trial: the indirect effect for each assumed correlation between the leftovers, with a 95% bootstrap band. The dotted line is our analysis, which assumes zero.",
-      "code": "rho <- seq(-0.2, 0.6, by = 0.02)\ncurve <- data.frame(rho, indirect = indirect_if(rho, ours),\n  low = sapply(rho, limit, p = 0.025),\n  high = sapply(rho, limit, p = 0.975))\nggplot(curve, aes(rho, indirect)) +\n  geom_ribbon(aes(ymin = low, ymax = high), alpha = 0.2) +\n  geom_line(linewidth = 1) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 0, linetype = \"dotted\") +\n  geom_vline(xintercept = gone_at, linetype = \"dashed\") +\n  labs(x = \"Assumed correlation between the leftovers (rho)\",\n       y = \"Indirect effect (PHQ-9 points)\")",
+      "caption": "SIMULATED trial: the route through avoidance for each assumed tie between the leftovers, with a 95% bootstrap band. Our analysis (dotted line) assumes no tie.",
+      "code": "rho <- seq(-0.2, 0.6, by = 0.02)\ncurve <- data.frame(rho, indirect = indirect_if(rho, ours),\n  low = sapply(rho, limit, p = 0.025),\n  high = sapply(rho, limit, p = 0.975))\nggplot(curve, aes(rho, indirect)) +\n  geom_ribbon(aes(ymin = low, ymax = high), alpha = 0.2) +\n  geom_line(linewidth = 1) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 0, linetype = \"dotted\") +\n  geom_vline(xintercept = gone_at, linetype = \"dashed\") +\n  annotate(\"text\", x = 0.015, y = 1.4, label = \"our\\nanalysis\",\n           hjust = 0, lineheight = 1) +\n  annotate(\"text\", x = gone_at - 0.015, y = 1.4,\n           label = \"route\\ngone\", hjust = 1, lineheight = 1) +\n  labs(x = \"Assumed tie (correlation)\",\n       y = \"Through avoidance (points)\")",
       "figure": "figures/fig-sensitivity-1.svg",
       "output": ""
     },
@@ -94,7 +94,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -120,16 +120,16 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/path/figures/fig-arrows-1.svg": "397ef0d62ff9fad2a0c4556518ebb5695f5b3f2589f8c57ee52ab110e571ffb1",
-    "content/lectures/stats-in-psych/path/figures/fig-boot-1.svg": "ac416b7f28ce97422d44a26026672b0dbe5b0a11e57faffb68b7ed96bff6a75b",
-    "content/lectures/stats-in-psych/path/figures/fig-hidden-1.svg": "a5f35416131d707e3c5f4a89820af4b991b9ce290292ee6a7f7ea0b242a5bcb8",
-    "content/lectures/stats-in-psych/path/figures/fig-sensitivity-1.svg": "aad27b305a203f7fbdfefd3a38379b7fc31db9e4c075dfb0fdd1eb312d0aef91",
-    "content/lectures/stats-in-psych/path/index.md": "83f5e754e5a2c5b4d17978a9d15dfd2ae6c00cdcac1003e6ca211216469a8166",
-    "content/lectures/stats-in-psych/path/index.qmd": "e5de2c41c541986dc2f8ada9f1a661d4e01fcb6567507c0589e11c3debe55ff1",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/stats-in-psych/path/figures/fig-arrows-1.svg": "cfe29909a435d0e8ec8c2ba66c9fa4e8cda02fd13f705ca206cf34b28533b2d2",
+    "content/lectures/stats-in-psych/path/figures/fig-boot-1.svg": "8486b9de09c967cbd20b7d20b1b420926c2a554e05a83f137d22385560e8b3e2",
+    "content/lectures/stats-in-psych/path/figures/fig-hidden-1.svg": "acbb1c270c341337efbd81bf3b3e3be19ae013819b97fa433aba1853e65d5069",
+    "content/lectures/stats-in-psych/path/figures/fig-sensitivity-1.svg": "76c34b7f04798e8fd6397a8d17a24657410bcde260ff1615115802e1b6a0f41c",
+    "content/lectures/stats-in-psych/path/index.md": "e2c9bc52df40f3c2b31c308e1a143e8214fe23090799f8dde2241a631bda2803",
+    "content/lectures/stats-in-psych/path/index.qmd": "06a95f91611ca937366a5126a2768bf349b97a8016b1a7b907fd372681c6754c",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

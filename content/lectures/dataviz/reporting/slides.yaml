@@ -24,7 +24,7 @@ slides:
     show: [output]
     notes: |
       The same in every column, and once in the original data. 303 counts rows, 302
-      counts patients. Note ca = 4 here: we will need it.
+      counts patients. Note its vessel count of 4: we will need it.
 
   - layout: figure
     heading: '"Do more vessels go with more disease?"'
@@ -36,12 +36,12 @@ slides:
     heading: A 4 that means nothing
     steps: true
     body: |
-      - `ca` = 4: **not recorded**, 4 patients
-      - `thal` = 0: **not recorded**, 2 patients
+      - Vessel count 4: **not recorded**, 4 patients
+      - Scan result 0: **not recorded**, 2 patients
       - Nobody lacks both: **296** of 302 complete
     notes: |
-      The original leaves the cell empty; this copy filled it with a number. In rows, ca
-      is missing five times, because the man listed twice is one of the four.
+      The original leaves the cell empty; this copy filled it with a number. In rows, the
+      count is missing five times, because the man listed twice is one of the four.
 
   - layout: figure
     heading: Set the missing apart
@@ -86,7 +86,7 @@ slides:
     body: |
       - The cholesterol **cut-offs** and bins we tried
       - Age against highest heart rate
-      - `ca` and `thal`, and how many are missing
+      - Vessel count and scan result, and how many are missing
       - And: we **chose after looking**
     notes: |
       The text names what we looked at. Choosing after looking makes the figure a
@@ -178,5 +178,5 @@ slides:
     body: |
       The folder is on your desk.
     notes: |
-      303 rows, 302 patients, 6 without ca or thal, the label repaired and checked, data
+      303 rows, 302 patients, 6 without a vessel count or scan result, the label repaired and checked, data
       and code attached. What the editor will say, we do not know. End of the course.

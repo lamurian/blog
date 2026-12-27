@@ -3,12 +3,12 @@ subtitle: Two bars, and the patients they stood for
 
 slides:
   - layout: content
-    heading: One column, `oldpeak`
+    heading: 'One measurement: ST depression'
     body: |
       An ECG during an exercise test. One stretch of each beat, the **ST segment**,
       may sink below where it lay at rest.
 
-      `oldpeak` is how far it sank, in **mm**. 0 means it did not.
+      **ST depression** is how far it sank, in **mm**. 0 means it did not.
     notes: |
       A deeper drop is a classic warning that part of the heart muscle is short of
       blood. 302 patients, Cleveland Clinic, 1980s.

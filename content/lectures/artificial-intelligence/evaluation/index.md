@@ -4,7 +4,7 @@ description: >-
   A salesperson offers the doctor a model that is right 95 times in 100. To find
   out what such a number is worth, we take apart the mistakes of our own models,
   and end with what no score can show.
-date: 2020-10-30T00:00:00.000Z
+date: 2022-04-09T00:00:00.000Z
 weight: 60
 tags:
   - machine-learning
@@ -25,18 +25,34 @@ offers a screening model for heart disease, and the largest thing on the front
 page is a sentence: *right 95 times in 100*.
 
 The doctor turns to you. "We have just watched
-[machines learn from our folder](/lectures/artificial-intelligence/algorithms/), and they give
-answers. This one gives better answers than ours, by the look of it. Should we
-buy it?"
+[machines learn from our folder](/lectures/artificial-intelligence/algorithms/).
+This one does better,
+by the look of it. Should we buy it?"
 
 A model here is a rule that takes a patient's measurements and says "ill" or
-"healthy". Before we are impressed, let us try to earn that number ourselves,
-with as little effort as possible.
+"healthy". Screening means asking it about many people, to find those who need
+a closer look. Let us try to earn that number with as little effort as we can.
 
 ## A model that never finds anybody
 
-Here is **a made-up example** with round numbers. Imagine 1,000 people, of whom
-50 are ill. Our model is one line long: whoever you are, it says "healthy".
+Imagine 1,000 people, of whom 50 are ill. These numbers are **made up**. Our
+model is one line long: whoever you are, it says "healthy".
+
+{{% lectures/keynumber %}}
+95%
+<!--slot-->
+
+of its answers are right, and it does not find a single ill person. It could be
+replaced by a sticker.
+
+{{% /lectures/keynumber %}}
+
+This does not show that the salesperson's model is a sticker, only that the
+brochure's number cannot tell us. The share of right answers, the
+**accuracy**, pours every mistake into one bucket. It does not say *which*
+mistake was made, and in a clinic that is the whole question.
+
+{{% lectures/code %}}
 
 ``` r
 ill_1000 <- rep(c(TRUE, FALSE), c(50, 950))
@@ -53,37 +69,64 @@ sum(says_ill & ill_1000)     # ill people found
 
     [1] 0
 
-It is right 95% of the time and finds
-nobody. It could be replaced by a sticker.
-
-This does not show that the salesperson's model is a sticker, only that the
-number on the brochure cannot tell us. The share of right answers, the
-**accuracy**, pours every mistake into one bucket. It does not say *which*
-mistake was made, and in a clinic that is the whole question.
+{{% /lectures/code %}}
 
 ## Two ways to be wrong
 
-A patient is ill or not, and the model raises an alarm or not. Counting the
-patients in each of the four combinations gives the **confusion matrix**.
+A smoke alarm can shriek at burnt toast or sleep through a fire, and nobody
+calls those the same mistake. A patient is ill or not, and a model raises an
+alarm or not, so four things can happen.
 
-|                    | Model says healthy  | Model says ill      |
-|:-------------------|:--------------------|:--------------------|
-| Patient is healthy | true negative (TN)  | false positive (FP) |
-| Patient is ill     | false negative (FN) | true positive (TP)  |
+<div class="table-scroll">
 
-Two of the cells are mistakes. A **false positive** is a false alarm. A **false
-negative** is a missed case. If "healthy" is what we assume until shown
-otherwise (the null hypothesis), these are the type I and type II errors of the
-[courtroom chapter](/lectures/biostatistics/power/): convicting the
-innocent, and letting the guilty walk.
+|  | Model says healthy | Model says ill |
+|:-----------------------|:-----------------------|:-----------------------|
+| Patient is healthy | left in peace (true negative) | false alarm (false positive) |
+| Patient is ill | missed case (false negative) | found (true positive) |
 
-## Back to the folder
+</div>
 
-To see real mistakes we need real models, so we make two. We take the folder and
-drop the one patient who appears twice. As
-[chapter 5 of the statistics course](/lectures/biostatistics/independence/)
-showed, the column `target` is reversed in this copy, so we repair it first.
-Then we set 90 patients aside and keep them out of sight.
+Counting the patients in each of the four gives the **confusion matrix**. Its
+two kinds of mistake are those of the [courtroom](/lectures/biostatistics/power/), with
+"healthy" assumed until shown otherwise: convicting the innocent (type I) and
+letting the guilty walk (type II).
+
+## Open the drawer
+
+For real mistakes we need real models. Our copy of the folder
+[records the diagnosis the wrong way round](/lectures/biostatistics/independence/),
+so we turn it back. We also drop the one patient who appears twice.
+
+The 90 patients
+[we put in a drawer](/lectures/artificial-intelligence/workflow/) are the
+**test patients**. Two models learn from the other 212: a
+[logistic regression](/lectures/biostatistics/glm/), which adds up weighted
+measurements into a risk, and a
+[random forest](/lectures/artificial-intelligence/algorithms/), in which many
+decision trees vote.
+
+Why hide any? Ask the forest about the patients it learnt from, and it gets
+100% of them right. It has
+learnt them [by heart](/lectures/artificial-intelligence/workflow/).
+
+We raise the alarm at a probability of 50% or more. Of the 90 test
+patients, 36 are ill.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| What happened          | Logistic regression | Forest |
+|:-----------------------|--------------------:|-------:|
+| Ill, found             |                  28 |     25 |
+| Ill, missed            |                   8 |     11 |
+| Healthy, false alarm   |                  10 |     13 |
+| Healthy, left in peace |                  44 |     41 |
+
+</div>
+<!--slot-->
+The forest does worse on both kinds of mistake.
+{{% /lectures/table %}}
+{{% lectures/code %}}
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
@@ -98,13 +141,6 @@ train <- heart[-test_rows, ]
 test <- heart[test_rows, ]
 ```
 
-One is a [logistic regression](/lectures/biostatistics/glm/), the other a
-random forest like the
-[last chapter's](/lectures/artificial-intelligence/algorithms/), with the same settings but
-another random seed. Both learn from the
-212 training patients only, then give each test patient a
-probability of disease.
-
 ``` r
 library(randomForest)
 logit <- glm(disease ~ ., family = binomial, data = train)
@@ -116,19 +152,11 @@ p_forest <- predict(forest, test, type = "prob")[, "yes"]
 ill <- test$disease == "yes"
 ```
 
-Why hide 90 patients? Ask the forest about those it learnt from.
-
 ``` r
 mean(predict(forest, train) == train$disease)
 ```
 
     [1] 1
-
-It gets 100% of them
-right. It has memorised them. From here on we judge
-on the test set.
-
-Now the four cells. We raise the alarm when the probability is 0.5 or more.
 
 ``` r
 cells <- function(p, threshold = 0.5) {
@@ -143,24 +171,47 @@ rbind(logistic = cells(p_logit), forest = cells(p_forest))
     logistic 28 10  8 44
     forest   25 13 11 41
 
-Of the 90 test patients, 36 are ill. The logistic
-regression misses 8 of them and raises
-10 false alarms. The forest does worse on both counts:
-11 missed and 13 false alarms.
+{{% /lectures/code %}}
 
 ## Of the sick, how many did we find?
 
-The doctor's first worry is the patient sent home with a sick heart. So we look
-only at the ill, and ask what share raised the alarm. This is **recall**, which
-medicine calls **sensitivity**. Among the healthy, the share left in peace is
-the **specificity**.
+The doctor's first worry is the patient sent home with a sick heart. So look
+only at the ill, and ask what share raised the alarm. That is the
+**sensitivity**, also called **recall**. Then look only at the healthy: the
+share left in peace is the **specificity**.
+
+{{% lectures/walkthrough id="1" %}}
+How well does the logistic regression do with each crowd?
+<!--slot-->
+
+1.  Take the 36 ill patients. The alarm rang for
+    28 of them.
+
+    28 / 36 =
+    78%
+
+2.  Take the 54 healthy patients. It stayed quiet for
+    44 of them.
+
+    44 / 54 =
+    81%
+
+{{% lectures/result %}}
+
+Sensitivity 78%, specificity
+81%.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
+
+TP stands for true positives, FN for false negatives, and so on.
 
 $$\text{sensitivity} = \frac{TP}{TP + FN}$$
 
 $$\text{specificity} = \frac{TN}{TN + FP}$$
 
-The sticker has a specificity of 100% and a sensitivity of zero, so the pair
-gives it away. Here are our models, with one extra column for later.
+{{% /lectures/formula %}}
+{{% lectures/code %}}
 
 ``` r
 scores <- function(n) {
@@ -177,33 +228,72 @@ rbind(logistic = scores(cells(p_logit)),
     logistic     0.80        0.78        0.81      0.74
     forest       0.73        0.69        0.76      0.66
 
-The logistic regression finds
-78% of the ill and leaves
-81% of the healthy alone.
-Its accuracy is 80%. On these
-patients the sticker would score 60%, the share who are
-healthy. That is the floor any accuracy has to be read against. (Among the
-training patients that share was 52%.)
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The sticker has a specificity of 100% and a sensitivity of zero, so the pair
+gives it away. On our test patients its accuracy would be 60%,
+the share who are healthy (52% among the
+training patients). Read any accuracy against that floor.
+The logistic regression's is 80%.
 
 ## Of those we alarmed, how many were sick?
 
 Now stand where the patient stands. The alarm has gone off. How worried should
-they be? We look only at the alarms, and ask what share were right. That is
-**precision**, also called the positive predictive value.
-
-$$\text{precision} = \frac{TP}{TP + FP}$$
-
-Sensitivity starts from the truth and asks about the model. Precision starts
-from the model and asks about the truth. For the logistic regression,
-28 of
-38 alarms were real, which is
-74%.
+they be? Of the logistic regression's
+38 alarms,
+28 were real, which is
+74%. This is **precision**, or
+positive predictive value. Sensitivity starts from the truth and asks about the
+model. Precision starts from the model and asks about the truth.
 
 ## The same model in a healthier town
 
-Our patients had been sent to a heart clinic, and many were ill. Suppose we take
-the model to people among whom only 5 in 100 are ill, and suppose, generously,
-that it keeps its sensitivity and specificity there.
+In a street where fires almost never happen, a good smoke alarm mostly rings
+for toast.
+
+Our patients had been sent to a heart clinic, and many were ill. Now take the
+logistic regression to a made-up town of 1,000 people where only 5 in 100 are.
+Suppose, generously, that its sensitivity and specificity stay the same there.
+
+<figure id="fig-crowd">
+<img src="figures/fig-crowd-1.svg" alt="A grid of 1,000 small marks, one for each person. In the upper block, the 215 people with an alarm, only the first 39 marks are filled squares for ill people and the other 176 are open circles for healthy people. In the lower block, the 785 without an alarm, 11 are ill and the rest healthy." loading="lazy">
+<figcaption>Figure 1: A made-up town of 1,000 people, one mark each. Most alarms are for healthy people.</figcaption>
+</figure>
+{{% lectures/walkthrough id="2" %}}
+If 5 in 100 are ill, how many alarms are real?
+<!--slot-->
+
+1.  Of the 50 ill, it finds the same share as before.
+
+    50 × 28/36 = 39 true alarms
+
+2.  Of the 950 healthy, it alarms the same share as before.
+
+    950 × 10/54 = 176 false
+    alarms
+
+3.  Ask what share of all the alarms is real.
+
+    39 / (39 + 176) = 18%
+
+{{% lectures/result %}}
+
+Only about 18 alarms in 100 are real, against
+74 in 100 among our test patients.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
+
+$$\text{precision} = \frac{TP}{TP + FP}$$
+
+For any share \(\pi\) of ill people, with sensitivity \(s\) and specificity
+<span class="lc-nowrap">\(c\):</span>
+
+$$\text{precision} = \frac{s\,\pi}{s\,\pi + (1 - c)(1 - \pi)}$$
+
+{{% /lectures/formula %}}
+{{% lectures/code %}}
 
 ``` r
 sens <- scores(cells(p_logit))[["sensitivity"]]
@@ -227,37 +317,141 @@ round(precision_at(c(0.40, 0.20, 0.05, 0.01)), 2)
 
     [1] 0.74 0.51 0.18 0.04
 
-The false alarms now come from a crowd of 950 healthy people, and they swamp the
-true ones. Precision falls from
-74% to about
-18%. Most people who hear the alarm are fine.
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The share of people who are ill is the **prevalence**. Keep the model, change
+the prevalence, and you get <a href="#fig-prevalence" class="quarto-xref">Figure 2</a>.
+
+<figure id="fig-prevalence">
+<img src="figures/fig-prevalence-1.svg" alt="A curve that starts at zero and rises steeply, then flattens towards 100 percent. At a prevalence of 5 percent the precision is below 20 percent. At the dashed line, a prevalence of 40 percent, it is about 74 percent." loading="lazy">
+<figcaption>Figure 2: If sensitivity and specificity stay as measured, the rarer the disease, the fewer alarms are real. Dashed: our test patients.</figcaption>
+</figure>
+
+A result [moves the odds](/lectures/artificial-intelligence/mathematics/), but
+from wherever they started. So our first question for the salesperson is: 95 in
+100 *of whom*?
+
+{{% lectures/code %}}
 
 ``` r
 library(ggplot2)
+s <- scores(cells(p_logit))
+found <- round(50 * s[["sensitivity"]])
+false_alarms <- round(950 * (1 - s[["specificity"]]))
+block <- function(n_ill, n_healthy, top) {
+  i <- seq_len(n_ill + n_healthy) - 1
+  data.frame(x = i %% 40, y = top - i %/% 40,
+             who = rep(c("Ill", "Healthy"), c(n_ill, n_healthy)))
+}
+alarmed <- found + false_alarms
+top_2 <- -ceiling(alarmed / 40) - 2
+crowd <- rbind(block(found, false_alarms, 0),
+               block(50 - found, 950 - false_alarms, top_2))
+heads <- data.frame(
+  y = c(1.6, top_2 + 1.6),
+  label = paste(c("Alarm:", "No alarm:"),
+                c(alarmed, 1000 - alarmed), "people"))
+ggplot(crowd, aes(x, y)) +
+  geom_point(aes(colour = who, shape = who), size = 1.6) +
+  geom_text(data = heads, aes(x = -0.5, label = label),
+            hjust = 0) +
+  scale_colour_manual(values = c(Ill = "#8a4b00",
+                                 Healthy = "#0f7981")) +
+  scale_shape_manual(values = c(Ill = 15, Healthy = 1)) +
+  guides(colour = guide_legend(override.aes = list(size = 3))) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+{{% lectures/then %}}
+If 5 in 100 are ill, how many alarms are real?
+{{% /lectures/then %}}
+
+``` r
+percent <- function(x) paste0(100 * x, "%") # axis labels
 ggplot(data.frame(prevalence = c(0, 1)), aes(prevalence)) +
   stat_function(fun = precision_at, linewidth = 1,
                 colour = "#0f7981") +
   geom_vline(xintercept = mean(ill), linetype = "dashed") +
-  labs(x = "Share of people who are ill", y = "Precision")
+  scale_x_continuous(labels = percent) +
+  scale_y_continuous(labels = percent) +
+  labs(x = "Share of people who are ill",
+       y = "Alarms that are real")
 ```
 
-<figure id="fig-prevalence">
-<img src="figures/fig-prevalence-1.svg" alt="A curve that starts at zero and rises steeply, then flattens towards one. At a prevalence of 5 percent the precision is below 0.2. At the dashed line, a prevalence of 40 percent, it is about 0.74." loading="lazy">
-<figcaption>Figure 1: Precision of the logistic regression as the disease becomes more common, assuming that sensitivity and specificity stay as measured. The dashed line marks the test patients.</figcaption>
+{{% /lectures/code %}}
+
+## The threshold is ours to choose
+
+Why raise the alarm at 50%? No law says so. That line is the **threshold**, and
+it works like the dial that sets how touchy a smoke alarm is (<a href="#fig-threshold" class="quarto-xref">Figure 3</a>).
+
+<figure id="fig-threshold">
+<img src="figures/fig-threshold-1.svg" alt="Two rows of dots. Healthy patients crowd towards low risks and ill patients towards high ones, but the rows overlap widely, with dots of both kinds on each side of the dashed line at 50 percent." loading="lazy">
+<figcaption>Figure 3: Each test patient’s risk. The groups overlap, so no line, such as the dashed one at 50%, separates them cleanly.</figcaption>
 </figure>
+{{% lectures/table %}}
+<div class="table-scroll">
 
-The share of people who are ill is the **prevalence**. Precision is computed
-among the alarms, which come from the ill and the healthy alike, so the mix
-decides it (<a href="#fig-prevalence" class="quarto-xref">Figure 1</a>). This is the updating of a belief from
-[How a Machine Sees a Patient](/lectures/artificial-intelligence/mathematics/): a result moves
-the odds, but from wherever they started.
+| Alarm from | Ill found | Ill missed | False alarms |
+|-----------:|----------:|-----------:|-------------:|
+|        20% |        34 |          2 |           31 |
+|        50% |        28 |          8 |           10 |
+|        80% |        17 |         19 |            1 |
+|        90% |        10 |         26 |            1 |
 
-So our first question for the salesperson is: 95 in 100 *of whom*?
+</div>
+<!--slot-->
+A lower line trades missed cases for false alarms.
+{{% /lectures/table %}}
 
-## One number for two worries
+Which line is best is not a question about computers. Suppose a missed case is
+as bad as four false alarms. Take five patients who each have a 20% risk: on
+average one is ill. Alarm all five, and you raise four false alarms. Alarm none,
+and you miss one case. It is a tie, so alarm from 20% upwards, which is 1 in
+(1 + 4).
 
-People like one number. If precision and recall both matter, why not average
-them? Try a timid model: raise the alarm only above 0.98.
+This works only if the probabilities can be trusted, and somebody has to supply
+that "four". And choose the line on the training patients: peek at the test
+patients, and the test score becomes flattering.
+
+Scores called F1 and Jaccard squeeze both worries into one number. They weigh
+a missed case like a false alarm, which nobody in the clinic believes.
+
+{{% lectures/deeper %}}
+One number for two worries: F1 and Jaccard
+<!--slot-->
+
+If precision and recall both matter, why not average them? Try a timid model:
+raise the alarm only at a probability of 0.98 or more.
+
+Its one alarm is right, so its precision is 100%. It misses
+35 of the 36 ill, so its recall is
+3%. The plain mean awards it
+0.51. In the limit, precision 1 and recall 0, the
+plain mean still says 0.5, a generous mark for finding nobody. Nor does a
+higher line always give better precision: it is
+94% with the line at 0.8 and
+91% at 0.9.
+
+The **F1 score** is the harmonic mean instead, which stays close to the smaller
+of the two. Here it says 0.05,
+and in that limit it says 0.
+
+$$\begin{aligned} F_1 &= \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}} \\ &= \frac{2\,TP}{2\,TP + FP + FN} \end{aligned}$$
+
+A close relative is the **Jaccard index**. Take the patients who are ill *or*
+raised the alarm, and ask what share are both.
+
+$$J = \frac{TP}{TP + FP + FN}$$
+
+With the alarm at 0.5 again, accuracy is 0.80 and Jaccard
+0.61. Accuracy counts the true negatives, while Jaccard
+and F1 ignore them.
+
+{{% lectures/code %}}
 
 ``` r
 n <- cells(p_logit, threshold = 0.98)
@@ -278,22 +472,6 @@ round(c(plain_mean = (precision + recall) / 2,
     plain_mean         F1 
           0.51       0.05 
 
-Its one alarm is right, so its precision is 100%. It misses
-35 of the 36 ill, so its recall is
-3%. The plain mean awards it about one half. In the
-limit, precision 1 and recall 0, the plain mean still says 0.5, a generous mark
-for finding nobody.
-
-The **F1 score** is the harmonic mean instead, which stays close to the smaller
-of the two:
-
-$$\begin{aligned} F_1 &= \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}} \\ &= \frac{2\,TP}{2\,TP + FP + FN} \end{aligned}$$
-
-In that limit it says 0. A close relative is the **Jaccard index**. Take the
-patients who are ill *or* raised the alarm, and ask what share are both.
-
-$$J = \frac{TP}{TP + FP + FN}$$
-
 ``` r
 n <- cells(p_logit)
 correct <- n[["TP"]] + n[["TN"]]
@@ -305,13 +483,9 @@ round(c(accuracy = correct / sum(n),
     accuracy  jaccard 
         0.80     0.61 
 
-Accuracy counts the true negatives, while Jaccard and F1 ignore them. All three
-treat a missed case and a false alarm as equally bad, which nobody in the clinic believes.
-
-## The threshold is ours to choose
-
-Why did we raise the alarm at 0.5? No law says so. Here is what the line has to
-separate.
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 set.seed(1) # scatter the dots the same way every time
@@ -320,17 +494,11 @@ ggplot(data.frame(p = p_logit, disease = test$disease),
   geom_jitter(height = 0.2, width = 0, size = 2) +
   geom_vline(xintercept = 0.5, linetype = "dashed") +
   scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  labs(x = "Predicted probability of disease", y = "Disease") +
+  scale_x_continuous(labels = percent) +
+  scale_y_discrete(labels = c(no = "Healthy", yes = "Ill")) +
+  labs(x = "Risk given by the model", y = NULL) +
   theme(legend.position = "none")
 ```
-
-<figure id="fig-threshold">
-<img src="figures/fig-threshold-1.svg" alt="Two rows of dots. Healthy patients crowd towards low probabilities and ill patients towards high ones, but the rows overlap widely, with dots of both kinds on each side of the dashed line at 0.5." loading="lazy">
-<figcaption>Figure 2: Predicted probability for each of the 90 test patients, by what they turned out to have. The dashed line is a threshold of 0.5.</figcaption>
-</figure>
-
-The two rows in <a href="#fig-threshold" class="quarto-xref">Figure 2</a> overlap. Move the line to the left and you catch
-more of the ill, along with more of the healthy.
 
 ``` r
 threshold <- c(0.2, 0.5, 0.8, 0.9)
@@ -343,25 +511,42 @@ cbind(threshold, t(sapply(threshold, cells, p = p_logit)))
     [3,]       0.8 17  1 19 53
     [4,]       0.9 10  1 26 53
 
-At 0.2 we miss 2 patients and pay with
-31 false alarms. At 0.8 there is
-1 false alarm, and
-19 ill patients go home reassured. Precision does
-not even rise steadily: it is
-94% at 0.8 and
-91% at 0.9.
+{{% lectures/then %}}
+One number for two worries: F1 and Jaccard
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
-Which row is best is not a question about computers. If the probabilities can be
-trusted, and a missed case is four times as bad as a false alarm, alarm from 0.2
-upwards, because \(1 / (1 + 4) = 0.2\). Someone has to supply that "four". And
-the line should be chosen on the training data. Pick it by peeking at the test
-patients and the test score becomes flattering.
+## Every setting at once
 
-## Every threshold at once
+To compare two models, turn the dial through every position, noting the share
+of the healthy alarmed and of the ill found.
 
-To compare two models without settling on a line, we can try every line. For
-each threshold we note the share of the healthy who were alarmed, and the share
-of the ill who were found.
+<figure id="fig-roc">
+<img src="figures/fig-roc-1.svg" alt="Two stepped curves running from the bottom left corner to the top right, both bulging far above the dotted diagonal. They cross each other several times and stay close together." loading="lazy">
+<figcaption>Figure 4: The two models on the test patients. The dotted diagonal is guessing.</figcaption>
+</figure>
+
+This is the **ROC curve** (<a href="#fig-roc" class="quarto-xref">Figure 4</a>), for "receiver operating
+characteristic". A good model climbs towards the top left
+corner, finding many of the ill for few false alarms.
+
+The **area under the curve**, or AUC, is a game. Draw one ill and one healthy
+patient. Did the ill one get the higher risk? One pair got
+51% (ill) and
+12% (healthy): the right order. Another got
+27% and 53%: the
+wrong order.
+
+The area is the share of all 1,944
+such pairs in the right order. Guessing gives 0.5 and perfect ordering 1. Our
+logistic regression scores 0.86 and our forest
+0.85.
+
+The curve has a blind spot. If ill and healthy people keep getting scores like
+these, it does not move when the disease becomes rarer. So where disease is
+rare, plot precision against recall as well, to see the flood of false alarms.
+
+{{% lectures/code %}}
 
 ``` r
 roc <- function(p, model) {
@@ -375,28 +560,20 @@ curves <- rbind(roc(p_logit, "logistic"), roc(p_forest, "forest"))
 ```
 
 ``` r
+models <- c(forest = "Forest", logistic = "Logistic regression")
 ggplot(curves, aes(false_alarms, found,
                    colour = model, linetype = model)) +
   geom_abline(linetype = "dotted") +
   geom_path(linewidth = 0.9) +
-  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981"),
+                      labels = models) +
+  scale_linetype_discrete(labels = models) +
+  scale_x_continuous(labels = percent) +
+  scale_y_continuous(labels = percent) +
   coord_equal() +
-  labs(x = "Healthy who are alarmed (1 - specificity)",
-       y = "Ill who are found (sensitivity)")
+  labs(x = "Healthy who are alarmed", y = "Ill who are found",
+       colour = NULL, linetype = NULL)
 ```
-
-<figure id="fig-roc">
-<img src="figures/fig-roc-1.svg" alt="Two stepped curves running from the bottom left corner to the top right, both bulging far above the dotted diagonal. They cross each other several times and stay close together." loading="lazy">
-<figcaption>Figure 3: ROC curves of the two models on the 90 test patients. The dotted diagonal is what guessing would give.</figcaption>
-</figure>
-
-This is the **ROC curve** (<a href="#fig-roc" class="quarto-xref">Figure 3</a>), for "receiver operating characteristic". A good
-model climbs towards the top left
-corner, finding many of the ill for few false alarms.
-
-The area under the curve has a plain meaning. Draw one ill and one healthy
-patient at random. The area is the chance that the model gives the ill one the
-higher probability, so we can compute it by comparing every such pair.
 
 ``` r
 auc <- function(p, ill) {
@@ -410,24 +587,30 @@ round(c(logistic = auc(p_logit, ill),
     logistic   forest 
        0.860    0.849 
 
-Guessing gives 0.5 and perfect ordering gives 1. Our models put the pair in the
-right order about 86 and
-85 times in 100.
-
-If ill and healthy people keep getting scores like these, the ROC curve does not
-move when the disease becomes rarer. Where disease is rare, plot precision
-against recall too: it shows the flood of false alarms that the ROC curve keeps
-to itself.
+{{% /lectures/code %}}
 
 ## Does 80% mean 80%?
 
-The area under the curve cares only about order. Halve every probability and it
-does not change. But the doctor will tell a patient "your risk is 80%", and that
-sentence is true only if, among patients given 80%, about 80 in 100 are ill.
-This is **calibration**.
+A forecaster who says "80% chance of rain" should see rain on about 80 of 100
+such days. Likewise, of patients told "your risk is 80%", about 80 in 100
+should be ill. This is **calibration**. The area under the curve cannot see it:
+it cares only about order.
 
-For a rough check, we sort the test patients into four bins and compare the
-average prediction in each with the share who were ill.
+<figure id="fig-calibration">
+<img src="figures/fig-calibration-1.svg" alt="Four points with long upright lines, rising from the lower left to the upper right. The two middle points lie below the dotted diagonal, the outer two close to it, and every line crosses the diagonal." loading="lazy">
+<figcaption>Figure 5: On the dotted line, announced risk and reality agree.</figcaption>
+</figure>
+
+For a rough check we sort the test patients into four groups by announced risk
+(<a href="#fig-calibration" class="quarto-xref">Figure 5</a>). The line through each point shows where the true share could
+plausibly lie (an exact 95% confidence interval).
+
+Mostly in the two middle groups, the model promises more disease than turned
+up: overall 46% announced, 40% ill. Yet
+every line reaches the diagonal. That is not proof of calibration. With so few
+patients, a middle group could be off by 20 points and we might not see it.
+
+{{% lectures/code %}}
 
 ``` r
 bin <- cut(p_logit, c(0, 0.25, 0.5, 0.75, 1))
@@ -455,26 +638,63 @@ ggplot(calib, aes(predicted, observed)) +
   geom_text(aes(label = paste("n =", patients)),
             hjust = -0.2, vjust = 1.3) +
   coord_equal(xlim = c(0, 1.15), ylim = c(0, 1)) +
-  scale_x_continuous(breaks = seq(0, 1, 0.25)) +
-  labs(x = "Predicted probability", y = "Share who were ill")
+  scale_x_continuous(breaks = seq(0, 1, 0.25), labels = percent) +
+  scale_y_continuous(labels = percent) +
+  labs(x = "Risk the model announced", y = "Share who were ill")
 ```
 
-<figure id="fig-calibration">
-<img src="figures/fig-calibration-1.svg" alt="Four points with long vertical error bars, rising from the lower left to the upper right. The two middle points lie below the dotted diagonal, the outer two close to it, and every bar crosses the diagonal." loading="lazy">
-<figcaption>Figure 4: Calibration of the logistic regression: share of ill patients in four bins of predicted probability, with exact 95% confidence intervals and the number of patients. On the dotted line prediction and reality agree.</figcaption>
-</figure>
-
-Mostly in the two middle bins, the model promises more disease than turned up.
-Overall it predicts 46% where
-40% were ill. Yet every interval in <a href="#fig-calibration" class="quarto-xref">Figure 4</a>
-reaches the dotted line. That is not proof of calibration: with so few patients,
-a middle bin could be off by 20 points and we might not see it.
+{{% /lectures/code %}}
 
 ## Ninety patients are not many
 
-Other patients would give other numbers. How different? We use the
-**bootstrap**: draw 90 patients from our 90, with replacement, score both
-models on them, and do it two thousand times.
+Other patients would give other numbers. We can imitate them. Put the
+90 names in a hat, draw one, note it and put it back,
+90 times. Score both models on this new crowd, and repeat 2,000
+times. This is the **bootstrap**.
+
+For the logistic regression, plausible values of the area run from
+0.77 to 0.93 (a 95%
+confidence interval): from decent to excellent. In accuracy it leads the forest
+by 7 points, but
+plausible values run from 1 point behind to
+14 points ahead.
+
+So we cannot say which of the two is more accurate. That does not make them
+equal. All this also holds the two fitted models fixed: another random seed
+alone moves the forest's accuracy by several points, so the real uncertainty is
+wider still.
+
+{{% lectures/deeper %}}
+The comparison of the two models, in full
+<!--slot-->
+<div class="table-scroll">
+
+| Test patients  | Forest wrong | Forest right |
+|:---------------|-------------:|-------------:|
+| Logistic wrong |           15 |            3 |
+| Logistic right |            9 |           63 |
+
+</div>
+
+Looking patient by patient, those that both models get right, or both wrong,
+cannot separate them. They disagree about 12 patients: the logistic regression is right on
+9 of them, the forest on 3. If neither
+were better, each disagreement would be a coin toss, and a split at least this
+lopsided, either way, would turn up with probability
+0.15 (the p-value). We cannot
+reject that they are equally accurate. This is the exact
+form of McNemar's test. It assumes only that the patients are independent of
+each other.
+
+Our forest has the same settings as the last chapter's, with another random
+seed. The bootstrap draws the same patients for both models each time, so their gap
+is compared like with like. In area under the curve, the logistic regression
+scores 0.86 and the forest 0.85.
+The gap is 0.01, with a 95% interval
+from -0.04 to 0.06.
+
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 right_logit <- (p_logit >= 0.5) == ill
@@ -496,20 +716,6 @@ round(ci, 2)
     2.5%          0.77       0.76   -0.04        -0.01
     97.5%         0.93       0.93    0.06         0.14
 
-The area for the logistic regression is 0.86,
-with a 95% interval from 0.77 to
-0.93. That stretches from decent to
-excellent. The gap between the two models is
-0.01 in area, with an
-interval from -0.04 to
-0.06.
-
-In accuracy the logistic regression leads by
-7 percentage points.
-Because both models saw the same patients, we can
-look patient by patient. Those they both get right, or both wrong, cannot
-separate them.
-
 ``` r
 table(logistic = right_logit, forest = right_forest)
 ```
@@ -527,31 +733,84 @@ binom.test(only_logit, one_right)$p.value
 
     [1] 0.1459961
 
-Of the 12 disagreements, the logistic regression is right in
-9 and the forest in 3.
-If neither model were better, each disagreement would be a coin toss, and a
-split at least this lopsided would turn up with probability
-0.15. This is the
-exact form of McNemar's test, which assumes only that patients are independent
-of each other.
-
-We cannot reject the idea that the two are equally accurate. That does not make
-them equal: the interval for the accuracy gap runs from
--1 to
-14 points. All of this also holds the two
-fitted models fixed. Another random seed alone moves this forest's accuracy by
-several points, and another training set would give other models, so the real
-uncertainty is wider still.
+{{% /lectures/code %}}
 
 ## When the answer is a number
 
 "Before the exercise test," the doctor asks, "can you guess how high this
-patient's heart rate will go?" The answer is a number, so there are no four
-cells, only how far off we were.
+patient's heart rate will go?" Then there are no four cells, only how far off
+we were. Our best guess misses by
+16 beats a minute on average.
+Giving everybody the same number misses by
+17.
 
-We compare three guessers on the test patients: one that always says the average
-of the training patients, a regression on blood pressure and cholesterol, and a
-regression that also knows age and sex.
+{{% lectures/deeper %}}
+Scoring a guessed number: from average miss to AIC
+<!--slot-->
+
+We let three guessers try on the test patients. The first says the average of
+the training patients. The other two use a
+[linear regression](/lectures/biostatistics/cor/), a recipe that adds up
+weighted measurements.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| What the guesser uses          | Average miss (beats a minute) |
+|:-------------------------------|------------------------------:|
+| The same number for everybody  |                          17.1 |
+| Blood pressure and cholesterol |                          17.3 |
+| Also age and sex               |                          15.9 |
+
+</div>
+<!--slot-->
+How far off each guess of the highest heart rate was.
+{{% /lectures/table %}}
+
+The average size of a miss is called the **mean absolute error** (MAE). The
+short regression does slightly worse than not looking at the patient at all. The
+longer one is better, but only by about one beat a minute, and most of the
+differences between patients remain unexplained.
+
+With \(y_i\) the true value and \(\hat{y}_i\) the guess, the mean absolute
+error is
+
+$$\text{MAE} = \frac{1}{n} \sum_{i=1}^n |y_i - \hat{y}_i|$$
+
+The **mean squared error** (MSE) squares each miss first, so large misses count
+for more, and its **root** brings it back to beats per minute.
+
+$$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^n (y_i - \hat{y}_i)^2}$$
+
+**R squared** compares the squared misses with those of a guesser who always
+says the mean of the test patients, <span class="lc-nowrap">\(\bar{y}\):</span>
+
+$$R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$$
+
+<div class="table-scroll">
+
+| Guesser | RMSE | R squared |
+|:--------|-----:|----------:|
+| Average | 21.7 |     0.000 |
+| Short   | 22.0 |    -0.025 |
+| Longer  | 20.2 |     0.132 |
+
+</div>
+
+On new data R squared has no floor at zero. The short model scores
+-0.025: it does slightly worse than
+not looking at the patient at all. The longer one reaches
+0.13.
+
+You will also meet **AIC** and **BIC**, which reward fit and charge for each
+parameter, BIC more heavily at our sample size. Lower is better, for models
+fitted to the same data. The short model has an AIC of 1943
+and the longer 1907. Their BIC values are
+1957 and 1927, so both favour the longer
+model.
+
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 short <- lm(thalach ~ trestbps + chol, data = train)
@@ -574,55 +833,45 @@ sapply(list(average = rep(mean(train$thalach), nrow(test)),
     RMSE  21.717  21.982  20.227
     R2     0.000  -0.025   0.132
 
-With \(y_i\) the true value and \(\hat{y}_i\) the guess, the **mean absolute
-error** is the average size of a miss. The **mean squared error** squares each
-miss first, so large misses count for more, and its **root** brings it back to
-beats per minute.
-
-$$\text{MAE} = \frac{1}{n} \sum_{i=1}^n |y_i - \hat{y}_i|$$
-
-$$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^n (y_i - \hat{y}_i)^2}$$
-
-The longer model is off by
-16 beats on average, with an RMSE
-of 20.
-
-**R squared** compares the squared misses with those of a guesser who always
-says the mean of the test patients:
-
-$$R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$$
-
-On new data it has no floor at zero. The short model scores
--0.025: it does slightly
-worse than not looking at the patient at all. The longer one reaches
-0.13, which leaves most of
-the differences between patients unexplained.
-
-You will also meet **AIC** and **BIC**,
-which reward fit and charge for each parameter, BIC more heavily at our sample
-size. Lower is better, for models fitted to the same data: here 1943 against 1907 and
-1957 against 1927, both in favour of the
-longer model.
+{{% /lectures/code %}}
 
 ## What no score shows
 
-The doctor asks what is missing.
-
-These patients were examined in the 1980s, at one hospital. They had already
-been sent for examination because someone suspected heart disease. A screening
-model meets a different crowd. Ours also needs results from an exercise test, so
-it cannot screen anyone who has not had one.
-
-Among the test patients only 3 are women with heart disease, so we know
-next to nothing about the sensitivity for women.
+"What is missing?" asks the doctor. These patients were examined in the 1980s, at one hospital, after somebody
+already suspected heart disease. A screening model meets a different crowd.
+Ours also needs an exercise test, so it cannot screen anyone without one. Only
+3 test patients are women with heart disease, so we
+know next to nothing about the sensitivity for women.
 
 The two mistakes also land on different people. A missed case goes home with a
 sick heart and a reassuring piece of paper. A false alarm brings worry and more
-tests, some of which carry risks of their own. No score knows this unless
-somebody puts it in.
+tests, some with risks of their own. No score knows this unless somebody puts
+it in.
 
-And there is what this folder has already taught us. Suppose we had never found
-the reversed label, and had trained and tested on it upside down.
+And this folder has taught us one thing. Suppose we had never noticed that the
+diagnosis was the wrong way round, and had trained and tested on it upside down.
+
+The area under the curve would be the same, 0.86, and
+so would the accuracy, 80%. But what that
+model called the risk of disease would have been the chance of being healthy.
+
+{{% lectures/takeaway %}}
+
+A score compares a model with its labels, the recorded answers. It cannot ask
+whether they are right.
+
+{{% /lectures/takeaway %}}
+
+So we do not yet know whether to buy. Before anyone signs, we ask the
+salesperson:
+
+- On whom was it tested, and how many of them were ill?
+- What are the four counts, not one percentage?
+- Where does the threshold sit?
+- Were the test patients kept away from the training?
+- Has anyone tried it on patients like ours?
+
+{{% lectures/code %}}
 
 ``` r
 upside <- train
@@ -638,29 +887,20 @@ round(c(repaired = auc(p_logit, ill),
     repaired reversed 
         0.86     0.86 
 
-The same area, and the same accuracy of
-80%. What that model called the
-risk of disease would have been the chance of being healthy, and its marks would
-have been just as good. A score compares a model with its labels. It cannot ask
-whether the labels are right.
-
-So we do not yet know whether to buy. Ask the salesperson on whom it was tested and how many of them were ill. Ask for the four
-cells, not one percentage, and where the threshold sits. Ask whether the test
-patients were kept away from the training, and whether anyone has tried it on
-patients like ours.
+{{% /lectures/code %}}
 
 ## The next brochure
 
-The salesperson listens to the list, promises to come back with the numbers, and packs up.
-At the door there is one more brochure. "This one does not need measurements at
-all. It reads X-rays."
+The salesperson promises to come back with the numbers. At the door there is
+one more brochure. "This one does not need measurements. It reads X-rays."
 
-The doctor looks at you. Our folder has seven columns that somebody measured and wrote
-down. A picture has none. What would a machine learn from there, and would anything we
-have said today still hold?
+The doctor looks at you. Our models work from seven numbers that somebody wrote
+down, and a picture has none. What would a machine learn there, and would
+anything we said today still hold?
 
-The second question is easy. Four cells, a threshold, calibration, an interval: a score
-does not care what went into the model. The first one takes a new kind of model, in
+The second question is easy. Four cells, a threshold, calibration, an
+interval: a score does not care what went into the model.
+The first takes a new kind of model, in
 [Can It Read a Picture?](/lectures/artificial-intelligence/neural-networks/)[^1]
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).

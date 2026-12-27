@@ -45,7 +45,7 @@ slides:
 
       Mind `ca`: here a 4 means **missing**.
     notes: |
-      Five rows hold a 4; averaged as it stands, it counts as a fourth vessel. A pain score from 0 to 10 is ordinal: averaging it
+      Five rows hold a 4; averaged as it stands, it counts as four vessels. A pain score from 0 to 10 is ordinal: averaging it
       assumes equal steps. All the measurements in the folder are ratio scales;
       subtract the mean from cholesterol and "twice" stops meaning anything.
 
@@ -102,7 +102,7 @@ slides:
       | Wait for the next patient? | **Exponential** |
       | Wait for the third? | **Gamma** |
     notes: |
-      One line each; code and figures are at the end of the chapter. All assume
+      One line each; code and figures are in the last Going deeper box of the chapter. All assume
       independent patients. The walk-in rate in the chapter is made up, the folder
       has no arrival times. Next: cholesterol is not a count.
 
@@ -120,9 +120,9 @@ slides:
     heading: A Q-Q plot shows the tail
     chunk: fig-qq
     body: |
-      Normal data follow a straight line.
+      If the curve is right, the dots follow the line.
     notes: |
-      Left: the upper end bends away. Right: after the logarithm the fit is much
+      Left: the upper end bends away. Right: against the log-normal the fit is much
       better, though the ends still wander and one point stays well above.
 
   - layout: split

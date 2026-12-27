@@ -20,38 +20,42 @@
       "code": "cutoff <- quantile(adults$spending, 0.99)\nmost <- subset(adults, spending <= cutoff)\nnrow(adults) - nrow(most)\nwithout_top <- lm(model, data = most, weights = w)\nround(coef(without_top)[\"heart\"])",
       "output": "[1] 172\nheart \n 5783 "
     },
+    "few": {
+      "code": "bills <- c(100, 1000, 10000)\nmean(bills)\nexp(mean(log(bills)))",
+      "output": "[1] 3700\n[1] 1000"
+    },
     "fig-log": {
-      "alt": "A nearly symmetric bell-shaped histogram on an axis running from 1 dollar to a million in steps of ten. The dashed line sits at the middle of the bell, about 2,400 dollars. The solid line stands well to the right, about 9,000 dollars.",
-      "caption": "Spending of adults who spent something, on a logarithmic axis. Solid line: the mean in dollars. Dashed line: the mean of the logarithms, turned back into dollars. MEPS 2022, weighted.",
-      "code": "amounts <- 10^(1:6)\nshown_as <- format(amounts, big.mark = \",\", scientific = FALSE,\n                   trim = TRUE)\nggplot(spenders, aes(spending, weight = w)) +\n  geom_histogram(bins = 45) +\n  scale_x_log10(breaks = amounts, labels = shown_as) +\n  geom_vline(xintercept = exp(weighted.mean(logs, spenders$w)),\n             linetype = \"dashed\") +\n  geom_vline(xintercept = weighted.mean(spenders$spending,\n                                        spenders$w)) +\n  labs(x = \"US$ spent in 2022 (logarithmic)\",\n       y = \"Adults (weighted)\")",
+      "alt": "A nearly symmetric bell-shaped histogram on an axis running from 10 dollars to a million in steps of ten. A dashed line sits at the middle of the bell, about 2,400 dollars. A solid line, the mean, stands well to the right, about 9,000 dollars.",
+      "caption": "On a ruler of tens the spending looks like a bell, but the middle of the bell is far below the mean. Adults who spent something, MEPS 2022, weighted.",
+      "code": "amounts <- 10^(1:6)\nshown_as <- c(\"10\", \"100\", \"1,000\", \"10,000\", \"100,000\", \"1m\")\nback <- exp(weighted.mean(logs, spenders$w))\ntrue_mean <- weighted.mean(spenders$spending, spenders$w)\nggplot(spenders, aes(spending, weight = 100 * w / sum(w))) +\n  geom_histogram(bins = 45) +\n  scale_x_log10(breaks = amounts, labels = shown_as) +\n  geom_vline(xintercept = back, linetype = \"dashed\") +\n  geom_vline(xintercept = true_mean) +\n  annotate(\"text\", x = back / 1.3, y = Inf, hjust = 1, vjust = 1.3,\n           label = \"turned\\nback\") +\n  annotate(\"text\", x = true_mean * 1.3, y = Inf, hjust = 0,\n           vjust = 1.5, label = \"mean\") +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +\n  labs(x = \"US$ spent in 2022 (each step: ten times)\",\n       y = \"Adults (%)\")",
       "figure": "figures/fig-log-1.svg",
       "output": ""
     },
     "fig-lorenz": {
       "alt": "A curve that stays almost flat along the bottom for the first half of adults, then bends upwards ever more steeply and shoots up at the right edge. It lies far below the diagonal line of equal spending.",
-      "caption": "Share of all spending against share of adults, from least to most spending. On the dashed line everybody would spend the same. MEPS 2022, weighted.",
-      "code": "ggplot(sorted, aes(100 * people, 100 * money)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1.2) +\n  coord_equal() +\n  labs(x = \"Adults, lowest spenders first (%)\",\n       y = \"Share of all spending (%)\")",
+      "caption": "The money waits at the far end of the queue. MEPS 2022, weighted.",
+      "code": "half <- paste0(\"half the adults,\\n\", round(100 * (1 - top(0.5))),\n               \"% of the money\")\nggplot(sorted, aes(100 * people, 100 * money)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1.2) +\n  annotate(\"point\", x = 50, y = 100 * (1 - top(0.5)), size = 3) +\n  annotate(\"segment\", x = 50, xend = 53, y = 6, yend = 18) +\n  annotate(\"text\", x = 56, y = 26, label = half) +\n  annotate(\"text\", x = 52, y = 59, angle = 45,\n           label = \"if all spent the same\") +\n  coord_equal() +\n  labs(x = \"Adults, lowest spenders first (%)\",\n       y = \"Share of all spending (%)\")",
       "figure": "figures/fig-lorenz-1.svg",
       "output": ""
     },
     "fig-spread": {
       "alt": "Two bell-shaped curves over an axis of ratios from about a hundredth to a hundred. The dashed curve for heart disease is taller and narrower; the solid curve for people without it spreads more widely, with more weight far from one.",
-      "caption": "What is left over on the log scale: each bill divided by the model’s back-transformed value. Solid: no heart disease; dashed: heart disease. MEPS 2022, adults who spent something, weighted.",
-      "code": "spenders$group <- ifelse(spenders$heart == 1, \"heart disease\",\n                         \"no heart disease\")\nggplot(spenders, aes(times, weight = w, colour = group,\n                     linetype = group)) +\n  geom_line(stat = \"density\", linewidth = 1) +\n  scale_x_log10(breaks = c(0.01, 0.1, 1, 10, 100),\n                labels = c(\"1/100\", \"1/10\", \"1\", \"10\", \"100\")) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n  labs(x = \"Bill divided by back-transformed value\",\n       y = \"Density\", colour = NULL, linetype = NULL)",
+      "caption": "Bills of people with heart disease stray less from the turned-back value. MEPS 2022, adults who spent something, weighted.",
+      "code": "spenders$group <- ifelse(spenders$heart == 1, \"heart disease\",\n                         \"no heart disease\")\nggplot(spenders, aes(times, weight = w, colour = group,\n                     linetype = group)) +\n  geom_line(stat = \"density\", linewidth = 1) +\n  scale_x_log10(breaks = c(0.01, 0.1, 1, 10, 100),\n                labels = c(\"1/100\", \"1/10\", \"1\", \"10\", \"100\")) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n  labs(x = \"Real bill, as times the model's value\",\n       y = \"How common\", colour = NULL, linetype = NULL) +\n  theme(axis.text.y = element_blank())",
       "figure": "figures/fig-spread-1.svg",
       "output": ""
     },
     "fig-tail": {
       "alt": "Histogram with a very tall first stretch. A separate orange bar at zero holds about 15 percent of adults. The bars are highest just above zero and fall away into a long thin tail to 40,000 dollars. The median line stands near 1,800 and the mean line far to its right, near 7,700.",
-      "caption": "Spending on health care of US adults in 2022, weighted, up to US$ 40,000. The orange bar is those who spent nothing. Solid line: mean; dashed line: median. MEPS, US$ of 2022.",
-      "code": "library(ggplot2)\nshown <- subset(adults, spending > 0 & spending <= 40000)\nggplot(shown, aes(spending, weight = 100 * w / sum(adults$w))) +\n  geom_histogram(binwidth = 1000, boundary = 0) +\n  annotate(\"rect\", xmin = -1400, xmax = -200, ymin = 0,\n           ymax = 100 * zero, fill = \"#8a4b00\") +\n  geom_vline(xintercept = median_spend, linetype = \"dashed\") +\n  geom_vline(xintercept = mean_spend) +\n  annotate(\"text\", x = 12000, y = 19, hjust = 0, label = paste(\n    \"orange: spent nothing\", \"solid line: mean\",\n    \"dashed line: median\", sep = \"\\n\")) +\n  scale_x_continuous(labels = function(x)\n    format(x, big.mark = \",\", scientific = FALSE, trim = TRUE)) +\n  labs(x = \"US$ spent in 2022\", y = \"Adults (%)\")",
+      "caption": "A crowd near zero and a long tail: US adults by spending in 2022, up to US$ 40,000. MEPS, weighted.",
+      "code": "library(ggplot2)\nshown <- subset(adults, spending > 0 & spending <= 40000)\nggplot(shown, aes(spending, weight = 100 * w / sum(adults$w))) +\n  geom_histogram(binwidth = 1000, boundary = 0) +\n  annotate(\"rect\", xmin = -1400, xmax = -200, ymin = 0,\n           ymax = 100 * zero, fill = \"#8a4b00\") +\n  geom_vline(xintercept = median_spend, linetype = \"dashed\") +\n  geom_vline(xintercept = mean_spend) +\n  annotate(\"text\", x = 12000, y = 19, hjust = 0, label = paste(\n    \"orange bar: nothing\", \"dashed line: median\",\n    \"solid line: mean\", sep = \"\\n\")) +\n  scale_x_continuous(labels = function(x)\n    format(x, big.mark = \",\", scientific = FALSE, trim = TRUE)) +\n  labs(x = \"US$ spent in 2022\", y = \"Adults (%)\")",
       "figure": "figures/fig-tail-1.svg",
       "output": ""
     },
     "fig-tenths": {
-      "alt": "Three panels of ten dots each with a diagonal line. The two-part gamma dots lie close to the line throughout. The straight-line dots are near it but the lowest tenth is above the line. In the log and smear panel the highest tenth falls far to the right of and below the line: about 31,000 predicted against 21,000 observed.",
-      "caption": "Mean observed against mean predicted spending in tenths of each model’s predictions, ten-fold cross-validation, MEPS 2022, weighted. On the dashed line a model is right. Axes in thousands of US$.",
-      "code": "by_tenth <- function(p) {\n  o <- order(p)\n  tenth <- ceiling(10 * cumsum(adults$w[o]) / sum(adults$w))\n  tenth <- pmin(10, tenth)\n  both <- cbind(predicted = p[o], observed = adults$spending[o])\n  data.frame(rowsum(adults$w[o] * both, tenth) /\n               c(rowsum(adults$w[o], tenth)))\n}\ntenths <- do.call(rbind, lapply(colnames(out), function(m)\n  data.frame(model = m, by_tenth(out[, m]))))\ntenths$model <- factor(tenths$model, colnames(out))\nggplot(tenths, aes(predicted / 1000, observed / 1000)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_point(size = 2.5) +\n  facet_wrap(~model) +\n  coord_equal(xlim = c(0, 32), ylim = c(0, 32)) +\n  labs(x = \"Predicted (US$ thousands)\",\n       y = \"Observed (US$ thousands)\")",
+      "alt": "Three lines across ten groups, with 100 meaning a perfect forecast. The two-part gamma line stays close to 100 throughout. The straight line starts far below, at under 20 in the first group, then stays near 100. The logarithm line starts below 100 and climbs to about 150 in the last group.",
+      "caption": "100 is a perfect forecast, and the two-part gamma stays nearest. People the model had not seen, MEPS 2022, weighted.",
+      "code": "by_tenth <- function(p) {\n  o <- order(p)\n  tenth <- ceiling(10 * cumsum(adults$w[o]) / sum(adults$w))\n  tenth <- pmin(10, tenth)\n  both <- cbind(predicted = p[o], observed = adults$spending[o])\n  data.frame(rowsum(adults$w[o] * both, tenth) /\n               c(rowsum(adults$w[o], tenth)))\n}\ntenths <- do.call(rbind, lapply(colnames(out), function(m)\n  data.frame(model = m, tenth = 1:10, by_tenth(out[, m]))))\ntenths$model <- factor(tenths$model, colnames(out),\n  c(\"straight line\", \"logarithm\", \"two-part gamma\"))\nggplot(tenths, aes(tenth, 100 * predicted / observed,\n                   colour = model, shape = model,\n                   linetype = model)) +\n  geom_hline(yintercept = 100, linewidth = 0.4) +\n  geom_line(linewidth = 0.9) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#6b7077\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"dotted\", \"solid\")) +\n  scale_x_continuous(breaks = 1:10) +\n  scale_y_continuous(limits = c(0, 160),\n                     breaks = seq(0, 150, 50)) +\n  labs(x = \"Group, from lowest forecast to highest\",\n       y = \"Forecast, as % of spending\",\n       colour = NULL, shape = NULL, linetype = NULL) +\n  guides(colour = guide_legend(nrow = 2))",
       "figure": "figures/fig-tenths-1.svg",
       "output": ""
     },
@@ -95,13 +99,17 @@
       "code": "adults$any <- as.numeric(adults$spending > 0)\nwhether <- glm(update(model, any ~ .), family = quasibinomial,\n               data = adults, weights = w)\nround(exp(coef(whether))[\"heart\"], 2)",
       "output": "heart \n 3.58 "
     },
+    "two-steps": {
+      "code": "both <- sapply(split(adults, adults$heart), function(g) {\n  spent <- g$spending > 0\n  c(share = weighted.mean(spent, g$w),\n    if_spent = weighted.mean(g$spending[spent], g$w[spent]),\n    everybody = weighted.mean(g$spending, g$w))\n})\ncolnames(both) <- c(\"no heart disease\", \"heart disease\")\nround(both, 3)",
+      "output": "          no heart disease heart disease\nshare                0.843         0.982\nif_spent          8379.384     20946.778\neverybody         7066.031     20578.997"
+    },
     "weights": {
       "code": "c(plain_mean = mean(adults$spending), weighted_mean = mean_spend)\nc(plain_zero = mean(adults$spending == 0), weighted_zero = zero)",
       "output": "   plain_mean weighted_mean \n     8783.412      7694.110 \n   plain_zero weighted_zero \n    0.1353821     0.1502673 "
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -127,17 +135,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/expenditure/figures/fig-log-1.svg": "e024c87961d6030047e38c86910f8910c48d8e98f52d620cd14b2d55bcad9307",
-    "content/lectures/health-econ/expenditure/figures/fig-lorenz-1.svg": "f408f425c52cb3cf0389345e94abd10831e29cf0d298518d4197f47b91a3c8b1",
-    "content/lectures/health-econ/expenditure/figures/fig-spread-1.svg": "c88c39c2b2761c86475a87eeb842faec262daf1bc9831851e302a99cb2d0df83",
-    "content/lectures/health-econ/expenditure/figures/fig-tail-1.svg": "bc177c9928a89743a1d47dd5a600207ec31b7a6ff89fd88c2305de14490e5868",
-    "content/lectures/health-econ/expenditure/figures/fig-tenths-1.svg": "533658b409edc2c9b14860d2b2640fb4db84830c5cf2f0faba18bc03003e5d27",
-    "content/lectures/health-econ/expenditure/index.md": "98132ff9507e9867ddfbdaf5b5565b0ba11ed56fbde6af750e2fd56a8a477569",
-    "content/lectures/health-econ/expenditure/index.qmd": "f5754bf908d58cf3af5cb4105c8ffc9f4b260c4cfdad7a2e6bbf93cda54a954b",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/health-econ/expenditure/figures/fig-log-1.svg": "127f74683fab2694588ee133d51b3c2ae68deca8c073e47215f26712f726701b",
+    "content/lectures/health-econ/expenditure/figures/fig-lorenz-1.svg": "ac8455e7893c4299cf437337abf60d6cc16bb6b2c3848036ea9cfc614bc5d8ee",
+    "content/lectures/health-econ/expenditure/figures/fig-spread-1.svg": "1ff7aa6fabe0cc9d2e9af5bc2af5964de63d0d0bd5fa23393dcbfceeb62a6495",
+    "content/lectures/health-econ/expenditure/figures/fig-tail-1.svg": "5b71c3f24fa1402fdaa330a746b7234632e56cdce968413e4bdac5c15d3afd91",
+    "content/lectures/health-econ/expenditure/figures/fig-tenths-1.svg": "54355c0922bd5a8ba9165a0c7cbb291331a4d5e0e0bc808dc7d39f23062ec108",
+    "content/lectures/health-econ/expenditure/index.md": "1ff3f74315f9e0ddb6311de8e73d3832df1a2822bb32cbccefd28820ce3e93a3",
+    "content/lectures/health-econ/expenditure/index.qmd": "74b2ab7c95d9ac1c45a2f7843804a6b64e668b6a80dcfae7a40aeca742025f78",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

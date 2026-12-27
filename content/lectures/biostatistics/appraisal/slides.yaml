@@ -220,7 +220,7 @@ slides:
       |---|---|---|
       | Age | 52 | 58 |
       | Men | 56% | 83% |
-      | Chest pain | non-anginal | asymptomatic |
+      | Chest pain | not angina | no symptoms |
       | Highest heart rate | 161 | 142 |
       | Cholesterol | 234.5 | 249 |
     notes: |
@@ -233,7 +233,7 @@ slides:
     body: |
       "When I see a new patient, I think of the earlier one most like them."
 
-      The end of this course. Next: How a Machine Sees a Patient.
+      The end of this course. Next: Could a Machine Do That?
     notes: |
       The end of this course. The machine learning course starts from here. The
       slides after this one are for revision.

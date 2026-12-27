@@ -98,8 +98,9 @@ slides:
       | Direct, \(c'\) | -1.30 |
       | Total | -2.77 |
     notes: |
-      Simulated data. Direct means everything that does not go through this
-      score, known or unknown. The total equals the coefficient without
+      Simulated data. a is the arrow into avoidance, b the arrow from avoidance to
+      PHQ-9, c' the straight one. Direct means everything that does not go through
+      this score, known or unknown. The total equals the coefficient without
       avoidance in the model.
 
   - layout: content

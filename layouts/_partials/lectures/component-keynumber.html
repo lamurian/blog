@@ -1,0 +1,10 @@
+{{- /* One large number and what it means. */ -}}
+{{- $parts := split .inner "<!--slot-->" -}}
+<div class="keynumber">
+<p class="keynumber__value">{{ .page.RenderString (dict "display" "inline") (trim (index $parts 0) "\n") }}</p>
+<div class="keynumber__meaning">
+
+{{ trim (index $parts 1) "\n" | safeHTML }}
+
+</div>
+</div>

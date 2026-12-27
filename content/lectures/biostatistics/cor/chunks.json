@@ -26,59 +26,77 @@
     },
     "fig-anscombe": {
       "alt": "Four scatter plots with the same rising straight line. The first is an ordinary noisy trend, the second a smooth curve, the third a perfect line with one point far above it, and the fourth a vertical column of points plus a single point far to the right.",
-      "caption": "Anscombe’s four data sets. All have r close to 0.82 and almost the same fitted line.",
-      "code": "quartet <- data.frame(\n  set = rep(paste(\"Set\", 1:4), each = 11),\n  x = unlist(anscombe[, 1:4]),\n  y = unlist(anscombe[, 5:8])\n)\nggplot(quartet, aes(x, y)) +\n  geom_point() +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"#8a4b00\") +\n  facet_wrap(~set)",
+      "caption": "Anscombe’s four made-up data sets. All have r close to 0.82 and almost the same fitted line.",
+      "code": "titles <- c(\"A noisy trend\", \"A curve\",\n            \"One odd point\", \"One point does it all\")\nquartet <- data.frame(\n  set = factor(rep(titles, each = 11), levels = titles),\n  x = unlist(anscombe[, 1:4]),\n  y = unlist(anscombe[, 5:8])\n)\nggplot(quartet, aes(x, y)) +\n  geom_point() +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"#8a4b00\") +\n  facet_wrap(~set, ncol = 2) +\n  labs(x = NULL, y = NULL)",
       "figure": "figures/fig-anscombe-1.svg",
       "output": ""
     },
     "fig-bands": {
       "alt": "Scatter plot with the fitted line. A narrow dark band hugs the line, widening a little at both ends. A much wider pale band contains nearly all the points.",
-      "caption": "The narrow band is the 95% confidence interval for the line, the wide band the 95% prediction interval for a new patient.",
-      "code": "ages <- data.frame(age = 29:77)\nband <- cbind(ages, predict(fit, ages, interval = \"prediction\"))\nggplot(heart, aes(age)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr), data = band,\n              fill = \"#0f7981\", alpha = 0.15) +\n  geom_point(aes(y = thalach), alpha = 0.4) +\n  geom_smooth(aes(y = thalach), method = \"lm\",\n              colour = \"#8a4b00\", fill = \"#8a4b00\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate (beats/min)\")",
+      "caption": "Narrow band: the average patient of each age. Wide band: one new patient.",
+      "code": "ages <- data.frame(age = 29:77)\nband <- cbind(ages, predict(fit, ages, interval = \"prediction\"))\nggplot(heart, aes(age)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr), data = band,\n              fill = \"#0f7981\", alpha = 0.15) +\n  geom_point(aes(y = thalach), alpha = 0.4) +\n  geom_smooth(aes(y = thalach), method = \"lm\",\n              colour = \"#8a4b00\", fill = \"#8a4b00\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\")",
       "figure": "figures/fig-bands-1.svg",
       "output": ""
     },
     "fig-cloud": {
       "alt": "Scatter plot of highest heart rate against age. The points form a wide cloud that falls from upper left to lower right. Dashed lines at age 54 and heart rate 150 cut it into four quarters, with more points in the upper left and lower right.",
-      "caption": "Age and highest heart rate of 303 patients. The dashed lines are the two means.",
-      "code": "library(ggplot2)\nggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.6) +\n  geom_vline(xintercept = mean(heart$age), linetype = \"dashed\") +\n  geom_hline(yintercept = mean(heart$thalach),\n             linetype = \"dashed\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate (beats/min)\")",
+      "caption": "All 303 patients. Dashed lines mark the two averages.",
+      "code": "library(ggplot2)\nggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.6) +\n  geom_vline(xintercept = mean(heart$age), linetype = \"dashed\") +\n  geom_hline(yintercept = mean(heart$thalach),\n             linetype = \"dashed\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\")",
       "figure": "figures/fig-cloud-1.svg",
       "output": ""
     },
+    "fig-miss": {
+      "alt": "Faint dots for all patients and a gently falling line. Eight highlighted patients are each joined to the line by an upright stroke, some from above and some from below.",
+      "caption": "One line we might try, and its misses for eight patients.",
+      "code": "set.seed(4) # the same eight every time\nshown <- sample(nrow(heart), 8)\ntried <- -0.5\nheart$guess <- mean(heart$thalach) +\n  tried * (heart$age - mean(heart$age))\nggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.12) +\n  geom_line(aes(y = guess), linewidth = 1) +\n  geom_segment(aes(xend = age, yend = guess), data = heart[shown, ],\n               colour = \"#8a4b00\", linewidth = 1.2) +\n  geom_point(data = heart[shown, ], colour = \"#8a4b00\", size = 3) +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\")",
+      "figure": "figures/fig-miss-1.svg",
+      "output": ""
+    },
     "fig-oldpeak": {
-      "alt": "Scatter plot of highest heart rate against oldpeak. A tall column of points stands at zero, and the rest spread to the right, thinning out up to a single point at 6.2, drifting downwards.",
-      "caption": "Highest heart rate against oldpeak. Many patients share the value 0.",
-      "code": "ggplot(heart, aes(oldpeak, thalach)) +\n  geom_point(alpha = 0.6) +\n  labs(x = \"oldpeak (mm)\", y = \"Highest heart rate (beats/min)\")",
+      "alt": "Scatter plot of highest heart rate against ST depression. A tall column of points stands at zero, and the rest spread to the right, thinning out up to a single point at 6.2, drifting downwards.",
+      "caption": "Highest heart rate against the dip in the ECG.",
+      "code": "ggplot(heart, aes(oldpeak, thalach)) +\n  geom_point(alpha = 0.6) +\n  labs(x = \"ST depression (mm)\", y = \"Highest heart rate\")",
       "figure": "figures/fig-oldpeak-1.svg",
       "output": ""
     },
     "fig-qq": {
       "alt": "Quantile-quantile plot. The points follow the diagonal in the middle but fall below it at the lower end and flatten under it at the upper end, the shape of a skew towards low values.",
       "caption": "Normal quantile plot of the residuals. The lower end bends away from the line.",
-      "code": "ggplot(heart, aes(sample = residual)) +\n  geom_qq() +\n  geom_qq_line() +\n  labs(x = \"Normal quantiles\", y = \"Residual quantiles\")\nshapiro.test(heart$residual)",
+      "code": "ggplot(heart, aes(sample = residual)) +\n  geom_qq() +\n  geom_qq_line() +\n  labs(x = \"Expected if bell-shaped\", y = \"Miss (beats per minute)\")",
       "figure": "figures/fig-qq-1.svg",
-      "output": "\n    Shapiro-Wilk normality test\n\ndata:  heart$residual\nW = 0.96181, p-value = 3.824e-07"
+      "output": ""
     },
     "fig-resid": {
       "alt": "Residuals of the line plotted against age, scattered around a horizontal line at zero with no clear curve or funnel. The points reach further below zero than above it.",
-      "caption": "Residuals against age. A curve or a funnel here would be a warning.",
-      "code": "heart$residual <- resid(fit)\nggplot(heart, aes(age, residual)) +\n  geom_point(alpha = 0.6) +\n  geom_hline(yintercept = 0) +\n  labs(x = \"Age (years)\", y = \"Residual (beats/min)\")",
+      "caption": "How far each patient lies from the line.",
+      "code": "heart$residual <- resid(fit)\nggplot(heart, aes(age, residual)) +\n  geom_point(alpha = 0.6) +\n  geom_hline(yintercept = 0) +\n  labs(x = \"Age (years)\", y = \"Miss (beats per minute)\")",
       "figure": "figures/fig-resid-1.svg",
       "output": ""
     },
     "fig-rule": {
       "alt": "The scatter plot of heart rate against age with two falling lines that are nearly parallel. The dashed line of the rule runs about 16 beats above the solid fitted line, so most points lie below it.",
-      "caption": "The least squares line (solid) and the rule 220 minus age (dashed).",
-      "code": "ggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.4) +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"#8a4b00\") +\n  geom_abline(intercept = 220, slope = -1, linetype = \"dashed\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate (beats/min)\")",
+      "caption": "Our line (solid) and the rule 220 minus age (dashed).",
+      "code": "ggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.3) +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"#8a4b00\") +\n  geom_abline(intercept = 220, slope = -1, linetype = \"dashed\",\n              linewidth = 0.9) +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\")",
       "figure": "figures/fig-rule-1.svg",
+      "output": ""
+    },
+    "fig-scale": {
+      "alt": "Three small clouds of dots side by side. With r of 0 the cloud is round and shows no direction. With r of minus 0.4 it falls gently from left to right. With r of minus 0.9 the dots crowd along a falling line.",
+      "caption": "Made-up dots with three strengths of lean. Ours is the middle one.",
+      "code": "set.seed(1)\nx <- scale(rnorm(150))[, 1]\nnoise <- scale(resid(lm(rnorm(150) ~ x)))[, 1]\nwanted <- c(0, -0.4, -0.9)\nmade_up <- do.call(rbind, lapply(wanted, function(w) {\n  data.frame(lean = w, x = x, y = w * x + sqrt(1 - w^2) * noise)\n}))\nmade_up$lean <- factor(made_up$lean, levels = wanted,\n  labels = paste0(\"r = \", c(\"0\", \"\\u22120.4\", \"\\u22120.9\")))\nggplot(made_up, aes(x, y)) +\n  geom_point(size = 0.8, alpha = 0.7) +\n  facet_wrap(~lean) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank(),\n        panel.border = element_rect(fill = NA, colour = \"#dadbdb\"))",
+      "figure": "figures/fig-scale-1.svg",
       "output": ""
     },
     "fig-valley": {
       "alt": "A smooth U-shaped curve of total squared miss against slope. It is lowest at a slope of about minus 1 and rises on both sides.",
-      "caption": "The total squared miss for every slope. The lowest point is the best line.",
-      "code": "grid <- data.frame(slope = seq(-2.5, 0.5, by = 0.02))\ngrid$total <- sapply(grid$slope, miss)\nggplot(grid, aes(slope, total)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_vline(xintercept = coef(lm(thalach ~ age, heart))[2],\n             linetype = \"dashed\") +\n  labs(x = \"Slope (beats/min per year)\",\n       y = \"Sum of squared misses\")",
+      "caption": "The total squared miss for every slope. The dashed line marks the best one.",
+      "code": "grid <- data.frame(slope = seq(-2.5, 0.5, by = 0.02))\ngrid$total <- sapply(grid$slope, miss)\nggplot(grid, aes(slope, total)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_vline(xintercept = coef(lm(thalach ~ age, heart))[2],\n             linetype = \"dashed\") +\n  scale_y_continuous(labels = function(x) {\n    format(x, big.mark = \",\", scientific = FALSE)\n  }) +\n  labs(x = \"Slope of the line\", y = \"Total squared miss\")",
       "figure": "figures/fig-valley-1.svg",
       "output": ""
+    },
+    "five": {
+      "code": "five <- heart[1:5, c(\"age\", \"thalach\")]\nyears <- five$age - mean(five$age)\nbeats <- five$thalach - mean(five$thalach)\ndata.frame(five, years, beats, product = years * beats)\nsum(years * beats) / (5 - 1)",
+      "output": "  age thalach years beats product\n1  63     150  12.2   -20  -244.0\n2  37     187 -13.8    17  -234.6\n3  41     172  -9.8     2   -19.6\n4  56     178   5.2     8    41.6\n5  57     163   6.2    -7   -43.4\n[1] -125"
     },
     "intervals": {
       "code": "new <- data.frame(age = 55)\npredict(fit, new, interval = \"confidence\")\npredict(fit, new, interval = \"prediction\")",
@@ -95,6 +113,10 @@
     "multiple": {
       "code": "more <- lm(thalach ~ age + sex + exang + disease, data = heart)\nround(cbind(estimate = coef(more), confint(more)), 2)\nsummary(more)$r.squared",
       "output": "            estimate  2.5 % 97.5 %\n(Intercept)   200.96 186.95 214.97\nage            -0.79  -1.04  -0.55\nsex             1.50  -3.38   6.38\nexang         -11.79 -16.88  -6.71\ndiseaseTRUE   -11.65 -16.74  -6.56\n[1] 0.3227643"
+    },
+    "normality": {
+      "code": "shapiro.test(heart$residual)",
+      "output": "\n    Shapiro-Wilk normality test\n\ndata:  heart$residual\nW = 0.96181, p-value = 3.824e-07"
     },
     "open": {
       "code": "heart <- read.csv(\"../../data/heart.csv\")\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nrange(heart$age)\nrange(heart$thalach)",
@@ -115,6 +137,10 @@
     "rule": {
       "code": "gap <- heart$thalach - (220 - heart$age)\nt.test(gap)$conf.int\nmean(gap)\nmean(gap > 0)\ntapply(gap, heart$disease, mean)",
       "output": "[1] -18.36172 -13.61187\nattr(,\"conf.level\")\n[1] 0.95\n[1] -15.9868\n[1] 0.2145215\n     FALSE       TRUE \n -9.036364 -24.297101 "
+    },
+    "shuffle": {
+      "code": "set.seed(1)\nshuffled <- replicate(10000,\n                      cor(heart$age, sample(heart$thalach)))\nmax(abs(shuffled))",
+      "output": "[1] 0.2142042"
     },
     "slopes": {
       "code": "differ <- lm(thalach ~ age * disease + sex + exang, data = heart)\nanova(more, differ)\ncoef(differ)[c(\"age\", \"age:diseaseTRUE\")]",
@@ -138,17 +164,19 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/cor/figures/fig-anscombe-1.svg": "f5af3798a46e7ae10b021f303291035e2ec9edb4cdb04f009b10fb91db8db84d",
-    "content/lectures/biostatistics/cor/figures/fig-bands-1.svg": "1b34cacc7371bf853a5dafbe97f4c5cbf7ede00b64fbcc48e22f4d30b68756c7",
-    "content/lectures/biostatistics/cor/figures/fig-cloud-1.svg": "88e1e1ed0746b12d1f1776cae3652dac5c707933288c079a7d8e1eb80a11387b",
-    "content/lectures/biostatistics/cor/figures/fig-oldpeak-1.svg": "3c857df6cf3dfee8f6fa9291b931be5fd70fd9a5adb5a55e537bc601e30bd7ca",
-    "content/lectures/biostatistics/cor/figures/fig-qq-1.svg": "7480da3cbfde423cc671168d343e40e6ac86c520ea75ca83b2c1864ef5e05c6d",
-    "content/lectures/biostatistics/cor/figures/fig-resid-1.svg": "73a3ec1df58595ca7c21b56be437ca5b8ad77c3dc4f0ad7c73b137217f786252",
-    "content/lectures/biostatistics/cor/figures/fig-rule-1.svg": "8a1407beec9de80444d2ffb3fbe6ad3136db7464c89d0ab9e473f224677894d3",
-    "content/lectures/biostatistics/cor/figures/fig-valley-1.svg": "261d44ce6dc69dedb819f47548ee98c5c8e71021ff03cd6f5bb5a4fef843ac88",
-    "content/lectures/biostatistics/cor/index.md": "6b3536d2ef4773e07945b26c91448a033dc7042e230c40094141408b01f1fb0e",
-    "content/lectures/biostatistics/cor/index.qmd": "0c975ec2a25b487ff47db2a9d02117bcb1d3d73fbba170422f82a3c73eff41ec",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/biostatistics/cor/figures/fig-anscombe-1.svg": "65fe84fa387b95aa2451bc563de0efa0026b78468721e073f78eeeef4ccca8d2",
+    "content/lectures/biostatistics/cor/figures/fig-bands-1.svg": "c11ec08528f61fcb93ff4c954a042f64781dccff58c06821ff73a7e21c05ae83",
+    "content/lectures/biostatistics/cor/figures/fig-cloud-1.svg": "be7434d73b86a907d534275e2c2f5a35ee7568f86d2fe1a6a1b193e51355a705",
+    "content/lectures/biostatistics/cor/figures/fig-miss-1.svg": "8ec1480c5d0104fc4c1b4a71834d8e074b10cb9286aef44c55fa01b8e5dca97a",
+    "content/lectures/biostatistics/cor/figures/fig-oldpeak-1.svg": "1ef9c7830fe428933a918fde8083f405d3ebce2b694b0ec65530cf1b5d8dc2d9",
+    "content/lectures/biostatistics/cor/figures/fig-qq-1.svg": "9bcaf63371d16d7de2afe28f5fc5e6ba7482f3561c5a93f7a7e4ff909ea89116",
+    "content/lectures/biostatistics/cor/figures/fig-resid-1.svg": "15c56a0277780ef9d7a91420248e9687adc1f9378014a6a71d0d0258c7850912",
+    "content/lectures/biostatistics/cor/figures/fig-rule-1.svg": "464ff09999d3dd16debeeb13a59f1890efaf0d637899be20d77acae671527807",
+    "content/lectures/biostatistics/cor/figures/fig-scale-1.svg": "07920e70d5cddd60845229dff4dc124544ecd1769579b63d738affb70c777a98",
+    "content/lectures/biostatistics/cor/figures/fig-valley-1.svg": "807961d3b16732ee271cfc112d0e68796083039ace8d1066ba66bf6572e0191c",
+    "content/lectures/biostatistics/cor/index.md": "238e1d207c2eaed375d73c99ace593da20fc330a3219b7e9de2a5b91a7fa0cea",
+    "content/lectures/biostatistics/cor/index.qmd": "c9021748d412235674bd12b81d5223177cc8564c796d0ea5175cb1874eba64dd",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -174,10 +202,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

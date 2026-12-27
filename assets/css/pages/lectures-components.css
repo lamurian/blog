@@ -1,0 +1,104 @@
+/* The components of a lecture chapter, written by quarto/hugo.lua: code drawer,
+   walkthrough, key number, "Going deeper", takeaway and tables. One family: a
+   small mono label, hairlines and quiet colour. */
+
+/* Folded parts draw their own marker: a triangle, or a plus for "Going deeper". */
+.lectures :is(.code-drawer, .walkthrough__formula, .deeper) > summary { list-style: none; cursor: pointer; }
+.lectures :is(.code-drawer, .walkthrough__formula, .deeper) > summary::-webkit-details-marker { display: none; }
+
+/* Code drawer and formula: a quiet line that is still 44px to touch. */
+.lectures :is(.code-drawer, .walkthrough__formula) > summary { display: flex; align-items: center; gap: 0.75ch; width: fit-content; min-height: 44px; padding-right: 1rem; font: 500 0.75rem/1.5 var(--mono); color: var(--charcoal-600); }
+.lectures :is(.code-drawer, .walkthrough__formula) > summary::before { content: ""; border: solid transparent; border-width: 0.3rem 0 0.3rem 0.45rem; border-left-color: currentColor; }
+.lectures :is(.code-drawer, .walkthrough__formula)[open] > summary::before { rotate: 90deg; }
+.lectures :is(.code-drawer, .walkthrough__formula) > summary:hover { color: var(--turquoise-darker); }
+
+/* One drawer closes a section, tucked under its last words. */
+.lectures .code-drawer { margin: -0.75rem 0 0.5rem; }
+.lectures .code-drawer__body { margin-bottom: 0.75rem; }
+.lectures .code-drawer__body > * { margin: 0 0 0.5rem; }
+.lectures .code-drawer__body > :last-child { margin-bottom: 0; }
+/* What the code printed: plain, with a grey edge, unlike the code. */
+.lectures .code-drawer__body > pre { background: none; border-width: 0 0 0 3px; border-radius: 0; }
+/* Where the code of a box runs in between. */
+.lectures .code-drawer__then { max-width: none; font: 500 0.75rem/1.5 var(--mono); color: var(--charcoal-600); }
+
+/* The small label over a box. */
+.lectures :is(.walkthrough__label, .deeper__label, .takeaway__label) { margin: 0; font: 700 0.75rem/1.5 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--turquoise-deep); }
+
+/* Walkthrough */
+.lectures .walkthrough { container-type: inline-size; margin: 2rem 0; padding: 1rem 1.25rem 0; background: var(--surface); border: var(--hairline); border-left: 4px solid var(--turquoise); border-radius: var(--radius); }
+.lectures .walkthrough__title { margin: 0.25rem 0 0.75rem; font-size: 1.125em; font-weight: 600; line-height: 1.35; color: var(--charcoal-900); }
+.lectures .walkthrough__body > :last-child { margin-bottom: 1rem; }
+.lectures .walkthrough__body > details:last-child { margin-bottom: 0; }
+/* The list keeps its meaning for screen readers; the numbers are drawn here. */
+.lectures .walkthrough__body > ol { margin: 0 0 1rem; padding: 0; list-style-type: ""; counter-reset: step; }
+.lectures .walkthrough__body > ol > li { position: relative; margin: 0; padding: 0.75rem 0 0.75rem 2.25rem; border-top: var(--hairline); counter-increment: step; }
+.lectures .walkthrough__body > ol > li::before { content: counter(step); position: absolute; top: 0.875rem; left: 0; width: 1.5rem; height: 1.5rem; border: 1px solid var(--turquoise-deep); border-radius: 50%; font: 700 0.75rem/1.4rem var(--mono); text-align: center; color: var(--turquoise-deep); }
+.lectures .walkthrough__body > ol > li > * { margin: 0; }
+/* In a step, the paragraphs after the first are the numbers. */
+.lectures .walkthrough__body > ol > li > p + p { margin-top: 0.5rem; padding: 0.4rem 0.75rem; background: var(--paper); border-radius: var(--radius); font: 500 0.875rem/1.6 var(--mono); font-variant-numeric: tabular-nums; color: var(--charcoal-900); }
+@container (min-width: 32rem) {
+  /* Only a step made of paragraphs: without them, each word and formula would become a column. */
+  .lectures .walkthrough__body > ol > li:has(> p) { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(58%); align-items: baseline; align-content: start; column-gap: 1.25rem; row-gap: 0.5rem; }
+  .lectures .walkthrough__body > ol > li > * { grid-column: 1; }
+  .lectures .walkthrough__body > ol > li > p + p { grid-column: 2; justify-self: end; margin: 0; text-align: right; }
+  /* Several lines of numbers stand together beside the words: the words span
+     their rows, and the last row takes what the words need beyond them. */
+  .lectures .walkthrough__body > ol > li:has(> p + p + p) { grid-template-rows: repeat(5, auto) 1fr; row-gap: 0; }
+  .lectures .walkthrough__body > ol > li:has(> p + p + p) > p:first-child { grid-row: 1 / span 6; }
+  .lectures .walkthrough__body > ol > li > p + p + p { margin-top: 0.375rem; }
+  /* Anything else in a step, such as a list or a table, takes the full row. */
+  .lectures .walkthrough__body > ol > li > :not(p) { grid-column: 1 / -1; }
+}
+
+.lectures .walkthrough__result { margin: 0 0 1rem; padding: 0.75rem 1rem; background: color-mix(in srgb, var(--turquoise) 10%, var(--surface)); border-radius: var(--radius); font-weight: 600; color: var(--charcoal-900); }
+.lectures .walkthrough__result > * { margin: 0 0 0.5rem; }
+.lectures .walkthrough__result > :last-child { margin-bottom: 0; }
+.lectures .walkthrough__result > .walkthrough__label { margin-bottom: 0.25rem; color: var(--turquoise-darker); }
+
+/* The folded lines at the bottom of a walkthrough, each the full width. */
+.lectures .walkthrough__body > :is(.walkthrough__formula, .code-drawer) { margin-top: 0; margin-bottom: 0; border-top: var(--hairline); }
+.lectures .walkthrough__body > :is(.walkthrough__formula, .code-drawer) > summary { width: auto; min-height: 2.875rem; }
+.lectures .walkthrough__formula-body { padding-bottom: 0.5rem; }
+.lectures .walkthrough__formula-body > :last-child { margin-bottom: 0; }
+
+/* Key number */
+.lectures .keynumber { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; margin: 2rem 0; padding: 1rem 0; border-block: var(--hairline); }
+.lectures .keynumber__value { margin: 0; font-size: clamp(2.5rem, 2rem + 2vw, 3.25rem); font-weight: 600; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; color: var(--turquoise-deep); }
+.lectures .keynumber__meaning { flex: 1 1 14rem; min-width: 0; }
+.lectures .keynumber__meaning > :last-child { margin-bottom: 0; }
+
+/* Going deeper: a box that invites to be opened. */
+.lectures .deeper { margin: 2rem 0; background: var(--surface); border: var(--hairline); border-radius: var(--radius); }
+.lectures .deeper > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; min-height: 44px; padding: 0.75rem 1.25rem; border-radius: var(--radius); }
+.lectures .deeper > summary > span { grid-column: 1; }
+.lectures .deeper__title { font-weight: 600; line-height: 1.35; color: var(--charcoal-900); }
+.lectures .deeper > summary::after { content: ""; grid-area: 1 / 2 / span 2; width: 2rem; height: 2rem; border: 1px solid var(--turquoise-deep); border-radius: 50%;
+  background: linear-gradient(var(--turquoise-deep), var(--turquoise-deep)) center / 0.75rem 2px no-repeat, linear-gradient(var(--turquoise-deep), var(--turquoise-deep)) center / 2px 0.75rem no-repeat; }
+.lectures .deeper[open] > summary::after { background-size: 0.75rem 2px, 0 0; }
+.lectures .deeper > summary:hover .deeper__title { color: var(--turquoise-darker); }
+.lectures .deeper__body { padding: 1rem 1.25rem; border-top: var(--hairline); }
+.lectures .deeper__body > :first-child { margin-top: 0; }
+.lectures .deeper__body > :last-child { margin-bottom: 0; }
+
+/* Takeaway: one sentence under a short turquoise rule, not a box. */
+.lectures .takeaway { margin: 2rem 0; }
+.lectures .takeaway::before { content: ""; display: block; width: 3rem; height: 3px; margin-bottom: 0.75rem; background: var(--turquoise); }
+.lectures .takeaway > p { margin: 0.25rem 0 0; }
+.lectures .takeaway > p:not(.takeaway__label) { font-size: 1.1875em; font-weight: 600; line-height: 1.4; color: var(--charcoal-900); }
+
+/* Tables, from kable() or written by hand, fill the column. A wide one scrolls
+   in its own box. */
+.lectures .table-scroll { margin: 0 0 1.1em; overflow-x: auto; }
+.lectures .prose .table-scroll > table { display: table; width: 100%; margin: 0; }
+.lectures .prose table { background: var(--surface); border: var(--hairline); border-radius: var(--radius); border-collapse: separate; border-spacing: 0; line-height: 1.45; }
+.lectures .prose thead th { background: color-mix(in srgb, var(--charcoal-200) 35%, var(--surface)); vertical-align: bottom; }
+.lectures .prose tbody tr:last-child > * { border-bottom: 0; }
+.lectures .data-table { margin: 0 0 1.1em; }
+.lectures .data-table > .table-scroll { margin-bottom: 0.5rem; }
+
+@media (max-width: 640px) {
+  .lectures .walkthrough { padding-inline: 0.875rem; }
+  .lectures :is(.deeper > summary, .deeper__body) { padding-inline: 0.875rem; }
+  .lectures .prose :is(th, td) { padding-inline: 0.5rem; }
+}

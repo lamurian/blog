@@ -17,44 +17,44 @@
       "output": "[1] 0.7258595"
     },
     "fig-calib": {
-      "alt": "Five points climbing along a dashed diagonal from about 0.1 to about 0.9. All lie close to the diagonal.",
-      "caption": "Predicted and observed risk in five groups of patients. On the dashed line the two agree.",
-      "code": "ggplot(groups, aes(predicted, observed)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_point(size = 3) +\n  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +\n  labs(x = \"Predicted risk\", y = \"Share with disease\")",
+      "alt": "Five points climbing along a dashed diagonal from about 10% to about 90%. All lie close to the diagonal.",
+      "caption": "Five groups of patients. On the dashed line, prediction and reality agree.",
+      "code": "ggplot(groups, aes(predicted, observed)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_point(size = 3) +\n  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +\n  scale_x_continuous(breaks = seq(0, 1, 0.25),\n                     labels = paste0(seq(0, 100, 25), \"%\")) +\n  scale_y_continuous(breaks = seq(0, 1, 0.25),\n                     labels = paste0(seq(0, 100, 25), \"%\")) +\n  labs(x = \"Risk the model gave\", y = \"Share who were sick\")",
       "figure": "figures/fig-calib-1.svg",
       "output": ""
     },
     "fig-curve": {
-      "alt": "Risk of disease against highest heart rate. A solid S-shaped curve falls from above 0.9 to below 0.1 inside a shaded band. A dashed straight line runs near it in the middle and leaves the range from 0 to 1 at the ends.",
-      "caption": "The logistic curve (solid) with its 95% confidence band, and the straight line (dashed).",
-      "code": "grid <- data.frame(thalach = 70:205)\non_logit <- predict(logistic, grid, se.fit = TRUE)\ngrid$risk <- plogis(on_logit$fit) # plogis undoes the logit\ngrid$low <- plogis(on_logit$fit - 1.96 * on_logit$se.fit)\ngrid$high <- plogis(on_logit$fit + 1.96 * on_logit$se.fit)\nggplot(grid, aes(thalach, risk)) +\n  geom_ribbon(aes(ymin = low, ymax = high),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_line(linewidth = 1, colour = \"#0f7981\") +\n  geom_line(aes(y = predict(line, grid)),\n            linetype = \"dashed\", colour = \"#8a4b00\") +\n  labs(x = \"Highest heart rate (beats per minute)\",\n       y = \"Risk of disease\")",
+      "alt": "Risk of disease against highest heart rate. A solid S-shaped curve falls from above 90% to below 10% inside a shaded band. A dashed straight line runs near it in the middle and leaves the range from 0% to 100% at the ends.",
+      "caption": "The logistic curve, the range of plausible curves (shaded, 95%) and the straight line (dashed).",
+      "code": "grid <- data.frame(thalach = 70:205)\non_logit <- predict(logistic, grid, se.fit = TRUE)\ngrid$risk <- plogis(on_logit$fit) # plogis undoes the logit\ngrid$low <- plogis(on_logit$fit - 1.96 * on_logit$se.fit)\ngrid$high <- plogis(on_logit$fit + 1.96 * on_logit$se.fit)\nggplot(grid, aes(thalach, risk)) +\n  geom_ribbon(aes(ymin = low, ymax = high),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_line(linewidth = 1, colour = \"#0f7981\") +\n  geom_line(aes(y = predict(line, grid)),\n            linetype = \"dashed\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = 82, y = 1.14, hjust = 0,\n           label = \"straight line\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = 70, y = 0.76, hjust = 0,\n           label = \"logistic curve\", colour = \"#0f7981\") +\n  scale_y_continuous(breaks = seq(0, 1, 0.25),\n                     labels = paste0(seq(0, 100, 25), \"%\")) +\n  labs(x = \"Highest heart rate (beats per minute)\",\n       y = \"Risk of disease\")",
       "figure": "figures/fig-curve-1.svg",
       "output": ""
     },
     "fig-forest": {
-      "alt": "Four horizontal intervals. Heart rate per 10 beats lies below 1. Age per 10 years lies a little above 1. Male sex and exercise chest pain lie far above 1 with wide intervals.",
-      "caption": "Adjusted odds ratios with 95% confidence intervals, on a logarithmic scale. The dashed line marks no association.",
-      "code": "table4 <- data.frame(ratios, check.names = FALSE)\ntable4$term <- c(\"Age (+10 years)\", \"Male (vs female)\",\n                 \"Heart rate (+10 beats)\", \"Exercise chest pain\")\nggplot(table4, aes(or, term)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = `2.5 %`, xmax = `97.5 %`),\n                  colour = \"#0f7981\") +\n  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8)) +\n  labs(x = \"Adjusted odds ratio\", y = NULL)",
+      "alt": "Four horizontal intervals with their values. Chest pain in exercise, 5.1 (2.7 to 9.7), and being a man, 4.5 (2.4 to 8.7), lie far above 1. Ten years of age, 1.49 (1.06 to 2.12), lies a little above 1. Ten beats of highest heart rate, 0.73 (0.63 to 0.85), lie below 1.",
+      "caption": "Adjusted odds ratios with 95% confidence intervals. The dashed line marks no difference.",
+      "code": "table4 <- data.frame(ratios, check.names = FALSE)\ntable4$term <- c(\"10 years older\", \"Man, not woman\",\n                 \"10 more beats\", \"Exercise chest pain\")\ndigit <- ifelse(table4$or < 2, \"%.2f\", \"%.1f\")\ntable4$term <- paste0(table4$term, \"\\n\", sprintf(\n  paste0(digit, \" (\", digit, \" to \", digit, \")\"),\n  table4$or, table4$`2.5 %`, table4$`97.5 %`))\ntable4$term <- factor(table4$term,\n                      levels = table4$term[c(1, 3, 2, 4)])\nggplot(table4, aes(or, term)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = `2.5 %`, xmax = `97.5 %`),\n                  colour = \"#0f7981\", linewidth = 1) +\n  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8)) +\n  expand_limits(x = 0.5) +\n  labs(x = \"Odds ratio (1 = no difference)\", y = NULL)",
       "figure": "figures/fig-forest-1.svg",
       "output": ""
     },
     "fig-line": {
-      "alt": "Two bands of dots, at 0 and at 1, spread along heart rate from about 70 to 200. A straight line falls from above 1 on the left to below 0 on the right.",
-      "caption": "Each dot is a patient, at 1 if sick and at 0 if not (moved up or down a little, to be seen). The straight line leaves the range between the dotted walls at both ends.",
-      "code": "library(ggplot2)\nset.seed(1) # scatter the dots the same way every time\nggplot(heart, aes(thalach, disease)) +\n  geom_hline(yintercept = c(0, 1), linetype = \"dotted\") +\n  geom_jitter(width = 0, height = 0.03, alpha = 0.4) +\n  geom_line(aes(y = fitted(line)), linewidth = 1) +\n  labs(x = \"Highest heart rate (beats per minute)\", y = \"Disease\")",
+      "alt": "Two bands of dots, at 0% and at 100%, spread along heart rate from about 70 to 200 beats per minute. A straight line falls from 118% on the left to just below 0% on the right.",
+      "caption": "Each dot is a patient, sick at the top, well at the bottom. The line breaks through both walls.",
+      "code": "library(ggplot2)\nset.seed(1) # scatter the dots the same way every time\nggplot(heart, aes(thalach, disease)) +\n  geom_hline(yintercept = c(0, 1), linetype = \"dotted\") +\n  geom_jitter(width = 0, height = 0.03, alpha = 0.4) +\n  geom_line(aes(y = fitted(line)), linewidth = 1) +\n  annotate(\"text\", x = min(heart$thalach) + 5,\n           y = max(fitted(line)), hjust = 0,\n           label = paste0(round(100 * max(fitted(line))), \"%\")) +\n  scale_y_continuous(breaks = c(0, 0.5, 1),\n                     labels = c(\"0%\", \"50%\", \"100%\")) +\n  labs(x = \"Highest heart rate (beats per minute)\",\n       y = \"Risk of disease\")",
       "figure": "figures/fig-line-1.svg",
       "output": ""
     },
     "fig-risks": {
-      "alt": "Two histograms of predicted risk, one above the other. Healthy patients pile up at low risk and sick patients at high risk, but the two overlap widely. Vertical lines at 0.2 and 0.5 cut through both.",
-      "caption": "Predicted risk for patients without and with disease. The solid line is a threshold of 0.5, the dashed line 0.2.",
-      "code": "heart$truth <- factor(heart$disease,\n                      labels = c(\"No disease\", \"Disease\"))\nggplot(heart, aes(risk, fill = truth)) +\n  geom_histogram(breaks = seq(0, 1, 0.05), show.legend = FALSE) +\n  geom_vline(xintercept = 0.5) +\n  geom_vline(xintercept = 0.2, linetype = \"dashed\") +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~truth, ncol = 1) +\n  labs(x = \"Predicted risk\", y = \"Patients\")",
+      "alt": "Two histograms of predicted risk, one above the other. Patients without disease pile up at low risk and patients with disease at high risk, but the two overlap widely. Vertical lines at 20% and 50% cut through both.",
+      "caption": "Predicted risk without and with disease. Thresholds: 50% solid, 20% dashed.",
+      "code": "heart$truth <- factor(heart$disease,\n                      labels = c(\"No disease\", \"Disease\"))\nggplot(heart, aes(risk, fill = truth)) +\n  geom_histogram(breaks = seq(0, 1, 0.05), show.legend = FALSE) +\n  geom_vline(xintercept = 0.5) +\n  geom_vline(xintercept = 0.2, linetype = \"dashed\") +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = seq(0, 1, 0.25),\n                     labels = paste0(seq(0, 100, 25), \"%\")) +\n  facet_wrap(~truth, ncol = 1) +\n  labs(x = \"Predicted risk\", y = \"Patients\")",
       "figure": "figures/fig-risks-1.svg",
       "output": ""
     },
     "fig-visits": {
       "alt": "Dots of yearly visits, from 0 to 4, above 1, 2 and 3 weekly sessions. A gently falling curve runs from just under 2 visits to just over 1. The dots scatter widely around it.",
-      "caption": "SIMULATED follow-up of 60 patients. Dots are patients, and the curve is the fitted number of visits at the average age.",
-      "code": "curve_at <- data.frame(sessions = seq(1, 3, 0.1),\n                       age = mean(followup$age))\ncurve_at$visits <- predict(counts, curve_at, type = \"response\")\nset.seed(1)\nggplot(followup, aes(sessions, visits)) +\n  geom_jitter(width = 0.12, height = 0.12, alpha = 0.6) +\n  geom_line(data = curve_at, linewidth = 1) +\n  scale_x_continuous(breaks = 1:3) +\n  labs(x = \"Sessions offered per week\", y = \"Unplanned visits\")",
+      "caption": "SIMULATED follow-up of 60 patients. The curve shows the visits expected at the average age.",
+      "code": "curve_at <- data.frame(sessions = seq(1, 3, 0.1),\n                       age = mean(followup$age))\ncurve_at$visits <- predict(counts, curve_at, type = \"response\")\nset.seed(1)\nggplot(followup, aes(sessions, visits)) +\n  geom_jitter(width = 0.12, height = 0.12, alpha = 0.6) +\n  geom_line(data = curve_at, linewidth = 1) +\n  scale_x_continuous(breaks = 1:3) +\n  labs(x = \"Sessions offered a week\", y = \"Unplanned visits a year\")",
       "figure": "figures/fig-visits-1.svg",
       "output": ""
     },
@@ -116,15 +116,15 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/glm/figures/fig-calib-1.svg": "cfb9af2f78e2d72f076bee97934e543d06c105b738634a0d60d04faa77edc534",
-    "content/lectures/biostatistics/glm/figures/fig-curve-1.svg": "238a0102f10b7fd11d643722732391b85cc9b5a41959892ed20de2e60b84cfd2",
-    "content/lectures/biostatistics/glm/figures/fig-forest-1.svg": "66f5f78baa92b9be0f7600ddfb5247dc8d78279c926dea54ead080997849d740",
-    "content/lectures/biostatistics/glm/figures/fig-line-1.svg": "3d0e49e7abb6b6b4bfc6a1a7e55b317de2cc597f8c9fe795795cc368d252bdd8",
-    "content/lectures/biostatistics/glm/figures/fig-risks-1.svg": "c04ad43779b46dac1a8e9a6137a2232fea1bf039d661410fb3b7a81b66d7167b",
-    "content/lectures/biostatistics/glm/figures/fig-visits-1.svg": "619f3f58f24777b86aec97b45f8d11d4de65eef4405eaca15d59fd9e9215cf09",
-    "content/lectures/biostatistics/glm/index.md": "3b0b256e66e47cfb386b58f1d54cc578bc916462d1dc78d10a7cab947aa03545",
-    "content/lectures/biostatistics/glm/index.qmd": "3cb8f101436c3aa38319b344e0237ca5331831e78d1fc5bf74078859f07b069f",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/biostatistics/glm/figures/fig-calib-1.svg": "0c16693f8266e721430750934950f977834cc321e373b614205ec78395df0630",
+    "content/lectures/biostatistics/glm/figures/fig-curve-1.svg": "33e0719c2a58d17c76234dbcb744e51fef8f4b03a2490db44abe8614d6017d95",
+    "content/lectures/biostatistics/glm/figures/fig-forest-1.svg": "ed45f30eaa711a3d3a8d2bf69410dd096d8df6a0401ab5bdb4c3963fc5dcf96d",
+    "content/lectures/biostatistics/glm/figures/fig-line-1.svg": "a7e12da766afc571e5828b68b68de87446e4617d82b02c04c57153c074ba3e78",
+    "content/lectures/biostatistics/glm/figures/fig-risks-1.svg": "5b2fb3572d37d892164d71571fa11d859ab76b681f2933061c514dddbc84541b",
+    "content/lectures/biostatistics/glm/figures/fig-visits-1.svg": "d158915e845bbc061c372b584236c601f7a568c7fd9332271dd81062f7e72241",
+    "content/lectures/biostatistics/glm/index.md": "93f1bcadb3a59debf7358d81ca0c9764bf8985db313af5fc560cd1a7bd1872fe",
+    "content/lectures/biostatistics/glm/index.qmd": "18a35fe7b272bcc136729f084c3234e504ae397c4952ce601d029e11c38faa83",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -150,10 +150,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

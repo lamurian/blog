@@ -195,8 +195,9 @@ slides:
     heading: Do the groups come out right?
     chunk: fig-tenths
     notes: |
-      Straight line, lowest tenth: predicted US$ 236, spent 1,383. Smeared log,
-      highest tenth: predicted 30,918, spent 20,872. Two-part gamma stays close.
+      100 is a perfect forecast. Straight line, lowest tenth: predicted US$ 236,
+      spent 1,383. Smeared log, highest tenth: predicted 30,918, spent 20,872.
+      Two-part gamma stays close.
 
   - layout: content
     heading: What the model does not know

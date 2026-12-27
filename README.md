@@ -18,6 +18,7 @@ mise run build               # sync, then build into public/
 |---|---|
 | `r-setup` | installs the R packages (once per clone, only to render) |
 | `render` | runs the R code of the lecture chapters (only after changing one) |
+| `covers` | draws the covers of the lecture courses (after `r-setup`) |
 | `sync` | fetches external content and writes the generated files |
 | `dev` | runs `sync`, then the local server |
 | `build` | runs `sync`, then builds into `public/` |
@@ -58,10 +59,34 @@ mise run r-setup
 mise pins the tools, renv the packages. The figures are drawn in Inter when it is
 installed (`quarto/fonts.conf`); without it their text widths differ.
 
+**Courses.** A course's `_index.md` holds what its pages and cards show: in
+`params`, a `subtitle`, a `coverNote` under the picture if it shows simulated
+data, and `parts`, which groups the chapters in reading order and gives each the
+`question` it answers. A new chapter must be added to `parts`, or the build
+stops.
+
+```yaml
+params:
+  subtitle: What can 303 patients tell us?
+  parts:
+    - title: Getting to know the patients
+      chapters:
+        - { dir: intro, question: What does a typical patient look like? }
+```
+
+The covers, `assets/illustrations/<course>.svg`, are drawn from the data by
+`illustrations/covers.R` and committed: `mise run covers`.
+
 **Chapters.** Data shared by the courses is in `content/lectures/data/`. Write
 numbers in sentences as inline R, so that they follow the data. Name a chunk that
 the slides use: a figure with `#| label: fig-name`, anything else with
 `#| chunk: name`. A figure needs `fig-cap` and `fig-alt`. Set a seed before anything random.
+
+**Components.** The code of the chunks and what they printed fold away by
+themselves, into one "R code" line at the end of each section. Fenced divs in
+`index.qmd` make a walkthrough, a key number, a takeaway or a folded "Going
+deeper" box. Their syntax, and when to use which, is in
+[docs/lectures.md](docs/lectures.md#components).
 
 **Slides.** Hugo turns `slides.yaml` into a deck at `slide/` under the chapter.
 A mistake in the file stops the build and names the slide.
@@ -117,7 +142,7 @@ and checks.
 
 ## Documentation
 
-- Writing lectures: story, data and style: [docs/lectures.md](docs/lectures.md)
+- Writing lectures: reader, story, data, components and style: [docs/lectures.md](docs/lectures.md)
 - References for the data visualization course: [docs/dataviz-references.md](docs/dataviz-references.md)
 - References for the health economics course: [docs/health-econ-references.md](docs/health-econ-references.md)
 - References for the psychology course: [docs/stats-in-psych-references.md](docs/stats-in-psych-references.md)

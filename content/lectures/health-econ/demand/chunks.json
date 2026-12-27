@@ -26,22 +26,22 @@
     },
     "fig-age": {
       "alt": "Two lines across five age groups. The insured line runs from about 78 to 97 percent, the uninsured line from about 34 to 72 percent. Both rise from young adulthood to old age, and the insured are far higher in every group.",
-      "caption": "People with any health care spending in 2022, by age and insurance, US households (MEPS), weighted. People without a recorded age are left out. Only 26 of the uninsured were 65 or older.",
+      "caption": "More of the insured had spending on care at every age (US, 2022, MEPS; unknown ages left out). Only 26 uninsured people were 65 or older.",
       "code": "meps$years <- cut(meps$age, c(-1, 17, 34, 49, 64, 120),\n  labels = c(\"0-17\", \"18-34\", \"35-49\", \"50-64\", \"65+\"))\nages <- aggregate(cbind(users = any * weight, weight) ~\n                    years + cover, data = meps, sum)\nages$share <- 100 * ages$users / ages$weight\nggplot(ages, aes(years, share, colour = cover, shape = cover,\n                 linetype = cover, group = cover)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  expand_limits(y = c(0, 100)) +\n  labs(x = \"Age (years)\", y = \"With any spending (%)\",\n       colour = NULL, shape = NULL, linetype = NULL)",
       "figure": "figures/fig-age-1.svg",
       "output": ""
     },
     "fig-demand": {
       "alt": "A line falls from 50 patients at no fee to 11 patients at a fee of 6 dollars. A shaded rectangle under the point at 4 dollars and 20 patients stands for an income of 80 dollars. A dashed curve of all fees and patient numbers that would bring in 200 dollars lies above and to the right of the demand line and never meets it.",
-      "caption": "An invented demand curve for a weekly class of 50 places. Fees in US$ of 2022. The shaded area is the income at a fee of US$ 4. On the dashed line, fee times patients equals the weekly cost of US$ 200.",
-      "code": "library(ggplot2)\neven <- data.frame(patients = 25:50)\neven$fee <- week_cost / even$patients\nggplot(demand, aes(patients, fee)) +\n  annotate(\"rect\", xmin = 0, xmax = 20, ymin = 0, ymax = 4,\n           fill = \"#0f7981\", alpha = 0.15) +\n  geom_path(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 3) +\n  geom_line(data = even, colour = \"#8a4b00\", linetype = \"42\",\n            linewidth = 1) +\n  annotate(\"text\", x = 10, y = 2, label = \"income\\nUS$ 80\",\n           size = 4.5) +\n  annotate(\"text\", x = 31, y = 7, hjust = 0, size = 4.5,\n           label = \"income of US$ 200\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = 31, y = 1.4, label = \"demand\",\n           colour = \"#0f7981\", size = 4.5) +\n  scale_y_continuous(breaks = 0:8) +\n  labs(x = \"Patients who come\",\n       y = \"Fee per session (US$, 2022)\")",
+      "caption": "An invented demand curve: no fee brings in the US$ 200 that the class costs. Shaded: the income at a fee of US$ 4 (US$ of 2022).",
+      "code": "library(ggplot2)\neven <- data.frame(patients = 25:50)\neven$fee <- week_cost / even$patients\nggplot(demand, aes(patients, fee)) +\n  annotate(\"rect\", xmin = 0, xmax = 20, ymin = 0, ymax = 4,\n           fill = \"#0f7981\", alpha = 0.15) +\n  geom_path(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 3) +\n  geom_line(data = even, colour = \"#8a4b00\", linetype = \"42\",\n            linewidth = 1) +\n  annotate(\"text\", x = 10, y = 2, label = \"income\\nUS$ 80\") +\n  annotate(\"text\", x = 31, y = 7, hjust = 0,\n           label = \"income of US$ 200\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = 31, y = 1.4, label = \"demand\",\n           colour = \"#0f7981\") +\n  scale_y_continuous(breaks = 0:8) +\n  labs(x = \"Patients who come\",\n       y = \"Fee per session (US$, 2022)\")",
       "figure": "figures/fig-demand-1.svg",
       "output": ""
     },
     "fig-rand": {
       "alt": "Two panels of points with horizontal intervals, one row for each of five plans with cost sharing. All points lie to the left of the zero line of free care. The share with any care is lower by 5 to 17 points, spending by about 380 to 850 dollars. The 95 percent plan is furthest left in both. The spending intervals are wide, and that of the 50 percent plan just crosses zero.",
-      "caption": "RAND Health Insurance Experiment, 1974 to 1981: each plan compared with free care, with 95% confidence intervals. On free care 93.1% had any spending in a year, and spending was US$ 2,170 per person (2011 US$). Published averages from Aron-Dine and others (2013), Table 2.",
-      "code": "two <- c(\"Any spending\\n(percentage points)\",\n         \"Spending per year\\n(US$, 2011)\")\nside <- function(i, diff, se) data.frame(plan = rand$plan,\n  diff = diff, se = se, what = factor(two[i], two))\nboth <- rbind(side(1, rand$any_diff, rand$any_se),\n              side(2, rand$usd_diff, rand$usd_se))\nggplot(subset(both, plan != \"Free care\"), aes(diff, plan)) +\n  geom_vline(xintercept = 0, linetype = \"42\") +\n  geom_pointrange(aes(xmin = diff - 1.96 * se,\n                      xmax = diff + 1.96 * se),\n                  colour = \"#0f7981\") +\n  facet_wrap(~what, scales = \"free_x\") +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"Difference from free care\", y = NULL)",
+      "caption": "Every plan that made families pay used less care than free care (RAND; US$ of 2011). Lines are 95% confidence intervals.",
+      "code": "two <- c(\"Any spending\\n(people in 100)\",\n         \"Spent a year\\n(US$, 2011)\")\nside <- function(i, diff, se) data.frame(plan = rand$plan,\n  diff = diff, se = se, what = factor(two[i], two))\nboth <- rbind(side(1, rand$any_diff, rand$any_se),\n              side(2, rand$usd_diff, rand$usd_se))\nggplot(subset(both, plan != \"Free care\"), aes(diff, plan)) +\n  geom_vline(xintercept = 0, linetype = \"42\") +\n  geom_pointrange(aes(xmin = diff - 1.96 * se,\n                      xmax = diff + 1.96 * se),\n                  colour = \"#0f7981\") +\n  facet_wrap(~what, scales = \"free_x\") +\n  scale_x_continuous(n.breaks = 3) +\n  scale_y_discrete(limits = rev, labels = function(x) {\n    sub(\"Individual deductible\", \"95% outside\\nhospital\", x)\n  }) +\n  labs(x = \"Difference from free care (dashed)\", y = NULL)",
       "figure": "figures/fig-rand-1.svg",
       "output": ""
     },
@@ -75,7 +75,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -101,15 +101,15 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/demand/figures/fig-age-1.svg": "b70484bb64b675e39d4b6d3960f0092c04dbf4458367db59f31d74cc58fec1ef",
-    "content/lectures/health-econ/demand/figures/fig-demand-1.svg": "ec61336d33b52f3c6dcd3187db9337b397eab46c101d67f4603287e46d682049",
-    "content/lectures/health-econ/demand/figures/fig-rand-1.svg": "a8e924a70c4704c21bdb61013292f28dbbc92ac6c857385773dac9e7bc5dd5e3",
-    "content/lectures/health-econ/demand/index.md": "a1b60a2a294a98751502ba04a2b1c4a03098ac697df7f4c6295245ed5bd7c323",
-    "content/lectures/health-econ/demand/index.qmd": "fa5dda03f304e39bd301c931fa9e78c3ce1f272a896183efe20af247aaaca2b0",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/health-econ/demand/figures/fig-age-1.svg": "c6ce48f90a081be2e7bc6e4d21ded13418585df0e0f3ee37517f00520eb92bc4",
+    "content/lectures/health-econ/demand/figures/fig-demand-1.svg": "2151e2d03213f6f867ec11845e2ed65e284f95ec1a020dca0b5c8e86b5ddc1b2",
+    "content/lectures/health-econ/demand/figures/fig-rand-1.svg": "38f6b6eca750e130badd0af3e2039799a8270ce33832b3c90023fc1158b57a98",
+    "content/lectures/health-econ/demand/index.md": "05c6ab6f2cb79b8b53c1e8b3515528837703c04d4599b3ff967be831736599da",
+    "content/lectures/health-econ/demand/index.qmd": "b01218648ea041f15c9ece0a722df2856e26c1975aaf3e3ed53000572bd4fca0",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

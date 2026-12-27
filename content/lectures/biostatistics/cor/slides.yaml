@@ -74,7 +74,8 @@ slides:
     notes: |
       Each correlation is of oldpeak with highest heart rate. Rho uses ranks, and
       62 is still just the largest value. Bootstrap 95% interval for rho: -0.52 to
-      -0.34. Kendall's tau, another rank measure, is at the end of the chapter.
+      -0.34. Kendall's tau, another rank measure, is in the chapter's "Going
+      deeper".
 
   - layout: figure
     heading: Which line misses least?
@@ -83,7 +84,8 @@ slides:
       A correlation cannot predict. A line can: \(\hat{y} = b_0 + b_1 x\).
     notes: |
       Try slopes. For each, square the vertical misses and add them. The bottom of
-      the valley is the least squares line. The algebra is at the end of the chapter.
+      the valley is the least squares line. The algebra is in the chapter's "Going
+      deeper".
 
   - layout: content
     heading: Covariance over variance

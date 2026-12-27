@@ -1,0 +1,211 @@
+# Draws the covers of the five courses, assets/illustrations/<course>.svg, from
+# the data of the lectures. Run from the root of the repository: mise run covers.
+# They are illustrations, not charts: no text, ticks, legends or grids.
+library(ggplot2)
+
+# The site's colours, from assets/css/tokens.css.
+dark <- "#161c26"   # charcoal-900
+mid <- "#484d54"    # charcoal-700
+grey <- "#8d8f93"   # charcoal-400
+accent <- "#0abdc3" # turquoise
+pale <- "#dadbdb"   # charcoal-200
+
+# One canvas for all, in points, 3:2. Shapes stay inside the margins.
+width <- 432
+height <- 288
+left <- 30
+right <- width - left
+bottom <- 30
+top <- height - bottom
+dot <- 7      # diameter of a dot
+thin <- 2.4   # stroke of rules and rings
+thick <- 5    # stroke of the lines that matter
+halo <- 22    # diameter of the ring round the one that matters
+
+# ggplot2's sizes and line widths, from points.
+gg <- function(pt) pt / (.pt * 0.75)
+
+dots <- function(d, colour, diameter = dot)
+  geom_point(aes(x, y), d, shape = 16, stroke = 0, colour = colour,
+             size = gg(diameter))
+rings <- function(d, colour, diameter)
+  geom_point(aes(x, y), d, shape = 1, stroke = thin / (96 / 25.4 * 0.375),
+             colour = colour, size = gg(diameter - thin))
+# The one that matters: a larger dot in a ring, cleared of what lies under it.
+picked <- function(d) list(dots(d, "white", halo), dots(d, accent, dot * 1.5),
+                           rings(d, accent, halo))
+strokes <- function(d, colour, weight)
+  geom_path(aes(x, y, group = g), transform(d, g = if ("g" %in% names(d))
+    d$g else 1), colour = colour, linewidth = gg(weight),
+    lineend = "round", linejoin = "round")
+rule <- function(x, y, xend = x, yend = y)
+  strokes(data.frame(x = c(x, xend), y = c(y, yend)), grey, thin)
+
+draw <- function(name, ...) {
+  plot <- ggplot() + list(...) +
+    coord_cartesian(xlim = c(0, width), ylim = c(0, height),
+                    expand = FALSE, clip = "off") +
+    theme_void() +
+    theme(plot.margin = margin(0, 0, 0, 0))
+  svglite::svglite(file.path("assets", "illustrations", paste0(name, ".svg")),
+                   width = width / 72, height = height / 72,
+                   bg = "transparent")
+  print(plot)
+  invisible(dev.off())
+}
+
+# Numbers in the range of the data, moved to the range of the canvas.
+to <- function(x, from, onto)
+  onto[1] + (x - from[1]) / diff(from) * diff(onto)
+
+data_file <- function(file) file.path("content", "lectures", "data", file)
+heart <- read.csv(data_file("heart.csv"))
+
+# Biostatistics ------------------------------------------------------------
+# 303 patients stacked by cholesterol. The one at 564 stands apart.
+bins <- 46
+span <- range(heart$chol)
+bin <- round(to(sort(heart$chol), span, c(0, bins)))
+stack <- data.frame(
+  x = to(bin, c(0, bins), c(left + dot / 2, right - halo / 2)),
+  y = (ave(bin, bin, FUN = seq_along) - 1))
+base <- bottom + halo / 2 + 3
+stack$y <- base + stack$y * min(8.2, (top - dot / 2 - base) / max(stack$y))
+alone <- stack[nrow(stack), ]
+draw("biostatistics",
+  rule(left, base - halo / 2 - 3, right),
+  dots(stack[-nrow(stack), ], mid),
+  picked(alone))
+
+# Artificial intelligence --------------------------------------------------
+# Patients with disease (dots) and without (rings), by highest heart rate and
+# ST depression, and the boundary of a logistic regression fitted to all of
+# them. The label in heart.csv is reversed.
+heart$disease <- heart$target == 0
+heart$depression <- sqrt(heart$oldpeak) # spreads the many small values
+model <- glm(disease ~ thalach + depression, binomial, heart)
+rates <- range(heart$thalach)
+depths <- range(heart$depression)
+place <- function(thalach, depression) data.frame(
+  x = to(thalach, rates, c(left + dot, right - dot)),
+  y = to(depression, depths, c(bottom + dot, top - dot)))
+patient <- place(heart$thalach, heart$depression)
+# Where the model gives one half: depression for each heart rate.
+b <- coef(model)
+rate <- seq(rates[1], rates[2], length.out = 200)
+edge <- place(rate, -(b[1] + b[2] * rate) / b[3])
+edge <- edge[edge$y >= bottom & edge$y <= top, ]
+# Only patients who do not crowd one already drawn.
+set.seed(1)
+shown <- logical(nrow(patient))
+for (i in sample(nrow(patient))) {
+  away <- sqrt((patient$x[shown] - patient$x[i])^2 +
+                 (patient$y[shown] - patient$y[i])^2)
+  shown[i] <- all(away >= 1.45 * dot)
+}
+draw("artificial-intelligence",
+  rings(patient[!heart$disease & shown, ], grey, dot - 0.4),
+  dots(patient[heart$disease & shown, ], accent),
+  strokes(edge, dark, thick))
+
+# Data visualization -------------------------------------------------------
+# A plain bar that comes apart, towards its end, into the patients it stands
+# for. The solid part holds 14 rows of the first 14 columns; every other
+# patient is a dot.
+set.seed(8)
+rows <- 14
+pitch <- 8.8
+solid <- 14
+loose <- nrow(heart) - rows * solid
+column <- (seq_len(loose) - 1) %/% rows
+row <- (seq_len(loose) - 1) %% rows
+far <- column / max(column) # 0 at the bar, 1 at the far end
+x0 <- left + solid * pitch
+centre <- height / 2
+crumbs <- data.frame(
+  x = x0 + pitch / 2 + column * pitch + far^1.6 * 165 +
+    rnorm(loose, 0, 1.5 + 13 * far),
+  y = centre + (row - (rows - 1) / 2) * pitch * (1 + 0.5 * far) +
+    rnorm(loose, 0, 1.5 + 13 * far))
+crumbs$x <- pmin(pmax(crumbs$x, x0 + dot), right - dot / 2)
+crumbs$y <- pmin(pmax(crumbs$y, bottom + dot / 2), top - dot / 2)
+half <- rows * pitch / 2
+# Picked out: of the patients furthest from the bar, the one with most room.
+room <- as.matrix(dist(crumbs))
+diag(room) <- Inf
+one <- which.max(apply(room, 1, min) * (far > 0.8 & crumbs$x < right - halo))
+draw("dataviz",
+  annotate("rect", xmin = left, xmax = x0, ymin = centre - half,
+           ymax = centre + half, fill = mid),
+  dots(crumbs[-one, ], mid),
+  picked(crumbs[one, ]),
+  rule(left, bottom, yend = top))
+
+# Health economics ---------------------------------------------------------
+# Extra cost against extra health in the SIMULATED trial, bootstrapped.
+trial <- read.csv(data_file("trial.csv"), na.strings = "",
+  colClasses = c(eq_0 = "character", eq_6 = "character",
+                 eq_12 = "character"))
+values <- read.csv(data_file("eq5d.csv"))
+utility <- function(answers) {
+  loss <- sapply(1:5, function(d) {
+    level <- as.integer(substr(answers, d, d))
+    values$loss[5 * (d - 1) + level]
+  })
+  1 - rowSums(loss)
+}
+trial$u_0 <- utility(trial$eq_0)
+trial$u_6 <- utility(trial$eq_6)
+trial$u_12 <- utility(trial$eq_12)
+# from death on, the utility is 0
+trial$u_6[trial$died == 1 & trial$death_month < 6] <- 0
+trial$u_12[trial$died == 1 & trial$death_month < 12] <- 0
+trial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)
+trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
+
+full <- trial[!is.na(trial$qaly) & !is.na(trial$cost), ]
+arms <- split(full[c("qaly", "cost")], full$arm)
+extra <- function(programme, usual)
+  colMeans(programme) - colMeans(usual)
+set.seed(12)
+cloud <- t(replicate(260, extra(
+  arms$programme[sample(nrow(arms$programme), replace = TRUE), ],
+  arms$usual[sample(nrow(arms$usual), replace = TRUE), ])))
+estimate <- extra(arms$programme, arms$usual)
+# Zero, where the axes cross, is inside the margins with the whole cloud.
+qalys <- range(cloud[, "qaly"], -0.3 * max(cloud[, "qaly"]))
+costs <- range(cloud[, "cost"], -0.12 * max(cloud[, "cost"]))
+onto <- function(qaly, cost) data.frame(
+  x = to(qaly, qalys, c(left, right - dot)),
+  y = to(cost, costs, c(bottom, top - dot)))
+zero <- onto(0, 0)
+draw("health-econ",
+  rule(left, zero$y, right),
+  rule(zero$x, bottom, yend = top),
+  dots(onto(cloud[, "qaly"], cloud[, "cost"]), mid),
+  picked(onto(estimate[["qaly"]], estimate[["cost"]])))
+
+# Statistics in psychology -------------------------------------------------
+# PHQ-9 scores over 12 weeks in the SIMULATED therapy trial: a few patients,
+# and the average of each arm.
+therapy <- read.csv(data_file("therapy.csv"))
+set.seed(5)
+# Patients seen to the end, whose scores stay inside the picture.
+ends <- tapply(therapy$phq, therapy$patient, max)
+starts <- tapply(therapy$phq, therapy$patient, min)
+inside <- names(ends)[which(starts >= 2 & ends <= 19)]
+few <- therapy[therapy$patient %in% sample(inside, 11), ]
+average <- aggregate(phq ~ week + arm, therapy, mean)
+scores <- function(week, phq) data.frame(
+  x = to(week, c(0, 12), c(left + dot, right - dot)),
+  y = to(phq, c(1, 19), c(bottom, top)))
+path <- function(d, g) transform(scores(d$week, d$phq), g = g)
+counselling <- average[average$arm == "counselling", ]
+calls <- average[average$arm == "calls", ]
+draw("stats-in-psych",
+  rule(left, bottom - 4, right),
+  strokes(path(few, few$patient), pale, thin),
+  strokes(path(calls, 1), dark, thick),
+  strokes(path(counselling, 1), accent, thick),
+  dots(scores(calls$week, calls$phq), dark, dot * 1.5),
+  dots(scores(counselling$week, counselling$phq), accent, dot * 1.5))

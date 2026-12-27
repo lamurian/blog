@@ -20,18 +20,32 @@
       "code": "sapply(c(\"0.5 s\" = 0.5, \"1 s\" = 1, \"2 s\" = 2), function(limit) {\n  keep <- !outside & !same_button &\n    raw$phq_sec >= limit & raw$pss_sec >= limit\n  x <- raw[keep, ]\n  dep <- rowSums(x[paste0(\"phq\", 1:9)])\n  stress <- rowSums(x[items]) - 14\n  c(students = nrow(x), mean_phq = mean(dep),\n    with_stress = cor(stress, dep))\n}) |> round(2)",
       "output": "              0.5 s     1 s     2 s\nstudents    3531.00 3188.00 2524.00\nmean_phq       3.31    3.44    3.91\nwith_stress    0.60    0.65    0.66"
     },
+    "fig-items": {
+      "alt": "Fourteen horizontal lines from zero, one for each stress question. Thirteen reach to the right, to between about 0.4 and 0.65. Question 12, things to accomplish, points slightly left of zero.",
+      "caption": "Students after cleaning. How each stress question goes with the other thirteen: only question 12 does not.",
+      "code": "agree <- data.frame(question = factor(1:14, levels = 14:1),\n                    r = sapply(items, rest),\n                    odd = items == \"pss12\")\nggplot(agree, aes(r, question, colour = odd, shape = odd)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_segment(aes(x = 0, xend = r, yend = question),\n               linewidth = 1) +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 0.04, y = \"12\", hjust = 0,\n           label = \"things to accomplish\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_shape_manual(values = c(16, 17), guide = \"none\") +\n  scale_x_continuous(limits = c(-0.15, 0.7)) +\n  labs(x = \"Correlation with the other 13\",\n       y = \"Stress question\")",
+      "figure": "figures/fig-items-1.svg",
+      "output": ""
+    },
     "fig-scores": {
       "alt": "Four histograms. Depression, anxiety and insomnia scores pile up at or near zero and trail off to the right. Stress scores form a rough hill centred near 18.",
-      "caption": "The four sum scores of the students after cleaning. Each bar is one point of the score, and the panels have their own axes.",
-      "code": "labels <- c(\"PHQ-9, 0 to 27\", \"GAD-7, 0 to 21\",\n            \"ISI, 0 to 28\", \"PSS-14, 0 to 56\")\nscores <- data.frame(\n  scale = factor(rep(labels, each = nrow(mind)), levels = labels),\n  score = c(mind$phq, mind$gad, mind$isi, mind$stress))\nggplot(scores, aes(score)) +\n  geom_histogram(binwidth = 1) +\n  facet_wrap(~scale, scales = \"free\") +\n  labs(x = \"Sum score\", y = \"Students\")",
+      "caption": "The four sum scores of 3,188 students. Each bar is one point of the score, and each panel has its own axes.",
+      "code": "labels <- c(\"Depression\", \"Anxiety\", \"Insomnia\", \"Stress\")\nscores <- data.frame(\n  scale = factor(rep(labels, each = nrow(mind)), levels = labels),\n  score = c(mind$phq, mind$gad, mind$isi, mind$stress))\nggplot(scores, aes(score)) +\n  geom_histogram(binwidth = 1) +\n  facet_wrap(~scale, scales = \"free\", ncol = 2) +\n  labs(x = \"Sum score\", y = \"Students\")",
       "figure": "figures/fig-scores-1.svg",
       "output": ""
     },
     "fig-speed": {
-      "alt": "Six points from left to right by answering speed. Under 1 second the correlation is strongly negative, near -0.8. From 1 to 2 seconds it is close to zero. From 2 seconds on it is positive, between about 0.3 and 0.5. A dashed line marks zero.",
-      "caption": "Students. Correlation between the sum of the seven negative and the seven positive stress items, as stored, by median seconds for one question. Bars are 95% confidence intervals.",
-      "code": "library(ggplot2)\nspeed$pace <- factor(rownames(speed), levels = rownames(speed))\nends <- sapply(split(seq_along(pace), pace), function(i)\n  cor.test(negative[i], positive[i])$conf.int)\nspeed$low <- ends[1, ]\nspeed$high <- ends[2, ]\nggplot(speed, aes(pace, two_kinds)) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_pointrange(aes(ymin = low, ymax = high), size = 0.8,\n                  colour = \"#0f7981\") +\n  geom_text(aes(label = sprintf(\"%.2f\", two_kinds)),\n            nudge_x = 0.33) +\n  annotate(\"text\", x = 5.5, y = -0.12, label = \"pull apart\") +\n  annotate(\"text\", x = 5.5, y = 0.12, label = \"rise together\") +\n  scale_y_continuous(limits = c(-0.9, 0.6)) +\n  labs(x = \"Seconds for one stress question\",\n       y = \"Negative with positive items\")",
+      "alt": "Six points, one for each speed group. Under 1 second the correlation is strongly negative, near -0.8. From 1 to 2 seconds it is close to zero. From 2 seconds on it is positive, between about 0.3 and 0.5. A dashed line marks zero.",
+      "caption": "Students, by seconds for one stress question. Bars show plausible values (95% confidence intervals).",
+      "code": "library(ggplot2)\nspeed$pace <- factor(rownames(speed), levels = rev(rownames(speed)))\nends <- sapply(split(seq_along(pace), pace), function(i)\n  cor.test(negative[i], positive[i])$conf.int)\nspeed$low <- ends[1, ]\nspeed$high <- ends[2, ]\nggplot(speed, aes(two_kinds, pace)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = low, xmax = high), size = 0.8,\n                  colour = \"#0f7981\") +\n  geom_text(aes(x = two_kinds - 0.14 * (abs(two_kinds) < 0.2),\n                label = sprintf(\"%.2f\", two_kinds)),\n            nudge_y = 0.38) +\n  annotate(\"text\", x = -0.42, y = \"5 or more\",\n           label = \"pull apart\") +\n  annotate(\"text\", x = 0.42, y = \"under 1\",\n           label = \"rise together\") +\n  scale_x_continuous(limits = c(-0.95, 0.75)) +\n  scale_y_discrete(expand = expansion(add = c(0.5, 0.7))) +\n  labs(x = \"Negative with positive items\",\n       y = \"Seconds a question\")",
       "figure": "figures/fig-speed-1.svg",
+      "output": ""
+    },
+    "fig-two": {
+      "alt": "Two panels of nine bars, one for each question. The first student answers 1 to five questions, 2 to two and 0 to two. The second answers 3 to two questions, 2 to one, 1 to one and 0 to the other five.",
+      "caption": "Two students’ answers, from 0 (not at all) to 3 (nearly every day).",
+      "code": "library(ggplot2)\nasked <- c(\"Little interest\", \"Feeling down\", \"Sleep\", \"Tired\",\n           \"Appetite\", \"Feeling a failure\", \"Concentrating\",\n           \"Slow or restless\", \"Better off dead\\nor self-harm\")\nanswers <- data.frame(\n  student = rep(c(\"First student\", \"Second student\"), each = 9),\n  item = factor(rep(asked, 2), levels = rev(asked)),\n  score = c(unlist(two[1, paste0(\"phq\", 1:9)]),\n            unlist(two[2, paste0(\"phq\", 1:9)])))\nggplot(answers, aes(score, item)) +\n  geom_col(orientation = \"y\") +\n  geom_text(aes(label = score), nudge_x = 0.35) +\n  facet_wrap(~student) +\n  scale_x_continuous(limits = c(0, 3.6), breaks = 0:3) +\n  labs(x = \"Answer\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-two-1.svg",
       "output": ""
     },
     "itemcheck": {
@@ -65,10 +79,14 @@
     "trial": {
       "code": "therapy <- read.csv(\"../../data/therapy.csv\") # SIMULATED\nlast <- subset(therapy, week == 12 & !is.na(phq))\naggregate(phq ~ arm, data = last, FUN = mean)",
       "output": "          arm      phq\n1       calls 9.454545\n2 counselling 7.000000"
+    },
+    "trial-gap": {
+      "code": "first <- subset(therapy, week == 0 & patient %in% last$patient)\nstarts <- with(first, tapply(phq, arm, mean))\nends <- with(last, tapply(phq, arm, mean))\n# compare patients who started at the same score\nboth <- merge(last[c(\"patient\", \"arm\", \"phq\")],\n              first[c(\"patient\", \"phq\")],\n              by = \"patient\", suffixes = c(\"_12\", \"_0\"))\nfit <- lm(phq_12 ~ arm + phq_0, data = both)\ngap <- -coef(fit)[[\"armcounselling\"]]\nplausible <- sort(unname(-confint(fit)[\"armcounselling\", ]))\nc(gap = gap, low = plausible[1], high = plausible[2])",
+      "output": "     gap      low     high \n2.752389 1.889879 3.614898 "
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -94,14 +112,16 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/constructs/figures/fig-scores-1.svg": "73f5b0aabf4a27877bc60fd04567e7dd4c681b5772db31f19d631d641eba833d",
-    "content/lectures/stats-in-psych/constructs/figures/fig-speed-1.svg": "a6066f8a640fb3250fe766702d4c0baa47cb591b192159d596a2bf43a52bb43d",
-    "content/lectures/stats-in-psych/constructs/index.md": "56c65a22c6c2630a5f51cdff0cbb35fd862da27a0343cb2d9f2f7aa55b2e850d",
-    "content/lectures/stats-in-psych/constructs/index.qmd": "2ccde8f87fe6703a30e78edae649d812d57576c72df51467ec8687c309ab3cea",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/stats-in-psych/constructs/figures/fig-items-1.svg": "c6992edb32b8d5d5eb0163386cc4a08f748fe939282eb0ae901ba29169f0f52a",
+    "content/lectures/stats-in-psych/constructs/figures/fig-scores-1.svg": "9f19e37b93be1e437e4e747ba79247013e974f5b9efadbcf2ad2c6ee1232a7c1",
+    "content/lectures/stats-in-psych/constructs/figures/fig-speed-1.svg": "cc44657ae0e4ac0ab4bfcba50f758234b2a0b2d0ed46bc730cf7740c058e430a",
+    "content/lectures/stats-in-psych/constructs/figures/fig-two-1.svg": "197131d505c8c7d756db03db64e677c891f33e1ebc141ada02e02d7fbf1e32c7",
+    "content/lectures/stats-in-psych/constructs/index.md": "8a1a8f07280839253f54e7aca757735ff26869e4dd9da07d2687246775bbcac5",
+    "content/lectures/stats-in-psych/constructs/index.qmd": "6cb3e425ed5478f070aaa7c4dc3f1a97142d10d3de5815e1fe19c86b3b447a54",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

@@ -30,36 +30,36 @@
     },
     "fig-gap": {
       "alt": "Over 45 years, the difference in stable people climbs to about 60 more by year 3 and then shrinks towards zero. The difference in people after an attack mirrors it below zero. The difference in deaths stays small and negative.",
-      "caption": "People of 1,000 in each state with the programme, minus the same with usual care. Model results, with inputs partly from a simulated trial.",
-      "code": "gap <- data.frame(\n  year = rep(0:45, 3),\n  people = 1000 * c(offered$trace - usual$trace),\n  state = factor(rep(states, each = 46), states))\nggplot(gap, aes(year, people, colour = state,\n                linetype = state)) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 3, linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 4, y = 62, hjust = 0,\n           label = \"programme ends\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#161c26\")) +\n  labs(x = \"Years from age 55\", y = \"Difference per 1,000\",\n       colour = NULL, linetype = NULL)",
+      "caption": "Programme minus usual care: the lead melts. Model, inputs partly from a simulated trial.",
+      "code": "gap <- data.frame(\n  year = rep(0:45, 3),\n  people = 1000 * c(offered$trace - usual$trace),\n  state = factor(rep(states, each = 46), states))\nggplot(gap, aes(year, people, colour = state,\n                linetype = state)) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 3, linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 9, y = 56, hjust = 0,\n           label = \"programme ends\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#161c26\")) +\n  labs(x = \"Years from age 55\", y = \"Difference per 1,000\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-gap-1.svg",
       "output": ""
     },
     "fig-horizon": {
       "alt": "A falling curve. Counting 3 years the ratio is about US$ 4,000 per QALY, at 10 years about 2,700, and it levels off near 2,100 by 30 years. A dashed line lies at 4,731, and a shaded band runs from 662 to 2,413.",
-      "caption": "Extra cost per QALY of three years of the programme, in US$ of 2022, by how many years the model counts. Dashed: one GDP a head of Indonesia. Shaded: the range of Woods and others. Model results, with inputs partly from a simulated trial.",
+      "caption": "The longer we count, the cheaper a QALY (US$ of 2022). Model, inputs partly from a simulated trial.",
       "code": "ggplot(by_horizon, aes(years, per_qaly)) +\n  annotate(\"rect\", xmin = -Inf, xmax = Inf, alpha = 0.15,\n           ymin = 0.14 * idn$gdp_usd, ymax = 0.51 * idn$gdp_usd) +\n  geom_hline(yintercept = idn$gdp_usd, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 2.5) +\n  annotate(\"text\", x = 45, y = idn$gdp_usd + 250, hjust = 1,\n           label = \"one GDP a head\") +\n  annotate(\"text\", x = 45, y = 1100, hjust = 1,\n           label = \"Woods and others: 14% to 51% of it\") +\n  scale_x_continuous(breaks = horizon[-2]) +\n  scale_y_continuous(limits = c(0, 5200)) +\n  labs(x = \"Years counted from age 55\",\n       y = \"US$ per QALY\")",
       "figure": "figures/fig-horizon-1.svg",
       "output": ""
     },
     "fig-states": {
       "alt": "Three boxes. Stable has an arrow to After a heart attack and an arrow to Dead. After a heart attack has an arrow to Dead. Each living state also has a loop for staying. No arrow leads back.",
-      "caption": "The three states of the model and the moves between them, one year at a time.",
-      "code": "arrows <- data.frame(x = c(1.7, 1.35, 4.65), y = c(2, 1.7, 1.7),\n                     xend = c(3.9, 2.6, 3.4),\n                     yend = c(2, 0.3, 0.3))\ntip <- arrow(length = unit(0.3, \"cm\"), type = \"closed\")\nboxes <- data.frame(x = c(1, 5, 3), y = c(2, 2, 0),\n  label = c(\"Stable\", \"After a\\nheart attack\", \"Dead\"))\nggplot() +\n  geom_segment(aes(x, y, xend = xend, yend = yend), arrows,\n               arrow = tip) +\n  annotate(\"curve\", x = c(0.7, 4.7), xend = c(1.3, 5.3),\n           y = 2.3, yend = 2.3, curvature = -1.6, arrow = tip) +\n  annotate(\"text\", x = c(1, 5), y = 2.95, label = \"stays\",\n           size = 4.2) +\n  geom_label(aes(x, y, label = label), boxes, size = 5,\n             label.padding = unit(0.8, \"lines\")) +\n  annotate(\"text\", x = 2.8, y = 2.2, size = 4.2,\n           label = \"attack, survived\") +\n  annotate(\"text\", x = 1.8, y = 0.9, hjust = 1, size = 4.2,\n           label = \"another cause,\\nor a fatal attack\") +\n  annotate(\"text\", x = 4.2, y = 0.9, hjust = 0, size = 4.2,\n           label = \"dies\") +\n  coord_cartesian(xlim = c(0, 6), ylim = c(-0.4, 3.1)) +\n  theme_void()",
+      "caption": "Three states, and the moves of one year.",
+      "code": "arrows <- data.frame(x = c(1.7, 1.35, 4.65), y = c(2, 1.7, 1.7),\n                     xend = c(3.9, 2.6, 3.4),\n                     yend = c(2, 0.3, 0.3))\ntip <- arrow(length = unit(0.3, \"cm\"), type = \"closed\")\nboxes <- data.frame(x = c(1, 5, 3), y = c(2, 2, 0),\n  label = c(\"Stable\", \"After a\\nheart attack\", \"Dead\"))\nggplot() +\n  geom_segment(aes(x, y, xend = xend, yend = yend), arrows,\n               arrow = tip) +\n  annotate(\"curve\", x = c(0.7, 4.7), xend = c(1.3, 5.3),\n           y = c(2.3, 2.45), yend = c(2.3, 2.45), curvature = -1.6,\n           arrow = tip) +\n  annotate(\"text\", x = c(1, 5), y = c(2.95, 3.1), label = \"stays\") +\n  geom_label(aes(x, y, label = label), boxes,\n             label.padding = unit(0.6, \"lines\")) +\n  annotate(\"text\", x = 2.8, y = 2.2,\n           label = \"attack, survived\") +\n  annotate(\"text\", x = 1.8, y = 0.9, hjust = 1,\n           label = \"another cause,\\nor a fatal attack\") +\n  annotate(\"text\", x = 4.2, y = 0.9, hjust = 0, label = \"dies\") +\n  coord_cartesian(xlim = c(0, 6), ylim = c(-0.4, 3.25)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-states-1.svg",
       "output": ""
     },
     "fig-trace": {
       "alt": "Three panels over 45 years. Stable falls steadily from 1,000 to nearly none. After an attack rises to about 420 near year 10 and then falls. Dead rises to nearly 1,000. The programme and usual care lines lie close together, apart mostly in the first ten years.",
-      "caption": "Where a cohort of 1,000 people aged 55 is, year by year, with three years of the programme and with usual care. The dotted line marks the end of the programme. Model results, with inputs partly from a simulated trial.",
-      "code": "states <- c(\"Stable\", \"After an attack\", \"Dead\")\nlong <- data.frame(\n  year = rep(0:45, 6),\n  people = 1000 * c(offered$trace, usual$trace),\n  state = factor(rep(rep(states, each = 46), 2), states),\n  arm = rep(c(\"Programme\", \"Usual care\"), each = 3 * 46))\nggplot(long, aes(year, people, colour = arm, linetype = arm)) +\n  geom_vline(xintercept = 3, linetype = \"dotted\") +\n  geom_line(linewidth = 0.8) +\n  facet_wrap(~state) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 20, 40)) +\n  labs(x = \"Years from age 55\", y = \"People of 1,000\",\n       colour = NULL, linetype = NULL)",
+      "caption": "Where 1,000 people aged 55 end up, year by year. Dotted: the programme ends. Model; inputs partly from a simulated trial.",
+      "code": "states <- c(\"Stable\", \"After an attack\", \"Dead\")\nlong <- data.frame(\n  year = rep(0:45, 6),\n  people = 1000 * c(offered$trace, usual$trace),\n  state = factor(rep(rep(states, each = 46), 2), states),\n  arm = rep(c(\"Programme\", \"Usual care\"), each = 3 * 46))\nggplot(long, aes(year, people, colour = arm, linetype = arm)) +\n  geom_vline(xintercept = 3, linetype = \"dotted\") +\n  geom_line(linewidth = 0.8) +\n  facet_wrap(~state, ncol = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(breaks = c(0, 500, 1000)) +\n  labs(x = \"Years from age 55\", y = \"People of 1,000\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-trace-1.svg",
       "output": ""
     },
     "fig-tree": {
       "alt": "A tree that splits from a square into the programme and usual care, and then at a circle into heart attack or no attack. With the programme the chance of an attack is 6.9 percent and the expected extra cost US$ 309. With usual care it is 9.5 percent and US$ 78.",
-      "caption": "One year as a decision tree. At each end, the extra cost in US$ of 2022: the programme, and hospital care for a heart attack. The chances and the cost of the programme come from a simulated trial.",
-      "code": "library(ggplot2)\nbranch <- data.frame(\n  x = c(0, 0, 2, 2, 2, 2), y = c(0, 0, 1, 1, -1, -1),\n  xend = c(2, 2, 4, 4, 4, 4),\n  yend = c(1, -1, 1.5, 0.5, -0.5, -1.5))\npc <- sprintf(\"%.1f%%\", 100 * c(p_attack, 1 - p_attack))\nends <- c(base$c_programme + base$c_event, base$c_programme,\n          base$c_event, 0)\nsays <- data.frame(\n  x = c(0.9, 0.9, 3, 3, 3, 3),\n  y = c(0.8, -0.8, 1.45, 0.55, -0.55, -1.45),\n  label = c(\"Programme\", \"Usual care\",\n            paste(c(\"Attack\", \"No attack\"), pc[c(2, 4)]),\n            paste(c(\"Attack\", \"No attack\"), pc[c(1, 3)])))\nggplot() +\n  geom_segment(aes(x, y, xend = xend, yend = yend), branch) +\n  geom_text(aes(x, y, label = label), says, size = 4.2) +\n  annotate(\"point\", x = 0, y = 0, shape = 15, size = 6) +\n  annotate(\"point\", x = 2, y = c(1, -1), shape = 21, size = 6,\n           fill = \"white\") +\n  annotate(\"text\", x = 2, y = c(1.3, -1.3), hjust = 1, size = 4.2,\n           label = paste(\"expected US$\",\n                         round(expected[c(2, 1)]))) +\n  annotate(\"text\", x = 4.1, y = c(1.5, 0.5, -0.5, -1.5),\n           hjust = 0, size = 4.2,\n           label = paste(\"US$\", prettyNum(ends, \",\"))) +\n  coord_cartesian(xlim = c(0, 4.7)) +\n  theme_void()",
+      "caption": "One year as a tree, with each bill in US$ of 2022. From a simulated trial.",
+      "code": "library(ggplot2)\nbranch <- data.frame(\n  x = c(0, 0, 2, 2, 2, 2), y = c(0, 0, 1, 1, -1, -1),\n  xend = c(2, 2, 4, 4, 4, 4),\n  yend = c(1, -1, 1.55, 0.45, -0.45, -1.55))\npc <- sprintf(\"%.1f%%\", 100 * c(p_attack, 1 - p_attack))\nends <- c(base$c_programme + base$c_event, base$c_programme,\n          base$c_event, 0)\nsays <- data.frame(\n  x = c(0.8, 0.8, 2.95, 2.95, 2.95, 2.95),\n  y = c(0.85, -0.85, 1.65, 0.3, -0.3, -1.65),\n  label = c(\"Programme\", \"Usual care\",\n            paste(c(\"Attack\", \"No attack\"), pc[c(2, 4)]),\n            paste(c(\"Attack\", \"No attack\"), pc[c(1, 3)])))\nggplot() +\n  geom_segment(aes(x, y, xend = xend, yend = yend), branch) +\n  geom_text(aes(x, y, label = label), says) +\n  annotate(\"point\", x = 0, y = 0, shape = 15, size = 6) +\n  annotate(\"point\", x = 2, y = c(1, -1), shape = 21, size = 6,\n           fill = \"white\") +\n  annotate(\"text\", x = 2.1, y = c(2.05, -2.05),\n           label = paste0(c(\"With\", \"Without\"), \": US$ \",\n                          round(expected[c(2, 1)]),\n                          \" expected\")) +\n  annotate(\"text\", x = 4.1, y = c(1.55, 0.45, -0.45, -1.55),\n           hjust = 0, label = paste(\"US$\", prettyNum(ends, \",\"))) +\n  coord_cartesian(xlim = c(0, 4.9)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-tree-1.svg",
       "output": ""
     },
@@ -149,7 +149,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -175,17 +175,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/model/figures/fig-gap-1.svg": "a1bfc00249efccd7d4d87a94f671adc9190cc87532facbcbaa602e1d39caf9ab",
-    "content/lectures/health-econ/model/figures/fig-horizon-1.svg": "ee20cd536ccff49d3bc1e66b513f63d51593cccaeecd1976c763e49068b14115",
-    "content/lectures/health-econ/model/figures/fig-states-1.svg": "342455f757764caa4886ef72855917ac8e2d8587e659bf937633a4e800ac03dc",
-    "content/lectures/health-econ/model/figures/fig-trace-1.svg": "acf90fdb00879b83190132c317c997402a8add224401c4e7111350c70f99f96a",
-    "content/lectures/health-econ/model/figures/fig-tree-1.svg": "0f98bfa97d5c97951f7bb9166bce293892f5a0a4d28fa5b5950f8a2631aa2a13",
-    "content/lectures/health-econ/model/index.md": "6e61517f52841fedda24404df3d5ddcd707cc2f4fe625d93f68d055c4b4eae1e",
-    "content/lectures/health-econ/model/index.qmd": "a19297ac62a5ee27a60e587fae312c47e98ad4446c6e48c198d6c1dc0753c0fe",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/health-econ/model/figures/fig-gap-1.svg": "1fe6d9b8b96e3deb1c7a79540b39a45d2d05b863ddcde022aaa83a2617c9396d",
+    "content/lectures/health-econ/model/figures/fig-horizon-1.svg": "3e0692c72bdeba2a40361837a8a582cbcde8c5d64cf14eb5fcdbb19633239508",
+    "content/lectures/health-econ/model/figures/fig-states-1.svg": "3f961f432050ac5cceb9bed30c811058bb015c2bdf66968714f3c9b8cefb9b38",
+    "content/lectures/health-econ/model/figures/fig-trace-1.svg": "2c89162d5f647477c9f21fa0394d2d7045759a7eae01bf610ba4dc9cf16602f6",
+    "content/lectures/health-econ/model/figures/fig-tree-1.svg": "15a478d7ddaf97777dba8012fb085f1350ee96ac14fa3903dbd1d532131d05d0",
+    "content/lectures/health-econ/model/index.md": "3025f20f13677e334eaa16eb0de2565bd7af70c4261be602e5fc83d106830984",
+    "content/lectures/health-econ/model/index.qmd": "caea4b8379c4eabffa354f5e80bafd04f4d31cd3a4d90c11cab30626567355bf",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

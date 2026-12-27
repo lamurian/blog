@@ -4,7 +4,7 @@ subtitle: Every number is right, and the figure still misleads
 slides:
   - layout: statement
     body: |
-      "Every number is right. I still do not believe it."
+      "Every number is right. So why do I not believe it?"
     notes: |
       The doctor, holding one of our own figures. The editor had not complained about
       it. Ask: how can both sentences be true?
@@ -42,7 +42,7 @@ slides:
       "significant" gap in **40%** of folders.
     notes: |
       A thousand shuffles. One honest test would give a false alarm in 5 of 100. About
-      10% of shuffled folders had a best cut-off as convincing as ours. Fix the cut-off
+      1 shuffled folder in 6 had a cut-off as convincing as our 280. Fix the cut-off
       before looking, and say where it came from.
 
   - layout: figure

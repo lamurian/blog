@@ -2,9 +2,9 @@
 title: Do the Sick Differ?
 description: >-
   Patients with heart disease reach a lower heart rate in an exercise test, but
-  two averages always differ. Telling a real gap from a lucky one takes a
-  standard error, the t-test and, with more than two groups, analysis of
-  variance.
+  two averages always differ. Telling a real gap from a lucky one means
+  measuring it against how much averages wobble, with the t-test and, for more
+  than two groups, analysis of variance.
 date: 2020-10-15T00:00:00.000Z
 weight: 60
 tags:
@@ -26,12 +26,16 @@ params:
 
 
 The label is repaired, and the doctor has stopped frowning at it. "Now we know who
-is sick," the doctor says. "Take the exercise test. Do the sick patients reach a
-lower heart rate than the others?"
+is sick," the doctor says. "Do the sick patients reach a lower heart rate in the
+exercise test?"
 
-The column is `thalach`, the highest heart rate each patient reached. Unlike sex
-or chest pain, it is a measurement and not a category, so we compare averages
-instead of counting.
+The highest heart rate each patient reached is a measurement, not a category, so we compare averages. The 165 patients without heart disease averaged
+158 beats a minute, and the
+138 with disease
+139. The naive answer is "yes,
+obviously".
+
+{{% lectures/code %}}
 
 ``` r
 heart <- read.csv("../../data/heart.csv")
@@ -46,15 +50,45 @@ aggregate(thalach ~ group, data = heart, FUN = mean)
     1 no disease 158.4667
     2    disease 139.1014
 
-The 165 patients without disease averaged
-158 beats a minute, and the
-138 with disease
-139. The naive answer is "yes, obviously".
+{{% /lectures/code %}}
 
-## Two means always differ
+## A coin splits patients too
 
-The trouble is that the answer would have been "yes" for almost any split of the
-folder. Let us split the patients by something that cannot matter, a coin.
+Yet almost any split of the folder gives two different averages. Split the
+patients by something that cannot matter, a coin toss.
+
+Heads averaged 147.7 beats a minute,
+tails 151.5. Coins do not change
+hearts. The question is whether our gap is larger than *what a coin would
+manage*.
+
+So write each patient's heart rate on a card, shuffle, and deal two piles as
+large as our two groups, 5,000 times over.
+
+<figure id="fig-shuffle">
+<img src="figures/fig-shuffle-1.svg" alt="Histogram of 5,000 gaps from shuffled groups, piled around zero and reaching no further than about 9 beats a minute either way. A dashed line marks the real gap of 19.4, far to the right of every bar." loading="lazy">
+<figcaption>Figure 1: Shuffling alone never comes near our gap.</figcaption>
+</figure>
+
+In <a href="#fig-shuffle" class="quarto-xref">Figure 1</a>, a meaningless gap is typically about 2.7
+beats, and none is wider than 8.8. Ours is
+19.4.
+
+{{% lectures/takeaway %}}
+
+The question is not whether two averages differ, but whether they differ by more
+than luck would make them.
+
+{{% /lectures/takeaway %}}
+<figure id="fig-groups">
+<img src="figures/fig-groups-1.svg" alt="Two histograms, one above the other. Patients without heart disease cluster around 160 beats a minute with a tail towards low values. Patients with disease spread more widely and centre near 140." loading="lazy">
+<figcaption>Figure 2: The groups overlap, but their averages (upright lines) differ.</figcaption>
+</figure>
+
+Yet <a href="#fig-groups" class="quarto-xref">Figure 2</a> shows plenty of sick patients above healthy ones. The claim is
+about averages, not every person.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(1)
@@ -65,14 +99,6 @@ tapply(heart$thalach, coin, mean)
 
        heads    tails 
     147.7047 151.5260 
-
-Heads and tails have different averages too. Nobody would publish that coins
-change heart rates. So the question is never whether two means differ, but whether
-they differ by *more than a coin would manage*.
-
-We can find out what a coin manages. Shuffle the disease labels over the
-patients, so that the two groups keep their sizes but mean nothing, take the gap
-between their means, and repeat.
 
 ``` r
 set.seed(1)
@@ -91,51 +117,86 @@ max(abs(gaps))
 
     [1] 8.805665
 
-Meaningless groups typically differ by around 2.7 beats, and
-in these 5,000 tries never by more than 8.8. Our real gap is
-19.4.
-
 ``` r
 library(ggplot2)
+real <- -diff(tapply(heart$thalach, heart$group, mean))[[1]]
+ggplot(data.frame(gap = -gaps), aes(gap)) +
+  geom_histogram(binwidth = 1) +
+  geom_vline(xintercept = real, linetype = "dashed",
+             linewidth = 0.8) +
+  annotate("text", x = real - 0.8, y = Inf, label = "our gap",
+           hjust = 1, vjust = 1.5) +
+  labs(x = "Gap in average heart rate (beats)", y = "Shuffles")
+```
+
+``` r
 centres <- aggregate(thalach ~ group, data = heart, FUN = mean)
+kinds <- as_labeller(c("no disease" = "No heart disease",
+                       "disease" = "Heart disease"))
 ggplot(heart, aes(thalach, fill = group)) +
   geom_histogram(binwidth = 8, show.legend = FALSE) +
-  geom_vline(aes(xintercept = thalach), data = centres) +
+  geom_vline(aes(xintercept = thalach), data = centres,
+             linewidth = 0.8) +
   scale_fill_manual(values = c("#0f7981", "#8a4b00")) +
-  facet_wrap(~group, ncol = 1) +
+  facet_wrap(~group, ncol = 1, labeller = kinds) +
   labs(x = "Highest heart rate (beats a minute)", y = "Patients")
 ```
 
-<figure id="fig-groups">
-<img src="figures/fig-groups-1.svg" alt="Two histograms stacked. Patients without disease cluster around 160 beats a minute with a tail towards low values. Patients with disease spread more widely and centre near 140." loading="lazy">
-<figcaption>Figure 1: Highest heart rate by diagnosis. The vertical line in each panel is the group mean.</figcaption>
-</figure>
-
-The two humps in <a href="#fig-groups" class="quarto-xref">Figure 1</a> overlap a great deal. Plenty of sick patients beat
-plenty of healthy ones. The claim is about the averages, not about every person.
+{{% /lectures/code %}}
 
 ## A gap needs a ruler
 
-Is 19 beats a lot? The number alone cannot say. What makes it large or small is
-how much such a number wobbles from sample to sample. That wobble is the **standard error**. For one mean, you
-met it in [chapter 2](/lectures/biostatistics/data/):
+Is 19 beats a lot? A kitchen scale that jitters by one gram can show a
+difference of 19 grams; one that jitters by 50 cannot. A gap is large or small
+compared with how much it wobbles anyway.
 
-$$SE = \frac{\sigma}{\sqrt{n}}$$
+That wobble is the **standard error**: how far an average moves from one sample
+of patients to the next. It is the standard deviation, the typical distance of a
+patient from the average, divided by the square root of the number of patients
+([What Counts as Unusual?](/lectures/biostatistics/data/)). Every test here is a
+difference divided by its standard error.
 
-Every test in this chapter is built the same way: a difference, divided by its
-standard error. Start with the smallest case, one group against a fixed number.
+Start small. "A patient who gives the test a fair go reaches 150," says the
+doctor: a round number, not a law of physiology. Do the sick fall short of it on
+average? Suppose we have time for only ten of them, drawn at random, and that the
+laboratory knows their standard deviation is 23 beats. We assume at first that
+their true average is 150: the **null hypothesis**.
 
-The doctor has a working figure. "A patient who gives the test a fair go reaches
-150." It is a round number, not a law of physiology. Do patients with disease fall
-short of it, on average? Suppose we have time to look at only ten of them, picked
-at random. Suppose too that the exercise laboratory knows, from years of testing,
-that the standard deviation of such heart rates is \(\sigma = 23\).
+{{% lectures/walkthrough id="1" %}}
+Do ten sick patients fall short of 150?
+<!--slot-->
 
-Our **null hypothesis** \(H_0\) says the true mean is \(\mu_0 = 150\). The
-alternative says it is not. The distance from \(\mu_0\), counted in standard
-errors, is
+1.  Average their ten heart rates.
+
+    1,481 / 10 = 148.1
+
+2.  Find how much an average of ten wobbles.
+
+    23 / √10 = 7.3
+
+3.  Measure the distance from 150 in wobbles.
+
+    (148.1 − 150) / 7.3 = −0.26
+
+{{% lectures/result %}}
+
+Only a quarter of a standard error below 150. If the true average were 150, a
+result at least this far off, on either side, would turn up about
+79 times in 100
+(p = 0.79).
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
 
 $$z = \frac{\bar{x} - \mu_0}{\sigma / \sqrt{n}}$$
+
+\(\bar{x}\) is the average of the sample, \(n\) its size, \(\sigma\) the known
+standard deviation, and \(\mu_0\) the value in the null hypothesis
+<span class="lc-nowrap">\(H_0: \mu = \mu_0\),</span> here 150. The alternative says the true average is not
+<span class="lc-nowrap">\(\mu_0\).</span> This is the **z-test**.
+
+{{% /lectures/formula %}}
+{{% lectures/code %}}
 
 ``` r
 sick <- heart$thalach[heart$disease]
@@ -154,23 +215,75 @@ c(z = z, p = 2 * pnorm(-abs(z)))
              z          p 
     -0.2612316  0.7939139 
 
-The ten averaged 148.1, only 0.26 standard
-errors below 150. If \(H_0\) were true, a gap at least this large, in either
-direction, would turn up with probability 0.79. We
-fail to reject \(H_0\). That does not show the mean *is* 150. Ten patients are a
-blunt instrument.
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
 
-This **z-test** assumes independent patients, and a mean that follows a normal
-curve. It also assumes something we had to invent: that we know \(\sigma\).
+That share, the **p-value**, is large, so we cannot reject the null
+hypothesis, nor have we shown that the average *is* 150: ten patients are a blunt
+instrument. The test assumes patients who do not influence one another, an average
+that behaves like a bell curve, and a known 23.
 
-## Not knowing the spread has a price
+## Guessing the spread has a price
 
-In real life nobody hands you \(\sigma\). The obvious fix is to use the standard
-deviation \(s\) of your own sample and carry on, rejecting whenever the result is
-beyond 1.96, as before.
+In real life nobody hands you the 23. The obvious fix is to use your own sample's standard
+deviation instead. By habit, a result counts as real
+beyond 1.96 standard errors, a line that luck crosses 5 times in 100 on a bell
+curve. Crossing it when nothing is going on is a
+[false alarm](/lectures/biostatistics/power/).
 
-Try it where we know the truth. Draw five values from a normal curve whose mean
-really is zero, so that every rejection is a false alarm, and repeat many times.
+So let the computer make up 10,000 little studies of five values each, with
+nothing going on. The line at 1.96 raises 12 false alarms in 100,
+not 5. Five values give a rough idea of the spread. Sometimes it comes out far
+too small, and a small number at the bottom of a fraction makes a huge
+result.
+
+So a gap divided by a *guessed* standard error, now called **t**, follows
+**Student's t-distribution**, in which extreme results are more common. Move the
+line out to 2.78 standard errors, and false alarms drop back
+to about 5 in 100.
+
+<figure id="fig-t">
+<img src="figures/fig-t-1.svg" alt="Three bell-shaped curves centred at zero. The curve for 5 values is lowest in the middle and highest in the tails. The curve for 20 values almost lies on the bell curve." loading="lazy">
+<figcaption>Figure 3: Fewer values, heavier tails.</figcaption>
+</figure>
+
+The more patients, the closer the curve in <a href="#fig-t" class="quarto-xref">Figure 3</a> comes to the bell curve. Judging
+a gap this way is the **t-test**. All 138 sick patients average
+139.1, with plausible values from
+135.3 to
+142.9 (a 95% confidence interval): they
+do fall short of 150.
+
+{{% lectures/deeper %}}
+The t-test written out, and the curve behind it
+<!--slot-->
+
+With our ten patients and their own spread, the p-value is
+0.67: still no case. With all of them, a
+sample this far from 150 would turn up less than once in a million times if the
+true average were 150. The test asks for independent patients and values close to
+a bell curve, which the sick group has.
+
+With the sample's own standard deviation \(s\) in place of <span class="lc-nowrap">\(\sigma\),</span> the
+distance from \(\mu_0\) is
+
+$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
+
+The t-curve has one setting, the **degrees of freedom** <span class="lc-nowrap">\(\nu\),</span> here <span class="lc-nowrap">\(n - 1\).</span>
+It counts the deviations that are free to vary. They always add to zero, so once
+you know \(n - 1\) of them, the last is fixed, as we saw in
+[Meet the Patients](/lectures/biostatistics/intro/).
+
+The density of Student's t-distribution is
+
+$$f(t) = C \left(1 + \frac{t^2}{\nu}\right)^{-(\nu+1)/2}$$
+
+The constant \(C\) makes the area under the curve equal to one:
+
+$$C = \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\;\Gamma\left(\frac{\nu}{2}\right)}$$
+
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 set.seed(1)
@@ -186,47 +299,23 @@ rowMeans(alarm)
     cut_at_1.96  cut_from_t 
          0.1199      0.0461 
 
-We wanted false alarms 5 times in 100. Cutting at 1.96 gives them
-12 times. With five values, \(s\) is itself a
-shaky guess, and now and then it comes out far too small. A small \(s\) at the
-bottom of the fraction makes a huge result out of nothing.
-
-So the statistic with \(s\) in it, called \(t\), does not follow the normal curve.
-It follows **Student's t-distribution**, which keeps more of its weight in the
-tails. Using its cut-off instead (the second number) brings us back to about 5.
-
-$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
-
-The curve has one setting, the **degrees of freedom**, \(\nu\), here \(n - 1\).
-It counts the deviations that are free to vary: they always add to zero, so once you know
-\(n - 1\) of them, the last is fixed, as we saw in
-[chapter 1](/lectures/biostatistics/intro/).
-The formula of the curve is [at the end](#the-curve-behind-t).
-
 ``` r
 x <- seq(-4, 4, 0.05)
+names3 <- c("Bell curve", "t, 5 values", "t, 20 values")
 curves <- data.frame(
   x = x,
   density = c(dnorm(x), dt(x, df = 4), dt(x, df = 19)),
-  curve = rep(c("normal", "t, 4 df", "t, 19 df"),
-              each = length(x))
+  curve = factor(rep(names3, each = length(x)), levels = names3)
 )
-ggplot(curves, aes(x, density, linetype = curve)) +
-  geom_line() +
-  labs(x = "Value", y = "Density", linetype = NULL)
+ggplot(curves, aes(x, density, linetype = curve,
+                   colour = curve)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("#161c26", "#8a4b00",
+                                 "#0f7981")) +
+  labs(x = "Standard errors from zero", y = "How common",
+       linetype = NULL, colour = NULL) +
+  theme(axis.text.y = element_blank())
 ```
-
-<figure id="fig-t">
-<img src="figures/fig-t-1.svg" alt="Three bell curves centred at zero. The curve with 4 degrees of freedom is lowest in the middle and highest in the tails. With 19 degrees of freedom it almost lies on the normal curve." loading="lazy">
-<figcaption>Figure 2: The normal curve (solid) and two t-distributions. Fewer degrees of freedom mean heavier tails.</figcaption>
-</figure>
-
-As \(n\) grows, \(s\) settles down and the t-curve in <a href="#fig-t" class="quarto-xref">Figure 2</a> melts into the normal
-one. The price of not knowing \(\sigma\) is steep for small samples and nearly
-free for large ones.
-
-In `R`, the whole test is one line. We run it on the ten patients, and then on all
-of those with disease.
 
 ``` r
 t.test(ten, mu = 150)$p.value
@@ -249,31 +338,187 @@ t.test(sick, mu = 150)
     mean of x 
      139.1014 
 
-With ten patients, \(p\) = 0.67. With all
-138, the mean is 139.1, the 95% confidence interval
-runs from 135.3 to
-142.9, and 150 lies well outside it.
-The values are close to a normal curve (we check below), so the test is on firm
-ground.
+{{% /lectures/code %}}
 
-## Two groups, two rulers
+## Two averages, two wobbles
 
-The doctor's real question has no fixed number in it. It compares two groups, and
-both means wobble. The standard error of their *difference* combines both:
+Two groups mean two wobbling averages, and the ruler for the gap must combine
+both.
+
+{{% lectures/walkthrough id="2" %}}
+How many standard errors wide is the gap?
+<!--slot-->
+
+1.  Take the gap between the averages.
+
+    158.5 − 139.1 = 19.4
+
+2.  Find each average's wobble: standard deviation over the square root of the
+    number of patients.
+
+    Without: 19.2 / √165 = 1.49
+
+    With: 22.6 / √138 = 1.92
+
+3.  Combine them: square each, add, take the square root.
+
+    √(1.49² + 1.92²) = 2.43
+
+4.  Divide the gap by this ruler.
+
+    19.4 / 2.43 = 8.0
+
+{{% lectures/result %}}
+
+The gap is about 8 standard errors wide. This recipe is
+**Welch's t-test**.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
 
 $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
 
-This is **Welch's t-test**. Its degrees of freedom come from a longer formula that
-`R` handles. The older **Student's t-test** assumes that both populations have the
-same variance, pools the two into one \(s_p\), and uses \(n_1 + n_2 - 2\) degrees
-of freedom.
+\(\bar{x}\) is an average, \(s\) a standard deviation and \(n\) a number of
+patients, each with the number of its group. The degrees of freedom come from a
+longer formula that the software handles. Here \(t\) =
+7.95 with 269.9 degrees of
+freedom.
+
+{{% /lectures/formula %}}
+{{% lectures/code %}}
+
+``` r
+well <- heart$thalach[!heart$disease]
+gap <- mean(well) - mean(sick)
+se <- sqrt(var(well) / length(well) + var(sick) / length(sick))
+c(gap = gap, se = se, ratio = gap / se)
+```
+
+          gap        se     ratio 
+    19.365217  2.434946  7.953039 
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+An older version, **Student's t-test**, can mislead badly when the two groups are
+spread differently, so we use Welch's.
+
+## How big is the gap?
+
+With no real difference, a gap this wide would turn up less than once in a
+billion times, so we reject "no difference". The test assumes independent
+patients and averages that behave like bell curves; the box below checks. A tiny
+p-value only says that luck is a poor explanation, not that the gap matters.
+
+{{% lectures/keynumber %}}
+19
+<!--slot-->
+
+beats a minute: how far the average highest heart rate of patients with disease
+lies below that of patients without. Plausible values run from
+15 to 24 (95% confidence
+interval).
+
+{{% /lectures/keynumber %}}
+
+Counted against how much patients differ, that is
+0.93
+standard deviations: **Cohen's d**, large by his rough guide (0.2 small, 0.5
+medium, 0.8 large).
+
+One warning for the doctor. The sick patients are also older,
+56.6 years on average against
+52.5, and heart rate falls with age. The
+groups differ, but that does not prove that the disease alone made them differ.
+
+{{% lectures/deeper %}}
+Checking the two-group test
+<!--slot-->
+
+**Independent patients.** Our folder holds one patient twice. A serious analysis
+would drop the copy. Here that hardly moves the averages, so we keep all
+303 rows and our numbers match the other chapters.
+
+**Bell curves.** Both tests assume that the values come from a normal
+distribution, or that the groups are large enough for their averages to. A Q-Q
+plot puts the sorted values against what a normal curve would give. Normal data
+lie on the line.
+
+<figure id="fig-qq">
+<img src="figures/fig-qq-1.svg" alt="Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a bell curve has." loading="lazy">
+<figcaption>Figure 4: The sick group follows a bell curve closely; the other does not.</figcaption>
+</figure>
+
+The Shapiro-Wilk test asks how surprising such a sample would be from a normal
+population. For the disease group there is no sign of trouble
+(p = 0.43). The group without disease is
+clearly *not* normal (p = 0.0004): a few
+healthy patients reach surprisingly low rates, as <a href="#fig-qq" class="quarto-xref">Figure 4</a> shows. With
+165 patients in that group, the central limit theorem makes its
+*average* close to normal all the same, and resampling our own patients, below,
+needs no bell curve.
+
+**Welch or Student.** When spreads are equal, Welch's test loses very little.
+Student's test pools the two variances into one, <span class="lc-nowrap">\(s_p^2\),</span>
+and uses \(n_1 + n_2 - 2\) degrees of freedom:
 
 $$s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}$$
 
-What happens when the variances are not the same? Again, make both groups have the
-same true mean, so that every "significant" result is a false alarm. Draw 20
-values with a standard deviation of 30 and 100 values with one of 10, all from
-normal curves.
+Software uses Welch's test unless told otherwise. A made-up example shows why.
+Both groups have the same true average, so every "significant" result is a false
+alarm. A group of 20 has a standard deviation of
+30, and a group of 100 one of 10, all from normal curves.
+
+Student's raises 28 false alarms in 100, Welch's
+5. Put the wide spread in the large group and
+Student errs the other way, far too timid. With two groups of equal size it would
+stay near 5: the harm comes from unequal spreads and unequal sizes together. There
+is no need to test the variances first and choose afterwards.
+
+**Cohen's d and the bootstrap.** The pooled standard deviation \(s_p\) is the
+yardstick:
+
+$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_p}$$
+
+Its confidence interval comes from the **bootstrap**: draw new groups from our
+own patients, with replacement, 5,000 times, and see how much the answers move.
+The interval for d runs from 0.69 to
+1.19. The bootstrap interval for the gap
+itself, 14.6 to
+24.1 beats, all but repeats Welch's.
+
+{{% lectures/code %}}
+
+``` r
+sum(duplicated(heart))
+```
+
+    [1] 1
+
+``` r
+t.test(thalach ~ group, data = unique(heart))$estimate
+```
+
+    mean in group no disease    mean in group disease 
+                    158.3780                 139.1014 
+
+``` r
+ggplot(heart, aes(sample = thalach, colour = group)) +
+  geom_qq(show.legend = FALSE) +
+  geom_qq_line(show.legend = FALSE) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  facet_wrap(~group, labeller = kinds) +
+  theme(panel.spacing = unit(1.5, "lines")) +
+  labs(x = "Where a bell curve puts them", y = "Heart rate")
+```
+
+``` r
+tapply(heart$thalach, heart$group,
+       function(x) shapiro.test(x)$p.value)
+```
+
+      no disease      disease 
+    0.0004197434 0.4253970290 
 
 ``` r
 set.seed(1)
@@ -289,67 +534,9 @@ rowMeans(alarm)
     student   welch 
       0.277   0.046 
 
-Student's test cries wolf 28 times in 100 instead
-of 5. Welch's stays near 5. Put the wide spread
-in the large group and Student errs the other way, far too timid. With two groups
-of equal size Student would stay near 5: the harm comes from unequal spreads and
-unequal sizes together. When the variances are equal, Welch loses very little. So use Welch unless you have a good
-reason not to, and `t.test()` does so by default. There is no need to test the
-variances first and choose afterwards.
-
-## Look before you believe
-
-Both tests assume **independent** patients. Our folder holds one patient twice:
-
-``` r
-sum(duplicated(heart))
-```
-
-    [1] 1
-
-``` r
-t.test(thalach ~ group, data = unique(heart))$estimate
-```
-
-    mean in group no disease    mean in group disease 
-                    158.3780                 139.1014 
-
-A serious analysis would drop the copy. Here that hardly moves the means, so we
-keep all 303 rows and our numbers match the other chapters.
-
-They also assume that the values come from a **normal distribution**, or that the
-groups are large enough for the means to do so. A Q-Q plot puts the sorted values
-against what a normal curve would give. Normal data lie on the line.
-
-``` r
-ggplot(heart, aes(sample = thalach, colour = group)) +
-  geom_qq(show.legend = FALSE) +
-  geom_qq_line(show.legend = FALSE) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  facet_wrap(~group) +
-  theme(panel.spacing = unit(2, "lines")) +
-  labs(x = "Normal quantiles", y = "Heart rate")
-```
-
-<figure id="fig-qq">
-<img src="figures/fig-qq-1.svg" alt="Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a normal curve has." loading="lazy">
-<figcaption>Figure 3: Normal Q-Q plots of highest heart rate in the two groups.</figcaption>
-</figure>
-
-``` r
-tapply(heart$thalach, heart$group,
-       function(x) shapiro.test(x)$p.value)
-```
-
-      no disease      disease 
-    0.0004197434 0.4253970290 
-
-The Shapiro-Wilk test asks how surprising such a sample would be from a normal
-population. For the disease group there is no sign of trouble. The group without
-disease is clearly *not* normal: a few healthy patients reach surprisingly low
-rates, as <a href="#fig-qq" class="quarto-xref">Figure 3</a> shows. With 165 patients in that group, the
-central limit theorem makes its *mean* close to normal all the same. We will
-check that claim in a moment without any bell curve. And now, finally, the test:
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 welch <- t.test(thalach ~ group, data = heart)
@@ -366,27 +553,6 @@ welch
     sample estimates:
     mean in group no disease    mean in group disease 
                     158.4667                 139.1014 
-
-If the two population means were equal, a \(t\) as far from zero as
-8 would be next to impossible. We reject that
-hypothesis.
-
-## How big is the gap?
-
-A tiny p-value says the gap is hard to explain by chance. It does not say the gap
-matters. For that, report its size and how sure we are of it: patients without
-disease reached on average 19.4 beats more,
-95% confidence interval 14.6 to
-24.2.
-
-To compare with gaps measured in other units, divide by the pooled standard
-deviation. This is **Cohen's d**:
-
-$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_p}$$
-
-For its confidence interval, and to check the t-test, we use the **bootstrap**:
-draw new groups from our own patients, with replacement, many times, and see how
-much the answers move. No normal curve is involved.
 
 ``` r
 cohen_d <- function(x, y) {
@@ -414,26 +580,52 @@ apply(boot, 1, quantile, c(0.025, 0.975))
     2.5%  14.58418 0.6945626
     97.5% 24.10113 1.1907075
 
-The gap is 0.93 standard deviations, interval
-0.69 to
-1.19. By Cohen's rough guide (0.2 small, 0.5
-medium, 0.8 large) that is large. The bootstrap interval for the gap itself, from
-14.6 to
-24.1, all but repeats Welch's.
-
-One warning for the doctor. The sick patients are also older, on average
-56.6 years against
-52.5, and heart rate falls with age. The
-two groups differ. That does not prove that the disease alone made them differ.
+{{% lectures/then %}}
+Checking the two-group test
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## The same people, twice
 
 "We had a programme," the doctor says. "Did cholesterol go down?"
 
-Here we need care. The folder has one visit per patient. The course therefore
-includes a **simulated** follow-up of 60 patients with high cholesterol. These
-later visits never happened. They let us practise on repeated measurements, and
-they can prove nothing about any programme.
+The folder has one visit per patient, so the course adds a **simulated** follow-up
+of 60 patients with high cholesterol. These visits never happened. They are for practice and prove
+nothing about any programme. The trick is to compare every patient with themselves, as you weigh yourself before and after
+a holiday, not against a stranger.
+
+<figure id="fig-paired">
+<img src="figures/fig-paired-1.svg" alt="Sixty lines joining each patient's cholesterol at month 0 and month 6. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards. The few that rise are dashed." loading="lazy">
+<figcaption>Figure 5: SIMULATED follow-up, one line a patient. Most fall.</figcaption>
+</figure>
+
+Each patient in <a href="#fig-paired" class="quarto-xref">Figure 5</a> gives one number, the change. Cholesterol fell by
+21.3 mg/dL on average. Testing those changes against zero is
+the **paired t-test**. It assumes independent patients and roughly bell-shaped changes. Now do it
+wrong, as if month 0 and month 6 were 120
+different people.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Comparison                   | Fall | 95% interval |
+|:-----------------------------|-----:|-------------:|
+| Each patient with themselves | 21.3 | 15.3 to 27.4 |
+| As two groups (wrong)        | 21.3 |  6.3 to 36.4 |
+
+</div>
+<!--slot-->
+Simulated data, fall in mg/dL. Forgetting who is who widens the interval.
+{{% /lectures/table %}}
+
+A patient who starts high tends to stay high. A two-group test counts such
+differences between people as noise, and pairing subtracts them away.
+
+It does not buy a cause. With no comparison group, such a fall in real patients
+could also come from diet, medicine, time, or from having picked people because
+their cholesterol was high.
+
+{{% lectures/code %}}
 
 ``` r
 follow <- read.csv("../../data/followup.csv")
@@ -443,12 +635,6 @@ c(mean = mean(change), sd = sd(change), fell = sum(change < 0))
 
          mean        sd      fell 
     -21.33333  23.48145  51.00000 
-
-Each patient has a value at month 0 and at month 6, so each gives us one number:
-the change. The **paired t-test** is nothing more than the one-sample test on
-those changes, with \(\mu_0 = 0\):
-
-$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
 
 ``` r
 before_after <- data.frame(
@@ -460,18 +646,12 @@ before_after <- data.frame(
 ggplot(before_after, aes(month, chol, group = patient)) +
   geom_line(aes(linetype = direction, colour = direction)) +
   scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  scale_x_continuous(breaks = c(0, 6)) +
-  labs(x = "Month (simulated)", y = "Cholesterol (mg/dL)")
+  scale_x_continuous(breaks = c(0, 6),
+                     labels = c("month 0", "month 6"),
+                     expand = expansion(mult = 0.08)) +
+  labs(x = "Simulated visits", y = "Cholesterol (mg/dL)",
+       linetype = NULL, colour = NULL)
 ```
-
-<figure id="fig-paired">
-<img src="figures/fig-paired-1.svg" alt="Sixty lines joining each patient's two values. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards." loading="lazy">
-<figcaption>Figure 4: SIMULATED follow-up: cholesterol of 60 patients at month 0 and month 6, one line each. Solid lines fall, dashed lines rise.</figcaption>
-</figure>
-
-The test assumes that patients are independent of each other and that the
-*changes* are roughly normal. The two values of one patient are anything but
-independent, and that is fine.
 
 ``` r
 shapiro.test(change)$p.value
@@ -494,12 +674,6 @@ t.test(follow$chol_6, follow$chol_0, paired = TRUE)
     mean difference 
           -21.33333 
 
-No sign against normality, and in this simulated group cholesterol fell by
-21.3 mg/dL on average, 95% interval
-15.3 to
-27.4. Now do it wrong, as if month 0 and
-month 6 were 120 different people.
-
 ``` r
 t.test(follow$chol_6, follow$chol_0)$conf.int
 ```
@@ -514,22 +688,36 @@ cor(follow$chol_0, follow$chol_6)
 
     [1] 0.8496504
 
-Same means, same difference, but now the interval for the fall runs from
-6.3 to
-36.4, far wider. People
-differ a lot from one another, and a two-sample test counts all that as noise. But
-a patient who starts high tends to stay high (correlation
-0.85), and subtracting each patient
-from themselves removes it. That is what pairing buys.
+{{% /lectures/code %}}
 
-It does not buy a cause. With no comparison group, such a fall in real patients
-could also come from diet, medicine, time, or from having picked people because their
-cholesterol was high.
+## Four kinds of chest pain
 
-## Four kinds of chest pain, six chances to be wrong
+"And chest pain? Do the four kinds differ?" *Angina* is the pain of a heart that gets too little blood. It can be *typical*, or *atypical* and only partly like that. Other pain is *non-anginal*, not
+from the heart by the sound of it, and some patients report no symptoms at all.
 
-The doctor is warming up. "And chest pain? Do the four kinds differ in heart
-rate?"
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Chest pain       | Patients | Average | Standard deviation |
+|:-----------------|---------:|--------:|-------------------:|
+| No symptoms      |      143 |   140.5 |               23.0 |
+| Atypical angina  |       50 |   162.4 |               19.0 |
+| Non-anginal pain |       87 |   155.6 |               19.3 |
+| Typical angina   |       23 |   156.0 |               20.9 |
+
+</div>
+<!--slot-->
+Highest heart rate, in beats a minute.
+{{% /lectures/table %}}
+
+The obvious move is a t-test for every pair, 6 in all. But picture
+six smoke alarms in a house, each going off by mistake 5 nights in 100. How often
+does at least one wake you? Shuffle the chest-pain labels, so that nothing *is*
+there.
+At least one of the six then claims a difference about
+20 times in 100, not 5.
+
+{{% lectures/code %}}
 
 ``` r
 heart$pain <- factor(heart$cp, levels = 0:3, labels = c(
@@ -546,22 +734,6 @@ aggregate(thalach ~ pain, data = heart, FUN = function(x)
     4   typical angina      23.0        156.0       20.9
 
 ``` r
-ggplot(heart, aes(thalach, pain)) +
-  geom_boxplot() +
-  labs(x = "Highest heart rate (beats a minute)", y = NULL)
-```
-
-<figure id="fig-pain">
-<img src="figures/fig-pain-1.svg" alt="Four horizontal box plots. The asymptomatic group sits clearly lower, around 140 beats a minute. The other three overlap heavily, around 155 to 165." loading="lazy">
-<figcaption>Figure 5: Highest heart rate by kind of chest pain.</figcaption>
-</figure>
-
-The obvious move is a t-test for every pair. Four groups give
-6 pairs. Each test raises a false alarm 5 times in 100, and here
-are six of them. How often does at least one of the six go off when nothing is
-there? Shuffle the chest-pain labels, so that nothing *is* there, and see.
-
-``` r
 set.seed(1)
 any_alarm <- replicate(5000, {
   fake <- sample(heart$pain)
@@ -574,24 +746,141 @@ mean(any_alarm)
 
     [1] 0.1982
 
-About 20 times in 100, not 5. (Six *independent*
-tests would give \(1 - 0.95^6\), or 26 in 100. Ours share
-groups, so they tend to misfire together.) With more groups it gets worse. Make
-enough comparisons and a "discovery" is all but certain to turn up.
+{{% /lectures/code %}}
 
 ## One question instead of six
 
-So ask one question: *are all four population means equal?* The idea is to compare
-two kinds of spread. How far are the group means from the overall mean? And how far
-are patients from the mean of their own group? If the groups are all alike, their
-means should scatter no more than ordinary patient noise would produce.
+So ask one question: are all four true averages the same? If they were, the group
+averages would scatter no more than the differences between patients would
+make them.
 
-This is **analysis of variance**, ANOVA. With \(k\) groups and \(N\) patients:
+<figure id="fig-pain">
+<img src="figures/fig-pain-1.svg" alt="Four rows of dots, one row for each kind of chest pain. The bar for patients without symptoms stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily." loading="lazy">
+<figcaption>Figure 6: Dots are patients, bars group averages, the dashed line everybody’s.</figcaption>
+</figure>
 
-$$F = \frac{\sum_{j} n_j (\bar{x}_j - \bar{x})^2 \,/\, (k-1)}{\sum_{j} \sum_{i} (x_{ij} - \bar{x}_j)^2 \,/\, (N-k)}$$
+**Analysis of variance**, or **ANOVA**, divides the spread *between* the group
+averages by the spread *within* the groups, and calls the result **F**. When
+nothing is going on, F is typically about 1. Ours is 17.8. Were all four true averages equal,
+differences this large would turn up less than once in a billion times. So they
+are not all equal.
 
-The top is the variance *between* groups, the bottom the variance *within* them.
-We can compute it by hand:
+ANOVA assumes independent patients, similar spreads in the groups, and
+bell-shaped leftovers after each group's average is taken away. The leftovers are
+a little lopsided, but two methods that need less agree. The differences are
+clear but modest: kind of pain accounts for about
+15% of the
+variation in heart rate.
+
+{{% lectures/deeper %}}
+The arithmetic of ANOVA, its checks, and how much it explains
+<!--slot-->
+
+With \(k\) groups and \(N\) patients, the top of F is the variance *between*
+groups and the bottom the variance *within* them:
+
+$$MS_{between} = \frac{\sum_{j} n_j (\bar{x}_j - \bar{x})^2}{k-1}$$
+
+$$MS_{within} = \frac{\sum_{j} \sum_{i} (x_{ij} - \bar{x}_j)^2}{N-k}$$
+
+$$F = \frac{MS_{between}}{MS_{within}}$$
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Groups  | Sum of squares |  df | Variance |
+|:--------|---------------:|----:|---------:|
+| Between |         24,030 |   3 |    8,010 |
+| Within  |        134,413 | 299 |      450 |
+
+</div>
+<!--slot-->
+The ANOVA table, df meaning degrees of freedom. Dividing the variances gives F.
+{{% /lectures/table %}}
+
+Six *independent* tests at 5 in 100 each would raise at least one false alarm
+26 times in 100. Ours share groups, so they tend to
+misfire together.
+
+The **residuals**, each patient minus their group's average, should follow a bell
+curve.
+
+<figure id="fig-residuals">
+<img src="figures/fig-residuals-1.svg" alt="Points following a straight line through the middle and falling away from it at both ends. The lowest residuals reach about 70 below zero, the highest only about 45 above." loading="lazy">
+<figcaption>Figure 7: The leftovers reach further below their group average than above it.</figcaption>
+</figure>
+
+The group standard deviations run from
+19 to
+23 beats, close enough. A
+Shapiro-Wilk test agrees with the picture in <a href="#fig-residuals" class="quarto-xref">Figure 7</a>
+(p = 0.0014), so the assumption does not
+hold exactly. Welch's ANOVA drops the equal variances and gives
+F = 17.7. The
+shuffles need no bell curve, and none of the 2,000 reached more than
+7.9.
+
+**Eta squared** is the share of all the variation that the factor accounts for:
+
+$$\eta^2 = \frac{SS_{effect}}{SS_{total}}$$
+
+A bootstrap interval for it runs from 9% to
+24%.
+
+{{% lectures/code %}}
+
+``` r
+ggplot(data.frame(residual = resid(fit)),
+       aes(sample = residual)) +
+  geom_qq() +
+  geom_qq_line() +
+  labs(x = "Where a bell curve puts them",
+       y = "Residual (beats a minute)")
+```
+
+``` r
+ss <- anova(fit)[["Sum Sq"]]
+ss[1] / sum(ss)
+```
+
+    [1] 0.1516621
+
+``` r
+set.seed(1)
+eta <- replicate(2000, {
+  i <- sample(nrow(heart), replace = TRUE)
+  ss <- anova(lm(thalach ~ pain, data = heart[i, ]))[["Sum Sq"]]
+  ss[1] / sum(ss)
+})
+quantile(eta, c(0.025, 0.975))
+```
+
+          2.5%      97.5% 
+    0.08964702 0.23986239 
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+who <- c("No\nsymptoms", "Atypical\nangina",
+         "Non-anginal\npain", "Typical\nangina")
+dots <- data.frame(
+  rate = heart$thalach,
+  pain = factor(heart$pain, labels = who)
+)
+dots$pain <- factor(dots$pain, levels = rev(who))
+avg <- aggregate(rate ~ pain, data = dots, FUN = mean)
+set.seed(1) # scatter the dots the same way every time
+ggplot(dots, aes(rate, pain)) +
+  geom_jitter(height = 0.22, width = 0, alpha = 0.35,
+              colour = "#0f7981") +
+  geom_vline(xintercept = mean(heart$thalach),
+             linetype = "dashed") +
+  geom_point(data = avg, shape = "|", size = 12,
+             colour = "#8a4b00") +
+  labs(x = "Highest heart rate (beats a minute)", y = NULL)
+```
 
 ``` r
 means <- tapply(heart$thalach, heart$pain, mean)
@@ -604,9 +893,6 @@ c(between = between, within = within, F = between / within)
        between     within          F 
     8009.94230  449.54310   17.81796 
 
-An \(F\) near 1 is what noise gives. Ours is 17.8. `R`
-does the same sum and looks up the F-distribution:
-
 ``` r
 fit <- aov(thalach ~ pain, data = heart)
 summary(fit)
@@ -617,31 +903,6 @@ summary(fit)
     Residuals   299 134413     450                     
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-ANOVA assumes independent patients, residuals (each patient minus their group
-mean) from a normal distribution, and one common variance. The group standard
-deviations above run from 19
-to 23, which is close enough.
-For the residuals, plot:
-
-``` r
-ggplot(data.frame(residual = resid(fit)),
-       aes(sample = residual)) +
-  geom_qq() +
-  geom_qq_line() +
-  labs(x = "Normal quantiles", y = "Residual")
-```
-
-<figure id="fig-residuals">
-<img src="figures/fig-residuals-1.svg" alt="Points following a straight line through the middle and falling below it at both ends. The lowest residuals reach about 70 below zero, the highest only about 45 above." loading="lazy">
-<figcaption>Figure 6: Normal Q-Q plot of the ANOVA residuals.</figcaption>
-</figure>
-
-The residuals in <a href="#fig-residuals" class="quarto-xref">Figure 6</a> lean to one side: they reach much further below
-zero than above it. A Shapiro-Wilk test agrees
-(\(p\) = 0.0014). The assumption does not
-hold exactly. So we ask two other witnesses: Welch's version of ANOVA, which drops
-the equal variances, and the shuffled labels, which need no bell curve.
 
 ``` r
 oneway.test(thalach ~ pain, data = heart)
@@ -661,47 +922,155 @@ max(shuffled)
 
     [1] 7.881763
 
-Welch's \(F\) is much like ours, and these 2,000 shuffles never produced more than
-7.9. All three say the same: the four means are not all
-equal. How much of
-the variation kind of pain accounts for is worked out
-[at the end](#how-much-of-the-variation).
+{{% lectures/then %}}
+The arithmetic of ANOVA, its checks, and how much it explains
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Which ones, then?
 
 "Not all equal" is a dull thing to report. **Tukey's honestly significant
-difference** compares every pair while holding the chance of *any* false alarm in
-the whole family at 5%. With unequal group sizes like ours, `R` uses an
-adjustment (Tukey-Kramer) that keeps the chance at 5% or a little under. The
-method shares ANOVA's assumptions.
+difference** compares every pair and keeps the chance of *any* false alarm among
+them at 5 in 100 or a little under. It assumes what ANOVA does.
+
+<figure id="fig-tukey">
+<img src="figures/fig-tukey-1.svg" alt="Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without symptoms lie entirely to the right of zero. The other three cross zero." loading="lazy">
+<figcaption>Figure 8: Only the comparisons with the no-symptom group stay clear of zero (no difference).</figcaption>
+</figure>
+
+In <a href="#fig-tukey" class="quarto-xref">Figure 8</a>, patients without symptoms reach a lower average than each other
+group, by about 15 to
+22 beats. The other three we cannot tell apart.
+Oddly, if you expect disease to hurt, 104
+of the 143 patients without symptoms have heart disease.
+
+{{% lectures/takeaway %}}
+
+A difference that was not shown is not a difference that was ruled out.
+
+{{% /lectures/takeaway %}}
+{{% lectures/code %}}
 
 ``` r
 tukey <- as.data.frame(TukeyHSD(fit)$pain)
-tukey$pair <- rownames(tukey)
+pairs <- c("Atypical vs none", "Non-anginal vs none",
+           "Typical vs none", "Non-anginal vs atypical",
+           "Typical vs atypical", "Typical vs non-anginal")
+tukey$pair <- factor(pairs, levels = rev(pairs))
 ggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +
-  geom_pointrange() +
+  geom_pointrange(colour = "#0f7981") +
   geom_vline(xintercept = 0, linetype = "dashed") +
-  labs(x = "Difference in mean heart rate", y = NULL)
+  labs(x = "Difference in average (beats)", y = NULL)
 ```
 
-<figure id="fig-tukey">
-<img src="figures/fig-tukey-1.svg" alt="Six horizontal intervals. The three comparisons with the asymptomatic group lie entirely to the right of zero. The other three cross zero." loading="lazy">
-<figcaption>Figure 7: Tukey’s 95% family-wise intervals for the six differences in mean heart rate. An interval that crosses the dashed line includes no difference.</figcaption>
+{{% /lectures/code %}}
+
+## Is the gap the same in women and men?
+
+"And is it the same in women and men?" The gap looks wider in men, but only
+24 of the patients are sick women, so take that as a lead to follow and not as
+a finding. The fine print further down shows how one tests it.
+
+## Three visits
+
+The simulated follow-up has a month 3 too. Comparing three visits at once is
+the job of **repeated measures ANOVA**. The fine print shows it at work on these
+invented patients.
+
+{{% lectures/deeper %}}
+Fine print: three visits, and women and men
+<!--slot-->
+
+**Women and men.** The doctor's question is about **interaction**: does the
+effect of disease depend on sex?
+
+<figure id="fig-interaction">
+<img src="figures/fig-interaction-1.svg" alt="Two lines falling from no heart disease to heart disease. The line for men starts higher and ends lower than the line for women, so it is steeper." loading="lazy">
+<figcaption>Figure 9: The fall is steeper in men (95% confidence intervals).</figcaption>
 </figure>
 
-The patients without symptoms reach a lower rate than each of the other three, by
-about 15 to 22
-beats. Among the three with some chest pain we cannot tell the means apart. Their
-intervals are wide enough to hold differences that would matter, so this is "not
-shown", not "the same". In this folder
-104 of the 143 asymptomatic
-patients have heart disease, which surprises people who expect disease to hurt.
+In <a href="#fig-interaction" class="quarto-xref">Figure 9</a> the gap is 11.6 beats in
+women and 23.5 in men, so it is
+11.9 beats wider in men. Plausible values for that
+difference run from 0.8 to 23.0, almost
+down to zero. Were the two gaps truly equal, such a difference would turn up
+about 4 times in 100 (p = 0.036). With only
+24 sick women, this is a lead to follow, not
+a finding to announce. The same assumptions as ANOVA apply.
 
-## Two questions at once
+The two-way analysis takes for granted what one-way ANOVA does.
 
-"Is the gap the same in women and men?" Now there are two factors, disease and
-sex, and the question is about their **interaction**: does the effect of one
-depend on the other?
+**The six pairs.** With groups of unequal size, the software uses the
+Tukey-Kramer adjustment of Tukey's method. The three groups with some chest pain
+have intervals wide enough to hold differences that would matter, so this is "not
+shown", not "the same".
+
+**The order of the terms.** The four combinations of sex and disease have very
+unequal numbers: 72 healthy women,
+24 sick women,
+93 healthy men and
+114 sick men. Sex and disease therefore
+overlap, and ANOVA gives each term only what the terms *before* it have not
+explained.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Term        | Entered first | Entered second |
+|:------------|--------------:|---------------:|
+| Disease     |        28,182 |         28,828 |
+| Sex         |           307 |            954 |
+| Interaction |         1,883 |          1,883 |
+
+</div>
+<!--slot-->
+Sum of squares each term gets, by its place in the model. The interaction comes last either way.
+{{% /lectures/table %}}
+
+With unbalanced data, say which order you used, and why. The standard deviations in the four groups run
+from
+18 to
+23 beats.
+
+**The paired test.** It is the one-group test on each patient's change <span class="lc-nowrap">\(d\),</span>
+against <span class="lc-nowrap">\(\mu_0 = 0\):</span>
+
+$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
+
+Here t = −7.0. The two values of one
+patient are anything but independent, and that is fine. The changes must be independent between patients and roughly
+normal. A check of their shape finds nothing against the second
+(p = 0.68). The two visits have a correlation
+of 0.85, where 1 would be perfect.
+
+**Three visits.** **Repeated measures ANOVA** is the paired test grown up: it
+sets each patient's own level aside before comparing months 0, 3 and 6.
+
+In the simulated patients, cholesterol averaged
+285, 275 and
+264 mg/dL at months 0, 3 and 6. Equal true averages
+would give such differences less than once in a million times. The test also
+assumes that the changes between visits vary equally. They do not, and the result
+holds after a correction.
+
+Telling the model that visits belong to patients, with
+`Error(patient)`, puts the differences between patients in their own layer, where
+they no longer drown the month. The new assumption is **sphericity**. Mauchly's
+test checks it, and the Greenhouse-Geisser correction repairs the p-value when it
+fails.
+
+Sphericity fails here (p = 0.0003), so we
+read the corrected value. It is larger than the uncorrected one and still tiny.
+The residuals show no sign against normality.
+
+For the size of the effect we use **partial** eta squared, which leaves the
+differences between patients out of the total.
+
+The month accounts for 27% of what is left
+once each patient's own level is set aside. This share has a different bottom
+from the eta squared for chest pain, so do not rank one against the other.
+
+{{% lectures/code %}}
 
 ``` r
 heart$gender <- factor(heart$sex, levels = 0:1,
@@ -716,17 +1085,14 @@ ggplot(heart, aes(group, thalach, colour = gender,
   stat_summary(fun.data = ci, position = position_dodge(0.15)) +
   stat_summary(fun = mean, geom = "line",
                position = position_dodge(0.15)) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  labs(x = NULL, y = "Mean heart rate", colour = NULL,
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+                      labels = c("Women", "Men")) +
+  scale_linetype_discrete(labels = c("Women", "Men")) +
+  scale_x_discrete(labels = c("No heart disease",
+                              "Heart disease")) +
+  labs(x = NULL, y = "Average heart rate", colour = NULL,
        linetype = NULL)
 ```
-
-<figure id="fig-interaction">
-<img src="figures/fig-interaction-1.svg" alt="Two lines falling from no disease to disease. The line for men starts higher and ends lower than the line for women, so it is steeper." loading="lazy">
-<figcaption>Figure 8: Mean highest heart rate, with 95% confidence intervals, by sex and diagnosis.</figcaption>
-</figure>
-
-The lines in <a href="#fig-interaction" class="quarto-xref">Figure 8</a> are not parallel. Is that more than noise?
 
 ``` r
 table(heart$gender, heart$group)
@@ -769,28 +1135,6 @@ confint(both)[4, ]
           2.5 %      97.5 % 
     -23.0203836  -0.7568283 
 
-Look at the two tables first. The rows for `group` and `gender` change when we
-swap their order. The four cells have very unequal sizes, so sex and disease
-overlap, and `aov` gives each term only what the terms *before* it have not
-explained. With unbalanced data, say which order you used, and why.
-
-The interaction row comes last in both, and stays put. The gap between sick and
-healthy is larger in men, by 11.9 beats, but the
-interval, 0.8 to
-23, reaches almost to zero. With only
-24 sick women, this is a lead to follow and
-not a finding to announce. The assumptions are those of one-way ANOVA, and the
-spreads in the four cells are similar
-(18 to
-23).
-
-## Three visits
-
-The simulated follow-up also has a month 3. Three measurements of the same people
-call for **repeated measures ANOVA**, the paired test grown up. We first stack the
-data, one row per visit, then tell `aov` that visits belong to patients with
-`Error(patient)`.
-
 ``` r
 long <- data.frame(
   patient = factor(rep(follow$patient, 3)),
@@ -818,11 +1162,6 @@ summary(fit_rm)
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-The differences between patients go into their own layer and no longer drown the
-month. One new assumption appears, **sphericity**: the changes between every two
-visits should vary equally. Mauchly's test checks it, and the Greenhouse-Geisser
-correction (`G-G Pr` below) repairs the p-value when it fails.
-
 ``` r
 wide <- lm(cbind(chol_0, chol_3, chol_6) ~ 1, data = follow)
 mauchly.test(wide, X = ~1)$p.value
@@ -845,9 +1184,15 @@ shapiro.test(resid(additive))$p.value
 
     [1] 0.5604885
 
-Sphericity fails here, so we read the corrected value. It is larger than the
-uncorrected one and still tiny. The residuals show no sign against normality. In
-the simulated patients, mean cholesterol was not the same at all three visits.
+``` r
+ss_month <- summary(fit_rm)[[2]][[1]][["Sum Sq"]]
+ss_month[1] / sum(ss_month)
+```
+
+    [1] 0.2662732
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
 ## What we tell the doctor
 
@@ -859,8 +1204,21 @@ the simulated patients, mean cholesterol was not the same at all three visits.
 > sure. In the *simulated* follow-up, cholesterol fell, which says nothing about
 > any real programme.
 
-The doctor seems pleased, and slides another column across the desk. "Good. Now do
-the same with `oldpeak`."
+The doctor, pleased, slides another column across the desk. "Good. Now
+do the same with this one." It is how far a line on the heart tracing sinks during
+exercise, called ST depression.
+
+<figure id="fig-oldpeak">
+<img src="figures/fig-oldpeak-1.svg" alt="A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm." loading="lazy">
+<figcaption>Figure 10: ST depression in all 303 patients: a crowd at zero and a long tail.</figcaption>
+</figure>
+
+Every test here leaned on a bell curve, and <a href="#fig-oldpeak" class="quarto-xref">Figure 10</a> is not one.
+99 patients, about a third, sit at exactly zero, and an average
+describes that poorly. What we do then is the subject of
+[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
+
+{{% lectures/code %}}
 
 ``` r
 ggplot(heart, aes(oldpeak)) +
@@ -868,64 +1226,4 @@ ggplot(heart, aes(oldpeak)) +
   labs(x = "ST depression (mm)", y = "Patients")
 ```
 
-<figure id="fig-oldpeak">
-<img src="figures/fig-oldpeak-1.svg" alt="A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm." loading="lazy">
-<figcaption>Figure 9: ST depression (oldpeak) in all 303 patients.</figcaption>
-</figure>
-
-Every test here leaned on a bell curve, and `oldpeak` does not look like one.
-About a third of the patients, 99 of them, sit at exactly
-zero, and the rest trail off to one side. A
-mean and a standard deviation describe it poorly. What we do then is the subject
-of [When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
-
-## The curve behind t
-
-This section and the next are for the curious. The density of Student's t-distribution with
-\(\nu\) degrees of freedom is
-
-$$f(t) = \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\;\Gamma\left(\frac{\nu}{2}\right)} \left(1 + \frac{t^2}{\nu}\right)^{-(\nu+1)/2}$$
-
-## How much of the variation?
-
-An F-test says *whether*, not *how much*. There is **eta squared**, the share of all
-the variation that the factor accounts for:
-
-$$\eta^2 = \frac{SS_{effect}}{SS_{total}}$$
-
-``` r
-ss <- anova(fit)[["Sum Sq"]]
-ss[1] / sum(ss)
-```
-
-    [1] 0.1516621
-
-``` r
-set.seed(1)
-eta <- replicate(2000, {
-  i <- sample(nrow(heart), replace = TRUE)
-  ss <- anova(lm(thalach ~ pain, data = heart[i, ]))[["Sum Sq"]]
-  ss[1] / sum(ss)
-})
-quantile(eta, c(0.025, 0.975))
-```
-
-          2.5%      97.5% 
-    0.08964702 0.23986239 
-
-Kind of chest pain accounts for about 15% of the
-variation in heart rate, bootstrap interval 9%
-to 24%. The rest is between patients who
-report the same kind of pain. With repeated measures we use **partial** eta
-squared, which leaves the differences between patients out of the total:
-
-``` r
-ss_month <- summary(fit_rm)[[2]][[1]][["Sum Sq"]]
-ss_month[1] / sum(ss_month)
-```
-
-    [1] 0.2662732
-
-The month accounts for 27% of what is left
-once each patient's own level is set aside. The two kinds of eta squared have
-different bottoms, so do not rank one against the other.
+{{% /lectures/code %}}

@@ -1,0 +1,19 @@
+{{- /* path.html: takes the parts from chapters.html; renders the chapters as one numbered path. */ -}}
+<div class="path">
+  {{- range . }}
+  {{- with .title }}
+  <h3 class="path__part">{{ . }}</h3>
+  {{- end }}
+  <ol class="path__list" start="{{ (index .rows 0).n }}">
+    {{- range .rows }}
+    <li class="path__step">
+      <span class="path__num">{{ .n }}</span>
+      <a class="path__link" href="{{ .page.RelPermalink }}">{{ partial "lectures/title.html" .page }}</a>
+      {{- with .question }}
+      <p class="path__question">{{ . }}</p>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ol>
+  {{- end }}
+</div>

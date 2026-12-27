@@ -1,0 +1,6 @@
+{{- /* cover.html: takes a course page; returns its fingerprinted cover, or false when there is none. */ -}}
+{{- $cover := false }}
+{{- with resources.Get (printf "illustrations/%s.svg" (path.Base .Path)) }}
+  {{- $cover = . | fingerprint }}
+{{- end }}
+{{- return $cover -}}

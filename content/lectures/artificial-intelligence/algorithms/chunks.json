@@ -21,44 +21,44 @@
       "output": "[1] 0.2358491\n[1] 0.254717"
     },
     "fig-importance": {
-      "alt": "Two dot charts. In the left one, mixture removed, the noise column scores higher than sex, exercise pain and blood pressure. In the right one, accuracy lost when shuffled, noise sits at about zero with cholesterol, and the ECG dip is clearly first.",
-      "caption": "Two measures of importance, with a column of random noise (triangle) added to the seven measurements.",
-      "code": "order_by <- names(sort(by_shuffle))\npanels <- c(\"Mixture removed\", \"Accuracy lost if shuffled\")\nscores <- data.frame(\n  column = factor(rep(names(by_gini), 2), levels = order_by),\n  score = c(by_gini, by_shuffle),\n  measure = factor(rep(panels, each = length(by_gini)), panels))\nggplot(scores, aes(score, column)) +\n  geom_point(aes(shape = column == \"noise\"), size = 3,\n             show.legend = FALSE) +\n  facet_wrap(~ measure, scales = \"free_x\") +\n  labs(x = NULL, y = NULL)",
+      "alt": "Two dot charts, one above the other. In the upper one, mixing removed, random noise scores higher than sex, exercise pain and blood pressure. In the lower one, accuracy lost when shuffled, noise sits at about zero with cholesterol, and the ECG dip is clearly first.",
+      "caption": "Two scores of importance, with made-up random noise (triangle) added to the seven measurements.",
+      "code": "plain <- c(age = \"Age\", sex = \"Sex\", trestbps = \"Blood pressure\",\n           chol = \"Cholesterol\", thalach = \"Heart rate\",\n           exang = \"Exercise pain\", oldpeak = \"ECG dip\",\n           noise = \"Random noise\")\norder_by <- plain[names(sort(by_shuffle))]\npanels <- c(\"Mixing removed\",\n            \"Accuracy lost if shuffled (points)\")\nscores <- data.frame(\n  column = factor(rep(plain[names(by_gini)], 2), order_by),\n  score = c(by_gini, 100 * by_shuffle),\n  measure = factor(rep(panels, each = length(by_gini)), panels))\nggplot(scores, aes(score, column)) +\n  geom_point(aes(shape = column == \"Random noise\"), size = 3,\n             show.legend = FALSE) +\n  facet_wrap(~ measure, ncol = 1, scales = \"free_x\") +\n  labs(x = NULL, y = NULL)",
       "figure": "figures/fig-importance-1.svg",
       "output": ""
     },
     "fig-k": {
-      "alt": "Line chart. The dashed training error starts at zero for one neighbour, rises quickly and levels off near 0.22. The solid cross-validation error starts near 0.27, stays fairly flat around 0.22 to 0.26 and is lowest near 29 neighbours. The faint single divisions wiggle widely around it.",
-      "caption": "Error against the number of neighbours. Solid: cross-validation, averaged over twenty divisions (each faint line is one). Dashed: error on the patients the machine learnt from.",
-      "code": "library(ggplot2)\nseen <- sapply(ks, function(k) {\n  mean(knn(z, z, train$disease, k = k) != train$disease)\n})\ncurve <- data.frame(k = ks, error = c(rowMeans(errors), seen),\n                    on = rep(c(\"new patients\", \"seen patients\"),\n                             each = length(ks)))\nggplot(curve, aes(k, error)) +\n  geom_line(aes(y = c(errors), group = rep(1:20, each = 31)),\n            data.frame(k = rep(ks, 20)), colour = \"grey80\") +\n  geom_line(aes(colour = on, linetype = on), linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Neighbours (k)\", y = \"Share wrong\", colour = NULL,\n       linetype = NULL)",
+      "alt": "Line chart. The dashed line for memorised patients starts at zero mistakes for one neighbour, rises quickly and levels off near 22 percent. The solid line for hidden patients starts near 27 percent, stays fairly flat between 22 and 26 percent and is lowest, marked by a dot, at 29 neighbours. The faint single deals wiggle widely around it.",
+      "caption": "Mistakes by number of neighbours. Solid: hidden patients, averaged over twenty deals (faint). Dashed: memorised patients.",
+      "code": "library(ggplot2)\nseen <- sapply(ks, function(k) {\n  mean(knn(z, z, train$disease, k = k) != train$disease)\n})\ncurve <- data.frame(\n  k = ks, error = c(rowMeans(errors), seen),\n  on = rep(c(\"hidden patients\", \"memorised patients\"),\n           each = length(ks)))\nggplot(curve, aes(k, error)) +\n  geom_line(aes(y = c(errors), group = rep(1:20, each = 31)),\n            data.frame(k = rep(ks, 20)), colour = \"grey80\") +\n  geom_line(aes(colour = on, linetype = on), linewidth = 1) +\n  annotate(\"point\", x = best_k, y = min(rowMeans(errors)),\n           size = 3.5, colour = \"#0f7981\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Number of neighbours asked\", y = \"Diagnosed wrongly\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-k-1.svg",
       "output": ""
     },
     "fig-noise": {
       "alt": "A square evenly filled with random dots. k-means has coloured one half as one group and the other half as another, with a straight border through the middle.",
-      "caption": "Points drawn uniformly at random, split by k-means into two groups.",
-      "code": "set.seed(1)\nnothing <- matrix(runif(2 * nrow(train)), ncol = 2)\nfound <- factor(kmeans(nothing, 2, nstart = 25)$cluster)\nggplot(data.frame(nothing), aes(X1, X2)) +\n  geom_point(aes(colour = found, shape = found), size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  coord_equal() +\n  labs(x = NULL, y = NULL, colour = \"Group\", shape = \"Group\")",
+      "caption": "Artificial points scattered at random, split by k-means into two groups.",
+      "code": "set.seed(1)\nnothing <- matrix(runif(2 * nrow(train)), ncol = 2)\nfound <- factor(kmeans(nothing, 2, nstart = 25)$cluster)\nggplot(data.frame(nothing), aes(X1, X2)) +\n  geom_point(aes(colour = found, shape = found), size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  coord_equal() +\n  labs(x = NULL, y = NULL, colour = \"Group\", shape = \"Group\") +\n  theme(axis.text = element_blank())",
       "figure": "figures/fig-noise-1.svg",
       "output": ""
     },
     "fig-paths": {
-      "alt": "Twenty-eight lines start at zero on the left, where the penalty is strong, and spread apart as it weakens. The ECG dip, exercise pain and, in the negative direction, heart rate leave zero first and are among the seven coloured lines. Most other lines stay at zero until well past the chosen penalty.",
-      "caption": "Lasso coefficient paths. The penalty weakens from left to right. Coloured lines are the terms kept at the chosen penalty (vertical line).",
-      "code": "path <- fits$lasso$glmnet.fit\npaths <- data.frame(term = rownames(path$beta),\n                    penalty = rep(path$lambda, each = 28),\n                    beta = as.vector(as.matrix(path$beta)))\npaths <- subset(paths, penalty > 0.008)\npaths$kept <- paths$term %in% names(kept)[kept != 0]\nends <- subset(paths, penalty == min(penalty) & kept)\nends <- ends[order(ends$beta), ]\ngap <- 0.05 * seq_len(nrow(ends)) # keep the labels apart\nends$at <- cummax(ends$beta - gap) + gap\nggplot(paths, aes(penalty, beta, group = term)) +\n  geom_line(aes(colour = kept, linewidth = kept),\n            show.legend = FALSE) +\n  geom_vline(xintercept = fits$lasso$lambda.1se,\n             linetype = \"dashed\") +\n  geom_text(aes(y = at, label = term), ends,\n            hjust = -0.1, size = 3.5) +\n  scale_x_continuous(transform = c(\"log10\", \"reverse\"),\n                     expand = expansion(c(0.02, 0.2))) +\n  scale_colour_manual(values = c(\"grey75\", \"#0f7981\")) +\n  scale_linewidth_manual(values = c(0.4, 0.9)) +\n  labs(x = \"Penalty (lambda)\", y = \"Coefficient\")",
+      "alt": "Twenty-eight lines start at zero on the left, where the price is high, and spread apart as it falls. The ECG dip, exercise pain and, with a negative weight, heart rate leave zero first and are among the seven coloured lines. The other coloured lines are age, sex, blood pressure and age times heart rate. All grey lines are still at zero at the chosen price.",
+      "caption": "The lasso’s weights. Coloured lines are kept at the chosen price (dashed line), grey ones are still zero there.",
+      "code": "path <- fits$lasso$glmnet.fit\npaths <- data.frame(term = rownames(path$beta),\n                    penalty = rep(path$lambda, each = 28),\n                    beta = as.vector(as.matrix(path$beta)))\npaths <- subset(paths, penalty > 0.008)\npaths$kept <- paths$term %in% names(kept)[kept != 0]\nends <- subset(paths, penalty == min(penalty) & kept)\nends <- ends[order(ends$beta), ]\ngap <- 0.09 * seq_len(nrow(ends)) # keep the labels apart\nends$at <- cummax(ends$beta - gap) + gap\nplain <- c(age = \"age\", sex = \"sex\", trestbps = \"blood pressure\",\n           thalach = \"heart rate\", exang = \"exercise pain\",\n           oldpeak = \"ECG dip\",\n           \"age:thalach\" = \"age \\u00d7 heart rate\")\nggplot(paths, aes(penalty, beta, group = term)) +\n  geom_line(aes(colour = kept, linewidth = kept),\n            show.legend = FALSE) +\n  geom_vline(xintercept = fits$lasso$lambda.1se,\n             linetype = \"dashed\") +\n  geom_text(aes(y = at, label = plain[term]), ends,\n            hjust = -0.05) +\n  annotate(\"text\", x = fits$lasso$lambda.1se, y = -0.62,\n           label = \"chosen price\", hjust = -0.08) +\n  scale_x_continuous(transform = c(\"log10\", \"reverse\"),\n                     breaks = c(0.2, 0.01),\n                     labels = c(\"high price\", \"low price\"),\n                     expand = expansion(c(0.02, 0.5))) +\n  scale_colour_manual(values = c(\"grey75\", \"#0f7981\")) +\n  scale_linewidth_manual(values = c(0.4, 0.9)) +\n  labs(x = NULL, y = \"Weight in the model\")",
       "figure": "figures/fig-paths-1.svg",
       "output": ""
     },
     "fig-pca": {
-      "alt": "Scatter plot of the first two components. Diseased patients lie mostly to the right and healthy ones mostly to the left, with a broad overlap in the middle.",
-      "caption": "Training patients on the first two principal components, marked by the diagnosis that PCA never saw.",
-      "code": "places <- data.frame(pca$x, disease = train$disease)\nggplot(places, aes(PC1, PC2)) +\n  geom_point(aes(colour = disease, shape = disease), size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"))",
+      "alt": "Scatter plot of the patients on the two new axes. Diseased patients lie mostly to the right and the others mostly to the left, with a broad overlap in the middle.",
+      "caption": "Training patients on the two new axes, marked by the diagnosis that PCA never saw.",
+      "code": "places <- data.frame(pca$x, disease = train$disease)\nggplot(places, aes(PC1, PC2)) +\n  geom_point(aes(colour = disease, shape = disease), size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      labels = c(\"no disease\", \"disease\")) +\n  scale_shape_discrete(labels = c(\"no disease\", \"disease\")) +\n  labs(x = \"First new axis\", y = \"Second new axis\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-pca-1.svg",
       "output": ""
     },
     "fig-tree": {
-      "alt": "Dots of training patients by ECG dip and exercise pain. A vertical line at 1.85 mm cuts off a right-hand region that is mostly diseased. A horizontal line divides the left region into patients without pain, mostly healthy, and with pain, mostly diseased.",
-      "caption": "Two questions drawn on the data. First: is the ECG dip 1.85 mm or more? If not: was there pain on exercise?",
-      "code": "set.seed(1)\nggplot(train, aes(oldpeak, exang)) +\n  geom_jitter(aes(colour = disease, shape = disease),\n              height = 0.2, width = 0.05, size = 2) +\n  geom_vline(xintercept = 1.85) +\n  annotate(\"segment\", x = -0.1, xend = 1.85,\n           y = 0.5, yend = 0.5) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(breaks = 0:1, labels = c(\"no\", \"yes\")) +\n  labs(x = \"ECG dip, oldpeak (mm)\", y = \"Pain on exercise\")",
+      "alt": "A dot for each patient, by ECG dip from left to right and pain on exercise, no below and yes above. A vertical line at 1.85 mm cuts off a right-hand region where 41 of 47 are sick. A horizontal line divides the left region into patients with pain, where 30 of 46 are sick, and without pain, where 31 of 119 are sick.",
+      "caption": "Two questions on the training patients. A dip of 1.85 mm or more? If not, pain on exercise?",
+      "code": "set.seed(1)\ngroups <- table(leaf, train$disease)[c(\"deep dip\", \"pain\",\n                                       \"neither\"), ]\ntally <- sprintf(\"%d of %d sick\", groups[, \"yes\"],\n                 rowSums(groups))\nggplot(train, aes(oldpeak, exang)) +\n  geom_jitter(aes(colour = disease, shape = disease),\n              height = 0.2, width = 0.05, size = 2) +\n  geom_vline(xintercept = 1.85) +\n  annotate(\"segment\", x = -0.1, xend = 1.85,\n           y = 0.5, yend = 0.5) +\n  annotate(\"text\", x = c(4.1, 0.8, 0.8), y = c(0.5, 1.4, -0.4),\n           label = tally, fontface = \"bold\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      labels = c(\"no disease\", \"disease\")) +\n  scale_shape_discrete(labels = c(\"no disease\", \"disease\")) +\n  scale_y_continuous(breaks = 0:1, labels = c(\"no\", \"yes\"),\n                     limits = c(-0.5, 1.5)) +\n  labs(x = \"ECG dip (mm)\", y = \"Pain on exercise\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-tree-1.svg",
       "output": ""
     },
@@ -136,15 +136,15 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-importance-1.svg": "e69d4667ef4a9303c34324ad48a68f1045ac511caf713e0fb4be820b90cfce7e",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-k-1.svg": "5f84c62837be1f20e7eb618fa66bee2088743e1095ea16a539346603a9571ad6",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-noise-1.svg": "6d2afa3bd6eeaa6a16757de413eb4cf1b636bb1376fc3e6053df5743f01ee314",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-paths-1.svg": "2742013f43113da51673cbc09c6ac0f688af7b5ba302bbd3d6d7cbfaf5c40bd5",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-pca-1.svg": "6c9d2e471d42f66648f3638db75ff5162eb2d379aa2f0ea248c7469248fa3a78",
-    "content/lectures/artificial-intelligence/algorithms/figures/fig-tree-1.svg": "851741d7ddbfd3eb696364d78e9866f138e5358fca97f6ede3f104555ff260e8",
-    "content/lectures/artificial-intelligence/algorithms/index.md": "3e5cbfd7571bbfa06a5ad4d7ab2e3897a2f7db00152eef39d5d91abadbd83a8d",
-    "content/lectures/artificial-intelligence/algorithms/index.qmd": "34344952c95fbc08b59cc733ce360d250b8252ad7891c4586e6f289f6f042641",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-importance-1.svg": "0459b3b65e237c22345239d628febb5f4b6b012b9e56925ad3da7e373de36542",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-k-1.svg": "3ba493ac3f845b9f175bf5d157ebbdd845192795ed233c7fe45a07cb5d232970",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-noise-1.svg": "a2f635f60a88b2f935bf03b1a70ddffd5ed62824265d2545437be56f3b23737f",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-paths-1.svg": "e22af7da63c5b2e8ad40992ae9e72b75ea568f961c850765d38bd2ef5a508819",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-pca-1.svg": "afbcaddd938924102e4c98e789c96afd2c3f9b84a79d9cdf3b8298859d6e3767",
+    "content/lectures/artificial-intelligence/algorithms/figures/fig-tree-1.svg": "37a5bf65a20a93b47a5da1a8681874d171833b3a376634bb00bf0d0bc63399df",
+    "content/lectures/artificial-intelligence/algorithms/index.md": "7d5b5019ff3cbce5c4865f95af166fe3893cb953a0210570454ecf977d24fe9a",
+    "content/lectures/artificial-intelligence/algorithms/index.qmd": "b59a3e3eb4c7fa8ef384fa08785b9f803dbd9ffe098d89cf48f20c0f02941dc6",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -170,10 +170,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

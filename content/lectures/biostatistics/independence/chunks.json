@@ -32,17 +32,24 @@
       "code": "fall <- (lost - gained) / 60\nse <- sqrt(lost + gained - (lost - gained)^2 / 60) / 60\nround(c(fall = fall, low = fall - 1.96 * se,\n        high = fall + 1.96 * se), 3)",
       "output": " fall   low  high \n0.183 0.066 0.301 "
     },
+    "fig-expected": {
+      "alt": "Two blocks of 99 dots. In the first, what we would expect with no relation, 54 dots are filled, marked sick. In the second, what the file holds, only 23 are filled.",
+      "caption": "Far fewer are marked sick than chance would give.",
+      "code": "",
+      "figure": "figures/fig-expected-1.svg",
+      "output": ""
+    },
     "fig-flip": {
-      "alt": "Two panels of horizontal bars. With target equal to 1 read as disease, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. With the repaired label, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without.",
-      "caption": "The same patients under the two readings of the column. The repaired label turns every comparison round.",
-      "code": "shares <- function(sick) {\n  c(\"women\" = mean(sick[heart$sex == 0]),\n    \"men\" = mean(sick[heart$sex == 1]),\n    \"no chest pain\" = mean(sick[heart$exang == 0]),\n    \"chest pain\" = mean(sick[heart$exang == 1]))\n}\nboth <- data.frame(\n  group = factor(rep(names(shares(heart$disease)), 2),\n                 levels = rev(names(shares(heart$disease)))),\n  reading = rep(c(\"As told\", \"Repaired\"), each = 4),\n  share = c(shares(heart$target == 1), shares(heart$disease))\n)\nggplot(both, aes(share, group)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = sprintf(\"%.0f%%\", 100 * share)),\n            hjust = -0.15) +\n  facet_wrap(~reading) +\n  theme(panel.spacing.x = unit(2, \"lines\")) +\n  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = c(\"0\", \"50%\", \"100%\")) +\n  labs(x = \"Share with disease\", y = NULL)",
+      "alt": "Two panels of horizontal bars. With the file read as told, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. After the repair, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without.",
+      "caption": "The same patients under the two readings of the column. The repair turns every comparison round.",
+      "code": "groups <- c(\"Women\", \"Men\", \"No exercise\\npain\", \"Exercise\\npain\")\nshares <- function(sick) {\n  c(mean(sick[heart$sex == 0]), mean(sick[heart$sex == 1]),\n    mean(sick[heart$exang == 0]), mean(sick[heart$exang == 1]))\n}\nreadings <- c(\"As the file tells it\", \"After the repair\")\nboth <- data.frame(\n  group = factor(rep(groups, 2), levels = rev(groups)),\n  reading = factor(rep(readings, each = 4), levels = readings),\n  share = c(shares(heart$target == 1), shares(heart$disease))\n)\nggplot(both, aes(share, group, fill = reading)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = sprintf(\"%.0f%%\", 100 * share)),\n            hjust = -0.15) +\n  facet_wrap(~reading, ncol = 1) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 0.92), breaks = c(0, 0.25, 0.5, 0.75),\n                     labels = c(\"0\", \"25%\", \"50%\", \"75%\")) +\n  labs(x = \"Share with heart disease\", y = NULL)",
       "figure": "figures/fig-flip-1.svg",
       "output": ""
     },
     "fig-hyper": {
-      "alt": "Bar chart of four probabilities: about 0.39 for none of the three, 0.47 for one, 0.13 for two, and a barely visible 0.007 for all three, which is marked as observed.",
-      "caption": "The chances of each count of patients marked healthy among the three young ones with pain, if chest pain and target were unrelated. We observed three.",
-      "code": "library(ggplot2)\ndraws <- data.frame(healthy = 0:3, p = chance)\nggplot(draws, aes(healthy, p)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = sprintf(\"%.3f\", p)), vjust = -0.5) +\n  annotate(\"text\", x = 3, y = 0.09, label = \"observed\") +\n  scale_y_continuous(limits = c(0, 0.55)) +\n  labs(x = \"Marked healthy among the 3 with chest pain\",\n       y = \"Probability\")",
+      "alt": "Bar chart of the chance of each number of healthy names among three drawn: none 39 percent, one 47 percent, two 13 percent, and a barely visible 0.7 percent for all three, which is marked as what we saw.",
+      "caption": "What the hat gives if chest pain makes no difference. We saw the rarest result: all three marked healthy.",
+      "code": "library(ggplot2)\ndraws <- data.frame(healthy = 0:3, p = chance)\ndraws$label <- sprintf(ifelse(draws$p < 0.01, \"%.1f%%\", \"%.0f%%\"),\n                       100 * draws$p)\nggplot(draws, aes(healthy, p)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = label), vjust = -0.5) +\n  annotate(\"text\", x = 3, y = 0.13, label = \"we saw\\nthis\",\n           lineheight = 0.9) +\n  scale_y_continuous(limits = c(0, 0.55), breaks = c(0, 0.25, 0.5),\n                     labels = c(\"0\", \"25%\", \"50%\")) +\n  labs(x = \"Healthy names among the 3 drawn\", y = \"Chance\")",
       "figure": "figures/fig-hyper-1.svg",
       "output": ""
     },
@@ -104,11 +111,12 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/independence/figures/fig-flip-1.svg": "dd37e2e363aca8b89432dfb830fc4c2029c8ccd544744e4e9ca40346ac037732",
-    "content/lectures/biostatistics/independence/figures/fig-hyper-1.svg": "3a3f05bdf08817fb984ce11b3737517780039f805a51822b61625bd5730b067b",
-    "content/lectures/biostatistics/independence/index.md": "a39fc3ef6988a37abce5ae4fe4b539beb01bf5e6ad02e268b5dd406ec397e904",
-    "content/lectures/biostatistics/independence/index.qmd": "efcd20636de80482d1e61347f34cd3a281c2ae1b80421569ab14d912b2a5e870",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/biostatistics/independence/figures/fig-expected-1.svg": "819a2e1359befe47a2e659f22322ceb236d597c55c2938f0de31382b6636b425",
+    "content/lectures/biostatistics/independence/figures/fig-flip-1.svg": "f24ccde9ea31f2cda56325cc4d57c60e0e02253ba4fedb8d5408b784bd400f31",
+    "content/lectures/biostatistics/independence/figures/fig-hyper-1.svg": "61bf1af8061da747e1f275f54c8a272b06f3a56a9104eda81492c3d5ff5af220",
+    "content/lectures/biostatistics/independence/index.md": "551c37925a9e26db821f976600787213081519003e17930046d76ff71b1c69b8",
+    "content/lectures/biostatistics/independence/index.qmd": "49adeba7286ac64aeedd8de5fe226016f2e42366dba06ea201e1065e4481a0ab",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -134,10 +142,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

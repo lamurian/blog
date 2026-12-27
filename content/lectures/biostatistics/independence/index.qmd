@@ -1,9 +1,9 @@
 ---
 title: "The Label That Lied"
 description: >-
-  You compare the sick and the healthy, find a difference with a tiny p-value,
-  and it makes no medical sense. Tracking down why takes contingency tables, the
-  chi-squared and Fisher tests, effect sizes, and a visit to the original file.
+  You compare the sick and the healthy, find a gap far too large to be luck,
+  and it makes no medical sense. To find out why, we count patients in small
+  tables, ask what luck alone would do, and go back to the original file.
 date: 2020-10-09
 weight: 50
 tags: ["hypothesis", "r"]
@@ -17,19 +17,40 @@ params:
   kind: lecture
 ---
 
-The planning is over. The doctor slides the folder across the desk and taps one
-column, `target`. "That is the diagnosis. One means heart disease. Tell me who the
-sick ones are. Men or women? The ones with chest pain on exercise, or without?"
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0, "\u2212", ""), s)
+}
+pct <- function(x) paste0(num(100 * x), "%")
+# A table of counts for the page, with its totals.
+counts <- function(tab, side, caption) {
+  full <- addmargins(tab)
+  knitr::kable(
+    data.frame(c("No", "Yes", "All"), full[, 1], full[, 2],
+               full[, 3]),
+    col.names = c(side, "Marked healthy", "Marked sick", "All"),
+    row.names = FALSE, align = "lrrr", caption = caption
+  )
+}
+```
 
-A fair request. We have two groups and a yes-or-no answer for every patient, and
-we have just spent [a chapter](/lectures/biostatistics/power/) on how sure to be
-before we believe a difference. What could go wrong?
+The planning is over. The doctor slides the folder over and taps one
+column, headed "target". "That is the diagnosis. One means heart disease. Tell me
+who the sick ones are. Men or women? The ones with chest pain on exercise, or
+without?"
 
-## Two proportions, side by side
+A fair request. We have a yes or no for every patient, and have just spent
+[a chapter](/lectures/biostatistics/power/) on how sure to be before we believe a
+difference. What could go wrong?
 
-The mean of a column of zeros and ones is the proportion of ones. So the share of
-"sick" patients in each group is one line per question. Here `sex` is 1 for men,
-and `exang` is 1 for patients whose chest hurt during the exercise test.
+## Two shares, side by side
+
+The folder also notes whose chest began to hurt during an exercise test. For now we take the column at its word, and work out in each group
+the **proportion** marked sick, as on
+[our first morning](/lectures/biostatistics/intro/).
 
 ```{r}
 #| chunk: sick
@@ -38,21 +59,19 @@ aggregate(target ~ sex, data = heart, FUN = mean)
 aggregate(target ~ exang, data = heart, FUN = mean)
 ```
 
-As told, `r round(100 * mean(heart$target[heart$sex == 0]))`% of the women are sick, against
-`r round(100 * mean(heart$target[heart$sex == 1]))`% of the men. Among patients
-without exercise chest pain it is
-`r round(100 * mean(heart$target[heart$exang == 0]))`%, and among those *with* it
-only `r round(100 * mean(heart$target[heart$exang == 1]))`%.
+As told, `r pct(mean(heart$target[heart$sex == 0]))` of the women are sick and
+`r pct(mean(heart$target[heart$sex == 1]))` of the men. Without chest pain on
+exercise it is `r pct(mean(heart$target[heart$exang == 0]))`, and *with* it only
+`r pct(mean(heart$target[heart$exang == 1]))`, although such pain is a classic
+warning sign.
 
-Hold that thought. The tempting next step is to run a test, admire the tiny
-p-value and start writing. We will run the test, because we need to learn it. We
-will not write yet.
+Hold that thought. We will run a test, to learn it, but not write it up yet.
 
 ## Count both ways at once
 
-Proportions hide how many patients stand behind them. A **contingency table**
-keeps the counts: one variable down the side, the other across the top, and every
-patient in exactly one cell.
+A share hides how many patients stand behind it. So picture four pigeonholes,
+and each patient's card dropping into exactly one. Such a grid of counts is a
+**contingency table**.
 
 ```{r}
 #| chunk: table
@@ -60,42 +79,94 @@ pain <- table(exang = heart$exang, target = heart$target)
 addmargins(pain)
 ```
 
-The sums at the edges are the **margins**: `r sum(pain[2, ])` patients had exercise
-chest pain, `r sum(pain[, 2])` are marked sick, and there are `r sum(pain)` in all.
+```{r}
+#| label: tbl-pain
+#| echo: false
+counts(pain, "Chest pain on exercise",
+       "Every patient sits in exactly one cell.")
+```
+
+The totals at the edges are the **margins**. The rows of @tbl-pain look very
+different. Could luck alone have dealt them that way?
 
 ## What would no relation look like?
 
-Our null hypothesis is that chest pain and `target` are unrelated. If so, the
-share marked sick should be the same with and without chest pain, namely the
-overall share, `r sum(pain[, 2])` out of `r sum(pain)`. Apply that share to the
-`r sum(pain[2, ])` patients with pain and you get the count we would expect in
-that cell. The same reasoning fills every cell:
+Suppose chest pain had nothing to do with that column. Then the
+`r sum(pain[2, ])` patients with pain would be like any `r sum(pain[2, ])` cards
+pulled from the folder, with about the usual share marked sick. That supposition
+is our [**null hypothesis**](/lectures/biostatistics/hypothesis/), the claim we
+try to knock down.
 
-$$E_{ij} = \frac{\text{row total}_i \times \text{column total}_j}{n}$$
-
+::: {.walkthrough title="How many would be marked sick if pain made no difference?"}
 ```{r}
 #| chunk: expected
 expected <- outer(rowSums(pain), colSums(pain)) / sum(pain)
 round(expected, 1)
 ```
 
-With no relation we would expect about `r round(expected[2, 2])` sick patients
-among those with chest pain. We see `r pain[2, 2]`.
+1. Find the share marked sick in the whole folder.
+
+   `r sum(pain[, 2])` / `r sum(pain)` = `r num(100 * sum(pain[, 2]) / sum(pain), 1)`%
+
+2. Give the same share to the `r sum(pain[2, ])` patients with pain.
+
+   `r sum(pain[2, ])` × `r sum(pain[, 2])` / `r sum(pain)` = `r num(expected[2, 2], 1)`
+
+3. Set it beside what the folder holds.
+
+   `r pain[2, 2]` seen, `r num(expected[2, 2], 1)` expected
+
+::: {.result}
+With no relation we would expect about `r num(expected[2, 2])` of the
+`r sum(pain[2, ])` to be marked sick. We see `r pain[2, 2]`.
+:::
+
+::: {.formula}
+For the cell in row \(i\) and column \(j\), with \(n\) patients in all:
+
+$$E_{ij} = \frac{\text{row total}_i \times \text{column total}_j}{n}$$
+:::
+:::
+
+Each dot in @fig-expected is a patient with pain.
+
+```{r}
+#| label: fig-expected
+#| echo: false
+#| fig-cap: "Far fewer are marked sick than chance would give."
+#| fig-alt: !expr 'sprintf("Two blocks of %d dots. In the first, what we would expect with no relation, %.0f dots are filled, marked sick. In the second, what the file holds, only %d are filled.", sum(pain[2, ]), expected[2, 2], pain[2, 2])'
+#| fig-height: 4.4
+library(ggplot2)
+with_pain <- sum(pain[2, ])
+filled <- c(round(expected[2, 2]), pain[2, 2])
+worlds <- sprintf(c("No relation: %d", "Our file: %d"), filled)
+dots <- data.frame(
+  i = rep(seq_len(with_pain) - 1, 2),
+  world = factor(rep(worlds, each = with_pain), levels = worlds),
+  marked = ifelse(c(seq_len(with_pain) <= filled[1],
+                    seq_len(with_pain) <= filled[2]),
+                  "marked sick", "marked healthy")
+)
+ggplot(dots, aes(i %% 9, -(i %/% 9))) +
+  geom_point(aes(shape = marked), size = 2.4, stroke = 0.8) +
+  scale_shape_manual(values = c("marked sick" = 16,
+                                "marked healthy" = 1)) +
+  facet_wrap(~world) +
+  labs(x = NULL, y = NULL, shape = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank(),
+        panel.spacing.x = unit(2, "lines"))
+```
 
 ## One number for the whole table
 
-Each cell has a gap between what we **observed**, \(O\), and what we expected,
-\(E\). Squaring removes the signs, as it did for the standard deviation. Dividing
-by \(E\) judges each gap against its own size: a gap of 30 is large beside 50 and
-small beside 5,000. Add up the cells and we have Pearson's **chi-squared**
-statistic:
+We want one number for how far the grid we see is from the grid we expected. As with [the spread of cholesterol](/lectures/biostatistics/intro/), we
+square each gap, so that nothing cancels. Then we weigh it against the count expected there: 30
+patients off is a lot where you expected 50, and little where you expected 5,000.
+Add the four up, and you have Pearson's **chi-squared** statistic (said
+"kye-squared").
 
-$$\chi^2 = \sum_{i,j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}$$
-
-If the null hypothesis is true, this number follows, roughly, a chi-squared
-distribution. A 2 by 2 table with fixed margins has only one free cell: choose one
-count and the other three follow. So there is one **degree of freedom**.
-
+::: {.walkthrough title="How far is our table from one with no relation?"}
 ```{r}
 #| chunk: statistic
 x2 <- sum((pain - expected)^2 / expected)
@@ -103,36 +174,51 @@ x2
 pchisq(x2, df = 1, lower.tail = FALSE)
 ```
 
-The approximation assumes that each row is a different patient, and that the
-expected counts are not small; a common rule asks for at least 5 in every cell.
-Ours are all above `r floor(min(expected))`. Keep the first assumption in mind.
+1. In one cell, take what we expect from what we see. All four gaps are this big.
 
-So if chest pain and `target` were unrelated, a statistic this large or larger
-would turn up less than once in a trillion tries. `R` does all of this in one
-function, and gets a slightly different number:
+   `r num(pain[2, 2])` − `r num(expected[2, 2], 1)` = `r num(pain[2, 2] - expected[2, 2], 1)`
 
-```{r}
-#| chunk: chisq
-chisq.test(pain)
-chisq.test(table(heart$sex, heart$target))$p.value
-```
+2. Square the gap, to lose the minus sign.
 
-The difference is **Yates' correction**. Counts move in whole steps, while the
-chi-squared curve is smooth, and in a 2 by 2 table this tends to make the p-value
-come out a little small. Yates shrinks every gap by half a patient before squaring:
+   `r num(abs(pain[2, 2] - expected[2, 2]), 1)`² is about `r num((pain[2, 2] - expected[2, 2])^2)`
 
-$$\chi^2_{\text{Yates}} = \sum_{i,j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}}$$
+3. Divide it by the expected count of each of the four cells.
 
-`R` applies it to 2 by 2 tables unless you say `correct = FALSE`. With counts like
-ours it hardly matters. The second line is the same test for sex, where the
-smallest expected count is about
-`r round(min(suppressWarnings(chisq.test(table(heart$sex, heart$target)))$expected))`.
-Its p-value is tiny too. So both odd results are far too large to
-be chance. That is no reason yet to believe them.
+   `r num((pain[2, 2] - expected[2, 2])^2)` / `r num(expected[1, 1], 1)` = `r num((pain - expected)^2 / expected, 1)[1]`
+
+   `r num((pain[2, 2] - expected[2, 2])^2)` / `r num(expected[1, 2], 1)` = `r num((pain - expected)^2 / expected, 1)[3]`
+
+   `r num((pain[2, 2] - expected[2, 2])^2)` / `r num(expected[2, 1], 1)` = `r num((pain - expected)^2 / expected, 1)[2]`
+
+   `r num((pain[2, 2] - expected[2, 2])^2)` / `r num(expected[2, 2], 1)` = `r num((pain - expected)^2 / expected, 1)[4]`
+
+4. Add up the four.
+
+   `r paste(num(t((pain - expected)^2 / expected), 1), collapse = " + ")` = `r num(x2, 1)`
+
+::: {.result}
+The statistic is `r num(x2, 1)`. With no relation, it would pass
+`r num(qchisq(0.95, 1), 1)` only one time in 20.
+:::
+
+::: {.formula}
+\(O\) is an observed count and \(E\) the expected one:
+
+$$\chi^2 = \sum_{i,j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}$$
+:::
+:::
+
+So if the two were unrelated, a number this large or larger would turn up less
+than once in a trillion tries. That is the **p-value**. It is not the chance that
+they are unrelated.
+
+The test assumes one row per patient and no tiny expected counts. The same sum for men
+against women gives a p-value of about
+`r num(1e6 * suppressWarnings(chisq.test(table(heart$sex, heart$target)))$p.value)`
+in a million. Neither odd result looks like luck. That is no reason yet to
+believe them.
 
 ## When the numbers are small
-
-"And the young ones?" asks the doctor. "Under forty."
 
 ```{r}
 #| chunk: young
@@ -142,22 +228,19 @@ few
 chisq.test(few)$expected
 ```
 
-`r nrow(young)` patients, and three of the four expected counts are below 5. `R`
-warns that the chi-squared approximation may be incorrect. For a table like this
-we do not need an approximation, because we can count every possibility.
+"And the young ones?" asks the doctor. "Under forty." As told,
+`r few["0", "1"]` of `r sum(few["0", ])` without chest pain are sick, and none of
+the `r sum(few["1", ])` with it. With only `r nrow(young)` patients, three of the
+four expected counts are below 5, too few to trust the chi-squared test. With so
+few we can instead count every possibility.
 
-Take the margins as given: `r nrow(young)` young patients, of whom
-`r sum(young$target == 0)` are marked healthy (`target` 0), and
-`r sum(young$exang == 1)` of whom had chest pain. If the two are unrelated, those
-`r sum(young$exang == 1)` are like names drawn from a hat. We draw **without
-replacement**, since nobody can be drawn twice. The number of "healthy" names in
-the draw then follows the **hypergeometric distribution**:
+Picture `r nrow(young)` names in a hat, `r sum(young$target == 0)` marked healthy
+and `r sum(young$target == 1)` sick. Draw `r sum(young$exang == 1)` without
+putting any back: those are the patients with chest pain. If pain makes no
+difference, that is all that happened. All three came out healthy. How often does
+a hat do that?
 
-$$P(X = x) = \frac{\binom{4}{x} \binom{12}{3 - x}}{\binom{16}{3}}$$
-
-The top counts the ways to draw \(x\) of the 4 marked healthy and the rest from
-the other 12. The bottom counts all possible draws. In `R` it is `dhyper()`:
-
+::: {.walkthrough title="How surprising is it that all three are marked healthy?"}
 ```{r}
 #| chunk: hyper
 chance <- dhyper(0:3, m = sum(young$target == 0),
@@ -166,25 +249,52 @@ chance <- dhyper(0:3, m = sum(young$target == 0),
 round(setNames(chance, 0:3), 4)
 ```
 
+1. Count the different sets of `r sum(young$exang == 1)` names you can draw.
+   Order does not matter, so divide by the 6 orders of three.
+
+   `r nrow(young)` × `r nrow(young) - 1` × `r nrow(young) - 2` / 6 = `r num(choose(nrow(young), 3))`
+
+2. Count the sets made only of healthy names: leave out one of the
+   `r sum(young$target == 0)` each time.
+
+   `r num(choose(sum(young$target == 0), 3))` sets
+
+3. Every set is as likely as any other, so divide.
+
+   `r num(choose(sum(young$target == 0), 3))` / `r num(choose(nrow(young), 3))` = `r num(chance[4], 4)`
+
+::: {.result}
+The hat gives three healthy names in about `r num(1000 * chance[4])` draws out of
+1,000.
+:::
+
+::: {.formula}
+The top counts the ways to draw \(x\) of the 4 healthy names and the rest from
+the other 12. The bottom counts all draws of 3. This is the
+**hypergeometric distribution**:
+
+$$P(X = x) = \frac{\binom{4}{x} \binom{12}{3 - x}}{\binom{16}{3}}$$
+:::
+:::
+
 ```{r}
 #| label: fig-hyper
-#| fig-cap: "The chances of each count of patients marked healthy among the three young ones with pain, if chest pain and target were unrelated. We observed three."
-#| fig-alt: "Bar chart of four probabilities: about 0.39 for none of the three, 0.47 for one, 0.13 for two, and a barely visible 0.007 for all three, which is marked as observed."
+#| fig-cap: "What the hat gives if chest pain makes no difference. We saw the rarest result: all three marked healthy."
+#| fig-alt: "Bar chart of the chance of each number of healthy names among three drawn: none 39 percent, one 47 percent, two 13 percent, and a barely visible 0.7 percent for all three, which is marked as what we saw."
+#| fig-height: 3.4
 library(ggplot2)
 draws <- data.frame(healthy = 0:3, p = chance)
+draws$label <- sprintf(ifelse(draws$p < 0.01, "%.1f%%", "%.0f%%"),
+                       100 * draws$p)
 ggplot(draws, aes(healthy, p)) +
   geom_col(width = 0.6) +
-  geom_text(aes(label = sprintf("%.3f", p)), vjust = -0.5) +
-  annotate("text", x = 3, y = 0.09, label = "observed") +
-  scale_y_continuous(limits = c(0, 0.55)) +
-  labs(x = "Marked healthy among the 3 with chest pain",
-       y = "Probability")
+  geom_text(aes(label = label), vjust = -0.5) +
+  annotate("text", x = 3, y = 0.13, label = "we saw\nthis",
+           lineheight = 0.9) +
+  scale_y_continuous(limits = c(0, 0.55), breaks = c(0, 0.25, 0.5),
+                     labels = c("0", "25%", "50%")) +
+  labs(x = "Healthy names among the 3 drawn", y = "Chance")
 ```
-
-**Fisher's exact test** adds up the probability of every table that is no more
-likely than the one we saw. In @fig-hyper only the observed bar qualifies. That is
-a two-sided test, the default in `R`, and it is not simply a one-sided p-value
-doubled.
 
 ```{r}
 #| chunk: fisher
@@ -193,29 +303,62 @@ chisq.test(few, correct = FALSE)$p.value
 chisq.test(few)$p.value
 ```
 
-The exact answer is `r sprintf("%.4f", fisher.test(few)$p.value)`. The plain
-chi-squared claims
-`r sprintf("%.4f", suppressWarnings(chisq.test(few, correct = FALSE))$p.value)`,
-about `r round(fisher.test(few)$p.value / suppressWarnings(chisq.test(few, correct = FALSE))$p.value)` times too small. Yates comes much closer. When expected counts are
-small, use Fisher.
+**Fisher's exact test** adds up the chances of every result no more likely than
+ours. In @fig-hyper only ours is that rare, so its p-value is
+`r num(fisher.test(few)$p.value, 4)`. The chi-squared test would have claimed
+`r num(suppressWarnings(chisq.test(few, correct = FALSE))$p.value, 4)`, about
+`r num(fisher.test(few)$p.value / suppressWarnings(chisq.test(few, correct = FALSE))$p.value)`
+times too small. When expected counts are small, use Fisher.
 
-Read the table as told, though, and it says that
-`r few["0", "1"]` of `r sum(few["0", ])` young patients without chest pain are
-sick, and none of the `r sum(few["1", ])` with it. Odd, again.
+::: {.deeper title="The small print of the two tests"}
+**Degrees of freedom.** With the margins fixed, a 2 by 2 table has only one free
+cell: choose one count and the other three follow. So the chi-squared curve used
+above has one degree of freedom. A table with \(r\) rows and \(c\) columns has
+\((r - 1)(c - 1)\). The table of pain kinds further down has 3,
+and its smallest expected count is
+`r num(min(suppressWarnings(chisq.test(table(heart$cp, heart$target)))$expected), 1)`.
+
+**Yates' correction.** Counts move in whole steps while the curve is smooth, and
+in a 2 by 2 table this tends to make the p-value come out a little small. Yates
+shrinks every gap by half a patient before squaring:
+
+$$\chi^2_{\text{Yates}} = \sum_{i,j} \frac{(|O_{ij} - E_{ij}| - 0.5)^2}{E_{ij}}$$
+
+`R` applies it to 2 by 2 tables unless you say `correct = FALSE`. That is why its
+statistic below differs a little from the one worked out by hand. With counts
+like ours it hardly matters. With the young patients it matters: Yates, at
+`r num(suppressWarnings(chisq.test(few))$p.value, 4)`, comes much closer to
+Fisher than the plain test does.
+
+```{r}
+#| chunk: chisq
+chisq.test(pain)
+chisq.test(table(heart$sex, heart$target))$p.value
+```
+
+The last number is the same test for sex, where the smallest expected count is
+about
+`r num(min(suppressWarnings(chisq.test(table(heart$sex, heart$target)))$expected))`.
+
+**Assumptions.** A common rule asks for an expected count of at least 5 in every
+cell. For chest pain all are above `r floor(min(expected))`.
+
+**Two sides.** Fisher's test as used here is two-sided, the default in `R`. It is
+not simply a one-sided p-value doubled.
+
+**A trick in the code.** A share of patients is found here as a mean: the mean of
+a column of zeros and ones is the proportion of ones.
+:::
 
 ## How big is the difference?
 
-A p-value says how surprising the data would be if there were no relation. It
-says nothing about how strong the relation is. For that we have three measures,
-each comparing the group with chest pain to the group without:
-
-- the **difference in proportions**, one share minus the other;
-- the **risk ratio**, one share divided by the other (strictly a ratio of
-  prevalences here, since we saw each patient once);
-- the **odds ratio**, the same division using odds, \(p / (1 - p)\).
-
-Each needs a confidence interval. This function computes all three, with the
-usual large-sample intervals, built on the log scale for the two ratios:
+A p-value says how surprising, not how big: a small difference in a huge crowd
+can have a tiny one. So we compare the
+groups directly, in three common ways. One share minus the other is the **difference**.
+One share divided by the other is the **risk ratio**. The **odds ratio** divides
+odds instead: sick against healthy, as at the racetrack,
+`r pain[2, 2]` to `r pain[2, 1]` with pain and
+`r pain[1, 2]` to `r pain[1, 1]` without.
 
 ```{r}
 #| chunk: effect-function
@@ -243,44 +386,80 @@ effect <- function(tab) {
 effect(pain)
 ```
 
-Patients with exercise chest pain are marked sick
-`r abs(round(100 * effect(pain)["difference", "est"]))` percentage points *less*
-often. That is about a third as often, with odds about an eighth as high. The
-intervals stay far from "no difference", which is 0 for the difference and 1 for
-the ratios. Note how far apart the two ratios are: an odds ratio is not a risk
-ratio when the outcome is common.
+```{r}
+#| label: tbl-size
+#| tbl-cap: "Chest pain against none, with the column read as told."
+#| echo: false
+size <- effect(pain)
+points <- num(abs(100 * size[1, ]))
+ratios <- matrix(num(size[2:3, ], 2), 2)
+knitr::kable(
+  data.frame(
+    c("Difference in shares", "Risk ratio", "Odds ratio"),
+    c(paste(points[1], "points lower"), ratios[, 1]),
+    c(paste(points[3], "to", points[2], "lower"),
+      paste(ratios[, 2], "to", ratios[, 3]))
+  ),
+  col.names = c("Measure", "Estimate", "Plausible values"),
+  align = "lrr"
+)
+```
+
+Each comes with a **95% confidence interval**, the plausible values. "No
+difference" would be 0 in the first row of @tbl-size and 1 in the others, and all
+three stay far from it. The two ratios are far apart: an odds ratio is not a risk
+ratio when the thing counted is common.
+
+::: {.deeper title="The three measures, step by step"}
+Write \(p_1\) and \(p_0\) for the shares marked sick with and without chest pain.
+
+$$\text{difference} = p_1 - p_0$$
+
+$$\text{risk ratio} = \frac{p_1}{p_0}$$
+
+$$\text{odds ratio} = \frac{p_1 / (1 - p_1)}{p_0 / (1 - p_0)}$$
+
+Strictly, the second is a ratio of **prevalences** here, since we saw each
+patient only once and watched nobody over time.
+
+**Turn the columns round** and the difference merely changes sign. The odds
+ratio turns upside down, from `r effect(pain)["odds_ratio", "est"]` to
+`r effect(pain[, 2:1])["odds_ratio", "est"]`. The risk ratio does not: it becomes
+`r effect(pain[, 2:1])["risk_ratio", "est"]`, not 1 divided by
+`r effect(pain)["risk_ratio", "est"]`. It depends on which outcome you count, so
+say which.
+
+The intervals are the usual ones for large samples: the estimate, plus and minus
+1.96 standard errors. For the two ratios this is done on the log scale and then
+turned back, which is why their intervals are not the same width on both sides.
+:::
 
 ## Something is wrong
-
-Time to put the clues on the table. Read as told, our data claim that:
-
-- chest pain on exertion, a classic sign of a heart short of blood, goes with
-  *less* disease;
-- among people sent in for a heart problem, women are much sicker than men,
-  although at these ages coronary disease is more common in men.
-
-More clues are easy to check. `oldpeak` measures a dip in the heart tracing
-during exercise, another classic warning sign.
 
 ```{r}
 #| chunk: clues
 aggregate(cbind(oldpeak, age) ~ target, data = heart, FUN = mean)
 ```
 
-The "sick" patients have *less* of that dip, and they are younger. You could
-invent a story for any one of these. You should not need a new story for every
-one, when they all point the same way. The simplest explanation is that nothing medical is going
-on, and `target` is the wrong way round.
+Read as told, our data make strange claims. Chest pain on exercise goes with
+*less* disease. Women are much sicker than men, although at these ages coronary
+disease is more common in men. And the heart tracing, which can dip during exercise as another warning sign,
+dips less in the "sick": `r num(mean(heart$oldpeak[heart$target == 1]), 2)` mm
+against `r num(mean(heart$oldpeak[heart$target == 0]), 2)` on average. They are
+younger, too.
+
+You could invent a story for each. When they all point the same way, the simplest
+explanation is that the column is the wrong way round.
 
 That is a suspicion, not a proof. Changing data because we dislike the result is
 how bad research is made. We need evidence from outside the file.
 
 ## Back to the source
 
-Our file is a copy. The UCI repository has the original, saved here with column
-names added as [cleveland.csv](/lectures/data/cleveland.csv). Its
-diagnosis is `num`: 0 for no disease, 1 to 4 for disease. The patients are in a
-different order, so we match them on six columns that together identify a person.
+Our file is a copy. The original, saved here as
+[cleveland.csv](/lectures/data/cleveland.csv), records the diagnosis in five
+grades, from no disease upward. We match the two files on six facts that together
+identify a person.
 
 ```{r}
 #| chunk: original
@@ -288,9 +467,6 @@ cleveland <- read.csv("../../data/cleveland.csv")
 key <- c("age", "sex", "trestbps", "chol", "thalach", "oldpeak")
 anyDuplicated(cleveland[key]) # 0: no two originals share a key
 ```
-
-No two patients in the original share all six values, so each of our rows can
-find one partner at most. Now match them, and cross the two diagnoses:
 
 ```{r}
 #| chunk: source
@@ -301,17 +477,22 @@ all(matched$exang == matched$exang_uci)
 table(target = matched$target, disease = matched$num > 0)
 ```
 
-Getting `r nrow(matched)` rows out means every one of ours found its original. The chest pain column agrees
-in every one, so that is not the culprit. And look at the last table. Every
-patient with `target` 1 has **no** disease in the original. Every patient with
-`target` 0 has it. Not some rows: all of them.
+All `r nrow(matched)` rows found their original, and the record of chest pain
+agrees in every one. The diagnosis does not. Everyone our copy calls sick has **no** disease, and
+everyone it calls healthy has it. Not some rows: all of them.
 
-The label lied. We do not know who turned it round, or when. We do know that it
-happened, and you can run the lines above to see it yourself.
+::: {.keynumber value="`r num(sum(diag(table(matched$target, !(matched$num > 0)))))`"}
+of the `r num(nrow(matched))` rows in our copy had the diagnosis the wrong way
+round.
+:::
+
+The label lied. We do not know who turned it round, or when. Anybody can repeat
+the match.
 
 ## Repairing the label
 
-The fix is one line, and every later chapter starts with it.
+The repair is to read 0 as disease and 1 as no disease. Every later chapter
+starts this way.
 
 ```{r}
 #| chunk: repair
@@ -322,45 +503,45 @@ repaired
 chisq.test(repaired)
 ```
 
-Compare this with the first test. The same statistic,
-`r round(chisq.test(repaired)$statistic, 1)`, and the same p-value. Yet now
-`r round(100 * mean(heart$disease[heart$exang == 1]))`% of patients with exercise
-chest pain have disease, against
-`r round(100 * mean(heart$disease[heart$exang == 0]))`% without.
+The test gives the very same statistic and p-value as before. Yet now `r pct(mean(heart$disease[heart$exang == 1]))` of
+patients with chest pain on exercise have disease, against
+`r pct(mean(heart$disease[heart$exang == 0]))` without.
 
 ```{r}
 #| label: fig-flip
-#| fig-cap: "The same patients under the two readings of the column. The repaired label turns every comparison round."
-#| fig-alt: "Two panels of horizontal bars. With target equal to 1 read as disease, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. With the repaired label, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without."
+#| fig-cap: "The same patients under the two readings of the column. The repair turns every comparison round."
+#| fig-alt: "Two panels of horizontal bars. With the file read as told, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. After the repair, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without."
+#| fig-height: 5
+groups <- c("Women", "Men", "No exercise\npain", "Exercise\npain")
 shares <- function(sick) {
-  c("women" = mean(sick[heart$sex == 0]),
-    "men" = mean(sick[heart$sex == 1]),
-    "no chest pain" = mean(sick[heart$exang == 0]),
-    "chest pain" = mean(sick[heart$exang == 1]))
+  c(mean(sick[heart$sex == 0]), mean(sick[heart$sex == 1]),
+    mean(sick[heart$exang == 0]), mean(sick[heart$exang == 1]))
 }
+readings <- c("As the file tells it", "After the repair")
 both <- data.frame(
-  group = factor(rep(names(shares(heart$disease)), 2),
-                 levels = rev(names(shares(heart$disease)))),
-  reading = rep(c("As told", "Repaired"), each = 4),
+  group = factor(rep(groups, 2), levels = rev(groups)),
+  reading = factor(rep(readings, each = 4), levels = readings),
   share = c(shares(heart$target == 1), shares(heart$disease))
 )
-ggplot(both, aes(share, group)) +
+ggplot(both, aes(share, group, fill = reading)) +
   geom_col(width = 0.7) +
   geom_text(aes(label = sprintf("%.0f%%", 100 * share)),
             hjust = -0.15) +
-  facet_wrap(~reading) +
-  theme(panel.spacing.x = unit(2, "lines")) +
-  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),
-                     labels = c("0", "50%", "100%")) +
-  labs(x = "Share with disease", y = NULL)
+  facet_wrap(~reading, ncol = 1) +
+  scale_fill_manual(values = c("#8a4b00", "#0f7981"),
+                    guide = "none") +
+  scale_x_continuous(limits = c(0, 0.92), breaks = c(0, 0.25, 0.5, 0.75),
+                     labels = c("0", "25%", "50%", "75%")) +
+  labs(x = "Share with heart disease", y = NULL)
 ```
 
-@fig-flip is the whole lesson. **A p-value cannot see a wrong label.** Swapping the
-two columns of a table moves the same numbers to other cells, and the sum comes
-out the same. A tiny p-value was evidence that the two columns are related. It
-never said what either of them means.
+@fig-flip is the whole lesson. Swapping two columns only moves numbers to other
+cells, so the sum is the same. A tiny p-value said that the two
+things are related. It never said what either of them means.
 
-Here are the effect sizes again, this time for disease:
+::: {.takeaway}
+A p-value cannot see a wrong label.
+:::
 
 ```{r}
 #| chunk: effect-repaired
@@ -368,23 +549,16 @@ effect(repaired)
 effect(table(sex = heart$sex, disease = heart$disease))
 ```
 
-With exercise chest pain the share with disease is higher by
-`r round(100 * effect(repaired)["difference", "est"])` points. The difference has
-merely changed sign, and the odds ratio has turned upside down, from
-`r effect(pain)["odds_ratio", "est"]` to
-`r effect(repaired)["odds_ratio", "est"]`. The risk ratio has not: it is
-`r effect(repaired)["risk_ratio", "est"]`, and not 1 divided by
-`r effect(pain)["risk_ratio", "est"]`. A risk ratio depends on which outcome you
-count, so say which. The second table compares men with women. The share with
-disease is higher in men by
-`r round(100 * effect(table(heart$sex, heart$disease))["difference", "est"])`
-points.
+With chest pain on exercise, the share with disease is higher by
+`r num(100 * effect(repaired)["difference", "est"])` points (plausible values
+`r num(100 * effect(repaired)["difference", "low"])` to
+`r num(100 * effect(repaired)["difference", "high"])`). In men it is higher than
+in women by
+`r num(100 * effect(table(heart$sex, heart$disease))["difference", "est"])` points
+(`r num(100 * effect(table(heart$sex, heart$disease))["difference", "low"])` to
+`r num(100 * effect(table(heart$sex, heart$disease))["difference", "high"])`).
 
 ## What else the original shows
-
-The two files, side by side, show two smaller problems. Our copy has a
-column `ca`, a count of heart vessels from 0 to 3, and `thal`, a test result with
-three codes. Compare them with the original:
 
 ```{r}
 #| chunk: missing
@@ -392,12 +566,6 @@ table(ca = matched$ca, uci = matched$ca_uci, useNA = "ifany")
 table(thal = matched$thal, uci = matched$thal_uci,
       useNA = "ifany")
 ```
-
-The original leaves some cells empty, shown as `<NA>`. Our copy filled them with
-numbers: a `ca` of 4 and a `thal` of 0 both mean *missing*. Average `ca` without
-knowing this and missing data becomes a fourth vessel.
-
-Now the first assumption of our tests, one row per patient. It is worth checking:
 
 ```{r}
 #| chunk: duplicate
@@ -408,12 +576,12 @@ found <- do.call(paste, cleveland[key]) %in%
 cleveland[!found, c(key, "num")]
 ```
 
-One man of 38 appears twice in our copy, and once in the original. And one woman
-of 60 in the original is not in our copy at all. We have `r nrow(heart)` rows but
-only `r nrow(unique(heart))` patients.
-
-Leaving the repeated row out of the repaired table changes nothing we would
-conclude:
+There are smaller faults too. Where the original has a blank, for a count of
+heart vessels or for another heart test, our copy wrote a number. Average the vessel count without knowing, and a
+missing value turns into a fourth blood vessel. One man also appears twice, and a
+woman with disease is missing: `r nrow(heart)` rows, but
+`r nrow(unique(heart))` patients, not one row each. Leaving the
+repeat out changes nothing we conclude.
 
 ```{r}
 #| chunk: unique
@@ -421,12 +589,32 @@ one <- unique(heart)
 chisq.test(table(one$exang, one$disease))$p.value
 ```
 
+::: {.deeper title="How the two files were matched"}
+The six facts are age, sex, resting blood pressure, cholesterol, highest heart
+rate in the test and the dip in the tracing. No two patients in the original
+share all six, so each of our rows can find one partner at most. All
+`r nrow(matched)` found one.
+
+The column for chest pain on exercise agrees in every matched pair. The diagnosis
+was then crossed between the files: `target` in ours against `num` in the
+original, where 0 is no disease and 1 to 4 are disease.
+
+For the two other columns, the tables of codes show which of our numbers stand
+where the original has an empty cell, written `<NA>`: a `ca` of 4 and a `thal`
+of 0.
+
+The repeated row is found by asking which rows of our copy appear more than once:
+a man of `r heart$age[twice][1]`, once in the original. The missing patient is the
+row of the original whose six facts appear nowhere in ours: a woman of
+`r cleveland$age[!found]` with disease. In all, `r sum(heart$ca == 4)` rows have a
+vessel count of 4 and `r sum(heart$thal == 0)` a test code of 0.
+:::
+
 ## A bigger table
 
-"Chest pain is more than a yes or no," says the doctor. "We noted what kind, too."
-The chi-squared test is not limited to 2 by 2. The column `cp` holds four kinds of
-chest pain as the patient described it: 0 no symptoms, 1 atypical angina, 2 pain that is
-not angina, 3 typical angina.
+"Chest pain is more than a yes or no," says the doctor. "We noted what kind,
+too." *Angina* is the pain of a heart short of blood; atypical angina is only
+partly like it.
 
 ```{r}
 #| chunk: larger
@@ -435,13 +623,27 @@ kinds
 chisq.test(kinds)
 ```
 
-A table with \(r\) rows and \(c\) columns has \((r - 1)(c - 1)\) degrees of
-freedom, here 3, and the smallest expected count is
-`r round(min(chisq.test(kinds)$expected), 1)`. The tiny p-value is evidence that
-the four groups do not share one proportion of disease. It does not say which of
-them differ. The
-highest share is among patients who reported no chest pain at all. Do not read
-that as advice: everyone here was sent for investigation, so those without pain
+```{r}
+#| label: tbl-kinds
+#| tbl-cap: "Disease is most common among those who reported no symptoms."
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("No symptoms", "Atypical angina", "Pain that is not angina",
+      "Typical angina"),
+    as.vector(rowSums(kinds)),
+    pct(kinds[, "TRUE"] / rowSums(kinds))
+  ),
+  col.names = c("Kind of pain reported", "Patients", "With disease"),
+  align = "lrr"
+)
+```
+
+Again, luck alone would give a table this uneven less than once in a trillion
+tries. That is evidence that the four groups do not share one
+proportion of disease. It does not say which of them differ.
+
+Do not read the first row of @tbl-kinds as advice: everyone here was sent for investigation, so those without symptoms
 were sent for some other reason.
 
 ## The same people, twice
@@ -449,10 +651,8 @@ were sent for some other reason.
 "Some of them went through an exercise programme," the doctor says. "Fewer get
 chest pain in exercise now, surely?"
 
-For this we use `followup.csv`, and it is **simulated**. A script made it up for
-60 of these patients, to give us something measured twice. These visits never
-happened. `angina_0` is chest pain in exercise at the start, `angina_6` after six
-months.
+For this we use a follow-up of 60 of these patients, and it is **simulated**: a
+script made it up, and these visits never happened.
 
 ```{r}
 #| chunk: followup
@@ -462,22 +662,11 @@ change <- table(month0 = followup$angina_0,
 addmargins(change)
 ```
 
-In this simulation, `r sum(followup$angina_0)` of 60 had pain at the start and
-`r sum(followup$angina_6)` after six months. The habit from earlier says: put the
-two time points in a table and run the chi-squared test. That treats 120 answers
-as 120 different people. They are 60 people, asked twice, and a person's second
-answer leans on the first. The independence assumption is broken, so whatever
-p-value it prints cannot be trusted.
-
-**McNemar's test** starts from the people themselves. The
-`r change["0", "0"] + change["1", "1"]` who gave the same answer both times tell
-us nothing about change. The news is in the other
-`r change["0", "1"] + change["1", "0"]`: `r change["1", "0"]` lost their pain and
-`r change["0", "1"]` gained it. If the share with pain did not really change, each
-of these switches is as likely to go one way as the other, a fair coin. So the
-exact version is a binomial test, and the approximate version is a chi-squared
-with one degree of freedom, \((|b - c| - 1)^2 / (b + c)\), where \(b\) and \(c\)
-are the two kinds of switcher.
+In this simulation, `r sum(followup$angina_0)` had pain at the start and
+`r sum(followup$angina_6)` after six months. Running the chi-squared test on the
+two visits would treat `r 2 * nrow(followup)` answers as
+`r 2 * nrow(followup)` people. They are `r nrow(followup)` people asked twice, and
+the second answer leans on the first.
 
 ```{r}
 #| chunk: mcnemar
@@ -487,14 +676,6 @@ binom.test(lost, lost + gained)
 mcnemar.test(change)
 ```
 
-The exact p-value is
-`r round(binom.test(lost, lost + gained)$p.value, 4)` and the corrected
-approximation gives `r round(mcnemar.test(change)$p.value, 4)`. With so few
-switchers, report the exact one. The binomial output describes the share of
-switchers who lost their pain. The doctor wants the change in the share of all
-patients, so we compute that with a large-sample interval of its own, rough with
-so few switchers:
-
 ```{r}
 #| chunk: fall
 fall <- (lost - gained) / 60
@@ -503,32 +684,64 @@ round(c(fall = fall, low = fall - 1.96 * se,
         high = fall + 1.96 * se), 3)
 ```
 
-The share fell by `r round(100 * fall)` points, with a 95% confidence interval of
-about `r round(100 * (fall - 1.96 * se))` to
-`r round(100 * (fall + 1.96 * se))`. Did the programme do that? We cannot say.
-There is no comparison group. Medicines, caution, a better day for the second
-test, or simply time could all change the answer. The test tells us the share
-moved, not why. And here the numbers are invented.
+**McNemar's test** looks only at who switched.
+`r change["0", "0"] + change["1", "1"]` gave the same answer both times and say
+nothing about change. Of the other `r lost + gained`, `r lost` lost their pain and
+`r gained` gained it.
 
-## What we can tell the doctor
+If the share with pain had not really changed, each switch would be a fair coin,
+as likely one way as the other. A fair coin tossed `r lost + gained` times lands
+`r lost` or more times on one side, either side, about
+`r num(1000 * binom.test(lost, lost + gained)$p.value)` times in 1,000
+(p = `r num(binom.test(lost, lost + gained)$p.value, 4)`).
 
-> The diagnosis column in our copy was reversed in all `r nrow(matched)` rows; I checked
-> it against the original. With it repaired, disease is found in
-> `r round(100 * mean(heart$disease[heart$exang == 1]))`% of patients with exercise chest pain and `r round(100 * mean(heart$disease[heart$exang == 0]))`% of those without,
-> and in `r round(100 * mean(heart$disease[heart$sex == 1]))`% of men and `r round(100 * mean(heart$disease[heart$sex == 0]))`% of women. These are patients sent
-> for investigation, not people off the street, and an association is not a cause.
+The share with pain fell by `r num(100 * fall)` points, plausible values about
+`r num(100 * (fall - 1.96 * se))` to `r num(100 * (fall + 1.96 * se))`. Did the
+programme do that? We cannot say: there is no comparison group. Medicines or
+time could explain it. The test says that the share moved, not
+why. And these numbers are invented.
 
-And for next time, which test goes with which data. The first two need a different
-patient in every count.
+::: {.deeper title="McNemar in full, and the function for each test"}
+Call the two kinds of switcher \(b\) and \(c\). The exact version of the test is
+a binomial test: \(b\) heads in \(b + c\) tosses of a fair coin. The approximate
+version is a chi-squared with one degree of freedom, with a correction for counts
+that move in steps:
+
+$$\chi^2 = \frac{(|b - c| - 1)^2}{b + c}$$
+
+Its p-value here is `r num(mcnemar.test(change)$p.value, 4)`, close to the exact
+`r num(binom.test(lost, lost + gained)$p.value, 4)`. With so few switchers, report
+the exact one.
+
+The exact test also prints the share of switchers who lost their pain. The doctor
+wants the change in the share of all \(n\) patients instead, so it gets a
+large-sample interval of its own: the fall, plus and minus 1.96 times
+
+$$\frac{\sqrt{b + c - (b - c)^2 / n}}{n}$$
+
+Which test goes with which data, and its function in `R`. The first two need a
+different patient in every count.
 
 | Your data | Use |
 |:--|:--|
-| Two categorical variables, expected counts 5 or more | `chisq.test()` |
-| Two categorical variables, small expected counts | `fisher.test()` |
+| Two sets of categories, expected counts of 5 or more | `chisq.test()` |
+| Two sets of categories, small expected counts | `fisher.test()` |
 | The same people, yes or no, twice | `mcnemar.test()`, or `binom.test()` on the switchers |
+:::
 
-Whatever you use, report the size of the difference with its interval, and before
-any of it, check that the columns mean what they claim.
+## What we can tell the doctor
+
+> Our copy had the diagnosis reversed in all `r nrow(matched)` rows. Repaired,
+> disease is found in `r pct(mean(heart$disease[heart$exang == 1]))` of patients
+> with chest pain on exercise and
+> `r pct(mean(heart$disease[heart$exang == 0]))` without, and in
+> `r pct(mean(heart$disease[heart$sex == 1]))` of men and
+> `r pct(mean(heart$disease[heart$sex == 0]))` of women. These are patients sent
+> for investigation, and an association is not a cause.
+
+Next time, small counts call for Fisher's test, and repeat answers for
+McNemar's. Whatever you use, report the size of the difference with its interval, and first
+check that the columns mean what they claim.
 
 The doctor is quiet for a while, then turns a page. "Right. So do the sick differ
 in how fast their hearts can go?" The label is repaired. Now we compare something

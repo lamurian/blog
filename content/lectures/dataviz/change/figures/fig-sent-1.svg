@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='244.80pt' viewBox='0 0 504.00 244.80'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='244.80pt' viewBox='0 0 439.20 244.80'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,43 +21,43 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA='>
-    <rect x='0.00' y='0.00' width='504.00' height='244.80' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='244.80' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
 </g>
 <defs>
-  <clipPath id='cpNDkuNzd8NDg2LjA3fDI4LjgxfDIwNS4yOQ=='>
-    <rect x='49.77' y='28.81' width='436.30' height='176.49' />
+  <clipPath id='cpNTMuMTJ8NDIxLjI3fDI2LjE2fDIwMy41OA=='>
+    <rect x='53.12' y='26.16' width='368.14' height='177.41' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNDkuNzd8NDg2LjA3fDI4LjgxfDIwNS4yOQ==)'>
-<polyline points='49.77,188.24 486.07,188.24 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='49.77,150.64 486.07,150.64 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='49.77,113.04 486.07,113.04 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='49.77,75.43 486.07,75.43 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='49.77,37.83 486.07,37.83 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='69.60,205.29 69.60,28.81 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='267.92,205.29 267.92,28.81 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='466.24,205.29 466.24,28.81 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='69.60,36.83 267.92,110.28 466.24,197.27 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
-<circle cx='69.60' cy='36.83' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
-<circle cx='267.92' cy='110.28' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
-<circle cx='466.24' cy='197.27' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<g clip-path='url(#cpNTMuMTJ8NDIxLjI3fDI2LjE2fDIwMy41OA==)'>
+<polyline points='53.12,186.44 421.27,186.44 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='53.12,148.64 421.27,148.64 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='53.12,110.84 421.27,110.84 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='53.12,73.04 421.27,73.04 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='53.12,35.24 421.27,35.24 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='69.86,203.58 69.86,26.16 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='237.20,203.58 237.20,26.16 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='404.53,203.58 404.53,26.16 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='69.86,34.23 237.20,108.07 404.53,195.51 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<circle cx='69.86' cy='34.23' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='237.20' cy='108.07' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='404.53' cy='195.51' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA=)'>
-<text x='43.49' y='192.31' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='20.56px' lengthAdjust='spacingAndGlyphs'>265</text>
-<text x='43.49' y='154.71' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='20.05px' lengthAdjust='spacingAndGlyphs'>270</text>
-<text x='43.49' y='117.11' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='19.84px' lengthAdjust='spacingAndGlyphs'>275</text>
-<text x='43.49' y='79.50' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='20.81px' lengthAdjust='spacingAndGlyphs'>280</text>
-<text x='43.49' y='41.90' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='20.55px' lengthAdjust='spacingAndGlyphs'>285</text>
-<text x='69.60' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='267.92' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.91px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='466.24' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='267.92' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='42.16px' lengthAdjust='spacingAndGlyphs'>Month</text>
-<text transform='translate(16.17,117.05) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='170.58px' lengthAdjust='spacingAndGlyphs'>Mean cholesterol (mg/dL)</text>
-<text x='49.77' y='18.20' style='font-size: 16.80px;fill: #161C26; font-family: "Inter";' textLength='346.00px' lengthAdjust='spacingAndGlyphs'>Our exercise programme lowers cholesterol</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+<text x='46.85' y='191.17' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.89px' lengthAdjust='spacingAndGlyphs'>265</text>
+<text x='46.85' y='153.37' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.28px' lengthAdjust='spacingAndGlyphs'>270</text>
+<text x='46.85' y='115.57' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.06px' lengthAdjust='spacingAndGlyphs'>275</text>
+<text x='46.85' y='77.77' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='24.17px' lengthAdjust='spacingAndGlyphs'>280</text>
+<text x='46.85' y='39.97' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.88px' lengthAdjust='spacingAndGlyphs'>285</text>
+<text x='69.86' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='237.20' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='404.53' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='237.20' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='42.16px' lengthAdjust='spacingAndGlyphs'>Month</text>
+<text transform='translate(16.17,114.87) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='187.86px' lengthAdjust='spacingAndGlyphs'>Average cholesterol (mg/dL)</text>
+<text x='53.12' y='16.17' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='297.88px' lengthAdjust='spacingAndGlyphs'>Our exercise programme lowers cholesterol</text>
 </g>
 </g>
 </svg>

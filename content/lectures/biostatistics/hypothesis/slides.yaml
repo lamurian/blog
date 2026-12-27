@@ -27,7 +27,7 @@ slides:
     heading: What does this step prove?
     chunk: fig-naive
     notes: |
-      The boxes overlap almost completely. Cause? Luck? We cannot say yet.
+      The two clouds overlap almost completely. Cause? Luck? We cannot say yet.
 
   - layout: content
     heading: What did we compare?

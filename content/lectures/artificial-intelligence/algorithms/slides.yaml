@@ -6,7 +6,7 @@ slides:
     body: |
       The folder is still on your desk.
 
-      "Seven measurements. Can a machine learn from them **who is sick**?"
+      "Seven measurements ... Can a machine learn from those **who is sick**?"
     notes: |
       The seven: age, sex, resting blood pressure, cholesterol, highest heart
       rate, chest pain on exercise, and oldpeak, the dip in the ECG.
@@ -115,8 +115,10 @@ slides:
   - layout: figure
     heading: Which measurements matter?
     chunk: fig-importance
+    body: |
+      The triangle is made-up random noise.
     notes: |
-      The triangle is random noise. On the left it beats sex and exercise pain.
+      The triangle is random noise. In the top panel it beats sex and exercise pain.
       Shuffling a column is harder to fool. Neither shows direction or cause, and
       correlated columns share the credit.
 
@@ -194,6 +196,8 @@ slides:
   - layout: figure
     heading: It always finds something
     chunk: fig-noise
+    body: |
+      Artificial points, scattered at random.
     notes: |
       These points are uniformly random. We asked for two groups and got two.
       Clusters are returned whether or not they exist.

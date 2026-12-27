@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='288.00pt' viewBox='0 0 504.00 288.00'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='288.00pt' viewBox='0 0 439.20 288.00'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,50 +21,50 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA='>
-    <rect x='0.00' y='0.00' width='504.00' height='288.00' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyODguMDA='>
+    <rect x='0.00' y='0.00' width='439.20' height='288.00' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyODguMDA=)'>
 </g>
 <defs>
-  <clipPath id='cpMTAyLjg2fDQ4Ni4wN3w0Ni45NXwyODIuMDI='>
-    <rect x='102.86' y='46.95' width='383.20' height='235.07' />
+  <clipPath id='cpMTE3LjY0fDQyMS4yN3w0MS4yOHwyODIuMDI='>
+    <rect x='117.64' y='41.28' width='303.62' height='240.74' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMTAyLjg2fDQ4Ni4wN3w0Ni45NXwyODIuMDI=)'>
-<polyline points='162.45,255.31 177.56,255.31 ' style='stroke-width: 1.36; stroke: #999999; stroke-opacity: 0.35; stroke-linecap: butt;' />
-<polyline points='167.12,201.88 226.73,201.88 ' style='stroke-width: 1.36; stroke: #999999; stroke-opacity: 0.35; stroke-linecap: butt;' />
-<polyline points='188.16,148.46 279.83,148.46 ' style='stroke-width: 1.36; stroke: #999999; stroke-opacity: 0.35; stroke-linecap: butt;' />
-<polyline points='222.79,95.03 389.18,95.03 ' style='stroke-width: 1.36; stroke: #999999; stroke-linecap: butt;' />
-<circle cx='222.79' cy='95.03' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<circle cx='226.73' cy='201.88' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.35;' />
-<circle cx='279.83' cy='148.46' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.35;' />
-<circle cx='177.56' cy='255.31' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.35;' />
-<polygon points='389.18,88.52 394.81,98.29 383.54,98.29 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<polygon points='167.12,195.38 172.76,205.14 161.49,205.14 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.35;' />
-<polygon points='188.16,141.95 193.80,151.71 182.52,151.71 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.35;' />
-<polygon points='162.45,248.80 168.09,258.56 156.81,258.56 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.35;' />
-<text x='214.73' y='92.57' text-anchor='end' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='31.11px' lengthAdjust='spacingAndGlyphs'>24%</text>
-<text x='214.73' y='107.69' text-anchor='end' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='62.20px' lengthAdjust='spacingAndGlyphs'>39 of 164</text>
-<text x='234.79' y='206.98' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='30.80px' lengthAdjust='spacingAndGlyphs'>25%</text>
-<text x='287.90' y='153.55' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='28.22px' lengthAdjust='spacingAndGlyphs'>41%</text>
-<text x='185.62' y='260.40' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='28.27px' lengthAdjust='spacingAndGlyphs'>10%</text>
-<text x='397.24' y='92.57' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='30.05px' lengthAdjust='spacingAndGlyphs'>75%</text>
-<text x='397.24' y='107.69' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='68.00px' lengthAdjust='spacingAndGlyphs'>104 of 138</text>
-<text x='159.06' y='206.98' text-anchor='end' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='21.67px' lengthAdjust='spacingAndGlyphs'>7%</text>
-<text x='180.10' y='153.55' text-anchor='end' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='28.08px' lengthAdjust='spacingAndGlyphs'>13%</text>
-<text x='154.38' y='260.40' text-anchor='end' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='22.27px' lengthAdjust='spacingAndGlyphs'>5%</text>
-<text x='222.79' y='76.69' text-anchor='middle' style='font-size: 14.00px; font-weight: bold;fill: #0F7981; font-family: "Inter";' textLength='111.22px' lengthAdjust='spacingAndGlyphs'>Without disease</text>
-<text x='389.18' y='76.69' text-anchor='middle' style='font-size: 14.00px; font-weight: bold;fill: #8A4B00; font-family: "Inter";' textLength='88.78px' lengthAdjust='spacingAndGlyphs'>With disease</text>
+<g clip-path='url(#cpMTE3LjY0fDQyMS4yN3w0MS4yOHwyODIuMDI=)'>
+<polyline points='164.86,254.67 176.83,254.67 ' style='stroke-width: 1.36; stroke: #999999; stroke-opacity: 0.35; stroke-linecap: butt;' />
+<polyline points='168.56,199.95 215.79,199.95 ' style='stroke-width: 1.36; stroke: #999999; stroke-opacity: 0.35; stroke-linecap: butt;' />
+<polyline points='185.23,145.24 257.86,145.24 ' style='stroke-width: 1.36; stroke: #999999; stroke-opacity: 0.35; stroke-linecap: butt;' />
+<polyline points='212.67,90.53 344.50,90.53 ' style='stroke-width: 1.36; stroke: #999999; stroke-linecap: butt;' />
+<circle cx='212.67' cy='90.53' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<circle cx='215.79' cy='199.95' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.35;' />
+<circle cx='257.86' cy='145.24' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.35;' />
+<circle cx='176.83' cy='254.67' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.35;' />
+<polygon points='344.50,84.02 350.14,93.78 338.86,93.78 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='168.56,193.44 174.20,203.21 162.92,203.21 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.35;' />
+<polygon points='185.23,138.73 190.86,148.49 179.59,148.49 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.35;' />
+<polygon points='164.86,248.16 170.49,257.92 159.22,257.92 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.35;' />
+<text x='206.28' y='88.24' text-anchor='end' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='28.88px' lengthAdjust='spacingAndGlyphs'>24%</text>
+<text x='206.28' y='102.28' text-anchor='end' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='57.75px' lengthAdjust='spacingAndGlyphs'>39 of 164</text>
+<text x='222.17' y='204.68' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='28.59px' lengthAdjust='spacingAndGlyphs'>25%</text>
+<text x='264.25' y='149.97' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='26.19px' lengthAdjust='spacingAndGlyphs'>41%</text>
+<text x='183.22' y='259.40' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='26.25px' lengthAdjust='spacingAndGlyphs'>10%</text>
+<text x='350.89' y='88.24' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='27.91px' lengthAdjust='spacingAndGlyphs'>75%</text>
+<text x='350.89' y='102.28' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='63.16px' lengthAdjust='spacingAndGlyphs'>104 of 138</text>
+<text x='162.17' y='204.68' text-anchor='end' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='20.12px' lengthAdjust='spacingAndGlyphs'>7%</text>
+<text x='178.84' y='149.97' text-anchor='end' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='26.08px' lengthAdjust='spacingAndGlyphs'>13%</text>
+<text x='158.47' y='259.40' text-anchor='end' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>5%</text>
+<text x='212.67' y='73.50' text-anchor='middle' style='font-size: 13.00px; font-weight: bold;fill: #0F7981; font-family: "Inter";' textLength='103.23px' lengthAdjust='spacingAndGlyphs'>Without disease</text>
+<text x='344.50' y='73.50' text-anchor='middle' style='font-size: 13.00px; font-weight: bold;fill: #8A4B00; font-family: "Inter";' textLength='82.41px' lengthAdjust='spacingAndGlyphs'>With disease</text>
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
-<text x='96.59' y='259.38' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='76.31px' lengthAdjust='spacingAndGlyphs'>Typical angina</text>
-<text x='96.59' y='205.95' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='81.17px' lengthAdjust='spacingAndGlyphs'>Atypical angina</text>
-<text x='96.59' y='152.53' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='90.61px' lengthAdjust='spacingAndGlyphs'>Non-anginal pain</text>
-<text x='96.59' y='99.10' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='73.05px' lengthAdjust='spacingAndGlyphs'>No symptoms</text>
-<text x='5.98' y='18.20' style='font-size: 16.80px;fill: #161C26; font-family: "Inter";' textLength='391.97px' lengthAdjust='spacingAndGlyphs'>No symptoms of chest pain: three in four patients</text>
-<text x='5.98' y='36.35' style='font-size: 16.80px;fill: #161C26; font-family: "Inter";' textLength='303.70px' lengthAdjust='spacingAndGlyphs'>with heart disease, one in four without</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyODguMDA=)'>
+<text x='111.37' y='259.40' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='88.75px' lengthAdjust='spacingAndGlyphs'>Typical angina</text>
+<text x='111.37' y='204.68' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='94.39px' lengthAdjust='spacingAndGlyphs'>Atypical angina</text>
+<text x='111.37' y='149.97' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='105.39px' lengthAdjust='spacingAndGlyphs'>Non-anginal pain</text>
+<text x='111.37' y='95.26' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='84.94px' lengthAdjust='spacingAndGlyphs'>No symptoms</text>
+<text x='5.98' y='16.17' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='337.23px' lengthAdjust='spacingAndGlyphs'>No symptoms of chest pain: three in four patients</text>
+<text x='5.98' y='31.29' style='font-size: 14.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='261.88px' lengthAdjust='spacingAndGlyphs'>with heart disease, one in four without</text>
 </g>
 </g>
 </svg>

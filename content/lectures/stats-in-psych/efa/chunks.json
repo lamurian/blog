@@ -9,29 +9,37 @@
       "output": "                                                     MR1 \n\"phq6 phq7 phq8 phq9 gad1 gad2 gad3 gad4 gad5 gad6 gad7\" \n                                                     MR2 \n               \"phq3 isi1 isi2 isi3 isi4 isi5 isi6 isi7\" \n                                                     MR3 \n                                   \"phq1 phq2 phq4 phq6\" \n                                                     MR1 \n\"phq6 phq7 phq8 phq9 gad1 gad2 gad3 gad4 gad5 gad6 gad7\" \n                                                     MR2 \n                         \"phq3 isi1 isi2 isi3 isi4 isi7\" \n                                                     MR3 \n                         \"phq1 phq2 phq3 phq4 phq5 phq6\" \n                                                     MR4 \n                                        \"isi5 isi6 isi7\" \n                                      MR1 \n     \"gad1 gad2 gad3 gad4 gad5 gad6 gad7\" \n                                      MR3 \n\"phq1 phq2 phq3 phq4 phq5 phq6 phq7 phq8\" \n                                      MR2 \n          \"phq3 isi1 isi2 isi3 isi4 isi7\" \n                                      MR4 \n                    \"isi4 isi5 isi6 isi7\" \n                                      MR5 \n                                   \"phq8\" \nthree  four  five \n0.489 0.510 0.529 "
     },
     "fig-heat": {
-      "alt": "Square grid of 23 by 23 numbered cells, darker where the number is higher. All numbers are positive. The darkest block is among the seven anxiety questions, a second block among the seven insomnia questions, and the nine depression questions form a paler block that is hard to tell from their links with anxiety.",
-      "caption": "Correlations, times 100, among the 23 questions in the explore half of the students. Lines separate PHQ-9, GAD-7 and ISI.",
-      "code": "library(ggplot2)\nR <- cor(x)\ncells <- as.data.frame(as.table(R), responseName = \"r\")\ncells$r[cells$Var1 == cells$Var2] <- NA\nggplot(cells, aes(factor(Var1, items),\n                  factor(Var2, rev(items)), fill = r)) +\n  geom_tile() +\n  geom_text(aes(label = round(100 * r), colour = r > 0.45),\n            size = 2.5, na.rm = TRUE) +\n  geom_vline(xintercept = c(9.5, 16.5)) +\n  geom_hline(yintercept = c(7.5, 14.5)) +\n  scale_fill_gradient(low = \"white\", high = \"#0b5a61\",\n                      na.value = \"grey90\") +\n  scale_colour_manual(values = c(\"#161c26\", \"white\")) +\n  guides(fill = \"none\", colour = \"none\") +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))",
+      "alt": "Square grid of 23 by 23 cells in blocks for the depression, anxiety and sleep questions, darker where two answers go together more closely. Every pair is above zero. The darkest block is among the anxiety questions, a second among the sleep questions. The depression block is paler and hard to tell from its links with anxiety.",
+      "caption": "How closely each pair of the 23 questions goes together, in the first half of the students. Darker is closer.",
+      "code": "library(ggplot2)\nR <- cor(x)\ncells <- as.data.frame(as.table(R), responseName = \"r\")\ncells$r[cells$Var1 == cells$Var2] <- NA\nkind <- rep(c(\"Depression\", \"Anxiety\", \"Sleep\"), c(9, 7, 7))\nkind <- factor(kind, unique(kind))\nnumber <- c(1:9, 1:7, 1:7)\ni <- match(cells$Var1, items)\nj <- match(cells$Var2, items)\ncells$across <- kind[i]\ncells$down <- kind[j]\ncells$q1 <- factor(number[i])\ncells$q2 <- factor(number[j], 9:1)\nggplot(cells, aes(q1, q2, fill = r)) +\n  geom_tile(colour = \"white\", linewidth = 0.3) +\n  facet_grid(down ~ across, scales = \"free\", space = \"free\") +\n  scale_fill_gradient(low = \"white\", high = \"#0b5a61\",\n                      limits = c(0, 0.7), breaks = c(0, 0.3, 0.6),\n                      na.value = \"grey80\") +\n  labs(x = \"Question\", y = \"Question\", fill = \"Correlation\") +\n  theme(legend.key.width = unit(1.3, \"cm\"),\n        panel.grid.major = element_blank(),\n        panel.spacing = unit(3, \"pt\"))",
       "figure": "figures/fig-heat-1.svg",
       "output": ""
     },
     "fig-loadings": {
-      "alt": "Three panels of horizontal bars ending in points, one per factor. On low mood, the long bars belong to depression questions 1, 2 and 4. On anxiety, to the seven anxiety questions, with depression questions 6 to 9 shorter. On insomnia, to the seven sleep questions and depression question 3.",
-      "caption": "Loadings of the 23 questions on three obliquely rotated factors, students in the explore half. The dashed line marks 0.3.",
-      "code": "long <- data.frame(item = factor(paste(items, asks),\n    rev(paste(items, asks))),\n  sheet = sheet,\n  loading = c(L[, \"low_mood\"], L[, \"anxiety\"], L[, \"insomnia\"]),\n  factor = factor(rep(c(\"low mood\", \"anxiety\", \"insomnia\"),\n    each = 23), c(\"low mood\", \"anxiety\", \"insomnia\")))\nggplot(long, aes(loading, item, shape = sheet, colour = sheet)) +\n  geom_vline(xintercept = 0.3, linetype = \"dashed\") +\n  geom_segment(aes(xend = 0, yend = item)) +\n  geom_point(size = 2.5) +\n  facet_wrap(~factor) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  labs(x = \"Loading\", y = NULL, shape = NULL, colour = NULL)",
+      "alt": "Three panels of horizontal lines ending in points, one panel per factor. On low mood, the long lines belong to depression questions 1, 2 and 4. On anxiety, to the seven anxiety questions, with depression questions 6 to 9 shorter. On insomnia, to the seven sleep questions and depression question 3.",
+      "caption": "Loadings of the 23 questions on three factors that may correlate, in the first half of the students. The dashed line marks 0.3.",
+      "code": "moods <- c(\"Low\\nmood\", \"Anxiety\", \"Insomnia\")\nlong <- data.frame(item = factor(question, rev(question)),\n  sheet = sheet,\n  loading = c(L[, \"low_mood\"], L[, \"anxiety\"], L[, \"insomnia\"]),\n  factor = factor(rep(moods, each = 23), moods))\nggplot(long, aes(loading, item, shape = sheet, colour = sheet)) +\n  geom_vline(xintercept = 0.3, linetype = \"dashed\") +\n  geom_segment(aes(xend = 0, yend = item)) +\n  geom_point(size = 2.2) +\n  facet_wrap(~factor) +\n  scale_x_continuous(breaks = c(0, 0.5), labels = c(\"0\", \"0.5\")) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  guides(colour = \"none\", shape = \"none\") +\n  labs(x = \"Loading\", y = NULL) +\n  theme(panel.spacing = unit(8, \"pt\"))",
       "figure": "figures/fig-loadings-1.svg",
       "output": ""
     },
     "fig-scree": {
       "alt": "Two lines across factors 1 to 10. The students' line, solid with circles, falls steeply from above the frame to 1.3 and 0.6, then flattens, and crosses the dashed line of random data, with triangles, between the fifth and the sixth factor.",
-      "caption": "Scree plot for the 23 questions of students in the explore half, with the average of random data of the same size. The first factor lies above the frame.",
-      "code": "scree <- data.frame(factor = rep(1:10, 2),\n  value = c(parallel$fa.values[1:10], parallel$fa.sim[1:10]),\n  data = rep(c(\"students\", \"random numbers\"), each = 10))\nscree$data <- factor(scree$data, c(\"students\", \"random numbers\"))\nggplot(scree, aes(factor, value, colour = data, shape = data,\n                  linetype = data)) +\n  geom_line() +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 2.3, y = 1.45, hjust = 0,\n    label = sprintf(\"factor 1: %.1f, above the frame\",\n                    parallel$fa.values[1])) +\n  coord_cartesian(ylim = c(-0.1, 1.5)) +\n  scale_x_continuous(breaks = 1:10) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Factor\", y = \"Eigenvalue\", colour = NULL,\n       shape = NULL, linetype = NULL)",
+      "caption": "One factor towers, then the line bends. Students against the average of random data of the same size.",
+      "code": "scree <- data.frame(factor = rep(1:10, 2),\n  value = c(parallel$fa.values[1:10], parallel$fa.sim[1:10]),\n  data = rep(c(\"students\", \"random numbers\"), each = 10))\nscree$data <- factor(scree$data, c(\"students\", \"random numbers\"))\nggplot(scree, aes(factor, value, colour = data, shape = data,\n                  linetype = data)) +\n  geom_line() +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 2.3, y = 1.45, hjust = 0,\n    label = sprintf(\"factor 1: %.1f, above the frame\",\n                    parallel$fa.values[1])) +\n  coord_cartesian(ylim = c(-0.1, 1.5)) +\n  scale_x_continuous(breaks = 1:10) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Factor\", y = \"Size (eigenvalue)\", colour = NULL,\n       shape = NULL, linetype = NULL)",
       "figure": "figures/fig-scree-1.svg",
       "output": ""
     },
     "ml": {
       "code": "ml <- fa(x, nfactors = 3, rotate = \"oblimin\", fm = \"ml\")\nround(max(abs(unclass(ml$loadings) - unclass(three$loadings))), 2)",
       "output": "[1] 0.03"
+    },
+    "names": {
+      "code": "asks <- c(\"little interest\", \"feeling down\", \"sleep\", \"tired\",\n  \"appetite\", \"feeling a failure\", \"concentration\",\n  \"slow or restless\", \"better off dead, self-harm\",\n  \"nervous\", \"cannot stop worrying\", \"worrying too much\",\n  \"trouble relaxing\", \"restless\", \"irritable\", \"afraid\",\n  \"falling asleep\", \"staying asleep\", \"waking early\",\n  \"dissatisfied\", \"interferes\", \"noticeable\", \"worried\")\nquestion <- paste(rep(c(\"PHQ\", \"GAD\", \"ISI\"), c(9, 7, 7)),\n                  c(1:9, 1:7, 1:7), asks)\nL <- unclass(three$loadings)\ncolnames(L) <- c(\"anxiety\", \"insomnia\", \"low_mood\")",
+      "output": ""
+    },
+    "noise": {
+      "code": "bar <- apply(parallel$values, 2, quantile, 0.95)\npair <- rbind(students = parallel$fa.values[c(1, 5, 6)],\n              to_beat = bar[paste0(\"Fsim\", c(1, 5, 6))])\ncolnames(pair) <- paste(\"factor\", c(1, 5, 6))\nround(pair, 2)",
+      "output": "         factor 1 factor 5 factor 6\nstudents     9.03     0.23     0.07\nto_beat      0.33     0.13     0.12"
     },
     "open": {
       "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nmind$phq <- rowSums(mind[paste0(\"phq\", 1:9)])\nmind$gad <- rowSums(mind[paste0(\"gad\", 1:7)])\nmind$isi <- rowSums(mind[paste0(\"isi\", 1:7)])\nmind$stress <- rowSums(mind[paste0(\"pss\", 1:14)]) - 14 # 0 to 56\nset.seed(2020)\nhalf <- sample(nrow(mind), floor(nrow(mind) / 2))\nexplore <- mind[half, ]\nconfirm <- mind[-half, ]\nitems <- c(paste0(\"phq\", 1:9), paste0(\"gad\", 1:7),\n           paste0(\"isi\", 1:7))\nx <- explore[items]\ndim(x)",
@@ -62,7 +70,7 @@
       "output": "        one   MR1   MR2\npss1   0.60  0.77 -0.04\npss2   0.65  0.78  0.01\npss3   0.62  0.77 -0.01\npss4   0.47 -0.15  0.73\npss5   0.59 -0.07  0.82\npss6   0.63  0.00  0.78\npss7   0.72  0.31  0.53\npss8   0.42  0.50  0.00\npss9   0.72  0.27  0.58\npss10  0.54  0.12  0.52\npss11  0.46  0.55  0.00\npss12 -0.06  0.26 -0.34\npss13  0.65  0.30  0.46\npss14  0.59  0.61  0.09"
     },
     "table": {
-      "code": "asks <- c(\"little interest\", \"feeling down\", \"sleep\", \"tired\",\n  \"appetite\", \"feeling a failure\", \"concentration\",\n  \"slow or restless\", \"better off dead, self-harm\",\n  \"nervous\", \"cannot stop worrying\", \"worrying too much\",\n  \"trouble relaxing\", \"restless\", \"irritable\", \"afraid\",\n  \"falling asleep\", \"staying asleep\", \"waking early\",\n  \"dissatisfied\", \"interferes\", \"noticeable\", \"worried\")\nL <- unclass(three$loadings)\ncolnames(L) <- c(\"anxiety\", \"insomnia\", \"low_mood\")\ntab <- data.frame(item = items, asks = asks,\n  round(L[, c(\"low_mood\", \"anxiety\", \"insomnia\")], 2),\n  own = round(three$uniquenesses, 2))\ntab <- tab[order(c(2, 3, 1)[max.col(L)], -apply(L, 1, max)), ]\nknitr::kable(tab, row.names = FALSE)",
+      "code": "code <- paste0(rep(c(\"D\", \"A\", \"S\"), c(9, 7, 7)),\n               c(1:9, 1:7, 1:7))\ntab <- data.frame(code,\n  round(L[, c(\"low_mood\", \"anxiety\", \"insomnia\")], 2),\n  own = round(three$uniquenesses, 2))\ntab <- tab[order(c(2, 3, 1)[max.col(L)], -apply(L, 1, max)), ]\nknitr::kable(tab, row.names = FALSE, digits = 2,\n  col.names = c(\"No.\", \"Low mood\", \"Anxiety\", \"Insomnia\",\n                \"Own\"))",
       "output": ""
     },
     "zeros": {
@@ -71,7 +79,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -97,15 +105,15 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/efa/figures/fig-heat-1.svg": "315111769eaa3fa34b17edca8319a328633df28595e87e07173df5587ee9f8dd",
-    "content/lectures/stats-in-psych/efa/figures/fig-loadings-1.svg": "e3e90fd3613eab4407c6a527724f580eeb1233607bed94b77e27bb31293b2fc3",
-    "content/lectures/stats-in-psych/efa/figures/fig-scree-1.svg": "3ce0d3538b192ae5adb6abe3b0d134d4a23543b6dd3e0a2832a1f38fe942a68c",
-    "content/lectures/stats-in-psych/efa/index.md": "be873de1f322ce5c0b6240cae304c71458830a5d12f9f32a6a4959f0feef434d",
-    "content/lectures/stats-in-psych/efa/index.qmd": "6bc25f4c27b261c70f4a3d1d8ea80d77fbfd8cc61cb54ed1735998bf7fe9ce52",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/stats-in-psych/efa/figures/fig-heat-1.svg": "4b895ac043e136d2be7093807a576b9571086655933fa64199451db86085193a",
+    "content/lectures/stats-in-psych/efa/figures/fig-loadings-1.svg": "ca71118e7f7f197dda217744a0498434a513e55c46b843bcf093b185efabcacd",
+    "content/lectures/stats-in-psych/efa/figures/fig-scree-1.svg": "08406c5631ddb3b40aa29e5162c797483c61df6cf18eabb2b4fa5e18d5bbfccb",
+    "content/lectures/stats-in-psych/efa/index.md": "9331a1cfd18c2aeec8be8e897d091e8706da56b755eea2b6ca33ef7dc1ed4af5",
+    "content/lectures/stats-in-psych/efa/index.qmd": "0fe5fa74ca3372f174453e03f590d4d0a8cf3bb8616482632769b3ad8b297b4c",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

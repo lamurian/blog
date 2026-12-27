@@ -4,7 +4,7 @@ description: >-
   One patient scores 8 on a depression questionnaire and 12 a week later. Before
   we call that worse, we ask how much the ruler wobbles: again tomorrow, again
   with other questions, and again through another person.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-08-05T00:00:00.000Z
 weight: 60
 tags:
   - psychology
@@ -22,23 +22,38 @@ week apart. First 8, now 12. That is worse."
 The psychologist does not reach for the sheets. "Do you own a bathroom scale?
 Step on it, step off, and step on again."
 
-A loose scale says 70 kilograms, then 72. Before we read a change in a person, we have to know how far the ruler moves by itself.
-So this chapter asks one question: **if we asked again, would we get the same
-number?** We ask again tomorrow, with other questions, and through another
-person.
+A loose scale says 70 kilograms, then 72. Before we read a change in a person,
+we must know how far the ruler moves by itself. So the question is: **if we
+asked again, would we get the same number?** We ask again tomorrow, with other
+questions, and through another person.
 
 The nine questions are the **PHQ-9**, about symptoms of depression in the last
 two weeks, added to a score from 0 to 27. Higher means more symptoms, and 10 to
-14 is usually called moderate. It is a screening score and not a diagnosis. [You
-Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/) shows how it is
-built.
+14 is usually called moderate. It is a [screening
+score](/lectures/stats-in-psych/constructs/) and not a diagnosis.
 
 ## Two mornings, two numbers
 
 The patient comes from a trial of counselling for our heart patients, and the
 trial is **simulated**. Nobody was randomised and nobody answered these
-questions.[^1] The file holds two PHQ-9 scores taken before anything was
-done: `phq_screen`, and `phq` in week 0, one week later.
+questions.[^1] Each patient filled in the PHQ-9 once, and again a week
+later, before anything was done. This is called **test-retest**.
+
+{{% lectures/keynumber %}}
+73
+<!--slot-->
+
+of 302 patients moved by 4 points or more in that week, with nothing
+done to them. That is about one in 4.
+
+{{% /lectures/keynumber %}}
+
+So patient 187, who went from 8 to 12, is no freak. Yet the average of all
+patients hardly moved: 12.2, then
+12.0. The group looks steady. The single patient
+does not.
+
+{{% lectures/code %}}
 
 ``` r
 th <- read.csv("../../data/therapy.csv") # SIMULATED
@@ -58,17 +73,33 @@ table(cut(abs(change), c(-1, 1, 3, 30),
        0 or 1    2 or 3 4 or more 
           130        99        73 
 
-Patient 187 is no freak. Among 302 patients,
-73 moved by 4 points or more in that week, about one in
-4. Some went up and some went down, and the
-average hardly moved: 12.2, then
-12.0.
+{{% /lectures/code %}}
 
 ## Correlation does not notice a shift
 
-The obvious way to compare two occasions is to
-[correlate](/lectures/biostatistics/cor/) them. Now suppose that something went
-wrong in the second week, and every patient scored 3 points higher.
+The obvious way to compare the two weeks is a
+[correlation](/lectures/biostatistics/cor/): how closely two lists of numbers
+rise together, 1 being perfect. Now suppose that in the second week every
+patient had scored 3 points higher.
+
+The correlation is 0.70 both times. It asks
+whether those who were high the first time are high again, not whether they got
+*the same number*. A scale that always adds 3 kilograms correlates perfectly
+with a correct one.
+
+A picture does notice. For each patient, take the **difference** between the two
+scores and set it against their **average**.
+
+<figure id="fig-agree">
+<img src="figures/fig-agree-1.svg" alt="Two panels of dots forming a wide horizontal band. In the left panel the solid line of the average difference lies at zero and the dashed limits near plus and minus 6. In the right panel the whole band sits 3 points higher." loading="lazy">
+<figcaption>Figure 1: SIMULATED patients. About 95 in 100 fall between the dashed lines; the solid line is the average difference, the triangle patient 187. Dots are nudged apart.</figcaption>
+</figure>
+
+On the left of <a href="#fig-agree" class="quarto-xref">Figure 1</a> the dots scatter around zero, about as widely at low
+scores as at high ones. Most differ by less than
+6 points. On the right the whole cloud has moved up.
+
+{{% lectures/code %}}
 
 ``` r
 first <- w0$phq_screen
@@ -80,17 +111,9 @@ c(as_recorded = cor(first, second),
     as_recorded     shifted 
       0.7025937   0.7025937 
 
-The correlation is 0.70 both times. It asks
-whether patients who were high the first time are high the second time. It does
-not ask whether they got *the same number*. A scale that always adds 3 kilograms
-correlates perfectly with a correct one.
-
-The picture that does notice puts the **difference** of the two scores against
-their **mean**, one dot for each patient.
-
 ``` r
 library(ggplot2)
-panels <- c("As recorded", "Second score 3 higher")
+panels <- c("As recorded", "Second 3 higher")
 pairs <- do.call(rbind, lapply(1:2, function(i) {
   s <- second + c(0, 3)[i]
   data.frame(panel = panels[i], patient = w0$patient,
@@ -111,31 +134,93 @@ ggplot(pairs, aes(mean, diff)) +
   scale_linetype_manual(values = c(average = "solid",
                                    limit = "dashed")) +
   facet_wrap(~panel) +
-  labs(x = "Mean of the two scores", y = "Second minus first")
+  labs(x = "Average of the two scores",
+       y = "Second score minus first")
 ```
 
-<figure id="fig-agree">
-<img src="figures/fig-agree-1.svg" alt="Two panels of dots forming a wide horizontal band. In the left panel the solid line of the average difference lies at zero and the dashed limits near plus and minus 6. In the right panel the whole band sits 3 points higher." loading="lazy">
-<figcaption>Figure 1: SIMULATED patients. Second minus first PHQ-9 score against the mean of the two, as recorded and with 3 points added to every second score. The large triangle is patient 187; dashed lines enclose about 95% of patients.</figcaption>
-</figure>
-
-On the left of <a href="#fig-agree" class="quarto-xref">Figure 1</a> the dots scatter around zero, about as widely at low
-scores as at high ones. Most patients differ by less than
-6 points either way. On the right the whole cloud has
-moved up.
+{{% /lectures/code %}}
 
 ## A number that notices
 
-The number that goes with this picture is the **intraclass correlation**, ICC. It
-asks how much of the variation among all the scores comes from patients being
-different from each other. It is near 1 when the two sheets of each patient agree,
-and near 0 when two sheets of one person are no more alike than sheets of two
-people.
+Think of telling people apart in a shaky photograph. If they stand far apart
+compared with the shake, you know who is who. Shoulder to shoulder, the same
+shake mixes them up.
 
-It is built from three **mean squares** of a two-way analysis of variance: how
-much patients differ, how much the two occasions differ, and what is left over.
-We can count the difference between occasions against the scale (**absolute
-agreement**) or forgive it (**consistency**).
+The **intraclass correlation**, or ICC, is built on this. It is near 1 when
+patients differ far more from each other than each differs from one week to the
+next, and near 0 when two sheets of one person are no more alike than sheets of
+two people.
+
+The ICC can count a shift of everybody as an error, called **absolute agreement**, or
+forgive it. We compare patients with their own earlier scores, so we count
+it.[^2] With the 3 added points, absolute agreement falls to
+0.56, while the forgiving
+version stays at
+0.70.
+
+{{% lectures/deeper %}}
+The ICC by hand, and which line to read
+<!--slot-->
+
+The ICC asks how much of all the variation among the sheets comes from patients
+really differing. It is built from three **mean squares** of a two-way analysis of variance:
+how much patients differ (<span class="lc-nowrap">\(M_p\)),</span> how much the two occasions differ
+(<span class="lc-nowrap">\(M_t\)),</span> and what is left over (<span class="lc-nowrap">\(M_r\)).</span> With \(n\) patients and two
+occasions,
+
+$$\text{consistency} = \frac{M_p - M_r}{M_p + M_r}$$
+
+Absolute agreement adds the price of a shift to the bottom,
+
+$$s = 2\,(M_t - M_r)/n$$
+
+$$\text{agreement} = \frac{M_p - M_r}{M_p + M_r + s}$$
+
+As recorded, both are 0.70,
+since the two weekly averages were almost equal. The simulated patients have no
+memory, so they cannot show what remembering would do.
+
+In practice people call `psych::ICC`, which prints six lines. These are the six
+for the shifted scores.
+
+<div class="table-scroll">
+
+| Line  | Score          | Occasions           |  ICC |
+|:------|:---------------|:--------------------|-----:|
+| ICC1  | one sheet      | occasions not named | 0.50 |
+| ICC2  | one sheet      | shift counts        | 0.56 |
+| ICC3  | one sheet      | shift forgiven      | 0.70 |
+| ICC1k | average of two | occasions not named | 0.67 |
+| ICC2k | average of two | shift counts        | 0.71 |
+| ICC3k | average of two | shift forgiven      | 0.83 |
+
+</div>
+
+Choosing the line takes two decisions.[^3] The clinic uses one sheet, so
+take a "single" line. The lines ending in `k` describe the average of both
+sheets, and look better. And a shift is an error when we compare a score with an
+earlier one, so take absolute agreement, as Koo and Li advise for any test and
+retest. That is `ICC2`. (`ICC3` is consistency, and `ICC1` suits designs where
+one occasion cannot be told from another. Koo and Li call the retest model
+"mixed" where `psych` says "random", and note that the formula is the same.)
+
+{{% /lectures/deeper %}}
+
+As recorded, the ICC is 0.70. Plausible
+values run from
+0.64 to
+0.76 (a 95% confidence interval).
+Koo and Li suggest reading that whole range: below 0.5 is poor, 0.5 to 0.75
+moderate, 0.75 to 0.9 good, above 0.9
+excellent. Ours is moderate, and only just reaches good.
+
+All this takes for granted that nobody changed in between, or remembered their
+ticks. In the study that introduced the scale, real patients
+answered again by telephone within 48 hours. The two scores correlated at 0.84,
+with nearly the same average.[^4] An ICC also belongs to a group: patients
+who are much alike are harder to tell apart, so their ICC is lower.
+
+{{% lectures/code %}}
 
 ``` r
 icc <- function(first, second) {
@@ -157,13 +242,6 @@ round(rbind(as_recorded = icc(first, second),
     as_recorded         0.7      0.70
     shifted             0.7      0.56
 
-As recorded, both are 0.70,
-since the two averages were almost equal. After the shift, consistency stays at
-0.70 and agreement falls to
-0.56.
-
-In practice people call `psych::ICC`. Here it is on the shifted scores.
-
 ``` r
 psych::ICC(data.frame(first, second = second + 3), lmer = FALSE)
 ```
@@ -182,8 +260,6 @@ psych::ICC(data.frame(first, second = second + 3), lmer = FALSE)
      Number of subjects = 302     Number of Judges =  2
     See the help file for a discussion of the other 4 McGraw and Wong estimates,
 
-And for our pair as recorded, the one line we need.
-
 ``` r
 real <- psych::ICC(data.frame(first, second), lmer = FALSE)
 shown <- c("ICC", "lower bound", "upper bound")
@@ -193,36 +269,26 @@ round(real$results[2, shown], 2) # our pair, the ICC2 line
                          ICC lower bound upper bound
     Single_random_raters 0.7        0.64        0.76
 
-Choosing the line takes two decisions.[^2][^3] The clinic uses one sheet,
-so take a "Single" line. The lines ending in `k` describe the average of both
-sheets, and look better. And a shift is an error when we compare a score with an
-earlier one, so take absolute agreement, as Koo and Li advise for any test and
-retest. That is `ICC2`. (`ICC3` is consistency, and `ICC1` suits designs where one
-occasion cannot be told from another. Koo and Li call the retest model "mixed"
-where `psych` says "random", and note that the formula is the same.)
-
-Our pair gives 0.70, 95% confidence interval
-0.64 to
-0.76. Koo and Li suggest reading the
-interval: below 0.5 poor, 0.5 to 0.75 moderate, 0.75 to 0.9 good, above 0.9
-excellent. Ours is moderate, and only just reaches good.
-
-A retest assumes that nobody changed in between. Wait too long and people do.
-Come back too soon and they may remember their ticks. Our simulated patients
-have no memory, so they cannot show that. In the study that introduced the scale, real patients answered at a
-clinic and again by telephone within 48 hours, and the two scores correlated at
-0.84, with nearly the same average both times.[^4] An ICC also belongs to a
-group: among people who are much alike, the same ruler gets a lower one.
+{{% /lectures/code %}}
 
 ## Ask again with other questions
 
 A retest needs two visits. With one sheet we can still ask whether the nine
-questions pull together.
+questions pull together. The simulated trial has only totals, so we borrow the
+answers of students at a medical university in China, given online in
+2021.[^5] They are not our patients.
 
-The simulated file holds only totals, so we borrow the single answers of
-students at a medical university in China, who filled in the
-questionnaires online in 2021.[^5] They are not our patients. We clean them as
-everywhere in this course.
+Think of dice. Throw nine and add them, and the totals bunch in the middle,
+because a six here is cancelled by a one there. Glue them so that all nine show
+the same face, and the totals run from 9 to 54. If people high on one
+question tend to be high on the others, their totals spread out in the same
+way. **Cronbach's alpha** measures how far a questionnaire has
+gone from loose dice, which give about 0, towards glued ones, which give 1.
+
+For the PHQ-9 in these 3,188 students, alpha is
+0.86: the questions pull together well.
+
+{{% lectures/code %}}
 
 ``` r
 mind <- read.csv("../../data/mind.csv")
@@ -239,9 +305,6 @@ mind$gad <- rowSums(mind[paste0("gad", 1:7)])
 mind$isi <- rowSums(mind[paste0("isi", 1:7)])
 mind$stress <- rowSums(mind[paste0("pss", 1:14)]) - 14 # 0 to 56
 ```
-
-The usual number is **Cronbach's alpha**. We take three things from the long report of
-`psych::alpha`.
 
 ``` r
 items <- mind[paste0("phq", 1:9)]
@@ -268,21 +331,6 @@ round(cbind(a$item.stats[c("mean", "r.drop")],
     phq8 0.16   0.49          0.85
     phq9 0.07   0.39          0.86
 
-- `raw_alpha` is alpha, 0.86 for the
-  3,188 students.
-- `average_r` is the average correlation between two questions.
-- `r.drop` is how well a question goes with the sum of the *other* eight, and
-  `alpha_without` is alpha if we removed it.
-
-The ninth question, about thoughts of being better off dead or of hurting
-oneself, goes least with the rest. Few students answered above 0. That is no
-reason to remove it. In a real clinic an
-answer above 0 is followed up by a person the same day.
-
-What does alpha measure? If questions were unrelated, the variance of their sum
-would be just the nine variances added up. When people who are high on one are
-high on the others, the sum spreads much wider. Alpha is built from that excess.
-
 ``` r
 alpha_of <- function(x) {
   k <- ncol(x)
@@ -307,15 +355,32 @@ round(alphas, 2)
       PHQ9   GAD7    ISI stress 
       0.86   0.89   0.86   0.85 
 
-For the PHQ-9 the nine variances add up to
-3.0, and the variance of the sum is
-12.6. All four questionnaires land between
-0.85 and 0.89.
+{{% /lectures/code %}}
 
 ## A high alpha can hide a lot
 
-The stress scale has a secret. Its twelfth question asks how often one found
-oneself thinking about things that had to be done.
+The stress scale has a secret. Its twelfth question, about thinking of things
+that had to be done, has a correlation of -0.08 with
+the sum of the other 13: it does not go with them at all. Alpha is still
+0.85. We keep the question, as the scale is
+published, and we know about it.
+
+It can be worse. Invent 1,000 people with two traits that have **nothing** to do
+with each other, and ask ten questions about each. The two sets of ten do not
+correlate, yet all twenty together have an alpha of
+0.81.
+
+{{% lectures/takeaway %}}
+
+A high alpha does not show that the questions measure one thing.
+
+{{% /lectures/takeaway %}}
+
+Sijtsma puts it bluntly: alpha is unrelated to the internal structure of a
+test.[^6] Part of the reason is length. Alpha climbs as questions are
+added, even when they go together no more closely than before.
+
+{{% lectures/code %}}
 
 ``` r
 stress <- mind[paste0("pss", 1:14)]
@@ -326,15 +391,6 @@ c(item12_with_rest = with_rest, alpha_14 = alpha_of(stress),
 
     item12_with_rest         alpha_14         alpha_13 
                -0.08             0.85             0.87 
-
-Question 12 correlates -0.08 with the sum of the other
-13. It does not go with them at all, and alpha is still
-0.85. (`psych::alpha` does warn here, and
-suggests reversing the item.) We keep it in the score, as the scale is published,
-and we know about it.
-
-It can be worse. Invent 1,000 people with two traits that have **nothing** to do
-with each other, and ask ten questions about each.
 
 ``` r
 set.seed(2026) # simulated people
@@ -353,19 +409,6 @@ c(first_ten = alpha_of(x[1:10]), second_ten = alpha_of(x[11:20]),
      first_ten second_ten all_twenty  r_between 
           0.87       0.86       0.81      -0.03 
 
-The two halves do not correlate, yet all twenty questions together have an alpha
-of 0.81. **A high alpha does not show that the
-questions measure one thing.** Sijtsma puts it bluntly: alpha is unrelated to the
-internal structure of a test.[^6]
-
-Part of the reason is length. With standardised questions, alpha depends on only
-two things, the number of questions \(k\) and their average correlation
-\(\bar r\):
-
-$$\alpha = \frac{k\,\bar r}{1 + (k-1)\,\bar r}$$
-
-Put the depression, anxiety and insomnia questions into one heap of 23.
-
 ``` r
 heap <- mind[c(scales$PHQ9, scales$GAD7, scales$ISI)]
 average_r <- function(x) mean(cor(x)[lower.tri(cor(x))])
@@ -380,9 +423,110 @@ sapply(list(PHQ9 = items, all23 = heap), function(x) {
     average_r 0.40  0.38
     alpha     0.86  0.93
 
-The heap has a *lower* average correlation and a *higher* alpha,
-0.93. Nobody would say that 23 questions about
-three complaints are a purer measure than nine about one.
+{{% /lectures/code %}}
+
+## Omega gives each question its own weight
+
+Alpha treats every question as an equally good witness. They seldom are.
+**McDonald's omega** supposes one hidden quantity behind the answers, and lets
+each question follow it more or less closely. For the PHQ-9 omega is
+0.86 and alpha
+0.86. Here the fuss makes no difference.
+
+{{% lectures/deeper %}}
+Alpha by hand, question by question, and omega
+<!--slot-->
+
+Alpha is counted from **variances**: the variance is the
+[standard deviation](/lectures/biostatistics/intro/) multiplied by itself. For
+the PHQ-9 it takes four steps.
+
+1.  Add up the variances of the nine questions, one by one:
+    2.985.
+2.  Take the variance of the total score:
+    12.629. Loose dice would give about the
+    same number as step 1.
+3.  One minus the first over the second:
+    0.764.
+4.  Stretch by 9/8, so that nine glued dice would give exactly 1. The result is
+    0.86.
+
+With \(k\) questions, \(s_i^2\) the variance of question \(i\) and \(s_X^2\)
+that of the total,
+
+$$\alpha = \frac{k}{k-1}\left(1 - \frac{\sum s_i^2}{s_X^2}\right)$$
+
+With standardised questions, alpha depends on only two things, the number of
+questions and their average correlation <span class="lc-nowrap">\(\bar r\):</span>
+
+$$\alpha = \frac{k\,\bar r}{1 + (k-1)\,\bar r}$$
+
+The course's scales for anxiety, insomnia and stress have alphas from
+0.85 to 0.89, much as
+the PHQ-9.
+
+Put the depression, anxiety and insomnia questions into one heap of 23. Their
+average correlation is 0.38, *lower* than the
+0.40 of the PHQ-9, yet alpha is *higher*:
+0.93. Nobody would call 23 questions about three
+complaints a purer measure than nine about one.
+
+<figure id="fig-length">
+<img src="figures/fig-length-1.svg" alt="Three rising curves that flatten out, for average correlations 0.1, 0.2 and 0.4. Higher correlation gives a higher curve, and every curve climbs as questions are added. The points at 9 and 23 questions lie close to the top curve." loading="lazy">
+<figcaption>Figure 2: Alpha by the formula, against the number of questions, for three average correlations. The two points are the students’ PHQ-9 and the heap of 23 questions.</figcaption>
+</figure>
+
+In <a href="#fig-length" class="quarto-xref">Figure 2</a>, every added question pushes alpha up.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Question                   | With the rest | Loading |
+|:---------------------------|--------------:|--------:|
+| little interest            |          0.66 |    0.73 |
+| feeling down               |          0.66 |    0.73 |
+| sleep                      |          0.59 |    0.63 |
+| tired                      |          0.70 |    0.77 |
+| appetite                   |          0.57 |    0.61 |
+| feeling a failure          |          0.64 |    0.69 |
+| concentration              |          0.58 |    0.62 |
+| slow or restless           |          0.49 |    0.52 |
+| better off dead, self-harm |          0.39 |    0.41 |
+
+</div>
+<!--slot-->
+The nine questions in the students' answers. Question 9 is at the bottom of both.
+{{% /lectures/table %}}
+
+"With the rest" is the correlation of a question with the sum of the other
+eight. Leaving out any one question puts alpha between
+0.83 and
+0.86. Question 9, about thoughts of
+being better off dead or of hurting oneself, goes least with the others. That is
+no reason to remove it. Few students answered above 0, an answer that in a real
+clinic is followed up by a person the same day.
+
+A **one-factor model** gives each question a **loading**: how closely it follows
+the hidden quantity. The loadings run from
+0.41 to
+0.77. Omega is the share of the variation
+in the sum that the hidden quantity accounts for. With loadings \(\lambda_i\)
+and left-over variances <span class="lc-nowrap">\(\psi_i\),</span> both from correlations,
+
+$$\omega = \frac{\left(\sum \lambda_i\right)^2}{\left(\sum \lambda_i\right)^2 + \sum \psi_i}$$
+
+Working from correlations acts as if every question had the same spread. In
+`psych::omega`, read `omega.tot`. With one factor the function also warns that
+its "hierarchical" omega means nothing, so the code silences it.
+`psych::alpha` warns on the stress scale, and suggests reversing question 12.
+
+When the assumptions of alpha fail, such as equal loadings, alpha is in many
+circumstances too low, and McNeish argues for moving on.[^7] Flora shows
+that there are several omegas, and that the right one depends on the model that
+fits.[^8] How to test whether a model fits is the subject of [Now Commit to
+It](/lectures/stats-in-psych/cfa/).
+
+{{% lectures/code %}}
 
 ``` r
 grid <- expand.grid(k = 2:40, r = c(0.1, 0.2, 0.4))
@@ -402,19 +546,9 @@ ggplot(grid, aes(k, alpha)) +
        colour = "Average correlation")
 ```
 
-<figure id="fig-length">
-<img src="figures/fig-length-1.svg" alt="Three rising curves that flatten out, for average correlations 0.1, 0.2 and 0.4. Higher correlation gives a higher curve, and every curve climbs as questions are added. The points at 9 and 23 questions lie close to the top curve." loading="lazy">
-<figcaption>Figure 2: Alpha by the formula, against the number of questions, for three average correlations. The two points are the students’ PHQ-9 and the heap of 23 questions.</figcaption>
-</figure>
-
-## Omega gives each question its own weight
-
-Alpha treats every question as an equally good witness. They seldom are. A
-**one-factor model** supposes one hidden quantity behind the answers, and gives
-each question a **loading**: how closely it follows that quantity.
-**McDonald's omega** is the share of the variation in the sum that the hidden
-quantity accounts for. The code below works from correlations, as if every
-question had the same spread.
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 f <- factanal(items, factors = 1)
@@ -439,29 +573,54 @@ o$omega.tot
 
     [1] 0.8609875
 
-The loadings run from 0.41 to
-0.77, with question 9 at the bottom again. In
-`psych::omega`, read `omega.tot`. With one factor the function also warns that
-its "hierarchical" omega means nothing, so we silenced it.
-
-Omega is 0.86 and alpha
-0.86. Here the fuss makes no difference. When the assumptions of alpha fail, such as
-equal loadings, it is in many circumstances too low, and McNeish argues for
-moving on.[^7] Flora shows that there are several omegas, and that the
-right one depends on the model that fits.[^8] How to
-test whether a model fits is the subject of [Now Commit to
-It](/lectures/stats-in-psych/cfa/).
+{{% lectures/then %}}
+Alpha by hand, question by question, and omega
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Ask somebody else
 
-Sometimes the number comes from a person. The file `diagnoses.csv` holds
-30 psychiatric patients, each given one label by six raters.[^9] It is from 1971,
-and so are the labels: depression, neurosis, personality disorder, schizophrenia
-and other. Some, such as neurosis, are no longer used.
+Sometimes the answer comes from another person. In a study of 1971, each of 30
+psychiatric patients got a diagnosis from six raters.[^9] People who guess
+agree sometimes, so plain agreement flatters. **Kappa** asks how much
+of the room above guessing the raters won: 0 is guessing, 1 is full agreement.
 
-The first idea is to count how often two columns of labels agree. But two people
-who guess will agree sometimes. **Cohen's kappa** asks how much of the room above
-chance was won.
+Here, in Fleiss' version for many raters, kappa is
+0.43, with a rough 95% interval from 0.32 to
+0.53. That is clearly better than chance
+and far from complete. In
+44% of pairs, two raters gave the
+same patient different diagnoses.
+
+{{% lectures/deeper %}}
+Kappa for two raters, and for six
+<!--slot-->
+
+**Cohen's kappa** is for two raters. With \(p_o\) the share of patients on whom
+they agree and \(p_e\) the share that chance would give,
+
+$$\kappa = \frac{p_o - p_e}{1 - p_e}$$
+
+The first two columns of labels agree on 73% of
+patients, where chance would give 24%, so kappa is
+0.65. Take this only as an illustration. In this
+study the raters differed from patient to patient, so the first column is not a
+person. Across all 15 pairs of columns, kappa runs from
+0.08 to 0.86.
+
+**Fleiss' kappa** was made for six raters who may differ from patient to
+patient.[^10] It counts, for each
+patient, the share of pairs of ratings that agree, and compares the average with
+chance: 56% of pairs agree here, where
+chance would give 22%. Our R setup has
+no package for it, and it takes a few lines. The interval is a
+**bootstrap**: draw new samples of 30 patients from these 30, 2,000 times, and
+see how kappa varies. The labels in [the file](/lectures/data/diagnoses.csv) are
+depression, neurosis, personality disorder, schizophrenia and other, and some,
+such as neurosis, are no longer used.
+
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 dx <- read.csv("../../data/diagnoses.csv")
@@ -480,12 +639,6 @@ round(two, 2)
      agree chance  kappa 
       0.73   0.24   0.65 
 
-The two columns agree on 73% of patients, where
-chance would give 24%, so kappa is
-0.65. Take this only as an illustration. In this
-study the raters differed from patient to patient, so `rater1` is a column and
-not a person. Try all 15 pairs of columns.
-
 ``` r
 every <- combn(6, 2, function(j) {
   cohen(dx[[j[1] + 1]], dx[[j[2] + 1]])[["kappa"]]
@@ -494,13 +647,6 @@ round(range(every), 2)
 ```
 
     [1] 0.08 0.86
-
-Depending on the two columns, kappa runs from 0.08
-to 0.86.
-
-**Fleiss' kappa** was made for this design.[^10] It counts, for each patient,
-the share of pairs of ratings that agree, and compares the average with chance.
-Our R setup has no package for it, and it takes a few lines.
 
 ``` r
 counts <- t(apply(dx[-1], 1,
@@ -528,28 +674,63 @@ round(quantile(boot, c(0.025, 0.975)), 2)
      2.5% 97.5% 
      0.32  0.53 
 
-Kappa is 0.43, with a rough 95%
-bootstrap interval from 0.32 to
-0.53. Agreement is clearly better than
-chance and far from complete. In
-44% of pairs of ratings, two raters
-gave the same patient different names.
+{{% /lectures/code %}}
 
 ## How far must one patient move?
 
-Now back to patient 187. A reliability is a number between 0 and 1, and the
-doctor wants points. The **standard error of measurement** (SEM) turns one into
-the other. It is the typical distance between a score and the person's usual
-level:
+Back to patient 187. A reliability lies between 0 and 1, and the doctor wants
+points. The **standard error of measurement**, or SEM, turns one into the other:
+it is the typical distance between one score and the person's usual level.
+Jacobson and Truax then ask that a change be larger than wobble alone would
+usually give.[^11]
+
+{{% lectures/walkthrough id="1" %}}
+Is a move from 8 to 12 more than wobble?
+<!--slot-->
+
+1.  Take the standard deviation in week 0: how far a patient typically is from
+    the average.
+
+    3.89 points
+
+2.  The ICC of 0.70 is the share of
+    that spread that is real, counted in squared distances. The rest is wobble:
+    take its square root, times the spread, to get the SEM.
+
+    3.89 ×
+    \(\sqrt{0.297}\) =
+    2.12
+
+3.  A difference of two scores wobbles more than one score, by the square root
+    of 2.
+
+    2.12 × 1.41 =
+    3.00
+
+4.  Allow for luck. With no real change, only about 5 patients in 100 would
+    move further than 1.96 times this.
+
+    3.00 × 1.96 =
+    5.88
+
+{{% lectures/result %}}
+
+Scores are whole numbers, so we believe a change from
+6 points up. Patient 187 moved
+4.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
 
 $$\text{SEM} = SD \times \sqrt{1 - \text{reliability}}$$
 
-A change compares two scores, and each wobbles. So the wobble of a difference is
-\(\sqrt{2}\) times the SEM. A change beyond 1.96 times that would be surprising
-if nothing had happened. Jacobson and Truax call a change divided by this wobble
-the **reliable change index**.[^11]
+A change divided by the wobble of a difference is the **reliable change
+index**, and it counts as reliable beyond 1.96:
 
-Which reliability goes in? We try both, with the SD of the trial at week 0.
+$$\text{RCI} = \frac{x_2 - x_1}{\sqrt{2} \times \text{SEM}}$$
+
+{{% /lectures/formula %}}
+{{% lectures/code %}}
 
 ``` r
 reliability <- c(alpha_students = alpha_of(items),
@@ -563,39 +744,55 @@ round(cbind(reliability, sem, band = 1.96 * sem,
     alpha_students        0.86 1.46 2.86   4.05
     retest_trial          0.70 2.12 4.16   5.88
 
-`band` is half the width of a rough 95% band around one score. `change` is how far
-one patient must move before we believe it. Scores are whole numbers, so with the
-retest ICC the move has to be at least
-6 points. With alpha,
-5 would do. The retest figure,
-5.9, is almost the dashed
-limit of <a href="#fig-agree" class="quarto-xref">Figure 1</a>, found by another road.
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
 
-For patient 187, a score of 8 is compatible with a usual level of about
-4 to
-12, and a score of 12 with about
+That threshold is close to the dashed limits of <a href="#fig-agree" class="quarto-xref">Figure 1</a>, found by another
+road. Around one score, a rough 95% band reaches 1.96 SEMs each way. A score of 8 fits
+a usual level of about 4 to
+12, and 12 one of about
 8 to
 16. **A loose ruler alone could have
-produced these two sheets.** This does not show that the patient is unchanged. It
-says that the sheets alone cannot show a change. Somebody should ask.
+produced these two sheets.**
 
-For change over time, prefer the retest figure. Alpha comes from one sitting and
-cannot see a bad night or a good week, and Jacobson and Truax use test-retest
-reliability in their worked example. A published alpha also comes from other
-people with another spread. [How Big Is a
-Point?](/lectures/stats-in-psych/effect/) used a published 5 points. Our retest
-asks for more. And one SEM for everybody is a simplification: [Is a Tired Heart a
-Sad Heart?](/lectures/stats-in-psych/irt/) shows that precision differs along the
-scale.
+{{% lectures/takeaway %}}
+
+A change smaller than the wobble does not show that a patient changed, or that
+they did not.
+
+{{% /lectures/takeaway %}}
+
+So somebody should ask. And one SEM for everybody is a simplification, as [Is a
+Tired Heart a Sad Heart?](/lectures/stats-in-psych/irt/) shows.
 
 ## The trial, patient by patient
 
-A change can be real and still leave somebody unwell. Jacobson and Truax ask for
-two things before calling a patient recovered: a reliable change, and an end in
-the range of healthy people. We take **below 10**. In the study of the scale, 10
-or more found major depression with a sensitivity and a specificity of 88%,
-judged against an interview. Other cuts are possible, so choose yours before you
-look.
+A change can be real and still leave somebody unwell. So Jacobson and Truax call
+a patient recovered only after a change large enough to believe that also ends
+in the healthy range. "Recovered" is their word, not a diagnosis. We take **below 10**, a cut that
+agreed well with interviews in the study of the scale.
+
+In <a href="#fig-change" class="quarto-xref">Figure 3</a>, "better" means a reliable fall without crossing from 10 or more
+to below 10. Only patients who began at 10 or more can recover.
+
+<figure id="fig-change">
+<img src="figures/fig-change-1.svg" alt="Two scatter plots, phone calls and counselling, of week 12 against week 0 scores. Most patients lie inside a diagonal band of no reliable change. Below the band, recovered patients, drawn as triangles, sit in the lower right area and are more numerous under counselling. A few crosses above the band, in the phone calls panel only, are patients who became worse." loading="lazy">
+<figcaption>Figure 3: SIMULATED trial. Between the dashed lines a change is too small to believe. Dotted lines mark 10. Dots are nudged apart.</figcaption>
+</figure>
+
+Of those who started at 10 or more and stayed, 36 of
+86 counselled patients recovered in this simulated trial,
+against 17 of 74 with phone calls. Another
+70 patients left before week 12 and are in neither
+count.
+
+In both arms, most patients show no clear change. That does not mean that
+nothing happened. One patient's change is a
+small signal on a loose ruler, while the average of a hundred patients is much
+steadier. A high score also tends to fall next time by luck alone, which is why
+we compare the two arms.
+
+{{% lectures/code %}}
 
 ``` r
 w12 <- th[th$week == 12, c("patient", "phq")]
@@ -629,15 +826,9 @@ table(done$arm, classify(need[["alpha_students"]])) # alpha
       calls              17     16      73     4
       counselling        43     21      58     0
 
-`better` means reliably better without crossing the line, and `unclear` means no
-reliable change. Patients who began below 10 cannot "recover". The second table
-uses alpha, and there more patients count as changed: recovered counselled
-patients rise from 36
-to 43.
-The patients are the same. Only our belief about the ruler moved.
-
 ``` r
 limit <- need[["retest_trial"]]
+shown_as <- c("recovered", "better", "no clear change", "worse")
 ggplot(done, aes(phq_0, phq_12, colour = status,
                  shape = status)) +
   geom_abline(slope = 1, intercept = c(-limit, limit),
@@ -646,19 +837,18 @@ ggplot(done, aes(phq_0, phq_12, colour = status,
   geom_vline(xintercept = 9.5, linetype = "dotted") +
   geom_point(size = 2, position = position_jitter(
     width = 0.25, height = 0.25, seed = 1)) +
-  facet_wrap(~arm) +
+  facet_wrap(~arm, labeller = as_labeller(
+    c(calls = "Phone calls", counselling = "Counselling"))) +
   coord_fixed() +
-  scale_colour_manual(values = c("#0f7981", "#161c26",
-                                 "#80868d", "#8a4b00")) +
-  scale_shape_manual(values = c(17, 15, 1, 4)) +
+  scale_colour_manual(labels = shown_as, values = c("#0f7981",
+      "#161c26", "#80868d", "#8a4b00")) +
+  scale_shape_manual(labels = shown_as,
+                     values = c(17, 15, 1, 4)) +
+  guides(colour = guide_legend(nrow = 2),
+         shape = guide_legend(nrow = 2)) +
   labs(x = "PHQ-9 at week 0", y = "PHQ-9 at week 12",
        colour = NULL, shape = NULL)
 ```
-
-<figure id="fig-change">
-<img src="figures/fig-change-1.svg" alt="Two scatter plots, calls and counselling, of week 12 against week 0 scores. Most patients lie inside a diagonal band of no reliable change. Below the band, recovered patients, drawn as triangles, sit in the lower right area and are more numerous under counselling. A few crosses above the band, in the calls panel only, are patients who became worse." loading="lazy">
-<figcaption>Figure 3: PHQ-9 at week 0 and week 12 in the SIMULATED trial. Dashed lines bound the changes that are not reliable (retest ICC); dotted lines separate scores below 10 from scores of 10 or more. Points are shifted slightly so that they do not hide each other.</figcaption>
-</figure>
 
 ``` r
 high <- done[done$phq_0 >= 10, ] # only they can "recover"
@@ -671,20 +861,26 @@ rbind(recovered = rec, started_at_10_or_more = of)
     recovered                17          36
     started_at_10_or_more    74          86
 
-Of those who started at 10 or more and stayed,
-36 of 86 counselled patients recovered,
-against 17 of 74 with phone calls. The largest
-group in both arms is `unclear`. That does not mean that nothing happened to
-them. One patient's change is a small signal on a loose ruler, while the average
-of a hundred patients is much steadier. Some falls from high scores are also
-luck, which is why we compare arms. And 70 patients
-left before week 12 and are in neither table.
+{{% /lectures/code %}}
 
 ## A loose ruler hides what is there
 
-Low reliability does more than blur one patient. It weakens every relation we try
-to see. To show it, we loosen the students' rulers on purpose, by adding random
-noise as wide as the scores' own spread.
+Low reliability does more than blur one patient. It weakens every relation we
+try to see. Add invented noise to the students' scores, as wide as their own
+spread, and watch the correlation of depression with stress.
+
+It drops from 0.65 to
+0.47 with one loose ruler, and to
+0.34 with two.
+
+The original scores are not perfect either. A classic correction divides the
+correlation by the square root of both reliabilities, and lifts it from
+0.65 to
+0.76, if those
+reliabilities are right. [Arrows Between Things
+Unseen](/lectures/stats-in-psych/sem/) builds this into the model itself.
+
+{{% lectures/code %}}
 
 ``` r
 set.seed(2026) # the noise is invented
@@ -699,10 +895,6 @@ c(as_they_are = cor(mind$phq, mind$stress),
     as_they_are   one_loose  both_loose 
            0.65        0.47        0.34 
 
-The people and their troubles are the same, and the correlation falls by about
-half. The scores we started with are not perfect either. A classic correction
-divides a correlation by the square root of both reliabilities.
-
 ``` r
 corrected <- function(x, y) {
   cor(rowSums(mind[x]), rowSums(mind[y])) /
@@ -715,17 +907,41 @@ c(phq_stress = corrected(scales$PHQ9, scales$stress),
     phq_stress    phq_gad 
           0.76       0.87 
 
-This estimates what scores without noise would show, if the reliabilities are
-right.
-[Arrows Between Things Unseen](/lectures/stats-in-psych/sem/) builds the idea
-into the model itself.
+{{% /lectures/code %}}
 
 ## Steady and wrong
 
-A scale can give the same number every time and measure the wrong thing. Age is
-perfectly repeatable and no measure of depression. **Validity** asks whether a
-score means what we say it means. One check is whether it goes with what it
-should, and not with what it should not.
+Age is perfectly repeatable and no measure of depression. **Validity** asks
+whether a score means what we say it means. One check is whether it goes with
+what it should, and not with what it should not.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Compared with the PHQ-9     | Correlation |
+|:----------------------------|------------:|
+| Anxiety                     |        0.76 |
+| Insomnia                    |        0.64 |
+| Stress                      |        0.65 |
+| Age                         |       -0.02 |
+| Seconds spent on a question |        0.26 |
+
+</div>
+<!--slot-->
+The students' scores also go with the time they took.
+{{% /lectures/table %}}
+
+A depression score should go with anxiety, insomnia and stress, and it does. Age
+says little, with students mostly of one age. The last row we did not ask for:
+students with a score of 0 answered faster. Ticking "not at all" may need less
+thought, or some did not think at all. These data cannot say.
+
+Corrected for reliability, the correlation with anxiety is
+0.87. Are these two things,
+or one distress under two names? Stronger evidence of validity comes from an
+independent interview, as in the study of the scale.
+
+{{% lectures/code %}}
 
 ``` r
 others <- mind[c("gad", "isi", "stress", "age", "phq_sec")]
@@ -742,21 +958,21 @@ tapply(mind$phq_sec, mind$phq == 0, median) # seconds a question
     FALSE  TRUE 
      3.71  2.16 
 
-The PHQ-9 goes with anxiety, insomnia and stress, as a depression score should.
-It does not go with age, though with students mostly of one age that says little.
-It also goes somewhat with the seconds spent per question,
-0.26, which we did not ask for.
-Students with a score of 0 answered faster than the others. Ticking "not at all"
-may need less thought, or some did not think at all. These data cannot say.
+{{% /lectures/code %}}
 
-Corrected for reliability, the correlation with anxiety was
-0.87. Are these two things,
-or one distress under two names? Stronger evidence of validity comes from an
-independent interview, as in the study of the scale.
+## What not to conclude
 
-## For the paper
+The **common misreading** is "alpha is 0.86,
+so the scale is valid", or its cousin, "so it measures one thing". Alpha only
+says that the questions vary together enough for their sum to be fairly
+consistent, in these people, at one sitting.
 
-Say which reliability, in which people, and in which form.
+{{% lectures/deeper %}}
+For the paper
+<!--slot-->
+
+When you report a reliability, say which one, in which people, and in which
+form.
 
 > In a simulated trial (*n* = 302), one-week test-retest reliability of
 > the PHQ-9 was ICC = 0.70 (two-way, absolute
@@ -766,16 +982,45 @@ Say which reliability, in which people, and in which form.
 > measurement of 2.1 points. A change of
 > 6 points or more was counted as reliable.
 
+In the study of the scale, a score of 10 or more picked up 88 in 100 people
+whom an interview found to have major depression (the sensitivity), and cleared
+88 in 100 without it (the specificity). Other cuts are possible, so choose yours
+before you look.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| After 12 weeks            | Counselling | Phone calls |
+|:--------------------------|------------:|------------:|
+| Recovered                 |          36 |          17 |
+| Better, but not recovered |          18 |           7 |
+| No clear change           |          68 |          82 |
+| Worse                     |           0 |           4 |
+
+</div>
+<!--slot-->
+SIMULATED trial: the patients who stayed. No clear change is the largest group.
+{{% /lectures/table %}}
+
 For the students: "internal consistency of the PHQ-9 was alpha =
 0.86 and omega =
 0.86 (one factor, *n* =
 3,188)".
 
-The **common misreading** is "alpha = 0.86, so
-the scale is valid", or its cousin, "so it measures one thing". Alpha says that
-the questions vary together enough for their sum to be fairly consistent in
-these people, at one sitting. Our two unrelated traits reached
-0.81.
+For change over time, prefer the retest figure. Alpha comes from one sitting and
+cannot see a bad night or a good week. With the students' alpha, a change of
+5 points would do. Say which
+one you used, because it moves the counts. With alpha in place of the retest ICC, recovered counselled patients
+rise from
+36 to
+43.
+The patients are the same. Only our belief about the ruler moved. Jacobson and
+Truax use test-retest reliability in their worked example. A published alpha
+also comes from other people with another spread. [How Big Is a
+Point?](/lectures/stats-in-psych/effect/) used a published 5 points for one
+patient; our retest asks for more.
+
+{{% /lectures/deeper %}}
 
 ## What we tell the doctor
 
@@ -794,14 +1039,14 @@ Many Things Are We Asking?](/lectures/stats-in-psych/efa/)
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The
     [simulated file](/lectures/data/therapy.csv).
 
-[^2]: Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: uses
-    in assessing rater reliability. *Psychological Bulletin*, 86(2), 420-428.
-    <https://doi.org/10.1037/0033-2909.86.2.420>
-
-[^3]: Koo, T. K., & Li, M. Y. (2016). A guideline of selecting and reporting
+[^2]: Koo, T. K., & Li, M. Y. (2016). A guideline of selecting and reporting
     intraclass correlation coefficients for reliability research. *Journal of
     Chiropractic Medicine*, 15(2), 155-163.
     <https://doi.org/10.1016/j.jcm.2016.02.012>
+
+[^3]: Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: uses
+    in assessing rater reliability. *Psychological Bulletin*, 86(2), 420-428.
+    <https://doi.org/10.1037/0033-2909.86.2.420>
 
 [^4]: Kroenke, K., Spitzer, R. L., & Williams, J. B. W. (2001). The PHQ-9:
     validity of a brief depression severity measure. *Journal of General

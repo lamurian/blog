@@ -1,0 +1,10 @@
+{{- /* "Going deeper": a folded box for what the main path can do without. */ -}}
+{{- $parts := split .inner "<!--slot-->" -}}
+<details class="deeper">
+<summary><span class="deeper__label">Going deeper</span> <span class="deeper__title">{{ .page.RenderString (dict "display" "inline") (trim (index $parts 0) "\n") }}</span></summary>
+<div class="deeper__body">
+
+{{ partial "lectures/keep-pre.html" (trim (index $parts 1) "\n") | safeHTML }}
+
+</div>
+</details>

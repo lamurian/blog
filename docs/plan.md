@@ -512,6 +512,24 @@ Where the spec is silent, the simplest option was chosen.
     data are in `docs/lectures.md`, the references in `docs/stats-in-psych-references.md`.
     Only openly licensed or public domain questionnaire data are used. Seven R packages
     were added, so all chapters were rendered again; none changed.
+33. **Lectures for readers without R**, at the owner's request. `/lectures/` shows the
+    courses as cards, each with a picture drawn from its data (`mise run covers`). A
+    course page lists its chapters as a path, in parts and with the question each one
+    answers; that order and those questions live in the course's `_index.md`, and the
+    build stops if a chapter is missing from it. Every chapter is rewritten in two
+    layers: a main path of 1,500 to 2,000 words that needs no R or statistics, and
+    folded "Going deeper" boxes with everything else. R stays the source of every number,
+    but its code and printouts are folded into one "R code" line at the end of each
+    section or box. Calculations are walked through in a "Work it out" box. Authors
+    write these boxes as fenced divs, which `quarto/hugo.lua` turns into shortcodes. The
+    rules are in `docs/lectures.md`. This replaces the rule that code is shown in the
+    text. Text, figures and boxes share one column, wider than the 55 characters of
+    the other sections. Addresses, data and results stay, except for the corrections
+    named in the history of each chapter.
+34. **Lecture dates**, at the owner's request: one Saturday a week in chapter order, from
+    2022-03-05 (artificial intelligence), 2022-09-03 (data visualization), 2023-07-01
+    (psychology) and 2024-07-06 (health economics). A course has the date of its first
+    chapter. Biostatistics keeps its dates of 2020. Some chapters cite later sources.
 
 ## Risks
 

@@ -14,7 +14,7 @@
     },
     "fig-choices": {
       "alt": "Two panels of horizontal bars on one scale. For all patients: as today 20.4 healthy years, groups of four 22.1, groups of eight 23.0, shared 21.7. For those who cannot travel: as today 2.4, groups of four and of eight 0, shared 1.2.",
-      "caption": "Four ways to spend one budget. Left: healthy years gained by all patients. Right: the part of them that goes to patients who cannot travel. All numbers are invented.",
+      "caption": "Left: healthy years for all patients. Right: the part that goes to those who cannot travel. All invented.",
       "code": "library(ggplot2)\nwho <- c(\"All patients\", \"Cannot travel\")\nbars <- data.frame(\n  name = factor(choice$name, rev(choice$name)),\n  years = c(choice$years, choice$frail),\n  who = factor(rep(who, each = 4), who))\nggplot(bars, aes(years, name, fill = who)) +\n  geom_col(width = 0.7, colour = NA) +\n  geom_text(aes(label = sprintf(\"%.1f\", years)), hjust = -0.2) +\n  facet_wrap(~who) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(limits = c(0, 28)) +\n  labs(x = \"Healthy years gained\", y = NULL) +\n  theme(legend.position = \"none\")",
       "figure": "figures/fig-choices-1.svg",
       "output": ""
@@ -22,14 +22,14 @@
     "fig-linear": {
       "alt": "Scatter plot of 191 countries. Most are crowded at the left edge, below 1,000 dollars, where life expectancy rises steeply from about 55 to 75 years. Further right the dots are few and the rise is slow. The United States stands alone at the far right, near 13,500 dollars and 78 years. Indonesia is at the far left, near 71 years.",
       "caption": "Life expectancy at birth against health spending per person in US$ of 2023. One dot per country. The orange diamond is Indonesia.",
-      "code": "indonesia <- latest[latest$code == \"IDN\", ]\nggplot(latest, aes(health_usd, life)) +\n  geom_point(colour = \"#0f7981\", alpha = 0.6) +\n  geom_point(data = indonesia, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  scale_x_continuous(labels = \\(x) format(x, big.mark = \",\")) +\n  labs(x = \"Health spending per person (US$, 2023)\",\n       y = \"Life expectancy (years)\")",
+      "code": "indonesia <- latest[latest$code == \"IDN\", ]\nggplot(latest, aes(health_usd, life)) +\n  geom_point(colour = \"#0f7981\", alpha = 0.6) +\n  geom_point(data = indonesia, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  annotate(\"segment\", x = 1900, y = 61.5, xend = 350, yend = 70) +\n  annotate(\"text\", x = 1900, y = 59.5, hjust = 0.1,\n           label = \"Indonesia\") +\n  annotate(\"text\", x = 13473, y = 74.5, hjust = 1,\n           label = \"United\\nStates\") +\n  scale_x_continuous(labels = \\(x) format(x, big.mark = \",\")) +\n  labs(x = \"Health spending per person (US$, 2023)\",\n       y = \"Life expectancy (years)\")",
       "figure": "figures/fig-linear-1.svg",
       "output": ""
     },
     "fig-log": {
       "alt": "Scatter plot with spending from about 20 to 13,500 dollars on a log scale. The countries now spread out in a rising band along a straight line. Countries with similar spending differ by ten years or more. Indonesia lies a little above the line near 71 years. Japan is above the line near 84 years and the United States well below it near 78 years.",
       "caption": "The same countries with spending on a log scale. The straight line is fitted to the dots. Indonesia is the orange diamond; Japan and the United States are named for comparison.",
-      "code": "named <- latest[latest$code %in% c(\"IDN\", \"JPN\", \"USA\"), ]\nggplot(latest, aes(health_usd, life)) +\n  geom_point(colour = \"#0f7981\", alpha = 0.5) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#161c26\", linewidth = 0.7) +\n  geom_point(data = indonesia, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  geom_point(data = named[named$code != \"IDN\", ], shape = 1,\n             size = 4.5, stroke = 1, colour = \"#161c26\") +\n  annotate(\"segment\", x = c(1300, 9500), y = c(86, 74.3),\n           xend = c(3300, 12800), yend = c(84.2, 77.6)) +\n  annotate(\"text\", x = c(160, 1200, 9500), y = c(69.6, 86, 73),\n           label = c(\"Indonesia\", \"Japan\", \"United States\"),\n           hjust = c(0, 1, 0.8), size = 4) +\n  scale_x_log10(breaks = c(20, 100, 500, 2000, 10000),\n    labels = \\(x) format(x, big.mark = \",\", trim = TRUE,\n                         scientific = FALSE)) +\n  labs(x = \"Health spending per person (US$, 2023, log scale)\",\n       y = \"Life expectancy (years)\")",
+      "code": "named <- latest[latest$code %in% c(\"IDN\", \"JPN\", \"USA\"), ]\nggplot(latest, aes(health_usd, life)) +\n  geom_point(colour = \"#0f7981\", alpha = 0.5) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#161c26\", linewidth = 0.7) +\n  geom_point(data = indonesia, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  geom_point(data = named[named$code != \"IDN\", ], shape = 1,\n             size = 4.5, stroke = 1, colour = \"#161c26\") +\n  annotate(\"segment\", x = c(1300, 9500, 900), y = c(86, 74.3, 61.5),\n           xend = c(3300, 12800, 150), yend = c(84.2, 77.6, 70.4)) +\n  annotate(\"text\", x = c(1000, 1200, 9500), y = c(60, 86, 73),\n           label = c(\"Indonesia\", \"Japan\", \"United States\"),\n           hjust = c(0, 1, 0.8)) +\n  scale_x_log10(breaks = c(20, 100, 500, 2000, 10000),\n    labels = \\(x) format(x, big.mark = \",\", trim = TRUE,\n                         scientific = FALSE)) +\n  labs(x = \"Health spending per person (US$, 2023, log scale)\",\n       y = \"Life expectancy (years)\")",
       "figure": "figures/fig-log-1.svg",
       "output": ""
     },
@@ -71,7 +71,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -97,15 +97,15 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/scarcity/figures/fig-choices-1.svg": "5a575181629686f32bd42d477c82f33b7b4c34970f810c9e2087b0f5724fea84",
-    "content/lectures/health-econ/scarcity/figures/fig-linear-1.svg": "93d757d1e9907bca63bff92db54caebde1c928f56b84c83b6ae448c9959d075c",
-    "content/lectures/health-econ/scarcity/figures/fig-log-1.svg": "fa2fc094ed32790f5239f0816c7059194d650b671592e2a12900a50effac4aaa",
-    "content/lectures/health-econ/scarcity/index.md": "4de150fa0ae0b21202f9f5829ae29fcaf5a8f8202387c6cf72ad989c3ec3b2e6",
-    "content/lectures/health-econ/scarcity/index.qmd": "1e920661cf2de5255b09d1eab4febeea1368ced04b38587524b07c085ff96988",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/health-econ/scarcity/figures/fig-choices-1.svg": "178be40a00cde04b26f4f2f222f97a106164f69d09e9870fb82f8ee595e9baba",
+    "content/lectures/health-econ/scarcity/figures/fig-linear-1.svg": "74898fae580190182a74121ab55e58abb0c8841984829f09c4fcc19436bcf2ac",
+    "content/lectures/health-econ/scarcity/figures/fig-log-1.svg": "bf82cfda78f60d6d35d268363702c6baa971034a1c88e70b3eb9d344e6a10f0a",
+    "content/lectures/health-econ/scarcity/index.md": "ef56c316d5aa2007407329a50578a68e03a3c47b80b293a233dcc56c9448dd1b",
+    "content/lectures/health-econ/scarcity/index.qmd": "785993a5984a1ca15d884e09bbba8fc6d6f68e9741bd51f523fe99f539dee539",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

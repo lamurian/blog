@@ -1,4 +1,4 @@
-{{- /* /lectures/ lists every course with its sessions; a course lists its sessions. */ -}}
+{{- /* /lectures/ shows every course as a card; a course shows its chapters as a numbered path. */ -}}
 {{ define "main" }}
 <div class="lectures">
   {{- partial "name.html" . }}
@@ -6,34 +6,32 @@
   {{- if and (not $body) .Parent.IsHome }}
     {{- with index (site.Params.sections | default dict) "lectures" "intro" }}{{ $body = printf "<p>%s</p>" (htmlEscape .) | safeHTML }}{{ end }}
   {{- end }}
-  {{- with $body }}
-    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (printf `<div class="prose">%s</div>` . | safeHTML)) }}
+  {{- $intro := "" }}
+  {{- if not .Parent.IsHome }}
+    {{- with partial "lectures/cover.html" . }}
+      {{- $caption := "" }}
+      {{- with $.Params.coverNote }}{{ $caption = printf `<figcaption class="meta">%s</figcaption>` (htmlEscape .) }}{{ end }}
+      {{- $intro = printf `<figure class="course-cover"><img src="%s" alt="" width="600" height="400">%s</figure>` .RelPermalink $caption }}
+    {{- end }}
+  {{- end }}
+  {{- with $body }}{{ $intro = printf `%s<div class="prose">%s</div>` $intro . }}{{ end }}
+  {{- with $intro }}
+    {{- partial "section.html" (dict "label" "DESCRIPTION" "id" "description" "content" (safeHTML .)) }}
   {{- end }}
   {{- if .Parent.IsHome }}
-    {{- /* No descriptions here: they may hold math, and this page does not load KaTeX. */ -}}
-    {{- $courses := "" }}
-    {{- range partial "lectures/ordered.html" .Pages }}
-      {{- if .IsPage }}
-        {{- /* A page directly under /lectures/ is not a course; list it all the same. */ -}}
-        {{- $courses = printf `%s<h3><a href="%s">%s</a></h3>` $courses .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
-      {{- else }}
-        {{- $sessions := "" }}
-        {{- range partial "lectures/ordered.html" .Pages }}
-          {{- $sessions = printf `%s<li><a href="%s">%s</a></li>` $sessions .RelPermalink (htmlEscape (partial "lectures/title.html" .)) }}
-        {{- end }}
-        {{- $courses = printf `%s<h3><a href="%s">%s</a></h3><ul class="sessions">%s</ul>` $courses .RelPermalink (htmlEscape (partial "lectures/title.html" .)) $sessions }}
-      {{- end }}
+    {{- $cards := "" }}
+    {{- range $i, $p := partial "lectures/ordered.html" .Pages }}
+      {{- /* A page directly under /lectures/ is not a course; give it a card all the same. */ -}}
+      {{- $count := 0 }}
+      {{- if $p.IsSection }}{{ $count = len (partialCached "lectures/chapters.html" $p $p.Path).rows }}{{ end }}
+      {{- $cards = print $cards (partial "lectures/course-card.html" (dict "page" $p "n" (add $i 1) "count" $count)) }}
     {{- end }}
-    {{- with $courses }}
-      {{- partial "section.html" (dict "label" "COURSES" "id" "courses" "content" (safeHTML .)) }}
+    {{- with $cards }}
+      {{- partial "section.html" (dict "label" "COURSES" "id" "courses" "content" (printf `<ul class="courses">%s</ul>` . | safeHTML)) }}
     {{- end }}
   {{- else }}
-    {{- $rows := "" }}
-    {{- range partial "lectures/ordered.html" .Pages }}
-      {{- $rows = printf `%s<dt><a href="%s">%s</a></dt><dd>%s</dd>` $rows .RelPermalink (htmlEscape (partial "lectures/title.html" .)) (partial "description.html" .) }}
-    {{- end }}
-    {{- with $rows }}
-      {{- partial "section.html" (dict "label" "SESSIONS" "id" "sessions" "content" (printf `<dl class="rows">%s</dl>` . | safeHTML)) }}
+    {{- with (partialCached "lectures/chapters.html" . .Path).parts }}
+      {{- partial "section.html" (dict "label" "CHAPTERS" "id" "chapters" "content" (partial "lectures/path.html" .)) }}
     {{- end }}
   {{- end }}
   {{- with partial "tags.html" . }}

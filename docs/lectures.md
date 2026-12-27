@@ -1,8 +1,54 @@
 # Writing the lectures
 
-For whoever writes or changes a chapter. The commands are in the README; this is
-about content. `content/lectures/biostatistics/intro/` is the model: read its
-`index.qmd` and `slides.yaml` before writing.
+For whoever writes or changes a chapter. Read it through before you start; of the
+course outlines and data further down, you need your own course's and the shared
+`heart.csv`. The commands are in the README.
+`content/lectures/biostatistics/intro/` is the model: read its `index.qmd` and
+`slides.yaml`, and look at its page, before writing.
+
+## The reader
+
+Write for a curious adult who knows no R and no statistics, reads on a phone and
+opens nothing: every "R code" line and every "Going deeper" box stays closed. The
+page has to tell them the whole story by itself.
+
+The second reader is a student who opens everything. The student loses nothing:
+whatever a chapter teaches is still there, on the page or folded.
+
+## Two layers
+
+The **main path** is what shows while everything is folded. It has 1,500 to 2,000
+words. Walkthroughs (the numbers in their steps too), key numbers, takeaways,
+captions and tables count; code, the formulas inside walkthroughs, "Going
+deeper" boxes and footnotes do not.
+Count on the rendered file:
+
+```sh
+awk '/^---$/ && ++m <= 2 { next }  m < 2 { next }
+  /^```/ { code = !code; next }
+  /^\{\{% \/lectures\/(code|deeper|formula) / { fold--; next }
+  /^\{\{% lectures\/(code|deeper|formula) / { fold++; next }
+  /^\[\^/ { note = 1; next }  note && /^(    |$)/ { next }  { note = 0 }
+  !code && !fold && !/^\{\{/ { gsub(/<[^>]*>|\]\([^)]*\)/, " "); print }
+  ' content/lectures/<course>/<chapter>/index.md |
+  grep -o '[^ ]*[[:alnum:]][^ ]*' | wc -l
+```
+
+The main path keeps:
+
+- the question, the idea, and the answer with its uncertainty;
+- the warning that data are simulated or artificial, in the running text where
+  they first appear, and not only in a box or a caption;
+- the cautions about care and ethics (what may not be said or concluded about
+  patients, money or a screening score);
+- the misreading that the reader is most likely to fall into.
+
+"Going deeper" takes what a reader can follow the story without: formulas,
+derivations, assumption checks, remarks on R and its packages, variants of the
+method, comparisons of software output, the sentence for a paper, tables of
+symbols. No formula stands on the main path, and no symbol such as x̄ or μ: a
+formula that belongs to a calculation goes into the walkthrough's `.formula`, any
+other into "Going deeper".
 
 ## The story
 
@@ -11,8 +57,18 @@ keeps asking questions about the same 303 patients. Each chapter answers one
 question and ends on the next. The reader is "you"; writer and reader together
 are "we".
 
-Every chapter goes: scene, question, a naive attempt that fails, the idea that
-fixes it, a worked example, what we can now say, the next question.
+A chapter goes: a scene, the question, a first attempt that fails, the idea that
+fixes it, what we can now say, the next question. Its question is the line under
+`params.parts` in the course's `_index.md`, shown on the course page: the chapter
+must answer it.
+
+Each section inside has the same beat, and one new idea:
+
+1. the question we have now;
+2. a picture or an analogy, before any name;
+3. a worked example with real numbers from our data;
+4. what it means for the patient or the clinic;
+5. the next question, which leads into the next section.
 
 ### Biostatistics
 
@@ -177,10 +233,11 @@ reported chest pain, 16 of them typical angina. That is a question, not a diagno
 measure at all.
 
 **Practical, not theoretical.** Theory and derivations belong to a later course on
-statistics. A chapter goes: question, picture, code, reading the output line by line in
-plain words, a sentence for a paper, the common misreading. A formula appears only where
-it helps to read a result. **No section with derivations at the end.** The analogy or the
-picture comes before the name of the method.
+statistics. A chapter goes: question, picture, the result read line by line in
+plain words, the common misreading. The sentence for a paper goes into a "Going
+deeper" box. A formula appears only where it helps to read a result, and folded.
+**No section with derivations at the end.** The analogy or the picture comes
+before the name of the method.
 
 By the end you can score and clean a questionnaire, judge its reliability and structure,
 compare groups fairly, model repeated and nested data, follow an effect through a step in
@@ -332,11 +389,18 @@ depressed". A score is a screening result, not a diagnosis.
 
 - Name a directory for its topic, in lower case, without a number or the name of an
   institution. It becomes the address.
-- `weight` in the front matter sets the order, in steps of 10, so that a chapter fits
-  in between without touching the others. Courses have a weight too. Hugo sorts by
-  weight first, and the lists and the previous and next links all follow it.
-- Renaming a directory? Add its old address to `aliases`, and that address with
-  `slide/` behind it.
+- A course's `_index.md` sets the order of its chapters. `params.parts` groups them
+  under titles and names every chapter once, with its directory and the question
+  it answers; the build stops if one is missing or listed twice. A new chapter
+  must be added there. Its title comes from its own front matter.
+- Give a chapter a `weight` in the same order, in steps of 10. Courses are ordered
+  by their `weight`.
+- A new course also needs `subtitle` (and `coverNote` if its picture shows
+  simulated data) in its `params`, and a cover: add it to `illustrations/covers.R`
+  and run `mise run covers`. The introductions of `/lectures/` and of the course
+  state how many courses and chapters there are: keep them right.
+- Renaming a directory? Change its `dir` in `params.parts`, add its old address to
+  `aliases`, and that address with `slide/` behind it.
 - Prefer a link with the title of a chapter to "chapter 5". A number in the text is
   its place in the course, and only means something within that course.
 
@@ -549,28 +613,286 @@ In `sem`, stress is measured by the items worded negatively that behave: `pss1`,
 
 ## Text
 
-- 1,800 to 2,600 words without code. Short paragraphs, plain words, short
-  sentences. Dry humour is welcome, exclamation marks are not. No dashes as
-  punctuation, no "Example, please?", no lists of definitions.
+- Short paragraphs, plain words, short sentences. Dry humour is welcome,
+  exclamation marks are not. No dashes as punctuation, no "Example, please?", no
+  lists of definitions.
 - Headings say what happens ("The average lies"), at level `##`.
-- A formula comes after the reader needs it, with its meaning in words first. Long
-  derivations go into a section at the end.
-- Rewriting a chapter? Keep covering what it covers, unless that is wrong.
-- Each piece of code is introduced by what it asks and followed by what it answered.
+- The idea comes first, then its name, in bold, with a plain explanation. A term
+  from an earlier chapter is explained again in a few words, with a link, since a
+  reader may start anywhere. Keep one name for one thing.
+- Column names, functions, packages and codes stay in the code. Write
+  "cholesterol", not `chol`, and "atypical angina", not "code 1". This holds for
+  table headers, axes, legends, captions and alt text too.
+- Never refer to a printout or to code: nothing like "the output shows", "in the
+  second column" or "we ask `R`".
+- Numbers carry their unit and are rounded as a person would say them.
+- Rewriting a chapter? Keep its title, address, story, data and results, and keep
+  covering what it covers, unless that is wrong. Make the `description` in its
+  front matter plain too: search results and tag pages show it.
 - Dramatise the clinic, never the patients: invent no facts about real people.
 - State history, medicine or literature only when certain of it. Cite no source
-  you have not checked, and cite research in a footnote with its DOI. No pictures or videos from other sites.
-- Link to another chapter as `/lectures/<course>/<directory>/`, and end with the link
-  to the next one.
+  you have not checked, and cite research in a footnote with its DOI. No pictures
+  or videos from other sites.
+- Link to another chapter as `/lectures/<course>/<directory>/`, and end with the
+  link to the next one. The page adds "Chapter 3 of 10" and the cards to the
+  previous and next chapter by itself.
 
 ## Statistics
 
 - A p-value is the probability of data at least this extreme *if the null
   hypothesis is true*. It is never the probability that a hypothesis is true.
+  Never give one bare: "if there were no difference at all, a gap this large
+  would turn up in about 3 studies in 100 (p = 0.03)".
 - We fail to reject a null hypothesis; we never accept or prove it.
-- Report an effect with its confidence interval, not a p-value alone.
+- Report an effect with its confidence interval, not a p-value alone, and say
+  what the interval is: "plausible values run from A to B (a 95% confidence
+  interval)".
 - Not significant is not "no difference". A significant association is not a cause.
-- State what a test assumes, and check it, before using it.
+- State what a test assumes, and check it, before using it. On the main path, one
+  sentence says what the test takes for granted; the check goes into "Going
+  deeper". An assumption that fails and changes the answer is part of the story.
+
+## Components
+
+Quarto computes, Hugo designs. In `index.qmd` you write Markdown, chunks and
+fenced divs (`:::`), never HTML or shortcodes. The looks are in
+`layouts/_partials/lectures/`.
+
+| Written as | Reader sees | How many in a chapter |
+|---|---|---|
+| any chunk that shows code | nothing in place: see "Where the code goes" | one "R code" line a section |
+| `fig-` chunk, `kable()` | a figure or a table with a caption, on the page | where they help |
+| `.walkthrough` | "Work it out": numbered steps and a result, always open | up to three, never more than four |
+| `.keynumber` | one large number and its meaning | one, at most two |
+| `.takeaway` | one highlighted sentence | one, at most two, for the main ideas |
+| `.deeper` | a folded "Going deeper" box | two to four |
+
+Restraint is what makes a box stand out. Never put two boxes (walkthrough, key
+number, takeaway, "Going deeper") back to back: at least a sentence of story goes
+between them.
+
+### Where the code goes
+
+The code of the chunks and what they printed fold into "R code" lines, by
+themselves:
+
+- one at the end of each section (from a `##` heading to the next, `###` does not
+  split; the text before the first heading is a section too), with every chunk
+  that stands outside a box, those in lists and quotes included;
+- one in each walkthrough and each "Going deeper" box, with the chunks of that box.
+
+Where the code of a box runs after code of its section, the section's line says
+"then the code of: ..." at that place. So put a chunk wherever it reads well in
+`index.qmd`, above the first words that quote it: the reader does not see where
+it stands, no sentence has to introduce or follow it, and code may use whatever
+an earlier chunk made. Figures and tables stay where their chunk is.
+
+### What a printout becomes
+
+| The code prints | The main path shows |
+|---|---|
+| messages, loading and cleaning | nothing |
+| a few rows of the data | nothing, or a small table of a few patients |
+| one number | the number in a sentence; a key number if the chapter turns on it |
+| numbers by group | a table, or a figure |
+| a sum done step by step | a walkthrough |
+| a test: statistic, degrees of freedom, p | a sentence: the difference, its interval, what it means |
+| the summary of a model | the few rows that matter as a table, or a figure of estimates with their intervals |
+| a large grid of correlations or loadings | a figure, or a trimmed table |
+| a simulation | its result in a sentence or a figure |
+| assumption checks, a second method or package | a sentence at most; the rest in "Going deeper" |
+
+A table has at most about four short columns: a fifth scrolls out of sight on a
+phone. On the main path it has at most about six rows, plain column names,
+sensible rounding and a caption that states the point. Use a figure instead when
+the pattern matters. A new figure that replaces a printout is
+welcome. A figure or table that the main path refers to never sits in a folded
+box.
+
+### When to use a walkthrough
+
+For a calculation that a reader can redo by hand, or follow in two to five steps.
+Every number it needs is in the box, and it ends in a `.result` that answers the
+title. A fitted model cannot be redone by hand: show its idea on a few patients,
+or walk through reading its result, one step for each number that matters.
+
+### Before and after
+
+Before, as `intro` first had it: the reader meets code, a printout and symbols.
+
+````
+Take the first five patients, few enough to check by hand.
+
+```{r}
+#| chunk: five
+five <- heart$chol[1:5]
+five
+mean(five)
+```
+
+Add them up, divide by how many there are. We write each value as \(x_i\) and
+their average, or **mean**, as \(\bar{x}\):
+
+$$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+
+Now look at what we got.
+````
+
+After: the same chunk, so the slide that shows it does not change. In a step, the
+first paragraph is the words and each further paragraph, after a blank line, is
+set as numbers: keep those short. Write the chunk first in the box, so that R has
+run it before the steps quote its values; it folds to the bottom by itself, below
+the formula. With two chunks in a walkthrough, inline R may use only what ran
+before it: a step cannot quote a value from a chunk further down.
+
+````
+One number should stand for everybody's cholesterol. The average is the obvious
+one, so we try it on five patients, few enough to check by hand.
+
+::: {.walkthrough title="What is the average cholesterol of the first five patients?"}
+```{r}
+#| chunk: five
+five <- heart$chol[1:5]
+five
+mean(five)
+```
+
+1. Add up their five values, in mg/dL.
+
+   `r paste(five, collapse = " + ")` = `r format(sum(five), big.mark = ",")`
+
+2. Share the total out evenly among them.
+
+   `r format(sum(five), big.mark = ",")` / `r length(five)` = `r mean(five)`
+
+::: {.result}
+The average is `r round(mean(five))` mg/dL, yet `r sum(five < mean(five))` of the
+`r length(five)` patients are below it.
+:::
+
+::: {.formula}
+$$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+
+\(x_i\) is the value of one patient, \(n\) the number of patients.
+:::
+:::
+
+We asked for a typical patient and got a number that describes none of them. This
+equal share is the **mean**, and one value of `r max(five)` lifts it for everyone.
+````
+
+`.result` and `.formula` go directly inside the walkthrough, not inside a step.
+
+### Key number, takeaway, going deeper
+
+The body of a key number completes the sentence that the number starts.
+
+````
+::: {.keynumber value="`r round(100 * mean(heart$chol >= 240))`%"}
+of the patients have high cholesterol: 240 mg/dL or more.
+:::
+
+That is every second patient, and it still says nothing about how high.
+
+::: {.takeaway}
+The mean tells you about the total, not about the patient in the middle.
+:::
+
+Measuring how high has one catch, for those who want it.
+
+::: {.deeper title="Why divide by one less?"}
+Text, math, footnotes, tables, chunks and figures.
+:::
+````
+
+### Tables and figures
+
+A chunk may print a raw result and `kable()` a table of it: the text goes to the
+"R code" line, and to the slides that show the chunk's output, and the table to
+the page.
+
+````
+```{r}
+#| label: tbl-sex
+#| tbl-cap: "Men have the lower average cholesterol."
+by_sex <- aggregate(chol ~ sex, data = heart, FUN = mean)
+by_sex
+knitr::kable(data.frame(Sex = c("Women", "Men"), by_sex$chol),
+             col.names = c("Sex", "Mean cholesterol (mg/dL)"),
+             digits = 0)
+```
+
+@tbl-sex puts the women higher.
+````
+
+- The label `tbl-...` numbers the table, so that `@tbl-sex` can cite it. Without a
+  number, leave the label out. A Markdown table takes a line `: Caption.` under it.
+- Numeric columns align right by themselves; columns of formatted text
+  (`sprintf`) need `align = "lrr"`.
+- `kable()` of a named vector, or of a data frame with row names (from
+  `aggregate()` it has none, from `rbind()` or `coef()` it often has), adds a
+  column of names. Say `row.names = FALSE` unless that column is the point.
+- A figure chunk is labelled `fig-...` and has `fig-cap` and `fig-alt`; cite it
+  as `@fig-name`. A new caption still states the point.
+- A number in a caption or alt text can be computed from an earlier chunk:
+  `#| fig-cap: !expr sprintf("All %d patients.", nrow(heart))`.
+
+### Size of figures
+
+A figure fills the column: 350px on a phone, 676px on a wide screen. With no
+settings (6.1 by 3.8, `_quarto.yml` and `quarto/theme.R`) its text is about 10px
+on the one and 21px on the other. So:
+
+- Leave `fig-width` out, and take it out where a chapter has it. Wider makes every
+  letter too small on a phone, narrower makes it too big on a desktop. Choose only
+  `fig-height`: about 2.4 for one strip, 3.8 by default, up to 7 for panels on top
+  of each other.
+- Set no text sizes: `geom_text()` and `annotate("text", ...)` without `size` are
+  as large as the axis labels. If a size is unavoidable, at least `size = 4.6`
+  there and `size = 13` in `element_text()`.
+- No `theme_void()` or other complete theme, which brings back small text. Blank
+  what you do not want with `theme(axis.text = element_blank(), ...)`.
+- Many panels: one column (`ncol = 1`), or two with short panel titles, and a
+  taller figure. More than about four panels with their own labels: draw the few
+  that make the point, and the rest in "Going deeper". Many tiny panels without
+  any text, one a patient, are fine.
+- Long category names go on the vertical axis, broken with `\n` if need be. A
+  legend or title that runs off the side is shortened; the caption carries the
+  message.
+- Slides show the same figure. Look at the slide too.
+
+### Pitfalls
+
+- Set `math: true` in the front matter if any text, box, title or caption has math.
+  In `title`, `value` and `tbl-cap` write `$x^2$`: `\(` loses its backslash.
+- A double quote in a title is `\"`. An inline R result that holds a quote breaks
+  the box.
+- One class per box, and no attribute but `title` (walkthrough, "Going deeper") or
+  `value` (key number).
+- A box cannot sit inside a list or a quote, a walkthrough cannot hold another,
+  and headings stay out of walkthroughs, key numbers and takeaways.
+- One short formula on each display line: two side by side, or a long chain,
+  scroll sideways on a phone.
+- A typed non-ASCII character in an R string, such as "²", comes out as
+  `<U+00B2>` in figures and results. Write `"\u00b2"`.
+- Inside `kable()` even `"\u2212"` or `"\u00b1"` comes out as `<U+2212>`: use a
+  plain hyphen, or words.
+- Two dollar signs in one row or header of a table become math. Write "US
+  dollars", or escape them, and look at the table.
+- Cite each footnote once, since a second mark lists it twice. Put no mark inside a
+  `.result`, where it is printed as typed, and never two marks in a row: they
+  read as one number.
+- A display line of math that starts with "+", or a list item that starts with
+  "(a)", becomes a list of its own.
+- The theme draws `panel.grid.major`, so `panel.grid = element_blank()` leaves the
+  lines. Blank `panel.grid.major`.
+- A figure in a "Going deeper" box is numbered as well, so the numbers on the
+  folded page may skip one.
+- The render stops and names the chapter for an unknown class (a raw
+  `<div class=...>` too), a missing title or value, a walkthrough without steps, a
+  box never closed, a fence it cannot read, two chunks with one name, a named
+  figure without `fig-alt`, a table in a `fig-` chunk, a reference in `fig-cap`,
+  or a reference that leads nowhere.
 
 ## Code
 
@@ -579,10 +901,25 @@ In `sem`, stress is measured by the items worded negatively that behave: `pss1`,
   `lmerTest`, `lavaan`, `psych`, `mirt`, `metafor`, `GPArotation`. Nothing else: a new
   package changes `renv.lock`, and then every chapter has to be rendered again. The seven
   are from April 2024, to match R 4.3.3; lavaan 0.7-4 did not converge on our data.
-- Every line that produces a result is shown. The code runs when copied in order.
-- Lines of at most 66 characters, so that they fit a slide. One plot in a chunk.
-- Numbers in sentences are inline R. Check that the sentence around a number is
-  true. `set.seed()` before anything random.
+- R is the source of every number. In sentences, boxes and titles, write inline R,
+  and check that the sentence around it is true. `set.seed()` before anything
+  random.
+- Every analysis stays in a chunk that shows its code, and the code runs when
+  copied in order. `#| include: false` is only for helpers that format or pick
+  values for the text. `#| echo: false` is only for a chunk that lays out earlier
+  results for the page: its code is in no "R code" line, and any text it prints
+  shows.
+- There is no need to merge chunks to save "R code" lines: the page does it. The
+  chunks of `index.qmd` in order are the program.
+- Chunks that `slides.yaml` names keep their name and the parts the slide shows.
+  Do not merge two of them, and add no code to a chunk whose code a slide shows,
+  nor printing to one whose output it shows. Where the slide shows the code, make
+  the page's table in the next chunk, with `#| echo: false`.
+- One figure in a chunk, and no table in a figure chunk: that would break the
+  figure's number and every citation of it, so the render stops.
+- Name a chunk that the slides use: a figure by its `label`, anything else with
+  `#| chunk: name`, also beside a `tbl-` label.
+- Lines of at most 66 characters, so that they fit a slide.
 - Plots take their look from `quarto/theme.R`. For two groups use `#0f7981` and
   `#8a4b00`, and tell groups apart by more than colour.
 
@@ -593,3 +930,23 @@ In `sem`, stress is measured by the items worded negatively that behave: `pss1`,
 - Math is `\( \)` and `$$ $$`, never a single `$`.
 - `split` suits short code beside its output. Use `content` for code wider than
   44 characters or longer than 8 lines.
+- A slide shows a chunk's code, printed text or figure, never its table or a box.
+- Rewriting a chapter keeps its slides. Change a slide only where the rewrite
+  breaks it: a chunk name, a figure, or a claim that the chapter no longer makes.
+
+## Done, for a chapter
+
+- The main path has 1,500 to 2,000 words and makes sense with everything folded.
+- No text there refers to a printout or to code; no column names; every term is
+  explained at first use.
+- Nothing the chapter taught before is lost.
+- No figure or table that the main path cites sits in a folded box.
+- `git diff` of its `chunks.json` shows the hashes and only the changes to results
+  that you meant and can explain. The numbers that chapters share still hold.
+- The rules on simulated data, care and statistics are kept.
+- `mise run render content/lectures/<course>/<chapter>` and `mise run build` pass;
+  the build checks `slides.yaml`.
+- You looked at the page on a phone and a desktop width, folded and opened, and
+  could read every figure on the phone.
+- A rewrite changes only the chapter's own directory. A wish for another
+  component, other data or a change of `_index.md` goes to whoever asked for it.

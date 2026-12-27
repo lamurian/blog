@@ -6,7 +6,7 @@ slides:
     body: |
       The programme is probably worth it.
 
-      The director turns the page over, in case there is more.
+      The director lets that sink in.
 
       **"Good value. And next January?"**
     notes: |
@@ -110,8 +110,8 @@ slides:
     chunk: fig-budget
     notes: |
       45,000 in year one, 473,000 in year five. Approving year one is approving year
-      five. If 800 keep joining, the model settles near 480,000 a year. Simulated
-      trial, invented district and uptake.
+      five. If 800 keep joining, the model stays between about 470,000 and 510,000 a
+      year up to year fifteen. Simulated trial, invented district and uptake.
 
   - layout: content
     heading: Is US$ 473,000 a lot?

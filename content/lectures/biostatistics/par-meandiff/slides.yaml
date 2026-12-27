@@ -137,7 +137,7 @@ slides:
     heading: Four kinds of chest pain
     chunk: fig-pain
     notes: |
-      Means: asymptomatic 140.5, atypical angina 162.4, non-anginal pain 155.6,
+      Means: no symptoms 140.5, atypical angina 162.4, non-anginal pain 155.6,
       typical angina 156.0. Ask: how many pairs can we compare?
 
   - layout: statement
@@ -178,7 +178,7 @@ slides:
     body: |
       Tukey keeps the chance of any false alarm at 5% or a little under.
     notes: |
-      Asymptomatic patients are lower than each of the other three, by 15 to 22
+      Patients without symptoms are lower than each of the other three, by 15 to 22
       beats. The other three are not told apart, which is not the same as equal.
 
   - layout: figure
@@ -206,7 +206,7 @@ slides:
       Greenhouse-Geisser p-value is still tiny.
 
   - layout: figure
-    heading: '"Now do the same with oldpeak"'
+    heading: '"Now do the same with this one"'
     chunk: fig-oldpeak
     body: |
       Every test today leaned on a bell curve.

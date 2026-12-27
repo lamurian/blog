@@ -18,7 +18,7 @@
     },
     "fig-dots": {
       "alt": "Two panels of twenty stacked dots. Without disease, 15 dots lie at or above the dashed line at 150 and 5 below. With disease, 7 lie at or above it and 13 below.",
-      "caption": "Highest heart rate as quantile dotplots: in each panel, one dot is one patient in twenty. The dashed line marks 150 beats a minute.",
+      "caption": "Highest heart rate as quantile dotplots: in each panel, one dot is one patient in twenty, placed in steps of 5 beats. The dashed line marks 150 beats a minute.",
       "code": "dots$group <- factor(dots$group, levels = levels(heart$group))\nggplot(dots, aes(bin, stack, colour = group)) +\n  geom_vline(xintercept = 150, linetype = \"dashed\") +\n  geom_point(size = 4) +\n  facet_wrap(~group, ncol = 1) +\n  scale_colour_manual(values = two) +\n  scale_y_continuous(limits = c(0.5, 6), breaks = NULL) +\n  guides(colour = \"none\") +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
       "figure": "figures/fig-dots-1.svg",
       "output": ""
@@ -26,13 +26,13 @@
     "fig-draws": {
       "alt": "Twenty small panels, each with a circle and a triangle joined by a line. In the eleven other panels the line falls from the patient without disease to the patient with it, in some only slightly. Nine panels are marked reversed, and there the line rises.",
       "caption": "Twenty draws of two patients, one without heart disease (circle) and one with it (triangle). Panels marked ‘reversed’ are those where the patient with disease reached the higher heart rate.",
-      "code": "title <- ifelse(b > a, paste(1:20, \"reversed\"), 1:20)\ndraws <- data.frame(\n  draw = factor(rep(title, 2), levels = title),\n  group = factor(rep(levels(heart$group), each = 20),\n                 levels = levels(heart$group)),\n  rate = c(a, b))\nggplot(draws, aes(group, rate)) +\n  geom_line(aes(group = draw), colour = \"grey60\") +\n  geom_point(aes(colour = group, shape = group), size = 2.5) +\n  facet_wrap(~draw, ncol = 4) +\n  scale_colour_manual(values = two) +\n  scale_x_discrete(labels = NULL) +\n  scale_y_continuous(breaks = c(125, 175),\n                     expand = expansion(mult = 0.15)) +\n  labs(x = NULL, y = \"Highest heart rate\",\n       colour = NULL, shape = NULL)",
+      "code": "title <- ifelse(b > a, paste(1:20, \"reversed\"), 1:20)\ndraws <- data.frame(\n  draw = factor(rep(title, 2), levels = title),\n  group = factor(rep(levels(heart$group), each = 20),\n                 levels = levels(heart$group)),\n  rate = c(a, b))\nggplot(draws, aes(group, rate)) +\n  geom_line(aes(group = draw), colour = \"grey60\") +\n  geom_point(aes(colour = group, shape = group), size = 2.5) +\n  facet_wrap(~draw, ncol = 4) +\n  scale_colour_manual(values = two) +\n  scale_x_discrete(labels = NULL) +\n  scale_y_continuous(breaks = c(125, 175),\n                     expand = expansion(mult = 0.15)) +\n  labs(x = NULL, y = \"Highest heart rate (beats a minute)\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-draws-1.svg",
       "output": ""
     },
     "fig-four": {
-      "alt": "Four panels on one vertical axis, each with the same two means, 158 without disease and 139 with. With standard deviations, about 19 and 23, the bars overlap. With prediction intervals, about 38 and 45, they overlap for most of their length. With standard errors, about 1.5 and 1.9, and with confidence intervals, about 3 and 4, the bars are short and far apart.",
-      "caption": "Mean highest heart rate, with four kinds of bar, one kind in each panel. 164 patients without heart disease and 138 with it. The number beside each mean is the length of one whisker, in beats.",
+      "alt": "Four panels on one vertical axis, each with the same two means, 158 without disease and 139 with. With standard deviations, about 19 and 23, the whiskers overlap. With prediction intervals, about 38 and 45, they overlap for most of their length. With standard errors, about 1.5 and 1.9, and with confidence intervals, about 3 and 4, the whiskers are short and far apart.",
+      "caption": "Mean highest heart rate, with four kinds of whisker, one kind in each panel. 164 patients without heart disease and 138 with it. The number beside each mean is the length of one whisker, in beats.",
       "code": "two <- c(\"#0f7981\", \"#8a4b00\")\nggplot(four, aes(group, mean, colour = group, shape = group)) +\n  geom_errorbar(aes(ymin = mean - half, ymax = mean + half),\n                width = 0.15, linewidth = 1) +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.1f\", half)), hjust = 0,\n            nudge_x = 0.14) +\n  facet_wrap(~kind) +\n  scale_x_discrete(expand = expansion(add = c(0.4, 0.8))) +\n  scale_colour_manual(values = two) +\n  guides(colour = \"none\", shape = \"none\") +\n  labs(x = NULL, y = \"Highest heart rate (beats a minute)\")",
       "figure": "figures/fig-four-1.svg",
       "output": ""
@@ -45,16 +45,16 @@
       "output": ""
     },
     "fig-repaired": {
-      "alt": "Under the title, two stacks of dots on one heart rate axis. The patients without disease centre near 158, those with disease near 139, and the two shapes overlap widely. A short black bar marks each mean. A second panel shows the difference, about 19 beats, with an interval from about 14 to 24, well away from a dashed line at zero.",
-      "caption": "Highest heart rate in an exercise test. Above: one dot for each patient, in steps of 4 beats, 164 without heart disease and 138 with it; the black point and line under each group are its mean and 95% confidence interval. Below: the difference of the means, 19 beats, with its 95% confidence interval, 14 to 24; the dashed line marks no difference. In 74 of 100 pairs of one patient from each group, the one without disease is higher (ties count half). Patients examined for a suspected heart problem at the Cleveland Clinic.",
-      "code": "rows <- data.frame(panel = factor(panels[1], levels = panels),\n                   y = base + 0.62, label = names(base))\nnone <- data.frame(panel = factor(panels[2], levels = panels))\nggplot(marks, aes(x, y)) +\n  geom_point(aes(bin, y, colour = group), heart, size = 0.9) +\n  geom_vline(aes(xintercept = 0), none, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = low, xmax = high),\n                  linewidth = 1, size = 0.6) +\n  geom_text(aes(70, y, label = label), rows, hjust = 0) +\n  facet_wrap(~panel, ncol = 1, scales = \"free\") +\n  scale_colour_manual(values = two) +\n  scale_y_continuous(breaks = NULL,\n                     expand = expansion(add = 0.15)) +\n  guides(colour = \"none\") +\n  labs(title = paste(\"Highest heart rate is lower with disease\",\n                     \"on average,\\nyet many patients overlap\"),\n       x = \"Beats a minute\", y = NULL)",
+      "alt": "Under the title, two stacks of dots on one heart rate axis. The patients without disease centre near 158, those with disease near 139, and the two shapes overlap widely. A short black line marks each mean. A second panel shows the difference, about 19 beats, with an interval from about 14 to 24, well away from a dashed line at zero.",
+      "caption": "Highest heart rate in an exercise test: 164 patients without heart disease and 138 with it, all examined for a suspected heart problem at the Cleveland Clinic. Above: one dot a patient, in steps of 4 beats, and each mean with its 95% confidence interval. Below: the difference of the means with its 95% confidence interval. The dashed line marks no difference.",
+      "code": "rows <- data.frame(panel = factor(panels[1], levels = panels),\n                   y = base + 0.62, label = names(base))\nnone <- data.frame(panel = factor(panels[2], levels = panels))\nggplot(marks, aes(x, y)) +\n  geom_point(aes(bin, y, colour = group), heart, size = 1) +\n  geom_vline(aes(xintercept = 0), none, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = low, xmax = high),\n                  linewidth = 1, size = 0.6) +\n  geom_text(aes(70, y, label = label), rows, hjust = 0) +\n  facet_wrap(~panel, ncol = 1, scales = \"free\") +\n  scale_colour_manual(values = two) +\n  scale_y_continuous(breaks = NULL,\n                     expand = expansion(add = 0.15)) +\n  guides(colour = \"none\") +\n  labs(title = paste(\"Highest heart rate is lower with disease\",\n                     \"on average,\\nyet many patients overlap\"),\n       x = \"Beats a minute\", y = NULL)",
       "figure": "figures/fig-repaired-1.svg",
       "output": ""
     },
     "fig-sent": {
       "alt": "Two dots with short vertical whiskers and no patients. Without disease the dot is near 158, with disease near 139. The whiskers are very short compared with the distance between the dots. Nothing says what the whiskers show.",
-      "caption": "The figure as we sent it. Highest heart rate (thalach) by heart disease.",
-      "code": "library(ggplot2)\nggplot(heart, aes(group, thalach)) +\n  stat_summary() +\n  labs(x = NULL, y = \"thalach\")",
+      "caption": "The figure as we sent it. Highest heart rate in patients without and with heart disease.",
+      "code": "library(ggplot2)\nggplot(heart, aes(group, thalach)) +\n  stat_summary() +\n  labs(x = NULL, y = \"Highest heart rate\")",
       "figure": "figures/fig-sent-1.svg",
       "output": ""
     },
@@ -99,7 +99,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -125,19 +125,19 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/dataviz/uncertainty/figures/fig-dots-1.svg": "ebd695349ac76d3b7b31582980ee17004c63bfe8dc36dd6084156fdcf0736a77",
-    "content/lectures/dataviz/uncertainty/figures/fig-draws-1.svg": "3e5bbdbd133d0953ec18c61827ed85451a87694e14f42edbe487e297ff0d95ca",
-    "content/lectures/dataviz/uncertainty/figures/fig-four-1.svg": "bc606ec5b1c3c7e1027377fa34b0378fea0fd23c88a8f09a87d27cf77ef94685",
-    "content/lectures/dataviz/uncertainty/figures/fig-overlap-1.svg": "042af23fbb0b6e4406ececa358539ecad5b5c0430108de1f3d59ac98e5e5bc98",
-    "content/lectures/dataviz/uncertainty/figures/fig-repaired-1.svg": "22bbb920a6c37b76556a2fe465c4c22d0aca594c1c77d940deab48989742a09a",
-    "content/lectures/dataviz/uncertainty/figures/fig-sent-1.svg": "aece8bbb3b6889728395422f5b4635efe0edfb16929a15c710698e0ed2731869",
-    "content/lectures/dataviz/uncertainty/figures/fig-shapes-1.svg": "f622471effd9ee3edb9d6b40e7eabd7acbd339e573305478b0772a62750a94ef",
-    "content/lectures/dataviz/uncertainty/index.md": "af3f2ddb0818669242210c281140b5f66883682e9ac1edb97292385916f080d0",
-    "content/lectures/dataviz/uncertainty/index.qmd": "259fb5cbfb15fe2abbbfa1e47e85498c2bd194e79597e991454c58873c269048",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/dataviz/uncertainty/figures/fig-dots-1.svg": "63ab0b7381241c64524cff75cdd01fc65883577aab8cf506e3d111721e2a9156",
+    "content/lectures/dataviz/uncertainty/figures/fig-draws-1.svg": "f66dce058696a438f33d63b545de25b190206885d961a039b0df338bd29d8a6c",
+    "content/lectures/dataviz/uncertainty/figures/fig-four-1.svg": "fc057fe799aee2e8b173f6686a9f4575a1f027edf5162c07c463a0a61bde1590",
+    "content/lectures/dataviz/uncertainty/figures/fig-overlap-1.svg": "8d9cee15f625bbbf7c346ea444ef2a40bbee364e7bf15685ae0b8f0032d27a01",
+    "content/lectures/dataviz/uncertainty/figures/fig-repaired-1.svg": "bf8dd18e666ffd482d639e0ad0dfabdcfb7f96a33c146c482f0e9e2c046692dd",
+    "content/lectures/dataviz/uncertainty/figures/fig-sent-1.svg": "4b50b25d958b11a445056edc6befd46d5aaa05fcc4ba0d16494e493172ccce40",
+    "content/lectures/dataviz/uncertainty/figures/fig-shapes-1.svg": "79ed980d65d4bfbbdbd75c8c16e941db94eb1bcdca41fbb7fc8fff465593bb89",
+    "content/lectures/dataviz/uncertainty/index.md": "0bc43ccb93ab9d9300d852d3005db37e9cf218f046c8badd2b7c97665a7d5e92",
+    "content/lectures/dataviz/uncertainty/index.qmd": "64529763fc1ed2e160f3d59d09358013845eeb7f73c5939d6ce917e14e5d95e5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

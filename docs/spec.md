@@ -86,6 +86,8 @@ content/
   notes/             generated from cognoscere    (gitignored)
   lectures/          courses, chapters and their data
   cv/                page shell; data generated
+illustrations/       R script that draws the covers of the courses
+assets/illustrations/  the covers, committed
 data/generated/      studies, cv, notes index     (gitignored)
 docs/spec.md  docs/plan.md
 ```
@@ -99,7 +101,7 @@ docs/spec.md  docs/plan.md
 | `/research/`, `/research/<repo>/`, `/research/<repo>/<manuscript>/` | Research lines and manuscripts |
 | `/notes/`, `/notes/<slug>/` | Notes index and note pages |
 | `/tags/`, `/tags/<tag>/` | One taxonomy shared by notes, research, lectures and work |
-| `/lectures/`, `/lectures/<course>/<session>/` | Courses; a chapter's slides are at `slide/` under it |
+| `/lectures/`, `/lectures/<course>/`, `/lectures/<course>/<chapter>/` | All courses, one course, one chapter; its slides are at `slide/` under it |
 | `/cv/`, `/cv.txt` | CV as HTML and as plain text |
 
 Old URLs under `/note/...` must redirect to their new `/lectures/...` location
@@ -135,12 +137,25 @@ Tokens (from Konsulin's `DESIGN_TOKENS.md`), as CSS custom properties:
 | `charcoal-200` | `#DADBDB` | Hairlines |
 | `paper` | `#FAFAF8` | Page background |
 | `surface` | `#FFFFFF` | Cards |
-| `turquoise` | `#0ABDC3` | Cursor, status dot, "current" markers |
+| `turquoise` | `#0ABDC3` | Cursor, status dot, "current" markers and other marks that are not text |
 | `turquoise-deep` | `#0F7981` | Links, section labels |
 
 Type: JetBrains Mono (400, 500, 600, 700) for labels, nav, metadata, code.
 Source Serif 4 (400, 600) for headings and body prose. Self-host both fonts.
-Body prose 18 to 20px, line height about 1.55, measure at most 70 characters.
+Body prose 18 to 20px, line height about 1.55, measure at most 70 characters,
+lectures apart.
+
+Lectures add, within these rules (`assets/css/pages/lectures*.css`):
+
+- Cards for courses and for the previous and next chapter, each one a single link.
+- A numbered path of chapters: numbers in circles joined by a line.
+- One family of boxes in chapters, told apart by a small mono label and quiet
+  colour. Folded parts are native `<details>`, so no JavaScript is needed.
+- One column: paragraphs, lists, headings, quotes, captions, boxes, figures,
+  tables and code share one left and one right edge at every window size, on
+  chapter pages and in the description and path of `/lectures/` and the courses.
+  It is the content column of the page, about 70 to 75 characters a line on a
+  wide screen. The course cards of `/lectures/` use the full page width.
 
 If `docs/mock/` exists it holds HTML exports of the approved mock. Match it for
 layout and spacing; this spec wins where they differ.
@@ -195,11 +210,29 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
 
 ### Lectures and CV
 
-- Lectures: grouped by course. Ten chapters of biostatistics, eight of
-  artificial intelligence and eight of data visualization follow one dataset
-  (decisions 28 to 31 in `docs/plan.md`), in order of their `weight`. A chapter is written in `index.qmd` and `slides.yaml`; Quarto
-  and R render its text and figures, and Hugo builds its reveal.js deck. See
-  `docs/lectures.md`.
+- Lectures: five courses follow one story and one dataset (decisions 28 to 31
+  in `docs/plan.md`). See `docs/lectures.md`. Three page types:
+  - `/lectures/`: NAME, DESCRIPTION, then COURSES: a card each, ordered by the
+    course's `weight`, with its cover, its place and number of chapters, title
+    and subtitle. No chapter lists. The cards use the full page width: one to a
+    row on a phone; on a wide screen two on the first row and three on the
+    second.
+  - Course: NAME, DESCRIPTION (cover in a frame as wide as the column,
+    `coverNote` if any, introduction), then
+    CHAPTERS: one numbered path under the titles of `params.parts`, each row the
+    chapter's title and the question it answers. The build stops if a chapter is
+    missing from `parts` or listed twice.
+  - Chapter: NAME ("Chapter n of m" with a link to the course, title, date, link
+    to the slides), STORY, TAGS, CONTINUE: cards to the previous and next
+    chapter, the next one with its question; after the last chapter, the next
+    course.
+- A chapter is written in `index.qmd` and `slides.yaml`. Quarto and R compute
+  its numbers, tables and figures, Hugo lays them out and builds its reveal.js
+  deck. The code of the chunks and what they printed are folded ("R code"): one
+  line at the end of each section, and one in each walkthrough or "Going deeper"
+  box. Boxes written as fenced divs ("Work it out", a key number, a takeaway, "Going
+  deeper") carry calculations and detail (`quarto/*.lua`,
+  `layouts/_partials/lectures/`). Tables and figures show with their captions.
 - CV: sections from caddie's `history/` in this order: employment,
   consultancies, education, research, teaching, publication, presentation.
   `/cv.txt` is the same content as plain text, at most 80 columns.

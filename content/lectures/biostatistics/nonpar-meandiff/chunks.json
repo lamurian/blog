@@ -9,30 +9,37 @@
       "output": "        all_below all_above\nten        0.0717    0.0062\nall_303    0.0290    0.0188"
     },
     "fig-breath": {
-      "alt": "Three bar charts of scores 0 to 4. From month 0 to month 6 the bars move towards the low scores: fewer patients score 3 or 4 and more score 0 or 1.",
-      "caption": "Breathlessness at three visits in the simulated follow-up of 60 patients.",
+      "alt": "Three bar charts of scores 0 to 4, one for each visit. From month 0 to month 6 the bars move towards the low scores: fewer patients score 3 or 4 and more score 0 or 1.",
+      "caption": "Breathlessness at three visits of 60 patients in the simulated follow-up.",
       "code": "long <- data.frame(\n  month = rep(paste(\"Month\", c(0, 3, 6)), each = nrow(follow)),\n  score = c(breath)\n)\nggplot(long, aes(score)) +\n  geom_bar() +\n  facet_wrap(~month) +\n  labs(x = \"Breathlessness (0 none, 4 severe)\", y = \"Patients\")",
       "figure": "figures/fig-breath-1.svg",
       "output": ""
     },
     "fig-oldpeak": {
-      "alt": "Bar chart of ST depression. A very tall bar at zero holds 99 patients. The rest are low bars that thin out to the right as far as 6.2 mm. The mean line stands to the right of the median line.",
-      "caption": "ST depression in all 303 patients. The solid line is the mean, the dashed line the median.",
-      "code": "library(ggplot2)\nggplot(heart, aes(oldpeak)) +\n  geom_histogram(binwidth = 0.1, colour = NA) +\n  geom_vline(xintercept = mean(heart$oldpeak)) +\n  geom_vline(xintercept = median(heart$oldpeak),\n             linetype = \"dashed\") +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
+      "alt": "Bar chart of ST depression. A very tall bar at zero holds 99 patients. The rest are low bars that thin out to the right as far as 6.2 mm. The mean line, at 1.04 mm, stands to the right of the median line, at 0.8 mm.",
+      "caption": "All 303 patients. The solid line is the mean, the dashed line the median, the value in the middle.",
+      "code": "library(ggplot2)\nggplot(heart, aes(oldpeak)) +\n  geom_histogram(binwidth = 0.1, colour = NA) +\n  geom_vline(xintercept = mean(heart$oldpeak),\n             colour = \"#8a4b00\", linewidth = 0.8) +\n  geom_vline(xintercept = median(heart$oldpeak),\n             linetype = \"dashed\", linewidth = 0.8) +\n  annotate(\"text\", x = 1.3, y = 85, hjust = 0, colour = \"#8a4b00\",\n           label = sprintf(\"mean %.2f mm\", mean(heart$oldpeak))) +\n  annotate(\"text\", x = 1.3, y = 68, hjust = 0,\n           label = sprintf(\"median %.1f mm\",\n                           median(heart$oldpeak))) +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
       "figure": "figures/fig-oldpeak-1.svg",
       "output": ""
     },
     "fig-pain": {
-      "alt": "Four horizontal box plots. The groups with no symptoms and with typical angina have medians near 1.2 mm. The non-anginal group is lower and the atypical group has a median of zero.",
-      "caption": "ST depression by kind of chest pain. Each dot is a patient, the box holds the middle half.",
-      "code": "set.seed(1)\nggplot(heart, aes(oldpeak, pain)) +\n  geom_boxplot(outlier.shape = NA) +\n  geom_jitter(height = 0.2, width = 0, alpha = 0.3) +\n  labs(x = \"ST depression (mm)\", y = NULL)",
+      "alt": "Four horizontal box plots of ST depression. The groups with no symptoms and with typical angina have medians near 1.2 mm. The group whose pain is not angina is lower, and the atypical angina group has a median of zero.",
+      "caption": "Each dot is a patient, each box holds the middle half of a group.",
+      "code": "set.seed(1)\nggplot(heart, aes(oldpeak, pain)) +\n  geom_boxplot(outlier.shape = NA) +\n  geom_jitter(height = 0.2, width = 0, alpha = 0.3) +\n  scale_y_discrete(labels = c(\n    \"no\\nsymptoms\", \"atypical\\nangina\", \"not\\nangina\",\n    \"typical\\nangina\"\n  )) +\n  labs(x = \"ST depression (mm)\", y = NULL)",
       "figure": "figures/fig-pain-1.svg",
+      "output": ""
+    },
+    "fig-ranks": {
+      "alt": "Ten horizontal lines, one a patient, from the smallest ST depression at the bottom to the largest at the top. The ranks run 1, 2, 3, 4.5, 4.5, 6, 7, 8, 9 and 10. The values are 0, 0.5, 0.6, 0.8, 0.8, 1.3, 1.5, 2.5, 2.6 and 3 mm. The three highest all have heart disease.",
+      "caption": "Ten patients in order, with each rank on the left.",
+      "code": "",
+      "figure": "figures/fig-ranks-1.svg",
       "output": ""
     },
     "fig-two": {
       "alt": "Two bar charts, one above the other. Without disease, nearly half the patients are at zero and few pass 2 mm. With disease, fewer are at zero and the values spread as far as 6 mm.",
-      "caption": "ST depression in patients without and with heart disease.",
-      "code": "ggplot(heart, aes(oldpeak, fill = group)) +\n  geom_histogram(binwidth = 0.2, center = 0, colour = NA) +\n  facet_wrap(~group, ncol = 1) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
+      "caption": "ST depression with and without heart disease.",
+      "code": "ggplot(heart, aes(oldpeak, fill = group)) +\n  geom_histogram(binwidth = 0.2, center = 0, colour = NA) +\n  facet_wrap(~group, ncol = 1, labeller = as_labeller(c(\n    \"Disease\" = \"With heart disease\",\n    \"No disease\" = \"Without heart disease\"\n  ))) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
       "figure": "figures/fig-two-1.svg",
       "output": ""
     },
@@ -142,13 +149,14 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-breath-1.svg": "71484f42dee39ec97d3c003bf3faf22d0d90fda6229f34373d1ecccfad94c659",
-    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-oldpeak-1.svg": "e38e8537e5f237bedc04ee60a0d47dfb5858c8cede604531753b79eca7f94a24",
-    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-pain-1.svg": "61ce52b869f952465df08de96d921afe2b976e4a4281775e9eb422b4059d5957",
-    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-two-1.svg": "92dcd22ce71aff93a7307ab08979df2e853cc4d3d6007b3fd11ee857211c073c",
-    "content/lectures/biostatistics/nonpar-meandiff/index.md": "0c2345b968e9d2f18a049bc5b9cda250b5dc780617a5151ff0ba65f8b37aac73",
-    "content/lectures/biostatistics/nonpar-meandiff/index.qmd": "e03546db944eab21a0e5336a9bc86f050048321cd7aa0b155722042770398024",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-breath-1.svg": "29106338351436edaa258b1df9939638f35367045c2d83c09fb3b00585280543",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-oldpeak-1.svg": "6f49588ccdf6c620f750603fe6a524eb0519e399318a18b4b0aa69c56ab94272",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-pain-1.svg": "b10c11965eb8d439b0feb2514beff7bbdda2c2ff551a8bc7b35ca3ea3e7a0dc2",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-ranks-1.svg": "ea80fbe633766a7102b0ae890ebe5cf4c089c6a6854a43f1d07d50bd9090669e",
+    "content/lectures/biostatistics/nonpar-meandiff/figures/fig-two-1.svg": "6178bc9cdade818e9b3197d2d7ce50ca712fec0c7734cdc10c9c6d5b9c54cd40",
+    "content/lectures/biostatistics/nonpar-meandiff/index.md": "6484615ee7c308e2c723f131492de0588ecf23976c5bf63525a4c2d1823cfd78",
+    "content/lectures/biostatistics/nonpar-meandiff/index.qmd": "9dd140247f7899518818a42e9022b8abeff2035eba98edb31fbc06d19d3e2435",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -174,10 +182,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

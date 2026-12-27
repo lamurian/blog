@@ -26,8 +26,15 @@ Rscript -e 'renv::restore(prompt = FALSE)'
 [tasks.render]
 description = "Run the R code of the lecture chapters"
 tools = { "aqua:quarto-dev/quarto-cli" = "1.11.10", "conda:r-base" = "4.3.3" }
-env = { FONTCONFIG_FILE = "{{config_root}}/quarto/fonts.conf" }
+# One thread: several renders at once would otherwise wait for each other.
+env = { FONTCONFIG_FILE = "{{config_root}}/quarto/fonts.conf", OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }
 run = "go run ./cmd/render"
+
+# Not run by CI: the covers are committed. Needs the packages of r-setup.
+[tasks.covers]
+description = "Draw the covers of the lecture courses"
+tools = { "conda:r-base" = "4.3.3" }
+run = "Rscript illustrations/covers.R"
 
 [tasks.build]
 description = "Build the site into public/"

@@ -13,30 +13,37 @@
       "output": "  patients predicted observed  low high\n1       31      0.13     0.10 0.02 0.26\n2       21      0.36     0.24 0.08 0.47\n3       14      0.64     0.50 0.23 0.77\n4       24      0.88     0.88 0.68 0.97"
     },
     "fig-calibration": {
-      "alt": "Four points with long vertical error bars, rising from the lower left to the upper right. The two middle points lie below the dotted diagonal, the outer two close to it, and every bar crosses the diagonal.",
-      "caption": "Calibration of the logistic regression: share of ill patients in four bins of predicted probability, with exact 95% confidence intervals and the number of patients. On the dotted line prediction and reality agree.",
-      "code": "ggplot(calib, aes(predicted, observed)) +\n  geom_abline(linetype = \"dotted\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\") +\n  geom_text(aes(label = paste(\"n =\", patients)),\n            hjust = -0.2, vjust = 1.3) +\n  coord_equal(xlim = c(0, 1.15), ylim = c(0, 1)) +\n  scale_x_continuous(breaks = seq(0, 1, 0.25)) +\n  labs(x = \"Predicted probability\", y = \"Share who were ill\")",
+      "alt": "Four points with long upright lines, rising from the lower left to the upper right. The two middle points lie below the dotted diagonal, the outer two close to it, and every line crosses the diagonal.",
+      "caption": "On the dotted line, announced risk and reality agree.",
+      "code": "ggplot(calib, aes(predicted, observed)) +\n  geom_abline(linetype = \"dotted\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\") +\n  geom_text(aes(label = paste(\"n =\", patients)),\n            hjust = -0.2, vjust = 1.3) +\n  coord_equal(xlim = c(0, 1.15), ylim = c(0, 1)) +\n  scale_x_continuous(breaks = seq(0, 1, 0.25), labels = percent) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Risk the model announced\", y = \"Share who were ill\")",
       "figure": "figures/fig-calibration-1.svg",
       "output": ""
     },
+    "fig-crowd": {
+      "alt": "A grid of 1,000 small marks, one for each person. In the upper block, the 215 people with an alarm, only the first 39 marks are filled squares for ill people and the other 176 are open circles for healthy people. In the lower block, the 785 without an alarm, 11 are ill and the rest healthy.",
+      "caption": "A made-up town of 1,000 people, one mark each. Most alarms are for healthy people.",
+      "code": "library(ggplot2)\ns <- scores(cells(p_logit))\nfound <- round(50 * s[[\"sensitivity\"]])\nfalse_alarms <- round(950 * (1 - s[[\"specificity\"]]))\nblock <- function(n_ill, n_healthy, top) {\n  i <- seq_len(n_ill + n_healthy) - 1\n  data.frame(x = i %% 40, y = top - i %/% 40,\n             who = rep(c(\"Ill\", \"Healthy\"), c(n_ill, n_healthy)))\n}\nalarmed <- found + false_alarms\ntop_2 <- -ceiling(alarmed / 40) - 2\ncrowd <- rbind(block(found, false_alarms, 0),\n               block(50 - found, 950 - false_alarms, top_2))\nheads <- data.frame(\n  y = c(1.6, top_2 + 1.6),\n  label = paste(c(\"Alarm:\", \"No alarm:\"),\n                c(alarmed, 1000 - alarmed), \"people\"))\nggplot(crowd, aes(x, y)) +\n  geom_point(aes(colour = who, shape = who), size = 1.6) +\n  geom_text(data = heads, aes(x = -0.5, label = label),\n            hjust = 0) +\n  scale_colour_manual(values = c(Ill = \"#8a4b00\",\n                                 Healthy = \"#0f7981\")) +\n  scale_shape_manual(values = c(Ill = 15, Healthy = 1)) +\n  guides(colour = guide_legend(override.aes = list(size = 3))) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-crowd-1.svg",
+      "output": ""
+    },
     "fig-prevalence": {
-      "alt": "A curve that starts at zero and rises steeply, then flattens towards one. At a prevalence of 5 percent the precision is below 0.2. At the dashed line, a prevalence of 40 percent, it is about 0.74.",
-      "caption": "Precision of the logistic regression as the disease becomes more common, assuming that sensitivity and specificity stay as measured. The dashed line marks the test patients.",
-      "code": "library(ggplot2)\nggplot(data.frame(prevalence = c(0, 1)), aes(prevalence)) +\n  stat_function(fun = precision_at, linewidth = 1,\n                colour = \"#0f7981\") +\n  geom_vline(xintercept = mean(ill), linetype = \"dashed\") +\n  labs(x = \"Share of people who are ill\", y = \"Precision\")",
+      "alt": "A curve that starts at zero and rises steeply, then flattens towards 100 percent. At a prevalence of 5 percent the precision is below 20 percent. At the dashed line, a prevalence of 40 percent, it is about 74 percent.",
+      "caption": "If sensitivity and specificity stay as measured, the rarer the disease, the fewer alarms are real. Dashed: our test patients.",
+      "code": "percent <- function(x) paste0(100 * x, \"%\") # axis labels\nggplot(data.frame(prevalence = c(0, 1)), aes(prevalence)) +\n  stat_function(fun = precision_at, linewidth = 1,\n                colour = \"#0f7981\") +\n  geom_vline(xintercept = mean(ill), linetype = \"dashed\") +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Share of people who are ill\",\n       y = \"Alarms that are real\")",
       "figure": "figures/fig-prevalence-1.svg",
       "output": ""
     },
     "fig-roc": {
       "alt": "Two stepped curves running from the bottom left corner to the top right, both bulging far above the dotted diagonal. They cross each other several times and stay close together.",
-      "caption": "ROC curves of the two models on the 90 test patients. The dotted diagonal is what guessing would give.",
-      "code": "ggplot(curves, aes(false_alarms, found,\n                   colour = model, linetype = model)) +\n  geom_abline(linetype = \"dotted\") +\n  geom_path(linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  coord_equal() +\n  labs(x = \"Healthy who are alarmed (1 - specificity)\",\n       y = \"Ill who are found (sensitivity)\")",
+      "caption": "The two models on the test patients. The dotted diagonal is guessing.",
+      "code": "models <- c(forest = \"Forest\", logistic = \"Logistic regression\")\nggplot(curves, aes(false_alarms, found,\n                   colour = model, linetype = model)) +\n  geom_abline(linetype = \"dotted\") +\n  geom_path(linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                      labels = models) +\n  scale_linetype_discrete(labels = models) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(labels = percent) +\n  coord_equal() +\n  labs(x = \"Healthy who are alarmed\", y = \"Ill who are found\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-roc-1.svg",
       "output": ""
     },
     "fig-threshold": {
-      "alt": "Two rows of dots. Healthy patients crowd towards low probabilities and ill patients towards high ones, but the rows overlap widely, with dots of both kinds on each side of the dashed line at 0.5.",
-      "caption": "Predicted probability for each of the 90 test patients, by what they turned out to have. The dashed line is a threshold of 0.5.",
-      "code": "set.seed(1) # scatter the dots the same way every time\nggplot(data.frame(p = p_logit, disease = test$disease),\n       aes(p, disease, colour = disease, shape = disease)) +\n  geom_jitter(height = 0.2, width = 0, size = 2) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Predicted probability of disease\", y = \"Disease\") +\n  theme(legend.position = \"none\")",
+      "alt": "Two rows of dots. Healthy patients crowd towards low risks and ill patients towards high ones, but the rows overlap widely, with dots of both kinds on each side of the dashed line at 50 percent.",
+      "caption": "Each test patient’s risk. The groups overlap, so no line, such as the dashed one at 50%, separates them cleanly.",
+      "code": "set.seed(1) # scatter the dots the same way every time\nggplot(data.frame(p = p_logit, disease = test$disease),\n       aes(p, disease, colour = disease, shape = disease)) +\n  geom_jitter(height = 0.2, width = 0, size = 2) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(labels = percent) +\n  scale_y_discrete(labels = c(no = \"Healthy\", yes = \"Ill\")) +\n  labs(x = \"Risk given by the model\", y = NULL) +\n  theme(legend.position = \"none\")",
       "figure": "figures/fig-threshold-1.svg",
       "output": ""
     },
@@ -98,13 +105,14 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-calibration-1.svg": "794a0847bcf74e2ebae7e3a245bad54a111bf1a3c157c607602bc37da3db4059",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-prevalence-1.svg": "77e4b952383ece50a5d9dae712e1d6cf67dec794c5adf8af7f4da05b43f9e446",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-roc-1.svg": "23b7fc6e5760b6c192b3a395725c7b2efed6b3df042957c3ef1bd11466e32fe6",
-    "content/lectures/artificial-intelligence/evaluation/figures/fig-threshold-1.svg": "130101c0c9311e27e2483be1298400ab61d8659da07b29cc68fe9b0a3ffbaff2",
-    "content/lectures/artificial-intelligence/evaluation/index.md": "148796962b68d86bdacb33f1d9964574f9ee1e182ab87a24776cd492e0d0ee0a",
-    "content/lectures/artificial-intelligence/evaluation/index.qmd": "ecc2fd650f7cc9c49aff57ca3ddd1a66d3ef20ecc57e3ac061b311bb26a48d34",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-calibration-1.svg": "b4bc187ccf56216fc4ec8581605333b8b545e6c46fe94b709dd4183c04a7cf3c",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-crowd-1.svg": "fcfd26204bd5a0a64617df5b96e0c6ee81c60572f1512d95cb09b7366d5f7cb7",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-prevalence-1.svg": "3bd15abe5f1a274b282fb682f95eb7536be3c5033d3fea5d7dba65f89f7dc767",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-roc-1.svg": "f9e949d1770655bb852b6acb21031291e9a8f5ed9d2528239e45dcb1b2815fdf",
+    "content/lectures/artificial-intelligence/evaluation/figures/fig-threshold-1.svg": "0bca47f8cca8cbe7735b3f1f87bc8cbfa918edb694c5de408f327fcaaaadf676",
+    "content/lectures/artificial-intelligence/evaluation/index.md": "1eee0e18b66630d50c8cc622c82ce23890dee18cb25df74170576d280d56e82e",
+    "content/lectures/artificial-intelligence/evaluation/index.qmd": "f4da89cfa09f9147c140915db58fd0bffd8978de2f26b1678664a93db23767ee",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -130,10 +138,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

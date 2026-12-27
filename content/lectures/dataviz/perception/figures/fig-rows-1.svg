@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='504.00pt' height='244.80pt' viewBox='0 0 504.00 244.80'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='244.80pt' viewBox='0 0 439.20 244.80'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,51 +21,51 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA='>
-    <rect x='0.00' y='0.00' width='504.00' height='244.80' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='244.80' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
 </g>
 <defs>
-  <clipPath id='cpMTAyLjg2fDQ4Ni4wN3w1Ljk4fDIwNS4yOQ=='>
-    <rect x='102.86' y='5.98' width='383.20' height='199.31' />
+  <clipPath id='cpMTE3LjY0fDQyMS4yN3w1Ljk4fDIwMy41OA=='>
+    <rect x='117.64' y='5.98' width='303.62' height='197.60' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMTAyLjg2fDQ4Ni4wN3w1Ljk4fDIwNS4yOQ==)'>
-<polyline points='102.86,182.64 486.07,182.64 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='102.86,137.34 486.07,137.34 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='102.86,92.05 486.07,92.05 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='102.86,46.75 486.07,46.75 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='120.28,205.29 120.28,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='217.05,205.29 217.05,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='313.82,205.29 313.82,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='410.59,205.29 410.59,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='139.92,182.64 158.05,182.64 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
-<polyline points='145.53,137.34 217.05,137.34 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
-<polyline points='170.77,92.05 280.78,92.05 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
-<polyline points='212.33,46.75 411.99,46.75 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
-<circle cx='212.33' cy='46.75' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<circle cx='217.05' cy='137.34' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<circle cx='280.78' cy='92.05' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<circle cx='158.05' cy='182.64' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<polygon points='411.99,40.24 417.63,50.00 406.35,50.00 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<polygon points='145.53,130.84 151.16,140.60 139.89,140.60 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<polygon points='170.77,85.54 176.41,95.30 165.13,95.30 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<polygon points='139.92,176.13 145.55,185.90 134.28,185.90 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<text x='212.33' y='34.52' text-anchor='middle' style='font-size: 14.00px; font-weight: bold;fill: #0F7981; font-family: "Inter";' textLength='111.22px' lengthAdjust='spacingAndGlyphs'>Without disease</text>
-<text x='411.99' y='34.52' text-anchor='middle' style='font-size: 14.00px; font-weight: bold;fill: #8A4B00; font-family: "Inter";' textLength='88.78px' lengthAdjust='spacingAndGlyphs'>With disease</text>
+<g clip-path='url(#cpMTE3LjY0fDQyMS4yN3w1Ljk4fDIwMy41OA==)'>
+<polyline points='117.64,181.12 421.27,181.12 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='117.64,136.21 421.27,136.21 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='117.64,91.31 421.27,91.31 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='117.64,46.40 421.27,46.40 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='131.45,203.58 131.45,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='208.12,203.58 208.12,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='284.79,203.58 284.79,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='361.46,203.58 361.46,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='147.00,181.12 161.37,181.12 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
+<polyline points='151.45,136.21 208.12,136.21 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
+<polyline points='171.45,91.31 258.61,91.31 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
+<polyline points='204.38,46.40 362.57,46.40 ' style='stroke-width: 2.13; stroke: #B3B3B3; stroke-linecap: butt;' />
+<circle cx='204.38' cy='46.40' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<circle cx='208.12' cy='136.21' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<circle cx='258.61' cy='91.31' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<circle cx='161.37' cy='181.12' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='362.57,39.89 368.21,49.65 356.94,49.65 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='151.45,129.71 157.08,139.47 145.81,139.47 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='171.45,84.80 177.09,94.56 165.81,94.56 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='147.00,174.61 152.64,184.38 141.37,184.38 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='204.38' y='35.04' text-anchor='middle' style='font-size: 13.00px; font-weight: bold;fill: #0F7981; font-family: "Inter";' textLength='103.23px' lengthAdjust='spacingAndGlyphs'>Without disease</text>
+<text x='362.57' y='35.04' text-anchor='middle' style='font-size: 13.00px; font-weight: bold;fill: #8A4B00; font-family: "Inter";' textLength='82.41px' lengthAdjust='spacingAndGlyphs'>With disease</text>
 </g>
-<g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyNDQuODA=)'>
-<text x='96.59' y='186.71' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='76.31px' lengthAdjust='spacingAndGlyphs'>Typical angina</text>
-<text x='96.59' y='141.41' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='81.17px' lengthAdjust='spacingAndGlyphs'>Atypical angina</text>
-<text x='96.59' y='96.11' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='90.61px' lengthAdjust='spacingAndGlyphs'>Non-anginal pain</text>
-<text x='96.59' y='50.81' text-anchor='end' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='73.05px' lengthAdjust='spacingAndGlyphs'>No symptoms</text>
-<text x='120.28' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='7.06px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='217.05' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.62px' lengthAdjust='spacingAndGlyphs'>25</text>
-<text x='313.82' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.86px' lengthAdjust='spacingAndGlyphs'>50</text>
-<text x='410.59' y='219.70' text-anchor='middle' style='font-size: 11.20px;fill: #484D54; font-family: "Inter";' textLength='13.02px' lengthAdjust='spacingAndGlyphs'>75</text>
-<text x='294.47' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='151.50px' lengthAdjust='spacingAndGlyphs'>Share of the group (%)</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+<text x='111.37' y='185.85' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='88.75px' lengthAdjust='spacingAndGlyphs'>Typical angina</text>
+<text x='111.37' y='140.94' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='94.39px' lengthAdjust='spacingAndGlyphs'>Atypical angina</text>
+<text x='111.37' y='96.04' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='105.39px' lengthAdjust='spacingAndGlyphs'>Non-anginal pain</text>
+<text x='111.37' y='51.13' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='84.94px' lengthAdjust='spacingAndGlyphs'>No symptoms</text>
+<text x='131.45' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='208.12' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.83px' lengthAdjust='spacingAndGlyphs'>25</text>
+<text x='284.79' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.11px' lengthAdjust='spacingAndGlyphs'>50</text>
+<text x='361.46' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.14px' lengthAdjust='spacingAndGlyphs'>75</text>
+<text x='269.46' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='151.50px' lengthAdjust='spacingAndGlyphs'>Share of the group (%)</text>
 </g>
 </g>
 </svg>

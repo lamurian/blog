@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='187.20pt' viewBox='0 0 439.20 187.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='187.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNTAuODJ8NDIxLjI3fDUuOTh8MTQ1Ljk4'>
+    <rect x='50.82' y='5.98' width='370.45' height='140.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNTAuODJ8NDIxLjI3fDUuOTh8MTQ1Ljk4)'>
+<polyline points='66.57,145.98 66.57,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='189.00,145.98 189.00,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='311.43,145.98 311.43,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<rect x='67.66' y='12.34' width='257.46' height='56.57' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='325.11' y='12.34' width='79.32' height='56.57' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
+<rect x='67.66' y='83.05' width='253.79' height='56.57' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
+<rect x='321.45' y='83.05' width='82.98' height='56.57' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<text x='196.38' y='37.94' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='38.56px' lengthAdjust='spacingAndGlyphs'>Stress</text>
+<text x='196.38' y='52.76' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='29.08px' lengthAdjust='spacingAndGlyphs'>42%</text>
+<text x='364.77' y='37.94' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='34.61px' lengthAdjust='spacingAndGlyphs'>Sleep</text>
+<text x='364.77' y='52.76' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='26.08px' lengthAdjust='spacingAndGlyphs'>13%</text>
+<text x='194.55' y='108.65' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='34.61px' lengthAdjust='spacingAndGlyphs'>Sleep</text>
+<text x='194.55' y='123.47' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='26.19px' lengthAdjust='spacingAndGlyphs'>41%</text>
+<text x='362.94' y='108.65' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='38.56px' lengthAdjust='spacingAndGlyphs'>Stress</text>
+<text x='362.94' y='123.47' text-anchor='middle' style='font-size: 13.00px;fill: #FFFFFF; font-family: "Inter";' textLength='26.44px' lengthAdjust='spacingAndGlyphs'>14%</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA=)'>
+<text x='44.54' y='38.33' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='38.56px' lengthAdjust='spacingAndGlyphs'>Stress</text>
+<text x='44.54' y='52.37' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.97px' lengthAdjust='spacingAndGlyphs'>first</text>
+<text x='44.54' y='109.04' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='34.61px' lengthAdjust='spacingAndGlyphs'>Sleep</text>
+<text x='44.54' y='123.08' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='23.97px' lengthAdjust='spacingAndGlyphs'>first</text>
+<text x='66.57' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='189.00' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.12px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='311.43' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.59px' lengthAdjust='spacingAndGlyphs'>40</text>
+<text x='236.04' y='178.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='162.50px' lengthAdjust='spacingAndGlyphs'>Share accounted for (%)</text>
+</g>
+</g>
+</svg>

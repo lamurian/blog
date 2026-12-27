@@ -8,31 +8,35 @@
       "code": "under65 <- meps[which(meps$age < 65), ]\nround(sapply(split(under65, under65$insurance), function(g) c(\n  spending = weighted.mean(g$spending, g$weight),\n  office_visits = weighted.mean(g$visits, g$weight))), 1)",
       "output": "                none private public\nspending      1316.0  5674.3 5208.8\noffice_visits    1.5     5.8    5.1"
     },
+    "few": {
+      "code": "few <- c(1000, 2000, 3000, 6000, 13000) # invented\nprice1 <- mean(few)                     # everybody in\nprice2 <- mean(few[few >= price1])       # those who stayed\nprice3 <- mean(few[few >= price2])\nc(price1, price2, price3)",
+      "output": "[1]  5000  9500 13000"
+    },
     "fig-pool": {
       "alt": "Four horizontal lines, one for each group size. For one person the line runs from 0 to about 55,000 dollars. For ten it ends near 23,000, for a hundred near 12,000, and for a thousand it is short, from about 5,600 to 8,300, around the average.",
-      "caption": "Cost per member in 2,000 groups of each size drawn from MEPS 2022: the line holds the middle 95% of groups, the dot is the middle group. Dashed: the average of the whole population.",
-      "code": "ranges <- data.frame(size = factor(sizes, rev(sizes)),\n  low = spread[1, ], mid = spread[2, ], high = spread[3, ])\nggplot(ranges, aes(y = size)) +\n  geom_vline(xintercept = average, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low, xmax = high), linewidth = 2.5,\n                 colour = \"#0f7981\") +\n  geom_point(aes(x = mid), size = 4, colour = \"#8a4b00\") +\n  scale_x_continuous(labels = comma) +\n  labs(x = \"Cost per member (US$ of 2022)\",\n       y = \"People in the group\")",
+      "caption": "Cost per member in 2,000 drawn groups. Line: the middle 95% of groups. Dot: the middle one. Dashed: the population average.",
+      "code": "ranges <- data.frame(size = factor(sizes, rev(sizes)),\n  low = spread[1, ], mid = spread[2, ], high = spread[3, ])\nggplot(ranges, aes(y = size)) +\n  geom_vline(xintercept = average, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low, xmax = high), linewidth = 2.5,\n                 colour = \"#0f7981\") +\n  geom_point(aes(x = mid), size = 4, colour = \"#8a4b00\") +\n  scale_x_continuous(labels = comma) +\n  scale_y_discrete(labels = c(\"1,000\", \"100\", \"10\", \"1\")) +\n  labs(x = \"Cost per member (US$ of 2022)\",\n       y = \"People in the group\")",
       "figure": "figures/fig-pool-1.svg",
       "output": ""
     },
     "fig-spiral": {
       "alt": "Two panels. In the upper one the price rises round by round and then levels off, most steeply when people pay no more than their expected cost. In the lower one the share insured falls from 100% to about 1%, 12% and 49% for multiples of 1, 1.25 and 2.",
-      "caption": "A simulated voluntary market built on MEPS 2022: the price and the share of people insured over six rounds, when people pay at most 1, 1.25 or 2 times their expected cost.",
-      "code": "runs <- rbind(spiral(1), spiral(1.25), spiral(2))\nruns$pays <- factor(runs$multiple,\n                    labels = paste(c(1, 1.25, 2), \"x own cost\"))\nparts <- c(\"Price (US$ of 2022)\", \"Share insured (%)\")\nlong <- data.frame(round = runs$round, pays = runs$pays,\n  value = c(runs$price, 100 * runs$insured),\n  part = factor(rep(parts, each = nrow(runs)), parts))\nggplot(long, aes(round, value, colour = pays, linetype = pays,\n                 shape = pays)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  facet_wrap(~part, ncol = 1, scales = \"free_y\") +\n  expand_limits(y = 0) +\n  scale_x_continuous(breaks = 1:6) +\n  scale_y_continuous(labels = comma) +\n  scale_colour_manual(\n    values = c(\"#8a4b00\", \"#0f7981\", \"#484d54\")) +\n  labs(x = \"Round\", y = NULL, colour = \"Pay at most\",\n       linetype = \"Pay at most\", shape = \"Pay at most\")",
+      "caption": "A simulated market built on MEPS 2022, when people pay up to 1, 1.25 or 2 times their expected cost.",
+      "code": "runs <- rbind(spiral(1), spiral(1.25), spiral(2))\nruns$pays <- factor(runs$multiple,\n                    labels = paste0(c(1, 1.25, 2), \"\\u00d7\"))\nparts <- c(\"Price (US$ of 2022)\", \"Share insured (%)\")\nlong <- data.frame(round = runs$round, pays = runs$pays,\n  value = c(runs$price, 100 * runs$insured),\n  part = factor(rep(parts, each = nrow(runs)), parts))\nggplot(long, aes(round, value, colour = pays, linetype = pays,\n                 shape = pays)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  facet_wrap(~part, ncol = 1, scales = \"free_y\") +\n  expand_limits(y = 0) +\n  scale_x_continuous(breaks = 1:6) +\n  scale_y_continuous(labels = comma) +\n  scale_colour_manual(\n    values = c(\"#8a4b00\", \"#0f7981\", \"#484d54\")) +\n  labs(x = \"Round\", y = NULL, colour = \"Pays up to\",\n       linetype = \"Pays up to\", shape = \"Pays up to\")",
       "figure": "figures/fig-spiral-1.svg",
       "output": ""
     },
     "fig-unequal": {
       "alt": "A curve that shoots upward and then flattens. The most expensive 1% of people account for 22% of spending, 5% for 50% and 10% for 66%. It lies far above the diagonal line of equal spending.",
-      "caption": "Share of all health spending accounted for by the most expensive people, United States, 2022 (MEPS, weighted). The dashed line is what equal spending would look like.",
+      "caption": "A few people account for most health spending (MEPS 2022, weighted). Dashed: equal spending.",
       "code": "library(ggplot2)\ncurve <- data.frame(people = c(0, people), money = c(0, money))\ncurve <- curve[!duplicated(round(curve$people, 3)), ]\nmarks <- data.frame(people = top[1:3], money = share[1:3])\nmarks$text <- paste0(\"top \", 100 * marks$people, \"%: \",\n                     round(100 * marks$money), \"%\")\npercent <- function(x) paste0(100 * x, \"%\")\ncomma <- function(x) format(x, big.mark = \",\") # for axes\nggplot(curve, aes(people, money)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = marks, size = 3, colour = \"#8a4b00\") +\n  geom_text(data = marks, aes(label = text), hjust = 0,\n            nudge_x = 0.02, nudge_y = c(0.075, 0, 0)) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"People, from the most expensive down\",\n       y = \"Share of all spending\")",
       "figure": "figures/fig-unequal-1.svg",
       "output": ""
     },
     "fig-utility": {
       "alt": "A rising curve that bends over, with a straight dashed line beneath it from the bad year at 1,600 dollars to the good year at 10,000. At utility 94 a short orange bar joins a circle on the curve at 8,836 dollars to a triangle on the straight line at 9,160.",
-      "caption": "An invented patient whose utility is the square root of money. The dashed line joins the good and the bad year; the orange bar is what the person would give up, beyond the expected loss, to be certain.",
-      "code": "shape <- data.frame(money = seq(0, 11000, 50))\nshape$utility <- sqrt(shape$money)\nyears <- data.frame(money = c(wealth - bill, wealth))\nyears$utility <- sqrt(years$money)\nboth <- data.frame(money = c(sure, wealth - expected_loss),\n                   utility = eu)\nggplot(shape, aes(money, utility)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_line(data = years, linetype = \"dashed\") +\n  geom_line(data = both, colour = \"#8a4b00\", linewidth = 2) +\n  geom_point(data = years, size = 3) +\n  geom_point(data = both, size = 2.5, shape = c(16, 17),\n             colour = \"#8a4b00\") +\n  annotate(\"text\", x = 1900, y = 37, hjust = 0,\n           label = \"bad year: 1,600 left\") +\n  annotate(\"text\", x = 9800, y = 108, hjust = 1,\n           label = \"good year: 10,000\") +\n  annotate(\"segment\", x = 9000, xend = 9000, y = 90, yend = 70) +\n  annotate(\"text\", x = 11000, y = 56, hjust = 1,\n           label = paste(\"circle: 8,836 for sure\",\n                         \"triangle: gamble, 9,160 on average\",\n                         \"both have utility 94\", sep = \"\\n\")) +\n  scale_x_continuous(labels = comma) +\n  coord_cartesian(ylim = c(0, 112)) +\n  labs(x = \"Money to live on (US$ of 2022)\", y = \"Utility\")",
+      "caption": "The invented patient, with utility as the square root of money. From the circle to the triangle is what they would give up, beyond the expected loss, to be certain.",
+      "code": "shape <- data.frame(money = seq(0, 10500, 50))\nshape$utility <- sqrt(shape$money)\nyears <- data.frame(money = c(wealth - bill, wealth))\nyears$utility <- sqrt(years$money)\nboth <- data.frame(money = c(sure, wealth - expected_loss),\n                   utility = eu)\nggplot(shape, aes(money, utility)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_line(data = years, linetype = \"dashed\") +\n  geom_line(data = both, colour = \"#8a4b00\", linewidth = 2) +\n  geom_point(data = years, size = 3) +\n  geom_point(data = both, size = 3, shape = c(16, 17),\n             colour = \"#8a4b00\") +\n  annotate(\"text\", x = 2000, y = 37, hjust = 0, vjust = 1,\n           label = \"bad year:\\n1,600 left\") +\n  annotate(\"text\", x = 11000, y = 114, hjust = 1,\n           label = \"good year: 10,000\") +\n  annotate(\"segment\", x = 9000, xend = 9000, y = 91, yend = 59) +\n  annotate(\"text\", x = 11000, y = 55, hjust = 1, vjust = 1,\n           label = paste(\"both worth 94:\", \"8,836 for sure (circle)\",\n                         \"or the gamble, 9,160\",\n                         \"on average (triangle)\", sep = \"\\n\")) +\n  scale_x_continuous(labels = comma,\n                     breaks = c(0, 5000, 10000)) +\n  coord_cartesian(xlim = c(0, 11000), ylim = c(0, 118)) +\n  labs(x = \"Money to live on (US$ of 2022)\", y = \"Utility\")",
       "figure": "figures/fig-utility-1.svg",
       "output": ""
     },
@@ -70,7 +74,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -96,16 +100,16 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/insurance/figures/fig-pool-1.svg": "faacf420cfce714ee046e002ecac22988a4ff489fcad3cea3c88983299be95ff",
-    "content/lectures/health-econ/insurance/figures/fig-spiral-1.svg": "878b6305a134b310e422840e3a9fcd878babb41a5f3904f78ddde901b7759bb5",
-    "content/lectures/health-econ/insurance/figures/fig-unequal-1.svg": "14f345b8bde8aa0711689b4aab2d53f53f3b2e850299509e00dc47b94cd16295",
-    "content/lectures/health-econ/insurance/figures/fig-utility-1.svg": "df25b7b16422688275a0ad049bb719a389e3c8df396215932be0c38f9f6148a3",
-    "content/lectures/health-econ/insurance/index.md": "0e1feeb622d0888be4f6c5f13054f0050fa65caa6d6a1174549a0ce2fbbb7a47",
-    "content/lectures/health-econ/insurance/index.qmd": "8adf1df523c46b2bf690950818d5b47266bf3c245e48ed08c9562045cd937227",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/health-econ/insurance/figures/fig-pool-1.svg": "7a280d2de7de9fab3432fdd780e85012e5d79036f250aa8b893468d550baa487",
+    "content/lectures/health-econ/insurance/figures/fig-spiral-1.svg": "fdba7258b82c3ffb7dea310c430c3b158e1cc8ada6750ec1f134470e212c8d47",
+    "content/lectures/health-econ/insurance/figures/fig-unequal-1.svg": "bc5ef1a658d9e4c1ffd398afac52467b899ef2a60defee274a92fc24f55a3c63",
+    "content/lectures/health-econ/insurance/figures/fig-utility-1.svg": "1044d95077f30489a20f5e25f8f0e551f2cf176244841452b412e23dc0f06286",
+    "content/lectures/health-econ/insurance/index.md": "8471cfd11ee7cabd6d3f64ac955d6b0221c5e7e0a2ae73d85ca02b32a3e02752",
+    "content/lectures/health-econ/insurance/index.qmd": "e2e8c7d71a92c0c2f262741fbb6f15b3df9f956adba8ef167468cf354a4be338",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

@@ -1,0 +1,49 @@
+{{- /* neighbours.html: takes a chapter of a course; renders the cards to the chapter before and
+     after. After the last chapter the second card points to the next course, if there is one. */ -}}
+{{- $course := .Parent }}
+{{- $rows := (partialCached "lectures/chapters.html" $course $course.Path).rows }}
+{{- $prev := false }}
+{{- $next := false }}
+{{- range $i, $row := $rows }}
+  {{- if eq $row.page.RelPermalink $.RelPermalink }}
+    {{- if gt $i 0 }}{{ $prev = index $rows (sub $i 1) }}{{ end }}
+    {{- if lt (add $i 1) (len $rows) }}{{ $next = index $rows (add $i 1) }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- $nextCourse := false }}
+{{- if not $next }}
+  {{- $courses := where (partial "lectures/ordered.html" $course.Parent.Pages) "IsSection" true }}
+  {{- range $i, $c := $courses }}
+    {{- if and (eq $c.RelPermalink $course.RelPermalink) (lt (add $i 1) (len $courses)) }}
+      {{- $nextCourse = index $courses (add $i 1) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if or $prev $next $nextCourse -}}
+<nav class="neighbours" aria-label="Previous and next">
+  {{- with $prev }}
+  <div class="card neighbour neighbour--prev">
+    <p class="card__kicker">previous · chapter {{ .n }}</p>
+    <p class="neighbour__title"><a class="card-link" href="{{ .page.RelPermalink }}" rel="prev">{{ partial "lectures/title.html" .page }}</a></p>
+  </div>
+  {{- end }}
+  {{- with $next }}
+  <div class="card neighbour neighbour--next">
+    <p class="card__kicker">next · chapter {{ .n }}</p>
+    <p class="neighbour__title"><a class="card-link" href="{{ .page.RelPermalink }}" rel="next">{{ partial "lectures/title.html" .page }}</a></p>
+    {{- with .question }}
+    <p class="card__text">{{ . }}</p>
+    {{- end }}
+  </div>
+  {{- end }}
+  {{- with $nextCourse }}
+  <div class="card neighbour neighbour--next">
+    <p class="card__kicker">next course</p>
+    <p class="neighbour__title"><a class="card-link" href="{{ .RelPermalink }}">{{ partial "lectures/title.html" . }}</a></p>
+    {{- with .Params.subtitle }}
+    <p class="card__text">{{ . }}</p>
+    {{- end }}
+  </div>
+  {{- end }}
+</nav>
+{{- end -}}

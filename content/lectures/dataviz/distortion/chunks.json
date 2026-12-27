@@ -5,11 +5,11 @@
       "output": "[1] 2"
     },
     "bins": {
-      "code": "by_bin <- function(width, start) {\n  bin <- floor((heart$chol - start) / width)\n  data.frame(\n    chol = start + width * (sort(unique(bin)) + 0.5),\n    share = 100 * as.vector(tapply(heart$disease, bin, mean)),\n    patients = as.vector(table(bin)),\n    bins = paste0(\"width \", width, \", from \", start))\n}\nbinned <- rbind(by_bin(10, 120), by_bin(20, 120),\n                by_bin(20, 130), by_bin(40, 120))",
+      "code": "by_bin <- function(width, start) {\n  bin <- floor((heart$chol - start) / width)\n  data.frame(\n    chol = start + width * (sort(unique(bin)) + 0.5),\n    share = 100 * as.vector(tapply(heart$disease, bin, mean)),\n    patients = as.vector(table(bin)),\n    bins = paste0(\"Bins of \", width, \", from \", start))\n}\nbinned <- rbind(by_bin(10, 120), by_bin(20, 120),\n                by_bin(20, 130), by_bin(40, 120))",
       "output": ""
     },
     "by-age": {
-      "code": "heart$group <- cut(heart$age, c(0, 44, 49, 54, 59, 64, 99),\n                   labels = c(\"<45\", \"45\", \"50\", \"55\", \"60\", \"65\"))\nages <- aggregate(thalach ~ group, heart, mean)\nages\nspread <- quantile(heart$thalach, c(0.05, 0.95))\nround(spread)   # nine patients in ten lie in between",
+      "code": "heart$group <- cut(heart$age, c(0, 44, 49, 54, 59, 64, 99),\n                  labels = c(\"<45\", \"45\", \"50\", \"55\", \"60\", \"65\"))\nages <- aggregate(thalach ~ group, heart, mean)\nages\nspread <- quantile(heart$thalach, c(0.05, 0.95))\nround(spread)   # nine patients in ten lie in between",
       "output": "  group  thalach\n1   <45 164.9636\n2    45 155.3438\n3    50 151.4821\n4    55 145.2174\n5    60 142.2857\n6    65 137.8293\n 5% 95% \n108 182 "
     },
     "compare": {
@@ -33,70 +33,74 @@
     },
     "fig-cuts": {
       "alt": "A jagged line of the gap against the cut-off from 189 to 309 mg/dL, inside a wide band. It starts below zero, climbs to about 17 points near 275, falls back to near zero around 300 and rises again at the right end. Dashed lines mark 240, 280 and 300; the line at 280 is close to the peak.",
-      "caption": "The gap in the share with heart disease, at or above the cut-off minus below, for every whole cut-off that leaves at least 30 patients on each side. The band is the 95% confidence interval of each gap.",
-      "code": "marked <- data.frame(cut = c(240, 280, 300))\nggplot(every, aes(cut, gap)) +\n  geom_ribbon(aes(ymin = lower, ymax = upper),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_hline(yintercept = 0) +\n  geom_segment(data = marked, aes(xend = cut, y = -28, yend = 32),\n               linetype = \"dashed\", colour = \"#8a4b00\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  geom_text(data = marked, aes(cut, 36, label = cut),\n            colour = \"#8a4b00\") +\n  labs(x = \"Cut-off for high cholesterol (mg/dL)\",\n       y = \"Gap (percentage points)\")",
+      "caption": "The gap between the two shares, above minus below, at every cut-off. The band holds the plausible values.",
+      "code": "marked <- data.frame(cut = c(240, 280, 300))\nggplot(every, aes(cut, gap)) +\n  geom_ribbon(aes(ymin = lower, ymax = upper),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_hline(yintercept = 0) +\n  geom_segment(data = marked, aes(xend = cut, y = -28, yend = 32),\n               linetype = \"dashed\", colour = \"#8a4b00\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  geom_text(data = marked, aes(cut, 36, label = cut),\n            colour = \"#8a4b00\") +\n  labs(x = \"Cut-off for cholesterol (mg/dL)\",\n       y = \"Gap (percentage points)\")",
       "figure": "figures/fig-cuts-1.svg",
       "output": ""
     },
     "fig-honest": {
       "alt": "Under the title Cholesterol alone says little about who had heart disease, two rows of dots at 0 and 100 percent cover much the same range of cholesterol. A curve rises gently from under 40 percent on the left towards 70 percent on the far right, inside a band that widens greatly where patients are few.",
-      "caption": "Heart disease and cholesterol in 302 patients examined for a suspected heart problem. Each dot is a patient (scattered a little so that they can be seen). The line is a logistic regression, the band its 95% confidence interval.",
+      "caption": "One dot for each of 302 heart clinic patients. The band holds the plausible values of the curve.",
       "code": "set.seed(3) # scatter the dots the same way every time\nggplot(curve, aes(chol, share)) +\n  geom_jitter(data = heart, aes(chol, 100 * disease),\n              width = 0, height = 3, size = 1,\n              colour = \"grey55\") +\n  geom_ribbon(aes(ymin = low, ymax = high),\n              fill = \"#0f7981\", alpha = 0.25) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  labs(title = paste(\"Cholesterol alone says little about\",\n                     \"\\nwho had heart disease\"),\n       x = \"Cholesterol (mg/dL)\", y = \"With heart disease (%)\")",
       "figure": "figures/fig-honest-1.svg",
       "output": ""
     },
     "fig-lineup-age": {
       "alt": "Twenty small scatter plots of the same kind, numbered 1 to 20. In one of them the cloud of dots slopes downwards; the others look shapeless.",
-      "caption": "A line-up: highest heart rate against age. One panel is the real data, the other nineteen have the heart rates shuffled between patients.",
+      "caption": "A line-up: highest heart rate against age. In nineteen panels the heart rates are shuffled.",
       "code": "ggplot(rate$data, aes(age, thalach)) +\n  geom_point(size = 0.5) +\n  facet_wrap(~panel, ncol = 5) +\n  labs(x = \"Age\", y = \"Highest heart rate\") +\n  theme(axis.text = element_blank())",
       "figure": "figures/fig-lineup-age-1.svg",
       "output": ""
     },
     "fig-lineup-chol": {
-      "alt": "Twenty small panels, numbered 1 to 20, each with two columns of dots and a short bar at each mean. All look much alike; in some the bars differ a little in height.",
-      "caption": "A line-up: cholesterol of patients without and with heart disease, with the means. One panel is the real data, the other nineteen have the diagnoses shuffled.",
-      "code": "set.seed(13) # scatter the dots the same way every time\nggplot(chol$data, aes(disease, chol)) +\n  geom_jitter(width = 0.2, height = 0, size = 0.3,\n              colour = \"grey60\") +\n  stat_summary(fun = mean, geom = \"crossbar\", width = 0.7,\n               colour = \"#8a4b00\") +\n  facet_wrap(~panel, ncol = 5) +\n  scale_x_discrete(labels = c(\"no\", \"yes\")) +\n  labs(x = \"Heart disease\", y = \"Cholesterol (mg/dL)\")",
+      "alt": "Twenty small panels, numbered 1 to 20, each with two columns of dots and a short bar at each average. All look much alike; in some the bars differ a little in height.",
+      "caption": "A line-up: cholesterol without and with disease, a bar at each average. Nineteen panels are shuffled.",
+      "code": "set.seed(13) # scatter the dots the same way every time\nggplot(chol$data, aes(disease, chol)) +\n  geom_jitter(width = 0.2, height = 0, size = 0.3,\n              colour = \"grey60\") +\n  stat_summary(fun = mean, geom = \"crossbar\", width = 0.7,\n               colour = \"#8a4b00\") +\n  facet_wrap(~panel, ncol = 5) +\n  scale_x_discrete(labels = c(\"no\", \"yes\")) +\n  scale_y_continuous(breaks = c(200, 400)) +\n  labs(x = \"Heart disease\", y = \"Cholesterol (mg/dL)\")",
       "figure": "figures/fig-lineup-chol-1.svg",
       "output": ""
     },
     "fig-noise": {
       "alt": "Twenty small scatter plots with fitted lines. Most lines are nearly flat. A few slope clearly up or down, although every panel is random numbers.",
-      "caption": "Artificial data: twenty scatter plots of 25 pairs of independent random numbers, each with a fitted line.",
+      "caption": "Artificial data: twenty plots of 25 pairs of unrelated random numbers, each with a fitted line.",
       "code": "ggplot(noise, aes(x, y)) +\n  geom_point(size = 1) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\", linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 5) +\n  labs(x = \"Random number\", y = \"Another one\") +\n  theme(axis.text = element_blank())",
       "figure": "figures/fig-noise-1.svg",
       "output": ""
     },
     "fig-picked": {
       "alt": "Two bars on an axis from zero. Below 280, 42 percent of 232 patients had heart disease. At 280 or above, 59 percent of 70 patients had it. The title says that heart disease was more common with high cholesterol.",
-      "caption": "Share of patients with heart disease, split at a cholesterol of 280 mg/dL. 302 patients examined for a suspected heart problem.",
+      "caption": "Heart disease below and above 280 mg/dL, in 302 patients examined for a suspected heart problem.",
       "code": "library(ggplot2)\nsides <- data.frame(\n  group = factor(c(\"below 280\", \"280 or above\"),\n                 levels = c(\"below 280\", \"280 or above\")),\n  share = c(at280$low, at280$high),\n  n = c(at280$n_low, at280$n_high))\nggplot(sides, aes(group, share)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = paste0(round(share), \"% of \", n)),\n            vjust = -0.6) +\n  scale_y_continuous(limits = c(0, 75)) +\n  labs(title = paste(\"Heart disease was more common\",\n                     \"\\nwith high cholesterol\"),\n       x = \"Cholesterol (mg/dL)\", y = \"With heart disease (%)\")",
       "figure": "figures/fig-picked-1.svg",
       "output": ""
     },
     "fig-range": {
-      "alt": "Three panels with the same falling line of six dots. From zero, it is a slight slope near the top. Cut to fit the means, it plunges from top to bottom. Spanning nine patients in ten, it falls through about a third of the height.",
-      "caption": "Mean highest heart rate by age group (labelled by its first year), on three axes: from zero, cut to fit the means, and spanning the heart rates of the middle nine patients in ten.",
-      "code": "axes <- c(\"from zero\", \"fit to the means\", \"9 patients in 10\")\nlimits <- data.frame(\n  axis = factor(axes, levels = axes),\n  bottom = c(0, min(ages$thalach), spread[1]),\n  top = c(200, max(ages$thalach), spread[2]))\nggplot(merge(ages, limits), aes(group, thalach, group = 1)) +\n  geom_blank(aes(y = bottom)) +\n  geom_blank(aes(y = top)) +\n  geom_line(colour = \"#0f7981\") +\n  geom_point() +\n  facet_wrap(~axis, scales = \"free_y\") +\n  labs(x = \"Age group\", y = \"Highest heart rate\")",
+      "alt": "Three panels with the same falling line of six average heart rates. From zero, it is a slight slope near the top. Cut to fit the averages, it plunges from top to bottom. Spanning nine patients in ten, it falls through about a third of the height.",
+      "caption": "Heart rate by age group, on three axes. The third runs from 108 to 182, where nine patients in ten lie.",
+      "code": "axes <- c(\"from zero\", \"cut to fit\", \"9 in 10\")\nlimits <- data.frame(\n  axis = factor(axes, levels = axes),\n  bottom = c(0, min(ages$thalach), spread[1]),\n  top = c(200, max(ages$thalach), spread[2]))\nggplot(merge(ages, limits), aes(group, thalach, group = 1)) +\n  geom_blank(aes(y = bottom)) +\n  geom_blank(aes(y = top)) +\n  geom_line(colour = \"#0f7981\") +\n  geom_point() +\n  facet_wrap(~axis, scales = \"free_y\") +\n  scale_x_discrete(breaks = c(\"<45\", \"55\", \"65\")) +\n  labs(x = \"Age group\", y = \"Highest heart rate\")",
       "figure": "figures/fig-range-1.svg",
       "output": ""
     },
     "fig-tall": {
-      "alt": "A narrow, high chart of the same six means. The line descends steeply.",
-      "caption": "The same data and the same axis limits, drawn tall.",
+      "alt": "A narrow, high chart of the same six averages. The line descends steeply.",
+      "caption": "The same data and axis limits, drawn tall.",
       "code": "trend + theme(aspect.ratio = 2.2)",
       "figure": "figures/fig-tall-1.svg",
       "output": ""
     },
     "fig-wide": {
-      "alt": "A wide, low chart. The line of six mean heart rates descends gently from left to right.",
-      "caption": "Mean highest heart rate by age group, drawn wide.",
-      "code": "trend <- ggplot(ages, aes(group, thalach, group = 1)) +\n  geom_line(colour = \"#0f7981\") +\n  geom_point() +\n  coord_cartesian(ylim = spread) +\n  labs(x = \"Age group\", y = \"Heart rate\")\ntrend + theme(aspect.ratio = 0.22)   # height over width",
+      "alt": "A wide, low chart. The line of six average heart rates descends gently from left to right.",
+      "caption": "Average highest heart rate by age group, drawn wide.",
+      "code": "trend <- ggplot(ages, aes(group, thalach, group = 1)) +\n  geom_line(colour = \"#0f7981\") +\n  geom_point() +\n  coord_cartesian(ylim = spread) +\n  scale_x_discrete(breaks = c(\"<45\", \"55\", \"65\")) +\n  labs(x = \"Age group\", y = \"Heart rate\")\ntrend + theme(aspect.ratio = 0.22)   # height over width",
       "figure": "figures/fig-wide-1.svg",
       "output": ""
     },
     "lineup": {
       "code": "lineup <- function(data, column) {\n  real <- sample(20, 1)\n  panels <- lapply(1:20, function(i) {\n    if (i != real) data[[column]] <- sample(data[[column]])\n    cbind(data, panel = i)\n  })\n  list(data = do.call(rbind, panels), real = real)\n}\nset.seed(11)\nrate <- lineup(heart, \"thalach\")\nset.seed(14)\nchol <- lineup(heart, \"disease\")",
       "output": ""
+    },
+    "moved": {
+      "code": "at300 <- compare(300)\ncount <- function(keep) c(sum(heart$disease[keep]), sum(keep))\nsides <- rbind(high280 = count(heart$chol >= 280),\n               low280 = count(heart$chol < 280),\n               high300 = count(heart$chol >= 300),\n               low300 = count(heart$chol < 300),\n               moved = count(heart$chol >= 280 &\n                               heart$chol < 300))\ncolnames(sides) <- c(\"ill\", \"patients\")\nsides",
+      "output": "        ill patients\nhigh280  41       70\nlow280   97      232\nhigh300  21       44\nlow300  117      258\nmoved    20       26"
     },
     "neighbours": {
       "code": "round(do.call(rbind, lapply(c(240, 280, 300), compare)))",
@@ -113,10 +117,14 @@
     "search": {
       "code": "above <- outer(heart$chol, cuts, \">=\")   # one column per cut-off\nbest <- function(ill) {\n  n_high <- colSums(above)\n  n_low <- nrow(above) - n_high\n  ill_high <- colSums(above & ill)\n  gap <- ill_high / n_high - (sum(ill) - ill_high) / n_low\n  p <- mean(ill)\n  # the gap in standard errors, at the most convincing cut-off\n  max(abs(gap) / sqrt(p * (1 - p) * (1 / n_high + 1 / n_low)))\n}\nset.seed(7)\nshuffled <- replicate(1000, best(sample(heart$disease)))\nmean(shuffled > 1.96)\nmean(shuffled >= best(heart$disease))",
       "output": "[1] 0.402\n[1] 0.098"
+    },
+    "search-ours": {
+      "code": "p <- mean(heart$disease)\n# each cut-off's gap in standard errors, in the real folder\nevery$z <- with(every, abs(gap / 100) /\n  sqrt(p * (1 - p) * (1 / n_high + 1 / n_low)))\nevery$cut[which.max(every$z)]\nmean(shuffled >= every$z[every$cut == 280])",
+      "output": "[1] 246\n[1] 0.165"
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -142,22 +150,22 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/dataviz/distortion/figures/fig-bins-1.svg": "809118e011fa217465cc1033524c5cb44105805d69fbf7e89b470b2e42bd1b1c",
-    "content/lectures/dataviz/distortion/figures/fig-cuts-1.svg": "b1f9e273932980a9349bfe0b194d67bdafc3d35ac2cdfb503d43205562a5f349",
-    "content/lectures/dataviz/distortion/figures/fig-honest-1.svg": "4c636d8c9784704177f53920c5d524ac0b758d4a2e2b79d117b644a4484bde3a",
-    "content/lectures/dataviz/distortion/figures/fig-lineup-age-1.svg": "317285fbc318c89c34010f241c6587ec8085489779a0b0d1c7c2a8d373762fc0",
-    "content/lectures/dataviz/distortion/figures/fig-lineup-chol-1.svg": "72932c1ac085600d7c4862c4194a61467f7a82ce8a6e75b622b1c1e6a8b84df4",
-    "content/lectures/dataviz/distortion/figures/fig-noise-1.svg": "bcd09e2ef9afe62d0a669c7846a25d07a4f603657b5bf3bb942ecad05ed0f6bc",
-    "content/lectures/dataviz/distortion/figures/fig-picked-1.svg": "4033869d484e7a29d76efc3bb0b15fd4b47631edb5a8f98e3343da68cab14701",
-    "content/lectures/dataviz/distortion/figures/fig-range-1.svg": "26e2cccda81dd4530dfc55717cbdc27159c3dbcf0facd6e2abe30cd5e09b6200",
-    "content/lectures/dataviz/distortion/figures/fig-tall-1.svg": "4650e39c3d02be89a044f38f6b3dc8c8eb827c3fab61c4922c1cfb5662bb29ca",
-    "content/lectures/dataviz/distortion/figures/fig-wide-1.svg": "445887a520f3689ce045f236aa14bd108facfa7092bd92a86ac2fa9cdec5b66f",
-    "content/lectures/dataviz/distortion/index.md": "3c06a48ee4586b3b0804b7afe06cca690cf68e4a1ef49b9725ecfc9f156dcdcf",
-    "content/lectures/dataviz/distortion/index.qmd": "200b0836704ef38996c541447f0189fb9e30222a9b835d8fb7fe64a3f3b3897b",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/dataviz/distortion/figures/fig-bins-1.svg": "0af6892b4875fba0f9902473c6bcc0de5892ac090770c07ff30c221fbf692ee3",
+    "content/lectures/dataviz/distortion/figures/fig-cuts-1.svg": "7b1e975659ef5ef3fe8939f3e42d6bd866255da01c7ab7c41fbcca144a352abd",
+    "content/lectures/dataviz/distortion/figures/fig-honest-1.svg": "ab87a689852066fcccd5b35173de59c17edaadacf91432622446c73cec321507",
+    "content/lectures/dataviz/distortion/figures/fig-lineup-age-1.svg": "fcaa1267087aa717a2e784d6a4fbaf8df55a19470d62f032d46bb7454035381c",
+    "content/lectures/dataviz/distortion/figures/fig-lineup-chol-1.svg": "00192e90f4ffc07cac7406fbaa52071a0e736cd9b14dd02500ad4a82f7b6a652",
+    "content/lectures/dataviz/distortion/figures/fig-noise-1.svg": "643963c32b31b784015294b97e36c21e0ea612ebffca8206270ebad8adfe3332",
+    "content/lectures/dataviz/distortion/figures/fig-picked-1.svg": "1d18bac7bb51dbe42f2c5e0e5e73c528f53998b70b0529db7fa5b22211d2103c",
+    "content/lectures/dataviz/distortion/figures/fig-range-1.svg": "ace1fdcfb0bf727d08d72c128d9b1154be4bed7909d3187d85fb6632f5d7c765",
+    "content/lectures/dataviz/distortion/figures/fig-tall-1.svg": "d2b944d4b6c1c017be9dfeabdb7f13aab502a44273dacf71e72c784cf393c384",
+    "content/lectures/dataviz/distortion/figures/fig-wide-1.svg": "fdc2d3393d09fa9c8ae712a7370c51c5f5cefd8a31133c72d83e755c3f3018c1",
+    "content/lectures/dataviz/distortion/index.md": "1a3b424b7ea36ad1c45a1bde9d2bead08979b2e1336ac00b11ae60060d18d43b",
+    "content/lectures/dataviz/distortion/index.qmd": "7ba7eb26dbc653e5164b5c627c2a742f253ffe3dfba46157d9daaaaf79de9cfd",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

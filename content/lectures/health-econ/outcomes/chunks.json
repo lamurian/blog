@@ -22,15 +22,15 @@
     },
     "fig-adjust": {
       "alt": "Scatter plot of starting utility against QALYs, circles for usual care and triangles for the programme. Both rise together. Two parallel fitted lines run through the cloud, the one for the programme slightly higher. A few points lie far below both.",
-      "caption": "QALYs in the year against utility at the start, with the fitted lines. The vertical gap between the lines is the adjusted gain. Simulated data.",
-      "code": "ggplot(known, aes(u_0, qaly, colour = arm, shape = arm)) +\n  geom_point(size = 2, alpha = 0.6) +\n  geom_line(aes(y = fitted(adjusted), linetype = arm),\n            linewidth = 1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Utility at the start\", y = \"QALYs in the year\",\n       colour = NULL, shape = NULL, linetype = NULL)",
+      "caption": "Utility at the start and QALYs in the year. The gap between the lines is the gain. Simulated data.",
+      "code": "known$group <- factor(known$arm,\n  labels = c(\"Usual care\", \"Programme\"))\nggplot(known, aes(u_0, qaly, colour = group, shape = group)) +\n  geom_point(size = 2, alpha = 0.6) +\n  geom_line(aes(y = fitted(adjusted), linetype = group),\n            linewidth = 1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Utility at the start\", y = \"QALYs in the year\",\n       colour = NULL, shape = NULL, linetype = NULL)",
       "figure": "figures/fig-adjust-1.svg",
       "output": ""
     },
     "fig-all": {
       "alt": "Two panels, usual care and programme. In each, a dense web of thin lines, many of them at 1, a few falling to 0. The thick mean line lies near 0.8. It drifts down slightly in usual care and rises slightly, then levels off, in the programme.",
-      "caption": "Utility of every patient with complete answers, by arm, and the mean of each arm (thick line). Simulated data.",
-      "code": "long <- data.frame(patient = known$patient, arm = known$arm,\n  month = rep(c(0, 6, 12), each = nrow(known)),\n  u = c(known$u_0, known$u_6, known$u_12))\nggplot(long, aes(month, u)) +\n  geom_line(aes(group = patient), colour = \"#0f7981\",\n            alpha = 0.25) +\n  stat_summary(fun = mean, geom = \"line\", linewidth = 2) +\n  facet_wrap(~arm) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  labs(x = \"Month\", y = \"Utility\")",
+      "caption": "Patients with complete answers (thin lines) and their mean (thick). Simulated data.",
+      "code": "long <- data.frame(patient = known$patient, arm = known$arm,\n  month = rep(c(0, 6, 12), each = nrow(known)),\n  u = c(known$u_0, known$u_6, known$u_12))\nggplot(long, aes(month, u)) +\n  geom_line(aes(group = patient), colour = \"#0f7981\",\n            alpha = 0.25) +\n  stat_summary(fun = mean, geom = \"line\", linewidth = 2) +\n  facet_wrap(~arm, labeller = as_labeller(\n    c(usual = \"Usual care\", programme = \"Programme\"))) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  labs(x = \"Month\", y = \"Utility\")",
       "figure": "figures/fig-all-1.svg",
       "output": ""
     },
@@ -43,22 +43,22 @@
     },
     "fig-patient": {
       "alt": "Two panels with the same three dots, at months 0, 6 and 12, at about 0.63, 0.56 and 0.92. Left, straight lines join the dots. Right, each value is held flat until the next, so the last dot sits far above the shaded area.",
-      "caption": "Utility of the first patient over one year, and the area under it, under two assumptions about the months between the answers. Simulated data.",
+      "caption": "The first patient’s year, drawn two ways. The shaded area is the QALYs. Simulated data.",
       "code": "first <- unlist(trial[1, c(\"u_0\", \"u_6\", \"u_12\")])\ndots <- data.frame(month = c(0, 6, 12), u = first)\nby_lines <- (first[[1]] + 2 * first[[2]] + first[[3]]) / 4\nby_steps <- (first[[1]] + first[[2]]) / 2\nareas <- format(c(by_lines, by_steps), digits = 2)\ntitles <- paste0(c(\"Straight lines: \", \"Steps: \"), areas, \" QALYs\")\npaths <- rbind(\n  data.frame(dots, how = titles[1]),\n  data.frame(month = c(0, 6, 6, 12), u = first[c(1, 1, 2, 2)],\n             how = titles[2]))\nggplot(paths, aes(month, u)) +\n  geom_ribbon(aes(ymin = 0, ymax = u), fill = \"#0f7981\",\n              alpha = 0.3) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = dots, size = 3) +\n  facet_wrap(~factor(how, titles)) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  ylim(0, 1) +\n  labs(x = \"Month\", y = \"Utility\")",
       "figure": "figures/fig-patient-1.svg",
       "output": ""
     },
     "fig-tto": {
       "alt": "Two shaded rectangles. The left one is ten years long and 0.7 high, the right one seven years long and 1 high. Each is labelled with an area of 7 healthy years.",
-      "caption": "A time trade-off. Ten years at a utility of 0.7 and seven years in full health cover the same area.",
+      "caption": "A time trade-off. Both rectangles hold seven healthy years.",
       "code": "library(ggplot2)\nsame <- data.frame(\n  offer = factor(c(\"10 years with chest pain\",\n                   \"7 years in full health\"),\n                 c(\"10 years with chest pain\",\n                   \"7 years in full health\")),\n  years = c(10, 7), u = c(0.7, 1))\nggplot(same) +\n  geom_rect(aes(xmin = 0, xmax = years, ymin = 0, ymax = u),\n            fill = \"#0f7981\", alpha = 0.35) +\n  geom_text(aes(years / 2, u / 2,\n                label = paste(years * u, \"healthy years\"))) +\n  facet_wrap(~offer) +\n  scale_x_continuous(breaks = c(0, 7, 10), limits = c(0, 10)) +\n  labs(x = \"Years\", y = \"Utility\")",
       "figure": "figures/fig-tto-1.svg",
       "output": ""
     },
     "fig-values": {
-      "alt": "Five small bar charts, one for each question, with levels 1 to 5. All bars rise with the level. Mobility rises furthest, to about 0.6 at level 5. Activities reaches nearly 0.4, self-care and anxiety about 0.3, and pain about 0.25.",
-      "caption": "What each level of each of the five questions takes off full health, Indonesian value set.",
-      "code": "headings <- factor(values$dimension, dimensions,\n  c(\"Mobility\", \"Self-care\", \"Activities\", \"Pain\", \"Anxiety\"))\nggplot(cbind(values, headings), aes(level, loss)) +\n  geom_col(fill = \"#0f7981\") +\n  facet_wrap(~headings, ncol = 5) +\n  labs(x = \"Level (1 no problem, 5 extreme)\",\n       y = \"Taken off full health\")",
+      "alt": "Five small bar charts in two rows, one for each question, with levels 1 to 5. All bars rise with the level. Mobility rises furthest, to about 0.6 at level 5. Activities reaches nearly 0.4, self-care and anxiety about 0.3, and pain about 0.25.",
+      "caption": "What each level of each question takes off full health, in Indonesia.",
+      "code": "headings <- factor(values$dimension, dimensions,\n  c(\"Mobility\", \"Self-care\", \"Activities\", \"Pain\", \"Anxiety\"))\nggplot(cbind(values, headings), aes(level, loss)) +\n  geom_col(fill = \"#0f7981\") +\n  facet_wrap(~headings, ncol = 3) +\n  labs(x = \"Level (1 no problem, 5 extreme)\",\n       y = \"Taken off full health\")",
       "figure": "figures/fig-values-1.svg",
       "output": ""
     },
@@ -104,7 +104,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -130,18 +130,18 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-econ/outcomes/figures/fig-adjust-1.svg": "257cdde83ae9c3727ffc04105783e9a877c6b9971a36e023ddc25fdab2b3d369",
-    "content/lectures/health-econ/outcomes/figures/fig-all-1.svg": "964611bd44f2dae4409f1e06205bcb5264f2bb1a69a92b0f0645d37139619f28",
-    "content/lectures/health-econ/outcomes/figures/fig-daly-1.svg": "48b5ce79fc7b51cacf31e5b0d81c4f25b8d5354105b7ccb39daeb010bd203b49",
-    "content/lectures/health-econ/outcomes/figures/fig-patient-1.svg": "9c3e7cf74c4b467fbe447b8ba460f544899ebccee2e01ebc2ff143f777ca7d31",
-    "content/lectures/health-econ/outcomes/figures/fig-tto-1.svg": "20bf8ded8504c8c6b205fa6a1f786634fc69f30288873eb2077ef43376d17e97",
-    "content/lectures/health-econ/outcomes/figures/fig-values-1.svg": "15d983e15adcd9938bd4fb8589e2e5f9422a5466eaafa09d65c3394da1add9b4",
-    "content/lectures/health-econ/outcomes/index.md": "a9cf6cf547f214347e32c6b3c2d3f8e7d18bf5b761fa9890c2cb5d287b4836c5",
-    "content/lectures/health-econ/outcomes/index.qmd": "0ff412b852ca6b106a52b568bf5441ff3cda5da6c75cfcd689ccefffa7287580",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/health-econ/outcomes/figures/fig-adjust-1.svg": "6a30e1ccd3dbe08bc62463b987ad6de63d65420c2f92900246f1bd392802d6fd",
+    "content/lectures/health-econ/outcomes/figures/fig-all-1.svg": "43eb269e2b37590c4d86ecccd3ae7fada4f9aa2db67a9e3aea9a7fc139a9c282",
+    "content/lectures/health-econ/outcomes/figures/fig-daly-1.svg": "f3bf591fecfbb11ebe3bad74cb0c4f195d58201233d2377f23cd98a99c45b925",
+    "content/lectures/health-econ/outcomes/figures/fig-patient-1.svg": "207b351195b8aba9cdcefc9eebf228dc0698c747f36007eb2877d5ca246a7ada",
+    "content/lectures/health-econ/outcomes/figures/fig-tto-1.svg": "d3cba40b50fb986dd49dcf9b2c8050e33b4d3a8a5fa554d57bbbfa76a35caff8",
+    "content/lectures/health-econ/outcomes/figures/fig-values-1.svg": "2f04f53c6c09cafed7ad55488b143255727489d71a0b96d8f0dfeec8ce0172d2",
+    "content/lectures/health-econ/outcomes/index.md": "4ceed32c5851b554366e97293cc8ec6b223075d8b0ef31e9bb6c413285a77a51",
+    "content/lectures/health-econ/outcomes/index.qmd": "7cbe31ddd061655154797dec3e74d256934848ed5ccfaddb7c6236520d73b961",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

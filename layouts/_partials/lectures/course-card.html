@@ -1,0 +1,14 @@
+{{- /* course-card.html: dict "page" (a course) "n" (its place in the suggested order) "count"
+     (chapters, 0 to leave out); the title link covers the whole card. */ -}}
+<li class="card course-card">
+  {{- with partial "lectures/cover.html" .page }}
+  <img class="course-card__cover" src="{{ .RelPermalink }}" alt="" width="600" height="400">
+  {{- end }}
+  <div class="course-card__body">
+    <p class="card__kicker">{{ .n }}{{ with .count }} · {{ . }} {{ cond (eq . 1) "chapter" "chapters" }}{{ end }}</p>
+    <h3 class="card__title"><a class="card-link" href="{{ .page.RelPermalink }}">{{ partial "lectures/title.html" .page }}</a></h3>
+    {{- with .page.Params.subtitle }}
+    <p class="card__text">{{ . }}</p>
+    {{- end }}
+  </div>
+</li>

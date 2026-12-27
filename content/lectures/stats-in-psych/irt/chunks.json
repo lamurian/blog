@@ -4,6 +4,10 @@
       "code": "rasch <- mirt(yes, 1, itemtype = \"Rasch\", verbose = FALSE)\ntwo <- mirt(yes, 1, itemtype = \"2PL\", verbose = FALSE)\npars <- function(m)\n  coef(m, IRTpars = TRUE, simplify = TRUE)$items\ntable2 <- cbind(rasch_b = pars(rasch)[, \"b\"],\n                a = pars(two)[, \"a\"], b = pars(two)[, \"b\"])\nround(table2, 2)\nspread <- coef(rasch, simplify = TRUE)$cov[1] # variance of people\nspread",
       "output": "     rasch_b    a    b\nphq1    1.79 2.61 0.79\nphq2    1.82 3.18 0.77\nphq3    0.77 1.57 0.42\nphq4    0.06 2.20 0.04\nphq5    2.00 1.77 1.02\nphq6    2.67 2.57 1.18\nphq7    2.56 2.30 1.17\nphq8    3.11 2.18 1.45\nphq9    4.51 2.26 2.07\n[1] 4.388294"
     },
+    "chances": {
+      "code": "chance <- function(i, level)\n  unname(probtrace(extract.item(two, i), matrix(level))[, 2])\nbar <- pars(two)[, \"b\"]\naverage <- c(tired = chance(4, 0), down = chance(2, 0))\ndown <- chance(2, bar[[2]] + c(-0.5, 0.5))\nsleep <- chance(3, bar[[3]] + c(-0.5, 0.5))\nround(average, 2)\nround(rbind(down, sleep), 2)",
+      "output": "tired  down \n 0.48  0.08 \n      [,1] [,2]\ndown  0.17 0.83\nsleep 0.31 0.69"
+    },
     "compare": {
       "code": "compared <- anova(rasch, two)\ncompared",
       "output": "           AIC    SABIC       HQ      BIC    logLik      X2 df p\nrasch 36837.15 36870.66 36860.02 36902.43 -18408.58             \ntwo   36651.92 36712.23 36693.08 36769.42 -18307.96 201.231  8 0"
@@ -14,30 +18,37 @@
     },
     "fig-answers": {
       "alt": "Four curves. Not at all starts near 1 and falls. Several days and more than half the days are hills, the first peaking at about half a standard deviation above average. Nearly every day rises from near 0 to near 1.",
-      "caption": "Chance of each of the four answers to “tired or little energy” along the line, graded response model, US adults. Dotted lines mark the three fences.",
-      "code": "answers <- c(\"not at all\", \"several days\",\n             \"more than half the days\", \"nearly every day\")\nprob <- probtrace(extract.item(graded, 4), line)\ntired <- data.frame(theta = line[, 1], p = c(prob),\n  answer = factor(rep(answers, each = nrow(line)), answers))\nggplot(tired, aes(theta, p, colour = answer,\n                  linetype = answer)) +\n  geom_vline(xintercept = g[\"phq4\", 2:4], linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#161c26\", \"#6b7076\")) +\n  guides(colour = guide_legend(nrow = 2)) +\n  labs(x = expression(\"Level of depression \" * theta),\n       y = \"Chance\", colour = NULL, linetype = NULL)",
+      "caption": "US adults: the chance of each of the four answers to “tired or little energy”. Dotted lines mark the three fences.",
+      "code": "answers <- c(\"not at all\", \"several days\",\n             \"more than half the days\", \"nearly every day\")\nprob <- probtrace(extract.item(graded, 4), line)\ntired <- data.frame(theta = line[, 1], p = c(prob),\n  answer = factor(rep(answers, each = nrow(line)), answers))\nggplot(tired, aes(theta, p, colour = answer,\n                  linetype = answer)) +\n  geom_vline(xintercept = g[\"phq4\", 2:4], linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#161c26\", \"#6b7076\")) +\n  guides(colour = guide_legend(nrow = 2)) +\n  labs(x = \"Level of depression (0 is average)\",\n       y = \"Chance\", colour = NULL, linetype = NULL)",
       "figure": "figures/fig-answers-1.svg",
       "output": ""
     },
     "fig-curves": {
-      "alt": "Nine small panels, each with an S-shaped curve rising from 0 to 1. The curve for tired rises earliest, at the average level. The curve for thoughts of death or self-harm rises last, two standard deviations above. The curves for feeling down and little interest are steepest, the one for sleep the flattest.",
-      "caption": "Item characteristic curves from the 2PL model: the chance of answering above “not at all” to each question of the PHQ-9, US adults. The dotted line marks each question’s difficulty.",
-      "code": "library(ggplot2)\nquestions <- c(\"1 little interest\", \"2 feeling down\", \"3 sleep\",\n  \"4 tired\", \"5 appetite\", \"6 feeling a failure\",\n  \"7 concentration\", \"8 slow or restless\",\n  \"9 death or self-harm\")\nline <- matrix(seq(-3, 4, 0.05))\ncurves <- do.call(rbind, lapply(1:9, function(i)\n  data.frame(question = questions[i], theta = line[, 1],\n    p = probtrace(extract.item(two, i), line)[, 2])))\nhalf <- data.frame(question = questions, b = pars(two)[, \"b\"])\nggplot(curves, aes(theta, p)) +\n  geom_vline(data = half, aes(xintercept = b),\n             linetype = \"dotted\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  facet_wrap(~question) +\n  scale_y_continuous(breaks = c(0, 0.5, 1)) +\n  labs(x = expression(\"Level of depression \" * theta),\n       y = \"Chance of yes\")",
+      "alt": "Nine S-shaped curves rising from 0 to 1 along the level of depression. The curve for tired rises first and reaches one half at the average level. The curve for thoughts of death or self-harm rises last, two steps above average. Feeling down is the steepest of those marked and sleep the flattest.",
+      "caption": "US adults: the chance of answering above “not at all”, one curve for each question. Further right is a higher bar, steeper is sharper.",
+      "code": "line <- matrix(seq(-3, 4, 0.05))\ncurves <- do.call(rbind, lapply(1:9, function(i)\n  data.frame(question = questions[i], theta = line[, 1],\n    p = probtrace(extract.item(two, i), line)[, 2])))\npicked <- questions[c(4, 2, 3, 9)]\nmarked <- subset(curves, question %in% picked)\nmarked$question <- factor(marked$question, picked)\nggplot(marked, aes(theta, p)) +\n  geom_hline(yintercept = 0.5, colour = \"#6b7076\",\n             linewidth = 0.3) +\n  geom_line(data = subset(curves, !question %in% picked),\n            aes(group = question), colour = \"#b9bdc3\") +\n  geom_line(aes(colour = question, linetype = question),\n            linewidth = 1.1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\",\n                                 \"#161c26\", \"#0f7981\")) +\n  scale_linetype_manual(\n    values = c(\"solid\", \"longdash\", \"dotdash\", \"dotted\")) +\n  guides(colour = guide_legend(nrow = 2)) +\n  scale_y_continuous(breaks = c(0, 0.5, 1),\n                     labels = c(\"0\", \"1 in 2\", \"1\")) +\n  labs(x = \"Level of depression (0 is average)\",\n       y = \"Chance of yes\", colour = NULL, linetype = NULL)",
       "figure": "figures/fig-curves-1.svg",
       "output": ""
     },
     "fig-dif": {
       "alt": "Upper panel: two rising curves from 0 to 3 that lie very close, the dashed one for a heart condition slightly higher between minus 1 and 2. Lower panel: their difference, a low hill that peaks at about 0.16 points and dips just below zero above 2.",
-      "caption": "Expected answer to “tired or little energy” at each level of depression for US adults with and without a heart condition, and the difference between the two curves.",
-      "code": "expected <- function(group, theta) {\n  item <- extract.item(extract.group(odd, group), 4)\n  drop(probtrace(item, theta) %*% 0:3)\n}\nwith_it <- expected(\"heart condition\", line)\nwithout <- expected(\"no heart condition\", line)\nparts <- c(\"Expected answer\", \"Heart minus no heart\")\nboth <- data.frame(theta = line[, 1],\n  y = c(with_it, without, with_it - without),\n  panel = factor(rep(parts, c(2, 1) * nrow(line)), parts),\n  group = rep(c(\"heart condition\", \"no heart condition\",\n                \"difference\"), each = nrow(line)))\nggplot(both, aes(theta, y, colour = group, linetype = group)) +\n  geom_line(linewidth = 1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(breaks = unique(both$group)[1:2],\n    values = c(\"heart condition\" = \"#8a4b00\",\n      \"no heart condition\" = \"#0f7981\",\n      \"difference\" = \"#161c26\")) +\n  scale_linetype_manual(breaks = unique(both$group)[1:2],\n    values = c(\"heart condition\" = \"dashed\",\n      \"no heart condition\" = \"solid\",\n      \"difference\" = \"solid\")) +\n  labs(x = expression(\"Level of depression \" * theta),\n       y = \"Points\", colour = NULL, linetype = NULL)",
+      "caption": "US adults. The expected answer to “tired or little energy” and below it the extra with a heart condition. Here 0 is the average of those without one.",
+      "code": "expected <- function(group, theta) {\n  item <- extract.item(extract.group(odd, group), 4)\n  drop(probtrace(item, theta) %*% 0:3)\n}\nwith_it <- expected(\"heart condition\", line)\nwithout <- expected(\"no heart condition\", line)\nparts <- c(\"Expected answer (0 to 3)\",\n           \"Extra with a heart condition\")\nboth <- data.frame(theta = line[, 1],\n  y = c(with_it, without, with_it - without),\n  panel = factor(rep(parts, c(2, 1) * nrow(line)), parts),\n  group = rep(c(\"heart condition\", \"no heart condition\",\n                \"difference\"), each = nrow(line)))\nggplot(both, aes(theta, y, colour = group, linetype = group)) +\n  geom_line(linewidth = 1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(breaks = unique(both$group)[1:2],\n    values = c(\"heart condition\" = \"#8a4b00\",\n      \"no heart condition\" = \"#0f7981\",\n      \"difference\" = \"#161c26\")) +\n  scale_linetype_manual(breaks = unique(both$group)[1:2],\n    values = c(\"heart condition\" = \"dashed\",\n      \"no heart condition\" = \"solid\",\n      \"difference\" = \"solid\")) +\n  labs(x = \"Level of depression\",\n       y = \"Points\", colour = NULL, linetype = NULL)",
       "figure": "figures/fig-dif-1.svg",
       "output": ""
     },
     "fig-info": {
       "alt": "Three panels over the same line. Information is near zero one standard deviation below average and high from 1 to 2.5. The standard error falls from above 1.5 on the left to under 0.3 between 1 and 2. The histogram has a tall bar at the far left and most people at or below average.",
-      "caption": "Test information and standard error of the PHQ-9 along the line, graded response model, and below them the estimated levels of the 5,054 US adults.",
-      "code": "grid <- matrix(seq(-1.5, 3.5, 0.05))\ninfo <- testinfo(graded, grid)\npanels <- c(\"Information\", \"Standard error\", \"People\")\nseen <- data.frame(theta = grid[, 1], y = c(info, 1 / sqrt(info)),\n  panel = factor(rep(panels[1:2], each = nrow(grid)), panels))\npeople <- data.frame(theta = nhanes$theta,\n                     panel = factor(\"People\", panels))\nggplot(seen, aes(theta)) +\n  geom_line(aes(y = y), colour = \"#0f7981\", linewidth = 1) +\n  geom_histogram(data = people, binwidth = 0.2,\n                 fill = \"#0f7981\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  labs(x = expression(\"Level of depression \" * theta), y = NULL)",
+      "caption": "The PHQ-9 is least unsure above the average level, and the 5,054 US adults mostly stand lower than that.",
+      "code": "grid <- matrix(seq(-1.5, 3.5, 0.05))\ninfo <- testinfo(graded, grid)\npanels <- c(\"How much is learnt (information)\",\n  \"How unsure we are (standard error)\", \"Number of people\")\nseen <- data.frame(theta = grid[, 1], y = c(info, 1 / sqrt(info)),\n  panel = factor(rep(panels[1:2], each = nrow(grid)), panels))\npeople <- data.frame(theta = nhanes$theta,\n                     panel = factor(panels[3], panels))\nggplot(seen, aes(theta)) +\n  geom_line(aes(y = y), colour = \"#0f7981\", linewidth = 1) +\n  geom_histogram(data = people, binwidth = 0.2,\n                 fill = \"#0f7981\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Level of depression (0 is average)\", y = NULL)",
       "figure": "figures/fig-info-1.svg",
+      "output": ""
+    },
+    "fig-shares": {
+      "alt": "Nine questions, each with two points for the share who answered above not at all. In every row the point for a heart condition lies to the right of the point for no heart condition. The row tired has the highest shares, about 57 against 41 per cent.",
+      "caption": "US adults, matched on sex and age. Those with a heart condition say yes more often to all nine questions, not only to tiredness.",
+      "code": "library(ggplot2)\nquestions <- c(\"1 little interest\", \"2 feeling down\", \"3 sleep\",\n  \"4 tired\", \"5 appetite\", \"6 feeling a failure\",\n  \"7 concentration\", \"8 slow or restless\",\n  \"9 death or self-harm\")\nyes_share <- data.frame(\n  question = factor(rep(questions, 2), rev(questions)),\n  group = rep(rownames(share), each = 9),\n  percent = 100 * c(t(share)))\ntwo_colours <- c(\"heart condition\" = \"#8a4b00\",\n                 \"no heart condition\" = \"#0f7981\")\nggplot(yes_share, aes(percent, question, colour = group,\n                      shape = group)) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = two_colours) +\n  scale_shape_manual(values = c(17, 16)) +\n  scale_x_continuous(limits = c(0, 60)) +\n  labs(x = \"Said yes (%)\", y = NULL, colour = NULL,\n       shape = NULL)",
+      "figure": "figures/fig-shares-1.svg",
       "output": ""
     },
     "fit": {
@@ -78,7 +89,7 @@
     }
   },
   "hashes": {
-    "_quarto.yml": "1208da8328fe4ba919df2423910de95687a2053165edd142645363e08586c2bb",
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
@@ -104,16 +115,17 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/irt/figures/fig-answers-1.svg": "2927d2fbc7c0e29617d8c723d5d73d39b821a6358850dc09dc54bca6d3b34ccd",
-    "content/lectures/stats-in-psych/irt/figures/fig-curves-1.svg": "86f72ac7fae61d90ce5e6c3e4d5900b81c50f0246b733227dde9f5cab059a82d",
-    "content/lectures/stats-in-psych/irt/figures/fig-dif-1.svg": "e72772a3d844cc5b621c66dc314f00c2edc693e44253c953767accf70cd2eeea",
-    "content/lectures/stats-in-psych/irt/figures/fig-info-1.svg": "2802847a056aa39eadae56ab60c0bb945924f914d48164b863c8b185f01a56aa",
-    "content/lectures/stats-in-psych/irt/index.md": "22d8995ca210bab538e936dae9b6f99ab49b4a688b7c06bcbb1a31cca387ec7a",
-    "content/lectures/stats-in-psych/irt/index.qmd": "b3d951fd8644b5370e7412c848037afe4aff1587f5b3e198d68c65b6eba173be",
-    "quarto/chunks.lua": "11444cb0588cc659804d03bef436a7de344ed6763848666f79295f7041ecd8f5",
+    "content/lectures/stats-in-psych/irt/figures/fig-answers-1.svg": "d32871ebcb283a3759e44ed3965d26983e6f137d3d1e942127bda7331f2ccb57",
+    "content/lectures/stats-in-psych/irt/figures/fig-curves-1.svg": "9cb1c816f07043f5c2d2e1017e836968c88605541f3d18c30c75308ee800ec0c",
+    "content/lectures/stats-in-psych/irt/figures/fig-dif-1.svg": "49b84ecda6ca86fbbf3732af5b7339b9db578f51007caf14b69be0acf3f7d173",
+    "content/lectures/stats-in-psych/irt/figures/fig-info-1.svg": "36cd008bc7408bf511de4782181dde15c21f5044606ba50f34ce6e8691742fce",
+    "content/lectures/stats-in-psych/irt/figures/fig-shares-1.svg": "7cc88b060f73dec9675c6efa9627fef98bc2b3b6380f5befb23e4673d6ad8424",
+    "content/lectures/stats-in-psych/irt/index.md": "12b18a8cbe86c544af5fc38cb866344286350d4404aa22bbdc945dab37883506",
+    "content/lectures/stats-in-psych/irt/index.qmd": "572b2dd7834904ff194246f4a4bf6da5ea04843c861dbed7954760c67b1f7f89",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
-    "quarto/hugo.lua": "5e369fa29fefacba5657ab93d8cefb1d511b652b8a1266881ab47b3693cb4b26",
-    "quarto/theme.R": "cad237352c645f66a5cd2a9934888d17ca81a924c4a409ddeb34945e7e416d1f",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
     "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
   }
 }

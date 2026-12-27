@@ -6,8 +6,8 @@ params:
   kind: lecture
 ---
 
-Five courses tell one story about the same 303 heart patients: ten chapters of
-biostatistics, eight on artificial intelligence, eight on data visualization,
-fourteen on health economics and sixteen on statistics in psychology. You are
-new at a heart clinic, and a senior doctor keeps asking questions. Every chapter
-shows its R code and has slides.
+Five courses follow one story: you are new at a heart clinic, and a senior
+doctor keeps asking about the same 303 patients. They are numbered in a
+suggested order, but any of them can come first. Nobody needs R or statistics to
+follow; the R code behind every number is one click away, and every chapter has
+slides.

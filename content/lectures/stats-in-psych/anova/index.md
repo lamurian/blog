@@ -2,9 +2,9 @@
 title: Two Groups, Many Visits
 description: >-
   Counselled patients and called patients both feel better, so did counselling
-  do more? A mixed ANOVA, a planned contrast and an analysis of covariance
-  answer that, on a simulated trial with three visits.
-date: 2026-12-26T00:00:00.000Z
+  do more? We look for parallel lines, compare the two changes, and give
+  everybody the same starting line, in a simulated trial with three visits.
+date: 2023-07-15T00:00:00.000Z
 weight: 30
 tags:
   - psychology
@@ -17,25 +17,51 @@ params:
 
 
 The doctor has the headline ready: the counselled patients end the trial lower
-on the PHQ-9, a depression score from 0 to 27 on which more is worse. The
-psychologist is not satisfied. "Both groups seem to feel better. Did the
+on the PHQ-9. That is nine questions about the last two weeks, added to a score
+from 0 to 27, on which more means more symptoms of depression. It is a screening
+score, not a diagnosis.
+
+The psychologist is not satisfied. "Both groups seem to feel better. Did the
 counselled patients improve *more* than the others?"
 
-The trial is **simulated**.[^1] In it, our patients were drawn by lot into
-counselling or friendly phone calls, and filled in the PHQ-9 every week. It says
-nothing about whether counselling works. It lets us practise an analysis that
-fills psychology journals: two groups, the same people at several visits.
+The trial is **simulated**.[^1] In the story of the file, our patients were
+drawn by lot into counselling or friendly phone calls, and filled in the PHQ-9
+every week. In truth nobody did, so it says nothing about whether counselling
+works. It lets us practise a favourite analysis of psychology journals: two
+groups, the same people at several visits.
 
-If you start here, you need to know what a t-test and an analysis of variance
-do. [Do the Sick Differ?](/lectures/biostatistics/par-meandiff/) teaches both.
-What a point on this score is worth, we asked in
-[How Big Is a Point?](/lectures/stats-in-psych/effect/).
+If you start here: a **t-test** asks whether two averages differ by more than
+chance would easily make, and an **analysis of variance**, ANOVA, asks it of
+several at once. Both are in
+[Do the Sick Differ?](/lectures/biostatistics/par-meandiff/)
 
 ## One row for each patient
 
-We take weeks 0, 6 and 12. With `calls` as the first level of `arm`, every
-difference reads as counselling minus calls. Then we put the three scores of a
-patient side by side.
+A trial calls its two groups **arms**. We take three visits: week 0, before
+anything began, then week 6 and week 12. Each patient gets one row with the
+three scores side by side.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Arm         | Week 0 | Week 6 | Week 12 |
+|:------------|-------:|-------:|--------:|
+| Phone calls |      6 |      6 |       4 |
+| Phone calls |     10 |     15 |      16 |
+| Counselling |     18 |      9 |       6 |
+| Counselling |     11 |     10 |      14 |
+
+</div>
+<!--slot-->
+Four patients picked from the simulated trial. Scores go down for some and up for others.
+{{% /lectures/table %}}
+
+Not everybody stayed to the end. Of the 302 patients,
+232 have all three scores: 110 with phone
+calls and 122 with counselling. We work with them
+for now. The other 70 get their turn later.
+
+{{% lectures/code %}}
 
 ``` r
 therapy <- read.csv("../../data/therapy.csv") # SIMULATED
@@ -59,14 +85,62 @@ table(done$arm)
           calls counselling 
             110         122 
 
-Not everybody stayed to the end. For now we work with the
-232 patients who have all three scores. The other
-70 get their turn later.
+{{% /lectures/code %}}
 
 ## Two stars and no answer
 
-Here is an analysis that you will meet in published papers. Test each arm
-against itself, week 12 against week 0, with a paired t-test.
+Here is an analysis that you will meet in published papers. Take one arm at a
+time, and compare each patient's score at week 12 with their own score at week
+0. This is a **paired t-test**.
+
+With phone calls the score fell by 2.1 points on
+average (plausible values 1.4 to
+2.8, a 95% confidence interval), with counselling
+by 5.0
+(4.4 to
+5.6). If nothing had changed in an arm, a
+fall this large would be very rare. The number that says how rare, the
+**p-value**, is below 0.001 in both.
+
+The tempting sentences are "both treatments work" or "counselling works better,
+look at its p-value". Neither follows. Scores can fall for many reasons, time
+being one, and no group of patients went without any contact. And neither test
+ever compares the two arms.
+
+The habit has a second form: one arm is "significant" (its p-value is below
+0.05) and the other is not, so the treatments differ. Let us try it where we
+know the answer. We draw two small groups of 15, both from the patients who got
+phone calls, test the fall in each, and repeat this 2,000 times.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| "Significant" in | Share of tries |
+|:-----------------|---------------:|
+| Neither group    |            25% |
+| Exactly one      |            49% |
+| Both groups      |            26% |
+
+</div>
+<!--slot-->
+Two groups of 15 with the same phone calls, drawn 2,000 times from the simulated trial.
+{{% /lectures/table %}}
+
+In 49% of the tries, one group is "significant"
+and its twin is not. Bland and Altman showed the same with simulated trials,
+where this happened in up to half of them although the treatments did not
+differ.[^2] A survey of 513 neuroscience articles found 157 that set out to compare two effects, and 79 of them did it by
+comparing their significance.[^3]
+
+{{% lectures/takeaway %}}
+
+A difference in significance is not a test of a difference.
+
+{{% /lectures/takeaway %}}
+
+So we have to compare the two changes themselves.
+
+{{% lectures/code %}}
 
 ``` r
 done$change <- done$phq.12 - done$phq.0
@@ -81,20 +155,6 @@ signif(t(each_arm), 3)
                  mean   low  high        p
     calls       -2.06 -2.78 -1.35 8.69e-08
     counselling -4.99 -5.62 -4.36 8.49e-31
-
-Both arms fell, the calls arm by 2.1 points
-and the counselling arm by 5.0. Both p-values are
-tiny. The tempting sentences are "both treatments work" or "counselling works
-better, look at its p-value".
-
-Neither follows. Each test asks whether the scores in one arm changed. Scores
-can fall for many reasons, time being one, and no group of patients went without
-any contact. Neither test ever compares the two arms.
-
-The same habit has a second form: one arm is "significant", the other is not,
-so the treatments differ. Let us try it where we know the answer. We draw two
-small groups of 15 from the calls patients only. Both got exactly the same
-treatment.
 
 ``` r
 calls <- done$change[done$arm == "calls"]
@@ -111,20 +171,95 @@ table(stars) / 2000
          0      1      2 
     0.2515 0.4870 0.2615 
 
-In 49% of the tries, exactly one of the two
-identical groups is "significant". A careless report would say that the phone
-calls worked in one group and failed in the other. Bland and Altman showed the
-same with simulated trials, where this happened in up to half of them although
-the treatments did not differ.[^2] It is not a rare slip. Among 513
-neuroscience articles, 78 compared two effects properly and 79 did it by
-comparing their significance.[^3]
-
-To know whether two changes differ, we have to test the difference between them.
+{{% /lectures/code %}}
 
 ## Look for parallel lines
 
-First we look. Each thin line is one patient, and the thick line is the mean of
-the arm.
+Before any test, we look at every patient.
+
+<figure id="fig-patients">
+<img src="figures/fig-patients-1.svg" alt="Two panels, phone calls and counselling, each full of thin grey lines that cross in all directions between 0 and about 22 points. In both panels the thick mean line falls, more steeply in the counselling panel." loading="lazy">
+<figcaption>Figure 1: SIMULATED trial. Thin lines: each patient seen at all three visits. Thick lines: the average of each arm.</figcaption>
+</figure>
+
+People differ enormously, and in both arms plenty of thin lines in
+<a href="#fig-patients" class="quarto-xref">Figure 1</a> go up. Our question is about the two thick ones. So we lay them on
+one picture and add a third, dotted line: the path of the counselled patients if
+they had changed exactly as the called patients did.
+
+<figure id="fig-parallel">
+<img src="figures/fig-parallel-1.svg" alt="Two mean lines that start close together near 12 points. The phone calls line, with round points, falls to about 9.5. The counselling line, with triangles, falls to 7. A dotted line parallel to the calls line ends near 10, about three points above the counselling line." loading="lazy">
+<figcaption>Figure 2: SIMULATED trial: the average of each arm. The dotted line starts where counselling started and runs beside the phone calls.</figcaption>
+</figure>
+
+If counselling added nothing, its line would follow the dotted one, apart from
+chance. It does not. At week 0 the counselled patients were
+0.5 points higher than the called ones, by the luck of the draw.
+At week 6 they were 1.5 points lower, and by week 12,
+2.5 points lower.
+
+A gap that changes means lines that are not parallel. This is called an
+**interaction**: how the scores change over the weeks depends on the arm. Four
+totals show how large it is over the whole twelve weeks.
+
+{{% lectures/walkthrough id="1" %}}
+How much more did the counselled patients improve?
+<!--slot-->
+
+1.  Add up the scores of the 110 patients with phone calls at
+    week 0, and again at week 12. Divide the drop in the total by the number of
+    patients.
+
+    (1,267 − 1,040)
+    / 110 = 2.06
+
+2.  Do the same for the 122 counselled patients.
+
+    (1,463 − 854)
+    / 122 = 4.99
+
+3.  Both arms fell. Take the fall with phone calls away from the fall with
+    counselling.
+
+    4.99 − 2.06 =
+    2.93
+
+{{% lectures/result %}}
+
+The counselled patients improved by 2.9 points more than
+the called patients.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
+
+The fall of an arm is its mean at week 0 minus its mean at week 12:
+
+$$f = \bar{y}_0 - \bar{y}_{12}$$
+
+The number we want is the difference between the two falls, counselling
+\(C\) and phone calls <span class="lc-nowrap">\(P\):</span>
+
+$$d = f_C - f_P$$
+
+{{% /lectures/formula %}}
+{{% lectures/code %}}
+
+``` r
+totals <- with(long, tapply(phq, list(arm, week), sum))
+totals[, c("0", "12")]
+```
+
+                   0   12
+    calls       1267 1040
+    counselling 1463  854
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The fall with phone calls is what came without counselling: time, a friendly
+voice and whatever else. Only what lies on top of it can speak for counselling.
+
+{{% lectures/code %}}
 
 ``` r
 library(ggplot2)
@@ -137,20 +272,11 @@ ggplot(long, aes(week, phq)) +
                linewidth = 1.8, show.legend = FALSE) +
   scale_colour_manual(values = colours) +
   scale_x_continuous(breaks = c(0, 6, 12)) +
-  facet_wrap(~arm) +
+  facet_wrap(~arm, labeller = as_labeller(c(
+    calls = "Phone calls", counselling = "Counselling"))) +
   theme(panel.spacing = unit(2, "lines")) +
-  labs(x = "Week", y = "PHQ-9 score")
+  labs(x = "Week", y = "Depression score")
 ```
-
-<figure id="fig-patients">
-<img src="figures/fig-patients-1.svg" alt="Two panels, calls and counselling, each full of thin grey lines that cross in all directions between 0 and about 22 points. In both panels the thick mean line falls, more steeply in the counselling panel." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: PHQ-9 of every complete patient at three visits, and the mean of each arm (thick line).</figcaption>
-</figure>
-
-People differ enormously, and plenty of lines go up in both arms. Our question
-is about the two thick lines. To compare their slopes, we put them on one
-picture. We add a third, dotted line: the path of the counselled patients if
-they had changed exactly as the called patients did.
 
 ``` r
 means <- aggregate(phq ~ arm + week, data = long, FUN = mean)
@@ -162,16 +288,16 @@ ggplot(means, aes(week, phq)) +
   geom_point(aes(colour = arm, shape = arm), size = 3) +
   geom_line(data = parallel, linetype = "dotted") +
   annotate("text", x = 9, y = 10.8, label = "if parallel") +
-  scale_colour_manual(values = colours) +
+  scale_colour_manual(values = colours,
+    labels = c("Phone calls", "Counselling")) +
+  scale_linetype_discrete(
+    labels = c("Phone calls", "Counselling")) +
+  scale_shape_discrete(
+    labels = c("Phone calls", "Counselling")) +
   scale_x_continuous(breaks = c(0, 6, 12)) +
-  labs(x = "Week", y = "Mean PHQ-9 score",
+  labs(x = "Week", y = "Average depression score",
        colour = NULL, linetype = NULL, shape = NULL)
 ```
-
-<figure id="fig-parallel">
-<img src="figures/fig-parallel-1.svg" alt="Two mean lines that start close together near 12 points. The calls line, with round points, falls to about 9.5. The counselling line, with triangles, falls to 7. A dotted line parallel to the calls line ends near 10, about three points above the counselling line." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: mean PHQ-9 of each arm. The dotted line starts where counselling started and runs parallel to the calls.</figcaption>
-</figure>
 
 ``` r
 by_visit <- with(long, tapply(phq, list(arm, week), mean))
@@ -182,25 +308,129 @@ round(gap, 2)
         0     6    12 
      0.47 -1.50 -2.45 
 
-If counselling added nothing, its line would follow the dotted one, apart from
-chance. It does not. At week 0 the counselled patients were
-0.5 points higher than the called ones. At week 6
-they were 1.5 points lower, and at week 12
-2.5 points lower.
+{{% lectures/then %}}
+How much more did the counselled patients improve?
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
-This departure from parallel lines is called an **interaction**: the change over
-the weeks depends on the arm. The method that tests it is the **mixed factorial
-ANOVA**. "Mixed" because it mixes two kinds of factor. The arm lies *between*
-patients, since each patient is in one arm only. The week lies *within*
-patients, since each is seen at every visit. The mixed *model* of
-[a later chapter](/lectures/stats-in-psych/mixed/) is a different tool with a
-similar name.
+## Could chance bend the lines that much?
 
-## One command, two tables
+Lines of averages are never exactly parallel, even when nothing differs.
+The method that asks whether the bend is more than chance is the **mixed
+factorial ANOVA**. "Mixed" because it mixes two kinds of grouping. The arm
+differs *between* patients, since each is in one arm only. The week changes
+*within* patients, since each is seen at every visit.
 
-R must be told what is a category. If `week` stays a number, `aov` fits one
-straight slope instead of three separate visits. If `patient` stays a number, it
-treats the identity number as a quantity, and the result is nonsense.
+Think of two sorting trays. Into the first goes whatever makes one patient
+higher than another all through the trial: some people simply score high. Into
+the second go each patient's ups and downs from visit to visit. Our question is
+about change, so it is answered from the second tray, where there is far less
+noise to see through. That is the gain from measuring the same people again.
+
+The answer: if the two arms had truly changed alike, a departure from parallel
+lines as large as ours would turn up in fewer than 1 trial in 1,000
+(p \< 0.001). We reject the idea that they changed alike.
+
+With three visits, that says only that the arms changed differently *somewhere*
+along the way. The trial asked something sharper, and the psychologist wrote it down
+before the data came: does the change from week 0 to week 12 differ between the
+arms? A single comparison chosen in advance is a **planned contrast**.
+
+We have its size already, the 2.9 points worked out
+above, from one change for each patient and a t-test between the arms.
+Plausible values for the extra improvement run from
+2.0 to 3.9 points (a
+95% confidence interval).
+
+{{% lectures/deeper %}}
+The two tables behind the test, and other looks
+<!--slot-->
+
+The mixed *model* of [a later chapter](/lectures/stats-in-psych/mixed/) is a
+different tool with a similar name.
+
+R must be told what is a category. If the week stays a number, `aov` fits one
+straight slope instead of three separate visits. If the patient stays a number,
+it treats the identity number as a quantity, and the result is nonsense.
+
+The formula `arm * week` asks for the arm, the week and their interaction.
+`Error(patient / week)` says that the visits belong to patients.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Line        | Tray    |  df |     F |
+|:------------|:--------|----:|------:|
+| Arm         | between |   1 |   5.5 |
+| Week        | within  |   2 | 157.9 |
+| Arm by week | within  |   2 |  25.0 |
+
+</div>
+<!--slot-->
+The three lines of the two tables, simulated trial.
+{{% /lectures/table %}}
+
+The two tables are called **strata**, the two trays of the story. The column
+"df", degrees of freedom, counts the steps a line is free to take: 2 for week,
+because there are two steps between three visits. F is the mean square of the
+line, its sum of squares shared out over those steps, divided by the mean square
+of the leftover scatter in the same tray. For arm by week that is
+129.0 / 5.2.
+
+The upper table holds the differences *between* patients, as if each had been
+boiled down to one average score. Its arm line asks whether that average differs
+between the arms. It is **not** our answer: the average includes week 0, before
+anybody had been counselled. You get the same F by squaring a t-test on the
+three-visit averages.
+
+The lower table holds the changes *within* a patient. Its week line asks whether
+the mean score changed over the visits, both arms together. It did, and that
+says nothing about counselling. The line arm by week is the answer.
+
+The leftover mean square is 5.2 in the lower table
+against 42.2 in the upper one, because each patient's
+own level has been taken out. Read the output from the bottom: with an
+interaction, the lines above it are averages over things that differ, and should
+not be sold as "the effect".
+
+### The planned contrast is an old friend
+
+With phone calls set as the first level of the arm, every difference reads as
+counselling minus phone calls. The planned contrast is nothing more than a
+two-sample t-test on the changes, the version with equal variances. An ANOVA of
+weeks 0 and 12 alone would give an interaction F of exactly the square of its t,
+37.3. For two arms and two visits,
+the t-test is all you need.
+
+### Each visit by itself
+
+The other way to take an interaction apart is to compare the arms at each visit.
+These comparisons are called **simple effects**.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Week |  Gap | 95% interval |     p, Holm |
+|:-----|-----:|-------------:|------------:|
+| 0    |  0.5 |  -0.6 to 1.5 |        0.38 |
+| 6    | -1.5 | -2.6 to -0.4 |       0.016 |
+| 12   | -2.5 | -3.5 to -1.4 | below 0.001 |
+
+</div>
+<!--slot-->
+Counselling minus phone calls at each visit, simulated trial.
+{{% /lectures/table %}}
+
+Count the looks. Three here, and if we also compare every pair of visits inside
+each arm, six more: nine tests for one trial. Each is another chance of a
+[false alarm](/lectures/biostatistics/hypothesis/). Holm's method raises the
+p-values to pay for the three looks. Weeks 6 and 12 survive it.
+
+The test at week 0 deserves a remark. The arms were drawn by lot, so any gap
+before the start is chance. Testing it asks a question whose answer we already
+know. Report the two starting means, without a p-value.
+
+{{% lectures/code %}}
 
 ``` r
 long$patient <- factor(long$patient)
@@ -213,9 +443,6 @@ str(long)
      $ arm    : Factor w/ 2 levels "calls","counselling": 1 1 1 2 2 2 2 2 2 1 ...
      $ week   : Factor w/ 3 levels "0","6","12": 1 2 3 1 2 3 1 2 3 1 ...
      $ phq    : int  6 6 4 7 3 4 7 4 4 15 ...
-
-The formula `arm * week` asks for the arm, the week and their interaction.
-`Error(patient / week)` says that the visits belong to patients.
 
 ``` r
 fit <- aov(phq ~ arm * week + Error(patient / week),
@@ -238,14 +465,6 @@ summary(fit)
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-There are two tables, called **strata**. Think of two sorting trays.
-
-The first, `Error: patient`, holds the differences *between* patients, as if
-each patient had been boiled down to one average score. Its `arm` line asks
-whether that average differs between the arms. It is **not** our answer: the
-average includes week 0, before anybody had been counselled. You get the same F
-by squaring a t-test on the three-visit averages.
-
 ``` r
 average <- rowMeans(done[c("phq.0", "phq.6", "phq.12")])
 t.test(average ~ done$arm, var.equal = TRUE)$statistic^2
@@ -254,28 +473,99 @@ t.test(average ~ done$arm, var.equal = TRUE)$statistic^2
            t 
     5.542703 
 
-The second table, `Error: patient:week`, holds the changes *within* a patient.
-Its `week` line asks whether the mean score changed over the visits, both arms
-together. It did, and that says nothing about counselling.
+``` r
+visits <- c("phq.0", "phq.6", "phq.12")
+looks <- sapply(visits, function(v) {
+  test <- t.test(done[[v]][done$arm == "counselling"],
+                 done[[v]][done$arm == "calls"])
+  c(gap = -diff(test$estimate)[[1]], low = test$conf.int[1],
+    high = test$conf.int[2], p = test$p.value)
+})
+signif(t(looks), 2)
+```
 
-The line `arm:week` is the answer: did the two arms change differently? `Df` is
-2, for two steps between three visits. `Mean Sq` of this line divided by
-`Mean Sq` of `Residuals` gives the `F value`. If the lines were truly parallel,
-an F this large would be very rare, which is what `Pr(>F)` says. We reject the
-hypothesis of parallel lines.
+             gap   low high       p
+    phq.0   0.47 -0.58  1.5 3.8e-01
+    phq.6  -1.50 -2.60 -0.4 7.8e-03
+    phq.12 -2.50 -3.50 -1.4 1.3e-05
 
-The lower `Residuals` row has a far smaller `Mean Sq` than the upper one,
-because each patient's own level has been taken out. That is the gain from
-measuring the same people again. Read the output from the bottom: with an
-interaction, the lines above it are averages over things that differ, and should
-not be sold as "the effect".
+``` r
+signif(p.adjust(looks["p", ], "holm"), 2)
+```
 
-## Look before you believe
+      phq.0   phq.6  phq.12 
+    3.8e-01 1.6e-02 3.8e-05 
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+
+The test takes some things for granted. One is that patients do not influence
+each other, and that is shaky here: they share 16 therapists, whom this analysis
+ignores. We return to it in
+[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/). Another is that
+changes between any two visits vary about equally. They do not here, and a
+standard correction leaves the answer as it was.
+
+{{% lectures/deeper %}}
+What the test takes for granted
+<!--slot-->
 
 The test assumes that patients do not influence each other, that the leftover
 scatter is roughly normal, and that it is alike in the two arms. We check the
 last two on the changes. The PHQ-9 also has a floor at zero, so we count who
 stands on it.
+
+The two spreads are alike, and there is no sign against normal changes. A few
+patients, mostly counselled ones (10
+against 3), ended at zero and could
+not improve further. If anything, that trims the advantage of counselling a
+little.
+
+### Does the order matter?
+
+`aov` gives each term only what the terms *before* it have not explained, and in
+[the two-way ANOVA](/lectures/biostatistics/par-meandiff/) the order mattered.
+Here every patient has all three visits, so arm and week do not overlap and the
+order should not matter. We check.
+
+The same numbers as before.
+
+### The assumption with the odd name
+
+With three or more visits there is one more assumption, **sphericity**: the
+change between any two visits should vary equally from patient to patient. We
+met it with
+[repeated measures](/lectures/biostatistics/par-meandiff/#three-visits). In
+base R, the tools for it want the wide table, one column for each visit.
+
+The spreads of the changes are 3.3 points from
+week 0 to 6, 2.6 from 6 to 12 and
+3.6 from 0 to 12. They are not equal, and
+Mauchly's test agrees: spreads this unequal would be very rare if sphericity
+held.
+
+The table under that test has a trap. `X = ~1` means "set each patient's overall
+level aside and look at the differences between visits". The rows are then named
+after the other factors. The row `(Intercept)` is the effect of **week**, and
+the row `arm` is **arm by week**. Its F is the one we had from `aov`.
+
+`Pr(>F)` assumes sphericity. `G-G Pr` is the Greenhouse-Geisser correction,
+which shrinks both degrees of freedom by the factor "epsilon" printed above the
+table, here 0.885 (`H-F Pr` is a milder version). It makes the p-value
+larger. Here the conclusion stays.
+
+### Everybody has every visit
+
+The test above also had a complete set of scores for each patient. Does `aov`
+sort it out if it gets all the rows, those of patients who left included?
+
+It does not stop, and it does not remove the patients who left. It drops only
+their empty rows and keeps their other scores. Now week and arm by week turn up
+in *both* tables, and R warns that the `Error()` model is singular. There is no
+single line left to report. The wide-table ANOVA used for sphericity simply
+removes everybody with a gap.
+
+{{% lectures/code %}}
 
 ``` r
 tapply(done$change, done$arm, sd)
@@ -301,18 +591,6 @@ table(done$arm, at_zero_at_12 = done$phq.12 == 0)
       calls         107    3
       counselling   112   10
 
-The two spreads are alike, and there is no sign against normal changes. A few
-patients, mostly counselled ones, ended at zero and could not improve further.
-If anything, that trims the advantage of counselling a little. Independence is
-shakier: the patients share 16 therapists, and this analysis ignores that. We
-return to it in
-[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/).
-
-One more worry. `aov` gives each term only what the terms *before* it have not
-explained, and in [the two-way ANOVA](/lectures/biostatistics/par-meandiff/)
-the order mattered. Here every patient has all three visits, so arm and week do
-not overlap and the order should not matter. We check.
-
 ``` r
 swapped <- aov(phq ~ week * arm + Error(patient / week),
                data = long)
@@ -325,16 +603,6 @@ summary(swapped)[["Error: patient:week"]]
     Residuals 460 2376.8     5.2                     
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-The same numbers as before.
-
-## The assumption with the odd name
-
-With three or more visits there is one more assumption, **sphericity**: the
-change between any two visits should vary equally from patient to patient. We
-met it with
-[repeated measures](/lectures/biostatistics/par-meandiff/#three-visits). In
-base R, the tools for it want the wide table, one column for each visit.
 
 ``` r
 several <- lm(cbind(phq.0, phq.6, phq.12) ~ arm, data = done)
@@ -378,19 +646,6 @@ spher
     arm           1  24.974      2    460 5.0516e-11 5.0285e-10 4.4275e-10
     Residuals   230                                                       
 
-The three spreads are not equal, and Mauchly's test agrees. The last six weeks
-vary least, the whole twelve weeks most.
-
-Now the table, which has a trap. `X = ~1` means "set each patient's overall
-level aside and look at the differences between visits". The rows are then
-named after the other factors. The row `(Intercept)` is the effect of **week**,
-and the row `arm` is **arm by week**. Its F is the one we had from `aov`.
-
-`Pr(>F)` assumes sphericity. `G-G Pr` is the Greenhouse-Geisser correction,
-which shrinks both degrees of freedom by the factor "epsilon" printed above the
-table (`H-F Pr` is a milder version). It makes the p-value larger. Here the
-conclusion stays.
-
 ``` r
 printed <- grep("Greenhouse", attr(spher, "heading"),
                 value = TRUE)
@@ -400,13 +655,35 @@ eps * c(spher[["num Df"]][2], spher[["den Df"]][2])
 
     [1]   1.7702 407.1460
 
-## Ask the question you planned
+``` r
+all_rows <- three
+all_rows$patient <- factor(all_rows$patient)
+all_rows$week <- factor(all_rows$week)
+everyone <- aov(phq ~ arm * week + Error(patient / week),
+                data = all_rows)
+summary(everyone)
+```
 
-With 2 degrees of freedom, the interaction says that the changes differ
-*somewhere* between the three visits. The trial asked something sharper, and the
-psychologist wrote it down before the data came: does the change from week 0 to
-week 12 differ between the arms? A single comparison chosen in advance is a
-**planned contrast**. It needs one number per patient, the change.
+    Error: patient
+               Df Sum Sq Mean Sq F value   Pr(>F)    
+    arm         1    280  280.04   7.807 0.005543 ** 
+    week        2    582  290.81   8.108 0.000373 ***
+    arm:week    2     47   23.41   0.653 0.521466    
+    Residuals 296  10617   35.87                     
+    ---
+    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+    Error: patient:week
+               Df Sum Sq Mean Sq F value   Pr(>F)    
+    week        2 1703.8   851.9  160.20  < 2e-16 ***
+    arm:week    2  301.8   150.9   28.38 2.16e-12 ***
+    Residuals 493 2621.6     5.3                     
+    ---
+    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 contrast <- lm(change ~ arm, data = done)
@@ -417,152 +694,127 @@ round(cbind(estimate = coef(contrast), confint(contrast)), 2)
     (Intercept)       -2.06 -2.75  -1.38
     armcounselling    -2.93 -3.87  -1.98
 
-`(Intercept)` is the mean change with calls. `armcounselling` is how much more
-the counselled patients changed: they fell
-2.9 points further, 95% confidence interval
-2.0 to
-3.9. This is nothing
-more than a two-sample t-test on the changes, the version with equal variances.
-An ANOVA of weeks 0 and 12 alone would give an interaction F of exactly its
-square, 37.3. For two arms and two visits, the t-test
-is all you need.
-
-The other way to take an interaction apart is to compare the arms at each visit.
-These comparisons are called **simple effects**.
-
-``` r
-visits <- c("phq.0", "phq.6", "phq.12")
-looks <- sapply(visits, function(v) {
-  test <- t.test(done[[v]][done$arm == "counselling"],
-                 done[[v]][done$arm == "calls"])
-  c(gap = -diff(test$estimate)[[1]], low = test$conf.int[1],
-    high = test$conf.int[2], p = test$p.value)
-})
-signif(t(looks), 2)
-```
-
-             gap   low high       p
-    phq.0   0.47 -0.58  1.5 3.8e-01
-    phq.6  -1.50 -2.60 -0.4 7.8e-03
-    phq.12 -2.50 -3.50 -1.4 1.3e-05
-
-``` r
-signif(p.adjust(looks["p", ], "holm"), 2)
-```
-
-      phq.0   phq.6  phq.12 
-    3.8e-01 1.6e-02 3.8e-05 
-
-Count the looks. Three here, and if we also compare every pair of visits inside
-each arm, six more: nine tests for one trial. Each is another chance of a
-[false alarm](/lectures/biostatistics/hypothesis/). The last line raises the
-p-values with Holm's method to pay for three looks. Weeks 6 and 12 survive it.
-
-The test at week 0 deserves a remark. The arms were drawn by lot, so any gap
-before the start is chance. Testing it asks a question whose answer we already
-know. Report the two starting means, without a p-value.
+{{% lectures/then %}}
+The two tables behind the test, and other looks
+{{% /lectures/then %}}
+{{% lectures/then %}}
+What the test takes for granted
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Give everybody the same starting line
 
-By chance, the counselled patients started
-0.5 points higher. There are three common ways
-to deal with week 0: ignore it and compare week 12; subtract it and compare
-changes; or compare week 12 between patients who *started at the same score*.
-The third is the **analysis of covariance**, ANCOVA. It is a regression with the
-start score and the arm in it.
-
-``` r
-ancova <- lm(phq.12 ~ phq.0 + arm, data = done)
-set.seed(1) # move the dots the same way every time
-ggplot(done, aes(phq.0, phq.12, colour = arm)) +
-  geom_jitter(aes(shape = arm), width = 0.25, height = 0.25,
-              alpha = 0.6) +
-  geom_line(aes(y = fitted(ancova), linetype = arm),
-            linewidth = 1) +
-  scale_colour_manual(values = colours) +
-  labs(x = "PHQ-9 at week 0", y = "PHQ-9 at week 12",
-       colour = NULL, shape = NULL, linetype = NULL)
-```
+By chance, the counselled patients started 0.5 points higher.
+And week 0 matters: who starts high tends to end high. So there is a fairer
+comparison. Put side by side a counselled and a called patient who *started with
+the same score*, and ask where each ended. Doing this for all patients at once
+is the **analysis of covariance**, ANCOVA. For each arm it draws a straight line
+through the scores at week 12 against the scores at week 0, with the two lines
+held parallel.
 
 <figure id="fig-ancova">
-<img src="figures/fig-ancova-1.svg" alt="Scatter plot of score at week 12 against score at week 0. Two parallel rising lines run through the cloud, the counselling line, dashed, lower than the calls line, solid, by a little under three points everywhere." loading="lazy">
-<figcaption>Figure 3: SIMULATED trial: PHQ-9 at week 12 against week 0, with the two parallel lines of the ANCOVA. Dots are moved slightly, to be seen.</figcaption>
+<img src="figures/fig-ancova-1.svg" alt="Scatter plot of score at week 12 against score at week 0. Two parallel rising lines run through the cloud, the counselling line, dashed, lower than the phone calls line, solid, by a little under three points everywhere." loading="lazy">
+<figcaption>Figure 3: SIMULATED trial: where each patient started and ended. At any starting score the counselling line is the lower one. Dots are moved slightly, to be seen.</figcaption>
 </figure>
 
-The answer is the vertical distance between the two lines of <a href="#fig-ancova" class="quarto-xref">Figure 3</a>.
+Each dot in <a href="#fig-ancova" class="quarto-xref">Figure 3</a> is a patient. Both lines rise: of two patients in the
+same arm who started one point apart, we expect them to end
+0.63 points apart. The answer to our question is
+the vertical distance between the lines.
 
-``` r
-round(cbind(estimate = coef(ancova), confint(ancova)), 2)
-```
+{{% lectures/keynumber %}}
+2.75
+<!--slot-->
 
-                   estimate 2.5 % 97.5 %
-    (Intercept)        2.21  0.84   3.58
-    phq.0              0.63  0.52   0.73
-    armcounselling    -2.75 -3.61  -1.89
+points lower is where counselled patients end at week 12, compared with called
+patients who started at the same score, on average. Plausible values run from
+1.89 to
+3.61 (a 95% confidence interval).
 
-Read `phq.0` first: of two patients in the same arm who started one point apart,
-we expect them to end 0.63 points apart. Then
-`armcounselling`: at the same starting score, counselled patients end
-2.75 points lower. Here is
-that answer beside the other two.
+{{% /lectures/keynumber %}}
 
-``` r
-models <- list("week 12 only" = lm(phq.12 ~ arm, data = done),
-               "change from week 0" = contrast,
-               "ANCOVA" = ancova)
-ways <- do.call(rbind, lapply(models, function(m) {
-  ci <- confint(m)["armcounselling", ]
-  data.frame(estimate = coef(m)[["armcounselling"]],
-             low = ci[[1]], high = ci[[2]])
-}))
-round(ways, 2)
-```
-
-                       estimate   low  high
-    week 12 only          -2.45 -3.54 -1.37
-    change from week 0    -2.93 -3.87 -1.98
-    ANCOVA                -2.75 -3.61 -1.89
-
-``` r
-ways$method <- factor(rownames(ways), rev(names(models)))
-ggplot(ways, aes(estimate, method, xmin = low, xmax = high)) +
-  geom_pointrange() +
-  geom_vline(xintercept = 0, linetype = "dashed") +
-  labs(x = "Counselling minus calls (PHQ-9 points)", y = NULL)
-```
+There are three common ways to deal with week 0, and they give three answers.
 
 <figure id="fig-three">
 <img src="figures/fig-three-1.svg" alt="Three horizontal intervals, all well left of zero. The estimate from week 12 only is closest to zero with the widest interval, the change score is furthest from zero, and ANCOVA lies between them with the narrowest interval." loading="lazy">
-<figcaption>Figure 4: SIMULATED trial: counselling minus calls at week 12, three ways, with 95% confidence intervals.</figcaption>
+<figcaption>Figure 4: SIMULATED trial: counselling minus phone calls at week 12, three ways. Below zero favours counselling. Bars are 95% confidence intervals.</figcaption>
 </figure>
 
-The three differ for a simple reason. Each starts from the gap at week 12 and
-takes away some share of the gap that was there at week 0.
+All three in <a href="#fig-three" class="quarto-xref">Figure 4</a> put counselling ahead. They differ in how much of the
+lucky gap at week 0 they count.
 
-``` r
-start_gap <- gap[["0"]] # counselling minus calls at week 0
-raw <- ways["week 12 only", "estimate"]
-share <- c(raw = 0, change = 1, ancova = coef(ancova)[["phq.0"]])
-round(raw - share * start_gap, 2)
-```
+Week 12 alone takes none of it, and finds 2.45 points. The change
+score takes all of it, and finds
+2.93. ANCOVA takes only as much
+as a starting score really carries over to week 12, and finds
+2.75.
 
-       raw change ancova 
-     -2.45  -2.93  -2.75 
+In a randomised trial the gap at the start is luck, so all three aim at the same
+truth. ANCOVA gets there with the narrowest interval. Ours is also the very case
+that Vickers and Altman describe: counselled patients started worse by chance,
+so week 12 alone understates the benefit, the change score overstates it, and
+ANCOVA is not misled.[^4] Choose it before you see the results, not after.
 
-Week 12 alone takes away none of it, the change score all of it, and ANCOVA as
-much as the start score really predicts the end. In a randomised trial the gap
-at the start is luck, so all three aim at the same truth. ANCOVA gets there with
-the narrowest interval: widths of
-1.73 points, against
-1.89 for the change score and
-2.17 for week 12 alone. Our
-counselled patients started worse by chance, the very case that Vickers and
-Altman describe: week 12 alone then understates the benefit, the change score
-overstates it, and ANCOVA is not misled.[^4] Choose it before you see the
-results, not after.
+Without the lot, this harmony ends. The change score and ANCOVA can then
+disagree badly, and neither is right in every case. Ask how people got into
+their groups.
+
+{{% lectures/deeper %}}
+ANCOVA's fine print, and groups that nobody drew by lot
+<!--slot-->
 
 ANCOVA assumes a straight-line relation, the same slope in both arms, and
-residuals that are normal and alike.
+leftover scatter that is normal and alike.
+
+The slopes differ by 0.07, interval
+-0.14 to 0.28. That is
+no sign of a difference, not proof that there is none. If the slopes did differ,
+the gap would depend on where a patient started, and one number would not
+describe it. Nothing speaks against the other assumptions.
+
+Of the three answers, ANCOVA's is the most precise: its interval is
+1.73 points wide, against
+1.89 for the change score and
+2.17 for week 12 alone.
+
+### When the arms are not drawn by lot
+
+Without randomisation, the two methods can give opposite stories, a puzzle often
+called Lord's paradox. Two invented examples, separate from our trial, show it.
+In both, **nothing works**: every person has a lasting level, and each score is
+that level plus noise.
+
+In the first, the groups already differed, like the patients of two clinics.
+
+The change score says, rightly, that nothing happened. ANCOVA reports a
+difference of 1.4 points. In the second, all come from
+one population, and whoever scores above 12 gets counselling.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| How the groups arose          | Change score | ANCOVA |
+|:------------------------------|-------------:|-------:|
+| They already differed         |         0.01 |   1.36 |
+| Chosen for a high first score |        -1.69 |  -0.13 |
+
+</div>
+<!--slot-->
+Invented data in which nothing works.
+{{% /lectures/table %}}
+
+Now it is the other way round. ANCOVA is about right, and the change score
+reports an improvement of 1.7 points that did not
+happen. People picked for a high score tend to score lower next time, which is
+regression to the mean.
+
+Neither method wins everywhere. Lüdtke and Robitzsch sum it up: ANCOVA assumes
+that everything which confounds the comparison has been measured, while the
+change score can remove unmeasured confounders only under strong assumptions,
+among them that the first score did not steer who got treated.[^5]
+Randomisation spares us the argument.
+
+{{% lectures/code %}}
 
 ``` r
 slopes <- lm(phq.12 ~ phq.0 * arm, data = done)
@@ -586,21 +838,6 @@ tapply(resid(ancova), done$arm, sd)
           calls counselling 
        3.422092    3.218217 
 
-The slopes differ by 0.07, interval
--0.14 to
-0.28. That is no sign of a difference, not
-proof that there is none. If the slopes did differ, the gap would depend on
-where a patient started, and one number would not describe it. Nothing speaks against the other assumptions.
-
-## When the arms are not drawn by lot
-
-Without randomisation, the change score and ANCOVA can disagree badly, a puzzle
-often called Lord's paradox. Two invented examples, separate from our trial,
-show it. In both, **nothing works**:
-every person has a lasting level, and each score is that level plus noise.
-
-In the first, the groups already differed, like the patients of two clinics.
-
 ``` r
 both_ways <- function(before, after, group) {
   c(change = coef(lm(after - before ~ group))[[2]],
@@ -618,10 +855,6 @@ round(clinics, 2)
     change ancova 
       0.01   1.36 
 
-The change score says, rightly, that nothing happened. ANCOVA reports a
-difference of 1.4 points. In the second, all come
-from one population, and whoever scores above 12 gets counselling.
-
 ``` r
 level <- rnorm(2000, mean = 12, sd = 3)
 before <- level + rnorm(2000, sd = 2)
@@ -633,65 +866,114 @@ round(chosen, 2)
     change ancova 
      -1.69  -0.13 
 
-Now it is the other way round. ANCOVA is about right, and the change score
-reports an improvement of 1.7 points that did not
-happen. People picked for a high score tend to score lower next time, which is
-regression to the mean.
-
-Neither method wins everywhere. Ask how people got into their groups. Lüdtke and
-Robitzsch sum it up: ANCOVA assumes that everything which confounds the
-comparison has been measured, while the change score can remove unmeasured
-confounders only under strong assumptions, among them that the first score did
-not steer who got treated.[^5] Randomisation spares us the argument.
-
-## How much is that?
-
-The most useful size is in points: 2.9 points more
-improvement. Papers usually add **eta squared**, a share of variation. There are
-two that you should know.
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
-between <- summary(fit)[["Error: patient"]][[1]][["Sum Sq"]]
-within <- summary(fit)[["Error: patient:week"]][[1]][["Sum Sq"]]
-interaction <- within[2]
-patients <- between[2] # left over between patients
-error <- within[3]     # left over within patients
-partial <- interaction / (interaction + error)
-general <- interaction / (interaction + patients + error)
-c(partial = partial, generalised = general)
+ancova <- lm(phq.12 ~ phq.0 + arm, data = done)
+set.seed(1) # move the dots the same way every time
+ggplot(done, aes(phq.0, phq.12, colour = arm)) +
+  geom_jitter(aes(shape = arm), width = 0.25, height = 0.25,
+              alpha = 0.6) +
+  geom_line(aes(y = fitted(ancova), linetype = arm),
+            linewidth = 1) +
+  scale_colour_manual(values = colours,
+    labels = c("Phone calls", "Counselling")) +
+  scale_shape_discrete(
+    labels = c("Phone calls", "Counselling")) +
+  scale_linetype_discrete(
+    labels = c("Phone calls", "Counselling")) +
+  labs(x = "Score at week 0", y = "Score at week 12",
+       colour = NULL, shape = NULL, linetype = NULL)
 ```
-
-        partial generalised 
-     0.09794650  0.02091183 
-
-**Partial** eta squared is the interaction's share of the interaction plus the
-leftover *changes*. The differences between patients are not in the bottom of
-the fraction. **Generalised** eta squared puts them back.[^6] It leaves out
-only what the design itself made, here the arm and the week on their own. So the
-first is 10% and the second
-2%, for the same effect in the same patients.
-
-Had our 696 scores come from 696 different people,
-partial eta squared would equal the generalised value. It also moves when we
-change only the analysis of the one effect.
 
 ``` r
-partial_of <- function(m) {
-  t <- summary(m)$coefficients["armcounselling", "t value"]
-  t^2 / (t^2 + df.residual(m))
-}
-round(sapply(models, partial_of), 3)
+round(cbind(estimate = coef(ancova), confint(ancova)), 2)
 ```
 
-          week 12 only change from week 0             ANCOVA 
-                 0.079              0.140              0.147 
+                   estimate 2.5 % 97.5 %
+    (Intercept)        2.21  0.84   3.58
+    phq.0              0.63  0.52   0.73
+    armcounselling    -2.75 -3.61  -1.89
 
-So do not compare a partial eta squared from a within-patient design with one
-from separate groups.[^7] And say which of the two you report.
+``` r
+models <- list("week 12 only" = lm(phq.12 ~ arm, data = done),
+               "change from week 0" = contrast,
+               "ANCOVA" = ancova)
+ways <- do.call(rbind, lapply(models, function(m) {
+  ci <- confint(m)["armcounselling", ]
+  data.frame(estimate = coef(m)[["armcounselling"]],
+             low = ci[[1]], high = ci[[2]])
+}))
+round(ways, 2)
+```
+
+                       estimate   low  high
+    week 12 only          -2.45 -3.54 -1.37
+    change from week 0    -2.93 -3.87 -1.98
+    ANCOVA                -2.75 -3.61 -1.89
+
+``` r
+ways$method <- factor(rownames(ways), rev(names(models)))
+ggplot(ways, aes(estimate, method, xmin = low, xmax = high)) +
+  geom_pointrange() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  annotate("text", x = -0.1, y = 3.4, label = "no gap",
+           hjust = 1) +
+  scale_y_discrete(labels = c(
+    "week 12 only" = "Week 12\nonly",
+    "change from week 0" = "Change\nscore",
+    "ANCOVA" = "ANCOVA"),
+    expand = expansion(add = c(0.5, 0.8))) +
+  labs(x = "Counselling minus calls (points)", y = NULL)
+```
+
+``` r
+start_gap <- gap[["0"]] # counselling minus calls at week 0
+raw <- ways["week 12 only", "estimate"]
+share <- c(raw = 0, change = 1, ancova = coef(ancova)[["phq.0"]])
+round(raw - share * start_gap, 2)
+```
+
+       raw change ancova 
+     -2.45  -2.93  -2.75 
+
+{{% lectures/then %}}
+ANCOVA's fine print, and groups that nobody drew by lot
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Those who left
 
-The ANOVA used only complete patients. Who are the others?
+So far we have left 70 patients out, a similar number from each
+arm. They lived farther from the clinic, on average
+43 minutes against
+34, and they had scored higher before the
+trial, 12.9 points against
+11.8. Those who were still there at week
+6 show something more.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Score at week 6 | Stayed | Left later |
+|:----------------|-------:|-----------:|
+| Phone calls     |    9.9 |       12.8 |
+| Counselling     |    8.4 |        8.7 |
+
+</div>
+<!--slot-->
+Simulated trial. With phone calls, those who later left were already doing worse.
+{{% /lectures/table %}}
+
+So those who stayed are not a fair sample of those drawn by lot, and our
+results above describe them alone. Giving the ANOVA every row does
+not mend this, as the box on what the test takes for granted shows. A
+[mixed model](/lectures/stats-in-psych/mixed/) uses every score that exists,
+under a stated assumption about why patients left.
+
+{{% lectures/code %}}
 
 ``` r
 wide$left <- is.na(wide$phq.12)
@@ -725,52 +1007,66 @@ week_6
     3 FALSE counselling  8.352459
     4  TRUE counselling  8.705882
 
-70 patients have no score at week 12, a similar number in each
-arm. They live farther from the clinic (`travel`, in minutes) and scored higher
-before the trial. Among the 33 of them who
-were still there at week 6, the leavers in the calls arm were
-2.9 points worse than those who stayed,
-in the counselling arm only
-0.4. So the patients who stayed are not
-a fair draw of those randomised, and every number above is about them.
+{{% /lectures/code %}}
 
-Does `aov` sort this out if it gets all the rows?
+## On average, yes
 
-``` r
-all_rows <- three
-all_rows$patient <- factor(all_rows$patient)
-all_rows$week <- factor(all_rows$week)
-everyone <- aov(phq ~ arm * week + Error(patient / week),
-                data = all_rows)
-summary(everyone)
-```
+"On average, yes," you tell the doctor. In this simulated trial, among the
+patients who stayed, the counselled ones improved more than the called ones: by
+about 2.75 points at week 12 on a scale
+of 27 (plausible values
+1.89 to
+3.61). Whether that is a lot is
+the question of [How Big Is a Point?](/lectures/stats-in-psych/effect/)
 
-    Error: patient
-               Df Sum Sq Mean Sq F value   Pr(>F)    
-    arm         1    280  280.04   7.807 0.005543 ** 
-    week        2    582  290.81   8.108 0.000373 ***
-    arm:week    2     47   23.41   0.653 0.521466    
-    Residuals 296  10617   35.87                     
-    ---
-    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Beware the sentence that comes next: "the interaction is significant, so
+counselling works and the calls do not". The interaction says only that the arms
+did not change alike. It does not say that one arm stood still, at which visit
+they parted, or by how much. That the *counselling* made the difference rests on
+the lot, and on the patients who left not spoiling it.
 
-    Error: patient:week
-               Df Sum Sq Mean Sq F value   Pr(>F)    
-    week        2 1703.8   851.9  160.20  < 2e-16 ***
-    arm:week    2  301.8   150.9   28.38 2.16e-12 ***
-    Residuals 493 2621.6     5.3                     
-    ---
-    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+A paper will also ask for **eta squared**, a share of the variation. There are
+several, and for this one effect ours run from 2% to
+15%, so say which you mean.
 
-It does not stop, and it does not remove the patients who left. It drops only
-their empty rows and keeps their other scores. Now `week` and `arm:week` turn up
-in *both* tables, and R warns that the `Error()` model is singular. There is no
-single line left to report. The wide-table ANOVA above simply removes everybody
-with a gap. A
-[mixed model](/lectures/stats-in-psych/mixed/) uses every score that exists,
-under a stated assumption about why patients left.
+{{% lectures/deeper %}}
+For a paper: eta squared, and the sentence
+<!--slot-->
 
-## What goes in the paper
+The most useful size is in points: 2.9 points more
+improvement. Papers usually add eta squared. There are two that you should know.
+
+**Partial** eta squared is the interaction's share of the interaction plus the
+leftover *changes*. The differences between patients are not in the bottom of
+the fraction. **Generalised** eta squared puts them back.[^6] It leaves out
+only what the design itself made, here the arm and the week on their own. So the
+first is 10% and the second 2%, for
+the same effect in the same patients.
+
+Had our 696 scores come from 696 different people, partial
+eta squared would equal the generalised value. It also moves when we change only
+the analysis of the one effect.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Analysis                 | Eta squared |
+|:-------------------------|------------:|
+| Mixed ANOVA, generalised |       0.021 |
+| Week 12 only, partial    |       0.079 |
+| Mixed ANOVA, partial     |       0.098 |
+| Change score, partial    |       0.140 |
+| ANCOVA, partial          |       0.147 |
+
+</div>
+<!--slot-->
+One effect in one simulated trial.
+{{% /lectures/table %}}
+
+So do not compare a partial eta squared from a within-patient design with one
+from separate groups.[^7] And say which of the two you report.
+
+The sentence for a paper:
 
 > Of 302 randomised patients, 232 had PHQ-9 scores at
 > weeks 0, 6 and 12 and were analysed (simulated data). The change over the
@@ -778,24 +1074,49 @@ under a stated assumption about why patients left.
 > *F*(1.77, 407.1)
 > = 24.97, *p* \< .001 (Greenhouse-Geisser corrected),
 > partial η² = .10, generalised η² =
-> .02. At week 12, adjusted for the score at week 0, the
-> counselling arm scored
+> .02. At week 12, adjusted for the score
+> at week 0, the counselling arm scored
 > 2.75 points lower than the
-> calls arm (95% CI 1.89 to
-> 3.61).
+> calls arm (95% CI 1.89
+> to 3.61).
 
-The common misreading is "the interaction is significant, so counselling works
-and the calls do not". The interaction says only that the arms did not change
-alike. It does not say that one arm stood still, at which visit they parted, or
-by how much. That the *counselling* made the difference rests on the lot, and on
-the patients who left not spoiling it.
+{{% /lectures/deeper %}}
 
-"On average, yes," you tell the doctor. The psychologist repeats the first two
-words. In the counselling arm,
-7 patients ended higher than
-they started. The doctor has a theory: "Stress makes people depressed." Does the
+The psychologist repeats your first two words. Of the
+122 counselled patients who stayed,
+7 ended higher than they
+started. The doctor has a new theory: "Stress makes people depressed." Does the
 same stress weigh the same on everyone? That is
 [It Depends on Whom You Ask](/lectures/stats-in-psych/regression/).
+
+{{% lectures/code %}}
+
+``` r
+between <- summary(fit)[["Error: patient"]][[1]][["Sum Sq"]]
+within <- summary(fit)[["Error: patient:week"]][[1]][["Sum Sq"]]
+interaction <- within[2]
+patients <- between[2] # left over between patients
+error <- within[3]     # left over within patients
+partial <- interaction / (interaction + error)
+general <- interaction / (interaction + patients + error)
+c(partial = partial, generalised = general)
+```
+
+        partial generalised 
+     0.09794650  0.02091183 
+
+``` r
+partial_of <- function(m) {
+  t <- summary(m)$coefficients["armcounselling", "t value"]
+  t^2 / (t^2 + df.residual(m))
+}
+round(sapply(models, partial_of), 3)
+```
+
+          week 12 only change from week 0             ANCOVA 
+                 0.079              0.140              0.147 
+
+{{% /lectures/code %}}
 
 [^1]: `therapy.csv`, simulated for this course by the script `therapy.R`;
     [download the file](/lectures/data/therapy.csv). Only the patient number,
