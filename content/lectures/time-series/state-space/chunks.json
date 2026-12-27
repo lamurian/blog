@@ -1,0 +1,182 @@
+{
+  "chunks": {
+    "agree": {
+      "code": "starts <- list(c(0.1, 0.001, 0.001), c(0.001, 0.1, 0.001),\n               c(0.001, 0.001, 0.1), c(0.1, 0.1, 0.1))\nfound <- sapply(starts, function(s) fit_structural(logs, s)$par)\nsignif(t(found), 4)\nfair <- ready$model0 # with the slope, but separate doubts\nfair$P <- diag(diag(fair$P))\nwith_slope <- optim(rep(0.01, 4), function(v) {\n  fair$V[cbind(1:3, 1:3)] <- v[1:3]\n  fair$h <- v[4]\n  k <- KalmanLike(logs, fair, nit = -1)\n  value <- (k$s2 + 2 * k$Lik - log(k$s2)) / 2\n  if (is.finite(value)) value else 1000\n}, method = \"L-BFGS-B\", lower = 0,\ncontrol = list(parscale = rep(0.01, 4)))\nround(setNames(with_slope$par,\n               c(\"level\", \"slope\", \"season\", \"noise\")), 4)\nstates <- tsSmooth(ready)\nready_fill <- exp(states[is.na(logs), \"level\"] +\n                  states[is.na(logs), \"sea\"])\nround(ready_fill)",
+      "output": "        [,1] [,2] [,3]\n[1,] 0.03776    0    0\n[2,] 0.03776    0    0\n[3,] 0.03776    0    0\n[4,] 0.03776    0    0\n level  slope season  noise \n0.0381 0.0000 0.0000 0.0000 \n[1] 26290  2760"
+    },
+    "blanks": {
+      "code": "gaps <- which(is.na(logs))\nsignal <- drop(smooth$smooth %*% model$Z) # level plus season\ngap_doubt <- sapply(gaps, function(t) {\n  drop(model$Z %*% smooth$var[t, , ] %*% model$Z)\n})\nhalf <- qnorm(0.975) * sqrt(gap_doubt + sizes[[\"noise\"]])\nfills <- data.frame(month = month[gaps], cases = exp(signal[gaps]),\n  low = exp(signal[gaps] - half), high = exp(signal[gaps] + half))\n# what could be said before the next month came in\nthen_fills <- t(sapply(gaps, function(g) {\n  past <- KalmanRun(logs[1:(g - 1)], model, nit = -1,\n                    update = TRUE)\n  ahead <- KalmanForecast(1, attr(past, \"mod\"))\n  half <- qnorm(0.975) * sqrt(ahead$var)\n  exp(ahead$pred + c(cases = 0, low = -half, high = half))\n}))\ncolnames(then_fills) <- c(\"cases\", \"low\", \"high\")\ndata.frame(month = fills$month, round(fills[, -1]))\nround(then_fills)\nstopifnot(abs(fills$cases[1] / filled - 1) < 0.001)",
+      "output": "       month cases   low  high\n1 2016-02-01 27334 20579 36307\n2 2020-09-01  2755  2074  3660\n     cases   low  high\n[1,] 27362 16150 46361\n[2,]  3380  2234  5114"
+    },
+    "cancer": {
+      "code": "weekly <- read.csv(\"../../data/weekly-deaths.csv\")\ncancer <- subset(weekly, year <= 2018)$cancer\ntwo_sizes <- StructTS(ts(cancer), type = \"level\")\nq <- two_sizes$coef[[\"level\"]] / two_sizes$coef[[\"epsilon\"]]\ngain <- (sqrt(q^2 + 4 * q) - q) / 2 # where the share settles\nnurse <- HoltWinters(ts(cancer), beta = FALSE, gamma = FALSE)\nround(c(filter = gain, smoothing = nurse$alpha), 3)",
+      "output": "   filter smoothing \n    0.378     0.383 "
+    },
+    "check": {
+      "code": "toy <- list(T = matrix(1), Z = 1, V = matrix(step), h = noise,\n            a = y[1], P = matrix(2), Pn = matrix(0))\nby_r <- KalmanRun(y[-1], toy, nit = -1)$states[, 1]\nsmoothed <- KalmanSmooth(y[-1], toy, nit = -1)\nround(rbind(filter = by_r, smoother = drop(smoothed$smooth),\n            doubt = drop(smoothed$var)), 3)\nstopifnot(all.equal(by_r, level[-1]),\n          all.equal(drop(smoothed$smooth), now[-1]))",
+      "output": "          [,1]  [,2]  [,3]  [,4]\nfilter   5.000 5.000 3.200 3.095\nsmoother 4.381 3.762 3.143 3.095\ndoubt    1.524 2.095 1.714 2.095"
+    },
+    "choices": {
+      "code": "two_pass <- function(z) {\n  slow <- ssa(z, 12, 1)\n  slow + ssa(z - slow, 60, 2)\n}\nfill_with <- function(rebuild) {\n  sapply(test, function(t) {\n    x <- logs\n    x[t] <- NA\n    iterate(x, rebuild)[t]\n  })\n}\nothers <- cbind(\n  recipe = score(fill_with(two_pass)),\n  w24s16 = score(fill_with(function(z) ssa(z, 24, 16))),\n  w24s20 = score(fill_with(function(z) ssa(z, 24, 20))))\nround(others, 3)",
+      "output": "         recipe   w24s16   w24s20\nmiddle    0.266    0.079    0.091\ncases  2817.890 1032.200 1002.674"
+    },
+    "choose": {
+      "code": "practice <- which(!is.na(logs) & year %in% c(2015, 2024))\nssa_miss <- function(t, L, r) { # hide month t and fill it\n  x <- logs\n  x[t] <- NA\n  iterate(x, function(z) ssa(z, L, r))[t] - logs[t]\n}\ntried <- expand.grid(window = c(12, 24, 36, 48),\n                     shapes = c(3, 5, 7, 9, 11, 13, 16, 20))\ntried <- subset(tried, shapes < window)\ntried$miss <- mapply(function(L, r) {\n  sqrt(mean(sapply(practice, ssa_miss, L = L, r = r)^2))\n}, tried$window, tried$shapes)\npick <- tried[which.min(tried$miss), ]\npick",
+      "output": "  window shapes      miss\n5     12      5 0.1549854"
+    },
+    "data": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nmonthly <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum))\nmonth <- seq(as.Date(\"2015-01-01\"), by = \"month\",\n  length.out = length(monthly))\nyear <- rep(2015:2024, each = 12)\nlogs <- log(monthly)\nmonth[is.na(monthly)]",
+      "output": "[1] \"2016-02-01\" \"2020-09-01\""
+    },
+    "dengue-level": {
+      "code": "model <- structural(fit$par)\nsmooth <- KalmanSmooth(logs, model, nit = -1)\nrun <- KalmanRun(logs, model, nit = -1)\nlevel_now <- exp(smooth$smooth[, 1])\nlevel_then <- exp(run$states[, 1])\nseason <- exp(smooth$smooth[1:12, 2]) # January to December\nround(setNames(season, month.abb), 2)\napart <- abs(level_then / level_now - 1)\nround(100 * c(in_2016 = median(apart[13:24]),\n              later = median(apart[25:120]),\n              largest_later = max(apart[25:120])))",
+      "output": " Jan  Feb  Mar  Apr  May  Jun  Jul  Aug  Sep  Oct  Nov  Dec \n1.74 1.53 1.44 1.27 1.23 1.00 0.85 0.72 0.63 0.67 0.79 0.83 \n      in_2016         later largest_later \n           24             3            32 "
+    },
+    "fig-blanks": {
+      "alt": "Two panels of monthly cases around the blanks. Around February 2016 the circle sits near 27,300 with a bar from 20,600 to 36,300; the triangle beside it has about the same height and a much longer bar, up to 46,400. Around September 2020 the circle sits near 2,800, between the recorded August and October, and the triangle is higher with a longer bar.",
+      "caption": "The two blank months. Circle: the estimate now, with all later months. Triangle: the guess at the time. Bars: 95% ranges.",
+      "code": "panels <- c(\"Around February 2016\", \"Around September 2020\")\nnear <- c(10:18, 65:73)\naround <- data.frame(month = month[near],\n  cases = monthly[near] / 1000,\n  panel = factor(rep(panels, each = 9), levels = panels))\nwhens <- c(\"Now\", \"At the time\")\nguesses <- data.frame(\n  month = c(fills$month + 5, fills$month - 5),\n  rbind(fills[, -1], then_fills) / 1000,\n  when = factor(rep(whens, each = 2), levels = whens),\n  panel = factor(rep(panels, 2), levels = panels))\nggplot(around, aes(month, cases)) +\n  geom_line(colour = \"#80868d\", na.rm = TRUE) +\n  geom_point(colour = \"#5f6368\", size = 2, na.rm = TRUE) +\n  geom_pointrange(data = guesses, linewidth = 0.8, size = 0.6,\n    aes(ymin = low, ymax = high, colour = when, shape = when)) +\n  facet_wrap(~panel, ncol = 1, scales = \"free\") +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(NULL, values = c(16, 17)) +\n  scale_x_date(date_breaks = \"2 months\", date_labels = \"%b\") +\n  labs(x = NULL, y = \"Cases (thousands)\") +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-blanks-1.svg",
+      "output": ""
+    },
+    "fig-level": {
+      "alt": "Monthly dengue cases from 2015 to 2024 as dots, and two nearly coinciding lines for the level, which swings between about 2,600 and 26,100 with the highest peaks in 2016 and 2024. In 2016 the dashed line lies clearly apart from the solid one; later they are close. Each January the dots stand well above the lines, each September below.",
+      "caption": "Dengue. Dots: reported cases. Solid: the level with the season taken out, as we see it now. Dashed: as the filter saw it then. Log scale.",
+      "code": "whens <- c(\"Level, now\", \"Level, then\")\nlevels_seen <- data.frame(\n  month = c(month, month[13:120]),\n  level = c(level_now, level_then[13:120]) / 1000,\n  when = factor(rep(whens, c(120, 108)), levels = whens))\nggplot(levels_seen, aes(month, level)) +\n  geom_point(data = data.frame(month, level = monthly / 1000),\n             colour = \"#80868d\", size = 1.2, na.rm = TRUE) +\n  geom_line(aes(colour = when, linetype = when), linewidth = 0.8) +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL, values = c(\"solid\", \"22\")) +\n  scale_y_log10(breaks = c(2.5, 5, 10, 20, 40)) +\n  labs(x = NULL, y = \"Cases (thousands)\") +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-level-1.svg",
+      "output": ""
+    },
+    "fig-sim": {
+      "alt": "Two panels over 100 simulated months. In both, noisy dots scatter around a slowly wandering dashed level, and a solid estimate follows it inside a band. In the upper panel, the filter, the band swells through the eight months without counts while the estimate runs flat, then shrinks at once. In the lower panel, the smoother, the line is smoother, lies closer to the dashed level, and crosses the gap in a slope with a lower, rounder band.",
+      "caption": "Simulated. Dots: counts. Dashed: the level we set. Solid line and band: the estimate and its 95% range. No counts in the shaded months.",
+      "code": "panels <- c(\"Filter: what we knew then\",\n            \"Smoother: what we know now\")\nestimate <- data.frame(\n  month = rep(1:n, 2),\n  value = c(filtered, smoothed$smooth),\n  half = 1.96 * sqrt(c(filtered_doubt, smoothed$var)),\n  truth = rep(truth, 2), count = rep(seen, 2),\n  panel = factor(rep(panels, each = n), levels = panels))\nggplot(estimate, aes(month)) +\n  annotate(\"rect\", xmin = 60.5, xmax = 68.5, ymin = -Inf,\n           ymax = Inf, fill = \"#8a4b00\", alpha = 0.12) +\n  geom_ribbon(aes(ymin = value - half, ymax = value + half),\n              fill = \"#0f7981\", alpha = 0.25) +\n  geom_point(aes(y = count), colour = \"#80868d\", size = 0.9,\n             na.rm = TRUE) +\n  geom_line(aes(y = value), colour = \"#0f7981\", linewidth = 1) +\n  geom_line(aes(y = truth), colour = \"#8a4b00\", linewidth = 0.8,\n            linetype = \"22\") +\n  facet_wrap(~panel, ncol = 1) +\n  labs(x = \"Month (simulated)\", y = \"Count\")",
+      "figure": "figures/fig-sim-1.svg",
+      "output": ""
+    },
+    "fill-hand": {
+      "code": "gap <- 14 # February 2016\nsides <- monthly[gap + c(-1, 1)] # January and March\nfactors <- round(season[1:3], 3) # January, February, March\nbeside <- sides / factors[c(1, 3)]\nbetween <- sqrt(prod(beside))\nfilled <- between * factors[2]\nfactors\nround(c(beside, between = between, filled = filled))",
+      "output": "[1] 1.742 1.531 1.442\n                between  filled \n  17033   18727   17860   27344 "
+    },
+    "filter-hand": {
+      "code": "four <- month >= \"2020-07-01\" & month <= \"2020-11-01\"\ny <- round(monthly[four] / 1000) # July to November, thousands\ny\nstep <- 2  # doubt that one month of drift adds to the level\nnoise <- 4 # doubt about any one count\nlevel <- c(y[1], 0, 0, 0, 0)    # July: where we start\ndoubt <- c(2, 0, 0, 0, 0)\nbefore <- share <- numeric(5)\nfor (t in 2:5) {\n  before[t] <- doubt[t - 1] + step\n  blank <- is.na(y[t])\n  share[t] <- if (blank) 0 else before[t] / (before[t] + noise)\n  move <- if (blank) 0 else share[t] * (y[t] - level[t - 1])\n  level[t] <- level[t - 1] + move\n  doubt[t] <- (1 - share[t]) * before[t]\n}\nround(rbind(before, share, level, doubt), 2)",
+      "output": "[1]  6  4 NA  2  3\n       [,1] [,2] [,3] [,4] [,5]\nbefore    0  4.0    4  6.0 4.40\nshare     0  0.5    0  0.6 0.52\nlevel     6  5.0    5  3.2 3.10\ndoubt     2  2.0    4  2.4 2.10"
+    },
+    "hide": {
+      "code": "test <- which(!is.na(logs) & year %in% 2016:2023)\nfill_one <- function(t) {\n  x <- logs\n  x[t] <- NA # hidden\n  f <- fit_structural(x)\n  m <- structural(f$par)\n  s <- KalmanSmooth(x, m, nit = -1)\n  V <- drop(m$Z %*% s$var[t, , ] %*% m$Z) + f$par[3]\n  c(model = sum(m$Z * s$smooth[t, ]), sd = sqrt(max(V, 0)),\n    halfway = approx(which(!is.na(x)), x[!is.na(x)], t)$y,\n    ssa = logs[t] + ssa_miss(t, pick$window, pick$shapes),\n    beside = log(mean(monthly[t + c(-12, 12)], na.rm = TRUE)))\n}\ntries <- as.data.frame(t(sapply(test, fill_one)))\nways <- c(\"model\", \"halfway\", \"ssa\", \"beside\")\nscore <- function(fill) { # fills on the log scale\n  off <- abs(exp(fill) - monthly[test])\n  c(middle = median(off / monthly[test]), cases = mean(off))\n}\nscores <- sapply(tries[ways], score)\nround(scores, 3)",
+      "output": "         model  halfway      ssa   beside\nmiddle   0.062    0.089    0.085    0.497\ncases  919.389 1381.106 1473.394 5373.920"
+    },
+    "long-holes": {
+      "code": "holes <- function(len) {\n  starts <- which(year %in% 2016:2023)\n  starts <- starts[sapply(starts, function(a) {\n    g <- a + 0:(len - 1)\n    all(!is.na(logs[g])) && all(year[g] <= 2023)\n  })]\n  each <- lapply(starts, function(a) {\n    g <- a + 0:(len - 1)\n    x <- logs\n    x[g] <- NA\n    f <- fit_structural(x)\n    m <- structural(f$par)\n    s <- KalmanSmooth(x, m, nit = -1)\n    est <- drop(s$smooth[g, ] %*% m$Z)\n    V <- sapply(g, function(t) {\n      drop(m$Z %*% s$var[t, , ] %*% m$Z) + f$par[3]\n    })\n    filled <- iterate(x,\n      function(z) ssa(z, pick$window, pick$shapes))[g]\n    line <- approx(which(!is.na(x)), x[!is.na(x)], g)$y\n    cbind(model = est - logs[g], line = line - logs[g],\n          ssa = filled - logs[g],\n          inside = abs(est - logs[g]) <= 1.96 * sqrt(V))\n  })\n  all <- do.call(rbind, each)\n  c(apply(abs(exp(all[, 1:3]) - 1), 2, median),\n    sqrt(colMeans(all[, 1:3]^2)), mean(all[, \"inside\"]))\n}\nlong <- sapply(c(3, 6), holes)\nround(long, 3)",
+      "output": "       [,1]  [,2]\nmodel 0.117 0.202\nline  0.119 0.194\nssa   0.144 0.274\nmodel 0.200 0.315\nline  0.263 0.402\nssa   0.267 0.536\n      0.903 0.869"
+    },
+    "many-sims": {
+      "code": "one_run <- function(seed) {\n  set.seed(seed)\n  truth <- 200 + cumsum(c(0, rnorm(n - 1, sd = 4)))\n  count <- truth + rnorm(n, sd = 12)\n  s <- KalmanSmooth(count, known, nit = -1)\n  mean(abs(drop(s$smooth) - truth) <= 1.96 * sqrt(drop(s$var)))\n}\nheld <- mean(sapply(1:500, one_run))\nheld",
+      "output": "[1] 0.9502"
+    },
+    "ranges": {
+      "code": "true <- logs[test]\nwithin <- function(level) {\n  abs(tries$model - true) <= qnorm(0.5 + level / 2) * tries$sd\n}\nc(months = length(test), inside95 = sum(within(0.95)))\nround(c(half = mean(within(0.5)), most = mean(within(0.8))), 2)\nmonth[test][!within(0.95)]\n# is the model really closer than halfway? blocks of 6 months\ngain_cases <- abs(exp(tries$halfway) - monthly[test]) -\n  abs(exp(tries$model) - monthly[test])\nset.seed(9)\nredraw <- replicate(5000, {\n  start <- sample(length(test) - 5, 16, replace = TRUE)\n  i <- rep(start, each = 6) + 0:5\n  mean(gain_cases[i][seq_along(test)])\n})\nedge <- quantile(redraw, c(0.025, 0.975))\nround(c(gain = mean(gain_cases), edge))",
+      "output": "  months inside95 \n      94       90 \nhalf most \n0.68 0.93 \n[1] \"2016-01-01\" \"2018-12-01\" \"2019-01-01\" \"2021-12-01\"\n gain  2.5% 97.5% \n  462   128   675 "
+    },
+    "same-forecast": {
+      "code": "walk <- arima(cancer, order = c(0, 1, 1), method = \"ML\")\nsame <- data.frame(\n  share = c(gain, nurse$alpha, 1 + coef(walk)[[\"ma1\"]]),\n  forecast = c(predict(two_sizes, 1)$pred,\n               predict(nurse, 1)[1], predict(walk, 1)$pred))\nrow.names(same) <- c(\"filter\", \"smoothing\", \"ARIMA\")\nround(same, 3)",
+      "output": "          share forecast\nfilter    0.378 11611.40\nsmoothing 0.383 11610.38\nARIMA     0.378 11611.37"
+    },
+    "simulate": {
+      "code": "set.seed(4)\nn <- 100\ntruth <- 200 + cumsum(c(0, rnorm(n - 1, sd = 4))) # the level\ncount <- truth + rnorm(n, sd = 12)                # what we see\ngone <- 61:68\nseen <- replace(count, gone, NA)\n# a level that takes steps, seen through noise\nknown <- list(T = matrix(1), Z = 1, V = matrix(4^2), h = 12^2,\n              a = 200, P = matrix(1e6), Pn = matrix(0))\nfiltered <- KalmanRun(seen, known, nit = -1)$states[, 1]\nsmoothed <- KalmanSmooth(seen, known, nit = -1)\nfiltered_doubt <- numeric(n) # KalmanRun does not report it\nd <- 1e6\nfor (t in 1:n) {\n  d <- d + 4^2\n  if (!is.na(seen[t])) d <- d * 12^2 / (d + 12^2)\n  filtered_doubt[t] <- d\n}\n# the typical miss, on the months that have a count\ntypical <- function(miss) sqrt(mean(miss[-gone]^2))\nround(c(counts = typical(seen - truth),\n        filter = typical(filtered - truth),\n        smoother = typical(drop(smoothed$smooth) - truth)), 1)",
+      "output": "  counts   filter smoother \n    12.0      6.1      4.2 "
+    },
+    "smoother-hand": {
+      "code": "now <- level     # November: nothing later to learn from\nunsure <- doubt\nback <- doubt / (doubt + step) # share of the later news\nfor (t in 4:1) {\n  now[t] <- level[t] + back[t] * (now[t + 1] - level[t])\n  unsure[t] <- doubt[t] +\n    back[t]^2 * (unsure[t + 1] - doubt[t] - step)\n}\nround(rbind(back, now, unsure), 2)",
+      "output": "       [,1] [,2] [,3] [,4] [,5]\nback   0.50 0.50 0.67 0.55 0.51\nnow    5.19 4.38 3.76 3.14 3.10\nunsure 1.38 1.52 2.10 1.71 2.10"
+    },
+    "ssa": {
+      "code": "# rebuild a series from the r main shapes in windows of length L\nssa <- function(x, L, r) {\n  X <- t(embed(x, L))[L:1, ]\n  s <- svd(X, nu = r, nv = r)\n  M <- s$u %*% (s$d[1:r] * t(s$v))\n  week <- row(M) + col(M) - 1 # here: the month in each cell\n  as.vector(rowsum(c(M), c(week))) / tabulate(week)\n}\n# fill the gaps, rebuild, fill again, until nothing moves\niterate <- function(x, rebuild, close = 1e-4) {\n  gap <- is.na(x)\n  t <- seq_along(x)\n  x[gap] <- approx(t[!gap], x[!gap], t[gap], rule = 2)$y\n  for (turn in 1:500) {\n    new <- rebuild(x)[gap]\n    moved <- max(abs(new - x[gap]))\n    x[gap] <- new\n    if (moved < close) break\n  }\n  x\n}",
+      "output": ""
+    },
+    "structts": {
+      "code": "series <- ts(logs, frequency = 12, start = c(2015, 1))\nready <- StructTS(series, type = \"BSM\")\nother <- StructTS(series, type = \"BSM\",\n                  init = c(0.1, 0.001, 0.001, 0.001))\nsignif(rbind(default = ready$coef, other = other$coef), 2)\nround(c(default = ready$loglik, other = other$loglik), 2)\nc(ready$code, other$code) # both say: finished",
+      "output": "        level   slope    seas epsilon\ndefault 0.018 2.6e-02 0.00021       0\nother   0.064 1.2e-05 0.00000       0\ndefault   other \n -12.98  -14.24 \n[1] 0 0"
+    },
+    "structural": {
+      "code": "# 12 hidden numbers: the level, this month's season and the ten\n# before it (the twelve seasons add up to zero)\nstructural <- function(v) {\n  Tm <- matrix(0, 12, 12)\n  Tm[1, 1] <- 1              # the level stays, but for a step\n  Tm[2, 2:12] <- -1          # the new month's season\n  Tm[cbind(3:12, 2:11)] <- 1 # the others move along\n  list(T = Tm, Z = c(1, 1, rep(0, 10)), h = v[3],\n       V = diag(c(v[1], v[2], rep(0, 10))), a = numeric(12),\n       P = diag(1e4, 12), Pn = matrix(0, 12, 12))\n}\nfit_structural <- function(x, start = c(0.01, 0.01, 0.01)) {\n  surprise <- function(v) { # minus the log likelihood, a month\n    k <- KalmanLike(x, structural(v), nit = -1)\n    value <- (k$s2 + 2 * k$Lik - log(k$s2)) / 2\n    if (is.finite(value)) value else 1000\n  }\n  optim(start, surprise, method = \"L-BFGS-B\", lower = 0,\n        control = list(parscale = rep(0.01, 3)))\n}\nfit <- fit_structural(logs) # logs: seasons add, not multiply\nsizes <- setNames(fit$par, c(\"step\", \"season\", \"noise\"))\nsignif(sizes, 3)\nfit$convergence # 0: the search says that it has finished",
+      "output": "  step season  noise \n0.0378 0.0000 0.0000 \n[1] 0"
+    },
+    "tied": {
+      "code": "table(ready$model0$P)   # one number in all 13 x 13 cells\nfirst <- KalmanRun(logs[1], ready$model0, nit = -1,\n                   update = TRUE)\nround(diag(attr(first, \"mod\")$P), 4) # doubt after one month",
+      "output": "\n3705.61138693365 \n             169 \n [1] 0.0265 0.0264 0.0265 0.0002 0.0002 0.0002 0.0002 0.0002 0.0002 0.0002\n[11] 0.0002 0.0002 0.0002"
+    },
+    "zero-sizes": {
+      "code": "at_zero <- sapply(1:500, function(seed) {\n  set.seed(seed)\n  truth <- 200 + cumsum(c(0, rnorm(29, sd = 4)))\n  y30 <- ts(truth + rnorm(30, sd = 12))\n  StructTS(y30, type = \"level\")$coef[[\"level\"]] < 1e-6\n})\nmean(at_zero)",
+      "output": "[1] 0.176"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/state-space/figures/fig-blanks-1.svg": "a27ef5b819507dd6959edb6c6b894d0d747af13a9f6f46c4e71dbd726170f8c8",
+    "content/lectures/time-series/state-space/figures/fig-level-1.svg": "799e5035f9536850a6801a2552a56006d938f9d9168c731c28560965c3a90d9c",
+    "content/lectures/time-series/state-space/figures/fig-sim-1.svg": "9afd02a85fdb2a9fcc2fe2a76c4d41eae5c0a67e5059069c6ad41a19e8d009cd",
+    "content/lectures/time-series/state-space/index.md": "4707f268b93cb438177930b824b6fea2b141174c61ba8ec5ebd07089453f5676",
+    "content/lectures/time-series/state-space/index.qmd": "a7018c510e1bca8aa1939f18381b041af9f546edd7332809528828d303d1605d",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -1,0 +1,204 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What goes in a month that nobody recorded?
+
+slides:
+  - layout: statement
+    body: |
+      "February 2016. Blank, in every province."
+
+      "Dengue did not take February off. Put something in."
+    notes: |
+      The district health officer's sheet of dengue in Indonesia, real reports,
+      2015 to 2024. September 2020 is blank too. Ask the room what they would
+      write in.
+
+  - layout: statement
+    heading: The question
+    body: |
+      What is the true level behind a noisy count, how does it drift, and what
+      do we put in a month that nobody recorded?
+    notes: |
+      The last chapter's baselines assumed a level that we never see. Here we
+      follow it as it drifts.
+
+  - layout: content
+    heading: A light on a collar
+    steps: true
+    body: |
+      - The **walker** is the level: hidden
+      - The **light** on the dog's collar is the count
+      - The walker's steps stay: **drift**
+      - The dog's darts are forgotten: **noise**
+    notes: |
+      A hidden part that moves by its own rule, seen through noise, is a
+      state-space model. The simplest is the local level model. Its two sizes:
+      the level's step and the count's scatter.
+
+  - layout: content
+    heading: Meet in the middle
+    steps: true
+    body: |
+      Thousands of cases. Drift adds a doubt of 2 a month, a count has doubt 4.
+
+      - July: level 6, doubt 2
+      - August says 4: move halfway, to **5**
+      - September is blank: stay at 5, doubt grows to 4
+      - October says 2: move 0.6 of the way, to **3.2**
+      - November says 3: **3.1**
+    notes: |
+      July to November 2020. Doubt is the square of a typical miss. The share
+      moved is our doubt over our doubt plus the count's. This is the Kalman
+      filter (Kalman, 1960).
+
+  - layout: content
+    heading: The nurse's rule, again
+    chunk: cancer
+    show: [output]
+    body: |
+      Weekly cancer deaths: the share given to the newest week.
+    notes: |
+      Exponential smoothing gives the same forecasts as a settled local level
+      model. The filter works the share out from the two sizes: 0.378, against
+      0.383 by trying weights.
+
+  - layout: content
+    heading: Then and now
+    steps: true
+    body: |
+      - **Filter**: uses what had happened by that month
+      - **Smoother**: uses all months, also later ones
+      - September at the time: **5** thousand, doubt 4
+      - September looking back: **3.8** thousand, doubt 2.1
+    notes: |
+      October came in low, which says something about September. Judge forecasts
+      by the filter. Fill holes with the smoother.
+
+  - layout: figure
+    heading: Does it find a level that we hid?
+    chunk: fig-sim
+    body: |
+      Simulated: we set the level ourselves.
+    notes: |
+      Simulated data. We set the level, added scatter and deleted eight months.
+      The counts miss the level by 12 on a typical month, the filter by 6, the
+      smoother by 4. In 500 such series the smoother's 95% range held the level
+      95% of the time.
+
+  - layout: content
+    heading: Dengue keeps a calendar
+    body: |
+      **Level × season**, and three sizes that the data choose:
+
+      | | size |
+      |---|---|
+      | Level's monthly step | about 21% |
+      | Change in the season | 0 |
+      | Noise | 0 |
+    notes: |
+      A structural model, chosen by maximum likelihood. The season is the same
+      every year: January 1.74 times the level, September 0.63. No noise does
+      not mean the reports are exact.
+
+  - layout: figure
+    heading: The level of dengue
+    chunk: fig-level
+    notes: |
+      Dots: reported cases, real data. Solid: the level as we see it now.
+      Dashed: as the filter saw it then. They part in 2016, when each calendar
+      month had been seen once.
+
+  - layout: content
+    heading: February 2016, by hand
+    steps: true
+    body: |
+      - January: 29,672 / 1.742 = 17,030
+      - March: 27,005 / 1.442 = 18,730
+      - Halfway, as a ratio: 17,860
+      - February's factor: 17,860 × 1.531 = **27,340**
+    notes: |
+      Take the calendar out, meet halfway, put February's calendar back. The
+      smoother over the whole series gives 27,330.
+
+  - layout: statement
+    heading: A number and its doubt
+    body: |
+      February 2016: about **27,300** cases.
+
+      95% range: 20,600 to 36,300. Nobody reported it.
+    notes: |
+      September 2020: 2,800, from 2,100 to 3,700. Mark filled values as
+      estimates, also when they go into a yearly total.
+
+  - layout: figure
+    heading: Then and now, in the two blanks
+    chunk: fig-blanks
+    notes: |
+      At the time the guess for February 2016 was almost the same, with a range
+      from 16,100 to 46,400. For September 2020 it was 3,400.
+
+  - layout: content
+    heading: Hide what we know
+    steps: true
+    body: |
+      Hide a recorded month, fill it, compare. 94 times.
+
+      - Level and season model
+      - Halfway between the neighbouring months
+      - Same month in the years beside it
+      - SSA, repeated until it settles
+    notes: |
+      Every recorded month from 2016 to 2023. The model is fitted again each
+      time. SSA's window and number of shapes were chosen on 2015 and 2024,
+      which are not in the test.
+
+  - layout: content
+    heading: Which did best
+    body: |
+      | Way of filling | Middle miss |
+      |---|---|
+      | Level and season model | 6.2% |
+      | SSA | 8.5% |
+      | Halfway between neighbours | 8.9% |
+      | Same month, years beside | 49.7% |
+    notes: |
+      Half of the fills came closer than the middle miss. In average miss the
+      model beat plain halfway by 460 cases a month, 95% interval 130 to 670.
+      One series, one month hidden at a time.
+
+  - layout: statement
+    heading: Did the ranges hold the truth?
+    body: |
+      95% ranges: **90 of 94** hidden counts.
+
+      50% ranges: 68%, too wide.
+    notes: |
+      All four misses fell in a December or a January. The misses are many small
+      and a few large, not the bell the model assumes.
+
+  - layout: content
+    heading: A zero is worth a second look
+    chunk: structts
+    show: [output]
+    body: |
+      R's ready function, started in two places.
+    notes: |
+      Both searches report that they finished. Variances, and the log
+      likelihood: the first is higher. In this version of R the function also
+      ties its starting unknowns together, so we built the model ourselves.
+
+  - layout: statement
+    body: |
+      Fill a blank with an estimate and its doubt, mark it as an estimate, and
+      test the way of filling on months whose answer you know.
+    notes: |
+      Longer holes are harder: with three or six months hidden, the model's 95%
+      ranges held 90% and 87% of the counts.
+
+  - layout: statement
+    heading: One line, and thirty-three
+    body: |
+      Each province has a level and a season of its own.
+
+      Do thirty-three series know more than one?
+    notes: |
+      Next chapter: Thirty-Three Provinces.
