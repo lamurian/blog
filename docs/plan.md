@@ -556,7 +556,8 @@ Where the spec is silent, the simplest option was chosen.
     to 12-17; the last shares six Saturdays with data visualization.
 38. **A course on health informatics and interoperability**, at the owner's request, in
     `content/lectures/interoperability/`: twenty-four chapters from what a bare number means
-    to a record that another hospital can read, after community epidemiology in order. The
+    to a record that another hospital can read. It is the last course, after Bayesian
+    statistics, whose final page hands over to it. The
     outline and the data are in `docs/lectures.md`, the references in
     `docs/interoperability-references.md`. Its six files are in its own directory `files/`,
     on which only its chapters depend, so no other chapter had to be rendered again. The

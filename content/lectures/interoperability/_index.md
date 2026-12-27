@@ -1,7 +1,7 @@
 ---
 title: "Health Informatics and Interoperability"
 date: 2023-01-14
-weight: 65
+weight: 110
 params:
   kind: lecture
   subtitle: "Can another hospital read our folder?"

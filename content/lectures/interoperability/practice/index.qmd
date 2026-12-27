@@ -3,8 +3,8 @@ title: "The Folder Travels"
 description: >-
   The other hospital asks again what 233 means, and this time we send the
   answer in the record itself. One record goes from end to end, then goes
-  again with one step missing at a time, and the course closes with a map of
-  what we used.
+  again with one step missing at a time. The last chapter of the course, and
+  of all the courses.
 date: 2023-12-02
 weight: 240
 tags: ["interoperability", "fhir", "health-informatics", "r"]
@@ -696,12 +696,16 @@ medicines?"
 Our folder never held any, and we say so.
 
 The folder is still on the doctor's desk, with its `r nrow(heart)` patients. We
-have sent a few facts about one. The others are still rows of bare numbers under short nicknames,
-until somebody rings about them. Then there is a list to follow, and for each
-line of it a chapter to go back to.
+have sent a few facts about one. The others wait until somebody rings about them.
 
-That is the end of this course. The doctor picks up the folder, hesitates, and
-hands it to the records officer, who writes a date on the cover.
+The other courses asked what its numbers say, and how we know. This one asked
+whether they still say it somewhere else.
+
+The doctor picks up the folder, hesitates, and hands it to the records officer,
+who writes a date on the cover.
+
+That is the end of this course, and of the others. Any of them is a good place to
+[begin again](/lectures/).
 
 [^data]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart Disease*
     [Dataset]. UCI Machine Learning Repository.
