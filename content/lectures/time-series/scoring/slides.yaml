@@ -1,0 +1,186 @@
+---
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How sure is a forecast, and who checks?
+
+slides:
+  - layout: statement
+    body: |
+      "Between 5,000 and 18,000," the doctor reads.
+
+      "That is not a forecast. That is a shrug."
+    notes: |
+      You wrote this range for the reported dengue cases of December 2025 in
+      Indonesia. Ask the room: would a narrower one be better? Who would check
+      it, and how?
+
+  - layout: statement
+    heading: The question
+    body: |
+      Every method gives a number. How sure is it, and who checks?
+    notes: |
+      Data: monthly dengue cases reported in Indonesia, 2015 to 2024, from
+      OpenDengue. Two months are blank. These are reports, not hospital beds.
+
+  - layout: figure
+    heading: A forecast with its doubt
+    chunk: fig-one
+    notes: |
+      March 2021, seen from the end of February. Middle 4,379, and 70 in 100
+      between 3,599 and 5,327. The month brought 5,712. One miss says nothing:
+      a 70% range should miss 3 times in 10.
+
+  - layout: figure
+    heading: So check it many times
+    chunk: fig-record
+    notes: |
+      Rolling origin: fit on what had happened, forecast next month, only then
+      look. 59 forecasts from 2020 to 2024, each a 70% range.
+
+  - layout: statement
+    heading: Coverage
+    body: |
+      Promised **70%**. Delivered **68%**: 40 of 59.
+    notes: |
+      Plausible values run from 44% to 85%, since neighbouring months hang
+      together. Two things flatter us: we use the final file, and the model's
+      shape was chosen with all ten years in view.
+
+  - layout: statement
+    heading: Coverage is easy to cheat
+    body: |
+      Seven months in ten: "between 0 and a million".
+
+      The other three: "between 0 and 1".
+    notes: |
+      That gives 70% coverage and no knowledge. So a score must also charge for
+      width.
+
+  - layout: content
+    heading: A miss has a price
+    body: |
+      March 2021, truth **5,712**. Three fines:
+
+      | Named number | Fine |
+      |---|---|
+      | 15% point, 3,599 | 0.15 × 2,113 = 316.95 |
+      | Middle, 4,379 | 0.5 × 1,333 = 666.50 |
+      | 85% point, 5,327 | 0.85 × 385 = 327.25 |
+    notes: |
+      This is the pinball loss. For the 85% point you pay 0.85 a case when the
+      truth is above your number, 0.15 when below. On average the cheapest
+      number to name is the true 85% point. The three fines average 436.9.
+
+  - layout: content
+    heading: One score for the whole forecast
+    steps: true
+    body: |
+      - Width of the 70% range: **1,728**
+      - Miss of 385, times about 6.7: **2,567**
+      - Interval score: **4,295**
+      - Blended with the middle's miss: **874**
+    notes: |
+      The blend is the weighted interval score: (0.5 × 1,333 + 0.15 × 4,295)
+      divided by 1.5. It is twice the average pinball loss. With four ranges,
+      as used from here on, this forecast scores 625.
+
+  - layout: figure
+    heading: Honesty scores best
+    chunk: fig-honest
+    body: |
+      A simulation: we chose the truth ourselves.
+    notes: |
+      Simulated months, not data. Honest: 1,184, coverage 70%. Half the true
+      spread: 1,363, coverage 40%. Twice the spread: 1,542, coverage 96%. Yet
+      the boaster scores better in 51% of single months.
+
+  - layout: statement
+    heading: A proper score
+    body: |
+      On average, nothing scores better than saying what you really believe.
+    notes: |
+      The rogue forecaster, in the same simulation, has 70% coverage and an
+      interval score of 722,000 against 8,000 for the honest range. Judge over
+      many forecasts, never over one.
+
+  - layout: content
+    heading: The race, one month ahead
+    body: |
+      | Forecaster | Score | Held of 59 |
+      |---|---|---|
+      | ARIMA | 1,052 | 40 |
+      | Average of four | 1,385 | 48 |
+      | Same as last month | 1,509 | 40 |
+      | Smoothing | 1,716 | 40 |
+      | A year earlier | 3,800 | 41 |
+    notes: |
+      Lower is better. ARIMA beats smoothing by 664, plausibly 404 to 1,113.
+      Its lead over "same as last month" could be luck. The average beats three
+      of its four members, and its ranges seem too wide.
+
+  - layout: figure
+    heading: Further ahead, the promise slips
+    chunk: fig-horizon
+    notes: |
+      Three months ahead: smoothing held 53% (27% to 63%), hard to blame on
+      luck. ARIMA held 58% (39% to 71%), where luck could explain it. "Same as
+      last month" held 68%.
+
+  - layout: content
+    heading: Do the 80% ranges hold?
+    body: |
+      | ARIMA, months ahead | Held, in 100 |
+      |---|---|
+      | 1 | 81 |
+      | 3 | 69 |
+      | 12 | 68 |
+    notes: |
+      The chapter "Two Kinds of Memory" drew 80% ranges and asked this. Out of
+      59 months each. One month ahead they do what they say. Further out they
+      fall short, though luck is not ruled out.
+
+  - layout: figure
+    heading: Where did the truth fall?
+    chunk: fig-slices
+    notes: |
+      Each slice should catch about 12 months. The top one catches 18, 19 and
+      21: cases came in very high more often than the forecast allowed. This is
+      calibration.
+
+  - layout: content
+    heading: A calmer series
+    body: |
+      | Cancer deaths, 2019 | Should hold | One week ahead |
+      |---|---|---|
+      | 50% range | 26 | 31 |
+      | 70% range | 36 | 37 |
+      | 95% range | 49 | 52 |
+    notes: |
+      Weeks out of 52, United States, smoothing with one weight. The 70% ranges
+      kept their word. The 95% ranges held every week.
+
+  - layout: statement
+    heading: What to tell the doctor
+    body: |
+      January 2025: about **27,700** reported cases, **70%** sure of 22,800 to
+      33,500.
+    notes: |
+      Add the record: ranges made this way have held 68 times in 100. December
+      2025 stays wide, and may still be too narrow.
+
+  - layout: content
+    heading: Who checks?
+    steps: true
+    body: |
+      - Say the chance with the range
+      - Check from many starting points, on months not yet seen
+      - Score width and misses together
+      - Report how often your ranges have held
+    notes: |
+      None of this says why a month was high.
+
+  - layout: statement
+    heading: Next
+    body: |
+      "Everybody says that rain comes before dengue." Can we use it?
+    notes: |
+      The next chapter: Rain Before Fever.
