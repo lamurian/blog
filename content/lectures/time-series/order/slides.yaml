@@ -1,0 +1,170 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Ten years of dengue, sorted by size
+
+slides:
+  - layout: statement
+    body: |
+      The health officer keeps ten years of dengue, month by month.
+
+      The doctor sorts them from small to large.
+
+      "Tidier." The officer turns pale.
+    notes: |
+      Nothing was deleted and every number is still correct. Ask what is wrong
+      before saying anything else.
+
+  - layout: statement
+    heading: What do we lose if we shuffle the months?
+    body: |
+      Monthly reported dengue cases in Indonesia, 2015 to 2024, all provinces
+      added together.
+    notes: |
+      Real data (OpenDengue). Reported cases only, so many infections are missing.
+      Two months are blank in every province: February 2016 and September 2020.
+
+  - layout: figure
+    heading: The same numbers, three times
+    chunk: fig-three
+    body: |
+      As it happened, sorted, shuffled.
+    notes: |
+      118 numbers in each row. Only the top row happened. The sorted row is the
+      dangerous one: it looks calm and believable, and shows a ten-year climb.
+
+  - layout: content
+    heading: The summaries cannot tell them apart
+    body: |
+      | | All three rows |
+      |---|---|
+      | Mean | 10,744 cases a month |
+      | Median | 8,787 |
+      | Highest, lowest, histogram | unchanged |
+    notes: |
+      None of these ever asked which month came first. A list in which the order
+      in time is part of the information is a time series.
+
+  - layout: statement
+    heading: Neighbours are alike
+    body: |
+      Two months drawn blindly differ by about **7,400** cases.
+
+      Two months side by side differ by about **2,300**.
+    notes: |
+      Averages over all pairs and over all neighbouring pairs. Like the weather:
+      today resembles yesterday.
+
+  - layout: figure
+    heading: Each month against an earlier one
+    chunk: fig-lag
+    notes: |
+      A lag plot. The lag is how far apart in time the two months are.
+      The number in each title is the autocorrelation; the next slides make one
+      by hand. Look at the first square and the last.
+
+  - layout: content
+    heading: Six months by hand
+    body: |
+      April to September 2019, in thousands: 14, 13, 10, 8, 5, 4.
+
+      Distances from the mean of 9: +5, +4, +1, −1, −4, −5.
+
+      $$r_1 = \frac{20 + 4 - 1 + 4 + 20}{84} = 0.56$$
+    notes: |
+      Multiply each distance by the next one and add. Divide by the sum of the
+      squared distances. Then shuffle to 13, 10, 5, 8, 4, 14: the squares still
+      add to 84, and the value is -0.19.
+
+  - layout: statement
+    heading: Autocorrelation
+    body: |
+      The correlation of a series with itself, moved along.
+
+      One month apart: **0.77**. Six months: **−0.03**. Twelve: **0.13**.
+    notes: |
+      Over all ten years. Strong between neighbours, gone after half a year.
+
+  - layout: figure
+    heading: Could luck have done this?
+    chunk: fig-luck
+    notes: |
+      10,000 shuffles. The highest reaches 0.35, the real order gives 0.77.
+      This says the order matters. It does not say why, and it does not show
+      that one month caused the next. The sorted sheet gives 0.95, a memory
+      made by sorting.
+
+  - layout: figure
+    heading: A second series, one line a year
+    chunk: fig-season
+    body: |
+      Weekly deaths in the United States, 2014 to 2019.
+    notes: |
+      A seasonal plot. Real and final counts, National Center for Health
+      Statistics. Each week stands for tens of thousands of people.
+
+  - layout: content
+    heading: Three habits of a series
+    steps: true
+    body: |
+      - **Season**: returns after a fixed time. Deaths are high in winter
+      - **Trend**: a slow drift. 50,500 deaths in an average week of 2014, 54,700 in 2019
+      - **Cycle**: no fixed length. Dengue peaks in 2016, 2019, 2022 and 2024
+    notes: |
+      Ten years of dengue show only a few waves. From inside one, a rise of
+      several years can pass for a trend. Autocorrelation of the deaths: -0.51
+      half a year apart, 0.68 a year apart.
+
+  - layout: split
+    heading: Was March worse than February?
+    chunk: per-day
+    show: [code, output]
+    body: |
+      2018: 5,061 cases in February, 5,212 in March.
+    notes: |
+      February had more cases a day, 181 against 168. March is only longer.
+
+  - layout: figure
+    heading: Four weeks or five
+    chunk: fig-weeks
+    notes: |
+      Each week filed under the month in which it ends. Five-week months have
+      about 24% more deaths, made by the filing alone. The average week has no
+      spikes. Years too: 2014 has 53 weeks.
+
+  - layout: content
+    heading: Counts and rates
+    body: |
+      | United States | 2015 | 2019 |
+      |---|---|---|
+      | Deaths | 2,701,797 | 2,845,957 |
+      | Per 100,000 people | 840 | 862 |
+    notes: |
+      Both years have 52 weeks. The count rose 5.3%, the rate 2.7%: about half
+      of the rise came with more people. Population from the World Bank.
+
+  - layout: content
+    heading: A blank is not a zero
+    chunk: blanks
+    show: [code, output]
+    notes: |
+      Skipping blanks while adding turns the two empty months into zeros.
+      Deleting the empty lines slides every later month up: line 109 should be
+      January 2024 (26,945 cases) and holds March 2024 (32,292).
+
+  - layout: statement
+    heading: What shuffling destroys
+    body: |
+      It keeps **how much**: total, mean, median, spread.
+
+      It destroys **when**: neighbours, season, trend, waves.
+    notes: |
+      Look at a series in order first: against time, one year on another, and
+      against its own past.
+
+  - layout: statement
+    heading: One line, three things
+    body: |
+      A trend, a season and longer waves, on top of one another.
+
+      Can we pull them apart?
+    notes: |
+      The next chapter: Three Things in One Line.
