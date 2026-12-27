@@ -1,0 +1,200 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do we choose between two models that both fit?
+
+slides:
+  - layout: statement
+    body: |
+      "Suppose two models can both invent data like ours.
+
+      Which do I believe?"
+    notes: |
+      The last chapter could sink a model, never crown one. Now we put models
+      side by side.
+
+  - layout: content
+    heading: Three models of blood pressure
+    body: |
+      - **Straight**: a line with age, the same scatter at 25 and at 75
+      - **Bent**: the line may curve
+      - **Trumpet**: a straight line, and the scatter may change with age
+
+      5,179 US adults (NHANES, 2017 and 2018). Not our patients.
+    notes: |
+      Men and women have their own lines, and body mass index counts too. The
+      survey's weights are ignored. Ask which one the room would pick.
+
+  - layout: figure
+    heading: One curve, three opinions
+    chunk: fig-three
+    notes: |
+      Women with a body mass index of 30. At 50 the averages lie between 124 and
+      126 mm Hg. At 75 the straight model expects the next woman between 109 and
+      175, the trumpet between 95 and 186.
+
+  - layout: statement
+    heading: The closest fit is the wrong prize
+    body: |
+      A bent line can do all that a straight one can, and follow luck as well.
+    notes: |
+      Scoring a model on the people that taught it flatters it. The chapter on
+      choosing columns calls this optimism.
+
+  - layout: content
+    heading: A mark for a forecast
+    body: |
+      Take the probability given to **what happened**, and its logarithm.
+
+      - certain and right: 0
+      - the less probable you called the truth, the further below 0
+      - add up over people; **higher is better**
+    notes: |
+      The logarithmic score. Elsewhere it is often written with a minus sign, and
+      then lower is better.
+
+  - layout: content
+    heading: Ten children
+    body: |
+      Did each pass measles on? First class: 4 of 5. Second class: 3 of 5.
+
+      | Marked on the same ten | Score |
+      |---|---:|
+      | All alike | −6.13 |
+      | By class | −5.97 |
+    notes: |
+      Hagelloch, a German village, 1861. Real record, and the sources of infection
+      are a later reconstruction. The first five of each class. The freer model
+      wins, as it was built to.
+
+  - layout: content
+    heading: Hide one child
+    chunk: hide
+    show: [code, output]
+    notes: |
+      The forecast is (yeses seen + 1) / (all seen + 2). All alike: -7.06. By
+      class: -7.69. On children it has not seen, the simpler model does better.
+      This is leave-one-out cross-validation.
+
+  - layout: statement
+    heading: More data, another verdict
+    body: |
+      All 98 children of the two classes:
+
+      by class **−59**, all alike **−68**.
+    notes: |
+      With five a class, a second chance cost more than it told. With the whole
+      classes it earns its place.
+
+  - layout: content
+    heading: Thousands of refits for the price of one
+    steps: true
+    body: |
+      - Do not refit: **reweigh** the posterior's versions
+      - Listen less to those that the hidden person had pulled their way
+      - Smooth the extreme weights: **PSIS**
+      - A **warning light** for each person: Pareto \(\hat k\) above 0.7
+    notes: |
+      Pareto smoothed importance sampling. When the light is on, refit without
+      that person.
+
+  - layout: content
+    heading: A difference needs its give or take
+    body: |
+      | Comparison | Ahead by |
+      |---|---:|
+      | Trumpet over straight | 326 ± 30 |
+      | Trumpet over bent | 321 ± 30 |
+      | Bent over straight | 6 ± 4 |
+    notes: |
+      The give or take is the standard error. A scatter that changes with age is
+      a clear winner. The bend is a hint at most, and tiny: about 0.1 in 100 more
+      probability for a typical reading. A total below about 4 is small.
+
+  - layout: figure
+    heading: The child who broke the shortcut
+    chunk: fig-child
+    notes: |
+      Negative binomial against Poisson, each child hidden in turn. The warning
+      light is on for the child who infected 30. The shortcut said -13.0, the
+      honest sum -14.7. In all: 87 ± 39, of which 36 from this child. Without
+      that child: 51 ± 16.
+
+  - layout: figure
+    heading: Let them share the vote
+    chunk: fig-blend
+    notes: |
+      Stacking, first class. Poisson alone -109, negative binomial alone -73, the
+      best blend -70, with 54 in 100 for the negative binomial.
+
+  - layout: statement
+    heading: A share is not a probability of truth
+    body: |
+      Trumpet **94**, bent **4**, straight **2** in 100.
+
+      Without the trumpet, the bent line gets **83**.
+    notes: |
+      And yet we could not be sure that the bend helps at all. The shares move a
+      little from run to run.
+
+  - layout: content
+    heading: A second judge
+    steps: true
+    body: |
+      Men and women aged 40 to 49: gap **2.8 mm Hg**, give or take 1.19.
+
+      - No difference: height of its forecast at 2.8 is 0.0217
+      - A difference, prior width 5: height 0.0670
+      - **Bayes factor**: 0.0670 / 0.0217 = 3.1
+    notes: |
+      How many times more probable the data are under one model than under the
+      other, each forecasting before seeing them. If there were no difference, a
+      gap this large in either direction would turn up about 2 times in 100.
+
+  - layout: figure
+    heading: A wide prior buys a no
+    chunk: fig-width
+    notes: |
+      Width 100: 5 to 1 against a difference. Width 1,000: 54 to 1. The estimate
+      at width 100 is still 0.5 to 5.1 mm Hg (95% credible interval). Lindley's
+      paradox.
+
+  - layout: content
+    heading: Why the judges disagree
+    body: |
+      - Leave one out: **after** learning from the others, who forecasts the next
+        person better? Lead 1.8 ± 2.2
+      - Bayes factor: **before** any data, which model had bet more on what
+        happened? The prior is the bet
+    notes: |
+      To forecast, hide people. To weigh a claim of exactly no difference, use a
+      Bayes factor and show several prior widths.
+
+  - layout: content
+    heading: Neighbours who give it away
+    body: |
+      - Time: seeing tomorrow flatters a forecast
+      - Families: hide one child and the brothers and sisters stay
+
+      Hide what you will not have: the whole future, the whole household.
+    notes: |
+      Daily new cases in Hagelloch. With one day on each side against two before,
+      the gain is 9 points, give or take 9. With two against four it is 31.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Let the scatter grow with age.
+
+      Men in their forties had about **3 mm Hg** more than women, plausibly 0.5
+      to 5.1.
+    notes: |
+      Neither judge says whether 3 mm Hg matters to anybody's health, or who needs
+      treatment.
+
+  - layout: statement
+    heading: '"Now judge a treatment"'
+    body: |
+      The clinic's exercise trial is **simulated**, and six months in.
+
+      May we stop?
+    notes: |
+      The next chapter: May We Stop Now?
