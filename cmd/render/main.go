@@ -62,5 +62,14 @@ func render(chapter string) error {
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("quarto: %w", err)
 	}
+	// Several renders at once can make Quarto miss _quarto.yml. It then writes
+	// a page of its own, without the figures and the record, and reports success.
+	page := filepath.Join(dir, "index.html")
+	if _, err := os.Stat(page); err == nil {
+		if err := os.Remove(page); err != nil {
+			return err
+		}
+		return errors.New("quarto ignored _quarto.yml, which happens when several renders run at once: render the chapter again")
+	}
 	return lectures.Stamp(".", chapter)
 }
