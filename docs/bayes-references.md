@@ -235,3 +235,11 @@ further reading only.
 - Gabry, J., et al. (2019). Visualization in Bayesian Workflow. *Journal of the Royal
   Statistical Society Series A: Statistics in Society*, 182(2), 389-402.
   <https://doi.org/10.1111/rssa.12378>
+- Pauker, S. G., & Kassirer, J. P. (1980). The threshold approach to clinical decision
+  making. *New England Journal of Medicine*, 302(20), 1109-1117.
+  <https://doi.org/10.1056/NEJM198005153022003>
+- Ades, A. E., Lu, G., & Claxton, K. (2004). Expected value of sample information
+  calculations in medical decision modeling. *Medical Decision Making*, 24(2), 207-227.
+  <https://doi.org/10.1177/0272989X04263162>
+- Freedman, B. (1987). Equipoise and the ethics of clinical research. *New England Journal
+  of Medicine*, 317(3), 141-145. <https://doi.org/10.1056/NEJM198707163170304>
