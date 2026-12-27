@@ -1,11 +1,13 @@
-# Draws the covers of the twelve courses, assets/illustrations/<course>.svg, from
-# the data of the lectures. Run from the root of the repository: mise run covers.
+# Draws the covers of the twelve courses, assets/illustrations/<course>.svg,
+# most of them from the data of the lectures. Run from the root of the
+# repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
 library(ggplot2)
 
 # The site's colours, from assets/css/tokens.css.
 dark <- "#161c26"   # charcoal-900
 mid <- "#484d54"    # charcoal-700
+deep <- "#2f353d"   # charcoal-800: not in tokens.css, halfway from 700 to 900
 muted <- "#686c72"  # charcoal-600
 grey <- "#8d8f93"   # charcoal-400
 accent <- "#0abdc3" # turquoise
@@ -264,27 +266,86 @@ draw("comm-epid",
             width = cell - 5, height = cell - 5))
 
 # Health informatics and interoperability ----------------------------------
-# The same 303 patients in two copies of one file: the four codes for chest pain
-# in ours (left, 0 to 3 from the top) and in the original (right, 1 to 4), joined
-# by the patients who hold them. No code kept its meaning. A band is as wide as
-# its patients are many. Typical angina is picked out.
-pain <- data.frame(ours = 0:3, original = c(4, 2, 3, 1))
-pain$patients <- as.vector(table(heart$cp))
-level <- function(i) to(i, c(1, 4), c(top - 24, bottom + 24))
-ends <- c(left + 26, right - 26)
-bend <- function(i) {
-  t <- seq(0, 1, length.out = 60)
-  y <- level(c(pain$ours[i] + 1, pain$original[i]))
-  data.frame(x = ends[1] + t * diff(ends),
-             y = y[1] + (3 * t^2 - 2 * t^3) * diff(y))
+# A SIMULATED small-world network (Watts and Strogatz): places on a ring, each
+# tied to its four nearest, and one tie in eight moved to a place far away. The
+# shortest way between two places on opposite sides is picked out.
+set.seed(3)
+places <- 26
+near <- data.frame(from = rep(seq_len(places), each = 2), step = 1:2)
+near$to <- (near$from + near$step - 1) %% places + 1
+apart <- function(a, b) pmin(abs(a - b), places - abs(a - b))
+tied <- matrix(FALSE, places, places)
+tied[cbind(c(near$from, near$to), c(near$to, near$from))] <- TRUE
+for (i in sample(nrow(near), round(nrow(near) / 8))) {
+  a <- near$from[i]
+  far <- which(!tied[a, ] & apart(a, seq_len(places)) > places / 5)
+  b <- far[sample.int(length(far), 1)]
+  tied[a, near$to[i]] <- tied[near$to[i], a] <- FALSE
+  tied[a, b] <- tied[b, a] <- TRUE
 }
-bands <- lapply(1:4, function(i) strokes(bend(i),
-  c(mid, grey, muted, accent)[i], 5 + 30 * pain$patients[i] / 303))
+# The shortest way from one place to another, found ring by ring.
+way <- function(from, to) {
+  before <- rep(NA, places)
+  before[from] <- from
+  edge <- from
+  while (is.na(before[to]) && length(edge)) {
+    reached <- integer()
+    for (a in edge) for (b in which(tied[a, ] & is.na(before))) {
+      before[b] <- a
+      reached <- c(reached, b)
+    }
+    edge <- reached
+  }
+  if (is.na(before[to])) return(integer())
+  path <- to
+  while (path[1] != from) path <- c(before[path[1]], path)
+  path
+}
+routes <- lapply(seq_len(places / 2), function(a) way(a, a + places / 2))
+stopifnot(lengths(routes) > 0)
+# Of the ways with a long tie, the first with the most places, six at most.
+long <- vapply(routes, function(r) any(apart(r[-1], r[-length(r)]) > 2), NA)
+stops <- ifelse(long & lengths(routes) <= 6, lengths(routes), 0)
+route <- routes[[which.max(stops)]]
+stopifnot(length(route) >= 4, max(stops) > 0)
+
+turn <- 2 * pi * (seq_len(places) - 1) / places + runif(places, -0.08, 0.08)
+# Every second place stands further in, so that short ties have room.
+reach <- rep(c(1, 0.74), length.out = places) * runif(places, 0.88, 1)
+place <- data.frame(
+  x = width / 2 + reach * cos(turn) * (right - left - 22) / 2,
+  y = height / 2 + reach * sin(turn) * (top - bottom - 22) / 2)
+links <- rowSums(tied)
+place$size <- 8 + 18 * (links - min(links)) / diff(range(links)) *
+  runif(places, 0.7, 1)
+# A tie bends a little towards the middle.
+tie <- function(a, b, g) {
+  t <- seq(0, 1, length.out = 30)
+  x <- place$x[c(a, b)]
+  y <- place$y[c(a, b)]
+  cx <- mean(x) + 0.12 * (width / 2 - mean(x))
+  cy <- mean(y) + 0.12 * (height / 2 - mean(y))
+  data.frame(x = (1 - t)^2 * x[1] + 2 * t * (1 - t) * cx + t^2 * x[2],
+             y = (1 - t)^2 * y[1] + 2 * t * (1 - t) * cy + t^2 * y[2], g = g)
+}
+ties <- which(tied & upper.tri(tied), arr.ind = TRUE)
+on_way <- paste(pmin(route[-1], route[-length(route)]),
+                pmax(route[-1], route[-length(route)]))
+others <- ties[!paste(ties[, 1], ties[, 2]) %in% on_way, ]
+others <- others[sample(nrow(others)), ]
+# Most ties are pale, and the darker the fewer.
+shades <- c(pale, grey, muted, deep)
+shade <- cut(seq_len(nrow(others)) / nrow(others), c(0, 0.45, 0.8, 0.94, 1),
+             labels = FALSE)
+stopifnot(diff(tabulate(shade)) < 0)
+weight <- runif(nrow(others), 1, 5)
 draw("interoperability",
-  bands,
-  dots(data.frame(x = rep(ends, each = 4), y = level(rep(1:4, 2))), dark,
-       halo * 1.2),
-  dots(data.frame(x = ends, y = level(c(4, 1))), accent, halo * 1.2))
+  lapply(seq_len(nrow(others)), function(i)
+    strokes(tie(others[i, 1], others[i, 2], 1), shades[shade[i]], weight[i])),
+  lapply(seq_along(route)[-1], function(i)
+    strokes(tie(route[i - 1], route[i], 1), accent, 5)),
+  lapply(seq_len(places), function(i)
+    dots(place[i, ], if (i %in% route) accent else muted, place$size[i])))
 
 # Time series --------------------------------------------------------------
 # Reported dengue in Indonesia by month, on a log scale, and the last year in

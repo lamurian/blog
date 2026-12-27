@@ -5,6 +5,7 @@ weight: 65
 params:
   kind: lecture
   subtitle: "Can another hospital read our folder?"
+  coverNote: "The picture is a simulated network."
   parts:
     - title: "Why records do not travel"
       chapters:
