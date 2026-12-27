@@ -646,6 +646,8 @@ ggplot(late, aes(week_of)) +
   scale_fill_manual(values = c("In the end" = "#b9d6d8",
                                "On the list" = "#0f7981")) +
   scale_shape_manual(values = c(Estimate = 18)) +
+  guides(fill = guide_legend(order = 1),
+         shape = guide_legend(order = 2)) +
   scale_x_date(date_labels = "%d %b", date_breaks = "2 weeks") +
   labs(x = "Week beginning", y = "Patients", fill = NULL,
        shape = NULL)

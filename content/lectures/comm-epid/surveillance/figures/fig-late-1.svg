@@ -68,12 +68,12 @@
 <text x='385.51' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='43.86px' lengthAdjust='spacingAndGlyphs'>06 Mar</text>
 <text x='233.17' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='106.53px' lengthAdjust='spacingAndGlyphs'>Week beginning</text>
 <text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='53.02px' lengthAdjust='spacingAndGlyphs'>Patients</text>
-<polygon points='94.06,22.31 98.78,17.59 103.49,22.31 98.78,27.03 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<text x='115.11' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='52.47px' lengthAdjust='spacingAndGlyphs'>Estimate</text>
-<rect x='196.38' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #B9D6D8;' />
-<rect x='290.26' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<text x='221.17' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='61.22px' lengthAdjust='spacingAndGlyphs'>In the end</text>
-<text x='315.05' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='61.88px' lengthAdjust='spacingAndGlyphs'>On the list</text>
+<rect x='90.32' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #B9D6D8;' />
+<rect x='184.20' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<text x='115.11' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='61.22px' lengthAdjust='spacingAndGlyphs'>In the end</text>
+<text x='209.00' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='61.88px' lengthAdjust='spacingAndGlyphs'>On the list</text>
+<polygon points='303.41,22.31 308.13,17.59 312.85,22.31 308.13,27.03 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='324.46' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='52.47px' lengthAdjust='spacingAndGlyphs'>Estimate</text>
 </g>
 </g>
 </svg>
