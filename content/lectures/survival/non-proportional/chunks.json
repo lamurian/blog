@@ -1,0 +1,162 @@
+{
+  "chunks": {
+    "adjusted": {
+      "code": "full <- coxph(Surv(months, status) ~ hormon + age + meno + size +\n              factor(grade) + nodes + pgr + er, data = breast)\nadjusted <- c(exp(coef(full))[[\"hormon\"]],\n              exp(confint(full))[\"hormon\", ])\nround(adjusted, 2)",
+      "output": "        2.5 % 97.5 % \n  0.71   0.55   0.91 "
+    },
+    "area": {
+      "code": "curves <- survfit(Surv(months, status) ~ hormon, data = breast)\nwithin <- summary(curves, rmean = 60)$table\nrmst <- within[, \"rmean\"]\nrmst_se <- within[, \"se(rmean)\"]\ngain <- rmst[[2]] - rmst[[1]]\ngain <- gain + c(0, -1.96, 1.96) * sqrt(sum(rmst_se^2))\nround(rmst, 1)\nround(gain, 1)\nmark <- summary(curves, times = 60)\napart <- diff(mark$surv)\napart <- apart + c(0, -1.96, 1.96) * sqrt(sum(mark$std.err^2))\nround(100 * mark$surv)\nround(100 * apart)",
+      "output": "hormon=0 hormon=1 \n    41.5     46.5 \n[1] 4.9 1.8 8.1\n[1] 44 58\n[1] 14  5 24"
+    },
+    "by-hand": {
+      "code": "area <- function(time, died, tau) {\n  t <- sort(unique(time[died == 1 & time <= tau]))\n  n <- sapply(t, function(u) sum(time >= u))\n  d <- sapply(t, function(u) sum(time == u & died == 1))\n  wide <- diff(c(0, t, tau))\n  high <- c(1, cumprod(1 - d / n))\n  rect <- wide * high\n  after <- rev(cumsum(rev(rect[-1]))) # area beyond each death\n  v <- ifelse(n > d, after^2 * d / (n * (n - d)), 0)\n  c(rmst = sum(rect), se = sqrt(sum(v)))\n}\nours <- sapply(0:1, function(g) {\n  with(breast[breast$hormon == g, ], area(months, status, 60))\n})\nours\nrbind(rmst, rmst_se)",
+      "output": "          [,1]      [,2]\nrmst 41.549539 46.460734\nse    1.008668  1.246612\n         hormon=0  hormon=1\nrmst    41.549539 46.460734\nrmst_se  1.008668  1.246612"
+    },
+    "fig-area": {
+      "alt": "Two falling step curves over 60 months with the space between them shaded. The curve with hormone treatment lies above the curve without after the first few months. At 60 months they stand at 58 and 44 percent.",
+      "caption": "Alive and free of recurrence, up to 60 months. The area under each curve is its average, 41.5 months without hormones and 46.5 with. The shaded area between them is the difference.",
+      "code": "step_of <- function(g) {\n  km <- survfit(Surv(months, status) ~ 1,\n                data = breast[breast$hormon == g, ])\n  stepfun(km$time, c(1, km$surv))\n}\ngrid <- seq(0, 60, 0.25)\nwithout <- 100 * step_of(0)(grid)\nwith_h <- 100 * step_of(1)(grid)\nlines <- data.frame(month = rep(grid, 2),\n  alive = c(without, with_h),\n  group = rep(c(\"No hormones\", \"Hormones\"), each = length(grid)))\nggplot(lines, aes(month, alive)) +\n  geom_ribbon(data = data.frame(month = grid),\n    inherit.aes = FALSE,\n    aes(month, ymin = pmin(without, with_h),\n        ymax = pmax(without, with_h)),\n    fill = \"grey80\") +\n  geom_line(aes(colour = group, linetype = group),\n            linewidth = 0.9) +\n  annotate(\"text\", x = 46, y = 92,\n           label = paste(\"gap:\", num(gain[1], 1), \"months\")) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_x_continuous(breaks = seq(0, 60, 12)) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Months\", y = \"Alive, no recurrence (%)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-area-1.svg",
+      "output": ""
+    },
+    "fig-frail": {
+      "alt": "Two panels. Above, the yearly ratio of treated to untreated rises from 0.50 in year 1 past 1 in year 4 to 1.21 in year 6. Below, the share still alive falls in both groups, and the treated curve stays above the untreated one throughout.",
+      "caption": "Invented people. Above: the ratio, year by year, climbs past 1. Below: after the start, more of the treated are always alive.",
+      "code": "share_alive <- function(g) {\n  sapply(1:7, function(y) 100 * sum(start_of(y, g)) / 2000)\n}\npanels <- c(\"Ratio in that year, treated to untreated\",\n            \"Still alive (%)\")\nfrail_alive <- data.frame(year = rep(0:6, 2),\n  value = c(share_alive(\"untreated\"), share_alive(\"treated\")),\n  group = rep(c(\"Untreated\", \"Treated\"), each = 7),\n  panel = factor(panels[2], levels = panels))\nfrail_ratio <- data.frame(year = years, value = later$ratio,\n  panel = factor(panels[1], levels = panels))\nggplot(mapping = aes(year, value)) +\n  geom_hline(data = frail_ratio[1, ], aes(yintercept = 1),\n             linetype = \"dotted\") +\n  geom_line(data = frail_ratio, linewidth = 0.9) +\n  geom_point(data = frail_ratio, size = 2.5) +\n  geom_line(data = frail_alive,\n            aes(colour = group, linetype = group),\n            linewidth = 0.9) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_x_continuous(breaks = 0:6) +\n  labs(x = \"Years\", y = NULL, colour = NULL, linetype = NULL) +\n  theme(legend.position = \"bottom\")",
+      "figure": "figures/fig-frail-1.svg",
+      "output": ""
+    },
+    "fig-karno": {
+      "alt": "Four points with error bars. The ratio is 0.59 in days 1 to 30 and 0.65 in days 31 to 90, both clearly below 1. It is 1.08 in days 91 to 180 and 0.91 later, with bars that cross 1.",
+      "caption": "Lung cancer trial, hazard ratio for 10 points more on the score, in four stretches of time, with 95% confidence intervals. The dashed line is the single ratio, 0.72. At 1 the score tells nothing.",
+      "code": "when <- c(\"Days\\n1 to 30\", \"Days\\n31 to 90\", \"Days\\n91 to 180\",\n          \"After\\nday 180\")\ndrawn_score <- data.frame(when = factor(when, levels = when),\n  ratio = stretch[, 1], low = stretch[, 2], high = stretch[, 3])\nggplot(drawn_score, aes(when, ratio)) +\n  geom_hline(yintercept = 1, linetype = \"dotted\") +\n  geom_hline(yintercept = ten[[1]], linetype = \"dashed\",\n             colour = \"#8a4b00\") +\n  geom_pointrange(aes(ymin = low, ymax = high), size = 0.8,\n                  colour = \"#0f7981\") +\n  scale_y_log10(breaks = c(0.5, 0.7, 1, 1.4)) +\n  labs(x = NULL, y = \"Hazard ratio, 10 points\")",
+      "figure": "figures/fig-karno-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "five <- breast[match(c(1339, 512, 511, 382, 828), breast$pid), ]\nfive$m <- round(five$months)\nfive[, c(\"pid\", \"m\", \"status\", \"hormon\")]\nfive_km <- survfit(Surv(m, status) ~ 1, data = five)\nfive_area <- summary(five_km, rmean = 60)$table[[\"rmean\"]]\nfive_area",
+      "output": "     pid  m status hormon\n16  1339 12      1      0\n71   512 24      1      0\n204  511 30      0      0\n58   382 48      1      0\n48   828 66      0      0\n[1] 39.6"
+    },
+    "follow-up": {
+      "code": "follow_up <- survfit(Surv(months, 1 - status) ~ 1, data = breast)\nfollow_up",
+      "output": "Call: survfit(formula = Surv(months, 1 - status) ~ 1, data = breast)\n\n       n events median 0.95LCL 0.95UCL\n[1,] 686    387     54    51.6    56.4"
+    },
+    "frail": {
+      "code": "# INVENTED people: 1,000 frail and 1,000 sturdy in each group\ndying <- rbind(untreated = c(frail = 0.60, sturdy = 0.05),\n               treated = c(frail = 0.30, sturdy = 0.025))\nstart_of <- function(year, g) 1000 * (1 - dying[g, ])^(year - 1)\nrisk <- function(year, g) { # share of those left who die\n  left <- start_of(year, g)\n  sum(left * dying[g, ]) / sum(left)\n}\nyears <- 1:6\nlater <- data.frame(year = years,\n  untreated = sapply(years, risk, \"untreated\"),\n  treated = sapply(years, risk, \"treated\"))\nlater$ratio <- later$treated / later$untreated\nround(later, 3)",
+      "output": "  year untreated treated ratio\n1    1     0.325   0.162 0.500\n2    2     0.213   0.140 0.657\n3    3     0.133   0.119 0.892\n4    4     0.088   0.099 1.126\n5    5     0.067   0.083 1.239\n6    6     0.057   0.069 1.208"
+    },
+    "gap": {
+      "code": "ends <- seq(12, 60, 12)\nat_end <- summary(curves, times = ends)\nalive <- matrix(at_end$surv, length(ends))\ngained <- sapply(ends, function(h) {\n  diff(summary(curves, rmean = h)$table[, \"rmean\"])\n})\nround(cbind(month = ends, without = 100 * alive[, 1],\n            with = 100 * alive[, 2], gained), 1)",
+      "output": "         month without with gained\nhormon=1    12    89.7 95.0    0.1\nhormon=1    24    72.5 78.5    0.9\nhormon=1    36    60.6 70.8    2.0\nhormon=1    48    50.8 64.5    3.4\nhormon=1    60    43.7 58.1    4.9"
+    },
+    "known-truth": {
+      "code": "# SIMULATED patients. Treatment halves the hazard for one year,\n# then does nothing. Without it: 0.4 deaths per person-year.\nset.seed(70)\nmany <- 1e5\ntreated <- rep(0:1, each = many)\ntally <- rexp(2 * many)          # built-up hazard at death\nfirst <- 0.4 * ifelse(treated == 1, 0.5, 1) # year 1\ndeath <- ifelse(tally < first, tally / first,\n                1 + (tally - first) / 0.4)\nfollow <- sapply(c(one = 1, two = 2, five = 5), function(end) {\n  fit <- coxph(Surv(pmin(death, end), death <= end) ~ treated)\n  exp(coef(fit))[[1]]\n})\nround(follow, 2)",
+      "output": " one  two five \n0.51 0.71 0.82 "
+    },
+    "left": {
+      "code": "left <- round(rbind(untreated = start_of(4, \"untreated\"),\n                    treated = start_of(4, \"treated\")))\ndead <- round(left * dying)\nfirst_year <- 1000 * dying\nleft\ndead\nshare <- rowSums(dead) / rowSums(left)\nround(100 * share, 1)",
+      "output": "          frail sturdy\nuntreated    64    857\ntreated     343    927\n          frail sturdy\nuntreated    38     43\ntreated     103     23\nuntreated   treated \n      8.8       9.9 "
+    },
+    "lung": {
+      "code": "lung <- survfit(Surv(time, status) ~ trt, data = veteran)\nyear <- summary(lung, rmean = 365)$table\ndays <- year[, \"rmean\"]\nworse <- diff(days) +\n  c(0, -1.96, 1.96) * sqrt(sum(year[, \"se(rmean)\"]^2))\nround(days)\nround(c(difference = worse[1], low = worse[2], high = worse[3]))",
+      "output": "trt=1 trt=2 \n  119   112 \ndifference        low       high \n        -7        -45         32 "
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\nbreast <- gbsg # breast cancer, Germany, 1984 to 1989\n# months to recurrence or death, or to the last visit\nbreast$months <- breast$rfstime * 12 / 365.25\nc(patients = nrow(breast), events = sum(breast$status),\n  hormone = sum(breast$hormon))\none <- coxph(Surv(months, status) ~ hormon, data = breast)\none_hr <- c(exp(coef(one))[[1]], exp(confint(one))[1, ])\nround(one_hr, 2)",
+      "output": "patients   events  hormone \n     686      299      246 \n        2.5 % 97.5 % \n  0.69   0.54   0.89 "
+    },
+    "recover": {
+      "code": "# true difference in years, from the hazards\ntruth <- (1 - exp(-0.2)) / 0.2 +\n  exp(-0.2) * (1 - exp(-1.6)) / 0.4 - (1 - exp(-2)) / 0.4\nset.seed(71)\none_study <- function() {\n  g <- rep(0:1, each = 200)\n  tally <- rexp(400)\n  first <- ifelse(g == 1, 0.2, 0.4)\n  death <- ifelse(tally < first, tally / first,\n                  1 + (tally - first) / 0.4)\n  end <- runif(400, 2, 8)\n  a <- sapply(0:1, function(k) {\n    area(pmin(death, end)[g == k], (death <= end)[g == k], 5)\n  })\n  d <- a[[1, 2]] - a[[1, 1]]\n  se <- sqrt(sum(a[2, ]^2))\n  c(diff = d, covers = abs(d - truth) < 1.96 * se)\n}\nsims <- rowMeans(replicate(1000, one_study()))\nc(truth = truth, sims)",
+      "output": "    truth      diff    covers \n0.3782641 0.3863938 0.9470000 "
+    },
+    "score": {
+      "code": "score <- coxph(Surv(time, status) ~ karno, data = veteran)\n# ratio for 10 points more, with its 95% interval\nten <- exp(10 * c(coef(score), confint(score)))\nround(ten, 2)\npieces <- survSplit(Surv(time, status) ~ ., data = veteran,\n                    cut = c(30, 90, 180), episode = \"piece\")\nmoving <- coxph(Surv(tstart, time, status) ~ karno:strata(piece),\n                data = pieces)\nstretch <- exp(10 * cbind(coef(moving), confint(moving)))\nrownames(stretch) <- c(\"days 1-30\", \"31-90\", \"91-180\", \"later\")\nround(stretch, 2)\nscore_zph <- cox.zph(score)\nscore_zph",
+      "output": "karno             \n 0.72  0.65  0.79 \n               2.5 % 97.5 %\ndays 1-30 0.59  0.51   0.69\n31-90     0.65  0.53   0.79\n91-180    1.08  0.84   1.39\nlater     0.91  0.69   1.21\n       chisq df       p\nkarno     13  1 0.00032\nGLOBAL    13  1 0.00032"
+    },
+    "smooth": {
+      "code": "drift <- coxph(Surv(time, status) ~ karno + tt(karno),\n  data = veteran, tt = function(x, t, ...) x * log(t))\nsummary(drift)$coefficients[, c(1, 3, 5)]\nday <- c(30, 90, 360)\nat_day <- exp(10 * (coef(drift)[[1]] +\n                      coef(drift)[[2]] * log(day)))\nnames(at_day) <- paste(\"day\", day)\nround(at_day, 2)",
+      "output": "                 coef   se(coef)     Pr(>|z|)\nkarno     -0.08372264 0.01678256 6.079692e-07\ntt(karno)  0.01340784 0.00419595 1.396258e-03\n day 30  day 90 day 360 \n   0.68    0.79    0.95 "
+    },
+    "stop": {
+      "code": "# the same patients, with the watch ending on a given day\nended <- function(day) {\n  fit <- coxph(Surv(pmin(time, day), status == 1 & time <= day) ~\n                 karno, data = veteran)\n  c(day = day, deaths = fit$nevent,\n    ratio = exp(10 * coef(fit))[[1]])\n}\nstops <- t(sapply(c(30, 90, 180, 360, max(veteran$time)), ended))\nround(stops, 2)",
+      "output": "     day deaths ratio\n[1,]  30     41  0.59\n[2,]  90     73  0.61\n[3,] 180    103  0.69\n[4,] 360    118  0.71\n[5,] 999    128  0.72"
+    },
+    "transforms": {
+      "code": "ways <- c(\"km\", \"identity\", \"rank\", \"log\")\np_ways <- sapply(ways, function(w) {\n  c(score = cox.zph(score, transform = w)$table[1, \"p\"],\n    hormone = cox.zph(one, transform = w)$table[1, \"p\"])\n})\nsignif(p_ways, 2)",
+      "output": "             km identity    rank    log\nscore   0.00032    0.021 0.00022 0.0012\nhormone 0.63000    0.650 0.63000 0.5600"
+    },
+    "years": {
+      "code": "# one row for each patient in each year of follow-up\nyearly <- survSplit(Surv(months, status) ~ ., data = breast,\n                    cut = c(12, 24, 36), episode = \"year\")\nby_year <- coxph(Surv(tstart, months, status) ~\n                 hormon:strata(year), data = yearly)\nyears_hr <- cbind(exp(coef(by_year)), exp(confint(by_year)))\nrownames(years_hr) <- c(\"year 1\", \"year 2\", \"year 3\", \"later\")\nevents <- c(table(yearly$year[yearly$status == 1]))\nround(cbind(events, ratio = years_hr), 2)\nzph <- cox.zph(one)\nzph",
+      "output": "  events      2.5 % 97.5 %\n1     56 0.48  0.25   0.91\n2    109 0.89  0.60   1.31\n3     59 0.57  0.32   1.01\n4     75 0.72  0.45   1.15\n       chisq df    p\nhormon 0.227  1 0.63\nGLOBAL 0.227  1 0.63"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival/non-proportional/figures/fig-area-1.svg": "db53f808694dbf08b9726c79619e52e2b61cf0fe54d6ab3f429657ce7b33cdfd",
+    "content/lectures/survival/non-proportional/figures/fig-frail-1.svg": "e75f44d1544ee71975887dd8beba2eea9dd179864f79619a811fde60d47d3e9f",
+    "content/lectures/survival/non-proportional/figures/fig-karno-1.svg": "1368b693c3569c0c94725b0250d40695aec6a0c92d9604c1ab7e006cba0e224b",
+    "content/lectures/survival/non-proportional/index.md": "d655ad3e3cd0b60ea8a90a0ce71cb227a5922824ac1dd5424cae21a3e9fa6e13",
+    "content/lectures/survival/non-proportional/index.qmd": "10653dfa7b26aa66e363a7865f382da6d5699d8f6f19065d74445d6b9257f574",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
