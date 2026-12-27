@@ -1,0 +1,820 @@
+---
+title: "The Seat Belt Law"
+description: >-
+  Great Britain made seat belts compulsory in the front of cars in January
+  1983. We forecast what would have happened without the law, set it beside
+  what did happen, and test how far to trust the difference.
+date: 2021-06-05
+weight: 100
+tags: ["time-series", "interrupted-time-series", "causal-inference", "road-safety", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+library(ggplot2)
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+two <- function(x) num(x, 2)
+three <- function(x) num(x, 3)
+pct <- function(x, d = 0) paste0(num(x, d), "%")
+plus <- function(x, d = 0) paste0(ifelse(x > 0, "+", ""), pct(x, d))
+hundreds <- function(x) num(round(x, -2))
+```
+
+```{r}
+#| chunk: data
+data(Seatbelts) # comes with R: Great Britain, 1969 to 1984
+belts <- as.data.frame(Seatbelts)
+month <- seq(as.Date("1969-01-01"), by = "month",
+  length.out = nrow(belts))
+y <- log(belts$drivers) # car drivers killed or seriously hurt
+before <- which(month < as.Date("1983-02-01"))
+after <- which(month >= as.Date("1983-02-01"))
+c(before = length(before), after = length(after))
+```
+
+[The Heat and the Day After](/lectures/time-series/exposure/) ended on the
+doctor's next question. "Heat comes and goes by itself. Nobody chooses the
+day. What about a change that somebody made, on a date we know?"
+
+The health officer has one. From Monday 31 January 1983, people in Great
+Britain had to wear a seat belt in the front of a car, with a few
+exceptions.[^law] "Fewer drivers were badly hurt afterwards," says the officer.
+"So the law worked."
+
+The statistician is not so quick. **Did the law do it, or was it coming
+anyway?**
+
+The figures are real. They are monthly counts, from January 1969 to December
+1984, of car drivers who were killed or seriously injured, and of passengers
+in the front and back seats.[^data] Everyone counted is a person. In this
+chapter "hurt" means killed or seriously injured.
+
+## After is lower, and that proves little
+
+```{r}
+#| chunk: years
+yearly <- tapply(belts$drivers, format(month, "%Y"), sum)
+yearly[c("1973", "1974", "1975", "1981", "1982", "1983")]
+change <- function(a, b) 100 * (yearly[[b]] / yearly[[a]] - 1)
+round(c(law = change("1982", "1983"),
+  in_1974 = change("1973", "1974"),
+  in_1975 = change("1974", "1975")))
+```
+
+The first attempt is the officer's. In 1982, `r num(yearly[["1982"]])` car
+drivers were hurt. In 1983 the number was `r num(yearly[["1983"]])`, which is
+`r pct(-change("1982", "1983"))` fewer. (The law came at the end of January, so
+nearly the whole year had it.)
+
+```{r}
+#| label: fig-series
+#| fig-cap: "Car drivers killed or seriously hurt each month. The dashed line marks the law."
+#| fig-alt: "A jagged line from 1969 to 1984 with a peak every winter. It runs high in the early 1970s, at times above 2,500, falls around 1974 and 1975, stays fairly level to 1982, and drops again where a dashed line marks the law in early 1983."
+#| fig-height: 2.8
+law_line <- as.Date("1983-01-16")
+ggplot(data.frame(month, hurt = belts$drivers),
+       aes(month, hurt)) +
+  geom_vline(xintercept = law_line, linetype = "dashed") +
+  geom_line(colour = "#0f7981", linewidth = 0.6) +
+  labs(x = NULL, y = "Drivers hurt a month")
+```
+
+@fig-series shows the trouble. The number also fell by
+`r pct(-change("1973", "1974"))` in 1974 and by
+`r pct(-change("1974", "1975"))` in 1975, years before the law. A count that
+can do that without a belt law could have done some of it again in 1983.
+
+What we want to know is how 1983 differs from the 1983 that would have
+happened without the law.
+
+## A forecast stands in for the missing world
+
+A child has followed one line on a growth chart for years. After an illness the
+points fall below it. Nobody can see how tall a healthy child would be today,
+but the old line is a fair guess.
+
+What would have happened without the law is the
+[**counterfactual**](/lectures/causal/question/): the world that did not
+happen. Other chapters borrow it from places that changed nothing, by
+[subtracting their change](/lectures/causal/differences/) or by
+[mixing them into a stand-in](/lectures/causal/synthetic/). We have one country,
+so we borrow it from the past.
+
+We take the kind of model met in
+[Two Kinds of Memory](/lectures/time-series/arima/). It starts from the same
+month a year before, adds an echo of the last two months, and takes back part
+of last year's surprise. We let it learn from January 1969 to January 1983 and
+nothing later. Then we ask it for the next `r length(after)` months. It has
+never heard of the law.
+
+```{r}
+#| chunk: model
+# echo of two months, yearly difference, yearly ripple
+usual_model <- function(x) {
+  arima(x, order = c(2, 0, 0),
+    seasonal = list(order = c(0, 1, 1), period = 12),
+    method = "ML", optim.control = list(maxit = 1000))
+}
+old <- usual_model(y[before])
+ahead <- predict(old, n.ahead = length(after))
+forecast <- round(exp(as.vector(ahead$pred)))
+hurt <- belts$drivers[after]
+round(coef(old), 2)
+```
+
+::: {.walkthrough title="How did the first three months compare?"}
+```{r}
+#| chunk: three
+first <- data.frame(month = c("Feb", "Mar", "Apr"),
+  forecast = forecast[1:3], happened = hurt[1:3])
+first$fewer <- first$forecast - first$happened
+first
+```
+
+1. Write down the forecast for February, March and April 1983.
+
+   `r paste(num(first$forecast), collapse = ", ")`
+
+2. Write down what happened.
+
+   `r paste(num(first$happened), collapse = ", ")`
+
+3. Subtract, month by month.
+
+   `r paste(num(first$fewer), collapse = ", ")`
+
+4. Add the three gaps, and set them against the three forecasts.
+
+   `r num(sum(first$fewer))` / `r num(sum(first$forecast))` =
+   `r num(sum(first$fewer) / sum(first$forecast), 3)`
+
+::: {.result}
+In three months, `r num(sum(first$fewer))` fewer drivers were hurt than
+forecast: about 1 in 5.
+:::
+:::
+
+```{r}
+#| chunk: gap
+total <- c(happened = sum(hurt), forecast = sum(forecast))
+total
+gap <- total[["happened"]] - total[["forecast"]]
+gap_pct <- 100 * gap / total[["forecast"]]
+round(c(drivers = gap, percent = gap_pct), 1)
+monthly_low <- exp(as.vector(ahead$pred - 1.96 * ahead$se))
+monthly_high <- exp(as.vector(ahead$pred + 1.96 * ahead$se))
+c(months_below_forecast = sum(hurt < forecast),
+  below_their_range = sum(hurt < monthly_low))
+```
+
+```{r}
+#| label: fig-forecast
+#| fig-cap: "What happened (solid) and the forecast made before the law (dashed), with its 95% range for each month."
+#| fig-alt: !expr sprintf("Two lines from 1981 to 1984. Until the law they are one, the count of drivers hurt. After it the dashed forecast repeats the yearly pattern, and the solid line runs below it in all %d months, typically by about a fifth. A shaded band around the forecast widens a little; many months lie inside it, near its lower edge.", length(after))
+#| fig-height: 3.6
+shown <- month >= as.Date("1981-01-01")
+fc <- data.frame(month = month[after], hurt = forecast,
+  low = monthly_low, high = monthly_high)
+ggplot(data.frame(month, hurt = belts$drivers)[shown, ],
+       aes(month, hurt)) +
+  geom_ribbon(data = fc, aes(ymin = low, ymax = high),
+              fill = "#8a4b00", alpha = 0.18) +
+  geom_line(data = fc, colour = "#8a4b00", linewidth = 0.9,
+            linetype = "dashed") +
+  geom_line(colour = "#0f7981", linewidth = 0.8) +
+  geom_vline(xintercept = law_line, linewidth = 0.4) +
+  labs(x = NULL, y = "Drivers hurt a month")
+```
+
+Now all `r length(after)` months, to the end of 1984. The forecast adds up to
+`r num(total[["forecast"]])` drivers hurt. The count was
+`r num(total[["happened"]])`. That is `r num(-gap)` fewer, or
+`r pct(-gap_pct)`, and every single month in @fig-forecast lies below its
+forecast.
+
+## Say how sure you are about the total
+
+Month by month the evidence is uneven. Of the `r length(after)` months,
+`r sum(hurt < monthly_low)` fall below their range and the others lie inside
+it.
+What can we say about all of them together?
+
+We may not simply add up the lows and the highs, or treat each month as a fresh
+throw of the dice. A month that runs high tends to be followed by another. So a
+computer draws 20,000 possible versions of the 23 months without the law, each
+with its months hanging together as the model says, and adds up each one.
+
+```{r}
+#| chunk: futures
+# many possible courses of the months after a fitted series
+futures <- function(f, ahead = 23, draws = 20000) {
+  p <- predict(f, n.ahead = ahead)
+  a <- coef(f)[1:2]
+  echo <- c(a, rep(0, 9), 1, -a) # with the yearly difference
+  ripple <- c(rep(0, 11), coef(f)[3])
+  w <- c(1, ARMAtoMA(echo, ripple, ahead - 1))
+  # what each month's surprise adds to the months after it
+  carry <- sapply(1:ahead, function(j) {
+    c(rep(0, j - 1), w[1:(ahead - j + 1)])
+  })
+  set.seed(1)
+  e <- matrix(rnorm(ahead * draws, 0, sqrt(f$sigma2)), ahead)
+  exp(as.vector(p$pred) + carry %*% e)
+}
+paths <- futures(old)
+without <- colSums(paths)
+fewer <- quantile(without - total[["happened"]],
+  c(0.025, 0.975))
+round(fewer)
+sum(without <= total[["happened"]])
+```
+
+```{r}
+#| include: false
+low_pct <- 100 * fewer[[1]] / (fewer[[1]] + total[["happened"]])
+high_pct <- 100 * fewer[[2]] / (fewer[[2]] + total[["happened"]])
+```
+
+::: {.keynumber value="`r hundreds(-gap)`"}
+fewer car drivers killed or seriously hurt than forecast, February 1983 to
+December 1984. Plausible values run from about `r hundreds(fewer[1])` to
+`r hundreds(fewer[2])` (a 95% interval).
+:::
+
+In percentages, that is from `r pct(low_pct)` to `r pct(high_pct)` fewer. Of
+the 20,000 versions, only `r sum(without <= total[["happened"]])` came out as
+low as what really happened. The interval allows for the surprises that months bring. It takes the model itself
+as right, so the real doubt is wider.
+
+::: {.deeper title="The forecast by hand, and the range of a total"}
+Write \(y_t\) for the logarithm of the drivers hurt in month \(t\), and
+\(w_t = y_t - y_{t-12}\) for its change over a year. The model is
+
+$$\begin{aligned}
+w_t = {} & \phi_1 w_{t-1} + \phi_2 w_{t-2} \\
+ & {} + e_t + \Theta e_{t-12}
+\end{aligned}$$
+
+To forecast February 1983, set the unknown surprise \(e_t\) to zero and add
+\(w_t\) to February 1982.
+
+```{r}
+#| chunk: by-hand
+w <- c(rep(NA, 12), diff(y[before], 12))
+e <- as.vector(residuals(old))
+t0 <- after[1]
+parts <- c(a_year_ago = y[t0 - 12],
+  echo_1 = coef(old)[["ar1"]] * w[t0 - 1],
+  echo_2 = coef(old)[["ar2"]] * w[t0 - 2],
+  ripple = coef(old)[["sma1"]] * e[t0 - 12])
+round(parts, 4)
+c(by_hand = exp(sum(parts)),
+  predict = exp(ahead$pred[1]))
+```
+
+February 1982 gives `r three(parts[1])`, the two echoes `r three(parts[2])` and
+`r three(parts[3])`, and the ripple `r three(parts[4])`. Their sum, taken back
+from the logarithm, is `r num(exp(sum(parts)))`, as the software says.
+
+```{r}
+#| chunk: orders
+other_order <- function(order) {
+  f <- arima(y[before], order = order,
+    seasonal = list(order = c(0, 1, 1), period = 12),
+    method = "ML", optim.control = list(maxit = 1000))
+  sum(exp(predict(f, n.ahead = length(after))$pred))
+}
+totals <- c(echo_2 = total[["forecast"]],
+  echo_3 = other_order(c(3, 0, 0)),
+  echo_1_ripple_1 = other_order(c(1, 0, 1)))
+round(totals)
+check <- Box.test(residuals(old)[-(1:13)], lag = 24,
+  type = "Ljung-Box", fitdf = 3)
+round(check$p.value, 2)
+```
+
+Is the choice of model driving the answer? Two other forms of the short memory
+give totals of `r num(totals[[2]])` and `r num(totals[[3]])`, close to our
+`r num(totals[[1]])`.
+
+The leftovers of our model pass the
+[Ljung-Box test](/lectures/time-series/arima/) (p =
+`r two(check$p.value)`): pure noise would give autocorrelations this large
+about `r num(100 * check$p.value)` times in 100.
+
+**The range of a total.** Each surprise \(e_j\) reaches later months with
+weights \(\psi_0 = 1, \psi_1, \psi_2, \dots\), so the forecast errors of two
+months share surprises. The computer draws the surprises, carries them forward
+with those weights, takes exponentials and only then adds.
+
+```{r}
+#| chunk: independent
+set.seed(2)
+alone <- colSums(exp(matrix(rnorm(23 * 20000,
+  as.vector(ahead$pred), as.vector(ahead$se)), 23)))
+round(rbind(hanging_together = quantile(without,
+  c(0.025, 0.975)),
+  as_if_separate = quantile(alone, c(0.025, 0.975))))
+```
+
+Treating the months as separate would make the range for the total far too
+narrow. The draws leave out the doubt about the three fitted numbers. Note also
+that the sum of the monthly forecasts, `r num(total[["forecast"]])`, is a middle
+value. The middle of the simulated totals is `r num(median(without))`.
+:::
+
+## A flash, a switch or a dimmer
+
+What shape would a law's effect take? Think of three lamps. A
+camera **flash** gives one burst and is gone. A **switch** turns something on,
+and it stays. A **dimmer** is turned up slowly. In the trade they are a
+**pulse**, a **step** and a **ramp**.
+
+It is wise to say which you expect before you look.[^its] A belt works from the
+first journey on which it is worn, and the law stayed. So we expect a switch.
+
+```{r}
+#| chunk: shapes
+k <- seq_along(y)
+law <- as.numeric(k %in% after)
+with_law <- function(x, series = y) {
+  arima(series, order = c(2, 0, 0),
+    seasonal = list(order = c(0, 1, 1), period = 12),
+    xreg = x, method = "ML",
+    optim.control = list(maxit = 1000))
+}
+shape <- list(
+  Flash = cbind(pulse = as.numeric(k == after[1])),
+  Switch = cbind(step = law),
+  Dimmer = cbind(ramp = pmax(0, k - after[1] + 1)))
+fits <- lapply(shape, with_law)
+# percent change for one unit of each, and its 95% interval
+effect <- function(f, name) {
+  b <- coef(f)[[name]]
+  se <- sqrt(f$var.coef[name, name])
+  100 * (exp(b + c(0, -1.96, 1.96) * se) - 1)
+}
+switched <- effect(fits$Switch, "step")
+round(switched, 1)
+```
+
+```{r}
+#| label: fig-shapes
+#| fig-cap: "Bars: how far each month after the law lay from its forecast. Line: the best fit of each shape."
+#| fig-alt: !expr sprintf("Three panels with the same %d downward bars, one a month, between %s and %s below forecast, with no clear growth or fading. In the first panel a line dips in the first month only. In the second a flat line at %s runs through the bars. In the third a line slopes from zero downwards and misses the early months.", length(after), pct(-max(100 * (hurt / forecast - 1))), pct(-min(100 * (hurt / forecast - 1))), pct(switched[1]))
+#| fig-height: 5.6
+later <- seq_along(after)
+lines <- c(
+  ifelse(later == 1, effect(fits$Flash, "pulse")[1], 0),
+  rep(switched[1], length(after)),
+  100 * (exp(coef(fits$Dimmer)[["ramp"]] * later) - 1))
+kinds <- c("Flash (pulse)", "Switch (step)", "Dimmer (ramp)")
+panel <- factor(rep(kinds, each = length(after)), levels = kinds)
+lamps <- data.frame(month = rep(month[after], 3), panel,
+  seen = rep(100 * (hurt / forecast - 1), 3), line = lines)
+ggplot(lamps, aes(month)) +
+  geom_col(aes(y = seen), fill = "#b0b4b8", colour = NA,
+           width = 24) +
+  geom_line(aes(y = line), colour = "#8a4b00", linewidth = 1.2) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = NULL, y = "Against forecast (%)")
+```
+
+The bars in @fig-shapes drop at once and stay down. The switch fits them.
+
+We can also put the law **inside** the model: give it all `r length(y)` months,
+say which came after the law, and let it estimate the size of the switch.
+This gives `r pct(-switched[1])` fewer drivers hurt each month (95% confidence
+interval `r pct(-switched[3])` to `r pct(-switched[2])`), close to what the
+forecast said.
+
+```{r}
+#| chunk: petrol
+road <- cbind(step = law, distance = log(belts$kms),
+  petrol = log(belts$PetrolPrice))
+with_road <- with_law(road)
+round(cbind(estimate = coef(with_road),
+  se = sqrt(diag(with_road$var.coef))), 2)
+roaded <- effect(with_road, "step")
+round(roaded, 1)
+```
+
+Other things move on a road. When petrol grows dear, people may drive less. The data
+hold the price of petrol and the distance driven. With both in the model, the
+law is credited with `r pct(-roaded[1])`
+(`r pct(-roaded[3])` to `r pct(-roaded[2])`). Using the real prices of 1983 and
+1984 is allowed here, unlike in a
+[true forecast](/lectures/time-series/regression/), as long as the law did not
+set them.
+
+::: {.deeper title="The three shapes written out, and which fits best"}
+Let the law begin in month \(T\). The three shapes are
+
+$$\text{pulse}_t = 1 \text{ if } t = T, \text{ else } 0$$
+
+$$\text{step}_t = 1 \text{ if } t \ge T, \text{ else } 0$$
+
+$$\text{ramp}_t = \max(0, \; t - T + 1)$$
+
+The model with a switch is \(y_t = b \, \text{step}_t + \eta_t\), where
+\(\eta_t\) follows the model above. The logarithm makes \(b\) a ratio: the
+percentage is \(100 (e^b - 1)\).
+
+```{r}
+#| chunk: which-shape
+aicc <- function(f) {
+  k <- length(coef(f)) + 1
+  AIC(f) + 2 * k * (k + 1) / (f$nobs - k - 1)
+}
+more <- list(
+  none = arima(y, order = c(2, 0, 0),
+    seasonal = list(order = c(0, 1, 1), period = 12),
+    method = "ML"),
+  step_and_flash = with_law(cbind(shape$Switch, shape$Flash)),
+  step_and_ramp = with_law(cbind(shape$Switch,
+    ramp = pmax(0, k - after[1]))))
+score <- sapply(c(fits, more), aicc)
+round(score - min(score), 1)
+left <- Box.test(residuals(fits$Switch)[-(1:13)], lag = 24,
+  type = "Ljung-Box", fitdf = 3)
+round(left$p.value, 3)
+```
+
+On **AICc**, where lower is better, the switch is
+`r num(score[["Flash"]] - score[["Switch"]], 1)` points ahead of the flash,
+`r num(score[["Dimmer"]] - score[["Switch"]], 1)` ahead of the dimmer and
+`r num(score[["none"]] - score[["Switch"]], 1)` ahead of no change at all.
+Adding a flash or a dimmer to the switch changes the score by less than
+2 points.
+
+One warning. With the law inside, the leftovers do not pass the Ljung-Box test
+well (p = `r two(left$p.value)`): some memory is probably left, and the interval
+may be a little off.
+
+For a report, say: the shape and why it was chosen; the months before and
+after; the model for season and memory; the effect with its interval; what
+other predictors were in it; and the checks. Schaffer and colleagues give a
+guide to this kind of model.
+:::
+
+## Pretend the law came early
+
+How do we know that this method does not find "effects" wherever we point it?
+Give it a date on which nothing happened.
+
+```{r}
+#| chunk: false-date
+# gap after month k: what happened against the forecast from k
+gap_after <- function(k, series = y) {
+  f <- usual_model(series[1:k])
+  p <- predict(f, n.ahead = 23)
+  100 * (sum(exp(series[k + 1:23])) / sum(exp(p$pred)) - 1)
+}
+jan81 <- which(month == as.Date("1981-01-01"))
+two_early <- gap_after(jan81)
+f81 <- usual_model(y[1:jan81])
+at81 <- c(forecast = sum(exp(predict(f81, n.ahead = 23)$pred)),
+  happened = sum(belts$drivers[jan81 + 1:23]))
+round(c(at81, percent = two_early), 1)
+```
+
+Pretend the law began at the end of January 1981. Let the model learn up to
+then, forecast 23 months, all before the real law, and compare. The forecast
+adds up to `r num(at81[["forecast"]])` drivers hurt and the count was
+`r num(at81[["happened"]])`. No effect, as it should be. That looks splendid.
+
+It is also one try. So do the same from every month, starting with January
+1974, that leaves 23 months before the law.
+
+```{r}
+#| chunk: false-all
+starts <- 60:(before[length(before)] - 23)
+false <- t(sapply(starts, function(k) {
+  f <- usual_model(y[1:k])
+  p <- predict(f, n.ahead = 23)
+  seen <- sum(exp(y[k + 1:23]))
+  range <- quantile(colSums(futures(f, draws = 4000)),
+    c(0.025, 0.975))
+  c(gap = 100 * (seen / sum(exp(p$pred)) - 1),
+    held = seen >= range[[1]] && seen <= range[[2]])
+}))
+round(c(tries = length(starts), mean = mean(false[, "gap"]),
+  lowest = min(false[, "gap"]), highest = max(false[, "gap"]),
+  ranges_held = sum(false[, "held"])), 1)
+# the fall, once the forecast's usual miss is taken out
+usual_miss <- mean(false[, "gap"])
+corrected <- -100 * ((1 + gap_pct / 100) / (1 + usual_miss / 100) - 1)
+round(corrected, 1)
+```
+
+```{r}
+#| label: fig-false
+#| fig-cap: !expr sprintf("How far the count lay from the forecast over 23 months, from %d false dates and from the true one.", length(starts))
+#| fig-alt: !expr sprintf("Dots for false dates from 1974 to 1981 wander between %s and %s, mostly below zero. Far to the right and lower than all of them, a single triangle for the true date sits at %s.", plus(min(false[, "gap"])), plus(max(false[, "gap"])), plus(gap_pct))
+#| fig-height: 3.2
+dots <- data.frame(start = month[c(starts + 1, after[1])],
+  gap = c(false[, "gap"], gap_pct),
+  date = rep(c("False date", "The law"), c(length(starts), 1)))
+ggplot(dots, aes(start, gap, colour = date, shape = date)) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_point(aes(size = date)) +
+  scale_colour_manual(NULL, values = c("#0f7981", "#8a4b00")) +
+  scale_shape_manual(NULL, values = c(16, 17)) +
+  scale_size_manual(NULL, values = c(1.6, 4)) +
+  labs(x = "First month forecast", y = "Count against forecast (%)")
+```
+
+@fig-false is humbling. With no law at all, the count came out on average
+`r pct(-mean(false[, "gap"]), 1)` *below* the forecast, and once
+`r pct(-min(false[, "gap"]), 1)` below. Forecasts made this way have tended to
+run high over two years. The 95% ranges held the truth
+`r sum(false[, "held"])` times in `r length(starts)`, a little short, though
+these tries overlap so much that they are worth only a handful. As
+[Seventy Per Cent Sure](/lectures/time-series/scoring/) found, a range has to be
+checked.
+
+The true date still stands apart: none of the false ones reaches
+`r pct(-gap_pct)`. But if the forecast ran high by its usual amount in 1983
+and 1984 too, the law's share is nearer `r pct(corrected)`.
+
+::: {.takeaway}
+A gap between forecast and count is an effect of the law plus the error of the
+forecast. False dates show how large that error tends to be.
+:::
+
+## Ask people who wore no belt
+
+A forecast knows nothing of 1983, not even whether the winter was mild.
+Other people in the same traffic would feel it.
+
+The law named the driver and the front seat. People in the back did
+not have to wear anything. A series like that, which shares the roads and the
+weather and is not touched by the change, is a **control series**.[^control]
+
+::: {.walkthrough title="How many drivers, for each passenger hurt in the back?"}
+```{r}
+#| chunk: control-hand
+past <- which(month >= as.Date("1981-02-01") &
+  month <= as.Date("1982-12-01")) # the same 23 months
+d <- c(sum(belts$drivers[past]), sum(belts$drivers[after]))
+r <- c(sum(belts$rear[past]), sum(belts$rear[after]))
+expected <- r[2] * d[1] / r[1]
+c(drivers = d, rear = r)
+round(c(per_rear = d / r, expected = expected,
+  percent = 100 * (d[2] / expected - 1)), 2)
+```
+
+1. Before the law, February 1981 to December 1982: `r num(d[1])` drivers and
+   `r num(r[1])` rear passengers were hurt.
+
+   `r num(d[1])` / `r num(r[1])` = `r three(d[1] / r[1])` drivers for each
+
+2. In the same months two years later, with the law.
+
+   `r num(d[2])` / `r num(r[2])` = `r three(d[2] / r[2])` drivers for each
+
+3. Had drivers kept pace with the back seat, there would have been this many,
+   keeping all the decimals.
+
+   `r num(r[2])` × `r three(d[1] / r[1])` = `r num(expected)`
+
+4. Set the count against it.
+
+   `r num(d[2])` / `r num(expected)` = `r two(d[2] / expected)`
+
+::: {.result}
+Set against the back seat, drivers hurt fell by
+`r pct(-100 * (d[2] / expected - 1))`.
+:::
+:::
+
+The same idea works over the whole record. @fig-ratio shows the number of
+drivers for each rear passenger, year by year. Both counts went up and down,
+yet the ratio kept near the same level until the law.
+
+```{r}
+#| chunk: control-model
+ratio <- log(belts$drivers / belts$rear)
+ratio_step <- effect(with_law(cbind(step = law), ratio), "step")
+round(ratio_step, 1)
+false_ratio <- sapply(starts, gap_after, series = ratio)
+# (here a gap compares sums of monthly ratios)
+round(c(mean = mean(false_ratio), lowest = min(false_ratio),
+  highest = max(false_ratio)), 1)
+```
+
+```{r}
+#| label: fig-ratio
+#| fig-cap: "Drivers hurt for each rear passenger hurt, year by year. The law covers all of 1983 but January."
+#| fig-alt: !expr sprintf("A dot for each year from 1969 to 1984. From 1969 to 1982 the dots stay between %s and %s. In 1983 and 1984 they drop to %s and %s.", num(min(per_year[1:14]), 1), num(max(per_year[1:14]), 1), num(per_year[15], 1), num(per_year[16], 1))
+#| fig-height: 2.8
+in_year <- format(month, "%Y")
+per_year <- as.vector(tapply(belts$drivers, in_year, sum) /
+  tapply(belts$rear, in_year, sum))
+years <- data.frame(year = 1969:1984, per_year)
+ggplot(years, aes(year, per_year)) +
+  geom_vline(xintercept = 1982.5, linetype = "dashed") +
+  geom_line(colour = "#0f7981", linewidth = 0.6) +
+  geom_point(colour = "#0f7981", size = 2.2) +
+  scale_y_continuous(limits = c(0, 5)) +
+  labs(x = NULL, y = "Drivers per rear\npassenger")
+```
+
+With the law inside a model for this ratio, drivers come out
+`r pct(-ratio_step[1])` lower (`r pct(-ratio_step[3])` to
+`r pct(-ratio_step[2])`). And false dates no longer lean to one side: their
+average is `r plus(mean(false_ratio), 1)`, between
+`r plus(min(false_ratio))` and `r plus(max(false_ratio))`. The control took
+away the forecast's bad habit. @tbl-answers sets the answers side by side.
+
+```{r}
+#| label: tbl-answers
+#| tbl-cap: "Car drivers killed or seriously hurt: percent fewer with the law, by what stands in for the missing world."
+#| echo: false
+answers <- rbind(
+  c(-gap_pct, low_pct, high_pct),
+  -switched[c(1, 3, 2)],
+  -roaded[c(1, 3, 2)],
+  -ratio_step[c(1, 3, 2)])
+knitr::kable(
+  data.frame(
+    c("Forecast from before", "Law inside the model",
+      "... with petrol, distance", "Rear seat as control"),
+    pct(answers[, 1]),
+    paste(num(answers[, 2]), "to", num(answers[, 3]))),
+  col.names = c("Stand-in", "Fewer", "95% interval"),
+  align = "lrr", row.names = FALSE)
+```
+
+::: {.deeper title="What a control takes for granted, and other people hurt"}
+With \(D_t\) drivers and \(R_t\) rear passengers, the model is fitted to
+
+$$\log \frac{D_t}{R_t} = b \, \text{step}_t + \eta_t$$
+
+The step \(b\) is the change in drivers beyond the change in rear passengers.
+It is the law's effect only if the law left rear passengers alone, and if
+everything else moves both counts in the same proportion. The two series
+follow each other only loosely (correlation of their monthly logarithms before
+the law `r two(cor(y[before], log(belts$rear[before])))`). Lopez Bernal and
+colleagues advise choosing controls by asking which other events each one could
+rule out.
+
+The same tools for the front seat passengers and for drivers who died:
+
+```{r}
+#| chunk: others
+front <- effect(with_law(cbind(step = law), log(belts$front)),
+  "step")
+round(front, 1)
+killed <- log(belts$DriversKilled)
+old_killed <- usual_model(killed[before])
+killed_without <- colSums(futures(old_killed))
+killed_forecast <- sum(exp(predict(old_killed, 23)$pred))
+killed_seen <- sum(belts$DriversKilled[after])
+killed_fewer <- quantile(killed_without - killed_seen,
+  c(0.025, 0.975))
+round(c(seen = killed_seen, forecast = killed_forecast,
+  killed_fewer))
+round(mean(sapply(starts, gap_after, series = killed)), 1)
+```
+
+Front seat passengers hurt fell by `r pct(-front[1])`
+(`r pct(-front[3])` to `r pct(-front[2])`). Drivers killed numbered
+`r num(killed_seen)` against a forecast of `r num(killed_forecast)` (95%
+interval for the difference: `r num(killed_fewer[[1]])` to
+`r num(killed_fewer[[2]])` fewer). For deaths too, forecasts from false dates ran high. The model for deaths leaves a little
+memory behind.
+
+The data also count van drivers who died. They are a poor control, because the
+rules applied to vans too, except for example on local delivery rounds.
+
+Another common way, **segmented regression**, fits straight lines before and
+after. [Before and After the Rule](/lectures/comm-epid/evaluation/) works it
+through.
+:::
+
+## Something else changed that day
+
+The method needs one thing above all: that **nothing else changed at that
+moment**. The law books say otherwise.
+
+On the same 31 January, another rule began. A child under 14 could no longer
+ride in the front without a belt or a child seat, with a few
+exceptions.[^children] A child who had neither now belonged in the back. And on
+6 May, three months later, new drink-driving rules came into force.[^drink]
+
+The drink rules cannot explain February to April, when the gap was already
+there. They may well share in what came after.
+
+The children matter for our control. Look at the back seat on its own.
+
+```{r}
+#| chunk: rear
+back <- log(belts$rear)
+old_back <- usual_model(back[before])
+back_without <- colSums(futures(old_back))
+back_seen <- sum(belts$rear[after])
+back_gap <- 100 * (back_seen /
+  sum(exp(predict(old_back, 23)$pred)) - 1)
+back_range <- 100 * (back_seen /
+  quantile(back_without, c(0.975, 0.025)) - 1)
+false_back <- sapply(starts, gap_after, series = back)
+round(c(gap = back_gap, back_range, false_mean = mean(false_back),
+  false_highest = max(false_back)), 1)
+left_back <- Box.test(residuals(old_back)[-(1:13)], lag = 24,
+  type = "Ljung-Box", fitdf = 3)
+round(left_back$p.value, 3)
+```
+
+Rear passengers hurt were `r plus(back_gap, 1)` against their forecast
+(`r plus(back_range[[1]])` to `r plus(back_range[[2]])`, a 95% interval). That
+sounds like nothing. But false dates for the back seat gave
+`r plus(mean(false_back))` on average, and never more than
+`r plus(max(false_back))`. So the back seat did worse than we had reason to
+expect. (The model for the back seat leaves some memory behind, so
+read these ranges as rough.)
+
+Moved children could do that. So could drivers who felt safe in a belt and took
+more risks, an idea called **risk compensation**. Or it was something else.
+These counts cannot choose. If the new rules raised the back seat numbers, the
+control makes the belt law look better for drivers than it was.
+
+## What the officer can be told
+
+"So, did it work?"
+
+For car drivers, yes, as far as such data can say. Up to the end of 1984, our
+estimates of the fall in deaths and serious injuries run from about
+`r num(corrected)` to `r num(-ratio_step[1])` in every 100, and their intervals
+from `r num(low_pct)` to `r num(high_pct)`. No single figure deserves to be
+quoted alone. About `r num(round(killed_forecast - killed_seen, -1))` fewer
+drivers died than forecast (plausibly `r num(round(killed_fewer[[1]], -1))` to
+`r num(round(killed_fewer[[2]], -1))`). Fewer passengers beside the driver were
+hurt too, though children who moved back may be part of that.
+
+Others at the time did not agree with each other. One researcher reported that
+belt wearing rose to about 90%, and that deaths and serious injuries in the
+front fell by a quarter in the first year.[^mackay] Another looked at deaths
+from 1976 to 1987, saw a downward trend and little effect of the law, and
+offered risk compensation as one explanation.[^risk]
+
+Who may not have been helped? Passengers in the back had no new protection, and
+their numbers give some cause for worry. Pedestrians and cyclists are not in
+our figures at all.
+
+For the forecast to stand in, the past pattern had to carry on, nothing else
+could change, and people had to be counted as before. The first was only
+roughly true, the second was false, and the third we took on trust.
+
+A law has a date and a purpose. What about a blow that nobody planned? That is
+[Deaths Nobody Expected](/lectures/time-series/excess/).
+
+[^law]: The Motor Vehicles (Wearing of Seat Belts) Regulations 1982, S.I.
+    1982/1203, in operation from 31 January 1983:
+    <https://www.legislation.gov.uk/uksi/1982/1203/made>. Regulation 4 covers
+    the driver and the seats beside the driver, and no others.
+
+[^data]: The data set *Seatbelts* that comes with R. They were studied, with
+    other road users, by Harvey, A. C., & Durbin, J. (1986). The effects of
+    seat belt legislation on British road casualties: a case study in
+    structural time series modelling. *Journal of the Royal Statistical
+    Society. Series A*, 149(3), 187. <https://doi.org/10.2307/2981553>
+
+[^its]: Lopez Bernal, J., Cummins, S., & Gasparrini, A. (2017). Interrupted
+    time series regression for the evaluation of public health interventions:
+    a tutorial. *International Journal of Epidemiology*, 46(1), 348-355.
+    <https://doi.org/10.1093/ije/dyw098>. With ARIMA models: Schaffer, A. L.,
+    Dobbins, T. A., & Pearson, S. A. (2021). *BMC Medical Research
+    Methodology*, 21, 58. <https://doi.org/10.1186/s12874-021-01235-8>
+
+[^control]: Lopez Bernal, J., Cummins, S., & Gasparrini, A. (2018). The use of
+    controls in interrupted time series studies of public health interventions.
+    *International Journal of Epidemiology*, 47(6), 2082-2093.
+    <https://doi.org/10.1093/ije/dyy135>
+
+[^children]: The Motor Vehicles (Wearing of Seat Belts by Children)
+    Regulations 1982, S.I. 1982/1342:
+    <https://www.legislation.gov.uk/uksi/1982/1342>. The rule itself is section
+    28 of the Transport Act 1981.
+
+[^drink]: The Transport Act 1981 (Commencement No. 9) Order 1983, S.I.
+    1983/576: <https://www.legislation.gov.uk/uksi/1983/576>.
+
+[^mackay]: MacKay, M. (1987). Seat belt legislation in Britain. *The Journal of
+    Trauma*, 27(7), 759-762.
+    <https://doi.org/10.1097/00005373-198707000-00012>
+
+[^risk]: McCarthy, M. (1989). The benefit of seat belt legislation in the
+    United Kingdom. *Journal of Epidemiology and Community Health*, 43(3),
+    218-222. <https://doi.org/10.1136/jech.43.3.218>. A study of injuries to
+    cyclists and pedestrians found little if any sign that they paid for it:
+    Shannon, H. S., & Szatmari, P. (1994). *Accident Analysis & Prevention*,
+    26(6), 803-805. <https://doi.org/10.1016/0001-4575(94)90056-6>
