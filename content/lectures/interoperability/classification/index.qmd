@@ -298,7 +298,7 @@ This compares two years. It does not show what caused the difference. A growing,
 ageing population has more deaths anyway, though from 2018 to 2019 the average
 week rose by only `r num(mean(before$all) - mean(w$all[w$year == 2018]))` deaths. The
 file cannot say why the heart drawer grew. How many deaths were more than
-expected is the subject of [More Deaths Than Usual](/lectures/time-series/excess/).
+expected is the subject of [Deaths Nobody Expected](/lectures/time-series/excess/).
 
 ::: {.deeper title="How one cause is picked from a certificate"}
 Why did the heart drawer grow? One can think of care that came too late, or of
@@ -400,7 +400,7 @@ Angina goes from `r counts$treatment[1]` visits to `r counts$payment[1]`, and hi
 blood pressure from `r counts$treatment[3]` to `r counts$payment[3]`, while the
 total stays at `r n`. The coders chose the same drawer for
 `r pct(mean(care == pay))` in 100 charts
-([Ask Twice](/lectures/stats-in-psych/reliability/) tells how agreement is
+([Ask Again Tomorrow](/lectures/stats-in-psych/reliability/) tells how agreement is
 measured).
 
 Neither coder wrote anything that was not on the chart; that would be

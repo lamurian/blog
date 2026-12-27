@@ -344,7 +344,7 @@ This compares two years. It does not show what caused the difference. A growing,
 ageing population has more deaths anyway, though from 2018 to 2019 the average
 week rose by only 268 deaths. The
 file cannot say why the heart drawer grew. How many deaths were more than
-expected is the subject of [More Deaths Than Usual](/lectures/time-series/excess/).
+expected is the subject of [Deaths Nobody Expected](/lectures/time-series/excess/).
 
 {{% lectures/deeper %}}
 How one cause is picked from a certificate
@@ -472,7 +472,7 @@ Angina goes from 31 visits to 63, and high
 blood pressure from 81 to 51, while the
 total stays at 200. The coders chose the same drawer for
 74 in 100 charts
-([Ask Twice](/lectures/stats-in-psych/reliability/) tells how agreement is
+([Ask Again Tomorrow](/lectures/stats-in-psych/reliability/) tells how agreement is
 measured).
 
 Neither coder wrote anything that was not on the chart; that would be
