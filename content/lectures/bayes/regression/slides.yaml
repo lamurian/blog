@@ -1,0 +1,188 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How sure is a line, and how sure is a forecast for one patient?
+
+slides:
+  - layout: statement
+    body: |
+      "Pressure rises with age. By how much?
+
+      And for me? I am sixty."
+    notes: |
+      Two questions: one about a line, one about a person. They have very
+      different answers.
+
+  - layout: content
+    heading: We borrow a survey
+    body: |
+      - US adults examined in 2017 and 2018 (NHANES)
+      - **5,179** have a blood pressure and a body mass index
+      - **Systolic**: the upper number, in mm Hg
+      - Not our patients, and survey weights ignored
+    notes: |
+      The clinic's folder has no height or weight. What we find speaks of those
+      examined, not of all US adults.
+
+  - layout: content
+    heading: Fifteen people, three answers
+    chunk: three
+    show: [code, output]
+    notes: |
+      Three random draws of 15, three least squares lines. The tilt, in mm Hg
+      for ten years of age: 7.2, -0.4 and 8.1.
+
+  - layout: statement
+    heading: Not one line
+    body: |
+      Every line that could be true, and how much to believe each.
+
+      Before the data: the **prior**. After: the **posterior**.
+    notes: |
+      Ask what you believed about pressure and age before this hour.
+
+  - layout: figure
+    heading: Lines before any data
+    chunk: fig-priors
+    notes: |
+      The mild priors of the chapter on priors. Average at 50: normal, mean
+      125, standard deviation 10. Ten years add: mean 0, standard deviation 5.
+      Falling lines are allowed, so the data decide the direction.
+
+  - layout: figure
+    heading: A cloud of lines
+    chunk: fig-cloud
+    notes: |
+      15 people: tilt 5.5, 95% credible interval 0.5 to 10.4. All 5,179: 5.2,
+      from 5.0 to 5.5. A line with its level and tilt is one draw from the
+      posterior.
+
+  - layout: content
+    heading: How hard does the prior pull?
+    steps: true
+    body: |
+      - Least squares on the 15: 7.2, give or take 2.65
+      - The prior: 0, give or take 5
+      - Weights: \( 1/5^2 = 0.040 \) and \( 1/2.65^2 = 0.142 \)
+      - Weighted average: **5.6**
+    notes: |
+      Stan says 5.5: it treats the spread as unknown too. With everybody the
+      prior weighs one part in 1,500, and least squares agrees.
+
+  - layout: content
+    heading: Each sex gets its own tilt
+    body: |
+      | What | mm Hg |
+      |---|---:|
+      | Woman of 50, body mass index 30 | 125.6 |
+      | Ten years older: women | +6.7 |
+      | Ten years older: men | +3.6 |
+      | Man, not woman, at 50 | +1.8 |
+      | Body mass index 5 higher | +1.9 |
+    notes: |
+      The lines cross at about 56. Given the model, the probability that the
+      women's tilt is steeper by more than 2.5 is about 98 in 100.
+
+  - layout: statement
+    heading: What a tilt does not say
+    body: |
+      These are different people, measured once.
+
+      It is not one person growing older, and not a cause.
+    notes: |
+      Medicine lowers many older readings, and the oldest are survivors.
+      Studies that followed people (Framingham, without treatment) also saw
+      systolic pressure rise, and steeper in women.
+
+  - layout: content
+    heading: The next woman of 60
+    steps: true
+    body: |
+      - The line: \( 125.6 + 6.7 = 132.3 \)
+      - Doubt about the line: 0.4. Spread of women around it: 16.9
+      - \( \sqrt{0.4^2 + 16.9^2} = 16.9 \)
+      - \( 132.3 \pm 1.96 \times 16.9 \): **99 to 165**
+    notes: |
+      The average is 131.5 to 133.0. The woman is anywhere from 99 to 165. This
+      is the first model, with one spread for everybody.
+
+  - layout: content
+    heading: Two doubts
+    body: |
+      | At age 60, 95% range | 15 people | 5,179 people |
+      |---|---:|---:|
+      | The average | 115 to 131 | 131 to 132 |
+      | The next person | 89 to 158 | 98 to 167 |
+    notes: |
+      More data makes the line sharper. It does not make people more alike.
+
+  - layout: content
+    heading: One spread for every age?
+    body: |
+      Outside their own 95% range, in 100 people:
+
+      | Age | One spread | Growing spread |
+      |---|---:|---:|
+      | 18 to 39 | 1.3 | 3.6 |
+      | 40 to 59 | 5.6 | 6.2 |
+      | 60 and over | 9.4 | 4.4 |
+    notes: |
+      It should be about 5. One spread is too wide for the young and too narrow
+      for the old.
+
+  - layout: figure
+    heading: The spread gets its own line
+    chunk: fig-misses
+    notes: |
+      The spread grows by about 16% with every ten years. Dashed: one spread.
+      Solid: growing spread. Misses still reach further up than down.
+
+  - layout: content
+    heading: Ask again
+    chunk: again
+    show: [code, output]
+    notes: |
+      Columns: ages 25, 60 and 75. Rows: middle, low, high. A woman of 25: 88
+      to 132. Of 60: 94 to 169. Of 75: 95 to 188.
+
+  - layout: statement
+    heading: One wild reading
+    body: |
+      A man of 25 with **185 mm Hg** joins the 15.
+
+      The tilt falls from 5.5 to 1.1.
+    notes: |
+      Added by hand: the highest reading under 30 in the file. Among 5,179 he
+      changes nothing to speak of.
+
+  - layout: figure
+    heading: Thicker tails, less surprise
+    chunk: fig-wild
+    notes: |
+      Solid: without him. Dashed: with him, bell. Dotted: with him, Student's
+      t. The tilt with him is 2.2 instead of 1.1. Partial protection: 16 people
+      cannot show how common wild values are. Do not delete him.
+
+  - layout: content
+    heading: Did the engine run?
+    chunk: checks
+    show: [output]
+    notes: |
+      No divergences, R-hat below 1.01, effective sample sizes over 1,000. The
+      chapter on computation explains them.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Per ten years: about **6.2** mm Hg higher in women, **3.5** in men.
+
+      The next woman of 60, body mass index 30: **94 to 169**.
+    notes: |
+      95% probability, if the model holds. To know a pressure, measure it. No
+      line says who needs treatment.
+
+  - layout: statement
+    heading: Many answers cannot be any number
+    body: |
+      Ill or not. How many children caught it. How many days.
+    notes: |
+      A straight line with a bell around it is the wrong tool. Next: Yes, No,
+      How Many.
