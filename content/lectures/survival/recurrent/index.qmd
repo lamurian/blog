@@ -304,7 +304,7 @@ gives `r num(errors[3], 3)`, which is too sure.
 ## One number for the year
 
 The simplest is a rate, infections divided by time watched, as in
-[Who Gets Sick, and How Fast?](/lectures/comm-epid/cohort/)
+[Eleven Years Later](/lectures/comm-epid/cohort/)
 
 ```{r}
 #| chunk: rate

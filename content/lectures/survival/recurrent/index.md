@@ -405,7 +405,7 @@ The count in symbols, and its error
 ## One number for the year
 
 The simplest is a rate, infections divided by time watched, as in
-[Who Gets Sick, and How Fast?](/lectures/comm-epid/cohort/)
+[Eleven Years Later](/lectures/comm-epid/cohort/)
 
 With dummy injections there were 56 infections in
 51 patient-years, 1.10 a year. With interferon
