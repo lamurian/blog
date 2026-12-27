@@ -985,7 +985,7 @@ What each one teaches, and with which data. All but `cohort` come from the R pac
   errors (rate ratio about 0.33, 0.18 to 0.62); total time against gap time; the mean number
   of events by a day; frailty as a patient's own tendency; death stops the counting.
 - `prediction` (`rotterdam` to `gbsg`): a score from one country tried in another; **C-index**
-  by hand on a few pairs (about 0.68 at home); calibration at a fixed year; the Brier score
+  by hand on a few pairs (0.69 at home, 0.68 in Germany); calibration at a fixed year; the Brier score
   with censoring; recalibration; decision curve in a sentence; how to say five-year risk to a
   person ("of 100 people like you"); link to `statistics/selection` and AI `evaluation`.
 - `planning` (simulation, **say so**; design numbers in the spirit of `colon`): events, not
