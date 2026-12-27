@@ -60,12 +60,12 @@
 <text x='294.61' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.05px' lengthAdjust='spacingAndGlyphs'>8</text>
 <text x='349.68' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
 <text x='404.75' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.20px' lengthAdjust='spacingAndGlyphs'>12</text>
-<text x='239.55' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='188.67px' lengthAdjust='spacingAndGlyphs'>Improved by at least (points)</text>
+<text x='239.55' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='162.27px' lengthAdjust='spacingAndGlyphs'>Points improved, at least</text>
 <text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='112.56px' lengthAdjust='spacingAndGlyphs'>Share of patients</text>
-<line x1='163.15' y1='22.31' x2='178.13' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
-<line x1='223.84' y1='22.31' x2='238.81' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
-<text x='186.97' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>calls</text>
-<text x='247.66' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.16px' lengthAdjust='spacingAndGlyphs'>counselling</text>
+<line x1='140.76' y1='22.31' x2='155.74' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 11.38,11.38; stroke-linecap: butt;' />
+<line x1='244.15' y1='22.31' x2='259.12' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<text x='164.58' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.72px' lengthAdjust='spacingAndGlyphs'>Phone calls</text>
+<text x='267.97' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='72.23px' lengthAdjust='spacingAndGlyphs'>Counselling</text>
 </g>
 </g>
 </svg>
