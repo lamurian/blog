@@ -226,3 +226,15 @@ further reading only.
 - Petropoulos, F., et al. (2022). Forecasting: theory and practice. *International
   Journal of Forecasting*, 38(3), 705-871.
   <https://doi.org/10.1016/j.ijforecast.2021.11.001>
+- Johansson, M. A., et al. (2019). An open challenge to advance probabilistic forecasting
+  for dengue epidemics. *Proceedings of the National Academy of Sciences*, 116(48),
+  24268-24274. <https://doi.org/10.1073/pnas.1909865116>
+- Utarini, A., et al. (2021). Efficacy of *Wolbachia*-infected mosquito deployments for the
+  control of dengue. *New England Journal of Medicine*, 384(23), 2177-2186.
+  <https://doi.org/10.1056/NEJMoa2030243>
+- Howerton, E., et al. (2023). Evaluation of the US COVID-19 Scenario Modeling Hub for
+  informing pandemic response under uncertainty. *Nature Communications*, 14, 7260.
+  <https://doi.org/10.1038/s41467-023-42680-x>
+- Moran, K. R., et al. (2016). Epidemic forecasting is messier than weather forecasting:
+  the role of human behavior and internet data streams in epidemic forecast. *Journal of
+  Infectious Diseases*, 214(suppl 4), S404-S408. <https://doi.org/10.1093/infdis/jiw375>
