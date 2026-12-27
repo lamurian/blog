@@ -1,4 +1,4 @@
-# Draws the covers of the five courses, assets/illustrations/<course>.svg, from
+# Draws the covers of the six courses, assets/illustrations/<course>.svg, from
 # the data of the lectures. Run from the root of the repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
 library(ggplot2)
@@ -209,3 +209,24 @@ draw("stats-in-psych",
   strokes(path(counselling, 1), accent, thick),
   dots(scores(calls$week, calls$phq), dark, dot * 1.5),
   dots(scores(counselling$week, counselling$phq), accent, dot * 1.5))
+
+# Community epidemiology ---------------------------------------------------
+# The 96 villages of the SIMULATED district, larger for more households, and
+# the thirty that a survey draws. One of those is picked out.
+villages <- read.csv(data_file("villages.csv"))
+set.seed(6)
+across <- 12
+size <- 7 + 19 * sqrt(villages$households / max(villages$households))
+cells <- c((right - left) / across, (top - bottom) / 8)
+spot <- data.frame(
+  x = left + cells[1] * ((villages$village - 1) %% across + 0.5),
+  y = top - cells[2] * ((villages$village - 1) %/% across + 0.5))
+room <- pmax(0, (cells - max(size)) / 2)
+spot$x <- spot$x + runif(nrow(spot), -1, 1) * (room[1] + 1)
+spot$y <- spot$y + runif(nrow(spot), -1, 1) * (room[2] + 1)
+total <- cumsum(villages$households)
+drawn <- findInterval((runif(1) + 0:29) / 30 * max(total), c(0, total),
+                      left.open = TRUE)
+draw("comm-epid",
+  dots(spot[-drawn, ], pale, size[-drawn]),
+  dots(spot[drawn, ], accent, size[drawn]))

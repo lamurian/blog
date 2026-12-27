@@ -1,0 +1,7 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Should we test everybody?"
+
+slides:
+  - layout: statement
+    body: This lecture is being written.
+    notes: To come.

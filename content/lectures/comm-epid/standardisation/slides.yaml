@@ -1,0 +1,7 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Is this place sicker, or just older?"
+
+slides:
+  - layout: statement
+    body: This lecture is being written.
+    notes: To come.

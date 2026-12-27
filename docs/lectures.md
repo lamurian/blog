@@ -385,6 +385,184 @@ chapter shows single answers, that in a real clinic an answer above 0 is followe
 person the same day. No jokes about the people who answered. "Depression score", not "the
 depressed". A score is a screening result, not a diagnosis.
 
+### Community Epidemiology
+
+The director has decided, and somebody new comes to the clinic: the **health officer** of
+the district ("the health officer": no name, no gender), who is responsible for everybody
+who lives there, not only for those who come. The doctor thinks of the patient in the
+chair, the health officer of the people who are not in the room; each is sometimes right.
+"You" are lent to the health office. A reader may start here.
+
+**The place** is a small Indonesian district: 96 villages around 8 health centres
+(**puskesmas**, explained at first use as the public health centre that serves a
+subdistrict). It is invented and has no name; never place it on a real island. Village
+health volunteers are **kader**. The text is in English. Do not state Indonesian
+regulations, budgets or programme rules unless the source was read.
+
+By the end you can define a case and a denominator, compute and compare the measures of
+frequency and association, standardise, plan and clean a survey, judge a test and a
+surveillance system, investigate an outbreak, follow a chain of infection, read cohort and
+case-control studies, look for confounding, count what is preventable, find who is left
+behind, evaluate a programme, carry a result to another place, and put it all on one page.
+The papers are in [comm-epid-references.md](comm-epid-references.md).
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `population` | The People Who Never Came | "46 in 100 of our patients have heart disease," says the doctor. "And the rest of the district?" asks the health officer | We know whom to count. Now, how many, and out of whom? |
+| 20 | `frequency` | Count, Then Divide | Two health centres report 60 cases each. Which one is worse? | We can say how common. But one place has older people than another |
+| 30 | `standardisation` | Old Is Not Sick | More people die in Japan than here, for every thousand. "So we are healthier?" | We can compare places fairly. Now look at one disease closely: who, where, when |
+| 40 | `description` | Who, Where, When | Ten years of dengue in a table nobody can read | We know the pattern. Does one thing go with another? |
+| 50 | `association` | Twice the Risk of What? | "High blood pressure doubles the risk." "Of what, and from what?" | We can compare two groups. For our own district we have no such data. Somebody has to knock on doors |
+| 60 | `survey` | Thirty Villages | "Measure everybody." "With six people and a month?" | The plan is good. The forms come back |
+| 70 | `fieldwork` | Between the Doorstep and the Table | A box with 360 forms, typed in twice, and a man 1.6 cm tall | The table is clean. Are the answers true? |
+| 80 | `measurement` | Nobody Told Me | "Has anybody told you that your blood pressure is high?" "No." It is 170 | Asking misses most of it. So should we measure everybody? |
+| 90 | `screening` | Test Everybody? | A machine on every market square | We looked once. How would we notice a change? |
+| 100 | `surveillance` | The Monday Report | Eight numbers every Monday, one of them missing | An alarm rings. What now? |
+| 110 | `outbreak` | Something at the Supper | A phone call: guests of a supper are ill | One dish made everybody ill at once. Some diseases go from person to person |
+| 120 | `transmission` | Who Gave It to Whom? | One child with measles, then thirty | Infections end. High blood pressure takes years. How do we study something so slow? |
+| 130 | `cohort` | Eleven Years Later | 9,670 people had their blood pressure taken once. Who is still alive? | We waited eleven years. Is there a quicker way? |
+| 140 | `case-control` | Start with the Sick | "I have the sick here already," says the doctor. "Why wait?" | We have ratios. Are they causes? |
+| 150 | `confounding` | The Smokers Looked Fine | Smokers' risk is only half as high again. "Is smoking not so bad?" | We trust the cause. How much would go away with it? |
+| 160 | `burden` | Small Risks, Many People | "Treat the worst hundred." "And the other thousand deaths?" | We know what to prevent. In whom? |
+| 170 | `inequality` | The Average Village | "63 in 100 children have their vaccines." "Which children?" | We know who is left behind. What helps, and how would we know? |
+| 180 | `trial` | Randomise the Village | "Toss a coin for each patient." "They share one nurse" | Some things cannot be randomised, such as a rule |
+| 190 | `evaluation` | Before and After the Rule | The capital banned smoking in public, and heart attacks fell | It worked there. "Good. We do the same" |
+| 200 | `generalizability` | Will It Work Here? | "It was true over there. Is it true in our district?" | We have everything. The district decides on Thursday |
+| 210 | `report` | The District on One Page | One page, ten minutes, and people who have other worries | The end of the course: the routine that starts again on Monday, and the 303 patients of the first folder |
+
+What each one teaches, and with which data:
+
+- `population` (`heart`, `meps`, `district`): clinic against community, the iceberg (with
+  icon or tile pictures), target, source and study population, selection and Berkson's
+  bias (a small simulation), sick individuals and sick populations, diagnosis of a patient
+  against diagnosis of a community, levels of prevention in a sentence.
+- `frequency` (`villages`, `district`, `cases`, `cohort`): case definition, numerator and
+  denominator, point and period prevalence, risk (cumulative incidence), rate and
+  person-time, odds, how prevalence follows from incidence and duration.
+- `standardisation` (`deaths`): crude and age-specific rates, direct standardisation by
+  hand, the choice of the standard, indirect standardisation and the SMR, what a
+  standardised rate is not (a real rate), when not to standardise.
+- `description` (`dengue`): person, place, time; counts against rates; the season and the
+  epidemic year; the two missing months; a map made of tiles; small places and chance (a
+  funnel plot); old denominators. The data hold no age or sex: say so for "who", and use
+  `cases`.
+- `association` (`cohort`): the 2 by 2 table by hand; risk ratio, odds ratio, prevalence
+  ratio, risk difference, number needed to harm or treat, their intervals; chi-squared and
+  Fisher; why the odds ratio is further from 1 when the outcome is common; which design
+  allows which measure; relative against absolute.
+- `survey` (`villages`, `district`, `children`, `bp`): sampling frame, simple against
+  cluster sampling, proportional to size, weights, intracluster correlation and design
+  effect, sample size; repeat the survey many times against the known truth; strata and
+  sampling units of `bp` by linearisation in base R.
+- `fieldwork` (`forms`): questionnaire, consent, codes and a data dictionary, line list,
+  double entry, range and logic checks, digit preference, looking at each worker (kindly:
+  a rushed worker needs help, not blame), a cleaning log, confidentiality. Its answer key
+  is in `district.R`.
+- `measurement` (`bp`, `district`): what is asked against what is measured, sensitivity
+  and specificity of a question, misclassification alike or not in two groups, the
+  Rogan-Gladen correction, validity and reliability, one reading against the mean of
+  three, who did not answer.
+- `screening` (`bp`, `district`): predictive values and prevalence (natural frequencies),
+  the criteria for a programme, lead-time, length and overdiagnosis (small simulations),
+  the care cascade with the Indonesian figures.
+- `surveillance` (`reports`, `cases`): passive, active, sentinel and community-based;
+  completeness and timeliness; silence is not zero; an expected range and three rules for
+  an alarm, with the two planted outbreaks as the truth; nowcasting in a sentence and a
+  picture; judging a system by its attributes.
+- `outbreak` (`oswego`): the ten steps, case definition, line list, epidemic curve,
+  incubation, attack rates and ratios of every dish, a stratified look at two dishes that
+  went together, control before proof, the letter to the public. **One guest fell ill at
+  15:00, before the supper**: find that, do not hide it.
+- `transmission` (`measles`): chain and tree, serial interval, generation by generation,
+  how many each child infected, the reproduction number and its decline, one child who is
+  given 30 others, herd immunity and its simple threshold, contact tracing, isolation and
+  quarantine. Twelve children died: be plain and kind.
+- `cohort` (`cohort`): unequal follow-up, person-years, rate and rate ratio,
+  Kaplan-Meier, log-rank in a sentence, Cox and the **hazard ratio** read in words, what a
+  hazard ratio is not, proportional hazards checked, prospective and retrospective.
+- `case-control` (`cohort`, `oswego`): a case-control sample drawn from the cohort, the
+  odds ratio beside the true ratio, choice of controls (survivors, everybody at the start,
+  matched on time), recall bias, matching and McNemar, vaccine effectiveness and the
+  test-negative design with invented numbers.
+- `confounding` (`cohort`): age hides smoking and inflates blood pressure; causal
+  diagram, confounder, mediator, collider; strata and Mantel-Haenszel by hand; adjusted
+  models; a prevalence ratio from a Poisson model with robust errors in base R; effect
+  modification; Hill's viewpoints; what adjusting cannot do.
+- `burden` (`cohort`, `district`, `lifetable`): attributable fraction in the exposed and
+  in the population, why fractions add up to more than 100%, the prevention paradox,
+  years of life lost from the life table, years with disability and the DALY with one
+  invented example.
+- `inequality` (`children`, `villages`, `district`, `kenya`): gap and ratio, slope and
+  concentration, the inverse care law, equity stratifiers, and the ecological fallacy with
+  the planted reversal of wealth and blood pressure.
+- `trial` (`ghana`): cluster randomisation, contamination, ICC, too-certain intervals when
+  the centre is ignored, a summary per centre and a mixed model, sample size with a design
+  effect, stepped wedge (a drawing), people lost, consent in a community. **Real trial**:
+  report what the paper found beside our simpler result, and why they differ.
+- `evaluation` (`smokefree`): before and after, level and slope, seasons, the pandemic as
+  another cause, a comparison city, autocorrelation, regression to the mean, process and
+  outcome, logic model.
+- `generalizability` (`bp`, `population`, `ghana`): target and study population, internal
+  and external validity, reweighting by age and sex, what travels and what does not, the
+  role of the definition, effect modifiers, RE-AIM, when to run a pilot.
+- `report` (`district`, `children`, earlier results): the community health assessment,
+  priorities scored in the open and how the scores change them, engaging the community,
+  ethics and confidentiality, a one-page brief with a figure, STROBE, RECORD and GATHER,
+  the calendar of weekly, monthly and yearly work, and what this course left out
+  (laboratory methods, genomic epidemiology, transmission models, spatial regression,
+  qualitative methods in depth).
+
+**Where each measure is taught.** Explain it there; elsewhere a sentence and a link.
+
+| Measure | First taught |
+|---|---|
+| Prevalence, risk, rate, odds | `frequency` |
+| Standardised rate, SMR | `standardisation` |
+| Risk ratio, odds ratio, prevalence ratio, risk difference, number needed | `association` |
+| Design effect | `survey` |
+| Sensitivity, specificity | `measurement` |
+| Predictive values | `screening` |
+| Attack rate | `outbreak` |
+| Reproduction number, serial interval | `transmission` |
+| Rate ratio, hazard ratio | `cohort` |
+| Vaccine effectiveness | `case-control` |
+| Mantel-Haenszel and adjusted ratios | `confounding` |
+| Attributable fractions, YLL, DALY | `burden` |
+
+A hazard ratio never comes from a 2 by 2 table: it needs the time to each event.
+
+**Do not repeat, link to it** (in `/lectures/biostatistics/` unless named): the proof of the
+odds ratio, chi-squared, Fisher and McNemar in `independence`; logistic and Poisson models
+in `glm`; p-values, intervals and power in `power`; design in `hypothesis`; precision and
+prevalence in `evaluation` of the AI course; survival curves in `survival`, QALYs in
+`outcomes` and the concentration index in `equity` of the health economics course; kappa
+and the ICC in `reliability`, mixed models in `mixed` and therapists as clusters there too,
+in the psychology course; cut-offs, icon arrays and honest axes in `distortion` and
+`audience` of the visualization course. A sentence and a link, then go on.
+
+**The numbers that chapters share.** Compute them, never type them; these are here so that
+you notice when yours differ.
+
+| What | Value | Chapters |
+|---|---|---|
+| Heart disease among our patients (303 rows); told of coronary heart disease among US adults, weighted (`meps`) | 46%; 4.7% | `population` |
+| Deaths per 1,000 in 2019: crude, Indonesia and Japan; WHO standard | 6.7 and 12.4; 8.0 and 3.2 | `standardisation` |
+| `cohort`, complete blood pressure and treatment | 9,218 people | `association`, `cohort`, `confounding` |
+| Dead within 9 years, high blood pressure against not | 846 of 4,484 (18.9%), 375 of 4,734 (7.9%); risk ratio 2.38 (2.12 to 2.67), odds ratio 2.70 (2.38 to 3.08), difference 10.9 points | `association`, `case-control` |
+| The same people, whole follow-up: deaths per 1,000 person-years; hazard ratio, crude; adjusted for age and sex | 25.1 and 10.4; 2.45 (2.22 to 2.72); 1.40 (1.26 to 1.56) | `cohort`, `confounding`, `burden` |
+| Current smokers against never, hazard ratio, crude; adjusted for age and sex | 2.00 (1.77 to 2.26); 2.69 (2.37 to 3.05) | `confounding`, `burden` |
+| Current smokers against everybody else, dead within 9 years: risk ratio; over four age groups (40 to 49, ..., 70 to 79) | 1.47; 2.15 | `confounding` |
+| Hypertension in the district (everybody, the truth) | 32.8% of 20,399 adults | `population`, `survey`, `measurement`, `report` |
+| Children with all basic vaccines in the district (the truth) | 62.7% of 1,304 | `survey`, `inequality`, `report` |
+| Hypertension, US adults of 18 and over, weighted; of 20 and over; those reweighted to Indonesia | 39.4%; 40.6%; 33.6% | `survey`, `measurement`, `screening`, `generalizability` |
+| Indonesia 2023, from the paper: hypertension; of those, diagnosed, treated, controlled | 31.6%; 26.9%, 22.4%, 4.2% | `screening`, `generalizability`, `report` |
+| Oswego: ill among those who ate vanilla ice cream and those who did not | 43 of 54, 3 of 21; risk ratio 5.6, odds ratio 23.5 | `outbreak`, `case-control` |
+| Measles: mean days from a child to the next it infected | 10.4 | `transmission` |
+| Smoke-free rule, with the comparison city | 14% fewer (truth in the script: 12%) | `evaluation`, `generalizability` |
+
+Differences between two of these figures are often a matter of definition or of who is
+counted (18 or 20 and over; with or without missing diastolic readings). Say which.
+
 ### Names and order
 
 - Name a directory for its topic, in lower case, without a number or the name of an
@@ -610,6 +788,71 @@ In `sem`, stress is measured by the items worded negatively that behave: `pss1`,
 | `beatblues.csv` | 100 patients of a **real** trial of a computerised CBT program: `patient`, `drug`, `episode`, `treatment` (`program`, `usual`), `bdi_0`, `bdi_2`, `bdi_3`, `bdi_5`, `bdi_8` (Beck Depression Inventory at that month; 48 are missing at 8). Proudfoot and others (2003), from the R package HSAUR3, GPL-2 |
 | `words.csv` | 25 people decide whether 600 strings are words: `person`, `item`, `stimulus` (word, nonword), `frequency`, `density` (how many look-alikes), `length` in letters, `rt` in seconds, `correct`. Freeman and others (2010), from the R package afex, GPL |
 | `diagnoses.csv` | 30 patients, `rater1` to `rater6`: Depression, Personality Disorder, Schizophrenia, Neurosis, Other. Fleiss (1971), from the R package irr, GPL. The raters differ from patient to patient, and the labels are those of 1971 |
+
+### Data of the community epidemiology course
+
+`comm-epid.R` makes the real files from open sources; `district.R` makes the simulated
+ones. **Four kinds of people, never mixed up:** the clinic's patients (`heart`), adults in
+the United States (`bp`, `cohort`, `meps`), people of other real places and times
+(`dengue`, `ghana`, `oswego`, `measles`, `deaths`, `population`), and the people of a
+district that does not exist. Say in every chapter whose data it uses.
+
+**The district is simulated.** Say so at its first use in every chapter, in the text and on
+a slide, and in the caption of every figure drawn from it. The truth is written in
+`district.R`; a chapter may open that script at its end. Its levels of hypertension and
+care are set near the Indonesian survey of 2023. It is no evidence about Indonesia.
+
+| File | Is |
+|---|---|
+| `villages.csv` | **simulated**, 96 villages: `village`, `centre` (1 to 8, the health centre), `urban`, `distance` (km to the centre), `households`, `adults`, `people` (all ages) |
+| `district.csv` | **simulated**, all 20,399 adults, which no real district has: `person`, `household`, `village`, `sex`, `age`, `wealth` (1 poorest fifth to 5), `smoker`, `sbp`, `dbp` (mm Hg), `told` (ever told of high blood pressure), `treated` |
+| `children.csv` | **simulated**, all 1,304 children of 12 to 23 months: `child`, `household`, `village`, `wealth`, `school` (years, of the mother), `vaccinated` (all basic vaccines) |
+| `forms.csv` | **simulated**, a survey of 30 villages by 12 households as it came from the field, each form typed in twice (`entry` 1 and 2): `form`, `village`, `worker`, `date`, `birth_year`, `age`, `sex`, `smoker`, `height` (cm), `weight` (kg), `sbp1`, `sbp2`, `dbp1`, `dbp2`, `told`, `treated` (9: does not know). **Full of planted faults**; the list is in `district.R`. Only `fieldwork` uses it |
+| `reports.csv` | **simulated**, watery diarrhoea by health centre for 156 weeks from 3 January 2022: `week`, `centre`, `monday`, `sent`, `on_time`, `cases` (**empty when no report was sent**, which is not zero). Two planted outbreaks: centre 5, weeks 60 to 64; centre 2, weeks 121 to 124. Centre 7 is often silent |
+| `cases.csv` | **simulated**, the 5,387 patients behind those reports, silent weeks included: `case`, `centre`, `village`, `age`, `sex`, `onset`, `visit`, `reported` (dates) |
+| `smokefree.csv` | **simulated**, 72 months from January 2018 in two large cities, which are not the district: `city` (`capital`, `neighbour`), `month`, `date`, `people`, `attacks` (admissions for a heart attack), `rule` (1 from January 2021 in the capital) |
+| `bp.csv` | 5,533 US adults of 18 and over examined in 2017 and 2018: `person`, `age` (80 means 80 or older), `sex`, `sbp`, `dbp` (mean of up to four readings), `told`, `treated`, `bmi`, `stratum`, `psu`, `weight`. Some have no reading. NHANES, National Center for Health Statistics, US government data. For statistics only: never try to find out who somebody is |
+| `cohort.csv` | 9,670 US adults of 40 to 79 examined in 2005 to 2010 and followed to the end of 2019: `year`, `age`, `sex`, `income` (family income over the poverty line, 5 is 5 or more), `sbp`, `dbp`, `treated`, `bmi`, `diabetes`, `smoking` (never, former, current), `heart` (had coronary heart disease or a heart attack at the start), `months` of follow-up, `died`, `heart_death`, `stratum`, `psu`, `weight`. NHANES with the public linked mortality file, in which a few deaths are altered to protect people. Our analyses are not weighted: they speak of these people, not of the US. Same rule on privacy |
+| `dengue.csv` | reported dengue in 33 provinces of Indonesia, by month, 2015 to 2024: `province`, `island`, `year`, `month`, `cases`, `population` (**of 2016, the last year of the source**), `column`, `row` (place on a map of tiles, our own drawing). OpenDengue 1.4, CC BY 4.0, <https://doi.org/10.6084/m9.figshare.24259573>; population from the World Bank, CC BY 4.0. **February 2016 and September 2020 are missing everywhere** (empty). Later splits of provinces are added up again; North Kalimantan is within East Kalimantan. Zeros of December 2016 may be unsent reports |
+| `deaths.csv` | Indonesia and Japan, 2019: `country`, `age` (start of the group, 80 is 80 and over), `people` (World Bank, CC BY 4.0), `rate` (deaths per person-year, from the life tables of the World Health Organization; at 80 and over it is somewhat too high), `standard` (WHO world standard population, %). So the crude rates are near those officially published, not equal to them (Indonesia 7.6, Japan 11.2 per 1,000) |
+| `population.csv` | people by `country` (IDN, USA), `sex` and `age` group in 2023. World Bank, CC BY 4.0 |
+| `ghana.csv` | a **real** cluster randomised trial: 757 patients with uncontrolled hypertension in 32 health centres: `person`, `centre`, `arm` (`insurance`: health insurance; `nurses`: insurance and nurse-led care), `urban`, `doctors`, `nurses` (staff of the centre), `age`, `sex`, `literate`, `sbp_0`, `dbp_0`, `sbp_6`, `sbp_12`, `dbp_12`. 115 have no pressure at 12 months. Ogedegbe and others (2018), CC0, <https://zenodo.org/records/4949370> |
+| `oswego.csv` | 75 guests of a church supper, 18 April 1940, Oswego County, New York: `person`, `age`, `sex`, `meal` (time, known for 27), `ill`, `onset`, and 1 or 0 for each of 14 dishes. From the R package epitools, GPL |
+| `measles.csv` | 188 children with measles in Hagelloch, Germany, 1861: `case`, `infector` (the likely source), `prodrome` (first symptoms), `rash`, `death` (dates; empty if the child lived), `age`, `sex`, `family`, `class` (`preschool`, `first`, `second`), `x`, `y` (the house, metres). Pfeilsticker (1863) and Oesterle (1992), from the R package outbreaks, GPL |
+
+**Hypertension means the same everywhere in this course**: a mean pressure of 140/90 mm Hg
+or higher, or ever told, or under treatment. It is the definition of the Indonesian paper.
+
+```r
+district <- read.csv("../../data/district.csv") # simulated
+district$high <- with(district,
+  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)
+```
+
+In `bp.csv` some readings and answers are missing. For the US figure of 20 and over and
+its reweighting:
+
+```r
+bp <- read.csv("../../data/bp.csv")
+bp <- bp[bp$age >= 20 & !is.na(bp$sbp), ]
+bp$high <- with(bp, sbp >= 140 | (!is.na(dbp) & dbp >= 90) |
+                      told %in% 1 | treated %in% 1)
+```
+
+Every chapter that uses the cohort starts in these words:
+
+```r
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
+# dead within 9 years of the examination
+cohort$dead <- cohort$died == 1 & cohort$months <= 108
+```
+
+Here `told` is not in the file, so `high` counts those treated and those measured high.
+26 people who were alive at the end were followed for less than 108 months; they count as
+alive in `dead`, and the chapter says so once.
 
 ## Text
 

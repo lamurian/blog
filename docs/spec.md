@@ -210,7 +210,7 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
 
 ### Lectures and CV
 
-- Lectures: five courses follow one story and one dataset (decisions 28 to 31
+- Lectures: six courses follow one story and one dataset (decisions 28 to 35
   in `docs/plan.md`). See `docs/lectures.md`. Three page types:
   - `/lectures/`: NAME, DESCRIPTION, then COURSES: a card each, ordered by the
     course's `weight`, with its cover, its place and number of chapters, title
