@@ -1,0 +1,186 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Three questions for a record, asked in four hospitals
+
+slides:
+  - layout: statement
+    body: |
+      "The data are bad," says the statistician.
+
+      "For what?" says the records officer.
+    notes: |
+      The doctor wants to lay the records of four hospitals side by side. Ask the
+      room what "bad" could mean before going on.
+
+  - layout: content
+    heading: One heart rate, two jobs
+    body: |
+      150 beats a minute, in an exercise test.
+
+      Enough for a doctor in the room. Thin for a study, years later.
+    notes: |
+      The study's full form had places for the kind of test and for medicines
+      that slow the heart. The 14-item version has dropped them. Can data
+      collected for care answer a question for research?
+
+  - layout: content
+    heading: One mark out of a hundred
+    chunk: score
+    show: [output]
+    body: |
+      920 patients. Of every 100 places, how many are filled?
+    notes: |
+      Real patients, examined in the 1980s. Switzerland gets 84 although every
+      cholesterol there is a zero. The mark counts zeros as answers and cannot
+      say which item is at fault. It does not rank anybody.
+
+  - layout: content
+    heading: Three questions instead
+    steps: true
+    body: |
+      - Written the agreed way? **Conformance**
+      - Is it there? **Completeness**
+      - Can it be true? **Plausibility**
+    notes: |
+      His chest pain is 3 in our copy and 1 in the original, each right by its own
+      code list. A Swiss cholesterol of 0 is not there. A blood pressure of 0 in
+      Long Beach cannot be true. None of the three promises that a value is true.
+
+  - layout: content
+    heading: A rule a computer can test
+    body: |
+      Yes or no, for every patient.
+
+      Writing it forces a decision: what counts as possible?
+    notes: |
+      Eight rules: codes on the list, cholesterol, heart rate and vessel count
+      known, blood pressure possible, ST depression not below 0, heart rate fits
+      the age, no copied row.
+
+  - layout: figure
+    heading: Traffic lights, with words
+    chunk: fig-lights
+    notes: |
+      All pass, few fail (at most 5 in 100), many fail. Read along a row. This
+      grades no hospital.
+
+  - layout: statement
+    heading: A failed rule is a question
+    body: |
+      11 Swiss patients have ST depression below 0.
+
+      The documentation does not forbid it.
+    notes: |
+      The item is depression during exercise compared with rest. Below 0 would be
+      a stretch of the tracing that rose. Our rule was too sure of itself.
+
+  - layout: content
+    heading: Possible alone, odd together
+    body: |
+      195 beats. Age 54.
+
+      208 - 0.7 × 54 + 20 = 190
+    notes: |
+      A rule of thumb for healthy adults (Tanaka 2001) and a margin of our own.
+      Ask; it may well be right.
+
+  - layout: content
+    heading: The limit decides the work
+    body: |
+      | Rule | Flagged |
+      |:--|--:|
+      | 220 minus age | 87 |
+      | Ours | 1 |
+    notes: |
+      Write the limits down before looking. We picked our margin with the data in
+      front of us, which is the wrong way round.
+
+  - layout: content
+    heading: A blank that nobody forgot
+    body: |
+      Vessel count blank for **291 of 294** in Budapest.
+
+      Likely: nobody looked.
+    notes: |
+      Also blank for nearly everybody in Long Beach and Switzerland. The
+      documentation does not say why. If nobody looked, the blank describes the
+      care, and there is nothing to chase.
+
+  - layout: statement
+    heading: Two questions, same records
+    body: |
+      How many had heart disease?
+
+      Does cholesterol go with disease?
+    notes: |
+      Disease here: a main heart vessel narrowed by more than half on an
+      angiogram. Ask which of the two Switzerland can help with.
+
+  - layout: figure
+    heading: Who can help with which
+    chunk: fig-two
+    notes: |
+      920 for the first, 718 for the second, nobody from Switzerland.
+
+  - layout: statement
+    heading: Fitness for use
+    body: |
+      Good enough, or not, **for a stated job**.
+    notes: |
+      A guide of 2017 sets no pass mark: whoever asks must decide. Its reviewers
+      did not agree on how much to tie quality to the task.
+
+  - layout: content
+    heading: What the answer does not cover
+    body: |
+      509 of 920 had disease. All had been sent for an angiogram.
+
+      Records from the 1980s.
+    notes: |
+      This says nothing about people in the street, and little about patients
+      today.
+
+  - layout: content
+    heading: Rules that run every night
+    steps: true
+    body: |
+      - Limits agreed beforehand
+      - A short list, to a named person
+      - A question back to whoever typed
+      - Mark, never delete
+    notes: |
+      A typist who is scolded for blanks learns to fill them, with anything.
+
+  - layout: content
+    heading: 886 lines, or 18
+    chunk: list
+    show: [output]
+    notes: |
+      Every failed rule gives 886 lines, which nobody reads. The codes and the
+      rules about what is possible give 18. The values stay; a mark is added.
+
+  - layout: content
+    heading: What the rules cannot see
+    chunk: degrees
+    show: [output]
+    body: |
+      Budapest: five degrees in the documentation, two in the file.
+    notes: |
+      37 + 26 + 28 + 15 = 106. Somebody folded four degrees into one. A 1 is an
+      allowed code, so every rule passed. We found no note of who did it.
+
+  - layout: content
+    heading: Provenance
+    body: |
+      What changed? From what to what? When? Who?
+    notes: |
+      FHIR R4 has a resource for this note, called Provenance. With it, a poor
+      decision can be undone.
+
+  - layout: statement
+    heading: Good enough for one question
+    body: |
+      Four hospitals have it too.
+
+      They may not send us their patients.
+    notes: |
+      Next: Four Hospitals, One Question.
