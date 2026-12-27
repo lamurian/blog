@@ -278,10 +278,11 @@ ice[extra] <- ice[extra] + 1
 #|   "and %d never told."), ice[1], ice[2], ice[3])'
 #| fig-height: 3.5
 # rows of 1, 2, 3, ... tiles; the water starts a new row
-rows <- function(n, width) {
+# join: tiles too few for a further row widen the last one
+rows <- function(n, width, join = FALSE) {
   out <- NULL
   while (n > 0) {
-    k <- min(n, width)
+    k <- if (join && n < 2 * width + 1) n else min(n, width)
     out <- rbind(out, data.frame(x = seq_len(k) - (k + 1) / 2,
                                  row = width))
     n <- n - k
@@ -289,7 +290,7 @@ rows <- function(n, width) {
   }
   out
 }
-tip <- rows(ice[1], 1)
+tip <- rows(ice[1], 1, join = TRUE)
 below <- rows(ice[2] + ice[3], max(tip$row) + 1)
 berg <- rbind(tip, below)
 berg$y <- -berg$row - ifelse(berg$row > max(tip$row), 0.7, 0)
@@ -388,9 +389,20 @@ knitr::kable(
 )
 ```
 
+```{r}
+#| chunk: far
+villages <- read.csv("../../data/villages.csv") # simulated
+km <- villages$distance[high$village] # to the health centre
+far <- cut(km, c(0, 3, 10, Inf))
+by_km <- tapply(high$treated, far, mean)
+by_km
+```
+
 Those on treatment are older, and their readings are lower, since treatment
 brings pressure down. Judge the district's pressure from them and you would guess
-too low. The levels here were set near a national survey of Indonesia in 2023,
+too low. Distance counts too. In villages within 3 km of a health centre
+`r pc(by_km[1])` in 100 of those with high blood pressure are treated, and beyond
+10 km only `r pc(by_km[3])`; those far villages are poorer as well. The levels here were set near a national survey of Indonesia in 2023,
 but an invented district is no evidence about Indonesia.[^indonesia] How people
 drop out between having a disease and controlling it returns in
 [screening](/lectures/comm-epid/screening/).

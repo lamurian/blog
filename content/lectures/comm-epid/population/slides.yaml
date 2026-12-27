@@ -79,14 +79,14 @@ slides:
     chunk: fig-iceberg
     notes: |
       Simulated district, everybody measured. Of 100 adults 33 have high blood
-      pressure: 140/90 or more, ever told, or treated. 6 are on treatment, 2 were
-      told and are not, 25 were never told. Treatment stands in for "seen": the
+      pressure: 140/90 or more, ever told, or treated. 7 are on treatment, 2 were
+      told and are not, 24 were never told. Treatment stands in for "seen": the
       data hold no visits.
 
   - layout: statement
     heading: Out of sight
     body: |
-      In the **simulated** district, **75 in 100** adults with high blood pressure
+      In the **simulated** district, **73 in 100** adults with high blood pressure
       have never been told.
     notes: |
       Not coming is no failing: high blood pressure often causes no complaint.
@@ -96,7 +96,7 @@ slides:
     chunk: count
     show: [code, output]
     body: |
-      6.5 in 100, or 32.8 in 100? Five times too small.
+      7.0 in 100, or 32.8 in 100? About five times too small.
     notes: |
       The heart share was too high for the street. A count through the clinic can
       be far too low. The door misleads in both directions.
@@ -106,11 +106,13 @@ slides:
     body: |
       | With high blood pressure | All | On treatment |
       |---|---:|---:|
-      | Average age (years) | 51 | 55 |
+      | Average age (years) | 51 | 54 |
       | Younger than 45 | 36% | 29% |
       | Average upper pressure (mm Hg) | 146 | 138 |
     notes: |
-      Older, because in this simulation the chance of being told rises with age.
+      Older, because in this simulation the chance of being told rises with age;
+      sex, wealth and distance matter too. Treated: 24 in 100 within 3 km of a
+      health centre, 11 beyond 10 km, where people are also poorer.
       Lower readings, because treatment brings pressure down. Judge the district
       from treated patients and you guess its pressure too low.
 
@@ -173,7 +175,7 @@ slides:
     chunk: fig-shift
     notes: |
       Simulated district. Average upper pressure 132 in town villages, 128 in rural
-      ones. At 140 or more: 30 against 23 in 100. The picture does not say why.
+      ones. At 140 or more: 29 against 23 in 100. The picture does not say why.
 
   - layout: content
     heading: Move everybody a little (simulated)
@@ -182,7 +184,7 @@ slides:
     body: |
       As arithmetic only: every upper reading 5 mm Hg lower.
     notes: |
-      5,198 adults at 140 or more would become 3,510. Nobody here claims to know how
+      5,173 adults at 140 or more would become 3,499. Nobody here claims to know how
       to do that. Population strategy against high-risk strategy: Rose saw a use
       for both. Prevention also has levels: primary stops disease starting,
       secondary finds it early, tertiary limits harm.

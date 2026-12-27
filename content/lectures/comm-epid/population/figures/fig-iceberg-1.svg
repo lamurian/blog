@@ -38,9 +38,10 @@
 <rect x='123.23' y='33.45' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
 <rect x='112.44' y='55.02' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
 <rect x='134.02' y='55.02' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
-<rect x='101.66' y='76.60' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
-<rect x='123.23' y='76.60' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
-<rect x='144.80' y='76.60' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
+<rect x='90.87' y='76.60' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
+<rect x='112.44' y='76.60' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
+<rect x='134.02' y='76.60' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
+<rect x='155.59' y='76.60' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
 <rect x='90.87' y='113.27' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #E3B577;' />
 <rect x='112.44' y='113.27' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #E3B577;' />
 <rect x='134.02' y='113.27' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
@@ -63,14 +64,13 @@
 <rect x='144.80' y='177.99' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='166.38' y='177.99' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='187.95' y='177.99' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='80.08' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='101.66' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='123.23' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='144.80' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='166.38' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='90.87' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='112.44' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='134.02' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='155.59' y='199.57' width='18.98' height='18.98' style='stroke-width: 0.54; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <line x1='5.98' y1='104.43' x2='421.27' y2='104.43' style='stroke-width: 1.36; stroke: #484D54; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
-<text x='236.27' y='192.21' style='font-size: 13.00px; font-family: "Inter";' textLength='80.72px' lengthAdjust='spacingAndGlyphs'>25 never told</text>
-<text x='236.27' y='47.67' style='font-size: 13.00px; font-family: "Inter";' textLength='89.94px' lengthAdjust='spacingAndGlyphs'>6 on treatment</text>
+<text x='236.27' y='192.21' style='font-size: 13.00px; font-family: "Inter";' textLength='81.00px' lengthAdjust='spacingAndGlyphs'>24 never told</text>
+<text x='236.27' y='47.67' style='font-size: 13.00px; font-family: "Inter";' textLength='89.23px' lengthAdjust='spacingAndGlyphs'>7 on treatment</text>
 <text x='236.27' y='127.49' style='font-size: 13.00px; font-family: "Inter";' textLength='108.98px' lengthAdjust='spacingAndGlyphs'>2 told, not treated</text>
 <text x='24.85' y='98.37' style='font-size: 13.00px; font-family: "Inter";' textLength='29.70px' lengthAdjust='spacingAndGlyphs'>seen</text>
 <text x='24.85' y='119.94' style='font-size: 13.00px; font-family: "Inter";' textLength='45.08px' lengthAdjust='spacingAndGlyphs'>unseen</text>

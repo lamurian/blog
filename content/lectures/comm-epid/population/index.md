@@ -286,8 +286,8 @@ number of 140 or more, a lower one of 90 or more, or if they were ever told they
 have it, or are being treated for it.
 
 <figure id="fig-iceberg">
-<img src="figures/fig-iceberg-1.svg" alt="An iceberg built of tiles. Above the water line 6 tiles for people on treatment. Below it 2 told but not treated and 25 never told." loading="lazy">
-<figcaption>Figure 2: Simulated district: of 100 adults, 33 have high blood pressure, drawn here. Only 6 are on treatment.</figcaption>
+<img src="figures/fig-iceberg-1.svg" alt="An iceberg built of tiles. Above the water line 7 tiles for people on treatment. Below it 2 told but not treated and 24 never told." loading="lazy">
+<figcaption>Figure 2: Simulated district: of 100 adults, 33 have high blood pressure, drawn here. Only 7 are on treatment.</figcaption>
 </figure>
 
 The district's records hold no visits, so we take treatment as our nearest sign
@@ -296,7 +296,7 @@ go home untreated, and some get their medicine elsewhere. With that warning,
 <a href="#fig-iceberg" class="quarto-xref">Figure 2</a> is our iceberg.
 
 {{% lectures/keynumber %}}
-75 in 100
+73 in 100
 <!--slot-->
 
 adults with high blood pressure in the simulated district have never been told
@@ -314,8 +314,8 @@ What if we counted only the people on treatment?
 1.  Count the adults on treatment for high blood pressure, and divide by all
     adults.
 
-    1,331 / 20,399 =
-    6.5 in 100
+    1,419 / 20,399 =
+    7.0 in 100
 
 2.  Count everybody with high blood pressure, seen or not.
 
@@ -333,7 +333,7 @@ n_treated <- sum(district$treated)
 n_treated / nrow(district) # counted through treatment
 ```
 
-    [1] 0.0652483
+    [1] 0.06956223
 
 ``` r
 mean(district$high)        # everybody, measured and asked
@@ -353,7 +353,7 @@ the district.
 
 | With high blood pressure       | All | On treatment |
 |:-------------------------------|----:|-------------:|
-| Average age (years)            |  51 |           55 |
+| Average age (years)            |  51 |           54 |
 | Younger than 45                | 36% |          29% |
 | Average upper pressure (mm Hg) | 146 |          138 |
 
@@ -364,7 +364,9 @@ Simulated district: the treated do not look like all who have high blood pressur
 
 Those on treatment are older, and their readings are lower, since treatment
 brings pressure down. Judge the district's pressure from them and you would guess
-too low. The levels here were set near a national survey of Indonesia in 2023,
+too low. Distance counts too. In villages within 3 km of a health centre
+24 in 100 of those with high blood pressure are treated, and beyond
+10 km only 11; those far villages are poorer as well. The levels here were set near a national survey of Indonesia in 2023,
 but an invented district is no evidence about Indonesia.[^6] How people
 drop out between having a disease and controlling it returns in
 [screening](/lectures/comm-epid/screening/).
@@ -393,14 +395,15 @@ c(all = nrow(high), told = sum(high$told),
 ```
 
         all    told treated 
-       6699    1662    1331 
+       6699    1781    1419 
 
 ``` r
 # rows of 1, 2, 3, ... tiles; the water starts a new row
-rows <- function(n, width) {
+# join: tiles too few for a further row widen the last one
+rows <- function(n, width, join = FALSE) {
   out <- NULL
   while (n > 0) {
-    k <- min(n, width)
+    k <- if (join && n < 2 * width + 1) n else min(n, width)
     out <- rbind(out, data.frame(x = seq_len(k) - (k + 1) / 2,
                                  row = width))
     n <- n - k
@@ -408,7 +411,7 @@ rows <- function(n, width) {
   }
   out
 }
-tip <- rows(ice[1], 1)
+tip <- rows(ice[1], 1, join = TRUE)
 below <- rows(ice[2] + ice[3], max(tip$row) + 1)
 berg <- rbind(tip, below)
 berg$y <- -berg$row - ifelse(berg$row > max(tip$row), 0.7, 0)
@@ -449,8 +452,19 @@ rbind(all = describe(high), treated = describe(seen))
 ```
 
                  age   under45    upper
-    all     50.78430 0.3639349 145.6298
-    treated 54.53719 0.2937641 137.6619
+    all     50.78430 0.3639349 145.5286
+    treated 54.38689 0.2917548 138.0951
+
+``` r
+villages <- read.csv("../../data/villages.csv") # simulated
+km <- villages$distance[high$village] # to the health centre
+far <- cut(km, c(0, 3, 10, Inf))
+by_km <- tapply(high$treated, far, mean)
+by_km
+```
+
+        (0,3]    (3,10]  (10,Inf] 
+    0.2434840 0.2100931 0.1075515 
 
 {{% /lectures/code %}}
 
@@ -594,7 +608,7 @@ rural ones.
 Most people in either kind of village are below 140, and the two curves in
 <a href="#fig-shift" class="quarto-xref">Figure 4</a> largely overlap. Yet the average upper pressure is 132
 in town against 128 outside, and the share at 140 or more is
-30 in 100 against 23. A small difference in where the
+29 in 100 against 23. A small difference in where the
 whole curve sits goes with a clear difference in how many are past the line. The
 picture does not say why the town curve sits higher.
 
@@ -602,7 +616,7 @@ Suppose, as arithmetic only, that every upper reading in the district were 5 mm
 Hg lower. We are not saying that anybody knows how to do that.
 
 The number of adults with an upper reading of 140 or more would fall from
-5,198 to 3,510. Trying to move everybody a little is what Rose called the
+5,173 to 3,499. Trying to move everybody a little is what Rose called the
 **population strategy**. Finding those most at risk and treating them, much as a
 clinic does, is the **high-risk strategy**. He saw a use for both, and put first
 the causes that make a disease common. The catch in moving everybody is that
@@ -627,14 +641,14 @@ tapply(district$sbp, district$town, mean)
 ```
 
        FALSE     TRUE 
-    127.8975 131.7517 
+    127.9846 131.5249 
 
 ``` r
 tapply(district$sbp >= 140, district$town, mean)
 ```
 
         FALSE      TRUE 
-    0.2275654 0.2986697 
+    0.2311422 0.2897160 
 
 ``` r
 places <- c("Rural", "Town")
@@ -658,7 +672,7 @@ c(now = now, lower = lower, fewer = now - lower)
 ```
 
       now lower fewer 
-     5198  3510  1688 
+     5173  3499  1674 
 
 {{% /lectures/code %}}
 
