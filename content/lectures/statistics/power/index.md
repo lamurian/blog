@@ -399,7 +399,7 @@ are copies.
 Nobody has measured it for our heart rate. For blood pressure in 32 health
 centres of a real trial in Ghana we find 0.049, so we assume
 0.05. The analysis compares one average per centre, as in
-[One Nurse, Many Patients](/lectures/comm-epid/trial/).
+[Randomise the Village](/lectures/comm-epid/trial/).
 
 <a href="#fig-steps" class="quarto-xref">Figure 3</a> puts it all together.
 
@@ -581,8 +581,7 @@ it stops at <span class="lc-nowrap">\(\sigma^2 \rho\, (1/k_1 + 1/k_0)\).</span> 
 So here a formula exists after all, close to the simulation. It was written for
 this plan. Change the analysis, let centres differ in size, or let dropout depend
 on the patient, and the simulation needs a changed line where the algebra may
-need a new paper. [One Nurse, Many
-Patients](/lectures/comm-epid/trial/) uses the design effect to turn patients
+need a new paper. [Randomise the Village](/lectures/comm-epid/trial/) uses the design effect to turn patients
 into centres, and [Seven Thousand
 Answers](/lectures/statistics/dependence/) goes further into readings that hang
 together.
