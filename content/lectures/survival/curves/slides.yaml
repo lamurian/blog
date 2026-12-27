@@ -1,0 +1,181 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How far to the right may we believe a curve?
+
+slides:
+  - layout: statement
+    body: |
+      The curve takes its **biggest step** at the very end.
+
+      "What happens to these people in their eighth year?"
+    notes: |
+      The doctor's question. Let the room guess before showing anything: a late
+      effect of the drug, a second wave of the disease, or something about the
+      picture itself?
+
+  - layout: content
+    heading: A real trial of the 1980s
+    body: |
+      - **929** patients after surgery for colon cancer
+      - Three groups, chosen by chance
+      - **452** had died by the end of the file
+      - Today: the **310** on levamisole alone
+    notes: |
+      Cancer had reached nearby lymph nodes. The groups: no further treatment,
+      levamisole, levamisole with fluorouracil. We do not compare them today. We
+      take levamisole alone because the end of its curve is the alarming one.
+
+  - layout: figure
+    heading: The doctor's cliff
+    chunk: fig-cliff
+    notes: |
+      A Kaplan-Meier curve. Ticks are patients last seen alive. Point at the row
+      of numbers underneath and ask what it says about the last step.
+
+  - layout: statement
+    heading: One patient
+    body: |
+      **9** still watched. One dies.
+
+      The curve falls from **44** to **39** in 100.
+    notes: |
+      The last death came just short of eight years. One among nine takes a ninth
+      of what was left. In the curve of all 929 patients the same death is a step
+      of 1.5 points, because 31 are watched there.
+
+  - layout: content
+    heading: One death grows heavier
+    body: |
+      | Still watched | One death costs |
+      |---:|---:|
+      | 310 | 0.3 points |
+      | 108 | 0.5 points |
+      | 9 | 4.9 points |
+    notes: |
+      The room empties most likely because of the calendar: the late joiners had
+      been watched for less long when the counting stopped. Only 14 of all those
+      alive were last seen before five years.
+
+  - layout: figure
+    heading: A band of plausible values
+    chunk: fig-band
+    notes: |
+      95% confidence intervals, one for each time. At five years 54 in 100, from
+      48 to 59. At the end 39, from 28 to 50: twice as wide.
+
+  - layout: content
+    heading: The simple band passes 100
+    body: |
+      Just after the first death
+
+      $$99.7 + 1.96 \times 0.32 = 100.3$$
+
+      Built with powers instead: **97.7 to 99.95**
+    notes: |
+      Curve plus and minus 1.96 standard errors works in the middle and fails near
+      the top. The log-log band raises the curve to a power and cannot leave the
+      range from 0 to 100.
+
+  - layout: split
+    heading: Two recipes at the end
+    chunk: by-hand
+    show: [code]
+    body: |
+      At the end of the curve:
+
+      plain **28.2 to 50.3**
+
+      log-log **28.3 to 50.0**
+    notes: |
+      The first row of the calculation is the first death, the second the last. The
+      software's own default is the log band, which can pass 100 and is then cut
+      off there. Say in a paper which you used.
+
+  - layout: statement
+    heading: One moment is not the whole curve
+    body: |
+      2,000 **simulated** trials with a known true curve.
+
+      True at five years: **95 in 100**. All the way: **56 in 100**.
+    notes: |
+      Simulated, 310 invented patients a trial. "All the way" means from three
+      months to 7.4 years. A promise to be punctual on any given day is weaker
+      than a promise never to be late all year.
+
+  - layout: figure
+    heading: A wider band for the whole curve
+    chunk: fig-whole
+    notes: |
+      The dashed band is 1.5 times as wide. In the simulation it held the whole
+      curve in 93 of 100 trials, a little short of 95. The scale of this figure is
+      enlarged.
+
+  - layout: content
+    heading: Half of them
+    body: |
+      Median survival **5.9 years**
+
+      95% confidence interval: **4.1** to **not reached**
+    notes: |
+      Go back to the band. The line at one half meets the lower edge at 4.1, the
+      curve at 5.9, and the upper edge never. "Not reached" is not "for ever". And
+      this is no forecast for a patient today.
+
+  - layout: split
+    heading: How long did we watch?
+    chunk: five
+    show: [code]
+    body: |
+      Five patients. Three died.
+
+      Middle of all five times: **2.6** years.
+
+      Had nobody died: **6.7** years.
+    notes: |
+      The first tells how long patient C lived. For those who died we know only
+      that watching would have lasted longer than their lives.
+
+  - layout: figure
+    heading: Swap the roles
+    chunk: fig-follow
+    notes: |
+      Reverse Kaplan-Meier: the end of watching is the event, death hides it. It
+      crosses one half at 6.5 years (95% confidence interval 6.4 to 6.8). For all
+      929 it is 6.4; the final report gave 6.5. The plain middle of all times in
+      this group is only 5.2.
+
+  - layout: content
+    heading: Where should the line stop?
+    steps: true
+    body: |
+      - State the rule **before** looking
+      - Ours: fewer than **one in ten** still watched
+      - Here: **7.4 years**
+      - The **2 later deaths** stay in the counts and the text
+    notes: |
+      No law fixes the place. Those two deaths take the curve from 46 to 39. One
+      in five would be stricter; the whole curve with its band can be defended. A
+      bare tail without numbers at risk cannot.
+
+  - layout: figure
+    heading: A figure for a paper
+    chunk: fig-paper
+    notes: |
+      Ask what a reader can check here: band, ticks, numbers at risk, axis from
+      zero, and where it stops.
+
+  - layout: statement
+    heading: How far to believe a curve
+    body: |
+      As far as there are **people under it**, and only as closely as its **band**.
+    notes: |
+      The band measures chance alone. It still takes for granted that those who
+      left our sight fare like those who stayed.
+
+  - layout: statement
+    heading: One curve we can read
+    body: |
+      There are two more.
+
+      Is the gap between two curves the drug, or the last few patients?
+    notes: |
+      The next chapter: Two Curves, One Question.
