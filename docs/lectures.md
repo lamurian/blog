@@ -1085,7 +1085,7 @@ differ:
   done.
 - `differences` (`donors`: 27 US states, six quarters; California began to demand an answer
   in July 2011): before and after, here and there: about 2.2 points **fewer** donors than
-  expected; the table of four numbers; **parallel trends** as an assumption, looked at before
+  expected, though 4 of 26 unchanged states moved as far (p = 0.19), so luck is not ruled out; the table of four numbers; **parallel trends** as an assumption, looked at before
   the change; event study; one treated state, so errors from the other states (placebo);
   staggered starts and why the usual regression then compares wrongly, on a small simulation;
   link to `comm-epid/evaluation`.
