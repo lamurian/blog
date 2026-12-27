@@ -1,0 +1,199 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The file arrived and opened. Why is every answer wrong?
+
+slides:
+  - layout: statement
+    body: |
+      One of our **303 patients** has fallen ill in another town. We send the folder.
+
+      It arrives. It opens at the first click.
+    notes: |
+      The last chapter ended with "send ours". The telephone call that follows
+      is our story, and so is the illness. The patients are real, from the Cleveland
+      Clinic in the 1980s, with names removed.
+
+  - layout: content
+    heading: Then the telephone rings
+    body: |
+      | | The doctor there reads | Our doctor reads |
+      |---|---|---|
+      | Chest pain | not angina | typical angina |
+      | Resting tracing | normal | thickened wall |
+      | Heart disease | yes | no |
+    notes: |
+      One man of 63 who has fallen ill in another town, in our story. One line of
+      one file, two readings. Angina is the pain of a heart that gets too little
+      blood. Ask: who has made the mistake?
+
+  - layout: statement
+    heading: Send it again
+    body: |
+      Same lines, same characters, same wrong reading.
+    notes: |
+      The first suspect is the wire. It did its job. So look at what is written:
+      codes, small numbers that stand for words, and a code book that says which
+      stands for what. The other hospital has a code book of its own.
+
+  - layout: content
+    heading: The same patients, written twice
+    chunk: match
+    show: [code, output]
+    notes: |
+      Our file is a widely shared copy. The other hospital, in our story, codes as
+      the original study did. No names, so pair on six facts. All 303 lines find a
+      partner; one man appears twice in our copy, so 302 people.
+
+  - layout: content
+    heading: One man, two files
+    chunk: raw
+    show: [output]
+    body: |
+      Third fact: chest pain. Seventh: resting tracing. Very last: diagnosis.
+    notes: |
+      Let them find the differences. Age, sex, blood pressure and cholesterol
+      (the first, second, fourth and fifth) agree.
+      His are 63, male, 145 and 233.
+
+  - layout: figure
+    heading: Numbers agree, codes do not
+    chunk: fig-agree
+    notes: |
+      The six pairing facts are left out, since they agree by design. Sugar and
+      pain on exercise took no part and agree in all 303: the right people are
+      paired. The four other facts agree in none.
+
+  - layout: figure
+    heading: Four kinds of chest pain, none in place
+    chunk: fig-cross
+    notes: |
+      0 to 4, 1 to 2, 2 to 3, 3 to 1, without one exception. A typing mistake
+      would hit a line here and there. This is another code book.
+
+  - layout: content
+    heading: One line, two code books
+    chunk: books
+    show: [output]
+    body: |
+      First our reading of his codes, then theirs.
+    notes: |
+      The four results are chest pain, resting tracing, exercise tracing and
+      disease. His 0 on the exercise tracing is not in their book at all. The last is the worst: our copy has the diagnosis reversed, known
+      from the statistics course.
+
+  - layout: statement
+    heading: No program complained
+    body: |
+      **0 of 303** lines write the same number for chest pain.
+
+      Both files open without an error.
+    notes: |
+      Valid small whole numbers on both sides. A computer has no reason to stop.
+
+  - layout: content
+    heading: Would a stricter program help?
+    chunk: check
+    show: [code, output]
+    notes: |
+      A check against their code book stops the zeros: 143 for chest pain, 21 for
+      the exercise tracing, none for the resting tracing. 150 patients pass every
+      check with all three codes wrong. It catches the impossible, not the
+      wrong meaning. For our man it stops one code and passes his chest pain.
+
+  - layout: statement
+    heading: Interoperability
+    body: |
+      Two systems exchange information **and use** what they exchanged.
+    notes: |
+      The second half is where we failed. The definition is quoted by Lehne and
+      colleagues, 2019.
+
+  - layout: content
+    heading: Four questions
+    body: |
+      | The question | Its name | Our file |
+      |---|---|---|
+      | Did it arrive? | Foundational | Yes |
+      | Can I open it? | Structural | Yes |
+      | Do I understand it? | Semantic | No |
+      | May and will we use it? | Organisational | Nobody had asked |
+    notes: |
+      Names as used by HIMSS. Others call the first two technical and syntactic.
+      The questions matter more than the count of levels.
+
+  - layout: content
+    heading: What catches each failure
+    steps: true
+    body: |
+      - **Arrive**: count at both ends
+      - **Open**: agree on the layout
+      - **Understand**: a shared code book
+      - **Use**: an agreement between the two places
+    notes: |
+      Counting is weak: both our files have 303 lines, with one woman missing and
+      one man twice. The original file has no line of column names; software that
+      expects one reports 302 patients and says nothing.
+
+  - layout: statement
+    body: |
+      A file that arrived is not yet a record that was understood.
+    notes: |
+      The sentence to take home.
+
+  - layout: content
+    heading: Why nobody has simply fixed it
+    steps: true
+    body: |
+      - Many right ways to code one thing
+      - Meaning has no natural owner
+      - The sender pays, the receiver gains
+    notes: |
+      We do not blame whoever recoded the copy. The choice may have been
+      reasonable. The note about it got lost.
+
+  - layout: content
+    heading: Agreements, and who looks after them
+    body: |
+      | The problem | Who |
+      |---|---|
+      | The shape of what is sent | HL7 |
+      | Scans and images | DICOM |
+      | Diseases and findings | SNOMED International |
+      | Tests | Regenstrief (LOINC) |
+      | Counting diseases | WHO (ICD) |
+      | Using them together | IHE |
+    notes: |
+      Health Level Seven; Digital Imaging and Communications in Medicine;
+      Systematized Nomenclature of Medicine Clinical Terms; Logical Observation
+      Identifiers Names and Codes; the World Health Organization's International
+      Classification of Diseases; Integrating the Healthcare Enterprise. Each has
+      a chapter later in the course.
+
+  - layout: content
+    heading: Monday, words beside codes
+    chunk: spelled
+    show: [output]
+    body: |
+      Send the code book too, and say which version.
+    notes: |
+      The doctor at the other end now has something to bump into.
+
+  - layout: content
+    heading: Read back a patient you both know
+    steps: true
+    body: |
+      - 12 codes to try
+      - One patient tries only four
+      - **4 patients**, picked for their codes, try all 12
+    notes: |
+      The rare one is an abnormal wave on the resting tracing: 4 patients of 303.
+      Add the name of somebody who answers when a code looks strange.
+
+  - layout: statement
+    heading: Where should the wires go?
+    body: |
+      We agreed a code book with one hospital.
+
+      And with the next one, and the one after?
+    notes: |
+      We need more than a wire. The next chapter: Where Should the Records Live?
+      One pair of files says nothing about how often this happens.
