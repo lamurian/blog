@@ -581,7 +581,7 @@ hospital? That is
 
 [^1]: van der Sijs H, Aarts J, Vulto A, Berg M (2006). Overriding of drug
     safety alerts in computerized physician order entry. *Journal of the American
-    Medical Informatics Association*, 13(2), 138--147.
+    Medical Informatics Association*, 13(2), 138-147.
     <https://doi.org/10.1197/jamia.M1809>
 
 [^2]: Ancker JS, Edwards A, Nosal S, Hauser D, Mauer E, Kaushal R (2017).
@@ -604,7 +604,7 @@ hospital? That is
 [^5]: Bates DW, Kuperman GJ, Wang S, et al. (2003). Ten commandments for
     effective clinical decision support: making the practice of evidence-based
     medicine a reality. *Journal of the American Medical Informatics
-    Association*, 10(6), 523--530. <https://doi.org/10.1197/jamia.M1370>
+    Association*, 10(6), 523-530. <https://doi.org/10.1197/jamia.M1370>
 
 [^6]: HL7 International. *Clinical Quality Language (CQL)*, release 1.5,
     Appendix B, reference (ballot text of 2020).

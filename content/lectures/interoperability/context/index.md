@@ -439,7 +439,7 @@ twice, or the two may disagree. And the woman on the telephone had a third way,
 the wrong one: the plain code on her own list, with "mother" left behind in
 somebody's head.
 
-Sensible people disagree about which way is better. A code that carries its
+Neither way has won. A code that carries its
 context is one field that any system can search. Boxes can say more, and are
 more work. So **agree on one way for each case, and write it down**.
 

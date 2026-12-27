@@ -496,7 +496,7 @@ The period reads as week 14 of 2023. A number can also be split, by age for
 example, and DHIS2's documentation advises groups that do not overlap. "Under 5"
 beside "5 and under" would fail at once.
 
-Here sensible people disagree. Should a centre send counts or the list? Counts
+Should a centre send counts, then, or the list? Each has its friends. Counts
 are small and carry no names, but cannot be counted again under a new
 definition. A list can answer next year's question, and each of its lines is a
 person, who may be recognised from village, age and sex even [without a

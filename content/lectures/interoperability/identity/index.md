@@ -852,7 +852,7 @@ The cheapest linkage happens earlier, at the desk:
 - Note in both records that a person is a twin.
 - Report an error to the place that holds the record, or it will be back.
 
-Sensible people disagree on a larger remedy, one national identity number in
+A larger remedy is much argued over: one national identity number in
 every health record. Present and typed right, it spares much of this work. It
 also ties a diagnosis to everything else that the number opens.
 

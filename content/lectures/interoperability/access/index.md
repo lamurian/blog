@@ -442,8 +442,8 @@ Some system has to read it and hold the door. What counts as consent, and
 whether an emergency may override a "no", differs by country.
 
 May the patient see who looked? FHIR's authors name a report made from the log,
-for the patient, as one use of it. Sensible people disagree about the names on
-that report. A patient may recognise the neighbour faster than any program. A
+for the patient, as one use of it. Whether that report should carry names is less
+clear. A patient may recognise the neighbour faster than any program. A
 member of staff may not wish to be named to a stranger.
 
 {{% lectures/deeper %}}

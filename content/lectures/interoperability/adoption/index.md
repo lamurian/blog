@@ -378,7 +378,7 @@ nurses fixed copies of patients' barcodes to carts or door frames and scanned
 those.[^2] That removes the very check the system exists to make. Yet the
 authors found nothing malicious, and many causes lay in the design.
 
-Sensible people differ on what to do first. The director wants the notes gone,
+There are two views on what to do first. The director wants the notes gone,
 and has a point, since a repair can skip a safety check. The records officer wants
 to read them first, because a note torn off while its cause remains will be back.
 Our own order would be to read, repair, then remove, and where the repair must

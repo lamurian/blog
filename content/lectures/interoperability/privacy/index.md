@@ -567,7 +567,7 @@ a count of people found.[^5]
 
 ## What to do on Monday
 
-Sensible people disagree here. Some argue that nobody can be sure of a match in
+The experts do not agree here. Some argue that nobody can be sure of a match in
 a partial file, and that open files let others check research. Rocher and
 colleagues argue that removing names and then forgetting about the file no longer
 protects people. Either way, you can shrink the risk before a file leaves.

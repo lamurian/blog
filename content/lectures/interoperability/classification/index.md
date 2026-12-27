@@ -626,7 +626,7 @@ them, and the purpose of the count picks the rule for filling. Four habits follo
 - Look at how big "other" and "unspecified" are.
 - Mark on the graph when drawers or filling rules changed.
 
-Sensible people disagree about the unspecified drawer. Some would lock it on the
+The unspecified drawer has its enemies. Some would lock it on the
 screen, so that nobody takes the lazy way out. Others answer that a person forced
 to be precise will be precisely wrong. We would leave it open and watch it.
 

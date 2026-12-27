@@ -102,7 +102,7 @@ registers <- rbind(
   enter("clinic", in_clinic, blank = 0.15, typo = 0.03, moved = 0.03),
   enter("centre", in_centre, blank = 0.30, typo = 0.06, moved = 0.02),
   enter("laboratory", in_lab, blank = 0.55, typo = 0.08, moved = 0.05))
-# TRUTH: at the health centre six people gave the number of a relative.
+# TRUTH: at the health centre six people gave a number that was not their own.
 lent <- sample(which(registers$register == "centre" &
                        !is.na(registers$number)), 12)
 registers$number[lent[1:6]] <- registers$number[lent[7:12]]
