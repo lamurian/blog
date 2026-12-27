@@ -241,7 +241,7 @@ STL was told how long the season is. Could a series show that by itself?
 
 ## Let the line show its own shapes
 
-That is the aim of **singular spectrum analysis**, or **SSA**. Nina Golyandina of St Petersburg and her colleagues wrote
+That is the aim of **singular spectrum analysis**, or **SSA**. Nina Golyandina of St Petersburg and colleagues wrote
 much of its theory.[^review] It assumes no period and no model in advance.
 
 Picture a card with a slot that shows a few weeks at a time. Copy what shows,
@@ -484,7 +484,7 @@ approximately when the series is long. Two parts of equal weight can
 also mix, whatever their periods.
 
 Golyandina's advice: a window near half the length, a multiple of the period if
-there is one, and a smaller one if the trend is complicated. For that case she
+there is one, and a smaller one if the trend is complicated. For that case Golyandina
 and Korobeynikov use **sequential SSA**: a small window first, to take out the
 trend, then a large one on what remains. We compare on simulated
 series with no bend, our bend and twice our bend.
