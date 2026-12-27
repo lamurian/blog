@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='331.20pt' viewBox='0 0 439.20 331.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='331.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NS45OHwzMjUuMjI='>
+    <rect x='5.98' y='5.98' width='415.29' height='319.24' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NS45OHwzMjUuMjI=)'>
+<line x1='152.80' y1='54.75' x2='253.47' y2='130.13' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='246.44,129.29 253.47,130.13 250.68,123.61 ' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<line x1='152.80' y1='99.09' x2='253.47' y2='130.13' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='246.56,131.71 253.47,130.13 248.65,124.93 ' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<line x1='152.80' y1='143.43' x2='253.47' y2='130.13' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='247.85,134.45 253.47,130.13 246.93,127.42 ' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<line x1='152.80' y1='187.77' x2='253.47' y2='130.13' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='249.91,136.25 253.47,130.13 246.39,130.10 ' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<line x1='152.80' y1='232.11' x2='253.47' y2='130.13' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='251.68,136.99 253.47,130.13 246.64,132.01 ' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<line x1='152.80' y1='276.45' x2='253.47' y2='130.13' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='252.91,137.19 253.47,130.13 247.08,133.18 ' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<line x1='152.80' y1='276.45' x2='253.47' y2='276.45' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='247.34,279.99 253.47,276.45 247.34,272.91 ' style='stroke-width: 1.07; stroke: #8A4B00; stroke-linecap: butt;' />
+<polygon points='43.38,63.38 119.59,63.38 119.50,63.38 119.87,63.36 120.24,63.29 120.59,63.16 120.92,62.97 121.21,62.73 121.46,62.45 121.66,62.13 121.81,61.78 121.90,61.42 121.93,61.04 121.93,61.04 121.93,48.46 121.93,48.46 121.90,48.09 121.81,47.72 121.66,47.37 121.46,47.05 121.21,46.77 120.92,46.53 120.59,46.35 120.24,46.21 119.87,46.14 119.59,46.12 43.38,46.12 43.66,46.14 43.28,46.12 42.91,46.17 42.55,46.27 42.21,46.43 41.90,46.65 41.63,46.91 41.40,47.21 41.23,47.54 41.11,47.90 41.05,48.27 41.04,48.46 41.04,61.04 41.05,60.85 41.05,61.23 41.11,61.60 41.23,61.96 41.40,62.29 41.63,62.59 41.90,62.85 42.21,63.07 42.55,63.23 42.91,63.33 43.28,63.38 ' style='stroke-width: 0.68; fill: #FFFFFF;' />
+<text x='81.48' y='59.48' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='73.09px' lengthAdjust='spacingAndGlyphs'>heart attack</text>
+<polygon points='46.91,107.72 116.06,107.72 115.97,107.72 116.34,107.70 116.71,107.63 117.06,107.50 117.39,107.31 117.68,107.07 117.93,106.79 118.13,106.47 118.28,106.12 118.37,105.76 118.40,105.38 118.40,105.38 118.40,92.80 118.40,92.80 118.37,92.42 118.28,92.06 118.13,91.71 117.93,91.39 117.68,91.11 117.39,90.87 117.06,90.69 116.71,90.55 116.34,90.48 116.06,90.46 46.91,90.46 47.19,90.48 46.81,90.46 46.44,90.51 46.08,90.61 45.74,90.77 45.43,90.99 45.16,91.25 44.93,91.55 44.76,91.88 44.64,92.24 44.58,92.61 44.57,92.80 44.57,105.38 44.58,105.19 44.58,105.57 44.64,105.94 44.76,106.30 44.93,106.63 45.16,106.93 45.43,107.19 45.74,107.41 46.08,107.57 46.44,107.67 46.81,107.72 ' style='stroke-width: 0.68; fill: #FFFFFF;' />
+<text x='81.48' y='103.82' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='66.03px' lengthAdjust='spacingAndGlyphs'>a coronary</text>
+<polygon points='46.35,159.08 116.62,159.08 116.52,159.08 116.90,159.06 117.27,158.99 117.62,158.85 117.94,158.67 118.24,158.43 118.49,158.15 118.69,157.83 118.83,157.48 118.92,157.12 118.96,156.74 118.96,156.74 118.96,130.12 118.96,130.12 118.92,129.74 118.83,129.38 118.69,129.03 118.49,128.71 118.24,128.43 117.94,128.19 117.62,128.01 117.27,127.87 116.90,127.80 116.62,127.78 46.35,127.78 46.64,127.80 46.26,127.78 45.89,127.83 45.52,127.93 45.18,128.09 44.87,128.31 44.60,128.57 44.38,128.87 44.20,129.20 44.08,129.56 44.02,129.93 44.01,130.12 44.01,156.74 44.02,156.55 44.02,156.93 44.08,157.30 44.20,157.66 44.38,157.99 44.60,158.29 44.87,158.55 45.18,158.77 45.52,158.93 45.89,159.03 46.26,159.08 ' style='stroke-width: 0.68; fill: #FFFFFF;' />
+<text x='81.48' y='141.14' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='67.14px' lengthAdjust='spacingAndGlyphs'>myocardial</text>
+<text x='81.48' y='155.18' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='57.73px' lengthAdjust='spacingAndGlyphs'>infarction</text>
+<polygon points='51.06,203.42 111.91,203.42 111.82,203.42 112.19,203.40 112.56,203.33 112.92,203.19 113.24,203.01 113.53,202.77 113.78,202.49 113.98,202.17 114.13,201.82 114.22,201.46 114.25,201.08 114.25,201.08 114.25,174.46 114.25,174.46 114.22,174.08 114.13,173.72 113.98,173.37 113.78,173.05 113.53,172.77 113.24,172.53 112.92,172.35 112.56,172.21 112.19,172.14 111.91,172.12 51.06,172.12 51.34,172.14 50.96,172.12 50.59,172.17 50.23,172.27 49.89,172.43 49.58,172.65 49.31,172.91 49.08,173.21 48.90,173.54 48.79,173.90 48.73,174.27 48.72,174.46 48.72,201.08 48.73,200.89 48.73,201.27 48.79,201.64 48.90,202.00 49.08,202.33 49.31,202.63 49.58,202.89 49.89,203.11 50.23,203.27 50.59,203.37 50.96,203.42 ' style='stroke-width: 0.68; fill: #FFFFFF;' />
+<text x='81.48' y='185.48' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='45.34px' lengthAdjust='spacingAndGlyphs'>cardiac</text>
+<text x='81.48' y='199.52' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='57.73px' lengthAdjust='spacingAndGlyphs'>infarction</text>
+<polygon points='46.35,247.76 116.62,247.76 116.52,247.76 116.90,247.74 117.27,247.67 117.62,247.53 117.94,247.35 118.24,247.11 118.49,246.83 118.69,246.51 118.83,246.16 118.92,245.80 118.96,245.42 118.96,245.42 118.96,218.80 118.96,218.80 118.92,218.42 118.83,218.06 118.69,217.71 118.49,217.39 118.24,217.11 117.94,216.87 117.62,216.68 117.27,216.55 116.90,216.48 116.62,216.46 46.35,216.46 46.64,216.48 46.26,216.46 45.89,216.51 45.52,216.61 45.18,216.77 44.87,216.99 44.60,217.25 44.38,217.55 44.20,217.88 44.08,218.24 44.02,218.61 44.01,218.80 44.01,245.42 44.02,245.23 44.02,245.61 44.08,245.98 44.20,246.34 44.38,246.67 44.60,246.97 44.87,247.23 45.18,247.45 45.52,247.61 45.89,247.71 46.26,247.76 ' style='stroke-width: 0.68; fill: #FFFFFF;' />
+<text x='81.48' y='229.82' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='67.14px' lengthAdjust='spacingAndGlyphs'>myocardial</text>
+<text x='81.48' y='243.86' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='39.09px' lengthAdjust='spacingAndGlyphs'>infarct</text>
+<polygon points='72.31,285.08 90.66,285.08 90.57,285.08 90.94,285.06 91.31,284.99 91.67,284.85 91.99,284.67 92.28,284.43 92.53,284.15 92.73,283.83 92.88,283.48 92.97,283.11 93.00,282.74 93.00,282.74 93.00,270.16 93.00,270.16 92.97,269.78 92.88,269.42 92.73,269.07 92.53,268.75 92.28,268.47 91.99,268.23 91.67,268.04 91.31,267.91 90.94,267.84 90.66,267.82 72.31,267.82 72.59,267.84 72.21,267.82 71.84,267.87 71.48,267.97 71.14,268.13 70.83,268.35 70.56,268.61 70.33,268.91 70.15,269.24 70.04,269.60 69.98,269.97 69.97,270.16 69.97,282.74 69.98,282.55 69.98,282.93 70.04,283.30 70.15,283.66 70.33,283.99 70.56,284.29 70.83,284.55 71.14,284.77 71.48,284.93 71.84,285.03 72.21,285.08 ' style='stroke-width: 0.68; fill: #FFFFFF;' />
+<text x='81.48' y='281.18' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='15.23px' lengthAdjust='spacingAndGlyphs'>MI</text>
+<polygon points='288.54,171.59 377.81,171.59 377.72,171.58 378.09,171.57 378.46,171.49 378.82,171.36 379.14,171.17 379.43,170.93 379.68,170.65 379.88,170.33 380.03,169.99 380.12,169.62 380.15,169.25 380.15,169.25 380.15,91.01 380.15,91.01 380.12,90.64 380.03,90.27 379.88,89.92 379.68,89.61 379.43,89.32 379.14,89.09 378.82,88.90 378.46,88.76 378.09,88.69 377.81,88.67 288.54,88.67 288.82,88.69 288.44,88.67 288.07,88.72 287.71,88.82 287.37,88.98 287.06,89.20 286.79,89.46 286.56,89.76 286.39,90.09 286.27,90.45 286.21,90.82 286.20,91.01 286.20,169.25 286.21,169.06 286.21,169.43 286.27,169.81 286.39,170.16 286.56,170.50 286.79,170.80 287.06,171.06 287.37,171.27 287.71,171.43 288.07,171.54 288.44,171.58 ' style='stroke-width: 0.68; fill: #E3F0F1;' />
+<text x='333.18' y='105.22' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='79.78px' lengthAdjust='spacingAndGlyphs'>heart muscle</text>
+<text x='333.18' y='120.04' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='75.00px' lengthAdjust='spacingAndGlyphs'>dies for lack</text>
+<text x='333.18' y='134.86' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='50.92px' lengthAdjust='spacingAndGlyphs'>of blood</text>
+<text x='333.18' y='149.68' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='0.00px' lengthAdjust='spacingAndGlyphs'></text>
+<text x='333.18' y='164.50' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='64.34px' lengthAdjust='spacingAndGlyphs'>22298006</text>
+<polygon points='279.41,314.93 386.94,314.93 386.84,314.93 387.22,314.91 387.59,314.84 387.94,314.70 388.27,314.52 388.56,314.28 388.81,314.00 389.01,313.68 389.16,313.33 389.25,312.97 389.28,312.59 389.28,312.59 389.28,249.18 389.28,249.18 389.25,248.80 389.16,248.43 389.01,248.09 388.81,247.77 388.56,247.49 388.27,247.25 387.94,247.06 387.59,246.93 387.22,246.85 386.94,246.84 279.41,246.84 279.70,246.85 279.32,246.84 278.95,246.88 278.58,246.99 278.24,247.15 277.93,247.36 277.66,247.62 277.44,247.93 277.26,248.26 277.14,248.62 277.08,248.99 277.07,249.18 277.07,312.59 277.08,312.40 277.08,312.78 277.14,313.15 277.26,313.51 277.44,313.84 277.66,314.14 277.93,314.40 278.24,314.62 278.58,314.78 278.95,314.88 279.32,314.93 ' style='stroke-width: 0.68; fill: #E3F0F1;' />
+<text x='333.18' y='263.38' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='79.05px' lengthAdjust='spacingAndGlyphs'>a heart valve</text>
+<text x='333.18' y='278.20' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='59.30px' lengthAdjust='spacingAndGlyphs'>that leaks</text>
+<text x='333.18' y='293.02' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='0.00px' lengthAdjust='spacingAndGlyphs'></text>
+<text x='333.18' y='307.84' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='98.03px' lengthAdjust='spacingAndGlyphs'>another number</text>
+<text x='81.48' y='21.79' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='44.75px' lengthAdjust='spacingAndGlyphs'>written</text>
+<text x='333.18' y='21.79' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='40.14px' lengthAdjust='spacingAndGlyphs'>meant</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+</g>
+</g>
+</svg>
