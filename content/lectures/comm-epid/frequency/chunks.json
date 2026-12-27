@@ -1,9 +1,90 @@
 {
-  "chunks": {},
+  "chunks": {
+    "cohort": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\nshort <- sum(cohort$died == 0 & cohort$months < 108)\nc(people = nrow(cohort), dead = sum(cohort$dead))\nround(mean(cohort$dead), 3)",
+      "output": "people   dead \n  9218   1221 \n[1] 0.132"
+    },
+    "district": {
+      "code": "district <- read.csv(\"../../data/district.csv\") # simulated\ndistrict$high <- with(district,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\ntable(district$high)\nround(mean(district$high), 3)",
+      "output": "\nFALSE  TRUE \n13700  6699 \n[1] 0.328"
+    },
+    "each": {
+      "code": "two <- poisson.test(seen[2], served[2] / 1000)$conf.int\nfour <- poisson.test(seen[4], served[4] / 1000)$conf.int\nround(c(two, four), 1)",
+      "output": "[1] 10.5 17.6 14.4 24.3"
+    },
+    "fig-centres": {
+      "alt": "Two bar charts of the eight health centres. In patients seen, centre 2 has 62 and centre 4 has 61, bars of nearly equal length. In patients for every 1,000 people, centre 4 reaches 18.9 and centre 2 only 13.7.",
+      "caption": "Centres 2 and 4 saw 62 and 61 patients, yet centre 4 saw more for every 1,000 people. September to November 2022, simulated data.",
+      "code": "library(ggplot2)\npanels <- c(\"Patients seen\", \"Patients per 1,000 people\")\nboth <- data.frame(\n  centre = factor(paste(\"Centre\", 1:8), paste(\"Centre\", 8:1)),\n  panel = factor(rep(panels, each = 8), panels),\n  value = c(seen, per_1000),\n  label = c(seen, sprintf(\"%.1f\", per_1000)),\n  group = ifelse(1:8 == 2, \"two\",\n                 ifelse(1:8 == 4, \"four\", \"other\")))\nggplot(both, aes(value, centre, fill = group)) +\n  geom_col() +\n  geom_text(aes(label = label), hjust = -0.15) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_x\") +\n  scale_fill_manual(values = c(two = \"#0f7981\",\n    four = \"#8a4b00\", other = \"#b9bdc2\"), guide = \"none\") +\n  scale_x_continuous(expand = expansion(c(0, 0.15))) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text.x = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-centres-1.svg",
+      "output": ""
+    },
+    "fig-duration": {
+      "alt": "Two panels of horizontal lines, one line for each patient, set out by the month the illness begins. In the upper panel the lines are one month long, and a line marking 1 July crosses one of them. In the lower panel the lines are six months long, and the same mark crosses six.",
+      "caption": "Both illnesses bring one new patient a month. On 1 July one person has the short illness and six have the long one. Invented example.",
+      "code": "kinds <- c(\"Lasts 1 month: 1 ill on 1 July\",\n           \"Lasts 6 months: 6 ill on 1 July\")\nstarts <- seq(-5.5, 11.5) # one new patient a month\ntub <- data.frame(\n  start = rep(starts, 2),\n  months = rep(c(1, 6), each = length(starts)),\n  kind = factor(rep(kinds, each = length(starts)), kinds))\ntub$end <- tub$start + tub$months\ntub <- tub[tub$end > 0, ]\ntub$patient <- ave(tub$start, tub$kind, FUN = rank)\ntub$on <- tub$start <= 6 & tub$end > 6\nggplot(tub, aes(y = patient, colour = on)) +\n  geom_segment(aes(x = pmax(start, 0), xend = pmin(end, 12),\n                   yend = patient, linewidth = on)) +\n  geom_vline(xintercept = 6, linetype = \"dashed\") +\n  facet_wrap(~kind, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"#8b9097\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_linewidth_manual(values = c(1, 2.6), guide = \"none\") +\n  scale_x_continuous(breaks = c(0, 3, 6, 9, 12),\n    labels = c(\"1 Jan\", \"1 Apr\", \"1 Jul\", \"1 Oct\", \"31 Dec\")) +\n  labs(x = NULL, y = \"Patients\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-duration-1.svg",
+      "output": ""
+    },
+    "fig-followup": {
+      "alt": "Five horizontal lines from the examination, one for each person. They end after 14.5, 4.7, 13.8, 13.3, 9.7 years. The second and the fifth end in a cross, meaning death. The others end in a circle. A dashed line marks 9 years, and only the second person died before it.",
+      "caption": "Five US adults from the health survey, each watched for a different time. A cross is a death, a circle means alive when last seen.",
+      "code": "five$who <- factor(LETTERS[1:5], LETTERS[5:1])\nfive$end <- ifelse(five$died == 1, \"Died\", \"Alive\")\nggplot(five, aes(months / 12, who)) +\n  geom_segment(aes(x = 0, xend = months / 12, yend = who),\n               linewidth = 1.2, colour = \"#0f7981\") +\n  geom_vline(xintercept = 9, linetype = \"dashed\") +\n  geom_point(aes(shape = end), size = 4, stroke = 1.4,\n             colour = \"#161c26\") +\n  scale_shape_manual(values = c(Alive = 1, Died = 4),\n                     name = NULL) +\n  scale_x_continuous(breaks = c(0, 3, 6, 9, 12, 15)) +\n  labs(x = \"Years since the examination\", y = \"Person\") +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-followup-1.svg",
+      "output": ""
+    },
+    "fig-lines": {
+      "alt": "Ten horizontal lines, one for each person, from January to December. Person 1 is ill all year. Person 2 is ill from January to March. Persons 3, 4 and 5 fall ill during the year. Persons 6 to 10 are never ill. A dashed line at 1 July crosses the illness of persons 1 and 3 only.",
+      "caption": "Ten invented people through one year. A thick line is an illness, and the dashed line is 1 July.",
+      "code": "ggplot(ill) +\n  geom_segment(data = data.frame(person = 1:10),\n               aes(x = 0, xend = 12, y = person, yend = person),\n               colour = \"#b9bdc2\", linewidth = 0.7) +\n  geom_segment(aes(x = from, xend = to,\n                   y = person, yend = person),\n               colour = \"#8a4b00\", linewidth = 4) +\n  geom_vline(xintercept = today, linetype = \"dashed\") +\n  scale_x_continuous(breaks = c(0, 3, 6, 9, 12),\n    labels = c(\"1 Jan\", \"1 Apr\", \"1 Jul\", \"1 Oct\", \"31 Dec\")) +\n  scale_y_reverse(breaks = 1:10) +\n  labs(x = NULL, y = \"Person\") +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-lines-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "five <- cohort[3:7, c(\"months\", \"died\")]\nfive",
+      "output": "  months died\n3    174    0\n4     56    1\n5    166    0\n6    160    0\n7    116    1"
+    },
+    "formal": {
+      "code": "r <- sum(cohort$dead) / (sum(pmin(cohort$months, 108)) / 12)\nround(c(from_rate = 1 - exp(-9 * r),\n        counted = mean(cohort$dead)), 3)\nrisk_ci <- binom.test(sum(cohort$dead), nrow(cohort))$conf.int\nrate_ci <- poisson.test(sum(cohort$died),\n                        years_all / 1000)$conf.int\nround(100 * risk_ci, 1)\nround(rate_ci, 1)",
+      "output": "from_rate   counted \n    0.131     0.132 \n[1] 12.6 14.0\nattr(,\"conf.level\")\n[1] 0.95\n[1] 16.5 18.1\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "luck": {
+      "code": "gap <- poisson.test(seen[c(4, 2)], served[c(4, 2)])\nround(c(times = unname(gap$estimate), gap$conf.int), 2)\nround(gap$p.value, 3)",
+      "output": "times             \n 1.38  0.95  1.99 \n[1] 0.082"
+    },
+    "odds": {
+      "code": "with_it <- sum(district$high)\nwithout <- sum(!district$high)\nc(with = with_it, without = without)\nround(with_it / without, 2)",
+      "output": "   with without \n   6699   13700 \n[1] 0.49"
+    },
+    "per-thousand": {
+      "code": "per_1000 <- 1000 * seen / served\nround(per_1000[c(2, 4)], 1)",
+      "output": "[1] 13.7 18.9"
+    },
+    "person-years": {
+      "code": "sum(five$months)\nyears <- sum(five$months) / 12\ndeaths <- sum(five$died)\nc(years = years, deaths = deaths,\n  per_1000 = round(1000 * deaths / years, 1))",
+      "output": "[1] 672\n   years   deaths per_1000 \n    56.0      2.0     35.7 "
+    },
+    "rate": {
+      "code": "years_all <- sum(cohort$months) / 12\nrate <- 1000 * sum(cohort$died) / years_all\nround(c(deaths = sum(cohort$died), person_years = years_all,\n        per_1000 = rate), 1)",
+      "output": "      deaths person_years     per_1000 \n      1712.0      99161.4         17.3 "
+    },
+    "tally": {
+      "code": "cases <- read.csv(\"../../data/cases.csv\")       # simulated\nvillages <- read.csv(\"../../data/villages.csv\") # simulated\nautumn <- subset(cases,\n  visit >= \"2022-09-01\" & visit <= \"2022-11-30\")\nseen <- tabulate(autumn$centre, 8)\nserved <- as.vector(tapply(villages$people,\n                           villages$centre, sum))\nseen[c(2, 4)]\nserved[c(2, 4)]",
+      "output": "[1] 62 61\n[1] 4523 3230"
+    },
+    "ten": {
+      "code": "# invented: start and end of each illness, months from 1 January\nill <- data.frame(person = 1:5,\n                  from = c(0, 0, 4, 2, 8),\n                  to   = c(12, 3, 9, 3, 12))\ntoday <- 6 # 1 July\nnow <- sum(ill$from <= today & ill$to > today)\never <- nrow(ill)\nfree <- 10 - sum(ill$from == 0)\nnew <- sum(ill$from > 0)\nc(now = now, ever = ever, free = free, new = new)",
+      "output": " now ever free  new \n   2    5    8    3 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/frequency/index.md": "0660b9530b7a8e2e40617fc695a255568b35ce2afb9b7e33c08c839abec8bfd1",
-    "content/lectures/comm-epid/frequency/index.qmd": "3ac7fab74bca880d832a6750ba604ec6974ea8d8400e85e1a2841439c01fb6ae",
+    "content/lectures/comm-epid/frequency/figures/fig-centres-1.svg": "e91e617c9f79e2455cd76de173714e9e2e79b46646acd5c7e7070abb1c700176",
+    "content/lectures/comm-epid/frequency/figures/fig-duration-1.svg": "ee30b415c0e2e3a774032ccec39fb2f6050d23f10b4fcd9e832f49c2d096762a",
+    "content/lectures/comm-epid/frequency/figures/fig-followup-1.svg": "dd5c0b358ed3fb827f150d5be4e1c1a0c6ff25d32f870ab7e309661fa6b54c14",
+    "content/lectures/comm-epid/frequency/figures/fig-lines-1.svg": "063a449f078e0bcad7a00a83b806fe01dd799e6cbe60557a797af93b2fb6bcb6",
+    "content/lectures/comm-epid/frequency/index.md": "bd42c7ee6083d118afa4a7ab5b53ad8542da115fe7c7780fe4edb56dca75f6e4",
+    "content/lectures/comm-epid/frequency/index.qmd": "d36e437e588e0e6d73e746a9fc30866a39746cd0defef484c005961f494dab3c",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
