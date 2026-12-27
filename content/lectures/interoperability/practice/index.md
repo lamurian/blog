@@ -637,8 +637,8 @@ messages about trouble, 61 concerned the server,
 And what is it all for, beyond one telephone call? One answer is a **learning
 health system**: records made in care are used, with trust and safeguards, to
 find things out, which then come back to care.[^6] The author of this
-course later started a project in this field, [Konsulin](/work/konsulin/), so
-weigh any fondness for FHIR accordingly.
+course builds a project in this field, [Konsulin](/work/konsulin/), so weigh any
+fondness for FHIR accordingly.
 
 ## Six mistakes and eight questions
 

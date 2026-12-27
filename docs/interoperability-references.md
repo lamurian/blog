@@ -569,3 +569,6 @@ course. Cite them as further reading only.
   PMC6702215.
 - The circular HK.02.02/D/7093/2023, read in full:
   <https://keslan.kemkes.go.id/unduhan/fileunduhan_1683252264_905012.pdf>
+- Read by the writer: the circular HK.02.02/D/7093/2023 in full, Heryawan 2025 in full, the
+  abstract of Friedman 2010, the FHIR R4 page on vital signs. The two textbooks are given as
+  further reading only.
