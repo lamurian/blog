@@ -1,9 +1,86 @@
 {
-  "chunks": {},
+  "chunks": {
+    "agesex": {
+      "code": "bands <- c(18, 45, 55, 65, Inf)\ncut_age <- function(x) cut(x, bands, right = FALSE)\ncell <- function(d) interaction(d$sex, cut_age(d$age))\ntold <- sapply(split(adult, cell(adult)),\n               function(d) weighted.mean(d$heart, d$weight))\nmix <- table(cell(heart)) / nrow(heart)\np_matched <- sum(told * mix[names(told)])\np_matched",
+      "output": "[1] 0.04953494"
+    },
+    "berkson": {
+      "code": "set.seed(1946)\nn <- 10000 # simulated people\nknee <- runif(n) < 0.1\nhearing <- runif(n) < 0.1\nclinic <- runif(n) < 0.05 |    # some other reason\n  (knee & runif(n) < 0.4) |    # comes for the knee\n  (hearing & runif(n) < 0.4)   # comes for the hearing\neverybody <- tapply(hearing, knee, mean)\nvisitors <- tapply(hearing[clinic], knee[clinic], mean)\nrbind(everybody, visitors)\nsum(clinic)",
+      "output": "              FALSE      TRUE\neverybody 0.1001779 0.1073559\nvisitors  0.4876847 0.1509847\n[1] 1269"
+    },
+    "clinic": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\n# the label is reversed, see chapter 5 of Biostatistics\nheart$disease <- heart$target == 0\ntable(heart$disease)\nmean(heart$disease)\nbinom.test(sum(heart$disease), nrow(heart))$conf.int",
+      "output": "\nFALSE  TRUE \n  165   138 \n[1] 0.4554455\n[1] 0.3983988 0.5133719\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "count": {
+      "code": "n_treated <- sum(district$treated)\nn_treated / nrow(district) # counted through treatment\nmean(district$high)        # everybody, measured and asked",
+      "output": "[1] 0.06956223\n[1] 0.3283985"
+    },
+    "district": {
+      "code": "district <- read.csv(\"../../data/district.csv\") # simulated\ndistrict$high <- with(district,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\nnrow(district)\nmean(district$high)\nhigh <- district[district$high, ]\nc(all = nrow(high), told = sum(high$told),\n  treated = sum(high$treated))",
+      "output": "[1] 20399\n[1] 0.3283985\n    all    told treated \n   6699    1781    1419 "
+    },
+    "far": {
+      "code": "villages <- read.csv(\"../../data/villages.csv\") # simulated\nkm <- villages$distance[high$village] # to the health centre\nfar <- cut(km, c(0, 3, 10, Inf))\nby_km <- tapply(high$treated, far, mean)\nby_km",
+      "output": "    (0,3]    (3,10]  (10,Inf] \n0.2434840 0.2100931 0.1075515 "
+    },
+    "fig-berkson": {
+      "alt": "Bars of the share with poor hearing. Among everybody: 11 percent with a bad knee, 10 percent without. Among clinic visitors: 15 percent with a bad knee, 49 percent without.",
+      "caption": "Simulated people: knees and hearing are unrelated, except among those who came to the clinic.",
+      "code": "panels <- c(\"Everybody\", \"Only those at the clinic\")\nbars <- data.frame(\n  group = factor(rep(panels, each = 2), levels = panels),\n  knee = rep(c(\"No bad knee\", \"Bad knee\"), 2),\n  share = 100 * c(everybody, visitors)\n)\nggplot(bars, aes(share, knee, fill = knee)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = paste0(round(share), \"%\")),\n            hjust = -0.2) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  facet_wrap(~group, ncol = 1) +\n  scale_x_continuous(limits = c(0, 62)) +\n  labs(x = \"Share with poor hearing (%)\", y = NULL)",
+      "figure": "figures/fig-berkson-1.svg",
+      "output": ""
+    },
+    "fig-iceberg": {
+      "alt": "An iceberg built of tiles. Above the water line 7 tiles for people on treatment. Below it 2 told but not treated and 24 never told.",
+      "caption": "Simulated district: of 100 adults, 33 have high blood pressure, drawn here. Only 7 are on treatment.",
+      "code": "# rows of 1, 2, 3, ... tiles; the water starts a new row\n# join: tiles too few for a further row widen the last one\nrows <- function(n, width, join = FALSE) {\n  out <- NULL\n  while (n > 0) {\n    k <- if (join && n < 2 * width + 1) n else min(n, width)\n    out <- rbind(out, data.frame(x = seq_len(k) - (k + 1) / 2,\n                                 row = width))\n    n <- n - k\n    width <- width + 1\n  }\n  out\n}\ntip <- rows(ice[1], 1, join = TRUE)\nbelow <- rows(ice[2] + ice[3], max(tip$row) + 1)\nberg <- rbind(tip, below)\nberg$y <- -berg$row - ifelse(berg$row > max(tip$row), 0.7, 0)\nkinds <- c(\"on treatment\", \"told, not treated\", \"never told\")\nberg$kind <- rep(kinds, ice[1:3])\n# one label beside the first row of each kind\nfirst <- aggregate(y ~ kind, berg, max)\nfirst$y[first$kind == \"never told\"] <- min(berg$y) + 1\nfirst$text <- paste0(c(ice[3], ice[1], ice[2]), \" \", first$kind)\nwater <- -max(tip$row) - 0.85\nggplot(berg, aes(x, y)) +\n  geom_tile(aes(fill = kind), width = 0.88, height = 0.88) +\n  geom_hline(yintercept = water, linetype = \"dashed\",\n             colour = \"#484d54\") +\n  geom_text(data = first, aes(x = 4.8, label = text), hjust = 0) +\n  annotate(\"text\", x = -5, y = water + 0.5, label = \"seen\",\n           hjust = 0) +\n  annotate(\"text\", x = -5, y = water - 0.5, label = \"unseen\",\n           hjust = 0) +\n  scale_fill_manual(values = c(\"on treatment\" = \"#8a4b00\",\n    \"told, not treated\" = \"#e3b577\", \"never told\" = \"#0f7981\"),\n    guide = \"none\") +\n  coord_equal(xlim = c(-5, 12.5), clip = \"off\") +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-iceberg-1.svg",
+      "output": ""
+    },
+    "fig-shift": {
+      "alt": "Two overlapping bell-like curves of upper blood pressure with a line at 140. The curve for town villages lies to the right of the rural one. Averages are 132 and 128.",
+      "caption": "Simulated district: in town villages the whole spread of upper pressure sits a little higher, and more people are at 140 or above.",
+      "code": "places <- c(\"Rural\", \"Town\")\ndistrict$place <- places[district$town + 1]\nggplot(district, aes(sbp, colour = place, linetype = place)) +\n  geom_density(linewidth = 0.9, key_glyph = \"path\") +\n  geom_vline(xintercept = 140, colour = \"#484d54\") +\n  annotate(\"text\", x = 143, y = 0.022, label = \"140\", hjust = 0) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"22\")) +\n  coord_cartesian(xlim = c(85, 195)) +\n  labs(x = \"Upper pressure (mm Hg)\", y = NULL,\n       colour = \"Villages\", linetype = \"Villages\") +\n  theme(axis.text.y = element_blank())",
+      "figure": "figures/fig-shift-1.svg",
+      "output": ""
+    },
+    "fig-two": {
+      "alt": "Two squares of 100 tiles. For our patients 46 tiles are dark, for US adults 5.",
+      "caption": "Heart disease among 100 of our patients, found by examination: 46. Of every 100 US adults, told of coronary heart disease: about 5.",
+      "code": "library(ggplot2)\nwho <- c(\"Our patients\\n(examined)\", \"US adults\\n(told)\")\nill <- round(100 * c(mean(heart$disease), p_usa))\ntiles <- data.frame(\n  x = rep(1:10, 20), y = rep(rep(1:10, each = 10), 2),\n  group = factor(rep(who, each = 100), levels = who),\n  disease = c(1:100 <= ill[1], 1:100 <= ill[2])\n)\nggplot(tiles, aes(x, y, fill = disease)) +\n  geom_tile(width = 0.85, height = 0.85) +\n  scale_fill_manual(values = c(\"#dadbdb\", \"#8a4b00\"),\n                    guide = \"none\") +\n  facet_wrap(~group) +\n  coord_equal() +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-two-1.svg",
+      "output": ""
+    },
+    "funnel": {
+      "code": "street <- c(ill = 50, well = 950) # invented: 1,000 adults\nsent <- c(ill = 30, well = 35)    # how many reach the examination\nsent / street                     # chance of being sent\nsent[\"ill\"] / sum(sent)           # share ill among those sent",
+      "output": "       ill       well \n0.60000000 0.03684211 \n      ill \n0.4615385 "
+    },
+    "places": {
+      "code": "villages <- read.csv(\"../../data/villages.csv\") # simulated\ndistrict$town <- villages$urban[district$village] == 1\ntapply(district$sbp, district$town, mean)\ntapply(district$sbp >= 140, district$town, mean)",
+      "output": "   FALSE     TRUE \n127.9846 131.5249 \n    FALSE      TRUE \n0.2311422 0.2897160 "
+    },
+    "shift": {
+      "code": "now <- sum(district$sbp >= 140)\nlower <- sum(district$sbp - 5 >= 140)\nc(now = now, lower = lower, fewer = now - lower)",
+      "output": "  now lower fewer \n 5173  3499  1674 "
+    },
+    "usa": {
+      "code": "meps <- read.csv(\"../../data/meps.csv\")\nadult <- meps[meps$age >= 18 & !is.na(meps$age) &\n                !is.na(meps$heart), ]\nnrow(adult)\n# each person counts for as many people as the survey weight says\np_usa <- weighted.mean(adult$heart, adult$weight)\np_usa",
+      "output": "[1] 17264\n[1] 0.04703583"
+    },
+    "who": {
+      "code": "seen <- high[high$treated == 1, ]\ndescribe <- function(d) c(age = mean(d$age),\n  under45 = mean(d$age < 45), upper = mean(d$sbp))\nrbind(all = describe(high), treated = describe(seen))",
+      "output": "             age   under45    upper\nall     50.78430 0.3639349 145.5286\ntreated 54.38689 0.2917548 138.0951"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/population/index.md": "a970a4da7728b745eea483c4461042b54caa96d9160b099bb06a84d24a975aac",
-    "content/lectures/comm-epid/population/index.qmd": "3b2b1f1ed9e490c696ca37c59f082b212161a57f7271596930760a6a9c2f489e",
+    "content/lectures/comm-epid/population/figures/fig-berkson-1.svg": "a12e7ae695232abdc4b386ea94a776c3b579d4328f9cbde2a2a69cdeaeefd97b",
+    "content/lectures/comm-epid/population/figures/fig-iceberg-1.svg": "484f7c469ae37b8c06945c62389445165f43f6c863039db3d6365bcffa7712ad",
+    "content/lectures/comm-epid/population/figures/fig-shift-1.svg": "11746bfbefcd144fa044630ab3278f7b6856ee7656e02b33b4b1ab8ea75c3ee0",
+    "content/lectures/comm-epid/population/figures/fig-two-1.svg": "d8ef8bf70bde458e3d9ebc89cdaba77321ca50bdfbbf49398cbe10028ee5a0cf",
+    "content/lectures/comm-epid/population/index.md": "9aedb1228eaa0c878174c8d78692da6d31fd9294314ec445fe76dbbc527fdca4",
+    "content/lectures/comm-epid/population/index.qmd": "59d7094e69b86e80de13aadab2c2445fc110e60925e1b5f9f93a71eba0a5e08e",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
@@ -14,12 +91,12 @@
     "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
     "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
-    "content/lectures/data/district.R": "e2b8013b34be6caf7b22064b4c15f3ba311b5d697c22e960c9a161af0f6931e7",
-    "content/lectures/data/district.csv": "740c827d1cbef5e7870dc62ebf86b6699d20445c0f3ed0d0036fc306b1f3edaa",
+    "content/lectures/data/district.R": "e41706d7dbed47d46213a4fbdf292be80e0ae489605b81c3505d3690347e6d52",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
     "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
-    "content/lectures/data/forms.csv": "6a8acc6936c15d71b3430f50596a66c52e4cde1fadf6b4d5d9357ceeede91b29",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
     "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
     "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
