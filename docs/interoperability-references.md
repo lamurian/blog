@@ -422,6 +422,19 @@ course. Cite them as further reading only.
   ELECTRONIC JOURNAL OF INFORMATION SYSTEMS IN DEVELOPING COUNTRIES*, 86(1), e12108.
   <https://doi.org/10.1002/isd2.12108> Abstract only.
 - DHIS2: <https://docs.dhis2.org/>
+- Kern, Malhotra, Barrón et al. (2013). Accuracy of electronically reported "meaningful use"
+  clinical quality measures. *Annals of Internal Medicine*, 158(2), 77-83.
+  <https://doi.org/10.7326/0003-4819-158-2-201301150-00001> Abstract: 27% by computer, 48%
+  by people reading.
+- Locker, Mason (2005). Analysis of the distribution of time that patients spend in
+  emergency departments. *BMJ*, 330(7501), 1188-1189.
+  <https://doi.org/10.1136/bmj.38440.588449.AE> Read in full: times that crowd before a
+  target.
+- Sahay, Rashidian, Doctor (2019). Challenges and opportunities of using DHIS2 in the
+  Eastern Mediterranean Region. *EJISDC*, 86(1), e12108.
+  <https://doi.org/10.1002/isd2.12108> Abstract; also the abstract of Sahay 2020.
+- DHIS2 2.40, on data dimensions:
+  <https://docs.dhis2.org/en/use/user-guides/dhis-core-version-240/understanding-the-data-model/about-data-dimensions.html>
 
 ## 19. `metadata`
 
@@ -474,6 +487,15 @@ course. Cite them as further reading only.
 - OAuth 2.0: RFC 6749, <https://www.rfc-editor.org/rfc/rfc6749>
 - AuditEvent: <https://hl7.org/fhir/R4/auditevent.html>, Consent:
   <https://hl7.org/fhir/R4/consent.html>
+- NIST (2004). *Standards for Security Categorization of Federal Information and Information
+  Systems*, FIPS 199. <https://doi.org/10.6028/NIST.FIPS.199> Confidentiality, integrity,
+  availability.
+- Røstad, Edsberg (2006). A study of access control requirements for healthcare systems
+  based on audit trails from access logs. *ACSAC'06*, 175-186.
+  <https://doi.org/10.1109/ACSAC.2006.8> Abstract: exceptions too frequent, reasons that say
+  little.
+- OAuth 2.0, RFC 6749: <https://doi.org/10.17487/RFC6749>; SMART App Launch 2.2.0 (30 April
+  2024): <https://hl7.org/fhir/smart-app-launch/STU2.2/>; FHIR R4 on Consent and AuditEvent.
 
 ## 22. `decision-support`
 
