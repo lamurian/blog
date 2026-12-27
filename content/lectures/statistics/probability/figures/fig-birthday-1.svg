@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='273.60pt' viewBox='0 0 439.20 273.60'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='273.60' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNjMuNDF8NDIxLjI3fDUyLjU5fDIzMi4zOA=='>
+    <rect x='63.41' y='52.59' width='357.86' height='179.79' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNjMuNDF8NDIxLjI3fDUyLjU5fDIzMi4zOA==)'>
+<polyline points='63.41,227.47 421.27,227.47 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='63.41,185.79 421.27,185.79 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='63.41,144.12 421.27,144.12 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='63.41,102.44 421.27,102.44 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='63.41,60.77 421.27,60.77 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='133.89,232.38 133.89,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='224.26,232.38 224.26,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='314.63,232.38 314.63,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='405.00,232.38 405.00,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='63.41' y1='144.12' x2='421.27' y2='144.12' style='stroke-width: 1.36; stroke: #B3B3B3; stroke-linecap: butt;' />
+<polyline points='79.67,220.01 97.75,203.98 115.82,184.21 133.89,160.49 151.97,138.90 170.04,117.32 188.12,99.88 206.19,86.30 224.26,76.31 242.34,70.08 260.41,65.67 278.48,63.41 296.56,61.86 314.63,61.34 332.71,61.06 350.78,60.82 368.85,60.82 386.93,60.77 405.00,60.78 ' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<polyline points='79.67,224.21 97.75,216.80 115.82,206.88 133.89,194.49 151.97,180.24 170.04,165.28 188.12,148.64 206.19,133.91 224.26,120.15 242.34,107.00 260.41,96.75 278.48,87.65 296.56,80.30 314.63,74.51 332.71,70.28 350.78,67.17 368.85,64.72 386.93,62.88 405.00,62.17 ' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
+<text x='57.13' y='232.20' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='20.97px' lengthAdjust='spacingAndGlyphs'>0%</text>
+<text x='57.13' y='190.52' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='28.59px' lengthAdjust='spacingAndGlyphs'>25%</text>
+<text x='57.13' y='148.85' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='28.88px' lengthAdjust='spacingAndGlyphs'>50%</text>
+<text x='57.13' y='107.17' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='27.91px' lengthAdjust='spacingAndGlyphs'>75%</text>
+<text x='57.13' y='65.50' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='34.45px' lengthAdjust='spacingAndGlyphs'>100%</text>
+<text x='133.89' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='224.26' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='314.63' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.19px' lengthAdjust='spacingAndGlyphs'>15</text>
+<text x='405.00' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.12px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='242.34' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='100.69px' lengthAdjust='spacingAndGlyphs'>Children drawn</text>
+<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='155.45px' lengthAdjust='spacingAndGlyphs'>At least one shared day</text>
+<line x1='153.96' y1='22.31' x2='168.93' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='241.97' y1='22.31' x2='256.95' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<text x='177.78' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='55.34px' lengthAdjust='spacingAndGlyphs'>As it was</text>
+<text x='265.79' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='66.80px' lengthAdjust='spacingAndGlyphs'>Equal days</text>
+</g>
+</g>
+</svg>

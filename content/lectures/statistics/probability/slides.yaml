@@ -1,0 +1,212 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Two children fall ill on the same day. Coincidence?"
+
+slides:
+  - layout: statement
+    body: |
+      Two children of one family. First ill on **the same day**.
+
+      "That," says the doctor, "cannot be chance."
+    notes: |
+      Ask the room before going on: is it chance? How rare would it have to be to
+      convince you?
+
+  - layout: content
+    heading: An old register
+    body: |
+      Measles in Hagelloch, a village in Germany, 1861.
+
+      **188 children** in **69 families**, each with the day they first felt ill.
+
+      Of those children, 12 died.
+    notes: |
+      Real children of another time and place. The record is from Pfeilsticker
+      (1863) and Oesterle (1992), in the R package outbreaks. Say plainly that 12
+      died, and that every line is somebody's child.
+
+  - layout: content
+    heading: The doctor's sum
+    body: |
+      47 days from the first child to the last.
+
+      $$\frac{1}{47} \times \frac{1}{47} = \frac{1}{2{,}209}$$
+
+      "Which day," asks the statistician, "did you have in mind?"
+    notes: |
+      The product is the chance that both fall ill on one day named in advance.
+      The doctor named no day. Any of the 47 would do, and together they make
+      1 in 47. One child who fell ill in January is left out of the 47 days.
+
+  - layout: figure
+    heading: And the days are not alike
+    chunk: fig-days
+    notes: |
+      The busiest day brought 20 children. So 1 in 47 is still not right, and
+      nobody named the family either.
+
+  - layout: statement
+    heading: Probability
+    body: |
+      Picture every way it could turn out, each as easy to draw as any other.
+
+      The **share** of them in which the thing happens.
+    notes: |
+      The full list is the sample space, a part of it is an event. Two readings in
+      a sentence each: a long-run share, or a degree of belief about something
+      that happens once.
+
+  - layout: content
+    heading: Put every pair in a hat
+    chunk: pairs
+    show: [output]
+    body: |
+      188 × 187 / 2 = **17,578 pairs**
+
+      855 of them share a day: **4.9%**
+    notes: |
+      Each child can be paired with 187 others, which counts every pair twice.
+      About 5 pairs in 100, far more than 1 in 2,209 and more than 1 in 47.
+
+  - layout: figure
+    heading: Unequal days make matches likelier
+    chunk: fig-square
+    notes: |
+      Children in order of falling ill, along the bottom and up the side. Shade
+      covers 5.4% as it was and 2.1% with equal days. The right square is an
+      invented village. Both squares let one child be drawn twice.
+
+  - layout: figure
+    heading: Some two, on some day
+    chunk: fig-birthday
+    notes: |
+      A simulation, 20,000 draws for each number of children. With 6 children a
+      shared day is more likely than not (53%); with equal days, an invented
+      village, it takes 9. With 14 it is 99%.
+
+  - layout: statement
+    body: |
+      A match between **these two** on **that day** is rare.
+
+      A match between **some two** on **some day** can be next to certain.
+    notes: |
+      The birthday surprise: among 23 people two probably share a birthday.
+      Pairs pile up much faster than people.
+
+  - layout: content
+    heading: But they are one family
+    body: |
+      | Children from | Pairs | Same day | Share |
+      |:--|--:|--:|--:|
+      | One family | 234 | 11 | 4.7% |
+      | Two families | 17,344 | 844 | 4.9% |
+      | All pairs | 17,578 | 855 | 4.9% |
+    notes: |
+      A share inside one row is a conditional probability: the chance of a shared
+      day, given one family. It hardly differs from the others.
+
+  - layout: content
+    heading: Independent
+    body: |
+      $$P(A \text{ and } B) = P(A)\,P(B)$$
+
+      1.33% × 4.86% of 17,578 pairs: we expect **11.4**
+
+      The register holds **11**.
+    notes: |
+      1.33% of pairs are from one family, 4.86% share a day. Caution: only 11
+      pairs, and pairs built from the same children are not separate
+      observations, so no p-value from them as if they were.
+
+  - layout: figure
+    heading: A fortnight tells another story
+    chunk: fig-gap
+    notes: |
+      Within 14 days: 98% of family pairs, 83% of the others. Two humps for one
+      family: a few days apart, and about ten days apart, as we would expect when
+      one child catches it from the other. In 10,000 shuffles of the days no
+      share came near 98%.
+
+  - layout: statement
+    body: |
+      "Same day" and "one family": nearly **independent**.
+
+      "Same fortnight" and "one family": far from it.
+    notes: |
+      Independence belongs to two events, not to two children.
+
+  - layout: figure
+    heading: Deal the days at random
+    chunk: fig-shuffle
+    notes: |
+      Simulated, 10,000 times: the days are dealt to the children at random and
+      the families kept. The counts make a pile, like the team averages of the
+      last chapter. The count of family pairs on one day is a random variable. It averages 11.4; the register has 11.
+
+  - layout: content
+    heading: Expect eleven, give or take three
+    body: |
+      Expected: 234 × 4.9% = **11.4**
+
+      Variance: 234 × 0.049 × 0.951 = **10.8**
+
+      Standard deviation: **3.3**
+    notes: |
+      Expected values always add, even for pairs that share children. The 3.3 is
+      the standard error of the count. The shuffles give a standard deviation of 3.3 too. 95 shuffles in 100 gave between 6 and
+      18.
+
+  - layout: content
+    heading: Variances do not always add
+    body: |
+      All pairs in the village, 10,000 simulated epidemics:
+
+      | | Standard deviation |
+      |:--|--:|
+      | If pairs were independent | 30 |
+      | What happens | 84 |
+    notes: |
+      Each child draws a day from the shape of the real epidemic. The average
+      count is 943, as adding predicts. A child who lands on a busy day matches
+      many others at once, so the pairs rise and fall together.
+
+  - layout: statement
+    heading: Why averages calm down
+    body: |
+      For independent measurements, variances add.
+
+      **Four times** the people, **half** the scatter.
+    notes: |
+      Add 100 and the variance grows 100 times, the standard deviation 10 times.
+      Divide by 100. This holds only when they do not lean on each other, and in
+      an epidemic they do.
+
+  - layout: statement
+    heading: Coincidence?
+    body: |
+      For the shared day, yes, as far as this register can tell.
+
+      About **11** such family pairs were to be expected.
+    notes: |
+      The children did share something, a village full of measles. Family shows in
+      the fortnight, not in the day. One village, 1861.
+
+  - layout: content
+    heading: Two chances that are not one
+    body: |
+      The chance of a shared day, **if** family plays no part
+
+      is not
+
+      the chance that family plays no part, **given** a shared day.
+    notes: |
+      Bayes' theorem turns one into the other, and needs a view held before
+      looking. Same trap as a screening alarm. And the rare thing was found after
+      looking everywhere.
+
+  - layout: statement
+    body: |
+      "That is all of them, side by side," says the doctor.
+
+      "Can you do that for anything?"
+    notes: |
+      Next chapter: the shape of chance.
