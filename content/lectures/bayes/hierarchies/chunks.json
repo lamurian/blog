@@ -1,0 +1,186 @@
+{
+  "chunks": {
+    "checks": {
+      "code": "check <- function(fit) {\n  s <- posterior::summarise_draws(fit)\n  nuts <- nuts_params(fit)\n  c(divergences = sum(nuts$Value[nuts$Parameter ==\n                                   \"divergent__\"]),\n    rhat = max(s$rhat, na.rm = TRUE),\n    ess = min(s$ess_bulk, s$ess_tail, na.rm = TRUE))\n}\nchecked <- rbind(four_at_8 = check(fit), all = check(full),\n                 therapists = check(effects))\nround(checked, 3)",
+      "output": "           divergences  rhat      ess\nfour_at_8            0 1.005  952.069\nall                  0 1.005  728.793\ntherapists           0 1.003 1710.143"
+    },
+    "extremes": {
+      "code": "alone <- mean(four$fall)\n# the day on which centre 8 had reported four patients\nday <- done[done$centre != 8 | done$nth <= 4, ]\nalike <- mean(day$fall[day$arm == \"insurance\"])\nc(alone = alone, all_alike = alike)",
+      "output": "    alone all_alike \n 40.10000  16.45134 "
+    },
+    "fig-error": {
+      "alt": "Two panels of typical error against how far a centre's true level is from the middle. For centres of 4 patients the error of a centre alone is flat near 9 mm Hg, and borrowing rises from 2 to about 7.5. For centres of 40 patients alone is flat near 3, and borrowing rises from 2 to about 3.5, crossing it at about 5 mm Hg.",
+      "caption": "Simulated districts. Borrowing (solid) gains most for ordinary centres. The further a centre truly is from the middle the less it gains, and large centres far out do better alone (dashed).",
+      "code": "sims$away <- abs(sims$truth - 18)\nsims$band <- cut(sims$away, seq(0, 10, 2), labels = c(1, 3, 5, 7, 9))\nways <- c(alone = \"Each alone\", partial = \"Borrowing\")\ncurve <- do.call(rbind, lapply(names(ways), function(way) {\n  d <- sims[sims$size %in% c(4, 40) & !is.na(sims$band), ]\n  d$sq <- (d[[way]] - d$truth)^2\n  out <- aggregate(sq ~ band + size, d, mean)\n  data.frame(away = as.numeric(as.character(out$band)),\n             panel = paste(\"Centres of\", out$size, \"patients\"),\n             error = sqrt(out$sq), way = ways[[way]])\n}))\ncurve$panel <- factor(curve$panel, levels = unique(curve$panel))\nggplot(curve, aes(away, error, colour = way, linetype = way)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 2) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_colour_manual(values = c(\"Each alone\" = brown,\n                                 \"Borrowing\" = teal)) +\n  scale_linetype_manual(values = c(\"Each alone\" = \"dashed\",\n                                   \"Borrowing\" = \"solid\")) +\n  scale_x_continuous(breaks = seq(1, 9, 2)) +\n  scale_y_continuous(breaks = c(0, 3, 6, 9)) +\n  expand_limits(y = 0) +\n  labs(x = \"True level: mm Hg from the middle\",\n       y = \"Typical miss (mm Hg)\", colour = NULL,\n       linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-error-1.svg",
+      "output": ""
+    },
+    "fig-funnel": {
+      "alt": "Two scatter plots shaped like funnels, wide at large spreads and narrowing around 14 mm Hg at small spreads. In the top one the dots stop near a spread of 1 mm Hg and brown divergent dots lie along the lower part. In the bottom one the dots reach far below 1 and none are brown.",
+      "caption": "Draws for the level of centre 8 and the spread between centres. Written the obvious way (top), the engine diverges (brown) and leaves the narrow neck at the bottom unexplored. Written the other way (below), it goes all the way down.",
+      "code": "pairs_of <- function(fit, way) {\n  m <- as.matrix(fit)\n  sp <- rstan::get_sampler_params(fit, inc_warmup = FALSE)\n  data.frame(level = m[, \"theta[8]\"], tau = m[, \"tau\"], way,\n             diverged = unlist(lapply(sp, function(s) {\n               s[, \"divergent__\"] == 1\n             })))\n}\nboth <- rbind(pairs_of(obvious, \"The obvious way\"),\n              pairs_of(other, \"The other way\"))\nboth$way <- factor(both$way, levels = unique(both$way))\nhalf <- both[seq(1, nrow(both), 2), ] # enough to see the shape\nggplot(both, aes(level, tau)) +\n  geom_point(data = half, colour = teal, alpha = 0.3, size = 0.8) +\n  geom_point(data = both[both$diverged, ], colour = brown,\n             shape = 4, size = 2.4, stroke = 1) +\n  facet_wrap(~way, ncol = 1) +\n  scale_y_log10(limits = c(0.03, 40),\n                breaks = c(0.1, 1, 10),\n                labels = c(\"0.1\", \"1\", \"10\")) +\n  coord_cartesian(xlim = c(-10, 50)) +\n  labs(x = \"Level of centre 8 (mm Hg)\",\n       y = \"Spread between centres (mm Hg)\")",
+      "figure": "figures/fig-funnel-1.svg",
+      "output": ""
+    },
+    "fig-shrink": {
+      "alt": "Two panels of 16 health centres each, insurance only and insurance with nurses. In each, rings for the centres' own averages spread from about 7 to 28 mm Hg, and the dots they move to stay much closer to the upright line. Centre 8 moves from 40 to 20.",
+      "caption": "The real trial. Each centre’s own average (ring) is drawn towards the usual for its kind of care (upright line). The dot is what we believe. Centre 8, with four patients, travels furthest.",
+      "code": "library(ggplot2)\nlabel <- c(insurance = \"Insurance only\",\n           nurses = \"Insurance and nurses\")\ncentres$kind <- factor(label[centres$arm], levels = label)\ncentres$row <- ave(centres$own, centres$arm,\n                   FUN = function(x) rank(x, ties.method = \"first\"))\nmiddle <- data.frame(kind = factor(label, levels = label),\n                     usual = fixef(fit)[, \"Estimate\"])\neight <- centres[8, ]\nggplot(centres, aes(y = row)) +\n  geom_vline(data = middle, aes(xintercept = usual),\n             colour = \"#484d54\") +\n  geom_segment(aes(x = own, xend = est, yend = row),\n               colour = teal) +\n  geom_point(aes(x = own), shape = 1, size = 2.2, colour = teal,\n             stroke = 0.9) +\n  geom_point(aes(x = est), size = 2.2, colour = teal) +\n  geom_segment(data = eight, aes(x = own, xend = est, yend = row),\n               colour = brown, linewidth = 1) +\n  geom_point(data = eight, aes(x = own), shape = 1, size = 3,\n             colour = brown, stroke = 1.2) +\n  geom_point(data = eight, aes(x = est), size = 3,\n             colour = brown) +\n  geom_text(data = eight, aes(x = own, label = \"centre 8\"),\n            hjust = 1, vjust = 1.8, colour = brown) +\n  facet_wrap(~kind, ncol = 1) +\n  scale_y_continuous(breaks = NULL) +\n  labs(x = \"Average fall in upper pressure (mm Hg)\",\n       y = \"Centres\")",
+      "figure": "figures/fig-shrink-1.svg",
+      "output": ""
+    },
+    "fig-therapists": {
+      "alt": "Sixteen rows, one for each therapist. The rings spread from about minus 0.49 to 0.01 points a week. The dots they move to lie between minus 0.31 and minus 0.16, around a line at minus 0.23.",
+      "caption": "Simulated trial. Each therapist’s effect of counselling, taken alone (ring) and after borrowing from the others (dot). Further left is better for counselling.",
+      "code": "ladder <- data.frame(apart, together = as.vector(together),\n                     row = rank(apart, ties.method = \"first\"))\nggplot(ladder, aes(y = row)) +\n  geom_vline(xintercept = fixef(effects)[\"armcounselling\", 1],\n             colour = \"#484d54\") +\n  geom_vline(xintercept = 0, linetype = \"dotted\") +\n  geom_segment(aes(x = apart, xend = together, yend = row),\n               colour = teal) +\n  geom_point(aes(x = apart), shape = 1, size = 2.2,\n             colour = teal, stroke = 0.9) +\n  geom_point(aes(x = together), size = 2.2, colour = teal) +\n  scale_y_continuous(breaks = NULL) +\n  labs(x = \"Counselled minus phoned (points a week)\",\n       y = \"Therapists\")",
+      "figure": "figures/fig-therapists-1.svg",
+      "output": ""
+    },
+    "full": {
+      "code": "full <- update(fit, newdata = done, recompile = FALSE, chains = 4,\n               iter = 2000, cores = 1, seed = 71, refresh = 0,\n               silent = 2)\ndr <- as_draws_df(full)\ngain <- dr$b_armnurses - dr$b_arminsurance\nc(mean = mean(gain), quantile(gain, c(0.025, 0.975)))",
+      "output": "      mean       2.5%      97.5% \n 2.8872406 -0.7790592  6.6166156 "
+    },
+    "grid": {
+      "code": "# the weighted average, for every possible spread tau,\n# and each spread weighted by how well it explains the centres\ngrid_fit <- function(own, se, prior, tau,\n                     kind = rep(1, length(own))) {\n  k <- as.integer(factor(kind))\n  at <- sapply(tau, function(t) {\n    v <- t^2 + se^2 # variance of a centre's average\n    mu <- (rowsum(own / v, k) / rowsum(1 / v, k))[k]\n    fits <- -0.5 * (sum(log(v)) + sum((own - mu)^2 / v) +\n                      sum(log(rowsum(1 / v, k))))\n    w <- t^2 / v\n    c(fits, w * own + (1 - w) * mu)\n  })\n  p <- prior(tau) * exp(at[1, ] - max(at[1, ]))\n  p <- p / sum(p)\n  list(est = as.vector(at[-1, ] %*% p), tau = tau, p = p)\n}",
+      "output": ""
+    },
+    "inverse-gamma": {
+      "code": "habit <- function(t) (t^2)^(-1.001) * exp(-0.001 / t^2) * 2 * t\nd <- centres[c(8, 1:3), ]\ngrid_habit <- grid_fit(d$own, se8 / sqrt(d$n), habit,\n                       tau = seq(0.05, 60, 0.1))\nspread_below <- sum(grid_habit$p[grid_habit$tau < 0.5])\nround(c(share_below_half = spread_below,\n        centre_8 = grid_habit$est[1]), 2)",
+      "output": "share_below_half         centre_8 \n            0.19            25.31 "
+    },
+    "lme4": {
+      "code": "classic <- lme4::lmer(fall ~ 0 + arm + (1 | centre), data = done)\nround(as.data.frame(lme4::VarCorr(classic))$sdcor, 2)\nclose <- subset(day, centre %in% c(1, 2, 9, 10))\nfew <- lme4::lmer(fall ~ 1 + (1 | centre), data = close)\nas.data.frame(lme4::VarCorr(few))$sdcor[1]",
+      "output": "[1]  3.54 18.35\n[1] 0"
+    },
+    "load": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\") # a real trial\nghana$fall <- ghana$sbp_0 - ghana$sbp_12  # mm Hg, over a year\ndone <- ghana[!is.na(ghana$fall), ]\ndone$nth <- ave(done$person, done$centre, FUN = seq_along)\nfour <- done[done$centre == 8 & done$nth <= 4, ]\nfour[, c(\"arm\", \"sbp_0\", \"sbp_12\", \"dbp_12\", \"fall\")]",
+      "output": "          arm sbp_0 sbp_12 dbp_12 fall\n171 insurance 153.7  133.3   87.3 20.4\n173 insurance 175.7  111.0   67.3 64.7\n174 insurance 165.0   99.7   66.3 65.3\n175 insurance 139.0  129.0   80.0 10.0"
+    },
+    "model": {
+      "code": "suppressPackageStartupMessages(library(brms))\nfit <- brm(\n  fall ~ 0 + arm + (1 | centre), data = day,\n  prior = c(\n    prior(normal(15, 10), class = b),     # usual of each kind\n    prior(normal(0, 5), class = sd),      # spread between centres\n    prior(normal(0, 20), class = sigma)), # spread of patients\n  chains = 4, iter = 2000, cores = 1, seed = 70,\n  refresh = 0, silent = 2)\nusual <- fixef(fit)[\"arminsurance\", \"Estimate\"]\nbetween <- VarCorr(fit)$centre$sd[1, \"Estimate\"]\nwithin <- VarCorr(fit)$residual__$sd[1, \"Estimate\"]\nround(c(usual = usual, between = between, within = within), 1)",
+      "output": "  usual between  within \n   16.7     3.6    18.5 "
+    },
+    "newcentre": {
+      "code": "new <- data.frame(centre = c(33, 34), arm = c(\"insurance\", \"nurses\"))\nset.seed(73)\nlevel <- posterior_epred(full, newdata = new,\n                         allow_new_levels = TRUE,\n                         sample_new_levels = \"gaussian\")\npatient <- posterior_predict(full, newdata = new,\n                             allow_new_levels = TRUE,\n                             sample_new_levels = \"gaussian\")\nold <- posterior_epred(full, newdata = centres[c(29, 8), ])\nrange95 <- function(x) quantile(x, c(0.025, 0.975))\nrbind(new = colMeans(level), old = colMeans(old))\napply(level, 2, range95)\napply(old, 2, range95)\napply(patient, 2, range95)",
+      "output": "        [,1]     [,2]\nnew 16.56220 19.50918\nold 23.15948 18.79328\n           [,1]    [,2]\n2.5%   8.924617 12.1409\n97.5% 23.965483 27.4047\n          [,1]     [,2]\n2.5%  18.11532 13.86418\n97.5% 29.09687 24.46975\n           [,1]      [,2]\n2.5%  -19.86010 -17.86403\n97.5%  56.67611  56.07732"
+    },
+    "obvious": {
+      "code": "obvious <- rstan::sampling(\n  compiled, data = c(little, centred = 1), chains = 4,\n  iter = 2000, cores = 1, seed = 1, refresh = 0)\nrstan::get_num_divergent(obvious)",
+      "output": "Warning: There were 47 divergent transitions after warmup. See\nhttps://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup\nto find out why this is a problem and how to eliminate them.\nWarning: Examine the pairs() plot to diagnose sampling problems\n[1] 47"
+    },
+    "other-way": {
+      "code": "other <- rstan::sampling(\n  compiled, data = c(little, centred = 0), chains = 4,\n  iter = 2000, cores = 1, seed = 75, refresh = 0)\nrstan::get_num_divergent(other)",
+      "output": "[1] 0"
+    },
+    "priors": {
+      "code": "priors <- list(\n  \"under 4 mm Hg\" = function(t) dnorm(t, 0, 2),\n  \"under 10 (ours)\" = function(t) dnorm(t, 0, 5),\n  \"under 40\" = function(t) dnorm(t, 0, 20),\n  \"anything to 60\" = function(t) rep(1, length(t)))\nse8 <- sqrt(sum((day$fall - ave(day$fall, day$centre))^2) /\n              (nrow(day) - 32))\nfor_eight <- function(others, prior) {\n  d <- centres[c(8, others), ]\n  grid_fit(d$own, se8 / sqrt(d$n), prior,\n           tau = seq(0.05, 60, 0.1), kind = d$arm)$est[1]\n}\nsays <- data.frame(\n  three = sapply(priors, for_eight, others = 1:3),\n  all = sapply(priors, for_eight, others = (1:32)[-8]))\nround(says, 1)",
+      "output": "                three  all\nunder 4 mm Hg    17.6 18.7\nunder 10 (ours)  23.5 19.9\nunder 40         30.9 20.2\nanything to 60   32.9 20.3"
+    },
+    "program": {
+      "code": "program <- \"\ndata {\n  int<lower=1> J;          // number of centres\n  vector[J] y;             // their own averages\n  vector<lower=0>[J] se;   // how far each may be off\n  int<lower=0, upper=1> centred;\n}\nparameters {\n  real mu;                 // the usual level\n  real<lower=0> tau;       // spread between centres\n  vector[J] z;\n}\ntransformed parameters {\n  vector[J] theta;         // true levels of the centres\n  if (centred == 1) theta = z;\n  else theta = mu + tau * z;\n}\nmodel {\n  mu ~ normal(15, 10);\n  tau ~ normal(0, 5);\n  if (centred == 1) z ~ normal(mu, tau);\n  else z ~ normal(0, 1);\n  y ~ normal(theta, se);\n}\n\"\ncompiled <- rstan::stan_model(model_code = program)\nfirst <- done[done$nth <= 4 & done$centre <= 8, ]\nlittle <- list(J = 8, se = rep(se8 / sqrt(4), 8),\n               y = as.vector(tapply(first$fall, first$centre, mean)))",
+      "output": ""
+    },
+    "shrink": {
+      "code": "centres <- data.frame(\n  centre = 1:32,\n  arm = as.vector(tapply(day$arm, day$centre, `[`, 1)),\n  n = as.vector(table(day$centre)),\n  own = as.vector(tapply(day$fall, day$centre, mean)))\ndraws <- posterior_epred(fit, newdata = centres)\ncentres$est <- colMeans(draws)\ncentres[c(8, 29, 3), ]",
+      "output": "   centre       arm  n      own      est\n8       8 insurance  4 40.10000 19.88276\n29     29    nurses 26 27.70385 23.35205\n3       3 insurance 19  6.80000 12.66981"
+    },
+    "simulate": {
+      "code": "size <- rep(c(4, 8, 20, 40), each = 8)\ndistrict <- function() {\n  truth <- rnorm(32, 18, 4)\n  alone <- rnorm(32, truth, 18 / sqrt(size))\n  partial <- grid_fit(alone, 18 / sqrt(size),\n                      prior = function(t) dnorm(t, 0, 5),\n                      tau = seq(0.1, 30, 0.2))$est\n  data.frame(size, truth, alone,\n             alike = weighted.mean(alone, size), partial)\n}\nset.seed(8)\nsims <- do.call(rbind, replicate(1000, district(),\n                                 simplify = FALSE))\nmiss <- function(guess) sqrt(mean((guess - sims$truth)^2))\nround(sapply(sims[c(\"alone\", \"alike\", \"partial\")], miss), 1)",
+      "output": "  alone   alike partial \n    6.0     4.0     3.2 "
+    },
+    "slopes": {
+      "code": "therapy <- read.csv(\"../../data/therapy.csv\") # SIMULATED\nscored <- subset(therapy, !is.na(phq))\nown_line <- function(d) {\n  if (nrow(d) < 3) return(NULL)\n  line <- summary(lm(phq ~ week, d))$coefficients\n  data.frame(d[1, c(\"patient\", \"therapist\", \"arm\")],\n             slope = line[2, 1], se = line[2, 2])\n}\npatients <- do.call(rbind, lapply(\n  split(scored, scored$patient), own_line))\nnrow(patients)",
+      "output": "[1] 292"
+    },
+    "small-steps": {
+      "code": "careful <- rstan::sampling(\n  compiled, data = c(little, centred = 1), chains = 4,\n  iter = 2000, cores = 1, seed = 1, refresh = 0,\n  control = list(adapt_delta = 0.99))\nsteps <- function(fit) {\n  c(divergences = rstan::get_num_divergent(fit),\n    ess_spread = rstan::summary(fit, pars = \"tau\")$summary[, \"n_eff\"],\n    under_1 = mean(as.matrix(fit)[, \"tau\"] < 1))\n}\ntried <- rbind(obvious = steps(obvious), careful = steps(careful),\n               non_centred = steps(other))\nround(tried, 3)",
+      "output": "            divergences ess_spread under_1\nobvious              47    611.165   0.001\ncareful               7    370.151   0.038\nnon_centred           0   1645.335   0.066"
+    },
+    "therapists": {
+      "code": "effects <- brm(\n  slope | se(se, sigma = TRUE) ~ arm + (arm | therapist),\n  data = patients,\n  prior = c(prior(normal(0, 0.5), class = Intercept),\n            prior(normal(0, 0.5), class = b),\n            prior(normal(0, 0.2), class = sd),\n            prior(normal(0, 0.5), class = sigma)),\n  chains = 4, iter = 4000, cores = 1, seed = 72, refresh = 0,\n  silent = 2, control = list(adapt_delta = 0.95))\n# each therapist alone: counselled minus phoned, points a week\ns <- median(as_draws_df(effects)$sigma)\npatients$weight <- 1 / (patients$se^2 + s^2)\napart <- sapply(1:16, function(j) {\n  d <- patients[patients$therapist == j, ]\n  m <- tapply(d$weight * d$slope, d$arm, sum) /\n    tapply(d$weight, d$arm, sum)\n  m[[\"counselling\"]] - m[[\"calls\"]]\n})\ntogether <- coef(effects)$therapist[, \"Estimate\",\n                                    \"armcounselling\"]\nround(rbind(apart = range(apart), together = range(together)), 2)",
+      "output": "          [,1]  [,2]\napart    -0.49  0.01\ntogether -0.31 -0.16"
+    },
+    "two-spreads": {
+      "code": "by_kind <- sapply(c(\"insurance\", \"nurses\"), function(a) {\n  d <- done[done$arm == a, ]\n  own <- tapply(d$fall, d$centre, mean)\n  g <- grid_fit(own, se8 / sqrt(as.vector(table(d$centre))),\n                priors[[2]], tau = seq(0.05, 30, 0.05))\n  g$tau[findInterval(c(0.025, 0.5, 0.975), cumsum(g$p)) + 1]\n})\nby_kind",
+      "output": "     insurance nurses\n[1,]      1.45   0.15\n[2,]      4.45   1.95\n[3,]      7.85   5.05"
+    },
+    "weigh": {
+      "code": "u <- round(usual, 1)    # usual at insurance-only centres\nb <- round(between, 1)  # spread of the true levels\nw <- round(within, 1)   # spread of patients in a centre\nnoise <- w / sqrt(4)    # how far an average of four is off\nown <- b^2 / (b^2 + noise^2) # weight of the centre's own four\nbelieved <- u + own * (round(alone, 1) - u)\nc(noise = noise, weight = own, believed = believed)",
+      "output": "     noise     weight   believed \n 9.2500000  0.1315436 19.7781192 "
+    },
+    "winner": {
+      "code": "fours <- split(sims[sims$size == 4, ], rep(1:1000, each = 8))\nbest <- do.call(rbind, lapply(fours, function(d) {\n  d[which.max(d$alone), ]\n}))\nround(colMeans(best[c(\"alone\", \"truth\", \"partial\")]), 1)",
+      "output": "  alone   truth partial \n   32.1    20.3    20.4 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/bayes/hierarchies/figures/fig-error-1.svg": "fbab44d513573ee76175970eff6c5d9f8f6af64d18773348d91f477ed95a9090",
+    "content/lectures/bayes/hierarchies/figures/fig-funnel-1.svg": "7f2a1ca3bfd28466dfd4ba9efc1f252e8eb8249561b6283e0f10378a0bf39c2c",
+    "content/lectures/bayes/hierarchies/figures/fig-shrink-1.svg": "5f8b09a7d745258fbe14486f7d98dc1e53bb1347f7751258772d3fc4fd0ab24c",
+    "content/lectures/bayes/hierarchies/figures/fig-therapists-1.svg": "e1364b3f96778acfa2224f586fe62170a31bb15f892c11215319cf5ca12683dd",
+    "content/lectures/bayes/hierarchies/index.md": "6ee65eb879d605de8d3b7cf179feac501b78fa47c62cdc466df5f50da24fa4b0",
+    "content/lectures/bayes/hierarchies/index.qmd": "d5911fc6ecdc856c49833014d54bfafe61af644b2975e057f228acdc979b145a",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
