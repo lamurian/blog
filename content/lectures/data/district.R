@@ -56,7 +56,7 @@ adult$dbp <- 77.5 + 0.42 * (adult$sbp - 122) - 0.12 * pmax(adult$age - 55, 0) +
 sick <- adult$sbp >= 140 | adult$dbp >= 90
 # TRUTH, care. Being told depends on age, sex, wealth and distance.
 adult$told <- ifelse(sick,
-  rbinom(n, 1, plogis(-1.25 + 0.03 * (adult$age - 50) + 0.55 * !man +
+  rbinom(n, 1, plogis(-1.39 + 0.03 * (adult$age - 50) + 0.55 * (!man) +
     0.22 * (adult$wealth - 3) - 0.07 * (place$distance - 4))),
   rbinom(n, 1, 0.012))
 adult$treated <- adult$told * rbinom(n, 1, 0.8)
