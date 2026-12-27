@@ -1,0 +1,200 @@
+{
+  "chunks": {
+    "bend": {
+      "code": "squares <- lm(dbp ~ age + I(age^2), data = bp)\ncoef(squares)\nsummary(squares)$r.squared",
+      "output": "(Intercept)         age    I(age^2) \n42.40049166  1.39746486 -0.01398868 \n[1] 0.1379436"
+    },
+    "bump": {
+      "code": "library(splines)\n# INVENTED: everybody of 70 and over reads 10 mm Hg more\nbumped <- bp\nbumped$dbp <- bp$dbp + 10 * (bp$age >= 70)\nways <- list(\n  \"Straight line\" = dbp ~ age,\n  \"Age squared\" = dbp ~ poly(age, 2),\n  \"Up to 5th power\" = dbp ~ poly(age, 5),\n  \"Spline\" = dbp ~ ns(age, 4))\nages <- data.frame(age = 18:80)\nmoved <- sapply(ways, function(f)\n  predict(lm(f, bumped), ages) - predict(lm(f, bp), ages))\nrownames(moved) <- ages$age\nround(moved[c(\"18\", \"30\", \"50\", \"75\"), ], 1)",
+      "output": "   Straight line Age squared Up to 5th power Spline\n18          -2.5         1.8             0.9   -0.1\n30          -0.9        -0.7             0.0    0.1\n50           1.7        -0.6            -0.7   -0.3\n75           5.0         7.2             8.6    7.6"
+    },
+    "by-hand": {
+      "code": "k <- c(18, knots, 80) # five knots\ncube <- function(u) pmax(u, 0)^3\nd <- function(x, j) {\n  (cube(x - k[j]) - cube(x - k[5])) / (k[5] - k[j])\n}\nH <- with(bp, cbind(age, d(age, 1) - d(age, 4),\n                    d(age, 2) - d(age, 4), d(age, 3) - d(age, 4)))\nown <- lm(bp$dbp ~ H)\nmax(abs(fitted(own) - fitted(smooth))) # no difference",
+      "output": "[1] 6.536993e-13"
+    },
+    "cv": {
+      "code": "set.seed(1)\nfold <- sample(rep(1:10, length.out = nrow(bp)))\nmiss <- function(fit) {\n  squared <- unlist(lapply(1:10, function(i) {\n    model <- fit(bp[fold != i, ])\n    (bp$dbp[fold == i] - predict(model, bp[fold == i, ]))^2\n  }))\n  sqrt(mean(squared))\n}\ntypical <- c(\n  line = miss(function(d) lm(dbp ~ age, d)),\n  three_groups = miss(function(d) lm(dbp ~ three, d)),\n  squared = miss(function(d) lm(dbp ~ poly(age, 2), d)),\n  spline = miss(function(d) lm(dbp ~ ns(age, 4), d)),\n  additive = miss(function(d)\n    gam(dbp ~ s(age), data = d, method = \"REML\")))\nround(typical, 2)",
+      "output": "        line three_groups      squared       spline     additive \n       11.99        11.54        11.14        11.13        11.13 "
+    },
+    "difference": {
+      "code": "two <- predict(full, data.frame(age = c(50, 70)),\n               type = \"lpmatrix\")\ngap <- two[2, ] - two[1, ]\nc(at = two %*% coef(full),\n  difference = sum(gap * coef(full)),\n  se = sqrt(drop(gap %*% vcov(full) %*% gap)))",
+      "output": "       at1        at2 difference         se \n77.9530850 70.5971431 -7.3559419  0.5572285 "
+    },
+    "efficiency": {
+      "code": "kept <- function(q) dnorm(qnorm(1 - q))^2 / (q * (1 - q))\nround(c(half = kept(0.5), top_fifth = kept(0.2),\n        top_tenth = kept(0.1)), 2)\nset.seed(3)\nx <- rnorm(1e6)\ny <- 0.29 * x + rnorm(1e6)\ncor(x > 0, y)^2 / cor(x, y)^2 # by simulation",
+      "output": "     half top_fifth top_tenth \n     0.64      0.49      0.34 \n[1] 0.6444692"
+    },
+    "fig-basis": {
+      "alt": "Two panels against age. The upper shows four smooth curves, each rising and falling over a different stretch of ages. The lower shows the same curves stretched by their weights, and a black curve, their sum, with the hill shape of the fitted spline.",
+      "caption": "Above, the four curves that R builds the spline from. Below, each times its fitted weight, and their sum (black), which is the spline without its level.",
+      "code": "B <- predict(ns(bp$age, 4), ages$age)\nweights <- coef(smooth)[-1]\nviews <- c(\"The building blocks\", \"Weighted, and added up\")\nblock <- rep(c(\"1\", \"2\", \"3\", \"4\"), each = nrow(ages))\nparts <- data.frame(age = ages$age, block,\n  value = c(B, sweep(B, 2, weights, \"*\")),\n  view = rep(views, each = length(B)))\ntotal <- data.frame(age = ages$age, value = drop(B %*% weights),\n                    view = views[2])\nparts$view <- factor(parts$view, levels = views)\ntotal$view <- factor(total$view, levels = views)\nggplot(parts, aes(age, value)) +\n  geom_line(aes(colour = block, linetype = block), linewidth = 0.9) +\n  geom_line(data = total, linewidth = 1.3) +\n  facet_wrap(~view, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#484d54\", \"#0f7981\")) +\n  labs(x = \"Age (years)\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-basis-1.svg",
+      "output": ""
+    },
+    "fig-bmi": {
+      "alt": "Two panels of risk against body mass index from 17 to 45. Upper, everybody: a solid curve starts above 30 percent at the thin end, falls steeply to about 12 percent in the upper twenties and rises to above 20 percent at 45, while a dashed straight-model line rises only slightly. Lower, never smokers without heart disease: the curve starts low, around 7 percent, and rises gently and steadily, with no left arm.",
+      "caption": "Risk of death within nine years for a man of 60, with 95% bands. Above also the straight-line model (dashed). US adults, 2005 to 2010.",
+      "code": "span <- data.frame(bmi = seq(17, 45, 0.25), age = 60, sex = \"male\")\nviews <- c(\"Everybody\", \"Never smoked, no heart disease\")\ncurve_of <- function(model, view) {\n  p <- predict(model, span, se.fit = TRUE)\n  data.frame(bmi = span$bmi, risk = plogis(p$fit),\n             low = plogis(p$fit - 1.96 * p$se.fit),\n             high = plogis(p$fit + 1.96 * p$se.fit),\n             view = factor(view, levels = views))\n}\ntwo_panels <- rbind(curve_of(bent, views[1]),\n                    curve_of(bent_healthy, views[2]))\nflat_one <- data.frame(bmi = span$bmi,\n  risk = predict(straight, span, type = \"response\"),\n  view = factor(views[1], levels = views))\nggplot(two_panels, aes(bmi, risk)) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.25) +\n  geom_line(colour = \"#0f7981\", linewidth = 1.1) +\n  geom_line(data = flat_one, linetype = \"dashed\", linewidth = 0.9) +\n  facet_wrap(~view, ncol = 1) +\n  scale_y_continuous(labels = function(y) paste0(100 * y, \"%\"),\n                     limits = c(0, NA)) +\n  labs(x = \"Body mass index\", y = \"Dead within 9 years\")",
+      "figure": "figures/fig-bmi-1.svg",
+      "output": ""
+    },
+    "fig-bump": {
+      "alt": "Four small panels of the change in the fitted curve against age. The dashed true change is zero below 70 and ten from 70 on. The straight line tilts, falling by over 2 at age 18 and rising at 80. The age-squared curve rises at 18 and dips in the middle. The curve up to the fifth power waves up and down below 70. The spline, met in the next section, stays almost flat at zero up to the sixties and then rises.",
+      "caption": "How far each fitted curve moves after our invented rise at 70 and over. The dashed step is what really changed.",
+      "code": "kinds <- factor(names(ways), levels = names(ways))\nshift <- data.frame(age = ages$age, change = c(moved),\n                    way = rep(kinds, each = nrow(ages)))\ntruth <- data.frame(age = c(18, 70, 70, 80),\n                    change = c(0, 0, 10, 10))\nggplot(shift, aes(age, change)) +\n  geom_line(data = truth, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1.1) +\n  facet_wrap(~way, ncol = 2) +\n  labs(x = \"Age (years)\", y = \"Change (mm Hg)\")",
+      "figure": "figures/fig-bump-1.svg",
+      "output": ""
+    },
+    "fig-flat": {
+      "alt": "Two panels of diastolic pressure against age from 18 to 80, each with a nearly flat straight line. The upper panel is a broad cloud of dots. The lower panel shows one average for each age, and these form a clear hill: low in youth, highest around 50, low again at 80, far from the straight line at both ends and in the middle.",
+      "caption": "The same straight line, on every person and on the average at each age. The second scale is stretched. US adults, NHANES 2017-2018.",
+      "code": "library(ggplot2)\nby_age <- aggregate(dbp ~ age, data = bp, FUN = mean)\nviews <- c(\"Every person\", \"The average at each age\")\npeople <- data.frame(age = bp$age, dbp = bp$dbp, view = views[1])\nmeans <- data.frame(by_age, view = views[2])\npeople$view <- factor(people$view, levels = views)\nmeans$view <- factor(means$view, levels = views)\nggplot(mapping = aes(age, dbp)) +\n  geom_point(data = people, alpha = 0.12, size = 0.7) +\n  geom_point(data = means, size = 1.8) +\n  geom_abline(intercept = coef(line)[1], slope = coef(line)[2],\n              colour = \"#8a4b00\", linewidth = 1) +\n  facet_wrap(~view, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Age (years)\", y = \"Diastolic pressure (mm Hg)\")",
+      "figure": "figures/fig-flat-1.svg",
+      "output": ""
+    },
+    "fig-groups": {
+      "alt": "Two panels over the same hill of dots. In the first, two flat steps, one up to 59 and one from 60, lie at almost the same height and cut straight through the hill. In the second, three flat steps rise and then fall, following the hill roughly, with sudden jumps at 40 and 60.",
+      "caption": "Dots are the average at each age. A group (line) gives everybody inside it the same number, and jumps at the border.",
+      "code": "steps <- function(group, view) {\n  value <- ave(bp$dbp, group)\n  one <- unique(data.frame(age = bp$age, value, group))\n  data.frame(one, view = view)\n}\nviews <- c(\"Cut at 60\", \"Three groups\")\nboth <- rbind(steps(bp$old, views[1]), steps(bp$three, views[2]))\nboth$view <- factor(both$view, levels = views)\nggplot(both, aes(age)) +\n  geom_point(data = by_age, aes(y = dbp), alpha = 0.6, size = 1.3) +\n  geom_line(aes(y = value, group = group), colour = \"#8a4b00\",\n            linewidth = 1.4) +\n  facet_wrap(~view, ncol = 1) +\n  labs(x = \"Age (years)\", y = \"Diastolic pressure (mm Hg)\")",
+      "figure": "figures/fig-groups-1.svg",
+      "output": ""
+    },
+    "fig-spline": {
+      "alt": "A smooth hill-shaped curve with a narrow shaded band runs through the dots of average diastolic pressure by age. It rises from about 64 at age 18 to about 78 near age 50 and falls to about 66 at 80. Dotted vertical lines mark knots at 18, 34, 51, 65, 80.",
+      "caption": "A natural spline with its knots (dotted). The shading holds plausible values for the average at each age (95%); dots are the observed averages.",
+      "code": "band <- data.frame(ages, predict(smooth, ages,\n                                 interval = \"confidence\"))\nggplot(band, aes(age)) +\n  geom_vline(xintercept = c(18, knots, 80), linetype = \"dotted\") +\n  geom_point(data = by_age, aes(y = dbp), alpha = 0.5, size = 1.3) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr), fill = \"#0f7981\",\n              alpha = 0.25) +\n  geom_line(aes(y = fit), colour = \"#0f7981\", linewidth = 1.1) +\n  labs(x = \"Age (years)\", y = \"Diastolic pressure (mm Hg)\")",
+      "figure": "figures/fig-spline-1.svg",
+      "output": ""
+    },
+    "fig-wiggle": {
+      "alt": "Three panels of the same 300 dots. Too stiff: the solid curve is a nearly straight line that misses the hill. Too loose: the solid curve jerks up and down, chasing small clumps of points. About right: a smooth hill that stays close to the dashed curve from all the people.",
+      "caption": "Curves from 300 people (solid) under three penalties. The dashed curve comes from everybody.",
+      "code": "views <- c(\"Too stiff\", \"Too loose\", \"About right\")\nfits <- list(stiff, loose, right)\ndrawn <- do.call(rbind, lapply(1:3, function(i)\n  data.frame(age = ages$age, dbp = predict(fits[[i]], ages),\n             view = views[i])))\ndrawn$view <- factor(drawn$view, levels = views)\nwhole <- data.frame(age = ages$age, dbp = predict(full, ages))\nggplot(drawn, aes(age, dbp)) +\n  geom_point(data = few, alpha = 0.3, size = 1) +\n  geom_line(data = whole, linetype = \"dashed\") +\n  geom_line(colour = \"#8a4b00\", linewidth = 1.2) +\n  facet_wrap(~view, ncol = 1) +\n  coord_cartesian(ylim = c(50, 95)) +\n  labs(x = \"Age (years)\", y = \"Diastolic pressure (mm Hg)\")",
+      "figure": "figures/fig-wiggle-1.svg",
+      "output": ""
+    },
+    "groups": {
+      "code": "bp$old <- bp$age >= 60\nbp$three <- cut(bp$age, c(17, 39, 59, Inf),\n                labels = c(\"18-39\", \"40-59\", \"60 up\"))\naggregate(dbp ~ old, data = bp, FUN = mean)\nc(two = summary(lm(dbp ~ old, data = bp))$r.squared,\n  three = summary(lm(dbp ~ three, data = bp))$r.squared)",
+      "output": "    old      dbp\n1 FALSE 73.40620\n2  TRUE 70.87402\n       two      three \n0.01033576 0.07446639 "
+    },
+    "hinge": {
+      "code": "hinge <- lm(dbp ~ age + pmax(age - 50, 0), data = bp)\ncoef(hinge)\nsummary(hinge)$r.squared",
+      "output": "      (Intercept)               age pmax(age - 50, 0) \n       56.2081273         0.4781777        -0.9519458 \n[1] 0.1377186"
+    },
+    "hunt": {
+      "code": "# SIMULATED: 100 patients, and x has nothing to do with y\none_hunt <- function() {\n  x <- runif(100)\n  y <- rnorm(100)\n  p <- sapply(sort(x)[10:90], function(cut)\n    t.test(y[x > cut], y[x <= cut], var.equal = TRUE)$p.value)\n  c(best_cut = min(p) < 0.05, middle_cut = p[41] < 0.05)\n}\nset.seed(2)\nhunted <- rowMeans(replicate(2000, one_hunt()))\nhunted",
+      "output": "  best_cut middle_cut \n    0.4125     0.0475 "
+    },
+    "nested": {
+      "code": "test <- anova(line, smooth)\ntest\nband_of_age <- cut(bp$age, c(17, 29, 39, 49, 59, 69, 80))\nspread <- tapply(resid(smooth), band_of_age, sd)\nround(spread, 1)",
+      "output": "Analysis of Variance Table\n\nModel 1: dbp ~ age\nModel 2: dbp ~ ns(age, 4)\n  Res.Df    RSS Df Sum of Sq      F    Pr(>F)    \n1   5234 752344                                  \n2   5231 647009  3    105335 283.87 < 2.2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n(17,29] (29,39] (39,49] (49,59] (59,69] (69,80] \n    9.9    11.0    11.0    11.3    11.7    11.7 "
+    },
+    "never": {
+      "code": "healthy <- cohort[which(cohort$smoking == \"never\" &\n                          cohort$heart == 0), ]\nc(people = nrow(healthy), dead = sum(healthy$dead))\nthin <- healthy$bmi <= 20\nc(thin = sum(thin), dead = sum(healthy$dead[thin]))\nbent_healthy <- gam(dead ~ s(bmi) + age + sex, family = binomial,\n                    data = healthy, method = \"REML\")\nround(100 * predict(bent_healthy, man, type = \"response\"), 1)",
+      "output": "people   dead \n  4173    305 \nthin dead \n  92    6 \n   1    2    3    4    5    6    7 \n 6.7  7.3  7.8  8.4  9.7 10.8 12.0 "
+    },
+    "open": {
+      "code": "bp <- read.csv(\"../../data/bp.csv\")\nbp <- bp[!is.na(bp$dbp), ] # those with a diastolic reading\nnrow(bp)\nline <- lm(dbp ~ age, data = bp)\ncoef(summary(line))\nsummary(line)$r.squared",
+      "output": "[1] 5236\n               Estimate  Std. Error    t value   Pr(>|t|)\n(Intercept) 71.41582281 0.474539515 150.494997 0.00000000\nage          0.02138074 0.008925258   2.395532 0.01663118\n[1] 0.001095202"
+    },
+    "outside": {
+      "code": "middle <- bp[bp$age >= 30 & bp$age <= 70, ]\nsixth <- lm(dbp ~ poly(age, 6), data = middle)\nwild <- predict(sixth, data.frame(age = c(18, 80)))\nwild",
+      "output": "       1        2 \n137.2310 105.9555 "
+    },
+    "penalty": {
+      "code": "X <- model.matrix(full) # a level and nine basis functions\nS <- matrix(0, 10, 10)\nS[-1, -1] <- full$smooth[[1]]$S[[1]]\nXtX <- crossprod(X)\nA <- solve(XtX + full$sp * S)\nbeta <- A %*% crossprod(X, bp$dbp)\nc(gap = max(abs(beta - coef(full))),\n  trace = sum(diag(A %*% XtX)), mgcv = sum(full$edf))\nvalues <- eigen(S, symmetric = TRUE)$values\nrank <- sum(values > 1e-8 * max(values))\nreml <- function(log_lambda) {\n  P <- XtX + exp(log_lambda) * S\n  b <- solve(P, crossprod(X, bp$dbp))\n  D <- sum((bp$dbp - X %*% b)^2) +\n    exp(log_lambda) * sum(b * (S %*% b))\n  (nrow(X) - (10 - rank)) * log(D) +\n    determinant(P)$modulus[1] - rank * log_lambda\n}\nc(ours = optimise(reml, c(-10, 15))$minimum,\n  mgcv = unname(log(full$sp)))",
+      "output": "         gap        trace         mgcv \n3.352476e-09 7.101931e+00 7.101931e+00 \n      ours       mgcv \n-0.1450704 -0.1375704 "
+    },
+    "sexes": {
+      "code": "bp$sex <- factor(bp$sex)\nalike <- lm(dbp ~ ns(age, 4) + sex, data = bp)\napart <- lm(dbp ~ ns(age, 4) * sex, data = bp)\nanova(alike, apart)\nmen <- predict(apart, data.frame(ages, sex = \"male\"))\nwomen <- predict(apart, data.frame(ages, sex = \"female\"))\nc(men = ages$age[which.max(men)],\n  women = ages$age[which.max(women)])\nmax(abs(men - women))",
+      "output": "Analysis of Variance Table\n\nModel 1: dbp ~ ns(age, 4) + sex\nModel 2: dbp ~ ns(age, 4) * sex\n  Res.Df    RSS Df Sum of Sq      F    Pr(>F)    \n1   5230 633225                                  \n2   5226 630652  4      2573 5.3303 0.0002784 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n  men women \n   47    51 \n[1] 5.749997"
+    },
+    "spline": {
+      "code": "smooth <- lm(dbp ~ ns(age, 4), data = bp)\nknots <- attr(ns(bp$age, 4), \"knots\")\nknots\nsummary(smooth)$r.squared",
+      "output": "[1] 34 51 65\n[1] 0.1409506"
+    },
+    "split": {
+      "code": "# SIMULATED: here the truth really is a straight line\none_study <- function(n) {\n  x <- rnorm(n)\n  y <- 0.29 * x + rnorm(n)\n  high <- x > median(x)\n  c(number = cor.test(x, y)$p.value,\n    halves = t.test(y[high], y[!high], var.equal = TRUE)$p.value)\n}\nset.seed(1)\nfound100 <- rowMeans(replicate(5000, one_study(100)) < 0.05)\nfound157 <- rowMeans(replicate(5000, one_study(157)) < 0.05)\nrbind(found100, found157)",
+      "output": "         number halves\nfound100 0.8146 0.6148\nfound157 0.9452 0.7938"
+    },
+    "together": {
+      "code": "library(MASS)\ngrid <- predict(full, ages, type = \"lpmatrix\")\nset.seed(1)\ncurves <- mvrnorm(10000, coef(full), vcov(full))\nse <- sqrt(rowSums((grid %*% vcov(full)) * grid))\nstrays <- abs(grid %*% (t(curves) - coef(full))) / se\nwider <- quantile(apply(strays, 2, max), 0.95)\nwider",
+      "output": "     95% \n2.968015 "
+    },
+    "weight": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\nsum(cohort$died == 0 & cohort$months < 108) # followed a bit short\ncohort <- cohort[!is.na(cohort$bmi), ]\nc(people = nrow(cohort), dead = sum(cohort$dead))\nstraight <- glm(dead ~ bmi + age + sex, binomial, data = cohort)\ncoef(summary(straight))[\"bmi\", ]\nbent <- gam(dead ~ s(bmi) + age + sex, family = binomial,\n            data = cohort, method = \"REML\")\nman <- data.frame(bmi = c(18, 22, 25, 28, 35, 40, 45),\n                  age = 60, sex = \"male\")\nround(100 * predict(bent, man, type = \"response\"), 1)",
+      "output": "[1] 25\npeople   dead \n  9109   1169 \n   Estimate  Std. Error     z value    Pr(>|z|) \n0.008508339 0.005239695 1.623823369 0.104413511 \n   1    2    3    4    5    6    7 \n30.1 16.3 13.0 12.4 14.7 18.3 22.4 "
+    },
+    "wiggle": {
+      "code": "library(mgcv)\nset.seed(1)\nfew <- bp[sample(nrow(bp), 300), ]\nstiff <- gam(dbp ~ s(age, k = 20), data = few, sp = 1e5)\nloose <- gam(dbp ~ s(age, k = 20), data = few, sp = 1e-5)\nright <- gam(dbp ~ s(age, k = 20), data = few, method = \"REML\")\nspent <- sapply(list(stiff = stiff, loose = loose, right = right),\n                function(m) sum(m$edf) - 1) # without the level\nspent\nfull <- gam(dbp ~ s(age), data = bp, method = \"REML\")\nsum(full$edf) - 1",
+      "output": "    stiff     loose     right \n 1.000189 18.926685  3.423916 \n[1] 6.101931"
+    },
+    "without": {
+      "code": "top <- function(d) {\n  fit <- predict(lm(dbp ~ ns(age, 4), data = d), ages)\n  c(age = ages$age[which.max(fit)], top = max(fit), at80 = fit[[63]])\n}\nround(rbind(all = top(bp),\n            no_low = top(bp[bp$dbp >= 40, ]),\n            under_80 = top(bp[bp$age < 80, ]),\n            untreated = top(bp[bp$treated %in% 0, ])), 1)",
+      "output": "          age  top at80\nall        50 78.3 65.6\nno_low     50 78.3 66.4\nunder_80   49 78.2 64.9\nuntreated  50 77.2 66.4"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/curves/figures/fig-basis-1.svg": "0150b39f8146dd9694443d51b305fc2309093259ccefcb1076d738707076f0b6",
+    "content/lectures/statistics/curves/figures/fig-bmi-1.svg": "d98ba0938dc9418f777be5d643e3b0e54c96f5aaf48b5f153913f5d4ab45b424",
+    "content/lectures/statistics/curves/figures/fig-bump-1.svg": "3d972d7f6565c979f61738974cfd50c1307cf620445db4597ea66b0087e730ac",
+    "content/lectures/statistics/curves/figures/fig-flat-1.svg": "541345f5ed70778105a5cd2c49d8a3015567e9fd8d9a8ec62ac87935bad35417",
+    "content/lectures/statistics/curves/figures/fig-groups-1.svg": "eedf43b9f8bff01bad4bbd2f7be421cdd16cdb46158ab569cf1183fb115d5a90",
+    "content/lectures/statistics/curves/figures/fig-spline-1.svg": "4248bb92d5f58c352df38409d574bfc1405021414d4296468d999c4eb96e8f7c",
+    "content/lectures/statistics/curves/figures/fig-wiggle-1.svg": "5c3099cecdccca8f21f88821179d917ba1be06ebf8e49bf3269c0e7d6f42c769",
+    "content/lectures/statistics/curves/index.md": "bac86e4deb401790d6de0d52a1b8f7152931e4737f898c3a914578bb138534a8",
+    "content/lectures/statistics/curves/index.qmd": "cf61a4261faafe963d5b221494cf48619f4746a255cad6ca1fcbf2e5f56b74bc",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
