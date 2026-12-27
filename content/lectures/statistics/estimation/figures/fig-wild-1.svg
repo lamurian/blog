@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='244.80pt' viewBox='0 0 439.20 244.80'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='244.80' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpMTA0LjIxfDQyMS4yN3w1Mi41OXwyMDMuNTg='>
+    <rect x='104.21' y='52.59' width='317.06' height='150.99' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTA0LjIxfDQyMS4yN3w1Mi41OXwyMDMuNTg=)'>
+<polyline points='104.21,175.27 421.27,175.27 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='104.21,128.09 421.27,128.09 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='104.21,80.90 421.27,80.90 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='162.29,203.58 162.29,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='249.64,203.58 249.64,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='336.98,203.58 336.98,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='167.55,175.27 205.93,175.27 ' style='stroke-width: 4.27; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='202.79,128.09 225.85,128.09 ' style='stroke-width: 4.27; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='162.74,80.90 369.91,80.90 ' style='stroke-width: 4.27; stroke: #DADBDB; stroke-linecap: butt;' />
+<circle cx='162.74' cy='80.90' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<circle cx='202.79' cy='128.09' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<circle cx='167.55' cy='175.27' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='369.91,74.39 375.55,84.16 364.28,84.16 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='225.85,121.58 231.49,131.34 220.22,131.34 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='205.93,168.76 211.57,178.52 200.30,178.52 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='162.74' y='72.39' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='16.91px' lengthAdjust='spacingAndGlyphs'>1.0</text>
+<text x='202.79' y='119.57' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='16.75px' lengthAdjust='spacingAndGlyphs'>1.5</text>
+<text x='167.55' y='166.75' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='13.19px' lengthAdjust='spacingAndGlyphs'>1.1</text>
+<text x='369.91' y='72.39' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='19.88px' lengthAdjust='spacingAndGlyphs'>3.4</text>
+<text x='225.85' y='119.57' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='16.20px' lengthAdjust='spacingAndGlyphs'>1.7</text>
+<text x='205.93' y='166.75' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='16.75px' lengthAdjust='spacingAndGlyphs'>1.5</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+<text x='97.93' y='180.00' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='91.95px' lengthAdjust='spacingAndGlyphs'>Trimmed mean</text>
+<text x='97.93' y='132.82' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='45.42px' lengthAdjust='spacingAndGlyphs'>Median</text>
+<text x='97.93' y='85.63' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='34.44px' lengthAdjust='spacingAndGlyphs'>Mean</text>
+<text x='162.29' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='5.28px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text x='249.64' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.92px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='336.98' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.03px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='262.74' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='193.03px' lengthAdjust='spacingAndGlyphs'>Scatter (variance, compared)</text>
+<circle cx='179.75' cy='22.31' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='273.26,15.80 278.90,25.57 267.63,25.57 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='196.09' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='60.84px' lengthAdjust='spacingAndGlyphs'>Clean bell</text>
+<text x='289.60' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='65.48px' lengthAdjust='spacingAndGlyphs'>1 in 10 wild</text>
+</g>
+</g>
+</svg>
