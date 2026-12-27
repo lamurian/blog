@@ -1,4 +1,4 @@
-# Draws the covers of the seven courses, assets/illustrations/<course>.svg, from
+# Draws the covers of the eleven courses, assets/illustrations/<course>.svg, from
 # the data of the lectures. Run from the root of the repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
 library(ggplot2)
@@ -262,3 +262,98 @@ square$colour[one] <- accent
 draw("comm-epid",
   geom_tile(aes(x, y), square, fill = square$colour, colour = NA,
             width = cell - 5, height = cell - 5))
+
+# Time series --------------------------------------------------------------
+# Reported dengue in Indonesia by month, on a log scale, and the last year in
+# the colour that matters. Two months are blank in the source: the line breaks.
+dengue <- read.csv(data_file("dengue.csv"))
+months <- aggregate(cases ~ year + month, dengue, sum, na.action = na.pass)
+months <- months[order(months$year, months$month), ]
+index <- seq_len(nrow(months))
+waves <- data.frame(
+  x = to(index, range(index), c(left, right - dot)),
+  y = to(log(months$cases), range(log(months$cases), na.rm = TRUE),
+         c(bottom + 14, top - dot)),
+  g = cumsum(is.na(months$cases)))
+last <- index > max(index) - 12
+now <- waves[last | c(last[-1], FALSE), ]
+seen <- !is.na(waves$y)
+draw("time-series",
+  rule(left, bottom - 4, right),
+  strokes(waves[seen & !last, ], muted, thick),
+  strokes(now, accent, thick * 1.4),
+  dots(now[nrow(now), ], accent, dot * 2.2))
+
+# Survival -----------------------------------------------------------------
+# Waiting for a heart: patients of the Stanford transplant programme, one line
+# each for as long as they were watched. A dot is a death, a ring a patient
+# still alive. The one watched longest is picked out.
+library(survival)
+waiting <- jasa[!is.na(jasa$futime) & jasa$futime > 60, ]
+set.seed(4)
+waiting <- waiting[sort(unique(c(which.max(waiting$futime),
+                                 sample(nrow(waiting), 12)))), ]
+waiting <- waiting[order(waiting$futime), ]
+lives <- nrow(waiting)
+lane <- to(seq_len(lives), c(1, lives), c(top - 6, bottom + 6))
+end <- to(sqrt(waiting$futime), c(0, sqrt(max(waiting$futime))),
+          c(left, right - dot * 1.5))
+life <- function(i) data.frame(x = as.vector(rbind(left, end[i])),
+                               y = rep(lane[i], each = 2),
+                               g = rep(i, each = 2))
+others <- seq_len(lives - 1)
+died <- others[waiting$fustat[others] == 1]
+alive <- setdiff(others, died)
+tips <- data.frame(x = end, y = lane)
+draw("survival",
+  rule(left, bottom - 6, yend = top + 6),
+  strokes(life(others), grey, thick),
+  dots(tips[died, ], dark, dot * 1.8),
+  dots(tips[alive, ], "white", dot * 1.8),
+  rings(tips[alive, ], dark, dot * 1.8),
+  strokes(life(lives), accent, thick * 1.4),
+  dots(tips[lives, ], "white", dot * 2.4),
+  rings(tips[lives, ], accent, dot * 2.4))
+
+# Causal inference ---------------------------------------------------------
+# Packs of cigarettes sold per head in California (accent) and on average in
+# the other states, and the year before California raised its tax.
+tobacco <- read.csv(data_file("tobacco.csv"))
+tobacco <- tobacco[tobacco$year <= 2005, ]
+rest <- aggregate(packs ~ year, tobacco[tobacco$state != "California", ],
+                  mean)
+here <- tobacco[tobacco$state == "California", ]
+packs <- range(rest$packs, here$packs)
+sales <- function(d) data.frame(
+  x = to(d$year, range(tobacco$year), c(left + dot, right - dot * 1.5)),
+  y = to(d$packs, packs, c(bottom + 8, top - dot)))
+tax <- to(1988, range(tobacco$year), c(left + dot, right - dot * 1.5))
+draw("causal",
+  rule(left, bottom - 4, right),
+  rule(tax, bottom - 4, yend = top + 6),
+  strokes(sales(rest), muted, thick),
+  strokes(sales(here), accent, thick * 1.4),
+  dots(tail(sales(rest), 1), muted, dot * 2),
+  dots(tail(sales(here), 1), accent, dot * 2.4))
+
+# Bayesian statistics ------------------------------------------------------
+# What we believe about the share of patients with heart disease after 0, 5,
+# 20, 60 and all 302 different patients: the curve narrows and settles.
+set.seed(9)
+patients <- unique(read.csv(data_file("heart.csv")))
+sick <- sample(patients$target == 0)
+after <- c(0, 5, 20, 60, length(sick))
+share <- seq(0, 1, length.out = 400)
+belief <- lapply(after, function(n)
+  dbeta(share, 2 + sum(sick[seq_len(n)]), 4 + n - sum(sick[seq_len(n)])))
+peak <- max(unlist(belief))
+hill <- function(i) data.frame(
+  x = to(share, c(0, 1), c(left, right)),
+  y = to(belief[[i]], c(0, peak), c(bottom + 3, top)))
+draw("bayes",
+  strokes(hill(1), pale, thick),
+  strokes(hill(2), grey, thick),
+  strokes(hill(3), muted, thick),
+  strokes(hill(4), dark, thick),
+  strokes(hill(5), accent, thick * 1.4),
+  rule(left, bottom - 2, right))

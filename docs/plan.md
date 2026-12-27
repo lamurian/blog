@@ -545,6 +545,15 @@ Where the spec is silent, the simplest option was chosen.
     the data are in `docs/lectures.md`, the references in `docs/statistics-references.md`.
     Three data files were added and no R package. Dates: Saturdays from 2020-10-31 to
     2021-03-27.
+37. **Four courses that go on from it**, at the owner's request: `time-series`,
+    `survival`, `causal` and `bayes`, fourteen chapters each, last in order. The statistics
+    course keeps its four overviews, which now link to them. Counterfactual analysis is in
+    `causal`; the version that forecasts a series past an event is in `time-series`
+    (`intervention`, `excess`). The outlines and the data are in `docs/lectures.md`, the
+    references in four files beside it. Eight data files were added, one of them simulated,
+    and the packages `brms`, `rstan` and `loo`, so all chapters were rendered again. Dates:
+    Saturdays, 2021-04-03 to 07-03, 2021-09-04 to 12-04, 2022-04-30 to 07-30, and 2022-09-17
+    to 12-17; the last shares six Saturdays with data visualization.
 
 ## Risks
 
