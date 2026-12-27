@@ -72,7 +72,7 @@ villages$adults <- as.integer(table(adult$village))
 villages$people <- round(villages$adults / 0.70) # children included
 save(villages, "villages.csv")
 
-# children.csv: every child of 12 to 23 months ------------------------------
+# children.csv: every child of 1 to 4 years ------------------------------
 # TRUTH: all basic vaccines depend on wealth, distance, the mother's schooling
 # and, strongly, on the village (so a cluster survey pays a high price for it).
 set.seed(2046)
