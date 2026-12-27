@@ -1,0 +1,207 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A nurse, a tally sheet, and the computer next door
+
+slides:
+  - layout: statement
+    body: |
+      Monday at a health centre.
+
+      A nurse counts **seven strokes** on a tally sheet and types a 7.
+
+      The computer next door already lists those seven patients.
+    notes: |
+      Ask who has seen something like this at work. The district and all its
+      patients are invented, and every number in this deck is simulated.
+
+  - layout: content
+    heading: Two answers to one question
+    chunk: totals
+    show: [code, output]
+    body: |
+      Simulated district, 2022 to 2024: weekly reports, then patient list.
+    notes: |
+      The health officer asks how much watery diarrhoea there was. Adding up the
+      reports gives 5,011. Counting the list gives 5,387. Which is right? We
+      cannot say before we know what each one counts.
+
+  - layout: statement
+    heading: A count is a sentence
+    body: |
+      **Who**, **what**, **when**, **where**, **from which record**,
+      **out of how many**.
+
+      Written down, it is an **indicator**.
+    notes: |
+      Like an order for milk: leave a gap and each person fills it their own way.
+
+  - layout: content
+    heading: Our sentence
+    body: |
+      | Gap | Our sentence |
+      |:--|:--|
+      | Who | any age |
+      | What | watery diarrhoea |
+      | When | came Monday to Sunday |
+      | Where | one health centre |
+      | Record | the patient list |
+      | Out of | nothing: a count |
+    notes: |
+      The "what" has a case definition of its own: three or more watery stools in
+      24 hours, as in the community epidemiology course.
+
+  - layout: content
+    heading: Anybody can run the sentence
+    chunk: indicator
+    show: [code]
+    notes: |
+      The gaps are the arguments. Changing the definition means changing an
+      argument, in the open.
+
+  - layout: content
+    heading: The seven strokes
+    chunk: seven
+    show: [code, output]
+    body: |
+      Seven simulated patients of centre 2, each with three dates.
+    notes: |
+      Onset is the day they fell ill, visit the day they came, reported the day
+      their line reached the district.
+
+  - layout: content
+    heading: From patients to one number
+    chunk: cell
+    show: [code, output]
+    body: |
+      The list, the written rule and the tally sheet agree: 7. Simulated data.
+    notes: |
+      859 lines for centre 2, seven of them in the week of 3 April 2023, and seven
+      in the report that was sent. By day of falling ill the same list says 10,
+      by day of arrival 8. Each is right for its own sentence.
+
+  - layout: content
+    heading: Where do 376 patients go?
+    chunk: gap
+    show: [code, output]
+    body: |
+      92 reports never sent, 376 patients behind them, no wrong numbers.
+    notes: |
+      Two suspects, silence and wrong numbers, and we check both. Simulated data,
+      built without slips of the pencil, so the zero says nothing about how well
+      real people count.
+
+  - layout: statement
+    heading: Silence is not zero
+    body: |
+      **376** simulated patients are on the list and in no weekly report.
+    notes: |
+      Centre 7 sent the fewest reports. A blank typed as zero would be worse than
+      a blank: see "The Monday Report".
+
+  - layout: figure
+    heading: One simulated outbreak, three curves
+    chunk: fig-curves
+    notes: |
+      Simulated data, centre 5. The planted outbreak is shaded. Look at the week
+      of 20 February: 13 visits, 4 lines at the district. No curve is wrong; the
+      definition has to say which date.
+
+  - layout: content
+    heading: Under 5, or 5 and under
+    chunk: fives
+    show: [code, output]
+    body: |
+      2,391 or 2,463 simulated patients. The word "and" moves 72 children.
+    notes: |
+      Ages in completed years. The tally sheet cannot answer at all: a stroke has
+      no age. Keep ages on the list; a group cannot be taken apart again.
+
+  - layout: statement
+    heading: Sixty cases, how many people?
+    body: |
+      Among 3,230 people: **18.6** for every 1,000.
+
+      Among 4,523 people: **13.3**.
+    notes: |
+      Simulated villages. The sentence must say who goes underneath. For under
+      fives we have no matching number of children, so we give a count only.
+
+  - layout: content
+    heading: A number with its address
+    chunk: value
+    show: [code]
+    body: |
+      DHIS2 2.40: what, where, when, and the value.
+    notes: |
+      DHIS2 is free software used for national reporting in a number of
+      countries. It files a number under a data element, an organisation unit and
+      a period. Our short codes are invented. 2023W14 is week 14 of 2023.
+
+  - layout: statement
+    heading: Counts or the list?
+    body: |
+      Counts carry no names, and cannot be counted again.
+
+      A list can answer new questions, and holds people.
+    notes: |
+      Let the room argue. Sensible people disagree about what should leave the
+      health centre.
+
+  - layout: figure
+    heading: Typed once, used often
+    chunk: fig-once
+    notes: |
+      The count becomes a by-product of care. The dashed arrow is the part most
+      often left out.
+
+  - layout: content
+    heading: What the machine still cannot know
+    steps: true
+    body: |
+      - Who never came
+      - Who was seen on paper and never typed in
+      - What its rule misses: 27 in 100 by computer, 48 by reading records
+    notes: |
+      The last line is a study at one United States health centre, on vaccine
+      against pneumonia (Kern and others, 2013). So audit a handful of records
+      now and then.
+
+  - layout: content
+    heading: A number people are judged by
+    body: |
+      A four hour limit in English emergency departments.
+
+      About **one in eight** of those admitted left in the last 20 minutes.
+    notes: |
+      Locker and Mason, 2005, 83 departments. The times alone cannot tell a
+      patient moved in a hurry from a clock read kindly.
+
+  - layout: content
+    heading: Give it back
+    body: |
+      Each centre gets its own curve and its missing weeks.
+
+      Then the people who type can spot a wrong number.
+    notes: |
+      Studies of DHIS2 report that use of the data lags behind: Odisha in India
+      (Sahay and others, 2020), the eastern Mediterranean (Sahay and others,
+      2019). We read their abstracts only.
+
+  - layout: content
+    heading: Ask on Monday
+    steps: true
+    body: |
+      - What is the sentence, gap by gap?
+      - Can it be counted from what is already typed?
+      - Does a missing report show as missing?
+      - Who sees the result again?
+    notes: |
+      One number from their own workplace is enough to start.
+
+  - layout: statement
+    heading: '"Which file did it come from?"'
+    body: |
+      The numbers are out.
+
+      A year later somebody asks.
+    notes: |
+      The next chapter: A File Nobody Can Find.
