@@ -3,5 +3,211 @@ subtitle: "Can we trust what people tell us?"
 
 slides:
   - layout: statement
-    body: This lecture is being written.
-    notes: To come.
+    body: |
+      "Has anybody told you that your blood pressure is high?"
+
+      "No."
+
+      The cuff says **170 over 96**.
+    notes: |
+      She is one of the adults of our district, which is simulated: invented
+      people, so that we know everything about them. High starts at 140 over 90.
+      Ask the room: did she tell us something untrue? No. Nobody had told her.
+
+  - layout: content
+    heading: One question is cheap
+    body: |
+      The health officer: "Can we not just count the yeses?"
+
+      Our district is **simulated**: 20,399 adults, every one asked and every one
+      measured.
+    notes: |
+      No real health office can measure everybody. We can, because we made the
+      district up. It is no evidence about Indonesia.
+
+  - layout: content
+    heading: Counting the yeses falls short
+    chunk: yeses
+    show: [code, output]
+    body: |
+      Simulated district. Said yes: **9 in 100**. High or treated: **33**.
+    notes: |
+      The yardstick is a reading of 140/90 or higher, or medicine for blood
+      pressure. "Ever told" is left out of it, or the question would mark its own
+      exam. Elsewhere in the course, ever told also counts: 32.8%.
+
+  - layout: content
+    heading: A smoke alarm can fail in two ways
+    steps: true
+    body: |
+      - Silent while the kitchen burns
+      - Screaming at a slice of toast
+    notes: |
+      A question used to find a condition is an alarm too. Ask which of the two
+      faults they expect our question to have.
+
+  - layout: content
+    heading: Four kinds of people
+    chunk: four
+    show: [code, output]
+    body: |
+      Simulated district. Most high pressures answer no.
+    notes: |
+      Rows: high or treated, false or true. Columns: said yes, 0 or 1.
+      13,700 neither and no, 23 neither but yes, 4,918 high but no, 1,758 high
+      and yes.
+
+  - layout: content
+    heading: Sensitivity and specificity
+    body: |
+      **Sensitivity**: of those who have it, the share found.
+      1,758 of 6,676 = **26%** (simulated district)
+
+      **Specificity**: of those who do not, the share rightly left alone.
+      13,700 of 13,723 = **99.8%**
+    notes: |
+      The formal names for the two faults of the alarm. Simulated district.
+
+  - layout: statement
+    heading: Much of the 26% is medicine
+    body: |
+      Medicine is only asked about after a yes.
+
+      Of those with a high reading and **no** medicine, only **6 in 100** had been
+      told.
+    notes: |
+      1,419 of the 1,758 found are on medicine, and could not have been missed.
+      This is incorporation bias. The
+      5,257 untreated with a high reading are the people the health officer wants.
+      A "no" is never reassurance. Simulated district.
+
+  - layout: figure
+    heading: The same question in another place
+    chunk: fig-places
+    body: |
+      US adults, a real survey, 2017 to 2018. The district is simulated.
+    notes: |
+      Sensitivity among US adults 77% (95% CI 74 to 81), specificity 91% (89 to
+      93), weighted. Without medicine 27%. The difference is mostly how many
+      people have already been measured and told. The district's care was set
+      near Indonesia's survey of 2023 (26.9% of those with hypertension ever
+      diagnosed). US figures say nothing about Indonesia.
+
+  - layout: statement
+    body: |
+      A question can only report what a person knows.
+
+      How well it works depends on where you ask it.
+    notes: |
+      Never carry a sensitivity from one place to another without checking.
+
+  - layout: content
+    heading: Can we repair the count?
+    body: |
+      False yeses set a floor. High pressure lifts people above it.
+
+      $$\text{true share} = \frac{\text{yes share} + \text{Sp} - 1}{\text{Se} + \text{Sp} - 1}$$
+    notes: |
+      Se is sensitivity, Sp specificity, all as fractions of one. This is the
+      correction of Rogan and Gladen, 1978.
+
+  - layout: content
+    heading: Borrow the US numbers
+    chunk: borrow
+    show: [code, output]
+    body: |
+      The answer is **less than nobody**.
+    notes: |
+      -0.5%. By the US specificity, a district with no high pressure at all would
+      give 9 yeses in 100. Ours, simulated, gave 8.7.
+
+  - layout: content
+    heading: Check 400 of our own
+    body: |
+      A **validation study**: asked and measured.
+
+      | Way | Estimate | Middle 95 of 100 samples |
+      |---|---|---|
+      | Correct all the answers | 37% | 25% to 46% |
+      | Just count the 400 | 30% | 28% to 37% |
+
+      Truth by the yardstick: **33%**.
+    notes: |
+      Simulated district. Estimates are from one sample of 400; the ranges from
+      2,000 samples. In that one sample sensitivity was 29 of 122 and no false yes
+      turned up. The question is too weak to add anything by this route.
+
+  - layout: figure
+    heading: A touchy correction
+    chunk: fig-correct
+    body: |
+      Simulated district, sensitivity held at 26%.
+    notes: |
+      Simulated district, sensitivity held at 26%. Specificity 99.8% gives 33%,
+      98% gives 28%, 95% gives 17%, and at 90% the answer is below zero.
+
+  - layout: content
+    heading: Equal errors usually hide a difference
+    body: |
+      | Of 1,000 each | Old | Young | Times as common |
+      |---|---|---|---|
+      | Truly high | 400 | 200 | 2 |
+      | Say yes | 260 | 180 | 1.4 |
+    notes: |
+      Invented numbers. Sensitivity 50% and specificity 90% in both groups. For
+      two groups and a yes or no, such errors usually pull a ratio towards 1.
+
+  - layout: figure
+    heading: Unequal errors go anywhere
+    chunk: fig-groups
+    body: |
+      The district is simulated. The US figures are real.
+    notes: |
+      Top line: measured, a little less common in women (0.93); asked, 1.4 times
+      as common in women. In the simulated district the question finds 32 in 100
+      women with high pressure and 21 in 100 men. US, old against young: 8.3
+      measured, 4.5 asked. Old is 60 and over, young under 40.
+
+  - layout: content
+    heading: The cuff wobbles too
+    body: |
+      **Valid**: hits what you are after.
+      **Reliable**: same result again.
+
+      High on one visit, not on the next: **31 in 100** with one reading, **27 in
+      100** with three.
+    notes: |
+      A second simulation on top of the simulated district. The day and reading
+      wobble of 6 mm Hg each is our assumption, not a measurement. More readings
+      on one day cannot remove the difference between days. One high reading is
+      not a diagnosis, but the person must be told and have it checked.
+
+  - layout: content
+    heading: Who did not answer?
+    body: |
+      US figures: **297** people lack a full reading.
+
+      High or treated could be **32.8% to 36.2%**, against **33.4%** among those
+      measured.
+    notes: |
+      The share saying yes moves only from 31.9% to 31.7% when they are put back.
+      What matters is how many are missing and how different they are. Those who
+      never came to the examination are not here at all.
+
+  - layout: statement
+    heading: So, can we trust what people tell us?
+    body: |
+      Trust the answer to the question that was asked.
+
+      It reports what somebody has been told, not what the cuff would say.
+    notes: |
+      In the simulated district asking misses about 3 in 4 and turns women and
+      men around. Real people can also forget or misunderstand, which nothing here
+      measures.
+
+  - layout: statement
+    heading: '"So should we measure everybody?"'
+    body: |
+      A machine on every market square.
+    notes: |
+      The next chapter: Test Everybody?
