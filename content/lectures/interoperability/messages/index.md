@@ -359,23 +359,23 @@ look exactly alike, so the only safe thing is to send again (<a href="#fig-ack" 
 <figcaption>Figure 2: A drawing of one lost reply. The clinic receives the same result twice and must notice.</figcaption>
 </figure>
 
-How often does that double a result? In a **simulation**, 100 invented results
+How often does that double a result? In a **simulation**, 1,000 invented results
 go out and each reply has one chance in ten of getting lost, far worse than you
 would want. One clinic files whatever arrives. Another first checks the
 message's number.
 
 {{% lectures/keynumber %}}
-5
+104
 <!--slot-->
 
-of 100 simulated results were filed more than once by the clinic that did not
+of 1,000 simulated results were filed more than once by the clinic that did not
 check, although nothing went wrong except some replies.
 
 {{% /lectures/keynumber %}}
 
-This run was a lucky one, since on average it would be 10. The clinic
-that did not check now holds 105 entries for 100 results, and the
-one that did holds 100. It still answers `AA` to every copy, or
+About one in ten, as one would expect. The clinic that did not check now holds
+1,113 entries for 1,000 results, and the
+one that did holds 1,000. It still answers `AA` to every copy, or
 the laboratory would go on sending.
 
 The check works only if the copy carries the same number as the original. So ask
@@ -487,16 +487,16 @@ send_all <- function(check, n = 100, lost = 0.1) {
   filed
 }
 set.seed(2023)
-plain <- send_all(check = FALSE)
+plain <- send_all(check = FALSE, n = 1000)
 set.seed(2023) # the same replies get lost
-checked <- send_all(check = TRUE)
+checked <- send_all(check = TRUE, n = 1000)
 doubled <- sum(table(plain) > 1)
 c(without = length(plain), with = length(checked),
   doubled = doubled)
 ```
 
     without    with doubled 
-        105     100       5 
+       1113    1000     104 
 
 {{% lectures/then %}}
 More lost replies, and more careful replies

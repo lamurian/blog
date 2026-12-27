@@ -135,14 +135,14 @@ slides:
       again. The receiver must notice the number.
 
   - layout: split
-    heading: 100 results, one reply in ten lost
+    heading: 1,000 results, one reply in ten lost
     chunk: simulate
     show: [output]
     body: |
-      A **simulation**. Without the check, 5 results are filed more than once.
+      A **simulation**. Without the check, 104 results are filed more than once.
       With it, none.
     notes: |
-      On average it would be 10; this run was lucky. The check works only if the
+      About one in ten, as expected. The check works only if the
       copy carries the same number. The clinic still answers AA to a copy.
 
   - layout: content

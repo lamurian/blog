@@ -47,8 +47,8 @@
       "output": "    sent received \n     233      233 "
     },
     "simulate": {
-      "code": "send_all <- function(check, n = 100, lost = 0.1) {\n  filed <- character(0)\n  for (id in sprintf(\"L%06d\", 1:n)) {\n    repeat {\n      # The message arrives at the clinic.\n      if (!(check && id %in% filed)) filed <- c(filed, id)\n      # The clinic replies AA. Does the reply get through?\n      if (runif(1) >= lost) break\n    }\n  }\n  filed\n}\nset.seed(2023)\nplain <- send_all(check = FALSE)\nset.seed(2023) # the same replies get lost\nchecked <- send_all(check = TRUE)\ndoubled <- sum(table(plain) > 1)\nc(without = length(plain), with = length(checked),\n  doubled = doubled)",
-      "output": "without    with doubled \n    105     100       5 "
+      "code": "send_all <- function(check, n = 100, lost = 0.1) {\n  filed <- character(0)\n  for (id in sprintf(\"L%06d\", 1:n)) {\n    repeat {\n      # The message arrives at the clinic.\n      if (!(check && id %in% filed)) filed <- c(filed, id)\n      # The clinic replies AA. Does the reply get through?\n      if (runif(1) >= lost) break\n    }\n  }\n  filed\n}\nset.seed(2023)\nplain <- send_all(check = FALSE, n = 1000)\nset.seed(2023) # the same replies get lost\nchecked <- send_all(check = TRUE, n = 1000)\ndoubled <- sum(table(plain) > 1)\nc(without = length(plain), with = length(checked),\n  doubled = doubled)",
+      "output": "without    with doubled \n   1113    1000     104 "
     },
     "two-hospitals": {
       "code": "pid_b <- segment(\"PID\", \"1\", \"\",\n  paste0(\"4471^^^VALLEY~\", number, \"^^^GOV\"), \"\",\n  name, \"\", born, one$sex)\nobx_b <- segment(\"OBX\", \"1\", \"NM\", \"CHOL^Cholesterol^L\", \"\",\n  one$chol, \"\", empty(4), \"F\")\nresult_b <- paste(c(msh, pid_b, obr, obx_b), collapse = \"\\r\")\n\nwanted <- function(x) {\n  p <- read_message(x)\n  c(value = field(p, \"OBX\", 5), sex = field(p, \"PID\", 8),\n    test = field(p, \"OBX\", 3), unit = field(p, \"OBX\", 6),\n    number = field(p, \"PID\", 3))\n}\nboth <- cbind(A = wanted(result), B = wanted(result_b))\nboth",
@@ -123,8 +123,8 @@
     "content/lectures/interoperability/files/terms.csv": "8e299c75ef57199de4e8b05d3c39e33bbb77032ff16e1ebde2b83499f994850e",
     "content/lectures/interoperability/messages/figures/fig-ack-1.svg": "4b220b9f786435e3a53ef9bd9cfba00ac74dd99c70edeed95438a69eb4c27fb9",
     "content/lectures/interoperability/messages/figures/fig-fields-1.svg": "4cb6e8b9900400895b3e0ba09d3cd9a92e608b7aa089c39d0347203b32a39e14",
-    "content/lectures/interoperability/messages/index.md": "41eeb44abda79094c01a622dea4ade71404d2202e49426ec7716283762eedfb2",
-    "content/lectures/interoperability/messages/index.qmd": "b5a4f23f2bb82af8596e3f78510dcd011367ab28f794db199ed2f2bbddc4c41a",
+    "content/lectures/interoperability/messages/index.md": "39a0144e67c2803391d0244022ea50f1d31e62370f7fd51e68990f1f07a2331c",
+    "content/lectures/interoperability/messages/index.qmd": "e20529050487c203d3c9fc6340b4b676de2f6defb2b854f1f4d14f431c7a834e",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
