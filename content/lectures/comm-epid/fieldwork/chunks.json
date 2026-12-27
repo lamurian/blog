@@ -1,9 +1,122 @@
 {
-  "chunks": {},
+  "chunks": {
+    "alone": {
+      "code": "# How many of the typing slips would the rules find on their own,\n# in each file as it was typed?\nsecond_file <- second\nfirst_file <- before\nfirst_file$form[again] <- \"F214\"\nfirst_file <- first_file[order(first_file$form), ]\nmeasured <- c(\"age\", \"height\", \"weight\", \"sbp1\", \"sbp2\",\n              \"dbp1\", \"dbp2\")\nslipped <- function(d) {\n  rowSums(sapply(measured, function(i) d[[i]] != clean[[i]]),\n          na.rm = TRUE) > 0\n}\nflagged <- function(d) {\n  keep <- colnames(rules(d)) != \"medicine\"\n  rowSums(rules(d)[, keep], na.rm = TRUE) > 0\n}\nslips <- sum(slipped(first_file)) + sum(slipped(second_file))\nby_rules <- sum(slipped(first_file) & flagged(first_file)) +\n  sum(slipped(second_file) & flagged(second_file))\nby_twice <- nrow(queries)\nc(slips = slips, compared = by_twice, rules = by_rules)\nstopifnot(slips == by_twice + 2, length(odd) == 1)",
+      "output": "   slips compared    rules \n      24       22       21 "
+    },
+    "apart": {
+      "code": "odd <- which(rules(clean)[, \"apart\"])\nclean[odd, c(\"form\", \"sbp1\", \"sbp2\")]\nboth_wrong <- clean$form[odd]\nsecond[second$form == both_wrong, c(\"form\", \"sbp1\", \"sbp2\")]\nclean$sbp1[odd] <- 128 # what the paper form says",
+      "output": "    form sbp1 sbp2\n135 F135  182  129\n    form sbp1 sbp2\n495 F135  182  129"
+    },
+    "blank": {
+      "code": "clean$sbp2[copied] <- NA\nclean$dbp2[copied] <- NA\nclean$rounded <- clean$worker == 4 # kept, but marked",
+      "output": ""
+    },
+    "chisq": {
+      "code": "ends <- table(long$worker, long$reading %% 10)\nsapply(1:6, function(w) signif(chisq.test(ends[w, ])$p.value, 2))",
+      "output": "[1] 0.830 0.095 0.100 0.000 0.550 0.310"
+    },
+    "codes": {
+      "code": "table(second$told)",
+      "output": "\n  0   1   9 \n324  30   9 "
+    },
+    "compare": {
+      "code": "items <- setdiff(names(first), \"form\")\ntext <- function(x) ifelse(is.na(x), \"\", as.character(x))\ndiffers <- sapply(items, function(i) {\n  text(first[[i]]) != text(second[[i]])\n})\ncolSums(differs)[colSums(differs) > 0]",
+      "output": "   age height weight   sbp1   dbp1 \n     5      4      3      8      2 "
+    },
+    "contradict": {
+      "code": "never <- which(rules(clean)[, \"medicine\"])\nclean$form[never]\nclean$told[never] <- NA\nclean$treated[never] <- NA\nclean$told[clean$told %in% 9] <- NA # \"does not know\"",
+      "output": "[1] \"F029\" \"F145\" \"F157\" \"F170\" \"F245\" \"F289\" \"F298\""
+    },
+    "copied": {
+      "code": "clean$same <- clean$sbp1 == clean$sbp2 & clean$dbp1 == clean$dbp2\nclean$visit <- ave(as.numeric(clean$date), clean$worker,\n  FUN = function(d) match(d, sort(unique(d))))\nwith(clean, tapply(same, list(worker = worker, visit = visit),\n                   sum, na.rm = TRUE))",
+      "output": "      visit\nworker 1 2  3  4  5\n     1 0 0  0  0  0\n     2 0 0  0  0  0\n     3 0 0  0  0  0\n     4 4 3  3  4  6\n     5 0 0  0  0  0\n     6 0 0 10 12 12"
+    },
+    "dates": {
+      "code": "raw <- second$date\nfirst$date <- as.Date(first$date)\nsecond$date <- as.Date(raw, format = \"%d/%m/%Y\")\nus <- as.Date(raw, format = \"%m/%d/%Y\") # month first\nsum(us != second$date, na.rm = TRUE) # wrong and not noticed",
+      "output": "[1] 192"
+    },
+    "digits": {
+      "code": "long <- data.frame(\n  worker = rep(clean$worker, 4),\n  reading = c(clean$sbp1, clean$sbp2, clean$dbp1, clean$dbp2))\nlong <- long[!is.na(long$reading), ]\nlong$zero <- long$reading %% 10 == 0\nround(tapply(long$zero, long$worker, mean), 2)",
+      "output": "   1    2    3    4    5    6 \n0.09 0.16 0.13 1.00 0.14 0.10 "
+    },
+    "fig-copied": {
+      "alt": "A grid of six workers by five village visits. Workers 1, 2, 3 and 5 show 0 in every cell. Worker 4 has a few in each cell. Worker 6 shows none in the first two villages and every measured form in the last three: 10 of 10, 12 of 12 and 12 of 12.",
+      "caption": "Forms of the simulated survey whose second reading is identical to the first, out of those measured, by worker and village in order of visit.",
+      "code": "cells <- aggregate(cbind(same, measured = 1) ~ worker + visit,\n                   data = clean, FUN = sum)\ncells$share <- cells$same / cells$measured\nggplot(cells, aes(factor(visit), factor(worker, levels = 6:1))) +\n  geom_tile(aes(fill = share), colour = \"white\") +\n  geom_text(aes(label = paste0(same, \"/\", measured),\n                colour = share > 0.7)) +\n  scale_fill_gradient(low = \"#eef3f3\", high = \"#8a4b00\",\n                      limits = c(0, 1), guide = \"none\") +\n  scale_colour_manual(values = c(\"black\", \"white\"),\n                      guide = \"none\") +\n  labs(x = \"Village, in order of visit\", y = \"Worker\") +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-copied-1.svg",
+      "output": ""
+    },
+    "fig-digits": {
+      "alt": "Two bar charts of the last digit, 0 to 9. For worker 4 there is one bar, at 0, reaching 100 per cent. For the other five workers together all ten bars stand close to the dashed line at 10 per cent.",
+      "caption": "The last digit of every reading in the simulated survey. The dashed line marks one in ten.",
+      "code": "long$who <- factor(ifelse(long$worker == 4, \"Worker 4\",\n                          \"The other five workers\"),\n                   levels = c(\"Worker 4\",\n                              \"The other five workers\"))\nshare <- as.data.frame(prop.table(\n  table(who = long$who, digit = long$reading %% 10), 1))\nggplot(share, aes(digit, Freq)) +\n  geom_col(fill = \"#0f7981\") +\n  geom_hline(yintercept = 0.1, linetype = \"dashed\") +\n  facet_wrap(~who, ncol = 1) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\")) +\n  labs(x = \"Last digit of a reading\", y = \"Share of readings\")",
+      "figure": "figures/fig-digits-1.svg",
+      "output": ""
+    },
+    "fig-range": {
+      "alt": "Three strips of dots for height, weight and lower blood pressure. Most dots sit inside a shaded allowed range. Four heights lie near zero, two lower pressures near 800, and no weight lies outside the range in this file.",
+      "caption": "One typist’s file of the simulated survey, before any repair. Values outside the allowed range (shaded) are drawn as triangles.",
+      "code": "library(ggplot2)\nlimits <- data.frame(\n  item = c(\"Height (cm)\", \"Weight (kg)\",\n           \"Lower pressure (mm Hg)\"),\n  low = c(120, 30, 40), high = c(200, 150, 150))\ndots <- do.call(rbind, lapply(1:3, function(k) {\n  x <- before[[c(\"height\", \"weight\", \"dbp1\")[k]]]\n  data.frame(limits[k, ], value = x[!is.na(x)])\n}))\ndots$out <- dots$value < dots$low | dots$value > dots$high\nset.seed(1) # scatter the dots the same way every time\nggplot(dots) +\n  geom_rect(data = limits, aes(xmin = low, xmax = high),\n            ymin = -1, ymax = 1, fill = \"#0f7981\",\n            alpha = 0.15) +\n  geom_jitter(aes(value, 0, shape = out, colour = out),\n              height = 0.4, width = 0, size = 2) +\n  facet_wrap(~item, ncol = 1, scales = \"free_x\") +\n  scale_shape_manual(values = c(16, 17), guide = \"none\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-range-1.svg",
+      "output": ""
+    },
+    "limits": {
+      "code": "tried <- sapply(c(10, 15, 20), function(limit) {\n  sapply(list(first_file, second_file), function(d) {\n    far <- which(abs(d$sbp1 - d$sbp2) > limit)\n    wrong <- d$sbp1[far] != clean$sbp1[far]\n    c(flagged = length(far), slips = sum(wrong))\n  }) |> rowSums()\n})\ncolnames(tried) <- c(10, 15, 20)\ntried",
+      "output": "        10 15 20\nflagged 25 11  7\nslips    9  9  7"
+    },
+    "load": {
+      "code": "forms <- read.csv(\"../../data/forms.csv\") # simulated\nfirst <- subset(forms, entry == 1, -entry)  # one typist\nsecond <- subset(forms, entry == 2, -entry) # another\nc(first = nrow(first), second = nrow(second))",
+      "output": " first second \n   360    363 "
+    },
+    "log": {
+      "code": "entry <- function(form, item, was, now, why) {\n  data.frame(form, item, was = paste(was), now = paste(now), why)\n}\npaper_right <- queries$form %in% second_right\nchanges <- rbind(\n  entry(c(\"F048\", \"F171\", \"F305\"), \"row\", \"twice\", \"once\",\n        \"same row\"),\n  entry(\"F214\", \"form number\", \"F213\", \"F214\", \"paper form\"),\n  entry(queries$form, queries$item,\n        ifelse(paper_right, queries$typist1, queries$typist2),\n        ifelse(paper_right, queries$typist2, queries$typist1),\n        \"paper form\"),\n  entry(both_wrong, \"sbp1\", 182, 128, \"paper form\"),\n  entry(clean$form[never], \"told, treated\", \"0, 1\", \"empty\",\n        \"cannot both hold\"),\n  entry(second$form[second$told == 9], \"told\", 9, \"empty\",\n        \"does not know\"),\n  entry(clean$form[copied & !is.na(clean$sbp1)], \"sbp2, dbp2\",\n        \"repeated\", \"empty\", \"not a second reading\")\n)\ntable(changes$why)\nkeep <- setdiff(names(clean), c(\"same\", \"visit\"))\ntidy <- clean[, keep] # one row for each form\npath <- file.path(tempdir(), \"forms-clean.csv\")\nwrite.csv(tidy, path, row.names = FALSE, na = \"\")\ndim(tidy)",
+      "output": "\n    cannot both hold        does not know not a second reading \n                   7                    9                   34 \n          paper form             same row \n                  24                    3 \n[1] 360  17"
+    },
+    "moved": {
+      "code": "# Who is counted in the typed file and no longer in the clean one?\nmoved <- sum(high(typed)) - sum(high(done))\nfixed <- typed\nfixed$treated[fixed$told == 0] <- 0\nby_answer <- sum(high(typed)) - sum(high(fixed))\nleft <- sum(high(first_file[!is.na(first_file$sbp1), ]) &\n              !high(done))\ncame <- sum(!high(first_file[!is.na(first_file$sbp1), ]) &\n              high(done))\nc(moved = moved, by_answer = by_answer)\nstopifnot(came == 0, left == moved, moved > by_answer,\n          any(done$told %in% 0 & done$sbp1 >= 160))",
+      "output": "    moved by_answer \n        9         3 "
+    },
+    "paper": {
+      "code": "# Read off the paper: the second typist is right on these forms,\n# the first typist on all the other forms with a disagreement.\nsecond_right <- c(\"F046\", \"F052\", \"F133\", \"F154\", \"F182\",\n  \"F215\", \"F220\", \"F231\", \"F259\", \"F307\", \"F328\")\nclean <- first\nfor (k in seq_len(nrow(queries))) {\n  r <- which(clean$form == queries$form[k])\n  i <- queries$item[k]\n  if (queries$form[k] %in% second_right)\n    clean[r, i] <- second[r, i]\n}",
+      "output": ""
+    },
+    "queries": {
+      "code": "at <- which(differs, arr.ind = TRUE)\nqueries <- data.frame(\n  form = first$form[at[, 1]],\n  item = items[at[, 2]],\n  typist1 = mapply(function(r, i) first[r, i],\n                   at[, 1], items[at[, 2]]),\n  typist2 = mapply(function(r, i) second[r, i],\n                   at[, 1], items[at[, 2]]),\n  row.names = NULL\n)\nhead(queries[order(queries$form), ])",
+      "output": "   form   item typist1 typist2\n10 F012 weight   58.50     585\n13 F046   sbp1  103.00     130\n6  F052 height    1.75     175\n1  F070    age   24.00      42\n2  F074    age   18.00      81\n3  F091    age   37.00      73"
+    },
+    "result": {
+      "code": "done <- tidy[!is.na(tidy$sbp1), ]\ntyped <- before[!is.na(before$sbp1), ]\nc(one_file_raw = mean(high(typed)),\n  cleaned = mean(high(done)),\n  without_worker4 = mean(high(done[!done$rounded, ])))",
+      "output": "   one_file_raw         cleaned without_worker4 \n      0.3362832       0.3097345       0.3085106 "
+    },
+    "rounding": {
+      "code": "high <- function(d) {\n  upper <- rowMeans(cbind(d$sbp1, d$sbp2), na.rm = TRUE)\n  lower <- rowMeans(cbind(d$dbp1, d$dbp2), na.rm = TRUE)\n  upper >= 140 | lower >= 90 |\n    d$told %in% 1 | d$treated %in% 1\n}\ncopied <- clean$worker == 6 & clean$visit >= 3\ngood <- clean[clean$worker != 4 & !copied &\n                !is.na(clean$sbp1), ]\nrounded <- good\nfor (i in c(\"sbp1\", \"sbp2\", \"dbp1\", \"dbp2\"))\n  rounded[[i]] <- 10 * round(good[[i]] / 10)\nc(forms = nrow(good), as_read = sum(high(good)),\n  rounded = sum(high(rounded)))",
+      "output": "  forms as_read rounded \n    248      75     100 "
+    },
+    "rows": {
+      "code": "table(table(second$form))        # how often a number appears\nfirst$form[duplicated(first$form)]\nsetdiff(second$form, first$form) # numbers the first file lacks",
+      "output": "\n  1   2 \n357   3 \n[1] \"F213\"\n[1] \"F214\""
+    },
+    "rules": {
+      "code": "rules <- function(d) {\n  cbind(\n    age = d$age < 18 | d$age > 100,\n    height = d$height < 120 | d$height > 200,\n    weight = d$weight < 30 | d$weight > 150,\n    upper = pmin(d$sbp1, d$sbp2) < 70 |\n      pmax(d$sbp1, d$sbp2) > 250,\n    lower = pmin(d$dbp1, d$dbp2) < 40 |\n      pmax(d$dbp1, d$dbp2) > 150,\n    day = d$date < as.Date(\"2024-03-04\") |\n      d$date > as.Date(\"2024-04-12\"),\n    birth = abs(d$age - (2024 - d$birth_year)) > 1,\n    apart = abs(d$sbp1 - d$sbp2) > 20 |\n      abs(d$dbp1 - d$dbp2) > 20,\n    medicine = d$treated == 1 & d$told != 1\n  )\n}\ncolSums(rules(clean), na.rm = TRUE)",
+      "output": "     age   height   weight    upper    lower      day    birth    apart \n       0        0        0        0        0        0        0        1 \nmedicine \n       7 "
+    },
+    "tall": {
+      "code": "first[which(first$height < 2),\n      c(\"form\", \"sex\", \"height\", \"weight\")]",
+      "output": "    form    sex height weight\n52  F052   male   1.75   81.5\n133 F133   male   1.66   65.6\n215 F215 female   1.47   55.7\n259 F259 female   1.53   66.9"
+    },
+    "tidy": {
+      "code": "before <- first # keep the files as they came\nsecond <- unique(second) # drop rows typed twice\nagain <- which(first$form == \"F213\")[2]\nfirst$form[again] <- \"F214\" # the paper form says F214\nfirst <- first[order(first$form), ]\nsecond <- second[order(second$form), ]\nstopifnot(identical(first$form, second$form))",
+      "output": ""
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/fieldwork/index.md": "17a0d7f3b1a48c69c54ad1ba2fc042c5e15c6d047b0686b87e935d563fa3b560",
-    "content/lectures/comm-epid/fieldwork/index.qmd": "a6a38f4d3cbc20cbfe58cb13b9dd1e53750d6bc47e0721d3472d2ad4c906b821",
+    "content/lectures/comm-epid/fieldwork/figures/fig-copied-1.svg": "532b9f578bb4ce6db1328db2ef715b3f46cdf26ec3201061cfa6e0fb16feef8f",
+    "content/lectures/comm-epid/fieldwork/figures/fig-digits-1.svg": "2cabf19c4e7fcb3261a459f6c722df93d2fa796aa3e6e8c55607dadba3c4d7aa",
+    "content/lectures/comm-epid/fieldwork/figures/fig-range-1.svg": "de5ad0bb66cd34cef5bceec49b22db2dc4b12906486301b84d64019fd9acf497",
+    "content/lectures/comm-epid/fieldwork/index.md": "a01eaf35ece7e0f9b724aa759202eb2fb7ed7d5053d71b988599696205c5511c",
+    "content/lectures/comm-epid/fieldwork/index.qmd": "1b49e44cf983b446a29c92643ae960eea021f8d146accafcb1c93b970955ab8a",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

@@ -3,5 +3,209 @@ subtitle: "What goes wrong between the doorstep and the table?"
 
 slides:
   - layout: statement
-    body: This lecture is being written.
-    notes: To come.
+    body: |
+      A box lands on your desk: **360 forms**, typed in twice.
+
+      "How many have high blood pressure?"
+
+      The district, the people, the forms and the faults are **simulated**.
+    notes: |
+      The health officer asks. 30 villages, 12 households in each, one adult each,
+      six field workers. Because we made the data, we can check at the end what
+      we caught. Ask: what would you look at before counting anything?
+
+  - layout: split
+    heading: A man 1.66 cm tall
+    chunk: tall
+    show: [code, output]
+    body: |
+      A computer will not mind.
+    notes: |
+      These are the heights below 2 cm in one typist's file: somebody typed metres.
+      His body mass index would come out near 240,000 instead of 24. Before counting, we follow
+      each number from the doorstep to the table.
+
+  - layout: content
+    heading: Before the first knock
+    steps: true
+    body: |
+      - **Questionnaire:** same words, same order. Ask before you measure.
+      - **Consent:** why, what, free to refuse, care does not depend on it
+      - **Duty:** a dangerous reading is told and referred at once
+      - **Confidentiality:** a number, not a name. The list is locked away
+      - **Data dictionary:** one way to write each answer
+    notes: |
+      A village, an age and a sex can be enough to recognise somebody.
+
+  - layout: split
+    heading: A code is not a number
+    chunk: codes
+    show: [code, output]
+    body: |
+      1 yes, 0 no, **9 does not know**
+    notes: |
+      This is one typed file with its copied rows. Among the 360 people, 30 said
+      yes and 9 did not know. Add up the column as it is and you get "31% were told".
+      Among those who knew it is 9%.
+
+  - layout: content
+    heading: Two files that do not match
+    chunk: rows
+    show: [code, output]
+    body: |
+      We want a **line list**: one row for each person.
+    notes: |
+      360 rows against 363. Three forms typed twice in one file. In the other, two
+      different people are both F213 and nobody is F214. The paper settles it.
+
+  - layout: statement
+    heading: What day is 04/03/2024?
+    body: |
+      4 March, or 3 April. Both are days of the survey.
+
+      Write **year-month-day**: 2024-03-04.
+    notes: |
+      Read month first, 192 of the 360 dates come out wrong and look fine.
+
+  - layout: content
+    heading: Type it twice
+    chunk: queries
+    show: [output]
+    body: |
+      **Double entry:** 22 disagreements. Go back to the paper for each.
+    notes: |
+      The first six of the list. Further down is a lower pressure of 805, which is
+      absurd. F046 is harder: 103 and 130 both look ordinary, and only the second
+      file shows it. Nobody votes and nobody guesses: we pull the form from the box.
+
+  - layout: content
+    heading: Both typed it wrong
+    chunk: apart
+    show: [code, output]
+    body: |
+      Two readings minutes apart: 182 and 129. The paper says **128**.
+    notes: |
+      Both typists swapped the same two digits, so the files agreed. A rule about
+      the two readings found it.
+
+  - layout: figure
+    heading: Numbers that cannot be
+    chunk: fig-range
+    body: |
+      A **range check**, with limits written down beforehand
+    notes: |
+      One typist's file. Four heights in metres, two lower pressures of 805.
+      Multiplying by 100 is tempting. The form is in the box: look.
+
+  - layout: content
+    heading: Two methods that cover each other
+    body: |
+      | 24 typing slips in two files | Found |
+      |---|---|
+      | Comparing the files | 22 |
+      | Range and logic checks, each file alone | 21 |
+      | Both together | 24 |
+    notes: |
+      Logic checks: age against year of birth, medicine only if told, two readings
+      not more than 20 mm Hg apart. Typing twice does not replace looking.
+
+  - layout: statement
+    heading: Never fill a doubt with a guess
+    body: |
+      7 forms: never told of high blood pressure, yet taking medicine for it.
+
+      The paper says so too. Both answers become **missing**, and somebody asks again.
+    notes: |
+      We cannot tell from a desk which answer is wrong. Go back to the paper or to
+      the person, and if you cannot, leave it empty.
+
+  - layout: figure
+    heading: Too many round numbers
+    chunk: fig-digits
+    notes: |
+      All 228 readings of worker 4 end in zero. This is digit preference. It is no
+      proof of bad faith: training, a cuff that is hard to read, a long day. Sit down
+      together, watch a measurement and check the cuff.
+
+  - layout: split
+    heading: Does rounding matter?
+    chunk: rounding
+    show: [output]
+    body: |
+      Round 248 trusted forms to the nearest ten.
+
+      High blood pressure goes from **75** to **100** people: 30% to 40%.
+    notes: |
+      High means a mean of 140/90 or more, or ever told, or on medicine. A true 137
+      becomes 140 and crosses the line. A true 143 also becomes 140 and stays over.
+
+  - layout: figure
+    heading: One reading, written twice
+    chunk: fig-copied
+    notes: |
+      Forms where the second reading repeats the first. Worker 4's come from
+      rounding. Worker 6: none in two villages, then 34 out of 34. A broken cuff, no
+      time, illness: we do not know. Ask kindly, and ask that week.
+
+  - layout: content
+    heading: The cleaning log
+    body: |
+      | Form | Was | Now |
+      |---|---|---|
+      | F048 | typed twice | one copy |
+      | F133 | height 1.66 | 166 |
+      | F135 | pressure 182 | 128 |
+      | F029 | never told, takes medicine | both empty |
+      | Worker 6 | readings repeated | second empty |
+    notes: |
+      Simulated forms. Each line also says why. The files from the field stay as
+      they came; the code makes a clean copy that anybody can check or undo.
+
+  - layout: content
+    heading: What slipped through
+    body: |
+      | Planted fault | How many | Found by typing twice |
+      |---|---|---|
+      | Typing slips | 24 | 22 |
+      | Rows copied or misnumbered | 4 | 4 |
+      | Medicine without being told | 7 | 0 |
+      | Readings copied | 34 | 0 |
+      | Readings rounded | 57 | 0 |
+      | Not measured | 21 | 0 |
+    notes: |
+      Simulated survey, so we know the list. Other checks pointed to the rest, but
+      pointing is not repairing: lost digits and missing readings stay lost.
+
+  - layout: statement
+    body: |
+      Typing twice checks the copy against the paper.
+
+      It cannot check the paper against the person.
+    notes: |
+      98 forms carried a fault already on paper: rounded, copied or contradictory.
+      Look at the data while the workers are still in the field.
+
+  - layout: content
+    heading: And the health officer's question?
+    body: |
+      | High blood pressure, 339 measured | Share |
+      |---|---|
+      | One typist's file as it came | 34% |
+      | Cleaned | 31% |
+      | Cleaned, without worker 4 | 31% |
+    notes: |
+      Simulated. Nine people make the difference: 3 through a contradictory answer,
+      6 through slipped digits. Leaving out worker 4 does not clear the rounding,
+      because worker 4 saw other villages. These shares are not yet the district
+      estimate, which needs the survey weights.
+
+  - layout: statement
+    heading: '"So now it is correct?"'
+    body: |
+      It is clean.
+
+      Some who said nobody had ever told them had a high pressure. Can we take
+      their word?
+    notes: |
+      A clean table holds faithfully what people said and what the cuff showed.
+      Next chapter: Nobody Told Me.
