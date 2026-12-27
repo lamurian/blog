@@ -81,8 +81,8 @@
       "output": "                ratio      low     high\ntwo_groups   1.929101 1.724917 2.157455\nfour_groups  2.153620 1.925120 2.409242\nsingle_years 2.174295 1.944464 2.431292"
     },
     "stairs": {
-      "code": "cohort$level <- cut(cohort$sbp, c(0, 119, 129, 139, 159, Inf),\n  c(\"under 120\", \"120s\", \"130s\", \"140 to 159\", \"160 up\"))\nstairs <- coxph(Surv(months, died) ~ level + age + sex, cohort)\nround(exp(coef(stairs))[1:4], 2)",
-      "output": "      level120s       level130s level140 to 159     level160 up \n           0.84            0.87            1.01            1.25 "
+      "code": "cohort$level <- cut(cohort$sbp, c(0, 120, 130, 140, 160, Inf),\n  c(\"under 120\", \"120s\", \"130s\", \"140 to 159\", \"160 up\"),\n  right = FALSE) # 120 itself belongs to the 120s\nstairs <- coxph(Surv(months, died) ~ level + age + sex, cohort)\nround(exp(coef(stairs))[1:4], 2)",
+      "output": "      level120s       level130s level140 to 159     level160 up \n           0.85            0.89            1.03            1.31 "
     }
   },
   "hashes": {
@@ -91,8 +91,8 @@
     "content/lectures/comm-epid/confounding/figures/fig-diagram-1.svg": "2403e0c75613f3c326290fe98edc17e3b966b607dbb341c9ee11db180893408d",
     "content/lectures/comm-epid/confounding/figures/fig-modify-1.svg": "2a78bf9e9ed3657e3b3a2c54d1600dc75bb3455e12ecbecdc202bb5e185eab37",
     "content/lectures/comm-epid/confounding/figures/fig-turn-1.svg": "72480033b71fec6b1ca103135c442ca83a06d79f65436eea1c6588fa6e21b27f",
-    "content/lectures/comm-epid/confounding/index.md": "569103afd7392c97f1531843ffcce28081de62ff9300261c28c60deccfa4adc8",
-    "content/lectures/comm-epid/confounding/index.qmd": "7da828db14be1222a3fd7246d9547b1be7dae22c7571b7fbd5321f12000efb53",
+    "content/lectures/comm-epid/confounding/index.md": "fbb05c890a12ac60c63bc2dc959c21c11d4ab054f073e7f5cbefee6b4bfc7c24",
+    "content/lectures/comm-epid/confounding/index.qmd": "13950a500085d3b52e2dc48f08335d01e2e1b9c55035e25b99eaf27fd69c8b83",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

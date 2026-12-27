@@ -206,13 +206,13 @@ slides:
       | Upper pressure | Hazard ratio |
       |:--|--:|
       | under 120 | 1 |
-      | 120 to 129 | 0.84 |
-      | 130 to 139 | 0.87 |
-      | 140 to 159 | 1.01 |
-      | 160 or more | 1.25 |
+      | 120 to 129 | 0.85 |
+      | 130 to 139 | 0.89 |
+      | 140 to 159 | 1.03 |
+      | 160 or more | 1.31 |
     notes: |
-      US adults, age and sex taken into account. 120 to 129: 95% interval 0.73
-      to 0.96. 160 or more: 1.05 to 1.48. Illness and treatment both lower
+      US adults, age and sex taken into account. 120 to 129: 95% interval 0.74
+      to 0.98. 160 or more: 1.10 to 1.56. Illness and treatment both lower
       readings, which may be why. Pooled studies of a million adults without
       earlier vascular disease found deaths from those diseases climbing
       steadily from about 115.

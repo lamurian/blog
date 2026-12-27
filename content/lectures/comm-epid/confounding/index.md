@@ -846,9 +846,9 @@ never (1) and current (2.69). For blood pressure our data
 make no clean staircase.
 
 Against an upper pressure under 120, the hazard ratios for the 120s, the 130s,
-140 to 159, and 160 or more are 0.84, 0.87, 1.01
-and 1.25. The 120s come out lower than those under 120, and only the
-top group stands clearly higher (1.05 to 1.48). Illness and treatment both
+140 to 159, and 160 or more are 0.85, 0.89, 1.03
+and 1.31. The 120s come out lower than those under 120, and only the
+top group stands clearly higher (1.10 to 1.56). Illness and treatment both
 lower readings, which may be why. The pooled studies found those deaths climbing
 steadily from about 115 upwards.
 
@@ -919,14 +919,15 @@ it is a different sum, and it starts in
 {{% lectures/code %}}
 
 ``` r
-cohort$level <- cut(cohort$sbp, c(0, 119, 129, 139, 159, Inf),
-  c("under 120", "120s", "130s", "140 to 159", "160 up"))
+cohort$level <- cut(cohort$sbp, c(0, 120, 130, 140, 160, Inf),
+  c("under 120", "120s", "130s", "140 to 159", "160 up"),
+  right = FALSE) # 120 itself belongs to the 120s
 stairs <- coxph(Surv(months, died) ~ level + age + sex, cohort)
 round(exp(coef(stairs))[1:4], 2)
 ```
 
           level120s       level130s level140 to 159     level160 up 
-               0.84            0.87            1.01            1.25 
+               0.85            0.89            1.03            1.31 
 
 {{% lectures/then %}}
 How strong would a hidden cause have to be?

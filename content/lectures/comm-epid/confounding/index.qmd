@@ -704,8 +704,9 @@ make no clean staircase.
 
 ```{r}
 #| chunk: stairs
-cohort$level <- cut(cohort$sbp, c(0, 119, 129, 139, 159, Inf),
-  c("under 120", "120s", "130s", "140 to 159", "160 up"))
+cohort$level <- cut(cohort$sbp, c(0, 120, 130, 140, 160, Inf),
+  c("under 120", "120s", "130s", "140 to 159", "160 up"),
+  right = FALSE) # 120 itself belongs to the 120s
 stairs <- coxph(Surv(months, died) ~ level + age + sex, cohort)
 round(exp(coef(stairs))[1:4], 2)
 ```
