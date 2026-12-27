@@ -214,6 +214,16 @@ further reading only.
 
 - Bürkner, P. (2017). brms : An R Package for Bayesian Multilevel Models Using Stan.
   *Journal of Statistical Software*, 80(1). <https://doi.org/10.18637/jss.v080.i01>
+- Tanner, M. A., & Wong, W. H. (1987). The calculation of posterior distributions by data
+  augmentation. *Journal of the American Statistical Association*, 82(398), 528-540.
+  <https://doi.org/10.1080/01621459.1987.10478458>
+- Richardson, S., & Gilks, W. R. (1993). A Bayesian approach to measurement error problems
+  in epidemiology using conditional independence models. *American Journal of
+  Epidemiology*, 138(6), 430-442. <https://doi.org/10.1093/oxfordjournals.aje.a116875>
+- Heitjan, D. F., & Rubin, D. B. (1991). Ignorability and coarse data. *The Annals of
+  Statistics*, 19(4), 2244-2253. <https://doi.org/10.1214/aos/1176348396>
+- Rubin, D. B. (1976). Inference and missing data. *Biometrika*, 63(3), 581-592.
+  <https://doi.org/10.1093/biomet/63.3.581>
 
 ## 13. `maps`
 
