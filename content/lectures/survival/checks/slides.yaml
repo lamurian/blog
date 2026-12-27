@@ -1,0 +1,198 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How would the model tell us that it is wrong?
+
+slides:
+  - layout: statement
+    body: |
+      A patient of **95** with a bilirubin of **40**
+
+      The model: **22 in 100** alive a year later
+    notes: |
+      The doctor typed in somebody who is not in the file: nobody is older than 78
+      or has a bilirubin above 28. The 95% interval runs from 5 to 99, and even
+      that takes the model for granted.
+
+  - layout: statement
+    heading: One patient of 312
+    body: |
+      10% longer to clot: **1.33** times the hazard
+
+      Without one patient: **1.41**
+    notes: |
+      The same model as last time, fitted to 312 patients of a Mayo Clinic trial,
+      1974 to 1984, with primary biliary cholangitis. 125 died, 19 got a new
+      liver and we stop watching them then. Nothing warned us. How would we
+      notice that the model is wrong?
+
+  - layout: content
+    heading: A good score hides a bad shape
+    body: |
+      Pairs where the one who died first had more slips
+
+      | Bilirubin counted | Right, in 100 |
+      |---|---:|
+      | In doublings | **84** |
+      | As it stands | **83** |
+    notes: |
+      The score asks: of two patients where we know who died first, did the model
+      give that one more slips? Spoiling the shape of bilirubin barely moves it.
+      A score for the whole file does not say where a model goes wrong.
+
+  - layout: content
+    heading: What was expected of each patient?
+    steps: true
+    body: |
+      - A meter of danger climbs at each death by **1 / slips in the room**
+      - Expected = meter × the patient's slips
+      - Residual = **seen (1 or 0) minus expected**
+    notes: |
+      The log-rank test compared seen and expected deaths for a group. Here the
+      same for one person. The name is martingale residual.
+
+  - layout: content
+    heading: Two of six patients
+    body: |
+      Meter at the third death: 1/9 + 1/7 + 1/6 = **0.42**
+
+      | Patient, 2 slips | Seen minus expected |
+      |---|---:|
+      | C, died | 1 − 0.84 = **+0.16** |
+      | D, new liver | 0 − 0.84 = **−0.84** |
+    notes: |
+      High bilirubin holds 2 slips. C's death was about what was due. D passed
+      through most of one death's worth of danger and did not die while we
+      watched. Over all six, expected adds to 4 and 4 died.
+
+  - layout: content
+    heading: The two ends of the file
+    body: |
+      - Aged 37, died after 7 months: expected **0.002** of a death
+      - Aged 57, alive after 3.6 years: expected **3.5** deaths
+    notes: |
+      Now with all five measurements. A residual can never pass 1, since we die
+      once. Below there is no floor, because the meter can pass 1.
+
+  - layout: figure
+    heading: What nothing wrong looks like (simulated)
+    chunk: fig-healthy
+    notes: |
+      The deaths here are SIMULATED for the real patients' measurements, so the
+      model is right. Two clouds and a long tail are normal. Watch the line, and
+      note that it wobbles a little by luck.
+
+  - layout: figure
+    heading: The real patients
+    chunk: fig-shape
+    notes: |
+      The last chapter asked whether doublings are the right shape for bilirubin.
+      With bilirubin as it stands the line bends. In doublings it is much flatter.
+
+  - layout: content
+    heading: Deaths seen and expected
+    body: |
+      | Bilirubin | Died | As it stands | Doublings |
+      |---|---:|---:|---:|
+      | Up to 1 | 17 | 36 | 20 |
+      | 2 to 4 | 34 | 17 | 23 |
+      | 4 to 8 | 25 | 14 | 24 |
+    notes: |
+      Three of the five groups, mg/dL. Doublings close most of the gaps. 2 to 4
+      still has more deaths than expected, but a more flexible curve does not fit
+      clearly better.
+
+  - layout: content
+    heading: Early or late?
+    body: |
+      At each death: **who died** minus **the average of the room**
+
+      +0.33, −0.57, +0.33, 0
+    notes: |
+      The six patients, high counted as 1 and low as 0, the average weighted by
+      slips. These are Schoenfeld residuals. If the trait mattered more early,
+      the early ones would lean up and the late ones down.
+
+  - layout: figure
+    heading: The ratio for clotting time
+    chunk: fig-time
+    notes: |
+      Top: our patients. Bottom: SIMULATED deaths with a ratio that never
+      changes. Ours starts high and sinks towards 1. The simulated line moves
+      too, by luck alone.
+
+  - layout: statement
+    heading: A warning, not a proof
+    body: |
+      Clotting time: p = **0.02**
+
+      In **simulated** files with nothing wrong, **23 in 100** show some p below 0.05
+    notes: |
+      If the ratio were constant, a drift this marked would turn up in about 2
+      studies in 100. For swelling 4, for all five together 6. But we took five
+      looks: at least one of five fell below 0.05 in 23 of 100 simulated files.
+
+  - layout: statement
+    heading: Fix the shape first
+    body: |
+      Bilirubin as it stands: p **< 0.001**
+
+      In doublings: p = **0.22**
+    notes: |
+      The same test for a drifting ratio. A wrong shape can pose as a changing
+      ratio.
+
+  - layout: figure
+    heading: Leave each patient out
+    chunk: fig-leave
+    notes: |
+      312 new fits. Almost anybody can leave without a trace. The oldest patient
+      moves the ratio for ten years of age from 1.39 to 1.50. The other diamond
+      is the patient of our opening.
+
+  - layout: content
+    heading: Is it a mistake?
+    body: |
+      Clotting time **17.1** seconds in our file
+
+      **10.7** in a later file of the same patients
+
+      With 10.7 the ratio is **1.41**
+    notes: |
+      The help page of the second file says that errors in clotting time
+      and age were found after the first analysis. 95% interval 1.14 to 1.75.
+      The same as leaving the patient out. Influence is not guilt: check first.
+
+  - layout: content
+    heading: Found it. Now what?
+    body: |
+      - A bent line: change the **shape**
+      - A drifting ratio: let it **change**
+      - One patient: check the **record**, show both
+      - Patients far off: what is **unmeasured**?
+    notes: |
+      Never delete a patient just because they move the answer.
+
+  - layout: statement
+    heading: How much can the file carry?
+    body: |
+      125 deaths, five numbers: **25** each
+    notes: |
+      Deaths count, not patients. A simulation study found trouble below about
+      10, a later one found that too strict in a range of settings. Count every
+      measurement tried: the file holds 16, which would mean about 8 deaths each.
+
+  - layout: statement
+    body: |
+      A plot can show that a model is wrong.
+
+      It **cannot** show that a model is right.
+    notes: |
+      No plot shows a measurement nobody took. And patients of 1974 to 1984 are
+      not the patients of today.
+
+  - layout: statement
+    body: |
+      One promise deserves a chapter of its own:
+
+      the ratio stays **the same** over the years.
+    notes: |
+      The next chapter: When the Ratio Changes.
