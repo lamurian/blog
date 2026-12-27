@@ -797,7 +797,7 @@ law or of a disaster, follow a hidden level, and forecast many series that must 
 | 30 | `stationarity` | The Drunkard's Walk | Two series that move together beautifully, and were made by two coins | Once the wandering is taken out, what remains remembers. How long, and in what way? |
 | 40 | `arima` | Two Kinds of Memory | "A bad month is followed by a bad month. For how long?" | That model weighs the past by a formula. Can we simply forget slowly? |
 | 50 | `smoothing` | Forgetting Slowly | The nurse who forecasts by feel: mostly last week, a little of the week before | Every method gives a number. How sure is it, and who checks? |
-| 60 | `scoring` | Seventy Per Cent Sure | "You said between 5,000 and 20,000. That is not a forecast, that is a shrug" | Our forecasts know only their own past. Rain comes before dengue. Can we use it? |
+| 60 | `scoring` | Seventy Per Cent Sure | "You said between 5,000 and 18,000. That is not a forecast, that is a shrug" | Our forecasts know only their own past. Rain comes before dengue. Can we use it? |
 | 70 | `regression` | Rain Before Fever | "It rained for weeks. Get the beds ready" | That works for a whole country. One health centre sees seven patients a week |
 | 80 | `counts` | Small Numbers Every Week | A forecast of minus two patients | Weekly numbers hide single days. What does one hot day do? |
 | 90 | `exposure` | The Heat and the Day After | Chicago, July 1995 | Heat comes and goes by itself. What about a change that somebody made? |

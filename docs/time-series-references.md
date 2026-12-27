@@ -90,6 +90,9 @@ further reading only.
 - Gneiting, T., & Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and
   Estimation. *Journal of the American Statistical Association*, 102(477), 359-378.
   <https://doi.org/10.1198/016214506000001437>
+- Bosse, N. I., Abbott, S., Cori, A., van Leeuwen, E., Bracher, J., & Funk, S. (2023).
+  Scoring epidemiological forecasts on transformed scales. *PLOS Computational Biology*,
+  19(8), e1011393. <https://doi.org/10.1371/journal.pcbi.1011393>
 - Bracher, J., Ray, E. L., Gneiting, T., & Reich, N. G. (2021). Evaluating epidemic
   forecasts in an interval format. *PLOS Computational Biology*, 17(2), e1008618.
   <https://doi.org/10.1371/journal.pcbi.1008618>
