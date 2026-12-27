@@ -1,0 +1,199 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Which explanation makes our data least surprising?"
+
+slides:
+  - layout: statement
+    body: |
+      Ten patients. **Six** had chest pain in the exercise test.
+
+      "So that is the share," says the doctor.
+    notes: |
+      "Could be," says the statistician. "Or three in ten, or nine in ten." The
+      ten are drawn from 302 real patients of the Cleveland Clinic and picked
+      for the story.
+
+  - layout: content
+    heading: Ten patients, picked for the story
+    chunk: ten
+    show: [code, output]
+    body: |
+      The first seed that gives six.
+    notes: |
+      1 means chest pain in exercise, 0 none. A seed fixes which random numbers
+      come out. Say openly that we went looking for six. A "world" is a share
+      that might be true among all such patients.
+
+  - layout: content
+    heading: How probable is a world?
+    body: |
+      Invented: clinics where **3** or **6** in 10 get pain. We see six of ten.
+
+      | Kinds of clinic | Chance it is a 6 in 10 clinic |
+      |:--|--:|
+      | equally common | 87% |
+      | only 1 in 100 is | 6% |
+    notes: |
+      The same data, two answers. The probability of a world needs what was
+      known before. That is the Bayesian road, a later chapter. Can the data say
+      anything alone?
+
+  - layout: statement
+    heading: Turn the question round
+    body: |
+      Not: how probable is the world?
+
+      But: how probable are **our six** in each world?
+    notes: |
+      Each world can be asked how often it hands out six of ten. That needs
+      nothing but the world.
+
+  - layout: figure
+    heading: Three worlds deal ten patients
+    chunk: fig-deal
+    body: |
+      Simulated. Six of ten: **4**, **25** and **1** in 100.
+    notes: |
+      10,000 groups of ten from each world. A rarity in the world of 3 in 10, an
+      everyday thing at 6 in 10, rarer still at 9 in 10.
+
+  - layout: figure
+    heading: The likelihood
+    chunk: fig-curve
+    body: |
+      The data stay fixed. The world varies.
+    notes: |
+      For each world, the chance that it gives the data we saw. It is not the
+      probability of the world: the area under the curve is 0.09 and means
+      nothing. Fisher gave it the name.
+
+  - layout: statement
+    heading: The world at the top
+    body: |
+      **60%**: maximum likelihood.
+
+      All 302 patients: 33%.
+    notes: |
+      The usual share, now with a reason. The top is the best explanation of
+      these ten, not the truth. It is 6.8 times as likely a source of them as the
+      world of 3 in 10.
+
+  - layout: figure
+    heading: A blunt hill and a sharp one
+    chunk: fig-width
+    body: |
+      6 of 10: **30% to 85%**. 60 of 100 (invented): **50% to 69%**.
+    notes: |
+      The 100 patients are invented. Height divided by the top is the relative
+      likelihood. Keep every world that reaches 0.147 of the best: a 95%
+      confidence interval in large samples.
+
+  - layout: figure
+    heading: Three rulers on one curve
+    chunk: fig-rulers
+    body: |
+      Distance (Wald), slope (score), drop (likelihood ratio).
+    notes: |
+      Stand at the world of 3 in 10. Wald: 1.94 standard errors, keep. Score:
+      2.07, throw out. Likelihood ratio: keeps it by a hair.
+
+  - layout: content
+    heading: Six of ten, four ranges
+    body: |
+      | Ruler | 95% interval |
+      |:--|--:|
+      | Wald | 30 to 90% |
+      | Score (Wilson) | 31 to 83% |
+      | Likelihood ratio | 30 to 85% |
+      | "Exact" | 26 to 88% |
+
+      All contain the 33% of the whole folder.
+    notes: |
+      Wilson worked out the score range in 1927. With none of ten (invented),
+      Wald says 0 to 0%, score up to 28%, likelihood ratio up to 17%.
+
+  - layout: figure
+    heading: How often do they catch the truth?
+    chunk: fig-coverage
+    body: |
+      Promised 95. Wald averages **77**.
+    notes: |
+      Ten patients, computed exactly for every world. Score and likelihood ratio
+      average about 95. Agresti and Coull (1998) preferred the score interval.
+      With 302 patients all three say about 28 to 38%.
+
+  - layout: statement
+    heading: No formula handed to us
+    body: |
+      9,218 US adults. 1,712 died.
+
+      Most were still alive when the records stopped.
+    notes: |
+      They are censored. A death after t years: lived t years, then died. Alive:
+      lived at least t years. Take worlds with a constant death rate and multiply
+      all the chances.
+
+  - layout: figure
+    heading: The most likely death rate
+    chunk: fig-rate
+    body: |
+      **17.3** per 1,000 person-years (16.5 to 18.1).
+    notes: |
+      The top is deaths divided by person-years: 1,712 in 99,161. The interval is
+      a 95% confidence interval. The survivors are assumed to go on like the
+      others.
+
+  - layout: content
+    heading: The best of poor worlds
+    body: |
+      | Years after examination | Deaths per 1,000 person-years |
+      |:--|--:|
+      | first 5 | 12.6 |
+      | after 10 | 24.3 |
+    notes: |
+      A constant rate is plainly false, since people grow older. Likelihood
+      finds the best world on offer and does not warn that all are poor.
+
+  - layout: content
+    heading: One share or two?
+    body: |
+      | | Chest pain in exercise |
+      |:--|--:|
+      | 206 men | 37% |
+      | 96 women | 23% |
+
+      Two shares: the data are **25 times** as probable.
+    notes: |
+      A story with more knobs never fits worse. If men and women had the same
+      share, a gain this large would turn up about 1 time in 100 (p = 0.011), the
+      likelihood ratio test. Not a cause.
+
+  - layout: content
+    heading: Charge for every knob
+    body: |
+      | Story | AIC |
+      |:--|--:|
+      | one share | 384.1 |
+      | one for each sex | 379.7 |
+    notes: |
+      AIC: minus twice the log likelihood plus 2 for each number estimated.
+      Smaller is better.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Six of ten fit **6 in 10** best, and about 3 to 8.5 in 10 nearly as well.
+
+      All 302: **33%** (28 to 38%).
+    notes: |
+      The range for 302 is a 95% confidence interval, for patients like these,
+      sent to one clinic decades ago.
+
+  - layout: statement
+    heading: Next
+    body: |
+      Somebody wrote the formula.
+
+      What if nobody can?
+    notes: |
+      The doctor asks how sure we are of a median. The next chapter: One Sample,
+      a Thousand Times.

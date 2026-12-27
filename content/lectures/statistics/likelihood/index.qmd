@@ -1,0 +1,975 @@
+---
+title: "Which World Fits?"
+description: >-
+  Six of ten patients had chest pain during an exercise test. Asking how often
+  each possible world would hand us those six gives the likelihood, which picks
+  the best explanation, says how sure we may be, and still works when no simple
+  sum does.
+date: 2020-11-28
+weight: 50
+tags: ["probability-theory", "uncertainty", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+heart <- unique(read.csv("../../data/heart.csv"))
+```
+
+The doctor has drawn ten records from the folder of heart patients. Six of the
+ten had chest pain during the exercise test, in which the patient works hard
+while the heart is watched.
+
+"Six in ten," says the doctor. "So that is the share among patients like these."
+
+**The statistician**, down from upstairs for coffee, looks over the doctor's
+shoulder. "Could be. Or the share is three in ten, and you met an unusual
+handful. Or nine in ten. Ten patients cannot say which. They can say which of
+those stories they would find least strange."
+
+The folder holds `r nrow(heart)` real patients of the Cleveland Clinic, from the
+1980s (a record that sits there twice is counted once). The ten are picked
+for the story: the computer drew ten by lot with seed 1, then 2, and so on (a
+seed fixes which random numbers come out), and we kept the first draw with six.
+
+```{r}
+#| chunk: ten
+heart <- unique(read.csv("../../data/heart.csv"))
+for (seed in 1:1000) {
+  set.seed(seed)
+  ten <- heart$exang[sample(nrow(heart), 10)] # 1: had pain
+  if (sum(ten) == 6) break
+}
+seed
+ten
+```
+
+Call each possible share a **world**: a way things might be, in which that share
+of all such patients get pain on exercise. In every world each patient has the
+same chance of it, independently of the others.
+
+## How probable is your world?
+
+"Then how probable is the world of six in ten?" asks the doctor.
+
+The ten cannot say. Suppose (we invent this) that there are two kinds of clinic,
+where 3 and where 6 patients in 10 get pain, and yours could be either.
+
+```{r}
+#| chunk: kinds
+chance <- dbinom(6, 10, c(0.3, 0.6)) # six of ten in each kind
+chance
+# how often the second kind is behind a six
+equal <- chance[2] / sum(chance)
+rare <- 0.01 * chance[2] / sum(c(0.99, 0.01) * chance)
+c(equal = equal, rare = rare)
+```
+
+The first kind hands you six in ten `r num(100 * chance[1])` times in 100, the
+second `r num(100 * chance[2])` times. If the two kinds are equally common, your
+six comes from the second kind with probability `r num(100 * equal)`%. If only
+one clinic in a hundred is of the second kind, that falls to `r num(100 * rare)`%. How
+probable a world is depends on what was known before the patients walked in,
+which is the road taken in
+[What We Believed Before](/lectures/statistics/bayes/).
+
+## Turn the question round
+
+The patients cannot say how probable a world is. Each world can say how probable
+*they* are. So let each hand us ten patients, again and again.
+
+```{r}
+#| label: fig-deal
+#| fig-cap: "Simulated: three worlds, 10,000 groups of ten from each. Brown: six with pain."
+#| fig-alt: "Three bar charts, one for each world, of the number of patients with pain among ten. In the world of 3 in 10 the bars peak at 3 and the bar at 6 is small, 4 in 100. In the world of 6 in 10 they peak at 6, which is 25 in 100. In the world of 9 in 10 they peak at 9 and the bar at 6 is barely visible, 1 in 100."
+#| fig-height: 5.2
+library(ggplot2)
+worlds <- c(0.3, 0.6, 0.9)
+names_w <- paste("World:", 10 * worlds, "in 10 get pain")
+set.seed(1)
+dealt <- do.call(rbind, lapply(1:3, function(i) {
+  pain <- rbinom(10000, 10, worlds[i])
+  data.frame(pain = 0:10, world = names_w[i],
+             in100 = tabulate(pain + 1, 11) / 100)
+}))
+six <- dealt[dealt$pain == 6, ]
+ggplot(dealt, aes(pain, in100)) +
+  geom_col() +
+  geom_col(data = six, fill = "#8a4b00") +
+  geom_text(data = six, vjust = -0.4, colour = "#8a4b00",
+            aes(y = pmax(in100, 29),
+                label = paste("six:", round(in100), "in 100"))) +
+  facet_wrap(~world, ncol = 1) +
+  scale_x_continuous(breaks = 0:10) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.3))) +
+  labs(x = "Patients with pain, out of ten", y = "Groups in 100")
+```
+
+In @fig-deal, six of ten is a rarity in the world of 3 in 10, an everyday thing
+in the world of 6 in 10, and rarer still in the world of 9 in 10.
+
+The binomial formula of
+[What Counts as Unusual?](/lectures/biostatistics/data/) gives the chance of six
+in ten for any share.
+
+```{r}
+#| include: false
+area <- integrate(function(p) dbinom(6, 10, p), 0, 1)$value
+times <- dbinom(6, 10, 0.6) / dbinom(6, 10, 0.3)
+```
+
+```{r}
+#| label: fig-curve
+#| fig-cap: "The likelihood: the chance of six in ten, world by world."
+#| fig-alt: "A smooth curve over worlds from 0 to 100 percent. It rises from nothing, peaks at 60 percent at a height of about 25 percent, and falls back to nothing. Dots at every tenth: the one at 30 percent is low, at 60 percent on the top, at 90 percent very low."
+#| fig-height: 3.6
+curve6 <- data.frame(p = seq(0, 1, 0.005))
+curve6$chance <- dbinom(6, 10, curve6$p)
+few <- data.frame(p = (1:9) / 10)
+few$chance <- dbinom(6, 10, few$p)
+few$dealt <- (1:9) %in% c(3, 6, 9)
+percent <- function(x) paste0(round(100 * x), "%")
+ggplot(curve6, aes(p, chance)) +
+  geom_segment(data = few, aes(xend = p, yend = 0),
+               colour = "#b4b7ba") +
+  geom_line(linewidth = 1, colour = "#0f7981") +
+  geom_point(data = few, aes(colour = dealt), size = 3) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+                      guide = "none") +
+  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +
+  scale_y_continuous(labels = percent) +
+  labs(x = "World: share who get pain",
+       y = "Chance of six in ten")
+```
+
+The curve in @fig-curve is the **likelihood**: for each world, the chance that
+it would give the data we saw. The data stay fixed and the world varies. So it
+does not give the probabilities of the worlds. The area under it is
+`r num(area, 2)`, not 1, and means nothing. R. A. Fisher, who gave the
+likelihood its name, warned in 1922 that it is no loose synonym for
+probability.[^fisher] What has a meaning is one height against another: the
+world of 6 in 10 gives our ten `r num(times, 1)` times the chance that the world
+of 3 in 10 gives them.[^etz]
+
+::: {.takeaway}
+A likelihood says how well each world explains the data. It does not say how
+probable the world is.
+:::
+
+## The world at the top
+
+The curve is highest at 60%. That world, the one that gives your data the best
+chance, is the **maximum likelihood estimate**.
+
+"I said that before the coffee," says the doctor. Now the answer has a reason,
+and the reason works where nobody can tell what to divide by what.
+
+```{r}
+#| chunk: all
+mean(heart$exang) # all patients
+dhyper(6, sum(heart$exang), sum(1 - heart$exang), 10)
+```
+
+```{r}
+#| include: false
+allshare <- mean(heart$exang)
+with_pain <- sum(heart$exang)
+one_in <- 1 / dhyper(6, with_pain, nrow(heart) - with_pain, 10)
+```
+
+Nor is the top the truth. Among all `r nrow(heart)` patients, only
+`r num(100 * allshare)` in 100 had pain. Exactly six in ten comes up about once in
+`r num(one_in)` draws from them, and we went looking for it.
+
+::: {.deeper title="Finding the top without looking"}
+For \(k\) patients with pain among \(n\), in a world with share \(p\), the
+likelihood is \(\binom{n}{k} p^k (1-p)^{n-k}\). Its logarithm has the same top
+and is easier to handle, because products become sums:
+
+$$\ell(p) = k \ln p + (n-k) \ln(1-p)$$
+
+We dropped \(\ln \binom{n}{k}\), which does not contain \(p\) and so moves the
+whole curve up or down without changing its shape. The slope is
+
+$$\ell'(p) = \frac{k}{p} - \frac{n-k}{1-p} = \frac{k - np}{p(1-p)}$$
+
+At the top the ground is flat. The slope is zero when \(k = np\), so
+\(\hat p = k/n\), the hat marking an estimate. The slope is positive below
+\(\hat p\) and negative above, so this is a peak. With \(k = 0\) or \(k = n\)
+the slope is never zero, and the peak sits at the edge, 0 or 1.
+
+**When there is no formula.** A computer can climb. `optim()` looks for a lowest
+point, so we give it minus the logarithm of the likelihood. It also returns how
+sharply the curve bends there, and one over the square root of the bend is the
+standard error.
+
+```{r}
+#| chunk: climb
+minus <- function(p) -dbinom(6, 10, p, log = TRUE)
+fit <- optim(0.5, minus, method = "L-BFGS-B",
+             lower = 0.001, upper = 0.999, hessian = TRUE)
+c(top = fit$par, se = 1 / sqrt(fit$hessian[1, 1]))
+sqrt(0.6 * 0.4 / 10) # the formula
+```
+
+**The top can lean.** For measurements from a bell curve with mean \(\mu\) and
+variance \(\sigma^2\), the logarithm of the likelihood is
+
+$$\ell = -\frac{n}{2}\ln \sigma^2 - \frac{\sum (x_i - \mu)^2}{2\sigma^2}$$
+
+It peaks at \(\hat\mu = \bar x\) and
+\(\hat\sigma^2 = \sum (x_i - \bar x)^2 / n\). That divides by \(n\), not by
+\(n - 1\), and is too small on average, by the factor \((n-1)/n\).
+
+```{r}
+#| chunk: lean
+set.seed(2)
+ml <- replicate(100000, {
+  x <- rnorm(5) # five values, true variance 1
+  sum((x - mean(x))^2) / 5
+})
+mean(ml)
+```
+
+With 5 values the average is near 0.8. Maximum likelihood estimates usually get
+close to the truth as data pile up, but in small samples they need not be unbiased.
+[The Best Guess](/lectures/statistics/estimation/) is about such trade-offs.
+:::
+
+## A sharp hill and a blunt one
+
+Suppose (invented again) the doctor had found 60 in 100. Same top, different
+hill. Divide each hill by its own height. This **relative likelihood** says what
+fraction of the best chance each world gives the data.
+
+```{r}
+#| chunk: ranges
+# worlds within 1.92 of the top, for k patients of n
+lr_range <- function(k, n) {
+  drop <- qchisq(0.95, 1) / 2
+  above <- function(p) {
+    dbinom(k, n, p, log = TRUE) -
+      dbinom(k, n, k / n, log = TRUE) + drop
+  }
+  c(if (k == 0) 0 else
+      uniroot(above, c(1e-9, k / n), tol = 1e-9)$root,
+    if (k == n) 1 else
+      uniroot(above, c(k / n, 1 - 1e-9), tol = 1e-9)$root)
+}
+small <- lr_range(6, 10)
+large <- lr_range(60, 100)
+line <- exp(-qchisq(0.95, 1) / 2)
+```
+
+```{r}
+#| label: fig-width
+#| fig-cap: "10 patients, and 100 (invented). Shaded: worlds that reach 0.147 of the best."
+#| fig-alt: !expr sprintf("Two curves of relative likelihood, both with their top at 60 percent. The curve for 6 of 10 is broad, with a shaded range from %.0f to %.0f percent. The curve for 60 of 100 is narrow, shaded from %.0f to %.0f percent.", 100 * small[1], 100 * small[2], 100 * large[1], 100 * large[2])
+#| fig-height: 4.8
+sizes <- c("6 of 10", "60 of 100")
+hills <- do.call(rbind, lapply(1:2, function(i) {
+  p <- seq(0.001, 0.999, 0.001)
+  k <- c(6, 60)[i]
+  n <- c(10, 100)[i]
+  rel <- dbinom(k, n, p) / dbinom(k, n, k / n)
+  data.frame(p, rel, size = factor(sizes[i], levels = sizes))
+}))
+cut_at <- exp(-qchisq(0.95, 1) / 2) # 0.147
+ggplot(hills, aes(p, rel)) +
+  geom_area(data = hills[hills$rel >= cut_at, ],
+            fill = "#0f7981", alpha = 0.25) +
+  geom_line(linewidth = 0.9, colour = "#0f7981") +
+  geom_hline(yintercept = cut_at, linetype = "dashed") +
+  facet_wrap(~size, ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +
+  scale_y_continuous(breaks = c(0, 0.5, 1)) +
+  labs(x = "World: share who get pain",
+       y = "Relative likelihood")
+```
+
+The hill from ten patients in @fig-width is blunt: many worlds explain them
+nearly as well as the best one. The width of the hill is how unsure we are. How
+much worse is the statistician's first proposal?
+
+::: {.walkthrough title="How much worse does the world of 3 in 10 explain the ten?"}
+```{r}
+#| chunk: worse
+best <- dbinom(6, 10, 0.6)
+other <- dbinom(6, 10, 0.3)
+c(best = best, other = other, relative = other / best)
+log(other / best)
+```
+
+1. The chance of six in ten in the best world, 6 in 10:
+
+   `r num(dbinom(6, 10, 0.6), 3)`
+
+2. The same chance in the world of 3 in 10:
+
+   `r num(dbinom(6, 10, 0.3), 3)`
+
+3. Divide the second by the first. This is the relative likelihood.
+
+   `r num(dbinom(6, 10, 0.3), 3)` / `r num(dbinom(6, 10, 0.6), 3)` =
+   `r num(1 / times, 3)`
+
+::: {.result}
+The world of 3 in 10 gives the ten patients about one seventh of the chance that
+the best world gives them.
+:::
+
+::: {.formula}
+$$\text{relative likelihood} = \frac{L(p)}{L(\hat p)}$$
+
+\(L(p)\) is the likelihood of the world with share \(p\), and \(\hat p\) the
+share at the top.
+:::
+:::
+
+A common custom keeps every world that reaches at least `r num(line, 3)` of the
+best (on the scale of logarithms, a drop of at most 1.92). In large samples such
+a range catches the truth about 95 times in 100: it is a 95% confidence
+interval. The world of 3 in 10 sits just inside. For six of ten the range runs
+from
+`r num(100 * small[1])`% to `r num(100 * small[2])`%, for 60 of 100 from
+`r num(100 * large[1])`% to `r num(100 * large[2])`%.
+
+## One curve, three rulers
+
+There are three common ways to measure how far a world lies from the top
+(@fig-rulers).
+
+```{r}
+#| label: fig-rulers
+#| fig-cap: "Six of ten, seen from the world at 30%. Dashed: Wald's parabola."
+#| fig-alt: "The logarithm of the relative likelihood for six of ten, a hill with its top at 60 percent, and a dashed parabola that matches it at the top. At 30 percent three marks: a horizontal line to the top labelled distance, a short tangent labelled slope, and a vertical line labelled drop. A dotted line at minus 1.92 passes through the point. On the right the parabola lies well above the curve."
+#| fig-height: 4.6
+hill <- data.frame(p = seq(0.1, 0.95, 0.002))
+hill$log <- dbinom(6, 10, hill$p, log = TRUE) -
+  dbinom(6, 10, 0.6, log = TRUE)
+hill$parab <- -(hill$p - 0.6)^2 / (2 * 0.6 * 0.4 / 10)
+at <- dbinom(6, 10, 0.3, log = TRUE) -
+  dbinom(6, 10, 0.6, log = TRUE)
+slope <- 6 / 0.3 - 4 / 0.7
+ggplot(hill, aes(p)) +
+  geom_hline(yintercept = -qchisq(0.95, 1) / 2,
+             linetype = "dotted") +
+  geom_line(aes(y = parab), linetype = "dashed",
+            colour = "#8a4b00", linewidth = 0.8) +
+  geom_line(aes(y = log), colour = "#0f7981", linewidth = 1) +
+  annotate("segment", x = 0.3, xend = 0.6, y = 0, yend = 0) +
+  annotate("segment", x = 0.3, xend = 0.3, y = at, yend = 0) +
+  annotate("segment", x = 0.23, xend = 0.37,
+           y = at - 0.07 * slope, yend = at + 0.07 * slope,
+           linewidth = 1.4) +
+  annotate("point", x = 0.3, y = at, size = 3) +
+  annotate("text", x = 0.45, y = 0.28, label = "distance") +
+  annotate("text", x = 0.28, y = -0.7, label = "drop",
+           hjust = 1) +
+  annotate("text", x = 0.34, y = -2.5, label = "slope",
+           hjust = 0) +
+  annotate("text", x = 0.62, y = -2.8, label = "solid: curve",
+           colour = "#0f7981") +
+  annotate("text", x = 0.62, y = -3.4,
+           label = "dashed: parabola", colour = "#8a4b00") +
+  coord_cartesian(ylim = c(-4, 0.4)) +
+  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +
+  labs(x = "World: share who get pain",
+       y = "Log relative likelihood")
+```
+
+The **Wald** ruler measures the distance sideways, in standard errors (the
+typical miss of an estimate, met in
+[Two Honest Teams](/lectures/statistics/variation/)), judged from how sharply
+the curve bends at the top. The **score** ruler looks at the slope underfoot: a
+steep slope says the top is far off. The **likelihood ratio** ruler measures the
+drop.
+
+On the world of 3 in 10 they disagree. Wald finds it
+`r num(0.3 / sqrt(0.6 * 0.4 / 10), 2)` standard errors away, within the 1.96
+allowed, and keeps it. Score finds it
+`r num(0.3 / sqrt(0.3 * 0.7 / 10), 2)` away and throws it out. The likelihood
+ratio keeps it by a hair. Ask the same of every world, and each hands back a
+range.
+
+```{r}
+#| chunk: three
+wald <- function(k, n) {
+  p <- k / n
+  p + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p) / n)
+}
+score <- function(k, n) {
+  prop.test(k, n, correct = FALSE)$conf.int[1:2]
+}
+exact <- function(k, n) binom.test(k, n)$conf.int[1:2]
+rbind(wald = wald(6, 10), score = score(6, 10),
+      ratio = lr_range(6, 10), exact = exact(6, 10))
+```
+
+```{r}
+#| echo: false
+ranges <- rbind(wald(6, 10), score(6, 10), lr_range(6, 10),
+                exact(6, 10))
+knitr::kable(
+  data.frame(c("Wald", "Score (Wilson)", "Likelihood ratio",
+               "\"Exact\""),
+             paste0(num(100 * ranges[, 1]), "%"),
+             paste0(num(100 * ranges[, 2]), "%")),
+  col.names = c("Ruler", "From", "To"), align = "lrr",
+  caption = "Six of ten: plausible shares, 95% intervals.")
+```
+
+Edwin Wilson worked out the score range for a share in 1927.[^wilson] The fourth
+recipe, often called exact, adds up binomial chances and is built to be
+cautious. All reach down to the `r num(100 * allshare)`% of the whole folder.
+
+Suppose instead that none of the ten had pain (invented).
+
+```{r}
+#| chunk: none
+rbind(wald = wald(0, 10), score = score(0, 10),
+      ratio = lr_range(0, 10), exact = exact(0, 10))
+```
+
+The top is now at 0, and Wald's range runs from 0% to 0%: after ten patients, certainty that nobody
+anywhere gets pain. The score range runs up to `r num(100 * score(0, 10)[2])`%,
+the likelihood ratio range up to `r num(100 * lr_range(0, 10)[2])`%.
+
+And away from the edge? For each world we can add up how often, in ten patients,
+a ruler's range contains it. That is its **coverage**.
+
+```{r}
+#| chunk: coverage
+p <- seq(0.001, 0.999, 0.001) # the worlds
+coverage <- function(ruler, n = 10) {
+  r <- sapply(0:n, ruler, n = n) # a range for every count
+  sapply(p, function(w)
+    sum(dbinom(0:n, n, w) * (r[1, ] <= w & w <= r[2, ])))
+}
+covers <- list(Wald = coverage(wald),
+               "Score (Wilson)" = coverage(score),
+               "Likelihood ratio" = coverage(lr_range))
+sapply(covers, mean)
+sapply(covers, min)
+# in the worlds of 1, 3 and 5 in 10
+sapply(covers, function(x) x[c(100, 300, 500)])
+```
+
+```{r}
+#| include: false
+avg <- sapply(covers, mean)
+low <- sapply(covers, min)
+```
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "Ten patients: how often each range contains the truth. Line: the promised 95."
+#| fig-alt: "Three jagged curves over worlds from 0 to 100 percent. Wald stays mostly below the 95 line and plunges to nearly zero at both ends. Score and likelihood ratio jump up and down around 95, mostly between 85 and 100."
+#| fig-height: 5.4
+caught <- data.frame(
+  p = p, hit = 100 * unlist(covers),
+  ruler = factor(rep(names(covers), each = length(p)),
+                 levels = names(covers)))
+ggplot(caught, aes(p, hit)) +
+  geom_hline(yintercept = 95, colour = "#8a4b00") +
+  geom_line(colour = "#0f7981", linewidth = 0.6) +
+  facet_wrap(~ruler, ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +
+  scale_y_continuous(limits = c(0, 100),
+                     breaks = c(0, 50, 95)) +
+  labs(x = "True share in that world",
+       y = "Ranges that catch it, in 100")
+```
+
+Averaged over all worlds in @fig-coverage, the Wald range catches the truth
+`r num(100 * avg[1])` times in 100 where it promised 95. The score and likelihood ratio
+ranges both average about `r num(100 * avg[2])`, though in some worlds both fall into the low
+`r num(10 * floor(10 * min(low[2:3])))`s. Agresti and Coull reported in 1998 that Wald's interval catches too seldom, the
+"exact" one more often than asked, and the score interval about as
+promised.[^agresti]
+
+With all `r nrow(heart)` patients, the argument is over.
+
+```{r}
+#| chunk: full
+k <- sum(heart$exang)
+n <- nrow(heart)
+rbind(wald = wald(k, n), score = score(k, n),
+      ratio = lr_range(k, n), exact = exact(k, n))
+```
+
+```{r}
+#| include: false
+whole <- lr_range(sum(heart$exang), nrow(heart))
+```
+
+All three say about `r num(100 * whole[1])`% to
+`r num(100 * whole[2])`%, and differ by less than half a point.
+
+::: {.deeper title="Slope, curvature and three rulers"}
+**Score and information.** Call the slope of the log likelihood the **score**,
+\(U(p) = \ell'(p)\). For a share,
+
+$$U(p) = \frac{k - np}{p(1-p)}$$
+
+In the world \(p\) itself, \(k\) averages \(np\) with variance \(np(1-p)\). So
+the score averages zero, and its variance is
+
+$$I(p) = \frac{n}{p(1-p)}$$
+
+This is the **Fisher information**. It also equals the average of
+\(-\ell''(p)\), the bend of the curve. Sharp hill, much information.
+
+**Why the top is nearly normal.** At \(\hat p\) the slope is zero. Follow the
+slope from the true \(p\) to \(\hat p\) as if it changed in a straight line:
+
+$$0 = U(\hat p) \approx U(p) + \ell''(p)(\hat p - p)$$
+
+Solve, and replace the bend by its average:
+
+$$\hat p - p \approx \frac{U(p)}{I(p)}$$
+
+The score is a sum of \(n\) independent pieces, one a patient, so the central
+limit theorem makes it nearly normal with variance \(I\). Dividing by \(I\)
+gives \(\hat p \approx\) normal with mean \(p\) and variance \(1/I(p)\). This
+argument works for almost any likelihood, not only for shares.
+
+**Three distances.** For a world \(p_0\):
+
+$$W = (\hat p - p_0)^2\, I(\hat p)$$
+
+$$S = \frac{U(p_0)^2}{I(p_0)}$$
+
+$$\mathit{LR} = 2\,[\ell(\hat p) - \ell(p_0)]$$
+
+Each is compared with 3.84, which is \(1.96^2\): the value that a chi-squared
+variable with one degree of freedom passes 5 times in 100.
+
+```{r}
+#| chunk: distances
+l <- function(p) dbinom(6, 10, p, log = TRUE)
+U <- function(p) (6 - 10 * p) / (p * (1 - p))
+info <- function(p) 10 / (p * (1 - p))
+c(W = (0.6 - 0.3)^2 * info(0.6), S = U(0.3)^2 / info(0.3),
+  LR = 2 * (l(0.6) - l(0.3)), limit = qchisq(0.95, 1))
+```
+
+**Wilson's range** is every \(p\) with \(S \le z^2\), where \(z = 1.96\):
+
+$$(\hat p - p)^2 \le z^2\, \frac{p(1-p)}{n}$$
+
+This is quadratic in \(p\). Collect the powers, with \(a = z^2/n\):
+
+$$(1 + a)\,p^2 - (2\hat p + a)\,p + \hat p^2 \le 0$$
+
+The two roots are
+
+$$p = \frac{\hat p + a/2 \pm \sqrt{a\,\hat p(1-\hat p) + a^2/4}}{1 + a}$$
+
+```{r}
+#| chunk: roots
+a <- qnorm(0.975)^2 / 10
+half <- sqrt(a * 0.6 * 0.4 + a^2 / 4)
+(0.6 + a / 2 + c(-1, 1) * half) / (1 + a)
+score(6, 10)
+```
+
+The centre, \((\hat p + a/2)/(1+a)\), is pulled from \(\hat p\) towards one half.
+
+**When the three fail.** The argument above needs a log likelihood that is close
+to a parabola. It breaks with few data, with a true value at or near the edge of
+what is possible, and when the number of unknowns grows along with the data. It
+also takes the model itself as right. The likelihood ratio and the score ranges
+stay the same if the share is rewritten as odds; Wald's does not.
+:::
+
+## Nobody handed us a formula
+
+Now a case where no plain average will do. We borrow 9,218 US adults, aged 40
+to 79, examined from 2005 to 2010 and followed to the end of 2019 through public
+death records (a few details are altered to protect people). They do not stand
+for all US adults. Most were still alive at the end. Such a person is **censored**: we know that
+they lived so long, and not how much longer.
+
+Likelihood asks only for worlds, and for the chance of each person's record in
+each. Take worlds with a **constant death rate**, the same risk at every moment
+for everybody alive. A person who died after five years contributes the chance
+of living five years and then dying. One alive after twelve contributes the
+chance of living at least twelve. Multiply them all, for every rate, and look
+for the top.
+
+```{r}
+#| chunk: rate
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
+cohort$years <- cohort$months / 12 # time watched
+d <- sum(cohort$died)
+years <- sum(cohort$years)
+c(people = nrow(cohort), deaths = d, years = years)
+rate <- d / years
+rate_ci <- rate * exp(c(-1.96, 1.96) / sqrt(d))
+1000 * c(rate = rate, low = rate_ci[1], high = rate_ci[2])
+```
+
+```{r}
+#| label: fig-rate
+#| fig-cap: "A constant death rate, 9,218 US adults. Shaded: the 95% range."
+#| fig-alt: !expr sprintf("A narrow bell-shaped curve over death rates from 16 to 19 per 1,000 person-years, with its top at %.1f and a shaded range from about %.1f to %.1f.", 1000 * rate, 1000 * rate_ci[1], 1000 * rate_ci[2])
+#| fig-height: 3.2
+grid <- data.frame(h = seq(16, 18.8, 0.005) / 1000)
+logl <- d * log(grid$h) - grid$h * years
+grid$rel <- exp(logl - (d * log(rate) - rate * years))
+ggplot(grid, aes(1000 * h, rel)) +
+  geom_area(data = grid[grid$rel >= exp(-1.92), ],
+            fill = "#0f7981", alpha = 0.25) +
+  geom_line(linewidth = 0.9, colour = "#0f7981") +
+  geom_vline(xintercept = 1000 * rate, linetype = "dashed") +
+  scale_y_continuous(breaks = c(0, 0.5, 1)) +
+  labs(x = "Deaths per 1,000 person-years",
+       y = "Relative likelihood")
+```
+
+The hill in @fig-rate is narrow. Where is its top?
+
+::: {.walkthrough title="How often did death come?"}
+```{r}
+#| chunk: count
+c(deaths = sum(cohort$died), years = sum(cohort$years))
+```
+
+1. Count the deaths.
+
+   `r num(d)`
+
+2. Add up the years that each person was watched, dead or alive. These are
+   **person-years**.
+
+   `r num(years)`
+
+3. Divide, and multiply by 1,000.
+
+   1,000 &times; `r num(d)` / `r num(years)` = `r num(1000 * rate, 1)`
+
+::: {.result}
+The most likely constant rate is `r num(1000 * rate, 1)` deaths per 1,000
+person-years, with plausible values from `r num(1000 * rate_ci[1], 1)` to
+`r num(1000 * rate_ci[2], 1)` (a 95% confidence interval).
+:::
+
+::: {.formula}
+$$\hat h = \frac{d}{T}$$
+
+\(\hat h\) is the rate at the top, \(d\) the number of deaths and \(T\) the
+person-years.
+:::
+:::
+
+This is the sum of [Eleven Years Later](/lectures/comm-epid/cohort/).
+
+::: {.keynumber value="`r num(1000 * rate, 1)`"}
+deaths per 1,000 person-years: the constant rate under which the records of the
+living and the dead, taken together, are least surprising.
+:::
+
+This trusts that those still alive would have gone on like the others, and that
+the rate never changes. The second is plainly false.
+
+```{r}
+#| chunk: ages
+later <- function(from, to) { # deaths per 1,000, in a window
+  in_window <- pmax(0, pmin(cohort$years, to) - from)
+  dead <- cohort$died == 1 & cohort$years > from &
+    cohort$years <= to
+  1000 * sum(dead) / sum(in_window)
+}
+early <- later(0, 5)
+late <- later(10, 16)
+c(first_5 = early, after_10 = late)
+```
+
+In the first five years after the examination the rate was `r num(early, 1)` per
+1,000 person-years, after the tenth year `r num(late, 1)`, for people grow
+older. Likelihood finds the best of the worlds we offer. It does not warn us
+that all of them are poor.
+[Most Are Still Alive](/lectures/statistics/survival/) offers better ones.
+
+::: {.deeper title="Censoring, and the same answer on another scale"}
+**The likelihood.** With a constant rate \(h\), the chance of being alive after
+\(t\) years is \(e^{-ht}\). A death at time \(t\) has density \(h e^{-ht}\).
+Let \(\delta_i\) be 1 if person \(i\) died and 0 if censored:
+
+$$L(h) = \prod_i h^{\delta_i} e^{-h t_i} = h^d e^{-hT}$$
+
+with \(d = \sum \delta_i\) and \(T = \sum t_i\). Then
+
+$$\ell(h) = d \ln h - hT$$
+
+$$\ell'(h) = \frac{d}{h} - T, \qquad \ell''(h) = -\frac{d}{h^2}$$
+
+So \(\hat h = d/T\), with standard error \(\hat h / \sqrt d\), and for
+\(\ln h\) simply \(1/\sqrt d\). This product assumes that the time of censoring
+tells nothing about the time of death that the model does not already know, and
+that one person's death says nothing about another's.
+
+**By computer, and three ranges.** We climb on the scale of \(\ln h\), and find
+the likelihood ratio range too.
+
+```{r}
+#| chunk: rate-climb
+minus <- function(logh) -(d * logh - exp(logh) * years)
+fit <- optim(log(0.01), minus, method = "BFGS", hessian = TRUE)
+c(rate = 1000 * exp(fit$par), se_log = 1 / sqrt(fit$hessian),
+  formula = 1 / sqrt(d))
+below <- function(h) {
+  d * log(h / rate) - (h - rate) * years + qchisq(0.95, 1) / 2
+}
+1000 * c(uniroot(below, c(0.014, rate), tol = 1e-9)$root,
+         uniroot(below, c(rate, 0.021), tol = 1e-9)$root)
+1000 * rate_ci # Wald, on the log scale
+```
+
+**Another scale.** A question often comes as something else than the rate: what
+is the risk of dying within 10 years? Here it is \(g(h) = 1 - e^{-10h}\). The
+most likely world does not change when we rename the worlds, so the estimate is
+\(g(\hat h)\). This is the **invariance** of maximum likelihood.
+
+For its standard error, replace
+\(g\) near \(\hat h\) by a straight line with slope \(g'\). A straight line
+stretches a scatter by its slope:
+
+$$SE[g(\hat h)] \approx |g'(\hat h)| \; SE(\hat h)$$
+
+This is the **delta method**. Here \(g'(h) = 10 e^{-10h}\). To check it, we
+make up 2,000 cohorts in a world with our rate, with censoring times borrowed from those
+who were alive at the end, and see how far the estimated risk scatters.
+
+```{r}
+#| chunk: delta
+risk <- 1 - exp(-10 * rate)
+se_risk <- 10 * exp(-10 * rate) * rate / sqrt(d)
+watched <- cohort$years[cohort$died == 0]
+set.seed(3)
+again <- replicate(2000, {
+  end <- sample(watched, nrow(cohort), replace = TRUE)
+  t <- rexp(nrow(cohort), rate)
+  h <- sum(t <= end) / sum(pmin(t, end))
+  1 - exp(-10 * h)
+})
+c(risk = risk, delta = se_risk, simulated = sd(again))
+```
+
+```{r}
+#| chunk: km
+library(survival) # a curve that assumes no constant rate
+km <- survfit(Surv(years, died) ~ 1, data = cohort)
+dead_by <- 1 - summary(km, times = c(5, 10))$surv
+rbind(kaplan_meier = dead_by,
+      constant_rate = 1 - exp(-c(5, 10) * rate))
+```
+
+The 10-year risk is `r num(100 * risk, 1)`% with a standard error of
+`r num(100 * se_risk, 2)` points. The simulation checks the arithmetic, not the
+model: a Kaplan-Meier curve, which assumes no constant rate, gives
+`r num(100 * dead_by[2], 1)`%
+at 10 years, and `r num(100 * dead_by[1], 1)`% at 5 years,
+where the constant rate says
+`r num(100 * (1 - exp(-5 * rate)), 1)`%.
+
+The same recipe gives the log odds of pain on exercise,
+\(\ln \frac{p}{1-p}\), whose standard error comes out as
+\(\sqrt{1/k + 1/(n-k)}\):
+
+```{r}
+#| chunk: logodds
+k <- sum(heart$exang)
+n <- nrow(heart)
+c(log_odds = log(k / (n - k)), se = sqrt(1 / k + 1 / (n - k)))
+coef(summary(glm(exang ~ 1, binomial, heart)))[1:2]
+```
+:::
+
+## Two stories, one judge
+
+"The men in the folder seem to get pain more often than the women," says the
+doctor. "Is that real?"
+
+Tell it as two stories, one share for everybody or one for each sex, and compare
+the tops of their likelihoods.
+
+```{r}
+#| chunk: groups
+table(heart$sex, heart$exang) # sex 1: men
+one <- glm(exang ~ 1, binomial, data = heart)
+two <- glm(exang ~ sex, binomial, data = heart)
+rbind(one = c(logLik(one), AIC(one)),
+      two = c(logLik(two), AIC(two)))
+anova(one, two, test = "Chisq")
+```
+
+```{r}
+#| include: false
+men <- heart$exang[heart$sex == 1]
+women <- heart$exang[heart$sex == 0]
+ratio <- exp(as.numeric(logLik(two) - logLik(one)))
+p_sex <- anova(one, two, test = "Chisq")$"Pr(>Chi)"[2]
+```
+
+Pain came to `r num(100 * mean(men))`% of the `r length(men)` men and
+`r num(100 * mean(women))`% of the `r length(women)` women. Two shares make the
+data `r num(ratio)` times as probable as one.
+
+That sounds a lot. But more knobs never fit worse: even a split by coin toss fits
+at least as well as one share. The **likelihood ratio test** asks how often a
+useless knob gains this much. If men and women had the same share, a gap this
+large would turn up about `r num(100 * p_sex)` time in 100
+(p = `r num(p_sex, 3)`). It takes independent patients and enough of each kind
+for granted, and it does not say why the two differ.
+
+Another way is to charge for every knob. **AIC** is minus twice the logarithm of
+the likelihood at its top, plus 2 for each number estimated, and smaller is better:
+`r num(AIC(one), 1)` for one share, `r num(AIC(two), 1)` for two. It turns up in
+[Predicting Yes or No](/lectures/biostatistics/glm/) and
+[After the Trial Ends](/lectures/health-econ/survival/).
+
+In the cohort, people with high blood pressure (or treatment for it) died at
+`r num(1000 * with(cohort, sum(died[high]) / sum(years[high])), 1)` per 1,000
+person-years, the others at
+`r num(1000 * with(cohort, sum(died[!high]) / sum(years[!high])), 1)`. No
+useless knob gains anything like that. Yet those with high pressure were also older, so
+this does not show that pressure did it all.
+
+```{r}
+#| chunk: two-rates
+deaths <- tapply(cohort$died, cohort$high, sum)
+time <- tapply(cohort$years, cohort$high, sum)
+top <- function(d, t) d * log(d / t) - d # log likelihood there
+gain_rate <- sum(top(deaths, time)) - top(sum(deaths), sum(time))
+c(ratio_digits = gain_rate / log(10))
+```
+
+::: {.deeper title="Why 1.92, and what a knob costs"}
+**Where the number comes from.** Near its top a log likelihood with much data is
+close to a parabola:
+
+$$\ell(p_0) \approx \ell(\hat p) - \tfrac{1}{2}\, I\, (\hat p - p_0)^2$$
+
+Rearranged, \(\mathit{LR} = 2[\ell(\hat p) - \ell(p_0)] \approx (\hat p - p_0)^2 I\).
+If \(p_0\) is the truth, \(\hat p - p_0\) is nearly normal with variance
+\(1/I\), so \(\mathit{LR}\) is nearly the square of a standard normal value: a
+chi-squared variable with one degree of freedom. It stays below 3.84 in 95
+samples of 100. Half of 3.84 is 1.92, and \(e^{-1.92} = 0.147\). With \(r\)
+extra knobs the same argument gives \(r\) degrees of freedom. The result is
+**Wilks' theorem**. It compares nested stories, one a special case of the other.
+
+**A check by coin toss.** Split the patients into heads and tails at random and
+give each side its own share. Here the extra knob is truly useless, so we can see
+what it gains by luck alone. We did this 10,000 times.
+
+```{r}
+#| chunk: coins
+loglik <- function(y) {
+  sum(dbinom(y, 1, mean(y), log = TRUE))
+}
+real <- as.numeric(logLik(two) - logLik(one)) # gain of sex
+set.seed(1)
+gain <- replicate(10000, {
+  coin <- rbinom(nrow(heart), 1, 0.5)
+  loglik(heart$exang[coin == 1]) +
+    loglik(heart$exang[coin == 0]) - loglik(heart$exang)
+})
+mean(gain >= real) # coins that do as well as sex
+```
+
+A coin did as well as sex in `r num(100 * mean(gain >= real), 1)` splits of 100,
+close to the p-value of the test.
+
+```{r}
+#| chunk: wilks
+c(passes_3.84 = mean(2 * gain > qchisq(0.95, 1)),
+  theory = 0.05)
+c(passes_2 = mean(2 * gain > 2),
+  theory = pchisq(2, 1, lower.tail = FALSE))
+```
+
+In these splits \(\mathit{LR}\) passed 3.84 in
+`r num(100 * mean(2 * gain > qchisq(0.95, 1)), 1)` of 100, where the theorem
+says 5. AIC has a milder rule for one extra knob: it prefers the bigger story
+when \(\mathit{LR} > 2\). A useless knob gets through about 16 times in 100. AIC
+aims at good prediction, not at guarding against false alarms. It compares
+models fitted to the same data, nested or not.
+
+**Where it breaks.** *A value on the edge.* Let a mean be known to be at least
+zero, with a known spread of 1, and let zero be true. In half of all samples the best allowed value is zero
+itself, and \(\mathit{LR}\) is exactly 0. It then passes 3.84 only 2.5 times in
+100, not 5.
+
+```{r}
+#| chunk: edge
+set.seed(4)
+mean_hat <- replicate(100000, max(0, mean(rnorm(20))))
+lr <- 20 * mean_hat^2
+c(zero = mean(lr == 0), passes = mean(lr > qchisq(0.95, 1)))
+```
+
+*Unknowns that grow with the data.* Measure 5,000 patients twice each, give every
+patient a mean of their own, and estimate the variance of the measurement. More
+patients bring more unknown means, and maximum likelihood settles on half the
+truth.
+
+```{r}
+#| chunk: pairs
+set.seed(5)
+level <- rnorm(5000, 130, 15)
+first <- level + rnorm(5000, 0, 1) # true variance 1
+second <- level + rnorm(5000, 0, 1)
+middle <- (first + second) / 2
+sum((first - middle)^2 + (second - middle)^2) / 10000
+```
+:::
+
+## What we tell the doctor
+
+> Six of ten patients are least surprising in a world where 6 in 10 get pain on
+> exercise. Worlds from about `r num(100 * small[1])` to
+> `r num(100 * small[2])` in 100 explain them nearly as well. All
+> `r nrow(heart)` patients put the share at `r num(100 * allshare)` in 100, with
+> plausible values from `r num(100 * whole[1])` to
+> `r num(100 * whole[2])` (a 95% confidence interval), for patients like these.
+
+They had been sent to one clinic, decades ago. No likelihood turns them into
+everybody.
+
+The report on these patients once came back with "How do you know?" in the
+margin. One answer: write down how probable the data are in every world, take
+the world at the top, and say how far down the hill you still believe.
+
+"And how sure are we of a median?" asks the doctor. Nothing on the statistician's
+sheet says what world a median comes from. What if nobody can write the formula?
+Then we let
+[one sample speak a thousand times](/lectures/statistics/bootstrap/).
+
+[^fisher]: Fisher, R. A. (1922). On the mathematical foundations of theoretical
+    statistics. *Philosophical Transactions of the Royal Society of London.
+    Series A*, 222, 309-368. <https://doi.org/10.1098/rsta.1922.0009>
+
+[^etz]: Etz, A. (2018). Introduction to the concept of likelihood and its
+    applications. *Advances in Methods and Practices in Psychological Science*,
+    1(1), 60-69. A short, gentle account, with the drop and Wald's distance for a coin.
+    <https://doi.org/10.1177/2515245917744314>
+
+[^wilson]: Wilson, E. B. (1927). Probable inference, the law of succession, and
+    statistical inference. *Journal of the American Statistical Association*,
+    22(158), 209-212. <https://doi.org/10.1080/01621459.1927.10502953>
+
+[^agresti]: Agresti, A., & Coull, B. A. (1998). Approximate is better than
+    "exact" for interval estimation of binomial proportions. *The American
+    Statistician*, 52(2), 119-126.
+    <https://doi.org/10.1080/00031305.1998.10480550>
