@@ -265,7 +265,7 @@ drawing gives it no arrow that could do more.
 How the model is fitted, and the ruler for a hidden thing
 <!--slot-->
 
-The estimator is **robust maximum likelihood** (MLR in the package `lavaan`).
+The estimator is [**robust maximum likelihood**](/lectures/statistics/likelihood/) (MLR in the package `lavaan`).
 It treats the answers 0, 1, 2, 3 as numbers, and corrects the test and the
 standard errors because such numbers are far from a bell curve. In the code,
 `=~` means "is measured by".

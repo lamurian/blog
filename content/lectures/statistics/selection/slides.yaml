@@ -1,0 +1,196 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Which variables deserve a place, and does the model travel?"
+
+slides:
+  - layout: statement
+    body: |
+      "Send **our formula** to Budapest, Switzerland and Long Beach."
+
+      "Which formula?"
+    notes: |
+      The doctor wants to share the logistic model for heart disease. Our folder
+      holds 303 real patients from Cleveland, examined in the 1980s, with 13
+      columns besides the diagnosis. Which go in, and does it work elsewhere?
+      Switzerland here means patients from Zurich and Basel.
+
+  - layout: content
+    heading: Two reasons to choose a column
+    body: |
+      | | Explaining | Predicting |
+      |:--|:--|:--|
+      | Question | Does this change it? | Who has it? |
+      | Choose by | causes | what helps |
+      | A weight | an effect, if | nothing alone |
+    notes: |
+      Explaining needs causal knowledge and assumptions. Predicting only needs a
+      good guess. In our folder, patients without chest pain are more often
+      diseased. Pain does not protect: they were sent for a catheter for some
+      reason, perhaps another worrying sign.
+
+  - layout: content
+    heading: The doctor's idea
+    body: |
+      Put all 13 in.
+
+      Throw out what does not pay its way.
+
+      **Stepwise selection.**
+    notes: |
+      Start with everything, remove the column that adds least, repeat. Ask the
+      room what could go wrong before showing the next slide.
+
+  - layout: content
+    heading: Try it on pure noise
+    chunk: noise
+    show: [code]
+    body: |
+      **Simulated:** 100 patients, a coin for a diagnosis, 20 random columns.
+    notes: |
+      There is nothing to find. We select, then score the formula on the same 100
+      and on 1,000 new made-up patients, 200 times over. R's step uses AIC,
+      which keeps a column with p below about 0.16.
+
+  - layout: figure
+    heading: It "finds" something
+    chunk: fig-noise
+    body: |
+      **Simulated.** AUC 0.69 on its own patients, 0.50 on new ones.
+    notes: |
+      On average 4 of 20 columns are kept. In 71 studies of 100 at least one has
+      p below 0.05. AUC: the chance that a sick patient gets a higher risk than
+      a healthy one.
+
+  - layout: figure
+    heading: The same patients, redrawn
+    chunk: fig-stability
+    body: |
+      100 bootstrap redraws, **76 different lists**.
+    notes: |
+      297 patients with no blank. One run keeps 9 of the 13. Vessels on X-ray get
+      in 100 times of 100, age only 25 times, although it is a well known risk
+      factor. The printed p-values ignore that the columns were chosen for
+      looking strong.
+
+  - layout: figure
+    heading: The winner's curse
+    chunk: fig-curse
+    body: |
+      **Simulated.** Keep a weak factor only when significant, and it looks
+      2.7 times too strong.
+    notes: |
+      The truth is our six-column formula with age counting half. 2,000 new sets
+      of diagnoses. Age reaches p below 0.05 in 16 of 100. In those, the 95%
+      interval holds the truth 84 times in 100, not 95.
+
+  - layout: content
+    heading: Choose before you look
+    body: |
+      Age, sex, no chest pain, highest heart rate, pain in exercise,
+      ST depression.
+
+      All 13 would need 18 weights, and only **137** patients are sick.
+    notes: |
+      All from a history and an exercise test. 13 columns would need 18 weights
+      for 137 sick patients: fewer than ten each, where Heinze and colleagues
+      advise against any selection. Cholesterol is out: one hospital records 0
+      for all. The computer's list of 9 is complete for only 1 of 294 patients
+      in Budapest, 1 of 200 in Long Beach, none in Switzerland.
+
+  - layout: content
+    heading: The honest home score
+    chunk: optimism
+    show: [code]
+    body: |
+      0.89 on our own patients. Flattery 0.009. About **0.88**.
+    notes: |
+      Redraw the patients, build the formula again, compare its score on the
+      redraw with its score on our 303. 1,000 times. This says nothing yet about
+      other hospitals. The same redraws suggest shrinking the weights by 0.94.
+      The doctor sends them as they are.
+
+  - layout: content
+    heading: Three envelopes
+    body: |
+      | Hospital | Used | With disease |
+      |:--|--:|--:|
+      | Cleveland (home) | 303 | 46% |
+      | Budapest | 293 | 36% |
+      | Switzerland | 117 | 93% |
+      | Long Beach | 144 | 79% |
+    notes: |
+      External validation: no weight is changed. Real patients from the 1980s.
+      Left out for a blank in one of the six columns: 1 in Budapest, 6 in
+      Switzerland, 56 in Long Beach.
+
+  - layout: figure
+    heading: Does it still rank?
+    chunk: fig-auc
+    body: |
+      Budapest **0.89**, Switzerland **0.75**, Long Beach **0.73**.
+    notes: |
+      95% bootstrap intervals. Switzerland has only 8 healthy patients, so its
+      interval runs from 0.54 to 0.93 and we can say little. The home score
+      flatters.
+
+  - layout: figure
+    heading: Are the risks true?
+    chunk: fig-calib
+    body: |
+      Predicted against observed, in quarters of each hospital.
+    notes: |
+      Budapest: 40% predicted, 36% observed. Switzerland: 70% against 93%. Long
+      Beach: 80% against 79% on average, but the points climb too slowly.
+
+  - layout: statement
+    heading: Calibration slope
+    body: |
+      **0.93** Budapest, **0.63** Switzerland, **0.56** Long Beach.
+
+      1 is just right.
+    notes: |
+      Below 1: the formula sounds surer than it should. Shrinking first would
+      have given about 1.00, 0.68 and 0.60. It repairs our own overfitting, not
+      the difference between hospitals.
+
+  - layout: content
+    heading: What is different over there?
+    body: |
+      - Other **patients**: 93% sick in Switzerland, 46% at home
+      - Other **habits**: heart rate 150 at home, 122 there
+      - **Blanks**: 56 in Long Beach
+    notes: |
+      Also: 97 of 100 Long Beach patients are men. 11 Swiss patients have an ST
+      depression below zero, never seen at home. We cannot say how much each
+      explains.
+
+  - layout: content
+    heading: Repair before you rebuild
+    chunk: recalibrate
+    show: [code, output]
+    body: |
+      In Switzerland a predicted 50% should read about **92%**.
+    notes: |
+      Recalibration in the large: add 2.43 to every log-odds. The order of the
+      patients, and so the AUC, stays. In Long Beach the slope is refitted too:
+      30% becomes 49%, 90% becomes 84%. Then test on the next patients.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      It travels to Budapest.
+
+      Elsewhere, adjust it and check it again first.
+    notes: |
+      Report every weight and the intercept, the patients, the measurements, the
+      missing values. The TRIPOD+AI checklist (Collins and others, BMJ, 2024)
+      sets this out.
+
+  - layout: statement
+    heading: Next
+    body: |
+      In Switzerland every cholesterol is **0**.
+
+      What do the blanks know?
+    notes: |
+      We dropped patients with blanks and left cholesterol out. The next chapter
+      takes up both.

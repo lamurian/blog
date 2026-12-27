@@ -1,0 +1,192 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "What if the same people had not quit?"
+
+slides:
+  - layout: statement
+    body: |
+      Smokers who stopped gained **2.5 kg more** than those who did not.
+
+      "Because they stopped?" asks the doctor.
+    notes: |
+      US smokers, examined 1971 to 1975 and again in 1982. A short introduction
+      to asking about causes without a lottery. Say at once that stopping is
+      worth far more than some kilos.
+
+  - layout: content
+    heading: The data
+    chunk: open
+    show: [code]
+    body: |
+      1,629 US smokers, aged 25 to 74. 63 without a second weight, so 1,566.
+    notes: |
+      The NHEFS follow-up, in the selection of Hernán and Robins (Causal
+      Inference: What If). The example is theirs. 403 had stopped by 1982.
+
+  - layout: content
+    heading: Two roads, one seen
+    body: |
+      | Smoker | If they stop | If they carry on |
+      |:--|--:|--:|
+      | A | +15.9 kg | ? |
+      | B | −18.9 kg | ? |
+      | C | ? | −10.1 kg |
+      | D | ? | +2.6 kg |
+    notes: |
+      Four of the smokers. The missing future is the counterfactual. What we can
+      hope for is an average over everybody, stop against carry on.
+
+  - layout: statement
+    heading: Just subtract?
+    body: |
+      4.5 kg against 2.0 kg: **2.5 kg** (1.6 to 3.5).
+
+      But quitters were older: 46 years against 43.
+    notes: |
+      95% confidence interval. It allows for chance and knows nothing about who
+      chose to stop. Quitters also smoked less, 19 against 21 a day, and were a
+      little heavier.
+
+  - layout: figure
+    heading: Age goes with both
+    chunk: fig-age
+    body: |
+      The old stopped more often, and gained less.
+    notes: |
+      A confounder. In the oldest group, which is small, there is no gap between
+      those who stopped and those who did not.
+
+  - layout: content
+    heading: Like ages with like
+    body: |
+      | Age | Gap in weight gain |
+      |:--|--:|
+      | under 50 | 3.23 kg |
+      | 50 and over | 2.68 kg |
+      | mixed by shares | **3.04 kg** |
+    notes: |
+      Standardisation with two slices. 2.5 becomes 3.0. With nine things to
+      hold alike there are more slices than people.
+
+  - layout: content
+    heading: The trial we would have liked
+    body: |
+      | | The trial | Our data |
+      |:--|:--|:--|
+      | Who | smokers 25 to 74 | those found in 1982 |
+      | Who decides | a lot | each smoker |
+      | Start | day of the lot | first examination |
+      | Outcome | weight, ten years on | weight by 1982 |
+    notes: |
+      The target trial. Nobody would allow it. Writing it down shows where the
+      data fall short.
+
+  - layout: content
+    heading: Three things must hold
+    body: |
+      - **Exchangeability:** like with like, as if by lot
+      - **Positivity:** everybody could go either way
+      - **Consistency:** "stopping" means one thing
+    steps: true
+    notes: |
+      The first is the large one and cannot be shown from the data. The third is
+      shaky here: stopping in 1972 and stopping last week both count.
+
+  - layout: figure
+    heading: The propensity score
+    chunk: fig-piles
+    body: |
+      The chance of stopping, for a smoker like this.
+    notes: |
+      From a logistic regression on nine things. Scores run from about 5 to 78 in
+      100. Almost everywhere there are smokers of both kinds.
+
+  - layout: content
+    heading: The surprising ones count most
+    body: |
+      | Chance of stopping | What they did | Weight |
+      |--:|:--|--:|
+      | 10 in 100 | stopped | **9.8** |
+      | 50 in 100 | stopped | 2.0 |
+      | 10 in 100 | carried on | 1.1 |
+      | 50 in 100 | carried on | 2.0 |
+    notes: |
+      One divided by the chance of what the person did. Inverse probability
+      weighting. Each weighted group stands for all 1,566.
+
+  - layout: figure
+    heading: Did it balance them?
+    chunk: fig-balance
+    body: |
+      Largest gap left: **0.03** standard deviations.
+    notes: |
+      Open circles before, dots after. Below 0.1 is usually called negligible.
+      This checks only what was measured.
+
+  - layout: statement
+    heading: In the weighted crowd
+    body: |
+      All stop: 5.2 kg. None stop: 1.8 kg.
+
+      **3.4 kg** (2.5 to 4.4)
+    notes: |
+      95% confidence interval from 2,000 bootstrap redraws. An average over
+      these smokers, and it rests on the nine things accounting for who stopped.
+
+  - layout: figure
+    heading: Two roads, one answer
+    chunk: fig-answer
+    body: |
+      Modelling weight instead: **3.5 kg** (2.6 to 4.5).
+    notes: |
+      Standardisation. The agreement is some comfort about the two models and
+      none about what both left out.
+
+  - layout: statement
+    heading: Small beside what stopping buys
+    body: |
+      Male British doctors who stopped at about 40 lived **9 years** longer than
+      those who carried on.
+    notes: |
+      Followed for 50 years (Doll and others, BMJ, 2004); about 3 years for those
+      who stopped at 60. And 3.4 kg is an average: single changes among those who
+      stopped ran from a loss of 22 kg to a gain of 48 kg.
+
+  - layout: figure
+    heading: What would a hidden cause need?
+    chunk: fig-evalue
+    body: |
+      For "gained more than 10 kg": ties of at least **5.2**, both.
+    notes: |
+      27 in 100 against 9 in 100, a risk ratio of 2.9. The E-value is 5.2, and 3.8
+      for the lower limit. It does not say that no hidden cause exists. For the
+      kilos a rough conversion gives a smaller value, 2.3.
+
+  - layout: content
+    heading: Also missing
+    body: |
+      - 63 smokers without a second weight: allow for them, **3.5 kg**
+      - Smokers who died before 1982: not in the file at all
+    notes: |
+      5.8 in 100 of those who stopped had no weight in 1982, against 3.2 in 100.
+      Nobody could ask the dead whether they had stopped, and no weighting mends
+      that.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Had all stopped rather than none: about **3.4 kg** more, if nothing is
+      missing from our list.
+
+      It is no reason to keep smoking.
+    notes: |
+      Left out: instruments, treatments that change over time, mediation,
+      matching. Hernán and Robins go further, and their book is free.
+
+  - layout: statement
+    heading: Next
+    body: |
+      We leaned on what we already believed.
+
+      May one do that openly?
+    notes: |
+      The next chapter: What We Believed Before.

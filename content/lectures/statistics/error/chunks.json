@@ -1,0 +1,208 @@
+{
+  "chunks": {
+    "back": {
+      "code": "all3 <- ghana[complete.cases(ghana[c(\"sbp_0\", \"sbp_6\",\n                                     \"sbp_12\")]), ]\nmonths <- c(\"sbp_0\", \"sbp_6\", \"sbp_12\")\npicked <- list(High = all3[all3$sbp_6 >= 150, ],\n               Everyone = all3,\n               Low = all3[all3$sbp_6 < 120, ])\nmeans <- sapply(picked, function(g) colMeans(g[months]))\nsapply(picked, nrow)\nround(means, 1)",
+      "output": "    High Everyone      Low \n     157      552       80 \n        High Everyone   Low\nsbp_0  161.6    156.0 152.6\nsbp_6  161.8    139.1 111.0\nsbp_12 147.4    137.1 125.2"
+    },
+    "berkson": {
+      "code": "set.seed(12)\ngiven <- round(cohort$sbp, -1)     # what is written down\ntaken <- given + rnorm(n, 0, 10)   # what each really had\nresult <- 2 + 0.5 * taken + rnorm(n, 0, 5)\nfound <- coef(lm(result ~ given))[[\"given\"]]\nfound",
+      "output": "[1] 0.5023415"
+    },
+    "boot": {
+      "code": "pair <- rep(NA, n)\npair[again] <- second\nset.seed(8)\nboot <- replicate(400, {\n  i <- sample(n, replace = TRUE)\n  s2 <- mean((recorded[i] - pair[i])^2, na.rm = TRUE) / 2\n  b <- slope(recorded[i], y = dead[i])\n  c(truth = slope(cohort$sbp[i], y = dead[i]), naive = b,\n    repaired = b / (1 - s2 / var(recorded[i])))\n})\nlimits <- apply(boot, 1, quantile, c(0.025, 0.975))\nround(100 * (exp(limits) - 1), 1)",
+      "output": "      truth naive repaired\n2.5%   12.7  10.0     13.1\n97.5%  20.0  16.1     21.7"
+    },
+    "by-age": {
+      "code": "band <- cut(cohort$age, c(39, 49, 59, 69, 79))\nby_band <- tapply(cohort$sbp, band, function(x) var(x) /\n                    (var(x) + 100))\nround(by_band, 2)",
+      "output": "(39,49] (49,59] (59,69] (69,79] \n   0.70    0.77    0.80    0.81 "
+    },
+    "calibrate-equal": {
+      "code": "within <- var(resid(lm(recorded ~ cohort$age + male)))\nstar2 <- 1 - noise / within\nrough2 <- slope(recorded, cohort$age, male)\nset.seed(9)\nboot2 <- replicate(400, {\n  i <- sample(n, replace = TRUE)\n  s2 <- mean((recorded[i] - pair[i])^2, na.rm = TRUE) / 2\n  w <- var(resid(lm(recorded[i] ~ cohort$age[i] + male[i])))\n  slope(recorded[i], cohort$age[i], male[i], y = dead[i]) /\n    (1 - s2 / w)\n})\nexp(c(truth = equal, noisy = rough2, repaired = rough2 / star2,\n      quantile(boot2, c(0.025, 0.975))))",
+      "output": "   truth    noisy repaired     2.5%    97.5% \n1.037795 1.030596 1.040966 1.000621 1.084816 "
+    },
+    "check-ratio": {
+      "code": "set.seed(11)\nstraight <- replicate(200, {\n  x <- cohort$sbp + rnorm(n, 0, 10)\n  cov(x, dead) / var(x)\n})\nkept <- c(rule = lambda,\n  straight = mean(straight) / (cov(cohort$sbp, dead) / real),\n  logistic = avg[[\"alone\"]] / alone)\nkept",
+      "output": "     rule  straight  logistic \n0.7872608 0.7864508 0.8171286 "
+    },
+    "confounder": {
+      "code": "set.seed(16)\nv <- cohort$age + rnorm(n, 0, 10)\nleftover <- 100 / var(resid(lm(v ~ cohort$sbp + male)))\nc(rule = leftover, logistic = returned)",
+      "output": "     rule  logistic \n0.4770173 0.4645386 "
+    },
+    "curve": {
+      "code": "set.seed(18)\nx <- rnorm(1e5)                 # variance 1\nw <- x + rnorm(1e5, 0, 0.5)     # lambda = 1 / 1.25\ny <- x^2 + rnorm(1e5)\nsquare <- coef(lm(y ~ w + I(w^2)))[[3]]\nc(rule = 0.8^2, found = square)",
+      "output": "     rule     found \n0.6400000 0.6380897 "
+    },
+    "cut": {
+      "code": "high <- cohort$sbp >= 140\nset.seed(19)\ncuts <- rowMeans(replicate(200, {\n  seen_high <- cohort$sbp + rnorm(n, 0, 10) >= 140\n  ppv <- mean(high[seen_high]); npv <- mean(!high[!seen_high])\n  c(rule = (ppv + npv - 1) * risk_gap(high, dead),\n    found = risk_gap(seen_high, dead))\n}))\ncuts",
+      "output": "      rule      found \n0.05551768 0.06746154 "
+    },
+    "differential": {
+      "code": "set.seed(14)\ntilt <- sapply(c(higher = 5, lower = -5), function(d) mean(\n  replicate(50, slope(cohort$sbp + rnorm(n, 0, 10) + d * dead))))\nexp(c(truth = alone, tilt))",
+      "output": "   truth   higher    lower \n1.163247 1.239310 1.023124 "
+    },
+    "fig-age": {
+      "alt": "A rising curve. The higher odds of death per 10 mm Hg are 3.8% when age is exact, 9.5% when age is off by typically 10 years, and about 12% when off by 15, approaching a dashed line at 16% marked age ignored. A second dashed line at 3.8% is marked age exact.",
+      "caption": "The worse we know age, the more of age’s effect is handed back to pressure. US adults; the noise in age is our pretence.",
+      "code": "rough <- data.frame(spread, odds = 100 * (exp(by_age) - 1))\nmarks <- data.frame(odds = 100 * (exp(c(no_age, equal)) - 1),\n                    text = c(\"Age ignored\", \"Age known exactly\"))\nggplot(rough, aes(spread, odds)) +\n  geom_hline(data = marks, aes(yintercept = odds),\n             linetype = \"dashed\") +\n  geom_text(data = marks, aes(x = c(0, 15), label = text),\n            hjust = c(0, 1), vjust = c(-0.6, 1.6)) +\n  geom_line(linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3) +\n  scale_y_continuous(limits = c(0, 19)) +\n  labs(x = \"Typical error in age (years)\",\n       y = \"Higher odds per 10 mm Hg (%)\")",
+      "figure": "figures/fig-age-1.svg",
+      "output": ""
+    },
+    "fig-back": {
+      "alt": "Average systolic pressure at months 0, 6 and 12 in three groups. Those high at month 6 average 162, 162 and 147. Everyone averages 156, 139 and 137. Those low at month 6 average 153, 111 and 125. The three lines are far apart only at month 6.",
+      "caption": "Picked by their reading at month 6, the groups stand closer before and after. A real trial in Ghana.",
+      "code": "groups <- c(\"High at month 6\", \"Everyone\", \"Low at month 6\")\npaths <- data.frame(\n  month = rep(c(0, 6, 12), 3),\n  pressure = c(means),\n  group = factor(rep(groups, each = 3), levels = groups))\nends <- paths[paths$month == 12, ]\nggplot(paths, aes(month, pressure, linetype = group,\n                  colour = group)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  geom_text(data = ends, aes(label = round(pressure)),\n            hjust = -0.35, show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#484d54\", \"#0f7981\")) +\n  scale_x_continuous(breaks = c(0, 6, 12), limits = c(0, 13.2)) +\n  guides(linetype = guide_legend(nrow = 2),\n         colour = guide_legend(nrow = 2)) +\n  labs(x = \"Month of the trial\",\n       y = \"Systolic pressure (mm Hg)\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-back-1.svg",
+      "output": ""
+    },
+    "fig-people": {
+      "alt": "Three panels for studies of 200, 2,000 and 9,218 people. In each, the middle answer for higher odds of death per 10 mm Hg falls from about 16% with no added noise to about 8% with noise of 20 mm Hg. The vertical ranges are very wide with 200 people and narrow with 9,218, where they end up far below the dashed line at 16%.",
+      "caption": "More people narrow the range around the wrong answer. 200 studies per point, US adults, noise added by us.",
+      "code": "library(ggplot2)\nmany$low <- 100 * (exp(q[1, ]) - 1)\nmany$mid <- 100 * (exp(q[2, ]) - 1)\nmany$high <- 100 * (exp(q[3, ]) - 1)\npanel <- paste(\"Studies of\", num(sizes), \"people\")\nmany$panel <- factor(rep(panel, each = 5), levels = panel)\nggplot(many, aes(noise, mid)) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = 100 * (exp(alone) - 1),\n             linetype = \"dashed\") +\n  geom_linerange(aes(ymin = low, ymax = high), linewidth = 1.3,\n                 colour = \"#0f7981\", alpha = 0.55) +\n  geom_point(size = 2.8) +\n  facet_wrap(~panel, ncol = 1) +\n  labs(x = \"Noise added to the pressure (mm Hg)\",\n       y = \"Higher odds of death per 10 mm Hg (%)\")",
+      "figure": "figures/fig-people-1.svg",
+      "output": ""
+    },
+    "fig-simex": {
+      "alt": "A falling curve of higher odds of death against the amount of noise, where 1 is the loose cuff and 0 is none. Measured points run from 13% at 1 down to 9% at 3. A dashed extension runs back to 17% at 0, close to the hidden truth, marked with a cross, at 16%.",
+      "caption": "Add noise, watch the slope fall, and run the curve backwards to none. One loose cuff (our noise), US adults.",
+      "code": "line_at <- function(z) 100 * (exp(predict(curve,\n  data.frame(extra = z))) - 1)\ndots <- data.frame(noise = 1 + extra,\n                   odds = 100 * (exp(trail) - 1))\nends <- data.frame(noise = c(0, 0),\n                   odds = 100 * (exp(c(simex, alone)) - 1))\nggplot(dots, aes(noise, odds)) +\n  annotate(\"line\", x = seq(1, 3, 0.05),\n           y = line_at(seq(0, 2, 0.05)), linewidth = 1,\n           colour = \"#0f7981\") +\n  annotate(\"line\", x = seq(0, 1, 0.05),\n           y = line_at(seq(-1, 0, 0.05)), linewidth = 1,\n           colour = \"#8a4b00\", linetype = \"dashed\") +\n  geom_point(size = 3) +\n  geom_point(data = ends[1, ], size = 3.5, shape = 21,\n             fill = \"white\", stroke = 1.3, colour = \"#8a4b00\") +\n  geom_point(data = ends[2, ], size = 4, shape = 4, stroke = 1.3,\n             colour = \"#161c26\") +\n  annotate(\"text\", x = 0, y = 19, hjust = 0,\n           label = \"SIMEX (circle)\") +\n  annotate(\"text\", x = 0, y = 13.3, hjust = 0,\n           label = \"Truth (cross)\") +\n  scale_x_continuous(breaks = 0:3, limits = c(0, 3),\n                     labels = c(\"none\", \"our\\ncuff\", \"twice\",\n                                \"three\\ntimes\")) +\n  scale_y_continuous(limits = c(0, 20)) +\n  labs(x = \"Amount of noise (its variance)\",\n       y = \"Higher odds per 10 mm Hg (%)\")",
+      "figure": "figures/fig-simex-1.svg",
+      "output": ""
+    },
+    "fig-stretch": {
+      "alt": "Two scatter plots of diastolic against systolic pressure. The upper shows the readings as recorded, a rising cloud with a rising line. In the lower, noise has been added to the systolic pressure: the cloud is clearly wider from left to right and its line is much flatter.",
+      "caption": "Noise stretches the dots sideways, and the line lies flatter. 600 US adults; the noise, 20 mm Hg, is ours.",
+      "code": "set.seed(5) # the noise is ours\nfew <- cohort[sample(n, 600), ]\nways <- c(\"As recorded\", \"With our noise on the upper number\")\nboth <- data.frame(\n  upper = c(few$sbp, few$sbp + rnorm(600, 0, 20)),\n  lower = rep(few$dbp, 2),\n  way = factor(rep(ways, each = 600), levels = ways))\nggplot(both, aes(upper, lower)) +\n  geom_point(alpha = 0.3, size = 1.2) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\", linewidth = 1.2) +\n  facet_wrap(~way, ncol = 1) +\n  labs(x = \"Systolic pressure (mm Hg)\",\n       y = \"Diastolic pressure (mm Hg)\")",
+      "figure": "figures/fig-stretch-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "male <- as.numeric(cohort$sex == \"male\")\ndead <- as.numeric(cohort$dead)\n# slope of death (log odds) per 10 mm Hg; ... are other columns\nslope <- function(x, ..., y = dead) {\n  glm.fit(cbind(1, x / 10, ...), y,\n          family = binomial())$coefficients[[2]]\n}\nalone <- slope(cohort$sbp)\nexp(alone) # odds ratio per 10 mm Hg",
+      "output": "[1] 1.163247"
+    },
+    "ghana": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\")\nvisits <- ghana[complete.cases(ghana[c(\"sbp_6\", \"sbp_12\")]), ]\ngap <- abs(visits$sbp_12 - visits$sbp_6)\nc(patients = nrow(visits), typical = median(gap),\n  ten_or_more = mean(gap >= 10))\none <- ghana[ghana$person == 6, c(\"sbp_6\", \"sbp_12\")]\none",
+      "output": "   patients     typical ten_or_more \n552.0000000  12.3000000   0.5833333 \n  sbp_6 sbp_12\n6 132.7  122.7"
+    },
+    "held": {
+      "code": "equal <- slope(cohort$sbp, cohort$age, male)\nno_age <- slope(cohort$sbp, male) # sex held equal, age ignored\nse <- summary(glm(dead ~ I(sbp / 10) + age + sex,\n                  binomial, cohort))$coefficients[2, 2]\nexp(c(equal, equal - 1.96 * se, equal + 1.96 * se))",
+      "output": "[1] 1.037795 1.004809 1.071864"
+    },
+    "how-many": {
+      "code": "m <- c(50, 500, 5000)\nset.seed(17)\nsim <- sapply(m, function(k)\n  sd(replicate(2000, mean(rnorm(k, 0, sqrt(200))^2) / 200)))\ndata.frame(pairs = m, rule = sqrt(2 / m), simulated = sim)",
+      "output": "  pairs       rule  simulated\n1    50 0.20000000 0.20569021\n2   500 0.06324555 0.06399511\n3  5000 0.02000000 0.02023694"
+    },
+    "k-readings": {
+      "code": "k <- c(1, 2, 4, 8)\nratio_k <- real / (real + 100 / k)\nround(setNames(ratio_k, k), 2)",
+      "output": "   1    2    4    8 \n0.79 0.88 0.94 0.97 "
+    },
+    "loose": {
+      "code": "set.seed(4) # the noise is ours\nloose <- replicate(200, {\n  x <- cohort$sbp + rnorm(n, 0, 10)\n  c(alone = slope(x), equal = slope(x, cohort$age, male))\n})\navg <- rowMeans(loose)\nexp(avg)",
+      "output": "   alone    equal \n1.131520 1.030924 "
+    },
+    "noisy-result": {
+      "code": "line <- lm(sbp ~ I(age / 10), data = cohort)\ncoef(summary(line))\nset.seed(1) # the noise is ours\nnoisy <- replicate(200, {\n  cohort$loose <- cohort$sbp + rnorm(n, 0, 10)\n  coef(summary(lm(loose ~ I(age / 10), data = cohort)))[2, 1:2]\n})\nrowMeans(noisy)",
+      "output": "             Estimate Std. Error  t value      Pr(>|t|)\n(Intercept) 97.057134  1.0104847 96.05008  0.000000e+00\nI(age/10)    5.245006  0.1721258 30.47193 2.146277e-194\n  Estimate Std. Error \n 5.2365416  0.1960355 "
+    },
+    "nothing": {
+      "code": "# an invented world: death depends on age and sex alone\nrisk <- fitted(glm(dead ~ age + sex, binomial, cohort))\nset.seed(7)\nworld <- replicate(100, {\n  died <- rbinom(n, 1, risk)\n  guess <- cohort$age + rnorm(n, 0, 10)\n  c(exact = slope(cohort$sbp, cohort$age, male, y = died),\n    rough = slope(cohort$sbp, guess, male, y = died))\n})\nexp(rowMeans(world))",
+      "output": "    exact     rough \n0.9983259 1.0567327 "
+    },
+    "old": {
+      "code": "spread <- c(0, 2.5, 5, 7.5, 10, 12.5, 15)\nset.seed(6) # the noise in age is ours\nby_age <- sapply(spread, function(s) mean(replicate(50,\n  slope(cohort$sbp, cohort$age + rnorm(n, 0, s), male))))\nround(100 * (exp(by_age) - 1), 1)\nreturned <- (by_age[5] - equal) / (no_age - equal)",
+      "output": "[1]  3.8  4.4  5.9  7.8  9.5 10.9 12.0"
+    },
+    "partial": {
+      "code": "r2 <- function(x) summary(lm(x ~ cohort$age + male))$r.squared\nfit <- function(x) coef(lm(dead ~ x + cohort$age + male))\ntrue <- fit(cohort$sbp)\ndelta <- coef(lm(cohort$sbp ~ cohort$age + male))[[2]]\nset.seed(15)\nruns <- replicate(200, {\n  w <- cohort$sbp + rnorm(n, 0, 10)\n  c(fit(w)[2:3], r2 = r2(w), lambda = real / var(w))\n})\nm <- rowMeans(runs)\nstar <- (m[[\"lambda\"]] - m[[\"r2\"]]) / (1 - m[[\"r2\"]])\nrbind(rule = c(star * true[[2]],\n               true[[3]] + true[[2]] * (1 - star) * delta),\n      simulated = m[1:2])\nc(lambda = m[[\"lambda\"]], lambda_star = star,\n  logistic = avg[[\"equal\"]] / equal)",
+      "output": "                     x  cohort$age\nrule      0.0002021135 0.009129296\nsimulated 0.0001994238 0.009130751\n     lambda lambda_star    logistic \n  0.7873976   0.7707787   0.8209538 "
+    },
+    "ratio": {
+      "code": "real <- var(cohort$sbp) # between people, as recorded\nours <- 10^2            # of the noise we add\nlambda <- real / (real + ours)\nc(real = real, noise = ours, ratio = lambda)\nexp(alone)^lambda",
+      "output": "       real       noise       ratio \n370.0591680 100.0000000   0.7872608 \n[1] 1.126422"
+    },
+    "repair": {
+      "code": "set.seed(2026) # both readings carry our noise\nrecorded <- cohort$sbp + rnorm(n, 0, 10)\nagain <- sample(n, 500)\nsecond <- cohort$sbp[again] + rnorm(500, 0, 10)\nnoise <- mean((recorded[again] - second)^2) / 2\nshare <- 1 - noise / var(recorded)\nnaive <- slope(recorded)\nfixed <- naive / share\nc(noise_sd = sqrt(noise), ratio = share)\nexp(c(naive = naive, repaired = fixed))",
+      "output": "  noise_sd      ratio \n10.3780986  0.7689025 \n   naive repaired \n1.132624 1.175822 "
+    },
+    "simex": {
+      "code": "extra <- c(0, 0.5, 1, 1.5, 2) # noise added, in cuff-loads\nset.seed(10)\ntrail <- sapply(extra, function(z) mean(replicate(100,\n  slope(recorded + rnorm(n, 0, sqrt(z * noise))))))\ncurve <- lm(trail ~ extra + I(extra^2))\nsimex <- predict(curve, data.frame(extra = -1))[[1]]\nexp(c(simex = simex, repaired = fixed, truth = alone))",
+      "output": "   simex repaired    truth \n1.165695 1.175822 1.163247 "
+    },
+    "simex-check": {
+      "code": "upright <- lm(I(1 / trail) ~ extra)\none_over <- 1 / predict(upright, data.frame(extra = -1))[[1]]\nexp(c(parabola = simex, one_over = one_over, calibration = fixed))",
+      "output": "   parabola    one_over calibration \n   1.165695    1.170727    1.175822 "
+    },
+    "studies": {
+      "code": "sizes <- c(200, 2000, 9218)\nnoises <- c(0, 5, 10, 15, 20)\nmany <- expand.grid(noise = noises, size = sizes)\nstudy <- function(size, noise) {\n  who <- sample(n, size, replace = TRUE)\n  x <- cohort$sbp[who] + rnorm(size, 0, noise)\n  slope(x, y = dead[who])\n}\nset.seed(3)\nq <- mapply(function(size, noise) {\n  quantile(replicate(200, study(size, noise)), c(0.05, 0.5, 0.95))\n}, many$size, many$noise)",
+      "output": ""
+    },
+    "town": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\nn <- nrow(cohort)\nc(people = n, deaths = sum(cohort$dead))",
+      "output": "people deaths \n  9218   1221 "
+    },
+    "yesno": {
+      "code": "known <- !is.na(cohort$diabetes)\nx <- cohort$diabetes[known]; y <- dead[known]\nrisk_gap <- function(x, y) mean(y[x == 1]) - mean(y[x == 0])\nse <- 0.8; sp <- 0.95; p <- mean(x)\nppv <- se * p / (se * p + (1 - sp) * (1 - p))\nnpv <- sp * (1 - p) / (sp * (1 - p) + (1 - se) * p)\nset.seed(13)\nseen <- replicate(500, risk_gap(\n  rbinom(length(x), 1, ifelse(x == 1, se, 1 - sp)), y))\ngaps <- c(true = risk_gap(x, y),\n          rule = (ppv + npv - 1) * risk_gap(x, y),\n          simulated = mean(seen))\ngaps",
+      "output": "      true       rule  simulated \n0.12931171 0.09300165 0.09334298 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/error/figures/fig-age-1.svg": "2ca6202bd0500fbb249b56a6ff4371042333fc5630507c30ee5c40ff584bcfc8",
+    "content/lectures/statistics/error/figures/fig-back-1.svg": "b1bac2f434e1550aca6a4e74cb4b729927c9b407e034ea5d09f8c31a582d0c4d",
+    "content/lectures/statistics/error/figures/fig-people-1.svg": "3c73c4c21ea9dc12deeea84bb5c0f37b593989aa2d5c9f7d88c2057f83f1386d",
+    "content/lectures/statistics/error/figures/fig-simex-1.svg": "a88ddeb64801f498f648669e76f1883efbbb2763560ab980a0f85f410a900efc",
+    "content/lectures/statistics/error/figures/fig-stretch-1.svg": "c063053b6385d998916f7ec5a7759649f2198610485d1f1985b9e1f325102b3b",
+    "content/lectures/statistics/error/index.md": "b2a7a73a4d2b119ba2a3e50391fd6fac03ec4a25e1e4f4aa98884be6f4d09262",
+    "content/lectures/statistics/error/index.qmd": "6d79b10512753828d0081c9535c9b35b6fdaf5c3627e700d0df37bb6bc22707a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

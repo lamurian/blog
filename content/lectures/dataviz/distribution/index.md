@@ -50,7 +50,7 @@ The doctor taps the bars. "And where are the patients?"
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 heart$group <- factor(heart$disease,
                       labels = c("No disease", "Disease"))
@@ -338,7 +338,7 @@ dots + geom_boxplot(width = 0.5)
 
 A **violin plot** replaces the box with a curve. Picture a small mound of sand poured
 onto the value of each patient. The outline of all the sand together is the
-**density**, and the violin is that outline with its mirror image. Where it is fat,
+[**density**](/lectures/statistics/distributions/), and the violin is that outline with its mirror image. Where it is fat,
 patients are frequent.
 
 <figure id="fig-violin">

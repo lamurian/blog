@@ -642,7 +642,7 @@ ggplot(ladders, aes(fifth, share, colour = ladder,
 
 These households are a sample, so each score is uncertain. To see how much it could
 move, we draw new samples from our own file, again and again, and work out the scores
-each time. This is the **bootstrap**.
+each time. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 Plausible values of the Kakwani index, its 95% confidence interval, run from
 +0.01 to +0.08 on the first ladder, and from

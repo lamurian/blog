@@ -650,7 +650,7 @@ ggplot(calib, aes(predicted, observed)) +
 Other patients would give other numbers. We can imitate them. Put the
 90 names in a hat, draw one, note it and put it back,
 90 times. Score both models on this new crowd, and repeat 2,000
-times. This is the **bootstrap**.
+times. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 For the logistic regression, plausible values of the area run from
 0.77 to 0.93 (a 95%

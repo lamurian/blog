@@ -89,7 +89,7 @@ were still well. Both are too short.
 
 Think of a film stopped before the end: we know the hero was still alive, and
 nothing about what came next. A patient's time that stops like this is
-**censored**. The record is not missing. It is half an answer, and we must use the half we have.
+[**censored**](/lectures/statistics/survival/). The record is not missing. It is half an answer, and we must use the half we have.
 
 One condition: the patients we lose sight of must be like those we still watch. Here the watching stops only because the study did. A patient who
 stops coming because of feeling worse would break the method, and no formula
@@ -476,7 +476,7 @@ Five common shapes.
 In R, the `survival` package does the sums of this chapter. `Surv()` ties each
 time to what happened at it, `survfit()` draws the Kaplan-Meier curves, `coxph()`
 fits Cox's model and `survreg()` the curves with a formula. `survreg()` offers the
-first four shapes. For the Gompertz we write down its **likelihood**, a score for
+first four shapes. For the Gompertz we write down its [**likelihood**](/lectures/statistics/likelihood/), a score for
 how well two numbers explain the data, and let `optim()` find the best pair.
 
 A review of 45 cancer assessments for the English health service found that none

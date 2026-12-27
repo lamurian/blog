@@ -330,7 +330,7 @@ c(upper_limit = limit[2], beta = beta, power = 1 - beta)
 In @fig-curves, each curve shows the shares that chance would give. The dark tails
 of the top one are false alarms. In the bottom one, the part between the lines is
 a miss. The chance of finding an
-effect that is really there is the **power** of a study.
+effect that is really there is the [**power**](/lectures/statistics/power/) of a study.
 
 Here it is `r num(100 * (1 - beta))` in 100. A real and sizeable effect, and we
 would find it about one time in two: a coin toss with a budget. With our ten

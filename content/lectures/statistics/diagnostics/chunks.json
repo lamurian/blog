@@ -1,0 +1,216 @@
+{
+  "chunks": {
+    "bp": {
+      "code": "bp_test <- function(model) {\n  square <- resid(model)^2\n  column <- model.matrix(model)[, 2]\n  stat <- length(square) * summary(lm(square ~ column))$r.squared\n  c(statistic = stat, p = pchisq(stat, 1, lower.tail = FALSE))\n}\nbp_test(fit) # rich countries, spending in dollars\nbp_test(lm(life ~ log2(health_ppp), data = y2019)) # doublings",
+      "output": "statistic         p \n0.7526983 0.3856233 \n statistic          p \n5.68265853 0.01713339 "
+    },
+    "check": {
+      "code": "change <- sapply(seq_len(nrow(rich)), function(i) {\n  coef(fit)[[2]] - coef(lm(life ~ k, data = rich[-i, ]))[[2]]\n})\nc(refitting = sqrt(sum(change^2)), formula = hc(fit)[[\"k\"]])\nround(sapply(c(\"HC0\", \"HC1\", \"HC2\", \"HC3\"),\n             function(kind) hc(fit, kind)[[\"k\"]]), 3)",
+      "output": "refitting   formula \n 0.324478  0.324478 \n  HC0   HC1   HC2   HC3 \n0.286 0.290 0.304 0.324 "
+    },
+    "cook": {
+      "code": "d <- cooks.distance(fit)\nh <- hatvalues(fit)\nsort(d, decreasing = TRUE)[1:2]\nc(leverage = h[us], average = mean(h))",
+      "output": "     2539      1837 \n0.8621218 0.3436696 \nleverage.2539       average \n    0.1665485     0.0312500 "
+    },
+    "coverage": {
+      "code": "X <- cbind(1, rich$k)\nB <- solve(crossprod(X))\npick <- as.vector(B[2, ] %*% t(X)) # slope = sum of pick * y\nlev <- rowSums((X %*% B) * X)\ncover <- function(spread) {\n  Y <- matrix(rnorm(64 * 20000) * spread, 64)\n  b <- B %*% crossprod(X, Y)\n  E <- Y - X %*% b\n  variance <- list(\n    usual = colSums(E^2) / 62 * B[2, 2],\n    HC0 = colSums(pick^2 * E^2),\n    HC3 = colSums(pick^2 * E^2 / (1 - lev)^2))\n  sapply(variance, function(v)\n    100 * mean(abs(b[2, ]) <= qt(0.975, 62) * sqrt(v)))\n}\nset.seed(1)\ncaught <- rbind(equal = cover(rep(1, 64)),\n                growing = cover(rich$k))\nround(caught, 1)",
+      "output": "        usual  HC0  HC3\nequal    94.9 93.2 94.7\ngrowing  80.2 90.6 93.2"
+    },
+    "envelope": {
+      "code": "set.seed(2)\nsims <- replicate(2000, {\n  made <- fitted(fit) + rnorm(nrow(rich), 0, sigma(fit))\n  sort(rstudent(lm(made ~ rich$k)))\n})\nband <- data.frame(\n  expected = qnorm(ppoints(nrow(rich))),\n  seen = sort(rstudent(fit)),\n  low = apply(sims, 1, quantile, 0.025),\n  high = apply(sims, 1, quantile, 0.975))\noutside <- with(band, sum(seen < low | seen > high))\n# the same count in each simulated set, where all is well\nby_luck <- colSums(sims < band$low | sims > band$high)\nc(ours = outside, quantile(by_luck, c(0.5, 0.95)))",
+      "output": "ours  50%  95% \n  26    2   12 "
+    },
+    "far": {
+      "code": "made <- rbind(rich[c(\"k\", \"life\")], data.frame(k = 20, life = 70))\nset.seed(1)\nfar <- c(\n  least_squares = coef(lm(life ~ k, made))[[2]],\n  Huber = coef(rlm(life ~ k, made, maxit = 100))[[2]],\n  MM = coef(rlm(life ~ k, made, method = \"MM\", maxit = 100))[[2]])\nround(far, 2)",
+      "output": "least_squares         Huber            MM \n         0.44          0.97          1.25 "
+    },
+    "fig-broken": {
+      "alt": "Four small residual plots of simulated data. First, a bend: points below the line at both ends and above it in the middle. Second, a funnel: the scatter grows from left to right. Third, neighbours alike: small columns of points, each column sitting high or low together. Fourth, lopsided: many points a little above the line and a few far below.",
+      "caption": "Simulated residuals, each breaking one promise. The horizontal line is the fitted line, laid flat.",
+      "code": "set.seed(1)\nx <- sort(runif(120, 0, 10))\ngroup <- rep(1:12, each = 10)\nkinds <- c(\"A bend\", \"A funnel\", \"Neighbours alike\", \"Lopsided\")\nbroken <- data.frame(\n  at = c(x, x, group + runif(120, -0.15, 0.15), x),\n  miss = c(\n    3 - 0.45 * (x - 5)^2 + rnorm(120, 0, 1.2),\n    rnorm(120, 0, 0.3 + 0.45 * x),\n    rep(rnorm(12, 0, 3), each = 10) + rnorm(120, 0, 0.7),\n    4 * (1 - rexp(120))),\n  kind = factor(rep(kinds, each = 120), levels = kinds))\nggplot(broken, aes(at, miss)) +\n  geom_hline(yintercept = 0) +\n  geom_point(alpha = 0.6, size = 1.3) +\n  facet_wrap(~kind, ncol = 2, scales = \"free\") +\n  labs(x = NULL, y = \"Residual\") +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-broken-1.svg",
+      "output": ""
+    },
+    "fig-lineup": {
+      "alt": "Nine small residual plots, numbered. In eight of them the points form an even cloud around zero and the curve through them is nearly flat. In one the curve bends like an arch, and a few points hang far below all the others.",
+      "caption": "Residuals of a straight line for 193 countries, spending across on a stretched scale, with a smooth curve through each panel. Eight panels are simulated, one is real.",
+      "code": "ggplot(do.call(rbind, panels), aes(k, miss)) +\n  geom_hline(yintercept = 0, colour = \"#b4b7ba\") +\n  geom_point(alpha = 0.5, size = 0.8) +\n  geom_smooth(method = \"loess\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\", linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 3) +\n  scale_x_sqrt() +\n  labs(x = \"Spending\", y = \"Residual\") +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-lineup-1.svg",
+      "output": ""
+    },
+    "fig-log": {
+      "alt": "Scatter plot of life expectancy against health spending on a logarithmic scale. The points rise in a band along a straight line, wide at low spending and narrow at high. The Central African Republic lies far below the line at the left, and the United States lies below it at the right.",
+      "caption": "All 193 countries, with spending counted in doublings. Brown diamonds mark the United States and the Central African Republic.",
+      "code": "called <- y2019[y2019$code %in% c(\"USA\", \"CAF\"), ]\nggplot(y2019, aes(health_ppp, life)) +\n  geom_point(alpha = 0.5) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#161c26\", linewidth = 0.8) +\n  geom_point(data = called, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  annotate(\"text\", x = 10550, y = 72, hjust = 0.95,\n           label = \"United States\") +\n  annotate(\"text\", x = 105, y = car$life + 3, hjust = 0,\n           label = \"Central African\\nRepublic\",\n           lineheight = 0.95) +\n  scale_x_log10(breaks = c(50, 200, 800, 3200, 12800),\n    labels = c(\"50\", \"200\", \"800\", \"3,200\", \"12,800\")) +\n  labs(x = \"Health spending a person (Int$, doublings)\",\n       y = \"Life expectancy (years)\")",
+      "figure": "figures/fig-log-1.svg",
+      "output": ""
+    },
+    "fig-partial": {
+      "alt": "Scatter plot of partial residuals against spending. A smooth curve rises steeply at low spending, then flattens and turns down, unlike the straight fitted line.",
+      "caption": "Partial residuals for spending. The bend shows with the other column held in the model.",
+      "code": "ggplot(data.frame(k = y2019$k, part), aes(k, part)) +\n  geom_point(alpha = 0.5) +\n  geom_abline(slope = coef(both)[[\"k\"]], intercept = 0) +\n  geom_smooth(method = \"loess\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\") +\n  coord_cartesian(ylim = c(-20, 35)) +\n  labs(x = \"Health spending a person (1,000 Int$)\",\n       y = \"Partial residual (years)\")",
+      "figure": "figures/fig-partial-1.svg",
+      "output": ""
+    },
+    "fig-qq": {
+      "alt": "Quantile plot. Most points run along the diagonal inside a shaded band. The lowest points fall well below the band.",
+      "caption": "Studentised residuals of the rich-country line against a bell curve, with a simulated band.",
+      "code": "ggplot(band, aes(expected)) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.2) +\n  geom_abline(colour = \"#161c26\") +\n  geom_point(aes(y = seen), size = 1.6) +\n  labs(x = \"Expected from a bell curve\", y = \"Seen\")",
+      "figure": "figures/fig-qq-1.svg",
+      "output": ""
+    },
+    "fig-rich": {
+      "alt": "Scatter plot of life expectancy against health spending per person. A straight line rises from about 75 years at the left to about 88 at the right. Most dots cluster near it between 1,000 and 8,500 international dollars. The United States stands alone at the far right, near 79 years, well below the line. Naoero is far below the line at the left.",
+      "caption": "The 64 high-income countries in 2019, one dot each, with the straight line that fits them best.",
+      "code": "library(ggplot2)\nmarked <- rich[rich$code %in% c(\"USA\", \"NRU\"), ]\nggplot(rich, aes(k, life)) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#161c26\", linewidth = 0.8) +\n  geom_point(alpha = 0.7, size = 2) +\n  geom_point(data = marked, colour = \"#8a4b00\", shape = 18,\n             size = 5) +\n  annotate(\"text\", x = usa$k, y = usa$life - 2.2, hjust = 0.9,\n           label = \"United States\") +\n  annotate(\"text\", x = nauru$k + 0.35, y = nauru$life, hjust = 0,\n           label = \"Naoero (Nauru)\") +\n  scale_x_continuous(limits = c(0, 11), breaks = seq(0, 10, 2)) +\n  labs(x = \"Health spending a person (1,000 Int$)\",\n       y = \"Life expectancy (years)\")",
+      "figure": "figures/fig-rich-1.svg",
+      "output": ""
+    },
+    "fig-three": {
+      "alt": "Three panels with the same cloud of rich countries. In the first, an invented dot far to the right lies on the line, and the line with it covers the line without it. In the second, an invented dot far below the middle of the cloud barely shifts the line down. In the third, the United States, far to the right and far below, pulls the line flatter.",
+      "caption": "Solid line: with the added dot. Dashed: without it. Only the dot that is both far out and far off tilts the line. The first two dots are invented; the third is the United States.",
+      "code": "titles <- c(\"Far out, but on the line (invented)\",\n            \"Far off, but in the middle (invented)\",\n            \"Far out and far off: United States\")\ntitles <- factor(titles, levels = titles)\nadded <- cbind(extra, panel = titles)\ncloud <- do.call(rbind, lapply(titles, function(p) {\n  cbind(base[c(\"k\", \"life\")], panel = p)\n}))\nlines <- data.frame(panel = titles,\n  slope = slopes,\n  start = sapply(1:3, function(i) coef(lm(life ~ k,\n    rbind(base[c(\"k\", \"life\")], extra[i, ])))[[1]]),\n  label = sprintf(\"slope %.2f, with dot %.2f\", a1, slopes))\nggplot(cloud, aes(k, life)) +\n  geom_point(colour = \"#9aa0a6\", size = 1.3) +\n  geom_abline(data = lines, aes(slope = slope, intercept = start),\n              linewidth = 0.9) +\n  geom_abline(slope = a1, intercept = a0, linetype = \"dashed\",\n              linewidth = 0.9, colour = \"#8a4b00\") +\n  geom_point(data = added, colour = \"#8a4b00\", shape = 17,\n             size = 4) +\n  geom_text(data = lines, aes(x = 11, y = 66, label = label),\n            hjust = 1) +\n  facet_wrap(~panel, ncol = 1) +\n  coord_cartesian(xlim = c(0, 11), ylim = c(59, 93)) +\n  labs(x = \"Health spending a person (1,000 Int$)\",\n       y = \"Life expectancy (years)\")",
+      "figure": "figures/fig-three-1.svg",
+      "output": ""
+    },
+    "fig-weights": {
+      "alt": "Two curves of weight against scaled residual. Huber's is flat at 1 near zero and then falls slowly. Tukey's falls from 1 in a bell shape and reaches 0 near plus and minus 4.7.",
+      "caption": "How much say a point keeps, by its distance from the line. Huber turns it down, Tukey in the end switches it off.",
+      "code": "u <- seq(-7, 7, 0.05)\nw <- data.frame(u = u,\n  w = c(psi.huber(u), psi.bisquare(u)),\n  who = rep(c(\"Huber\", \"Tukey\"), each = length(u)))\nggplot(w, aes(u, w, linetype = who, colour = who)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Distance from the line, scaled\", y = \"Weight\",\n       linetype = NULL, colour = NULL)",
+      "figure": "figures/fig-weights-1.svg",
+      "output": ""
+    },
+    "hand": {
+      "code": "x <- rich$k\ne <- resid(fit)\nSxx <- sum((x - mean(x))^2)\nlev <- 1 / length(x) + (x - mean(x))^2 / Sxx\nstd <- e / (sigma(fit) * sqrt(1 - lev))\ncook <- std^2 / 2 * lev / (1 - lev)\nout <- sigma(without) # s without the United States\nrbind(by_hand = c(leverage = lev[us], cook = cook[[which(us)]],\n        student = e[[which(us)]] / (out * sqrt(1 - lev[us])),\n        slope_change = (x[us] - mean(x)) * e[[which(us)]] /\n          ((1 - lev[us]) * Sxx)),\n      by_R = c(hatvalues(fit)[us], cooks.distance(fit)[us],\n        rstudent(fit)[us], b1 - a1))",
+      "output": "         leverage      cook   student slope_change\nby_hand 0.1665485 0.8621218 -3.140361   -0.2620612\nby_R    0.1665485 0.8621218 -3.140361   -0.2620612"
+    },
+    "lineup": {
+      "code": "line_all <- lm(life ~ k, data = y2019)\nset.seed(8)\nreal <- sample(9, 1) # where the real panel goes\npanels <- lapply(1:9, function(i) {\n  miss <- resid(line_all)\n  if (i != real) { # invent a world that keeps the promises\n    made <- fitted(line_all) +\n      rnorm(nrow(y2019), 0, sigma(line_all))\n    miss <- resid(lm(made ~ y2019$k))\n  }\n  data.frame(k = y2019$k, miss = miss, panel = i)\n})",
+      "output": ""
+    },
+    "log": {
+      "code": "line_log <- lm(life ~ log2(health_ppp), data = y2019)\ncoef(line_log)\nc(dollars = summary(line_all)$r.squared,\n  doublings = summary(line_log)$r.squared)",
+      "output": "     (Intercept) log2(health_ppp) \n       40.086572         3.377512 \n  dollars doublings \n0.4905028 0.6949170 "
+    },
+    "loop": {
+      "code": "w <- rep(1, nrow(rich))\nfor (step in 1:100) {\n  now <- lm(life ~ k, data = rich, weights = w)\n  s <- median(abs(resid(now))) / 0.6745\n  w <- pmin(1, 1.345 / abs(resid(now) / s))\n}\nrbind(by_hand = coef(now), rlm = coef(huber))",
+      "output": "        (Intercept)        k\nby_hand    75.21768 1.262275\nrlm        75.21765 1.262282"
+    },
+    "masking": {
+      "code": "i <- which(us)\ntwins <- t(sapply(1:4, function(copies) {\n  data <- rich[c(seq_len(nrow(rich)), rep(i, copies - 1)), ]\n  all_in <- lm(life ~ k, data)\n  c(dots_there = copies,\n    cook_each = cooks.distance(all_in)[[i]],\n    slope = coef(all_in)[[2]],\n    drop_one = coef(lm(life ~ k, data[-i, ]))[[2]],\n    drop_all = a1)\n}))\nround(twins, 2)",
+      "output": "     dots_there cook_each slope drop_one drop_all\n[1,]          1      0.86  1.33     1.59     1.59\n[2,]          2      0.47  1.14     1.33     1.59\n[3,]          3      0.29  1.00     1.14     1.59\n[4,]          4      0.19  0.89     1.00     1.59"
+    },
+    "open": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\ny2019 <- subset(spending, year == 2019 & !is.na(life) &\n                  !is.na(health_ppp))\ny2019$k <- y2019$health_ppp / 1000 # spending in 1,000 Int$\nrich <- subset(y2019, income == \"High income\")\nc(all = nrow(y2019), rich = nrow(rich))\nus <- rich$code == \"USA\"\nfit <- lm(life ~ k, data = rich)\ncoef(fit)",
+      "output": " all rich \n 193   64 \n(Intercept)           k \n  74.487301    1.328093 "
+    },
+    "partial": {
+      "code": "both <- lm(life ~ k + oop, data = y2019)\npart <- resid(both) + coef(both)[[\"k\"]] * y2019$k\n# R's own version differs only by a constant\nr_own <- residuals(both, type = \"partial\")[, \"k\"]\nrange(part - r_own)",
+      "output": "[1] 4.445613 4.445613"
+    },
+    "regions": {
+      "code": "by_region <- sapply(split(resid(fit), rich$region),\n  function(e) c(countries = length(e), mean_miss = mean(e)))\nt(round(by_region, 1))",
+      "output": "                                                  countries mean_miss\nEast Asia & Pacific                                       8      -1.3\nEurope & Central Asia                                    35       0.3\nLatin America & Caribbean                                10      -1.3\nMiddle East, North Africa, Afghanistan & Pakistan         8       3.1\nNorth America                                             2      -4.7\nSub-Saharan Africa                                        1      -2.0"
+    },
+    "report": {
+      "code": "rbind(with_US = c(b1, confint(fit)[\"k\", ]),\n      without_US = c(a1, confint(without)[\"k\", ]))",
+      "output": "                        2.5 %   97.5 %\nwith_US    1.328093 0.9090084 1.747178\nwithout_US 1.590155 1.1639939 2.016315"
+    },
+    "republic": {
+      "code": "car <- y2019[y2019$code == \"CAF\", ] # Central African Republic\nyears <- spending[spending$code == \"CAF\", c(\"year\", \"life\")]\nyears[years$year %in% 2018:2020, ]\nno_car <- coef(lm(life ~ log2(health_ppp),\n                  data = y2019[y2019$code != \"CAF\", ]))[[2]]\nno_car",
+      "output": "    year   life\n401 2018 52.297\n402 2019 31.530\n403 2020 50.596\n[1] 3.24825"
+    },
+    "robust": {
+      "code": "library(MASS)\nhuber <- rlm(life ~ k, data = rich, maxit = 100)\nset.seed(1) # the MM recipe starts from random picks\nmm <- rlm(life ~ k, data = rich, method = \"MM\", maxit = 100)\nhuber_no <- rlm(life ~ k, data = rich[!us, ], maxit = 100)\nset.seed(1)\nmm_no <- rlm(life ~ k, data = rich[!us, ], method = \"MM\",\n             maxit = 100)\nslopes3 <- rbind(\n  least_squares = c(b1, a1),\n  Huber = c(coef(huber)[[2]], coef(huber_no)[[2]]),\n  MM = c(coef(mm)[[2]], coef(mm_no)[[2]]))\ncolnames(slopes3) <- c(\"with_US\", \"without_US\")\nround(slopes3, 2)",
+      "output": "              with_US without_US\nleast_squares    1.33       1.59\nHuber            1.26       1.41\nMM               1.25       1.30"
+    },
+    "rulers": {
+      "code": "rich_log <- lm(life ~ log2(health_ppp), data = rich)\nrich_log_no <- update(rich_log, data = rich[!us, ])\nrbind(with_US = coef(rich_log), without_US = coef(rich_log_no))\nd_log <- cooks.distance(rich_log)\nsort(d_log, decreasing = TRUE)[1:2]\nrich[names(sort(d_log, decreasing = TRUE)[1:2]), \"country\"]",
+      "output": "           (Intercept) log2(health_ppp)\nwith_US       33.48422         3.950518\nwithout_US    30.16637         4.245697\n     1837      2539 \n0.5284469 0.2582902 \n[1] \"Naoero\"        \"United States\""
+    },
+    "sandwich": {
+      "code": "hc <- function(model, kind = \"HC3\") {\n  X <- model.matrix(model)\n  e <- resid(model)\n  h <- hatvalues(model)\n  weight <- switch(kind,\n    HC0 = e^2,\n    HC1 = e^2 * nrow(X) / (nrow(X) - ncol(X)),\n    HC2 = e^2 / (1 - h),\n    HC3 = e^2 / (1 - h)^2)\n  bread <- solve(crossprod(X))\n  meat <- crossprod(X * sqrt(weight))\n  sqrt(diag(bread %*% meat %*% bread))\n}\nse_usual <- sqrt(vcov(fit)[\"k\", \"k\"])\nse_hc3 <- hc(fit)[[\"k\"]]\nc(usual = se_usual, HC3 = se_hc3)\nmargin <- qt(0.975, nrow(rich) - 2) * se_hc3\nhc_low <- b1 - margin # 95% interval with HC3\nhc_high <- b1 + margin\nc(hc_low, hc_high)",
+      "output": "    usual       HC3 \n0.2096502 0.3244780 \n[1] 0.679471 1.976716"
+    },
+    "steps": {
+      "code": "c(low = log2(2000 / 1000), high = log2(11000 / 10000))",
+      "output": "      low      high \n1.0000000 0.1375035 "
+    },
+    "thirds": {
+      "code": "third <- cut(y2019$health_ppp,\n  quantile(y2019$health_ppp, 0:3 / 3), include.lowest = TRUE)\ntapply(resid(line_log), third, sd)",
+      "output": "         [36.1,413]      (413,1.66e+03] (1.66e+03,1.06e+04] \n           5.546552            4.747008            2.581773 "
+    },
+    "three": {
+      "code": "base <- rich[!us, ]\nmiddle <- mean(base$k)\ngap <- usa$life - predict(without, usa) # how far off the US is\nextra <- data.frame(\n  k = c(usa$k, middle, usa$k),\n  life = c(predict(without, usa),\n           predict(without, data.frame(k = middle)) + gap,\n           usa$life))\nslopes <- sapply(1:3, function(i) {\n  coef(lm(life ~ k, rbind(base[c(\"k\", \"life\")], extra[i, ])))[[2]]\n})\ndata.frame(added = c(\"far out\", \"far off\", \"both\"),\n           slope_without = round(a1, 2),\n           slope_with = round(slopes, 2))",
+      "output": "    added slope_without slope_with\n1 far out          1.59       1.59\n2 far off          1.59       1.59\n3    both          1.59       1.33"
+    },
+    "without": {
+      "code": "usa <- rich[us, ]\nnauru <- rich[rich$code == \"NRU\", ]\nb0 <- coef(fit)[[1]] # intercept and slope with all rich countries\nb1 <- coef(fit)[[2]]\nwithout <- lm(life ~ k, data = rich[!us, ])\na0 <- coef(without)[[1]] # the same without the United States\na1 <- coef(without)[[2]]\nc(a0, a1)",
+      "output": "[1] 73.663080  1.590155"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/diagnostics/figures/fig-broken-1.svg": "762a83a0fbf8868625bac15a7cfa746f30b59055f519dd0c2fef26967a2e69be",
+    "content/lectures/statistics/diagnostics/figures/fig-lineup-1.svg": "6d0a44245382e6e17f9546e327b18e4eaf38a690c92e07ae17198d42b4ca9877",
+    "content/lectures/statistics/diagnostics/figures/fig-log-1.svg": "73a8beeadc95f1e96108bd1028bc53811f7e57cbfc01c55a799fb7fc7f6808ec",
+    "content/lectures/statistics/diagnostics/figures/fig-partial-1.svg": "fc8f59397178d81f4b90ff802b8e0e303a3ddccddb929858f20a14f70e7767d4",
+    "content/lectures/statistics/diagnostics/figures/fig-qq-1.svg": "6badea677065933fba0550e2650f4482bd55b980495e87c99e42a161490aa3eb",
+    "content/lectures/statistics/diagnostics/figures/fig-rich-1.svg": "88bbf1a186042591c33a5b582a873724ecd083c74f11003896c1b66586bbd117",
+    "content/lectures/statistics/diagnostics/figures/fig-three-1.svg": "f5d06d29ab8a5ec159ac860fc2603f39d32a97c85069ea6edaf1c2b4fc0d23e5",
+    "content/lectures/statistics/diagnostics/figures/fig-weights-1.svg": "f95c8e1b672acde97d97ccb2379015dd91b69107056bb4d0946188a475169d9e",
+    "content/lectures/statistics/diagnostics/index.md": "b190f4cc053f1a651f0bf40086474c2b125c1cff273cf9be352e3017ad8e97da",
+    "content/lectures/statistics/diagnostics/index.qmd": "bf795e248a5405599372a68a3f5d0202a5d3dfbdf855fb9208fbffe0e4bb1c57",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

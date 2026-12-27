@@ -1,0 +1,191 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "What if the ruler itself wobbles?"
+
+slides:
+  - layout: statement
+    body: |
+      One patient. Two visits, six months apart.
+
+      **133** mm Hg, then **123**.
+
+      "Which one is the pressure?"
+    notes: |
+      Systolic pressure, the upper number. A patient from a real trial in Ghana,
+      757 people with high blood pressure at 32 health centres. Neither reading is
+      the pressure by itself.
+
+  - layout: statement
+    heading: Ten points is nothing special
+    body: |
+      Half of 552 patients differed by **12 mm Hg or more** from one visit to the
+      next.
+
+      A real trial in Ghana.
+    notes: |
+      Month 6 and month 12 of the trial. Part is real change, part is the day: the
+      stairs, the talk, the cuff. We call that part noise. The doctor thinks that
+      with thousands of patients the wobbles cancel.
+
+  - layout: content
+    heading: Noise in the result only blurs
+    chunk: noisy-result
+    show: [code, output]
+    body: |
+      The noise is **our own invention**: 10 mm Hg.
+    notes: |
+      9,218 real US adults. Pressure rises 5.2 mm Hg for every ten years of age,
+      with and without our noise. Only the margin of error grows: about 30% more
+      people would win it back.
+
+  - layout: content
+    heading: Now noise in the cause
+    body: |
+      Death within nine years, per 10 mm Hg more pressure:
+
+      | Pressure | Higher odds of death |
+      |:--|--:|
+      | as recorded | 16% |
+      | with our noise added | 13% |
+    notes: |
+      1,221 of 9,218 had died. The recorded pressure plays the truth, though it
+      wobbles too. Noise of 10 mm Hg, averaged over 200 runs. No age or sex held
+      equal yet.
+
+  - layout: figure
+    heading: More people do not help
+    chunk: fig-people
+    body: |
+      US adults. Noise added by us.
+    notes: |
+      Studies of 200, 2,000 and 9,218 people drawn from these US adults. The bars
+      hold nine studies in ten. They narrow around the wrong answer. This is
+      regression dilution.
+
+  - layout: figure
+    heading: Noise stretches the dots sideways
+    chunk: fig-stretch
+    body: |
+      A wider cloud, a flatter line. The noise is ours.
+    notes: |
+      Diastolic against systolic pressure, 600 US adults. The noise, 20 mm Hg, is
+      ours and large on purpose. Dots far to the right caught a high wobble.
+
+  - layout: content
+    heading: The reliability ratio
+    body: |
+      $$\lambda = \frac{370}{370 + 100} = 0.79$$
+
+      The part of the variation that belongs to the person.
+    notes: |
+      370 is the variance of pressure between people, 100 that of our noise. The
+      odds ratio 1.163 to the power 0.79 gives 1.126: 13% higher odds, as in the
+      simulation. It belongs to a cuff and a group of people.
+
+  - layout: figure
+    heading: The highest readings come back down
+    chunk: fig-back
+    body: |
+      Picked at month 6. A real trial in Ghana.
+    notes: |
+      A real trial in Ghana. The high group falls 14 mm Hg to month 12, everyone
+      2, and the low group rises. Regression to the mean. The entry rule squeezes
+      month 0.
+
+  - layout: content
+    heading: At equal age and sex
+    body: |
+      | Pressure | Higher odds per 10 mm Hg |
+      |:--|--:|
+      | as recorded | 3.8% |
+      | with our noise added | 3.1% |
+
+      Most of the 16% was age.
+    notes: |
+      95% confidence interval for the 3.8%: 0.5% to 7.2%. Noise in the pressure
+      shrinks it, as before. Now the other way round: keep the pressure and spoil
+      the age.
+
+  - layout: figure
+    heading: A wobbly age gives pressure the credit
+    chunk: fig-age
+    body: |
+      The noise in age is **our pretence**.
+    notes: |
+      With age typically wrong by 10 years, the figure goes from 3.8% to 9.5%,
+      though not one pressure changed. 46% of the confounding by age comes back.
+
+  - layout: statement
+    heading: Noise can invent an effect
+    body: |
+      An invented world where only age and sex kill.
+
+      With a guessed age, pressure still gets **6%**.
+    notes: |
+      With the true age the model rightly finds nothing for pressure. Smoking,
+      income, diet and exercise are often known roughly, and are just what studies
+      adjust for.
+
+  - layout: content
+    heading: Read a few people twice
+    chunk: repair
+    show: [code]
+    body: |
+      500 of 9,218 read twice, with **our noise**. Odds: 13% becomes 18%.
+    notes: |
+      The differences between two readings hold only noise. It comes out at 10.4
+      mm Hg, and the reliability ratio at 0.77. Dividing by it takes 13% to 18%.
+      This is regression calibration.
+
+  - layout: content
+    heading: The repair widens the interval
+    body: |
+      | Analysis | Higher odds | 95% interval |
+      |:--|--:|--:|
+      | Recorded (our truth) | 16% | 13% to 20% |
+      | Our noisy cuff | 13% | 10% to 16% |
+      | Repaired | 18% | 13% to 22% |
+    notes: |
+      Per 10 mm Hg, age and sex not held equal, one noisy cuff. Bootstrap
+      intervals. The repair removes the lean, not the lost information.
+
+  - layout: figure
+    heading: Add more noise and walk back
+    chunk: fig-simex
+    body: |
+      SIMEX. The noise is ours.
+    notes: |
+      Simulation extrapolation, Cook and Stefanski 1994. Add noise, watch the
+      slope fall, and follow the curve back to no noise: 17%, beside 18% from
+      calibration and a truth of 16%.
+
+  - layout: statement
+    heading: When to leave the wobble in
+    body: |
+      To **predict** from the same cuff, use the model as it is.
+
+      Repair when the question is about the pressure itself.
+    notes: |
+      New readings from the loose cuff go with 13% per 10 mm Hg, the unrepaired
+      figure. And even a repaired figure describes who died. It does not show that
+      lowering a pressure saves anyone.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Noise in the result costs precision.
+
+      Noise in the cause shrinks the effect.
+
+      Noise in a confounder lets confounding back in.
+    notes: |
+      Read some people twice, learn the size of the wobble, repair, and accept a
+      wider interval.
+
+  - layout: statement
+    heading: Next
+    body: |
+      Two readings of one person.
+
+      Do they count as two?
+    notes: |
+      The next chapter: seven thousand answers from twenty-five people.

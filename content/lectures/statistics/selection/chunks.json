@@ -1,0 +1,188 @@
+{
+  "chunks": {
+    "again": {
+      "code": "set.seed(1)\nkept <- replicate(100, {\n  redraw <- folder[sample(nrow(folder), replace = TRUE), ]\n  fit <- step(glm(sick ~ ., binomial, redraw), trace = 0)\n  columns %in% attr(terms(fit), \"term.labels\")\n})\nrownames(kept) <- columns\nrowSums(kept)                    # times each column is chosen\nsets <- apply(kept, 2, function(k) paste(columns[k], collapse = \" \"))\nlength(unique(sets))             # different lists in 100 tries",
+      "output": "     age      sex       cp trestbps     chol      fbs  restecg  thalach \n      25       93       99       78       38       27       35       64 \n   exang  oldpeak    slope       ca     thal \n      54       69       78      100       97 \n[1] 76"
+    },
+    "auc": {
+      "code": "auc <- function(risk, sick) { # the AUC, from ranks\n  n1 <- sum(as.numeric(sick))\n  (sum(rank(risk)[sick]) - n1 * (n1 + 1) / 2) / (n1 * sum(!sick))\n}",
+      "output": ""
+    },
+    "benefit": {
+      "code": "benefit <- function(d, t = 0.3) {\n  act <- d$risk >= t\n  odds <- t / (1 - t)\n  c(formula = mean(act & d$sick) - mean(act & !d$sick) * odds,\n    everybody = mean(d$sick) - mean(!d$sick) * odds)\n}\nround(sapply(by, benefit), 3)",
+      "output": "          Cleveland (home) Budapest Switzerland Long Beach\nformula              0.332    0.243       0.828      0.693\neverybody            0.227    0.088       0.902      0.702"
+    },
+    "calibration": {
+      "code": "check <- sapply(by, function(d) {\n  line <- glm(sick ~ lp, binomial, d)\n  c(predicted = mean(d$risk), observed = mean(d$sick),\n    slope = coef(line)[[2]],\n    slope_low = confint.default(line)[2, 1],\n    slope_high = confint.default(line)[2, 2])\n})\nround(check, 2)",
+      "output": "           Cleveland (home) Budapest Switzerland Long Beach\npredicted              0.46     0.40        0.70       0.80\nobserved               0.46     0.36        0.93       0.79\nslope                  1.00     0.93        0.63       0.56\nslope_low              0.78     0.73        0.15       0.27\nslope_high             1.22     1.14        1.11       0.85"
+    },
+    "curse": {
+      "code": "six <- sick ~ age + sex + nopain + thalach + exang + oldpeak\ntruth <- coef(glm(six, binomial, home))\ntruth[\"age\"] <- truth[\"age\"] / 2       # our made-up truth\nrisk <- plogis(drop(model.matrix(six, home) %*% truth))\nset.seed(2)\ndraws <- replicate(2000, {\n  d <- home\n  d$sick <- runif(nrow(d)) < risk\n  s <- coef(summary(glm(six, binomial, d)))[\"age\", ]\n  c(weight = s[[1]], se = s[[2]], p = s[[4]])\n})\nwin <- draws[\"p\", ] < 0.05\nreal <- truth[[\"age\"]]\ncovered <- abs(draws[\"weight\", ] - real) <= 1.96 * draws[\"se\", ]\nc(share_kept = mean(win), truth = real,\n  all = mean(draws[\"weight\", ]),\n  kept = mean(draws[\"weight\", win]))\nc(all = mean(covered), kept = mean(covered[win]))",
+      "output": "share_kept      truth        all       kept \n0.16200000 0.01932421 0.02010854 0.05232781 \n      all      kept \n0.9500000 0.8425926 "
+    },
+    "data": {
+      "code": "# Real patients, collected in the 1980s (UCI Heart Disease)\nhome <- read.csv(\"../../data/cleveland.csv\")\naway <- read.csv(\"../../data/hospitals.csv\")\nready <- function(d) {\n  d$sick <- d$num > 0                # disease: yes or no\n  d$nopain <- as.numeric(d$cp == 4)  # no chest pain\n  d\n}\nhome <- ready(home)\naway <- ready(away)\nc(home = nrow(home), table(away$hospital))",
+      "output": "       home    budapest   longbeach switzerland \n        303         294         200         123 "
+    },
+    "envelope": {
+      "code": "six <- sick ~ age + sex + nopain + thalach + exang + oldpeak\nfit <- glm(six, binomial, home)\nround(coef(fit), 4)\nround(exp(coef(fit) * c(1, 10, 1, 1, 10, 1, 1)), 2)\n# How many hospitals' patients could use the stepwise list?\nneeded <- c(\"sex\", \"cp\", \"trestbps\", \"thalach\", \"exang\",\n            \"oldpeak\", \"slope\", \"ca\", \"thal\")\ntable(away$hospital, complete.cases(away[, needed]))",
+      "output": "(Intercept)         age         sex      nopain     thalach       exang \n    -2.4108      0.0386      1.6724      1.8642     -0.0192      0.8504 \n    oldpeak \n     0.6415 \n(Intercept)         age         sex      nopain     thalach       exang \n       0.09        1.47        5.32        6.45        0.83        2.34 \n    oldpeak \n       1.90 \n             \n              FALSE TRUE\n  budapest      293    1\n  longbeach     199    1\n  switzerland   123    0"
+    },
+    "fig-auc": {
+      "alt": "Four points with horizontal intervals. Cleveland 0.89 and Budapest 0.89 sit high and close together. Long Beach 0.73 is clearly lower. Switzerland, 0.75, has a very wide interval from 0.54 to 0.93.",
+      "caption": "AUC of the one formula in four places, with 95% bootstrap intervals. Home is scored on its own patients, so it flatters.",
+      "code": "ranks <- data.frame(t(ranking), check.names = FALSE)\nranks$place <- factor(hospitals, rev(hospitals))\nggplot(ranks, aes(auc, place)) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = `2.5%`, xmax = `97.5%`),\n                  linewidth = 0.9) +\n  geom_text(aes(label = num(auc, 2)), vjust = -0.7) +\n  scale_x_continuous(limits = c(0.45, 1),\n                     breaks = c(0.5, 0.75, 1)) +\n  labs(x = \"AUC (0.5 is a coin toss)\", y = NULL)",
+      "figure": "figures/fig-auc-1.svg",
+      "output": ""
+    },
+    "fig-calib": {
+      "alt": "Four panels of predicted against observed share with disease. Cleveland and Budapest: the points follow the diagonal. Switzerland: all four points lie far above it, the observed share being 85% or more in every group. Long Beach: the points climb much less steeply than the diagonal, above it at low predicted risk and close to or below it at high risk.",
+      "caption": "Each hospital’s patients in four equal groups, from low to high predicted risk, with 95% intervals. On the dashed line, promise and reality agree.",
+      "code": "groups <- do.call(rbind, lapply(by, function(d) {\n  quarter <- cut(rank(d$risk, ties.method = \"first\"), 4)\n  do.call(rbind, lapply(split(d, quarter), function(g) {\n    ci <- binom.test(sum(g$sick), nrow(g))$conf.int\n    data.frame(place = g$hospital[1], predicted = mean(g$risk),\n               observed = mean(g$sick),\n               low = ci[1], high = ci[2])\n  }))\n}))\npercent <- function(x) paste0(100 * x, \"%\")\nggplot(groups, aes(predicted, observed)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\") +\n  facet_wrap(~place, ncol = 2) +\n  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1)) +\n  scale_x_continuous(breaks = c(0.2, 0.5, 0.8), labels = percent) +\n  scale_y_continuous(breaks = c(0, 0.5, 1), labels = percent) +\n  labs(x = \"Risk the formula gave\", y = \"Share with disease\")",
+      "figure": "figures/fig-calib-1.svg",
+      "output": ""
+    },
+    "fig-curse": {
+      "alt": "A bell-shaped histogram of 2,000 weights for age, centred on the dashed line that marks the true value. Only the right half is dark, the studies in which age reached p below 0.05, so the average of the dark part lies well above the truth.",
+      "caption": "SIMULATED weights for age. The studies that keep age (dark) are those that happened to see a large one.",
+      "code": "curse <- data.frame(weight = draws[\"weight\", ],\n  age = ifelse(win, \"kept\", \"dropped\"))\nggplot(curse, aes(weight, fill = age)) +\n  geom_histogram(binwidth = 0.005) +\n  geom_vline(xintercept = real, linetype = \"dashed\") +\n  scale_fill_manual(values = c(\"grey75\", \"#0f7981\")) +\n  labs(x = \"Estimated weight for one year of age\",\n       y = \"Studies\", fill = \"Age is\") +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-curse-1.svg",
+      "output": ""
+    },
+    "fig-noise": {
+      "alt": "Two histograms of the AUC, one above the other. On the patients used to choose, the values lie mostly above 0.5, around 0.69. On new patients they crowd tightly around 0.5, marked by a dashed line.",
+      "caption": "SIMULATED: 200 studies of pure noise. The chosen formula seems to work on the patients that chose it, and is a coin toss on new ones.",
+      "code": "library(ggplot2)\nwhom <- c(\"On the patients used to choose\", \"On new patients\")\nscores <- data.frame(\n  auc = c(studies[\"here\", ], studies[\"new\", ]),\n  on = factor(rep(whom, each = 200), levels = whom))\nggplot(scores, aes(auc)) +\n  geom_histogram(binwidth = 0.02, boundary = 0.5) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  facet_wrap(~on, ncol = 1) +\n  labs(x = \"AUC (0.5 is a coin toss)\", y = \"Studies\")",
+      "figure": "figures/fig-noise-1.svg",
+      "output": ""
+    },
+    "fig-stability": {
+      "alt": "Horizontal bars for 13 columns. Vessels seen on X-ray is chosen 100 times in 100, type of chest pain 99, thallium scan 97 and sex 93. Cholesterol is chosen 38 times, resting ECG 35, fasting sugar 27 and age 25.",
+      "caption": "How often each column is chosen when the same patients are redrawn 100 times. A few always get in. Many come and go.",
+      "code": "plain <- c(age = \"Age\", sex = \"Sex\", cp = \"Type of chest pain\",\n  trestbps = \"Blood pressure\", chol = \"Cholesterol\",\n  fbs = \"Fasting sugar\", restecg = \"Resting ECG\",\n  thalach = \"Highest heart rate\", exang = \"Exercise pain\",\n  oldpeak = \"ST depression\", slope = \"ST slope\",\n  ca = \"Vessels on X-ray\", thal = \"Thallium scan\")\nbars <- data.frame(column = plain[columns], times = often)\nggplot(bars, aes(times, reorder(column, times))) +\n  geom_col() +\n  geom_text(aes(label = times), hjust = -0.2) +\n  scale_x_continuous(limits = c(0, 115),\n                     breaks = c(0, 50, 100)) +\n  labs(x = \"Times chosen out of 100\", y = NULL)",
+      "figure": "figures/fig-stability-1.svg",
+      "output": ""
+    },
+    "full": {
+      "code": "folder <- home[complete.cases(home), ]\nfolder$nopain <- folder$num <- NULL\nfor (v in c(\"cp\", \"restecg\", \"slope\", \"thal\")) {\n  folder[[v]] <- factor(folder[[v]]) # categories, not numbers\n}\neverything <- glm(sick ~ ., binomial, folder)\nchosen <- step(everything, trace = 0)\nformula(chosen)\ncolumns <- attr(terms(everything), \"term.labels\")\nhad <- attr(terms(chosen), \"term.labels\")",
+      "output": "sick ~ sex + cp + trestbps + thalach + exang + oldpeak + slope + \n    ca + thal"
+    },
+    "large": {
+      "code": "in_large <- sapply(by, function(d) {\n  m <- glm(sick ~ offset(lp), binomial, d)\n  c(a = coef(m)[[1]], low = confint.default(m)[1],\n    high = confint.default(m)[2])\n})\nround(in_large, 2)\nround(check[c(\"slope\", \"slope_low\", \"slope_high\"), ], 2)",
+      "output": "     Cleveland (home) Budapest Switzerland Long Beach\na                0.00    -0.35        2.43      -0.07\nlow             -0.31    -0.68        1.63      -0.55\nhigh             0.31    -0.01        3.24       0.41\n           Cleveland (home) Budapest Switzerland Long Beach\nslope                  1.00     0.93        0.63       0.56\nslope_low              0.78     0.73        0.15       0.27\nslope_high             1.22     1.14        1.11       0.85"
+    },
+    "mix": {
+      "code": "set.seed(6)\nmix <- function(spread) {\n  lp <- rnorm(100000, 0, spread)\n  auc(plogis(lp), runif(100000) < plogis(lp))\n}\nc(varied = mix(2), alike = mix(1))",
+      "output": "   varied     alike \n0.8612230 0.7399763 "
+    },
+    "noise": {
+      "code": "one_study <- function() {\n  x <- matrix(rnorm(100 * 20), 100)   # SIMULATED: pure noise\n  sick <- runif(100) < 0.5            # a diagnosis by coin toss\n  fit <- step(glm(sick ~ ., binomial, data.frame(sick, x)),\n              trace = 0)              # stepwise selection\n  new_x <- matrix(rnorm(1000 * 20), 1000)\n  new_sick <- runif(1000) < 0.5\n  p <- coef(summary(fit))[-1, 4]      # p-values of those kept\n  c(kept = length(coef(fit)) - 1,\n    starred = sum(p < 0.05),\n    here = auc(fitted(fit), sick),\n    new = auc(predict(fit, data.frame(new_x)), new_sick))\n}",
+      "output": ""
+    },
+    "noise-run": {
+      "code": "set.seed(1)\nstudies <- replicate(200, one_study())\nrowMeans(studies)\nmean(studies[\"starred\", ] > 0) # at least one \"significant\"",
+      "output": "     kept   starred      here       new \n3.9800000 1.5300000 0.6946770 0.4990509 \n[1] 0.71"
+    },
+    "optimism": {
+      "code": "apparent <- auc(fitted(fit), home$sick)\nset.seed(3)\nboot <- replicate(1000, {\n  redraw <- home[sample(nrow(home), replace = TRUE), ]\n  again <- glm(six, binomial, redraw)\n  lp <- predict(again, home) # log-odds for our own patients\n  c(own = auc(fitted(again), redraw$sick),\n    ours = auc(lp, home$sick),\n    slope = coef(glm(home$sick ~ lp, binomial))[[2]])\n})\ngain <- mean(boot[\"own\", ] - boot[\"ours\", ])\nrowMeans(boot)\nc(apparent = apparent, optimism = gain,\n  corrected = apparent - gain)",
+      "output": "      own      ours     slope \n0.8954935 0.8861139 0.9365043 \n   apparent    optimism   corrected \n0.889629760 0.009379574 0.880250186 "
+    },
+    "pairs": {
+      "code": "d <- by$Budapest\ngap <- outer(d$risk[d$sick], d$risk[!d$sick], \"-\")\nc(ranks = auc(d$risk, d$sick),\n  pairs = mean((gap > 0) + 0.5 * (gap == 0)))",
+      "output": "    ranks     pairs \n0.8872969 0.8872969 "
+    },
+    "patients": {
+      "code": "by <- split(used, used$hospital)\nprofile <- sapply(by, function(d) c(\n  sick = mean(d$sick), age = mean(d$age), men = mean(d$sex),\n  heart_rate = mean(d$thalach), st_below_zero = sum(d$oldpeak < 0)))\nround(profile, 2)",
+      "output": "              Cleveland (home) Budapest Switzerland Long Beach\nsick                      0.46     0.36        0.93       0.79\nage                      54.44    47.83       55.38      59.37\nmen                       0.68     0.73        0.91       0.97\nheart_rate              149.61   139.13      122.30     121.95\nst_below_zero             0.00     0.00       11.00       1.00"
+    },
+    "ranks": {
+      "code": "set.seed(5)\nranking <- sapply(by, function(d) {\n  again <- replicate(2000, {\n    i <- sample(nrow(d), replace = TRUE)\n    auc(d$risk[i], d$sick[i])\n  })\n  c(auc = auc(d$risk, d$sick), quantile(again, c(0.025, 0.975)))\n})\nround(ranking, 3)",
+      "output": "      Cleveland (home) Budapest Switzerland Long Beach\nauc              0.890    0.887       0.750      0.730\n2.5%             0.853    0.843       0.539      0.625\n97.5%            0.924    0.926       0.934      0.828"
+    },
+    "recalibrate": {
+      "code": "swiss <- by$Switzerland\nshift <- glm(sick ~ offset(lp), binomial, swiss)\nup <- coef(shift)[[1]]\nc(add = up, odds = exp(up), risk = plogis(up))\nmean(plogis(swiss$lp + up)) # the new average risk",
+      "output": "       add       odds       risk \n 2.4317917 11.3792522  0.9192197 \n[1] 0.9316239"
+    },
+    "riley": {
+      "code": "phi <- mean(home$sick)\nbiggest <- 1 - (phi^phi * (1 - phi)^(1 - phi))^2\nr2 <- 0.15 * biggest\nneed <- function(P, r2, S = 0.9) P / ((S - 1) * log(1 - r2 / S))\nr2_ours <- 1 - exp((deviance(fit) - fit$null.deviance) / nrow(home))\n# the shrinkage that the second request asks for\nsecond <- function(r2) r2 / (r2 + 0.05 * biggest)\noverall <- (1.96 / 0.05)^2 * phi * (1 - phi)\nceiling(c(six = need(6, r2), all18 = need(18, r2),\n          hindsight_1 = need(6, r2_ours),\n          hindsight_2 = need(6, r2_ours, second(r2_ours)),\n          overall_risk = overall))",
+      "output": "         six        all18  hindsight_1  hindsight_2 overall_risk \n         451         1352           96          120          382 "
+    },
+    "send": {
+      "code": "hospitals <- c(\"Cleveland (home)\", \"Budapest\", \"Switzerland\",\n               \"Long Beach\")\neveryone <- rbind(cbind(hospital = \"cleveland\", home), away)\neveryone$hospital <- factor(everyone$hospital,\n  c(\"cleveland\", \"budapest\", \"switzerland\", \"longbeach\"), hospitals)\nhave <- complete.cases(everyone[, all.vars(six)[-1]])\nused <- everyone[have, ]\nused$risk <- predict(fit, used, type = \"response\")\nused$lp <- predict(fit, used) # the same, as log-odds\nleft_out <- table(everyone$hospital[!have])\ntable(used$hospital)\nleft_out",
+      "output": "\nCleveland (home)         Budapest      Switzerland       Long Beach \n             303              293              117              144 \n\nCleveland (home)         Budapest      Switzerland       Long Beach \n               0                1                6               56 "
+    },
+    "shrink": {
+      "code": "s <- mean(boot[\"slope\", ])\nX <- model.matrix(six, home)[, -1]\nlp <- drop(X %*% coef(fit)[-1])\na <- coef(glm(home$sick ~ offset(s * lp), binomial))[[1]]\nlibrary(glmnet)\nset.seed(4)\nridge <- cv.glmnet(X, home$sick, family = \"binomial\", alpha = 0)\nround(cbind(plain = coef(fit), shrunk = c(a, s * coef(fit)[-1]),\n            ridge = coef(ridge, s = \"lambda.min\")[, 1]), 3)",
+      "output": "             plain shrunk  ridge\n(Intercept) -2.411 -2.270 -1.685\nage          0.039  0.036  0.030\nsex          1.672  1.566  1.281\nnopain       1.864  1.746  1.521\nthalach     -0.019 -0.018 -0.017\nexang        0.850  0.796  0.810\noldpeak      0.641  0.601  0.520"
+    },
+    "squeeze": {
+      "code": "beach <- glm(sick ~ lp, binomial, by$`Long Beach`)\nround(coef(beach), 2)\nnew <- function(risk) plogis(predict(beach,\n  data.frame(lp = qlogis(risk))))\nround(new(c(0.3, 0.9)), 2)",
+      "output": "(Intercept)          lp \n       0.44        0.56 \n   1    2 \n0.49 0.84 "
+    },
+    "thresholds": {
+      "code": "demand <- c(AIC = 2, p05 = qchisq(0.95, 1),\n            BIC100 = log(100), BIC303 = log(303))\nround(rbind(D = demand,\n            p = pchisq(demand, 1, lower.tail = FALSE)), 3)",
+      "output": "    AIC   p05 BIC100 BIC303\nD 2.000 3.841  4.605  5.714\np 0.157 0.050  0.032  0.017"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/selection/figures/fig-auc-1.svg": "d707902b82d8d7ff239820895b082b11481b78ca1a54f989f79e606c3c2f429e",
+    "content/lectures/statistics/selection/figures/fig-calib-1.svg": "69cd48174788d10f96b00a80e236d1f2ad7e1178d2851a3c9d7ba0bbd58146d2",
+    "content/lectures/statistics/selection/figures/fig-curse-1.svg": "8d0a010602238d541152273d4fa8f8059c8fb2a485956f28feea6c263486b665",
+    "content/lectures/statistics/selection/figures/fig-noise-1.svg": "7dbafc5907e1c9fb6f13d116574560ec26b57e8b8fb0e6e583b16c267f5f2e96",
+    "content/lectures/statistics/selection/figures/fig-stability-1.svg": "bb908c5886676715092cd3e80d8c127ef18b1838e9706a27b053f3f5baf82e69",
+    "content/lectures/statistics/selection/index.md": "fa1f824f1caa7c66d9e980a4c6bcd6967770a6bd2d2000885f9733cd5e0f3e74",
+    "content/lectures/statistics/selection/index.qmd": "10271d66039aaf4cd27051e998a97d68445f1c9fcf19a7cac5444e97ab247d4e",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

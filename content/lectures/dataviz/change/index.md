@@ -49,7 +49,7 @@ The title has to go first. These patients were chosen
 programme to compare them with. Part of a high reading is often a passing high:
 a heavy week, an unlucky day. So people picked for a high reading tend to read
 lower the next time, whatever happens in between. This is **regression to the
-mean**, and the statistics course
+mean**, and the biostatistics course
 [shows it at work](/lectures/biostatistics/appraisal/#would-they-have-fallen-anyway)
 on invented people who are given nothing at all.
 
@@ -580,7 +580,7 @@ $$\bar{d} \pm t \times \frac{s_d}{\sqrt{n}}$$
 It assumes that patients are independent and that the average of
 60 changes behaves like a draw from a bell curve. To check the
 second, we redraw 60 changes from our own, with repeats, 10,000
-times, and keep the middle 95% of the averages. This is a **bootstrap**, and it
+times, and keep the middle 95% of the averages. This is a [**bootstrap**](/lectures/statistics/bootstrap/), and it
 needs no bell curve.
 
 It gives a fall of 15 to

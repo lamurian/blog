@@ -397,7 +397,7 @@ Picture the histogram of cholesterol from
 [Meet the Patients](/lectures/biostatistics/intro/) with ever more patients and
 ever narrower bars, until the tops trace a smooth line. The share of patients
 between two values is then the area under the line between them. The height of
-such a line is called **density**.
+such a line is called [**density**](/lectures/statistics/distributions/).
 
 The most used line is the bell-shaped **normal** curve. Its mean, the average,
 says where it stands, and its standard deviation, roughly the typical distance

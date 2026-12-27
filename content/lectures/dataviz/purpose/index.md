@@ -56,7 +56,7 @@ can be compared, and the picture does not say which of them matters.
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 nrow(heart)
 ```
@@ -303,7 +303,7 @@ test the sentence once more.
 It says "more common in", not "caused by". Two things that turn up together are
 **associated**, which does not show that one brings about the other. The patients with
 pain also differ from the rest in other ways, as
-[the last chapter of the statistics course](/lectures/biostatistics/appraisal/#something-walks-in-with-the-pain)
+[the last chapter of the biostatistics course](/lectures/biostatistics/appraisal/#something-walks-in-with-the-pain)
 shows.
 
 It says "patients". These people had been sent to a heart clinic because somebody was

@@ -21,7 +21,7 @@ You know the figure. You drew it.
 ```{r}
 #| chunk: read
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 nrow(heart)
 ```
@@ -224,7 +224,7 @@ The interval around a cut-off does not know how many others you tried.
 :::
 
 The cure is dull. Fix the cut-off before you look, take it from somewhere else,
-and say where. Or do not cut at all, which is where we will end up.
+and say where. Or [do not cut at all](/lectures/statistics/curves/), which is where we will end up.
 
 ::: {.deeper title="How we counted what the search is worth"}
 In each shuffled folder we compare the two shares at all `r nrow(every)` cut-offs.

@@ -579,7 +579,7 @@ round(interval, 2)
 
 Another sample would have given another number. So we draw new samples from our
 own people and fit both parts again, 200 times, which is called the
-**bootstrap**. Plausible values for the difference run from US\$
+[**bootstrap**](/lectures/statistics/bootstrap/). Plausible values for the difference run from US\$
 `r usd(interval[1, "dollars"])` to US\$ `r usd(interval[2, "dollars"])` (a 95%
 confidence interval). For the ratio of
 `r round(exp(coef(amount)["heart"]), 2)` among spenders, they run from

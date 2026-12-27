@@ -233,7 +233,7 @@ sharpness of \(\sqrt{`r sprintf("%.1f", spread)`}\) =
 `r sprintf("%.1f", sqrt(spread))` for every question. So do not compare the two
 columns of difficulty number by number.
 
-Is the extra freedom of the 2PL worth it? A likelihood ratio test asks whether
+Is the extra freedom of the 2PL worth it? A [likelihood ratio test](/lectures/statistics/likelihood/) asks whether
 all nine could be equally sharp.
 
 ```{r}

@@ -1,0 +1,864 @@
+---
+title: "Most Are Still Alive"
+description: >-
+  A doctor asks how long people live, and most of those we followed have not
+  died yet. Kaplan-Meier curves and hazard ratios make use of the living, and
+  cumulative incidence copes with more than one way to die.
+date: 2021-03-06
+weight: 190
+tags: ["survival-analysis", "epidemiology", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+in100 <- function(x, d = 0) num(100 * x, d)
+```
+
+```{r}
+#| chunk: read
+library(survival)
+library(ggplot2)
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
+cohort$years <- cohort$months / 12 # time watched
+c(people = nrow(cohort), died = sum(cohort$died))
+```
+
+"We can forecast months," says the doctor, who has been looking at your dengue
+chart. "Patients do not ask about months. So: how long do people live?"
+
+Our 303 heart patients cannot say: their folder holds one day of each. The
+statistician brings down records of `r num(nrow(cohort))` adults in the United
+States, aged 40 to 79, examined in a national health survey from 2005 to 2010.
+Public death records say who had died by the end of 2019, with a few details
+altered to protect people. We count these people without the survey's weights,
+so what follows speaks for them, not for all US adults or the doctor's
+patients.
+
+They were watched for up to 15 years. At the end,
+`r in100(mean(cohort$died == 0))` in every 100 were still alive.
+
+This is a short introduction to **survival analysis**, the handling of times
+until something happens. [Eleven Years Later](/lectures/comm-epid/cohort/)
+draws curves for these same people; here we ask why the curves work.
+
+## The average of the dead
+
+The doctor's first idea: add up how long they lived, and divide, starting each
+clock at the examination. For the `r num(sum(cohort$died))` who died we know the
+time exactly. It averages `r num(mean(cohort$years[cohort$died == 1]), 1)`
+years. "Under seven years? Half of these people were under
+`r median(cohort$age) + 1`."
+
+A second idea throws nobody away: treat the living as if they had died on the
+last day we saw them. To test both ideas, we pretend that the records had
+stopped earlier.
+
+```{r}
+#| chunk: wrong
+stopped <- function(at) {
+  seen <- pmin(cohort$years, at)          # time watched
+  died <- cohort$died == 1 & cohort$years <= at
+  c(dead_only = mean(seen[died]), all_as_dead = mean(seen))
+}
+wrong <- sapply(c(5, 10, 15), stopped)
+colnames(wrong) <- c("5 years", "10 years", "all")
+round(wrong, 1)
+```
+
+```{r}
+#| label: tbl-wrong
+#| tbl-cap: "Two \"average lifetimes\", in years. Both grow when we watch for longer."
+#| echo: false
+knitr::kable(
+  data.frame(c("after 5 years", "after 10 years",
+               "at the end of 2019"),
+             num(wrong[1, ], 1), num(wrong[2, ], 1)),
+  col.names = c("If records stop", "Average of the dead",
+                "Living counted as dead"),
+  align = "lrr", row.names = FALSE)
+```
+
+@tbl-wrong gives both away. These averages measure how long we looked.
+
+So ask something smaller: how many die within ten years? Some living people had
+been watched for less than ten, because the records stopped. Leave them out.
+
+```{r}
+#| chunk: drop
+short <- cohort$died == 0 & cohort$months < 120
+sum(short) # alive, watched less than 10 years
+dead10 <- cohort$died == 1 & cohort$months <= 120
+km10 <- 1 - summary(survfit(Surv(years, died) ~ 1, cohort),
+                    times = 10)$surv
+c(left_out = mean(dead10[!short]), kaplan_meier = km10)
+```
+
+That gives `r in100(mean(dead10[!short]))` deaths in 100, and it is too high: the
+method below gets `r in100(km10)`. We removed `r num(sum(short))` people, every one of them alive, and kept those
+examined in the same years who had died.
+
+Now take eight people of 70 or older, picked by hand to show the endings.
+
+```{r}
+#| chunk: eight
+ids <- c(3271, 574, 2998, 6148, 904, 2925, 1007, 217)
+few <- cohort[match(ids, cohort$person), ]
+few$who <- LETTERS[1:8]
+few$cause <- ifelse(few$heart_death == 1, "heart", "other")
+few$cause[few$died == 0] <- "alive"
+print(few[, c("who", "age", "years", "cause")],
+      digits = 3, row.names = FALSE)
+```
+
+```{r}
+#| label: fig-lines
+#| fig-cap: "Eight people from the records. A cross says how long. A circle says only \"at least this long\"."
+#| fig-alt: "Eight horizontal lines starting at year zero, one for each person, A to H. A, B, C, E and G end in a cross, meaning a death, between 2 and 12 years. D, F and H end in an open circle, alive, at about 9, 11 and 14 years."
+#| fig-height: 3.6
+ends <- c("Died", "Alive when last seen")
+few$end <- factor(ends[2 - few$died], levels = ends)
+few$name <- factor(paste("Person", few$who),
+                   levels = paste("Person", rev(few$who)))
+ggplot(few, aes(years, name)) +
+  geom_segment(aes(x = 0, xend = years, yend = name),
+               colour = "grey60", linewidth = 1.2) +
+  geom_point(aes(shape = end, colour = end), size = 4,
+             stroke = 1.6) +
+  scale_shape_manual(values = c(4, 1)) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_x_continuous(limits = c(0, 15), breaks = seq(0, 15, 3)) +
+  labs(x = "Years since the examination", y = NULL,
+       shape = NULL, colour = NULL)
+```
+
+The circles in @fig-lines are the trouble. Such a time is called **censored**:
+the person lived at least so long, and we know nothing after that. It is half an
+answer.
+
+## Count only those still watched
+
+Living to year ten means getting past every earlier moment at which somebody
+died. At each such moment we know who was still in view, and how many of them
+got past it.
+
+::: {.walkthrough title="What share of the eight is still alive at year 14?"}
+```{r}
+#| chunk: km-eight
+few$watched <- 8:1 # still in view just before each ending
+few$past <- 1 - few$died / few$watched
+few$alive <- cumprod(few$past)
+print(few[, c("who", "years", "died", "watched", "alive")],
+      digits = 2, row.names = FALSE)
+```
+
+1. At year `r num(few$years[1], 1)` all eight are watched, and A dies.
+
+   share past: 7/8
+
+2. B dies at year `r num(few$years[2], 1)` and C at year `r num(few$years[3])`,
+   with seven and then six watched.
+
+   6/7 and then 5/6
+
+3. At year `r num(few$years[4], 1)` the records on D end, with D alive. Nothing
+   changes, but D is no longer counted.
+
+4. At year `r num(few$years[5])` E dies. Four were still watched.
+
+   share past: 3/4
+
+5. F drops out of view alive. At year `r num(few$years[7])` G dies, with two
+   watched.
+
+   share past: 1/2
+
+6. Multiply the shares.
+
+   7/8 &times; 6/7 &times; 5/6 &times; 3/4 &times; 1/2 =
+   `r num(few$alive[8], 2)`
+
+::: {.result}
+We estimate that `r in100(few$alive[8])` in 100 are still alive at year 14.
+Counting D, F and H as alive for good would give `r in100(mean(few$died == 0))`.
+Leaving them out would give 0.
+:::
+
+::: {.formula}
+$$S(t) = \prod_{t_i \le t} \left(1 - \frac{d_i}{n_i}\right)$$
+
+\(S(t)\) is the share alive at time \(t\). At each time \(t_i\) with a death,
+\(d_i\) die of the \(n_i\) still watched. \(\prod\) means "multiply them all".
+:::
+:::
+
+This draws the **Kaplan-Meier** curve.[^km] Each person counts for as long as
+we could see them. It takes for granted that those who drop out of view go on to
+live like those who stay. Here the watching stopped because the records did. A
+patient who stops coming because of feeling worse would break it.
+
+A computer does the same for everybody. We split them by **high blood
+pressure**: 140/90 mm Hg or higher, or under treatment.
+
+```{r}
+#| chunk: km
+km <- survfit(Surv(years, died) ~ high, data = cohort)
+ten <- summary(km, times = 10)
+round(cbind(alive = ten$surv, low = ten$lower, up = ten$upper), 3)
+logrank <- survdiff(Surv(years, died) ~ high, data = cohort)
+logrank
+all_km <- survfit(Surv(years, died) ~ 1, data = cohort)
+old_km <- survfit(Surv(years, died) ~ 1,
+                  data = cohort[cohort$age >= 70, ])
+c(all = summary(all_km, times = 10)$surv,
+  age70 = summary(old_km, times = 10)$surv)
+```
+
+```{r}
+#| label: fig-km
+#| fig-cap: "Share still alive, with 95% confidence bands and the numbers still watched. These people, not adjusted for age."
+#| fig-alt: !expr sprintf("Two survival curves over 14 years, starting at 100 percent. The curve without high pressure stays higher, at %.0f percent at 10 years. The curve with high pressure is at %.0f percent at 10 years. The gap widens steadily, and neither falls below half.", 100 * ten$surv[1], 100 * ten$surv[2])
+#| fig-height: 4.6
+grid <- summary(km, times = seq(0, 14, 1 / 12))
+alive <- data.frame(years = grid$time, share = 100 * grid$surv,
+  low = 100 * grid$lower, up = 100 * grid$upper,
+  group = ifelse(grid$strata == "high=TRUE", "High", "Not high"))
+ticks <- c(0, 5, 10, 13)
+risk <- summary(km, times = ticks)
+under <- data.frame(years = risk$time,
+  y = ifelse(risk$strata == "high=TRUE", -24, -12),
+  n = num(risk$n.risk),
+  group = ifelse(risk$strata == "high=TRUE", "High", "Not high"))
+dots <- data.frame(years = 10, share = 100 * ten$surv,
+  group = c("Not high", "High"), at = c(10, -10))
+ggplot(alive, aes(years, share, colour = group)) +
+  geom_ribbon(aes(ymin = low, ymax = up, fill = group),
+              alpha = 0.2, colour = NA) +
+  geom_line(aes(linetype = group), linewidth = 0.9) +
+  geom_point(data = dots, size = 2.5) +
+  geom_text(data = dots, show.legend = FALSE,
+            aes(y = share + at, label = round(share))) +
+  geom_text(data = under, aes(years, y, label = n),
+            show.legend = FALSE) +
+  annotate("text", x = 5, y = 106, label = "not high pressure",
+           colour = "#0f7981") +
+  annotate("text", x = 5, y = 68, label = "high pressure",
+           colour = "#8a4b00") +
+  annotate("text", x = 0, y = 4, hjust = 0,
+           label = "Still watched:") +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_fill_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_linetype_manual(values = c("solid", "longdash")) +
+  scale_x_continuous(breaks = ticks, limits = c(-0.5, 14)) +
+  scale_y_continuous(breaks = seq(0, 100, 25),
+                     limits = c(-28, 112)) +
+  labs(x = "Years since the examination", y = "Still alive (%)") +
+  theme(legend.position = "none")
+```
+
+Neither curve in @fig-km falls to one half. So there is no **median survival**,
+the time by which half have died. We can read any earlier moment. Ten years on,
+`r in100(ten$surv[1])` in 100 without high pressure were alive, and
+`r in100(ten$surv[2])` with it.
+
+If blood pressure had nothing to do with when people died, a gap this large
+would turn up by chance in fewer than 1 study in 1,000 (the **log-rank
+test**).
+
+::: {.deeper title="Survival, hazard, and how sure the curve is"}
+Let \(T\) be the time of death. Three functions say the same thing in three
+ways: survival, hazard and cumulative hazard.
+
+$$S(t) = P(T > t)$$
+
+$$h(t) = \lim_{\Delta \to 0}
+  \frac{P(T < t + \Delta \mid T \ge t)}{\Delta}$$
+
+$$H(t) = \int_0^t h(u)\, du$$
+
+The hazard is the density \(f\) over the survival, \(h = f/S\). Since
+\(f = -S'\), it follows that \(h = -(\ln S)'\), and so \(S(t) = e^{-H(t)}\). See
+also [The Shape of Chance](/lectures/statistics/distributions/).
+
+**Why the product.** Give each death time \(t_i\) its own chance \(q_i\) of
+dying then, for those who reach it. The likelihood is a row of binomial terms,
+\(q_i^{d_i} (1 - q_i)^{n_i - d_i}\), and each is highest at
+\(q_i = d_i / n_i\). So Kaplan-Meier is a maximum likelihood estimate that
+assumes no shape for the curve.
+
+**How sure.** The delta method of
+[Which World Fits?](/lectures/statistics/likelihood/), applied to \(\ln S\),
+gives Greenwood's formula:
+
+$$\operatorname{Var} \hat S(t) \approx \hat S(t)^2
+  \sum_{t_i \le t} \frac{d_i}{n_i (n_i - d_i)}$$
+
+```{r}
+#| chunk: greenwood
+upto <- all_km$time <= 10
+d <- all_km$n.event[upto]
+n <- all_km$n.risk[upto]
+S <- prod(1 - d / n)
+se <- S * sqrt(sum(d / (n * (n - d))))
+theirs <- summary(all_km, times = 10)
+rbind(by_hand = c(S, se),
+      survfit = c(theirs$surv, theirs$std.err))
+```
+
+A close relative sums the steps of the hazard, \(\hat H = \sum d_i/n_i\) (the
+**Nelson-Aalen** estimate). Here \(e^{-\hat H}\) is
+`r num(exp(-sum(d / n)), 4)` against `r num(S, 4)` for the product.
+
+**Restricted mean.** A plain mean needs the whole curve. The area under it up to
+a chosen time does not, and is the average number of years alive within that
+time.
+
+```{r}
+#| chunk: rmst
+before <- all_km$time < 13
+width <- diff(c(0, all_km$time[before], 13))
+area <- sum(width * c(1, all_km$surv[before]))
+c(by_hand = area,
+  survfit = summary(all_km, rmean = 13)$table[["rmean"]])
+```
+
+Of the first 13 years after the examination, these people were alive for
+`r num(area, 1)` years on average.
+
+**When leaving is informative.** We now spoil the records ourselves, in two
+invented ways. First, half of everybody gets a second date, picked by lot
+within 15 years, at which they drop out of view if they are still there. Second,
+half of those who were going to die drop out of view six months before.
+
+```{r}
+#| chunk: informative
+ten_year <- function(t, died) {
+  summary(survfit(Surv(t, died) ~ 1), times = 10)$surv
+}
+set.seed(4) # everything below is invented
+half <- runif(nrow(cohort)) < 0.5
+leave <- ifelse(half, runif(nrow(cohort), 0, 15), Inf)
+by_lot <- pmin(cohort$years, leave)
+seen_die <- cohort$died == 1 & cohort$years <= leave
+sick <- cohort$died == 1 & half
+before_death <- ifelse(sick, pmax(cohort$years - 0.5, 0.01),
+                       cohort$years)
+spoiled <- c(
+  as_recorded = ten_year(cohort$years, cohort$died),
+  lost_by_lot = ten_year(by_lot, seen_die),
+  lost_when_ill = ten_year(before_death,
+                           cohort$died == 1 & !sick))
+round(100 * spoiled, 1)
+```
+
+Losing people by lot gives a ten-year survival of
+`r num(100 * spoiled[["lost_by_lot"]], 1)`%, against
+`r num(100 * spoiled[["as_recorded"]], 1)`% from the full records. Losing them
+because death is near gives `r num(100 * spoiled[["lost_when_ill"]], 1)`%. The
+records alone cannot say which kind of loss they hold.
+:::
+
+"Fine," says the doctor. "And the one who has already got through eight years?"
+
+## The danger at this moment
+
+For that person, what counts is how fast death comes among those still there.
+So take each year of follow-up on its own, and divide its deaths by the years
+that people were watched in it.
+
+```{r}
+#| chunk: yearly
+year_rate <- function(k, group) {
+  part <- cohort[cohort$high == group, ]
+  watched <- sum(pmax(0, pmin(part$years, k) - (k - 1)))
+  died <- sum(part$died == 1 & part$years > k - 1 &
+                part$years <= k)
+  100 * died / watched
+}
+yearly <- data.frame(year = 1:13,
+  high = sapply(1:13, year_rate, group = TRUE),
+  not_high = sapply(1:13, year_rate, group = FALSE))
+yearly$ratio <- yearly$high / yearly$not_high
+round(yearly, 2)
+```
+
+```{r}
+#| label: fig-hazard
+#| fig-cap: "Deaths per 100 years watched, to year 13. On this scale an equal gap is an equal ratio."
+#| fig-alt: !expr sprintf("Two jagged lines over 13 years on a logarithmic scale. The line with high blood pressure lies above the other in every year, from about %.1f to about %.1f deaths per 100 per year. The line without goes from about %.1f to about %.1f. The distance between them wanders but shows no steady change.", yearly$high[1], yearly$high[13], yearly$not_high[1], yearly$not_high[13])
+#| fig-height: 3.8
+long <- data.frame(year = rep(yearly$year, 2),
+  rate = c(yearly$high, yearly$not_high),
+  group = rep(c("High pressure", "Not high"), each = 13))
+ggplot(long, aes(year, rate, colour = group, shape = group)) +
+  geom_line(aes(linetype = group), linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_linetype_manual(values = c("solid", "longdash")) +
+  scale_x_continuous(breaks = c(1, 4, 7, 10, 13)) +
+  scale_y_log10(breaks = c(0.5, 1, 2, 4), limits = c(0.5, 5)) +
+  labs(x = "Year of follow-up", y = "Deaths per 100 per year",
+       colour = NULL, shape = NULL, linetype = NULL)
+```
+
+What @fig-hazard shows is the **hazard**: the danger at this moment, for those
+who are still there. It climbs in both groups, as the people grow older.
+
+Divide one group's hazard by the other's and you have a **hazard ratio**. Year by
+year it jumps between `r num(min(yearly$ratio), 1)` and
+`r num(max(yearly$ratio), 1)`. The **Cox model** compares the groups at every
+moment when somebody dies, among those still watched, and finds the one ratio
+that fits all those moments best.[^cox]
+
+```{r}
+#| chunk: cox
+crude <- coxph(Surv(years, died) ~ high, data = cohort)
+adj <- coxph(Surv(years, died) ~ high + age + sex, data = cohort)
+hr <- function(m) c(ratio = exp(coef(m))[[1]],
+                    exp(confint(m))[1, ])
+round(rbind(crude = hr(crude), same_age_sex = hr(adj)), 2)
+```
+
+It is `r num(hr(crude)[[1]], 2)`, with plausible values from
+`r num(hr(crude)[[2]], 2)` to `r num(hr(crude)[[3]], 2)` (a 95% confidence
+interval). People with high pressure are older, though. For people of the same
+age and sex it is `r num(hr(adj)[[1]], 2)` (`r num(hr(adj)[[2]], 2)` to
+`r num(hr(adj)[[3]], 2)`).
+
+This does not mean that `r num(hr(crude)[[1]], 2)` times as many die: wait long
+enough and everybody has, in both groups. Nor that they die
+`r num(hr(crude)[[1]], 2)` times sooner: it holds no years. And neither ratio
+shows what lowering the pressure would do. We watched, and changed nothing.
+
+A single ratio also makes a promise, **proportional hazards**: the two hazards
+may rise and fall, but their ratio stays put. In @fig-hazard the gap wanders
+without drifting one way, so here the promise holds well enough. Across ages it
+does worse: the ratio is larger in the young than in the old.
+
+::: {.deeper title="What the Cox model maximises, the check, and another clock"}
+The model is \(h(t \mid x) = h_0(t)\, e^{\beta x}\), with the baseline hazard
+\(h_0\) left free. At a death, ask: given that somebody among those watched died
+just now, what was the chance that it was this person? The baseline cancels:
+
+$$\frac{h_0(t)\, e^{\beta x_i}}{\sum_j h_0(t)\, e^{\beta x_j}}
+  = \frac{e^{\beta x_i}}{\sum_j e^{\beta x_j}}$$
+
+The sum runs over everybody still watched. The product of these chances over all
+deaths is the **partial likelihood**. Deaths recorded in the same month share
+one sum (Breslow's way; R's default, Efron's, differs slightly).
+
+```{r}
+#| chunk: partial
+months <- sort(unique(cohort$months[cohort$died == 1]))
+sets <- as.data.frame(t(sapply(months, function(m) {
+  here <- cohort$months >= m
+  now <- cohort$months == m & cohort$died == 1
+  c(n1 = sum(here & cohort$high),
+    n0 = sum(here & !cohort$high),
+    d = sum(now), d1 = sum(now & cohort$high))
+})))
+partial <- function(b) {
+  with(sets, sum(d1 * b - d * log(n1 * exp(b) + n0)))
+}
+best <- optimize(partial, c(-3, 3), maximum = TRUE)$maximum
+theirs <- coxph(Surv(months, died) ~ high, data = cohort,
+                ties = "breslow")
+c(by_hand = exp(best), coxph = exp(coef(theirs))[[1]])
+```
+
+**The check.** At each death, compare the person who died with the average of
+those watched just then, each weighted by \(e^{\beta x}\). These differences
+are **Schoenfeld residuals**. If they drift with time, the ratio is changing.
+
+```{r}
+#| chunk: zph
+cox.zph(crude)
+check <- cox.zph(adj)
+check
+```
+
+For high blood pressure, a trend at least this strong would turn up in about
+`r in100(cox.zph(crude)$table[1, "p"])` studies in 100 if the ratio held steady
+(p = `r num(cox.zph(crude)$table[1, "p"], 2)`). No drift was found, which is not
+proof that there is none. For age in the adjusted model it would be about
+`r num(1000 * check$table["age", "p"])` studies in 1,000
+(p = `r num(check$table["age", "p"], 3)`), a sign that age's own ratio changes.
+[Eleven Years Later](/lectures/comm-epid/cohort/) follows that up, and the
+ratios by age.
+
+**Another clock.** We counted from the examination. We can count from birth
+instead. Each person then enters the curve at their age at the examination, and
+is not counted as at risk before it (**delayed entry**).
+
+```{r}
+#| chunk: by-age-clock
+age_km <- survfit(Surv(age, age + years, died) ~ 1,
+                  data = cohort)
+middle <- quantile(age_km, 0.5)
+unlist(middle)
+by_group <- survfit(Surv(age, age + years, died) ~ high,
+                    data = cohort)
+quantile(by_group, 0.5)$quantile
+```
+
+For somebody alive at 40, the age by which half have died comes out near
+`r num(middle$quantile)` (95% confidence interval `r num(middle$lower)` to
+`r num(middle$upper)`). It rests on much: that those who joined at 70 show what
+those who joined at 40 will meet at 70, though born decades apart, and that the
+death rates of 2005 to 2019 stay. The survey also leaves out people in nursing
+homes and other institutions.
+:::
+
+So far every death is the same death. The doctor has a narrower question.
+
+## Two ways to die
+
+"My patients are old," says the doctor, "and it is the heart they ask about. How
+many will die of it?"
+
+Of these people, `r num(sum(cohort$age >= 70))` were 70 or older at the start.
+By the end `r sum(cohort$age >= 70 & cohort$heart_death == 1)` of them had died
+of heart disease, as the death certificate names it, and
+`r sum(cohort$age >= 70 & cohort$died == 1 & cohort$heart_death == 0)` of
+something else, strokes included. Somebody who has died of cancer can no longer
+die of heart disease. These are **competing risks**.
+
+```{r}
+#| chunk: competing
+cohort$cause <- factor(ifelse(cohort$died == 0, "alive",
+  ifelse(cohort$heart_death == 1, "heart", "other")),
+  levels = c("alive", "heart", "other"))
+old <- cohort[cohort$age >= 70, ]
+aj <- survfit(Surv(years, cause) ~ 1, data = old)
+at13 <- summary(aj, times = 13)
+real <- setNames(at13$pstate[1, ], aj$states)
+naive <- sapply(c("heart", "other"), function(k) {
+  fit <- survfit(Surv(years, cause == k) ~ 1, data = old)
+  1 - summary(fit, times = 13)$surv
+})
+all13 <- 1 - summary(survfit(Surv(years, died) ~ 1, data = old),
+                     times = 13)$surv
+round(100 * real, 1)
+round(100 * c(naive, sum_of_both = sum(naive), all = all13), 1)
+```
+
+The tempting way: draw Kaplan-Meier for heart deaths, and treat every other
+death like D above, as lost from view. One minus the curve then says
+`r in100(naive[["heart"]], 1)` in 100 by year 13. In fact
+`r in100(real[["heart"]], 1)` in 100 had died of the heart by then.
+
+Why the gap? "Lost from view" means still out there, living like the rest.
+Somebody who died of cancer is not. The method shares their future among the
+living, heart deaths and all. It answers for a world in which nobody dies of
+anything else.
+
+::: {.walkthrough title="How many of the eight died of the heart?"}
+A and E died of heart disease; B, C and G of something else. At each death,
+take the share alive just before, from the first walkthrough, times the share of
+those watched who die of this cause.
+
+```{r}
+#| chunk: cif-eight
+before <- c(1, head(few$alive, -1))
+step <- before * few$died / few$watched
+cif <- tapply(step, few$cause, sum)
+round(cif[c("heart", "other")], 3)
+one_minus <- sapply(c("heart", "other"), function(k) {
+  1 - prod(1 - (few$cause == k) / few$watched)
+})
+round(one_minus, 3)
+```
+
+1. A, at year `r num(few$years[1], 1)`: everybody was alive just before.
+
+   1 &times; 1/8 = 8/64
+
+2. E, at year `r num(few$years[5])`: five in eight were alive just before, and
+   four were watched.
+
+   5/8 &times; 1/4 = 10/64
+
+3. Add the two for the heart. The same for B, C and G gives the rest.
+
+   heart: 18/64
+
+   other: 31/64
+
+4. With the 15/64 still alive, everybody is there once.
+
+   18/64 + 31/64 + 15/64 = 1
+
+::: {.result}
+`r in100(cif[["heart"]])` in 100 died of the heart and
+`r in100(cif[["other"]])` of something else. One minus Kaplan-Meier would say
+`r in100(one_minus[["heart"]])` and `r in100(one_minus[["other"]])`, together
+`r in100(sum(one_minus))` in 100, when only `r in100(1 - few$alive[8])` had
+died.
+:::
+:::
+
+The share who have in fact died of one cause by a given time is its
+**cumulative incidence**. @fig-stack shows it from 70 on.
+
+```{r}
+#| label: fig-stack
+#| fig-cap: "From 70 on: at every time the three shares add up to 100."
+#| fig-alt: !expr sprintf("A stacked area chart over 13 years. The bottom band, died of heart disease, grows from 0 to %.0f percent. The middle band, died of something else, grows to %.0f percent. The top band, still alive, shrinks from 100 to %.0f percent.", 100 * real[["heart"]], 100 * real[["other"]], 100 * real[["(s0)"]])
+#| fig-height: 4
+monthly <- summary(aj, times = seq(0, 13, 1 / 12))
+bands <- c("Alive", "Something else", "Heart")
+stack <- data.frame(
+  years = rep(monthly$time, 3),
+  share = 100 * c(monthly$pstate[, 1], monthly$pstate[, 3],
+                  monthly$pstate[, 2]),
+  state = factor(rep(bands, each = length(monthly$time)),
+                 levels = bands))
+words <- data.frame(years = 12.8,
+  share = c(75, 31, 4.5),
+  label = sprintf("%s: %.0f",
+    c("Alive", "Something else", "Heart disease"),
+    100 * real[c("(s0)", "other", "heart")]))
+ggplot(stack, aes(years, share)) +
+  geom_area(aes(fill = state), colour = "white") +
+  geom_text(data = words, aes(label = label), hjust = 1,
+            colour = c("#161c26", "#161c26", "white")) +
+  scale_fill_manual(values = c("#cfe6e7", "#c9c9c9", "#8a4b00")) +
+  scale_x_continuous(breaks = c(0, 5, 10, 13), expand = c(0, 0)) +
+  scale_y_continuous(breaks = seq(0, 100, 25), expand = c(0, 0)) +
+  labs(x = "Years since the examination", y = "Share (%)") +
+  theme(legend.position = "none")
+```
+
+::: {.keynumber value="`r in100(real[['heart']])` in 100"}
+of those who were 70 or older had died of heart disease 13 years on. The method
+that forgets the other causes says `r in100(naive[["heart"]])`.
+:::
+
+Plausible values for that share run from `r in100(at13$lower[1, 2])` to
+`r in100(at13$upper[1, 2])` in 100 (a 95% confidence interval). The error shows
+most plainly when both causes are added up, as in @fig-sum.
+
+```{r}
+#| label: fig-sum
+#| fig-cap: "Deaths by year 13 per 100 people of 70 or older. The upper bar counts more deaths than there were."
+#| fig-alt: !expr sprintf("Two horizontal bars. For one minus Kaplan-Meier, heart %.1f plus other %.1f makes %.1f. For cumulative incidence, heart %.1f plus other %.1f makes %.1f. A dashed line marks all deaths at %.1f, where the second bar ends and the first runs past it.", 100 * naive[1], 100 * naive[2], 100 * sum(naive), 100 * real[["heart"]], 100 * real[["other"]], 100 * sum(real[c("heart", "other")]), 100 * all13)
+#| fig-height: 2.8
+ways <- c("One minus\nKaplan-Meier", "Cumulative\nincidence")
+bars <- data.frame(
+  way = factor(rep(ways, each = 2), levels = rev(ways)),
+  cause = factor(rep(c("Heart", "Something else"), 2),
+                 levels = c("Something else", "Heart")),
+  share = 100 * c(naive, real[c("heart", "other")]))
+ggplot(bars, aes(share, way, fill = cause)) +
+  geom_col(width = 0.65) +
+  geom_text(aes(label = sprintf("%.1f", share)),
+            position = position_stack(vjust = 0.5),
+            colour = rep(c("white", "#161c26"), 2)) +
+  geom_vline(xintercept = 100 * all13, linetype = "dashed") +
+  scale_fill_manual(values = c("Heart" = "#8a4b00",
+    "Something else" = "#c9c9c9"),
+    breaks = c("Heart", "Something else")) +
+  scale_x_continuous(expand = c(0, 0), limits = c(0, 60),
+                     breaks = c(0, 20, 40, round(100 * all13))) +
+  labs(x = "Per 100 people (dashed: all deaths)", y = NULL,
+       fill = NULL)
+```
+
+Where other deaths are fewer, the two ways nearly agree. In the whole cohort at
+ten years the heart took
+`r in100(summary(survfit(Surv(years, cause) ~ 1, cohort), times = 10)$pstate[1, 2], 1)`
+in 100, and the tempting way says
+`r in100(1 - summary(survfit(Surv(years, cause == "heart") ~ 1, cohort), times = 10)$surv, 1)`.
+
+::: {.takeaway}
+To say how many will die of one cause, use cumulative incidence. One minus
+Kaplan-Meier says too many when something else can get there first.
+:::
+
+## Which question are you asking?
+
+"So does high pressure matter for the heart or not?" There are two questions in
+that.
+
+One is about what drives the disease: among those still alive, does this kind of
+death come faster with high pressure? That is a hazard for one cause, and here
+censoring the other deaths is right, since it asks only about the living. The
+other asks how many will in the end die this way: cumulative incidence.
+
+```{r}
+#| chunk: both-questions
+ratio <- sapply(c("heart", "other"), function(k) {
+  fit <- coxph(Surv(years, cause == k) ~ high + age + sex,
+               data = old)
+  c(exp(coef(fit))[[1]], exp(confint(fit))[1, ])
+})
+rownames(ratio) <- c("ratio", "low", "up")
+round(ratio, 2)
+by_high <- survfit(Surv(years, cause) ~ high, data = old)
+g10 <- summary(by_high, times = 10)
+shares <- 100 * g10$pstate # rows: not high, high
+colnames(shares) <- by_high$states
+round(shares, 1)
+round(100 * cbind(g10$lower[, 2], g10$upper[, 2]), 1)
+```
+
+```{r}
+#| label: tbl-both
+#| tbl-cap: "People of 70 or older: shares ten years on, per 100, and hazard ratios for equal age and sex."
+#| echo: false
+knitr::kable(
+  data.frame(c("Died of heart disease", "Died of something else",
+               "Still alive"),
+    num(shares[2, c(2, 3, 1)]), num(shares[1, c(2, 3, 1)]),
+    c(num(ratio["ratio", ], 2), "")),
+  col.names = c("After ten years", "High pressure", "Not high",
+                "Hazard ratio"),
+  align = "lrrr", row.names = FALSE)
+```
+
+Among the living, heart death came faster with high pressure (hazard ratio
+`r num(ratio["ratio", "heart"], 2)`, plausible values
+`r num(ratio["low", "heart"], 2)` to `r num(ratio["up", "heart"], 2)`), and
+other deaths hardly (`r num(ratio["ratio", "other"], 2)`,
+`r num(ratio["low", "other"], 2)` to `r num(ratio["up", "other"], 2)`). The
+shares in @tbl-both are not adjusted for age or sex, and the two heart figures
+are too uncertain to rank firmly.
+
+The two answers can even point different ways, because the share who die of one
+thing also depends on how fast everything else takes people. In patients
+admitted to hospital with heart failure, Austin and colleagues found that cancer
+hardly changed the rate of heart death among the living, yet fewer of those with
+cancer came to die of the heart.[^austin] That is no shield for the
+heart. Cancer gets there first. So report both, for every cause.[^latouche]
+
+::: {.deeper title="The estimator for competing risks, and Fine and Gray"}
+With causes \(k\), write \(d_{ki}\) for the deaths from cause \(k\) at time
+\(t_i\) and \(d_i\) for all deaths then. The cumulative incidence is
+
+$$F_k(t) = \sum_{t_i \le t} S(t_{i-1}) \, \frac{d_{ki}}{n_i}$$
+
+where \(S(t_{i-1})\) is the Kaplan-Meier share alive from any cause just before
+\(t_i\) (the **Aalen-Johansen** estimate). Every death goes to exactly one
+cause, so \(S(t) + \sum_k F_k(t) = 1\). One minus Kaplan-Meier for cause \(k\)
+is the same sum with \(S_k\) in place of \(S\), where \(S_k\) counts only deaths
+of that cause. Fewer deaths make \(S_k \ge S\), so it can only come out larger.
+
+```{r}
+#| chunk: aj
+m <- sort(unique(old$months[old$died == 1]))
+n <- sapply(m, function(x) sum(old$months >= x))
+dh <- sapply(m, function(x) {
+  sum(old$months == x & old$cause == "heart")
+})
+d <- sapply(m, function(x) sum(old$months == x & old$died == 1))
+alive_before <- c(1, head(cumprod(1 - d / n), -1))
+by_hand <- sum((alive_before * dh / n)[m <= 13 * 12])
+c(by_hand = by_hand, survfit = real[["heart"]])
+```
+
+Could one minus Kaplan-Meier be read as "the risk if nobody died of anything
+else"? Only if those who die of other causes would have had the same danger of
+heart death as those who lived. No records of this kind can check that.
+
+**Fine and Gray** model the cumulative incidence directly.[^fine] Their
+**subdistribution hazard** keeps those who died of another cause in the group at
+risk. That is odd as a picture of the world, but it ties one ratio to the share
+who die of the cause: a ratio above 1 means a higher cumulative incidence. In R,
+`finegray()` prepares weighted records for `coxph()`.
+
+```{r}
+#| chunk: finegray
+fine <- sapply(c("heart", "other"), function(k) {
+  rows <- finegray(Surv(years, cause) ~ high + age + sex,
+                   data = cohort, etype = k)
+  fit <- coxph(Surv(fgstart, fgstop, fgstatus) ~ high + age + sex,
+               weights = fgwt, data = rows)
+  exp(coef(fit))[[1]]
+})
+specific <- sapply(c("heart", "other"), function(k) {
+  fit <- coxph(Surv(years, cause == k) ~ high + age + sex,
+               data = cohort)
+  exp(coef(fit))[[1]]
+})
+round(rbind(cause_specific = specific, fine_gray = fine), 2)
+```
+
+Over all ages, for high pressure, the two kinds of ratio are close: the hazard
+for one cause gives `r num(specific[["heart"]], 2)` (heart) and
+`r num(specific[["other"]], 2)` (other), Fine and Gray
+`r num(fine[["heart"]], 2)` and `r num(fine[["other"]], 2)`. They need not be.
+The model assumes its own ratio is steady over time.
+:::
+
+## What we tell the doctor
+
+```{r}
+#| chunk: answer
+all10 <- summary(all_km, times = 10)$surv
+lived <- summary(all_km, rmean = 13)$table[["rmean"]]
+c(alive_at_10 = all10, years_of_13 = lived)
+```
+
+> Most are still alive, so there is no average lifetime to give. Ten years after
+> their examination `r in100(all10)` in 100 were alive: `r in100(ten$surv[1])`
+> without high blood pressure, `r in100(ten$surv[2])` with it. Of the first 13
+> years they were alive for `r num(lived, 1)` years on average. Of those who
+> started at 70 or older, `r in100(real[["heart"]])` in 100 had died of heart
+> disease 13 years on, `r in100(real[["other"]])` of something else, and
+> `r in100(real[["(s0)"]])` were alive.
+
+"And if I must name an age?" Start the clock at birth instead of at the
+examination, and half of those alive at 40 would be dead by about
+`r num(quantile(survfit(Surv(age, age + years, died) ~ 1, cohort), 0.5)$quantile)`.
+That takes larger assumptions, and it describes a crowd. No curve says how long
+one person has.
+
+We have left out how to carry a curve past the last
+day watched ([After the Trial Ends](/lectures/health-econ/survival/)), ratios
+that change over time, and moving between states such as well, ill and dead. A
+textbook goes further.[^read]
+
+The doctor is still looking at the two curves. "People with high pressure died
+sooner than others of their age and sex. Would they have lived longer without
+it?" Watching cannot say by itself. The next chapter asks the same of
+[people who quit smoking](/lectures/statistics/causal/).
+
+[^km]: Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
+    incomplete observations. *Journal of the American Statistical Association*,
+    53(282), 457-481. <https://doi.org/10.1080/01621459.1958.10501452>
+
+[^cox]: Cox, D. R. (1972). Regression models and life-tables. *Journal of the
+    Royal Statistical Society Series B*, 34(2), 187-202.
+    <https://doi.org/10.1111/j.2517-6161.1972.tb00899.x>
+
+[^austin]: Austin, P. C., Lee, D. S., & Fine, J. P. (2016). Introduction to the
+    analysis of survival data in the presence of competing risks. *Circulation*,
+    133(6), 601-609. Cancer's hazard ratio for heart death was 0.96, its
+    subdistribution hazard ratio 0.82.
+    <https://doi.org/10.1161/CIRCULATIONAHA.115.017719>
+
+[^latouche]: Latouche, A., Allignol, A., Beyersmann, J., Labopin, M., & Fine,
+    J. P. (2013). A competing risks analysis should report results on all
+    cause-specific hazards and cumulative incidence functions. *Journal of
+    Clinical Epidemiology*, 66(6), 648-653.
+    <https://doi.org/10.1016/j.jclinepi.2012.09.017>
+
+[^fine]: Fine, J. P., & Gray, R. J. (1999). A proportional hazards model for the
+    subdistribution of a competing risk. *Journal of the American Statistical
+    Association*, 94(446), 496-509.
+    <https://doi.org/10.1080/01621459.1999.10474144>
+
+[^read]: Collett, D. (2015). *Modelling Survival Data in Medical Research*.
+    Chapman and Hall/CRC. <https://doi.org/10.1201/b18041>. A short, free start:
+    Clark, T. G., Bradburn, M. J., Love, S. B., & Altman, D. G. (2003). Survival
+    analysis part I. *British Journal of Cancer*, 89(2), 232-238.
+    <https://doi.org/10.1038/sj.bjc.6601118>

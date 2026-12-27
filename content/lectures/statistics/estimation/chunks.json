@@ -1,0 +1,160 @@
+{
+  "chunks": {
+    "bells": {
+      "code": "bell <- function(n) rnorm(n)\n# 1 value in 10 from a bell five times as wide\nwild <- function(n) {\n  rnorm(n, sd = ifelse(runif(n) < 0.1, 5, 1))\n}\nspread <- function(shape) {\n  20 * apply(replicate(20000, three(shape(20))), 1, var)\n}\nset.seed(43)\nclean_v <- spread(bell)\nwild_v <- spread(wild)\nround(rbind(clean_v, wild_v), 2)",
+      "output": "        mean median trimmed\nclean_v 1.01   1.46    1.06\nwild_v  3.38   1.73    1.50"
+    },
+    "draws": {
+      "code": "three <- function(x) {\n  c(mean = mean(x), median = median(x),\n    trimmed = mean(x, trim = 0.1))\n}\nset.seed(40)\ndinners <- replicate(10000,\n  three(sample(rt, 20, replace = TRUE)))\nround(rowMeans(dinners), 3)      # the centre of each pile\nround(apply(dinners, 1, sd), 3)  # its scatter",
+      "output": "   mean  median trimmed \n  1.134   0.973   1.049 \n   mean  median trimmed \n  0.131   0.125   0.115 "
+    },
+    "fig-dinners": {
+      "alt": "Three histograms under one another, with a solid line at the target, 1.135 seconds. The mean is centred on the line. The trimmed mean is centred lower, at 1.05, and the median lower still, at 0.97. The trimmed mean is the narrowest.",
+      "caption": "10,000 samples of 20 answers, drawn by computer from the real times. Each recipe makes a pile of its own.",
+      "code": "keys <- c(\"mean\", \"trimmed\", \"median\")\ntitles <- c(\"Mean\", \"Trimmed mean\", \"Median\")\npiles <- data.frame(\n  recipe = factor(rep(titles, each = 10000), titles),\n  value = as.vector(t(dinners[keys, ])))\nends <- c(\"Target\", \"Centre of the pile\")\nmarks <- data.frame(\n  recipe = factor(rep(titles, 2), titles),\n  line = factor(rep(ends, each = 3), ends),\n  at = c(rep(centre[[\"mean\"]], 3), cen[keys]))\nggplot(piles, aes(value)) +\n  geom_histogram(binwidth = 0.03, fill = \"#a9cdd0\") +\n  geom_vline(data = marks, linewidth = 0.8,\n             aes(xintercept = at, linetype = line,\n                 colour = line)) +\n  scale_colour_manual(values = c(\"#161c26\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  facet_wrap(~recipe, ncol = 1) +\n  coord_cartesian(xlim = c(0.7, 1.7)) +\n  labs(x = \"Result from 20 answers (seconds)\", y = \"Samples\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-dinners-1.svg",
+      "output": ""
+    },
+    "fig-influence": {
+      "alt": "Four panels. For the mean the line climbs straight without limit. For the median it makes a small step and stays flat. For the trimmed mean and for Huber's estimator it climbs near the middle and then goes flat.",
+      "caption": "19 made-up values and one that moves. How far it shifts each result, times 20, the number of values. Only the mean has no limit.",
+      "code": "tidy <- qnorm((1:19 - 0.5) / 19)\nz <- seq(-6, 6, 0.1)\nrecipes <- list(Mean = mean, Median = median,\n  \"Trimmed\" = function(x) mean(x, trim = 0.1),\n  Huber = huber_of)\npull <- do.call(rbind, lapply(names(recipes), function(r) {\n  f <- recipes[[r]]\n  moved <- sapply(z, function(v) f(c(tidy, v)) - f(tidy))\n  data.frame(recipe = r, z = z, moved = 20 * moved)\n}))\npull$recipe <- factor(pull$recipe, names(recipes))\nggplot(pull, aes(z, moved)) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  facet_wrap(~recipe, ncol = 2) +\n  labs(x = \"The added value\", y = \"Pull on the result\")",
+      "figure": "figures/fig-influence-1.svg",
+      "output": ""
+    },
+    "fig-more": {
+      "alt": "Three panels of thin lines against the number of answers. The mean of all answers narrows like a funnel onto the solid line at 1.135. The mean of the first ten stays as wide as it began. The median narrows onto a lower dashed line at 0.953.",
+      "caption": "40 studies drawn by computer from the real times. The solid line is the mean time, the dashed one the median time.",
+      "code": "panels <- c(\"Mean of all answers\", \"Mean of the first ten\",\n            \"Median of all answers\")\nlong <- data.frame(studies[c(\"study\", \"n\")],\n  panel = factor(rep(panels, each = nrow(studies)), panels),\n  value = c(studies$all, studies$ten, studies$mid))\nmiddle <- data.frame(panel = factor(panels[3], panels),\n                     at = centre[[\"median\"]])\nggplot(long, aes(n, value)) +\n  geom_line(aes(group = study), colour = \"#0f7981\",\n            alpha = 0.35) +\n  geom_hline(yintercept = centre[[\"mean\"]]) +\n  geom_hline(data = middle, aes(yintercept = at),\n             linetype = \"dashed\", linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_x_log10(breaks = c(10, 100, 1000, 5000),\n                labels = c(\"10\", \"100\", \"1,000\", \"5,000\")) +\n  coord_cartesian(ylim = c(0.7, 1.7)) +\n  labs(x = \"Answers in the study\", y = \"Seconds\")",
+      "figure": "figures/fig-more-1.svg",
+      "output": ""
+    },
+    "fig-score": {
+      "alt": "Stacked bars for three recipes at 10, 20 and 200 answers. With 10, the trimmed mean is slightly shortest. With 20, the mean is shortest, and with 200 it is far shortest, while the bars of the median and the trimmed mean are almost all bias.",
+      "caption": "Computer draws from the real times, aiming at the mean. Each bar is a score, split into scatter and bias. Shorter is better; each panel has its own scale.",
+      "code": "sizes <- c(\"10 answers\", \"20 answers\", \"200 answers\")\nall3 <- rbind(ten, twenty, many)\nall3$size <- factor(rep(sizes, each = 3), sizes)\nall3$name <- factor(rep(c(\"Mean\", \"Median\", \"Trimmed\"), 3),\n                    c(\"Trimmed\", \"Median\", \"Mean\"))\nparts <- c(\"Scatter (variance)\", \"Bias, squared\")\nlong <- rbind(\n  data.frame(all3[c(\"size\", \"name\")], part = parts[1],\n             value = all3$variance),\n  data.frame(all3[c(\"size\", \"name\")], part = parts[2],\n             value = all3$bias^2))\nlong$part <- factor(long$part, rev(parts))\nggplot(long, aes(value, name, fill = part)) +\n  geom_col() +\n  facet_wrap(~size, ncol = 1, scales = \"free_x\") +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    breaks = parts) +\n  scale_x_continuous(n.breaks = 4) +\n  labs(x = \"Mean squared error\", y = NULL, fill = NULL)",
+      "figure": "figures/fig-score-1.svg",
+      "output": ""
+    },
+    "fig-three": {
+      "alt": "Histogram of reaction times. It rises steeply to a peak below one second and falls away in a long right tail. Three upright lines stand close together: the median at 0.953, the trimmed mean at 1.036 and the mean at 1.135 seconds.",
+      "caption": "All 7,358 answers, three typical times. The few slower than 3.5 seconds are out of view.",
+      "code": "library(ggplot2)\nkinds <- c(\"Median\", \"Trimmed\", \"Mean\")\nshown <- factor(paste(kinds, num(centre[c(2, 3, 1)], 3)))\nshown <- factor(shown, levels = as.character(shown))\nmarks <- data.frame(which = shown, at = centre[c(2, 3, 1)])\nggplot(words, aes(rt)) +\n  geom_histogram(binwidth = 0.1, boundary = 0,\n                 fill = \"#a9cdd0\") +\n  geom_vline(data = marks, linewidth = 0.9,\n             aes(xintercept = at, colour = which,\n                 linetype = which)) +\n  scale_colour_manual(values = c(\"#161c26\", \"#8a4b00\",\n                                 \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"dotted\",\n                                   \"solid\")) +\n  coord_cartesian(xlim = c(0, 3.5)) +\n  labs(x = \"Time to decide (seconds)\", y = \"Answers\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-three-1.svg",
+      "output": ""
+    },
+    "fig-wild": {
+      "alt": "Dot chart with three rows. On a clean bell the scatter is 1.0 for the mean, 1.1 for the trimmed mean and 1.5 for the median. With wild values it is 3.4 for the mean, 1.5 for the trimmed mean and 1.7 for the median.",
+      "caption": "Simulated samples of 20: scatter of each recipe, where 1 is the mean on a clean bell. Wild values hurt the mean most.",
+      "code": "worlds <- c(\"Clean bell\", \"1 in 10 wild\")\nnames3 <- c(\"Mean\", \"Median\", \"Trimmed mean\")\ndots <- data.frame(\n  recipe = factor(rep(names3, 2), rev(names3)),\n  world = factor(rep(worlds, each = 3), worlds),\n  v = c(clean_v, wild_v))\nggplot(dots, aes(v, recipe, colour = world, shape = world)) +\n  geom_line(aes(group = recipe), colour = \"#dadbdb\",\n            linewidth = 2) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = num(v, 1)), vjust = -0.9,\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(limits = c(0.5, 3.8)) +\n  labs(x = \"Scatter (variance, compared)\", y = NULL,\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-wild-1.svg",
+      "output": ""
+    },
+    "floor": {
+      "code": "f <- function(x) 0.9 * dnorm(x) + 0.1 * dnorm(x, sd = 5)\nslope <- function(x) {\n  -x * (0.9 * dnorm(x) + 0.1 * dnorm(x, sd = 5) / 25)\n}\ninfo <- integrate(function(x) slope(x)^2 / f(x), -60, 60)$value\n1 / info # floor for n times the variance, large samples",
+      "output": "[1] 1.252853"
+    },
+    "grow": {
+      "code": "set.seed(49)\nsizes <- c(10, 20, 50, 100, 200, 500, 1000, 2000, 5000)\none_study <- function(i) {\n  x <- sample(rt, 5000, replace = TRUE)\n  data.frame(study = i, n = sizes,\n    all = sapply(sizes, function(n) mean(x[1:n])),\n    ten = mean(x[1:10]),\n    mid = sapply(sizes, function(n) median(x[1:n])))\n}\nstudies <- do.call(rbind, lapply(1:40, one_study))\nlast <- studies[studies$n == 5000, ]\nround(sapply(last[c(\"all\", \"ten\", \"mid\")], range), 3)",
+      "output": "       all   ten   mid\n[1,] 1.118 0.886 0.937\n[2,] 1.150 1.431 0.969"
+    },
+    "huber": {
+      "code": "MASS::huber(rt)$mu\nhuber_of <- function(x) MASS::huber(x)$mu\nset.seed(48)\nhuber_v <- sapply(list(clean = bell, wild = wild), function(s) {\n  20 * var(replicate(20000, huber_of(s(20))))\n})\nround(huber_v, 2)",
+      "output": "[1] 1.042887\nclean  wild \n 1.04  1.48 "
+    },
+    "medianvar": {
+      "code": "set.seed(46)\nbig <- 401 * var(replicate(20000, median(rnorm(401))))\nc(simulated = big, theory = pi / 2)\n# the reaction times, with 200 answers a sample\ndens <- density(rt, bw = \"SJ\")\nheight <- approx(dens$x, dens$y, median(rt))$y\nset.seed(47)\nseen <- var(replicate(20000,\n  median(sample(rt, 200, replace = TRUE))))\nc(simulated = seen, theory = 1 / (4 * 200 * height^2))",
+      "output": "simulated    theory \n 1.584460  1.570796 \n  simulated      theory \n0.001600482 0.001575661 "
+    },
+    "oneless": {
+      "code": "chol <- read.csv(\"../../data/heart.csv\")$chol\ntruth <- mean((chol - mean(chol))^2) # of these 303 values\nset.seed(44)\nsquares <- replicate(200000, {\n  x <- sample(chol, 5, replace = TRUE)\n  sum((x - mean(x))^2)\n})\nguess <- c(by_n = mean(squares / 5),\n           by_n_1 = mean(squares / 4))\nround(c(guess, truth = truth))\nroot <- c(mean_s = mean(sqrt(squares / 4)), true = sqrt(truth))\nround(root, 1)",
+      "output": "  by_n by_n_1  truth \n  2148   2685   2678 \nmean_s   true \n  46.9   51.7 "
+    },
+    "plusone": {
+      "code": "set.seed(50)\nz <- replicate(200000, {\n  x <- rnorm(5)\n  sum((x - mean(x))^2)\n})\nd <- c(4, 5, 6)\nrbind(divide_by = d,\n  simulated = sapply(d, function(k) mean((z / k - 1)^2)),\n  formula = 8 / d^2 + (4 / d - 1)^2)",
+      "output": "              [,1]      [,2]      [,3]\ndivide_by 4.000000 5.0000000 6.0000000\nsimulated 0.499992 0.3597738 0.3330228\nformula   0.500000 0.3600000 0.3333333"
+    },
+    "sitting": {
+      "code": "strings <- 300 # about what each person in the experiment saw\nround(strings * centre[c(\"mean\", \"median\")]) # seconds",
+      "output": "  mean median \n   341    286 "
+    },
+    "split": {
+      "code": "round(ten$variance + ten$bias^2 - ten$mse, 12)",
+      "output": "[1] 0 0 0"
+    },
+    "stein": {
+      "code": "by_person <- split(words$rt, words$person)\none_go <- function(i) {\n  pick <- lapply(by_person, function(x) sample(length(x), 10))\n  few <- mapply(function(x, p) x[p], by_person, pick)\n  rest <- mapply(function(x, p) mean(x[-p]), by_person, pick)\n  raw <- colMeans(few)\n  noise <- mean(apply(few, 2, var)) / 10\n  keep <- max(0, 1 - 22 * noise / sum((raw - mean(raw))^2))\n  shrunk <- mean(raw) + keep * (raw - mean(raw))\n  c(plain = mean((raw - rest)^2),\n    shrunk = mean((shrunk - rest)^2),\n    nearer = mean(abs(shrunk - rest) < abs(raw - rest)))\n}\nset.seed(45)\nstein <- rowMeans(sapply(1:2000, one_go))\nround(stein, 4)",
+      "output": " plain shrunk nearer \n0.0293 0.0226 0.5611 "
+    },
+    "ten": {
+      "code": "target <- mean(rt) # the mean of the whole pile\ndraw <- function(n) {\n  replicate(40000, three(sample(rt, n, replace = TRUE)))\n}\nscore <- function(g) {\n  data.frame(recipe = rownames(g),\n    bias = rowMeans(g) - target,\n    variance = rowMeans((g - rowMeans(g))^2),\n    mse = rowMeans((g - target)^2))\n}\nset.seed(41)\ndays <- draw(10)\nten <- score(days)\nten",
+      "output": "         recipe         bias   variance        mse\nmean       mean  0.001016075 0.03587423 0.03587526\nmedian   median -0.147077665 0.03081245 0.05244429\ntrimmed trimmed -0.075033550 0.02870118 0.03433122"
+    },
+    "words": {
+      "code": "words <- read.csv(\"../../data/words.csv\")\nrt <- words$rt # seconds, one row for each answer\ncentre <- c(mean = mean(rt), median = median(rt),\n            trimmed = mean(rt, trim = 0.1))\nlength(rt)\nround(centre, 3)",
+      "output": "[1] 7358\n   mean  median trimmed \n  1.135   0.953   1.036 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/estimation/figures/fig-dinners-1.svg": "bf4759bcc226cf09c964ff2748fb5a1d827c78a022f890ba88a306bd98c31700",
+    "content/lectures/statistics/estimation/figures/fig-influence-1.svg": "fbcb80c238a5866673eaab05603d56694d8248c96991af9ae4a5d2f6b7fa4b74",
+    "content/lectures/statistics/estimation/figures/fig-more-1.svg": "65407a3a0c369642ae4139be424469666d1b2abd487a80f713aaf885a839405a",
+    "content/lectures/statistics/estimation/figures/fig-score-1.svg": "be8fbad8eb909ff156fe2ef1bde1bdb95047f56e073721f01c861e1116a76c05",
+    "content/lectures/statistics/estimation/figures/fig-three-1.svg": "7a09dcdf63f0d2d3748ae11aa413228a5dc9639f5f17b8ff147522fa5909a546",
+    "content/lectures/statistics/estimation/figures/fig-wild-1.svg": "1a1fd1d86b1bd98e2050d8a06e8985c042c6cb8c3b179d6a000291206f63e7bc",
+    "content/lectures/statistics/estimation/index.md": "4b88d6707a6d6b598b23b97ffc83e079bcc25e2f0c4dd212f2ae5a8af9964eb3",
+    "content/lectures/statistics/estimation/index.qmd": "f6a4f8593b5fdd89302d805aec6c1e3b2351679f4580eba0f7f41b8d6c4b6fce",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

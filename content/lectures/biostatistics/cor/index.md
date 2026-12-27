@@ -420,7 +420,7 @@ the recipe by ranking the columns ourselves.
 
 The same letter \(\rho\) also stands for the population value of Pearson's
 <span class="lc-nowrap">\(r\),</span> a different thing. `cor.test()` gives no interval for Spearman's, so the
-interval above comes from the **bootstrap**: we resample the patients, as if the
+interval above comes from the [**bootstrap**](/lectures/statistics/bootstrap/): we resample the patients, as if the
 folder were the population, and take the middle 95% of the results.
 
 **Ranks and our first pair.** For age and heart rate, Spearman's rho is

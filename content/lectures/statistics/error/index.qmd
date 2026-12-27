@@ -1,0 +1,982 @@
+---
+title: "The Ruler That Wobbles"
+description: >-
+  A blood pressure read twice gives two numbers, and noise like that can hide an
+  effect or invent one. We add noise to real data ourselves, watch what it does,
+  and repair it by reading a few people twice.
+date: 2021-02-13
+weight: 160
+tags: ["measurement-error", "regression", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+# A slope for the logarithm of the odds, as per cent higher odds.
+pct <- function(b, d = 0) num(100 * (exp(b) - 1), d)
+```
+
+```{r}
+#| chunk: ghana
+ghana <- read.csv("../../data/ghana.csv")
+visits <- ghana[complete.cases(ghana[c("sbp_6", "sbp_12")]), ]
+gap <- abs(visits$sbp_12 - visits$sbp_6)
+c(patients = nrow(visits), typical = median(gap),
+  ten_or_more = mean(gap >= 10))
+one <- ghana[ghana$person == 6, c("sbp_6", "sbp_12")]
+one
+```
+
+The doctor has a note about one patient with high blood pressure. At one visit
+the systolic pressure, the upper number, was `r num(one$sbp_6)` mm Hg. Six
+months later it was `r num(one$sbp_12)`.
+
+"Ten points apart," says the doctor. "Which one is the pressure?"
+
+"Neither one, by itself," says the statistician. "Your ruler wobbles."
+
+This patient is from a real trial in `r num(nrow(ghana))` people with high blood
+pressure at 32 health centres in Ghana.[^ghana] There, ten points was nothing
+special. Of the `r num(nrow(visits))` patients measured at both visits, half
+differed by `r num(median(gap))` mm Hg or more. Some of that is real change over
+six months. The rest is the day: the stairs, the talk, the cuff. That part we
+call **noise**, or wobble.
+
+The doctor is not worried. "For one patient, maybe. We study thousands. Surely
+the wobbles cancel."
+
+## Noise in the result only blurs
+
+Sometimes they do. It depends on where the noisy number sits.
+
+For this we need more people than our clinic has: `r num(9218)` real US adults,
+aged 40 to 79, examined from 2005 to 2010 in a national health survey and then
+followed up. Draw a line of their systolic pressure against age, as in
+[One Model Underneath](/lectures/statistics/linear-model/).
+
+```{r}
+#| chunk: town
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+# dead within 9 years of the examination
+cohort$dead <- cohort$died == 1 & cohort$months <= 108
+n <- nrow(cohort)
+c(people = n, deaths = sum(cohort$dead))
+```
+
+```{r}
+#| chunk: noisy-result
+line <- lm(sbp ~ I(age / 10), data = cohort)
+coef(summary(line))
+set.seed(1) # the noise is ours
+noisy <- replicate(200, {
+  cohort$loose <- cohort$sbp + rnorm(n, 0, 10)
+  coef(summary(lm(loose ~ I(age / 10), data = cohort)))[2, 1:2]
+})
+rowMeans(noisy)
+```
+
+```{r}
+#| include: false
+slope_age <- coef(summary(line))[2, ]
+noisy_age <- rowMeans(noisy)
+more <- (noisy_age[[2]] / slope_age[[2]])^2
+```
+
+Now spoil the pressures. **This noise is our own invention**: to every recorded
+pressure we add a random number, up or down, with a standard deviation of
+10 mm Hg. We do it 200 times over and average.
+
+As recorded, pressure rises by `r num(slope_age[[1]], 1)` mm Hg for every ten
+years of age. With our noise it rises by `r num(noisy_age[[1]], 1)`. The line
+has not moved. It is only less sure of itself. Its margin of error grows, and to
+win that back you would need about `r num(100 * (more - 1))`% more people.
+
+Noise in the result blurs, and more people cure a blur. Now move the noise to
+the other side.
+
+## Noise in the cause flattens the line
+
+The doctor's real question: do people with higher pressure die sooner? Within
+nine years of the examination `r num(sum(cohort$dead))` of the
+`r num(n)` had died. (A few who were alive were followed for less than nine
+years, and count as alive.)
+
+A [logistic regression](/lectures/biostatistics/glm/) turns this into one
+number: how much higher the odds of death are for each 10 mm Hg more. (Odds are
+the chance of dying divided by the chance of not dying.)
+
+```{r}
+#| chunk: fit
+male <- as.numeric(cohort$sex == "male")
+dead <- as.numeric(cohort$dead)
+# slope of death (log odds) per 10 mm Hg; ... are other columns
+slope <- function(x, ..., y = dead) {
+  glm.fit(cbind(1, x / 10, ...), y,
+          family = binomial())$coefficients[[2]]
+}
+alone <- slope(cohort$sbp)
+exp(alone) # odds ratio per 10 mm Hg
+```
+
+```{r}
+#| chunk: loose
+set.seed(4) # the noise is ours
+loose <- replicate(200, {
+  x <- cohort$sbp + rnorm(n, 0, 10)
+  c(alone = slope(x), equal = slope(x, cohort$age, male))
+})
+avg <- rowMeans(loose)
+exp(avg)
+```
+
+It is `r pct(alone)`% higher odds for each 10 mm Hg. Here the recorded pressure
+plays the truth, though it wobbles too.
+
+Now loosen the cuff. With our noise of 10 mm Hg, two readings of one person
+typically differ by about 10, no wilder than in Ghana. The answer drops to
+`r pct(avg[["alone"]])`%.
+
+"More people cured the last one," says the doctor. So we hand the loose cuff to
+studies of `r num(200)`, `r num(2000)` and `r num(9218)` people, drawn from
+these adults.
+
+```{r}
+#| chunk: studies
+sizes <- c(200, 2000, 9218)
+noises <- c(0, 5, 10, 15, 20)
+many <- expand.grid(noise = noises, size = sizes)
+study <- function(size, noise) {
+  who <- sample(n, size, replace = TRUE)
+  x <- cohort$sbp[who] + rnorm(size, 0, noise)
+  slope(x, y = dead[who])
+}
+set.seed(3)
+q <- mapply(function(size, noise) {
+  quantile(replicate(200, study(size, noise)), c(0.05, 0.5, 0.95))
+}, many$size, many$noise)
+```
+
+```{r}
+#| label: fig-people
+#| fig-cap: "More people narrow the range around the wrong answer. 200 studies per point, US adults, noise added by us."
+#| fig-alt: !expr sprintf("Three panels for studies of 200, 2,000 and 9,218 people. In each, the middle answer for higher odds of death per 10 mm Hg falls from about %s%% with no added noise to about %s%% with noise of 20 mm Hg. The vertical ranges are very wide with 200 people and narrow with 9,218, where they end up far below the dashed line at %s%%.", pct(q[2, 11]), pct(q[2, 15]), pct(alone))
+#| fig-height: 5.6
+library(ggplot2)
+many$low <- 100 * (exp(q[1, ]) - 1)
+many$mid <- 100 * (exp(q[2, ]) - 1)
+many$high <- 100 * (exp(q[3, ]) - 1)
+panel <- paste("Studies of", num(sizes), "people")
+many$panel <- factor(rep(panel, each = 5), levels = panel)
+ggplot(many, aes(noise, mid)) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_hline(yintercept = 100 * (exp(alone) - 1),
+             linetype = "dashed") +
+  geom_linerange(aes(ymin = low, ymax = high), linewidth = 1.3,
+                 colour = "#0f7981", alpha = 0.55) +
+  geom_point(size = 2.8) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = "Noise added to the pressure (mm Hg)",
+       y = "Higher odds of death per 10 mm Hg (%)")
+```
+
+Each dot in @fig-people is the middle answer of 200 studies, and the bar holds
+nine in ten of them. The dashed line is the answer without added noise. Large
+studies agree closely, and agree on too little. The first attempt fails.
+
+A noisy cause drags its slope towards nothing. This is **regression
+dilution**.[^hutcheon] MacMahon and colleagues pooled nine
+studies with 420,000 people and corrected for it: the links of diastolic
+pressure with stroke and heart disease came out about 60% stronger than in
+earlier, uncorrected analyses.[^macmahon]
+
+Why? Yes or no makes a poor picture, so take a line that can be seen:
+the lower (diastolic) pressure against the upper one. Then shake the upper
+number with a very loose cuff.
+
+```{r}
+#| label: fig-stretch
+#| fig-cap: "Noise stretches the dots sideways, and the line lies flatter. 600 US adults; the noise, 20 mm Hg, is ours."
+#| fig-alt: "Two scatter plots of diastolic against systolic pressure. The upper shows the readings as recorded, a rising cloud with a rising line. In the lower, noise has been added to the systolic pressure: the cloud is clearly wider from left to right and its line is much flatter."
+#| fig-height: 5.6
+set.seed(5) # the noise is ours
+few <- cohort[sample(n, 600), ]
+ways <- c("As recorded", "With our noise on the upper number")
+both <- data.frame(
+  upper = c(few$sbp, few$sbp + rnorm(600, 0, 20)),
+  lower = rep(few$dbp, 2),
+  way = factor(rep(ways, each = 600), levels = ways))
+ggplot(both, aes(upper, lower)) +
+  geom_point(alpha = 0.3, size = 1.2) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "#8a4b00", linewidth = 1.2) +
+  facet_wrap(~way, ncol = 1) +
+  labs(x = "Systolic pressure (mm Hg)",
+       y = "Diastolic pressure (mm Hg)")
+```
+
+Many dots at the far right of the lower panel of @fig-stretch are people who
+caught a high wobble. Their lower number is nothing special. The same happens at
+the left. How much flatter the line lies depends on
+how big the noise is beside the real differences between people.
+
+::: {.walkthrough title="How much of the slope survives a noise of 10 mm Hg?"}
+```{r}
+#| chunk: ratio
+real <- var(cohort$sbp) # between people, as recorded
+ours <- 10^2            # of the noise we add
+lambda <- real / (real + ours)
+c(real = real, noise = ours, ratio = lambda)
+exp(alone)^lambda
+```
+
+1. The standard deviation of people's pressures is
+   `r num(sd(cohort$sbp), 1)` mm Hg. Its square, the variance, is what adds up.
+
+   `r num(sd(cohort$sbp), 1)`² = `r num(real)`
+
+2. Our noise has a variance of 10². A noisy reading varies by both together.
+
+   `r num(real)` + `r num(ours)` = `r num(real + ours)`
+
+3. Take the part that belongs to the person.
+
+   `r num(real)` / `r num(real + ours)` = `r num(lambda, 2)`
+
+4. The slope shrinks to this share. For an odds ratio, the share goes in the
+   power.
+
+   `r num(exp(alone), 3)` to the power `r num(lambda, 2)` =
+   `r num(exp(alone)^lambda, 3)`
+
+::: {.result}
+The rule says `r pct(lambda * alone)`% higher odds per 10 mm Hg. The 200 noisy
+runs gave `r pct(avg[["alone"]])`%.
+:::
+
+::: {.formula}
+$$\lambda = \frac{\sigma_X^2}{\sigma_X^2 + \sigma_U^2}$$
+
+\(\sigma_X^2\) is the variance between people and \(\sigma_U^2\) that of the
+noise.
+:::
+:::
+
+That share, between 0 and 1, is the **reliability ratio**, the same idea as the
+[reliability of a questionnaire](/lectures/stats-in-psych/reliability/). It
+belongs to a cuff *and* a group. Among people much alike, the same cuff does
+more harm.
+
+::: {.takeaway}
+Noise in the result blurs. Noise in the cause shrinks the effect, and more
+people do not bring it back.
+:::
+
+The rule has limits.
+
+::: {.deeper title="Why the slope shrinks, and when it does not"}
+**The classical model.** The recorded value is \(W = X + U\): the truth plus
+noise \(U\), with average 0, unrelated to \(X\) and to the outcome \(Y\). The
+least squares slope of \(Y\) on \(W\) is
+
+$$\frac{\text{Cov}(Y, W)}{\text{Var}(W)}
+= \frac{\text{Cov}(Y, X)}{\sigma_X^2 + \sigma_U^2}$$
+
+The noise adds nothing to the covariance and something to the variance. The true
+slope is \(\beta = \text{Cov}(Y,X) / \sigma_X^2\), so the new one is
+\(\lambda\beta\). This is exact for a straight line in large samples. For a
+logistic curve it is an approximation.
+
+```{r}
+#| chunk: check-ratio
+set.seed(11)
+straight <- replicate(200, {
+  x <- cohort$sbp + rnorm(n, 0, 10)
+  cov(x, dead) / var(x)
+})
+kept <- c(rule = lambda,
+  straight = mean(straight) / (cov(cohort$sbp, dead) / real),
+  logistic = avg[["alone"]] / alone)
+kept
+```
+
+A straight line through the deaths (0 or 1) keeps
+`r num(kept[["straight"]], 3)` of its slope, where the rule says
+`r num(kept[["rule"]], 3)`. The logistic slope keeps a little more,
+`r num(kept[["logistic"]], 2)`: pressures are skewed, and the death rate does not
+climb along a perfect curve. (The lowest pressures carry no lower risk than
+those just above them.) A correlation is multiplied by \(\sqrt{\lambda}\), and
+by \(\sqrt{\lambda_x \lambda_y}\) if both sides are noisy, which is the classic
+correction in [Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
+
+**Noise in a measured result**, \(Y^* = Y + V\), leaves
+\(\text{Cov}(Y^*, X) = \text{Cov}(Y, X)\): no bias, more scatter. This does not
+hold for a yes or no result recorded wrongly, which can bias a comparison.
+
+**Berkson error** runs the other way: \(X = W + U\), where \(U\) is unrelated to
+the recorded \(W\). Think of everyone on a ward being given the ward's average
+exposure. Then \(E(Y \mid W) = a + b\,E(X \mid W) = a + bW\). A straight line is
+not biased, only noisier.
+
+```{r}
+#| chunk: berkson
+set.seed(12)
+given <- round(cohort$sbp, -1)     # what is written down
+taken <- given + rnorm(n, 0, 10)   # what each really had
+result <- 2 + 0.5 * taken + rnorm(n, 0, 5)
+found <- coef(lm(result ~ given))[["given"]]
+found
+```
+
+In an invented example with a true slope of 0.5, the line on the written-down
+values finds `r num(found, 2)`.
+
+**A yes or no cause** has no noise to add, only mistakes. Let the record catch a
+share \(Se\) of the true yeses (**sensitivity**) and clear a share \(Sp\) of the
+true noes (**specificity**). Let PPV be the share of recorded yeses that are
+true, and NPV the share of recorded noes that are true. If among the true yeses,
+and among the true noes, the mistakes are unrelated to the outcome, each recorded group is a mixture of the two true
+groups, and a difference in risk becomes
+
+$$\Delta_{\text{recorded}} = (\text{PPV} + \text{NPV} - 1)\,\Delta$$
+
+We **pretend** that the diabetes record catches 8 in 10 and wrongly flags 5 in
+100.
+
+```{r}
+#| chunk: yesno
+known <- !is.na(cohort$diabetes)
+x <- cohort$diabetes[known]; y <- dead[known]
+risk_gap <- function(x, y) mean(y[x == 1]) - mean(y[x == 0])
+se <- 0.8; sp <- 0.95; p <- mean(x)
+ppv <- se * p / (se * p + (1 - sp) * (1 - p))
+npv <- sp * (1 - p) / (sp * (1 - p) + (1 - se) * p)
+set.seed(13)
+seen <- replicate(500, risk_gap(
+  rbinom(length(x), 1, ifelse(x == 1, se, 1 - sp)), y))
+gaps <- c(true = risk_gap(x, y),
+          rule = (ppv + npv - 1) * risk_gap(x, y),
+          simulated = mean(seen))
+gaps
+```
+
+The true difference in the risk of death, `r num(100 * gaps[["true"]], 1)`
+in 100, shrinks to `r num(100 * gaps[["simulated"]], 1)`. The rule says
+`r num(100 * gaps[["rule"]], 1)`.
+
+```{r}
+#| chunk: cut
+high <- cohort$sbp >= 140
+set.seed(19)
+cuts <- rowMeans(replicate(200, {
+  seen_high <- cohort$sbp + rnorm(n, 0, 10) >= 140
+  ppv <- mean(high[seen_high]); npv <- mean(!high[!seen_high])
+  c(rule = (ppv + npv - 1) * risk_gap(high, dead),
+    found = risk_gap(seen_high, dead))
+}))
+cuts
+```
+
+Beware of cutting a noisy measurement into two groups, here at 140 mm Hg. Who
+lands on the wrong side depends on how near to 140 they are, and so on their
+risk. With our noise the rule says `r num(100 * cuts[["rule"]], 1)` in 100 for
+the difference in risk, and `r num(100 * cuts[["found"]], 1)` is what is found.
+
+**Differential error** depends on the outcome, and then no direction is
+promised. Suppose, by invention, that those who were to die had also been read
+5 mm Hg higher, or lower.
+
+```{r}
+#| chunk: differential
+set.seed(14)
+tilt <- sapply(c(higher = 5, lower = -5), function(d) mean(
+  replicate(50, slope(cohort$sbp + rnorm(n, 0, 10) + d * dead))))
+exp(c(truth = alone, tilt))
+```
+
+The truth is `r pct(alone)`%. With noise and a tilt it reads
+`r pct(tilt[["higher"]])`% one way and `r pct(tilt[["lower"]])`% the other.
+:::
+
+Back to the dots at the far right. They have a second trick.
+
+## The highest readings come back down
+
+In the Ghana trial, pick the patients who read 150 mm Hg or more at month 6, and
+those under 120. Then look at them six months later, and six months earlier.
+
+```{r}
+#| chunk: back
+all3 <- ghana[complete.cases(ghana[c("sbp_0", "sbp_6",
+                                     "sbp_12")]), ]
+months <- c("sbp_0", "sbp_6", "sbp_12")
+picked <- list(High = all3[all3$sbp_6 >= 150, ],
+               Everyone = all3,
+               Low = all3[all3$sbp_6 < 120, ])
+means <- sapply(picked, function(g) colMeans(g[months]))
+sapply(picked, nrow)
+round(means, 1)
+```
+
+```{r}
+#| label: fig-back
+#| fig-cap: "Picked by their reading at month 6, the groups stand closer before and after. A real trial in Ghana."
+#| fig-alt: !expr sprintf("Average systolic pressure at months 0, 6 and 12 in three groups. Those high at month 6 average %.0f, %.0f and %.0f. Everyone averages %.0f, %.0f and %.0f. Those low at month 6 average %.0f, %.0f and %.0f. The three lines are far apart only at month 6.", means[1,1], means[2,1], means[3,1], means[1,2], means[2,2], means[3,2], means[1,3], means[2,3], means[3,3])
+#| fig-height: 4.2
+groups <- c("High at month 6", "Everyone", "Low at month 6")
+paths <- data.frame(
+  month = rep(c(0, 6, 12), 3),
+  pressure = c(means),
+  group = factor(rep(groups, each = 3), levels = groups))
+ends <- paths[paths$month == 12, ]
+ggplot(paths, aes(month, pressure, linetype = group,
+                  colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  geom_text(data = ends, aes(label = round(pressure)),
+            hjust = -0.35, show.legend = FALSE) +
+  scale_colour_manual(values = c("#8a4b00", "#484d54", "#0f7981")) +
+  scale_x_continuous(breaks = c(0, 6, 12), limits = c(0, 13.2)) +
+  guides(linetype = guide_legend(nrow = 2),
+         colour = guide_legend(nrow = 2)) +
+  labs(x = "Month of the trial",
+       y = "Systolic pressure (mm Hg)",
+       colour = NULL, linetype = NULL)
+```
+
+From month 6 to 12 the high group in @fig-back falls by
+`r num(means[2, "High"] - means[3, "High"])` mm Hg, everyone by
+`r num(means[2, "Everyone"] - means[3, "Everyone"])`, and the low group rises.
+They stood close at month 0 too, which no later treatment can explain. (The trial
+took only people with high pressure, which squeezes month 0 by itself.)
+
+A group chosen for high readings holds many who were merely unlucky that day,
+and the luck does not repeat. This is **regression to the mean**.[^barnett] It
+makes a programme for people with high readings look good before it has done
+anything, as [Would You Believe This Study?](/lectures/biostatistics/appraisal/) shows.
+
+## A wobbly yardstick holds only part equal
+
+Older people have higher pressure and die more often. To compare pressures
+fairly, the model must hold age and sex equal, as in
+[The Smokers Looked Fine](/lectures/comm-epid/confounding/).
+
+```{r}
+#| chunk: held
+equal <- slope(cohort$sbp, cohort$age, male)
+no_age <- slope(cohort$sbp, male) # sex held equal, age ignored
+se <- summary(glm(dead ~ I(sbp / 10) + age + sex,
+                  binomial, cohort))$coefficients[2, 2]
+exp(c(equal, equal - 1.96 * se, equal + 1.96 * se))
+```
+
+At equal age and sex, each 10 mm Hg goes with `r pct(equal, 1)`% higher odds of
+death (95% confidence interval `r pct(equal - 1.96 * se, 1)`% to
+`r pct(equal + 1.96 * se, 1)`%). Most of the `r pct(alone)`% was age. Loosen the
+cuff as before and `r pct(equal, 1)`% becomes `r pct(avg[["equal"]], 1)`%.
+
+Now leave the cuff alone and spoil the age. The survey knows how old people are.
+**Pretend** that it did not, and had to guess, typically missing by 10 years.
+
+```{r}
+#| chunk: old
+spread <- c(0, 2.5, 5, 7.5, 10, 12.5, 15)
+set.seed(6) # the noise in age is ours
+by_age <- sapply(spread, function(s) mean(replicate(50,
+  slope(cohort$sbp, cohort$age + rnorm(n, 0, s), male))))
+round(100 * (exp(by_age) - 1), 1)
+returned <- (by_age[5] - equal) / (no_age - equal)
+```
+
+```{r}
+#| label: fig-age
+#| fig-cap: "The worse we know age, the more of age's effect is handed back to pressure. US adults; the noise in age is our pretence."
+#| fig-alt: !expr sprintf("A rising curve. The higher odds of death per 10 mm Hg are %s%% when age is exact, %s%% when age is off by typically 10 years, and about %s%% when off by 15, approaching a dashed line at %s%% marked age ignored. A second dashed line at %s%% is marked age exact.", pct(equal, 1), pct(by_age[5], 1), pct(by_age[7]), pct(no_age), pct(equal, 1))
+#| fig-height: 4
+rough <- data.frame(spread, odds = 100 * (exp(by_age) - 1))
+marks <- data.frame(odds = 100 * (exp(c(no_age, equal)) - 1),
+                    text = c("Age ignored", "Age known exactly"))
+ggplot(rough, aes(spread, odds)) +
+  geom_hline(data = marks, aes(yintercept = odds),
+             linetype = "dashed") +
+  geom_text(data = marks, aes(x = c(0, 15), label = text),
+            hjust = c(0, 1), vjust = c(-0.6, 1.6)) +
+  geom_line(linewidth = 1, colour = "#0f7981") +
+  geom_point(size = 3) +
+  scale_y_continuous(limits = c(0, 19)) +
+  labs(x = "Typical error in age (years)",
+       y = "Higher odds per 10 mm Hg (%)")
+```
+
+In @fig-age the number for pressure climbs from `r pct(equal, 1)`% to
+`r pct(by_age[5], 1)`%, though not one pressure changed. Two people with the same
+guessed age can be years apart, and the older one tends to have both the higher
+pressure and the higher risk. The model credits pressure.
+
+::: {.keynumber value="`r num(100 * returned)`%"}
+of the confounding by age comes back when age is typically wrong by 10 years. A
+rough yardstick holds only part equal.
+:::
+
+So noise does not always shrink an effect. Here it swells one. It can even
+create one from nothing.
+
+```{r}
+#| chunk: nothing
+# an invented world: death depends on age and sex alone
+risk <- fitted(glm(dead ~ age + sex, binomial, cohort))
+set.seed(7)
+world <- replicate(100, {
+  died <- rbinom(n, 1, risk)
+  guess <- cohort$age + rnorm(n, 0, 10)
+  c(exact = slope(cohort$sbp, cohort$age, male, y = died),
+    rough = slope(cohort$sbp, guess, male, y = died))
+})
+exp(rowMeans(world))
+```
+
+In a world we invented, where only age and sex kill, a model with the true age
+rightly finds nothing for pressure. With the guessed age it finds
+`r pct(rowMeans(world)[["rough"]])`% higher odds per 10 mm Hg.
+
+Age is usually recorded well. Smoking, income, diet and exercise often are not,
+and they are just what studies "adjust for".
+
+::: {.takeaway}
+A noisy confounder is only partly held equal. Noise can hide an effect, and it
+can make one.
+:::
+
+There is a formula for how much gets through.
+
+::: {.deeper title="A second column: what the noise leaves behind"}
+Let \(W = X + U\) be the noisy pressure and \(Z\) a column measured exactly, such
+as age. Holding \(Z\) equal means comparing people with the same \(Z\). Among
+them the pressures differ less than in the whole group, but the noise is as big
+as ever. So the share that survives is smaller than \(\lambda\).
+
+Let \(R^2\) be the share of the variance of \(W\) that \(Z\) explains. Among
+equal \(Z\), \(W\) has variance \(\text{Var}(W)(1 - R^2)\), and the noise in it
+is still \((1 - \lambda)\text{Var}(W)\). One minus the share of noise is
+
+$$\lambda^* = 1 - \frac{1 - \lambda}{1 - R^2}
+= \frac{\lambda - R^2}{1 - R^2}$$
+
+Write the truth as \(E(Y) = \alpha + \beta X + \gamma Z\), and let \(\delta\) be
+the slope of \(X\) on \(Z\). The noisy model then finds \(\beta\lambda^*\) for
+pressure and \(\gamma + \beta(1 - \lambda^*)\delta\) for age. Age picks up what
+pressure drops.
+
+```{r}
+#| chunk: partial
+r2 <- function(x) summary(lm(x ~ cohort$age + male))$r.squared
+fit <- function(x) coef(lm(dead ~ x + cohort$age + male))
+true <- fit(cohort$sbp)
+delta <- coef(lm(cohort$sbp ~ cohort$age + male))[[2]]
+set.seed(15)
+runs <- replicate(200, {
+  w <- cohort$sbp + rnorm(n, 0, 10)
+  c(fit(w)[2:3], r2 = r2(w), lambda = real / var(w))
+})
+m <- rowMeans(runs)
+star <- (m[["lambda"]] - m[["r2"]]) / (1 - m[["r2"]])
+rbind(rule = c(star * true[[2]],
+               true[[3]] + true[[2]] * (1 - star) * delta),
+      simulated = m[1:2])
+c(lambda = m[["lambda"]], lambda_star = star,
+  logistic = avg[["equal"]] / equal)
+```
+
+With straight lines through the deaths, 200 runs of noise land on the two values
+that these formulas give. For noise of 10 mm Hg, \(\lambda\) is `r num(m[["lambda"]], 2)` and
+\(\lambda^*\) is `r num(star, 2)`. The logistic slope lost a little less than
+that, keeping `r num(avg[["equal"]] / equal, 2)` of itself: again an
+approximation. One run of noise can differ far more. The adjusted slope moved
+with a standard deviation of `r num(sd(loose["equal", ]), 4)` between runs,
+beside an average loss of `r num(equal - avg[["equal"]], 4)`, which is why we
+average 200.
+
+**A noisy confounder.** [Arrows Between Things
+Unseen](/lectures/stats-in-psych/sem/) shows the same leak with scores from a
+questionnaire. Here the pressure \(X\) is exact and age is recorded as
+\(V = Z + e\). Let \(\lambda_Z^*\) be the share of real differences in \(V\)
+among people with equal pressure and sex, and \(\delta_{ZX}\) the slope of age on
+pressure. By the same steps the model finds, for pressure,
+
+$$\beta + (1 - \lambda_Z^*)\,\gamma\,\delta_{ZX}$$
+
+With age exact, \(\lambda_Z^* = 1\) and the answer is \(\beta\). With age pure
+noise it is \(\beta + \gamma\delta_{ZX}\), the value with age ignored. In
+between, a share \(1 - \lambda_Z^*\) of the confounding stays.
+
+```{r}
+#| chunk: confounder
+set.seed(16)
+v <- cohort$age + rnorm(n, 0, 10)
+leftover <- 100 / var(resid(lm(v ~ cohort$sbp + male)))
+c(rule = leftover, logistic = returned)
+```
+
+Here the rule says `r num(leftover, 2)` of the confounding stays. The logistic
+model kept `r num(returned, 2)`.
+
+```{r}
+#| chunk: curve
+set.seed(18)
+x <- rnorm(1e5)                 # variance 1
+w <- x + rnorm(1e5, 0, 0.5)     # lambda = 1 / 1.25
+y <- x^2 + rnorm(1e5)
+square <- coef(lm(y ~ w + I(w^2)))[[3]]
+c(rule = 0.8^2, found = square)
+```
+
+**Curves** suffer too. If \(X\) has a bell shape, a squared term is multiplied
+by \(\lambda^2\), so curves look straighter. In an invented example with
+\(\lambda = 0.8\), a true curve of strength 1 is found with
+`r num(square, 2)`.
+
+**Interactions** can be faked. Each group's slope shrinks by its own
+\(\lambda\). Pressures differ more among the old than the young, so the same
+cuff does unequal damage.
+
+```{r}
+#| chunk: by-age
+band <- cut(cohort$age, c(39, 49, 59, 69, 79))
+by_band <- tapply(cohort$sbp, band, function(x) var(x) /
+                    (var(x) + 100))
+round(by_band, 2)
+```
+
+With noise of 10 mm Hg, a slope keeps `r num(by_band[[1]], 2)` of itself in the
+forties and `r num(by_band[[4]], 2)` in the seventies. Such a difference can pass
+for an interaction with age, or hide one.
+:::
+
+Can a wobbly ruler be repaired after the fact?
+
+## Measure a few people twice
+
+Picture a clinic that owns only the loose cuff: one noisy reading for each of the
+`r num(n)` adults, and no truth to compare with. It can draw 500 of them by lot
+and read them a second time.
+
+::: {.walkthrough title="Can second readings repair the slope?"}
+```{r}
+#| chunk: repair
+set.seed(2026) # both readings carry our noise
+recorded <- cohort$sbp + rnorm(n, 0, 10)
+again <- sample(n, 500)
+second <- cohort$sbp[again] + rnorm(500, 0, 10)
+noise <- mean((recorded[again] - second)^2) / 2
+share <- 1 - noise / var(recorded)
+naive <- slope(recorded)
+fixed <- naive / share
+c(noise_sd = sqrt(noise), ratio = share)
+exp(c(naive = naive, repaired = fixed))
+```
+
+1. In a pair of readings the person cancels out, leaving noise twice over.
+   Half the average squared difference gives the noise variance. Its square
+   root, in mm Hg, is
+
+   `r num(sqrt(noise), 1)`
+
+2. All the single readings together have a variance of `r num(var(recorded))`.
+   The share that belongs to the person is
+
+   1 - `r num(noise)` / `r num(var(recorded))` = `r num(share, 2)`
+
+3. Unrepaired, the odds are `r pct(naive)`% higher per 10 mm Hg. Undo the
+   shrinking by dividing the power by that share.
+
+   `r num(exp(naive), 3)` to the power 1 / `r num(share, 2)` =
+   `r num(exp(fixed), 3)`
+
+::: {.result}
+The repaired figure is `r pct(fixed)`% higher odds per 10 mm Hg. The truth that
+we hid is `r pct(alone)`%.
+:::
+
+::: {.formula}
+$$\hat\beta_{\text{repaired}} = \frac{\hat\beta_{\text{noisy}}}{\hat\lambda}$$
+:::
+:::
+
+This is **regression calibration**: put in place of each reading the best guess
+of the true value behind it, then fit as usual. For one noisy column that comes
+to the division above.[^keogh] The size of the noise is itself a guess, so we
+redraw the people many times and redo every step
+([the bootstrap](/lectures/statistics/bootstrap/)).
+
+```{r}
+#| chunk: boot
+pair <- rep(NA, n)
+pair[again] <- second
+set.seed(8)
+boot <- replicate(400, {
+  i <- sample(n, replace = TRUE)
+  s2 <- mean((recorded[i] - pair[i])^2, na.rm = TRUE) / 2
+  b <- slope(recorded[i], y = dead[i])
+  c(truth = slope(cohort$sbp[i], y = dead[i]), naive = b,
+    repaired = b / (1 - s2 / var(recorded[i])))
+})
+limits <- apply(boot, 1, quantile, c(0.025, 0.975))
+round(100 * (exp(limits) - 1), 1)
+```
+
+```{r}
+#| echo: false
+est <- c(alone, naive, fixed)
+knitr::kable(
+  data.frame(
+    c("Recorded pressure (our truth)", "Loose cuff, as it is",
+      "Loose cuff, repaired"),
+    paste0(pct(est), "%"),
+    paste0(pct(limits[1, ]), "% to ", pct(limits[2, ]), "%")),
+  col.names = c("Analysis", "Higher odds", "95% interval"),
+  align = "lrr",
+  caption = paste("Per 10 mm Hg, age and sex not held equal. The",
+                  "repair moves the answer back and widens it."))
+```
+
+The repaired interval is wider than the unrepaired one. That is honest. The
+repair removes the lean, not the lost information.
+
+And the reliability ratio cannot be borrowed from just anywhere. It belongs to
+one cuff and one group of people.
+
+::: {.deeper title="The repair by hand: more columns, and how many repeats"}
+The model behind it: the noise is classical, the two readings have independent
+noise, and the noise is as large at high pressures as at low. Then
+\(E(W_1 - W_2)^2 = 2\sigma_U^2\), and the best straight-line guess of \(X\) is
+
+$$\hat X = \bar W + \hat\lambda\,(W - \bar W)$$
+
+Fitting on \(\hat X\) gives the same slope as dividing. With age and sex in the
+model, guess \(X\) from \(W\), age and sex, which divides by \(\lambda^*\):
+
+```{r}
+#| chunk: calibrate-equal
+within <- var(resid(lm(recorded ~ cohort$age + male)))
+star2 <- 1 - noise / within
+rough2 <- slope(recorded, cohort$age, male)
+set.seed(9)
+boot2 <- replicate(400, {
+  i <- sample(n, replace = TRUE)
+  s2 <- mean((recorded[i] - pair[i])^2, na.rm = TRUE) / 2
+  w <- var(resid(lm(recorded[i] ~ cohort$age[i] + male[i])))
+  slope(recorded[i], cohort$age[i], male[i], y = dead[i]) /
+    (1 - s2 / w)
+})
+exp(c(truth = equal, noisy = rough2, repaired = rough2 / star2,
+      quantile(boot2, c(0.025, 0.975))))
+```
+
+This one clinic finds `r pct(rough2 / star2, 1)`% after repair (95% interval
+`r pct(quantile(boot2, 0.025), 1)`% to `r pct(quantile(boot2, 0.975), 1)`%),
+beside a truth of `r pct(equal, 1)`%. The adjusted effect is small and its
+interval wide, noise or no noise.
+
+**How many people to read twice?** With \(m\) pairs and bell-shaped noise, the
+estimate of \(\sigma_U^2\) is off by a relative standard deviation of about
+\(\sqrt{2/m}\).
+
+```{r}
+#| chunk: how-many
+m <- c(50, 500, 5000)
+set.seed(17)
+sim <- sapply(m, function(k)
+  sd(replicate(2000, mean(rnorm(k, 0, sqrt(200))^2) / 200)))
+data.frame(pairs = m, rule = sqrt(2 / m), simulated = sim)
+```
+
+That is a typical error of `r num(100 * sim[1])`% with `r num(m[1])` pairs,
+`r num(100 * sim[2])`% with `r num(m[2])` and `r num(100 * sim[3])`% with
+`r num(m[3])`.
+
+**How many readings each?** Averaging \(k\) readings divides the noise variance
+by \(k\).
+
+```{r}
+#| chunk: k-readings
+k <- c(1, 2, 4, 8)
+ratio_k <- real / (real + 100 / k)
+round(setNames(ratio_k, k), 2)
+```
+
+With our noise, the reliability ratio is `r num(ratio_k[1], 2)` for one reading,
+`r num(ratio_k[2], 2)` for two, `r num(ratio_k[3], 2)` for four and
+`r num(ratio_k[4], 2)` for eight.
+
+This helps only against wobble that changes from reading to reading. A bad day is
+shared by all the readings of a visit, and only another day averages it out. The
+second reading should therefore be taken as far apart as the question's "usual
+pressure" demands.
+
+**Borrowing the ratio.** In Ghana, readings of one patient six months apart
+correlate at only
+`r num(min(cor(ghana[months], use = "pairwise")), 2)` to
+`r num(max(cor(ghana[months], use = "pairwise")[upper.tri(diag(3))]), 2)`. That
+is no reliability for our cuff. Those months hold real change, and those patients
+were all picked for high pressure, which narrows the differences between them.
+
+We counted death within nine years as yes or no. A model that also uses when
+each person died is in [Most Are Still Alive](/lectures/statistics/survival/);
+noise in a cause troubles it too.
+:::
+
+A second method uses the same guess in a stranger way. If noise is the trouble,
+add more of it.
+
+```{r}
+#| chunk: simex
+extra <- c(0, 0.5, 1, 1.5, 2) # noise added, in cuff-loads
+set.seed(10)
+trail <- sapply(extra, function(z) mean(replicate(100,
+  slope(recorded + rnorm(n, 0, sqrt(z * noise))))))
+curve <- lm(trail ~ extra + I(extra^2))
+simex <- predict(curve, data.frame(extra = -1))[[1]]
+exp(c(simex = simex, repaired = fixed, truth = alone))
+```
+
+```{r}
+#| label: fig-simex
+#| fig-cap: "Add noise, watch the slope fall, and run the curve backwards to none. One loose cuff (our noise), US adults."
+#| fig-alt: !expr sprintf("A falling curve of higher odds of death against the amount of noise, where 1 is the loose cuff and 0 is none. Measured points run from %s%% at 1 down to %s%% at 3. A dashed extension runs back to %s%% at 0, close to the hidden truth, marked with a cross, at %s%%.", pct(trail[1]), pct(trail[5]), pct(simex), pct(alone))
+#| fig-height: 4
+line_at <- function(z) 100 * (exp(predict(curve,
+  data.frame(extra = z))) - 1)
+dots <- data.frame(noise = 1 + extra,
+                   odds = 100 * (exp(trail) - 1))
+ends <- data.frame(noise = c(0, 0),
+                   odds = 100 * (exp(c(simex, alone)) - 1))
+ggplot(dots, aes(noise, odds)) +
+  annotate("line", x = seq(1, 3, 0.05),
+           y = line_at(seq(0, 2, 0.05)), linewidth = 1,
+           colour = "#0f7981") +
+  annotate("line", x = seq(0, 1, 0.05),
+           y = line_at(seq(-1, 0, 0.05)), linewidth = 1,
+           colour = "#8a4b00", linetype = "dashed") +
+  geom_point(size = 3) +
+  geom_point(data = ends[1, ], size = 3.5, shape = 21,
+             fill = "white", stroke = 1.3, colour = "#8a4b00") +
+  geom_point(data = ends[2, ], size = 4, shape = 4, stroke = 1.3,
+             colour = "#161c26") +
+  annotate("text", x = 0, y = 19, hjust = 0,
+           label = "SIMEX (circle)") +
+  annotate("text", x = 0, y = 13.3, hjust = 0,
+           label = "Truth (cross)") +
+  scale_x_continuous(breaks = 0:3, limits = c(0, 3),
+                     labels = c("none", "our\ncuff", "twice",
+                                "three\ntimes")) +
+  scale_y_continuous(limits = c(0, 20)) +
+  labs(x = "Amount of noise (its variance)",
+       y = "Higher odds per 10 mm Hg (%)")
+```
+
+This is **simulation extrapolation**, or SIMEX.[^cook] We cannot take noise out
+of a reading, but we can put more in. Each helping flattens the slope further,
+and the points draw a curve. In @fig-simex we follow it back to where the noise
+would be nothing. It lands at `r pct(simex)`%, beside `r pct(fixed)`% from
+calibration and a truth of `r pct(alone)`%.
+
+::: {.deeper title="SIMEX step by step"}
+Write \(s^2\) for the noise variance that the repeats gave.
+
+1. For each \(\zeta\) in 0.5, 1, 1.5 and 2, add fresh noise of variance
+   \(\zeta s^2\) to the recorded readings, and fit. The total noise is now
+   \((1 + \zeta) s^2\).
+2. Do that 100 times for each \(\zeta\) and average, to calm the added chance.
+3. Fit a curve through the averages against \(\zeta\).
+4. Read the curve at \(\zeta = -1\), where the total noise is zero.
+
+Step 4 is a guess about the shape of the curve. We used a parabola, a common
+choice. For a straight-line model the true curve is
+\(\beta\sigma_X^2 / (\sigma_X^2 + (1+\zeta)\sigma_U^2)\), so one over the slope
+climbs in a straight line with \(\zeta\), and a line can be run back safely.
+
+```{r}
+#| chunk: simex-check
+upright <- lm(I(1 / trail) ~ extra)
+one_over <- 1 / predict(upright, data.frame(extra = -1))[[1]]
+exp(c(parabola = simex, one_over = one_over, calibration = fixed))
+```
+
+Here the parabola gives `r pct(simex, 1)`%, the straight line through one over
+the slope `r pct(one_over, 1)`%, and calibration `r pct(fixed, 1)`%.
+
+SIMEX needs no formula for the bias, which helps when the model is complicated.
+It does need the size of the noise, and its interval, again by bootstrap, takes
+many more runs.
+:::
+
+The doctor is delighted. "Correct everything."
+
+## When to leave the wobble in
+
+Not so fast. Suppose the clinic only wants to **predict** who, among people read
+with this cuff, is at higher risk. Then the loose cuff is part of the question.
+Across new readings from the same cuff, the odds climb by
+`r pct(avg[["alone"]])`% per 10 mm Hg, the unrepaired figure. The repaired
+line is steeper than the one those readings follow. So use the model on the kind
+of reading it was built from.
+
+Repair when the question is about the pressure itself. Even then the answer
+describes who died. It does not show that lowering a pressure saves anyone, and
+some of these people were already being treated. And our "truth" was one day's
+average. The link with a person's usual pressure is probably steeper still, by
+an amount this file cannot tell.
+
+## What we tell the doctor
+
+> A ruler that wobbles does different harm in different places. In the result, it
+> costs precision. In the cause, it shrinks the effect. In something we hold
+> equal, it lets the confounding back in, and can make an effect look bigger or
+> appear from nothing. Read some people twice, learn the size of the wobble, and
+> repair, with a wider interval. To predict from the same ruler, leave it be.
+
+And the patient with two readings, ten points apart? Neither is the pressure.
+Both are evidence about it. If nothing changed in between, their average is a
+better guess than either, and one high reading is
+[no diagnosis yet](/lectures/comm-epid/measurement/).
+
+The statistician picks up the two numbers. "Two readings of one person. Do they
+count as two?" That is the trouble with
+[seven thousand answers from twenty-five people](/lectures/statistics/dependence/).
+
+[^ghana]: Ogedegbe, G., Plange-Rhule, J., Gyamfi, J., and others (2018). Health
+    insurance coverage with or without a nurse-led task shifting strategy for
+    hypertension control: a pragmatic cluster randomized trial in Ghana. *PLOS
+    Medicine*, 15(5), e1002561. <https://doi.org/10.1371/journal.pmed.1002561>
+
+[^hutcheon]: Hutcheon, J. A., Chiolero, A., & Hanley, J. A. (2010). Random
+    measurement error and regression dilution bias. *BMJ*, 340, c2289. When,
+    why and how random error biases an association.
+    <https://doi.org/10.1136/bmj.c2289>
+
+[^macmahon]: MacMahon, S., Peto, R., Cutler, J., and others (1990). Blood
+    pressure, stroke, and coronary heart disease. Part 1. *The Lancet*,
+    335(8692), 765-774. <https://doi.org/10.1016/0140-6736(90)90878-9>
+
+[^barnett]: Barnett, A. G., van der Pols, J. C., & Dobson, A. J. (2005).
+    Regression to the mean: what it is and how to deal with it. *International
+    Journal of Epidemiology*, 34(1), 215-220.
+    <https://doi.org/10.1093/ije/dyh299>
+
+[^keogh]: Keogh, R. H., Shaw, P. A., Gustafson, P., and others (2020). STRATOS
+    guidance document on measurement error and misclassification of variables in
+    observational epidemiology: Part 1, basic theory and simple methods of
+    adjustment. *Statistics in Medicine*, 39(16), 2197-2231. Open, and the place
+    to read next. <https://doi.org/10.1002/sim.8532>
+
+[^cook]: Cook, J. R., & Stefanski, L. A. (1994). Simulation-extrapolation
+    estimation in parametric measurement error models. *Journal of the American
+    Statistical Association*, 89(428), 1314-1328.
+    <https://doi.org/10.1080/01621459.1994.10476871>

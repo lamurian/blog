@@ -239,7 +239,7 @@ the scatter around the line is the same everywhere. It cannot be here: an outcom
 that is 0 or 1 with probability \(p\) has variance <span class="lc-nowrap">\(p(1-p)\),</span> which changes as
 \(p\) does.
 
-So the logistic curve is fitted by **maximum likelihood** instead. Of all such
+So the logistic curve is fitted by [**maximum likelihood**](/lectures/statistics/likelihood/) instead. Of all such
 curves, the computer picks the one under which the yes and no answers that we
 actually saw were most probable. In R the function is `glm()`, for *generalised
 linear model*, and `family = binomial` says that the outcome is a yes or a no.
@@ -763,7 +763,7 @@ $$\begin{aligned} \log \lambda &= \beta_0 + \beta_1 \times \text{sessions} \\ &\
 
 The distribution has its variance equal to its mean. Real counts often spread
 more than that, for instance when a few patients return again and again. This is
-**overdispersion**, and it makes the intervals too narrow. To check, we square the
+[**overdispersion**](/lectures/statistics/counts/), and it makes the intervals too narrow. To check, we square the
 distances between counts and fitted values, scale each by the variance Poisson
 expects, and divide the sum by the degrees of freedom: the number of patients
 minus the number of coefficients.

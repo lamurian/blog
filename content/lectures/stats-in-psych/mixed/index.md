@@ -190,7 +190,7 @@ people it has. The other common method, Kenward-Roger, needs the package
 
 The share of the variation that belongs to patients or to therapists is each
 variance divided by the sum of the variances at week 0. It is called the
-**intraclass correlation**, ICC, a cousin of the one in
+[**intraclass correlation**](/lectures/statistics/dependence/), ICC, a cousin of the one in
 [Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
 
 ANCOVA compares week 12 between patients who started at the same score. It uses

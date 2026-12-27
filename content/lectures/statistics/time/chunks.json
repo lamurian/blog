@@ -1,0 +1,176 @@
+{
+  "chunks": {
+    "ar1": {
+      "code": "set.seed(18)\nphi <- 0.87\nn <- 120\nmeans <- replicate(5000, mean(arima.sim(list(ar = phi), n)))\nsingle <- sqrt(1 / (1 - phi^2)) # spread of a single value\nk <- 1:(n - 1)\nspread <- c(simulated = sd(means),\n  exact = single * sqrt((1 + 2 * sum((1 - k / n) * phi^k)) / n),\n  long_run = single * sqrt((1 + phi) / (1 - phi) / n),\n  naive = single / sqrt(n))\nround(spread, 3)\nn * (1 - phi) / (1 + phi)",
+      "output": "simulated     exact  long_run     naive \n    0.684     0.681     0.702     0.185 \n[1] 8.342246"
+    },
+    "blocks": {
+      "code": "one <- race[race$ahead == 1, ]\nedge <- abs(one$last - one$truth) - abs(one$model - one$truth)\nset.seed(1)\nagain <- replicate(5000, {\n  first <- sample(length(edge) - 11, 5, replace = TRUE)\n  mean(edge[rep(first, each = 12) + 0:11][seq_along(edge)])\n})\nends <- quantile(again, c(0.025, 0.975))\nround(c(edge = mean(edge), ends), 3)",
+      "output": "  edge   2.5%  97.5% \n 0.030 -0.037  0.054 "
+    },
+    "by-hand": {
+      "code": "e <- residuals(fit) # the model's past surprises\nphi <- coef(fit)[[\"ar1\"]]\ntheta <- coef(fit)[[\"sma1\"]]\nby_hand <- y[109] + phi * (y[120] - y[108]) + theta * e[109]\nround(c(by_hand = exp(by_hand), arima = exp(ahead$pred[1])))",
+      "output": "by_hand   arima \n  28979   29050 "
+    },
+    "coverage": {
+      "code": "race$in80 <- abs(race$truth - race$model) <= qnorm(0.9) * race$se\nrace$in95 <- abs(race$truth - race$model) <=\n  qnorm(0.975) * race$se\nheld <- aggregate(cbind(in80, in95) ~ ahead, data = race, sum)\nheld$of <- as.vector(table(race$ahead))\nheld[c(1, 12), ]",
+      "output": "   ahead in80 in95 of\n1      1   45   56 59\n12    12   27   38 49"
+    },
+    "fig-fan": {
+      "alt": "Reported cases from 2022 to 2024, then a forecast line for 2025 that starts near 29,000 in January, falls to about 9,000 by September and ends near 11,000 in December. Two shaded bands around it grow wider month by month, in proportion.",
+      "caption": "The forecast for 2025, with the model’s 80% range (dark) and 95% range (light).",
+      "code": "z <- qnorm(c(0.9, 0.975))\ncoming <- data.frame(\n  day = seq(as.Date(\"2025-01-01\"), by = \"month\",\n            length.out = 12),\n  mid = exp(as.vector(ahead$pred)) / 1000)\nwidth <- as.vector(ahead$se)\ncoming$low80 <- coming$mid * exp(-z[1] * width)\ncoming$high80 <- coming$mid * exp(z[1] * width)\ncoming$low95 <- coming$mid * exp(-z[2] * width)\ncoming$high95 <- coming$mid * exp(z[2] * width)\nggplot(coming, aes(day)) +\n  geom_ribbon(aes(ymin = low95, ymax = high95),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_ribbon(aes(ymin = low80, ymax = high80),\n              fill = \"#0f7981\", alpha = 0.3) +\n  geom_line(data = past[past$day >= as.Date(\"2022-01-01\"), ],\n            aes(y = cases), linewidth = 0.8) +\n  geom_line(aes(y = mid), colour = \"#0f7981\", linewidth = 1,\n            linetype = \"dashed\") +\n  expand_limits(y = 0) +\n  labs(x = NULL, y = \"Cases (thousands)\")",
+      "figure": "figures/fig-fan-1.svg",
+      "output": ""
+    },
+    "fig-line": {
+      "alt": "Monthly reported cases from 2015 to 2024, between about 2,000 and 32,000, rising and falling in large waves. An almost flat straight line runs through the middle and follows none of them.",
+      "caption": "Reported dengue, with a straight line through all ten years. Grey bands: the blank months.",
+      "code": "library(ggplot2)\nmonth <- seq_along(monthly)\nruler <- lm(monthly ~ month)\npast <- data.frame(day, cases = monthly / 1000)\npast$line <- predict(ruler, data.frame(month)) / 1000\ngaps <- day[is.na(monthly)]\nggplot(past, aes(day, cases)) +\n  annotate(\"rect\", xmin = gaps - 20, xmax = gaps + 20,\n           ymin = 0, ymax = Inf, fill = \"#b9bcbf\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  geom_line(aes(y = line), colour = \"#8a4b00\",\n            linewidth = 0.9, linetype = \"dashed\") +\n  expand_limits(y = 0) +\n  labs(x = NULL, y = \"Cases (thousands)\")",
+      "figure": "figures/fig-line-1.svg",
+      "output": ""
+    },
+    "fig-memory": {
+      "alt": "Bars for gaps of 1 to 24 months. The first is high, at 0.87, and the bars fall to near zero by 6 months. A small rise at 12 months, to 0.21, then bars below zero around 18 months.",
+      "caption": "The likeness between months fades within half a year and returns faintly at one year.",
+      "code": "likeness <- data.frame(apart = 1:24, r = memory)\nggplot(likeness, aes(apart, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\") +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_text(data = likeness[c(1, 12), ],\n            aes(label = sprintf(\"%.2f\", r)), vjust = -0.5) +\n  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +\n  scale_y_continuous(limits = c(-0.3, 1)) +\n  labs(x = \"Months apart\", y = \"Correlation\")",
+      "figure": "figures/fig-memory-1.svg",
+      "output": ""
+    },
+    "fig-parts": {
+      "alt": "Four panels over 2015 to 2024. Reported cases, in jagged waves. A smooth slow level that falls to about 4,000 in 2017, climbs, falls again in 2021 and rises to about 19,000 in 2024. A season that repeats exactly each year, high early in the year and low around September. A leftover that jumps around 1 with no plain pattern.",
+      "caption": "The series taken apart. The last three panels, multiplied, give back the first. Log scales.",
+      "code": "layers <- c(\"Reported cases (thousands)\",\n  \"Slow rise and fall (thousands)\",\n  \"Season (times the slow level)\", \"What is left (times)\")\napart <- data.frame(\n  day = day,\n  value = c(exp(filled) / 1000, exp(parts[, \"trend\"]) / 1000,\n            exp(parts[, \"seasonal\"]), exp(parts[, \"remainder\"])),\n  layer = factor(rep(layers, each = 120), levels = layers))\nticks <- function(range) {\n  if (max(range) > 3) c(2, 5, 10, 20) else c(0.7, 1, 1.4, 2)\n}\nggplot(apart, aes(day, value)) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  facet_wrap(~layer, ncol = 1, scales = \"free_y\") +\n  scale_y_log10(breaks = ticks) +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-parts-1.svg",
+      "output": ""
+    },
+    "fig-race": {
+      "alt": "Four lines over 1 to 12 months ahead. The model starts lowest, at a factor of 1.20, just under same as last month at 1.23, the ruler at 1.59 and same month a year earlier at 1.82. The first two climb steeply; at 12 months all four lie between 1.8 and 1.9.",
+      "caption": "Typical miss by how far ahead. Lower is better.",
+      "code": "who <- c(\"Model\", \"Last month\", \"A year earlier\", \"Ruler\")\ncurves <- data.frame(ahead = typical$ahead,\n  miss = unlist(typical[methods]),\n  who = factor(rep(who, each = 12), levels = who))\nggplot(curves, aes(ahead, miss, colour = who, linetype = who)) +\n  geom_line(linewidth = 1) +\n  geom_point(data = curves[curves$ahead %in% c(1, 12), ],\n             size = 2) +\n  scale_colour_manual(NULL,\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\", \"#80868d\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"solid\", \"longdash\", \"dotted\", \"dotdash\")) +\n  scale_x_continuous(breaks = c(1, 3, 6, 9, 12)) +\n  scale_y_continuous(limits = c(1, 2.05)) +\n  labs(x = \"Months ahead\", y = \"Typical miss (times)\") +\n  guides(colour = guide_legend(nrow = 2),\n         linetype = guide_legend(nrow = 2))",
+      "figure": "figures/fig-race-1.svg",
+      "output": ""
+    },
+    "fig-years": {
+      "alt": "Typical miss of three methods in each test year from 2020 to 2024. The lowest is same month a year earlier in 2020, the model in 2021, repeating December in 2022 and 2023, and the model narrowly in 2024. The misses run from 1.2 to 2.3 times.",
+      "caption": "Five single tests, each forecasting one year. The lowest point wins.",
+      "code": "who <- c(\"Model\", \"Last December\", \"A year earlier\")\ndots <- data.frame(year = rep(colnames(splits), each = 3),\n  miss = as.vector(splits),\n  who = factor(rep(who, 5), levels = who))\nggplot(dots, aes(year, miss, colour = who, shape = who)) +\n  geom_point(size = 3.5,\n             position = position_dodge(width = 0.55)) +\n  scale_colour_manual(NULL,\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  scale_shape_manual(NULL, values = c(16, 17, 0)) +\n  scale_y_continuous(limits = c(1, 2.45)) +\n  labs(x = \"Year forecast\", y = \"Typical miss (times)\") +\n  guides(colour = guide_legend(nrow = 2),\n         shape = guide_legend(nrow = 2))",
+      "figure": "figures/fig-years-1.svg",
+      "output": ""
+    },
+    "ljung": {
+      "code": "u <- e[-(1:13)]\nround(acf(u, na.action = na.pass, plot = FALSE)$acf[2:4], 2)\nBox.test(u, lag = 24, type = \"Ljung-Box\", fitdf = 2)",
+      "output": "[1]  0.39  0.11 -0.03\n\n    Box-Ljung test\n\ndata:  u\nX-squared = 40.526, df = 22, p-value = 0.009379"
+    },
+    "memory": {
+      "code": "memory <- acf(filled, lag.max = 24, plot = FALSE)$acf[-1]\nround(memory[c(1, 4, 6, 12, 18)], 2)",
+      "output": "[1]  0.87  0.29  0.04  0.21 -0.25"
+    },
+    "model": {
+      "code": "model <- function(x) {\n  arima(x, order = c(1, 0, 0),\n        seasonal = list(order = c(0, 1, 1), period = 12),\n        optim.control = list(maxit = 1000))\n}\nfit <- model(y)\nround(coef(fit), 3)\nahead <- predict(fit, n.ahead = 12)\nround(exp(ahead$pred[c(1, 12)]))",
+      "output": "   ar1   sma1 \n 0.949 -1.000 \n[1] 29050 11037"
+    },
+    "months": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nmonthly <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum))\nday <- seq(as.Date(\"2015-01-01\"), by = \"month\",\n  length.out = length(monthly))\nlength(monthly)\nday[is.na(monthly)]",
+      "output": "[1] 120\n[1] \"2016-02-01\" \"2020-09-01\""
+    },
+    "pairs": {
+      "code": "pairwise <- sapply(c(one = 1, four = 4, twelve = 12), function(k) {\n  cor(y[-(1:k)], head(y, -k), use = \"complete.obs\")\n})\nround(pairwise, 2)",
+      "output": "   one   four twelve \n  0.87   0.31   0.20 "
+    },
+    "parts": {
+      "code": "y <- log(monthly)\ngap <- which(is.na(y))\nfilled <- y\nfilled[gap] <- (y[gap - 1] + y[gap + 1]) / 2\nparts <- stl(ts(filled, frequency = 12),\n             s.window = \"periodic\")$time.series\nseason <- exp(parts[1:12, \"seasonal\"])\nnames(season) <- month.abb\nround(season, 2)",
+      "output": " Jan  Feb  Mar  Apr  May  Jun  Jul  Aug  Sep  Oct  Nov  Dec \n1.76 1.54 1.44 1.27 1.23 1.00 0.84 0.72 0.63 0.67 0.78 0.82 "
+    },
+    "race": {
+      "code": "# a simple guess that meets a blank copies the month before it\ncarried <- y\nfor (i in gap) carried[i] <- carried[i - 1]\nforecast_from <- function(now) {\n  p <- predict(model(y[1:now]), n.ahead = min(12, 120 - now))\n  target <- now + seq_along(p$pred)\n  m <- 1:now\n  line <- lm(monthly[m] ~ m)\n  data.frame(now, ahead = seq_along(p$pred), target,\n    truth = y[target], last = carried[now],\n    year = carried[target - 12], model = as.vector(p$pred),\n    se = as.vector(p$se),\n    ruler = log(predict(line, data.frame(m = target))))\n}\nrace <- do.call(rbind, lapply(60:119, forecast_from))\nrace <- race[!is.na(race$truth), ] # blanks are never scored\nmethods <- c(\"model\", \"last\", \"year\", \"ruler\")\ntypical <- aggregate(abs(race[methods] - race$truth),\n  list(ahead = race$ahead), mean)\ntypical[methods] <- exp(typical[methods])\nround(typical[c(1, 3, 6, 12), ], 2)",
+      "output": "   ahead model last year ruler\n1      1  1.20 1.23 1.82  1.59\n3      3  1.49 1.56 1.84  1.64\n6      6  1.67 1.81 1.89  1.70\n12    12  1.83 1.94 1.94  1.88"
+    },
+    "shapes": {
+      "code": "month_columns <- function(i) {\n  m <- factor((i - 1) %% 12 + 1, levels = 1:12)\n  model.matrix(~m)[, -1]\n}\ntry_shape <- function(order, season, dummies = FALSE) {\n  fit_to <- function(n) {\n    arima(y[1:n], order = order,\n      seasonal = list(order = season, period = 12),\n      xreg = if (dummies) month_columns(1:n),\n      optim.control = list(maxit = 1000))\n  }\n  miss <- sapply(60:119, function(now) {\n    new <- if (dummies) month_columns(now + 1:12)\n    p <- predict(fit_to(now), n.ahead = 12, newxreg = new)$pred\n    abs(y[now + c(1, 12)] - p[c(1, 12)])\n  })\n  r <- residuals(fit_to(120))[-(1:13)]\n  p <- Box.test(r, lag = 24, type = \"Ljung-Box\",\n    fitdf = order[1] + order[3] + season[1] + season[3])$p.value\n  c(month = exp(mean(miss[1, ], na.rm = TRUE)),\n    year = exp(mean(miss[2, ], na.rm = TRUE)), p = p)\n}\nshapes <- rbind(\n  try_shape(c(1, 0, 0), c(0, 1, 1)),\n  try_shape(c(1, 0, 1), c(0, 1, 1)),\n  try_shape(c(0, 1, 1), c(0, 1, 1)),\n  try_shape(c(1, 1, 0), c(0, 1, 1)),\n  try_shape(c(1, 0, 0), c(0, 0, 0), dummies = TRUE))\nround(shapes, 3)",
+      "output": "     month  year     p\n[1,] 1.197 1.832 0.009\n[2,] 1.175 1.783 0.796\n[3,] 1.176 2.034 0.695\n[4,] 1.173 2.080 0.671\n[5,] 1.195 1.788 0.015"
+    },
+    "smoothing": {
+      "code": "smooth_from <- function(now) {\n  x <- y[1:now]\n  for (i in which(is.na(x))) {\n    x[i] <- if (i < now) (x[i - 1] + x[i + 1]) / 2 else x[i - 1]\n  }\n  s <- HoltWinters(ts(x, frequency = 12), beta = FALSE)\n  as.vector(predict(s, n.ahead = 12))\n}\nsmoothed <- sapply(60:119, smooth_from) # months ahead by start\nrace$smooth <- smoothed[cbind(race$ahead, race$now - 59)]\nyard <- mean(abs(diff(y[1:60])), na.rm = TRUE)\nscore <- sapply(c(methods, \"smooth\"), function(m) {\n  miss <- tapply(abs(race[[m]] - race$truth), race$ahead, mean)\n  c(month = exp(miss[[1]]), year = exp(miss[[12]]),\n    mase_month = miss[[1]] / yard,\n    mase_year = miss[[12]] / yard)\n})\nround(t(score), 2)",
+      "output": "       month year mase_month mase_year\nmodel   1.20 1.83       0.84      2.83\nlast    1.23 1.94       0.98      3.10\nyear    1.82 1.94       2.81      3.10\nruler   1.59 1.88       2.16      2.95\nsmooth  1.24 1.94       1.00      3.10"
+    },
+    "splits": {
+      "code": "splits <- sapply(seq(60, 108, 12), function(now) {\n  s <- race[race$now == now, ]\n  exp(colMeans(abs(s[c(\"model\", \"last\", \"year\")] - s$truth)))\n})\ncolnames(splits) <- 2020:2024\nround(splits, 2)",
+      "output": "      2020 2021 2022 2023 2024\nmodel 1.46 1.53 1.45 1.36 1.62\nlast  2.06 1.87 1.25 1.15 1.67\nyear  1.38 2.30 2.24 1.32 2.09"
+    },
+    "spurious": {
+      "code": "set.seed(19)\nwalk <- function() cumsum(rnorm(120))\nmemoryful <- function() arima.sim(list(ar = 0.87), 120)\n# the size of r that a textbook test calls \"p < 0.05\"\nlimit <- qt(0.975, 118) / sqrt(118 + qt(0.975, 118)^2)\nwalks <- replicate(5000, cor(walk(), walk()))\nar <- replicate(5000, cor(memoryful(), memoryful()))\nnoise <- replicate(5000, cor(rnorm(120), rnorm(120)))\nround(c(limit = limit,\n  walks = mean(abs(walks) > limit),\n  ar1 = mean(abs(ar) > limit),\n  noise = mean(abs(noise) > limit),\n  half = mean(abs(walks) > 0.5)), 3)",
+      "output": "limit walks   ar1 noise  half \n0.179 0.779 0.455 0.047 0.394 "
+    },
+    "starts": {
+      "code": "longer <- rbind(do.call(rbind, lapply(36:59, forecast_from)),\n                race[names(race) != \"smooth\"])\nlonger <- longer[!is.na(longer$truth), ]\nby_start <- t(sapply(c(36, 48, 60, 72), function(first) {\n  s <- longer[longer$now >= first & longer$ahead %in% c(1, 12), ]\n  miss <- aggregate(abs(s[c(\"model\", \"last\")] - s$truth),\n    list(ahead = s$ahead), mean)\n  c(years = first / 12, model = exp(miss$model),\n    last = exp(miss$last))\n}))\ncolnames(by_start) <- c(\"years\", \"model_1\", \"model_12\",\n                        \"last_1\", \"last_12\")\nround(by_start, 2)",
+      "output": "     years model_1 model_12 last_1 last_12\n[1,]     3    1.19     1.84   1.24    1.84\n[2,]     4    1.20     1.73   1.25    1.81\n[3,]     5    1.20     1.83   1.23    1.94\n[4,]     6    1.20     1.77   1.20    1.88"
+    },
+    "steps": {
+      "code": "short <- arima(y[1:70], order = c(1, 0, 0),\n  seasonal = list(order = c(0, 1, 1), period = 12))\nlong <- model(y[1:70])\nc(short = short$code, long = long$code) # 0 means it finished\nround(rbind(short = coef(short), long = coef(long)), 3)",
+      "output": "short  long \n    1     0 \n        ar1 sma1\nshort 0.989   -1\nlong  0.956   -1"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/time/figures/fig-fan-1.svg": "712a4f4510a24bc553203f5bf905b08a19a479da015b2b281fb4e4e2ca98743b",
+    "content/lectures/statistics/time/figures/fig-line-1.svg": "3194d9d0ad2d8277bd51e461cca3a87536766518a220a8d65b7f00e41e176027",
+    "content/lectures/statistics/time/figures/fig-memory-1.svg": "c8215853cd909570067030caba1a3eab92a3f40b8f5109249c47d7680e57688f",
+    "content/lectures/statistics/time/figures/fig-parts-1.svg": "30736a53fc5873bf24988912ee2cb4555bf422dd0a382fa708d909e1e4c8c8f0",
+    "content/lectures/statistics/time/figures/fig-race-1.svg": "412d75cc164ba7da4219e1d00d649e1193f9f0695a2254ea4ed55580db48932e",
+    "content/lectures/statistics/time/figures/fig-years-1.svg": "c90710dadcf1b0efe568e4fb71bdd4b27543082b1e3273a9dfd6879bfb24bd6a",
+    "content/lectures/statistics/time/index.md": "619152d733b8f87cfb14eead59ac2169db402e04b3470d7253d1ddd453377a1b",
+    "content/lectures/statistics/time/index.qmd": "e68caaaeb10c302f16ca1d505d1c08603b7df23ba0d3df52c42644e5dc7e1908",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

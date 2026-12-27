@@ -693,7 +693,7 @@ age, sex, insurance and self-rated health.
 
 Another sample would have given another number. So we draw new samples from our
 own people and fit both parts again, 200 times, which is called the
-**bootstrap**. Plausible values for the difference run from US\$
+[**bootstrap**](/lectures/statistics/bootstrap/). Plausible values for the difference run from US\$
 4,429 to US\$ 7,828 (a 95%
 confidence interval). For the ratio of
 1.7 among spenders, they run from

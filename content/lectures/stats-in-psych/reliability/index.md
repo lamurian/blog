@@ -614,7 +614,7 @@ patient, the share of pairs of ratings that agree, and compares the average with
 chance: 56% of pairs agree here, where
 chance would give 22%. Our R setup has
 no package for it, and it takes a few lines. The interval is a
-**bootstrap**: draw new samples of 30 patients from these 30, 2,000 times, and
+[**bootstrap**](/lectures/statistics/bootstrap/): draw new samples of 30 patients from these 30, 2,000 times, and
 see how kappa varies. The labels in [the file](/lectures/data/diagnoses.csv) are
 depression, neurosis, personality disorder, schizophrenia and other, and some,
 such as neurosis, are no longer used.

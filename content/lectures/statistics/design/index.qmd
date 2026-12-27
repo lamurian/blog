@@ -1,0 +1,878 @@
+---
+title: "Two Questions, One Trial"
+description: >-
+  The doctor has two drugs and money for one trial. A lottery, a second
+  lottery, and some care about who is compared with whom can do the work of
+  thousands of extra patients.
+date: 2020-12-19
+weight: 80
+tags: ["study-design", "hypothesis", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+heart <- read.csv("../../data/heart.csv")
+library(ggplot2)
+```
+
+The doctor has two drugs in mind for the same patients, and in the budget there
+is money for one trial. "So which question do I drop?"
+
+"Why drop one?" says the statistician.
+
+"Two drugs, two questions, two trials."
+
+"One trial, perhaps. A clever plan can do the work of a great many patients."
+
+"Can it replace a thousand of them?" says the doctor, who does not believe it.
+
+The doctor's two drugs belong to our story. To answer, we borrow two real trials
+and invent one, and we will say which is which.
+
+## Two ways to waste patients
+
+The doctor's first idea is generous: give both drugs to everybody, and see
+whether fewer die than last year. If fewer do, which drug did it? Perhaps one,
+perhaps both, or perhaps neither, because this year's patients are
+[not last year's](/lectures/biostatistics/hypothesis/).
+
+The second idea is tidier: two trials, each with half the patients. Each is
+fair, and each is small. In [Two Honest
+Teams](/lectures/statistics/variation/), four times the people gave half the
+scatter. Run that backwards, and half the people give about 1.4 times the
+scatter. Both answers come out blurred.
+
+Anything cleverer is built on the lottery. What is it for?
+
+## The lottery can be drawn again
+
+"Fair groups," says the doctor. True, and
+[worth a great deal](/lectures/biostatistics/hypothesis/). The coin buys a
+second thing: it tells us exactly what else could have happened.
+
+```{r}
+#| chunk: centres
+ghana <- read.csv("../../data/ghana.csv") # a real trial
+ghana$fall <- ghana$sbp_0 - ghana$sbp_12
+done <- ghana[!is.na(ghana$fall), ] # both readings there
+centre <- aggregate(fall ~ centre + arm, data = done, FUN = mean)
+centre <- centre[order(centre$centre), ]
+nurse <- centre$arm == "nurses"
+gap <- mean(centre$fall[nurse]) - mean(centre$fall[!nurse])
+c(nurses = mean(centre$fall[nurse]),
+  insurance = mean(centre$fall[!nurse]), gap = gap)
+```
+
+Take a real trial from Ghana, met in
+[Randomise the Village](/lectures/comm-epid/trial/). Chance split
+`r num(length(nurse))` health centres into two equal groups. One gave patients
+with high blood pressure health insurance and regular checks. The other added
+nurses trained to treat. For each centre we take one number: how far its
+patients' systolic (upper) blood pressure fell in a year, on average.
+
+The pressure fell `r num(gap, 1)` mm Hg more in the nurse centres. Luck of the
+draw? Suppose the training made no difference to any centre. Then each would
+have shown the same fall in either group, and all that chance decided was which
+centres got the label "nurses". We can draw those lots again. Try it on six
+centres first, as if they were the whole trial.
+
+::: {.walkthrough title="Could the lots alone give this gap between six centres?"}
+```{r}
+#| chunk: six
+six <- centre[c(which(!nurse)[1:3], which(nurse)[1:3]), ]
+six[, c("centre", "arm", "fall")]
+lots <- combn(6, 3) # every way to name three "nurses"
+gaps <- apply(lots, 2, function(i) {
+  mean(six$fall[i]) - mean(six$fall[-i])
+})
+round(sort(gaps), 1)
+real <- mean(six$fall[4:6]) - mean(six$fall[1:3])
+extreme <- sum(abs(gaps) >= abs(real) - 1e-9)
+c(real = real, extreme = extreme, lots = ncol(lots))
+```
+
+```{r}
+#| include: false
+sizes <- sort(unique(round(abs(gaps), 1)))
+```
+
+1. Take the first three centres of each group, and average their falls in
+   mm Hg.
+
+   insurance: `r paste(num(six$fall[1:3], 1), collapse = ", ")`; average
+   `r num(mean(six$fall[1:3]), 1)`
+
+   nurses: `r paste(num(six$fall[4:6], 1), collapse = ", ")`; average
+   `r num(mean(six$fall[4:6]), 1)`
+
+2. Subtract.
+
+   `r num(mean(six$fall[4:6]), 1)` − `r num(mean(six$fall[1:3]), 1)` =
+   `r num(real, 1)`
+
+3. Any three of the six could have been "nurses": `r ncol(lots)` lotteries.
+   Their gaps go up or down, with these sizes.
+
+   `r paste(num(sizes, 1), collapse = ", ")`
+
+4. Count the lotteries with a gap of `r num(real, 1)` or more.
+
+   `r extreme` of `r ncol(lots)`
+
+::: {.result}
+A gap like ours turns up in `r extreme` of the `r ncol(lots)` lotteries
+(p = `r num(extreme / ncol(lots), 1)`). Six centres cannot tell it from luck.
+Even the largest possible gap would turn up in
+`r sum(abs(gaps) >= max(abs(gaps)) - 1e-9)` of `r ncol(lots)`.
+:::
+
+::: {.formula}
+$$p = \frac{\text{lotteries at least as extreme}}{\text{all lotteries}}$$
+:::
+:::
+
+For all the centres there are `r num(choose(32, 16) / 1e6)` million lotteries,
+so we let the computer draw 5,000 of them at random.
+
+```{r}
+#| chunk: redraw
+set.seed(1)
+again <- replicate(5000, {
+  label <- sample(nurse) # the same 16 and 16, drawn again
+  mean(centre$fall[label]) - mean(centre$fall[!label])
+})
+mean(abs(again) >= abs(gap))
+```
+
+```{r}
+#| include: false
+p_ghana <- mean(abs(again) >= abs(gap))
+```
+
+```{r}
+#| label: fig-shuffle
+#| fig-cap: "5,000 new lotteries for the 32 real centres in Ghana, each as if the care made no difference. The lines mark the gap that the trial found, up and down."
+#| fig-alt: !expr sprintf("Histogram of 5,000 gaps between the group averages, a bell around zero reaching from about %.0f to %.0f mm Hg. Two vertical lines stand at minus and plus %.1f. The bars outside them are shaded differently.", min(again), max(again), gap)
+#| fig-height: 3.4
+drawn <- data.frame(gap = again,
+  where = ifelse(abs(again) >= gap, "as far", "nearer"))
+ggplot(drawn, aes(gap, fill = where)) +
+  # bin edges fall on both lines
+  geom_histogram(binwidth = gap / 7, boundary = gap) +
+  geom_vline(xintercept = c(-gap, gap), linewidth = 0.8) +
+  scale_fill_manual(values = c("as far" = "#8a4b00",
+                               nearer = "#b4b7ba"),
+                    guide = "none") +
+  labs(x = "Gap between the groups (mm Hg)", y = "Lotteries")
+```
+
+If the care had made no difference to any centre, a gap of `r num(gap, 1)` mm
+Hg or more, either way, would come up in about `r num(100 * p_ghana)` lotteries
+in 100 (p = `r num(p_ghana, 2)`). That is not rare. It does not show that the
+nurses did nothing; these centres cannot settle it.
+
+The pile in @fig-shuffle is called a **randomisation distribution**, and
+reading a p-value off it is a **randomisation test**. It needs no bell curve and
+no town from which the centres were drawn.
+
+::: {.takeaway}
+A real lottery supplies its own test, if you redraw the lots the way they were
+drawn.
+:::
+
+That matters here. The Ghana team paired
+centres by town or countryside and drew within each pair.[^ghana] The public
+file does not say who was paired with whom, so our free shuffle only
+approximates their lottery.
+
+::: {.deeper title="The chance in the lottery, with its variance"}
+Two piles look alike and answer different questions. The **sampling
+distribution** draws new people from a population and speaks about that
+population. The **randomisation distribution** keeps the people and draws new
+allocations. It speaks about these centres, under a stated supposition: that
+each one's result would have been the same in either group (the **sharp null
+hypothesis**, "no effect on anybody", which is more than "no effect on
+average").
+
+**The variance, exactly.** Let the \(N\) fixed results have variance \(S^2\)
+(divisor \(N - 1\)), and let a lottery pick \(n_1\) of them for group 1 and
+leave \(n_0\). Group 1 is then a sample without replacement, so its average has
+variance \((S^2 / n_1)(n_0 / N)\): the finite population correction of
+[Two Honest Teams](/lectures/statistics/variation/). The total \(T\) is fixed,
+so the gap is
+
+$$d = \bar{y}_1 - \frac{T - n_1 \bar{y}_1}{n_0}
+  = \frac{N}{n_0} \bar{y}_1 - \frac{T}{n_0}$$
+
+and therefore
+
+$$\operatorname{Var}(d) = \frac{N^2}{n_0^2} \cdot \frac{S^2 n_0}{n_1 N}
+  = S^2 \left( \frac{1}{n_1} + \frac{1}{n_0} \right)$$
+
+```{r}
+#| chunk: exact-var
+# six centres: all 20 lotteries. 32 centres: 5,000 of them
+c(all_lotteries = mean(gaps^2),
+  formula = var(six$fall) * (1 / 3 + 1 / 3))
+c(drawn = sd(again),
+  formula = sqrt(var(centre$fall) * (1 / 16 + 1 / 16)))
+```
+
+If the care does have an effect, each centre has two possible results, one for
+each group. Neyman's formula for the variance of the gap over the lotteries is
+\(S_1^2 / n_1 + S_0^2 / n_0 - S_\tau^2 / N\), where \(S_\tau^2\) is the
+variance of the centres' own effects. The last term can never be estimated,
+since no centre is seen in both groups. Leaving it out errs on the safe side.
+
+**Restricted lotteries.** The test must permute as the design did. As a check,
+we can shuffle only among town centres and only among countryside centres, as
+the file marks them. This is not the authors' pairing, which we cannot rebuild,
+and [the file's marks disagree with the paper](/lectures/comm-epid/trial/).
+
+```{r}
+#| chunk: strata
+urban <- ghana$urban[match(centre$centre, ghana$centre)]
+set.seed(2)
+within <- replicate(5000, {
+  label <- nurse
+  for (u in 0:1) {
+    label[urban == u] <- sample(nurse[urban == u])
+  }
+  mean(centre$fall[label]) - mean(centre$fall[!label])
+})
+c(free = p_ghana, within_town = mean(abs(within) >= abs(gap)),
+  welch = t.test(fall ~ arm, data = centre)$p.value)
+```
+
+Here the three agree closely. With 5,000 drawn lotteries the p-value itself
+wobbles by about 0.005, and adding one to the count and to the number drawn
+keeps the test honest when few lotteries are as extreme. For a table of two by
+two, running through every lottery gives
+[Fisher's exact test](/lectures/biostatistics/independence/).
+
+[Asking a Fair Question](/lectures/biostatistics/hypothesis/) dealt labels
+again for patients who had never been near a coin, and had to suppose that they
+could be swapped. After a real lottery nobody has to suppose it.
+:::
+
+## Two questions, one trial
+
+Back to the doctor's two drugs. Toss one coin for the first drug, and a
+separate coin for the second. Every patient lands in one of four groups: both
+drugs, one, the other, or neither. Such a trial is **factorial**.
+
+```{r}
+#| chunk: isis
+isis <- read.csv("../../data/isis2.csv")
+isis$per_100 <- 100 * isis$deaths / isis$patients
+isis
+```
+
+Researchers did exactly this in the 1980s. **ISIS-2** was a real trial in
+`r num(sum(isis$patients))` patients with a suspected heart attack. It tested an
+infusion of streptokinase, which dissolves clots, and aspirin tablets, each
+against a dummy (a placebo), and counted deaths from heart and blood vessel
+causes within five weeks.[^isis] @fig-factorial shows the trick.
+
+```{r}
+#| label: fig-factorial
+#| fig-cap: "The same four groups of ISIS-2, read twice. Shaded groups got the drug in question. Every patient helps to answer both questions."
+#| fig-alt: !expr sprintf("Two grids of two by two boxes holding %s, %s, %s and %s patients. In the first grid, headed Streptokinase, the two boxes of the streptokinase row are shaded. In the second, headed Aspirin, the two boxes of the aspirin column are shaded.", num(isis$patients[1]), num(isis$patients[2]), num(isis$patients[3]), num(isis$patients[4]))
+#| fig-height: 5
+asks <- c("Question 1: streptokinase?", "Question 2: aspirin?")
+grid <- rbind(
+  data.frame(isis, ask = asks[1], got = isis$streptokinase),
+  data.frame(isis, ask = asks[2], got = isis$aspirin))
+grid$ask <- factor(grid$ask, levels = asks)
+grid$col <- factor(grid$aspirin, levels = 0:1,
+                   labels = c("No aspirin", "Aspirin"))
+grid$row <- factor(grid$streptokinase, levels = 1:0,
+                   labels = c("Strepto-\nkinase",
+                              "No strepto-\nkinase"))
+ggplot(grid, aes(col, row)) +
+  geom_tile(aes(fill = factor(got)), colour = "white",
+            linewidth = 2) +
+  geom_text(aes(label = num(patients), colour = factor(got))) +
+  facet_wrap(~ask, ncol = 1) +
+  scale_fill_manual(values = c("0" = "#dadbdb", "1" = "#0f7981"),
+                    guide = "none") +
+  scale_colour_manual(values = c("0" = "#161c26", "1" = "white"),
+                      guide = "none") +
+  scale_x_discrete(position = "top") +
+  labs(x = NULL, y = NULL) +
+  theme(panel.grid.major = element_blank())
+```
+
+```{r}
+#| include: false
+# one drug at a time, ignoring the other
+margin <- function(drug) {
+  s <- aggregate(cbind(deaths, patients) ~ isis[[drug]],
+                 data = isis, FUN = sum)
+  risk <- s$deaths / s$patients
+  saved <- 100 * (risk[1] - risk[2])
+  se <- 100 * sqrt(sum(risk * (1 - risk) / s$patients))
+  odds <- risk / (1 - risk)
+  or <- odds[2] / odds[1]
+  se_or <- sqrt(sum(1 / c(s$deaths, s$patients - s$deaths)))
+  list(deaths = s$deaths, n = s$patients, per = 100 * risk,
+       saved = saved, low = saved - 1.96 * se,
+       high = saved + 1.96 * se, or = or,
+       or_low = or * exp(-1.96 * se_or),
+       or_high = or * exp(1.96 * se_or))
+}
+sk <- margin("streptokinase")
+asp <- margin("aspirin")
+r <- isis$per_100 # neither, streptokinase, aspirin, both
+```
+
+```{r}
+#| label: tbl-isis
+#| echo: false
+#| tbl-cap: "Deaths within five weeks, in every 100 patients of each group of ISIS-2."
+knitr::kable(
+  data.frame(c("No streptokinase", "Streptokinase"),
+             num(r[c(1, 2)], 1), num(r[c(3, 4)], 1)),
+  col.names = c("", "No aspirin", "Aspirin"), align = "lrr")
+```
+
+::: {.walkthrough title="What did each drug do, read from one trial?"}
+```{r}
+#| chunk: margins
+# add up over the other drug
+aggregate(cbind(deaths, patients) ~ streptokinase,
+          data = isis, FUN = sum)
+aggregate(cbind(deaths, patients) ~ aspirin,
+          data = isis, FUN = sum)
+```
+
+1. For streptokinase, forget aspirin. Set all who got it against all who got
+   its dummy.
+
+   `r num(sk$deaths[2])` of `r num(sk$n[2])` died: `r num(sk$per[2], 1)` in 100
+
+   `r num(sk$deaths[1])` of `r num(sk$n[1])` died: `r num(sk$per[1], 1)` in 100
+
+2. For aspirin, cut the same patients the other way.
+
+   `r num(asp$deaths[2])` of `r num(asp$n[2])` died: `r num(asp$per[2], 1)` in
+   100
+
+   `r num(asp$deaths[1])` of `r num(asp$n[1])` died: `r num(asp$per[1], 1)` in
+   100
+
+3. Subtract within each question.
+
+   `r num(sk$per[1], 1)` − `r num(sk$per[2], 1)` = `r num(sk$saved, 1)`
+
+   `r num(asp$per[1], 1)` − `r num(asp$per[2], 1)` = `r num(asp$saved, 1)`
+
+::: {.result}
+Streptokinase prevented about `r num(sk$saved, 1)` deaths in every 100 patients
+(95% confidence interval `r num(sk$low, 1)` to `r num(sk$high, 1)`), aspirin
+about `r num(asp$saved, 1)` (`r num(asp$low, 1)` to `r num(asp$high, 1)`).
+:::
+:::
+
+Now suppose each drug had been given a trial of its own.
+
+::: {.keynumber value="`r num(sum(isis$patients))`"}
+more patients would have been needed to answer the second question just as
+precisely. The factorial plan got it for nothing extra.
+:::
+
+There is a price. "What aspirin does" was averaged over patients with and
+without streptokinase. One number is a fair answer only if each drug does about
+the same with the other as without. If not, the drugs **interact**. So we
+look.
+
+```{r}
+#| chunk: both
+odds <- r / (100 - r)
+c(sk_no_aspirin = r[1] - r[2], sk_with_aspirin = r[3] - r[4],
+  both = r[1] - r[4])
+ratio <- (odds[4] / odds[3]) / (odds[2] / odds[1])
+se_ratio <- sqrt(sum(1 / c(isis$deaths,
+                           isis$patients - isis$deaths)))
+c(ratio = ratio, low = ratio * exp(-1.96 * se_ratio),
+  high = ratio * exp(1.96 * se_ratio),
+  p = 2 * pnorm(-abs(log(ratio)) / se_ratio))
+```
+
+```{r}
+#| include: false
+low_ratio <- ratio * exp(-1.96 * se_ratio)
+high_ratio <- ratio * exp(1.96 * se_ratio)
+p_ratio <- 2 * pnorm(-abs(log(ratio)) / se_ratio)
+```
+
+```{r}
+#| label: fig-isis
+#| fig-cap: "Deaths in 100 in the four groups of ISIS-2, with 95% confidence intervals. Streptokinase lowers the line by about as much with aspirin as without."
+#| fig-alt: !expr sprintf("Two lines falling from no streptokinase to streptokinase, roughly parallel. Without aspirin, deaths fall from %.1f to %.1f in 100. With aspirin they fall from %.1f to %.1f.", r[1], r[2], r[3], r[4])
+#| fig-height: 3.6
+four <- isis
+four$se <- sqrt(r * (100 - r) / isis$patients)
+four$x <- factor(isis$streptokinase, levels = 0:1,
+  labels = c("No streptokinase", "Streptokinase"))
+four$given <- factor(isis$aspirin, levels = 0:1,
+                     labels = c("No aspirin", "Aspirin"))
+ggplot(four, aes(x, per_100, colour = given, group = given)) +
+  geom_line(aes(linetype = given), linewidth = 0.9) +
+  geom_errorbar(aes(ymin = per_100 - 1.96 * se,
+                    ymax = per_100 + 1.96 * se), width = 0.08) +
+  geom_point(aes(shape = given), size = 3.5) +
+  geom_text(aes(label = num(per_100, 1)), show.legend = FALSE,
+            hjust = c(1.4, -0.4, 1.4, -0.4)) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  expand_limits(y = c(6.5, 14.5)) +
+  labs(x = NULL, y = "Deaths in 100", colour = NULL,
+       linetype = NULL, shape = NULL) +
+  theme(legend.position = "top")
+```
+
+In @fig-isis the lines run nearly side by side. Streptokinase saved
+`r num(r[1] - r[2], 1)` lives in 100 without aspirin and
+`r num(r[3] - r[4], 1)` with it. Both drugs together saved
+`r num(r[1] - r[4], 1)`, close to the two savings added.
+
+Statisticians also ask whether the two **odds ratios** multiply. The odds with
+both drugs were `r num(ratio, 2)` times what multiplying predicts (95%
+confidence interval `r num(low_ratio, 2)` to `r num(high_ratio, 2)`). That is
+compatible with no interaction, and also with a modest one, because an
+interaction [takes many more patients to see](/lectures/statistics/power/).
+Streptokinase also brought more bleeding that needed a transfusion. And a trial
+of the 1980s is not advice for today's ward.
+
+::: {.deeper title="The factorial trial as a model"}
+With \(x_1 = 1\) for streptokinase, \(x_2 = 1\) for aspirin and \(\pi\) the
+chance of death, a model for the four groups is
+
+$$g(\pi) = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_{12} x_1 x_2$$
+
+With four groups and four coefficients it fits the data exactly. The last one
+is the interaction, and what it means depends on the scale \(g\). With
+\(g\) the log odds, \(e^{\beta_{12}}\) is the ratio of odds ratios. With
+\(g(\pi) = \pi\), \(\beta_{12}\) is a difference of risk differences.
+
+```{r}
+#| chunk: glm
+y <- with(isis, cbind(deaths, patients - deaths))
+logit <- glm(y ~ streptokinase * aspirin, binomial, data = isis)
+round(exp(coef(logit))[-1], 3)
+plain <- glm(y ~ streptokinase * aspirin,
+             binomial(link = "identity"), data = isis)
+round(100 * summary(plain)$coef[4, 1:2], 2) # per 100
+# odds ratios multiplied, against risk differences added
+or <- odds[2:3] / odds[1]
+o <- odds[1] * prod(or)
+c(multiply = 100 * o / (1 + o), add = r[2] + r[3] - r[1],
+  seen = r[4])
+```
+
+```{r}
+#| include: false
+inter <- 100 * summary(plain)$coef[4, 1:2]
+pred_odds <- 100 * o / (1 + o)
+pred_add <- r[2] + r[3] - r[1]
+se_both <- sqrt(r[4] * (100 - r[4]) / isis$patients[4])
+```
+
+With risks under one half, two drugs that both work cannot add exactly on both
+scales. Here the two predictions cannot be told apart: one predicts `r num(pred_odds, 1)` deaths in 100
+with both drugs and the other `r num(pred_add, 1)`, the trial saw
+`r num(r[4], 1)`, and that figure alone has a standard error of
+`r num(se_both, 1)`. The risk difference interaction is `r num(inter[1], 2)`
+per 100, with a standard error of `r num(inter[2], 2)`. Which scale to report
+is a choice to make before the data, and the reporting guideline asks for the
+interaction with its uncertainty.[^kahan]
+
+As odds of dying, streptokinase gave `r num(sk$or, 2)` of the odds without it
+(95% confidence interval `r num(sk$or_low, 2)` to `r num(sk$or_high, 2)`), and
+aspirin `r num(asp$or, 2)` (`r num(asp$or_low, 2)` to
+`r num(asp$or_high, 2)`). The paper puts these as odds reductions of 25% and
+23%. If the odds ratios multiplied exactly in the long run, a trial
+would land at least as far from 1 as ours about `r num(100 * p_ratio)` times in
+100 (p = `r num(p_ratio, 2)`).
+
+**Why interactions are hard.** A main effect averages two comparisons, so it
+halves their variance. An interaction is the difference of the same two, so it
+doubles it. The ratio is 4, the standard error twice as large:
+
+```{r}
+#| chunk: four-times
+main <- glm(y ~ streptokinase + aspirin, binomial, data = isis)
+summary(logit)$coef[4, 2] / summary(main)$coef[2, 2]
+```
+
+**Numbers needed to treat.** 100 divided by the deaths prevented per 100 gives
+the patients to treat to prevent one death within five weeks: about
+`r num(100 / sk$saved)` for streptokinase, `r num(100 / asp$saved)` for
+aspirin and `r num(100 / (r[1] - r[4]))` for both. Each holds for patients like
+these, over five weeks, and carries the uncertainty of the difference under it.
+:::
+
+## Compare like with like
+
+A lottery makes groups equal on average, not every time. In the
+exercise test that our patients took, the highest heart rate falls with age
+(@fig-age). A lottery that
+happens to put more young patients on one side tilts the comparison.
+
+```{r}
+#| label: fig-age
+#| fig-cap: "Our heart patients, real data. Older patients tend to reach a lower heart rate, with much scatter around the line."
+#| fig-alt: !expr sprintf("Scatter plot of highest heart rate against age for the patients. The points form a broad cloud from about age %d to %d, sloping downwards, with a straight line through it.", min(heart$age), max(heart$age))
+#| fig-height: 3.4
+ggplot(heart, aes(age, thalach)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "#8a4b00") +
+  labs(x = "Age (years)", y = "Highest heart rate (a minute)")
+```
+
+So why leave age to luck? Pair patients of like age, and let the coin decide
+only which of the two gets the drug.
+
+::: {.walkthrough title="What do pairs take away from the lottery?"}
+```{r}
+#| chunk: pairs-of-four
+young <- head(heart$thalach[heart$age == 35], 2)
+old <- head(heart$thalach[heart$age == 65], 2)
+y4 <- c(young, old)
+two <- combn(4, 2) # every way to give two the drug
+miss <- apply(two, 2, function(i) mean(y4[i]) - mean(y4[-i]))
+mixed <- apply(two, 2, function(i) sum(i <= 2) == 1)
+rbind(free_lottery = miss, in_pairs = ifelse(mixed, miss, NA))
+```
+
+1. Take the first two patients aged 35 in the file, with highest heart rates of
+   `r paste(young, collapse = " and ")`, and the first two aged 65, with
+   `r paste(old, collapse = " and ")`. Two get a drug that does nothing, so the
+   true gap is 0.
+
+2. A free lottery picks any two: `r ncol(two)` ways, with gaps up or down of
+   these sizes.
+
+   `r paste(num(sort(unique(abs(miss))), 1), collapse = ", ")`
+
+3. In pairs, one young and one old get it: `r sum(mixed)` ways.
+
+   `r paste(num(sort(unique(abs(miss[mixed]))), 1), collapse = ", ")`
+
+4. Average the distance from the truth, in beats a minute.
+
+   free: `r num(mean(abs(miss)), 1)`
+
+   in pairs: `r num(mean(abs(miss[mixed])), 1)`
+
+::: {.result}
+The worst draw, both young patients on one side, can no longer happen. The
+average miss falls from `r num(mean(abs(miss)), 1)` to
+`r num(mean(abs(miss[mixed])), 1)` beats a minute.
+:::
+:::
+
+Drawing lots inside small groups of similar patients is **blocking**. A pair is
+the smallest block. Those four were picked to make the point, so now take
+everybody (one row appears twice, so `r nrow(unique(heart))`) and **invent a
+trial**: a drug that raises each patient's highest heart rate by 8 beats a
+minute. We run it 5,000 times with a free lottery and 5,000 times in pairs.
+
+```{r}
+#| chunk: blocked
+people <- unique(heart) # one row appears twice
+n <- nrow(people)
+trial <- function(paired) {
+  if (paired) { # neighbours in age; ties broken by lot
+    pair <- matrix(order(people$age, runif(n)), nrow = 2)
+    heads <- runif(n / 2) < 0.5
+    drug <- ifelse(heads, pair[1, ], pair[2, ])
+  } else {
+    drug <- sample(n, n / 2)
+  }
+  y <- people$thalach
+  y[drug] <- y[drug] + 8 # the invented effect
+  mean(y[drug]) - mean(y[-drug])
+}
+set.seed(2)
+free <- replicate(5000, trial(FALSE))
+paired <- replicate(5000, trial(TRUE))
+c(free = sd(free), paired = sd(paired))
+```
+
+```{r}
+#| include: false
+keep <- var(paired) / var(free)
+```
+
+```{r}
+#| label: fig-blocks
+#| fig-cap: "A simulated trial on our patients' real ages and heart rates. Both plans centre on the invented effect of 8 (line). Pairs of like age scatter a little less."
+#| fig-alt: !expr sprintf("Two histograms of estimated effects, both bells centred on 8 beats a minute. The one from a free lottery is a little wider, with a standard deviation of %.1f, the one from pairs of like age a little narrower, with %.1f.", sd(free), sd(paired))
+#| fig-height: 4.4
+plans <- c("Free lottery", "Pairs of like age")
+runs <- data.frame(estimate = c(free, paired),
+  plan = factor(rep(plans, each = 5000), levels = plans))
+ggplot(runs, aes(estimate)) +
+  geom_histogram(binwidth = 0.5) +
+  geom_vline(xintercept = 8, linewidth = 0.8) +
+  facet_wrap(~plan, ncol = 1) +
+  labs(x = "Estimated effect (beats a minute)", y = "Trials")
+```
+
+The spread of the answers in @fig-blocks shrinks from `r num(sd(free), 1)` to
+`r num(sd(paired), 1)` beats. It sounds small. In patients, about
+`r num(round(n * keep, -1))` in pairs do the work of `r n` in a free lottery, a
+saving of about `r num(100 * (1 - keep))` in 100. Age explains only part of the
+story. Block on something that explains more, and the saving grows.
+
+An old rule among experimenters says: block what you can, randomise what you
+cannot. Then analyse what you did. A trial drawn in pairs, but read as two loose
+groups, reports too wide an uncertainty and throws the saving away.
+
+::: {.deeper title="How much pairs save, and how lots are drawn in blocks"}
+**Exactly, for one set of pairs.** Let the drug add the same \(\tau\) to
+everyone, and let \(\delta_j\) be the difference between the two members of
+pair \(j\) without it. In a trial of \(m\) pairs the estimate is
+\(\tau + \frac{1}{m} \sum \pm \delta_j\), each sign by its own coin, so
+
+$$\operatorname{Var}_{\text{pairs}} = \frac{1}{m^2} \sum_{j=1}^{m} \delta_j^2$$
+
+The free lottery has \(\operatorname{Var}_{\text{free}} = 2 S^2 / m\), from the
+box above with \(n_1 = n_0 = m\).
+
+**In general.** For two patients of the same age, \(\delta_j^2\) is on average
+twice the variance of the outcome at that age. If a straight line in age holds,
+with correlation \(\rho\), that variance is \(S^2 (1 - \rho^2)\), and so
+
+$$\frac{\operatorname{Var}_{\text{pairs}}}{\operatorname{Var}_{\text{free}}}
+  \approx 1 - \rho^2$$
+
+The **relative efficiency** of pairing is the reciprocal, \(1/(1 - \rho^2)\):
+how many free-lottery patients one paired patient is worth.
+
+```{r}
+#| chunk: efficiency
+rho <- cor(people$age, people$thalach)
+c(rho = rho, theory = 1 - rho^2,
+  simulated = var(paired) / var(free))
+```
+
+**The analysis follows the design.** In one paired trial the standard error
+comes from the pairs' own differences. Here is one such trial both ways.
+
+```{r}
+#| chunk: analyse
+set.seed(3)
+pair <- matrix(order(people$age, runif(n)), nrow = 2)
+heads <- runif(n / 2) < 0.5
+a <- ifelse(heads, pair[1, ], pair[2, ])
+b <- ifelse(heads, pair[2, ], pair[1, ])
+y <- people$thalach
+y[a] <- y[a] + 8
+c(pairs = t.test(y[a], y[b], paired = TRUE)$stderr,
+  loose = t.test(y[a], y[b])$stderr)
+```
+
+**Permuted blocks** draw patients as they arrive: in every four, two get each
+treatment, in random order. **Stratification** runs a separate list of such
+blocks for each kind of patient, here by sex and by age below or from 55.
+
+```{r}
+#| chunk: permuted
+permuted <- function(n, size = 4) {
+  lots <- replicate(ceiling(n / size),
+                    sample(rep(c("A", "B"), size / 2)))
+  lots[seq_len(n)]
+}
+kind <- interaction(
+  ifelse(people$sex == 1, "men", "women"),
+  ifelse(people$age >= 55, "55 or over", "under 55"), sep = ", ")
+arm <- character(n)
+set.seed(4)
+for (k in levels(kind)) {
+  arm[kind == k] <- permuted(sum(kind == k))
+}
+table(kind, arm)
+```
+
+The groups differ by at most two in each stratum. With a known block size the
+last patient of a block can be guessed, so trials vary the size by lot and do
+not announce it. Too many strata leave many half-filled blocks, and the balance
+is lost again.
+:::
+
+## The patient as their own control
+
+The closest block of all is one person. In a **crossover** trial each patient
+gets both treatments, one after the other, and the lottery decides only the
+order. Differences between people drop out of the comparison, as they do in the
+[paired test](/lectures/biostatistics/par-meandiff/).
+
+Two things can spoil it. The first drug may still be working when the second
+starts, which is **carry-over**, and a pause between them (a washout) is meant
+to prevent it. And patients may get better or worse with time whatever they
+take, the **period effect**. With half the patients drawn into each order, time
+favours neither drug.
+
+The design suits complaints that last and treatments that wear off, such as
+painkillers for sore joints. It is wrong for anything that can be cured, or
+where patients are likely to die during the trial.[^dwan] Nobody has two heart attacks
+to order, so ISIS-2 could not have been one.
+
+::: {.deeper title="The crossover sum, and the Latin square"}
+We **simulate** 40 patients, half in order AB and half in BA. Blood pressure
+has a level of its own in each person, falls by 3 mm Hg in the second period
+whatever they take, and is 6 mm Hg lower on B than on A.
+
+```{r}
+#| chunk: cross
+m <- 20
+ab <- rep(c(TRUE, FALSE), each = m) # who has A first
+one_trial <- function(left_by_b = 0) {
+  level <- rnorm(2 * m, 150, 15)
+  first <- level - 6 * (!ab) + rnorm(2 * m, 0, 6)
+  second <- level - 3 - 6 * ab + left_by_b * (!ab) +
+    rnorm(2 * m, 0, 6)
+  data.frame(first, second)
+}
+estimate <- function(d) { # B minus A
+  half <- (d$first - d$second) / 2
+  mean(half[!ab]) - mean(half[ab])
+}
+set.seed(4)
+d <- one_trial()
+half <- (d$first - d$second) / 2
+c(estimate = estimate(d))
+t.test(half[!ab], half[ab], var.equal = TRUE)$conf.int
+# the same from a model with person, period and drug
+long <- data.frame(y = c(d$first, d$second),
+  id = factor(rep(seq_len(2 * m), 2)),
+  period = factor(rep(1:2, each = 2 * m)),
+  drug = c(ifelse(ab, "A", "B"), ifelse(ab, "B", "A")))
+fit <- lm(y ~ id + period + drug, data = long)
+coef(fit)[["drugB"]]
+# 2,000 such trials, without and with carry-over from B
+set.seed(5)
+clean <- replicate(2000, estimate(one_trial()))
+leaky <- replicate(2000, estimate(one_trial(left_by_b = -4)))
+c(clean = mean(clean), with_carry_over = mean(leaky))
+```
+
+**Why half differences.** With \(\tau\) the effect of B, \(\pi\) that of the
+second period and no carry-over, half of (first minus second) has mean
+\((-\tau - \pi)/2\) in order AB and \((\tau - \pi)/2\) in order BA. The
+difference of the two is \(\tau\): the period has gone, and each person's level
+went when we subtracted their own readings.
+
+This one trial puts B `r num(-estimate(d), 1)` mm Hg below A, and the built-in
+test and the model with person, period and drug agree. The truth is 6, and over
+2,000 trials the estimates average `r num(-mean(clean), 1)`.
+
+**Carry-over.** If A leaves \(\lambda_A\) behind in the second period and B
+leaves \(\lambda_B\), the same sum returns
+\(\tau + (\lambda_A - \lambda_B)/2\). When B leaves a fall of 4 behind, the
+trials put it only `r num(-mean(leaky), 1)` below A, instead of 6. Testing
+for
+carry-over first, and then
+choosing the analysis by the result, gives biased answers, as the guideline for
+reporting crossover trials warns. The guard is
+a washout long enough on grounds of pharmacology.
+
+**The saving.** If two readings of one person have correlation \(\rho\), a
+crossover needs about \((1 - \rho)/2\) times as many patients as a two-group
+trial,
+for equal precision and no carry-over: a quarter when \(\rho = 0.5\).
+
+**Three treatments or more.** A **Latin square** gives each treatment once to
+each group and once in each period.
+
+```{r}
+#| chunk: latin
+square <- sapply(0:2, function(s) {
+  c("A", "B", "C")[(0:2 + s) %% 3 + 1]
+})
+dimnames(square) <- list(group = 1:3, period = 1:3)
+square
+```
+
+In this square B always follows A and never the other way. To balance what
+follows what, three treatments need all six orders.
+:::
+
+## Lotteries leak
+
+All of this rests on chance deciding, and nothing else. Picture the doctor
+enrolling patients with a stack of envelopes, the next treatment inside each.
+Held to the window, one shows "dummy". The patient looks poorly. Perhaps
+enrol them tomorrow instead?
+
+Each such kindness moves sicker patients to one side. The groups are now chosen,
+not drawn, and a test built on the lottery answers for a lottery that never
+happened. The cure is **allocation concealment**: whoever enrols a patient
+cannot know what comes next. A central telephone or computer does it, or sealed
+opaque envelopes kept away from where patients join, as in Ghana. This is not blinding,
+which hides the treatment after it is given.
+
+It matters. A study of 250 trials found that where concealment was poor,
+effects (as odds ratios) were overstated by 41% on average.[^schulz] Later,
+larger work found it mainly where somebody had to judge the outcome, with little
+sign of it for plain ones such as death.[^wood]
+
+## What we tell the doctor
+
+> Yes. In ISIS-2 a second lottery did the work of
+> `r num(sum(isis$patients))` more patients, because the two drugs did not get
+> much in each other's way. Pairs of like age would save about
+> `r num(100 * (1 - keep))` patients in 100 on our exercise test, and a
+> crossover can save more where the illness allows it. Analyse the trial the way
+> you drew the lots, and keep the next lot hidden.
+
+"And if the drugs do get in each other's way?"
+
+"Then you have learned something that two separate trials would never have told
+you, and you need more patients to learn it well."
+
+Some **adaptive** plans let a trial change while it runs, say by dropping a
+group, under rules written before the first patient. The doctor has written none. The trial is running, and
+the doctor would like "just a quick look" at the results, once a month. That is
+[Looking Too Often](/lectures/statistics/multiplicity/).
+
+[^ghana]: Ogedegbe, G., Plange-Rhule, J., Gyamfi, J., and others (2018). Health
+    insurance coverage with or without a nurse-led task shifting strategy for
+    hypertension control: A pragmatic cluster randomized trial in Ghana. *PLOS
+    Medicine*, 15(5), e1002561. <https://doi.org/10.1371/journal.pmed.1002561>.
+    Data (CC0): <https://zenodo.org/records/4949370>.
+
+[^isis]: ISIS-2 Collaborative Group (1988). Randomised trial of intravenous
+    streptokinase, oral aspirin, both, or neither among 17,187 cases of
+    suspected acute myocardial infarction: ISIS-2. *The Lancet*, 332(8607),
+    349-360. <https://doi.org/10.1016/S0140-6736(88)92833-4>
+
+[^kahan]: Kahan, B. C., Hall, S. S., Beller, E. M., and others (2023).
+    Reporting of factorial randomized trials: extension of the CONSORT 2010
+    statement. *JAMA*, 330(21), 2106-2114.
+    <https://doi.org/10.1001/jama.2023.19793>
+
+[^dwan]: Dwan, K., Li, T., Altman, D. G., & Elbourne, D. (2019). CONSORT 2010
+    statement: extension to randomised crossover trials. *BMJ*, 366, l4378.
+    <https://doi.org/10.1136/bmj.l4378>
+
+[^schulz]: Schulz, K. F., Chalmers, I., Hayes, R. J., & Altman, D. G. (1995).
+    Empirical evidence of bias. *JAMA*, 273(5), 408-412.
+    <https://doi.org/10.1001/jama.273.5.408>. On how people get round
+    concealment: Schulz, K. F., & Grimes, D. A. (2002), *The Lancet*,
+    359(9306), 614-618. <https://doi.org/10.1016/S0140-6736(02)07750-4>
+
+[^wood]: Wood, L., Egger, M., Gluud, L. L., and others (2008). Empirical
+    evidence of bias in treatment effect estimates in controlled trials with
+    different interventions and outcomes: meta-epidemiological study. *BMJ*,
+    336(7644), 601-605. <https://doi.org/10.1136/bmj.39465.451748.AD>

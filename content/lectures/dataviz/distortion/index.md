@@ -47,7 +47,7 @@ value that means no gap. So what is there not to believe?
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 nrow(heart)
 ```
@@ -213,7 +213,7 @@ The interval around a cut-off does not know how many others you tried.
 {{% /lectures/takeaway %}}
 
 The cure is dull. Fix the cut-off before you look, take it from somewhere else,
-and say where. Or do not cut at all, which is where we will end up.
+and say where. Or [do not cut at all](/lectures/statistics/curves/), which is where we will end up.
 
 {{% lectures/deeper %}}
 How we counted what the search is worth

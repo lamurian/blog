@@ -1,0 +1,953 @@
+---
+title: "Before the First Patient"
+description: >-
+  The doctor plans a trial that no sample size calculator has a box for. We play
+  it on the computer before running it, and see what lost patients, uneven groups
+  and health centres cost, and what a study that is too small does to its winners.
+date: 2020-12-12
+weight: 70
+tags: ["power", "study-design", "uncertainty", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  sub("-", "\u2212", formatC(x, format = "f", digits = d,
+                             big.mark = ","))
+}
+heart <- read.csv("../../data/heart.csv")
+```
+
+[The bootstrap](/lectures/statistics/bootstrap/) says how sure we are after a
+study. The doctor wants to know that before one, and lays a page on the
+statistician's desk.
+
+"A walking programme, run by health centres. We measure the highest heart rate
+on an exercise test, with the programme and without. How many patients?"
+
+A walking group belongs to its centre, so whole centres are drawn by lot, two
+to get the programme for each one that does not. About a fifth of the patients,
+the doctor expects, will not come back for the test.
+
+This trial is **invented**, and nothing here says whether walking helps anybody.
+The patients we borrow to plan it are real: the `r nrow(heart)` in our folder.
+
+## The calculator has no box for that
+
+The doctor has already tried the sample size calculator of [How Sure, How
+Many?](/lectures/biostatistics/power/). It wants the difference worth finding,
+10 beats a minute; the **standard deviation**, a patient's typical distance from
+the average, about `r num(sd(heart$thalach))` beats in our folder; and the **power**, the chance of
+finding that difference if it is there, by custom 80 in 100.
+
+```{r}
+#| chunk: calculator
+y <- heart$thalach # highest heart rate in the exercise test
+c(mean = mean(y), sd = sd(y))
+calc <- power.t.test(delta = 10, sd = 23, power = 0.8)
+calc$n
+```
+
+```{r}
+#| include: false
+n_calc <- ceiling(calc$n)
+```
+
+It answers `r n_calc` patients in each group. "That makes `r 2 * n_calc`," says
+the doctor. "Nine centres of 19. Done."
+
+"Which of your groups has `r n_calc`?" asks the statistician.
+
+The calculator takes for granted two equal groups, that everybody returns, and
+that patients are strangers to one another. The plan breaks all three. Pretend
+that it fits, and we get a number with no hint of how wrong it is. And where did the 10 come from?
+
+## Ten beats, says who?
+
+"Let us not guess," says the doctor. "A small trial run first, a **pilot**, with
+10 patients a group. Whatever difference it shows, we plan for that."
+
+We can test this. In our **simulated** world the
+programme adds exactly 10 beats to everybody. Each pilot draws patients at
+random from our folder, adds the 10 to one group, and reports what it sees.
+
+```{r}
+#| chunk: pilots
+pilot <- function() {
+  with_it <- sample(y, 10, replace = TRUE) + 10
+  without <- sample(y, 10, replace = TRUE)
+  c(difference = mean(with_it) - mean(without),
+    spread = sqrt((var(with_it) + var(without)) / 2))
+}
+set.seed(1)
+pilots <- replicate(5000, pilot())
+apply(pilots, 1, quantile, c(0.025, 0.5, 0.975))
+```
+
+```{r}
+#| include: false
+gap_range <- quantile(pilots["difference", ], c(0.025, 0.975))
+sd_range <- quantile(pilots["spread", ], c(0.025, 0.975))
+# patients a group that each pilot's spread would ask for
+asked <- sapply(pilots["spread", ], function(s) {
+  2 * ((qnorm(0.975) + qnorm(0.8)) * s / 10)^2
+})
+asked_range <- ceiling(quantile(asked, c(0.025, 0.975)))
+```
+
+```{r}
+#| label: fig-pilot
+#| fig-cap: "5,000 simulated pilots with 10 patients a group, drawn from our folder. Lines: the truth we built in (top) and the spread in the folder (bottom)."
+#| fig-alt: !expr 'sprintf("Two histograms. Above, the differences that the pilots report: a wide bell centred on 10 beats, reaching from below minus 10 to above 30. Below, the standard deviations they report: centred near %.0f beats and reaching from about 12 to 33.", sd(y))'
+#| fig-height: 4.6
+library(ggplot2)
+what <- c("Difference between the groups (beats)",
+          "Standard deviation (beats)")
+what <- factor(what, levels = what)
+shown <- data.frame(
+  value = c(pilots["difference", ], pilots["spread", ]),
+  what = rep(what, each = 5000))
+truth <- data.frame(value = c(10, sd(y)), what = what)
+ggplot(shown, aes(value)) +
+  geom_histogram(binwidth = 1.5) +
+  geom_vline(data = truth, aes(xintercept = value),
+             linewidth = 0.9) +
+  facet_wrap(~what, ncol = 1, scales = "free") +
+  labs(x = NULL, y = "Pilots")
+```
+
+The truth is 10, yet the middle 95 pilots in 100 report anything from
+`r num(gap_range[1])` to `r num(gap_range[2])` beats (@fig-pilot). In
+`r num(100 * mean(pilots["difference", ] <= 0))` pilots of 100 the programme
+seems to add nothing, or to lower the heart rate.
+
+The spread behaves better, and still poorly: from `r num(sd_range[1])` to
+`r num(sd_range[2])` beats. Planning for the same 10 beats, one pilot would ask
+for `r asked_range[1]` patients a group and another for `r asked_range[2]`. Our
+whole folder is a much steadier guide.
+
+So the difference to plan for comes from people: what a patient would notice,
+or what would change what the doctor does. British guidance for trials asks for
+a difference that matters to a group such as patients or clinicians, and warns
+that pilots are typically too small to say what difference is realistic.[^cook]
+The doctor stays with 10 beats. It is a judgement, and it is written down as
+one.
+
+## One number is not enough
+
+A test is a rule, fixed before any data: declare a difference if the p-value
+falls below 0.05, that is, if a gap this large would turn up less than 5 times
+in 100 were there no difference at all.
+
+Power is the chance that the rule declares a difference. It depends on what is
+true, which nobody knows. So a study has no single power. It has a curve.
+
+```{r}
+#| chunk: curve-rule
+# chance of p < 0.05, two groups of n, true difference delta
+power_at <- function(delta, n, sd = 23) {
+  df <- 2 * n - 2
+  cut <- qt(0.975, df)
+  shift <- delta / (sd * sqrt(2 / n))
+  pt(cut, df, ncp = shift, lower.tail = FALSE) +
+    pt(-cut, df, ncp = shift)
+}
+sapply(c(20, 85, 200), function(n) power_at(c(0, 5, 10), n))
+```
+
+```{r}
+#| label: fig-curves
+#| fig-cap: "Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). Dotted line: 80 in 100."
+#| fig-alt: "Three valley-shaped curves of the chance of declaring a difference against the true difference, from minus 20 to plus 20 beats. All three touch 5 in 100 at zero. The curve for 200 a group is narrow and reaches 100 near plus and minus 12. The curve for 85 passes 80 at 10 beats. The curve for 20 is shallow and is still below 80 at 20 beats."
+#| fig-height: 3.8
+sizes <- c(20, 85, 200)
+curves <- expand.grid(delta = seq(-20, 20, 0.25), n = sizes)
+curves$power <- 100 * mapply(power_at, curves$delta, curves$n)
+curves$size <- factor(curves$n, levels = sizes)
+tags <- data.frame(delta = c(12.3, 9, 7.8),
+                   power = c(33, 60, 90),
+                   label = c("20", "85", "200"))
+ggplot(curves, aes(delta, power)) +
+  geom_hline(yintercept = 80, linetype = "dotted") +
+  geom_hline(yintercept = 5, colour = "#8a4b00",
+             linewidth = 0.4) +
+  geom_line(aes(linetype = size), linewidth = 0.9,
+            colour = "#0f7981") +
+  geom_text(data = tags, aes(label = label), hjust = 0) +
+  annotate("text", x = -20, y = 10, label = "5 in 100",
+           hjust = 0, vjust = 0) +
+  scale_linetype_manual(values = c("dashed", "solid", "longdash"),
+                        guide = "none") +
+  scale_y_continuous(breaks = c(0, 20, 40, 60, 80, 100),
+                     limits = c(0, 100)) +
+  labs(x = "True difference (beats a minute)",
+       y = "Found, in 100 studies")
+```
+
+At a true difference of zero, all three curves in @fig-curves sit at 5: the
+false alarms that the rule allows, however many patients there are. A true difference of 10 beats is found
+`r num(100 * power_at(10, 20))` times in 100 with 20 patients a group,
+`r num(100 * power_at(10, 85))` times with 85, and
+`r num(100 * power_at(10, 200))` times with 200. To plan is to pick a curve that
+is high where it matters. That is easy with a formula, and the doctor's plan has none.
+
+::: {.deeper title="Is there a better rule? Neyman, Pearson and the curve"}
+In the 1930s Jerzy Neyman and Egon Pearson asked which rule, among all with the
+same false alarm risk, finds most. Take the simplest case: the data \(x\) come
+either from a distribution \(f_0\) (nothing there) or from one fully given other,
+\(f_1\).
+
+**The lemma.** Pick a number \(k \ge 0\) and reject when
+\(f_1(x) > k f_0(x)\). Say this rule has false alarm
+risk \(\alpha\). No other rule with a risk of \(\alpha\) or less has more power.
+
+**Proof.** Write a rule as \(\phi(x)\), 1 for reject and 0 for keep. Let
+\(\phi\) be the rule above and \(\phi^*\) any other. Where
+\(f_1 > k f_0\), \(\phi = 1\) and so \(\phi - \phi^* \ge 0\). Elsewhere
+\(\phi = 0\) and \(\phi - \phi^* \le 0\). Either way
+
+$$(\phi - \phi^*)(f_1 - k f_0) \ge 0$$
+
+Add this over all possible data (a sum, or an integral). The total of
+\(\phi f_1\) is the power, \(1-\beta\), and that of \(\phi f_0\) the false
+alarm risk. So
+
+$$(1-\beta) - (1-\beta^*) \ge k (\alpha - \alpha^*)$$
+
+The right side is zero or more, because \(k \ge 0\) and
+\(\alpha^* \le \alpha\). That is the proof.
+
+```{r}
+#| chunk: lemma
+sets <- expand.grid(rep(list(0:1), 11)) # every possible rule
+risk <- as.matrix(sets) %*% dbinom(0:10, 10, 0.5)
+found <- as.matrix(sets) %*% dbinom(0:10, 10, 0.7)
+allowed <- risk <= 56 / 1024 + 1e-12
+best <- unlist(sets[allowed, ][which.max(found[allowed]), ])
+c(rules = nrow(sets), power = max(found[allowed]))
+unname(which(best == 1)) - 1 # where the best rule rejects
+```
+
+**A coin.** Ten tosses; fair, or heads 7 times in 10? The ratio \(f_1/f_0\)
+rises with every head, so the best rule rejects for many heads. "8 or more" has a
+false alarm risk of `r num(1024 * sum(dbinom(8:10, 10, 0.5)))` in 1,024. There are \(2^{11}\) rules that reject on some set of counts. We can try them
+all, and the best with that risk or less is indeed to
+reject at `r paste(which(best == 1) - 1, collapse = ", ")` heads, with a power
+of `r num(100 * max(found[allowed]))` in 100.
+
+**A mean.** With normal data of known spread, \(f_1/f_0\) rises with the sample
+mean, whatever positive difference \(\delta\) stands behind \(f_1\). So one rule,
+"reject if the mean is large", is best against all of them at once. With both
+directions open, no rule wins everywhere. The usual two-sided one is the best
+among rules that are never less likely to reject when there is a difference
+than when there is none.
+
+**The curve.** If the estimate is normal with standard error \(\mathrm{SE}\) and
+\(z = 1.96\), the power of the two-sided rule is
+
+$$\Phi\left(\frac{\delta}{\mathrm{SE}} - z\right) +
+\Phi\left(-\frac{\delta}{\mathrm{SE}} - z\right)$$
+
+**When the spread is estimated too.** Two groups, \(n_1\) and \(n_2\), normal
+with the same \(\sigma\). Let \(c = \sqrt{1/n_1 + 1/n_2}\) and \(s\) the pooled
+standard deviation on \(\nu = n_1 + n_2 - 2\) degrees of freedom. Then
+
+$$T = \frac{\bar{x}_1 - \bar{x}_2}{s c}
+= \frac{Z + \lambda}{\sqrt{V / \nu}}$$
+
+Here \(Z\) is standard normal, \(V = \nu s^2 / \sigma^2\) is chi-squared with
+\(\nu\) degrees of freedom, the two are independent, and
+
+$$\lambda = \frac{\delta}{\sigma c}$$
+
+That ratio has the **noncentral t distribution**, with \(\nu\) degrees of
+freedom and noncentrality \(\lambda\). Power is the area of it beyond the two
+critical values. We check our function against `R`'s own, and against 10,000
+simulated studies.
+
+```{r}
+#| chunk: check-t
+set.seed(2)
+runs <- replicate(10000, t.test(rnorm(85, 10, 23),
+  rnorm(85, 0, 23), var.equal = TRUE)$p.value < 0.05)
+c(ours = power_at(10, 85),
+  R = power.t.test(n = 85, delta = 10, sd = 23,
+                   strict = TRUE)$power,
+  simulated = mean(runs))
+```
+
+`strict = TRUE` counts both tails, as we do. It matters only when the power is
+low.
+:::
+
+## Play the study before you run it
+
+A computer can run the trial first: invent the patients, analyse them
+exactly as we plan to analyse the real ones, note whether the difference was
+found, and repeat thousands of times. The share of runs that find it is the
+power. This is **power by simulation**.[^arnold] First try it where the
+calculator does work: two groups of `r n_calc`, nobody lost.
+
+::: {.walkthrough title="What do ten rehearsals of the study find?"}
+```{r}
+#| chunk: ten
+set.seed(3)
+ten <- replicate(10, {
+  with_it <- sample(y, 85, replace = TRUE) + 10
+  without <- sample(y, 85, replace = TRUE)
+  c(difference = mean(with_it) - mean(without),
+    p = t.test(with_it, without)$p.value)
+})
+round(t(ten), 3)
+found <- as.integer(ten["p", ] < 0.05)
+found
+```
+
+1. Run ten invented trials, adding 10 beats to one group of each. The
+   differences they see, in beats:
+
+   `r paste(num(ten["difference", ], 1), collapse = ", ")`
+
+2. Give each a 1 if its p-value is below 0.05, and a 0 if not.
+
+   `r paste(found, collapse = ", ")`
+
+3. Add them up and divide by ten.
+
+   `r sum(found)` / 10 = `r num(mean(found), 1)`
+
+::: {.result}
+The difference is found in `r sum(found)` rehearsals of 10. Ten are too few to
+tell a power of 70 in 100 from one of 90.
+:::
+:::
+
+
+
+```{r}
+#| chunk: rehearse
+# a plan is a function: invent one trial, give its p-value
+power_of <- function(plan, runs = 10000) {
+  mean(replicate(runs, plan()) < 0.05)
+}
+# two groups of patients, some of whom do not come back
+two_groups <- function(n1, n0, delta = 10, drop = 0) {
+  with_it <- sample(y, n1, replace = TRUE) + delta
+  without <- sample(y, n0, replace = TRUE)
+  t.test(with_it[runif(n1) >= drop],
+         without[runif(n0) >= drop])$p.value
+}
+set.seed(4)
+same <- power_of(function() two_groups(85, 85))
+same
+```
+
+Ten thousand rehearsals say `r num(100 * same)` in 100, and the calculator said
+80. Other random numbers would give a slightly different share: with 1,000 runs,
+about 2.5 points either way near 80; with 10,000, less than 1.[^morris]
+
+Now add what the calculator could not take, one thing at a time.
+
+```{r}
+#| chunk: unequal
+set.seed(5)
+uneven <- power_of(function() two_groups(114, 57))
+lost <- power_of(function() two_groups(114, 57, drop = 0.2))
+c(two_to_one = uneven, fifth_lost = lost)
+```
+
+**Two in the programme for one without.** The same `r 2 * n_calc` patients, and
+one more so that they split in three: 114 and 57. Power `r num(100 * uneven)`.
+
+**A fifth do not come back.** We assume that who stays away has nothing to do
+with their heart, which is hopeful. [Missing
+values](/lectures/statistics/missing/) are a chapter of their own. Power
+`r num(100 * lost)`.
+
+**Health centres.** Patients of one centre share a neighbourhood, a nurse and a
+walking path, so they resemble one another a little. The measure of that is the
+**intracluster correlation**: 0 if centre makes no difference, 1 if its patients
+are copies.
+
+```{r}
+#| chunk: ghana
+ghana <- read.csv("../../data/ghana.csv")
+done <- ghana[!is.na(ghana$sbp_12), ]
+fit <- anova(lm(sbp_12 ~ arm + factor(centre), data = done))
+between <- fit[2, "Mean Sq"]
+within <- fit[3, "Mean Sq"]
+m <- mean(table(done$centre))
+icc_ghana <- (between - within) / (between + (m - 1) * within)
+icc_ghana
+```
+
+Nobody has measured it for our heart rate. For blood pressure in 32 health
+centres of a real trial in Ghana we find `r num(icc_ghana, 3)`, so we assume
+0.05. The analysis compares one average per centre, as in
+[Randomise the Village](/lectures/comm-epid/trial/).
+
+```{r}
+#| chunk: centres
+# k1 centres with the programme, k0 without, m patients in each
+in_centres <- function(k1, k0, m = 19, icc = 0.05,
+                       delta = 10, drop = 0.2) {
+  k <- k1 + k0
+  centre <- rep(seq_len(k), each = m)
+  own <- sample(y, k * m, replace = TRUE) - mean(y)
+  value <- mean(y) + sqrt(1 - icc) * own +
+    rnorm(k, 0, sqrt(icc) * sd(y))[centre] +
+    delta * (centre <= k1)
+  stays <- runif(k * m) >= drop
+  means <- rowsum(value[stays], centre[stays])[, 1] /
+    tabulate(centre[stays], k)
+  t.test(means[1:k1], means[-(1:k1)], var.equal = TRUE)$p.value
+}
+thirds <- 3:10 # centres without the programme
+set.seed(6)
+by_centres <- sapply(thirds, function(h) {
+  power_of(function() in_centres(2 * h, h), 5000)
+})
+rbind(centres = 3 * thirds, power = round(by_centres, 3))
+```
+
+```{r}
+#| include: false
+final <- by_centres[1]
+```
+
+@fig-steps puts it all together.
+
+```{r}
+#| label: fig-steps
+#| fig-cap: "The same 10 beats and about 170 patients, simulated. Each line adds one feature of the doctor's plan to those above it."
+#| fig-alt: !expr 'sprintf("A dot plot of power in 100. Calculator, two equal groups: 80. Patients drawn from our folder: %.0f. Two to one: %.0f. A fifth lost: %.0f. Whole health centres: %.0f, far below a dotted line at 80.", 100 * same, 100 * uneven, 100 * lost, 100 * final)'
+#| fig-height: 3.2
+step_names <- c("Calculator", "Our patients", "Two to one",
+                "A fifth lost", "Health centres")
+steps <- data.frame(
+  step = factor(step_names, levels = rev(step_names)),
+  power = c(100 * power_at(10, 85), 100 * same, 100 * uneven,
+            100 * lost, 100 * final))
+ggplot(steps, aes(power, step)) +
+  geom_vline(xintercept = 80, linetype = "dotted") +
+  geom_segment(aes(x = 0, xend = power, yend = step),
+               colour = "#0f7981", linewidth = 1.2) +
+  geom_point(size = 4) +
+  geom_text(aes(x = 93, label = round(power)), hjust = 1) +
+  scale_x_continuous(limits = c(0, 93),
+                     breaks = seq(0, 80, 20)) +
+  labs(x = "Found, in 100 trials", y = NULL) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+The lopsided shape of real heart rates hardly matters. The centres take half of what is left.
+
+::: {.keynumber value="`r num(100 * final)` in 100"}
+is the chance that the doctor's plan, with its 6 centres against 3, finds a true difference of 10 beats. The calculator had promised 80.
+:::
+
+Such a study would more likely than not miss what it was built to find, after
+asking its patients for their time.
+
+::: {.takeaway}
+If you can say how the data will arise and how you will analyse them, you can
+find the power: play the study many times and count.
+:::
+
+## How many, then?
+
+Add centres, two with the programme for each one without, until
+the difference is found 80 times in 100.
+
+```{r}
+#| include: false
+need <- min(thirds[by_centres >= 0.8])
+centres_need <- 3 * need
+patients_need <- 19 * centres_need
+```
+
+```{r}
+#| label: fig-centres
+#| fig-cap: "Power of the doctor's whole plan, simulated, 5,000 trials a point. A fifth of patients lost, intracluster correlation 0.05, true difference 10 beats."
+#| fig-alt: !expr 'sprintf("A rising curve of power against the number of health centres, from %.0f in 100 with 9 centres to %.0f with 30. It crosses the dotted line at 80 with %d centres.", 100 * by_centres[1], 100 * by_centres[8], centres_need)'
+#| fig-height: 3.4
+grown <- data.frame(centres = 3 * thirds,
+                    power = 100 * by_centres)
+ggplot(grown, aes(centres, power)) +
+  geom_hline(yintercept = 80, linetype = "dotted") +
+  geom_line(linewidth = 0.9, colour = "#0f7981") +
+  geom_point(size = 3) +
+  geom_point(data = grown[grown$centres == centres_need, ],
+             shape = 21, size = 7, stroke = 1.2) +
+  scale_x_continuous(breaks = 3 * thirds) +
+  scale_y_continuous(limits = c(0, 100),
+                     breaks = seq(0, 100, 20)) +
+  labs(x = "Health centres (19 patients each)",
+       y = "Found, in 100 trials")
+```
+
+The curve in @fig-centres gets past 80 at **`r centres_need` centres**,
+`r 2 * need` with the programme and `r need` without. That is
+`r num(patients_need)` patients, about
+`r num(patients_need / (2 * n_calc), 1)` times what the calculator said.
+
+```{r}
+#| chunk: fuller
+set.seed(7)
+fuller <- c(
+  m50 = power_of(function() in_centres(6, 3, 50), 5000),
+  m1000 = power_of(function() in_centres(6, 3, 1000), 2000))
+fuller
+```
+
+Could nine centres simply take more patients? With 50 each the power is
+`r num(100 * fuller["m50"])` in 100, with 1,000 each still only
+`r num(100 * fuller["m1000"])`. Only more centres iron out the differences
+between centres.
+
+```{r}
+#| chunk: other-icc
+# fewest centres that reach 80, for another correlation
+fewest <- function(icc) {
+  for (h in 3:20) {
+    share <- power_of(
+      function() in_centres(2 * h, h, icc = icc), 4000)
+    if (share >= 0.8) return(3 * h)
+  }
+}
+set.seed(8)
+k_low <- fewest(0.02)
+k_high <- fewest(0.10)
+c(icc_0.02 = k_low, icc_0.10 = k_high)
+```
+
+"And if your 0.05 is wrong?" says the statistician. With 0.02 the plan needs
+about `r k_low` centres, with 0.10 about `r k_high`. An honest plan gives its
+number and says how far it moves when the guesses do.
+
+::: {.deeper title="The rehearsal function: checks, a formula, other plans"}
+`power_of()` takes a plan: any function that invents one study, analyses it and
+returns a p-value. To study another design, write another such function. For
+planning a simulation, running it and reporting it, see Morris and others.
+
+**The Monte Carlo error** of a share \(\hat{p}\) from \(R\) runs is
+
+$$\sqrt{\frac{\hat{p}(1-\hat{p})}{R}}$$
+
+At 0.8 and \(R = 1000\) it is `r num(sqrt(0.8 * 0.2 / 1000), 3)`, and 1.96 times
+that is the `r num(196 * sqrt(0.8 * 0.2 / 1000), 1)` points of the text.
+
+**Check the false alarms.** Set the difference to zero. An honest rule should
+declare one about 5 times in 100. We also try the wrong analysis, a t-test on
+patients as if the centres did not exist.
+
+```{r}
+#| chunk: false-alarms
+# the wrong analysis: every patient counted on their own
+naive <- function(k1, k0, m = 19, icc = 0.05, drop = 0.2) {
+  centre <- rep(seq_len(k1 + k0), each = m)
+  value <- sqrt(1 - icc) * (sample(y, length(centre), TRUE) -
+    mean(y)) + rnorm(k1 + k0, 0, sqrt(icc) * sd(y))[centre]
+  stays <- runif(length(centre)) >= drop
+  t.test(value[stays & centre <= k1],
+         value[stays & centre > k1])$p.value
+}
+set.seed(9)
+alarms <- c(
+  per_centre = power_of(function() in_centres(6, 3, delta = 0)),
+  per_patient = power_of(function() naive(6, 3)))
+alarms
+```
+
+Both lines are false alarm rates. The planned analysis raises
+`r num(100 * alarms["per_centre"])` in 100, the wrong one
+`r num(100 * alarms["per_patient"])`. A rehearsal with the wrong analysis would
+have reported a high power, falsely.
+
+**A formula to compare with.** A centre with \(m\) patients has an average whose
+variance is
+
+$$\sigma^2 \left( \rho + \frac{1-\rho}{m} \right)
+= \frac{\sigma^2}{m} \left( 1 + (m-1)\rho \right)$$
+
+where \(\rho\) is the intracluster correlation and \(1 + (m-1)\rho\) the
+**design effect**. With \(k_1\) and \(k_0\) centres, the variance of the
+difference is that times \(1/k_1 + 1/k_0\). As \(m\) grows it does not vanish:
+it stops at \(\sigma^2 \rho\, (1/k_1 + 1/k_0)\). That is why centres count.
+
+```{r}
+#| chunk: formula
+by_formula <- function(k1, k0, m = 19, icc = 0.05, drop = 0.2) {
+  n <- m * (1 - drop) # patients analysed in a centre, on average
+  se <- sd(y) * sqrt((icc + (1 - icc) / n) * (1 / k1 + 1 / k0))
+  df <- k1 + k0 - 2
+  pt(qt(0.975, df), df, ncp = 10 / se, lower.tail = FALSE)
+}
+rbind(formula = c(by_formula(6, 3), by_formula(16, 8)),
+      simulated = by_centres[c(1, 6)])
+```
+
+So here a formula exists after all, close to the simulation. It was written for
+this plan. Change the analysis, let centres differ in size, or let dropout depend
+on the patient, and the simulation needs a changed line where the algebra may
+need a new paper. [Randomise the Village](/lectures/comm-epid/trial/) uses the design effect to turn patients
+into centres, and [Seven Thousand
+Answers](/lectures/statistics/dependence/) goes further into readings that hang
+together.
+
+**A skewed outcome.** ST depression on the exercise ECG is far from a bell:
+many zeros and a long tail. Suppose a programme cuts everybody's value by 40%.
+Which test should the plan name?
+
+```{r}
+#| chunk: skewed
+st <- heart$oldpeak
+skewed <- function(test) {
+  with_it <- 0.6 * sample(st, 85, replace = TRUE)
+  without <- sample(st, 85, replace = TRUE)
+  test(with_it, without)$p.value
+}
+rank_test <- function(a, b) wilcox.test(a, b, exact = FALSE)
+set.seed(10)
+by_test <- c(t = power_of(function() skewed(t.test), 4000),
+             rank = power_of(function() skewed(rank_test), 4000))
+by_test
+```
+
+With 85 a group the t-test finds it `r num(100 * by_test["t"])` times in 100,
+the rank test `r num(100 * by_test["rank"])`. The many zeros stay zeros, and
+ranks see little in them. A guess that the rank test must win with skewed data
+would have been wrong here. The two also ask slightly different questions, so
+choose by the question first.
+:::
+
+The doctor finds a cheaper answer.
+
+## What a small study does to its winners
+
+"Or forty patients," says the doctor. "We can always try. If it comes out
+significant, we have our answer."
+
+Say the programme truly adds a modest 5 beats. We simulate 20,000 studies with
+two groups of 20 from our folder.
+
+```{r}
+#| chunk: small
+set.seed(11)
+small <- replicate(20000, {
+  with_it <- sample(y, 20, replace = TRUE) + 5
+  without <- sample(y, 20, replace = TRUE)
+  c(difference = mean(with_it) - mean(without),
+    p = t.test(with_it, without)$p.value)
+})
+sig <- small["p", ] < 0.05
+winners <- small["difference", sig]
+c(power = mean(sig), size = mean(abs(winners)),
+  times_truth = mean(abs(winners)) / 5,
+  wrong_way = mean(winners < 0))
+```
+
+```{r}
+#| label: fig-small
+#| fig-cap: "20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). Dark: studies with p below 0.05."
+#| fig-alt: "Two histograms of the differences found. Above, all studies: a wide bell centred near 5 beats, reaching from about minus 20 to 30, dark only in its far tails. Below, only the studies with p below 0.05: a large lump above about 11 beats and a very small one below about minus 11, with nothing near the true value of 5."
+#| fig-height: 4.8
+panels <- c("All studies", "Only those with p below 0.05")
+panels <- factor(panels, levels = panels)
+tried <- data.frame(difference = small["difference", ], sig,
+                    panel = panels[1])
+kept <- tried[tried$sig, ]
+kept$panel <- panels[2]
+words <- data.frame(difference = c(-24, 31), panel = panels[2],
+                    label = c("wrong\nway", "too\nbig"))
+ggplot(rbind(tried, kept), aes(difference)) +
+  geom_histogram(aes(fill = sig), binwidth = 1, boundary = 0) +
+  geom_vline(xintercept = 5, linewidth = 0.9) +
+  geom_text(data = words, aes(y = Inf, label = label),
+            hjust = c(0, 1), vjust = 1.3, lineheight = 0.9) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_fill_manual(values = c("#b4b7ba", "#8a4b00"),
+                    guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "Difference found (beats a minute)", y = "Studies")
+```
+
+Only `r num(100 * mean(sig))` studies in 100 find anything. Look at what those
+few report (@fig-small). Whatever their direction, their differences average
+`r num(mean(abs(winners)))` beats, about `r num(mean(abs(winners)) / 5, 1)` times the truth. And
+`r num(100 * mean(winners < 0))` in 100 of them say that the programme *lowers*
+the heart rate.
+
+With so few patients, it typically takes a gap of about
+`r num(qt(0.975, 38) * sd(y) * sqrt(2 / 20))` beats to get below 0.05. A
+study this small can hardly be significant and report 5.
+Gelman and Carlin call the two faults the error of magnitude and the error of
+sign, and advise working them out before a study is run.[^gelman] The same
+overstatement, the winner's curse, appears in [Would It Happen
+Again?](/lectures/stats-in-psych/replication/).
+
+::: {.takeaway}
+When a study that is too small does find something, it finds too much, and
+sometimes the opposite.
+:::
+
+## When the question is how much
+
+"Suppose," says the statistician, "you want not a yes or a no, but the number:
+how many beats does it add?"
+
+```{r}
+#| chunk: width
+# half-width of a 95% interval: 1.96 standard errors
+n_width <- 2 * (23 / (5 / 1.96))^2
+c(n_for_5 = n_width, half_width_85 = 1.96 * 23 * sqrt(2 / 85))
+```
+
+Then plan for the width of the **confidence interval**, the range of plausible
+values. For two equal groups with nobody lost, an interval that reaches about 5
+beats to each side needs `r ceiling(n_width)` patients in each group. With
+`r n_calc`, it reaches about `r num(1.96 * 23 * sqrt(2 / 85))`. So a study big
+enough to declare 10 beats can still leave the doctor unsure whether the gain is
+3 or 17.
+
+## Who gains more? That costs four times as much
+
+"And I want to know," says the doctor, "whether it works better in women than in
+men."
+
+That is an **interaction**: a difference between two differences. Take 160
+patients, and suppose for the sum that half are women.
+
+::: {.walkthrough title="How much less sure is a difference between differences?"}
+```{r}
+#| chunk: interaction
+se_main <- 23 * sqrt(1 / 80 + 1 / 80)
+se_inter <- 23 * sqrt(4 / 40)
+c(main = se_main, interaction = se_inter,
+  ratio = se_inter / se_main)
+```
+
+1. The programme's effect compares two averages of 80 patients. Its
+   **standard error**, how far an estimate typically misses:
+
+   23 × √(1/80 + 1/80) = `r num(se_main, 2)` beats
+
+2. The interaction compares four averages of 40: the effect in women minus the
+   effect in men. All four bring their own error.
+
+   23 × √(4/40) = `r num(se_inter, 2)` beats
+
+3. It is twice as large. A standard error halves only with four times the
+   patients.
+
+   4 × 160 = 640
+
+::: {.result}
+To find an interaction as large as the main effect, with the same power, takes
+about four times the patients.
+:::
+:::
+
+And an interaction may well be smaller than the effect itself. If it is half as
+large, the price is **sixteen** times the patients. A trial with 80 in 100 power
+for its effect has only about `r num(100 * pnorm(2.8 / 2 - 1.96))` for an
+interaction of the same size.[^brookes] So finding no difference between women
+and men would not mean that there is none. [Looking Too
+Often](/lectures/statistics/multiplicity/) returns to subgroups.
+
+::: {.deeper title="Interactions, widths and guesses that are uncertain"}
+**The interaction.** With \(N\) patients, half in each arm and half of each sex,
+each of the four cells holds \(N/4\), and each cell average has variance
+\(4\sigma^2/N\). A sum or difference of independent averages adds their
+variances. The effect of the programme is a difference of two arm averages of
+\(N/2\), and the interaction a difference of differences of four:
+
+$$\operatorname{Var}(\text{effect}) = \frac{4 \sigma^2}{N}$$
+
+$$\operatorname{Var}(\text{interaction}) = \frac{16 \sigma^2}{N}$$
+
+If a share \(q\) are men in both arms, the second becomes
+\(4\sigma^2 / (N q (1-q))\), and the factor four becomes \(1 / (q(1-q))\): more
+than four for any uneven split. A check by simulation, in a bell-shaped world:
+
+```{r}
+#| chunk: inter-check
+inter <- function(total, size) {
+  woman <- rep(0:1, total / 2)
+  arm <- rep(0:1, each = total / 2)
+  value <- rnorm(total, size * arm * woman, 23)
+  coef(summary(lm(value ~ arm * woman)))["arm:woman", 4]
+}
+set.seed(12)
+c(effect_160 = power_at(10, 80),
+  inter_160 = power_of(function() inter(160, 10), 2000),
+  inter_640 = power_of(function() inter(640, 10), 2000),
+  half_2560 = power_of(function() inter(2560, 5), 1000))
+```
+
+**Planning a width.** A 95% interval for a difference of two means reaches
+about \(w = 1.96 \, \sigma \sqrt{2/n}\) to each side. Turned around:
+
+$$n = \frac{2 \times 1.96^2 \sigma^2}{w^2}$$
+
+With \(\sigma = 23\) and \(w = 5\) that is `r num(n_width, 1)`. For one mean or one proportion the formulas are in
+[How Sure, How Many?](/lectures/biostatistics/power/). For a difference of two
+proportions, with half-width \(w\) and \(n\) in each group:
+
+$$n = \frac{1.96^2 \left(p_1(1-p_1) + p_2(1-p_2)\right)}{w^2}$$
+
+**A width is only expected.** The study will estimate its own \(\sigma\), so its
+interval comes out wider than planned about half the time. To be 80 in 100 sure
+of 5 beats, use \(\nu s^2/\sigma^2 \sim \chi^2_\nu\):
+
+```{r}
+#| chunk: assured-width
+sure <- function(n) { # chance that the half-width is 5 or less
+  df <- 2 * n - 2
+  pchisq(df * (5 / (qt(0.975, df) * 23 * sqrt(2 / n)))^2, df)
+}
+n_sure <- min(which(sure(1:400 + 1) >= 0.8)) + 1
+c(at_163 = sure(163), n_for_80 = n_sure)
+```
+
+That takes `r n_sure` patients in each group.
+
+**An uncertain spread.** A pilot with 10 a group that reports 23 beats cannot
+rule out more. A cautious plan uses an upper confidence limit, here the one that
+the true spread stays below 80 times in 100:
+
+```{r}
+#| chunk: upper-sd
+high_sd <- 23 * sqrt(18 / qchisq(0.2, 18))
+n_high <- power.t.test(delta = 10, sd = high_sd, power = 0.8)$n
+c(upper_sd = high_sd, n = n_high)
+```
+
+That is `r num(high_sd)` beats instead of 23, and `r ceiling(n_high)` patients a
+group instead of 85.
+
+**An uncertain difference.** Power assumes the true difference. One may instead
+describe the doubt about it by a distribution and average the power over it.
+This average is called **assurance**.[^ohagan] Say the doctor's belief is a bell
+around 10 beats with a standard deviation of 5:
+
+```{r}
+#| chunk: assurance
+set.seed(13)
+guess <- rnorm(10000, 10, 5)
+rightly <- power_at(guess, 85) *
+  pnorm(guess / (23 * sqrt(2 / 85))) # found, in favour
+c(power_at_10 = power_at(10, 85), assurance = mean(rightly))
+```
+
+The assurance, which counts only findings that favour the programme, is well
+below 80. The small differences that the belief allows lose more than the large
+ones gain.
+:::
+
+One plan turns the question round.
+
+::: {.deeper title="Showing that two things are alike, and power after the fact"}
+"Not significant" is not "no difference". To show that a cheaper programme, say
+one without a supervisor, is **equivalent**, decide beforehand how large a
+difference \(\Delta\) would still not matter. Then test two null hypotheses: the
+difference is \(-\Delta\) or less, and it is \(+\Delta\) or more. Reject both,
+each one-sided at 5%, to claim equivalence. This is **TOST**, two one-sided
+tests. It is the same as asking that the 90% confidence interval lie wholly
+between \(-\Delta\) and \(+\Delta\).
+
+For **non-inferiority** only one side matters: the new way is not worse by
+\(\Delta\) or more. Usually one asks that the lower limit of a 95% interval lie
+above \(-\Delta\).
+
+```{r}
+#| chunk: tost
+n_eq <- ceiling(2 * 23^2 * (qnorm(0.95) + qnorm(0.9))^2 / 5^2)
+tost <- function(true) {
+  a <- rnorm(n_eq, true, 23)
+  b <- rnorm(n_eq, 0, 23)
+  max(t.test(a, b, mu = -5, alternative = "greater")$p.value,
+      t.test(a, b, mu = 5, alternative = "less")$p.value)
+}
+set.seed(14)
+c(n = n_eq, alike = power_of(function() tost(0), 4000),
+  at_margin = power_of(function() tost(5), 4000))
+```
+
+With a true difference of zero and equal groups, the size for 80% power of an
+equivalence study is about
+
+$$n = \frac{2 \sigma^2 (1.645 + 1.282)^2}{\Delta^2}$$
+
+The second number is for power 90% on each side, since both tests must succeed.
+With \(\Delta = 5\) beats it is `r n_eq` patients a group, which we try:
+
+The last number is the false alarm: at a true difference of exactly the margin,
+"equivalent" is claimed about 5 times in 100.
+
+**Power after the fact** adds nothing. Computed from the difference that a study
+happened to see, it is the p-value written another way, as
+[How Sure, How Many?](/lectures/biostatistics/power/) shows. After a study,
+report the estimate and its interval. What one may still ask is what the design
+could have done for a difference chosen from outside the data, which is what
+@fig-curves and @fig-small show.
+:::
+
+## A sheet for the doctor
+
+The same guidance lists what a report should say about its sample size. For our
+invented trial:
+
+> The primary outcome is the highest heart rate on an exercise test. We aim to
+> detect a difference of 10 beats a minute, chosen by judgement, with a standard
+> deviation of 23 taken from `r nrow(heart)` earlier patients. Whole health
+> centres are allocated by lot, 2 to the programme for 1 without, and compared by
+> one average per centre (two-sided t-test, 5%). We assume an intracluster
+> correlation of 0.05, 19 patients a centre and a fifth lost at random. In
+> simulation, `r centres_need` centres (`r num(patients_need)` patients) reach
+> 80% power. With a correlation of 0.02 or 0.10, about `r k_low` or `r k_high`
+> centres are needed.
+
+The code goes with it, so that anybody can rehearse the rehearsal. Its power
+holds only as far as its guesses do.
+
+The doctor reads it again. `r centres_need` centres. The clinic knows nowhere
+near that many walking groups.
+
+"Then we go bigger," says the doctor, and does not sound sure.
+
+"Bigger is one way," says the statistician. "Is there a cleverer one?" That is
+the subject of [Two Questions, One Trial](/lectures/statistics/design/).
+
+[^cook]: Cook, J. A., Julious, S. A., Sones, W., and others (2018). DELTA2
+    guidance on choosing the target difference and undertaking and reporting the
+    sample size calculation for a randomised controlled trial. *BMJ*, 363, k3750.
+    <https://doi.org/10.1136/bmj.k3750>
+
+[^arnold]: Arnold, B. F., Hogan, D. R., Colford, J. M., & Hubbard, A. E. (2011).
+    Simulation methods to estimate design power: an overview for applied
+    research. *BMC Medical Research Methodology*, 11, 94.
+    <https://doi.org/10.1186/1471-2288-11-94>
+
+[^morris]: Morris, T. P., White, I. R., & Crowther, M. J. (2019). Using
+    simulation studies to evaluate statistical methods. *Statistics in
+    Medicine*, 38(11), 2074-2102. It asks for this error to be reported.
+    <https://doi.org/10.1002/sim.8086>
+
+[^gelman]: Gelman, A., & Carlin, J. (2014). Beyond power calculations: assessing
+    Type S (sign) and Type M (magnitude) errors. *Perspectives on Psychological
+    Science*, 9(6), 641-651. <https://doi.org/10.1177/1745691614551642>
+
+[^brookes]: Brookes, S. T., Whitely, E., Egger, M., Davey Smith, G., Mulheran,
+    P. A., & Peters, T. J. (2004). Subgroup analyses in randomized trials: risks
+    of subgroup-specific analyses; power and sample size for the interaction
+    test. *Journal of Clinical Epidemiology*, 57(3), 229-236.
+    <https://doi.org/10.1016/j.jclinepi.2003.08.009>
+
+[^ohagan]: O'Hagan, A., Stevens, J. W., & Campbell, M. J. (2005). Assurance in
+    clinical trial design. *Pharmaceutical Statistics*, 4(3), 187-201.
+    <https://doi.org/10.1002/pst.175>

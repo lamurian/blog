@@ -53,7 +53,7 @@ breaks both.
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 heart$group <- factor(heart$disease,
                       labels = c("No disease", "Disease"))

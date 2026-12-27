@@ -154,6 +154,7 @@ and checks.
 ## Documentation
 
 - Writing lectures: reader, story, data, components and style: [docs/lectures.md](docs/lectures.md)
+- References for the statistics course: [docs/statistics-references.md](docs/statistics-references.md)
 - References for the data visualization course: [docs/dataviz-references.md](docs/dataviz-references.md)
 - References for the health economics course: [docs/health-econ-references.md](docs/health-econ-references.md)
 - References for the psychology course: [docs/stats-in-psych-references.md](docs/stats-in-psych-references.md)

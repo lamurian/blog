@@ -458,7 +458,7 @@ and some do not.
 
 So a second child from a village tells us less than the first, because we can
 half guess the answer. How alike neighbours are is measured by the
-**intracluster correlation**: 0 when two neighbours are no more alike than two
+[**intracluster correlation**](/lectures/statistics/dependence/): 0 when two neighbours are no more alike than two
 strangers, 1 when everybody in a village is the same.
 
 It is 0.18 for vaccines and 0.03 for blood pressure.

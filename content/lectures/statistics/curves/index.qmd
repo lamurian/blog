@@ -1,0 +1,989 @@
+---
+title: "The Line That Saw Nothing"
+description: >-
+  A straight line through age and diastolic pressure finds next to nothing,
+  while the averages at each age draw a hill. Splines and penalised curves let a
+  line bend where the data bend, and show what lines and cut-offs throw away,
+  for blood pressure and for weight and death.
+date: 2021-01-16
+weight: 120
+tags: ["regression", "uncertainty", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  out <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(round(x, d) < 0, "\u2212", ""), out)
+}
+```
+
+```{r}
+#| chunk: open
+bp <- read.csv("../../data/bp.csv")
+bp <- bp[!is.na(bp$dbp), ] # those with a diastolic reading
+nrow(bp)
+line <- lm(dbp ~ age, data = bp)
+coef(summary(line))
+summary(line)$r.squared
+```
+
+```{r}
+#| include: false
+everyone <- nrow(read.csv("../../data/bp.csv"))
+r2 <- function(model) summary(model)$r.squared
+slope <- coef(summary(line))["age", ]
+```
+
+The doctor comes up the stairs with a finding. "Age has nothing to do with the
+diastolic pressure." That is the lower of the two numbers, the pressure between
+heartbeats. "I ran a line through `r num(nrow(bp))` adults. It is flat."
+
+"How do you know?" says the statistician.
+
+"The line explains `r num(1000 * r2(line))` part in 1,000."
+
+"That tells me about the line."
+
+The adults are real: people of 18 and over from NHANES, a US national health
+survey, examined in 2017 and 2018 (`r everyone - nrow(bp)` had no reading). We
+ignore the survey's weights, so what follows speaks of these people and not of
+the whole US.
+
+## A flat line through a hill
+
+The doctor's [straight line](/lectures/biostatistics/cor/) rises by
+`r num(10 * slope["Estimate"], 1)` mm Hg for every ten years of age. How much of
+the differences between people goes with a line is measured by **R squared**: 0
+for none of it, 1 for all. Here it is `r num(r2(line), 3)`.
+
+The slope is small, yet more than luck would easily give. If there were no
+straight-line trend at all, a slope at least this steep would turn up in about
+`r num(100 * slope["Pr(>|t|)"])` samples in 100
+(p = `r num(slope["Pr(>|t|)"], 2)`).
+
+@fig-flat shows the people, and then only the average at each age.
+
+```{r}
+#| label: fig-flat
+#| fig-cap: "The same straight line, on every person and on the average at each age. The second scale is stretched. US adults, NHANES 2017-2018."
+#| fig-alt: "Two panels of diastolic pressure against age from 18 to 80, each with a nearly flat straight line. The upper panel is a broad cloud of dots. The lower panel shows one average for each age, and these form a clear hill: low in youth, highest around 50, low again at 80, far from the straight line at both ends and in the middle."
+#| fig-height: 5.6
+library(ggplot2)
+by_age <- aggregate(dbp ~ age, data = bp, FUN = mean)
+views <- c("Every person", "The average at each age")
+people <- data.frame(age = bp$age, dbp = bp$dbp, view = views[1])
+means <- data.frame(by_age, view = views[2])
+people$view <- factor(people$view, levels = views)
+means$view <- factor(means$view, levels = views)
+ggplot(mapping = aes(age, dbp)) +
+  geom_point(data = people, alpha = 0.12, size = 0.7) +
+  geom_point(data = means, size = 1.8) +
+  geom_abline(intercept = coef(line)[1], slope = coef(line)[2],
+              colour = "#8a4b00", linewidth = 1) +
+  facet_wrap(~view, ncol = 1, scales = "free_y") +
+  labs(x = "Age (years)", y = "Diastolic pressure (mm Hg)")
+```
+
+```{r}
+#| include: false
+at_age <- function(a) by_age$dbp[by_age$age == a]
+```
+
+The lower panel is anything but flat. People of 18 average
+`r num(at_age(18))` mm Hg, people of 50 average `r num(at_age(50))`, and people
+of 80 are back to `r num(at_age(80))`. The line was asked one question: up or
+down, per year of age? Up for thirty years and then down for thirty comes to
+roughly neither.
+
+::: {.takeaway}
+A line that finds nothing has looked only for a line.
+:::
+
+```{r}
+#| include: false
+took <- function(from, to) {
+  mean(bp$treated[bp$age >= from & bp$age <= to] == 1, na.rm = TRUE)
+}
+```
+
+A warning before the hill gets a story. The picture compares different people at
+one moment, and does not follow anyone growing old. The older ones were born in other
+decades, they are the ones still alive, and `r num(10 * took(70, 80))` in 10 of
+those aged 70 and over take medicine for blood pressure. A study that did follow
+untreated people over the years also saw diastolic pressure rise and, after 50 to
+60, fall.[^franklin] (In our file 80 means 80 or older.)
+
+## Young and old throws the hill away
+
+"Forget lines," says the doctor. "Young and old. Cut at 60." Turning a
+measurement into two groups is called **dichotomising**.
+
+::: {.walkthrough title="What does a cut at 60 say about people of 18, 59 and 61?"}
+```{r}
+#| chunk: groups
+bp$old <- bp$age >= 60
+bp$three <- cut(bp$age, c(17, 39, 59, Inf),
+                labels = c("18-39", "40-59", "60 up"))
+aggregate(dbp ~ old, data = bp, FUN = mean)
+c(two = summary(lm(dbp ~ old, data = bp))$r.squared,
+  three = summary(lm(dbp ~ three, data = bp))$r.squared)
+```
+
+```{r}
+#| include: false
+halves <- tapply(bp$dbp, bp$old, mean)
+```
+
+1. Everybody under 60 gets one number, the average of them all, in mm Hg.
+
+   `r num(halves[1], 1)`
+
+2. Everybody from 60 on gets another.
+
+   `r num(halves[2], 1)`
+
+3. Now look at the averages of people aged exactly 18, 59 and 61.
+
+   `r num(at_age(18), 1)`, `r num(at_age(59), 1)` and `r num(at_age(61), 1)`
+
+::: {.result}
+The cut gives 18 and 59 the same number, though people of those ages differ by
+`r num(at_age(59) - at_age(18))` mm Hg on average. It gives 59 and 61 different
+numbers, though they differ by `r num(abs(at_age(61) - at_age(59)), 1)`.
+:::
+:::
+
+```{r}
+#| include: false
+cut_r2 <- r2(lm(dbp ~ old, data = bp))
+three_r2 <- r2(lm(dbp ~ three, data = bp))
+```
+
+The two groups go with `r num(100 * cut_r2)`% of the differences between
+people, three groups with `r num(100 * three_r2)`%. @fig-groups shows why.
+
+```{r}
+#| label: fig-groups
+#| fig-cap: "Dots are the average at each age. A group (line) gives everybody inside it the same number, and jumps at the border."
+#| fig-alt: "Two panels over the same hill of dots. In the first, two flat steps, one up to 59 and one from 60, lie at almost the same height and cut straight through the hill. In the second, three flat steps rise and then fall, following the hill roughly, with sudden jumps at 40 and 60."
+#| fig-height: 4.6
+steps <- function(group, view) {
+  value <- ave(bp$dbp, group)
+  one <- unique(data.frame(age = bp$age, value, group))
+  data.frame(one, view = view)
+}
+views <- c("Cut at 60", "Three groups")
+both <- rbind(steps(bp$old, views[1]), steps(bp$three, views[2]))
+both$view <- factor(both$view, levels = views)
+ggplot(both, aes(age)) +
+  geom_point(data = by_age, aes(y = dbp), alpha = 0.6, size = 1.3) +
+  geom_line(aes(y = value, group = group), colour = "#8a4b00",
+            linewidth = 1.4) +
+  facet_wrap(~view, ncol = 1) +
+  labs(x = "Age (years)", y = "Diastolic pressure (mm Hg)")
+```
+
+Cut-offs cost something even when the truth *is* a straight line. To see it we
+**simulate** patients in whom a measurement really does raise an outcome,
+steadily, and test for the link with the number and with "low half or high
+half".
+
+```{r}
+#| chunk: split
+# SIMULATED: here the truth really is a straight line
+one_study <- function(n) {
+  x <- rnorm(n)
+  y <- 0.29 * x + rnorm(n)
+  high <- x > median(x)
+  c(number = cor.test(x, y)$p.value,
+    halves = t.test(y[high], y[!high], var.equal = TRUE)$p.value)
+}
+set.seed(1)
+found100 <- rowMeans(replicate(5000, one_study(100)) < 0.05)
+found157 <- rowMeans(replicate(5000, one_study(157)) < 0.05)
+rbind(found100, found157)
+```
+
+With 100 patients, the number finds the link `r num(100 * found100["number"])`
+times in 100, the two halves only `r num(100 * found100["halves"])` times. To
+get level again, the halves need about 157 patients. Altman and Royston put it
+this way: splitting at the middle costs as much as throwing away a third of the
+data.[^altman]
+
+"Then," says the doctor, "I will find the cut where the difference shows." That
+is worse.
+
+```{r}
+#| chunk: hunt
+# SIMULATED: 100 patients, and x has nothing to do with y
+one_hunt <- function() {
+  x <- runif(100)
+  y <- rnorm(100)
+  p <- sapply(sort(x)[10:90], function(cut)
+    t.test(y[x > cut], y[x <= cut], var.equal = TRUE)$p.value)
+  c(best_cut = min(p) < 0.05, middle_cut = p[41] < 0.05)
+}
+set.seed(2)
+hunted <- rowMeans(replicate(2000, one_hunt()))
+hunted
+```
+
+In simulated studies where there is nothing to find, trying every cut and keeping
+the best gives a "significant" difference (p below 0.05)
+`r num(100 * hunted["best_cut"])` times in 100; a single cut fixed beforehand,
+`r num(100 * hunted["middle_cut"])`. The hunt is
+[many tests in a coat](/lectures/statistics/multiplicity/).
+
+::: {.deeper title="Why a split at the middle costs a third"}
+Let \(X\) be standard normal, and let the outcome \(Y\), also standardised, have
+correlation \(\rho\) with it in a straight-line way:
+\(E(Y \mid X) = \rho X\). Replace \(X\) by \(D\), which is 1 above the middle (0)
+and 0 below. Then
+
+$$\operatorname{Cov}(D, Y) = \rho \, E(X \cdot D)$$
+
+The expectation is the integral of \(x\) times the normal density \(\varphi(x)\)
+over the positive half, which is \(\varphi(0) = 1/\sqrt{2\pi}\). The variance of
+\(D\) is \(1/4\). So
+
+$$\operatorname{Corr}(D, Y) = \frac{\rho / \sqrt{2\pi}}{1/2}$$
+
+$$\operatorname{Corr}(D, Y)^2 = \frac{2}{\pi} \, \rho^2$$
+
+and \(2/\pi\) is `r num(2 / pi, 2)`. For a weak link, what a study can detect
+grows with the number of patients times the squared correlation. So the split
+needs \(\pi/2\), about `r num(pi / 2, 2)`, times as many patients, and 100 of
+`r num(100 * pi / 2)` is the `r num(200 / pi)`% that is kept.
+
+Cut elsewhere and it gets worse. With the cut at the point \(c\), above which
+lies a share \(q\), the same steps give
+\(\rho^2 \, \varphi(c)^2 / (q(1-q))\).
+
+```{r}
+#| chunk: efficiency
+kept <- function(q) dnorm(qnorm(1 - q))^2 / (q * (1 - q))
+round(c(half = kept(0.5), top_fifth = kept(0.2),
+        top_tenth = kept(0.1)), 2)
+set.seed(3)
+x <- rnorm(1e6)
+y <- 0.29 * x + rnorm(1e6)
+cor(x > 0, y)^2 / cor(x, y)^2 # by simulation
+```
+
+The result assumes a normal \(X\) and a straight truth. With a hill, a cut can
+lose nearly everything.
+[True Numbers, False Picture](/lectures/dataviz/distortion/) watches a hunt for
+a cut-off on real patients.
+:::
+
+So the doctor keeps the number and asks for a line that bends.
+
+## A polynomial bends everywhere at once
+
+The oldest way is to give the line a second ingredient, age times age, which
+draws one smooth arch.
+
+```{r}
+#| chunk: bend
+squares <- lm(dbp ~ age + I(age^2), data = bp)
+coef(squares)
+summary(squares)$r.squared
+```
+
+Its R squared is `r num(r2(squares), 3)`. Add higher powers of age for more
+freedom. Such a curve, a **polynomial**, has a flaw: every power runs across all
+ages, so one end pulls at the other. To watch that, we *invent* a change.
+Pretend that everybody of 70 and over had read 10 mm Hg higher, and fit again.
+An honest curve should move for the old only.
+
+```{r}
+#| chunk: bump
+library(splines)
+# INVENTED: everybody of 70 and over reads 10 mm Hg more
+bumped <- bp
+bumped$dbp <- bp$dbp + 10 * (bp$age >= 70)
+ways <- list(
+  "Straight line" = dbp ~ age,
+  "Age squared" = dbp ~ poly(age, 2),
+  "Up to 5th power" = dbp ~ poly(age, 5),
+  "Spline" = dbp ~ ns(age, 4))
+ages <- data.frame(age = 18:80)
+moved <- sapply(ways, function(f)
+  predict(lm(f, bumped), ages) - predict(lm(f, bp), ages))
+rownames(moved) <- ages$age
+round(moved[c("18", "30", "50", "75"), ], 1)
+```
+
+```{r}
+#| label: fig-bump
+#| fig-cap: "How far each fitted curve moves after our invented rise at 70 and over. The dashed step is what really changed."
+#| fig-alt: "Four small panels of the change in the fitted curve against age. The dashed true change is zero below 70 and ten from 70 on. The straight line tilts, falling by over 2 at age 18 and rising at 80. The age-squared curve rises at 18 and dips in the middle. The curve up to the fifth power waves up and down below 70. The spline, met in the next section, stays almost flat at zero up to the sixties and then rises."
+#| fig-height: 4.6
+kinds <- factor(names(ways), levels = names(ways))
+shift <- data.frame(age = ages$age, change = c(moved),
+                    way = rep(kinds, each = nrow(ages)))
+truth <- data.frame(age = c(18, 70, 70, 80),
+                    change = c(0, 0, 10, 10))
+ggplot(shift, aes(age, change)) +
+  geom_line(data = truth, linetype = "dashed") +
+  geom_line(colour = "#0f7981", linewidth = 1.1) +
+  facet_wrap(~way, ncol = 2) +
+  labs(x = "Age (years)", y = "Change (mm Hg)")
+```
+
+At 18, where nothing was touched, the straight line's answer in @fig-bump drops
+by `r num(abs(moved["18", 1]), 1)` mm Hg and the parabola's rises by
+`r num(moved["18", 2], 1)`. The last panel, our next tool, moves by
+`r num(abs(moved["18", 4]), 1)`.
+
+## A ruler that bends where you let it
+
+We want a ruler with joints. Start with one.
+
+::: {.walkthrough title="What does a ruler with one hinge at 50 say at 30 and at 70?"}
+```{r}
+#| chunk: hinge
+hinge <- lm(dbp ~ age + pmax(age - 50, 0), data = bp)
+coef(hinge)
+summary(hinge)$r.squared
+```
+
+```{r}
+#| include: false
+b <- unname(coef(hinge))
+at_hinge <- b[1] + 50 * b[2]
+after <- b[2] + b[3]
+```
+
+1. At the hinge, age 50, the ruler reads, in mm Hg:
+
+   `r num(at_hinge, 2)`
+
+2. Below 50 it climbs `r num(b[2], 3)` a year. At 30, twenty years earlier:
+
+   `r num(at_hinge, 2)` &minus; 20 &times; `r num(b[2], 3)` =
+   `r num(at_hinge - 20 * b[2], 1)`
+
+3. Above 50 it falls `r num(-after, 3)` a year. At 70:
+
+   `r num(at_hinge, 2)` &minus; 20 &times; `r num(-after, 3)` =
+   `r num(at_hinge + 20 * after, 1)`
+
+::: {.result}
+The hinged ruler gives 30 and 70 about the same pressure, well below that at 50.
+:::
+
+::: {.formula}
+$$\text{pressure} = b_0 + b_1 \, x + b_2 \, \max(x - 50, \, 0)$$
+
+\(x\) is age, and \(\max(x - 50, 0)\) is the number of years past 50, or 0 before
+that.
+:::
+:::
+
+One hinge already gives an R squared of `r num(r2(hinge), 3)`. But the corner is
+sharp, and we chose 50 after looking at the hill.
+
+Draughtsmen drew smooth lines with a thin bent strip. Its namesake, the
+**spline**, is made of pieces of curve joined at chosen ages, the **knots**, so
+smoothly that no joint shows.
+Beyond the outer knots we make it run straight, which keeps the ends calm (a
+**natural**, or restricted, cubic spline).
+
+Use few knots, decide how many before looking at results, and spread them by the
+data: here at the ages below which a quarter, half and three quarters of the
+people fall, plus one at each end.
+
+```{r}
+#| chunk: spline
+smooth <- lm(dbp ~ ns(age, 4), data = bp)
+knots <- attr(ns(bp$age, 4), "knots")
+knots
+summary(smooth)$r.squared
+```
+
+```{r}
+#| label: fig-spline
+#| fig-cap: "A natural spline with its knots (dotted). The shading holds plausible values for the average at each age (95%); dots are the observed averages."
+#| fig-alt: !expr sprintf("A smooth hill-shaped curve with a narrow shaded band runs through the dots of average diastolic pressure by age. It rises from about 64 at age 18 to about 78 near age 50 and falls to about 66 at 80. Dotted vertical lines mark knots at %s.", paste(c(18, knots, 80), collapse = ", "))
+band <- data.frame(ages, predict(smooth, ages,
+                                 interval = "confidence"))
+ggplot(band, aes(age)) +
+  geom_vline(xintercept = c(18, knots, 80), linetype = "dotted") +
+  geom_point(data = by_age, aes(y = dbp), alpha = 0.5, size = 1.3) +
+  geom_ribbon(aes(ymin = lwr, ymax = upr), fill = "#0f7981",
+              alpha = 0.25) +
+  geom_line(aes(y = fit), colour = "#0f7981", linewidth = 1.1) +
+  labs(x = "Age (years)", y = "Diastolic pressure (mm Hg)")
+```
+
+::: {.keynumber value="`r num(100 * r2(smooth))`%"}
+of the differences in diastolic pressure between these adults go with their age,
+once the line may bend. The straight one found `r num(100 * r2(line), 1)`%.
+:::
+
+Most differences between people stay unexplained. Here, anything from one inner
+knot to seven tells the same story. A review of spline software found that such
+choices matter more than which kind of spline is used.[^perperoglou]
+
+::: {.deeper title="Building the spline by hand"}
+A spline is still a line in disguise: the model adds up fixed curves of age,
+called **basis functions**, each times a weight that least squares chooses.
+
+The plainest way to write a cubic spline adds to \(1, x, x^2, x^3\) one
+**truncated power** \((x - \xi_k)^3_+\) for every inner knot \(\xi_k\): zero up
+to the knot, a cube after it. Value, slope and curvature of that cube all start
+at zero, so the joint does not show.
+
+A **natural** spline must be straight beyond the outer knots. Let there be \(K\)
+knots, outer ones included, each with its cube. Left of the first knot only the
+polynomial is left, so straightness forces the weights of \(x^2\) and \(x^3\) to
+be 0. Right of the last knot the second derivative is
+\(6 \sum \gamma_k (x - \xi_k)\), with \(\gamma_k\) the weights of the cubes. It
+vanishes for every \(x\) only if
+
+$$\sum_k \gamma_k = 0$$
+
+$$\sum_k \gamma_k \, \xi_k = 0$$
+
+So of \(K + 4\) numbers, four are tied and \(K\) remain: with our five knots, a
+level and four shapes. One set of curves that obeys the rules by itself is
+
+$$d_k(x) = \frac{(x - \xi_k)^3_+ - (x - \xi_K)^3_+}{\xi_K - \xi_k}$$
+
+with the basis \(1\), \(x\) and \(d_k(x) - d_{K-1}(x)\). R's `ns()` uses another
+set, better behaved in the computer. Both describe the same family of curves, so
+the fitted values must agree.
+
+```{r}
+#| chunk: by-hand
+k <- c(18, knots, 80) # five knots
+cube <- function(u) pmax(u, 0)^3
+d <- function(x, j) {
+  (cube(x - k[j]) - cube(x - k[5])) / (k[5] - k[j])
+}
+H <- with(bp, cbind(age, d(age, 1) - d(age, 4),
+                    d(age, 2) - d(age, 4), d(age, 3) - d(age, 4)))
+own <- lm(bp$dbp ~ H)
+max(abs(fitted(own) - fitted(smooth))) # no difference
+```
+
+```{r}
+#| label: fig-basis
+#| fig-cap: "Above, the four curves that R builds the spline from. Below, each times its fitted weight, and their sum (black), which is the spline without its level."
+#| fig-alt: "Two panels against age. The upper shows four smooth curves, each rising and falling over a different stretch of ages. The lower shows the same curves stretched by their weights, and a black curve, their sum, with the hill shape of the fitted spline."
+#| fig-height: 5
+B <- predict(ns(bp$age, 4), ages$age)
+weights <- coef(smooth)[-1]
+views <- c("The building blocks", "Weighted, and added up")
+block <- rep(c("1", "2", "3", "4"), each = nrow(ages))
+parts <- data.frame(age = ages$age, block,
+  value = c(B, sweep(B, 2, weights, "*")),
+  view = rep(views, each = length(B)))
+total <- data.frame(age = ages$age, value = drop(B %*% weights),
+                    view = views[2])
+parts$view <- factor(parts$view, levels = views)
+total$view <- factor(total$view, levels = views)
+ggplot(parts, aes(age, value)) +
+  geom_line(aes(colour = block, linetype = block), linewidth = 0.9) +
+  geom_line(data = total, linewidth = 1.3) +
+  facet_wrap(~view, ncol = 1, scales = "free_y") +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00",
+                                 "#484d54", "#0f7981")) +
+  labs(x = "Age (years)", y = NULL) +
+  theme(legend.position = "none")
+```
+:::
+
+"Who chose the knots?" asks the doctor.
+
+## The price of a wiggle
+
+We did. There is another way: give the curve plenty of freedom and charge it for
+wiggling. A **penalty** sets the exchange rate between running near the points
+and staying calm. @fig-wiggle shows three rates on 300 people drawn by lot from
+ours, few enough for trouble.
+
+```{r}
+#| chunk: wiggle
+library(mgcv)
+set.seed(1)
+few <- bp[sample(nrow(bp), 300), ]
+stiff <- gam(dbp ~ s(age, k = 20), data = few, sp = 1e5)
+loose <- gam(dbp ~ s(age, k = 20), data = few, sp = 1e-5)
+right <- gam(dbp ~ s(age, k = 20), data = few, method = "REML")
+spent <- sapply(list(stiff = stiff, loose = loose, right = right),
+                function(m) sum(m$edf) - 1) # without the level
+spent
+full <- gam(dbp ~ s(age), data = bp, method = "REML")
+sum(full$edf) - 1
+```
+
+```{r}
+#| label: fig-wiggle
+#| fig-cap: "Curves from 300 people (solid) under three penalties. The dashed curve comes from everybody."
+#| fig-alt: "Three panels of the same 300 dots. Too stiff: the solid curve is a nearly straight line that misses the hill. Too loose: the solid curve jerks up and down, chasing small clumps of points. About right: a smooth hill that stays close to the dashed curve from all the people."
+#| fig-height: 5.8
+views <- c("Too stiff", "Too loose", "About right")
+fits <- list(stiff, loose, right)
+drawn <- do.call(rbind, lapply(1:3, function(i)
+  data.frame(age = ages$age, dbp = predict(fits[[i]], ages),
+             view = views[i])))
+drawn$view <- factor(drawn$view, levels = views)
+whole <- data.frame(age = ages$age, dbp = predict(full, ages))
+ggplot(drawn, aes(age, dbp)) +
+  geom_point(data = few, alpha = 0.3, size = 1) +
+  geom_line(data = whole, linetype = "dashed") +
+  geom_line(colour = "#8a4b00", linewidth = 1.2) +
+  facet_wrap(~view, ncol = 1) +
+  coord_cartesian(ylim = c(50, 95)) +
+  labs(x = "Age (years)", y = "Diastolic pressure (mm Hg)")
+```
+
+A penalised curve's **effective degrees of freedom** are roughly the count of
+free numbers it has spent. The stiff curve
+spends `r num(spent["stiff"])`, as a straight line does, and the loose one
+`r num(spent["loose"])`. The bottom one spends `r num(spent["right"], 1)`, with a
+penalty that the computer chose from the data by a rule called REML.[^wood] With
+all `r num(nrow(bp))` people it affords `r num(sum(full$edf) - 1, 1)`: more
+people can pay for more shape.
+
+A model that adds up such curves and other measurements is an **additive
+model**. The price is that the data chose the shape you then describe, and a very
+local feature may be smoothed away.
+
+::: {.deeper title="Penalised least squares, REML and the trace"}
+Write the curve as a sum of basis functions, \(f(x) = \sum_j \beta_j b_j(x)\),
+and put the basis values of all people in a matrix \(X\). A **penalised** fit
+minimises
+
+$$\lVert y - X\beta \rVert^2 + \lambda \int f''(x)^2 \, dx$$
+
+The integral of the squared second derivative is large for a wiggly curve and 0
+for a straight line. It is a quadratic form \(\beta^\top S \beta\), so setting
+the derivative to zero gives
+
+$$\hat\beta = (X^\top X + \lambda S)^{-1} X^\top y$$
+
+The fitted values are \(\hat y = H y\), with
+
+$$H = X (X^\top X + \lambda S)^{-1} X^\top$$
+
+For ordinary least squares the trace of \(H\), the sum of its diagonal, is the
+number of coefficients. With a penalty it is a number in between, and that is
+the effective degrees of freedom (here with 1 for the level).
+
+**Choosing \(\lambda\).** Read the penalty as a belief: the wiggly parts of
+\(\beta\) are random draws whose variance shrinks as \(\lambda\) grows.
+**Restricted maximum likelihood** (REML) picks the \(\lambda\) that makes the
+data most probable after the unpenalised part, a straight line, has been
+removed. With \(M\) unpenalised columns it minimises
+
+$$(n - M) \log D + \log \lvert X^\top X + \lambda S \rvert - r \log \lambda$$
+
+where \(D\) is the minimised value of the penalised sum of squares and \(r\) the
+rank of \(S\). Both claims can be checked against `mgcv`.
+
+```{r}
+#| chunk: penalty
+X <- model.matrix(full) # a level and nine basis functions
+S <- matrix(0, 10, 10)
+S[-1, -1] <- full$smooth[[1]]$S[[1]]
+XtX <- crossprod(X)
+A <- solve(XtX + full$sp * S)
+beta <- A %*% crossprod(X, bp$dbp)
+c(gap = max(abs(beta - coef(full))),
+  trace = sum(diag(A %*% XtX)), mgcv = sum(full$edf))
+values <- eigen(S, symmetric = TRUE)$values
+rank <- sum(values > 1e-8 * max(values))
+reml <- function(log_lambda) {
+  P <- XtX + exp(log_lambda) * S
+  b <- solve(P, crossprod(X, bp$dbp))
+  D <- sum((bp$dbp - X %*% b)^2) +
+    exp(log_lambda) * sum(b * (S %*% b))
+  (nrow(X) - (10 - rank)) * log(D) +
+    determinant(P)$modulus[1] - rank * log_lambda
+}
+c(ours = optimise(reml, c(-10, 15))$minimum,
+  mgcv = unname(log(full$sp)))
+```
+
+Another choice is to hide part of the data and see which \(\lambda\) predicts it
+best, which is [cross-validation](/lectures/artificial-intelligence/workflow/)
+or a shortcut to it.
+:::
+
+## Read the picture and its band
+
+The doctor wants the coefficients. They are weights of building blocks, and mean
+nothing one at a time. Read a curve like a growth chart: go to an age, look up.
+
+```{r}
+#| label: tbl-read
+#| tbl-cap: "The additive model's curve at five ages."
+chosen <- data.frame(age = c(20, 35, 50, 65, 80))
+p <- predict(full, chosen, se.fit = TRUE)
+read <- data.frame(chosen, fit = p$fit,
+                   low = p$fit - 1.96 * p$se.fit,
+                   high = p$fit + 1.96 * p$se.fit)
+round(read, 1)
+knitr::kable(
+  data.frame(read$age, num(read$fit, 1),
+             paste(num(read$low, 1), "to", num(read$high, 1))),
+  col.names = c("Age", "Average (mm Hg)", "95% interval"),
+  align = "rrr", row.names = FALSE)
+```
+
+Each interval holds plausible values for the average at that age (95%
+confidence), not for one person, who may be far from it. A clinic often asks for
+a difference.
+
+::: {.walkthrough title="How much lower is the average at 70 than at 50?"}
+```{r}
+#| chunk: difference
+two <- predict(full, data.frame(age = c(50, 70)),
+               type = "lpmatrix")
+gap <- two[2, ] - two[1, ]
+c(at = two %*% coef(full),
+  difference = sum(gap * coef(full)),
+  se = sqrt(drop(gap %*% vcov(full) %*% gap)))
+```
+
+```{r}
+#| include: false
+pair <- drop(two %*% coef(full))
+diff_se <- sqrt(drop(gap %*% vcov(full) %*% gap))
+less <- pair[1] - pair[2]
+```
+
+1. Read the curve at 50 and at 70, in mm Hg.
+
+   `r num(pair[1], 3)` and `r num(pair[2], 3)`
+
+2. Subtract.
+
+   `r num(pair[1], 3)` &minus; `r num(pair[2], 3)` = `r num(less, 3)`
+
+3. Go 1.96 standard errors of the difference to each side. The computer works
+   that standard error out from the fitted curve.
+
+   `r num(less, 3)` &plusmn; 1.96 &times; `r num(diff_se, 3)`
+
+::: {.result}
+The average at 70 is lower by `r num(less, 1)` mm Hg, with plausible values from
+`r num(less - 1.96 * diff_se, 1)` to `r num(less + 1.96 * diff_se, 1)` (a 95%
+confidence interval).
+:::
+:::
+
+That compares different people. It is not what will happen to your patient over
+the next twenty years.
+
+::: {.takeaway}
+Read a curve by its picture and its band, not by its coefficients.
+:::
+
+::: {.deeper title="Testing the bend, wider bands, men and women, past the data"}
+**Is the bend more than chance?** A plot of what a straight line leaves over,
+as in [The Country That Bends the Line](/lectures/statistics/diagnostics/),
+shows a bend before any test does. For the test: a straight line is a special
+case of a
+natural spline, so the two models can be compared by the drop in squared error,
+as in [One Model Underneath](/lectures/statistics/linear-model/).
+
+```{r}
+#| chunk: nested
+test <- anova(line, smooth)
+test
+band_of_age <- cut(bp$age, c(17, 29, 39, 49, 59, 69, 80))
+spread <- tapply(resid(smooth), band_of_age, sd)
+round(spread, 1)
+```
+
+F is `r num(test$F[2])` on `r test$Df[2]` and `r num(test$Res.Df[2])` degrees of
+freedom. It takes for granted roughly equal scatter at all ages, which holds
+well enough (`r num(min(spread))` to `r num(max(spread))` mm Hg from one age band
+to another), and independent people. The survey in fact drew people in
+[clusters](/lectures/statistics/dependence/), which all our intervals ignore, so
+they may be somewhat too narrow. A small p counts against the straight line; it does not say that this
+spline is right.
+Do not use the test to decide whether to keep the bend and then report as if
+you had not looked.
+
+**Which band?** The shading is **pointwise**: at each single age the interval is
+built to catch the truth 95 times in 100. A band that catches the *whole* curve
+that often must be wider. We can find how much wider by drawing many plausible
+curves and noting how far each strays at its worst age.
+
+```{r}
+#| chunk: together
+library(MASS)
+grid <- predict(full, ages, type = "lpmatrix")
+set.seed(1)
+curves <- mvrnorm(10000, coef(full), vcov(full))
+se <- sqrt(rowSums((grid %*% vcov(full)) * grid))
+strays <- abs(grid %*% (t(curves) - coef(full))) / se
+wider <- quantile(apply(strays, 2, max), 0.95)
+wider
+```
+
+Use `r num(wider, 1)` standard errors in place of 1.96 when the claim is about
+the shape as a whole.
+
+**Two curves.** An [interaction](/lectures/statistics/linear-model/) between a
+curve and a group is a curve for each group.
+
+```{r}
+#| chunk: sexes
+bp$sex <- factor(bp$sex)
+alike <- lm(dbp ~ ns(age, 4) + sex, data = bp)
+apart <- lm(dbp ~ ns(age, 4) * sex, data = bp)
+anova(alike, apart)
+men <- predict(apart, data.frame(ages, sex = "male"))
+women <- predict(apart, data.frame(ages, sex = "female"))
+c(men = ages$age[which.max(men)],
+  women = ages$age[which.max(women)])
+max(abs(men - women))
+```
+
+The two hills differ by more than chance would easily make
+(p = `r format(signif(anova(alike, apart)[2, "Pr(>F)"], 1), scientific = FALSE)`).
+Men peak at `r ages$age[which.max(men)]`, women at
+`r ages$age[which.max(women)]`, and the curves are up to
+`r num(max(abs(men - women)))` mm Hg apart.
+
+**Which curve predicts best?** Ten times over, fit on nine tenths of the people
+and predict the other tenth.
+
+```{r}
+#| chunk: cv
+set.seed(1)
+fold <- sample(rep(1:10, length.out = nrow(bp)))
+miss <- function(fit) {
+  squared <- unlist(lapply(1:10, function(i) {
+    model <- fit(bp[fold != i, ])
+    (bp$dbp[fold == i] - predict(model, bp[fold == i, ]))^2
+  }))
+  sqrt(mean(squared))
+}
+typical <- c(
+  line = miss(function(d) lm(dbp ~ age, d)),
+  three_groups = miss(function(d) lm(dbp ~ three, d)),
+  squared = miss(function(d) lm(dbp ~ poly(age, 2), d)),
+  spline = miss(function(d) lm(dbp ~ ns(age, 4), d)),
+  additive = miss(function(d)
+    gam(dbp ~ s(age), data = d, method = "REML")))
+round(typical, 2)
+```
+
+The typical miss for a new person, in mm Hg, barely separates the three curves,
+and all beat the line. [Overfitting](/lectures/artificial-intelligence/algorithms/)
+would show here as a flexible model doing worse on the hidden tenth.
+
+**Does the hill depend on a few choices?** Leaving out readings below 40, or the
+people aged 80 and over, or everybody on medicine, barely moves the top of the
+hill.
+
+```{r}
+#| chunk: without
+top <- function(d) {
+  fit <- predict(lm(dbp ~ ns(age, 4), data = d), ages)
+  c(age = ages$age[which.max(fit)], top = max(fit), at80 = fit[[63]])
+}
+round(rbind(all = top(bp),
+            no_low = top(bp[bp$dbp >= 40, ]),
+            under_80 = top(bp[bp$age < 80, ]),
+            untreated = top(bp[bp$treated %in% 0, ])), 1)
+```
+
+**Past the data.** Beyond its data a polynomial can lose its head altogether.
+
+```{r}
+#| chunk: outside
+middle <- bp[bp$age >= 30 & bp$age <= 70, ]
+sixth <- lm(dbp ~ poly(age, 6), data = middle)
+wild <- predict(sixth, data.frame(age = c(18, 80)))
+wild
+```
+
+Fit powers up to the sixth on people of 30 to 70 only, and it answers
+`r num(wild[1])` mm Hg at 18 and `r num(wild[2])` at 80, where the real averages
+are `r num(at_age(18))` and `r num(at_age(80))`. Any **extrapolation**, reading a
+curve past its data, rests on the assumed shape alone. A natural spline
+continues straight, which is calm and may still be wrong, as when
+[survival curves are stretched](/lectures/health-econ/survival/).
+*Fractional polynomials* are another family of bends, built from a few chosen
+powers such as the square root or the reciprocal. There is no agreed best way to
+choose the shape of a measurement's effect.[^sauerbrei] Choosing shapes and
+columns from the data has a price that
+[Does It Work in Budapest?](/lectures/statistics/selection/) takes up.
+:::
+
+## Thin, heavy, and nine years later
+
+The doctor has one more straight line. "Body mass index and death. Nothing
+there either." (The body mass index, BMI, is weight in kilograms divided by
+height in metres, twice.)
+
+These are other real people: US adults of 40 to 79, examined by the same survey
+from 2005 to 2010 and followed to the end of 2019. We ask
+who died within nine years, holding age and sex equal, with
+[logistic regression](/lectures/biostatistics/glm/) (a model for the risk of a
+yes-or-no event) and a bendable curve for BMI.
+
+```{r}
+#| chunk: weight
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+# dead within 9 years of the examination
+cohort$dead <- cohort$died == 1 & cohort$months <= 108
+sum(cohort$died == 0 & cohort$months < 108) # followed a bit short
+cohort <- cohort[!is.na(cohort$bmi), ]
+c(people = nrow(cohort), dead = sum(cohort$dead))
+straight <- glm(dead ~ bmi + age + sex, binomial, data = cohort)
+coef(summary(straight))["bmi", ]
+bent <- gam(dead ~ s(bmi) + age + sex, family = binomial,
+            data = cohort, method = "REML")
+man <- data.frame(bmi = c(18, 22, 25, 28, 35, 40, 45),
+                  age = 60, sex = "male")
+round(100 * predict(bent, man, type = "response"), 1)
+```
+
+```{r}
+#| include: false
+p_bmi <- coef(summary(straight))["bmi", "Pr(>|z|)"]
+risk <- 100 * predict(bent, man, type = "response")
+names(risk) <- man$bmi
+short <- local({
+  d <- read.csv("../../data/cohort.csv")
+  d <- d[!is.na(d$sbp) & !is.na(d$dbp) & !is.na(d$treated), ]
+  sum(d$died == 0 & d$months < 108)
+})
+```
+
+Of `r num(nrow(cohort))` people, `r num(sum(cohort$dead))` died in that time
+(`r short`, followed a little short of nine years, count as alive). The straight
+line finds little: with no straight-line trend at all, one
+this steep would turn up in about `r num(100 * p_bmi)` studies in 100
+(p = `r num(p_bmi, 2)`).
+
+The curve finds a great deal. For a man of 60 it puts the risk at
+`r num(risk["18"])`% with a BMI of 18, lowest near 28 at about
+`r num(risk["28"])`%, and `r num(risk["45"])`% at 45. In the upper panel of
+@fig-bmi it is a lopsided U, often called a J, and its arms cancel in a straight
+line.
+
+```{r}
+#| chunk: never
+healthy <- cohort[which(cohort$smoking == "never" &
+                          cohort$heart == 0), ]
+c(people = nrow(healthy), dead = sum(healthy$dead))
+thin <- healthy$bmi <= 20
+c(thin = sum(thin), dead = sum(healthy$dead[thin]))
+bent_healthy <- gam(dead ~ s(bmi) + age + sex, family = binomial,
+                    data = healthy, method = "REML")
+round(100 * predict(bent_healthy, man, type = "response"), 1)
+```
+
+```{r}
+#| label: fig-bmi
+#| fig-cap: "Risk of death within nine years for a man of 60, with 95% bands. Above also the straight-line model (dashed). US adults, 2005 to 2010."
+#| fig-alt: "Two panels of risk against body mass index from 17 to 45. Upper, everybody: a solid curve starts above 30 percent at the thin end, falls steeply to about 12 percent in the upper twenties and rises to above 20 percent at 45, while a dashed straight-model line rises only slightly. Lower, never smokers without heart disease: the curve starts low, around 7 percent, and rises gently and steadily, with no left arm."
+#| fig-height: 5.6
+span <- data.frame(bmi = seq(17, 45, 0.25), age = 60, sex = "male")
+views <- c("Everybody", "Never smoked, no heart disease")
+curve_of <- function(model, view) {
+  p <- predict(model, span, se.fit = TRUE)
+  data.frame(bmi = span$bmi, risk = plogis(p$fit),
+             low = plogis(p$fit - 1.96 * p$se.fit),
+             high = plogis(p$fit + 1.96 * p$se.fit),
+             view = factor(view, levels = views))
+}
+two_panels <- rbind(curve_of(bent, views[1]),
+                    curve_of(bent_healthy, views[2]))
+flat_one <- data.frame(bmi = span$bmi,
+  risk = predict(straight, span, type = "response"),
+  view = factor(views[1], levels = views))
+ggplot(two_panels, aes(bmi, risk)) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#0f7981",
+              alpha = 0.25) +
+  geom_line(colour = "#0f7981", linewidth = 1.1) +
+  geom_line(data = flat_one, linetype = "dashed", linewidth = 0.9) +
+  facet_wrap(~view, ncol = 1) +
+  scale_y_continuous(labels = function(y) paste0(100 * y, "%"),
+                     limits = c(0, NA)) +
+  labs(x = "Body mass index", y = "Dead within 9 years")
+```
+
+Now the caution. Illness can make people lose weight before it kills them.
+Smokers tend to be thinner:
+`r num(100 * mean(cohort$smoking[cohort$bmi <= 20] == "current"))` in 100 of
+those with a BMI of 20 or less smoked at the time, against
+`r num(100 * mean(cohort$smoking[cohort$bmi > 25 & cohort$bmi <= 30] == "current"))`
+in 100 of those from 25 to 30.
+
+So we fit again on the `r num(nrow(healthy))` who had never smoked and had no
+known heart disease at the start. In the lower panel the left arm is gone: the
+curve runs from about
+`r num(100 * predict(bent_healthy, man[1, ], type = "response"))`% at a BMI of 18
+up to `r num(100 * predict(bent_healthy, man[7, ], type = "response"))`% at 45.
+Trust its thin end little, since only `r sum(thin)` of them had a BMI of 20 or
+less, and `r sum(healthy$dead[thin])` died. A much larger pooled study, kept to
+never-smokers without long-term illness who had survived five years, found death
+rates lowest at a BMI of 20 to 25, and higher on both sides.[^gbmc]
+
+The shape depends on who is in the sample. No curve here says what anybody
+should weigh: none can tell a weight that harms from an illness that changes the
+weight.
+
+## What we tell the doctor
+
+> Age has plenty to do with diastolic pressure in these adults: the average goes
+> from about `r num(predict(full, data.frame(age = 18)))` mm Hg at 18 up to
+> `r num(predict(full, data.frame(age = 50)))` around 50 and down to
+> `r num(predict(full, data.frame(age = 80)))` at 80. A straight line cannot
+> say so, and two age groups hardly can. Keep measurements as numbers, let them
+> bend, and show the curve with its band. It compares people; it does not follow
+> one.
+
+The statistician nods. Pressure is a measurement. What about things that we
+count, such as how many children one sick child infects?
+That is [One Child, Thirty Others](/lectures/statistics/counts/).
+
+[^franklin]: Franklin, S. S., Gustin, W., Wong, N. D., Larson, M. G., Weber,
+    M. A., Kannel, W. B., & Levy, D. (1997). Hemodynamic patterns of age-related
+    changes in blood pressure: the Framingham Heart Study. *Circulation*, 96(1),
+    308-315. <https://doi.org/10.1161/01.cir.96.1.308>
+
+[^altman]: Altman, D. G., & Royston, P. (2006). The cost of dichotomising
+    continuous variables. *BMJ*, 332(7549), 1080.
+    <https://doi.org/10.1136/bmj.332.7549.1080>. More in Royston, P., Altman,
+    D. G., & Sauerbrei, W. (2006). Dichotomizing continuous predictors in
+    multiple regression: a bad idea. *Statistics in Medicine*, 25(1), 127-141.
+    <https://doi.org/10.1002/sim.2331>
+
+[^perperoglou]: Perperoglou, A., Sauerbrei, W., Abrahamowicz, M., & Schmid, M.
+    (2019). A review of spline function procedures in R. *BMC Medical Research
+    Methodology*, 19, 46. <https://doi.org/10.1186/s12874-019-0666-3>
+
+[^wood]: REML stands for restricted maximum likelihood. Wood, S. N. (2011). Fast
+    stable restricted maximum likelihood and marginal likelihood estimation of
+    semiparametric generalized linear models. *Journal of the Royal Statistical
+    Society: Series B*, 73(1), 3-36.
+    <https://doi.org/10.1111/j.1467-9868.2010.00749.x>
+
+[^gbmc]: The Global BMI Mortality Collaboration (2016). Body-mass index and
+    all-cause mortality: individual-participant-data meta-analysis of 239
+    prospective studies in four continents. *The Lancet*, 388(10046), 776-786.
+    <https://doi.org/10.1016/S0140-6736(16)30175-1>
+
+[^sauerbrei]: Sauerbrei, W., Perperoglou, A., Schmid, M., and others (2020).
+    State of the art in selection of variables and functional forms in
+    multivariable analysis: outstanding issues. *Diagnostic and Prognostic
+    Research*, 4, 3. <https://doi.org/10.1186/s41512-020-00074-3>

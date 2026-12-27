@@ -1,0 +1,184 @@
+{
+  "chunks": {
+    "best": {
+      "code": "set.seed(3) # 100,000 draws from each centre's posterior\ndraws <- sapply(1:32, function(j)\n  rbeta(1e5, a + k[j], b + n[j] - k[j]))\nc(best = mean(max.col(draws) == 23),\n  above_average = mean(draws[, 23] > a / (a + b)))\nqbeta(c(0.025, 0.975), a + k[23], b + n[23] - k[23])",
+      "output": "         best above_average \n      0.34070       0.97817 \n[1] 0.5095559 0.7913783"
+    },
+    "borrow": {
+      "code": "borrowed <- c(controlled = a, all = a + b)\nown <- c(controlled = k[23], all = n[23])\nborrowed + own\n(borrowed + own)[[1]] / (borrowed + own)[[2]]",
+      "output": "controlled        all \n  27.63729   42.02945 \n[1] 0.6575695"
+    },
+    "centres": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\") # a real trial\nghana$ok <- ghana$sbp_12 < 140 & ghana$dbp_12 < 90\nseen <- ghana[!is.na(ghana$sbp_12 + ghana$dbp_12), ]\nk <- as.vector(tapply(seen$ok, seen$centre, sum))  # controlled\nn <- as.vector(tapply(seen$ok, seen$centre, length)) # read\nc(patients = nrow(ghana), with_reading = sum(n))\nc(controlled = sum(k), share = sum(k) / sum(n))\nc(k = k[23], n = n[23], share = k[23] / n[23]) # centre 23",
+      "output": "    patients with_reading \n         757          638 \n controlled       share \n323.0000000   0.5062696 \n         k          n      share \n16.0000000 19.0000000  0.8421053 "
+    },
+    "checks": {
+      "code": "centre <- data.frame(id = factor(1:32), k = k, n = n)\nmixed <- lme4::glmer(cbind(k, n - k) ~ 1 + (1 | id),\n                     data = centre, family = binomial)\nglmer_23 <- plogis(coef(mixed)$id[23, 1])\n\narm <- ghana$arm[!duplicated(ghana$centre)] == \"nurses\"\nminus_arm <- function(x) {\n  s <- exp(x[3])\n  m <- plogis(x[1:2])[arm + 1]\n  -sum(lbeta(s * m + k, s * (1 - m) + n - k) -\n         lbeta(s * m, s * (1 - m)))\n}\ntwo <- optim(c(0, 0, 3), minus_arm, method = \"BFGS\")$par\ns <- exp(two[3])\narm_23 <- (s * plogis(two[2]) + k[23]) / (s + n[23])\n\ng <- expand.grid(m = seq(0.35, 0.65, 0.005),\n                 s = exp(seq(log(3), log(1000), length.out = 80)))\nw <- mapply(function(m, s) {\n  sum(lbeta(s * m + k, s * (1 - m) + n - k) -\n        lbeta(s * m, s * (1 - m)))\n}, g$m, g$s)\nw <- exp(w - max(w)) # flat prior on the mean and on log(a + b)\nset.seed(4)\nj <- sample(nrow(g), 1e5, replace = TRUE, prob = w)\nfull <- rbeta(1e5, g$s[j] * g$m[j] + k[23],\n              g$s[j] * (1 - g$m[j]) + n[23] - k[23])\nround(100 * c(glmer = glmer_23, by_arm = arm_23,\n              full = mean(full), quantile(full, c(0.025, 0.975))))",
+      "output": " glmer by_arm   full   2.5%  97.5% \n    66     67     64     48     82 "
+    },
+    "counting": {
+      "code": "before <- c(pain = 3, none = 7)   # imagined patients\ncounted <- c(pain = 6, none = 4)  # seen patients\nafter <- before + counted\nafter\nafter[[\"pain\"]] / sum(after)",
+      "output": "pain none \n   9   11 \n[1] 0.45"
+    },
+    "falls": {
+      "code": "falls <- ghana[!is.na(ghana$sbp_0 - ghana$sbp_12), ]\nfalls$fall <- falls$sbp_0 - falls$sbp_12\nfall <- tapply(falls$fall, falls$centre, mean)\nsize <- as.vector(table(falls$centre))\ns2 <- sum((falls$fall - fall[falls$centre])^2) / (sum(size) - 32)\nv <- s2 / size\nt2 <- var(fall) - mean(v) # true variance between centres\nmu <- mean(fall)\nB <- v[23] / (v[23] + t2)\npulled_fall <- B * mu + (1 - B) * fall[[23]]\nc(raw = fall[[23]], mu = mu, B = B, pulled = pulled_fall)\ntheta <- seq(0, 40, 0.01) # check on a grid\nh <- dnorm(theta, mu, sqrt(t2)) *\n  dnorm(fall[[23]], theta, sqrt(v[23]))\nsum(theta * h) / sum(h)",
+      "output": "      raw        mu         B    pulled \n25.247368 18.090309  0.581958 21.082260 \n[1] 21.08226"
+    },
+    "fig-draws": {
+      "alt": "A histogram of the walkers' positions over shares from 0 to 100 percent, with a smooth curve on top. The bars follow the curve closely: a single broad hill with its top at 60 percent.",
+      "caption": "Bars: where four simulated walkers stood. Line: the curve from counting. The walkers never saw it.",
+      "code": "prints <- data.frame(at = as.vector(paths[-(1:500), ]))\nggplot(prints, aes(at)) +\n  geom_histogram(aes(y = after_stat(density)),\n                 binwidth = 0.025, boundary = 0) +\n  stat_function(fun = dbeta, args = list(7, 5), linewidth = 1) +\n  scale_x_continuous(limits = c(0, 1), labels = percent) +\n  scale_y_continuous(breaks = NULL) +\n  labs(x = \"World: share who get pain\", y = \"Footprints\")",
+      "figure": "figures/fig-draws-1.svg",
+      "output": ""
+    },
+    "fig-luck": {
+      "alt": "Two panels of 32 dots, sorted from lowest to highest share of patients with controlled pressure. The real centres rise from 16 to 84 in 100. The simulated identical centres also rise steadily, from 27 to 79 in 100. In each panel the top dot is marked.",
+      "caption": "One dot, one health centre. Identical centres (below, simulated) also line up from poor to splendid.",
+      "code": "library(ggplot2)\nkinds <- c(\"Real: 32 centres\", \"Simulated: 32 identical centres\")\nladder <- data.frame(\n  place = rep(1:32, 2),\n  share = 100 * c(sort(k / n), sort(same)),\n  kind = factor(rep(kinds, each = 32), levels = kinds))\nggplot(ladder, aes(place, share)) +\n  geom_hline(yintercept = 100 * all_share, linetype = \"dashed\") +\n  geom_point(size = 2.2) +\n  geom_point(data = ladder[ladder$place == 32, ],\n             colour = \"#8a4b00\", size = 4) +\n  facet_wrap(~kind, ncol = 1) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Place in the ranking\", y = \"Controlled, in 100\")",
+      "figure": "figures/fig-luck-1.svg",
+      "output": ""
+    },
+    "fig-priors": {
+      "alt": "Two panels. After 10 patients the two posterior curves are broad and clearly apart, centred near 45 and 65 in 100. After 302 patients both are tall, narrow and almost on top of each other, near 33 and 34.",
+      "caption": "Doctor (solid) and colleague (dashed), both invented priors, after 10 and after 302 patients.",
+      "code": "sizes <- c(\"After 10 patients\",\n           paste(\"After all\", nrow(heart), \"patients\"))\ncurves <- do.call(rbind, lapply(1:2, function(i) {\n  post <- list(few, many)[[i]]\n  data.frame(\n    p = p,\n    height = c(dbeta(p, post[1, 1], post[1, 2]),\n               dbeta(p, post[2, 1], post[2, 2])),\n    who = rep(c(\"Doctor\", \"Colleague\"), each = length(p)),\n    size = factor(sizes[i], levels = sizes))\n}))\ncurves$who <- factor(curves$who, c(\"Doctor\", \"Colleague\"))\nggplot(curves, aes(p, height, linetype = who, colour = who)) +\n  geom_line(linewidth = 0.9) +\n  facet_wrap(~size, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(breaks = NULL) +\n  labs(x = \"World: share who get pain\", y = \"Belief\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-priors-1.svg",
+      "output": ""
+    },
+    "fig-pull": {
+      "alt": "32 rows, one for each centre, sorted by their own share. Each has a ring at its own share and a dot nearer to the average of 51 in 100. The rings reach from 16 to 84, the dots only from 35 to 66. The longest moves are at both ends. Centre 23, at the top, moves from 84 to 66 and stays highest.",
+      "caption": "Each line is a centre, from its own share (ring) to the figure that borrows from the others (dot). Brown: centre 23.",
+      "code": "move <- data.frame(raw = 100 * k / n, pulled = 100 * pulled,\n                   star = seq_along(k) == 23)\nmove$row <- rank(move$raw, ties.method = \"first\")\nggplot(move, aes(y = row, colour = star)) +\n  geom_vline(xintercept = 100 * a / (a + b),\n             linetype = \"dashed\") +\n  geom_segment(aes(x = raw, xend = pulled, yend = row),\n               linewidth = 0.7) +\n  geom_point(aes(x = raw), shape = 1, size = 2.4, stroke = 0.9) +\n  geom_point(aes(x = pulled), size = 2.4) +\n  annotate(\"text\", x = 100 * k[23] / n[23], y = 34,\n           label = \"centre 23\", colour = \"#8a4b00\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_x_continuous(limits = c(0, 100)) +\n  scale_y_continuous(breaks = NULL,\n                     expand = expansion(add = c(1, 2))) +\n  labs(x = \"Controlled, in 100\", y = \"Centres\")",
+      "figure": "figures/fig-pull-1.svg",
+      "output": ""
+    },
+    "fig-update": {
+      "alt": "Three humps over the share of patients with pain, from 0 to 100 percent. The dashed prior peaks near 25 percent, the dotted likelihood at 60 percent, and the solid posterior between them near 44 percent, taller and narrower than the other two.",
+      "caption": "Before (dashed, invented), the ten patients (dotted) and after (solid). After lies between, and is narrower.",
+      "code": "percent <- function(x) paste0(round(100 * x), \"%\")\np <- seq(0, 1, 0.005)\nkinds <- c(\"before\", \"data\", \"after\")\nthree <- data.frame(\n  p = p,\n  height = c(dbeta(p, 3, 7), dbeta(p, 7, 5), dbeta(p, 9, 11)),\n  kind = factor(rep(kinds, each = length(p)), levels = kinds))\nggplot(three, aes(p, height, linetype = kind, colour = kind)) +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 0.13, y = 2.75, label = \"before\",\n           colour = \"#8a4b00\", hjust = 1) +\n  annotate(\"text\", x = 0.45, y = 3.95, label = \"after\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 0.72, y = 2.55, label = \"data\",\n           colour = \"#161c26\", hjust = 0) +\n  scale_colour_manual(values =\n    c(\"#8a4b00\", \"#161c26\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"dashed\", \"dotted\", \"solid\")) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(limits = c(0, 4.2), breaks = NULL) +\n  labs(x = \"World: share who get pain\", y = \"Belief\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-update-1.svg",
+      "output": ""
+    },
+    "fig-walk": {
+      "alt": "Four traces, one below the other, of a walker's position over 100 steps. The walkers start at 2, 35, 75 and 98 percent. Each is soon inside the shaded band from 31 to 83 percent and then wanders up and down within and around it, with flat stretches where a step was refused.",
+      "caption": "Simulated: four walkers, their first 100 steps. The band holds the middle 95% of the posterior.",
+      "code": "trail <- data.frame(\n  step = rep(0:100, 4),\n  at = as.vector(rbind(starts, paths[1:100, ])),\n  who = factor(rep(paste(\"Walker from\", percent(starts)),\n                   each = 101),\n               levels = paste(\"Walker from\", percent(starts))))\nggplot(trail, aes(step, at)) +\n  annotate(\"rect\", xmin = 0, xmax = 100, fill = \"#0f7981\",\n           ymin = qbeta(0.025, 7, 5), ymax = qbeta(0.975, 7, 5),\n           alpha = 0.15) +\n  geom_line(linewidth = 0.6, colour = \"#161c26\") +\n  facet_wrap(~who, ncol = 1) +\n  scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = percent) +\n  labs(x = \"Step\", y = \"Where the walker stands\")",
+      "figure": "figures/fig-walk-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "minus <- function(x) {\n  a <- exp(x[1])\n  b <- exp(x[2])\n  -sum(lchoose(n, k) + lbeta(a + k, b + n - k) - lbeta(a, b))\n}\nfit <- optim(c(2, 2), minus, method = \"BFGS\")\na <- exp(fit$par[1])\nb <- exp(fit$par[2])\nc(a = a, b = b, imaginary = a + b, mean = a / (a + b))\nqbeta(c(0.025, 0.975), a, b) # where the centres lie",
+      "output": "         a          b  imaginary       mean \n11.6372856 11.3921648 23.0294505  0.5053219 \n[1] 0.3069790 0.7027885"
+    },
+    "flat": {
+      "code": "# flat prior: 1 imagined patient with pain, 1 without\nqbeta(c(0.025, 0.5, 0.975), 1 + 6, 1 + 4)",
+      "output": "[1] 0.3079047 0.5881096 0.8325119"
+    },
+    "luck": {
+      "code": "all_share <- sum(k) / sum(n)\nset.seed(1)\nsame <- rbinom(32, n, all_share) / n # 32 identical centres\nrange(same)\nset.seed(2)\nends <- replicate(10000, {\n  x <- rbinom(32, n, all_share) / n\n  c(top = max(x), bottom = min(x))\n})\napply(ends, 1, median)\nmean(ends[\"top\", ] >= k[23] / n[23])",
+      "output": "[1] 0.2727273 0.7857143\n      top    bottom \n0.7368421 0.2727273 \n[1] 0.054"
+    },
+    "moments": {
+      "code": "m <- sum(k) / sum(n)\ntau2 <- var(k / n) - mean(m * (1 - m) / n)\nc(tau = sqrt(tau2), imaginary = m * (1 - m) / tau2 - 1)",
+      "output": "       tau  imaginary \n 0.1023891 22.8431759 "
+    },
+    "predictive": {
+      "code": "six_or_more <- function(a, b) {\n  k <- 6:10\n  sum(choose(10, k) * beta(a + k, b + 10 - k) / beta(a, b))\n}\nc(flat = six_or_more(1, 1), doctor = six_or_more(3, 7),\n  colleague = six_or_more(7, 3))\n# the counting rule against brute force, on a fine grid\ngrid <- seq(0.0005, 0.9995, 0.001)\nh <- dbeta(grid, 3, 7) * dbinom(6, 10, grid)\nmax(abs(h / sum(h * 0.001) - dbeta(grid, 9, 11)))",
+      "output": "     flat    doctor colleague \n0.4545455 0.1149083 0.7800667 \n[1] 6.661338e-15"
+    },
+    "pulled": {
+      "code": "pulled <- (a + k) / (a + b + n)\nround(100 * range(k / n))   # raw\nround(100 * range(pulled))  # pulled\nround(100 * (a + b) / (a + b + range(n))) # borrowed share, in 100",
+      "output": "[1] 16 84\n[1] 35 66\n[1] 62 47"
+    },
+    "replicate": {
+      "code": "set.seed(5)\nnew <- replicate(10000, {\n  y <- rbinom(32, n, rbeta(32, a, b)) / n\n  c(spread = sd(y), top = max(y), bottom = min(y))\n})\nours <- c(sd(k / n), max(k / n), min(k / n))\nround(rbind(ours = ours,\n            apply(new, 1, quantile, c(0.025, 0.5, 0.975))), 2)",
+      "output": "      spread  top bottom\nours    0.15 0.84   0.16\n2.5%    0.12 0.70   0.06\n50%     0.15 0.80   0.21\n97.5%   0.19 0.94   0.32"
+    },
+    "rhat": {
+      "code": "rhat <- function(paths) {\n  L <- nrow(paths) %/% 2\n  halves <- cbind(paths[1:L, ], paths[L + 1:L, ])\n  W <- mean(apply(halves, 2, var))\n  B <- L * var(colMeans(halves))\n  sqrt(((L - 1) / L * W + B / L) / W)\n}\nkept <- paths[-(1:500), ]\nrhat(kept)\nset.seed(2) # tiny steps, short walks\nshort <- sapply(starts, walk, steps = 100, stride = 0.01)\nrhat(short)\nrbind(walkers = quantile(kept, c(0.025, 0.5, 0.975)),\n      formula = qbeta(c(0.025, 0.5, 0.975), 7, 5))",
+      "output": "[1] 1.000221\n[1] 14.45995\n             2.5%       50%     97.5%\nwalkers 0.3175284 0.5897936 0.8295189\nformula 0.3079047 0.5881096 0.8325119"
+    },
+    "step": {
+      "code": "here <- dbinom(6, 10, 0.5) # flat prior: the likelihood\nthere <- dbinom(6, 10, 0.3)\nc(here = here, there = there, ratio = there / here)",
+      "output": "      here      there      ratio \n0.20507812 0.03675691 0.17923369 "
+    },
+    "ten": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\nfor (seed in 1:1000) { # the same ten as in the likelihood chapter\n  set.seed(seed)\n  ten <- heart$exang[sample(nrow(heart), 10)] # 1: had pain\n  if (sum(ten) == 6) break\n}\nc(seed = seed, with_pain = sum(ten), patients = length(ten))",
+      "output": "     seed with_pain  patients \n       69         6        10 "
+    },
+    "two": {
+      "code": "prior <- rbind(doctor = c(3, 7), colleague = c(7, 3))\npain <- sum(heart$exang)\nnone <- sum(heart$exang == 0)\nfew <- prior + rep(c(6, 4), each = 2)\nmany <- prior + rep(c(pain, none), each = 2)\nrbind(ten = few[, 1] / rowSums(few),\n      all = many[, 1] / rowSums(many))",
+      "output": "       doctor colleague\nten 0.4500000 0.6500000\nall 0.3269231 0.3397436"
+    },
+    "walker": {
+      "code": "height <- function(p) {        # prior times likelihood\n  if (p <= 0 || p >= 1) return(0)\n  dbinom(6, 10, p)             # the flat prior is 1 everywhere\n}\nwalk <- function(start, steps, stride = 0.2) {\n  here <- start\n  path <- numeric(steps)\n  for (i in seq_len(steps)) {\n    there <- here + rnorm(1, 0, stride)\n    if (runif(1) < height(there) / height(here)) here <- there\n    path[i] <- here\n  }\n  path\n}",
+      "output": ""
+    },
+    "walks": {
+      "code": "set.seed(1)\nstarts <- c(0.02, 0.35, 0.75, 0.98)\npaths <- sapply(starts, walk, steps = 5000)",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/bayes/figures/fig-draws-1.svg": "0098390a4eef517596ed6492998220ec8efa4873562d9b94f09d3dc671040d38",
+    "content/lectures/statistics/bayes/figures/fig-luck-1.svg": "9f22fc404c5cb8f7ac2f9db699adbd13e5a92b80c360b62349c85d4e08f851b7",
+    "content/lectures/statistics/bayes/figures/fig-priors-1.svg": "cb5da6de9cc15a12e9a73e16e3a40da3e2dddfd96d2ee95a67642a4ad8958b6c",
+    "content/lectures/statistics/bayes/figures/fig-pull-1.svg": "862f29f6b44b6135c4706f74d1f2685be23cb1f193ea051369bac4f3683c84bd",
+    "content/lectures/statistics/bayes/figures/fig-update-1.svg": "4b6c4a33cb2881525ebd5297820482570ab0c75972b1871d0983043e8f4e5cfb",
+    "content/lectures/statistics/bayes/figures/fig-walk-1.svg": "5462a2db06db7d27b063b404438c69c142b734710bf9f32885f0f7c024351445",
+    "content/lectures/statistics/bayes/index.md": "c7336186a81b5a5d41442f21c506c8a2cf1d7fdb20a0b99e8687e01d900ba160",
+    "content/lectures/statistics/bayes/index.qmd": "1c8f40cc624f062a2d40c34cc48eefff03ae10f7730f38199976226bdc6ce710",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

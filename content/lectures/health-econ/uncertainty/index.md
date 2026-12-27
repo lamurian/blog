@@ -148,7 +148,7 @@ diagram**.
 </figure>
 
 One bar in <a href="#fig-tornado" class="quarto-xref">Figure 1</a> dwarfs the rest: the programme's effect on heart
-attacks. It is a **hazard ratio**, the rate of attacks with the programme against the
+attacks. It is a [**hazard ratio**](/lectures/statistics/survival/), the rate of attacks with the programme against the
 rate without. Our guess, 0.72, means
 28% fewer. Its range runs from
 0.45, far fewer attacks, to

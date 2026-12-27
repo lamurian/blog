@@ -824,7 +824,7 @@ model expects.
 Reported cases per 100,000 people a year.
 {{% /lectures/table %}}
 
-This is **overdispersion**: places differ for many reasons besides luck, among
+This is [**overdispersion**](/lectures/statistics/counts/): places differ for many reasons besides luck, among
 them climate, crowding, age, how cases are found and how they are reported.
 Cases of an infection also come in clusters. A funnel plot then needs wider
 curves that allow for this extra spread, or it flags almost everybody.

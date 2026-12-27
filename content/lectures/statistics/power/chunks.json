@@ -1,0 +1,192 @@
+{
+  "chunks": {
+    "assurance": {
+      "code": "set.seed(13)\nguess <- rnorm(10000, 10, 5)\nrightly <- power_at(guess, 85) *\n  pnorm(guess / (23 * sqrt(2 / 85))) # found, in favour\nc(power_at_10 = power_at(10, 85), assurance = mean(rightly))",
+      "output": "power_at_10   assurance \n  0.8046191   0.6817452 "
+    },
+    "assured-width": {
+      "code": "sure <- function(n) { # chance that the half-width is 5 or less\n  df <- 2 * n - 2\n  pchisq(df * (5 / (qt(0.975, df) * 23 * sqrt(2 / n)))^2, df)\n}\nn_sure <- min(which(sure(1:400 + 1) >= 0.8)) + 1\nc(at_163 = sure(163), n_for_80 = n_sure)",
+      "output": "     at_163    n_for_80 \n  0.4858666 175.0000000 "
+    },
+    "calculator": {
+      "code": "y <- heart$thalach # highest heart rate in the exercise test\nc(mean = mean(y), sd = sd(y))\ncalc <- power.t.test(delta = 10, sd = 23, power = 0.8)\ncalc$n",
+      "output": "     mean        sd \n149.64686  22.90516 \n[1] 84.01238"
+    },
+    "centres": {
+      "code": "# k1 centres with the programme, k0 without, m patients in each\nin_centres <- function(k1, k0, m = 19, icc = 0.05,\n                       delta = 10, drop = 0.2) {\n  k <- k1 + k0\n  centre <- rep(seq_len(k), each = m)\n  own <- sample(y, k * m, replace = TRUE) - mean(y)\n  value <- mean(y) + sqrt(1 - icc) * own +\n    rnorm(k, 0, sqrt(icc) * sd(y))[centre] +\n    delta * (centre <= k1)\n  stays <- runif(k * m) >= drop\n  means <- rowsum(value[stays], centre[stays])[, 1] /\n    tabulate(centre[stays], k)\n  t.test(means[1:k1], means[-(1:k1)], var.equal = TRUE)$p.value\n}\nthirds <- 3:10 # centres without the programme\nset.seed(6)\nby_centres <- sapply(thirds, function(h) {\n  power_of(function() in_centres(2 * h, h), 5000)\n})\nrbind(centres = 3 * thirds, power = round(by_centres, 3))",
+      "output": "         [,1]   [,2]   [,3]   [,4]   [,5]  [,6]   [,7]   [,8]\ncentres 9.000 12.000 15.000 18.000 21.000 24.00 27.000 30.000\npower   0.352  0.472  0.594  0.673  0.763  0.82  0.872  0.888"
+    },
+    "check-t": {
+      "code": "set.seed(2)\nruns <- replicate(10000, t.test(rnorm(85, 10, 23),\n  rnorm(85, 0, 23), var.equal = TRUE)$p.value < 0.05)\nc(ours = power_at(10, 85),\n  R = power.t.test(n = 85, delta = 10, sd = 23,\n                   strict = TRUE)$power,\n  simulated = mean(runs))",
+      "output": "     ours         R simulated \n0.8046191 0.8046191 0.8061000 "
+    },
+    "curve-rule": {
+      "code": "# chance of p < 0.05, two groups of n, true difference delta\npower_at <- function(delta, n, sd = 23) {\n  df <- 2 * n - 2\n  cut <- qt(0.975, df)\n  shift <- delta / (sd * sqrt(2 / n))\n  pt(cut, df, ncp = shift, lower.tail = FALSE) +\n    pt(-cut, df, ncp = shift)\n}\nsapply(c(20, 85, 200), function(n) power_at(c(0, 5, 10), n))",
+      "output": "          [,1]      [,2]      [,3]\n[1,] 0.0500000 0.0500000 0.0500000\n[2,] 0.1028364 0.2912477 0.5826776\n[3,] 0.2682104 0.8046191 0.9912812"
+    },
+    "false-alarms": {
+      "code": "# the wrong analysis: every patient counted on their own\nnaive <- function(k1, k0, m = 19, icc = 0.05, drop = 0.2) {\n  centre <- rep(seq_len(k1 + k0), each = m)\n  value <- sqrt(1 - icc) * (sample(y, length(centre), TRUE) -\n    mean(y)) + rnorm(k1 + k0, 0, sqrt(icc) * sd(y))[centre]\n  stays <- runif(length(centre)) >= drop\n  t.test(value[stays & centre <= k1],\n         value[stays & centre > k1])$p.value\n}\nset.seed(9)\nalarms <- c(\n  per_centre = power_of(function() in_centres(6, 3, delta = 0)),\n  per_patient = power_of(function() naive(6, 3)))\nalarms",
+      "output": " per_centre per_patient \n     0.0503      0.1326 "
+    },
+    "fig-centres": {
+      "alt": "A rising curve of power against the number of health centres, from 35 in 100 with 9 centres to 89 with 30. It crosses the dotted line at 80 with 24 centres.",
+      "caption": "Power of the doctor’s whole plan, simulated, 5,000 trials a point. A fifth of patients lost, intracluster correlation 0.05, true difference 10 beats.",
+      "code": "grown <- data.frame(centres = 3 * thirds,\n                    power = 100 * by_centres)\nggplot(grown, aes(centres, power)) +\n  geom_hline(yintercept = 80, linetype = \"dotted\") +\n  geom_line(linewidth = 0.9, colour = \"#0f7981\") +\n  geom_point(size = 3) +\n  geom_point(data = grown[grown$centres == centres_need, ],\n             shape = 21, size = 7, stroke = 1.2) +\n  scale_x_continuous(breaks = 3 * thirds) +\n  scale_y_continuous(limits = c(0, 100),\n                     breaks = seq(0, 100, 20)) +\n  labs(x = \"Health centres (19 patients each)\",\n       y = \"Found, in 100 trials\")",
+      "figure": "figures/fig-centres-1.svg",
+      "output": ""
+    },
+    "fig-curves": {
+      "alt": "Three valley-shaped curves of the chance of declaring a difference against the true difference, from minus 20 to plus 20 beats. All three touch 5 in 100 at zero. The curve for 200 a group is narrow and reaches 100 near plus and minus 12. The curve for 85 passes 80 at 10 beats. The curve for 20 is shallow and is still below 80 at 20 beats.",
+      "caption": "Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). Dotted line: 80 in 100.",
+      "code": "sizes <- c(20, 85, 200)\ncurves <- expand.grid(delta = seq(-20, 20, 0.25), n = sizes)\ncurves$power <- 100 * mapply(power_at, curves$delta, curves$n)\ncurves$size <- factor(curves$n, levels = sizes)\ntags <- data.frame(delta = c(12.3, 9, 7.8),\n                   power = c(33, 60, 90),\n                   label = c(\"20\", \"85\", \"200\"))\nggplot(curves, aes(delta, power)) +\n  geom_hline(yintercept = 80, linetype = \"dotted\") +\n  geom_hline(yintercept = 5, colour = \"#8a4b00\",\n             linewidth = 0.4) +\n  geom_line(aes(linetype = size), linewidth = 0.9,\n            colour = \"#0f7981\") +\n  geom_text(data = tags, aes(label = label), hjust = 0) +\n  annotate(\"text\", x = -20, y = 10, label = \"5 in 100\",\n           hjust = 0, vjust = 0) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\", \"longdash\"),\n                        guide = \"none\") +\n  scale_y_continuous(breaks = c(0, 20, 40, 60, 80, 100),\n                     limits = c(0, 100)) +\n  labs(x = \"True difference (beats a minute)\",\n       y = \"Found, in 100 studies\")",
+      "figure": "figures/fig-curves-1.svg",
+      "output": ""
+    },
+    "fig-pilot": {
+      "alt": "Two histograms. Above, the differences that the pilots report: a wide bell centred on 10 beats, reaching from below minus 10 to above 30. Below, the standard deviations they report: centred near 23 beats and reaching from about 12 to 33.",
+      "caption": "5,000 simulated pilots with 10 patients a group, drawn from our folder. Lines: the truth we built in (top) and the spread in the folder (bottom).",
+      "code": "library(ggplot2)\nwhat <- c(\"Difference between the groups (beats)\",\n          \"Standard deviation (beats)\")\nwhat <- factor(what, levels = what)\nshown <- data.frame(\n  value = c(pilots[\"difference\", ], pilots[\"spread\", ]),\n  what = rep(what, each = 5000))\ntruth <- data.frame(value = c(10, sd(y)), what = what)\nggplot(shown, aes(value)) +\n  geom_histogram(binwidth = 1.5) +\n  geom_vline(data = truth, aes(xintercept = value),\n             linewidth = 0.9) +\n  facet_wrap(~what, ncol = 1, scales = \"free\") +\n  labs(x = NULL, y = \"Pilots\")",
+      "figure": "figures/fig-pilot-1.svg",
+      "output": ""
+    },
+    "fig-small": {
+      "alt": "Two histograms of the differences found. Above, all studies: a wide bell centred near 5 beats, reaching from about minus 20 to 30, dark only in its far tails. Below, only the studies with p below 0.05: a large lump above about 11 beats and a very small one below about minus 11, with nothing near the true value of 5.",
+      "caption": "20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). Dark: studies with p below 0.05.",
+      "code": "panels <- c(\"All studies\", \"Only those with p below 0.05\")\npanels <- factor(panels, levels = panels)\ntried <- data.frame(difference = small[\"difference\", ], sig,\n                    panel = panels[1])\nkept <- tried[tried$sig, ]\nkept$panel <- panels[2]\nwords <- data.frame(difference = c(-24, 31), panel = panels[2],\n                    label = c(\"wrong\\nway\", \"too\\nbig\"))\nggplot(rbind(tried, kept), aes(difference)) +\n  geom_histogram(aes(fill = sig), binwidth = 1, boundary = 0) +\n  geom_vline(xintercept = 5, linewidth = 0.9) +\n  geom_text(data = words, aes(y = Inf, label = label),\n            hjust = c(0, 1), vjust = 1.3, lineheight = 0.9) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_fill_manual(values = c(\"#b4b7ba\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +\n  labs(x = \"Difference found (beats a minute)\", y = \"Studies\")",
+      "figure": "figures/fig-small-1.svg",
+      "output": ""
+    },
+    "fig-steps": {
+      "alt": "A dot plot of power in 100. Calculator, two equal groups: 80. Patients drawn from our folder: 81. Two to one: 76. A fifth lost: 66. Whole health centres: 35, far below a dotted line at 80.",
+      "caption": "The same 10 beats and about 170 patients, simulated. Each line adds one feature of the doctor’s plan to those above it.",
+      "code": "step_names <- c(\"Calculator\", \"Our patients\", \"Two to one\",\n                \"A fifth lost\", \"Health centres\")\nsteps <- data.frame(\n  step = factor(step_names, levels = rev(step_names)),\n  power = c(100 * power_at(10, 85), 100 * same, 100 * uneven,\n            100 * lost, 100 * final))\nggplot(steps, aes(power, step)) +\n  geom_vline(xintercept = 80, linetype = \"dotted\") +\n  geom_segment(aes(x = 0, xend = power, yend = step),\n               colour = \"#0f7981\", linewidth = 1.2) +\n  geom_point(size = 4) +\n  geom_text(aes(x = 93, label = round(power)), hjust = 1) +\n  scale_x_continuous(limits = c(0, 93),\n                     breaks = seq(0, 80, 20)) +\n  labs(x = \"Found, in 100 trials\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-steps-1.svg",
+      "output": ""
+    },
+    "formula": {
+      "code": "by_formula <- function(k1, k0, m = 19, icc = 0.05, drop = 0.2) {\n  n <- m * (1 - drop) # patients analysed in a centre, on average\n  se <- sd(y) * sqrt((icc + (1 - icc) / n) * (1 / k1 + 1 / k0))\n  df <- k1 + k0 - 2\n  pt(qt(0.975, df), df, ncp = 10 / se, lower.tail = FALSE)\n}\nrbind(formula = c(by_formula(6, 3), by_formula(16, 8)),\n      simulated = by_centres[c(1, 6)])",
+      "output": "               [,1]      [,2]\nformula   0.3561561 0.8192752\nsimulated 0.3522000 0.8198000"
+    },
+    "fuller": {
+      "code": "set.seed(7)\nfuller <- c(\n  m50 = power_of(function() in_centres(6, 3, 50), 5000),\n  m1000 = power_of(function() in_centres(6, 3, 1000), 2000))\nfuller",
+      "output": "   m50  m1000 \n0.4982 0.6565 "
+    },
+    "ghana": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\")\ndone <- ghana[!is.na(ghana$sbp_12), ]\nfit <- anova(lm(sbp_12 ~ arm + factor(centre), data = done))\nbetween <- fit[2, \"Mean Sq\"]\nwithin <- fit[3, \"Mean Sq\"]\nm <- mean(table(done$centre))\nicc_ghana <- (between - within) / (between + (m - 1) * within)\nicc_ghana",
+      "output": "[1] 0.04930694"
+    },
+    "inter-check": {
+      "code": "inter <- function(total, size) {\n  woman <- rep(0:1, total / 2)\n  arm <- rep(0:1, each = total / 2)\n  value <- rnorm(total, size * arm * woman, 23)\n  coef(summary(lm(value ~ arm * woman)))[\"arm:woman\", 4]\n}\nset.seed(12)\nc(effect_160 = power_at(10, 80),\n  inter_160 = power_of(function() inter(160, 10), 2000),\n  inter_640 = power_of(function() inter(640, 10), 2000),\n  half_2560 = power_of(function() inter(2560, 5), 1000))",
+      "output": "effect_160  inter_160  inter_640  half_2560 \n 0.7802676  0.2840000  0.7780000  0.7770000 "
+    },
+    "interaction": {
+      "code": "se_main <- 23 * sqrt(1 / 80 + 1 / 80)\nse_inter <- 23 * sqrt(4 / 40)\nc(main = se_main, interaction = se_inter,\n  ratio = se_inter / se_main)",
+      "output": "       main interaction       ratio \n   3.636619    7.273239    2.000000 "
+    },
+    "lemma": {
+      "code": "sets <- expand.grid(rep(list(0:1), 11)) # every possible rule\nrisk <- as.matrix(sets) %*% dbinom(0:10, 10, 0.5)\nfound <- as.matrix(sets) %*% dbinom(0:10, 10, 0.7)\nallowed <- risk <= 56 / 1024 + 1e-12\nbest <- unlist(sets[allowed, ][which.max(found[allowed]), ])\nc(rules = nrow(sets), power = max(found[allowed]))\nunname(which(best == 1)) - 1 # where the best rule rejects",
+      "output": "       rules        power \n2048.0000000    0.3827828 \n[1]  8  9 10"
+    },
+    "other-icc": {
+      "code": "# fewest centres that reach 80, for another correlation\nfewest <- function(icc) {\n  for (h in 3:20) {\n    share <- power_of(\n      function() in_centres(2 * h, h, icc = icc), 4000)\n    if (share >= 0.8) return(3 * h)\n  }\n}\nset.seed(8)\nk_low <- fewest(0.02)\nk_high <- fewest(0.10)\nc(icc_0.02 = k_low, icc_0.10 = k_high)",
+      "output": "icc_0.02 icc_0.10 \n      18       33 "
+    },
+    "pilots": {
+      "code": "pilot <- function() {\n  with_it <- sample(y, 10, replace = TRUE) + 10\n  without <- sample(y, 10, replace = TRUE)\n  c(difference = mean(with_it) - mean(without),\n    spread = sqrt((var(with_it) + var(without)) / 2))\n}\nset.seed(1)\npilots <- replicate(5000, pilot())\napply(pilots, 1, quantile, c(0.025, 0.5, 0.975))",
+      "output": "      difference   spread\n2.5%        -9.9 15.12428\n50%          9.9 22.50025\n97.5%       30.3 29.76239"
+    },
+    "rehearse": {
+      "code": "# a plan is a function: invent one trial, give its p-value\npower_of <- function(plan, runs = 10000) {\n  mean(replicate(runs, plan()) < 0.05)\n}\n# two groups of patients, some of whom do not come back\ntwo_groups <- function(n1, n0, delta = 10, drop = 0) {\n  with_it <- sample(y, n1, replace = TRUE) + delta\n  without <- sample(y, n0, replace = TRUE)\n  t.test(with_it[runif(n1) >= drop],\n         without[runif(n0) >= drop])$p.value\n}\nset.seed(4)\nsame <- power_of(function() two_groups(85, 85))\nsame",
+      "output": "[1] 0.8103"
+    },
+    "skewed": {
+      "code": "st <- heart$oldpeak\nskewed <- function(test) {\n  with_it <- 0.6 * sample(st, 85, replace = TRUE)\n  without <- sample(st, 85, replace = TRUE)\n  test(with_it, without)$p.value\n}\nrank_test <- function(a, b) wilcox.test(a, b, exact = FALSE)\nset.seed(10)\nby_test <- c(t = power_of(function() skewed(t.test), 4000),\n             rank = power_of(function() skewed(rank_test), 4000))\nby_test",
+      "output": "      t    rank \n0.82675 0.44700 "
+    },
+    "small": {
+      "code": "set.seed(11)\nsmall <- replicate(20000, {\n  with_it <- sample(y, 20, replace = TRUE) + 5\n  without <- sample(y, 20, replace = TRUE)\n  c(difference = mean(with_it) - mean(without),\n    p = t.test(with_it, without)$p.value)\n})\nsig <- small[\"p\", ] < 0.05\nwinners <- small[\"difference\", sig]\nc(power = mean(sig), size = mean(abs(winners)),\n  times_truth = mean(abs(winners)) / 5,\n  wrong_way = mean(winners < 0))",
+      "output": "      power        size times_truth   wrong_way \n 0.10060000 17.37363320  3.47472664  0.03628231 "
+    },
+    "ten": {
+      "code": "set.seed(3)\nten <- replicate(10, {\n  with_it <- sample(y, 85, replace = TRUE) + 10\n  without <- sample(y, 85, replace = TRUE)\n  c(difference = mean(with_it) - mean(without),\n    p = t.test(with_it, without)$p.value)\n})\nround(t(ten), 3)\nfound <- as.integer(ten[\"p\", ] < 0.05)\nfound",
+      "output": "      difference     p\n [1,]     11.294 0.001\n [2,]     12.047 0.000\n [3,]     14.835 0.000\n [4,]     12.812 0.001\n [5,]      6.341 0.105\n [6,]     11.365 0.001\n [7,]      8.671 0.016\n [8,]     10.800 0.003\n [9,]      9.035 0.007\n[10,]      9.435 0.009\n [1] 1 1 1 1 0 1 1 1 1 1"
+    },
+    "tost": {
+      "code": "n_eq <- ceiling(2 * 23^2 * (qnorm(0.95) + qnorm(0.9))^2 / 5^2)\ntost <- function(true) {\n  a <- rnorm(n_eq, true, 23)\n  b <- rnorm(n_eq, 0, 23)\n  max(t.test(a, b, mu = -5, alternative = \"greater\")$p.value,\n      t.test(a, b, mu = 5, alternative = \"less\")$p.value)\n}\nset.seed(14)\nc(n = n_eq, alike = power_of(function() tost(0), 4000),\n  at_margin = power_of(function() tost(5), 4000))",
+      "output": "        n     alike at_margin \n 363.0000    0.8045    0.0510 "
+    },
+    "unequal": {
+      "code": "set.seed(5)\nuneven <- power_of(function() two_groups(114, 57))\nlost <- power_of(function() two_groups(114, 57, drop = 0.2))\nc(two_to_one = uneven, fifth_lost = lost)",
+      "output": "two_to_one fifth_lost \n    0.7640     0.6646 "
+    },
+    "upper-sd": {
+      "code": "high_sd <- 23 * sqrt(18 / qchisq(0.2, 18))\nn_high <- power.t.test(delta = 10, sd = high_sd, power = 0.8)$n\nc(upper_sd = high_sd, n = n_high)",
+      "output": " upper_sd         n \n 27.21417 117.22746 "
+    },
+    "width": {
+      "code": "# half-width of a 95% interval: 1.96 standard errors\nn_width <- 2 * (23 / (5 / 1.96))^2\nc(n_for_5 = n_width, half_width_85 = 1.96 * 23 * sqrt(2 / 85))",
+      "output": "      n_for_5 half_width_85 \n   162.576512      6.914956 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/power/figures/fig-centres-1.svg": "ae16d983bd27eafeb8f23df0debc245cbac06be425885159b848f857bcb0e1c6",
+    "content/lectures/statistics/power/figures/fig-curves-1.svg": "2c26360627c386480993036fcabee513ad3381cb6651d71654443fb7a9c68b39",
+    "content/lectures/statistics/power/figures/fig-pilot-1.svg": "4600fe40519b209112611dbd278316cd86026762f90fca70ae6a4a7e64f47094",
+    "content/lectures/statistics/power/figures/fig-small-1.svg": "57ae59bd4b419929e8caea82cca2d3a3ccf34f76a7ac74e75a72f7a6e77499c1",
+    "content/lectures/statistics/power/figures/fig-steps-1.svg": "c865fe97a1d9489f0efd7d63dc0fe143aafebba738a255ae5252bb1ea7a1c16a",
+    "content/lectures/statistics/power/index.md": "531dcecf51929028fd382df020113654aff091f87305a022fc405b7eb5065784",
+    "content/lectures/statistics/power/index.qmd": "8d730a808008d083459b2dade07947d281ba63c460116349f8ed4b69e0e0551b",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

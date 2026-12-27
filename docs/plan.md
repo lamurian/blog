@@ -538,6 +538,13 @@ Where the spec is silent, the simplest option was chosen.
     are used: the Sicilian smoking ban (no licence found) and the Indonesian DHS (terms
     unclear) were left out. Data files are shared by all chapters, so all were rendered
     again; none changed. Dates: Saturdays from 2025-01-04.
+36. **A course on statistics**, at the owner's request, in `content/lectures/statistics/`:
+    twenty-two chapters from sampling variation to an analysis plan, second in order. It
+    explains why methods work and when they break, and the other courses link to it. Time
+    series, survival, causal inference and Bayesian analysis are overviews. The outline and
+    the data are in `docs/lectures.md`, the references in `docs/statistics-references.md`.
+    Three data files were added and no R package. Dates: Saturdays from 2020-10-31 to
+    2021-03-27.
 
 ## Risks
 

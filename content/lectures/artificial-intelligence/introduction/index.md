@@ -38,7 +38,7 @@ That is already a program: a rule so exact that a computer can follow it. We
 give each patient in the folder a point for every tick.
 
 One patient appears twice in the file, so we count 302. The file
-also stores the diagnosis back to front, a fault that the statistics course
+also stores the diagnosis back to front, a fault that the biostatistics course
 [tracked down](/lectures/biostatistics/independence/).
 
 {{% lectures/walkthrough id="1" %}}
@@ -112,7 +112,7 @@ But why 55? The doctor shrugs. "It felt right."
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 ill <- heart$target == 0
 
 points <- (heart$sex == 1) + (heart$age >= 55) +
@@ -481,7 +481,7 @@ What should we do with a gap?
 <!--slot-->
 
 There are three ways out. You can leave the patient out, which wastes the rest of
-their row. You can fill in a likely value, called **imputation**, which pretends
+their row. You can fill in a likely value, called [**imputation**](/lectures/statistics/missing/), which pretends
 to know. Or you can keep "missing" as an answer of its own.
 
 Which one is right depends on why the value is missing.

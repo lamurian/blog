@@ -385,7 +385,7 @@ enough.
 
 ::: {.deeper title="Do neighbouring months travel together?"}
 Months that follow each other are often alike: a bad one tends to be followed by
-another. This is **autocorrelation**. A model that ignores it usually claims more
+another. This is [**autocorrelation**](/lectures/statistics/time/). A model that ignores it usually claims more
 certainty than it has.
 
 Take the capital's rate divided by the neighbour's, on the log scale, and remove
@@ -630,7 +630,7 @@ next_year <- mean(second[worst])
 Those 100 averaged `r num(bad)` in the first year and `r num(next_year)` in the
 second: `r num(100 * (1 - next_year / bad))`% fewer, and nobody lifted a finger.
 They were not sicker towns, only unluckier ones, and luck does not last. This is
-**regression to the mean**. A long series before the rule helps, because there a
+[**regression to the mean**](/lectures/statistics/error/). A long series before the rule helps, because there a
 freak year looks like one.
 
 ## The number cannot say why

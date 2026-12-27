@@ -1,0 +1,192 @@
+{
+  "chunks": {
+    "attenuation": {
+      "code": "average <- function(eta, sigma) {\n  integrate(function(u) plogis(eta + u) * dnorm(u, sd = sigma),\n            -Inf, Inf)$value\n}\nspreads <- c(0.5, 1, 2, 4)\nround(rbind(sigma = spreads,\n  exact = sapply(spreads, function(s)\n    qlogis(average(0.5, s)) - qlogis(average(-0.5, s))),\n  formula = 1 / sqrt(1 + 0.346 * spreads^2)), 3)",
+      "output": "         [,1]  [,2]  [,3]  [,4]\nsigma   0.500 1.000 2.000 4.000\nexact   0.945 0.828 0.607 0.365\nformula 0.959 0.862 0.648 0.391"
+    },
+    "attenuation-words": {
+      "code": "V <- VarCorr(personal)$person\nsigma <- sqrt(c(V[1, 1], sum(V))) # made-up, real\nboth_kinds <- c(average(fixef(personal)[[1]], sigma[1]),\n  average(sum(fixef(personal)), sigma[2]))\nround(c(sigma = sigma, correct = 100 * both_kinds,\n        odds_ratio = exp(diff(qlogis(both_kinds)))), 2)",
+      "output": "    sigma1     sigma2   correct1   correct2 odds_ratio \n      0.60       0.87      95.78      97.01       1.43 "
+    },
+    "check-icc": {
+      "code": "library(lme4)\nparts <- as.data.frame(VarCorr(\n  lmer(y ~ 1 + (1 | person), data = right)))$vcov\nround(c(anova = rho, mixed_model = parts[1] / sum(parts)), 3)\nsize <- as.vector(table(right$person))\nround(c(formula = 1 + (sum(size^2) / sum(size) - 1) * rho,\n        variances = (se_blocks / se_usual)^2), 1)",
+      "output": "      anova mixed_model \n      0.289       0.289 \n  formula variances \n     82.8      83.8 "
+    },
+    "check-sim": {
+      "code": "set.seed(3)\nmeans <- replicate(4000, {\n  shift <- rep(rnorm(25, sd = sqrt(0.29)), each = 284)\n  mean(shift + rnorm(25 * 284, sd = sqrt(0.71)))\n})\nc(simulated = sd(means),\n  formula = sqrt((1 + 283 * 0.29) / (25 * 284)))",
+      "output": "simulated   formula \n0.1082839 0.1081665 "
+    },
+    "correct": {
+      "code": "words$real <- as.integer(words$stimulus == \"word\")\ncrude <- glm(correct ~ real, family = binomial, data = words)\nlog_or <- coef(crude)[[\"real\"]] # average over people\nse_log <- c(alone = summary(crude)$coefficients[\"real\", 2],\n            blocks = NA)\n# block errors for a yes-or-no model\nX <- model.matrix(crude)\np <- fitted(crude)\nbread <- solve(crossprod(X * (p * (1 - p)), X))\ntotals <- rowsum(X * (words$correct - p), words$person)\nV <- bread %*% crossprod(totals) %*% bread * 25 / 24\nse_log[\"blocks\"] <- sqrt(V[\"real\", \"real\"])\np_alone <- summary(crude)$coefficients[\"real\", 4]\np_blocks <- 2 * pt(-abs(log_or / se_log[[\"blocks\"]]), 24)\npersonal <- glmer(correct ~ real + (real | person),\n                  family = binomial, data = words)\nlog_or_person <- fixef(personal)[[\"real\"]]\nround(c(average = exp(log_or), person = exp(log_or_person)), 2)\nround(se_log, 3)\nsignif(c(alone = p_alone, blocks = p_blocks), 2)",
+      "output": "average  person \n   1.47    1.71 \n alone blocks \n 0.128  0.246 \n alone blocks \n0.0027 0.1300 "
+    },
+    "few": {
+      "code": "one_trial <- function(G) {\n  size <- sample(14:26, G, replace = TRUE)\n  centre <- rep(1:G, size)\n  arm <- rep(rep(0:1, G / 2), size)\n  y <- rnorm(G, sd = sqrt(0.05))[centre] + # the centre's own\n    rnorm(sum(size), sd = sqrt(0.95))      # the patient's own\n  X <- cbind(1, arm)\n  bread <- solve(crossprod(X))\n  b <- drop(bread %*% crossprod(X, y))\n  e <- y - drop(X %*% b)\n  alone <- sqrt(sum(e^2) / (length(y) - 2) * bread[2, 2])\n  totals <- rowsum(X * e, centre)\n  blocks <- sqrt((bread %*% crossprod(totals) %*% bread)[2, 2])\n  grow <- sqrt(G / (G - 1) * (length(y) - 1) / (length(y) - 2))\n  abs(b[[2]]) < c(1.96 * alone, 1.96 * blocks,\n                  qt(0.975, G - 2) * grow * blocks)\n}\ncentres <- c(6, 8, 12, 16, 24, 32)\nset.seed(5)\nholds <- sapply(centres, function(G)\n  100 * rowMeans(replicate(4000, one_trial(G))))\ncolnames(holds) <- centres\nrownames(holds) <- c(\"patients\", \"blocks\", \"repaired\")\nround(holds, 1)",
+      "output": "            6    8   12   16   24   32\npatients 83.2 82.0 83.8 83.9 83.8 83.0\nblocks   80.8 84.4 89.0 91.5 92.8 92.8\nrepaired 93.3 92.3 94.2 94.2 94.5 94.5"
+    },
+    "fig-curves": {
+      "alt": "Nine thin S-shaped curves of the chance of a correct answer against how long the word is shown, shifted sideways against each other. A thick curve through their middle, the average of all people, rises clearly more gently than each thin one. A dashed S-curve marks the middle person.",
+      "caption": "Invented people. The thin curves are equally steep; their average, the thick line, is flatter. Dashed: the middle person.",
+      "code": "time <- seq(-5, 5, length.out = 101)\nshift <- qnorm((1:9) / 10, sd = 2) # nine people, middle one is 0\neach_curve <- data.frame(\n  time = rep(time, 9), person = rep(1:9, each = 101),\n  chance = plogis(rep(time, 9) + rep(shift, each = 101)))\neveryone <- data.frame(time = time, chance = sapply(time,\n  function(t) mean(plogis(t + qnorm(ppoints(1000), sd = 2)))))\nggplot(each_curve, aes(time, 100 * chance)) +\n  geom_line(aes(group = person), colour = \"#b4b7ba\") +\n  geom_line(data = each_curve[each_curve$person == 5, ],\n            linetype = \"dashed\", linewidth = 0.8) +\n  geom_line(data = everyone, colour = \"#0f7981\",\n            linewidth = 1.5) +\n  labs(x = \"Time the word is shown (invented units)\",\n       y = \"Chance of a correct answer (%)\")",
+      "figure": "figures/fig-curves-1.svg",
+      "output": ""
+    },
+    "fig-few": {
+      "alt": "Three lines over the number of centres, from 6 to 32. A dashed line marks 95. Intervals that count patients as strangers stay near 83 in 100 throughout. Block errors with 1.96 rise from 81 at 6 centres to 93 at 32. Repaired block errors stay between 92 and 94.",
+      "caption": "Simulated trials: block errors fail with few centres unless repaired. Counting patients as strangers fails at every size.",
+      "code": "recipe <- c(\"Patients as strangers\", \"Centre blocks\",\n            \"Blocks, repaired\")\nlines <- data.frame(centres = rep(centres, each = 3),\n  holds = as.vector(holds),\n  recipe = factor(rep(recipe, length(centres)), recipe))\nggplot(lines, aes(centres, holds, colour = recipe,\n                  shape = recipe, linetype = recipe)) +\n  geom_hline(yintercept = 95, linetype = \"dashed\") +\n  geom_line(linewidth = 0.9) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\",\n                                 \"#161c26\")) +\n  scale_x_continuous(breaks = centres) +\n  scale_y_continuous(breaks = c(80, 85, 90, 95),\n                     limits = c(79, 96)) +\n  labs(x = \"Number of centres\", y = \"Holding the truth (%)\",\n       colour = NULL, shape = NULL, linetype = NULL) +\n  guides(colour = guide_legend(ncol = 2))",
+      "figure": "figures/fig-few-1.svg",
+      "output": ""
+    },
+    "fig-gaps": {
+      "alt": "Twenty-five dots sorted from bottom to top. 16 lie to the right of zero, quicker with real words, and 9 to the left. They run from about 10 slower to 29 quicker. The average is about 5 quicker.",
+      "caption": "One dot a person: how much quicker that person was with real words than with made-up ones. The solid line is the average, the dashed one no difference.",
+      "code": "pairs <- data.frame(gap = sort(gap), row = seq_along(gap))\npairs$way <- ifelse(pairs$gap > 0, \"quicker with words\",\n                    \"slower\")\nggplot(pairs, aes(gap, row, colour = way, shape = way)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_vline(xintercept = mean(gap), linewidth = 0.8) +\n  geom_point(size = 3.2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Quicker with real words (about %)\", y = \"Person\",\n       colour = NULL, shape = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-gaps-1.svg",
+      "output": ""
+    },
+    "fig-lottery": {
+      "alt": "Histogram of the gap in typical answer time between two randomly drawn groups of people. It spreads from about 30 per cent below zero to 29 above. Two dashed lines, 2 per cent either side of zero, enclose only a narrow strip in the middle.",
+      "caption": "Gaps between two groups made by lot, with imaginary coffee. The dashed lines mark as far as the recipe believes chance can reach.",
+      "code": "library(ggplot2)\nggplot(data.frame(gap = lottery[\"gap\", ]), aes(gap)) +\n  geom_histogram(binwidth = 2, boundary = 0) +\n  geom_vline(xintercept = c(-allowed, allowed),\n             linetype = \"dashed\", linewidth = 0.8) +\n  labs(x = \"Gap between the two groups (%)\", y = \"Lotteries\")",
+      "figure": "figures/fig-lottery-1.svg",
+      "output": ""
+    },
+    "fig-people": {
+      "alt": "Twenty-five rows of dots, one for each person, sorted by typical answer time, on a scale of seconds. Within a row the dots spread widely, but whole rows are shifted against each other: the typical time runs from 0.72 seconds in the bottom row to 1.65 in the top row.",
+      "caption": "One row a person: 60 of their answers picked by lot, and a mark at their typical time.",
+      "code": "each <- data.frame(person = as.integer(names(own)),\n                   typical = exp(as.vector(own)),\n                   row = rank(as.vector(own)))\nset.seed(2)\nshown <- do.call(rbind, lapply(split(right, right$person),\n  function(p) p[sample(nrow(p), 60), ]))\nshown$row <- each$row[match(shown$person, each$person)]\nggplot(shown, aes(rt, row)) +\n  geom_point(size = 0.9, alpha = 0.35) +\n  geom_point(data = each, aes(typical), shape = 124, size = 5,\n             colour = \"#8a4b00\", stroke = 2) +\n  scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4)) +\n  labs(x = \"Time to answer (seconds)\", y = \"Person\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-people-1.svg",
+      "output": ""
+    },
+    "gaps": {
+      "code": "typical <- with(right, tapply(y, list(person, stimulus), mean))\ngap <- 100 * (typical[, \"nonword\"] - typical[, \"word\"])\nfit <- lm(y ~ stimulus, data = right)\npooled <- -100 * coef(fit)[[2]]           # words quicker by\nse_fit <- 100 * summary(fit)$coefficients[2, 2] # usual error\nround(c(mean = mean(gap), sd = sd(gap), quicker = sum(gap > 0),\n        pooled = pooled, usual_se = se_fit), 2)",
+      "output": "    mean       sd  quicker   pooled usual_se \n    5.26    10.49    16.00     5.24     1.02 "
+    },
+    "gee": {
+      "code": "gee <- function(X, y, id, family) {\n  b <- glm.fit(X, y, family = family)$coefficients\n  rows <- split(seq_along(y), id)\n  repeat {\n    eta <- drop(X %*% b)\n    mu <- family$linkinv(eta)\n    s <- sqrt(family$variance(mu))\n    r <- (y - mu) / s                  # standardised leftovers\n    D <- X * family$mu.eta(eta) / s    # standardised slopes\n    pair <- sapply(rows, function(i) sum(r[i])^2 - sum(r[i]^2))\n    pairs_in_all <- sum(lengths(rows) * (lengths(rows) - 1))\n    scale <- sum(r^2) / (length(y) - ncol(X))\n    alpha <- sum(pair) / pairs_in_all / scale\n    part <- lapply(rows, function(i) { # D' R^-1, one person\n      shrink <- alpha / (1 + (length(i) - 1) * alpha)\n      W <- sweep(D[i, ], 2, shrink * colSums(D[i, ]))\n      list(bread = crossprod(W, D[i, ]) / (1 - alpha),\n           score = drop(crossprod(W, r[i])) / (1 - alpha))\n    })\n    bread <- solve(Reduce(`+`, lapply(part, `[[`, \"bread\")))\n    score <- do.call(rbind, lapply(part, `[[`, \"score\"))\n    step <- drop(bread %*% colSums(score))\n    b <- b + step\n    if (max(abs(step)) < 1e-8) break\n  }\n  list(b = b, alpha = alpha,\n       se = sqrt(diag(bread %*% crossprod(score) %*% bread)))\n}",
+      "output": ""
+    },
+    "gee-check": {
+      "code": "times <- gee(model.matrix(fit), right$y, right$person,\n             gaussian())\npack <- nlme::gls(y ~ stimulus, data = right,\n  correlation = nlme::corCompSymm(form = ~ 1 | person))\nround(rbind(by_hand = times$b, gls = coef(pack),\n            lmer = fixef(speed)), 4)\nround(c(by_hand = times$alpha, gls = coef(\n  pack$modelStruct$corStruct, unconstrained = FALSE)[[1]]), 3)\nround(rbind(by_hand_robust = times$se,\n            gls_model = sqrt(diag(vcov(pack)))), 4)",
+      "output": "        (Intercept) stimulusword\nby_hand       0.043      -0.0526\ngls           0.043      -0.0526\nlmer          0.043      -0.0526\nby_hand     gls \n  0.282   0.290 \n               (Intercept) stimulusword\nby_hand_robust      0.0474       0.0207\ngls_model           0.0469       0.0087"
+    },
+    "gee-correct": {
+      "code": "right_or_wrong <- gee(model.matrix(crude), words$correct,\n                      words$person, binomial())\nround(c(odds_ratio = exp(right_or_wrong$b[[\"real\"]]),\n        se = right_or_wrong$se[[\"real\"]],\n        alpha = right_or_wrong$alpha), 4)",
+      "output": "odds_ratio         se      alpha \n    1.4693     0.2409     0.0063 "
+    },
+    "ghana": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\") # a real trial\nseen <- ghana[!is.na(ghana$sbp_0) & !is.na(ghana$sbp_12), ]\ntrial_fit <- lm(sbp_12 ~ arm + sbp_0, data = seen)\nnurses <- coef(trial_fit)[[\"armnurses\"]]\nse_patient <- summary(trial_fit)$coefficients[\"armnurses\", 2]\nse_centre <- cluster_se(trial_fit, seen$centre)[[\"armnurses\"]]\nmodel <- lmer(sbp_12 ~ arm + sbp_0 + (1 | centre), data = seen)\nse_model <- sqrt(vcov(model)[\"armnurses\", \"armnurses\"])\nnurses_model <- fixef(model)[[\"armnurses\"]]\nci_patient <- nurses + c(-1.96, 1.96) * se_patient\nci_centre <- nurses + c(-1, 1) * qt(0.975, 30) * se_centre\nci_model <- nurses_model + c(-1, 1) * qt(0.975, 30) * se_model\nways <- rbind(patient = c(nurses, se_patient, ci_patient),\n              centre = c(nurses, se_centre, ci_centre),\n              model = c(nurses_model, se_model, ci_model))\ncolnames(ways) <- c(\"nurses\", \"se\", \"low\", \"high\")\nround(ways, 2)",
+      "output": "        nurses   se   low high\npatient  -2.20 1.41 -4.96 0.56\ncentre   -2.20 1.96 -6.19 1.80\nmodel    -2.15 1.93 -6.10 1.79"
+    },
+    "honest": {
+      "code": "# leftovers added up person by person\nsums <- tapply(right$y - middle, right$person, sum)\nse_blocks <- sqrt(25 / 24 * sum(sums^2)) / nrow(right)\nhonest <- exp(middle + c(-1, 1) * qt(0.975, 24) * se_blocks)\nc(usual = se_usual, honest = se_blocks,\n  ratio = se_blocks / se_usual)\nhonest",
+      "output": "      usual      honest       ratio \n0.005112352 0.046810355 9.156325240 \n[1] 0.9239368 1.1208778"
+    },
+    "icc": {
+      "code": "icc <- function(y, group) {\n  group <- as.integer(factor(group))\n  size <- tabulate(group)\n  n <- sum(size)\n  k <- length(size)\n  centre <- rowsum(y, group)[, 1] / size\n  between <- sum(size * (centre - mean(y))^2) / (k - 1)\n  within <- sum((y - centre[group])^2) / (n - k)\n  m0 <- (n - sum(size^2) / n) / (k - 1)\n  (between - within) / (between + (m0 - 1) * within)\n}\nrho <- icc(right$y, right$person)\nrho",
+      "output": "[1] 0.2889256"
+    },
+    "jackknife": {
+      "code": "left_out <- sapply(1:25, function(i) {\n  -100 * coef(lm(y ~ stimulus, right[right$person != i, ]))[[2]]\n})\nrange(left_out)\nc(jackknife = sqrt(24 / 25 * sum((left_out - mean(left_out))^2)),\n  sandwich = se_person)",
+      "output": "[1] 4.225755 5.868533\njackknife  sandwich \n 2.082778  2.083068 "
+    },
+    "lottery": {
+      "code": "own <- tapply(right$y, right$person, mean) # one number a person\nset.seed(1)\nlottery <- replicate(2000, {\n  chosen <- sample(25, 12) # the imaginary coffee drinkers\n  coffee <- right$person %in% chosen\n  c(gap = 100 * (mean(right$y[coffee]) - mean(right$y[!coffee])),\n    by_answer = t.test(right$y[coffee], right$y[!coffee])$p.value,\n    by_person = t.test(own[chosen], own[-chosen])$p.value)\n})\nalarms <- rowMeans(lottery[c(\"by_answer\", \"by_person\"), ] < 0.05)\nalarms\nallowed <- 100 * 1.96 * sd(right$y) * sqrt(2 / (nrow(right) / 2))\nallowed # gap that the recipe puts down to chance, per cent",
+      "output": "by_answer by_person \n    0.838     0.043 \n[1] 2.004042"
+    },
+    "mixed": {
+      "code": "library(lme4)\nspeed <- lmer(y ~ stimulus + (1 | person), data = right)\nboth <- lmer(y ~ stimulus + (stimulus | person), data = right)\nse_mixed <- 100 * c(own_speed = sqrt(vcov(speed)[2, 2]),\n                    own_gap_too = sqrt(vcov(both)[2, 2]))\nround(se_mixed, 2)",
+      "output": "  own_speed own_gap_too \n       0.87        2.10 "
+    },
+    "naive": {
+      "code": "middle <- mean(right$y)\nse_usual <- sd(right$y) / sqrt(nrow(right))\nusual <- exp(middle + c(-1.96, 0, 1.96) * se_usual)\nusual # low end, typical time, high end, in seconds",
+      "output": "[1] 1.007508 1.017654 1.027903"
+    },
+    "noise": {
+      "code": "spread <- with(right, tapply(y, list(person, stimulus), var))\ncount <- table(right$person, right$stimulus)\nnoise <- 100 * sqrt(mean(rowSums(spread / count)))\nc(seen = sd(gap), from_noise_alone = noise,\n  se = sd(gap) / sqrt(25))",
+      "output": "            seen from_noise_alone               se \n       10.493953         4.298349         2.098791 "
+    },
+    "open": {
+      "code": "words <- read.csv(\"../../data/words.csv\")\nright <- words[words$correct == 1, ] # times of correct answers\nright$y <- log(right$rt)             # logarithm of the seconds\nc(answers = nrow(words), correct = nrow(right),\n  people = length(unique(right$person)),\n  strings = length(unique(words$item)))",
+      "output": "answers correct  people strings \n   7358    7096      25     600 "
+    },
+    "paired": {
+      "code": "paired <- t.test(gap)\nround(c(mean = mean(gap), sd = sd(gap), se = sd(gap) / 5,\n        t = qt(0.975, 24), low = paired$conf.int[1],\n        high = paired$conf.int[2]), 3)\nsignif(paired$p.value, 2)",
+      "output": "  mean     sd     se      t    low   high \n 5.262 10.494  2.099  2.064  0.930  9.594 \n[1] 0.019"
+    },
+    "sandwich": {
+      "code": "cluster_se <- function(model, block) {\n  X <- model.matrix(model)\n  bread <- solve(crossprod(X))\n  totals <- rowsum(X * resid(model), block) # one row a block\n  G <- nrow(totals)\n  grow <- G / (G - 1) * (nrow(X) - 1) / (nrow(X) - ncol(X))\n  sqrt(diag(bread %*% crossprod(totals) %*% bread * grow))\n}\nse_person <- 100 * cluster_se(fit, right$person)[[2]]\n# redraw whole people, 4,000 times\ntotal <- with(right, tapply(y, list(person, stimulus), sum))\nset.seed(4)\nredrawn <- replicate(4000, {\n  i <- sample(25, replace = TRUE)\n  mean_of <- colSums(total[i, ]) / colSums(count[i, ])\n  100 * (mean_of[[\"nonword\"]] - mean_of[[\"word\"]])\n})\nround(c(usual = se_fit, blocks = se_person,\n        bootstrap = sd(redrawn), one_a_person = sd(gap) / 5), 2)",
+      "output": "       usual       blocks    bootstrap one_a_person \n        1.02         2.08         2.05         2.10 "
+    },
+    "two-way": {
+      "code": "by <- function(block) cluster_se(fit, block)[[2]]^2\nboth_ways <- by(right$person) + by(right$item) -\n  by(paste(right$person, right$item))\nround(100 * c(person = sqrt(by(right$person)),\n              word = sqrt(by(right$item)),\n              two_way = sqrt(both_ways)), 2)",
+      "output": " person    word two_way \n   2.08    1.20    2.18 "
+    },
+    "worth": {
+      "code": "m <- nrow(right) / length(own) # answers a person, on average\ndeff <- 1 + (m - 1) * rho      # design effect\nc(per_person = m, design_effect = deff,\n  worth = nrow(right) / deff)",
+      "output": "   per_person design_effect         worth \n    283.84000      82.71972      85.78366 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/dependence/figures/fig-curves-1.svg": "7d2e6fa750403f07c48c87e4cd0d376e5aa5c25ccedbb2771d03b85296128f46",
+    "content/lectures/statistics/dependence/figures/fig-few-1.svg": "3a250b77301f0c5902957699e176cc4e99b7c827c83d40c1f0587a8a9cf33adc",
+    "content/lectures/statistics/dependence/figures/fig-gaps-1.svg": "9ee8ef6cd905adcbc76440ec6b8a2f6f02c2806081ff30311bba2bc79695a1c0",
+    "content/lectures/statistics/dependence/figures/fig-lottery-1.svg": "d2847920bdadb524045c437d493ca97af5b3eea25cfa046d79319ade2cb21fc6",
+    "content/lectures/statistics/dependence/figures/fig-people-1.svg": "11e3ce0b7c6d75f53607fec0874c83a9f8063f0d534b3dd7a1bc4717992c4f78",
+    "content/lectures/statistics/dependence/index.md": "a244360f4909d9140892c1807f954120f9ef95ce081b9880a5203ad0901c2dbb",
+    "content/lectures/statistics/dependence/index.qmd": "4cbedfca8c796b36f5e198282aa4d458bacf55fdf6743e91c649c7e77feb7d04",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

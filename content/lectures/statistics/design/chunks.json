@@ -1,0 +1,168 @@
+{
+  "chunks": {
+    "analyse": {
+      "code": "set.seed(3)\npair <- matrix(order(people$age, runif(n)), nrow = 2)\nheads <- runif(n / 2) < 0.5\na <- ifelse(heads, pair[1, ], pair[2, ])\nb <- ifelse(heads, pair[2, ], pair[1, ])\ny <- people$thalach\ny[a] <- y[a] + 8\nc(pairs = t.test(y[a], y[b], paired = TRUE)$stderr,\n  loose = t.test(y[a], y[b])$stderr)",
+      "output": "   pairs    loose \n2.370009 2.638875 "
+    },
+    "blocked": {
+      "code": "people <- unique(heart) # one row appears twice\nn <- nrow(people)\ntrial <- function(paired) {\n  if (paired) { # neighbours in age; ties broken by lot\n    pair <- matrix(order(people$age, runif(n)), nrow = 2)\n    heads <- runif(n / 2) < 0.5\n    drug <- ifelse(heads, pair[1, ], pair[2, ])\n  } else {\n    drug <- sample(n, n / 2)\n  }\n  y <- people$thalach\n  y[drug] <- y[drug] + 8 # the invented effect\n  mean(y[drug]) - mean(y[-drug])\n}\nset.seed(2)\nfree <- replicate(5000, trial(FALSE))\npaired <- replicate(5000, trial(TRUE))\nc(free = sd(free), paired = sd(paired))",
+      "output": "    free   paired \n2.627966 2.434037 "
+    },
+    "both": {
+      "code": "odds <- r / (100 - r)\nc(sk_no_aspirin = r[1] - r[2], sk_with_aspirin = r[3] - r[4],\n  both = r[1] - r[4])\nratio <- (odds[4] / odds[3]) / (odds[2] / odds[1])\nse_ratio <- sqrt(sum(1 / c(isis$deaths,\n                           isis$patients - isis$deaths)))\nc(ratio = ratio, low = ratio * exp(-1.96 * se_ratio),\n  high = ratio * exp(1.96 * se_ratio),\n  p = 2 * pnorm(-abs(log(ratio)) / se_ratio))",
+      "output": "  sk_no_aspirin sk_with_aspirin            both \n       2.790698        2.741799        5.217690 \n    ratio       low      high         p \n0.9453076 0.7761516 1.1513296 0.5760708 "
+    },
+    "centres": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\") # a real trial\nghana$fall <- ghana$sbp_0 - ghana$sbp_12\ndone <- ghana[!is.na(ghana$fall), ] # both readings there\ncentre <- aggregate(fall ~ centre + arm, data = done, FUN = mean)\ncentre <- centre[order(centre$centre), ]\nnurse <- centre$arm == \"nurses\"\ngap <- mean(centre$fall[nurse]) - mean(centre$fall[!nurse])\nc(nurses = mean(centre$fall[nurse]),\n  insurance = mean(centre$fall[!nurse]), gap = gap)",
+      "output": "   nurses insurance       gap \n19.524436 16.656181  2.868255 "
+    },
+    "cross": {
+      "code": "m <- 20\nab <- rep(c(TRUE, FALSE), each = m) # who has A first\none_trial <- function(left_by_b = 0) {\n  level <- rnorm(2 * m, 150, 15)\n  first <- level - 6 * (!ab) + rnorm(2 * m, 0, 6)\n  second <- level - 3 - 6 * ab + left_by_b * (!ab) +\n    rnorm(2 * m, 0, 6)\n  data.frame(first, second)\n}\nestimate <- function(d) { # B minus A\n  half <- (d$first - d$second) / 2\n  mean(half[!ab]) - mean(half[ab])\n}\nset.seed(4)\nd <- one_trial()\nhalf <- (d$first - d$second) / 2\nc(estimate = estimate(d))\nt.test(half[!ab], half[ab], var.equal = TRUE)$conf.int\n# the same from a model with person, period and drug\nlong <- data.frame(y = c(d$first, d$second),\n  id = factor(rep(seq_len(2 * m), 2)),\n  period = factor(rep(1:2, each = 2 * m)),\n  drug = c(ifelse(ab, \"A\", \"B\"), ifelse(ab, \"B\", \"A\")))\nfit <- lm(y ~ id + period + drug, data = long)\ncoef(fit)[[\"drugB\"]]\n# 2,000 such trials, without and with carry-over from B\nset.seed(5)\nclean <- replicate(2000, estimate(one_trial()))\nleaky <- replicate(2000, estimate(one_trial(left_by_b = -4)))\nc(clean = mean(clean), with_carry_over = mean(leaky))",
+      "output": " estimate \n-6.588692 \n[1] -8.983820 -4.193565\nattr(,\"conf.level\")\n[1] 0.95\n[1] -6.588692\n          clean with_carry_over \n      -6.000999       -4.027088 "
+    },
+    "efficiency": {
+      "code": "rho <- cor(people$age, people$thalach)\nc(rho = rho, theory = 1 - rho^2,\n  simulated = var(paired) / var(free))",
+      "output": "       rho     theory  simulated \n-0.3952352  0.8437891  0.8578574 "
+    },
+    "exact-var": {
+      "code": "# six centres: all 20 lotteries. 32 centres: 5,000 of them\nc(all_lotteries = mean(gaps^2),\n  formula = var(six$fall) * (1 / 3 + 1 / 3))\nc(drawn = sd(again),\n  formula = sqrt(var(centre$fall) * (1 / 16 + 1 / 16)))",
+      "output": "all_lotteries       formula \n     15.25437      15.25437 \n   drawn  formula \n1.932459 1.936403 "
+    },
+    "fig-age": {
+      "alt": "Scatter plot of highest heart rate against age for the patients. The points form a broad cloud from about age 29 to 77, sloping downwards, with a straight line through it.",
+      "caption": "Our heart patients, real data. Older patients tend to reach a lower heart rate, with much scatter around the line.",
+      "code": "ggplot(heart, aes(age, thalach)) +\n  geom_point(alpha = 0.5) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate (a minute)\")",
+      "figure": "figures/fig-age-1.svg",
+      "output": ""
+    },
+    "fig-blocks": {
+      "alt": "Two histograms of estimated effects, both bells centred on 8 beats a minute. The one from a free lottery is a little wider, with a standard deviation of 2.6, the one from pairs of like age a little narrower, with 2.4.",
+      "caption": "A simulated trial on our patients’ real ages and heart rates. Both plans centre on the invented effect of 8 (line). Pairs of like age scatter a little less.",
+      "code": "plans <- c(\"Free lottery\", \"Pairs of like age\")\nruns <- data.frame(estimate = c(free, paired),\n  plan = factor(rep(plans, each = 5000), levels = plans))\nggplot(runs, aes(estimate)) +\n  geom_histogram(binwidth = 0.5) +\n  geom_vline(xintercept = 8, linewidth = 0.8) +\n  facet_wrap(~plan, ncol = 1) +\n  labs(x = \"Estimated effect (beats a minute)\", y = \"Trials\")",
+      "figure": "figures/fig-blocks-1.svg",
+      "output": ""
+    },
+    "fig-factorial": {
+      "alt": "Two grids of two by two boxes holding 4,300, 4,300, 4,295 and 4,292 patients. In the first grid, headed Streptokinase, the two boxes of the streptokinase row are shaded. In the second, headed Aspirin, the two boxes of the aspirin column are shaded.",
+      "caption": "The same four groups of ISIS-2, read twice. Shaded groups got the drug in question. Every patient helps to answer both questions.",
+      "code": "asks <- c(\"Question 1: streptokinase?\", \"Question 2: aspirin?\")\ngrid <- rbind(\n  data.frame(isis, ask = asks[1], got = isis$streptokinase),\n  data.frame(isis, ask = asks[2], got = isis$aspirin))\ngrid$ask <- factor(grid$ask, levels = asks)\ngrid$col <- factor(grid$aspirin, levels = 0:1,\n                   labels = c(\"No aspirin\", \"Aspirin\"))\ngrid$row <- factor(grid$streptokinase, levels = 1:0,\n                   labels = c(\"Strepto-\\nkinase\",\n                              \"No strepto-\\nkinase\"))\nggplot(grid, aes(col, row)) +\n  geom_tile(aes(fill = factor(got)), colour = \"white\",\n            linewidth = 2) +\n  geom_text(aes(label = num(patients), colour = factor(got))) +\n  facet_wrap(~ask, ncol = 1) +\n  scale_fill_manual(values = c(\"0\" = \"#dadbdb\", \"1\" = \"#0f7981\"),\n                    guide = \"none\") +\n  scale_colour_manual(values = c(\"0\" = \"#161c26\", \"1\" = \"white\"),\n                      guide = \"none\") +\n  scale_x_discrete(position = \"top\") +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-factorial-1.svg",
+      "output": ""
+    },
+    "fig-isis": {
+      "alt": "Two lines falling from no streptokinase to streptokinase, roughly parallel. Without aspirin, deaths fall from 13.2 to 10.4 in 100. With aspirin they fall from 10.7 to 8.0.",
+      "caption": "Deaths in 100 in the four groups of ISIS-2, with 95% confidence intervals. Streptokinase lowers the line by about as much with aspirin as without.",
+      "code": "four <- isis\nfour$se <- sqrt(r * (100 - r) / isis$patients)\nfour$x <- factor(isis$streptokinase, levels = 0:1,\n  labels = c(\"No streptokinase\", \"Streptokinase\"))\nfour$given <- factor(isis$aspirin, levels = 0:1,\n                     labels = c(\"No aspirin\", \"Aspirin\"))\nggplot(four, aes(x, per_100, colour = given, group = given)) +\n  geom_line(aes(linetype = given), linewidth = 0.9) +\n  geom_errorbar(aes(ymin = per_100 - 1.96 * se,\n                    ymax = per_100 + 1.96 * se), width = 0.08) +\n  geom_point(aes(shape = given), size = 3.5) +\n  geom_text(aes(label = num(per_100, 1)), show.legend = FALSE,\n            hjust = c(1.4, -0.4, 1.4, -0.4)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  expand_limits(y = c(6.5, 14.5)) +\n  labs(x = NULL, y = \"Deaths in 100\", colour = NULL,\n       linetype = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-isis-1.svg",
+      "output": ""
+    },
+    "fig-shuffle": {
+      "alt": "Histogram of 5,000 gaps between the group averages, a bell around zero reaching from about -7 to 6 mm Hg. Two vertical lines stand at minus and plus 2.9. The bars outside them are shaded differently.",
+      "caption": "5,000 new lotteries for the 32 real centres in Ghana, each as if the care made no difference. The lines mark the gap that the trial found, up and down.",
+      "code": "drawn <- data.frame(gap = again,\n  where = ifelse(abs(again) >= gap, \"as far\", \"nearer\"))\nggplot(drawn, aes(gap, fill = where)) +\n  # bin edges fall on both lines\n  geom_histogram(binwidth = gap / 7, boundary = gap) +\n  geom_vline(xintercept = c(-gap, gap), linewidth = 0.8) +\n  scale_fill_manual(values = c(\"as far\" = \"#8a4b00\",\n                               nearer = \"#b4b7ba\"),\n                    guide = \"none\") +\n  labs(x = \"Gap between the groups (mm Hg)\", y = \"Lotteries\")",
+      "figure": "figures/fig-shuffle-1.svg",
+      "output": ""
+    },
+    "four-times": {
+      "code": "main <- glm(y ~ streptokinase + aspirin, binomial, data = isis)\nsummary(logit)$coef[4, 2] / summary(main)$coef[2, 2]",
+      "output": "[1] 2.011718"
+    },
+    "glm": {
+      "code": "y <- with(isis, cbind(deaths, patients - deaths))\nlogit <- glm(y ~ streptokinase * aspirin, binomial, data = isis)\nround(exp(coef(logit))[-1], 3)\nplain <- glm(y ~ streptokinase * aspirin,\n             binomial(link = \"identity\"), data = isis)\nround(100 * summary(plain)$coef[4, 1:2], 2) # per 100\n# odds ratios multiplied, against risk differences added\nor <- odds[2:3] / odds[1]\no <- odds[1] * prod(or)\nc(multiply = 100 * o / (1 + o), add = r[2] + r[3] - r[1],\n  seen = r[4])",
+      "output": "        streptokinase               aspirin streptokinase:aspirin \n                0.764                 0.790                 0.945 \n  Estimate Std. Error \n      0.05       0.94 \nmultiply      add     seen \n8.415072 7.942713 7.991612 "
+    },
+    "isis": {
+      "code": "isis <- read.csv(\"../../data/isis2.csv\")\nisis$per_100 <- 100 * isis$deaths / isis$patients\nisis",
+      "output": "  streptokinase aspirin patients deaths   per_100\n1             0       0     4300    568 13.209302\n2             1       0     4300    448 10.418605\n3             0       1     4295    461 10.733411\n4             1       1     4292    343  7.991612"
+    },
+    "latin": {
+      "code": "square <- sapply(0:2, function(s) {\n  c(\"A\", \"B\", \"C\")[(0:2 + s) %% 3 + 1]\n})\ndimnames(square) <- list(group = 1:3, period = 1:3)\nsquare",
+      "output": "     period\ngroup 1   2   3  \n    1 \"A\" \"B\" \"C\"\n    2 \"B\" \"C\" \"A\"\n    3 \"C\" \"A\" \"B\""
+    },
+    "margins": {
+      "code": "# add up over the other drug\naggregate(cbind(deaths, patients) ~ streptokinase,\n          data = isis, FUN = sum)\naggregate(cbind(deaths, patients) ~ aspirin,\n          data = isis, FUN = sum)",
+      "output": "  streptokinase deaths patients\n1             0   1029     8595\n2             1    791     8592\n  aspirin deaths patients\n1       0   1016     8600\n2       1    804     8587"
+    },
+    "pairs-of-four": {
+      "code": "young <- head(heart$thalach[heart$age == 35], 2)\nold <- head(heart$thalach[heart$age == 65], 2)\ny4 <- c(young, old)\ntwo <- combn(4, 2) # every way to give two the drug\nmiss <- apply(two, 2, function(i) mean(y4[i]) - mean(y4[-i]))\nmixed <- apply(two, 2, function(i) sum(i <= 2) == 1)\nrbind(free_lottery = miss, in_pairs = ifelse(mixed, miss, NA))",
+      "output": "             [,1] [,2] [,3] [,4]  [,5]  [,6]\nfree_lottery 29.5 12.5 -4.5  4.5 -12.5 -29.5\nin_pairs       NA 12.5 -4.5  4.5 -12.5    NA"
+    },
+    "permuted": {
+      "code": "permuted <- function(n, size = 4) {\n  lots <- replicate(ceiling(n / size),\n                    sample(rep(c(\"A\", \"B\"), size / 2)))\n  lots[seq_len(n)]\n}\nkind <- interaction(\n  ifelse(people$sex == 1, \"men\", \"women\"),\n  ifelse(people$age >= 55, \"55 or over\", \"under 55\"), sep = \", \")\narm <- character(n)\nset.seed(4)\nfor (k in levels(kind)) {\n  arm[kind == k] <- permuted(sum(kind == k))\n}\ntable(kind, arm)",
+      "output": "                   arm\nkind                 A  B\n  men, 55 or over   51 52\n  women, 55 or over 28 28\n  men, under 55     52 51\n  women, under 55   20 20"
+    },
+    "redraw": {
+      "code": "set.seed(1)\nagain <- replicate(5000, {\n  label <- sample(nurse) # the same 16 and 16, drawn again\n  mean(centre$fall[label]) - mean(centre$fall[!label])\n})\nmean(abs(again) >= abs(gap))",
+      "output": "[1] 0.1448"
+    },
+    "six": {
+      "code": "six <- centre[c(which(!nurse)[1:3], which(nurse)[1:3]), ]\nsix[, c(\"centre\", \"arm\", \"fall\")]\nlots <- combn(6, 3) # every way to name three \"nurses\"\ngaps <- apply(lots, 2, function(i) {\n  mean(six$fall[i]) - mean(six$fall[-i])\n})\nround(sort(gaps), 1)\nreal <- mean(six$fall[4:6]) - mean(six$fall[1:3])\nextreme <- sum(abs(gaps) >= abs(real) - 1e-9)\nc(real = real, extreme = extreme, lots = ncol(lots))",
+      "output": "   centre       arm     fall\n1       1 insurance 16.94211\n2       2 insurance 18.54000\n3       3 insurance  6.80000\n17     17    nurses 13.41200\n18     18    nurses 17.35909\n19     19    nurses 19.92500\n [1] -6.2 -5.9 -5.2 -4.2 -3.6 -2.8 -2.5 -1.9 -1.6 -0.8  0.8  1.6  1.9  2.5  2.8\n[16]  3.6  4.2  5.2  5.9  6.2\n     real   extreme      lots \n 2.804662 12.000000 20.000000 "
+    },
+    "strata": {
+      "code": "urban <- ghana$urban[match(centre$centre, ghana$centre)]\nset.seed(2)\nwithin <- replicate(5000, {\n  label <- nurse\n  for (u in 0:1) {\n    label[urban == u] <- sample(nurse[urban == u])\n  }\n  mean(centre$fall[label]) - mean(centre$fall[!label])\n})\nc(free = p_ghana, within_town = mean(abs(within) >= abs(gap)),\n  welch = t.test(fall ~ arm, data = centre)$p.value)",
+      "output": "       free within_town       welch \n  0.1448000   0.1316000   0.1425001 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/design/figures/fig-age-1.svg": "a99474935130eb94e061d4d03e8b2f427abd9ef4e764863131479b97f332ac2a",
+    "content/lectures/statistics/design/figures/fig-blocks-1.svg": "567d6219d7c47d51f81155cd9562e58f2e1d3db11bc1584a169e94b9ee305302",
+    "content/lectures/statistics/design/figures/fig-factorial-1.svg": "bb356222fcb1ec251a3b7043783e1c80d830e6f8378ff19d5a7be60fe20dede7",
+    "content/lectures/statistics/design/figures/fig-isis-1.svg": "567a4405c358634b1f4a22fb82e19d97d80581dff691f252cdf80e4294c71064",
+    "content/lectures/statistics/design/figures/fig-shuffle-1.svg": "783666b3d50355304d7912e540ed28512e9c00cbfad6a9fbe365177c23306d11",
+    "content/lectures/statistics/design/index.md": "abed869e1614f0000686e347bb221e629cd60f1e9032b4f9000a1e082cad2d76",
+    "content/lectures/statistics/design/index.qmd": "0393f28b9c189f1650bf667043b964f1a5c7f0bf86b8ba47730a6fca6e23b634",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

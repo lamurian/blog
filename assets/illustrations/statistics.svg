@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='432.00pt' height='288.00pt' viewBox='0 0 432.00 288.00'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzIuMDB8MC4wMHwyODguMDA='>
+    <rect x='0.00' y='0.00' width='432.00' height='288.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwyODguMDA=)'>
+<rect x='0.00' y='0.00' width='432.00' height='288.00' style='stroke-width: 0.00; stroke: none;' />
+<polyline points='216.00,264.00 216.00,24.00 ' style='stroke-width: 2.40; stroke: #686C72;' />
+<polyline points='153.91,252.00 314.91,252.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='114.09,228.00 243.31,228.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='122.54,204.00 281.74,204.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='170.54,180.00 317.65,180.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='169.19,132.00 297.26,132.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='124.60,108.00 294.96,108.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='107.58,84.00 274.28,84.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='164.49,60.00 290.07,60.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<polyline points='161.33,36.00 277.94,36.00 ' style='stroke-width: 5.00; stroke: #686C72;' />
+<circle cx='234.41' cy='252.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='178.70' cy='228.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='202.14' cy='204.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='244.09' cy='180.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='233.22' cy='132.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='209.78' cy='108.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='190.93' cy='84.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='227.28' cy='60.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='219.63' cy='36.00' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<polyline points='37.00,156.00 175.02,156.00 ' style='stroke-width: 8.50; stroke: #0ABDC3;' />
+<circle cx='106.01' cy='156.00' r='9.80' style='stroke-width: 0.00; stroke: none; fill: #0ABDC3;' />
+</g>
+</g>
+</svg>

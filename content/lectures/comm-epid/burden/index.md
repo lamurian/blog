@@ -608,7 +608,7 @@ people already treated count as exposed. "Current smoking" leaves former
 smokers as they are. A check in the chapter on confounding found the hazard
 ratio for smoking less than steady over the follow-up.
 
-**The interval** is a **bootstrap**: draw the people again 200 times and repeat
+**The interval** is a [**bootstrap**](/lectures/statistics/bootstrap/): draw the people again 200 times and repeat
 both the model and the multiplication, since both are uncertain. It treats people
 as independent. The analysis uses no survey weights, and the public death records
 have a few details altered to protect people.

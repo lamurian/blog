@@ -238,7 +238,7 @@ sharpness of \(\sqrt{4.4}\) =
 2.1 for every question. So do not compare the two
 columns of difficulty number by number.
 
-Is the extra freedom of the 2PL worth it? A likelihood ratio test asks whether
+Is the extra freedom of the 2PL worth it? A [likelihood ratio test](/lectures/statistics/likelihood/) asks whether
 all nine could be equally sharp.
 
 It rejects that: if they were, a difference in fit this large would turn up in

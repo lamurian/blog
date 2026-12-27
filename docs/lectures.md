@@ -85,6 +85,220 @@ Each section inside has the same beat, and one new idea:
 | 90 | `glm` | Predicting Yes or No | A straight line predicts a risk of 118% | The doctor wants to publish. Would you believe this study? |
 | 100 | `appraisal` | Would You Believe This Study? | You are the reviewer of your own investigation | The end of the course: back to the folder and the first question. The doctor wonders whether a machine could do this |
 
+### Statistics
+
+The same clinic, second in order though written last. The report of the first course went
+upstairs, and it came back with four words in the margin: "How do you know?" They are by
+**the statistician** ("the statistician": no name, no gender), who has an office upstairs
+and likes the doctor. The doctor wants an answer, the statistician wants to know what the
+answer rests on; each is sometimes right. A reader may start here.
+
+**Biostatistics says which test and what it says. This course says why it works, when it
+breaks and what to do then.** It is the place that other courses link to when a method
+needs an explanation. Simulation comes before formula: the reader sees the thing happen,
+then its name, then, folded, the derivation. Derivations are welcome here, in "Going
+deeper" boxes, short and complete, in steps that a student can follow.
+
+By the end you can say what a number would do in another sample, read and draw a
+distribution, choose and judge an estimator, build an interval or a test for a case that no
+recipe covers, plan a study, fit and question a model, handle blanks, noise and repeated
+readings, and defend an analysis plan. The papers are in
+[statistics-references.md](statistics-references.md).
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `variation` | Two Honest Teams | Two teams measure 100 people each in one town. 125, says one. 129, says the other. "Who is wrong?" asks the doctor. Upstairs: "Neither. How do you know?" | We know how far honest answers scatter. Scatter comes from chance. How do you do sums with chance? |
+| 20 | `probability` | The Same Day | Two children of one family fall ill on the same day. "That cannot be chance" | We can work out one chance at a time. How do you hold all of them at once? |
+| 30 | `distributions` | The Shape of Chance | "Draw me chance," says the doctor, and holds out a pen | We can draw the crowd. Which one number should speak for it? |
+| 40 | `estimation` | The Best Guess | Three colleagues, one pile of reaction times, three "typical" times | We compared guesses that somebody handed us. Where do good guesses come from? |
+| 50 | `likelihood` | Which World Fits? | Six of ten patients. What would the world have to be like for that? | It works when somebody can write the formula. What if nobody can? |
+| 60 | `bootstrap` | One Sample, a Thousand Times | "How sure are you?" "Of a median? There is no formula on my sheet" | We can say how sure we are after a study. How sure could we be before it? |
+| 70 | `power` | Before the First Patient | The doctor's plan does not fit the sample size calculator | Bigger is one way. Is there a cleverer one? |
+| 80 | `design` | Two Questions, One Trial | Two drugs, one hospital, money for one trial | The trial runs. The doctor would like to look at the results every month |
+| 90 | `multiplicity` | Looking Too Often | "Just a quick look" | We have asked one question at a time, with a test for each. Are they really so many tests? |
+| 100 | `linear-model` | One Model Underneath | The doctor's sheet of tests: which for what? The statistician crosses out all but one line | One model for everything. When does it lie? |
+| 110 | `diagnostics` | The Country That Bends the Line | Richer countries live longer, and one country drags the line down | The line was bent by one point. What if nature itself bends? |
+| 120 | `curves` | The Line That Saw Nothing | "Age has nothing to do with it": a straight line explains 1 part in 1,000 of the diastolic pressure | Pressure is a measurement. What about things that we count? |
+| 130 | `counts` | One Child, Thirty Others | An average of one, and 126 of 188 who infected nobody | We can model nearly anything now. Which columns belong in the model? |
+| 140 | `selection` | Does It Work in Budapest? | Our own formula is sent to three other hospitals | It worked in one and stumbled in two. In one of them every cholesterol is 0 |
+| 150 | `missing` | What the Blanks Know | A hospital where nobody has any cholesterol | Some values are absent. Others are there, and wrong |
+| 160 | `error` | The Ruler That Wobbles | One patient, two readings, ten points apart | Two readings of one person. Do they count as two? |
+| 170 | `dependence` | Seven Thousand Answers, Twenty-Five People | "Seven thousand answers! We must be sure" | Readings of one person hang together. So do months of one country |
+| 180 | `time` | Same as Last Year? | The hospital asks how many beds to keep free for dengue | We forecast months. Can we do it for a life? |
+| 190 | `survival` | Most Are Still Alive | "How long do they live?" After up to 15 years most have not died | We know who died sooner. Would they have lived longer without the cause? |
+| 200 | `causal` | If They Had Not Quit | Those who quit smoking gained 2.5 kg more. "Because they quit?" | We leaned on what we already believed. May one do that openly? |
+| 210 | `bayes` | What We Believed Before | A health centre with 15 patients and a wonderful result | We have more tools than questions. Which one, and who decides? |
+| 220 | `practice` | Ten Analysts, Ten Answers | The same data go to ten colleagues | The end of the course: the four words in the margin, answered on one page |
+
+What each one teaches, and with which data. The numbers are ours, to notice when yours
+differ:
+
+- `variation` (`cohort`, 9,218 people as if they were everybody in a town: a pretence, say
+  so): population, parameter, sample, statistic, sampling variation, bias against variance
+  as two ways to miss, the **sampling distribution** seen by drawing 5,000 samples; its
+  spread for 25, 100 and 400 people (3.9, 1.9, 0.94 mm Hg around 127.3), so four times the
+  people for half the scatter; the cycle question, plan, data, analysis, answer.
+- `probability` (`measles`): what a probability is (long run, and degree of belief, in a
+  sentence each), sample space, the addition and multiplication rules, conditional
+  probability from a table, independence, expectation and variance of a random variable,
+  variances that add, so why averages calm down. The answer: 17,578 pairs of children, and
+  about 5 in 100 fell ill on the same day, **in a family (4.7%) as among strangers
+  (4.9%)**. With many children, some coincidence is certain. The epidemic peaked, so days
+  are not equally likely. Families do fall ill in the same fortnight (98% of pairs against
+  83%). Twelve children died: be plain and kind. Bayes' rule in a sentence, with a link.
+- `distributions` (`heart`, `measles`, `words`): the random variable as a rule that gives
+  chances; **probability mass function (PMF)** for counts, **probability density function
+  (PDF)** for measurements, **cumulative distribution function (CDF)** for both, and the
+  **quantile function** that runs it backwards. The height of a density is not a
+  probability and can pass 1; areas are. A PDF is the slope of the CDF, the CDF the area so
+  far. The empirical CDF of our patients. Four questions, four tools: how likely exactly,
+  how likely up to, how likely between, which value has 95% below. Which story makes which
+  family (binomial, Poisson, exponential, normal, log-normal); quantile plots to compare;
+  drawing random values by running the CDF backwards.
+- `estimation` (`words`: 7,358 reaction times, mean 1.14 s, median 0.95 s): estimator
+  and estimate, what one aims at (mean and median are different targets, and saying which
+  comes first), bias, variance, mean squared error, consistency, efficiency; the mean, the
+  median and the trimmed mean under a clean bell and under one with a few wild values
+  (simulation: with 20 values the median needs about 1.5 times the variance on a clean
+  bell, and the mean pays most with 10% wild ones); why a little bias can be worth it;
+  dividing by n - 1, proven here (link to `intro`).
+- `likelihood` (`heart`: 99 of 302 patients with chest pain in exercise; `cohort`: deaths
+  and years): probability of the data against likelihood of the world, the likelihood curve
+  for 6 of 10, its peak and its width, the logarithm, information as curvature; three
+  intervals from one curve: Wald (0.30 to 0.90), score (0.31 to 0.83), likelihood ratio
+  (0.30 to 0.85); why Wald fails near 0 and 1; a death rate with censoring (1,712 deaths in
+  99,161 years: 17.3 per 1,000); models compared by their likelihood; the delta method. A
+  likelihood is not the probability of the world.
+- `bootstrap` (`meps`, `heart`, `ghana`): the plug-in idea, the bootstrap distribution, what
+  it copies (the scatter, not the centre), percentile, basic, BCa and bootstrap t, for a
+  median, a ratio, a correlation; **coverage by simulation**: the mean of spending from 30
+  people, where a "95%" interval catches the truth about 81 times in 100, and 90 with 400;
+  what it cannot do (the maximum, small samples, blocks): in `ghana` redrawing patients
+  gives a standard error of 1.5 and redrawing health centres 1.9 mm Hg.
+- `power`: a test as a decision rule, power as a curve over possible truths, the
+  Neyman-Pearson idea and the noncentral t (folded); the smallest difference that matters,
+  chosen by people and not by the pilot; **power by simulation** for a plan without a
+  formula (skewed outcome, unequal groups, dropout, clusters); planning for precision; an
+  interaction needs about four times the patients of a main effect of the same size, and
+  sixteen if it is half the size; what a small study does to those who win: with 20 a group
+  and a true gap of 5 beats (SD 23) it finds something 10 times in 100, then shows it about
+  3.5 times too large, and in 4 of 100 such finds in the wrong direction.
+- `design` (`isis2`, `ghana`): why the lottery makes the test valid, **randomisation test**
+  worked from the lottery itself; blocking and stratifying, comparing like with like within
+  a block; the **factorial** trial: 13.2, 10.4, 10.7 and 8.0 deaths in 100, two questions
+  for one price, no sign that they get in each other's way (ratio of odds ratios 0.95,
+  0.78 to 1.15; the deaths prevented add up too: 2.8 and 2.5 against 5.2); the
+  crossover and its carry-over; allocation concealment. Whatever is simulated: say so.
+- `multiplicity` (simulation, `mind`): looking 1, 2, 5, 10 and 20 times at a treatment that
+  does nothing gives a false alarm about 5, 8, 14, 19 and 25 times in 100; Pocock,
+  O'Brien-Fleming and spending alpha; one error in a family against the share of false
+  finds (**false discovery rate**, Benjamini-Hochberg by hand); subgroups; when not to
+  adjust. Holm and Bonferroni are in `nonpar-meandiff` and `appraisal`, Tukey in
+  `par-meandiff`.
+- `linear-model` (`heart`, `bp`): a column of 0 and 1 turns the t-test into a line (gap
+  -19.3 beats, t = 8.0 both ways), three such columns are ANOVA (F = 17.6), a measured
+  column is regression, together ANCOVA (gap -16.0 for equal age); the design matrix as a
+  table of switches; contrasts and coding; comparing nested models; an interaction (gap
+  between men and women in systolic pressure 8.5 mm Hg under 40, and -3.9 from 60 on);
+  least squares as a shadow (folded).
+- `diagnostics` (`spending`, 2019, 64 high-income countries): four promises of the line and
+  a picture for each; leverage (how unusual), residual (how far off), influence (what
+  changes without it); the United States: Cook's distance 0.86, years of life per extra
+  1,000 Int$ (PPP) 1.33 with it, 1.59 without; when to leave a point out (nearly never) and
+  what to say; errors that do not assume equal scatter (HC3), Huber and Tukey regression;
+  the logarithm. Countries, not people: no causes from it.
+- `curves` (`bp`, 5,236 people; `cohort`): diastolic pressure by age: a line explains 0.1%,
+  a smooth curve 14%, highest about age 51 (78 mm Hg); two groups at 60 explain 1%; what a
+  cut-off throws away; polynomials and their wild ends; **splines** as bent rulers with
+  knots; additive models and the price of wiggles; risk of death by body mass index, lowest
+  near 28 here, with the usual reasons not to read it as advice (illness, smoking): among
+  never smokers without heart disease the left arm is gone. Read a
+  curve by its picture and its interval, not by its coefficients.
+- `counts` (`measles`, `meps`): Poisson as a promise that variance equals mean; 0.98 infected
+  by a child on average, variance 6.9, 126 of 188 infected nobody (Poisson expects 71), and
+  one infected 30; **negative binomial** (k = 0.25); generalised linear models as one
+  recipe: a distribution, a link, a line; visits of 17,264 adults: scatter 22 times what
+  Poisson allows, so its errors are nearly five times too small; offsets; the negative
+  binomial gets the total of zeros right (25 against 24 in 100) but not who they are, so a
+  hurdle; zero-inflated in a sentence.
+- `selection` (`heart`, `cleveland`, `hospitals`): explaining against predicting, and what
+  each lets you do with a column; stepwise on 20 columns of noise and 100 patients keeps
+  about 4 and "sees" (area 0.69); on resampled patients it seldom picks the same set twice;
+  shrinkage; optimism by bootstrap; **external validation**: age, sex, no pain,
+  heart rate, exercise pain and ST depression give 0.89 at home, 0.89 in Budapest, 0.75 in
+  Switzerland, 0.73 in Long Beach, with a calibration slope of 0.93, 0.63, 0.56; patients
+  with missing values are left out, say how many.
+- `missing` (`hospitals`, `ghana`): zeros that mean "not measured" (all 123 in Switzerland,
+  49 in Long Beach); missing completely at random, at random, not at random, in plain words;
+  the simple repairs and what each breaks (one mean for all, last value carried forward);
+  complete cases and when they do well; weighting; **multiple imputation** by hand with the
+  rules for pooling; what if the missing are worse off (tipping point). In `ghana` 70 of 389
+  and 45 of 368 have no reading at 12 months; those who stayed: -2.2 (-6.2 to 1.8, by centre) mm Hg.
+- `error` (`cohort`; **the noise is added by us, say so**; `ghana` for repeat readings):
+  noise in the outcome widens, noise in the cause weakens; the reliability ratio; the odds
+  ratio of death for pressure, age and sex held equal, with noise of 10 mm Hg added:
+  the coefficient falls by about a fifth over 200 draws (one draw varies as much as that,
+  so average many); a noisy confounder leaves confounding behind; noise is not always
+  towards zero; repeat readings, regression calibration, SIMEX in base R.
+- `dependence` (`words`: 7,096 correct answers of 25 people; `ghana`): effective sample
+  size: an intraclass correlation of 0.29 makes 7,096 answers worth about 86 for a mean; for
+  a difference within people the usual error is too small by half (0.010 against 0.021);
+  cluster-robust errors by hand, few clusters as a trap, estimating equations against mixed
+  models: the average of people against one person, link to `glmer`. Ghana: -2.2 with 1.4
+  or 2.0.
+- `time` (`dengue`, 120 months, two of them missing everywhere): autocorrelation (0.87 after
+  a month, 0.29 after four), trend, season and the rest; an honest forecast hides the
+  future, from many starting points: a month ahead the ARIMA model is off by a factor of
+  1.20, "same as last month" 1.23 (within luck), "same as last year" 1.82; a year ahead all are off by a
+  factor near 1.9; one test year alone would have crowned the wrong one (2023); intervals
+  that widen. **Overview.** Leaves out: state-space models, several series, interventions
+  (link to `evaluation`), spatial models.
+- `survival` (`cohort`): **censoring**, why neither dropping nor counting them as alive or
+  dead works, **Kaplan-Meier** by hand on a few people, median survival that does not
+  exist, the log-rank test in a sentence, hazard, **hazard ratio** and Cox (2.45; 1.40 for
+  equal age and sex); then **competing risks**: 369 heart deaths, 1,343 others; from 70 on
+  by 13 years 12.0% dead of the heart, while one minus Kaplan-Meier says 15.4%; and for both
+  causes it adds up to more than all deaths; hazard for one cause, cumulative incidence.
+  **Overview.** Leaves out: extrapolation, time-varying effects, multi-state models. Links
+  to `cohort` of epidemiology and `survival` of health economics for the rest.
+- `causal` (`nhefs`: 1,566 smokers with both weights): two futures of one person, only one
+  seen; exchangeability, positivity, consistency in plain words; the target trial; the
+  **propensity score**; weighting: 2.5 kg becomes 3.4 kg (2.5 to 4.4 by bootstrap);
+  the same from standardising an outcome model (3.5); balance before and after; the
+  E-value; what no method repairs. **Overview.** Leaves out: instruments, longitudinal
+  treatments, mediation (link to `path`). Diagrams are in `confounding`.
+- `bayes` (`heart`, `ghana`): a belief as a curve, data that reshape it: prior, likelihood,
+  **posterior**; beta and binomial by hand; the sentence that everybody wants to say about a
+  95% interval, now allowed, given the prior; two priors, one answer or two; drawing from a
+  posterior by a walker in the fog (Metropolis in 15 lines of R, R-hat); 32 health centres
+  that borrow from each other; what to report. **Overview.** Leaves out: Stan and other
+  engines, model comparison, Bayes factors. Bayes' theorem for a test is in `mathematics`.
+- `practice` (`cohort`): one question ("does high blood pressure shorten life?") and the
+  choices on the way: the **estimand**, the plan written first, looking at the data without
+  looking at the answer, the main analysis, a small set of reasonable others and how far the
+  answer moves, the report. The studies with many analysts. It closes the course with a map:
+  which chapter of which course for which problem.
+
+**Overviews.** `time`, `survival`, `causal` and `bayes` open a door. Each says once that it
+is a short introduction and what it leaves out, and points to a textbook. It does not
+promise another course, and links only to pages that exist.
+
+**Do not repeat, link to it**: mean, median, spread in `intro`; the named distributions and
+their table in `data`; the standard errors, p-values, `power.t.test()` and sample size
+formulas in `power`; confounding and types of study in `hypothesis`; the tests one by one in
+`independence`, `par-meandiff` and `nonpar-meandiff`; a first line in `cor`; logistic
+regression in `glm` (all of `/lectures/biostatistics/`). Cross-validation in `workflow`, the
+lasso in `algorithms`, calibration in `evaluation` of the AI course. Mixed models in `mixed`
+and `glmer`, mediation in `path`, meta-analysis in `meta`, many roads through one trial in
+`replication`, reliability in `reliability` of the psychology course. Imputing the costs of a
+trial in `trial`, extrapolation in `survival` of the health economics course. Sampling in
+`survey`, causal diagrams and strata in `confounding`, person-years in `cohort`, before and
+after in `evaluation` of the epidemiology course. **Two chapters share the name `power`, two
+`survival`**: always link with the course.
+
+**The other way round.** When a chapter of another course uses a method that is explained
+here, it says in a sentence what the method does and links here.
+
 ### Artificial Intelligence
 
 Same clinic, same folder, after the first course. A reader may start here, so
@@ -232,8 +446,7 @@ reported chest pain, 16 of them typical angina. That is a question, not a diagno
 **never say that these patients had anxiety or panic.** `heart.csv` holds no psychological
 measure at all.
 
-**Practical, not theoretical.** Theory and derivations belong to a later course on
-statistics. A chapter goes: question, picture, the result read line by line in
+**Practical, not theoretical.** Theory and derivations belong to the statistics course. A chapter goes: question, picture, the result read line by line in
 plain words, the common misreading. The sentence for a paper goes into a "Going
 deeper" box. A formula appears only where it helps to read a result, and folded.
 **No section with derivations at the end.** The analogy or the picture comes
@@ -643,6 +856,18 @@ test_rows <- sample(nrow(heart), 90)
 train <- heart[-test_rows, ]
 test <- heart[test_rows, ]
 ```
+
+### Data of the statistics course
+
+`statistics.R` makes three files from open sources; the course borrows the rest from the
+other courses, with the rules written there. Say in every chapter whose data it uses, and
+say it when we add noise, hide values or invent a trial.
+
+| File | Is |
+|---|---|
+| `hospitals.csv` | the three other hospitals of the Heart Disease data, 617 patients: `hospital` (`budapest` 294, `switzerland` 123, from Zurich and Basel, `longbeach` 200), then the columns and codes of `cleveland.csv` (not those of `heart.csv`: here `cp` 4 is asymptomatic, and `num` above 0 is disease). Same source, licence and DOI. Empty is missing. **A cholesterol of 0 is no measurement**: all of Switzerland and 49 in Long Beach; one blood pressure of 0 too. Nearly everybody in Switzerland (115 of 123) has disease |
+| `nhefs.csv` | 1,629 US smokers of 25 to 74, examined in 1971 to 1975 and again in 1982: `quit` (1: stopped in between), `sex`, `race` (as the source has it), `age`, `education` (1 to 5, low to high), `cigarettes` a day, `years` of smoking, `exercise`, `active`, `height` (cm), `weight_71`, `weight_82`, `gain` (kg; missing for 63). National Center for Health Statistics, US government data, in the selection of Hernan and Robins. For statistics only: never try to find out who somebody is |
+| `isis2.csv` | a **real** trial in 17,187 patients with a suspected heart attack: `streptokinase`, `aspirin` (1 given), `patients`, `deaths` (vascular, within five weeks). ISIS-2 (1988), <https://doi.org/10.1016/S0140-6736(88)92833-4>; two cells are in the abstract, two follow by subtraction |
 
 ### Data of the health economics course
 
@@ -1139,7 +1364,7 @@ on the one and 21px on the other. So:
 
 ## Code
 
-- R only. Base R with `|>`, and `ggplot2`. Also available: `class`, `MASS`,
+- R only. Base R with `|>`, and `ggplot2`. Also available: `class`, `MASS`, `boot`, `mgcv`, `splines`,
   `randomForest`, `glmnet`, `dbscan`, `survival`, and for the psychology course `lme4`,
   `lmerTest`, `lavaan`, `psych`, `mirt`, `metafor`, `GPArotation`. Nothing else: a new
   package changes `renv.lock`, and then every chapter has to be rendered again. The seven

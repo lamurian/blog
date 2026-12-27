@@ -297,7 +297,7 @@ c(g_start = J * gap / start_sd, g_end = J * gap / end_sd)
 Other patients would have given another number. So the computer builds new arms by
 drawing from the patients of each arm, the same one perhaps more than once. It
 does this 4,000 times and works out g each time,
-a trick called the **bootstrap**. The 95% confidence interval for g runs from
+a trick called the [**bootstrap**](/lectures/statistics/bootstrap/). The 95% confidence interval for g runs from
 0.32 to
 0.87, from a modest effect to a large one.
 

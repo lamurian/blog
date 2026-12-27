@@ -546,7 +546,7 @@ patients, a middle group could be off by 20 points and we might not see it.
 Other patients would give other numbers. We can imitate them. Put the
 `r nrow(test)` names in a hat, draw one, note it and put it back,
 `r nrow(test)` times. Score both models on this new crowd, and repeat 2,000
-times. This is the **bootstrap**.
+times. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 ```{r}
 #| chunk: bootstrap

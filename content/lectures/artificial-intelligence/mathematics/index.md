@@ -876,7 +876,7 @@ The chance of pain at all, <span class="lc-nowrap">\(P(+)\),</span> adds up both
 $$\begin{aligned} P(+) ={} & P(+ \mid D) \, P(D) \\
 & + P(+ \mid \text{no } D) \, P(\text{no } D) \end{aligned}$$
 
-\(P(D)\) is what we believed before, the **prior**. \(P(D \mid +)\) is what we
+\(P(D)\) is what we believed before, the [**prior**](/lectures/statistics/bayes/). \(P(D \mid +)\) is what we
 believe after, the **posterior**. The confidence intervals above treat patients
 as independent.
 
@@ -904,7 +904,7 @@ bayes(mean(heart$disease))
 {{% lectures/code %}}
 
 ``` r
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 counts <- table(disease = heart$disease, pain = heart$exang)
 counts

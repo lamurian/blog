@@ -464,7 +464,7 @@ of wins, \(\hat{P}\), estimates this probability:
 
 $$P(X > Y) + \tfrac{1}{2} P(X = Y)$$
 
-The interval comes from a **bootstrap**: we draw new patients from our own, with
+The interval comes from a [**bootstrap**](/lectures/statistics/bootstrap/): we draw new patients from our own, with
 the same patient allowed twice, count the wins again, and repeat 2,000 times.
 The middle 95% of those counts is the interval.
 

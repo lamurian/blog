@@ -510,7 +510,7 @@ and regressive on the other.
 
 These households are a sample, so each score is uncertain. To see how much it could
 move, we draw new samples from our own file, again and again, and work out the scores
-each time. This is the **bootstrap**.
+each time. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 ```{r}
 #| chunk: boot
