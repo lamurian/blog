@@ -76,7 +76,7 @@ slides:
     heading: What nothing wrong looks like (simulated)
     chunk: fig-healthy
     notes: |
-      The deaths here are SIMULATED for the real patients' measurements, so the
+      The deaths here are simulated for the real patients' measurements, so the
       model is right. Two clouds and a long tail are normal. Watch the line, and
       note that it wobbles a little by luck.
 
@@ -115,7 +115,7 @@ slides:
     heading: The ratio for clotting time
     chunk: fig-time
     notes: |
-      Top: our patients. Bottom: SIMULATED deaths with a ratio that never
+      Top: our patients. Bottom: simulated deaths with a ratio that never
       changes. Ours starts high and sinks towards 1. The simulated line moves
       too, by luck alone.
 

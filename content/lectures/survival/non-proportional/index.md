@@ -26,8 +26,8 @@ treatment: hazard ratio 0.69.
 
 "It is one number because we asked for one."
 
-[What the Residuals Say](/lectures/survival/checks/) ended on the promise that
-breaks most often. The [Cox model](/lectures/survival/cox/) reports one
+[What the Residuals Say](/lectures/survival/checks/) ended on one promise that
+deserves a chapter. The [Cox model](/lectures/survival/cox/) reports one
 **hazard ratio**: the danger of an event at any moment in one group, divided by
 that in the other, among those still waiting for it. **Proportional hazards** is
 the promise that this ratio stays the same from the first day to the last.
