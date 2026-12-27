@@ -1,0 +1,184 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The right code, and somebody else's heart attack
+
+slides:
+  - layout: statement
+    body: |
+      The record arrived. It says **heart attack**.
+
+      The doctor there prepares for a heart patient.
+
+      "That was my mother," she says.
+    notes: |
+      The woman is invented for this chapter. She is not one of the 303
+      patients in our folder. Ask: was the code wrong? It was not. So what was?
+
+  - layout: statement
+    heading: The code is right
+    body: |
+      Why is the record still wrong?
+    notes: |
+      Let them guess before going on. Somebody will say "a typing mistake".
+      There was none.
+
+  - layout: content
+    heading: Five sentences, one code
+    chunk: five
+    show: [output]
+    body: |
+      A hurried keyboard can give all five the same code.
+    notes: |
+      Read them aloud. Ask what differs: who, whether, how sure, when, and who
+      said it. The code is the SNOMED CT concept for myocardial infarction.
+
+  - layout: statement
+    heading: Context
+    body: |
+      A code says **what**.
+
+      A sentence also says **who**, **whether**, **how sure**, **when**
+      and **who said so**.
+    notes: |
+      Lose these and the fear of a disease looks like the disease.
+
+  - layout: content
+    heading: Search for the code or the words
+    chunk: search
+    show: [code, output]
+    body: |
+      Forty **invented** notes. We know the truth behind each.
+    notes: |
+      The notes are invented, one imaginary patient each. "Rightly" means found
+      and the patient has had a heart attack. "Falsely" means found and not.
+      "Missed" means the patient has had one and the search left it.
+
+  - layout: figure
+    heading: Only the top bar should be coloured
+    chunk: fig-finds
+    body: |
+      Invented notes. Coloured: brought up by the search.
+    notes: |
+      Every note that says there was no heart attack was found. The words are
+      there. The three own cases that were missed say "MI" or "infarct".
+
+  - layout: statement
+    heading: 19 of 32 were false finds
+    body: |
+      In invented notes, so this says nothing about any clinic.
+
+      It shows **how** the mistakes happen.
+    notes: |
+      A review of 97 studies of finding patient groups (Shivade 2014) noted
+      that most studies reading text did not report how they handled negation
+      or doubt.
+
+  - layout: content
+    heading: Give each question its own box
+    steps: true
+    body: |
+      - A **terminology** supplies the words: what
+      - An **information model** supplies the boxes: who, how sure, when
+      - Neither half is enough
+    notes: |
+      Think of a paper form. Nobody has to guess, because the form asked.
+
+  - layout: content
+    heading: The same notes, with boxes
+    chunk: boxes
+    show: [output]
+    body: |
+      Invented notes. The last line is perfect **because we filled the boxes
+      ourselves**.
+    notes: |
+      This is not a discovery. It shows what a search needs. In a clinic the
+      boxes are filled by busy people. An empty box must not be read as "yes".
+
+  - layout: statement
+    heading: FHIR has a box for "how sure"
+    body: |
+      unconfirmed, provisional, differential, confirmed, **refuted**,
+      entered in error
+    notes: |
+      FHIR release 4, 2019, the Condition resource, verification status. It
+      changes the meaning of the whole. A program that skips it turns "ruled
+      out" into "has it".
+
+  - layout: content
+    heading: Two right ways
+    chunk: shown
+    show: [output]
+    body: |
+      Context in the code, or context in the structure.
+    notes: |
+      The first code means "family history of heart attack" and does not say
+      which relative. The second gives "mother" its own place.
+
+  - layout: statement
+    heading: Both at once is trouble
+    body: |
+      Missed, counted twice, or contradicted.
+
+      **Agree on one way for each case. Write it down.**
+    notes: |
+      Sensible people disagree about which way is better. A single coded field
+      is easy to search. Boxes say more and cost more work. Relatives, ruled
+      out and suspected each need a line in the local rule.
+
+  - layout: statement
+    heading: Is his blood pressure complete?
+    body: |
+      The folder says **145**.
+
+      "Resting, on admission."
+    notes: |
+      Now we are back with the patient of the first telephone call, the first
+      row of the folder. Ask what else one would like to know.
+
+  - layout: figure
+    heading: Draw the boxes once
+    chunk: fig-pressure
+    body: |
+      A selection from the openEHR blood pressure **archetype**.
+    notes: |
+      An archetype is a drawing of one clinical idea, made once and used by
+      everybody. Two boxes of nine are filled. Nobody can fill the others now.
+
+  - layout: statement
+    heading: A score needs context too
+    body: |
+      Which form, which question, which total, and **which way it points**.
+    notes: |
+      PHQ-9 is a questionnaire on depression. LOINC has a code for the form,
+      for each question and for the total. The total is a screening score, not
+      a diagnosis.
+
+  - layout: content
+    heading: Turn the cheerful questions round?
+    chunk: direction
+    show: [code, output]
+    body: |
+      Students, 2021. The file does not say whether it was done already.
+    notes: |
+      These are students who answered online, not our patients. Correlation of
+      the stress total with the depression total, as stored and turned once
+      more. It was already done: turning again wipes the link out.
+
+  - layout: content
+    heading: What to ask for on Monday
+    steps: true
+    body: |
+      - Who, whether, how sure, when, said by whom
+      - One written rule for family history, ruled out, suspected
+      - Read some of what a search found, and of what it left
+      - With each score: form, version, direction
+    notes: |
+      None of this needs a new computer system.
+
+  - layout: statement
+    heading: Are we sure about whom?
+    body: |
+      We know what was said.
+
+      The other hospital finds "her" by a name.
+    notes: |
+      The next chapter: Is This the Same Person?
