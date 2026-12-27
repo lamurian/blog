@@ -1,9 +1,94 @@
 {
-  "chunks": {},
+  "chunks": {
+    "clinic": {
+      "code": "clinic <- which(!cohort$dead & cohort$heart == 1)\nbc <- sum(cohort$high[clinic])\ndc <- sum(!cohort$high[clinic])\nor_clinic <- (a / c0) / (bc / dc)\nci_clinic <- exp(log(or_clinic) + c(-1.96, 1.96) *\n                   sqrt(1 / a + 1 / bc + 1 / c0 + 1 / dc))\nc(controls = length(clinic), with_high_pressure = bc / (bc + dc),\n  odds_ratio = or_clinic, low = ci_clinic[1], high = ci_clinic[2])",
+      "output": "          controls with_high_pressure         odds_ratio                low \n       495.0000000          0.7090909          0.9255385          0.7361607 \n              high \n         1.1636337 "
+    },
+    "controls": {
+      "code": "p0 <- mean(cohort$high[survivors])\nm <- c(1, 2, 4, length(survivors) / length(cases))\nse_m <- sqrt(1 / a + 1 / c0 +\n             1 / (m * length(cases) * p0 * (1 - p0)))\nround(data.frame(controls_per_case = m, se = se_m), 3)",
+      "output": "  controls_per_case    se\n1              1.00 0.085\n2              2.00 0.074\n3              4.00 0.068\n4              6.55 0.066"
+    },
+    "doll": {
+      "code": "# men, Doll and Hill (1950), Table IV\nlung <- c(smoker = 647, never = 2)\nother <- c(smoker = 622, never = 27)\nor_dh <- (lung[[\"smoker\"]] / lung[[\"never\"]]) /\n  (other[[\"smoker\"]] / other[[\"never\"]])\nci_dh <- exp(log(or_dh) + c(-1.96, 1.96) *\n               sqrt(sum(1 / lung) + sum(1 / other)))\nc(odds_ratio = or_dh, low = ci_dh[1], high = ci_dh[2])",
+      "output": "odds_ratio        low       high \n 14.042605   3.325241  59.302395 "
+    },
+    "fig-moments": {
+      "alt": "Three panels, each with eight horizontal lines for eight people over nine years. Three lines end early in a cross, a death. In the first panel, controls from survivors, large dots sit at the end of the five lines that reach year nine. In the second, controls from everybody at the start, all eight lines have a dot at year zero. In the third, controls at the moment of a death in year five, a dashed line marks year five and the six people still alive then have dots.",
+      "caption": "A drawing, not data: eight people watched for nine years, and three ways to choose who may be a control (large dots).",
+      "code": "library(ggplot2)\ntoy <- data.frame(who = 1:8, end = c(9, 9, 2, 9, 5, 9, 7, 9))\ntoy$died <- toy$end < 9\nways <- c(\"1. From those alive at the end\",\n          \"2. From everybody at the start\",\n          \"3. From those alive at a death\")\nlines <- do.call(rbind, lapply(ways, function(w) cbind(toy, w)))\ndots <- rbind(\n  data.frame(x = 9, who = toy$who[!toy$died], w = ways[1]),\n  data.frame(x = 0, who = toy$who, w = ways[2]),\n  data.frame(x = 5, who = toy$who[toy$end > 5], w = ways[3]))\nggplot(lines) +\n  geom_segment(aes(x = 0, xend = end, y = who, yend = who),\n               linewidth = 0.7, colour = \"#8a8f96\") +\n  geom_vline(data = data.frame(w = ways[3]), aes(xintercept = 5),\n             linetype = \"dashed\") +\n  geom_point(data = dots, aes(x, who), size = 3.5,\n             colour = \"#0f7981\") +\n  geom_point(data = lines[lines$died, ], aes(end, who), shape = 4,\n             size = 3, stroke = 1.3, colour = \"#8a4b00\") +\n  facet_wrap(~w, ncol = 1) +\n  scale_x_continuous(breaks = c(0, 3, 6, 9)) +\n  labs(x = \"Years since examination (cross: death)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-moments-1.svg",
+      "output": ""
+    },
+    "fig-repeat": {
+      "alt": "Three histograms of odds ratios, one above the other. Studies with controls from survivors centre on 2.70. Studies with controls from everybody at the start centre lower, on 2.38. Studies matched on time centre in between, on 2.53. Each pile is wide, about 0.3 to each side, so the three overlap.",
+      "caption": "2,000 case-control studies of each kind from the same cohort: each pile centres on its own target (solid line), but single studies overlap.",
+      "code": "aims <- c(target[1:2], time = hr9)\ntitles <- paste0(c(\"Controls: survivors\", \"Controls: everybody\",\n                   \"Controls: matched on time\"),\n                 \", aim \", two(aims))\npiles <- data.frame(value = c(t(many)),\n                    kind = factor(rep(titles, each = ncol(many)),\n                                  levels = titles))\nggplot(piles, aes(value)) +\n  geom_histogram(binwidth = 0.04) +\n  geom_vline(data = data.frame(aims,\n               kind = factor(titles, titles)),\n             aes(xintercept = aims), linewidth = 1,\n             colour = \"#8a4b00\") +\n  facet_wrap(~kind, ncol = 1) +\n  labs(x = \"Odds ratio from one study\", y = \"Studies\")",
+      "figure": "figures/fig-repeat-1.svg",
+      "output": ""
+    },
+    "fig-usual": {
+      "alt": "Bar chart of the share with high blood pressure. Cases who died: 69 percent. Everybody at the start: 49 percent. Survivors: 45 percent. Survivors with heart disease: 71 percent.",
+      "caption": "US adults: high blood pressure is as common among heart patients as among the dead, so next to them the dead look ordinary.",
+      "code": "groups <- c(\"Cases\\n(died)\", \"Everybody\\nat the start\",\n            \"Survivors\", \"Survivors with\\nheart disease\")\nshare <- data.frame(\n  group = factor(groups, rev(groups)),\n  role = c(\"case\", \"control\", \"control\", \"control\"),\n  pct = 100 * c(mean(exposed), mean(cohort$high),\n                mean(cohort$high[survivors]),\n                mean(cohort$high[clinic])))\nggplot(share, aes(pct, group, fill = role)) +\n  geom_col(width = 0.65) +\n  geom_text(aes(label = paste0(round(pct), \"%\")), hjust = -0.15) +\n  scale_fill_manual(values = c(case = \"#8a4b00\",\n                               control = \"#0f7981\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 86),\n                     breaks = c(0, 25, 50, 75)) +\n  labs(x = \"With high blood pressure (%)\", y = NULL)",
+      "figure": "figures/fig-usual-1.svg",
+      "output": ""
+    },
+    "load": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\n\nodds <- function(x) sum(x) / sum(!x)\ncases <- which(cohort$dead)\nexposed <- cohort$high[cases]\na <- sum(exposed)        # cases with high pressure\nc0 <- sum(!exposed)      # cases without",
+      "output": ""
+    },
+    "matched": {
+      "code": "only_case <- pairs[\"TRUE\", \"FALSE\"]\nonly_control <- pairs[\"FALSE\", \"TRUE\"]\nor_pair <- only_case / only_control\nse_pair <- sqrt(1 / only_case + 1 / only_control)\nci_pair <- exp(log(or_pair) + c(-1.96, 1.96) * se_pair)\nc(odds_ratio = or_pair, low = ci_pair[1], high = ci_pair[2])",
+      "output": "odds_ratio        low       high \n  1.530516   1.287782   1.819004 "
+    },
+    "matched-many": {
+      "code": "set.seed(14)\nagain <- replicate(1000, {\n  p <- cohort$high[vapply(pools, pick, 1L)]\n  c(paired = sum(exposed & !p) / sum(!exposed & p),\n    unpaired = odds_cases / odds(p))\n})\ntypical_pair <- exp(rowMeans(log(again)))\ncox <- coxph(Surv(watched, dead) ~ high + strata(age, sex),\n             data = cohort)\nhr_like <- exp(coef(cox))[[1]]\nround(c(typical_pair, whole_cohort = hr_like), 2)",
+      "output": "      paired     unpaired whole_cohort \n        1.47         1.44         1.49 "
+    },
+    "mcnemar": {
+      "code": "mc <- mcnemar.test(pairs, correct = FALSE)\nmc",
+      "output": "\n    McNemar's Chi-squared test\n\ndata:  pairs\nMcNemar's chi-squared = 23.69, df = 1, p-value = 1.132e-06"
+    },
+    "oswego": {
+      "code": "supper <- read.csv(\"../../data/oswego.csv\")\ntab <- table(ate = supper$vanilla_ice_cream, ill = supper$ill)\ntab\nill_odds <- tab[\"1\", \"1\"] / tab[\"0\", \"1\"]\nor_well <- ill_odds / (tab[\"1\", \"0\"] / tab[\"0\", \"0\"])\nor_all <- ill_odds / (sum(tab[\"1\", ]) / sum(tab[\"0\", ]))\nc(controls_well = or_well, controls_everybody = or_all)",
+      "output": "   ill\nate  0  1\n  0 18  3\n  1 11 43\n     controls_well controls_everybody \n         23.454545           5.574074 "
+    },
+    "pairs": {
+      "code": "# for each death: the same age and sex, still watched\npools <- lapply(cases, function(i) {\n  like <- which(cohort$age == cohort$age[i] &\n                cohort$sex == cohort$sex[i] &\n                cohort$months >= cohort$months[i])\n  like[like != i]\n})\npick <- function(x) x[sample.int(length(x), 1)]\nset.seed(14)\npartner <- cohort$high[sapply(pools, pick)]\npairs <- table(case = exposed, control = partner)\npairs",
+      "output": "       control\ncase    FALSE TRUE\n  FALSE   162  213\n  TRUE    326  520"
+    },
+    "recall": {
+      "code": "ratio <- function(keep_cases, keep_controls) {\n  e <- keep_cases * a     # cases who still say yes\n  f <- keep_controls * b  # controls who still say yes\n  (e / (a + c0 - e)) / (f / (b + d - f))\n}\nrecall <- c(nobody = ratio(1, 1), controls_only = ratio(1, 0.8),\n            both = ratio(0.8, 0.8))\nround(recall, 2)",
+      "output": "       nobody controls_only          both \n         3.01          4.33          2.39 "
+    },
+    "repeat": {
+      "code": "# people ordered by how long they were watched\nby_time <- order(-cohort$months)\nplace <- order(by_time)\nat_risk <- sapply(cohort$months[cases],\n                  function(t) sum(cohort$months >= t))\n# at each death, one other person still watched\nat_death <- function() {\n  j <- ceiling(runif(length(cases)) * (at_risk - 1))\n  by_time[j + (j >= place[cases])]\n}\none_study <- function() {\n  end <- cohort$high[sample(survivors, length(cases))]\n  start <- cohort$high[sample(nrow(cohort), length(cases))]\n  pair <- cohort$high[at_death()]\n  c(survivors = odds_cases / odds(end),\n    start = odds_cases / odds(start),\n    # pairs: only those that differ count\n    time = sum(exposed & !pair) / sum(!exposed & pair))\n}\nset.seed(14)\nmany <- replicate(2000, one_study())\ntypical <- exp(rowMeans(log(many)))\nrange95 <- apply(many, 1, quantile, c(0.025, 0.975))\nround(rbind(target = c(target[1:2], time = hr9),\n            typical, range95), 2)",
+      "output": "        survivors start time\ntarget       2.70  2.38 2.53\ntypical      2.71  2.39 2.53\n2.5%         2.45  2.15 2.25\n97.5%        3.00  2.66 2.88"
+    },
+    "sample": {
+      "code": "survivors <- which(!cohort$dead)\nset.seed(14)\ndrawn <- sample(survivors, length(cases))\nb <- sum(cohort$high[drawn])     # controls with high pressure\nd <- sum(!cohort$high[drawn])    # controls without\nmatrix(c(a, c0, b, d), 2,\n       dimnames = list(pressure = c(\"high\", \"not high\"),\n                       group = c(\"cases\", \"controls\")))\nor1 <- (a / c0) / (b / d)\nse1 <- sqrt(1 / a + 1 / b + 1 / c0 + 1 / d)\nci1 <- exp(log(or1) + c(-1.96, 1.96) * se1)\nc(odds_ratio = or1, low = ci1[1], high = ci1[2])",
+      "output": "          group\npressure   cases controls\n  high       846      523\n  not high   375      698\nodds_ratio        low       high \n  3.010876   2.549751   3.555396 "
+    },
+    "three": {
+      "code": "watched <- pmin(cohort$months, 108) / 12        # years, at most 9\npy <- tapply(watched, cohort$high, sum)         # years watched\nodds_cases <- a / c0\nodds_ctrl <- c(survivors = odds(cohort$high[survivors]),\n               start = odds(cohort$high),\n               time = py[[\"TRUE\"]] / py[[\"FALSE\"]])\ntarget <- odds_cases / odds_ctrl\nround(target, 2)",
+      "output": "survivors     start      time \n     2.70      2.38      2.51 "
+    },
+    "vaccine": {
+      "code": "flu <- c(vaccinated = 20, not = 80)       # invented\nother_ill <- c(vaccinated = 100, not = 200) # invented\nor_v <- (flu[[\"vaccinated\"]] / flu[[\"not\"]]) /\n  (other_ill[[\"vaccinated\"]] / other_ill[[\"not\"]])\nci_v <- exp(log(or_v) + c(-1.96, 1.96) *\n              sqrt(sum(1 / flu) + sum(1 / other_ill)))\nve <- 1 - or_v\nc(odds_ratio = or_v, effectiveness = ve,\n  low = 1 - ci_v[2], high = 1 - ci_v[1])",
+      "output": "   odds_ratio effectiveness           low          high \n    0.5000000     0.5000000     0.1371430     0.7102649 "
+    },
+    "whole": {
+      "code": "all_time <- Surv(months, died) ~ high\nhr_all <- exp(coef(coxph(all_time, data = cohort)))[[1]]\nadjusted <- update(all_time, . ~ . + age + sex)\nhr_adj <- exp(coef(coxph(adjusted, data = cohort)))[[1]]\nround(c(whole_follow_up = hr_all, same_age_and_sex = hr_adj), 2)",
+      "output": " whole_follow_up same_age_and_sex \n            2.45             1.40 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/case-control/index.md": "5685ff64897d1b550223c8635d4943a5269844e6cb8f0d0ce917c9fdad4c2313",
-    "content/lectures/comm-epid/case-control/index.qmd": "779c0ed8c98b5f414d1f2b50cd18cca1d0422923c47429b6df9da125a872d584",
+    "content/lectures/comm-epid/case-control/figures/fig-moments-1.svg": "2e9ed2af0c7bb5726cbda6c9453c68920b7878d9c87df30c2725ddf32f2b3dd2",
+    "content/lectures/comm-epid/case-control/figures/fig-repeat-1.svg": "d6d3057db4ec42e43c03b7d27aaf9676a3aba777e00a5ca8aeb00553d605d7cc",
+    "content/lectures/comm-epid/case-control/figures/fig-usual-1.svg": "fb65c2db63ce12062757172ecc886bec8b306868b762bf9b18984749f10224c3",
+    "content/lectures/comm-epid/case-control/index.md": "7e9caefe222512e5f79a34ceced1f96c3cc818da6b69e15e766dd303e476a534",
+    "content/lectures/comm-epid/case-control/index.qmd": "80fa843bc6cd35cf79fd7607182d7dbb273e2d61aa3d58c8dc029ff25fcacd40",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
