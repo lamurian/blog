@@ -716,7 +716,7 @@ round(by_play$b, 2)
 # the truth: half a million new people under each rule, nobody
 # lost. The throws of the dice are those of truth() in clinic.R,
 # without building the table of visits, which is slow
-source("../../data/clinic.R")
+source("../../data/clinic.R", keep.source = TRUE)
 world <- function(medicine, n = 5e5) {
   age <- round(runif(n, 45, 75))
   female <- rbinom(n, 1, 0.5)
@@ -1230,43 +1230,39 @@ the door. It works on average. For whom? That is
 {{% lectures/code %}}
 
 ``` r
-follow # as written in clinic.R
+writeLines(as.character(attr(follow, "srcref"))) # as in clinic.R
 ```
 
-    function (n, plan = NULL, leaving = TRUE) 
-    {
-        age <- round(runif(n, 45, 75))
-        female <- rbinom(n, 1, 0.5)
-        smoker <- rbinom(n, 1, 0.3)
-        diabetes <- rbinom(n, 1, plogis(-1.8 + 0.03 * (age - 60)))
-        usual <- rnorm(n, 150 + 0.25 * (age - 60) + 4 * diabetes, 
-            11)
-        medicine <- rep(0, n)
-        here <- rep(TRUE, n)
-        visits <- vector("list", 12)
-        for (visit in 0:11) {
-            pressure <- round(usual + 0.25 * visit - 14 * medicine + 
-                rnorm(n, 0, 6))
-            medicine <- if (!is.null(plan)) 
-                rep(plan(visit), n)
-            else pmax(medicine, rbinom(n, 1, plogis(-2.6 + 0.09 * 
-                (pressure - 150) + 0.5 * diabetes)))
-            event <- rbinom(n, 1, plogis(-4.75 + 0.04 * (pressure - 
-                150) + 0.05 * (age - 60) + 0.6 * smoker + 0.6 * diabetes - 
-                0.25 * medicine))
-            left <- if (leaving) 
-                rbinom(n, 1, plogis(-4.4 + 0.02 * (pressure - 150) + 
-                    0.4 * smoker)) * (1 - event)
-            else 0
-            visits[[visit + 1]] <- data.frame(patient = seq_len(n), 
-                visit, age, female, smoker, diabetes, pressure, medicine, 
-                event, left)[here, ]
-            here <- here & event == 0 & left == 0
-        }
-        rows <- do.call(rbind, visits)
-        rows[order(rows$patient, rows$visit), ]
+    function(n, plan = NULL, leaving = TRUE) {
+      age <- round(runif(n, 45, 75))
+      female <- rbinom(n, 1, 0.5)
+      smoker <- rbinom(n, 1, 0.3)
+      diabetes <- rbinom(n, 1, plogis(-1.8 + 0.03 * (age - 60)))
+      usual <- rnorm(n, 150 + 0.25 * (age - 60) + 4 * diabetes, 11)
+      medicine <- rep(0, n)
+      here <- rep(TRUE, n)   # still followed, no event yet
+      visits <- vector("list", 12)
+      for (visit in 0:11) {
+        # A year of ageing adds about 1 mm Hg; the medicine takes off 14.
+        pressure <- round(usual + 0.25 * visit - 14 * medicine + rnorm(n, 0, 6))
+        medicine <- if (!is.null(plan)) rep(plan(visit), n) else
+          pmax(medicine, rbinom(n, 1, plogis(
+            -2.6 + 0.09 * (pressure - 150) + 0.5 * diabetes)))
+        # The risk before the next visit: through the pressure at this visit,
+        # and a part of the medicine that does not go through the pressure.
+        event <- rbinom(n, 1, plogis(
+          -4.75 + 0.04 * (pressure - 150) + 0.05 * (age - 60) + 0.6 * smoker +
+            0.6 * diabetes - 0.25 * medicine))
+        left <- if (leaving) rbinom(n, 1, plogis(
+          -4.4 + 0.02 * (pressure - 150) + 0.4 * smoker)) * (1 - event) else 0
+        visits[[visit + 1]] <- data.frame(
+          patient = seq_len(n), visit, age, female, smoker, diabetes,
+          pressure, medicine, event, left)[here, ]
+        here <- here & event == 0 & left == 0
+      }
+      rows <- do.call(rbind, visits)
+      rows[order(rows$patient, rows$visit), ]
     }
-    <bytecode: 0x5646312e7d28>
 
 ``` r
 round(100 * truth, 1)

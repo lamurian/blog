@@ -647,7 +647,7 @@ round(by_play$b, 2)
 # the truth: half a million new people under each rule, nobody
 # lost. The throws of the dice are those of truth() in clinic.R,
 # without building the table of visits, which is slow
-source("../../data/clinic.R")
+source("../../data/clinic.R", keep.source = TRUE)
 world <- function(medicine, n = 5e5) {
   age <- round(runif(n, 45, 75))
   female <- rbinom(n, 1, 0.5)
@@ -1096,7 +1096,7 @@ The director asks to see the program:
 
 ```{r}
 #| chunk: rules
-follow # as written in clinic.R
+writeLines(as.character(attr(follow, "srcref"))) # as in clinic.R
 round(100 * truth, 1)
 ```
 
