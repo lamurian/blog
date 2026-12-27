@@ -1,9 +1,98 @@
 {
-  "chunks": {},
+  "chunks": {
+    "bands": {
+      "code": "ages <- c(\"40 to 49\", \"50 to 59\", \"60 to 69\", \"70 to 79\")\nband <- function(age) {\n  cut(age, c(39, 49, 59, 69, 79), labels = ages)\n}\nknown$band <- band(known$age)\nsmoke_share <- tapply(known$smokes, known$band, mean)\nround(100 * smoke_share)\nby_age <- tapply(known$dead, list(known$band, known$smokes), mean)\ncolnames(by_age) <- c(\"others\", \"smokers\")\nround(100 * by_age, 1)",
+      "output": "40 to 49 50 to 59 60 to 69 70 to 79 \n      28       25       18       10 \n         others smokers\n40 to 49    2.2     6.8\n50 to 59    5.7    14.7\n60 to 69   12.7    28.0\n70 to 79   30.6    50.0"
+    },
+    "check": {
+      "code": "cox.zph(m_high[[2]])\ncox.zph(m_smoke[[2]])\nby_year <- list(\n  high = fit(c(\"high\", \"sex\", \"strata(age)\")),\n  smoke = fit(c(\"smoking\", \"sex\", \"strata(age)\")))\nround(ratio_of(by_year$high, \"highTRUE\"), 2)\nround(ratio_of(by_year$smoke, \"smokingcurrent\"), 2)",
+      "output": "        chisq df      p\nhigh    0.175  1 0.6756\nage     9.612  1 0.0019\nsex     3.543  1 0.0598\nGLOBAL 15.268  3 0.0016\n        chisq df      p\nsmoking  7.12  2 0.0285\nage      9.19  1 0.0024\nsex      3.26  1 0.0711\nGLOBAL  17.13  4 0.0018\n        2.5 % 97.5 % \n  1.42   1.27   1.58 \n        2.5 % 97.5 % \n  2.67   2.36   3.03 "
+    },
+    "cohort": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\n# smoking is not recorded for a few people\nknown <- cohort[cohort$smoking != \"\", ]\nknown$smokes <- known$smoking == \"current\"\ncrude <- tapply(known$dead, known$smokes, mean)\ncrude\ncrude[[\"TRUE\"]] / crude[[\"FALSE\"]]",
+      "output": "    FALSE      TRUE \n0.1204520 0.1772217 \n[1] 1.471305"
+    },
+    "district": {
+      "code": "district <- read.csv(\"../../data/district.csv\") # simulated\ndistrict$high <- with(district,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\nshare_smoke <- tapply(district$high, district$smoker, mean)\npr_crude <- share_smoke[[\"1\"]] / share_smoke[[\"0\"]]\npr_crude\nmen <- tapply(district$smoker, district$sex, mean)\nround(100 * men)",
+      "output": "[1] 1.042575\nfemale   male \n     3     68 "
+    },
+    "ends": {
+      "code": "young <- high_age[\"40 to 49\", ]\nold <- high_age[\"70 to 79\", ]\nof <- young[[\"ratio\"]] / old[[\"ratio\"]]\nse <- sqrt(young[[\"se_ln\"]]^2 + old[[\"se_ln\"]]^2)\nratios <- c(of, of * exp(c(-1.96, 1.96) * se))\nratios\ngap <- young[[\"diff\"]] - old[[\"diff\"]]\nse_gap <- sqrt(young[[\"se_diff\"]]^2 + old[[\"se_diff\"]]^2)\ngaps <- 100 * c(gap, gap + c(-1.96, 1.96) * se_gap)\ngaps",
+      "output": "[1] 2.766421 1.808006 4.232886\n[1]  1.505527 -3.812836  6.823889"
+    },
+    "evalue": {
+      "code": "evalue <- function(rr) rr + sqrt(rr * (rr - 1))\nrbind(smoking = evalue(mh_smoke[1:2]),\n      pressure = evalue(mh_high[1:2]))",
+      "output": "            ratio      low\nsmoking  3.729837 3.259649\npressure 2.223270 1.890450"
+    },
+    "fig-ages": {
+      "alt": "Dot chart of the share who died within nine years, by age group, for current smokers and everybody else. In the forties 7 against 2 in 100, in the fifties 15 against 6, in the sixties 28 against 13, in the seventies 50 against 31. All ages together only 18 against 12. The share who smoke falls from 28% in the forties to 10% in the seventies.",
+      "caption": "US adults, 9,214 people: in every age group current smokers died more often than others within nine years. With all ages together the gap looks small.",
+      "code": "library(ggplot2)\nrows <- c(ages, \"All ages\")\nboth <- rbind(known, transform(known, band = \"All ages\"))\nshare <- tapply(both$smokes, factor(both$band, rows), mean)\nnames_y <- paste0(rows, \"\\n\", round(100 * share), \"% smoke\")\ndots <- aggregate(dead ~ band + smokes, both, mean)\ndots$row <- factor(dots$band, rev(rows), rev(names_y))\ndots$who <- ifelse(dots$smokes, \"Current smokers\",\n                   \"Everybody else\")\nggplot(dots, aes(100 * dead, row, colour = who)) +\n  geom_line(aes(group = row), colour = \"#dadbdb\",\n            linewidth = 2) +\n  geom_hline(yintercept = 1.5, linetype = \"dotted\") +\n  geom_point(aes(shape = who), size = 3.5) +\n  geom_text(aes(label = round(100 * dead)), vjust = -0.8,\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(limits = c(0, 55)) +\n  labs(x = \"Dead within nine years (%)\", y = NULL,\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-ages-1.svg",
+      "output": ""
+    },
+    "fig-diagram": {
+      "alt": "Three small diagrams. Confounder: arrows from age to smoking and to death, and from smoking to death. Mediator: an arrow from body weight to blood pressure and from there to death, and another straight from body weight to death. Collider: arrows from a bad knee and from poor hearing both point to a clinic visit, with no arrow between knee and hearing.",
+      "caption": "Three ways a third thing can stand. A drawing of ideas, not data.",
+      "code": "kinds <- c(\"Confounder: a common cause\",\n           \"Mediator: a step on the way\",\n           \"Collider: a common effect\")\nkinds <- factor(kinds, levels = kinds)\nnode <- function(k, x, y, label) {\n  data.frame(kind = kinds[k], x, y, label)\n}\nnodes <- rbind(\n  node(1, c(2, 0.6, 3.4), c(2, 1, 1),\n       c(\"Age\", \"Smoking\", \"Death\")),\n  node(2, c(0.6, 2, 3.4), c(2, 1, 2),\n       c(\"Body weight\", \"Blood pressure\", \"Death\")),\n  node(3, c(0.6, 3.4, 2), c(2, 2, 1),\n       c(\"Bad knee\", \"Poor hearing\", \"Clinic visit\")))\n# an arrow from one node to another, stopping short of both\narrow_to <- function(k, from, to, gap = 0.24) {\n  at <- nodes[nodes$kind == kinds[k], ]\n  p <- at[from, c(\"x\", \"y\")]\n  q <- at[to, c(\"x\", \"y\")]\n  data.frame(kind = kinds[k],\n    x = p$x + gap * (q$x - p$x), y = p$y + gap * (q$y - p$y),\n    xend = q$x - gap * (q$x - p$x),\n    yend = q$y - gap * (q$y - p$y))\n}\narrows <- rbind(\n  arrow_to(1, 1, 2), arrow_to(1, 1, 3), arrow_to(1, 2, 3, 0.2),\n  arrow_to(2, 1, 2), arrow_to(2, 2, 3), arrow_to(2, 1, 3, 0.22),\n  arrow_to(3, 1, 3), arrow_to(3, 2, 3))\nggplot(nodes, aes(x, y)) +\n  geom_segment(data = arrows,\n    aes(xend = xend, yend = yend), linewidth = 0.7,\n    arrow = grid::arrow(length = grid::unit(7, \"pt\"),\n                        type = \"closed\")) +\n  geom_label(aes(label = label), fill = \"white\") +\n  facet_wrap(~kind, ncol = 1) +\n  coord_cartesian(xlim = c(0, 4), ylim = c(0.8, 2.2)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-diagram-1.svg",
+      "output": ""
+    },
+    "fig-modify": {
+      "alt": "Risk ratios with 95% intervals by age group. High blood pressure: 3.1 in the forties, 1.9 in the fifties, 1.4 in the sixties, 1.1 in the seventies, where the interval reaches 1. Current smoking against everybody else: 3.1, 2.6, 2.2 and 1.6.",
+      "caption": "US adults, death within nine years: both risk ratios are smaller in older age groups, above all for blood pressure.",
+      "code": "both_age <- data.frame(rbind(high_age, smoke_age))\nboth_age$age <- factor(rep(ages, 2), ages)\nboth_age$what <- rep(c(\"High blood pressure\",\n                       \"Current smoking\"), each = 4)\nside <- position_dodge(width = 0.5)\nggplot(both_age, aes(age, ratio, colour = what, shape = what)) +\n  geom_hline(yintercept = 1, linetype = \"dashed\") +\n  geom_errorbar(aes(ymin = ratio * exp(-1.96 * se_ln),\n                    ymax = ratio * exp(1.96 * se_ln)),\n                width = 0.2, position = side) +\n  geom_point(size = 3, position = side) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  scale_y_log10(breaks = 1:5) +\n  labs(x = \"Age\", y = \"Risk ratio (log scale)\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-modify-1.svg",
+      "output": ""
+    },
+    "fig-turn": {
+      "alt": "Hazard ratios of death with 95% intervals, in two panels. High blood pressure: 2.45 crude, 1.40 with age and sex, 1.28 with more. Current against never smoking: 2.00 crude, 2.69 with age and sex, 2.31 with income added.",
+      "caption": "US adults: taking age and sex into account moves the two hazard ratios opposite ways. The last row of each uses the 8,357 and 8,460 people with every answer.",
+      "code": "steps <- c(\"Crude\", \"Age and sex\", \"And more\")\npanels <- c(\"High blood pressure\",\n            \"Current smoking, against never\")\nest <- data.frame(rbind(hr_high, hr_smoke))\nnames(est) <- c(\"hr\", \"low\", \"high\")\nest$step <- factor(rep(steps, 2), rev(steps))\nest$panel <- factor(rep(panels, each = 3), panels)\nggplot(est, aes(hr, step)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.25,\n                colour = \"#0f7981\", orientation = \"y\") +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.2f\", hr)), vjust = -0.8) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_x_continuous(limits = c(0.9, 3.2)) +\n  scale_y_discrete(expand = expansion(add = c(0.6, 0.9))) +\n  labs(x = \"Hazard ratio (1: no difference)\", y = NULL)",
+      "figure": "figures/fig-turn-1.svg",
+      "output": ""
+    },
+    "mh": {
+      "code": "mh <- function(exposed, dead, group) {\n  a <- tapply(exposed & dead, group, sum)  # exposed, died\n  b <- tapply(!exposed & dead, group, sum) # others, died\n  n1 <- tapply(exposed, group, sum)\n  n0 <- tapply(!exposed, group, sum)\n  n <- n1 + n0\n  top <- sum(a * n0 / n)\n  bottom <- sum(b * n1 / n)\n  ratio <- top / bottom\n  # error of ln(ratio): Greenland and Robins (1985)\n  se <- sqrt(sum(n1 / n * n0 / n * (a + b) - a * b / n) /\n               (top * bottom))\n  c(ratio = ratio, low = ratio * exp(-1.96 * se),\n    high = ratio * exp(1.96 * se))\n}\nmh_smoke <- mh(known$smokes, known$dead, known$band)\nmh_smoke",
+      "output": "   ratio      low     high \n2.153620 1.925120 2.409242 "
+    },
+    "models": {
+      "code": "library(survival)\ncohort$smoking <- factor(cohort$smoking,\n                         c(\"never\", \"former\", \"current\"))\nfit <- function(right, data = cohort) {\n  f <- reformulate(right, \"Surv(months, died)\")\n  coxph(f, data = data)\n}\nm_high <- list(\n  fit(\"high\"),\n  fit(c(\"high\", \"age\", \"sex\")),\n  fit(c(\"high\", \"age\", \"sex\", \"smoking\", \"bmi\", \"diabetes\",\n        \"income\")))\nm_smoke <- list(\n  fit(\"smoking\"),\n  fit(c(\"smoking\", \"age\", \"sex\")),\n  fit(c(\"smoking\", \"age\", \"sex\", \"income\")))\n# hazard ratio and 95% limits for one term\nratio_of <- function(m, term) {\n  exp(c(coef(m)[[term]], confint(m)[term, ]))\n}\nhr_high <- t(sapply(m_high, ratio_of, \"highTRUE\"))\nhr_smoke <- t(sapply(m_smoke, ratio_of, \"smokingcurrent\"))\nround(hr_high, 2)\nround(hr_smoke, 2)",
+      "output": "          2.5 % 97.5 %\n[1,] 2.45  2.22   2.72\n[2,] 1.40  1.26   1.56\n[3,] 1.28  1.14   1.44\n          2.5 % 97.5 %\n[1,] 2.00  1.77   2.26\n[2,] 2.69  2.37   3.05\n[3,] 2.31  2.02   2.64"
+    },
+    "modify": {
+      "code": "# risk ratio and difference, exposed against not, with errors\ncompare <- function(x, dead) {\n  n <- as.vector(table(x))\n  d <- as.vector(tapply(dead, x, sum))\n  p <- d / n\n  c(ratio = p[2] / p[1], se_ln = sqrt(sum(1 / d - 1 / n)),\n    diff = p[2] - p[1], se_diff = sqrt(sum(p * (1 - p) / n)))\n}\nhigh_age <- t(sapply(split(cohort, cohort$band),\n  function(g) compare(g$high, g$dead)))\nsmoke_age <- t(sapply(split(known, known$band),\n  function(g) compare(g$smokes, g$dead)))\nround(high_age, 3)\nround(smoke_age, 3)",
+      "output": "         ratio se_ln  diff se_diff\n40 to 49 3.070 0.201 0.048   0.011\n50 to 59 1.894 0.142 0.052   0.012\n60 to 69 1.422 0.105 0.051   0.015\n70 to 79 1.110 0.081 0.033   0.025\n         ratio se_ln  diff se_diff\n40 to 49 3.054 0.203 0.046   0.010\n50 to 59 2.580 0.138 0.090   0.016\n60 to 69 2.211 0.096 0.153   0.023\n70 to 79 1.636 0.086 0.194   0.040"
+    },
+    "pressure": {
+      "code": "cohort$band <- band(cohort$age)\nhigh_share <- tapply(cohort$high, cohort$band, mean)\nround(100 * high_share)\nrisk <- tapply(cohort$dead, cohort$high, mean)\nrr_high <- risk[[\"TRUE\"]] / risk[[\"FALSE\"]]\nmh_high <- mh(cohort$high, cohort$dead, cohort$band)\nc(crude = rr_high, mh_high)",
+      "output": "40 to 49 50 to 59 60 to 69 70 to 79 \n      25       43       63       73 \n   crude    ratio      low     high \n2.381781 1.434172 1.285124 1.600506 "
+    },
+    "prevalence": {
+      "code": "prev_ratio <- function(formula, data) {\n  m <- glm(formula, family = poisson, data = data)\n  X <- model.matrix(m)\n  B <- crossprod(X * fitted(m), X)\n  M <- crossprod(X * residuals(m, \"response\"))\n  V <- solve(B) %*% M %*% solve(B)\n  i <- which(colnames(X) == \"smoker\")\n  est <- coef(m)[[i]] + c(0, -1.96, 1.96) * sqrt(V[i, i])\n  setNames(exp(est), c(\"ratio\", \"low\", \"high\"))\n}\npr <- rbind(\n  crude = prev_ratio(high ~ smoker, district),\n  age = prev_ratio(high ~ smoker + age, district),\n  sex = prev_ratio(high ~ smoker + sex, district),\n  both = prev_ratio(high ~ smoker + age + sex, district))\nround(pr, 3)",
+      "output": "      ratio   low  high\ncrude 1.043 1.001 1.086\nage   1.052 1.013 1.092\nsex   0.986 0.934 1.042\nboth  0.986 0.937 1.037"
+    },
+    "same": {
+      "code": "complete <- function(vars) {\n  cohort[complete.cases(cohort[, vars]), ]\n}\neverything <- complete(c(\"smoking\", \"bmi\", \"diabetes\", \"income\"))\nwith_income <- complete(c(\"smoking\", \"income\"))\nsame <- rbind(\n  high = ratio_of(fit(c(\"high\", \"age\", \"sex\"), everything),\n                  \"highTRUE\"),\n  smoke = ratio_of(fit(c(\"smoking\", \"age\", \"sex\"), with_income),\n                   \"smokingcurrent\"),\n  no_heart = ratio_of(fit(c(\"high\", \"age\", \"sex\", \"smoking\",\n    \"bmi\", \"diabetes\", \"income\"), cohort[cohort$heart == 0, ]),\n    \"highTRUE\"))\nround(same, 2)\n# share who smoke now, by family income over the poverty line\nline <- cut(known$income, c(-Inf, 1, 4, Inf))\nround(100 * tapply(known$smokes, line, mean))",
+      "output": "              2.5 % 97.5 %\nhigh     1.38  1.23   1.54\nsmoke    2.65  2.33   3.03\nno_heart 1.29  1.14   1.46\n(-Inf,1]    (1,4] (4, Inf] \n      35       21       13 "
+    },
+    "slices": {
+      "code": "two <- mh(known$smokes, known$dead, known$age >= 60)\nsingle <- mh(known$smokes, known$dead, known$age)\nrbind(two_groups = two, four_groups = mh_smoke,\n      single_years = single)",
+      "output": "                ratio      low     high\ntwo_groups   1.929101 1.724917 2.157455\nfour_groups  2.153620 1.925120 2.409242\nsingle_years 2.174295 1.944464 2.431292"
+    },
+    "stairs": {
+      "code": "cohort$level <- cut(cohort$sbp, c(0, 119, 129, 139, 159, Inf),\n  c(\"under 120\", \"120s\", \"130s\", \"140 to 159\", \"160 up\"))\nstairs <- coxph(Surv(months, died) ~ level + age + sex, cohort)\nround(exp(coef(stairs))[1:4], 2)",
+      "output": "      level120s       level130s level140 to 159     level160 up \n           0.84            0.87            1.01            1.25 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/confounding/index.md": "7cab8cefe4d5abbf5862a3500c25c1586297463d813351f7fd5dbcc16fbb2536",
-    "content/lectures/comm-epid/confounding/index.qmd": "a323b38834c7c6651046af1adfea126165eb78925617ec864c06bc1bba14dc56",
+    "content/lectures/comm-epid/confounding/figures/fig-ages-1.svg": "ef45fe2446c716d74883fa910fcb08dc76d3e800f4bf70a75322cc0426f80bdc",
+    "content/lectures/comm-epid/confounding/figures/fig-diagram-1.svg": "2403e0c75613f3c326290fe98edc17e3b966b607dbb341c9ee11db180893408d",
+    "content/lectures/comm-epid/confounding/figures/fig-modify-1.svg": "2a78bf9e9ed3657e3b3a2c54d1600dc75bb3455e12ecbecdc202bb5e185eab37",
+    "content/lectures/comm-epid/confounding/figures/fig-turn-1.svg": "72480033b71fec6b1ca103135c442ca83a06d79f65436eea1c6588fa6e21b27f",
+    "content/lectures/comm-epid/confounding/index.md": "569103afd7392c97f1531843ffcce28081de62ff9300261c28c60deccfa4adc8",
+    "content/lectures/comm-epid/confounding/index.qmd": "7da828db14be1222a3fd7246d9547b1be7dae22c7571b7fbd5321f12000efb53",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
@@ -14,12 +103,12 @@
     "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
     "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
-    "content/lectures/data/district.R": "e2b8013b34be6caf7b22064b4c15f3ba311b5d697c22e960c9a161af0f6931e7",
-    "content/lectures/data/district.csv": "740c827d1cbef5e7870dc62ebf86b6699d20445c0f3ed0d0036fc306b1f3edaa",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
     "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
-    "content/lectures/data/forms.csv": "6a8acc6936c15d71b3430f50596a66c52e4cde1fadf6b4d5d9357ceeede91b29",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
     "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
     "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
