@@ -1,0 +1,201 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One file, one question, and the end of the course
+
+slides:
+  - layout: statement
+    body: |
+      "Who decides which tool?"
+
+      The file of **9,218 US adults** goes to ten colleagues.
+
+      "Does high blood pressure shorten life?"
+    notes: |
+      US adults aged 40 to 79 from a national health survey, followed through
+      death records to the end of 2019. Not the doctor's patients. Ask the room
+      how they would answer before going on.
+
+  - layout: content
+    heading: Ten answers come back
+    body: |
+      From **1.08** to **2.45**.
+
+      Each is a **hazard ratio**: how many times as fast death came with high
+      blood pressure as without. 1 means no difference.
+    notes: |
+      There are no ten colleagues. We play all ten, and every answer is our own
+      analysis of one file.
+
+  - layout: content
+    heading: Nobody cheated
+    body: |
+      - **29 teams**, one question on red cards: odds ratios **0.89 to 2.93**
+      - **70 teams**, one set of brain scans: no two worked the same way
+    notes: |
+      Silberzahn and others, 2018: 20 teams found a "statistically significant"
+      link, nine did not. Botvinik-Nezer and others, 2020: results varied
+      considerably.
+
+  - layout: statement
+    heading: A vote will not help
+    body: |
+      "Then take the middle one: **1.31**."
+
+      "The middle of ten answers to how many questions?"
+    notes: |
+      Six answers are to the planned question and run from 1.27 to 1.40. Four
+      answer something else. One kind of difference is cured by agreeing, the
+      other has to be shown.
+
+  - layout: content
+    heading: "The estimand: five parts"
+    body: |
+      | Part | Our choice |
+      |:--|:--|
+      | **Who** | these adults, 40 to 79 |
+      | **Against what** | high pressure or medicine, against neither |
+      | **Outcome** | death from any cause |
+      | **When** | to the end of 2019 |
+      | **Number** | hazard ratio, others alike |
+    notes: |
+      High means 140/90 or more, or medicine for it. Alike means in age, sex,
+      smoking, body mass index, diabetes and family income. Watching cannot say
+      whether pressure shortens these people's lives, only whether they die
+      sooner than others like them.
+
+  - layout: content
+    heading: Write the plan before looking
+    body: |
+      - Who is analysed, and which model
+      - What is held equal, and why
+      - Which other analyses, all of them shown
+      - What we will **not** claim
+    notes: |
+      A statistical analysis plan, dated. Ours was written after a peek: the main
+      answer is already printed in the community epidemiology course. So this
+      analysis is exploratory, and the report says so.
+
+  - layout: content
+    heading: Look at the data, not the answer
+    chunk: left
+    show: [output]
+    body: |
+      **9,670**, then **9,218**, then **8,357** with every answer.
+    notes: |
+      Initial data analysis: blanks, odd values, who drops out. No deaths yet.
+      Income is the main blank. A few odd values stay, and we say so.
+
+  - layout: figure
+    heading: What we call high
+    chunk: fig-made
+    body: |
+      Of **4,484** "high" people, **2,222** read below 140/90 that day.
+    notes: |
+      They take medicine. "High" mixes pressure that is high with pressure that
+      was. Learnt without counting a single death.
+
+  - layout: statement
+    heading: One main answer
+    body: |
+      **1.28** times as fast
+
+      (95% confidence interval 1.14 to 1.44)
+
+      compared with others alike in the rest
+    notes: |
+      A Cox model on 8,357 people, 1,525 of whom died. Alike in age, sex,
+      smoking, body mass index, diabetes and income. An association.
+
+  - layout: figure
+    heading: In years
+    chunk: fig-alive
+    body: |
+      About **3 months** less of the first 13 years.
+    notes: |
+      As they were: 87 and 71 in 100 alive at 13 years, estimated. Alike in the
+      rest, from the model: 82 and 78. Plausible values for the months run from
+      2 to 4. Not what treatment would give back.
+
+  - layout: figure
+    heading: Ten roads
+    chunk: fig-roads
+    notes: |
+      Top: choices another careful person might make. All above 1; the size moves
+      a little. Bottom: other questions, and they move a lot.
+
+  - layout: content
+    heading: Another question, another answer
+    body: |
+      - Nothing held equal: **2.45**
+      - Heart deaths only: **1.54**
+      - "High" from 130/80: **1.18**
+      - Nobody on medicine: **1.08**
+    notes: |
+      Another comparison, outcome, definition and group of people. Holding equal
+      heart disease people already had would also change the question, since
+      pressure may have caused it.
+
+  - layout: content
+    heading: The road that needs care
+    body: |
+      Nobody on medicine: **1.08** (0.91 to 1.28)
+
+      This does **not** show that untreated high pressure is harmless.
+    notes: |
+      One visit's readings. In a review of trials of blood pressure medicines,
+      each 10 mm Hg off the upper pressure cut the risk of death by about 13% in
+      the people studied. No reason to stop a medicine.
+
+  - layout: figure
+    heading: A specification curve
+    chunk: fig-curve
+    body: |
+      **108** analyses, from 1.13 to 1.47.
+    notes: |
+      All 108 intervals lie above 1. They are not 108 confirmations: the same
+      people, unlike questions, a list we chose, and any shared fault in every
+      one.
+
+  - layout: content
+    heading: Write it so that others can argue
+    body: |
+      Not: "High blood pressure shortens life (p < 0.001)."
+
+      But: who, against what, what watching can show, the number and its range,
+      how far other choices move it, and the code.
+    notes: |
+      Planned after the data had been seen: say that too. SAMPL and STROBE list
+      what a report needs.
+
+  - layout: content
+    heading: How do you know?
+    chunk: margin
+    show: [output]
+    body: |
+      The report on 303 patients: chest pain in exercise and heart disease.
+    notes: |
+      302 patients once the double row is counted once. Disease in 77 of 100
+      with such pain and 31 of 100 without; plausible values for the gap 35 to
+      57 in 100. Label checked. One of many comparisons, not named beforehand.
+      No lot, so no cause shown. Not tried elsewhere.
+
+  - layout: statement
+    body: |
+      "It is a page I can argue with."
+
+      Under the four old words are four new ones:
+
+      **"Come up for coffee."**
+    notes: |
+      Pause here.
+
+  - layout: content
+    heading: Which chapter for which trouble
+    body: |
+      - Blanks: **What the Blanks Know**
+      - Another quick look: **Looking Too Often**
+      - "What if", without a trial: **If They Had Not Quit**
+
+      The rest, and the other six courses, at the end of the chapter.
+    notes: |
+      Ask each person to name the trouble they met last, and find its chapter.
+      Beyond the course: the STRATOS initiative on studies that watch people.

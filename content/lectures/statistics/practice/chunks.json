@@ -1,0 +1,140 @@
+{
+  "chunks": {
+    "alike": {
+      "code": "alike <- function(value, fit, data) {\n  data$high <- value # give everybody the same pressure status\n  base <- basehaz(fit, centered = FALSE)\n  base <- base[base$time <= 13, ]\n  x <- model.matrix(delete.response(terms(fit)), data)[, -1]\n  score <- exp(drop(x %*% coef(fit)))\n  data.frame(\n    years = c(0, base$time),\n    alive = c(1, sapply(base$hazard,\n                        function(h) mean(exp(-h * score)))))\n}\n# months of the first 13 years that are lost, on average\nlost_months <- function(fit, data) {\n  area <- function(curve) {\n    sum(diff(c(curve$years, 13)) * curve$alive)\n  }\n  12 * (area(alike(FALSE, fit, data)) -\n          area(alike(TRUE, fit, data)))\n}\nfit <- coxph(planned, data = full)\nlost <- lost_months(fit, full)\nlost",
+      "output": "[1] 2.85591"
+    },
+    "check": {
+      "code": "fit <- coxph(planned, data = full)\nbase <- basehaz(fit, centered = FALSE) # cumulative hazard\nthree <- full[1:3, ]\nx <- model.matrix(delete.response(terms(fit)), three)[, -1]\nat10 <- max(base$hazard[base$time <= 10])\nclock <- coxph(Surv(age, age + years, died) ~ high + sex +\n                 smoking + bmi + diabetes + income, data = full)\nrbind(\n  by_hand = exp(-at10 * exp(drop(x %*% coef(fit)))),\n  survfit = summary(survfit(fit, newdata = three),\n                    times = 10)$surv[1, ])",
+      "output": "                1         2        4\nby_hand 0.9869169 0.7811048 0.447459\nsurvfit 0.9869169 0.7811048 0.447459"
+    },
+    "curves": {
+      "code": "km <- survfit(Surv(years, died) ~ high, data = full)\nseen <- data.frame(years = km$time, alive = km$surv,\n                   high = rep(c(FALSE, TRUE), km$strata))\nmodel <- rbind(\n  data.frame(alike(FALSE, fit, full), high = FALSE),\n  data.frame(alike(TRUE, fit, full), high = TRUE))\nboth <- rbind(\n  data.frame(seen[seen$years <= 13, ], view = \"As they were\"),\n  data.frame(model, view = \"Alike in the rest (model)\"))\nat13 <- aggregate(alive ~ high + view, data = both, FUN = min)\nat13",
+      "output": "   high                      view     alive\n1 FALSE Alike in the rest (model) 0.8168011\n2  TRUE Alike in the rest (model) 0.7785134\n3 FALSE              As they were 0.8672280\n4  TRUE              As they were 0.7120724"
+    },
+    "fig-alive": {
+      "alt": "Two panels of survival curves over 13 years. As they were, the curve with high pressure falls to about 71 in 100 and the one without to about 87. For people alike in the rest, according to the model, the two curves lie close together, ending near 78 and 82.",
+      "caption": "Most of the gap between the groups goes with age and the rest. Share still alive; the axis starts at 60%.",
+      "code": "views <- c(\"As they were\", \"Alike in the rest (model)\")\nboth$view <- factor(both$view, views)\nat13$view <- factor(at13$view, views)\nboth$group <- at13$group <- NULL\nstatus <- c(\"No high pressure\", \"High pressure\")\nboth$status <- factor(status[1 + both$high], status)\nat13$status <- factor(status[1 + at13$high], status)\nggplot(both, aes(years, alive, colour = status,\n                 linetype = status)) +\n  geom_step(linewidth = 1) +\n  geom_text(data = at13, aes(x = 13.2,\n              label = sprintf(\"%.0f%%\", 100 * alive),\n              vjust = ifelse(high, 0.9, 0.1)),\n            hjust = 0, show.legend = FALSE) +\n  facet_wrap(~view, ncol = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = 0:6 * 2, limits = c(0, 14.6)) +\n  scale_y_continuous(limits = c(0.6, 1),\n                     labels = function(a) paste0(100 * a, \"%\")) +\n  labs(x = \"Years since the examination\", y = NULL,\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-alive-1.svg",
+      "output": ""
+    },
+    "fig-curve": {
+      "alt": "A specification curve of 108 hazard ratios with intervals, rising from left to right from about 1.13 to 1.47, all above 1. Those with high as measured, ignoring medicine, sit mostly at the low end, those with 140/90 or medicine mostly at the top.",
+      "caption": "108 analyses, sorted. Most of the spread comes from what is called high.",
+      "code": "curve$meaning <- factor(curve$meaning, names(meanings))\nggplot(curve, aes(rank, hr, colour = meaning,\n                  shape = meaning)) +\n  geom_hline(yintercept = 1, colour = \"grey50\") +\n  geom_linerange(aes(ymin = low, ymax = up), alpha = 0.3) +\n  geom_point(size = 1.8) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#161c26\")) +\n  scale_y_log10(breaks = c(1, 1.2, 1.4, 1.6)) +\n  guides(colour = guide_legend(nrow = 2)) +\n  labs(x = \"Analysis, in order of size\", y = \"Hazard ratio\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-curve-1.svg",
+      "output": ""
+    },
+    "fig-made": {
+      "alt": "Two histograms of systolic pressure. People on no medicine: most are below 140 mm Hg and not counted as high, those from 140 on are. People on medicine for blood pressure: a similar bell, more than half of it below 140, and all counted as high.",
+      "caption": "What we call high. Many on medicine read below 140 on the day and still count. US adults.",
+      "code": "on <- factor(cohort$treated, 0:1,\n             c(\"No medicine for it\", \"On medicine for it\"))\nword <- ifelse(cohort$high, \"Counted as high\", \"Not high\")\nggplot(data.frame(sbp = cohort$sbp, on, word),\n       aes(sbp, fill = word)) +\n  geom_histogram(binwidth = 5, boundary = 140) +\n  geom_vline(xintercept = 140, linetype = \"dashed\") +\n  facet_wrap(~on, ncol = 1) +\n  coord_cartesian(xlim = c(85, 200)) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#c4c8cc\")) +\n  labs(x = \"Upper pressure (mm Hg)\", y = \"People\", fill = NULL)",
+      "figure": "figures/fig-made-1.svg",
+      "output": ""
+    },
+    "fig-roads": {
+      "alt": "Ten hazard ratios with intervals in two panels. The six that ask the planned question lie close together between about 1.27 and 1.40, all above 1. The four that ask another question spread from about 1.08, with an interval that includes 1, through 1.18 and 1.54 to about 2.45.",
+      "caption": "Ten answers from one file, with 95% confidence intervals. One question moves little; another question can move a lot. US adults.",
+      "code": "plot_roads <- roads\nplot_roads$kind <- factor(plot_roads$kind, c(same, other))\nggplot(plot_roads, aes(hr, reorder(label, -hr))) +\n  geom_vline(xintercept = 1, colour = \"grey50\") +\n  geom_linerange(aes(xmin = low, xmax = up), linewidth = 1) +\n  geom_point(aes(shape = kind, colour = kind), size = 3.5) +\n  geom_text(aes(x = up, label = sprintf(\"%.2f\", hr)),\n            hjust = -0.2) +\n  facet_wrap(~kind, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_log10(limits = c(0.9, 3.4),\n                breaks = c(1, 1.5, 2, 2.5)) +\n  labs(x = \"Hazard ratio (1: no difference)\", y = NULL) +\n  theme(legend.position = \"none\",\n        axis.text.y = element_text(lineheight = 0.85))",
+      "figure": "figures/fig-roads-1.svg",
+      "output": ""
+    },
+    "left": {
+      "code": "everybody <- nrow(read.csv(\"../../data/cohort.csv\"))\ngaps <- with(cohort, c(income = sum(is.na(income)),\n                       bmi = sum(is.na(bmi)),\n                       diabetes = sum(is.na(diabetes)),\n                       smoking = sum(smoking == \"\")))\ngaps\nc(in_file = everybody, pressure_known = nrow(cohort),\n  left_out = sum(blank), analysed = nrow(full))\nc(bmi_over_70 = sum(cohort$bmi > 70, na.rm = TRUE),\n  lowest_dbp = min(cohort$dbp))",
+      "output": "  income      bmi diabetes  smoking \n     754      109        6        4 \n       in_file pressure_known       left_out       analysed \n          9670           9218            861           8357 \nbmi_over_70  lowest_dbp \n          3          18 "
+    },
+    "many": {
+      "code": "meanings <- list(\n  \"140/90 or medicine\" =\n    with(full, sbp >= 140 | dbp >= 90 | treated == 1),\n  \"130/80 or medicine\" =\n    with(full, sbp >= 130 | dbp >= 80 | treated == 1),\n  \"140/90 measured\" = with(full, sbp >= 140 | dbp >= 90))\nequal <- c(\"sex\", \"sex + smoking + income\",\n           \"sex + smoking + income + bmi + diabetes\")\nout <- list(nobody = TRUE, heart = full$heart == 0,\n            early = full$months > 24)\ngrid <- expand.grid(meaning = names(meanings), equal = equal,\n  age = c(\"age\", \"ns(age, 4)\"), out = names(out),\n  stop = c(15, 9), stringsAsFactors = FALSE)\none <- function(i) {\n  g <- grid[i, ]\n  d <- full\n  d$high <- meanings[[g$meaning]]\n  d <- d[out[[g$out]], ]\n  d$died <- d$died == 1 & d$years <= g$stop\n  d$years <- pmin(d$years, g$stop)\n  f <- paste(\"Surv(years, died) ~ high +\", g$age, \"+\", g$equal)\n  r <- road(\"\", \"\", d, as.formula(f))\n  data.frame(g, r[c(\"hr\", \"low\", \"up\")])\n}\ncurve <- do.call(rbind, lapply(seq_len(nrow(grid)), one))\ncurve <- curve[order(curve$hr), ]\ncurve$rank <- seq_len(nrow(curve))\naggregate(hr ~ meaning, data = curve,\n          FUN = function(h) round(range(h), 2))",
+      "output": "             meaning hr.1 hr.2\n1 130/80 or medicine 1.18 1.38\n2    140/90 measured 1.13 1.30\n3 140/90 or medicine 1.27 1.47"
+    },
+    "margin": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\nheart$disease <- heart$target == 0 # the label is reversed\nill <- tapply(heart$disease, heart$exang, sum)\nall <- table(heart$exang)\nboth <- rbind(ill, all, share = round(ill / all, 2))\ncolnames(both) <- c(\"no pain\", \"pain\")\nboth\ngap <- prop.test(rev(ill), rev(all))$conf.int\nround(100 * as.vector(gap)) # pain minus no pain, in 100",
+      "output": "      no pain  pain\nill     62.00 76.00\nall    203.00 99.00\nshare    0.31  0.77\n[1] 35 57"
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(splines)\nlibrary(ggplot2)\ncohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\ncohort$years <- cohort$months / 12 # time watched\nblank <- with(cohort, is.na(income) | is.na(bmi) |\n                is.na(diabetes) | smoking == \"\")\nfull <- cohort[!blank, ] # everybody with every answer\nfull$smoking <- factor(full$smoking,\n                       c(\"never\", \"former\", \"current\"))\nc(all = nrow(cohort), every_answer = nrow(full))",
+      "output": "         all every_answer \n        9218         8357 "
+    },
+    "redraw": {
+      "code": "set.seed(1)\nredrawn <- replicate(200, {\n  again <- full[sample(nrow(full), replace = TRUE), ]\n  lost_months(coxph(planned, data = again, model = TRUE), again)\n})\nrange_lost <- quantile(redrawn, c(0.025, 0.975))\nrange_lost",
+      "output": "    2.5%    97.5% \n1.624454 4.232386 "
+    },
+    "ten": {
+      "code": "planned <- Surv(years, died) ~ high + age + sex + smoking +\n  bmi + diabetes + income\nroad <- function(label, kind, data = full, formula = planned) {\n  fit <- coxph(formula, data = data)\n  ci <- exp(confint(fit)[\"highTRUE\", ])\n  data.frame(label, kind, hr = exp(coef(fit)[[\"highTRUE\"]]),\n             low = ci[[1]], up = ci[[2]],\n             people = fit$n, deaths = fit$nevent)\n}\n# keep those who did not state an income\nany_income <- cohort[with(cohort, !is.na(bmi) &\n                !is.na(diabetes) & smoking != \"\"), ]\nany_income$smoking <- factor(any_income$smoking,\n                             levels(full$smoking))\nsame <- \"The planned question\"\nother <- \"Another question\"\nroads <- rbind(\n  road(\"As planned\", same),\n  road(\"Age and weight\\nas curves\", same, formula = update(\n    planned, . ~ . - age - bmi + ns(age, 4) + ns(bmi, 4))),\n  road(\"Income not\\nheld equal\", same, any_income,\n       update(planned, . ~ . - income)),\n  road(\"Weight and diabetes\\nnot held equal\", same,\n       formula = update(planned, . ~ . - bmi - diabetes)),\n  road(\"First two years\\nleft out\", same,\n       full[full$months > 24, ]),\n  road(\"Only age and sex\\nheld equal\", same, cohort,\n       Surv(years, died) ~ high + age + sex),\n  road(\"Nothing\\nheld equal\", other, cohort,\n       Surv(years, died) ~ high),\n  road(\"Heart deaths\\nonly\", other,\n       transform(full, died = heart_death)),\n  road(\"High from\\n130/80\", other, transform(full,\n       high = sbp >= 130 | dbp >= 80 | treated == 1)),\n  road(\"Nobody on\\nmedicine for it\", other,\n       full[full$treated == 0, ]))\ntidy <- transform(roads, label = gsub(\"\\n\", \" \", label))\nprint(tidy[, -2], digits = 3, row.names = FALSE)",
+      "output": "                              label   hr   low   up people deaths\n                         As planned 1.28 1.142 1.44   8357   1525\n           Age and weight as curves 1.31 1.170 1.47   8357   1525\n              Income not held equal 1.31 1.173 1.46   9099   1647\n Weight and diabetes not held equal 1.37 1.228 1.54   8357   1525\n           First two years left out 1.27 1.122 1.43   8176   1344\n        Only age and sex held equal 1.40 1.263 1.56   9218   1712\n                 Nothing held equal 2.45 2.217 2.72   9218   1712\n                  Heart deaths only 1.54 1.187 1.99   8357    333\n                   High from 130/80 1.18 1.041 1.34   8357   1525\n          Nobody on medicine for it 1.08 0.911 1.28   5276    689"
+    },
+    "together": {
+      "code": "set.seed(2)\ncurved <- update(planned,\n  . ~ . - age - bmi + ns(age, 4) + ns(bmi, 4))\nlow130 <- with(full, sbp >= 130 | dbp >= 80 | treated == 1)\npairs <- replicate(100, {\n  i <- sample(nrow(full), replace = TRUE)\n  d <- full[i, ]\n  other_d <- transform(d, high = low130[i])\n  c(planned = coef(coxph(planned, d))[[\"highTRUE\"]],\n    curves = coef(coxph(curved, d))[[\"highTRUE\"]],\n    from130 = coef(coxph(planned, other_d))[[\"highTRUE\"]])\n})\nround(cor(t(pairs))[\"planned\", ], 3)",
+      "output": "planned  curves from130 \n  1.000   0.991   0.809 "
+    },
+    "versions": {
+      "code": "R.version.string\npackageVersion(\"survival\")",
+      "output": "[1] \"R version 4.3.3 (2024-02-29)\"\n[1] '3.5.8'"
+    },
+    "word": {
+      "code": "below <- with(cohort, sbp < 140 & dbp < 90)\nc(high = sum(cohort$high),\n  on_medicine_below = sum(below & cohort$treated == 1))",
+      "output": "             high on_medicine_below \n             4484              2222 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/practice/figures/fig-alive-1.svg": "31d4fd095b7721b271c14263be736ac953d40a16976ced8ef2f824cbdd3e6161",
+    "content/lectures/statistics/practice/figures/fig-curve-1.svg": "2eea721ea9a77dc24296517308836cf192512b3b99c1af41731e92fe9f685a99",
+    "content/lectures/statistics/practice/figures/fig-made-1.svg": "77ae5b94b881e50aba46473445d22b7cf4c8146283ce936b7abf8ac682b2dba7",
+    "content/lectures/statistics/practice/figures/fig-roads-1.svg": "507d95fdca47ec1200f9fc9510917189f2899766826a48bf97143a98719fc0e1",
+    "content/lectures/statistics/practice/index.md": "3c68a97c4938dafc16eb6bc64d39251a42183e2b9880934161e2b8e2a6dd2639",
+    "content/lectures/statistics/practice/index.qmd": "34b715842404ab51d78c76bda0f6ac7900b8cdb6cd71843b3a7511b2ff0817a2",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
