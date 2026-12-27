@@ -1099,8 +1099,9 @@ differ:
 - `target-trial` (`clinic`, **simulated**): the trial written as a protocol, row by row; three
   mistakes in one table: starting the clock late, counting those already treated, sorting by
   the future (**immortal time**, link to `survival/time-dependent`); start within two visits
-  against never: **clone, censor, weight**; the truth from `clinic.R` for "from the first
-  visit" and "never": 8.9% and 17.3% within three years; TARGET reporting.
+  against never: **clone, censor, weight**; the truth from `clinic.R` within
+  three years: 17.3% for "never", 9.5% for "start by the second visit" (8.9% for "from the
+  first visit"); TARGET reporting.
 - `time-varying` (`clinic`, **simulated**): pressure brings the medicine, the medicine lowers
   the pressure: adjusting for pressure hides part of the effect, not adjusting leaves the
   confounding; **marginal structural model** with stabilised weights; the **g-formula** by
