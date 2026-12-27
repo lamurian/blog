@@ -211,6 +211,12 @@ further reading only.
   Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization.
   *Journal of the American Statistical Association*, 114(526), 804-819.
   <https://doi.org/10.1080/01621459.2018.1448825>
+- Cummings, D. A. T., et al. (2004). Travelling waves in the occurrence of dengue
+  haemorrhagic fever in Thailand. *Nature*, 427, 344-347.
+  <https://doi.org/10.1038/nature02225>
+- van Panhuis, W. G., et al. (2015). Region-wide synchrony and traveling waves of dengue
+  across eight countries in Southeast Asia. *Proceedings of the National Academy of
+  Sciences*, 112(42), 13069-13074. <https://doi.org/10.1073/pnas.1501375112>
 
 ## 14. `practice`
 

@@ -1106,7 +1106,8 @@ differ:
   the pressure: adjusting for pressure hides part of the effect, not adjusting leaves the
   confounding; **marginal structural model** with stabilised weights; the **g-formula** by
   simulating visit after visit; both near the truth of 8.9 against 17.3% where the crude
-  comparison sees nothing (weights give about 8.4 and 15.8); patients who left. It solves the
+  comparison sees nothing (weights give 8.7 and 14.1, the g-formula 8.7 and 14.8: this file is a quiet draw;
+  over fresh clinics both average close to the truth); patients who left. It solves the
   riddle of `question`, and opens `clinic.R` at its end.
 - `heterogeneity` (`ghana`, a **real** trial with 32 centres; simulation, **say so**): the
   scale decides (a constant ratio is not a constant difference); one factor at a time and its
