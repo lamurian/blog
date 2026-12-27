@@ -1,0 +1,196 @@
+{
+  "chunks": {
+    "ancova": {
+      "code": "both <- lm(thalach ~ disease + age, data = heart)\nsignif(coef(summary(both)), 3)\nround(confint(both), 2)\nadj <- coef(both)[[\"disease\"]] # the gap at equal age\nslope <- coef(both)[[\"age\"]]   # beats for each year",
+      "output": "            Estimate Std. Error t value Pr(>|t|)\n(Intercept)  201.000      6.910   29.10 4.26e-89\ndisease      -16.000      2.320   -6.91 2.92e-11\nage           -0.804      0.128   -6.28 1.17e-09\n             2.5 % 97.5 %\n(Intercept) 187.09 214.27\ndisease     -20.62 -11.48\nage          -1.06  -0.55"
+    },
+    "anova": {
+      "code": "none <- lm(thalach ~ 1, data = heart) # ground floor only\nc(without = deviance(none), with = deviance(pains))\nanova(pains)",
+      "output": " without     with \n157896.0 134107.4 \nAnalysis of Variance Table\n\nResponse: thalach\n           Df Sum Sq Mean Sq F value   Pr(>F)    \npain        3  23789  7929.5   17.62 1.48e-10 ***\nResiduals 298 134107   450.0                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "byhand": {
+      "code": "pooled <- sqrt(((n0 - 1) * s0^2 + (n1 - 1) * s1^2) /\n                 (n0 + n1 - 2))\nse <- pooled * sqrt(1 / n0 + 1 / n1)\nc(pooled = pooled, se = se, t = (m1 - m0) / se)",
+      "output": "   pooled        se         t \n20.820594  2.405111 -8.014848 "
+    },
+    "centre": {
+      "code": "heart$age_c <- heart$age - mean(heart$age)\ncentred <- lm(thalach ~ disease * age_c, data = heart)\nrbind(raw = coef(crossed), centred = coef(centred))\nround(confint(centred)[\"disease\", ], 1)",
+      "output": "        (Intercept)   disease      age disease:age\nraw        213.9282 -53.50009 -1.05638    0.679594\ncentred    156.4394 -16.51623 -1.05638    0.679594\n 2.5 % 97.5 % \n -21.1  -12.0 "
+    },
+    "codings": {
+      "code": "coded <- function(coding) {\n  d <- heart\n  contrasts(d$pain) <- coding\n  lm(thalach ~ pain, data = d)\n}\ntreat <- coded(contr.treatment(4))\nsums <- coded(contr.sum(4))\nhelm <- coded(contr.helmert(4))\n# our own questions: one row for each number we want\nwanted <- rbind(\n  floor = c(1, 1, 1, 1) / 4,\n  any_pain = c(-3, 1, 1, 1) / 3,\n  atyp_vs_non = c(0, 1, -1, 0),\n  typ_vs_both = c(0, -1, -1, 2) / 2)\nown <- coded(solve(wanted)[, -1])\nfits <- list(treat, sums, helm, own)\nsapply(fits, function(f) anova(f)$`F value`[1])\nround(sapply(fits, coef), 2)",
+      "output": "[1] 17.62022 17.62022 17.62022 17.62022\n              [,1]   [,2]   [,3]   [,4]\n(Intercept) 140.54 153.58 153.58 153.58\npain2        21.88 -13.04  10.94  17.39\npain3        14.87   8.84   1.31   7.01\npain4        15.42   1.83   0.79  -2.96"
+    },
+    "emmeans": {
+      "code": "same_age <- data.frame(disease = 0:1, age = mean(heart$age))\nmeans_at <- predict(both, same_age, interval = \"confidence\")\nround(cbind(same_age, means_at), 1)\ndiff(means_at[, \"fit\"])",
+      "output": "  disease  age   fit   lwr   upr\n1       0 54.4 156.9 153.9 159.9\n2       1 54.4 140.9 137.5 144.2\n        2 \n-16.04567 "
+    },
+    "fig-line": {
+      "alt": "Two upright columns of dots, patients without disease at 0 and patients with disease at 1. A straight line falls from the average of the first column, 158 beats a minute, to the average of the second, 139.",
+      "caption": "One dot, one patient. The best straight line runs from the average of one pile to the average of the other.",
+      "code": "library(ggplot2)\ntwo <- c(\"#0f7981\", \"#8a4b00\") # one colour for each group\nmeans <- data.frame(disease = 0:1, thalach = c(m0, m1))\nset.seed(1) # scatter the dots the same way every time\nggplot(heart, aes(disease, thalach)) +\n  geom_jitter(aes(colour = factor(disease)), width = 0.09,\n              height = 0, alpha = 0.4, show.legend = FALSE) +\n  geom_line(data = means, linewidth = 1) +\n  geom_point(data = means, size = 3.5) +\n  geom_label(data = means, aes(label = round(thalach, 1)),\n             nudge_x = c(0.24, -0.24)) +\n  scale_colour_manual(values = two) +\n  scale_x_continuous(breaks = 0:1,\n                     labels = c(\"0: no disease\", \"1: disease\"),\n                     limits = c(-0.3, 1.3)) +\n  labs(x = NULL, y = \"Highest heart rate\")",
+      "figure": "figures/fig-line-1.svg",
+      "output": ""
+    },
+    "fig-parallel": {
+      "alt": "Scatter plot of highest heart rate against age, with two falling parallel lines. The dashed line for patients with disease runs 16 beats below the solid line for patients without.",
+      "caption": "Two lines, one slope. At every age the model puts patients with disease 16 beats lower.",
+      "code": "grp <- factor(heart$disease,\n              labels = c(\"no disease\", \"disease\"))\nlines2 <- data.frame(\n  grp = factor(levels(grp), levels = levels(grp)),\n  at0 = coef(both)[[1]] + c(0, adj), slope = slope)\nlow <- coef(both)[[1]] + adj + slope * 72\nggplot(heart, aes(age, thalach, colour = grp, shape = grp)) +\n  geom_point(alpha = 0.4) +\n  geom_abline(data = lines2, linewidth = 1.1,\n    aes(intercept = at0, slope = slope, colour = grp,\n        linetype = grp)) +\n  annotate(\"segment\", x = 72, xend = 72, y = low,\n           yend = low - adj, linewidth = 0.8,\n           arrow = arrow(ends = \"both\",\n                         length = unit(1.6, \"mm\"))) +\n  annotate(\"label\", x = 72, y = low - adj + 17, linewidth = 0,\n           label = sprintf(\"%.0f beats\", abs(adj))) +\n  scale_colour_manual(values = two) +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\",\n       colour = NULL, shape = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-parallel-1.svg",
+      "output": ""
+    },
+    "fig-sexage": {
+      "alt": "Two panels of blood pressure rising over three age groups, one line for women and one for men. In the upper panel, the plain model, the lines are parallel, with men 1.5 higher throughout. In the lower panel, the real averages, men start 8.5 above women, meet them in middle age and end 3.9 below.",
+      "caption": "Numbers along the top: men minus women, in mm Hg. The plain model repeats one gap. The people themselves show three.",
+      "code": "grid <- expand.grid(sex = levels(bp$sex),\n                    group = levels(bp$group))\npanels <- c(\"Plain model: parallel by order\",\n            \"The real averages\")\nshown <- rbind(\n  data.frame(grid, sbp = predict(plain_model, grid),\n             panel = panels[1]),\n  data.frame(grid, sbp = predict(full_model, grid),\n             panel = panels[2]))\nshown$panel <- factor(shown$panel, levels = panels)\ntags <- data.frame(\n  group = rep(levels(bp$group), 2),\n  label = sub(\"-\", \"\\u2212\",\n              sprintf(\"%.1f\", c(rep(same, 3), gap))),\n  panel = factor(rep(panels, each = 3), levels = panels))\nggplot(shown, aes(group, sbp)) +\n  geom_line(aes(colour = sex, linetype = sex, group = sex),\n            linewidth = 1) +\n  geom_point(aes(colour = sex, shape = sex), size = 3) +\n  geom_text(data = tags, aes(y = 146, label = label)) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_colour_manual(values = two,\n                      labels = c(\"women\", \"men\")) +\n  scale_linetype_discrete(labels = c(\"women\", \"men\")) +\n  scale_shape_discrete(labels = c(\"women\", \"men\")) +\n  scale_y_continuous(limits = c(108, 149)) +\n  labs(x = \"Age (years)\", y = \"Systolic pressure (mm Hg)\",\n       colour = NULL, linetype = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-sexage-1.svg",
+      "output": ""
+    },
+    "fig-shadow": {
+      "alt": "A point at 150 across and 187 up, and a rising diagonal line on which both values are equal. A dashed segment leaves the point, meets the line at a right angle at 168.5 across and 168.5 up.",
+      "caption": "Two patients, one point. The closest answer the model can give is the foot of the perpendicular: their average, twice.",
+      "code": "pair <- heart$thalach[1:2]\nfoot <- rep(mean(pair), 2)\nggplot() +\n  geom_abline(slope = 1, intercept = 0, linewidth = 0.8) +\n  annotate(\"segment\", x = pair[1], y = pair[2], xend = foot[1],\n           yend = foot[2], linetype = \"dashed\") +\n  annotate(\"point\", x = c(pair[1], foot[1]),\n           y = c(pair[2], foot[2]), size = 3) +\n  annotate(\"text\", x = pair[1] + 2, y = pair[2],\n           label = \"what we saw\", hjust = 0) +\n  annotate(\"text\", x = foot[1] + 2, y = foot[2] - 2,\n           label = \"best answer\", hjust = 0) +\n  coord_fixed(xlim = c(140, 200), ylim = c(140, 200)) +\n  labs(x = \"Patient 1\", y = \"Patient 2\")",
+      "figure": "figures/fig-shadow-1.svg",
+      "output": ""
+    },
+    "fig-steps": {
+      "alt": "Four horizontal rows of dots, one for each kind of chest pain. A dashed line marks the average without symptoms, 141 beats a minute. Arrows lead from it to the averages of the other three kinds, which lie 22, 15 and 15 beats higher.",
+      "caption": "Each switch is one step from the ground floor (dashed) to the average of its own patients (thick mark).",
+      "code": "rows4 <- c(\"No symptoms\", \"Atypical\\nangina\",\n           \"Non-anginal\\npain\", \"Typical\\nangina\")\ndots <- data.frame(thalach = heart$thalach,\n                   row = 5 - as.integer(heart$pain))\nmarks <- data.frame(row = 4:1, mean = as.numeric(means4))\narrows <- marks[-1, ]\nset.seed(1)\nggplot(dots, aes(thalach, row)) +\n  geom_jitter(height = 0.16, width = 0, alpha = 0.25) +\n  geom_vline(xintercept = floor4, linetype = \"dashed\") +\n  geom_segment(data = arrows, linewidth = 1.1, colour = two[1],\n    aes(x = floor4, xend = mean, y = row + 0.3,\n        yend = row + 0.3),\n    arrow = arrow(length = unit(2.2, \"mm\"))) +\n  geom_point(data = marks, aes(mean, row), shape = 124,\n             size = 9, colour = \"#161c26\") +\n  geom_label(data = arrows, linewidth = 0, fill = \"white\",\n    aes(x = mean + 4, y = row + 0.34,\n        label = sprintf(\"%+.1f\", mean - floor4)), hjust = 0) +\n  scale_y_continuous(breaks = 4:1, labels = rows4) +\n  scale_x_continuous(limits = c(70, 205)) +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
+      "figure": "figures/fig-steps-1.svg",
+      "output": ""
+    },
+    "interaction": {
+      "code": "signif(coef(summary(full_model)), 3)\nanova(plain_model, full_model)",
+      "output": "                       Estimate Std. Error t value  Pr(>|t|)\n(Intercept)              111.00      0.583  190.00  0.00e+00\nsexmale                    8.45      0.848    9.97  3.34e-23\ngroup40 to 59             15.40      0.845   18.20  5.81e-72\ngroup60 and up            28.00      0.819   34.20 2.77e-231\nsexmale:group40 to 59     -8.09      1.230   -6.58  5.24e-11\nsexmale:group60 and up   -12.40      1.170  -10.60  7.84e-26\nAnalysis of Variance Table\n\nModel 1: sbp ~ sex + group\nModel 2: sbp ~ sex * group\n  Res.Df     RSS Df Sum of Sq      F    Pr(>F)    \n1   5246 1677431                                  \n2   5244 1641775  2     35656 56.945 < 2.2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "matrix": {
+      "code": "y <- heart$thalach\nb <- solve(crossprod(X), crossprod(X, y))\ncbind(by_hand = drop(b), lm = coef(pains))\nH <- X %*% solve(crossprod(X)) %*% t(X)\nc(diagonal_sum = sum(diag(H)), twice = max(abs(H %*% H - H)))",
+      "output": "                  by_hand        lm\n(Intercept)     140.53846 140.53846\npainatypical     21.88154  21.88154\npainnon-anginal  14.86852  14.86852\npaintypical      15.41806  15.41806\ndiagonal_sum        twice \n4.000000e+00 1.387779e-17 "
+    },
+    "open": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\")) # drop a copy\n# the label is reversed, see chapter 5 of Biostatistics\nheart$disease <- as.numeric(heart$target == 0)\nnrow(heart)\naggregate(thalach ~ disease, data = heart, FUN = mean)\n# patients, average and spread of each group\nwell <- heart$thalach[heart$disease == 0]\nsick <- heart$thalach[heart$disease == 1]\nn0 <- length(well)\nn1 <- length(sick)\nm0 <- mean(well)\nm1 <- mean(sick)\ns0 <- sd(well)\ns1 <- sd(sick)",
+      "output": "[1] 302\n  disease  thalach\n1       0 158.3780\n2       1 139.1014"
+    },
+    "pains": {
+      "code": "pains <- lm(thalach ~ pain, data = heart)\nround(coef(pains), 1)\ntable(heart$pain)\nfloor4 <- coef(pains)[[1]] # the ground floor\nstep <- coef(pains)[-1]    # what each switch adds\nmeans4 <- tapply(heart$thalach, heart$pain, mean)",
+      "output": "    (Intercept)    painatypical painnon-anginal     paintypical \n          140.5            21.9            14.9            15.4 \n\n       none    atypical non-anginal     typical \n        143          50          86          23 "
+    },
+    "ranks": {
+      "code": "set.seed(1)\napart <- replicate(1000, {\n  i <- c(sample(which(heart$disease == 0), 20),\n         sample(which(heart$disease == 1), 20))\n  value <- heart$thalach[i]\n  group <- heart$disease[i]\n  rank_test <- wilcox.test(value ~ group, exact = FALSE)\n  rank_line <- lm(rank(value) ~ group)\n  abs(rank_test$p.value - p_of(rank_line))\n})\nmax(apart)",
+      "output": "[1] 0.009734358"
+    },
+    "sexage": {
+      "code": "bp <- read.csv(\"../../data/bp.csv\")\nbp <- bp[!is.na(bp$sbp), ]\nbp$sex <- factor(bp$sex, levels = c(\"female\", \"male\"))\nbp$group <- cut(bp$age, c(17, 39, 59, Inf),\n                labels = c(\"18 to 39\", \"40 to 59\", \"60 and up\"))\ntable(bp$sex, bp$group)\ncell <- tapply(bp$sbp, list(bp$sex, bp$group), mean)\nround(cell, 1)\ngap <- cell[\"male\", ] - cell[\"female\", ] # men minus women\nplain_model <- lm(sbp ~ sex + group, data = bp)\nfull_model <- lm(sbp ~ sex * group, data = bp)\nsame <- coef(plain_model)[[\"sexmale\"]] # its one gap",
+      "output": "        \n         18 to 39 40 to 59 60 and up\n  female      922      836       943\n  male        825      744       980\n       18 to 39 40 to 59 60 and up\nfemale    110.8    126.2     138.8\nmale      119.3    126.6     134.9"
+    },
+    "sheet": {
+      "code": "p_of <- function(model, row = 2) coef(summary(model))[row, 4]\n# one sample: do the sick reach 150?\nsick <- heart$thalach[heart$disease == 1]\nc(test = t.test(sick, mu = 150)$p.value,\n  model = p_of(lm(I(sick - 150) ~ 1), 1))\n# paired: the SIMULATED follow-up, not real patients\nfollow <- read.csv(\"../../data/followup.csv\")\nc(test = t.test(follow$chol_6, follow$chol_0,\n                paired = TRUE)$p.value,\n  model = p_of(lm(I(chol_6 - chol_0) ~ 1, follow), 1))\n# correlation and slope\nc(test = cor.test(heart$age, heart$thalach)$p.value,\n  model = p_of(lm(thalach ~ age, heart)))\n# analysis of variance\nc(test = summary(aov(thalach ~ pain, heart))[[1]][1, 5],\n  model = anova(pains)[1, 5])",
+      "output": "        test        model \n8.307298e-08 8.307298e-08 \n        test        model \n2.338806e-09 2.338806e-09 \n        test        model \n9.858304e-13 9.858304e-13 \n        test        model \n1.479927e-10 1.479927e-10 "
+    },
+    "slope": {
+      "code": "line <- lm(thalach ~ disease, data = heart)\nsignif(coef(summary(line)), 3)\nconfint(line)[\"disease\", ]\nt.test(thalach ~ disease, data = heart, var.equal = TRUE)",
+      "output": "            Estimate Std. Error t value  Pr(>|t|)\n(Intercept)    158.0       1.63   97.40 4.20e-229\ndisease        -19.3       2.41   -8.01  2.48e-14\n    2.5 %    97.5 % \n-24.00962 -14.54357 \n\n    Two Sample t-test\n\ndata:  thalach by disease\nt = 8.0148, df = 300, p-value = 2.476e-14\nalternative hypothesis: true difference in means between group 0 and group 1 is not equal to 0\n95 percent confidence interval:\n 14.54357 24.00962\nsample estimates:\nmean in group 0 mean in group 1 \n       158.3780        139.1014 "
+    },
+    "slopes": {
+      "code": "crossed <- lm(thalach ~ disease * age, data = heart)\nsignif(coef(summary(crossed)), 3)\nanova(both, crossed)\n# the gap between the two lines at ages 40 and 60\nat <- function(a) {\n  f <- lm(thalach ~ disease * I(age - a), data = heart)\n  c(gap = coef(f)[[2]], confint(f)[2, ])\n}\nrbind(at40 = at(40), at60 = at(60))",
+      "output": "            Estimate Std. Error t value Pr(>|t|)\n(Intercept)   214.00      8.540   25.00 2.84e-75\ndisease       -53.50     14.700   -3.65 3.09e-04\nage            -1.06      0.160   -6.61 1.81e-10\ndisease:age     0.68      0.263    2.59 1.01e-02\nAnalysis of Variance Table\n\nModel 1: thalach ~ disease + age\nModel 2: thalach ~ disease * age\n  Res.Df    RSS Df Sum of Sq      F  Pr(>F)  \n1    299 114883                              \n2    298 112358  1    2524.5 6.6955 0.01014 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n           gap     2.5 %     97.5 %\nat40 -26.31633 -35.34441 -17.288255\nat60 -12.72445 -17.90813  -7.540772"
+    },
+    "straight": {
+      "code": "curved <- lm(thalach ~ disease + age + I(age^2), data = heart)\nanova(both, curved)",
+      "output": "Analysis of Variance Table\n\nModel 1: thalach ~ disease + age\nModel 2: thalach ~ disease + age + I(age^2)\n  Res.Df    RSS Df Sum of Sq      F Pr(>F)\n1    299 114883                           \n2    298 114806  1    76.966 0.1998 0.6552"
+    },
+    "switches": {
+      "code": "heart$pain <- factor(heart$cp, levels = 0:3,\n  labels = c(\"none\", \"atypical\", \"non-anginal\", \"typical\"))\nX <- model.matrix(~ pain, data = heart)\nhead(unname(X), 5) # ground floor, then the three switches",
+      "output": "     [,1] [,2] [,3] [,4]\n[1,]    1    0    0    1\n[2,]    1    0    1    0\n[3,]    1    1    0    0\n[4,]    1    1    0    0\n[5,]    1    0    0    0"
+    },
+    "tsquared": {
+      "code": "c(t_squared = coef(summary(line))[2, 3]^2,\n  F = anova(line)$`F value`[1])\nc(t_squared = coef(summary(crossed))[4, 3]^2,\n  F = anova(both, crossed)$F[2])",
+      "output": "t_squared         F \n 64.23779  64.23779 \nt_squared         F \n  6.69553   6.69553 "
+    },
+    "types": {
+      "code": "heart$female <- factor(heart$sex, labels = c(\"female\", \"male\"))\nheart$ill <- factor(heart$disease, labels = c(\"no\", \"yes\"))\ntable(heart$female, heart$ill)\nM <- model.matrix(~ ill * female, data = heart,\n  contrasts.arg = list(ill = \"contr.sum\",\n                       female = \"contr.sum\"))\nrss <- function(cols) {\n  deviance(lm(heart$thalach ~ 0 + M[, cols]))\n}\n# columns: 1 floor, 2 disease, 3 sex, 4 their product\none <- c(disease = rss(1) - rss(1:2),\n         sex = rss(1:2) - rss(1:3),\n         both = rss(1:3) - rss(1:4))\ntwo_ <- c(rss(c(1, 3)) - rss(1:3), rss(1:2) - rss(1:3),\n          one[[3]])\nthree <- c(rss(c(1, 3, 4)) - rss(1:4),\n           rss(c(1, 2, 4)) - rss(1:4), one[[3]])\nround(cbind(I = one, II = two_, III = three))\n# the built-in check of type III\nsummed <- lm(thalach ~ ill * female, data = heart,\n  contrasts = list(ill = \"contr.sum\", female = \"contr.sum\"))\ndrop1(summed, . ~ ., test = \"F\")",
+      "output": "        \n          no yes\n  female  72  24\n  male    92 114\n            I    II   III\ndisease 27847 28413 16281\nsex       907   907   186\nboth     1842  1842  1842\nSingle term deletions\n\nModel:\nthalach ~ ill * female\n           Df Sum of Sq    RSS    AIC F value    Pr(>F)    \n<none>                  127301 1833.2                      \nill         1   16281.4 143582 1867.6 38.1134 2.179e-09 ***\nfemale      1     186.2 127487 1831.7  0.4358   0.50965    \nill:female  1    1841.6 129143 1835.6  4.3111   0.03872 *  \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "variance": {
+      "code": "s2 <- sum((y - X %*% b)^2) / (nrow(X) - ncol(X))\nrbind(by_hand = sqrt(diag(s2 * solve(crossprod(X)))),\n      lm = coef(summary(pains))[, \"Std. Error\"])",
+      "output": "        (Intercept) painatypical painnon-anginal paintypical\nby_hand    1.773986      3.48533        2.894801     4.76585\nlm         1.773986      3.48533        2.894801     4.76585"
+    },
+    "vif": {
+      "code": "vif <- function(model) {\n  X <- model.matrix(model)[, -1, drop = FALSE]\n  sapply(colnames(X), function(j) {\n    others <- X[, colnames(X) != j, drop = FALSE]\n    1 / (1 - summary(lm(X[, j] ~ others))$r.squared)\n  })\n}\nlist(parallel = vif(both), raw = vif(crossed),\n     centred = vif(centred))",
+      "output": "$parallel\n disease      age \n1.051582 1.051582 \n\n$raw\n    disease         age disease:age \n  42.695132    1.670865   45.512277 \n\n$centred\n      disease         age_c disease:age_c \n     1.058155      1.670865      1.654117 "
+    },
+    "weighted": {
+      "code": "w <- 1 / ave(bp$sbp, bp$sex, bp$group, FUN = var)\nheavy <- anova(lm(sbp ~ sex + group, data = bp, weights = w),\n               lm(sbp ~ sex * group, data = bp, weights = w))\nheavy",
+      "output": "Analysis of Variance Table\n\nModel 1: sbp ~ sex + group\nModel 2: sbp ~ sex * group\n  Res.Df  RSS Df Sum of Sq      F    Pr(>F)    \n1   5246 5386                                  \n2   5244 5244  2    141.98 70.989 < 2.2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "where": {
+      "code": "older <- diff(tapply(heart$age, heart$disease, mean))[[1]]\nraw <- coef(line)[[\"disease\"]]\nc(older = older, age_part = slope * older,\n  raw = raw, rest = raw - slope * older, model = adj)",
+      "output": "     older   age_part        raw       rest      model \n  4.016083  -3.230932 -19.276600 -16.045668 -16.045668 "
+    },
+    "years": {
+      "code": "cells <- table(heart$age, heart$disease)\nfewest <- apply(cells, 1, min) # the smaller group at each age\nc(ages = nrow(cells), none = sum(fewest == 0),\n  under_five = sum(fewest < 5))",
+      "output": "      ages       none under_five \n        41          7         36 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/linear-model/figures/fig-line-1.svg": "4ccfac88ce36e78d06521cad8cb44342981771814598c5cfcb736979e078ebd9",
+    "content/lectures/statistics/linear-model/figures/fig-parallel-1.svg": "81ead5f850c9758b0fd7e945a2f1c5e88cf8bb8c3c92e6b29e8ec3c796361c15",
+    "content/lectures/statistics/linear-model/figures/fig-sexage-1.svg": "69ca34a0e34366251267d4b6bd5418e863e531aee056306cab9980f5193fc2f3",
+    "content/lectures/statistics/linear-model/figures/fig-shadow-1.svg": "3d3776fb3f7b9f4aaf01726e39f81e8a9765e37b24004f24836cfdf6a1b9572f",
+    "content/lectures/statistics/linear-model/figures/fig-steps-1.svg": "1c0ab2c96888b69802425dc947764148847defdd2908103d5397422d684ba5a7",
+    "content/lectures/statistics/linear-model/index.md": "ccd756e1e51469a924caa87058f4b8afd9f7f44937a60aab9e36b7d4ec157e8a",
+    "content/lectures/statistics/linear-model/index.qmd": "3f22930ea06de3b3203ad0e4ccf33a5d7a88d591e4a3ea3f9ae224236c2fb177",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

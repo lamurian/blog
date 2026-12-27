@@ -1,0 +1,211 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Are all those tests one test?"
+
+slides:
+  - layout: content
+    heading: The doctor's sheet
+    body: |
+      | The doctor asks | The sheet says |
+      |:--|:--|
+      | Lower heart rate if sick? | t-test |
+      | Did cholesterol change? | paired t-test |
+      | Four kinds of pain differ? | ANOVA |
+      | Heart rate falls with age? | correlation, line |
+      | A gap at equal age? | ANCOVA |
+      | Same gap at every age? | two-way ANOVA |
+    notes: |
+      ANOVA is analysis of variance, ANCOVA analysis of covariance. Each row has
+      its own name, its own menu and its own table of output. Ask the room how
+      many different calculations are on the sheet.
+
+  - layout: statement
+    heading: All but one struck out
+    body: |
+      "Keep the line. The rest are the same thing."
+
+      "Prove it."
+    notes: |
+      The statistician, with a red pen, and the doctor. The rest of the deck is
+      the proof, row by row.
+
+  - layout: statement
+    heading: A line through yes and no?
+    body: |
+      No disease is **0**. Disease is **1**.
+    notes: |
+      The doctor's objection: a line needs something to run along. So give the
+      yes or no numbers. Our 302 patients (303 in the file, one row twice), real,
+      Cleveland Clinic, 1980s: 138 with heart disease, 164 without.
+
+  - layout: figure
+    heading: From one average to the other
+    chunk: fig-line
+    body: |
+      Slope = difference of the averages = **−19.3** beats.
+    notes: |
+      Highest heart rate on the exercise test. The best line has the smallest sum
+      of squared misses, and in each column that is met by the average. One step
+      to the right is the step from no disease to disease. Such a column is called
+      an indicator or dummy variable.
+
+  - layout: content
+    heading: The same t
+    chunk: byhand
+    show: [code, output]
+    body: |
+      Line and t-test: **t = 8.0** in size.
+    notes: |
+      The pooled standard deviation is 20.8 beats, the standard error of the gap
+      2.41. The sign only says which average was taken from which. This is
+      Student's t-test, which assumes equal scatter. For two groups Welch's test
+      is the better habit.
+
+  - layout: content
+    heading: Four kinds, three switches
+    body: |
+      | Chest pain | Atypical | Non-anginal | Typical |
+      |:--|--:|--:|--:|
+      | typical | 0 | 0 | 1 |
+      | non-anginal | 0 | 1 | 0 |
+      | atypical | 1 | 0 | 0 |
+      | atypical | 1 | 0 | 0 |
+      | no symptoms | 0 | 0 | 0 |
+
+      The first five patients.
+    notes: |
+      The design matrix. No symptoms is the ground floor, a column of ones that
+      is not shown. One line along the codes 0 to 3 would claim even steps in a
+      fixed order, which the averages do not show.
+
+  - layout: figure
+    heading: A step from the ground floor
+    chunk: fig-steps
+    body: |
+      Floor **140.5**, then **+21.9**, **+14.9**, **+15.4** beats.
+    notes: |
+      Each switch moves the answer from the average without symptoms to the
+      average of its own group. Least squares chooses all four numbers at once.
+
+  - layout: content
+    heading: Do the switches together help?
+    chunk: anova
+    show: [code, output]
+    body: |
+      **F = 17.6**: the analysis of variance.
+    notes: |
+      The model without switches misses by 157,896 in squares, with them by
+      134,107. Were the four true averages equal, F would typically be near 1, and
+      one at least this large would turn up less than once in a billion times.
+
+  - layout: statement
+    heading: But the sick are older
+    body: |
+      How much of the gap is only age?
+
+      Of 41 ages, **36** have fewer than five patients on one side.
+    notes: |
+      Comparing year by year runs out of patients. A column need not be a switch:
+      it may hold a measurement, and then its number is a slope.
+
+  - layout: figure
+    heading: Two parallel lines
+    chunk: fig-parallel
+    body: |
+      At equal age: **16** beats lower (11 to 21).
+    notes: |
+      A switch and a measurement together are analysis of covariance. Each year
+      of age goes with 0.80 beats less. The 95% confidence interval is 11.5 to
+      20.6 beats. Not a cause: only what has a column is held equal.
+
+  - layout: content
+    heading: Where did 3 beats go?
+    body: |
+      Sick patients are **4.02** years older.
+
+      $$4.02 \times 0.804 = 3.23$$
+
+      $$19.28 - 3.23 = 16.05$$
+    notes: |
+      The plain gap is the adjusted gap plus the part that age explains. This is
+      exact arithmetic for a model with one switch and one measurement.
+
+  - layout: figure
+    heading: Who said they were parallel?
+    chunk: fig-sexage
+    body: |
+      Men minus women: **8.5**, **0.4**, **−3.9** mm Hg.
+    notes: |
+      5,250 US adults, a national survey of 2017 and 2018, counted without the
+      survey's weights. Top: a model with no interaction must report one gap, 1.5,
+      at every age. Bottom: what these people showed.
+
+  - layout: content
+    heading: Two more switches
+    body: |
+      | Switch | mm Hg |
+      |:--|--:|
+      | Woman, 18 to 39 | 110.8 |
+      | Man | +8.5 |
+      | 40 to 59 | +15.4 |
+      | 60 or older | +28.0 |
+      | Man and 40 to 59 | -8.1 |
+      | Man and 60 or older | -12.4 |
+    notes: |
+      The interaction switches are on only when two others are. "Man +8.5" is the
+      gap between 18 and 39 only, not the effect of being a man. Men of 60 or
+      older: 110.8 + 8.5 + 28.0 - 12.4 = 134.9.
+
+  - layout: content
+    heading: A gap that narrows
+    body: |
+      Give each group its own slope.
+
+      | Age | Gap (beats) | 95% interval |
+      |--:|--:|--:|
+      | 40 | 26 | 17 to 35 |
+      | 60 | 13 | 8 to 18 |
+
+      "Disease: **−53.5**" is the gap at age 0.
+    notes: |
+      Heart patients again. With an interaction in the model, the disease switch
+      reports the gap where age is zero. If the true lines were parallel, slopes
+      at least this different would turn up in about 1 study in 100 (p = 0.01).
+
+  - layout: content
+    heading: Which test was which
+    body: |
+      | On the sheet | Columns added |
+      |:--|:--|
+      | One-sample or paired t | none |
+      | t-test | one switch |
+      | ANOVA | several switches |
+      | Correlation | one measurement |
+      | ANCOVA | switch, measurement |
+      | Two-way ANOVA | switches, products |
+    notes: |
+      Same t or F and same p both ways. For paired data the outcome is each
+      change; we checked that row on the course's SIMULATED follow-up. Rank tests
+      are nearly the same models on ranks. Welch's test and exact tests are
+      outside.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Largely one test: a sum of columns.
+
+      What changes is which columns, and what we ask.
+    notes: |
+      A switch gives a difference, several an analysis of variance, a measurement
+      a slope, products let one effect depend on another. One model also means one
+      set of promises: independent patients, straight lines where drawn, similar
+      scatter, a rough bell curve when patients are few.
+
+  - layout: statement
+    heading: Next
+    body: |
+      One model for everything.
+
+      When does it lie?
+    notes: |
+      The next chapter: The Country That Bends the Line. One dot for each rich
+      country, and one of them drags the line down.
