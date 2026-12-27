@@ -122,6 +122,17 @@ further reading only.
 - Gabry, J., et al. (2019). Visualization in Bayesian Workflow. *Journal of the Royal
   Statistical Society Series A: Statistics in Society*, 182(2), 389-402.
   <https://doi.org/10.1111/rssa.12378>
+- Meng, X.-L. (1994). Posterior predictive p-values. *The Annals of Statistics*, 22(3),
+  1142-1160. <https://doi.org/10.1214/aos/1176325622>
+- Gelman, A., et al. (2020). Bayesian workflow. <https://arxiv.org/abs/2011.01808>
+- Talts, S., et al. (2018). Validating Bayesian inference algorithms with
+  simulation-based calibration. <https://arxiv.org/abs/1804.06788>
+- Modrák, M., et al. (2025). Simulation-based calibration checking for Bayesian
+  computation: The choice of test quantities shapes sensitivity. *Bayesian Analysis*,
+  20(2), 461-488. <https://doi.org/10.1214/23-BA1404>
+- Cook, S. R., Gelman, A., & Rubin, D. B. (2006). Validation of software for Bayesian
+  models using posterior quantiles. *Journal of Computational and Graphical Statistics*,
+  15(3), 675-692. <https://doi.org/10.1198/106186006X136976>
 
 ## 9. `comparison`
 
