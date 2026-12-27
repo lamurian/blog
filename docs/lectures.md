@@ -211,14 +211,16 @@ differ:
   a smooth curve 14%, highest about age 51 (78 mm Hg); two groups at 60 explain 1%; what a
   cut-off throws away; polynomials and their wild ends; **splines** as bent rulers with
   knots; additive models and the price of wiggles; risk of death by body mass index, lowest
-  near 28 here, with the usual reasons not to read it as advice (illness, smoking). Read a
+  near 28 here, with the usual reasons not to read it as advice (illness, smoking): among
+  never smokers without heart disease the left arm is gone. Read a
   curve by its picture and its interval, not by its coefficients.
 - `counts` (`measles`, `meps`): Poisson as a promise that variance equals mean; 0.98 infected
   by a child on average, variance 6.9, 126 of 188 infected nobody (Poisson expects 71), and
   one infected 30; **negative binomial** (k = 0.25); generalised linear models as one
-  recipe: a distribution, a link, a line; visits of 17,420 adults: scatter 22 times what
-  Poisson allows, so its errors are about four times too small; offsets; zeros of two kinds
-  (hurdle), zero-inflated in a sentence.
+  recipe: a distribution, a link, a line; visits of 17,264 adults: scatter 22 times what
+  Poisson allows, so its errors are nearly five times too small; offsets; the negative
+  binomial gets the total of zeros right (25 against 24 in 100) but not who they are, so a
+  hurdle; zero-inflated in a sentence.
 - `selection` (`heart`, `cleveland`, `hospitals`): explaining against predicting, and what
   each lets you do with a column; stepwise on 20 columns of noise and 100 patients keeps
   about 4 and "sees" (area 0.70); on resampled patients it seldom picks the same set twice;
