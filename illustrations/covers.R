@@ -1,4 +1,4 @@
-# Draws the covers of the six courses, assets/illustrations/<course>.svg, from
+# Draws the covers of the seven courses, assets/illustrations/<course>.svg, from
 # the data of the lectures. Run from the root of the repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
 library(ggplot2)
@@ -76,6 +76,34 @@ draw("biostatistics",
   rule(left, base - halo / 2 - 3, right),
   dots(stack[-nrow(stack), ], mid),
   picked(alone))
+
+# Statistics ---------------------------------------------------------------
+# Samples of 25 patients, a 95% confidence interval for the average cholesterol
+# from each, and the average of all 303. Twenty samples, and one interval
+# misses, which is what 95% promises on average.
+set.seed(45)
+samples <- 20
+drawn <- t(replicate(samples, {
+  x <- sample(heart$chol, 25)
+  c(mean(x), t.test(x)$conf.int)
+}))
+truth <- mean(heart$chol)
+reach <- max(abs(drawn - truth)) * c(-1, 1) + truth
+across <- function(value) to(value, reach, c(left + dot, right - dot))
+level <- to(seq_len(samples), c(1, samples), c(bottom + 6, top - 6))
+interval <- function(i) data.frame(
+  x = as.vector(t(across(drawn[i, 2:3, drop = FALSE]))),
+  y = rep(level[i], each = 2), g = rep(i, each = 2))
+misses <- which(drawn[, 2] > truth | drawn[, 3] < truth)
+stopifnot(length(misses) == 1)
+catches <- setdiff(seq_len(samples), misses)
+draw("statistics",
+  rule(across(truth), bottom - 6, yend = top + 6),
+  strokes(interval(catches), grey, thin),
+  dots(data.frame(x = across(drawn[catches, 1]), y = level[catches]), mid),
+  strokes(interval(misses), accent, thick),
+  dots(data.frame(x = across(drawn[misses, 1]), y = level[misses]), accent,
+       dot * 1.7))
 
 # Artificial intelligence --------------------------------------------------
 # Patients with disease (dots) and without (rings), by highest heart rate and
