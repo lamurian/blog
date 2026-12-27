@@ -1,10 +1,10 @@
 ---
 title: "Now Commit to It"
 description: >-
-  Exploring one half of the students' answers gave three factors that did not
-  follow the three questionnaires. In the other half we write theories down
-  first and test them, with fit indices and the temptation to repair a model
-  until it looks beautiful.
+  One half of the students' answers suggested three things behind 23 questions,
+  but not the three questionnaires. In the other half we write our theories
+  down first, test them, and see what happens when a model is patched until it
+  looks beautiful.
 date: 2026-12-26
 weight: 80
 tags: ["psychology", "factor-analysis", "lavaan", "r"]
@@ -20,27 +20,33 @@ params:
 "Then practise on students," says the psychologist. "It is the habit that we
 need."
 
-The team has 23 questions: the PHQ-9 on depression, the GAD-7 on anxiety and
-the seven questions of the Insomnia Severity Index (ISI) on sleep. The answers
-come from students at a medical university in China in 2021, not from our heart
-patients.[^source]
+The sheet on the table has 23 questions. The **PHQ-9** asks nine about
+symptoms of depression, the **GAD-7** seven about anxiety, and the **Insomnia
+Severity Index** (ISI) seven about poor sleep. They screen; they do not
+diagnose. The answers come from students at a medical university in China who
+filled them in online in 2021, not from our heart patients.[^source]
 
 In [How Many Things Are We Asking?](/lectures/stats-in-psych/efa/) we searched
-one random half of them, `explore`, for structure. We settled on three factors,
-by judgement, and they were **not** the three questionnaires:
+a random half of these students for **factors**: hidden things, such as worry,
+that move several answers together. We settled on three, by judgement, and they
+were **not** the three questionnaires. One, insomnia, took in the PHQ-9's
+question on sleep. One, anxiety, drew in PHQ-9 questions 6 to 9. The third, low
+mood, was left with little interest, feeling down, tired and, weakly, appetite.
+With five factors instead, most of the PHQ-9 came back together.
 
-- **insomnia**: the seven ISI questions, and the PHQ-9's question on sleep;
-- **anxiety**: the seven GAD-7 questions, with PHQ-9 questions 6 to 9 leaning
-  there too;
-- **low mood**: little interest, feeling down, tired and, weakly, appetite.
+Anyone can find a structure by looking, so we kept the other half of the
+students shut away.
 
-With five factors, most of the PHQ-9 came back together. Anyone can find a
-structure by looking. The other half, `confirm`, is for choosing before we look.
+```{r}
+#| include: false
+f2 <- function(x) sprintf("%.2f", x)
+f3 <- function(x) sprintf("%.3f", x)
+# one arrow per question, so the sum of a row is its loading
+lam <- function(item) sum(lavInspect(fit3, "std")$lambda[item, ])
+phi <- function(a, b) lavInspect(fit3, "cor.lv")[a, b]
+```
 
-## Open the other half
-
-The cleaning is the one that every chapter with these students uses, explained
-in [You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/).
+## Call the pocket first
 
 ```{r}
 #| chunk: open
@@ -65,79 +71,107 @@ confirm <- mind[-half, ]
 c(explore = nrow(explore), confirm = nrow(confirm))
 ```
 
-Be exact about "new". `confirm` is not wholly untouched, since other chapters
-use all the students. What it has not done is help to choose the models below.
+A billiards player names the pocket before striking. A ball that drops where it
+was called shows something; one claimed afterwards shows little. So before
+opening the second half, `r format(nrow(confirm), big.mark = ",")` students, we
+write this note.
 
-Here is the note, written before the first model is run.
+1. **Theory one:** a single distress lies behind all 23 questions.
+2. **Theory two, the one we commit to:** three factors, depression, anxiety and
+   insomnia, one for each questionnaire and correlated with each other. The sheets were built this way,
+   and their totals are what people add up and act on.
+3. **A rival, taken from the first half:** each question goes where it leaned
+   most. PHQ-9 questions 6 to 9 move to anxiety, and the sleep question to
+   insomnia.
+4. **One change to theory two is allowed:** the PHQ-9's sleep question may also
+   belong to insomnia, because it sat there in the first half.
+5. **The judge:** how well each theory rebuilds what the second half answered.
 
-1. Theory one: a single distress lies behind all 23 questions.
-2. Theory two, **the one we commit to**: three things, one for each
-   questionnaire, correlated. The sheets were built this way, and their totals
-   are what people add up and act on.
-3. A rival, taken from `explore`: each question goes where it loaded most. PHQ-9
-   questions 6 to 9 move to anxiety, and the sleep question to insomnia.
-4. One change to theory two is allowed. The sleep question, `phq3`, may also
-   belong to insomnia, because it sat there in `explore`.
-5. Judge them by how well they rebuild the correlations in `confirm`.
+The second half is not wholly untouched, since other chapters use all the
+students. What it has not done is help to choose these models.
 
 ## Every arrow is a promise
 
-In exploratory factor analysis (EFA), every question may lean on every factor,
-and the data settle how much. **Confirmatory factor analysis** (CFA) starts from
-a drawing. We draw the arrows we commit to. Each arrow we leave out is a claim
-that the link is exactly zero. A claim can be false, so the model can be wrong.
+Last time every question was free to lean on every factor. That was
+**exploratory** factor analysis. **Confirmatory factor analysis** (CFA) starts
+from a drawing. Each arrow we leave out is a promise: this link is exactly zero.
+A promise can be broken, so the drawing can be wrong.
 
-In @fig-paths, ovals are the things we cannot see (**factors**), squares are
-questions (**items**), an arrow says "this answer depends on that factor", and
-an arc says that two factors are correlated. Three items per questionnaire stand
-for all of them.
+In @fig-paths, ovals are factors, boxes are questions (**items**), and an arrow says "this
+answer depends on that factor".
+
+```{r}
+#| chunk: words
+# the 23 questions in a few plain words
+question <- c(
+  phq1 = "little interest", phq2 = "feeling down",
+  phq3 = "PHQ-9 sleep question", phq4 = "feeling tired",
+  phq5 = "appetite", phq6 = "feeling a failure",
+  phq7 = "concentrating", phq8 = "slow or restless",
+  phq9 = "better off dead or self-harm",
+  gad1 = "feeling nervous", gad2 = "cannot stop worrying",
+  gad3 = "worrying too much", gad4 = "trouble relaxing",
+  gad5 = "restlessness", gad6 = "easily annoyed",
+  gad7 = "feeling afraid",
+  isi1 = "falling asleep", isi2 = "staying asleep",
+  isi3 = "waking too early", isi4 = "unhappy with sleep",
+  isi5 = "sleep gets in the way", isi6 = "others notice it",
+  isi7 = "worried about sleep")
+```
 
 ```{r}
 #| label: fig-paths
-#| fig-cap: "The two kinds of factor analysis, drawn for 9 of the students' 23 questions. Top: EFA, every arrow. Bottom: CFA, only the arrows we commit to."
-#| fig-alt: "Two diagrams, each with three ovals for depression, anxiety and insomnia above nine squares for questions. In the top one, labelled EFA, arrows run from every oval to every square, a dense web. In the bottom one, labelled CFA, each oval has arrows to its own three squares only. Arcs join the ovals."
-#| fig-height: 6.2
+#| fig-cap: "Nine of the students' 23 questions. Top: every arrow is allowed. Bottom: only ours. Arcs join correlated factors."
+#| fig-alt: "Two diagrams, each with three ovals for depression, anxiety and insomnia on the left and nine boxes for questions on the right. In the top one, exploratory, arrows run from every oval to every question, a dense web. In the bottom one, confirmatory, each oval has arrows to its own three questions only. Arcs join the ovals."
+#| fig-height: 7.4
 library(ggplot2)
-panels <- c("EFA: every question may lean on every factor",
-            "CFA: only the arrows we commit to")
+panels <- c("Exploratory: every arrow is allowed",
+            "Confirmatory: only our arrows")
 items_9 <- data.frame(
-  x = c(1:3, 4.5 + 0:2, 8 + 0:2),
-  item = paste0(rep(c("phq", "gad", "isi"), each = 3), 1:3),
+  y = c(11:9, 7:5, 3:1),
+  item = question[paste0(rep(c("phq", "gad", "isi"), each = 3), 1:3)],
   factor = rep(1:3, each = 3))
-ovals <- data.frame(x = c(2, 5.5, 9),
+items_9$item <- sub("PHQ-9 sleep question", "trouble with sleep",
+                    items_9$item)
+ovals <- data.frame(y = c(10, 6, 2),
   name = c("Depression", "Anxiety", "Insomnia"))
 arrows <- merge(data.frame(from = 1:3), items_9)
-arrows$start <- ovals$x[arrows$from]
+arrows$start <- ovals$y[arrows$from]
 arrows <- rbind(
   cbind(arrows, panel = panels[1]),
   cbind(arrows[arrows$from == arrows$factor, ], panel = panels[2]))
 arrows$panel <- factor(arrows$panel, panels)
 angle <- seq(0, 2 * pi, length.out = 60)
 shapes <- do.call(rbind, lapply(1:3, function(i) data.frame(
-  factor = i, x = ovals$x[i] + 1.15 * cos(angle),
-  y = 2 + 0.24 * sin(angle))))
+  factor = i, x = 2.2 + 1.35 * cos(angle),
+  y = ovals$y[i] + 0.9 * sin(angle))))
 ggplot(arrows) +
-  geom_segment(aes(x = start, y = 1.74, xend = x, yend = 0.2),
-    arrow = arrow(length = unit(6, "pt")), colour = "#484d54") +
+  geom_segment(aes(x = 3.55, y = start, xend = 5.6, yend = y),
+    arrow = arrow(length = unit(5, "pt")), colour = "#484d54") +
   geom_polygon(data = shapes, aes(x, y, group = factor),
     fill = "white", colour = "#0f7981", linewidth = 1) +
-  geom_text(data = ovals, aes(x, 2, label = name), size = 4.8) +
-  geom_label(data = items_9, aes(x, 0, label = item),
-    label.r = unit(0, "pt"), label.padding = unit(5, "pt"),
-    size = 4.6) +
-  annotate("curve", x = c(2, 5.5, 2), xend = c(5.5, 9, 9),
-    y = 2.25, yend = 2.25, curvature = -0.3,
-    colour = "#8a4b00") +
+  geom_text(data = ovals, aes(2.2, y, label = name)) +
+  geom_rect(data = items_9, aes(xmin = 5.7, xmax = 10,
+    ymin = y - 0.44, ymax = y + 0.44),
+    fill = "white", colour = "#484d54") +
+  geom_text(data = items_9, aes(5.85, y, label = item), hjust = 0) +
+  annotate("curve", x = 0.85, xend = 0.85, y = c(6, 2),
+    yend = c(10, 6), curvature = -0.5, colour = "#8a4b00") +
+  annotate("curve", x = 0.85, xend = 0.85, y = 2, yend = 10,
+    curvature = -0.45, colour = "#8a4b00") +
   facet_wrap(~panel, ncol = 1) +
-  coord_cartesian(ylim = c(-0.2, 3.4), clip = "off") +
-  theme_void(base_size = 14) +
-  theme(strip.text = element_text(face = "bold"))
+  coord_cartesian(xlim = c(-1.1, 10), expand = FALSE) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank(),
+        plot.margin = margin(4, 6, 4, 2))
 ```
 
-## Tell R what you promised
+## A recipe for correlations
 
-The package `lavaan` reads the drawing as text.[^lavaan] The sign `=~` means
-"is measured by".
+A drawing has no numbers yet. The computer now gives each arrow a strength,
+called a **loading**, and each arc a correlation between two factors. It picks
+the values that come closest to what the students answered.[^lavaan]
 
 ```{r}
 #| chunk: models
@@ -157,34 +191,6 @@ fit1 <- cfa(one, data = confirm, estimator = "MLR",
             std.lv = TRUE)
 ```
 
-`MLR` is **robust maximum likelihood**. It treats the answers 0, 1, 2, 3 as
-numbers, and corrects the test and the standard errors because such numbers are
-far from a bell curve.
-
-What is `std.lv`? A hidden thing has no unit: nobody has a kilogram of worry. We
-must lend it one, in one of two ways. By default `lavaan` measures each factor
-in the units of its first item, whose loading it fixes at 1. With
-`std.lv = TRUE` the factor gets a standard deviation of 1, so that every item
-gets its own loading and factor covariances are correlations.
-
-```{r}
-#| chunk: units
-marker <- cfa(three, data = confirm, estimator = "MLR")
-c(first_item_1 = fitMeasures(marker, "chisq")[[1]],
-  factor_sd_1 = fitMeasures(fit3, "chisq")[[1]])
-round(head(coef(marker), 2), 2)
-round(head(coef(fit3), 3), 2)
-```
-
-In the first list `phq1` is missing, because it was fixed at 1. The chi-squared
-is the same, so it is the same model. Only the ruler for the hidden thing
-differs.
-
-## Read it line by line
-
-`summary(fit3, standardized = TRUE)` prints several screens. We pick the lines
-that show each kind.
-
 ```{r}
 #| chunk: loadings
 est <- parameterEstimates(fit3, standardized = TRUE)
@@ -194,18 +200,16 @@ shown <- est[est$op == "=~" & est$rhs %in% some,
 print(format(shown, digits = 2), row.names = FALSE)
 ```
 
-A **loading** is the strength of an arrow. `est` is in points of the item per
-standard deviation of the factor, `se` is its standard error. `std.all` puts the
-item in standard deviations too, and is the column to read. For `gad3`, worrying
-too much, it is `r sprintf("%.2f", est$std.all[est$op == "=~" & est$rhs == "gad3"])`:
-a strong arrow. For `isi3`, waking too early, it is only
-`r sprintf("%.2f", est$std.all[est$op == "=~" & est$rhs == "isi3"])`.
+A loading runs like a [correlation](/lectures/biostatistics/cor/): 0 means the
+answer ignores its factor, 1 that it follows it exactly. Worrying too much
+follows anxiety closely, with a loading of `r f2(lam("gad3"))`. Waking too
+early follows insomnia only loosely, with `r f2(lam("isi3"))`.
 
-`phq9` asks about thoughts of being better off dead or of hurting oneself.
-`r sum(confirm$phq9 > 0)` of these `r format(nrow(confirm), big.mark = ",")`
-students answered above 0. In a real clinic such an answer is followed up by a
-person the same day. Its loading is low partly because nearly everyone gives
-the same answer, which leaves little to correlate.
+Item 9 of the PHQ-9 asks about thoughts of being better off dead or of hurting
+oneself. `r sum(confirm$phq9 > 0)` of these students answered above 0; in a real
+clinic such an answer is followed up by a person the same day. Its loading is
+only `r f2(lam("phq9"))`, partly because nearly everyone answers "not at all",
+which leaves little to move together.
 
 ```{r}
 #| chunk: covariances
@@ -217,19 +221,13 @@ own <- est[est$op == "~~" & est$lhs == est$rhs &
 print(format(own, digits = 2), row.names = FALSE)
 ```
 
-The first block holds the **factor correlations**. Depression and anxiety stand
-at `r sprintf("%.2f", between$std.all[1])`, which is very high. The second block
-is the **uniqueness** of an item: the share of its differences that its factor
-leaves unexplained, here 1 minus the squared loading. For `phq9` it is
-`r sprintf("%.2f", own$std.all[own$lhs == "phq9"])`. Most of what that answer
-does has nothing to do with the common factor.
+The three factors are far from separate. Depression and anxiety correlate at
+`r f2(between$std.all[1])`, depression and insomnia at
+`r f2(between$std.all[2])`, anxiety and insomnia at
+`r f2(between$std.all[3])`. With these numbers the drawing becomes a recipe for how closely any two answers
+should move together.
 
-## Can the model rebuild what we saw?
-
-A factor model is a recipe for correlations. For two items of one factor, it
-says: multiply their loadings. For items of two factors: loading times factor
-correlation times loading. Compare what was seen with what the recipe rebuilds.
-
+::: {.walkthrough title="What correlation does the model expect between two questions?"}
 ```{r}
 #| chunk: rebuild
 seen <- cor(confirm[items])
@@ -241,17 +239,108 @@ data.frame(a = pairs[, 1], b = pairs[, 2],
            rebuilt = round(rebuilt[pairs], 2))
 ```
 
-The first two pairs come out a little low, by less than 0.1. The third is far
-off: `phq3`, trouble
-with sleep, and `isi1`, trouble falling asleep, correlate at
-`r sprintf("%.2f", seen["phq3", "isi1"])`, and the model can only manage
-`r sprintf("%.2f", rebuilt["phq3", "isi1"])`. It has no arrow that could do
-more.
+1. Two questions on one factor, little interest and feeling down: multiply
+   their loadings.
 
-There are 23 items and so 253 correlations. **Fit** measures say how well they
-are all rebuilt. `lavaan` offers most of them three times: plain, `.scaled` and
-`.robust`. We read the robust ones, `cfi.robust`, `tli.robust` and
-`rmsea.robust`, and the one `srmr`.
+   `r f3(lam("phq1"))` × `r f3(lam("phq2"))` =
+   `r f2(lam("phq1") * lam("phq2"))`
+
+2. Two questions on two factors, little interest and feeling nervous: loading,
+   times the correlation of the factors, times loading.
+
+   `r f3(lam("phq1"))` × `r f3(phi("depression", "anxiety"))` ×
+   `r f3(lam("gad1"))` =
+   `r f2(lam("phq1") * phi("depression", "anxiety") * lam("gad1"))`
+
+3. The PHQ-9's sleep question and the ISI's question on falling asleep: the
+   same rule.
+
+   `r f3(lam("phq3"))` × `r f3(phi("depression", "insomnia"))` ×
+   `r f3(lam("isi1"))` =
+   `r f2(lam("phq3") * phi("depression", "insomnia") * lam("isi1"))`
+
+::: {.result}
+The students gave `r f2(seen["phq1", "phq2"])`, `r f2(seen["phq1", "gad1"])`
+and `r f2(seen["phq3", "isi1"])`, in the same order. The first two expectations
+are a little low, the third is far off.
+:::
+
+::: {.formula}
+\(\lambda_a\) is the loading of question \(a\), and \(\phi_{AB}\) the
+correlation of factors \(A\) and \(B\). Two questions on the same factor:
+
+$$r_{ab} = \lambda_a \, \lambda_b$$
+
+Two questions on different factors:
+
+$$r_{ab} = \lambda_a \, \phi_{AB} \, \lambda_b$$
+:::
+:::
+
+The third pair is two questions on sleep from two different sheets, and our
+drawing gives it no arrow that could do more.
+
+::: {.deeper title="How the model is fitted, and the ruler for a hidden thing"}
+The estimator is **robust maximum likelihood** (MLR in the package `lavaan`).
+It treats the answers 0, 1, 2, 3 as numbers, and corrects the test and the
+standard errors because such numbers are far from a bell curve. In the code,
+`=~` means "is measured by".
+
+A hidden thing has no unit: nobody has a kilogram of worry. We must lend it
+one, in one of two ways. By default `lavaan` measures each factor in the units
+of its first question, whose loading it fixes at 1. With `std.lv = TRUE` the
+factor gets a standard deviation of 1 instead, so that every question gets its
+own loading and the factor covariances are correlations.
+
+```{r}
+#| chunk: units
+marker <- cfa(three, data = confirm, estimator = "MLR")
+c(first_item_1 = fitMeasures(marker, "chisq")[[1]],
+  factor_sd_1 = fitMeasures(fit3, "chisq")[[1]])
+round(head(coef(marker), 2), 2)
+round(head(coef(fit3), 3), 2)
+```
+
+In the first list of values the first question is missing, because it was fixed
+at 1. The chi-squared is the same, so it is the same model. Only the ruler
+differs.
+
+```{r}
+#| echo: false
+knitr::kable(data.frame(
+  c("Little interest", "Trouble with sleep",
+    "Better off dead or self-harm", "Worrying too much",
+    "Falling asleep", "Waking too early"),
+  c("Depression", "Depression", "Depression", "Anxiety",
+    "Insomnia", "Insomnia"),
+  f2(sapply(some, lam))),
+  col.names = c("Question", "Factor", "Loading"),
+  align = "llr", row.names = FALSE,
+  caption = "Six loadings, students, second half.")
+```
+
+In the code, `summary(fit3, standardized = TRUE)` prints everything about the
+model, over several screens. The table shows six of the 23 loadings. They are the fully standardised
+ones (`std.all`), with the
+question in standard deviations too. The raw estimate (`est`) is in points of
+the question per standard deviation of the factor, and comes with a standard
+error. What a factor leaves unexplained in a question is its **uniqueness**,
+here 1 minus the squared loading. For item 9 it is
+`r f2(1 - lam("phq9")^2)`, so most of what that answer does has nothing to do
+with the common factor.
+:::
+
+## One number for 253 gaps
+
+The 23 questions make 253 pairs, too many to walk through. **Fit** measures boil
+their gaps down to one number. We use three.
+
+- **CFI** places a model between a hopeless one, in which no question is related
+  to any other (0), and one with no misfit that can be detected (1).
+- **RMSEA** is the misfit beyond chance, shared out over the things the drawing
+  rules out. 0 is best.
+- **SRMR** is roughly the typical gap between a seen and a rebuilt correlation.
+  0 is best.
 
 ```{r}
 #| chunk: indices
@@ -267,84 +356,73 @@ rbind(one = fit_row(fit1), three = fit_row(fit3))
 fitMeasures(fit3, "pvalue.scaled")
 ```
 
-- **Chi-squared** tests whether the model is exactly right. If it were, a misfit
-  as large as `r sprintf("%.0f", fit_row(fit3)["chisq"])` on
-  `r fit_row(fit3)["df"]` degrees of freedom would practically never happen by
-  chance. No model of 23 answers is exactly right, and with
-  `r format(nrow(confirm), big.mark = ",")` students the test notices. It
-  rejects both models.
-- **CFI** places our model between a hopeless one, in which no item correlates
-  with any other (0), and one without detectable misfit (1).
-- **TLI** makes the same comparison and charges more for extra arrows.
-- **RMSEA** is misfit for each degree of freedom, where 0 is best. `low` and
-  `high` are its 90% interval.
-- **SRMR** is roughly the typical gap between a seen and a rebuilt correlation.
+```{r}
+#| label: tbl-two
+#| tbl-cap: "Students, second half. Three factors against one."
+#| echo: false
+fit_table <- function(fits, names) {
+  out <- t(sapply(fits, function(x) f3(fit_row(x)[c("cfi", "rmsea",
+                                                    "srmr")])))
+  knitr::kable(data.frame(names, out),
+    col.names = c("Theory", "CFI", "RMSEA", "SRMR"),
+    align = "lrrr", row.names = FALSE)
+}
+fit_table(list(fit1, fit3), c("One distress", "Three questionnaires"))
+```
 
-Three factors beat one clearly: CFI `r sprintf("%.3f", fit_row(fit3)["cfi"])`
-against `r sprintf("%.3f", fit_row(fit1)["cfi"])`, RMSEA
-`r sprintf("%.3f", fit_row(fit3)["rmsea"])` against
-`r sprintf("%.3f", fit_row(fit1)["rmsea"])`. One distress does not rebuild these
-answers.
+One distress does not rebuild these answers. A stricter test, which asks
+whether a drawing is *exactly* right, rejects both theories; with this many
+students it notices even small flaws.
 
-Are three factors good enough? The famous numbers come from a simulation study by Hu and
-Bentler: CFI and TLI close to 0.95, RMSEA close to 0.06, SRMR close to
-0.08.[^hu] Ours passes on SRMR, misses RMSEA by a little and misses CFI and TLI
-by more. Marsh and others warn against treating these numbers as golden rules.
-They found that many wrong models in that study fitted well enough to be called
-acceptable, and that the indices did better at comparing nested models, as we
-just did.[^marsh] Call this a lukewarm fit: far better than one factor, and not
-good enough to stop looking.
+::: {.keynumber value="`r f2(fit_row(fit3)['cfi'])`"}
+is the CFI of the theory we committed to. A widely quoted line for a good fit is
+0.95.
+:::
+
+That line and its companions, RMSEA close to 0.06 and SRMR close to 0.08, come
+from a simulation study.[^hu] Ours passes on SRMR, misses RMSEA by a little and
+misses CFI by more. Others warn that these are not golden rules.[^marsh] Call it
+a lukewarm fit, far better than one factor and not good enough to stop looking.
 
 ## Where does it hurt?
 
-One number cannot say what is wrong. The **residual correlations** can: seen
-minus rebuilt, one for every pair.
+One number cannot say what is wrong. The gaps themselves can, pair by pair.
 
 ```{r}
-#| label: fig-resid
-#| fig-cap: "Students, confirm half. Seen minus rebuilt correlation for each pair of items in the three-factor model. Numbers are printed where the gap is 0.09 or more."
-#| fig-alt: "A triangular grid of the 23 items against each other, mostly pale. The darkest cell, 0.27, is between phq3 and isi1. phq3 also has positive gaps with other insomnia items. There are smaller gaps between neighbouring insomnia items and between phq8 and gad5."
-#| fig-height: 6.8
-gap <- seen - rebuilt
-cells <- expand.grid(a = items, b = items)
-cells$gap <- gap[cbind(cells$a, cells$b)]
-cells <- cells[as.integer(cells$a) < as.integer(cells$b), ]
-ggplot(cells, aes(a, b, fill = gap)) +
-  geom_tile(colour = "white") +
-  geom_text(data = cells[abs(cells$gap) >= 0.09, ],
-    aes(label = sprintf("%.2f", gap)), size = 2.8) +
-  geom_vline(xintercept = c(9.5, 16.5), colour = "#484d54") +
-  geom_hline(yintercept = c(9.5, 16.5), colour = "#484d54") +
-  scale_fill_gradient2(low = "#8a4b00", mid = "#f2f2f2",
-    high = "#0f7981", limits = c(-0.3, 0.3),
-    breaks = c(-0.2, 0, 0.2)) +
-  coord_equal() +
-  labs(x = NULL, y = NULL, fill = "Seen minus rebuilt") +
-  theme(panel.grid.major = element_blank(),
-        legend.key.width = unit(40, "pt"),
-        axis.text.x = element_text(angle = 90, vjust = 0.5))
+#| label: fig-worst
+#| fig-cap: "Students, second half. The eight pairs that three factors rebuild worst."
+#| fig-alt: "A dot chart of eight pairs of questions, each with two marks: the correlation in the students' answers and the one the model rebuilds. The widest gap is between the PHQ-9 sleep question and falling asleep, 0.65 against 0.38. Next come the same question paired with unhappiness about sleep and with worry about sleep."
+#| fig-height: 6
+worst <- as.data.frame(as.table(seen - rebuilt))
+worst <- worst[as.integer(worst$Var1) < as.integer(worst$Var2), ]
+worst <- worst[order(-abs(worst$Freq)), ][1:8, ]
+at <- cbind(as.character(worst$Var1), as.character(worst$Var2))
+worst$pair <- paste(question[at[, 1]], question[at[, 2]],
+                    sep = " +\n")
+worst$pair <- factor(worst$pair, rev(worst$pair))
+dots <- rbind(
+  data.frame(pair = worst$pair, r = seen[at],
+             who = "students' answers"),
+  data.frame(pair = worst$pair, r = rebuilt[at],
+             who = "model rebuilds"))
+dots$who <- factor(dots$who, unique(dots$who))
+ggplot(dots, aes(r, pair)) +
+  geom_line(aes(group = pair), colour = "#484d54") +
+  geom_point(aes(colour = who, shape = who), size = 3.5) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_x_continuous(limits = c(0.2, 0.7)) +
+  labs(x = "Correlation", y = NULL, colour = NULL, shape = NULL) +
+  theme(legend.location = "plot")
 ```
 
-The dark spot is `phq3` with the insomnia items. There are smaller ones among
-the insomnia items themselves, and between `phq8` (moving slowly or restlessly)
-and `gad5` (restlessness), two questions that use nearly the same idea.
+In @fig-worst the sore spot is sleep: the PHQ-9's sleep question hangs together
+with the ISI's questions much more than the drawing allows. Some ISI questions
+also stick to each other, and so do the two questions on restlessness, one in
+the PHQ-9 and one in the GAD-7.
 
-`lavaan` can also list the missing arrows. A **modification index** estimates
-how much the (unscaled) chi-squared would drop if one thing that we fixed at
-zero were set free.
-
-```{r}
-#| chunk: indices-mod
-mi <- modindices(fit3, sort. = TRUE)
-print(format(head(mi[c("lhs", "op", "rhs", "mi", "sepc.all")], 5),
-             digits = 2), row.names = FALSE)
-```
-
-`=~` proposes a new arrow from a factor. `~~` proposes that two items share
-something besides their factors. `sepc.all` is the expected size of the new
-value in standardised units.
-
-At the top stands `insomnia =~ phq3`, the change that our note allowed.
+The software can also list which missing arrow would help most. At the top of
+that list stands the one our note allowed: the sleep question belongs to
+insomnia too.
 
 ```{r}
 #| chunk: planned
@@ -355,16 +433,90 @@ rbind(three = fit_row(fit3), with_phq3 = fit_row(fit3b))
 standardizedSolution(fit3b)[c(3, 24), 1:4]
 ```
 
-CFI rises to `r sprintf("%.3f", fit_row(fit3b)["cfi"])` and RMSEA falls to
-`r sprintf("%.3f", fit_row(fit3b)["rmsea"])`. The sleep question now leans
-`r sprintf("%.2f", standardizedSolution(fit3b)$est.std[24])` on insomnia and
-`r sprintf("%.2f", standardizedSolution(fit3b)$est.std[3])` on depression. This
-one we predicted. The rest of the list we did not.
+With that one arrow, CFI rises to `r f3(fit_row(fit3b)["cfi"])` and RMSEA falls
+to `r f3(fit_row(fit3b)["rmsea"])`. The question now leans
+`r f2(standardizedSolution(fit3b)$est.std[24])` on insomnia and
+`r f2(standardizedSolution(fit3b)$est.std[3])` on depression. This one we
+predicted. The rest of the software's list we did not.
+
+::: {.deeper title="Every fit measure, the whole grid of gaps, and the list of missing arrows"}
+The strict test is **chi-squared**. If the model were exactly right, a misfit
+as large as `r sprintf("%.0f", fit_row(fit3)["chisq"])` on
+`r fit_row(fit3)["df"]` degrees of freedom would practically never happen by
+chance. No model of 23 answers is exactly right. The lines of 0.95 (for CFI
+and TLI), 0.06 and 0.08 are Hu and Bentler's, and ours misses the one for TLI
+too. Marsh and others found that many wrong models in that study
+fitted well enough to be called acceptable, and that the measures did better at
+comparing one model with another. **TLI** makes the same
+comparison as CFI and charges more for extra arrows. RMSEA comes with a 90%
+interval (`low` and `high` in the code's output): for three factors
+`r f3(fit_row(fit3)["low"])` to `r f3(fit_row(fit3)["high"])`. For CFI, TLI and
+RMSEA, `lavaan` prints plain, `.scaled` and `.robust` versions, and we read the
+robust ones.
+
+@fig-resid shows the gap for all 253 pairs, the **residual correlations**.
+
+```{r}
+#| label: fig-resid
+#| fig-cap: "Students, second half. Seen minus rebuilt correlation for each pair of the 23 questions. D1 to D9 are the PHQ-9 questions, A1 to A7 the GAD-7, S1 to S7 the sleep sheet. Teal: the model rebuilds too little. Brown: too much."
+#| fig-alt: "A triangular grid of the 23 questions against each other, mostly pale. The darkest cell is between D3, the PHQ-9 sleep question, and S1, falling asleep. D3 also has positive gaps with other sleep questions. There are smaller gaps between neighbouring sleep questions and between D8 and A5."
+#| fig-height: 6.6
+gap <- seen - rebuilt
+cells <- expand.grid(a = items, b = items)
+cells$gap <- gap[cbind(cells$a, cells$b)]
+cells <- cells[as.integer(cells$a) < as.integer(cells$b), ]
+short <- setNames(
+  c(paste0("D", 1:9), paste0("A", 1:7), paste0("S", 1:7)), items)
+ggplot(cells, aes(a, b, fill = gap)) +
+  geom_tile(colour = "white") +
+  geom_vline(xintercept = c(9.5, 16.5), colour = "#484d54") +
+  geom_hline(yintercept = c(9.5, 16.5), colour = "#484d54") +
+  scale_fill_gradient2(low = "#8a4b00", mid = "#f2f2f2",
+    high = "#0f7981", limits = c(-0.3, 0.3),
+    breaks = c(-0.2, 0, 0.2)) +
+  scale_x_discrete(labels = short) +
+  scale_y_discrete(labels = short) +
+  coord_equal() +
+  labs(x = NULL, y = NULL, fill = "Gap") +
+  theme(panel.grid.major = element_blank(),
+        legend.key.width = unit(40, "pt"),
+        axis.text = element_text(size = 13),
+        axis.text.x = element_text(angle = 90, vjust = 0.5,
+                                   hjust = 1))
+```
+
+A **modification index** estimates how much the (unscaled) chi-squared would
+drop if one thing that we fixed at zero were set free: a new arrow from a
+factor, or something two questions share besides their factors. The expected
+size is in standardised units.
+
+```{r}
+#| chunk: indices-mod
+mi <- modindices(fit3, sort. = TRUE)
+print(format(head(mi[c("lhs", "op", "rhs", "mi", "sepc.all")], 5),
+             digits = 2), row.names = FALSE)
+```
+
+```{r}
+#| echo: false
+top <- head(mi, 5)
+change <- ifelse(top$op == "=~",
+  paste0(question[top$rhs], ": arrow from ", top$lhs),
+  paste0(question[top$lhs], " and ", question[top$rhs],
+         " share more"))
+knitr::kable(
+  data.frame(change, sprintf("%.0f", top$mi), f2(top$sepc.all)),
+  col.names = c("Change", "Drop", "Size"), align = "lrr",
+  row.names = FALSE,
+  caption = "The five largest modification indices."
+)
+```
+:::
 
 ## The rival has its turn
 
-Our note held a second drawing with three factors, the one from `explore`. It
-has exactly as many arrows and arcs as the questionnaire model.
+Our note held a second drawing with three factors, the one found in the first
+half. It has exactly as many arrows and arcs as ours.
 
 ```{r}
 #| chunk: rival
@@ -381,22 +533,27 @@ rbind(sheets = fit_row(fit3), rival = fit_row(fit_r),
       sheets_phq3 = fit_row(fit3b))
 ```
 
-The rival beats the theory that we committed to: CFI
-`r sprintf("%.3f", fit_row(fit_r)["cfi"])` against
-`r sprintf("%.3f", fit_row(fit3)["cfi"])`. With our one allowed change the
-questionnaire model draws level, at
-`r sprintf("%.3f", fit_row(fit3b)["cfi"])`, using one arrow more. Fit cannot
-separate these two in any way that matters.
+```{r}
+#| label: tbl-rival
+#| tbl-cap: "Students, second half. One planned arrow draws level with the rival."
+#| echo: false
+fit_table(list(fit3, fit_r, fit3b),
+     c("Three questionnaires", "Rival from the first half",
+       "Questionnaires, sleep arrow added"))
+```
 
-We keep the questionnaires, with `phq3` on both, for a reason that is not fit:
-a clinic adds up the PHQ-9, not our new grouping. That is a choice about use,
-and the rival goes into the report beside it.
+The rival beats the theory we committed to. With our one allowed change, one
+arrow more, the questionnaires catch up, and fit cannot separate the two in any
+way that matters. We keep the questionnaires, with the sleep
+question on both factors, for a reason that is not fit: a clinic adds up the
+PHQ-9, not our new grouping. That is a choice about use, and the rival goes into
+the report beside it.
 
 ## The temptation
 
-So why stop at one change? Take the top suggestion, refit, ask again, ten times,
-starting from the questionnaire model. This is the naive way to a beautiful fit,
-and it is easy to program.
+So why stop at one change? Take the top suggestion, fit again, ask again, ten
+times over. It is like a tailor who alters a suit at every pinch: it may end up
+fitting one body on one afternoon.
 
 ```{r}
 #| chunk: search
@@ -414,8 +571,10 @@ search <- function(data, steps = 10) {
 }
 ```
 
-We ran the search twice: in all of `confirm`, and in 250 students drawn from it,
-about what a single clinic might collect.
+We ran this search twice: in the whole second half, and in 250 students drawn
+from it, about what a single clinic might collect. Then came the test that
+matters. The search never looked at the first half, so we fitted the patched
+models there too.
 
 ```{r}
 #| chunk: search-run
@@ -426,13 +585,11 @@ small <- search(few)
 big$added
 ```
 
-Now the test that matters. The search never used
-`explore`. Fit every model of both searches there as well.
-
 ```{r}
 #| label: fig-search
-#| fig-cap: "Students. Robust CFI after each added parameter, in the data where the search was made and in the explore half, which the search did not use."
-#| fig-alt: "Two panels of CFI against the number of additions, 0 to 10. Searching in 1,594 students, the two lines climb together from about 0.91 to about 0.97. Searching in 250 students, the solid line for those students climbs steeply from about 0.86 to 0.94, while the dashed line for the explore half climbs about half as much, from 0.92 to 0.96."
+#| fig-cap: "Students. Fit after each change, where the search looked and where it never did."
+#| fig-alt: "Two panels of fit against the number of changes, 0 to 10. Searching in 1,594 students, the two lines climb together from about 0.91 to about 0.97. Searching in 250 students, the line for those students climbs steeply from about 0.86 to 0.94, while the line for students the search never saw climbs about half as much, from 0.92 to 0.96."
+#| fig-height: 5.6
 cfi_in <- function(model, data) {
   fit <- cfa(model, data = data, estimator = "MLR", std.lv = TRUE)
   fitMeasures(fit, "cfi.robust")[[1]]
@@ -443,7 +600,7 @@ track <- function(found, data, label) {
   data.frame(search = label, step = steps,
     cfi = c(sapply(models, cfi_in, data),
             sapply(models, cfi_in, explore)),
-    where = rep(c("where we searched", "explore half"), each = 7))
+    where = rep(c("searched", "never seen"), each = 7))
 }
 path <- rbind(
   track(big, confirm, "Searched in 1,594 students"),
@@ -454,38 +611,55 @@ ggplot(path, aes(step, cfi, colour = where, linetype = where,
                  shape = where)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2.5) +
-  facet_wrap(~search) +
+  facet_wrap(~search, ncol = 1) +
   scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
   scale_x_continuous(breaks = seq(0, 10, 2)) +
-  labs(x = "Parameters added", y = "Robust CFI",
+  labs(x = "Changes made", y = "Fit (CFI)",
        colour = NULL, linetype = NULL, shape = NULL)
 ```
 
 ```{r}
 #| include: false
-gain <- function(label, where) {
+ends <- function(label, where) {
   x <- path$cfi[path$search == label & path$where == where]
-  x[7] - x[1]
+  x[c(1, 7)]
 }
-large <- c(gain("Searched in 1,594 students", "where we searched"),
-           gain("Searched in 1,594 students", "explore half"))
-little <- c(gain("Searched in 250 students", "where we searched"),
-            gain("Searched in 250 students", "explore half"))
+own <- ends("Searched in 250 students", "searched")
+new <- ends("Searched in 250 students", "never seen")
+all_own <- ends("Searched in 1,594 students", "searched")
+all_new <- ends("Searched in 1,594 students", "never seen")
+rise <- function(x) round(x[2], 3) - round(x[1], 3)
 ```
 
-With 250 students, CFI rises by `r sprintf("%.3f", little[1])` among them and by
-only `r sprintf("%.3f", little[2])` among students the search had not seen.
-About `r round(100 * (1 - little[2] / little[1]))`% of the gain did not carry
-over: it came from the accidents of those 250 people. Look where their line starts: by the luck of the draw,
-three factors fit them much worse than they fit everybody, and the search set
-about repairing that luck. This is one draw. MacCallum and others showed
-that such changes can differ greatly from sample to sample.[^maccallum]
+::: {.walkthrough title="With 250 students, how much of the gain was luck?"}
+1. Among the 250 students it searched, ten changes lift the CFI.
 
-With `r format(nrow(confirm), big.mark = ",")` students the story is different,
-and more interesting. CFI rises by `r sprintf("%.3f", large[1])` where we
-searched and by `r sprintf("%.3f", large[2])` in the other half. Most of the
-gain carries over, so these misfits are mostly not accidents of this half. (Both
-halves come from one survey, so this says nothing about other people.)
+   `r f3(own[2])` - `r f3(own[1])` = `r f3(rise(own))`
+
+2. Among students the search never saw, the same changes lift it less.
+
+   `r f3(new[2])` - `r f3(new[1])` = `r f3(rise(new))`
+
+3. Divide what went missing by what was gained.
+
+   (`r f3(rise(own))` - `r f3(rise(new))`) / `r f3(rise(own))` =
+   `r sprintf("%.0f", 100 * (1 - rise(new) / rise(own)))`%
+
+::: {.result}
+About `r sprintf("%.0f", 100 * (1 - rise(new) / rise(own)))`% of the gain did
+not carry over. It came from the accidents of those 250 people.
+:::
+:::
+
+By the luck of the draw, three factors fit these 250 much worse than they fit
+the whole half, and the search set about repairing that luck. This is one draw, and
+such changes can differ greatly from sample to sample.[^maccallum]
+
+Searched in all `r format(nrow(confirm), big.mark = ",")` students, CFI rises by
+`r f3(rise(all_own))` where we searched and by `r f3(rise(all_new))` in the
+first half. Most of the gain carries over, so these misfits are mostly not
+accidents. (Both halves come from one survey, so this says nothing about other
+people.)
 
 So take the ten changes and be happy? Look at what "depression" has become.
 
@@ -502,25 +676,43 @@ round(c(planned = lavInspect(fit3, "cor.lv")[2, 1],
         tuned = lavInspect(fit_big, "cor.lv")[2, 1]), 2)
 ```
 
-In the tuned model, thoughts of death or self-harm (`phq9`) hardly load on the
-factor still called depression, and load on anxiety instead. Feeling a failure
-(`phq6`) and moving slowly or restlessly (`phq8`) now lean on both. Little
-interest (`phq1`) stayed put. The correlation of depression with anxiety fell
-too. A sum of the PHQ-9 no longer matches the thing that the model calls by its
-name. The fit improved, and the meaning moved.
+```{r}
+#| label: tbl-meaning
+#| tbl-cap: "Loadings on depression before and after ten changes, and on anxiety after."
+#| echo: false
+knitr::kable(data.frame(
+  c("Little interest", "Feeling a failure", "Slow or restless",
+    "Death or self-harm"),
+  f2(lambda(fit3)[phq, "depression"]),
+  f2(lambda(fit_big)[phq, "depression"]),
+  f2(lambda(fit_big)[phq, "anxiety"])),
+  col.names = c("Question", "Before", "After", "Anxiety"),
+  align = "lrrr", row.names = FALSE)
+```
 
-These three new arrows are no mystery, because the rival has them too. Here it
-returns by the back door. As a rival it was stated openly. Inside a patched
-model it hides under the old name.
+Thoughts of death or self-harm now hardly load on the factor still called
+depression; they load on anxiety instead. Feeling a failure and slow or
+restless now lean on both, and only little interest stays put. The two factors
+also move apart, their correlation falling from
+`r f2(phi("depression", "anxiety"))` to
+`r f2(lavInspect(fit_big, "cor.lv")["depression", "anxiety"])`. Adding up the
+PHQ-9 no longer matches what the model calls depression. These are the rival's
+arrows. As a rival they were stated openly; inside a patched model they hide
+under the old name.
+
+::: {.takeaway}
+A model can fit better and better while its factors stop meaning what their
+names say.
+:::
 
 ## Are anxiety and depression two things?
 
-They correlate at `r sprintf("%.2f", between$std.all[1])` between factors. The
-sum scores in `confirm` correlate at
-`r sprintf("%.2f", cor(confirm$phq, confirm$gad))`. The factor figure is higher
-because it sets measurement error aside, a theme of
-[Ask Again Tomorrow](/lectures/stats-in-psych/reliability/). If the two were one
-thing, merging them would cost nothing. Try it.
+The two factors correlate at `r f2(between$std.all[1])` (95% confidence interval
+`r f2(between$std.all[1] - 1.96 * between$se[1])` to
+`r f2(between$std.all[1] + 1.96 * between$se[1])`). The two totals that a clinic
+would add up correlate at only `r f2(cor(confirm$phq, confirm$gad))`, because
+every answer carries some noise. A total keeps the noise, and a factor
+[sets it aside](/lectures/stats-in-psych/reliability/).
 
 ```{r}
 #| chunk: merged
@@ -533,22 +725,11 @@ fit2 <- cfa(two, data = confirm, estimator = "MLR",
 rbind(merged = fit_row(fit2), three = fit_row(fit3))
 ```
 
-It costs: CFI falls to `r sprintf("%.3f", fit_row(fit2)["cfi"])`. The 95%
-interval of the correlation runs from
-`r sprintf("%.2f", between$std.all[1] - 1.96 * between$se[1])` to
-`r sprintf("%.2f", between$std.all[1] + 1.96 * between$se[1])`, short of 1. In
-plain words: among these students, depression and anxiety, as these sheets
-measure them, travel very closely together, yet they are not quite the same. It does not show that there are two
-disorders. It shows that two groups of questions are not interchangeable. And
-the number depends on the drawing: in the rival, low mood and anxiety correlate
-at `r sprintf("%.2f", lavInspect(fit_r, "cor.lv")[2, 1])`. Our factors are
-also questionnaires, each with its own sheet, and the sleep sheet has its own
-answer options. Part of what keeps insomnia apart may be the paper.
-
-A colleague proposes a **general factor** of distress, in one of two forms. In a
-**second-order** model it sits above the three factors. In a **bifactor** model
-every item gets an arrow from it, plus one from its own questionnaire factor,
-and all factors are uncorrelated.
+If the two were one thing, merging them would cost nothing. It does cost: CFI
+falls from `r f3(fit_row(fit3)["cfi"])` to `r f3(fit_row(fit2)["cfi"])`. So in
+these students, as these sheets measure them, depression and anxiety travel very
+closely together and are not quite the same. That does not show two disorders.
+It shows that two groups of questions are not interchangeable.
 
 ```{r}
 #| chunk: general
@@ -566,23 +747,34 @@ round(lambda(fit_bi)[paste0("phq", c(1, 4, 6, 9)),
                      c("general", "depression")], 2)
 ```
 
-The second-order model fits exactly as well as three correlated factors. With
-three factors it is the same model written differently, so the data cannot
-choose. The bifactor model fits a little better than three factors, with 23
-more arrows and no arcs, and still less well than the rival or our single
-planned arrow. In
-it, the depression factor keeps a clear loading on a few items, such as `phq1`
-and `phq4` (tired). On others it has nothing left, or a loading below zero: the
-general factor took it. Be slow to celebrate. In simulations with item response
-models, close relatives of these, bifactor models showed a strong tendency to
-fit almost any data.[^bonifay]
+Another drawing puts a **general factor** of distress behind everything. At best
+it fits a little better than our three, and still less well than the one planned
+arrow.
+And answers such as "several days" are steps in order, not quantities. A method
+that respects this gives other fit numbers for the same students, so never
+compare fit numbers across methods.
 
-## But the answers are not numbers
+::: {.deeper title="A general factor, and answers as ordered steps"}
+The correlation of anxiety with low mood depends on the drawing: in the rival it
+is `r f2(lavInspect(fit_r, "cor.lv")[2, 1])`. Our factors are also
+questionnaires, each with its own sheet, and the sleep sheet has its own answer
+options, so part of what keeps insomnia apart may be the paper.
 
-"Several days" is not one unit of anything. `ordered = TRUE` tells `lavaan` that
-the answers are only steps in order. It assumes a smooth hidden tendency behind
-each item, cut into the steps we see, and fits with an estimator called
-**WLSMV**. More on ordered answers is in
+The general factor comes in two forms. In a **second-order** model it sits above
+the three factors. With three factors this is the same model written
+differently, so the fit is identical and the data cannot choose. In a
+**bifactor** model every question gets an arrow from the general factor, plus
+one from its own questionnaire, and all factors are uncorrelated. That is 23
+more arrows and no arcs; CFI is `r f3(fit_row(fit_bi)["cfi"])`. In it the
+depression factor keeps a clear loading on a few questions, such as little
+interest and feeling tired. On others it has nothing left, or a loading below
+zero: the general factor took it. Be slow to celebrate. In simulations with item
+response models, close relatives of these, bifactor models showed a strong
+tendency to fit almost any data.[^bonifay]
+
+"Several days" is not one unit of anything. With `ordered = TRUE`, `lavaan`
+assumes a smooth hidden tendency behind each question, cut into the steps we
+see, and fits with an estimator called **WLSMV**. More on ordered answers is in
 [How Far Is "Often" from "Always"?](/lectures/stats-in-psych/ordinal/)
 
 ```{r}
@@ -602,26 +794,54 @@ round(rbind(one = fitMeasures(ord1, m),
             three = fitMeasures(ord3, m)), 3)
 ```
 
-The loadings are higher, most of all for `phq8`, `phq9` and `isi3`, where more
-than 8 students in 10 chose the lowest step. In simulations, this kind of estimator recovers loadings better
-than MLR, above all with fewer than five answer options.[^ordinal] Our PHQ-9 and
-GAD-7 items have four.
+```{r}
+#| echo: false
+knitr::kable(data.frame(
+  c("One distress", "Three questionnaires"),
+  f3(c(fitMeasures(ord1, "cfi.scaled"),
+       fitMeasures(ord3, "cfi.scaled"))),
+  f3(c(fitMeasures(ord1, "cfi.robust"),
+       fitMeasures(ord3, "cfi.robust")))),
+  col.names = c("Theory", "CFI, scaled", "CFI, robust"),
+  align = "lrr", row.names = FALSE,
+  caption = "The same students, ordered answers (WLSMV)."
+)
+```
+
+The loadings are higher, most of all for slow or restless, item 9 and waking too
+early, where more than 8 students in 10 chose the lowest step. In simulations,
+this kind of estimator recovers loadings better than MLR, above all with fewer
+than five answer options.[^ordinal] The PHQ-9 and GAD-7 have four.
 
 Now the fit. The single factor that we rejected has a scaled CFI of
-`r sprintf("%.3f", fitMeasures(ord1, "cfi.scaled"))`, a touch above what three
-factors reached with MLR. The robust column of the same model says
-`r sprintf("%.3f", fitMeasures(ord1, "cfi.robust"))`. Nothing about the students
-changed. A study of the plain and scaled indices found that estimators of this
-kind give a larger CFI and a smaller RMSEA than maximum likelihood, so that the
-old cut-offs tend to miss misfit.[^xia] The robust column is a newer correction.
-Do not compare fit indices across estimators, and say which you used and which
-column you read. Within WLSMV, three factors still beat one.
+`r f3(fitMeasures(ord1, "cfi.scaled"))`, a touch above what three factors
+reached with MLR, while the robust column of the same model says
+`r f3(fitMeasures(ord1, "cfi.robust"))`. Nothing about the students changed. A
+study of the plain and scaled measures found that estimators of this kind give a
+larger CFI and a smaller RMSEA than maximum likelihood, so that the old
+cut-offs tend to miss misfit.[^xia] The robust column is a newer correction.
+Say which estimator you used and which column you read. Within WLSMV, three
+factors still beat one.
+:::
 
-## What goes in the paper
+## What we can say
 
-A table lets the reader compare the models that you ran, including the ones
-that lost. All are MLR, in `confirm`. Models one, three, rival and "phq3 twice"
-were in our note. The other two we thought of later, and the paper must say so.
+Our structure held up, not brilliantly, with one weak spot that we foresaw,
+others that we did not, and a rival that does as well. The common misreading is
+"the model fits, so it is true", yet other drawings fitted as well or better,
+each with its own story.
+
+::: {.takeaway}
+A good fit means that the answers did not contradict your drawing. Other
+drawings may survive them too.
+:::
+
+A paper should show the models that lost as well as the one that won.
+
+::: {.deeper title="The table and the sentence for a paper"}
+All models were fitted with MLR in the second half. One factor, three, the rival
+and three with the sleep arrow were in our note. The two-factor and bifactor
+models we thought of later, and a paper must say so.
 
 ```{r}
 #| chunk: table
@@ -631,6 +851,13 @@ rbind("one factor" = fit_row(fit1),
       "rival from explore" = fit_row(fit_r),
       "three, phq3 twice" = fit_row(fit3b),
       "bifactor" = fit_row(fit_bi))
+```
+
+```{r}
+#| echo: false
+fit_table(list(fit1, fit2, fit3, fit_r, fit3b, fit_bi),
+     c("One factor", "Two: mood, insomnia", "Three",
+       "Rival", "Three, sleep arrow", "Bifactor"))
 ```
 
 > In a random half of the sample (*n* = `r format(nrow(confirm), big.mark = ",")`) we tested models
@@ -654,19 +881,12 @@ rbind("one factor" = fit_row(fit1),
 
 A full report also gives all loadings, names the models thought of after seeing
 the data, and says that no other changes were made to the reported ones.
+:::
 
-The common misreading is "the model fits, so it is true". We have just seen
-other models of the same answers fit as well or better, with different
-stories: the rival, a second-order model, a bifactor model, a model patched ten
-times. A
-good fit means that the data did not contradict the drawing. Other drawings may
-survive too.
-
-We wrote down a structure and it held up, not brilliantly, with one weak spot
-that we foresaw, others that we did not, and a rival that does as well. It holds in students. The clinic
-treats heart patients, who are older and in another
-country, and who may be tired for other reasons. Does a question mean the same to a person with a heart condition?
-The next chapter asks, with answers from adults in the United States:
+The structure holds in students. The clinic treats heart patients, who are older, live in
+another country, and may be tired for other reasons. Does a question
+mean the same to a person with a heart condition? The next chapter asks, with
+answers from adults in the United States:
 [The Same Question, Another Person](/lectures/stats-in-psych/invariance/).
 
 [^source]: Su, Z. (2023). *Data from: Temporal dynamics in psychological

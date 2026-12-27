@@ -116,8 +116,9 @@ slides:
     heading: Where does it hurt?
     chunk: fig-resid
     notes: |
-      Students, confirm half. Seen minus rebuilt. The dark cell is phq3 with
-      isi1. phq8 and gad5 are both about restlessness.
+      Students, confirm half. Seen minus rebuilt. D is the PHQ-9, A the GAD-7,
+      S the sleep sheet. The darkest cell is D3, the PHQ-9 sleep question, with
+      S1, falling asleep. D8 and A5 are both about restlessness.
 
   - layout: content
     heading: The one change we wrote down
