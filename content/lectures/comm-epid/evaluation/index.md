@@ -686,8 +686,9 @@ round(fewer(own, "rule"), 1)
 steps <- c("Before, after", "+ trend", "+ seasons",
            "+ pandemic", "Neighbour", "Own trends")
 answers <- rbind(
-  c(naive, -naive_ci[2], -naive_ci[1]),
-  by_trend, by_season, by_covid, by_city, by_own)
+  fewer(simple, "after"), fewer(trend, "after"),
+  fewer(seasons, "after"), fewer(pandemic, "after"),
+  fewer(compare, "rule"), fewer(own, "rule"))
 answers <- data.frame(step = factor(steps, rev(steps)),
                       est = answers[, 1], low = answers[, 2],
                       high = answers[, 3])
