@@ -1,0 +1,179 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "How long do people live, when most are still alive?"
+
+slides:
+  - layout: statement
+    body: |
+      "Patients do not ask about months."
+
+      **How long do people live?**
+    notes: |
+      Last time we forecast months of dengue. Now the doctor asks about a life.
+      A short introduction to survival analysis. Take a guess at how one would
+      work this out from records.
+
+  - layout: content
+    heading: The records
+    chunk: read
+    show: [code, output]
+    body: |
+      US adults of 40 to 79, followed up to 15 years.
+
+      **81 in 100** were still alive.
+    notes: |
+      Examined from 2005 to 2010 in a national health survey, deaths known to the
+      end of 2019, a few details altered to protect people. No survey weights, so
+      this speaks for these people, not for all US adults or our 303 patients.
+
+  - layout: content
+    heading: Average the dead?
+    body: |
+      | Records stop | Dead only | Living as dead |
+      |:--|--:|--:|
+      | after 5 years | 2.6 | 4.9 |
+      | after 10 years | 5.5 | 9.3 |
+      | end of 2019 | 6.7 | 10.8 |
+    notes: |
+      Years, counted from the examination. Both answers grow when we watch for
+      longer, so they measure how long we looked, not how long people live.
+
+  - layout: figure
+    heading: Still going
+    chunk: fig-lines
+    body: |
+      **Censored:** lived at least so long.
+    notes: |
+      Eight people of 70 or older, picked by hand to show the endings. A cross is
+      a death, a circle is a person alive when the records end.
+
+  - layout: content
+    heading: Only those still watched
+    body: |
+      $$\tfrac78 \times \tfrac67 \times \tfrac56 \times \tfrac34 \times \tfrac12
+        = 0.23$$
+
+      At each death: the share of those watched who get past it.
+    notes: |
+      The same eight. Kaplan-Meier. D, F and H leave the count when their records
+      end. Counting them alive for good would give 38 in 100, dropping them 0.
+
+  - layout: figure
+    heading: Everybody
+    chunk: fig-km
+    body: |
+      At 10 years: **91** and **79** in 100 alive.
+    notes: |
+      High blood pressure: 140/90 or higher, or treated. Neither curve reaches one
+      half, so there is no median survival. Log-rank test, p below 0.001. It takes
+      for granted that those lost from view are like those who stay.
+
+  - layout: statement
+    heading: Still alive at year 8. And now?
+    body: |
+      **Hazard:** the danger at this moment, for those still there.
+    notes: |
+      The deaths of the first eight years are behind this person. What counts is
+      how fast death comes among the people who are left.
+
+  - layout: figure
+    heading: Year by year
+    chunk: fig-hazard
+    body: |
+      High pressure lies higher in every year.
+    notes: |
+      Deaths per 100 person-years. On a ratio scale an equal gap is an equal
+      ratio. It jumps from year to year, between 1.9 and 3.5, without a steady
+      drift. That is proportional hazards.
+
+  - layout: content
+    heading: One hazard ratio
+    chunk: cox
+    show: [code, output]
+    body: |
+      **2.45**, and **1.40** for equal age and sex.
+    notes: |
+      The Cox model compares at each death, among those still watched. Intervals
+      2.22 to 2.72 and 1.26 to 1.56. Not proof that pressure did it.
+
+  - layout: statement
+    heading: What it is not
+    body: |
+      Not 2.45 times as many deaths.
+
+      Not dying 2.45 times sooner.
+    notes: |
+      Wait long enough and everybody dies in both groups. A hazard ratio holds no
+      years at all. It compares speeds among those still alive.
+
+  - layout: statement
+    heading: '"How many will die of the heart?"'
+    body: |
+      From 70 on: **183** died of heart disease, **594** of something else.
+    notes: |
+      1,728 people, over the whole follow-up. Heart disease as the death
+      certificate names it; strokes count as something else. Somebody who died of
+      cancer can no longer die of the heart. Competing risks.
+
+  - layout: content
+    heading: The tempting way
+    body: |
+      Treat other deaths as lost from view, and read one minus Kaplan-Meier.
+
+      By year 13: **15.4 in 100**.
+
+      In fact: **12.0 in 100**.
+    notes: |
+      The method shares the future of those who died of something else among the
+      living. It answers for a world in which nobody dies of anything else.
+
+  - layout: figure
+    heading: Everybody has one place
+    chunk: fig-stack
+    body: |
+      **Cumulative incidence:** who has died of what.
+    notes: |
+      70 or older at the start. At 13 years: heart 12, something else 39, alive
+      49. The 12 has plausible values from 10 to 14.
+
+  - layout: figure
+    heading: It does not add up
+    chunk: fig-sum
+    body: |
+      **57.5** deaths, where there were **51.0**.
+    notes: |
+      15.4 and 42.1 against 12.0 and 39.0. In the whole cohort at 10 years the
+      heart difference is small, 3.4 against 3.2.
+
+  - layout: content
+    heading: Two questions
+    body: |
+      | After ten years, from 70 | High | Not high |
+      |:--|--:|--:|
+      | Died of heart disease | 9 | 7 |
+      | Died of something else | 28 | 28 |
+      | Still alive | 63 | 65 |
+
+      Hazard ratios: heart 1.46, other 1.05.
+    notes: |
+      Shares per 100, not adjusted. Ratios for equal age and sex: heart 1.02 to
+      2.07, other 0.88 to 1.26. What drives the disease: hazard for one cause.
+      What will happen to people: cumulative incidence. Report both.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      No average lifetime yet.
+
+      **85 in 100** were alive after ten years.
+    notes: |
+      91 without high blood pressure, 79 with it. Counting age from birth, half of
+      those alive at 40 would be dead by about 83, with larger assumptions. No
+      curve says how long one person has.
+
+  - layout: statement
+    heading: Next
+    body: |
+      Would they have lived longer without the cause?
+    notes: |
+      Watching cannot say by itself. The next chapter, If They Had Not Quit, asks
+      it of people who quit smoking.

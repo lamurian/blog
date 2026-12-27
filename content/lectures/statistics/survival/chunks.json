@@ -1,0 +1,180 @@
+{
+  "chunks": {
+    "aj": {
+      "code": "m <- sort(unique(old$months[old$died == 1]))\nn <- sapply(m, function(x) sum(old$months >= x))\ndh <- sapply(m, function(x) {\n  sum(old$months == x & old$cause == \"heart\")\n})\nd <- sapply(m, function(x) sum(old$months == x & old$died == 1))\nalive_before <- c(1, head(cumprod(1 - d / n), -1))\nby_hand <- sum((alive_before * dh / n)[m <= 13 * 12])\nc(by_hand = by_hand, survfit = real[[\"heart\"]])",
+      "output": "  by_hand   survfit \n0.1201271 0.1201271 "
+    },
+    "answer": {
+      "code": "all10 <- summary(all_km, times = 10)$surv\nlived <- summary(all_km, rmean = 13)$table[[\"rmean\"]]\nc(alive_at_10 = all10, years_of_13 = lived)",
+      "output": "alive_at_10 years_of_13 \n  0.8491785  11.7945719 "
+    },
+    "both-questions": {
+      "code": "ratio <- sapply(c(\"heart\", \"other\"), function(k) {\n  fit <- coxph(Surv(years, cause == k) ~ high + age + sex,\n               data = old)\n  c(exp(coef(fit))[[1]], exp(confint(fit))[1, ])\n})\nrownames(ratio) <- c(\"ratio\", \"low\", \"up\")\nround(ratio, 2)\nby_high <- survfit(Surv(years, cause) ~ high, data = old)\ng10 <- summary(by_high, times = 10)\nshares <- 100 * g10$pstate # rows: not high, high\ncolnames(shares) <- by_high$states\nround(shares, 1)\nround(100 * cbind(g10$lower[, 2], g10$upper[, 2]), 1)",
+      "output": "      heart other\nratio  1.46  1.05\nlow    1.02  0.88\nup     2.07  1.26\n     (s0) heart other\n[1,] 64.7   7.1  28.2\n[2,] 62.9   9.2  27.9\n     [,1] [,2]\n[1,]  5.1  9.8\n[2,]  7.7 11.0"
+    },
+    "by-age-clock": {
+      "code": "age_km <- survfit(Surv(age, age + years, died) ~ 1,\n                  data = cohort)\nmiddle <- quantile(age_km, 0.5)\nunlist(middle)\nby_group <- survfit(Surv(age, age + years, died) ~ high,\n                    data = cohort)\nquantile(by_group, 0.5)$quantile",
+      "output": "quantile.50    lower.50    upper.50 \n   83.08333    82.41667    83.66667 \n                 50\nhigh=FALSE 84.66667\nhigh=TRUE  81.08333"
+    },
+    "cif-eight": {
+      "code": "before <- c(1, head(few$alive, -1))\nstep <- before * few$died / few$watched\ncif <- tapply(step, few$cause, sum)\nround(cif[c(\"heart\", \"other\")], 3)\none_minus <- sapply(c(\"heart\", \"other\"), function(k) {\n  1 - prod(1 - (few$cause == k) / few$watched)\n})\nround(one_minus, 3)",
+      "output": "heart other \n0.281 0.484 \nheart other \n0.344 0.643 "
+    },
+    "competing": {
+      "code": "cohort$cause <- factor(ifelse(cohort$died == 0, \"alive\",\n  ifelse(cohort$heart_death == 1, \"heart\", \"other\")),\n  levels = c(\"alive\", \"heart\", \"other\"))\nold <- cohort[cohort$age >= 70, ]\naj <- survfit(Surv(years, cause) ~ 1, data = old)\nat13 <- summary(aj, times = 13)\nreal <- setNames(at13$pstate[1, ], aj$states)\nnaive <- sapply(c(\"heart\", \"other\"), function(k) {\n  fit <- survfit(Surv(years, cause == k) ~ 1, data = old)\n  1 - summary(fit, times = 13)$surv\n})\nall13 <- 1 - summary(survfit(Surv(years, died) ~ 1, data = old),\n                     times = 13)$surv\nround(100 * real, 1)\nround(100 * c(naive, sum_of_both = sum(naive), all = all13), 1)",
+      "output": " (s0) heart other \n   49    12    39 \n      heart       other sum_of_both         all \n       15.4        42.1        57.5        51.0 "
+    },
+    "cox": {
+      "code": "crude <- coxph(Surv(years, died) ~ high, data = cohort)\nadj <- coxph(Surv(years, died) ~ high + age + sex, data = cohort)\nhr <- function(m) c(ratio = exp(coef(m))[[1]],\n                    exp(confint(m))[1, ])\nround(rbind(crude = hr(crude), same_age_sex = hr(adj)), 2)",
+      "output": "             ratio 2.5 % 97.5 %\ncrude         2.45  2.22   2.72\nsame_age_sex  1.40  1.26   1.56"
+    },
+    "drop": {
+      "code": "short <- cohort$died == 0 & cohort$months < 120\nsum(short) # alive, watched less than 10 years\ndead10 <- cohort$died == 1 & cohort$months <= 120\nkm10 <- 1 - summary(survfit(Surv(years, died) ~ 1, cohort),\n                    times = 10)$surv\nc(left_out = mean(dead10[!short]), kaplan_meier = km10)",
+      "output": "[1] 1445\n    left_out kaplan_meier \n   0.1768944    0.1508215 "
+    },
+    "eight": {
+      "code": "ids <- c(3271, 574, 2998, 6148, 904, 2925, 1007, 217)\nfew <- cohort[match(ids, cohort$person), ]\nfew$who <- LETTERS[1:8]\nfew$cause <- ifelse(few$heart_death == 1, \"heart\", \"other\")\nfew$cause[few$died == 0] <- \"alive\"\nprint(few[, c(\"who\", \"age\", \"years\", \"cause\")],\n      digits = 3, row.names = FALSE)",
+      "output": " who age years cause\n   A  74  2.08 heart\n   B  78  4.50 other\n   C  78  7.00 other\n   D  70  9.25 alive\n   E  79 10.00 heart\n   F  71 11.00 alive\n   G  79 12.00 other\n   H  77 14.00 alive"
+    },
+    "fig-hazard": {
+      "alt": "Two jagged lines over 13 years on a logarithmic scale. The line with high blood pressure lies above the other in every year, from about 1.7 to about 4.2 deaths per 100 per year. The line without goes from about 0.6 to about 1.9. The distance between them wanders but shows no steady change.",
+      "caption": "Deaths per 100 years watched, to year 13. On this scale an equal gap is an equal ratio.",
+      "code": "long <- data.frame(year = rep(yearly$year, 2),\n  rate = c(yearly$high, yearly$not_high),\n  group = rep(c(\"High pressure\", \"Not high\"), each = 13))\nggplot(long, aes(year, rate, colour = group, shape = group)) +\n  geom_line(aes(linetype = group), linewidth = 0.8) +\n  geom_point(size = 2.5) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_x_continuous(breaks = c(1, 4, 7, 10, 13)) +\n  scale_y_log10(breaks = c(0.5, 1, 2, 4), limits = c(0.5, 5)) +\n  labs(x = \"Year of follow-up\", y = \"Deaths per 100 per year\",\n       colour = NULL, shape = NULL, linetype = NULL)",
+      "figure": "figures/fig-hazard-1.svg",
+      "output": ""
+    },
+    "fig-km": {
+      "alt": "Two survival curves over 14 years, starting at 100 percent. The curve without high pressure stays higher, at 91 percent at 10 years. The curve with high pressure is at 79 percent at 10 years. The gap widens steadily, and neither falls below half.",
+      "caption": "Share still alive, with 95% confidence bands and the numbers still watched. These people, not adjusted for age.",
+      "code": "grid <- summary(km, times = seq(0, 14, 1 / 12))\nalive <- data.frame(years = grid$time, share = 100 * grid$surv,\n  low = 100 * grid$lower, up = 100 * grid$upper,\n  group = ifelse(grid$strata == \"high=TRUE\", \"High\", \"Not high\"))\nticks <- c(0, 5, 10, 13)\nrisk <- summary(km, times = ticks)\nunder <- data.frame(years = risk$time,\n  y = ifelse(risk$strata == \"high=TRUE\", -24, -12),\n  n = num(risk$n.risk),\n  group = ifelse(risk$strata == \"high=TRUE\", \"High\", \"Not high\"))\ndots <- data.frame(years = 10, share = 100 * ten$surv,\n  group = c(\"Not high\", \"High\"), at = c(10, -10))\nggplot(alive, aes(years, share, colour = group)) +\n  geom_ribbon(aes(ymin = low, ymax = up, fill = group),\n              alpha = 0.2, colour = NA) +\n  geom_line(aes(linetype = group), linewidth = 0.9) +\n  geom_point(data = dots, size = 2.5) +\n  geom_text(data = dots, show.legend = FALSE,\n            aes(y = share + at, label = round(share))) +\n  geom_text(data = under, aes(years, y, label = n),\n            show.legend = FALSE) +\n  annotate(\"text\", x = 5, y = 106, label = \"not high pressure\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 5, y = 68, label = \"high pressure\",\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = 0, y = 4, hjust = 0,\n           label = \"Still watched:\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_x_continuous(breaks = ticks, limits = c(-0.5, 14)) +\n  scale_y_continuous(breaks = seq(0, 100, 25),\n                     limits = c(-28, 112)) +\n  labs(x = \"Years since the examination\", y = \"Still alive (%)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-km-1.svg",
+      "output": ""
+    },
+    "fig-lines": {
+      "alt": "Eight horizontal lines starting at year zero, one for each person, A to H. A, B, C, E and G end in a cross, meaning a death, between 2 and 12 years. D, F and H end in an open circle, alive, at about 9, 11 and 14 years.",
+      "caption": "Eight people from the records. A cross says how long. A circle says only “at least this long”.",
+      "code": "ends <- c(\"Died\", \"Alive when last seen\")\nfew$end <- factor(ends[2 - few$died], levels = ends)\nfew$name <- factor(paste(\"Person\", few$who),\n                   levels = paste(\"Person\", rev(few$who)))\nggplot(few, aes(years, name)) +\n  geom_segment(aes(x = 0, xend = years, yend = name),\n               colour = \"grey60\", linewidth = 1.2) +\n  geom_point(aes(shape = end, colour = end), size = 4,\n             stroke = 1.6) +\n  scale_shape_manual(values = c(4, 1)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_x_continuous(limits = c(0, 15), breaks = seq(0, 15, 3)) +\n  labs(x = \"Years since the examination\", y = NULL,\n       shape = NULL, colour = NULL)",
+      "figure": "figures/fig-lines-1.svg",
+      "output": ""
+    },
+    "fig-stack": {
+      "alt": "A stacked area chart over 13 years. The bottom band, died of heart disease, grows from 0 to 12 percent. The middle band, died of something else, grows to 39 percent. The top band, still alive, shrinks from 100 to 49 percent.",
+      "caption": "From 70 on: at every time the three shares add up to 100.",
+      "code": "monthly <- summary(aj, times = seq(0, 13, 1 / 12))\nbands <- c(\"Alive\", \"Something else\", \"Heart\")\nstack <- data.frame(\n  years = rep(monthly$time, 3),\n  share = 100 * c(monthly$pstate[, 1], monthly$pstate[, 3],\n                  monthly$pstate[, 2]),\n  state = factor(rep(bands, each = length(monthly$time)),\n                 levels = bands))\nwords <- data.frame(years = 12.8,\n  share = c(75, 31, 4.5),\n  label = sprintf(\"%s: %.0f\",\n    c(\"Alive\", \"Something else\", \"Heart disease\"),\n    100 * real[c(\"(s0)\", \"other\", \"heart\")]))\nggplot(stack, aes(years, share)) +\n  geom_area(aes(fill = state), colour = \"white\") +\n  geom_text(data = words, aes(label = label), hjust = 1,\n            colour = c(\"#161c26\", \"#161c26\", \"white\")) +\n  scale_fill_manual(values = c(\"#cfe6e7\", \"#c9c9c9\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 5, 10, 13), expand = c(0, 0)) +\n  scale_y_continuous(breaks = seq(0, 100, 25), expand = c(0, 0)) +\n  labs(x = \"Years since the examination\", y = \"Share (%)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-stack-1.svg",
+      "output": ""
+    },
+    "fig-sum": {
+      "alt": "Two horizontal bars. For one minus Kaplan-Meier, heart 15.4 plus other 42.1 makes 57.5. For cumulative incidence, heart 12.0 plus other 39.0 makes 51.0. A dashed line marks all deaths at 51.0, where the second bar ends and the first runs past it.",
+      "caption": "Deaths by year 13 per 100 people of 70 or older. The upper bar counts more deaths than there were.",
+      "code": "ways <- c(\"One minus\\nKaplan-Meier\", \"Cumulative\\nincidence\")\nbars <- data.frame(\n  way = factor(rep(ways, each = 2), levels = rev(ways)),\n  cause = factor(rep(c(\"Heart\", \"Something else\"), 2),\n                 levels = c(\"Something else\", \"Heart\")),\n  share = 100 * c(naive, real[c(\"heart\", \"other\")]))\nggplot(bars, aes(share, way, fill = cause)) +\n  geom_col(width = 0.65) +\n  geom_text(aes(label = sprintf(\"%.1f\", share)),\n            position = position_stack(vjust = 0.5),\n            colour = rep(c(\"white\", \"#161c26\"), 2)) +\n  geom_vline(xintercept = 100 * all13, linetype = \"dashed\") +\n  scale_fill_manual(values = c(\"Heart\" = \"#8a4b00\",\n    \"Something else\" = \"#c9c9c9\"),\n    breaks = c(\"Heart\", \"Something else\")) +\n  scale_x_continuous(expand = c(0, 0), limits = c(0, 60),\n                     breaks = c(0, 20, 40, round(100 * all13))) +\n  labs(x = \"Per 100 people (dashed: all deaths)\", y = NULL,\n       fill = NULL)",
+      "figure": "figures/fig-sum-1.svg",
+      "output": ""
+    },
+    "finegray": {
+      "code": "fine <- sapply(c(\"heart\", \"other\"), function(k) {\n  rows <- finegray(Surv(years, cause) ~ high + age + sex,\n                   data = cohort, etype = k)\n  fit <- coxph(Surv(fgstart, fgstop, fgstatus) ~ high + age + sex,\n               weights = fgwt, data = rows)\n  exp(coef(fit))[[1]]\n})\nspecific <- sapply(c(\"heart\", \"other\"), function(k) {\n  fit <- coxph(Surv(years, cause == k) ~ high + age + sex,\n               data = cohort)\n  exp(coef(fit))[[1]]\n})\nround(rbind(cause_specific = specific, fine_gray = fine), 2)",
+      "output": "               heart other\ncause_specific  1.88  1.30\nfine_gray       1.84  1.28"
+    },
+    "greenwood": {
+      "code": "upto <- all_km$time <= 10\nd <- all_km$n.event[upto]\nn <- all_km$n.risk[upto]\nS <- prod(1 - d / n)\nse <- S * sqrt(sum(d / (n * (n - d))))\ntheirs <- summary(all_km, times = 10)\nrbind(by_hand = c(S, se),\n      survfit = c(theirs$surv, theirs$std.err))",
+      "output": "             [,1]        [,2]\nby_hand 0.8491785 0.003754534\nsurvfit 0.8491785 0.003754534"
+    },
+    "informative": {
+      "code": "ten_year <- function(t, died) {\n  summary(survfit(Surv(t, died) ~ 1), times = 10)$surv\n}\nset.seed(4) # everything below is invented\nhalf <- runif(nrow(cohort)) < 0.5\nleave <- ifelse(half, runif(nrow(cohort), 0, 15), Inf)\nby_lot <- pmin(cohort$years, leave)\nseen_die <- cohort$died == 1 & cohort$years <= leave\nsick <- cohort$died == 1 & half\nbefore_death <- ifelse(sick, pmax(cohort$years - 0.5, 0.01),\n                       cohort$years)\nspoiled <- c(\n  as_recorded = ten_year(cohort$years, cohort$died),\n  lost_by_lot = ten_year(by_lot, seen_die),\n  lost_when_ill = ten_year(before_death,\n                           cohort$died == 1 & !sick))\nround(100 * spoiled, 1)",
+      "output": "  as_recorded   lost_by_lot lost_when_ill \n         84.9          84.9          92.3 "
+    },
+    "km": {
+      "code": "km <- survfit(Surv(years, died) ~ high, data = cohort)\nten <- summary(km, times = 10)\nround(cbind(alive = ten$surv, low = ten$lower, up = ten$upper), 3)\nlogrank <- survdiff(Surv(years, died) ~ high, data = cohort)\nlogrank\nall_km <- survfit(Surv(years, died) ~ 1, data = cohort)\nold_km <- survfit(Surv(years, died) ~ 1,\n                  data = cohort[cohort$age >= 70, ])\nc(all = summary(all_km, times = 10)$surv,\n  age70 = summary(old_km, times = 10)$surv)",
+      "output": "     alive   low    up\n[1,] 0.907 0.898 0.915\n[2,] 0.788 0.776 0.801\nCall:\nsurvdiff(formula = Surv(years, died) ~ high, data = cohort)\n\n              N Observed Expected (O-E)^2/E (O-E)^2/V\nhigh=FALSE 4734      550      919       148       321\nhigh=TRUE  4484     1162      793       172       321\n\n Chisq= 321  on 1 degrees of freedom, p= <2e-16 \n      all     age70 \n0.8491785 0.6336267 "
+    },
+    "km-eight": {
+      "code": "few$watched <- 8:1 # still in view just before each ending\nfew$past <- 1 - few$died / few$watched\nfew$alive <- cumprod(few$past)\nprint(few[, c(\"who\", \"years\", \"died\", \"watched\", \"alive\")],\n      digits = 2, row.names = FALSE)",
+      "output": " who years died watched alive\n   A   2.1    1       8  0.88\n   B   4.5    1       7  0.75\n   C   7.0    1       6  0.63\n   D   9.2    0       5  0.63\n   E  10.0    1       4  0.47\n   F  11.0    0       3  0.47\n   G  12.0    1       2  0.23\n   H  14.0    0       1  0.23"
+    },
+    "partial": {
+      "code": "months <- sort(unique(cohort$months[cohort$died == 1]))\nsets <- as.data.frame(t(sapply(months, function(m) {\n  here <- cohort$months >= m\n  now <- cohort$months == m & cohort$died == 1\n  c(n1 = sum(here & cohort$high),\n    n0 = sum(here & !cohort$high),\n    d = sum(now), d1 = sum(now & cohort$high))\n})))\npartial <- function(b) {\n  with(sets, sum(d1 * b - d * log(n1 * exp(b) + n0)))\n}\nbest <- optimize(partial, c(-3, 3), maximum = TRUE)$maximum\ntheirs <- coxph(Surv(months, died) ~ high, data = cohort,\n                ties = \"breslow\")\nc(by_hand = exp(best), coxph = exp(coef(theirs))[[1]])",
+      "output": " by_hand    coxph \n2.452382 2.452426 "
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\ncohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\ncohort$years <- cohort$months / 12 # time watched\nc(people = nrow(cohort), died = sum(cohort$died))",
+      "output": "people   died \n  9218   1712 "
+    },
+    "rmst": {
+      "code": "before <- all_km$time < 13\nwidth <- diff(c(0, all_km$time[before], 13))\narea <- sum(width * c(1, all_km$surv[before]))\nc(by_hand = area,\n  survfit = summary(all_km, rmean = 13)$table[[\"rmean\"]])",
+      "output": " by_hand  survfit \n11.79457 11.79457 "
+    },
+    "wrong": {
+      "code": "stopped <- function(at) {\n  seen <- pmin(cohort$years, at)          # time watched\n  died <- cohort$died == 1 & cohort$years <= at\n  c(dead_only = mean(seen[died]), all_as_dead = mean(seen))\n}\nwrong <- sapply(c(5, 10, 15), stopped)\ncolnames(wrong) <- c(\"5 years\", \"10 years\", \"all\")\nround(wrong, 1)",
+      "output": "            5 years 10 years  all\ndead_only       2.6      5.5  6.7\nall_as_dead     4.9      9.3 10.8"
+    },
+    "yearly": {
+      "code": "year_rate <- function(k, group) {\n  part <- cohort[cohort$high == group, ]\n  watched <- sum(pmax(0, pmin(part$years, k) - (k - 1)))\n  died <- sum(part$died == 1 & part$years > k - 1 &\n                part$years <= k)\n  100 * died / watched\n}\nyearly <- data.frame(year = 1:13,\n  high = sapply(1:13, year_rate, group = TRUE),\n  not_high = sapply(1:13, year_rate, group = FALSE))\nyearly$ratio <- yearly$high / yearly$not_high\nround(yearly, 2)",
+      "output": "   year high not_high ratio\n1     1 1.68     0.61  2.74\n2     2 1.60     0.77  2.08\n3     3 1.95     0.86  2.27\n4     4 1.90     0.65  2.92\n5     5 2.03     0.74  2.74\n6     6 2.42     1.12  2.16\n7     7 3.31     0.96  3.46\n8     8 3.04     1.17  2.60\n9     9 2.95     1.37  2.16\n10   10 2.88     1.54  1.87\n11   11 3.49     1.33  2.61\n12   12 3.22     1.36  2.37\n13   13 4.20     1.91  2.20"
+    },
+    "zph": {
+      "code": "cox.zph(crude)\ncheck <- cox.zph(adj)\ncheck",
+      "output": "       chisq df   p\nhigh    0.27  1 0.6\nGLOBAL  0.27  1 0.6\n        chisq df      p\nhigh    0.175  1 0.6756\nage     9.612  1 0.0019\nsex     3.543  1 0.0598\nGLOBAL 15.268  3 0.0016"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/survival/figures/fig-hazard-1.svg": "d36ebd3399690894a4433080d9edfa734e47ccbec5a7f15e203c6d5214a2e7bc",
+    "content/lectures/statistics/survival/figures/fig-km-1.svg": "feb0001810c1d6ef797dbbfba2a955acf24e559375ca8d8915d949497cec06ab",
+    "content/lectures/statistics/survival/figures/fig-lines-1.svg": "a0b88010c6136ef02e96aae9bc31ff9629db1d237e0dbc3f63b67c796d2fbd35",
+    "content/lectures/statistics/survival/figures/fig-stack-1.svg": "faf24837113988e66769f79825b1aee884cafae4d157b14c3a67dbadb52c5bfb",
+    "content/lectures/statistics/survival/figures/fig-sum-1.svg": "5c4ccc6c118dff9646d238a9f2b6c6e05665f647f43a0afc4b485a9b0ac8a246",
+    "content/lectures/statistics/survival/index.md": "114f48ef7fd6e1a10d6d82016b51542d60488de33fdf1bb56f301584630cbe41",
+    "content/lectures/statistics/survival/index.qmd": "61eebc7b4f9a5417c36ae4f8f944907e428f8418d08e747351969791448b9338",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
