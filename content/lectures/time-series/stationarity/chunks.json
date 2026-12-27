@@ -1,0 +1,218 @@
+{
+  "chunks": {
+    "acf-co2": {
+      "code": "ac <- function(x) acf(x, lag.max = 12, plot = FALSE)$acf[-1]\nround(rbind(level = ac(co2), rise = ac(yearly_rise),\n            change = ac(change))[, c(1, 6, 12)], 2)",
+      "output": "        [,1]  [,2]  [,3]\nlevel   0.99  0.93  0.93\nrise    0.80  0.50  0.08\nchange -0.30 -0.04 -0.42"
+    },
+    "check-walkers": {
+      "code": "c(at_25 = sd(many[25, ]), at_100 = sd(many[100, ]))\nmean(abs(many[100, ]) <= 2 * sqrt(100))",
+      "output": "    at_25    at_100 \n 5.557592 10.648802 \n[1] 0.98"
+    },
+    "co2-tests": {
+      "code": "yearly <- as.vector(aggregate(co2, FUN = mean))\npull_co2 <- df_score(yearly, trend = TRUE)\nstray_co2 <- kpss_score(yearly, trend = TRUE, lags = 3)\n# what luck does with 39 values and the same settings\nset.seed(39)\ncut_pull <- quantile(replicate(20000,\n  df_score(cumsum(rnorm(39)), trend = TRUE)), 0.05)[[1]]\ncut_stray <- quantile(replicate(20000,\n  kpss_score(rnorm(39), trend = TRUE, lags = 3)), 0.95)[[1]]\nround(c(pull_co2, cut_pull, stray_co2, cut_stray), 3)",
+      "output": "[1] -2.225 -3.556  0.259  0.140"
+    },
+    "coins": {
+      "code": "set.seed(4)\ntoss <- function(n) sample(c(-1, 1), n, replace = TRUE)\ntries <- 0\nrepeat {\n  a <- toss(100) # two coins, tossed apart\n  b <- toss(100)\n  tries <- tries + 1\n  if (cor(cumsum(a), cumsum(b)) > 0.9) break\n}\nfirst <- cumsum(a)\nsecond <- cumsum(b)\nc(pair = tries, r = round(cor(first, second), 2))",
+      "output": " pair     r \n38.00  0.93 "
+    },
+    "compare": {
+      "code": "set.seed(1980)\nours <- c(\n  cut_df,\n  quantile(replicate(40000,\n    df_score(cumsum(rnorm(100)), trend = TRUE)), 0.05)[[1]],\n  cut_kpss,\n  quantile(replicate(40000,\n    kpss_score(rnorm(100), trend = TRUE)), 0.95)[[1]])\n# MacKinnon (2010), 5%, with 99 usable steps\nsurface <- function(b) sum(b / 99^(0:3))\nprinted <- c(\n  surface(c(-2.86154, -2.8903, -4.234, -40.040)),\n  surface(c(-3.41049, -4.3904, -9.036, -45.374)),\n  0.463, 0.146)\nround(cbind(ours, printed, difference = ours - printed), 3)",
+      "output": "       ours printed difference\n[1,] -2.907  -2.891     -0.016\n[2,] -3.452  -3.456      0.004\n[3,]  0.458   0.463     -0.005\n[4,]  0.148   0.146      0.002"
+    },
+    "df-cut": {
+      "code": "set.seed(1979)\nluck <- replicate(40000, df_score(cumsum(rnorm(100))))\ncut_df <- quantile(luck, 0.05)[[1]]\nround(c(cut = cut_df,\n        fooled_by_bell = mean(luck < qnorm(0.05))), 2)",
+      "output": "           cut fooled_by_bell \n         -2.91           0.46 "
+    },
+    "fig-co2": {
+      "alt": "Three time plots from 1959 to 1997. At the top, carbon dioxide climbs from about 315 to 365 ppm with a regular yearly wiggle. In the middle, the rise over twelve months wanders between about 0 and 3 ppm, higher in later decades. At the bottom, the month to month change of that rise is a band of noise around zero from start to end.",
+      "caption": "Carbon dioxide at Mauna Loa, differenced twice. The rise and the season are gone from the bottom panel.",
+      "code": "yearly_rise <- diff(co2, lag = 12) # same month, a year apart\nchange <- diff(yearly_rise)        # then month to month\npanels <- c(\"Carbon dioxide (ppm)\", \"Rise over 12 months\",\n            \"Change in that rise\")\nseries <- list(co2, yearly_rise, change)\nair <- data.frame(\n  year = unlist(lapply(series, function(x) as.vector(time(x)))),\n  value = unlist(lapply(series, as.vector)),\n  panel = factor(rep(panels, lengths(series)), levels = panels))\nggplot(air, aes(year, value)) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.5) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-co2-1.svg",
+      "output": ""
+    },
+    "fig-nonsense": {
+      "alt": "Two histograms of correlations from minus 1 to 1. For pairs of coin tosses the bars form a narrow hill at zero, almost all between the dashed lines at plus and minus 0.20. For pairs of walks they spread flat and wide across nearly the whole range.",
+      "caption": "1,000 simulated pairs of unrelated series. A textbook test calls whatever lies beyond the dashed lines significant.",
+      "code": "kinds <- c(\"Pairs of tosses\", \"Pairs of walks\")\nboth_kinds <- data.frame(r = c(tosses, walks),\n  kind = factor(rep(kinds, each = 1000), levels = kinds))\nggplot(both_kinds, aes(r)) +\n  geom_histogram(binwidth = 0.08, boundary = 0, colour = NA) +\n  geom_vline(xintercept = c(-1, 1) * limit(100),\n             linetype = \"dashed\", linewidth = 0.7) +\n  facet_wrap(~kind, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(limits = c(-1.04, 1.04)) +\n  labs(x = \"Correlation of the pair\", y = \"Pairs\")",
+      "figure": "figures/fig-nonsense-1.svg",
+      "output": ""
+    },
+    "fig-pull": {
+      "alt": "Two scatter plots of the next step against where the series stood. For the series that returns, the dots and the fitted line slope clearly downwards from left to right. For the walk, the dots spread over a wider range of positions and the fitted line is nearly flat.",
+      "caption": "Simulated. Each dot is one step. The series that returns slopes clearly downhill; the walk hardly does.",
+      "code": "kinds <- c(\"A series that returns\", \"A walk, same surprises\")\ndots <- data.frame(\n  before = c(head(returns, -1), head(wanders, -1)),\n  step = c(diff(returns), diff(wanders)),\n  kind = factor(rep(kinds, each = 99), levels = kinds))\nggplot(dots, aes(before, step)) +\n  geom_point(alpha = 0.6, size = 1.6) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\") +\n  facet_wrap(~kind, ncol = 1) +\n  labs(x = \"Where the series stood\", y = \"Next step\")",
+      "figure": "figures/fig-pull-1.svg",
+      "output": ""
+    },
+    "fig-push": {
+      "alt": "Two panels over 120 months, each with a dashed straight line rising from 0 to 60 and a solid series that follows it closely or loosely. Both jump at month 61. In the upper panel the series is back on the dashed line within about ten months. In the lower panel it stays well above the line until the end.",
+      "caption": "Simulated. The same surprises and the same big push (dotted line). The trend returns to its old path (dashed); the walk carries the push for good.",
+      "code": "kinds <- c(\"Noise around a trend\", \"Walk with drift\")\npushed <- data.frame(month = rep(1:120, 2),\n  value = c(path + forgets, path + keeps),\n  path = rep(path, 2),\n  kind = factor(rep(kinds, each = 120), levels = kinds))\nggplot(pushed, aes(month, value)) +\n  geom_vline(xintercept = 61, linetype = \"dotted\") +\n  geom_line(aes(y = path), linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  facet_wrap(~kind, ncol = 1) +\n  labs(x = \"Month\", y = NULL)",
+      "figure": "figures/fig-push-1.svg",
+      "output": ""
+    },
+    "fig-two": {
+      "alt": "Two jagged lines over 100 coin tosses. Both start near zero and drift upwards together, one ending at 14 and the other at 18, rising and dipping at similar times.",
+      "caption": "Two simulated lines, each made by its own coin. Their correlation is 0.93.",
+      "code": "two_lines <- data.frame(toss = rep(1:100, 2),\n  height = c(first, second),\n  coin = rep(c(\"First coin\", \"Second coin\"), each = 100))\nggplot(two_lines, aes(toss, height, colour = coin,\n                      linetype = coin)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL, values = c(\"solid\", \"longdash\")) +\n  labs(x = \"Toss\", y = \"Steps above the start\")",
+      "figure": "figures/fig-two-1.svg",
+      "output": ""
+    },
+    "fig-walkers": {
+      "alt": "Two panels over 100 tosses. In the upper one, dots at plus one and minus one are scattered evenly from left to right. In the lower one, 200 faint paths start at zero and fan out into a widening funnel, between dashed curves that reach plus and minus 20 at toss 100.",
+      "caption": "Above, the steps of one walker: the same picture from start to finish. Below, 200 simulated walkers: the crowd keeps spreading. At toss 100, 98 in 100 are between the dashed lines.",
+      "code": "set.seed(2)\nmany <- replicate(200, cumsum(toss(100)))\nkinds <- c(\"The steps of one walker\", \"Where 200 walkers are\")\npaths <- data.frame(toss = rep(1:100, 200), height = c(many),\n  walker = rep(1:200, each = 100), what = kinds[2])\nsteps <- data.frame(toss = 1:100, height = diff(c(0, many[, 1])),\n  walker = 1, what = kinds[1])\nedge <- data.frame(toss = rep(1:100, 2), walker = 0,\n  height = c(2 * sqrt(1:100), -2 * sqrt(1:100)),\n  side = rep(1:2, each = 100), what = kinds[2])\nggplot(paths, aes(toss, height, group = walker)) +\n  geom_line(colour = \"#0f7981\", alpha = 0.12, linewidth = 0.4) +\n  geom_line(data = edge, aes(group = side), linetype = \"dashed\",\n            linewidth = 0.7) +\n  geom_point(data = steps, colour = \"#8a4b00\", size = 1.2) +\n  facet_wrap(~factor(what, levels = kinds), ncol = 1,\n             scales = \"free_y\") +\n  labs(x = \"Toss\", y = \"Steps\")",
+      "figure": "figures/fig-walkers-1.svg",
+      "output": ""
+    },
+    "four": {
+      "code": "ways <- expand.grid(rep(list(c(-1, 1)), 4)) # every way to fall\nend <- rowSums(ways)\ntable(end)\nmean(end^2)\nsqrt(mean(end^2))",
+      "output": "end\n-4 -2  0  2  4 \n 1  4  6  4  1 \n[1] 4\n[1] 2"
+    },
+    "leash": {
+      "code": "set.seed(1987)\nshared <- cumsum(rnorm(100))\nowner <- shared + rnorm(100)\ndog <- shared + rnorm(100)\ngap <- residuals(lm(dog ~ owner))\nround(c(levels = cor(owner, dog),\n        steps = cor(diff(owner), diff(dog)),\n        gap_score = df_score(gap)), 2)\n# the line when the gap itself has been fitted\nset.seed(1988)\neg <- replicate(10000, {\n  u <- cumsum(rnorm(100))\n  w <- cumsum(rnorm(100))\n  df_score(residuals(lm(u ~ w)))\n})\nround(quantile(eg, 0.05), 2)",
+      "output": "   levels     steps gap_score \n     0.97      0.31     -9.61 \n   5% \n-3.36 "
+    },
+    "leftovers": {
+      "code": "left_over <- residuals(lm(first ~ second))\nacf(left_over, lag.max = 1, plot = FALSE)$acf[2]\nset.seed(1)\nshare <- mean(abs(replicate(20000, one_pair(100))) > limit(100))\nshare",
+      "output": "[1] 0.8205103\n[1] 0.76215"
+    },
+    "logs": {
+      "code": "grow <- c(100, 200, 400, 800)\ndiff(grow)\nround(diff(log(grow)), 3)",
+      "output": "[1] 100 200 400\n[1] 0.693 0.693 0.693"
+    },
+    "longer": {
+      "code": "lengths <- c(25, 100, 400, 1600)\nset.seed(5)\nfooled <- sapply(lengths, function(n) {\n  mean(abs(replicate(1000, one_pair(n))) > limit(n))\n})\nround(setNames(fooled, lengths), 2)",
+      "output": "  25  100  400 1600 \n0.54 0.76 0.87 0.94 "
+    },
+    "over": {
+      "code": "set.seed(8)\nnoise <- rnorm(10000)\nr1 <- function(x) acf(x, lag.max = 1, plot = FALSE)$acf[2]\nround(c(noise = r1(noise), differenced = r1(diff(noise))), 2)",
+      "output": "      noise differenced \n      -0.02       -0.51 "
+    },
+    "pairs": {
+      "code": "one_pair <- function(n, walk = TRUE) {\n  a <- toss(n)\n  b <- toss(n)\n  if (walk) cor(cumsum(a), cumsum(b)) else cor(a, b)\n}\n# the size of r that the textbook test calls \"p < 0.05\"\nlimit <- function(n) {\n  t95 <- qt(0.975, n - 2)\n  t95 / sqrt(n - 2 + t95^2)\n}\nset.seed(1986)\nwalks <- replicate(1000, one_pair(100))\ntosses <- replicate(1000, one_pair(100, walk = FALSE))\nc(limit = limit(100), walks = mean(abs(walks) > limit(100)),\n  tosses = mean(abs(tosses) > limit(100)))",
+      "output": "    limit     walks    tosses \n0.1965512 0.7580000 0.0420000 "
+    },
+    "power": {
+      "code": "set.seed(95)\nfound <- mean(replicate(4000, {\n  slow <- as.vector(arima.sim(list(ar = 0.95), 100))\n  df_score(slow) < cut_df\n}))\nfound",
+      "output": "[1] 0.124"
+    },
+    "power-400": {
+      "code": "set.seed(96)\nlonger_found <- mean(replicate(2000, {\n  df_score(as.vector(arima.sim(list(ar = 0.95), 400))) < -2.87\n}))\nlonger_found",
+      "output": "[1] 0.879"
+    },
+    "pp": {
+      "code": "PP.test(yearly)",
+      "output": "\n    Phillips-Perron Unit Root Test\n\ndata:  yearly\nDickey-Fuller = -2.3861, Truncation lag parameter = 3, p-value = 0.4222"
+    },
+    "pull": {
+      "code": "set.seed(11)\ne <- rnorm(100)\nreturns <- as.vector(stats::filter(e, 0.5, \"recursive\"))\nwanders <- cumsum(e)\n# slope of step on position, divided by its uncertainty\ndf_score <- function(y, trend = FALSE, more = 0) {\n  d <- diff(y)\n  z <- embed(d, more + 1) # the step, and `more` steps before it\n  n <- nrow(z)\n  before <- y[more + seq_len(n)] # where the series stood\n  x <- cbind(1, before, z[, -1], if (trend) seq_len(n))\n  f <- .lm.fit(x, z[, 1])\n  s2 <- sum(f$residuals^2) / (n - ncol(x))\n  v <- chol2inv(f$qr[seq_len(ncol(x)), ])[2, 2]\n  f$coefficients[2] / sqrt(s2 * v)\n}\nround(c(returns = df_score(returns),\n        wanders = df_score(wanders)), 2)",
+      "output": "returns wanders \n  -7.27   -2.54 "
+    },
+    "push": {
+      "code": "set.seed(38)\nsurprise <- rnorm(120, sd = 1.5)\nsurprise[61] <- 15 # one big push\npath <- 0.5 * (1:120)\n# the first forgets: it keeps 0.6 of last month's distance\nforgets <- as.vector(stats::filter(surprise, 0.6, \"recursive\"))\nkeeps <- cumsum(surprise) # the second keeps everything\nround(c(trend = forgets[100], walk = keeps[100]), 1)",
+      "output": "trend  walk \n  0.7  14.3 "
+    },
+    "remember": {
+      "code": "left <- acf(change, lag.max = 12, plot = FALSE)$acf[-1]\nround(c(one_month = left[1], twelve_months = left[12]), 2)",
+      "output": "    one_month twelve_months \n        -0.30         -0.42 "
+    },
+    "rise": {
+      "code": "when <- function(y, m) {\n  window(co2, c(y, m), c(y, m))[[1]]\n}\nsep96 <- when(1996, 9)\naug96 <- when(1996, 8)\nsep95 <- when(1995, 9)\naug95 <- when(1995, 8)\nc(month_step = sep96 - aug96, sep_rise = sep96 - sep95,\n  aug_rise = aug96 - aug95)",
+      "output": "month_step   sep_rise   aug_rise \n     -2.03       1.40       2.04 "
+    },
+    "settings": {
+      "code": "rises <- diff(yearly)\nby_lag <- sapply(0:3, function(k) df_score(rises, more = k))\nround(by_lag, 2)\n# MacKinnon's 5% line around a level, for this length\nn_used <- length(rises) - 1\nrise_line <- sum(c(-2.86154, -2.8903, -4.234, -40.040) /\n  n_used^(0:3))\nround(sapply(0:4, function(l) kpss_score(rises, lags = l)), 2)",
+      "output": "[1] -4.18 -3.67 -2.40 -2.01\n[1] 1.12 0.84 0.76 0.68 0.60"
+    },
+    "steps": {
+      "code": "round(c(walks = cor(first, second),\n        steps = cor(diff(first), diff(second))), 2)",
+      "output": "walks steps \n 0.93  0.01 "
+    },
+    "stray": {
+      "code": "near <- c(4, 6, 5, 7, 3, 5, 4, 6)\naway <- sort(near)\nkpss_score <- function(y, trend = FALSE, lags = 0) {\n  n <- length(y)\n  e <- y - mean(y) # distances from the level, or from a line\n  if (trend) e <- .lm.fit(cbind(1, seq_len(n)), y)$residuals\n  v <- sum(e^2) / n # their variance\n  for (s in seq_len(lags)) { # allow for short memory\n    w <- 1 - s / (lags + 1)\n    v <- v + 2 * w * sum(e[-(1:s)] * head(e, -s)) / n\n  }\n  sum(cumsum(e)^2) / n^2 / v\n}\nround(c(near = kpss_score(near), away = kpss_score(away)), 2)",
+      "output": "near away \n0.06 0.77 "
+    },
+    "stray-cut": {
+      "code": "set.seed(1992)\ncut_kpss <- quantile(replicate(40000,\n  kpss_score(rnorm(100))), 0.95)[[1]]\ncut_kpss",
+      "output": "[1] 0.4577941"
+    },
+    "truth": {
+      "code": "kind <- function(walk) {\n  e <- rnorm(120, sd = 1.5)\n  dev <- if (walk) cumsum(e) else\n    as.vector(stats::filter(e, 0.6, \"recursive\"))\n  y <- 0.5 * (1:120) + dev\n  c(pull = df_score(y, trend = TRUE) < -3.45,\n    stray = kpss_score(y, trend = TRUE, lags = 4) > 0.146)\n}\nset.seed(120)\nright <- rbind(trend = rowMeans(replicate(1000, kind(FALSE))),\n               walk = rowMeans(replicate(1000, kind(TRUE))))\nright",
+      "output": "       pull stray\ntrend 1.000 0.159\nwalk  0.052 0.877"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/stationarity/figures/fig-co2-1.svg": "a0bb29276413c43bdcb3d461a62df8ebd1e5906ea8ee72ea10393e2aff717eb9",
+    "content/lectures/time-series/stationarity/figures/fig-nonsense-1.svg": "3cba588a346b87866969069150a59337f0efbd41e45ca83396f40f225b7d034d",
+    "content/lectures/time-series/stationarity/figures/fig-pull-1.svg": "e15fc51bacf459e66d37880de07794b5026b5539b0b860a1886cfa55c82d86bf",
+    "content/lectures/time-series/stationarity/figures/fig-push-1.svg": "afc722dd15bf07ca353f03482d12eee5839697244b3b4077712282c70db77d48",
+    "content/lectures/time-series/stationarity/figures/fig-two-1.svg": "066d05130f47ca37a967b602a23fe5f4beda7274c8ee774987788200b38c631e",
+    "content/lectures/time-series/stationarity/figures/fig-walkers-1.svg": "5074302ffaa39bd3636a84203c1661bfe0a407a3897e14386ba9b9930f958631",
+    "content/lectures/time-series/stationarity/index.md": "85a1e7ba2ea7ae2ec6e86c837cd2f068d2cd9558c60d3db61254e683118c2b07",
+    "content/lectures/time-series/stationarity/index.qmd": "2cf3fc6d3487c964fb4f8602c3428aa48a00423023bdd177e506a628e22f142c",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
