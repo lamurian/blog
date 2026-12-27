@@ -1,0 +1,180 @@
+{
+  "chunks": {
+    "bars": {
+      "code": "set.seed(91)\nfifth <- matrix(rnorm(400000 * 5), ncol = 5) # news of each fifth\nwalk <- function(m) {\n  for (k in 2:5) m[, k] <- m[, k - 1] + m[, k]\n  sweep(m, 2, sqrt(1:5), \"/\")\n}\nnothing <- walk(fifth)\nfarthest <- function(m) do.call(pmax, as.data.frame(m))\npocock <- quantile(farthest(abs(nothing)), 0.95)[[1]]\n# O'Brien-Fleming: the bar at look k is last * sqrt(5 / k)\nscaled <- sweep(abs(nothing), 2, sqrt(1:5 / 5), \"*\")\nlast <- quantile(farthest(scaled), 0.95)[[1]]\nobf <- last * sqrt(5 / 1:5)\nround(rbind(pocock = rep(pocock, 5), obrien_fleming = obf), 2)",
+      "output": "               [,1] [,2] [,3] [,4] [,5]\npocock         2.41 2.41 2.41 2.41 2.41\nobrien_fleming 4.55 3.22 2.63 2.28 2.04"
+    },
+    "crossing": {
+      "code": "# chance that |Z| first goes beyond its bar at each look\ncrossing <- function(bar, t, drift = 0, slices = 400) {\n  at <- 0; mass <- 1; first <- numeric(length(t))\n  for (k in seq_along(t)) {\n    step <- t[k] - c(0, t)[k]; sd <- sqrt(step)\n    to <- at + drift * step; edge <- bar[k] * sqrt(t[k])\n    out <- pnorm(-edge, to, sd) + pnorm(-edge, -to, sd)\n    first[k] <- sum(mass * out)\n    wide <- 2 * edge / slices\n    at <- -edge + wide * (seq_len(slices) - 0.5)\n    mass <- drop(outer(at, to, dnorm, sd = sd) %*% mass) * wide\n  }\n  first\n}\nsum(crossing(rep(1.96, 20), (1:20) / 20)) # 20 looks at 1.96\n# the two sets of five bars, solved exactly\nfive <- (1:5) / 5\nsolve_for <- function(bars, from, to) uniroot(function(x)\n  sum(crossing(bars(x), five)) - 0.05, c(from, to))$root\nc(pocock = solve_for(function(x) rep(x, 5), 2, 3),\n  obf_last = solve_for(function(x) x / sqrt(five), 1.8, 2.5))",
+      "output": "[1] 0.247899\n  pocock obf_last \n2.413172 2.040077 "
+    },
+    "early": {
+      "code": "reported <- function(plan) {\n  r <- ran[[plan]]\n  at <- cbind(seq_along(r$stop), r$stop)\n  drop <- works[at] * 17 * sqrt(2 / (50 * r$stop)) # in mm Hg\n  tapply(drop[r$win], r$stop[r$win], mean)\n}\nearly_p <- reported(\"Pocock\")\nearly_of <- reported(\"O'Brien-Fleming\")\nround(rbind(pocock = early_p, obrien_fleming = early_of), 1)",
+      "output": "                  1   2   3   4   5\npocock          9.9 6.9 5.6 4.8 4.2\nobrien_fleming 16.4 8.8 6.2 4.7 3.8"
+    },
+    "fig-bars": {
+      "alt": "Line chart of the bar at five looks. Pocock's bar is level at 2.41. O'Brien and Fleming's starts at 4.55 and falls to 2.04 at the fifth look. A dotted line marks 1.96, the bar for a single look.",
+      "caption": "To stop the trial, the statistic must pass the bar, up or down. Simulated.",
+      "code": "bars <- data.frame(look = rep(1:5, 2),\n                   bar = c(rep(pocock, 5), obf),\n                   plan = rep(c(\"Pocock\", \"O'Brien-Fleming\"),\n                              each = 5))\nggplot(bars, aes(look, bar, colour = plan, linetype = plan,\n                 shape = plan)) +\n  geom_hline(yintercept = 1.96, linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 1, y = 1.72, hjust = 0,\n           label = \"1.96, for one look only\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  ylim(1.6, 4.7) +\n  labs(x = \"Look\", y = \"Bar for the statistic\",\n       colour = NULL, linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-bars-1.svg",
+      "output": ""
+    },
+    "fig-early": {
+      "alt": "Two falling lines over five looks. Trials stopped at the first look report 10 mm Hg under Pocock's plan and 16 under O'Brien and Fleming's, against a true 4.3. Those ending at the fifth look report about the truth or a little less.",
+      "caption": "Average effect reported by simulated trials that stopped for success at each look.",
+      "code": "winners <- data.frame(\n  look = rep(1:5, 2), drop = c(early_p, early_of),\n  plan = rep(c(\"Pocock\", \"O'Brien-Fleming\"), each = 5))\nggplot(winners, aes(look, drop, colour = plan, linetype = plan,\n                    shape = plan)) +\n  geom_hline(yintercept = 4.3, linetype = \"dashed\") +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 1, y = 2.9, hjust = 0,\n           label = \"Truth, 4.3\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  ylim(0, 18) +\n  labs(x = \"Look at which the trial stopped\",\n       y = \"Reported drop (mm Hg)\",\n       colour = NULL, linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-early-1.svg",
+      "output": ""
+    },
+    "fig-paths": {
+      "alt": "Forty grey wandering lines of the test statistic over 20 months, mostly between minus 2 and 2. One dark line crosses a dashed line at 1.96 or minus 1.96 in month 5 and comes back to near zero by month 20.",
+      "caption": "Forty simulated trials of a useless drug. The dark one, picked by us, is beyond the line at 1.96 in month 5 and ends near zero.",
+      "code": "library(ggplot2)\nshown <- c(1:39, star)\npaths <- data.frame(\n  trial = rep(shown, looks),\n  month = rep(1:looks, each = length(shown)),\n  z = as.vector(z[shown, ]))\ndark <- paths[paths$trial == star, ]\nggplot(paths, aes(month, z, group = trial)) +\n  geom_line(colour = \"grey65\", linewidth = 0.35) +\n  geom_hline(yintercept = c(-1.96, 1.96), linetype = \"dashed\") +\n  geom_line(data = dark, colour = \"#0f7981\", linewidth = 1.3) +\n  geom_point(data = dark[first[star], ], size = 3.2) +\n  labs(x = \"Month\", y = \"Test statistic\")",
+      "figure": "figures/fig-paths-1.svg",
+      "output": ""
+    },
+    "fig-signs": {
+      "alt": "Twelve horizontal intervals, one for each star sign, of deaths prevented per 100 patients. They scatter around the true 2.5. Two of the points lie at or below zero and many intervals include zero.",
+      "caption": "A simulated trial, picked to have two signs at or below zero. The true effect is the same for all (dashed). Bars: 95% confidence intervals.",
+      "code": "signs <- c(\"Aries\", \"Taurus\", \"Gemini\", \"Cancer\", \"Leo\", \"Virgo\",\n           \"Libra\", \"Scorpio\", \"Sagittarius\", \"Capricorn\",\n           \"Aquarius\", \"Pisces\")\nslices <- data.frame(sign = factor(signs, levels = rev(signs)),\n                     gain, low = gain - half, high = gain + half)\nggplot(slices, aes(gain, sign)) +\n  geom_vline(xintercept = 0) +\n  geom_vline(xintercept = truth, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = low, xmax = high),\n                  colour = \"#0f7981\") +\n  labs(x = \"Deaths prevented per 100 patients\", y = NULL)",
+      "figure": "figures/fig-signs-1.svg",
+      "output": ""
+    },
+    "fig-slant": {
+      "alt": "Sorted p-values rising from left to right, with a straight line rising more slowly. The first 11 points are marked as kept. Circles, which are real effects, dominate on the left and crosses, which are nothing, on the right.",
+      "caption": "A simulated study, picked as typical, its 20 smallest p-values. Kept: 11, of which 1 false.",
+      "code": "o <- order(one)[1:20]\nranked <- data.frame(rank = 1:20, p = one[o],\n  truth = ifelse(real[o], \"Real effect\", \"Nothing there\"))\nggplot(ranked, aes(rank, p)) +\n  annotate(\"rect\", xmin = 0.3, xmax = sum(found) + 0.5,\n           ymin = -Inf, ymax = Inf, fill = \"#0f7981\",\n           alpha = 0.1) +\n  geom_abline(slope = 0.05 / 200, intercept = 0) +\n  geom_point(aes(shape = truth, colour = truth), size = 2.6,\n             stroke = 1.1) +\n  annotate(\"text\", x = 1, y = max(ranked$p), hjust = 0,\n           label = \"Kept\") +\n  scale_shape_manual(values = c(4, 16)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Rank\", y = \"p-value\", shape = NULL, colour = NULL)",
+      "figure": "figures/fig-slant-1.svg",
+      "output": ""
+    },
+    "fig-spend": {
+      "alt": "Two curves rising from 0 to 5 per cent over the fraction of information. The Pocock-like curve rises early and fast. The O'Brien-Fleming-like curve stays near zero until about a third, then climbs steeply.",
+      "caption": "How much of the 5% each rule lets us use by a given fraction of the trial.",
+      "code": "of_like <- function(t) 2 - 2 * pnorm(1.96 / sqrt(t))\np_like <- function(t) 0.05 * log(1 + (exp(1) - 1) * t)\nggplot(data.frame(t = c(0.01, 1)), aes(t)) +\n  stat_function(fun = function(t) 100 * p_like(t),\n                colour = \"#8a4b00\", linetype = \"dashed\",\n                linewidth = 1) +\n  stat_function(fun = function(t) 100 * of_like(t),\n                colour = \"#0f7981\", linewidth = 1) +\n  annotate(\"text\", x = 0.25, y = 3, label = \"Pocock-like\") +\n  annotate(\"text\", x = 0.72, y = 1,\n           label = \"O'Brien-Fleming-like\", hjust = 0.3) +\n  labs(x = \"Fraction of the information\",\n       y = \"Alpha used (%)\")",
+      "figure": "figures/fig-spend-1.svg",
+      "output": ""
+    },
+    "futility": {
+      "code": "cp <- function(z, t, drift)\n  pnorm((z * sqrt(t) + drift * (1 - t) - 1.96) / sqrt(1 - t))\nc(as_planned = cp(0.5, 0.5, drift),\n  as_so_far = cp(0.5, 0.5, 0.5 / sqrt(0.5)))\nset.seed(93)\nend <- 0.5 * sqrt(0.5) + rnorm(100000, drift * 0.5, sqrt(0.5))\nmean(end > 1.96) # the planned drift, by simulation",
+      "output": "as_planned  as_so_far \n0.39274066 0.03820902 \n[1] 0.39244"
+    },
+    "interaction": {
+      "code": "effect <- c(men = 5.0, women = 2.9) # drop in mm Hg\nse <- c(men = 1.9, women = 2.6)\nround(2 * pnorm(-effect / se), 3) # each against zero\ngap <- effect[[1]] - effect[[2]]\nse_gap <- sqrt(sum(se^2))\nc(gap = gap, se = se_gap, p = 2 * pnorm(-gap / se_gap))\ngap + c(-1.96, 1.96) * se_gap",
+      "output": "  men women \n0.008 0.265 \n      gap        se         p \n2.1000000 3.2202484 0.5143214 \n[1] -4.211687  8.411687"
+    },
+    "invented": {
+      "code": "real <- rep(c(TRUE, FALSE), c(20, 180))\nask <- function() 2 * pnorm(-abs(rnorm(200, mean = 3 * real)))\nrules <- function(p) list(\n  \"0.05 each time\" = p < 0.05,\n  \"Bonferroni\" = p < 0.05 / 200,\n  \"Benjamini-Hochberg\" = p.adjust(p, \"BH\") <= 0.05)\nset.seed(94)\nmany <- replicate(10000, sapply(rules(ask()), function(found) c(\n  real = sum(found & real), false = sum(found & !real),\n  share = sum(found & !real) / max(sum(found), 1))))\naverage <- apply(many, 1:2, mean)\nround(average, 3)",
+      "output": "      0.05 each time Bonferroni Benjamini-Hochberg\nreal          17.014      5.044             10.012\nfalse          8.991      0.045              0.534\nshare          0.339      0.008              0.045"
+    },
+    "paths": {
+      "code": "looks <- 20        # one look a month\ntrials <- 100000   # trials of a drug that does nothing\nset.seed(90)\n# each month's own comparison, as a test statistic\nmonth <- matrix(rnorm(trials * looks), trials, looks)\n# everybody so far: add up, divide by the root of the months\nz <- t(apply(month, 1, cumsum))\nz <- sweep(z, 2, sqrt(1:looks), \"/\")\nround(z[1:3, 1:6], 2)",
+      "output": "      [,1]  [,2]  [,3]  [,4]  [,5]  [,6]\n[1,]  0.08  0.03  0.44 -0.14  0.32  0.61\n[2,] -0.15 -0.47 -0.58 -1.58 -1.65 -0.93\n[3,] -0.88  0.16  0.07 -0.03 -1.16 -0.68"
+    },
+    "plans": {
+      "code": "drift <- 4.3 / (17 * sqrt(2 / 250)) # expected statistic at end\nset.seed(92)\nworks <- walk(matrix(rnorm(400000 * 5), ncol = 5) +\n                drift / sqrt(5))\nplans <- list(\n  \"One look, at the end\" = c(Inf, Inf, Inf, Inf, 1.96),\n  \"Five looks at 1.96\" = rep(1.96, 5),\n  \"Bonferroni\" = rep(qnorm(1 - 0.05 / 10), 5),\n  \"Pocock\" = rep(pocock, 5),\n  \"O'Brien-Fleming\" = obf)\nrun <- function(bar) {\n  over <- sweep(abs(works), 2, bar, \">\")\n  stop <- ifelse(rowSums(over) > 0,\n                 max.col(over, ties.method = \"first\"), 5)\n  end <- cbind(seq_along(stop), stop)\n  list(stop = stop, win = over[end] & works[end] > 0,\n       false = mean(rowSums(\n         sweep(abs(nothing), 2, bar, \">\")) > 0))\n}\nran <- lapply(plans, run)\nscore <- data.frame(\n  false = sapply(ran, function(r) 100 * r$false),\n  found = sapply(ran, function(r) 100 * mean(r$win)),\n  patients = sapply(ran, function(r) 100 * mean(r$stop) / 5))\nround(score)",
+      "output": "                     false found patients\nOne look, at the end     5    81      100\nFive looks at 1.96      14    85       57\nBonferroni               3    66       75\nPocock                   5    72       70\nO'Brien-Fleming          5    80       80"
+    },
+    "rates": {
+      "code": "how_many <- c(1, 2, 5, 10, 20)\nrate <- sapply(how_many, function(k)\n  mean(rowSums(abs(z[, 1:k, drop = FALSE]) > 1.96) > 0))\nrbind(looks = how_many, false_alarms = round(rate, 3))",
+      "output": "              [,1]  [,2]  [,3]   [,4]   [,5]\nlooks        1.000 2.000 5.000 10.000 20.000\nfalse_alarms 0.049 0.082 0.141  0.194  0.249"
+    },
+    "related": {
+      "code": "c(simulated = cor(z[, 5], z[, 20]), theory = sqrt(5 / 20))",
+      "output": "simulated    theory \n 0.501352  0.500000 "
+    },
+    "second": {
+      "code": "se <- 17 * sqrt(2 / 100) # 100 patients a group, spread 17\nc(se = se, z = 6.2 / se, p = 2 * pnorm(-6.2 / se))",
+      "output": "         se           z           p \n2.404163056 2.578860026 0.009912694 "
+    },
+    "seven": {
+      "code": "sleep <- sort(p_age[paste0(\"isi\", 1:7)])\nline <- 0.05 * 1:7 / 7\ndata.frame(rank = 1:7, p = signif(sleep, 2),\n           line = signif(line, 2), under = sleep <= line)\np.adjust(sleep, \"BH\") <= 0.05 # the same answer",
+      "output": "     rank      p   line under\nisi6    1 0.0019 0.0071  TRUE\nisi5    2 0.0033 0.0140  TRUE\nisi3    3 0.0120 0.0210  TRUE\nisi2    4 0.0420 0.0290 FALSE\nisi1    5 0.3800 0.0360 FALSE\nisi4    6 0.5300 0.0430 FALSE\nisi7    7 0.7400 0.0500 FALSE\n isi6  isi5  isi3  isi2  isi1  isi4  isi7 \n TRUE  TRUE  TRUE FALSE FALSE FALSE FALSE "
+    },
+    "share": {
+      "code": "bar <- qnorm(1 - 0.05 / 20 / 2)\nc(bar = bar, false_alarms = mean(rowSums(abs(z) > bar) > 0))",
+      "output": "         bar false_alarms \n    3.023341     0.019270 "
+    },
+    "signs": {
+      "code": "isis <- read.csv(\"../../data/isis2.csv\")\ngiven <- isis$aspirin == 1\npatients <- tapply(isis$patients, given, sum) # without, with\ndeaths <- tapply(isis$deaths, given, sum)\neach <- round(patients / 12) # patients per sign and arm\nby_sign <- function() {\n  without <- rbinom(12, each[[1]], deaths[[1]] / patients[[1]])\n  with <- rbinom(12, each[[2]], deaths[[2]] / patients[[2]])\n  cbind(without = without / each[[1]], with = with / each[[2]])\n}\nset.seed(95)\nagain <- replicate(20000, {\n  s <- by_sign()\n  sum(s[, \"without\"] <= s[, \"with\"]) # signs with no benefit\n})\nmean(again > 0)",
+      "output": "[1] 0.58315"
+    },
+    "spending": {
+      "code": "when <- c(0.30, 0.55, 0.80, 1)\nspend <- function(alpha) {\n  bar <- numeric(0)\n  for (k in seq_along(when)) {\n    too_much <- function(x)\n      sum(crossing(c(bar, x), when[1:k])) - alpha(when[k])\n    bar[k] <- uniroot(too_much, c(1, 8))$root\n  }\n  bar\n}\nround(rbind(of = spend(of_like), pocock = spend(p_like)), 2)",
+      "output": "       [,1] [,2] [,3] [,4]\nof     3.58 2.65 2.24 2.06\npocock 2.31 2.36 2.35 2.37"
+    },
+    "students": {
+      "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1,\n                     function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nitems <- c(paste0(\"phq\", 1:9), paste0(\"gad\", 1:7),\n           paste0(\"isi\", 1:7), paste0(\"pss\", 1:14))\np_sex <- sapply(items, function(i)\n  t.test(mind[[i]] ~ mind$sex)$p.value)\np_age <- sapply(items, function(i)\n  cor.test(mind[[i]], mind$age)$p.value)\np <- c(p_sex, p_age)\nc(students = nrow(mind), questions = length(p),\n  below_0.05 = sum(p < 0.05),\n  bonferroni = sum(p < 0.05 / length(p)),\n  false_discovery = sum(p.adjust(p, \"BH\") <= 0.05))",
+      "output": "       students       questions      below_0.05      bonferroni false_discovery \n           3188              74              25              10              20 "
+    },
+    "together": {
+      "code": "set.seed(96)\nboth <- replicate(10000, {\n  s <- by_sign()\n  d <- s[, 1] - s[, 2]\n  v <- s[, 1] * (1 - s[, 1]) / each[[1]] +\n    s[, 2] * (1 - s[, 2]) / each[[2]]\n  Q <- sum((d - weighted.mean(d, 1 / v))^2 / v)\n  hi <- which.max(d); lo <- which.min(d)\n  far <- (d[hi] - d[lo]) / sqrt(v[hi] + v[lo])\n  c(all_twelve = pchisq(Q, 11, lower.tail = FALSE) < 0.05,\n    best_against_worst = 2 * pnorm(-far) < 0.05)\n})\nrowMeans(both)",
+      "output": "        all_twelve best_against_worst \n            0.0497             0.7172 "
+    },
+    "yekutieli": {
+      "code": "c(divide_by = sum(1 / seq_along(p)),\n  finds = sum(p.adjust(p, \"BY\") <= 0.05))",
+      "output": "divide_by     finds \n 4.888022 14.000000 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/multiplicity/figures/fig-bars-1.svg": "ae9820e802258f3667f8decdcb955ebfeb25deea840f4701351788d58db6135e",
+    "content/lectures/statistics/multiplicity/figures/fig-early-1.svg": "3b13df328c651b56e31fab7f29e0e7568dbfd07035e1a05bb23a97c728112c1e",
+    "content/lectures/statistics/multiplicity/figures/fig-paths-1.svg": "3f020ef61c537cfea52ae00c9756a2290765691b61ce675e2a4fc1d598c81e9f",
+    "content/lectures/statistics/multiplicity/figures/fig-signs-1.svg": "1e9c5493d5c09d3bb7c8fdeea1df4bed6bf095509903ed96e95832a0754c77a7",
+    "content/lectures/statistics/multiplicity/figures/fig-slant-1.svg": "9b7d5f134f9d127092bdedf520ab82ed66b407254451764594ddac063052a341",
+    "content/lectures/statistics/multiplicity/figures/fig-spend-1.svg": "c0583cdd0f2ca64321aa79156360c1cddf688d89f667c20afcc30f7647ae7b47",
+    "content/lectures/statistics/multiplicity/index.md": "786be30c899a9c2817760a948e3a86b2ff958d1217180c27e83609f6cf6a29e0",
+    "content/lectures/statistics/multiplicity/index.qmd": "241c46f2c41488de5d73168a26bf52808d28769a42376ed5750d0f9c7c3dbe0b",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
