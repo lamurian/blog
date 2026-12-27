@@ -1,0 +1,1206 @@
+---
+title: "Thirty-Three Provinces"
+description: >-
+  Forecasts of dengue for thirty-three provinces are added up and do not match
+  the forecast for the country. Does one province run ahead of another, does
+  its past help, and how do we make the numbers add up?
+date: 2021-06-26
+weight: 130
+tags: ["time-series", "forecasting", "dengue", "simulation", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+library(ggplot2)
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+one <- function(x) num(x, 1)
+two <- function(x) num(x, 2)
+pct <- function(x) paste0(num(100 * x), "%")
+hundreds <- function(x) num(round(x, -2))
+```
+
+```{r}
+#| chunk: data
+dengue <- read.csv("../../data/dengue.csv")
+dengue <- dengue[order(dengue$province, dengue$year,
+                       dengue$month), ]
+prov <- unique(dengue$province)
+# one column for each province, one row for each month
+cases <- sapply(prov,
+  function(p) dengue$cases[dengue$province == p])
+m <- rep(1:12, 10) # calendar month
+island <- dengue$island[match(prov, dengue$province)]
+c(provinces = ncol(cases), months = nrow(cases),
+  blank = sum(is.na(rowSums(cases))), zeros = sum(cases == 0,
+  na.rm = TRUE))
+```
+
+```{r}
+#| chunk: tools
+# a zero where a typical month has 50 cases or more is taken
+# to be a report that never arrived
+typical <- apply(cases, 2, median, na.rm = TRUE)
+lost <- which(cases == 0 & rep(typical >= 50, each = 120))
+clean <- replace(cases, lost, NA)
+# 40 series: the country, 6 groups of islands, 33 provinces
+S <- rbind(1,
+  t(sapply(unique(island), function(g) +(island == g))),
+  diag(33))
+rownames(S) <- c("Indonesia", unique(island), prov)
+colnames(S) <- prov
+forty <- cases %*% t(S) # totals of what was reported
+forty[, prov] <- clean
+logs <- log(forty + 1)
+months <- model.matrix(~ factor(m))[, -1] # calendar month
+back <- function(x, k) c(rep(NA, k), head(x, -k))
+# a series as it was known at the end of month o
+upto <- function(x, o) {
+  x <- x[1:o]
+  for (t in which(is.na(x))) {
+    x[t] <- if (t < o) {
+      mean(x[c(t - 1, t + 1)], na.rm = TRUE)
+    } else x[t - 1]
+  }
+  c(x, rep(NA, 120 - o))
+}
+# the forecaster: a regression for the month h ahead on the
+# calendar month and the last two months (and, later, others)
+direct <- function(y, z, o, h, extra = NULL) {
+  X <- cbind(1, months, back(z, h), back(z, h + 1))
+  if (!is.null(extra)) {
+    X <- cbind(X, apply(as.matrix(extra), 2, back, k = h))
+  }
+  ok <- which(complete.cases(X, y) & seq_along(y) <= o)
+  f <- lm.fit(X[ok, ], y[ok])
+  b <- ifelse(is.na(f$coefficients), 0, f$coefficients)
+  left <- rep(NA, 120)
+  left[ok] <- f$residuals
+  list(mid = sum(X[o + h, ] * b), left = left,
+       rows = length(ok), numbers = ncol(X))
+}
+# nine quantiles: past misses laid around the forecast
+probs <- c(0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.85, 0.9, 0.95)
+full <- which(complete.cases(logs)) # months nothing is missing
+spread <- function(f, o) {
+  miss <- f$left[full[full <= o]]
+  miss <- miss[!is.na(miss)]
+  pmax(quantile(exp(f$mid + miss) - 1, probs), 0)
+}
+```
+
+```{r}
+#| chunk: forty
+# every one of the 40 series on its own, from every origin
+own_fits <- function(h) {
+  origins <- (61 - h):(120 - h) # targets in 2020 to 2024
+  lapply(origins, function(o) {
+    known <- apply(logs, 2, upto, o = o)
+    fits <- lapply(colnames(logs), function(s) {
+      direct(logs[, s], known[, s], o, h)
+    })
+    q <- t(sapply(fits, spread, o = o))
+    rownames(q) <- colnames(logs)
+    list(o = o, known = known, q = q,
+      mid = sapply(fits, function(f) f$mid),
+      left = sapply(fits, function(f) f$left))
+  })
+}
+one_ahead <- own_fits(1)
+three_ahead <- own_fits(3)
+last <- one_ahead[[60]] # made in November for December 2024
+december <- last$q[, "50%"]
+opening <- c(country = december[["Indonesia"]],
+  provinces_added = sum(december[prov]),
+  happened = forty[[120, "Indonesia"]])
+round(opening)
+```
+
+[The Level Nobody Sees](/lectures/time-series/state-space/) followed one line,
+the whole country's. It is a sum over thirty-three provinces. Do they move
+together, and do thirty-three series know more than one?
+
+The district health officer's question is more urgent. At the end of November 2024 you forecast December for each province of Indonesia and for the whole country,
+one at a time, each from its own past. "I added up your provinces and got
+`r hundreds(opening[["provinces_added"]])`," says the officer. "Your forecast
+for the country says `r hundreds(opening[["country"]])`. Which one do I send?"
+
+So we ask: **does one province run ahead of another, does its past help to
+forecast the other, and how do we make thirty-three forecasts add up to the
+forecast for the country?**
+
+The numbers are real reports of cases by province and month, 2015 to
+2024.[^data] February 2016 and September 2020 are blank everywhere. Where a
+forecast needs a blank month, it takes a value between the neighbouring months,
+and no such value is ever scored. Our forecaster is deliberately plain: the
+calendar month, and the last two months of the same place, a short
+[echo](/lectures/time-series/arima/).
+
+## Thirty-three calendars
+
+```{r}
+#| chunk: calendars
+usual <- apply(cases, 2,
+  function(x) tapply(x, m, mean, na.rm = TRUE))
+peak <- apply(usual, 2, which.max)
+table(month.abb[peak])
+swing <- apply(usual, 2, max) / apply(usual, 2, min)
+round(range(swing), 1)
+round(sort(colMeans(cases, na.rm = TRUE))[c(1, 33)])
+```
+
+First, each province's busiest month in an average year.
+
+```{r}
+#| label: fig-peaks
+#| fig-cap: "The busiest month of an average year. Darker means a stronger season: the busiest month stands further above the quietest."
+#| fig-alt: !expr sprintf("A map of Indonesia made of 33 squares, one for each province, each labelled with its busiest month. January appears on %d squares and February on %d. April is on Jakarta and Bali, September on North Sumatra and November on West Kalimantan. East Nusa Tenggara and South Kalimantan are darkest.", sum(peak == 1), sum(peak == 2))
+#| fig-height: 4.6
+spots <- unique(dengue[, c("province", "column", "row")])
+map <- merge(data.frame(province = prov, label = month.abb[peak],
+  swing = swing), spots)
+map$band <- cut(map$swing, c(1, 2, 4, 8, Inf),
+  c("under 2 times", "2 to 4", "4 to 8", "over 8"))
+shade <- c("#e3f1f2", "#b5dadd", "#5aabb1", "#0a4f55")
+names(shade) <- levels(map$band)
+map$ink <- ifelse(map$swing > 4, "white", "#161c26")
+isles <- data.frame(
+  column = c(3.6, 2.4, 6.8, 10.7, 13.3, 9),
+  row = c(1, 8, 2, 2, 6.2, 9.1),
+  name = c("Sumatra", "Java", "Kalimantan", "Sulawesi",
+           "Maluku,\nPapua", "Bali and east"))
+ggplot(map, aes(column, row)) +
+  geom_tile(aes(fill = band), colour = "white", linewidth = 1) +
+  geom_text(aes(label = label, colour = ink)) +
+  geom_text(data = isles, aes(label = name), lineheight = 0.9) +
+  scale_fill_manual(values = shade, name = NULL) +
+  scale_colour_identity() +
+  scale_y_reverse() +
+  coord_fixed(clip = "off") +
+  guides(fill = guide_legend(nrow = 2)) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank(),
+        legend.key.size = grid::unit(0.9, "lines"))
+```
+
+In @fig-peaks `r sum(peak == 1)` provinces peak in January and
+`r sum(peak == 2)` in February. Be careful with January: across the country,
+every January stood above the December before it, and the file does not say why.
+
+Size differs far more. West Java reports about
+`r hundreds(mean(cases[, "West Java"], na.rm = TRUE))` cases in an average
+month, Maluku about `r num(mean(cases[, "Maluku"], na.rm = TRUE))`. And
+`r sum(cases == 0, na.rm = TRUE)` times, a province reports no case at all for
+a month. Remember those zeros.
+
+Dengue can travel. In Thailand, a wave that returned about every
+three years spread out from Bangkok at roughly 148 km a month.[^cummings] We ask
+something smaller: does one province run a few months ahead of another?
+
+## A shared season can point the wrong way
+
+Slide one line along the other and see at which shift they fit best. The [correlation](/lectures/biostatistics/cor/) at each shift is the
+**cross-correlation**.
+
+We try it first where we know the answer. A computer makes two **simulated**
+districts. What surprises the first turns up in the second two months later, so
+the first runs ahead. Both have a season, and the second district's season
+peaks two months before the first's.
+
+```{r}
+#| chunk: sim
+set.seed(1)
+n <- 120
+a <- as.vector(arima.sim(list(ar = 0.7), n + 2))
+b <- numeric(n + 2)
+noise <- rnorm(n + 2, sd = 0.8)
+for (s in 3:(n + 2)) {
+  # the truth: b takes up a, two months later
+  b[s] <- 0.5 * b[s - 1] + 0.5 * a[s - 2] + noise[s]
+}
+first <- a[-(1:2)] + 3 * cos(2 * pi * (1:n - 3) / 12) # March
+second <- b[-(1:2)] + 3 * cos(2 * pi * (1:n - 1) / 12) # January
+# correlation of x now with y k months later
+lags <- -6:6
+cross <- function(x, y) {
+  sapply(lags, function(k) {
+    i <- max(1, 1 - k):min(length(x), length(x) - k)
+    cor(x[i], y[i + k], use = "complete.obs")
+  })
+}
+anomaly <- function(x) {
+  x - ave(x, m, FUN = function(z) mean(z, na.rm = TRUE))
+}
+# prewhiten: the memory of x, taken out of both series
+whiten <- function(x, y) {
+  n <- length(x)
+  w <- lm.fit(cbind(1, x[2:(n - 1)], x[1:(n - 2)]),
+              x[3:n])$coefficients
+  f <- function(z) {
+    z[3:n] - w[2] * z[2:(n - 1)] - w[3] * z[1:(n - 2)]
+  }
+  cross(f(x), f(y))
+}
+three_ways <- function(x, y) {
+  rbind(recorded = cross(x, y),
+        season = cross(anomaly(x), anomaly(y)),
+        memory = whiten(anomaly(x), anomaly(y)))
+}
+made <- three_ways(first, second)
+colnames(made) <- lags
+round(made, 2)
+best <- function(r) lags[which.max(r)]
+```
+
+```{r}
+#| label: fig-sim
+#| fig-cap: "Simulated. The truth is that the first district leads by two months (dashed line)."
+#| fig-alt: !expr sprintf("Three bar charts over shifts from 6 months behind to 6 ahead. As recorded, a smooth wave of bars with its top at %d months, %s. Season taken out, a hill with its top at %d months, %s. Season and memory taken out, one clear bar at %d months, %s, and small bars elsewhere.", best(made[1, ]), two(max(made[1, ])), best(made[2, ]), two(max(made[2, ])), best(made[3, ]), two(max(made[3, ])))
+#| fig-height: 5.6
+ways <- c("As recorded", "Season taken out",
+          "Season and memory taken out")
+bars <- function(r, ways) {
+  data.frame(lag = rep(lags, each = length(ways)), r = c(r),
+    way = factor(ways, levels = ways))
+}
+ggplot(bars(made, ways), aes(lag, r)) +
+  geom_col(width = 0.7, fill = "#0f7981", colour = NA) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_vline(xintercept = 2, linetype = "dashed",
+             linewidth = 0.5) +
+  facet_wrap(~way, ncol = 1) +
+  scale_x_continuous(breaks = seq(-6, 6, 2)) +
+  labs(x = "Months by which the first district leads",
+       y = "Correlation")
+```
+
+As recorded, the best fit in @fig-sim is at `r num(best(made[1, ]))` months:
+the second district seems to lead. That is exactly backwards, because its
+season comes first.
+
+So take out each month's usual value and keep the distance from it, the
+[anomaly](/lectures/time-series/regression/). The best shift moves to the right
+one, `r num(best(made[2, ]))`, on a broad hill, because each series also
+remembers its own past. Take that memory out too, keeping only each month's
+surprise (**prewhitening**), and one bar stands, at `r num(best(made[3, ]))`.
+
+```{r}
+#| chunk: pair
+filled <- function(x) upto(x, 120)
+jk <- filled(log(cases[, "Jakarta"] + 1))
+wj <- filled(log(cases[, "West Java"] + 1))
+real <- three_ways(jk, wj)
+colnames(real) <- lags
+round(real, 2)
+line <- 2 / sqrt(118) # roughly, how far chance goes
+```
+
+```{r}
+#| label: fig-pair
+#| fig-cap: "Right of zero, Jakarta leads. Dashed lines: roughly how far chance goes."
+#| fig-alt: !expr sprintf("Two bar charts over shifts from 6 months behind to 6 ahead. As recorded, a broad hill of bars with its top at the same month, %s. Season and memory taken out, one tall bar at the same month, %s, a small one where Jakarta leads by one month, %s, and the rest near zero.", two(real[1, "0"]), two(real[3, "0"]), two(real[3, "1"]))
+#| fig-height: 4
+ggplot(bars(real[c(1, 3), ], ways[c(1, 3)]), aes(lag, r)) +
+  geom_col(width = 0.7, fill = "#0f7981", colour = NA) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_hline(yintercept = c(-line, line), linetype = "dashed",
+             linewidth = 0.4) +
+  facet_wrap(~way, ncol = 1) +
+  scale_x_continuous(breaks = seq(-6, 6, 2)) +
+  labs(x = "Months by which Jakarta leads", y = "Correlation")
+```
+
+Now real neighbours. As recorded, Jakarta and West Java fit at almost any
+small shift (@fig-pair). With season and memory out, one tall bar remains, at
+the same month (`r two(real[3, "0"])`). The bar for Jakarta a month ahead
+(`r two(real[3, "1"])`) is within reach of chance. Mostly the two move together.
+
+```{r}
+#| chunk: together
+# season out of every province, then all pairs, same month
+apart <- apply(log(clean + 1), 2,
+  function(x) anomaly(filled(x)))
+same_month <- cor(apart)[upper.tri(diag(33))]
+round(c(typical = median(same_month),
+        positive = mean(same_month > 0)), 2)
+```
+
+So do the others. With each season taken out, `r pct(mean(same_month > 0))` of
+all pairs of provinces still rise and fall together to some degree. The typical
+correlation in the same month is `r two(median(same_month))`.
+
+::: {.deeper title="Cross-correlation written out, and how often each way is right"}
+For two series \(x\) and \(y\), the cross-correlation at shift \(k\) is the
+correlation of \(x_t\) with \(y_{t+k}\). A positive \(k\) means that \(x\) comes
+first. Prewhitening fits a memory to \(x\), here two months,
+
+$$x_t = a_0 + a_1 x_{t-1} + a_2 x_{t-2} + u_t$$
+
+and keeps the surprises \(u_t\). It then passes \(y\) through the same filter:
+
+$$w_t = y_t - a_1 y_{t-1} - a_2 y_{t-2}$$
+
+[Rain Before Fever](/lectures/time-series/regression/) did the same with the
+weather. If \(y\) has nothing to do with \(x\), the values after filtering stay
+roughly within \(\pm 2 / \sqrt{n}\).
+
+One simulated pair could be lucky. Here are 400 more, built the same way.
+
+```{r}
+#| chunk: repeats
+pair_once <- function() {
+  a <- as.vector(arima.sim(list(ar = 0.7), n + 2))
+  b <- numeric(n + 2)
+  noise <- rnorm(n + 2, sd = 0.8)
+  for (s in 3:(n + 2)) {
+    b[s] <- 0.5 * b[s - 1] + 0.5 * a[s - 2] + noise[s]
+  }
+  three_ways(a[-(1:2)] + 3 * cos(2 * pi * (1:n - 3) / 12),
+             b[-(1:2)] + 3 * cos(2 * pi * (1:n - 1) / 12))
+}
+set.seed(2)
+found <- replicate(400, apply(pair_once(), 1, best))
+right <- rowMeans(found == 2)
+backwards <- rowMeans(found < 0)
+round(rbind(right, backwards), 2)
+```
+
+The recorded series put the best shift on the wrong side of zero in
+`r pct(backwards[["recorded"]])` of the runs. With the season out, the shift was
+exactly two months in `r pct(right[["season"]])`, and with the memory out as
+well in `r pct(right[["memory"]])`.
+
+Prewhitening is a way of looking. Its answer depends on the filter, and a lead
+shorter than a month cannot be seen in monthly counts.
+:::
+
+## Does the neighbour's past help?
+
+A forecaster would ask it another way. Forecast West Java from its own past.
+Then let the forecast also see Jakarta's past. If the misses shrink by more
+than luck would shrink them, Jakarta's past carries something. Clive Granger
+proposed this idea, and it is called **Granger causality**.[^granger]
+
+::: {.walkthrough title="Does Jakarta's past help to forecast West Java?"}
+```{r}
+#| chunk: granger
+y <- log(cases[, "West Java"] + 1)
+x <- log(cases[, "Jakarta"] + 1)
+both <- na.omit(data.frame(now = y, month = factor(m),
+  own1 = back(y, 1), own2 = back(y, 2),
+  nb1 = back(x, 1), nb2 = back(x, 2)))
+alone <- lm(now ~ month + own1 + own2, data = both)
+helped <- lm(now ~ month + own1 + own2 + nb1 + nb2,
+             data = both)
+miss <- c(sum(resid(alone)^2), sum(resid(helped)^2))
+free <- df.residual(helped)
+f_value <- ((miss[1] - miss[2]) / 2) / (miss[2] / free)
+round(c(alone = miss[1], helped = miss[2], F = f_value), 3)
+```
+
+```{r}
+#| chunk: anova
+anova(alone, helped) # the same F, ready made
+p_jk <- pf(f_value, 2, free, lower.tail = FALSE)
+```
+
+```{r}
+#| include: false
+shown <- round(miss, 3)
+gained <- round((shown[1] - shown[2]) / 2, 3)
+kept <- round(shown[2] / free, 4)
+```
+
+1. Explain this month's cases in West Java, on the scale of ratios, by the
+   calendar month and its own two months before. Square what is left over in
+   each of `r nrow(both)` months, and add up.
+
+   `r num(shown[1], 3)`
+
+2. Do it again, with Jakarta's two months before as well.
+
+   `r num(shown[2], 3)`
+
+3. More numbers always fit the past better, so judge the fall. Share it over
+   the 2 numbers added, and compare with what is left for each of the `r free`
+   spare months.
+
+   (`r num(shown[1], 3)` − `r num(shown[2], 3)`) / 2 = `r num(gained, 3)`
+
+   `r num(gained, 3)` / (`r num(shown[2], 3)` / `r free`) =
+   `r two(f_value)`
+
+::: {.result}
+Each added number removes `r one(f_value)` times as much as an average spare
+month holds. Useless numbers would give a ratio near 1.
+:::
+
+::: {.formula}
+$$F = \frac{(R_0 - R_1) / q}{R_1 / \nu}$$
+
+\(R_0\) and \(R_1\) are the two sums, \(q\) the numbers added, \(\nu\) the
+spare months: months less all numbers fitted.
+:::
+:::
+
+If Jakarta's past held nothing extra, a fall this large would turn up in only
+about `r num(1000 * p_jk)` tries in 1,000 (p = `r num(p_jk, 3)`), taking the
+leftovers to be unrelated and equally spread. So Jakarta "Granger-causes" West
+Java. With only one month of each past, though, the same test finds nothing
+clear.
+
+::: {.deeper title="The test checked: lags, halves and leftovers"}
+The two lines are **nested**: the first is the second with two coefficients set
+to zero. The F test compares such a pair. We check its assumptions and try
+other choices.
+
+```{r}
+#| chunk: helps
+# p-value: does the past of x help to forecast y?
+helps <- function(y, x, extra = NULL, p = 2, keep = 1:120) {
+  base <- cbind(1, months,
+    sapply(1:p, function(k) back(y, k)), extra)
+  more <- cbind(base, sapply(1:p, function(k) back(x, k)))
+  ok <- intersect(which(complete.cases(more, y)), keep)
+  r0 <- sum(.lm.fit(base[ok, ], y[ok])$residuals^2)
+  r1 <- sum(.lm.fit(more[ok, ], y[ok])$residuals^2)
+  df <- length(ok) - ncol(more)
+  pf((r0 - r1) / p / (r1 / df), p, df, lower.tail = FALSE)
+}
+lengths <- sapply(1:4, function(p) helps(y, x, p = p))
+names(lengths) <- paste(1:4, "months")
+signif(lengths, 2)
+reverse <- helps(x, y)
+halves <- c(helps(y, x, keep = 1:60),
+            helps(y, x, keep = 61:120))
+signif(c(reverse = reverse, early = halves[1],
+         late = halves[2]), 2)
+box <- Box.test(resid(helped), 12, "Ljung-Box")
+round(box$p.value, 2)
+```
+
+With one month of each past the p-value is `r two(lengths[1])`, with two, three
+and four months `r num(lengths[2], 3)`, `r num(lengths[3], 3)` and
+`r num(lengths[4], 4)`. So the answer depends on how much past we let in. The
+other way round, West Java's past helping Jakarta, gives
+p = `r two(reverse)`. In 2015 to 2019 alone Jakarta's help gives
+p = `r num(halves[1], 3)`, in 2020 to 2024 alone p = `r two(halves[2])`.
+
+The leftovers pass the Ljung-Box test of
+[Two Kinds of Memory](/lectures/time-series/arima/) (p =
+`r two(box$p.value)`), which does not prove that they are pure noise. The rows
+with a blank month, and the two months after it, are dropped.
+:::
+
+## The name promises too much
+
+The test did not find that dengue travels from Jakarta to West Java. It found
+that one past helps to forecast another series, in the data at hand.
+
+One trap is a shared cause. Suppose rain reaches one valley a month before the
+next, and mosquitoes follow it. The first valley's cases will help to forecast
+the second's, though nothing passes between them.
+
+```{r}
+#| chunk: rain-sim
+set.seed(3)
+runs <- replicate(1000, {
+  rain <- rnorm(122)
+  p <- rain[2:121] + rnorm(120) # rain of a month before
+  q <- rain[1:120] + rnorm(120) # rain of two months before
+  c(without = helps(q, p),
+    known = helps(q, p, extra = rain[1:120]))
+})
+alarm <- rowMeans(runs < 0.05)
+round(alarm, 2)
+```
+
+In a **simulation** of exactly that, the test declared that the first valley
+"Granger-causes" the second in `r num(sum(runs["without", ] < 0.05))` of 1,000
+runs. Told about the rain, it did so in `r num(sum(runs["known", ] < 0.05))`,
+close to the 50 that chance allows. Shared causes are real: across Southeast Asia, dengue
+rose together in the hot El Niño years of 1997 and 1998.[^panhuis]
+
+The other trap is the number of questions. We picked one pair. With
+thirty-three provinces there are 33 × 32 ordered pairs to try.
+
+::: {.keynumber value="`r num(33 * 32)`"}
+pairs of provinces in which the past of one might help to forecast the other.
+:::
+
+```{r}
+#| chunk: all-pairs
+pairs <- expand.grid(from = prov, to = prov,
+                     stringsAsFactors = FALSE)
+pairs <- pairs[pairs$from != pairs$to, ]
+try_all <- function(z, extra = function(a, b) NULL) {
+  mapply(function(a, b) {
+    helps(z[, b], z[, a], extra = extra(a, b))
+  }, pairs$from, pairs$to)
+}
+recorded <- try_all(log(cases + 1))
+c(tried = nrow(pairs), by_chance = 0.05 * nrow(pairs),
+  below_0.05 = sum(recorded < 0.05))
+top <- pairs[which.min(recorded), ]
+top
+signif(min(recorded), 2)
+```
+
+If no past helped anywhere, about `r num(0.05 * nrow(pairs))` pairs would still
+pass at the usual line of p below 0.05. We find `r num(sum(recorded < 0.05))`.
+The strongest is odd: `r top$from` "causes" `r top$to`, far away. Were
+there no link, a result this strong would come up about
+`r num(min(recorded) * 1e8, 1)` times in 100 million.
+
+```{r}
+#| chunk: why-top
+y_from <- cases[, top$from]
+y_to <- cases[, top$to]
+rbind(from = y_from[22:26], to = y_to[22:26]) # late 2016
+blanked <- try_all(log(clean + 1))
+top_again <- blanked[which.min(recorded)]
+round(c(blanked_months = length(lost), p_again = top_again), 3)
+sum(blanked < 0.05)
+```
+
+Look before you publish. `r top$from` reports `r num(y_from[24])` cases in
+December 2016, between `r num(y_from[23])` the month before and
+`r num(y_from[25])` the month after. `r top$to` reports none from October to
+December. These are almost surely
+reports that never arrived. We set aside every zero in a province that usually
+reports 50 cases or more a month, `r length(lost)` in all, and the star pair
+falls to p = `r two(top_again)`. From here on such zeros count as blanks.
+
+```{r}
+#| chunk: shared
+people <- tapply(dengue$population, dengue$province, mean)
+climate <- read.csv("../../data/climate.csv")
+w <- as.vector(people[climate$province])
+national <- function(v) {
+  when <- list(climate$month, climate$year)
+  as.vector(tapply(v * w, when, sum) / tapply(w, when, sum))
+}
+# warmth 3 months before and El Nino 4 months before
+weather <- cbind(national(climate$temperature)[13:132 - 3],
+                 national(climate$nino)[13:132 - 4])
+rest <- function(a, b) {
+  total <- log(rowSums(cases[, !prov %in% c(a, b)]) + 1)
+  cbind(back(total, 1), back(total, 2))
+}
+told <- try_all(log(clean + 1), function(a, b) weather)
+told_more <- try_all(log(clean + 1), rest)
+left <- c(as_before = sum(blanked < 0.05),
+  weather = sum(told < 0.05), country = sum(told_more < 0.05))
+left
+```
+
+```{r}
+#| label: fig-many
+#| fig-cap: "The p-values of all pairs. With no past of any use, the bars would be near the dashed line."
+#| fig-alt: !expr sprintf("A histogram of p-values from 0 to 1 in twenty bars. The first bar, p below 0.05, is by far the tallest with %d pairs. The dashed line at about %d marks what chance alone would give. The bars fall steadily and are below the line at the right.", left[["as_before"]], round(nrow(pairs) / 20))
+#| fig-height: 3
+ggplot(data.frame(p = blanked), aes(p)) +
+  geom_histogram(binwidth = 0.05, boundary = 0,
+                 colour = "white") +
+  geom_hline(yintercept = nrow(pairs) / 20,
+             linetype = "dashed", linewidth = 0.7) +
+  labs(x = "p-value", y = "Pairs")
+```
+
+Still `r num(left[["as_before"]])` pairs pass (@fig-many), far more than chance.
+If each test also sees the warmth and El Niño of earlier months,
+`r num(left[["weather"]])` pass. If it sees the recent past of the rest of the
+country, `r num(left[["country"]])`. Much of it was movement that many provinces
+share. The rest these data cannot explain.
+
+Does Jakarta's help last on new months?
+
+```{r}
+#| chunk: oos
+score_two <- function(h, with_nb) {
+  zy <- log(cases[, "West Java"] + 1)
+  zx <- log(cases[, "Jakarta"] + 1)
+  q <- t(sapply((61 - h):(120 - h), function(o) {
+    f <- direct(zy, upto(zy, o), o, h,
+                extra = if (with_nb) {
+                  cbind(upto(zx, o), back(upto(zx, o), 1))
+                })
+    spread(f, o)
+  }))
+  obs <- cases[61:120, "West Java"]
+  mean(wis(q, obs), na.rm = TRUE)
+}
+# weighted interval score, as in "Seventy Per Cent Sure"
+wis <- function(q, obs) {
+  loss <- sapply(seq_along(probs), function(j) {
+    pmax(probs[j] * (obs - q[, j]),
+         (1 - probs[j]) * (q[, j] - obs))
+  })
+  2 * rowMeans(loss)
+}
+ahead2 <- rbind(c(score_two(1, FALSE), score_two(1, TRUE)),
+                c(score_two(3, FALSE), score_two(3, TRUE)))
+round(ahead2)
+```
+
+On the weighted interval score of
+[Seventy Per Cent Sure](/lectures/time-series/scoring/), where lower is better,
+West Java's forecast, refitted each month on earlier data only, scored `r num(ahead2[1, 1])` without Jakarta and
+`r num(ahead2[1, 2])` with it, one month ahead. Three months ahead it did
+worse with it, `r num(ahead2[2, 2])` against `r num(ahead2[2, 1])`.
+
+::: {.takeaway}
+Granger causality means that one past helped to forecast another series. It does
+not mean that one causes the other, or that it will help next year.
+:::
+
+Causes are for [What If We Did?](/lectures/causal/question/) and
+[Reading the Arrows](/lectures/causal/diagrams/).
+
+## Let every province listen
+
+Perhaps one neighbour was too few, and thirty-three series know more together
+than one does alone. When every series is explained by the past of all, the set of equations is a **vector autoregression**.
+
+We add to each forecast the latest month of others: their average, as one
+number; each other province of its island group; or all thirty-two. Each is
+scored on months it had not seen, 2020 to 2024.
+
+```{r}
+#| chunk: race
+own_q <- function(fits) sapply(fits, function(f) f$q[prov, ],
+                               simplify = "array")
+# score of each province, months with a count, 2020 to 2024
+by_province <- function(q) { # q: province x quantile x month
+  sapply(1:33, function(i) {
+    x <- wis(t(q[i, , ]), cases[61:120, i])
+    mean(x[!is.na(clean[61:120, i])])
+  })
+}
+others <- list(
+  average = function(known, p) {
+    rowMeans(known[, setdiff(prov, p)])
+  },
+  islands = function(known, p) {
+    known[, setdiff(prov[island == island[prov == p]], p)]
+  },
+  everyone = function(known, p) known[, setdiff(prov, p)])
+listen <- function(fits, h, who) {
+  short <- 0
+  q <- sapply(fits, function(one) {
+    t(sapply(prov, function(p) {
+      f <- direct(logs[, p], one$known[, p], one$o, h,
+                  extra = others[[who]](one$known, p))
+      if (f$rows < f$numbers) short <<- short + 1
+      spread(f, one$o)
+    }))
+  }, simplify = "array")
+  list(score = by_province(q), short = short,
+       mid = q[, "50%", ])
+}
+sizes <- names(others)
+race1 <- lapply(setNames(sizes, sizes),
+  function(who) listen(one_ahead, 1, who))
+race3 <- lapply(setNames(sizes, sizes),
+  function(who) listen(three_ahead, 3, who))
+scores <- cbind(
+  h1 = c(own = sum(by_province(own_q(one_ahead))),
+         sapply(race1, function(r) sum(r$score))),
+  h3 = c(sum(by_province(own_q(three_ahead))),
+         sapply(race3, function(r) sum(r$score))))
+round(scores)
+own1 <- by_province(own_q(one_ahead))
+better <- sapply(race1, function(r) sum(r$score < own1))
+better
+```
+
+```{r}
+#| label: tbl-var
+#| tbl-cap: "Scores added over the 33 provinces, by months ahead. Lower is better."
+#| echo: false
+knitr::kable(
+  data.frame(c("Its own past only", "and the average of the others",
+    "and each province of its islands", "and all 32 others"),
+    num(scores[, 1]), num(scores[, 2])),
+  col.names = c("Each province's forecast sees", "1 month",
+                "3 months"),
+  align = "lrr", row.names = FALSE)
+```
+
+```{r}
+#| chunk: doubt
+# months hang together: draw blocks of 12 months, many times
+months_scored <- which(!is.na(rowSums(cases))[61:120])
+by_month <- function(q) {
+  rowSums(sapply(1:33, function(i) {
+    x <- wis(t(q[i, , ]), cases[61:120, i])
+    ifelse(is.na(clean[61:120, i]), 0, x)
+  }))[months_scored]
+}
+set.seed(1)
+size <- length(months_scored)
+blocks <- replicate(5000, {
+  start <- sample(size - 11, 5, replace = TRUE)
+  (rep(start, each = 12) + 0:11)[1:size]
+})
+range95 <- function(d) {
+  quantile(apply(blocks, 2, function(i) mean(d[i])),
+           c(0.025, 0.975))
+}
+avg_q <- sapply(one_ahead, function(one) {
+  t(sapply(prov, function(p) {
+    spread(direct(logs[, p], one$known[, p], one$o, 1,
+      extra = others$average(one$known, p)), one$o)
+  }))
+}, simplify = "array")
+gain <- by_month(own_q(one_ahead)) - by_month(avg_q)
+gain_range <- range95(gain)
+round(c(gain = mean(gain), gain_range))
+```
+
+The more elaborate way does not win (@tbl-var). Borrowing the average helps a
+little one month ahead, `r pct(1 - scores[2, 1] / scores[1, 1])`, which is
+within luck. Three months ahead it helps nothing.
+
+The larger models are worse. With all thirty-two, an equation has dozens of
+numbers to set, at first from hardly more months. It learns their accidents by
+heart, and three months ahead goes wildly wrong. Borrowing with more care,
+small places leaning on neighbours, is the matter of
+[Neighbours Know Something](/lectures/bayes/maps/).
+
+::: {.deeper title="The vector autoregression written out"}
+Let \(z_{i,t}\) be the logarithm of one plus the cases of province \(i\) in
+month \(t\). The forecaster on its own is
+
+$$z_{i,t+h} = c_{i,m} + a_i z_{i,t} + b_i z_{i,t-1} + e_{i,t}$$
+
+with one level \(c_{i,m}\) for each calendar month, a separate fit for each
+horizon \(h\). The vector autoregression adds the others:
+
+$$\text{the same} + \sum_{j \ne i} d_{ij} \, z_{j,t}$$
+
+Each equation is an ordinary `lm` fit, and the set is a vector autoregression
+with two months of a province's own past and one of the others'. With all
+provinces that is 46 numbers an equation and more than a thousand \(d_{ij}\) in
+all.
+
+```{r}
+#| chunk: var-checks
+med <- function(r) {
+  sapply(1:33, function(i) {
+    mean(abs(r$mid[i, ] - cases[61:120, i])[
+      !is.na(clean[61:120, i])])
+  })
+}
+own_mid <- list(mid = own_q(one_ahead)[, "50%", ])
+misses <- c(own = sum(med(own_mid)),
+  sapply(race1, function(r) sum(med(r))))
+round(misses)
+short <- race3$everyone$short
+short
+# "the same as last month", with its own past changes
+naive <- sapply(1:33, function(i) {
+  q <- t(sapply(60:119, function(o) {
+    z <- upto(logs[, prov[i]], o)[1:o]
+    pmax(exp(z[o] + quantile(diff(z), probs)) - 1, 0)
+  }))
+  x <- wis(q, cases[61:120, i])
+  mean(x[!is.na(clean[61:120, i])])
+})
+c(naive = sum(naive), own_better = sum(own1 < naive))
+```
+
+One month ahead, the gain from the average, added over provinces in a month, is
+`r num(mean(gain))` cases, with plausible values from `r num(gain_range[1])` to
+`r num(gain_range[2])` (a rough 95% interval from blocks of 12 months). At the
+first starting point the largest model has
+`r num(direct(logs[, prov[1]], three_ahead[[1]]$known[, prov[1]], 58, 3,
+extra = three_ahead[[1]]$known[, prov[-1]])$rows)` months for its numbers.
+
+The ranges here are the past misses laid around each forecast. A large model
+misses little in the months it was fitted to, so its ranges are too narrow, and
+the score punishes that. The conclusion does not rest on the ranges: the plain
+distance of the middle forecast from the truth, added over provinces, is
+`r num(misses[1])`, `r num(misses[2])`, `r num(misses[3])` and
+`r num(misses[4])` for the four rows of the table.
+
+Three months ahead, `r num(short)` of the large fits had fewer months than
+numbers, and some numbers could not be set at all. The software sets them
+aside without stopping.
+
+Is the plain forecaster any good? "The same as last month" scores
+`r num(sum(naive))` one month ahead, against `r num(sum(own1))`, and is beaten
+in `r num(sum(own1 < naive))` of 33 provinces. More lags, other sums of
+neighbours or a penalty on the large model might do better. Choosing among them
+by these five years would be choosing on the test.
+:::
+
+## Forecasts that add up
+
+Counts of the country, six groups of islands and thirty-three provinces add up
+exactly. Forty forecasts made one by one do not.
+
+```{r}
+#| chunk: gap
+gap_of <- function(fits) {
+  sapply(fits, function(f) {
+    sum(f$q[prov, "50%"]) / f$q["Indonesia", "50%"] - 1
+  })
+}
+gap1 <- gap_of(one_ahead)
+gap3 <- gap_of(three_ahead)
+round(c(typical = median(abs(gap1)), low = min(gap1),
+        high = max(gap1), middle = median(gap1)), 3)
+round(c(typical = median(abs(gap3)), middle = median(gap3)), 3)
+```
+
+```{r}
+#| label: fig-gap
+#| fig-cap: "Sum of the provinces' forecasts against the country's, one month ahead."
+#| fig-alt: !expr sprintf("Bars for each month from 2020 to 2024, above and below zero. They go from %s to %s, most within 15 per cent of zero.", pct(min(gap1)), pct(max(gap1)))
+#| fig-height: 3
+when <- seq(as.Date("2020-01-01"), by = "month",
+            length.out = 60)
+ggplot(data.frame(when, gap = 100 * gap1), aes(when, gap)) +
+  geom_col(width = 25, fill = "#0f7981", colour = NA) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  labs(x = NULL, y = "Gap (%)")
+```
+
+The typical gap one month ahead is `r pct(median(abs(gap1)))`, and it has been
+as wide as `r pct(max(abs(gap1)))` (@fig-gap). Part of it is arithmetic: each
+forecast is the middle of a lopsided range, and the middles of parts need not
+add to the middle of the whole.
+
+There are three ways out. **Bottom up** adds the provinces. **Top down**
+keeps the country and cuts it by each province's share of past cases.
+**Reconciliation** lets every forecast give way, the less reliable ones more.
+
+::: {.walkthrough title="How do three forecasts come to agree?"}
+```{r}
+#| chunk: two
+pair_names <- c("Jakarta", "West Java")
+duo <- log(rowSums(cases[, pair_names]) + 1)
+three_series <- cbind(logs[, pair_names], duo)
+fc <- sapply(1:3, function(i) {
+  y <- three_series[, i]
+  f <- direct(y, upto(y, 119), 119, 1)
+  fitted <- exp(y - f$left) - 1
+  c(mid = unname(spread(f, 119)["50%"]),
+    miss = sqrt(mean((exp(y) - 1 - fitted)^2, na.rm = TRUE)))
+})
+colnames(fc) <- c("Jakarta", "West Java", "Together")
+round(fc)
+```
+
+```{r}
+#| include: false
+mid <- round(fc["mid", ])
+typ <- round(fc["miss", ])
+off <- mid[3] - (mid[1] + mid[2])
+weight <- typ^2
+part <- weight / sum(weight)
+move <- round(off * part)
+new <- c(mid[1] + move[1], mid[2] + move[2], mid[3] - move[3])
+share <- sum(cases[1:119, "Jakarta"], na.rm = TRUE) /
+  sum(cases[1:119, pair_names], na.rm = TRUE)
+happened <- cases[120, pair_names]
+```
+
+Imagine a country of two provinces, Jakarta and West Java. For December 2024
+the forecasts are `r num(mid[1])` cases, `r num(mid[2])` cases, and
+`r num(mid[3])` for the two together.
+
+1. Find the gap.
+
+   `r num(mid[3])` − (`r num(mid[1])` + `r num(mid[2])`) = `r num(off)`
+
+2. The three have typically missed by `r num(typ[1])`, `r num(typ[2])` and
+   `r num(typ[3])` cases. Square these, and take each square as a share of
+   the three.
+
+   `r pct(part[1])`, `r pct(part[2])` and `r pct(part[3])`
+
+3. Each takes its share of the gap: the provinces move up, the total down.
+
+   `r num(mid[1])` + `r num(move[1])` = `r num(new[1])`
+
+   `r num(mid[2])` + `r num(move[2])` = `r num(new[2])`
+
+   `r num(mid[3])` − `r num(move[3])` = `r num(new[3])`
+
+::: {.result}
+Now `r num(new[1])` + `r num(new[2])` = `r num(new[3])`, the same as the total.
+Jakarta, with the smallest misses, hardly moved.
+:::
+
+::: {.formula}
+$$r_i = \hat y_i \pm g \times \frac{v_i}{v_1 + v_2 + v_3}$$
+
+\(\hat y_i\) is a forecast, \(r_i\) the reconciled one, \(g\) the gap and \(v_i\)
+the typical squared miss.
+Parts take the plus sign, the total the minus.
+:::
+:::
+
+Bottom up would have sent `r num(mid[1] + mid[2])`, and top down given Jakarta
+`r pct(share)` of `r num(mid[3])`. December brought
+`r num(happened[1])` and `r num(happened[2])` cases: all three forecasts were
+too low. Making numbers agree does not make them right.
+
+Forty series need a matrix.
+
+```{r}
+#| chunk: reconcile
+# samples: whole past months of misses, laid around the
+# forecasts, so that provinces keep their good and bad months
+gmat <- function(W) {
+  solve(t(S) %*% solve(W, S), t(S) %*% solve(W))
+}
+shrink <- function(E) { # covariance, pulled to its diagonal
+  E <- scale(E, scale = FALSE)
+  n <- nrow(E)
+  V <- crossprod(E) / n
+  X <- sweep(E, 2, sqrt(diag(V)), "/")
+  R <- crossprod(X) / n
+  U <- (crossprod(X^2) - n * R^2) * n / (n - 1)^3
+  diag(U) <- 0
+  R2 <- R^2
+  diag(R2) <- 0
+  lambda <- max(0, min(1, sum(U) / sum(R2)))
+  diag_V <- diag(diag(V))
+  (1 - lambda) * V + lambda * diag_V
+}
+ways_40 <- c("own", "up", "down", "equal", "misses", "shrunk")
+reconcile <- function(fits) {
+  lapply(fits, function(f) {
+    o <- f$o
+    rows <- full[full <= o]
+    rows <- rows[complete.cases(f$left[rows, ])]
+    E <- f$left[rows, ]
+    samples <- pmax(exp(sweep(E, 2, f$mid, "+")) - 1, 0)
+    fitted <- exp(logs[rows, ] - E) - 1
+    errors <- (exp(logs[rows, ]) - 1) - fitted # in cases
+    bottom <- samples[, 8:40]
+    past <- which(!is.na(forty[1:o, 1]))
+    shares <- colSums(forty[past, prov], na.rm = TRUE)
+    shares <- shares / sum(shares)
+    through <- function(W) samples %*% t(S %*% gmat(W))
+    all_ways <- list(own = samples, up = bottom %*% t(S),
+      down = outer(samples[, 1], as.vector(S %*% shares)),
+      equal = through(diag(40)),
+      misses = through(diag(colMeans(errors^2))),
+      shrunk = through(shrink(errors)))
+    negative <- mean(all_ways$misses < 0)
+    list(q = lapply(all_ways, function(x) {
+      apply(pmax(x, 0), 2, quantile, probs)
+    }), negative = negative)
+  })
+}
+rec1 <- reconcile(one_ahead)
+rec3 <- reconcile(three_ahead)
+# mean score of each series; then add by level
+level_scores <- function(rec) {
+  t(sapply(ways_40, function(way) {
+    s <- sapply(1:40, function(i) {
+      q <- t(sapply(rec, function(r) r$q[[way]][, i]))
+      x <- wis(q, forty[61:120, i])
+      mean(x[!is.na((if (i > 7) clean[61:120, i - 7]
+                     else forty[61:120, i]))])
+    })
+    c(country = s[1], islands = sum(s[2:7]),
+      provinces = sum(s[8:40]))
+  }))
+}
+L1 <- level_scores(rec1)
+L3 <- level_scores(rec3)
+round(L1)
+round(L3)
+# the country: distance of the middle forecast from the truth
+far <- sapply(c(own = "own", up = "up"), function(way) {
+  mid <- sapply(rec1, function(r) r$q[[way]]["50%", 1])
+  mean(abs(forty[61:120, 1] - mid), na.rm = TRUE)
+})
+round(far)
+# equal weights against "on its own", month by month
+change <- function(i) {
+  get <- function(way) {
+    q <- t(sapply(rec1, function(r) r$q[[way]][, i]))
+    x <- wis(q, forty[61:120, i])
+    x[is.na(if (i > 7) clean[61:120, i - 7] else
+            forty[61:120, i])] <- 0
+    x
+  }
+  (get("equal") - get("own"))[months_scored]
+}
+country_range <- range95(change(1))
+provinces_range <- range95(rowSums(sapply(8:40, change)))
+round(rbind(country = country_range,
+            provinces = provinces_range))
+```
+
+```{r}
+#| label: tbl-rec
+#| tbl-cap: "One month ahead, 2020 to 2024. Scores in cases, added within a level. Lower is better."
+#| echo: false
+rows <- c("Each on its own", "Bottom up", "Top down",
+  "Reconciled, equal weights", "Reconciled, by past misses")
+knitr::kable(
+  data.frame(rows, num(L1[1:5, 1]), num(L1[1:5, 2]),
+             num(L1[1:5, 3])),
+  col.names = c("Method", "Country", "Islands", "Provinces"),
+  align = "lrrr", row.names = FALSE)
+```
+
+Only the first row of @tbl-rec does not add up. Bottom up makes the country
+`r pct(L1["up", 1] / L1["own", 1] - 1)` worse: its middle forecast missed by
+`r num(far[["up"]])` cases on average, against `r num(far[["own"]])`. Top down
+multiplies the provinces' score by `r one(L1["down", 3] / L1["own", 3])`, since
+a fixed share cannot follow a province's own season.
+
+Reconciliation is mixed. With equal weights the provinces gain
+`r pct(1 - L1["equal", 3] / L1["own", 3])` and the country loses
+`r pct(L1["equal", 1] / L1["own", 1] - 1)`. Weighted by past misses, the gain is
+`r pct(1 - L1["misses", 3] / L1["own", 3])` and the loss
+`r pct(L1["misses", 1] / L1["own", 1] - 1)`. Three months ahead the gain for
+the provinces all but vanishes. The method is that of Wickramasuriya and
+colleagues;[^mint] its promise of smaller errors rests on conditions that these
+forecasts need not meet.
+
+::: {.deeper title="Reconciliation with a matrix, and ranges that add up"}
+Stack the forty counts in a vector \(y\) and the thirty-three provinces in
+\(b\). Then \(y = S b\), where \(S\) has a row of ones for the country, a row
+for each island group and the unit matrix for the provinces. Reconciliation
+finds provinces from all forty forecasts \(\hat y\), then adds up:
+
+$$r = S G \hat y$$
+
+$$G = (S^\top W^{-1} S)^{-1} S^\top W^{-1}$$
+
+\(W\) says how wrong the forecasts usually are. The identity matrix gives equal
+weights (ordinary least squares). The diagonal of squared past misses gives the
+second kind. The full table of how misses go together, pulled part of the way
+towards its diagonal to make it steady, gives the method called MinT with
+shrinkage.
+
+```{r}
+#| chunk: matrix
+dim(S)
+W <- diag(c(fc["miss", 1:2], fc["miss", 3])^2)
+S2 <- rbind(c(1, 0), c(0, 1), c(1, 1))
+G <- solve(t(S2) %*% solve(W, S2), t(S2) %*% solve(W))
+exact <- as.vector(S2 %*% G %*% fc["mid", ])
+round(exact)
+```
+
+```{r}
+#| chunk: matrix-checks
+negative <- mean(sapply(rec1, function(r) r$negative))
+round(c(shrunk_1 = L1[["shrunk", 1]],
+        shrunk_3 = L3[["shrunk", 3]],
+        negative = 100 * negative), 1)
+inside <- function(rec, way, i) {
+  q <- t(sapply(rec, function(r) r$q[[way]][, i]))
+  mean(forty[61:120, i] >= q[, "15%"] &
+       forty[61:120, i] <= q[, "85%"], na.rm = TRUE)
+}
+held <- c(own = inside(rec1, "own", 1),
+          misses = inside(rec1, "misses", 1))
+round(held, 2)
+```
+
+The matrix gives `r paste(num(exact), collapse = ", ")` for the two provinces
+and their total, the walkthrough's numbers before rounding.
+
+**Ranges that add up.** Adding the ends of thirty-three ranges gives no range
+for the sum. Instead we take whole past months: the misses of all forty series
+in one month, laid around today's forecasts. That gives a set of possible
+futures, and each future is reconciled.[^fpp] Quantiles are read off at the end.
+The country's own 70% range held in `r pct(held[["own"]])` of months, and the
+reconciled one in `r pct(held[["misses"]])`, short of the promise. Both are laid
+from misses in the months used to fit, which makes them too narrow.
+
+A reconciled count can fall below zero; here that happens in
+`r num(100 * negative, 1)`% of the possible futures, and we set those to zero,
+which breaks the sum by a case or so.
+
+| Method | Country | Islands | All 33 |
+|:---|---:|---:|---:|
+| Each on its own | `r num(L3[1, 1])` | `r num(L3[1, 2])` | `r num(L3[1, 3])` |
+| Bottom up | `r num(L3[2, 1])` | `r num(L3[2, 2])` | `r num(L3[2, 3])` |
+| Top down | `r num(L3[3, 1])` | `r num(L3[3, 2])` | `r num(L3[3, 3])` |
+| Equal weights | `r num(L3[4, 1])` | `r num(L3[4, 2])` | `r num(L3[4, 3])` |
+| By past misses | `r num(L3[5, 1])` | `r num(L3[5, 2])` | `r num(L3[5, 3])` |
+| Shrunk | `r num(L3[6, 1])` | `r num(L3[6, 2])` | `r num(L3[6, 3])` |
+
+: Three months ahead.
+
+**Luck.** Drawing months in blocks of a year, as above, one month ahead with
+equal weights the provinces' gain runs from
+`r num(-provinces_range[2])` to `r num(-provinces_range[1])` cases and the
+country's loss from `r num(country_range[1])` to `r num(country_range[2])`
+(rough 95% intervals). Both are small beside the scores, and these months are
+few.
+
+**The middles.** The sum of the provinces' middle forecasts fell short of the
+country's own by `r pct(-median(gap1))` in a typical month one month ahead, and
+by `r pct(-median(gap3))` three months ahead.
+
+One month ahead, shrinkage gives `r num(L1["shrunk", 1])` for the country,
+`r num(L1["shrunk", 2])` for the islands and `r num(L1["shrunk", 3])` for the
+provinces. Pick the weights before looking at the scores.
+:::
+
+## What the officer can send
+
+Provinces move together, and Jakarta and West Java within the month. A past
+that seems to help another often reflects shared movement, luck or lost
+reports. On new months, borrowing gave next to nothing.
+
+For the totals, send one set that adds up, reconciled by a rule chosen
+beforehand, and say that it was made to agree. It is not much sharper. It does
+stop two departments planning for two countries.
+
+"The hospital wants next year's number by four o'clock," says the officer. "One
+page." We have more tools than one page can hold. Which go on it? That is [The Forecast on One Page](/lectures/time-series/practice/).
+
+[^data]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
+    Brady, O. J. (2024). A global dataset of publicly available dengue case
+    count data. *Scientific Data*, 11, 296.
+    <https://doi.org/10.1038/s41597-024-03120-7>. We use OpenDengue version 1.4,
+    <https://doi.org/10.6084/m9.figshare.24259573> (CC BY 4.0). Weather: NASA
+    Langley Research Center, POWER project, <https://power.larc.nasa.gov/>, and
+    the Oceanic Niño Index of the NOAA Climate Prediction Center.
+
+[^cummings]: Cummings, D. A. T., Irizarry, R. A., Huang, N. E., Endy, T. P.,
+    Nisalak, A., Ungchusak, K., & Burke, D. S. (2004). Travelling waves in the
+    occurrence of dengue haemorrhagic fever in Thailand. *Nature*, 427, 344-347.
+    <https://doi.org/10.1038/nature02225>
+
+[^granger]: Granger, C. W. J. (1969). Investigating causal relations by
+    econometric models and cross-spectral methods. *Econometrica*, 37(3), 424.
+    <https://doi.org/10.2307/1912791>. The paper itself warns that causes left
+    out, or records taken too seldom, can mislead.
+
+[^panhuis]: van Panhuis, W. G., Choisy, M., Xiong, X., et al. (2015).
+    Region-wide synchrony and traveling waves of dengue across eight countries
+    in Southeast Asia. *Proceedings of the National Academy of Sciences*,
+    112(42), 13069-13074. <https://doi.org/10.1073/pnas.1501375112>
+
+[^mint]: Wickramasuriya, S. L., Athanasopoulos, G., & Hyndman, R. J. (2019).
+    Optimal forecast reconciliation for hierarchical and grouped time series
+    through trace minimization. *Journal of the American Statistical
+    Association*, 114(526), 804-819.
+    <https://doi.org/10.1080/01621459.2018.1448825>
+
+[^fpp]: Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles
+    and Practice* (3rd ed.). OTexts. Chapter 11 treats bottom up, top down,
+    reconciliation and simulated futures:
+    <https://otexts.com/fpp3/hierarchical.html>.

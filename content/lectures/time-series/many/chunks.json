@@ -1,0 +1,206 @@
+{
+  "chunks": {
+    "all-pairs": {
+      "code": "pairs <- expand.grid(from = prov, to = prov,\n                     stringsAsFactors = FALSE)\npairs <- pairs[pairs$from != pairs$to, ]\ntry_all <- function(z, extra = function(a, b) NULL) {\n  mapply(function(a, b) {\n    helps(z[, b], z[, a], extra = extra(a, b))\n  }, pairs$from, pairs$to)\n}\nrecorded <- try_all(log(cases + 1))\nc(tried = nrow(pairs), by_chance = 0.05 * nrow(pairs),\n  below_0.05 = sum(recorded < 0.05))\ntop <- pairs[which.min(recorded), ]\ntop\nsignif(min(recorded), 2)",
+      "output": "     tried  by_chance below_0.05 \n    1056.0       52.8      242.0 \n       from              to\n906 Lampung West Kalimantan\n[1] 1.5e-08"
+    },
+    "anova": {
+      "code": "anova(alone, helped) # the same F, ready made\np_jk <- pf(f_value, 2, free, lower.tail = FALSE)",
+      "output": "Analysis of Variance Table\n\nModel 1: now ~ month + own1 + own2\nModel 2: now ~ month + own1 + own2 + nb1 + nb2\n  Res.Df    RSS Df Sum of Sq      F   Pr(>F)   \n1     98 9.1351                                \n2     96 8.0032  2    1.1319 6.7884 0.001748 **\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "calendars": {
+      "code": "usual <- apply(cases, 2,\n  function(x) tapply(x, m, mean, na.rm = TRUE))\npeak <- apply(usual, 2, which.max)\ntable(month.abb[peak])\nswing <- apply(usual, 2, max) / apply(usual, 2, min)\nround(range(swing), 1)\nround(sort(colMeans(cases, na.rm = TRUE))[c(1, 33)])",
+      "output": "\nApr Feb Jan Nov Sep \n  2   6  23   1   1 \n[1]  1.7 19.1\n   Maluku West Java \n       17      2187 "
+    },
+    "data": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\ndengue <- dengue[order(dengue$province, dengue$year,\n                       dengue$month), ]\nprov <- unique(dengue$province)\n# one column for each province, one row for each month\ncases <- sapply(prov,\n  function(p) dengue$cases[dengue$province == p])\nm <- rep(1:12, 10) # calendar month\nisland <- dengue$island[match(prov, dengue$province)]\nc(provinces = ncol(cases), months = nrow(cases),\n  blank = sum(is.na(rowSums(cases))), zeros = sum(cases == 0,\n  na.rm = TRUE))",
+      "output": "provinces    months     blank     zeros \n       33       120         2        54 "
+    },
+    "doubt": {
+      "code": "# months hang together: draw blocks of 12 months, many times\nmonths_scored <- which(!is.na(rowSums(cases))[61:120])\nby_month <- function(q) {\n  rowSums(sapply(1:33, function(i) {\n    x <- wis(t(q[i, , ]), cases[61:120, i])\n    ifelse(is.na(clean[61:120, i]), 0, x)\n  }))[months_scored]\n}\nset.seed(1)\nsize <- length(months_scored)\nblocks <- replicate(5000, {\n  start <- sample(size - 11, 5, replace = TRUE)\n  (rep(start, each = 12) + 0:11)[1:size]\n})\nrange95 <- function(d) {\n  quantile(apply(blocks, 2, function(i) mean(d[i])),\n           c(0.025, 0.975))\n}\navg_q <- sapply(one_ahead, function(one) {\n  t(sapply(prov, function(p) {\n    spread(direct(logs[, p], one$known[, p], one$o, 1,\n      extra = others$average(one$known, p)), one$o)\n  }))\n}, simplify = \"array\")\ngain <- by_month(own_q(one_ahead)) - by_month(avg_q)\ngain_range <- range95(gain)\nround(c(gain = mean(gain), gain_range))",
+      "output": " gain  2.5% 97.5% \n   38   -66   140 "
+    },
+    "fig-gap": {
+      "alt": "Bars for each month from 2020 to 2024, above and below zero. They go from −19% to 28%, most within 15 per cent of zero.",
+      "caption": "Sum of the provinces’ forecasts against the country’s, one month ahead.",
+      "code": "when <- seq(as.Date(\"2020-01-01\"), by = \"month\",\n            length.out = 60)\nggplot(data.frame(when, gap = 100 * gap1), aes(when, gap)) +\n  geom_col(width = 25, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  labs(x = NULL, y = \"Gap (%)\")",
+      "figure": "figures/fig-gap-1.svg",
+      "output": ""
+    },
+    "fig-many": {
+      "alt": "A histogram of p-values from 0 to 1 in twenty bars. The first bar, p below 0.05, is by far the tallest with 265 pairs. The dashed line at about 53 marks what chance alone would give. The bars fall steadily and are below the line at the right.",
+      "caption": "The p-values of all pairs. With no past of any use, the bars would be near the dashed line.",
+      "code": "ggplot(data.frame(p = blanked), aes(p)) +\n  geom_histogram(binwidth = 0.05, boundary = 0,\n                 colour = \"white\") +\n  geom_hline(yintercept = nrow(pairs) / 20,\n             linetype = \"dashed\", linewidth = 0.7) +\n  labs(x = \"p-value\", y = \"Pairs\")",
+      "figure": "figures/fig-many-1.svg",
+      "output": ""
+    },
+    "fig-pair": {
+      "alt": "Two bar charts over shifts from 6 months behind to 6 ahead. As recorded, a broad hill of bars with its top at the same month, 0.77. Season and memory taken out, one tall bar at the same month, 0.43, a small one where Jakarta leads by one month, 0.13, and the rest near zero.",
+      "caption": "Right of zero, Jakarta leads. Dashed lines: roughly how far chance goes.",
+      "code": "ggplot(bars(real[c(1, 3), ], ways[c(1, 3)]), aes(lag, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-line, line), linetype = \"dashed\",\n             linewidth = 0.4) +\n  facet_wrap(~way, ncol = 1) +\n  scale_x_continuous(breaks = seq(-6, 6, 2)) +\n  labs(x = \"Months by which Jakarta leads\", y = \"Correlation\")",
+      "figure": "figures/fig-pair-1.svg",
+      "output": ""
+    },
+    "fig-peaks": {
+      "alt": "A map of Indonesia made of 33 squares, one for each province, each labelled with its busiest month. January appears on 23 squares and February on 6. April is on Jakarta and Bali, September on North Sumatra and November on West Kalimantan. East Nusa Tenggara and South Kalimantan are darkest.",
+      "caption": "The busiest month of an average year. Darker means a stronger season: the busiest month stands further above the quietest.",
+      "code": "spots <- unique(dengue[, c(\"province\", \"column\", \"row\")])\nmap <- merge(data.frame(province = prov, label = month.abb[peak],\n  swing = swing), spots)\nmap$band <- cut(map$swing, c(1, 2, 4, 8, Inf),\n  c(\"under 2 times\", \"2 to 4\", \"4 to 8\", \"over 8\"))\nshade <- c(\"#e3f1f2\", \"#b5dadd\", \"#5aabb1\", \"#0a4f55\")\nnames(shade) <- levels(map$band)\nmap$ink <- ifelse(map$swing > 4, \"white\", \"#161c26\")\nisles <- data.frame(\n  column = c(3.6, 2.4, 6.8, 10.7, 13.3, 9),\n  row = c(1, 8, 2, 2, 6.2, 9.1),\n  name = c(\"Sumatra\", \"Java\", \"Kalimantan\", \"Sulawesi\",\n           \"Maluku,\\nPapua\", \"Bali and east\"))\nggplot(map, aes(column, row)) +\n  geom_tile(aes(fill = band), colour = \"white\", linewidth = 1) +\n  geom_text(aes(label = label, colour = ink)) +\n  geom_text(data = isles, aes(label = name), lineheight = 0.9) +\n  scale_fill_manual(values = shade, name = NULL) +\n  scale_colour_identity() +\n  scale_y_reverse() +\n  coord_fixed(clip = \"off\") +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank(),\n        legend.key.size = grid::unit(0.9, \"lines\"))",
+      "figure": "figures/fig-peaks-1.svg",
+      "output": ""
+    },
+    "fig-sim": {
+      "alt": "Three bar charts over shifts from 6 months behind to 6 ahead. As recorded, a smooth wave of bars with its top at -2 months, 0.79. Season taken out, a hill with its top at 2 months, 0.64. Season and memory taken out, one clear bar at 2 months, 0.46, and small bars elsewhere.",
+      "caption": "Simulated. The truth is that the first district leads by two months (dashed line).",
+      "code": "ways <- c(\"As recorded\", \"Season taken out\",\n          \"Season and memory taken out\")\nbars <- function(r, ways) {\n  data.frame(lag = rep(lags, each = length(ways)), r = c(r),\n    way = factor(ways, levels = ways))\n}\nggplot(bars(made, ways), aes(lag, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_vline(xintercept = 2, linetype = \"dashed\",\n             linewidth = 0.5) +\n  facet_wrap(~way, ncol = 1) +\n  scale_x_continuous(breaks = seq(-6, 6, 2)) +\n  labs(x = \"Months by which the first district leads\",\n       y = \"Correlation\")",
+      "figure": "figures/fig-sim-1.svg",
+      "output": ""
+    },
+    "forty": {
+      "code": "# every one of the 40 series on its own, from every origin\nown_fits <- function(h) {\n  origins <- (61 - h):(120 - h) # targets in 2020 to 2024\n  lapply(origins, function(o) {\n    known <- apply(logs, 2, upto, o = o)\n    fits <- lapply(colnames(logs), function(s) {\n      direct(logs[, s], known[, s], o, h)\n    })\n    q <- t(sapply(fits, spread, o = o))\n    rownames(q) <- colnames(logs)\n    list(o = o, known = known, q = q,\n      mid = sapply(fits, function(f) f$mid),\n      left = sapply(fits, function(f) f$left))\n  })\n}\none_ahead <- own_fits(1)\nthree_ahead <- own_fits(3)\nlast <- one_ahead[[60]] # made in November for December 2024\ndecember <- last$q[, \"50%\"]\nopening <- c(country = december[[\"Indonesia\"]],\n  provinces_added = sum(december[prov]),\n  happened = forty[[120, \"Indonesia\"]])\nround(opening)",
+      "output": "        country provinces_added        happened \n          11465           11092           14212 "
+    },
+    "gap": {
+      "code": "gap_of <- function(fits) {\n  sapply(fits, function(f) {\n    sum(f$q[prov, \"50%\"]) / f$q[\"Indonesia\", \"50%\"] - 1\n  })\n}\ngap1 <- gap_of(one_ahead)\ngap3 <- gap_of(three_ahead)\nround(c(typical = median(abs(gap1)), low = min(gap1),\n        high = max(gap1), middle = median(gap1)), 3)\nround(c(typical = median(abs(gap3)), middle = median(gap3)), 3)",
+      "output": "typical     low    high  middle \n  0.068  -0.193   0.283  -0.030 \ntypical  middle \n  0.131  -0.105 "
+    },
+    "granger": {
+      "code": "y <- log(cases[, \"West Java\"] + 1)\nx <- log(cases[, \"Jakarta\"] + 1)\nboth <- na.omit(data.frame(now = y, month = factor(m),\n  own1 = back(y, 1), own2 = back(y, 2),\n  nb1 = back(x, 1), nb2 = back(x, 2)))\nalone <- lm(now ~ month + own1 + own2, data = both)\nhelped <- lm(now ~ month + own1 + own2 + nb1 + nb2,\n             data = both)\nmiss <- c(sum(resid(alone)^2), sum(resid(helped)^2))\nfree <- df.residual(helped)\nf_value <- ((miss[1] - miss[2]) / 2) / (miss[2] / free)\nround(c(alone = miss[1], helped = miss[2], F = f_value), 3)",
+      "output": " alone helped      F \n 9.135  8.003  6.788 "
+    },
+    "helps": {
+      "code": "# p-value: does the past of x help to forecast y?\nhelps <- function(y, x, extra = NULL, p = 2, keep = 1:120) {\n  base <- cbind(1, months,\n    sapply(1:p, function(k) back(y, k)), extra)\n  more <- cbind(base, sapply(1:p, function(k) back(x, k)))\n  ok <- intersect(which(complete.cases(more, y)), keep)\n  r0 <- sum(.lm.fit(base[ok, ], y[ok])$residuals^2)\n  r1 <- sum(.lm.fit(more[ok, ], y[ok])$residuals^2)\n  df <- length(ok) - ncol(more)\n  pf((r0 - r1) / p / (r1 / df), p, df, lower.tail = FALSE)\n}\nlengths <- sapply(1:4, function(p) helps(y, x, p = p))\nnames(lengths) <- paste(1:4, \"months\")\nsignif(lengths, 2)\nreverse <- helps(x, y)\nhalves <- c(helps(y, x, keep = 1:60),\n            helps(y, x, keep = 61:120))\nsignif(c(reverse = reverse, early = halves[1],\n         late = halves[2]), 2)\nbox <- Box.test(resid(helped), 12, \"Ljung-Box\")\nround(box$p.value, 2)",
+      "output": "1 months 2 months 3 months 4 months \n 0.42000  0.00170  0.00390  0.00028 \nreverse   early    late \n 0.1300  0.0051  0.3700 \n[1] 0.31"
+    },
+    "matrix": {
+      "code": "dim(S)\nW <- diag(c(fc[\"miss\", 1:2], fc[\"miss\", 3])^2)\nS2 <- rbind(c(1, 0), c(0, 1), c(1, 1))\nG <- solve(t(S2) %*% solve(W, S2), t(S2) %*% solve(W))\nexact <- as.vector(S2 %*% G %*% fc[\"mid\", ])\nround(exact)",
+      "output": "[1] 40 33\n[1]  277 2186 2464"
+    },
+    "matrix-checks": {
+      "code": "negative <- mean(sapply(rec1, function(r) r$negative))\nround(c(shrunk_1 = L1[[\"shrunk\", 1]],\n        shrunk_3 = L3[[\"shrunk\", 3]],\n        negative = 100 * negative), 1)\ninside <- function(rec, way, i) {\n  q <- t(sapply(rec, function(r) r$q[[way]][, i]))\n  mean(forty[61:120, i] >= q[, \"15%\"] &\n       forty[61:120, i] <= q[, \"85%\"], na.rm = TRUE)\n}\nheld <- c(own = inside(rec1, \"own\", 1),\n          misses = inside(rec1, \"misses\", 1))\nround(held, 2)",
+      "output": "shrunk_1 shrunk_3 negative \n  1286.3   3481.3      1.0 \n   own misses \n  0.54   0.58 "
+    },
+    "oos": {
+      "code": "score_two <- function(h, with_nb) {\n  zy <- log(cases[, \"West Java\"] + 1)\n  zx <- log(cases[, \"Jakarta\"] + 1)\n  q <- t(sapply((61 - h):(120 - h), function(o) {\n    f <- direct(zy, upto(zy, o), o, h,\n                extra = if (with_nb) {\n                  cbind(upto(zx, o), back(upto(zx, o), 1))\n                })\n    spread(f, o)\n  }))\n  obs <- cases[61:120, \"West Java\"]\n  mean(wis(q, obs), na.rm = TRUE)\n}\n# weighted interval score, as in \"Seventy Per Cent Sure\"\nwis <- function(q, obs) {\n  loss <- sapply(seq_along(probs), function(j) {\n    pmax(probs[j] * (obs - q[, j]),\n         (1 - probs[j]) * (q[, j] - obs))\n  })\n  2 * rowMeans(loss)\n}\nahead2 <- rbind(c(score_two(1, FALSE), score_two(1, TRUE)),\n                c(score_two(3, FALSE), score_two(3, TRUE)))\nround(ahead2)",
+      "output": "     [,1] [,2]\n[1,]  480  477\n[2,]  695  731"
+    },
+    "pair": {
+      "code": "filled <- function(x) upto(x, 120)\njk <- filled(log(cases[, \"Jakarta\"] + 1))\nwj <- filled(log(cases[, \"West Java\"] + 1))\nreal <- three_ways(jk, wj)\ncolnames(real) <- lags\nround(real, 2)\nline <- 2 / sqrt(118) # roughly, how far chance goes",
+      "output": "            -6    -5   -4    -3   -2   -1    0    1    2    3     4     5     6\nrecorded -0.12 -0.02 0.16  0.36 0.58 0.71 0.77 0.66 0.47 0.23 -0.01 -0.20 -0.31\nseason    0.25  0.32 0.40  0.49 0.60 0.69 0.72 0.64 0.50 0.35  0.20  0.06 -0.06\nmemory   -0.10  0.06 0.08 -0.10 0.12 0.11 0.43 0.13 0.01 0.00  0.01  0.03 -0.09"
+    },
+    "race": {
+      "code": "own_q <- function(fits) sapply(fits, function(f) f$q[prov, ],\n                               simplify = \"array\")\n# score of each province, months with a count, 2020 to 2024\nby_province <- function(q) { # q: province x quantile x month\n  sapply(1:33, function(i) {\n    x <- wis(t(q[i, , ]), cases[61:120, i])\n    mean(x[!is.na(clean[61:120, i])])\n  })\n}\nothers <- list(\n  average = function(known, p) {\n    rowMeans(known[, setdiff(prov, p)])\n  },\n  islands = function(known, p) {\n    known[, setdiff(prov[island == island[prov == p]], p)]\n  },\n  everyone = function(known, p) known[, setdiff(prov, p)])\nlisten <- function(fits, h, who) {\n  short <- 0\n  q <- sapply(fits, function(one) {\n    t(sapply(prov, function(p) {\n      f <- direct(logs[, p], one$known[, p], one$o, h,\n                  extra = others[[who]](one$known, p))\n      if (f$rows < f$numbers) short <<- short + 1\n      spread(f, one$o)\n    }))\n  }, simplify = \"array\")\n  list(score = by_province(q), short = short,\n       mid = q[, \"50%\", ])\n}\nsizes <- names(others)\nrace1 <- lapply(setNames(sizes, sizes),\n  function(who) listen(one_ahead, 1, who))\nrace3 <- lapply(setNames(sizes, sizes),\n  function(who) listen(three_ahead, 3, who))\nscores <- cbind(\n  h1 = c(own = sum(by_province(own_q(one_ahead))),\n         sapply(race1, function(r) sum(r$score))),\n  h3 = c(sum(by_province(own_q(three_ahead))),\n         sapply(race3, function(r) sum(r$score))))\nround(scores)\nown1 <- by_province(own_q(one_ahead))\nbetter <- sapply(race1, function(r) sum(r$score < own1))\nbetter",
+      "output": "           h1     h3\nown      1997   3470\naverage  1959   3501\nislands  2074   3929\neveryone 6347 297532\n average  islands everyone \n      17        6        0 "
+    },
+    "rain-sim": {
+      "code": "set.seed(3)\nruns <- replicate(1000, {\n  rain <- rnorm(122)\n  p <- rain[2:121] + rnorm(120) # rain of a month before\n  q <- rain[1:120] + rnorm(120) # rain of two months before\n  c(without = helps(q, p),\n    known = helps(q, p, extra = rain[1:120]))\n})\nalarm <- rowMeans(runs < 0.05)\nround(alarm, 2)",
+      "output": "without   known \n   1.00    0.06 "
+    },
+    "reconcile": {
+      "code": "# samples: whole past months of misses, laid around the\n# forecasts, so that provinces keep their good and bad months\ngmat <- function(W) {\n  solve(t(S) %*% solve(W, S), t(S) %*% solve(W))\n}\nshrink <- function(E) { # covariance, pulled to its diagonal\n  E <- scale(E, scale = FALSE)\n  n <- nrow(E)\n  V <- crossprod(E) / n\n  X <- sweep(E, 2, sqrt(diag(V)), \"/\")\n  R <- crossprod(X) / n\n  U <- (crossprod(X^2) - n * R^2) * n / (n - 1)^3\n  diag(U) <- 0\n  R2 <- R^2\n  diag(R2) <- 0\n  lambda <- max(0, min(1, sum(U) / sum(R2)))\n  diag_V <- diag(diag(V))\n  (1 - lambda) * V + lambda * diag_V\n}\nways_40 <- c(\"own\", \"up\", \"down\", \"equal\", \"misses\", \"shrunk\")\nreconcile <- function(fits) {\n  lapply(fits, function(f) {\n    o <- f$o\n    rows <- full[full <= o]\n    rows <- rows[complete.cases(f$left[rows, ])]\n    E <- f$left[rows, ]\n    samples <- pmax(exp(sweep(E, 2, f$mid, \"+\")) - 1, 0)\n    fitted <- exp(logs[rows, ] - E) - 1\n    errors <- (exp(logs[rows, ]) - 1) - fitted # in cases\n    bottom <- samples[, 8:40]\n    past <- which(!is.na(forty[1:o, 1]))\n    shares <- colSums(forty[past, prov], na.rm = TRUE)\n    shares <- shares / sum(shares)\n    through <- function(W) samples %*% t(S %*% gmat(W))\n    all_ways <- list(own = samples, up = bottom %*% t(S),\n      down = outer(samples[, 1], as.vector(S %*% shares)),\n      equal = through(diag(40)),\n      misses = through(diag(colMeans(errors^2))),\n      shrunk = through(shrink(errors)))\n    negative <- mean(all_ways$misses < 0)\n    list(q = lapply(all_ways, function(x) {\n      apply(pmax(x, 0), 2, quantile, probs)\n    }), negative = negative)\n  })\n}\nrec1 <- reconcile(one_ahead)\nrec3 <- reconcile(three_ahead)\n# mean score of each series; then add by level\nlevel_scores <- function(rec) {\n  t(sapply(ways_40, function(way) {\n    s <- sapply(1:40, function(i) {\n      q <- t(sapply(rec, function(r) r$q[[way]][, i]))\n      x <- wis(q, forty[61:120, i])\n      mean(x[!is.na((if (i > 7) clean[61:120, i - 7]\n                     else forty[61:120, i]))])\n    })\n    c(country = s[1], islands = sum(s[2:7]),\n      provinces = sum(s[8:40]))\n  }))\n}\nL1 <- level_scores(rec1)\nL3 <- level_scores(rec3)\nround(L1)\nround(L3)\n# the country: distance of the middle forecast from the truth\nfar <- sapply(c(own = \"own\", up = \"up\"), function(way) {\n  mid <- sapply(rec1, function(r) r$q[[way]][\"50%\", 1])\n  mean(abs(forty[61:120, 1] - mid), na.rm = TRUE)\n})\nround(far)\n# equal weights against \"on its own\", month by month\nchange <- function(i) {\n  get <- function(way) {\n    q <- t(sapply(rec1, function(r) r$q[[way]][, i]))\n    x <- wis(q, forty[61:120, i])\n    x[is.na(if (i > 7) clean[61:120, i - 7] else\n            forty[61:120, i])] <- 0\n    x\n  }\n  (get(\"equal\") - get(\"own\"))[months_scored]\n}\ncountry_range <- range95(change(1))\nprovinces_range <- range95(rowSums(sapply(8:40, change)))\nround(rbind(country = country_range,\n            provinces = provinces_range))",
+      "output": "       country islands provinces\nown       1131    1463      1997\nup        1385    1618      1997\ndown      1131    2630      4008\nequal     1148    1421      1915\nmisses    1290    1527      1927\nshrunk    1286    1515      1936\n       country islands provinces\nown       2323    3011      3470\nup        2505    3009      3470\ndown      2323    3163      4115\nequal     2349    2921      3477\nmisses    2489    2977      3457\nshrunk    2513    2998      3481\n own   up \n1828 2227 \n          2.5% 97.5%\ncountry      9    38\nprovinces -164   -47"
+    },
+    "repeats": {
+      "code": "pair_once <- function() {\n  a <- as.vector(arima.sim(list(ar = 0.7), n + 2))\n  b <- numeric(n + 2)\n  noise <- rnorm(n + 2, sd = 0.8)\n  for (s in 3:(n + 2)) {\n    b[s] <- 0.5 * b[s - 1] + 0.5 * a[s - 2] + noise[s]\n  }\n  three_ways(a[-(1:2)] + 3 * cos(2 * pi * (1:n - 3) / 12),\n             b[-(1:2)] + 3 * cos(2 * pi * (1:n - 1) / 12))\n}\nset.seed(2)\nfound <- replicate(400, apply(pair_once(), 1, best))\nright <- rowMeans(found == 2)\nbackwards <- rowMeans(found < 0)\nround(rbind(right, backwards), 2)",
+      "output": "          recorded season memory\nright            0   0.78   0.98\nbackwards        1   0.00   0.00"
+    },
+    "shared": {
+      "code": "people <- tapply(dengue$population, dengue$province, mean)\nclimate <- read.csv(\"../../data/climate.csv\")\nw <- as.vector(people[climate$province])\nnational <- function(v) {\n  when <- list(climate$month, climate$year)\n  as.vector(tapply(v * w, when, sum) / tapply(w, when, sum))\n}\n# warmth 3 months before and El Nino 4 months before\nweather <- cbind(national(climate$temperature)[13:132 - 3],\n                 national(climate$nino)[13:132 - 4])\nrest <- function(a, b) {\n  total <- log(rowSums(cases[, !prov %in% c(a, b)]) + 1)\n  cbind(back(total, 1), back(total, 2))\n}\ntold <- try_all(log(clean + 1), function(a, b) weather)\ntold_more <- try_all(log(clean + 1), rest)\nleft <- c(as_before = sum(blanked < 0.05),\n  weather = sum(told < 0.05), country = sum(told_more < 0.05))\nleft",
+      "output": "as_before   weather   country \n      265       195       143 "
+    },
+    "sim": {
+      "code": "set.seed(1)\nn <- 120\na <- as.vector(arima.sim(list(ar = 0.7), n + 2))\nb <- numeric(n + 2)\nnoise <- rnorm(n + 2, sd = 0.8)\nfor (s in 3:(n + 2)) {\n  # the truth: b takes up a, two months later\n  b[s] <- 0.5 * b[s - 1] + 0.5 * a[s - 2] + noise[s]\n}\nfirst <- a[-(1:2)] + 3 * cos(2 * pi * (1:n - 3) / 12) # March\nsecond <- b[-(1:2)] + 3 * cos(2 * pi * (1:n - 1) / 12) # January\n# correlation of x now with y k months later\nlags <- -6:6\ncross <- function(x, y) {\n  sapply(lags, function(k) {\n    i <- max(1, 1 - k):min(length(x), length(x) - k)\n    cor(x[i], y[i + k], use = \"complete.obs\")\n  })\n}\nanomaly <- function(x) {\n  x - ave(x, m, FUN = function(z) mean(z, na.rm = TRUE))\n}\n# prewhiten: the memory of x, taken out of both series\nwhiten <- function(x, y) {\n  n <- length(x)\n  w <- lm.fit(cbind(1, x[2:(n - 1)], x[1:(n - 2)]),\n              x[3:n])$coefficients\n  f <- function(z) {\n    z[3:n] - w[2] * z[2:(n - 1)] - w[3] * z[1:(n - 2)]\n  }\n  cross(f(x), f(y))\n}\nthree_ways <- function(x, y) {\n  rbind(recorded = cross(x, y),\n        season = cross(anomaly(x), anomaly(y)),\n        memory = whiten(anomaly(x), anomaly(y)))\n}\nmade <- three_ways(first, second)\ncolnames(made) <- lags\nround(made, 2)\nbest <- function(r) lags[which.max(r)]",
+      "output": "            -6   -5    -4    -3    -2   -1     0    1     2     3     4     5\nrecorded -0.37 0.02  0.38  0.67  0.79 0.73  0.47 0.14 -0.21 -0.53 -0.67 -0.63\nseason    0.08 0.07 -0.02 -0.03  0.04 0.17  0.24 0.46  0.64  0.54  0.49  0.31\nmemory    0.12 0.10 -0.08 -0.10 -0.07 0.13 -0.12 0.12  0.46  0.00  0.23  0.07\n             6\nrecorded -0.39\nseason    0.14\nmemory   -0.08"
+    },
+    "together": {
+      "code": "# season out of every province, then all pairs, same month\napart <- apply(log(clean + 1), 2,\n  function(x) anomaly(filled(x)))\nsame_month <- cor(apart)[upper.tri(diag(33))]\nround(c(typical = median(same_month),\n        positive = mean(same_month > 0)), 2)",
+      "output": " typical positive \n    0.46     0.95 "
+    },
+    "tools": {
+      "code": "# a zero where a typical month has 50 cases or more is taken\n# to be a report that never arrived\ntypical <- apply(cases, 2, median, na.rm = TRUE)\nlost <- which(cases == 0 & rep(typical >= 50, each = 120))\nclean <- replace(cases, lost, NA)\n# 40 series: the country, 6 groups of islands, 33 provinces\nS <- rbind(1,\n  t(sapply(unique(island), function(g) +(island == g))),\n  diag(33))\nrownames(S) <- c(\"Indonesia\", unique(island), prov)\ncolnames(S) <- prov\nforty <- cases %*% t(S) # totals of what was reported\nforty[, prov] <- clean\nlogs <- log(forty + 1)\nmonths <- model.matrix(~ factor(m))[, -1] # calendar month\nback <- function(x, k) c(rep(NA, k), head(x, -k))\n# a series as it was known at the end of month o\nupto <- function(x, o) {\n  x <- x[1:o]\n  for (t in which(is.na(x))) {\n    x[t] <- if (t < o) {\n      mean(x[c(t - 1, t + 1)], na.rm = TRUE)\n    } else x[t - 1]\n  }\n  c(x, rep(NA, 120 - o))\n}\n# the forecaster: a regression for the month h ahead on the\n# calendar month and the last two months (and, later, others)\ndirect <- function(y, z, o, h, extra = NULL) {\n  X <- cbind(1, months, back(z, h), back(z, h + 1))\n  if (!is.null(extra)) {\n    X <- cbind(X, apply(as.matrix(extra), 2, back, k = h))\n  }\n  ok <- which(complete.cases(X, y) & seq_along(y) <= o)\n  f <- lm.fit(X[ok, ], y[ok])\n  b <- ifelse(is.na(f$coefficients), 0, f$coefficients)\n  left <- rep(NA, 120)\n  left[ok] <- f$residuals\n  list(mid = sum(X[o + h, ] * b), left = left,\n       rows = length(ok), numbers = ncol(X))\n}\n# nine quantiles: past misses laid around the forecast\nprobs <- c(0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.85, 0.9, 0.95)\nfull <- which(complete.cases(logs)) # months nothing is missing\nspread <- function(f, o) {\n  miss <- f$left[full[full <= o]]\n  miss <- miss[!is.na(miss)]\n  pmax(quantile(exp(f$mid + miss) - 1, probs), 0)\n}",
+      "output": ""
+    },
+    "two": {
+      "code": "pair_names <- c(\"Jakarta\", \"West Java\")\nduo <- log(rowSums(cases[, pair_names]) + 1)\nthree_series <- cbind(logs[, pair_names], duo)\nfc <- sapply(1:3, function(i) {\n  y <- three_series[, i]\n  f <- direct(y, upto(y, 119), 119, 1)\n  fitted <- exp(y - f$left) - 1\n  c(mid = unname(spread(f, 119)[\"50%\"]),\n    miss = sqrt(mean((exp(y) - 1 - fitted)^2, na.rm = TRUE)))\n})\ncolnames(fc) <- c(\"Jakarta\", \"West Java\", \"Together\")\nround(fc)",
+      "output": "     Jakarta West Java Together\nmid      276      2166     2488\nmiss     241       813      895"
+    },
+    "var-checks": {
+      "code": "med <- function(r) {\n  sapply(1:33, function(i) {\n    mean(abs(r$mid[i, ] - cases[61:120, i])[\n      !is.na(clean[61:120, i])])\n  })\n}\nown_mid <- list(mid = own_q(one_ahead)[, \"50%\", ])\nmisses <- c(own = sum(med(own_mid)),\n  sapply(race1, function(r) sum(med(r))))\nround(misses)\nshort <- race3$everyone$short\nshort\n# \"the same as last month\", with its own past changes\nnaive <- sapply(1:33, function(i) {\n  q <- t(sapply(60:119, function(o) {\n    z <- upto(logs[, prov[i]], o)[1:o]\n    pmax(exp(z[o] + quantile(diff(z), probs)) - 1, 0)\n  }))\n  x <- wis(q, cases[61:120, i])\n  mean(x[!is.na(clean[61:120, i])])\n})\nc(naive = sum(naive), own_better = sum(own1 < naive))",
+      "output": "     own  average  islands everyone \n    3244     3194     3330     8107 \n[1] 4\n     naive own_better \n  2179.436     25.000 "
+    },
+    "why-top": {
+      "code": "y_from <- cases[, top$from]\ny_to <- cases[, top$to]\nrbind(from = y_from[22:26], to = y_to[22:26]) # late 2016\nblanked <- try_all(log(clean + 1))\ntop_again <- blanked[which.min(recorded)]\nround(c(blanked_months = length(lost), p_again = top_again), 3)\nsum(blanked < 0.05)",
+      "output": "     [,1] [,2] [,3] [,4] [,5]\nfrom   69  127    0  487  432\nto      0    0    0  151  106\n blanked_months p_again.Lampung \n         27.000           0.069 \n[1] 265"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/many/figures/fig-gap-1.svg": "74509ea6c5ea26149ad94535e3a577c9efe238bdb9eac9d38f8fabce98ca9831",
+    "content/lectures/time-series/many/figures/fig-many-1.svg": "0499d5e9bfdac9ecc134afceed372792c0ea4eb8b1965a7618b1b6fc96518bf1",
+    "content/lectures/time-series/many/figures/fig-pair-1.svg": "42ee9ff9f4fabda0a4b0634f5f9aa438dfa10f42584eb40f23a2007577343940",
+    "content/lectures/time-series/many/figures/fig-peaks-1.svg": "4653a3a3705bd3ff748d9d7b35ec6fdb24f7f427a18c9832aceb86fac1c2ff8c",
+    "content/lectures/time-series/many/figures/fig-sim-1.svg": "1e687889f2f8893fb3f4052d3d86b790506da584f48fdac19d25902eb28dee0a",
+    "content/lectures/time-series/many/index.md": "415610a4fb4400a1b4cfe6a0f99f215a9340c314e557b261a88e8ffa6f975680",
+    "content/lectures/time-series/many/index.qmd": "39471b6fcda54c00f3c56fb2a923aa6557dea91a4b11f98f1cc9e49ba2c93d90",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
