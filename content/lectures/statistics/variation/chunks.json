@@ -1,0 +1,164 @@
+{
+  "chunks": {
+    "again": {
+      "code": "again_a <- sample(sbp, 100)\nagain_b <- sample(sbp, 100)\nc(A = mean(again_a), B = mean(again_b))",
+      "output": "      A       B \n125.824 127.052 "
+    },
+    "alone": {
+      "code": "c(mean = mean(team_a), sd = sd(team_a))\nsd(team_a) / sqrt(100)",
+      "output": "     mean        sd \n125.23100  17.11127 \n[1] 1.711127"
+    },
+    "correction": {
+      "code": "N <- length(sbp)\nsigma <- sqrt(mean((sbp - mean(sbp))^2))\ndata.frame(\n  n = sizes,\n  independent = sigma / sqrt(sizes),\n  without = sigma / sqrt(sizes) * sqrt((N - sizes) / (N - 1)),\n  teams = spread)",
+      "output": "    n independent   without     teams\n1  25   3.8471757 3.8421636 3.8622843\n2 100   1.9235879 1.9132293 1.9057431\n3 400   0.9617939 0.9407458 0.9401121"
+    },
+    "coverage": {
+      "code": "caught <- apply(teams, 2, function(rows) {\n  x <- sbp[rows]\n  abs(mean(x) - mean(sbp)) <= 1.96 * sd(x) / sqrt(100)\n})\nmean(caught)",
+      "output": "[1] 0.9522"
+    },
+    "duel": {
+      "code": "miss_town <- abs(by_size[[1]] - mean(sbp)) # teams of 25\nmiss_room <- abs(room_400 - mean(sbp))\nc(town = mean(miss_town), room = mean(miss_room))\nmean(miss_town < miss_room)",
+      "output": "    town     room \n3.081285 5.539774 \n[1] 0.8412"
+    },
+    "fig-many": {
+      "alt": "Histogram of 5,000 team averages, a bell centred on the town's average of 127.3 mm Hg and reaching from about 121 to 134. Dashed lines marked A and B stand a little to the left and right of the centre, well inside the bell.",
+      "caption": "The answers of 5,000 honest teams of 100. They pile up around the town’s average (solid line). A and B (dashed) are the doctor’s two teams.",
+      "code": "ours <- data.frame(at = c(mean(team_a), mean(team_b)),\n                   team = c(\"A\", \"B\"))\nggplot(data.frame(many), aes(many)) +\n  geom_histogram(binwidth = 0.5) +\n  geom_vline(xintercept = mean(sbp), linewidth = 0.9) +\n  geom_vline(data = ours, aes(xintercept = at),\n             linetype = \"dashed\", linewidth = 0.7) +\n  geom_text(data = ours, aes(at, Inf, label = team),\n            vjust = 1.3, hjust = c(1.5, -0.5)) +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +\n  labs(x = \"A team's average (mm Hg)\", y = \"Teams\")",
+      "figure": "figures/fig-many-1.svg",
+      "output": ""
+    },
+    "fig-others": {
+      "alt": "Three histograms. The medians and the shares with high pressure each form a rough bell around the town's value. The highest pressures are spread far more widely and unevenly, with a longer tail to the right, and all lie at or below the town's highest value.",
+      "caption": "Three statistics from the same 5,000 teams. The line marks the town’s value. The highest value in a team makes no neat bell.",
+      "code": "kinds <- c(\"Median (mm Hg)\", \"Share with high pressure, in 100\",\n           \"Highest pressure (mm Hg)\")\nkinds <- factor(kinds, levels = kinds)\nother <- data.frame(value = c(medians, shares, largest),\n                    kind = rep(kinds, each = 5000))\ntown <- data.frame(kind = kinds,\n  value = c(median(sbp), 100 * mean(high), max(sbp)))\nbars <- function(k, width, from) {\n  geom_histogram(data = other[other$kind == kinds[k], ],\n                 binwidth = width, boundary = from)\n}\nggplot(other, aes(value)) +\n  bars(1, 1, 0) + bars(2, 2, 0.5) + bars(3, 4, 0) +\n  geom_vline(data = town, aes(xintercept = value)) +\n  facet_wrap(~kind, ncol = 1, scales = \"free\") +\n  labs(x = NULL, y = \"Teams\")",
+      "figure": "figures/fig-others-1.svg",
+      "output": ""
+    },
+    "fig-sizes": {
+      "alt": "Three histograms of team averages, one above the other, all centred on 127.3 mm Hg. With 25 people the answers spread from about 115 to 143, with 100 about half as widely, and with 400 half as widely again.",
+      "caption": "5,000 teams of each size, on one scale. The pile stays on the town’s average (line) and narrows as teams grow.",
+      "code": "labels <- paste(\"Teams of\", sizes, \"people\")\ngrown <- data.frame(\n  answer = unlist(by_size),\n  size = factor(rep(labels, each = 5000), levels = labels))\nggplot(grown, aes(answer)) +\n  geom_histogram(binwidth = 0.5) +\n  geom_vline(xintercept = mean(sbp), linewidth = 0.8) +\n  facet_wrap(~size, ncol = 1, scales = \"free_y\") +\n  labs(x = \"A team's average (mm Hg)\", y = \"Teams\")",
+      "figure": "figures/fig-sizes-1.svg",
+      "output": ""
+    },
+    "fig-target": {
+      "alt": "Four targets with shots. Teams of 25 from the whole town: widely scattered around the centre. Teams of 400 from the whole town: a tight cluster on the centre. Teams of 25 from the waiting room: widely scattered, shifted to the right. Teams of 400 from the waiting room: a tight cluster entirely to the right of the centre.",
+      "caption": "200 teams in each panel; the waiting room is our pretence. More people pull the shots together. Only teams drawing from the whole town stay around the centre.",
+      "code": "shoot <- function(rows, n) {\n  one <- replicate(200, {\n    r <- sample(rows, n)\n    c(mean(cohort$sbp[r]) - mean(cohort$sbp),\n      mean(cohort$dbp[r]) - mean(cohort$dbp))\n  })\n  data.frame(x = one[1, ], y = one[2, ])\n}\nset.seed(5)\neveryone <- seq_len(nrow(cohort))\npanels <- c(\"Town, 25\", \"Town, 400\",\n            \"Waiting room, 25\", \"Waiting room, 400\")\nshots <- rbind(shoot(everyone, 25), shoot(everyone, 400),\n               shoot(room, 25), shoot(room, 400))\nshots$panel <- factor(rep(panels, each = 200), levels = panels)\nturn <- seq(0, 2 * pi, length.out = 100)\nrings <- expand.grid(turn = turn, r = c(4, 8, 12))\nggplot(shots, aes(x, y)) +\n  geom_path(data = rings, colour = \"#b4b7ba\",\n            aes(r * cos(turn), r * sin(turn), group = r)) +\n  annotate(\"point\", x = 0, y = 0, shape = 3, size = 5,\n           colour = \"#161c26\", stroke = 1.2) +\n  geom_point(alpha = 0.5, size = 1.3) +\n  facet_wrap(~panel, ncol = 2) +\n  coord_fixed(xlim = c(-13, 15), ylim = c(-13, 13)) +\n  scale_x_continuous(breaks = c(-8, 0, 8)) +\n  scale_y_continuous(breaks = c(-8, 0, 8)) +\n  labs(x = \"Systolic miss (mm Hg)\", y = \"Diastolic miss (mm Hg)\")",
+      "figure": "figures/fig-target-1.svg",
+      "output": ""
+    },
+    "fig-teams": {
+      "alt": "Two rows of dots, one row for each team of 100. Both rows stretch from about 90 to 190 mm Hg with most dots between 105 and 150. A line marks the average of team A at 125 and of team B at 129.",
+      "caption": "One dot, one person. The two teams’ people overlap almost entirely, yet their averages (upright lines) differ. US adults, playing one town by our pretence.",
+      "code": "library(ggplot2)\ntwo <- data.frame(\n  sbp = c(team_a, team_b),\n  team = rep(c(\"Team A\", \"Team B\"), each = 100))\nmiddle <- aggregate(sbp ~ team, data = two, FUN = mean)\nset.seed(1) # scatter the dots the same way every time\nggplot(two, aes(sbp, 0)) +\n  geom_jitter(height = 0.3, width = 0, alpha = 0.5, size = 1.8) +\n  geom_vline(data = middle, aes(xintercept = sbp),\n             linewidth = 0.9) +\n  geom_text(data = middle, aes(y = 0.55, label = round(sbp)),\n            hjust = -0.2) +\n  facet_wrap(~team, ncol = 1) +\n  ylim(-0.35, 0.7) +\n  labs(x = \"Systolic pressure (mm Hg)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-teams-1.svg",
+      "output": ""
+    },
+    "highest": {
+      "code": "m <- 180\nK <- sum(sbp <= m)\nc(exact = exp(lchoose(K, 100) - lchoose(N, 100)),\n  teams = mean(largest <= m))",
+      "output": "    exact     teams \n0.2008413 0.1996000 "
+    },
+    "interval": {
+      "code": "both <- rbind(A = c(mean(team_a), sd(team_a) / sqrt(100)),\n              B = c(mean(team_b), sd(team_b) / sqrt(100)))\ncbind(low = both[, 1] - 1.96 * both[, 2],\n      high = both[, 1] + 1.96 * both[, 2])",
+      "output": "       low     high\nA 121.8772 128.5848\nB 125.3235 133.2185"
+    },
+    "many": {
+      "code": "set.seed(1)\n# 5,000 teams, each the row numbers of its 100 people\nteams <- replicate(5000, sample(length(sbp), 100))\nmany <- apply(teams, 2, function(rows) mean(sbp[rows]))\nc(mean = mean(many), sd = sd(many))\nrange(many)",
+      "output": "      mean         sd \n127.251444   1.862458 \n[1] 120.740 133.628"
+    },
+    "others": {
+      "code": "high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\nmedians <- apply(teams, 2, function(r) median(sbp[r]))\nshares <- apply(teams, 2, function(r) 100 * mean(high[r]))\nlargest <- apply(teams, 2, function(r) max(sbp[r]))",
+      "output": ""
+    },
+    "pairs": {
+      "code": "set.seed(2)\ngaps <- replicate(10000,\n  mean(sample(sbp, 100)) - mean(sample(sbp, 100)))\nmean(abs(gaps) >= abs(mean(team_b) - mean(team_a)))",
+      "output": "[1] 0.1353"
+    },
+    "share-se": {
+      "code": "p <- mean(high)\nN <- length(sbp)\nc(formula = 100 * sqrt(p * (1 - p) / 100 * (N - 100) / (N - 1)),\n  teams = sd(shares))",
+      "output": " formula    teams \n4.971246 4.906683 "
+    },
+    "sizes": {
+      "code": "sizes <- c(25, 100, 400)\nset.seed(3)\nby_size <- lapply(sizes, function(n)\n  replicate(5000, mean(sample(sbp, n))))\nspread <- sapply(by_size, sd)\nrbind(n = sizes, spread = round(spread, 2),\n      mean = round(sapply(by_size, mean), 1))",
+      "output": "         [,1]   [,2]   [,3]\nn       25.00 100.00 400.00\nspread   3.86   1.91   0.94\nmean   127.30 127.30 127.30"
+    },
+    "teams": {
+      "code": "for (seed in 1:1000) {\n  set.seed(seed)\n  team_a <- sample(sbp, 100)\n  team_b <- sample(sbp, 100)\n  if (round(mean(team_a)) == 125 && round(mean(team_b)) == 129) {\n    break\n  }\n}\nc(seed = seed, A = mean(team_a), B = mean(team_b))",
+      "output": "   seed       A       B \n  2.000 125.231 129.271 "
+    },
+    "town": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\nsbp <- cohort$sbp # systolic pressure of everybody in the town\nlength(sbp)",
+      "output": "[1] 9218"
+    },
+    "waiting": {
+      "code": "room <- which(cohort$treated == 1)\nlength(room)\nmean(sbp[room]) # everybody in the waiting room\nset.seed(4)\nroom_400 <- replicate(5000, mean(sbp[sample(room, 400)]))\nc(mean = mean(room_400), sd = sd(room_400))",
+      "output": "[1] 3389\n[1] 132.8317\n       mean          sd \n132.8333622   0.9533978 "
+    },
+    "wobble": {
+      "code": "set.seed(7)\nnoisy <- replicate(5000,\n  mean(sample(sbp, 100) + rnorm(100, mean = 0, sd = 8)))\nN <- length(sbp)\nsigma <- sqrt(mean((sbp - mean(sbp))^2))\nc(centre = mean(noisy), spread = sd(noisy),\n  formula = sqrt((sigma^2 * (N - 100) / (N - 1) + 8^2) / 100))",
+      "output": "    centre     spread    formula \n127.305435   2.073026   2.073752 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/variation/figures/fig-many-1.svg": "f47d4c8bf75a92ceea4c7f02743089d3c9299c818bda90ddd7841bf45c6c4602",
+    "content/lectures/statistics/variation/figures/fig-others-1.svg": "62ad26435d585b9b6d7ffaa2fcbc93fdeb092f6a05cb94a33198e957800f3ce1",
+    "content/lectures/statistics/variation/figures/fig-sizes-1.svg": "50483de545dba2acad2282597a92095afcef7833b81eeb78a3da5292eff631dd",
+    "content/lectures/statistics/variation/figures/fig-target-1.svg": "60d929def79c1f2e6d603168c71e2a40e9d061a2a244a0542b9e310fb0699d33",
+    "content/lectures/statistics/variation/figures/fig-teams-1.svg": "d511099a58c3ab8a3a42956f8da6a78367b139f71355f429f0c26a55483935fa",
+    "content/lectures/statistics/variation/index.md": "3bb74934e6a7212c2f071ee29e6728ee2bcabd5053df11d7d71106e8c8018f69",
+    "content/lectures/statistics/variation/index.qmd": "d151610e75aa82163fd45a274c1e30e0c114074f6a45dc02f5422ddb8cd0cb98",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
