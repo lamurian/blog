@@ -5,7 +5,6 @@ library(ggplot2)
 
 # The site's colours, from assets/css/tokens.css.
 dark <- "#161c26"   # charcoal-900
-deep <- "#2f353d"   # charcoal-800: not in tokens.css, halfway from 900 to 700
 mid <- "#484d54"    # charcoal-700
 grey <- "#8d8f93"   # charcoal-400
 accent <- "#0abdc3" # turquoise
@@ -212,7 +211,7 @@ draw("stats-in-psych",
   dots(scores(counselling$week, counselling$phq), accent, dot * 1.5))
 
 # Community epidemiology ---------------------------------------------------
-# One square for each of the 96 villages of the SIMULATED district. The dark
+# One square for each of the 96 villages of the SIMULATED district. The darker
 # ones are thirty drawn by lot, as for a survey. One of those, not at the edge,
 # is picked out.
 villages <- read.csv(data_file("villages.csv"))
@@ -227,8 +226,8 @@ square <- data.frame(x = width / 2 + cell * (column - (across + 1) / 2),
 drawn <- sample(nrow(square), 30)
 inner <- column > 2 & column < across - 1 & row > 2 & row < down - 1
 one <- drawn[inner[drawn]][1]
-square$colour <- grey
-square$colour[drawn] <- deep
+square$colour <- pale
+square$colour[drawn] <- grey
 square$colour[one] <- accent
 draw("comm-epid",
   geom_tile(aes(x, y), square, fill = square$colour, colour = NA,
