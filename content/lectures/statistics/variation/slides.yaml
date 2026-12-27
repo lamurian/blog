@@ -1,0 +1,201 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Two honest teams, two answers. Who is wrong?"
+
+slides:
+  - layout: statement
+    body: |
+      Two teams. One town. 100 people each.
+
+      **125** mm Hg, says one. **129**, says the other.
+
+      "Who is wrong?" asks the doctor.
+    notes: |
+      The report on our 303 heart patients came back with "How do you know?" in
+      the margin, from the statistician. The doctor brings them a side problem
+      first. Systolic pressure is the upper number. Take a vote: who is wrong?
+
+  - layout: statement
+    heading: '"Probably neither"'
+    body: |
+      "How do you know?"
+    notes: |
+      The statistician's answer. The rest of the deck earns it. The first idea in
+      the room is usually that somebody slipped: check the cuffs, train the teams
+      again, send them out once more.
+
+  - layout: content
+    heading: A town we know completely
+    chunk: town
+    show: [code, output]
+    body: |
+      9,218 US adults, aged 40 to 79.
+
+      We **pretend** that they are one town, all measured.
+    notes: |
+      A national health survey, examinations from 2005 to 2010. The pretence is
+      ours: these people never shared a town, and no real town has this luxury.
+
+  - layout: content
+    heading: Two teams, picked by lot
+    chunk: teams
+    show: [code, output]
+    body: |
+      We kept the first seed that gives the doctor's two answers.
+    notes: |
+      A seed is the starting number of the random draws. These two teams are
+      hand-picked for the story, so say it. We count later how unusual such a
+      pair is.
+
+  - layout: figure
+    heading: People differ a great deal
+    chunk: fig-teams
+    body: |
+      US adults, a town by our pretence.
+    notes: |
+      The two clouds of dots overlap almost entirely. Only the averages differ.
+
+  - layout: split
+    heading: Send them again
+    chunk: again
+    show: [code, output]
+    body: |
+      Still two answers. No cuff can be at fault here.
+    notes: |
+      126 and 127. Both teams read the same recorded value for the same person,
+      so no instrument and no training can make the difference.
+
+  - layout: content
+    heading: Four words
+    body: |
+      | Word | In our town |
+      |:--|:--|
+      | **Population** | the 9,218 people |
+      | **Sample** | one team's 100 |
+      | **Parameter** | the town's average, 127.3 |
+      | **Statistic** | one team's average |
+    notes: |
+      The parameter is fixed and usually unknown. The statistic is known and
+      changes with the sample. Team A (125.2) is about 2 too low, team B (129.3)
+      about 2 too high.
+
+  - layout: content
+    heading: Send five thousand teams
+    chunk: many
+    show: [code, output]
+    body: |
+      Each team: 100 people, one average.
+    notes: |
+      Impossible in a health office, quick on a computer. Each team draws from the
+      whole town again.
+
+  - layout: figure
+    heading: The sampling distribution
+    chunk: fig-many
+    body: |
+      95 teams in 100 land within **3.6 mm Hg** of the truth.
+    notes: |
+      All the answers that a statistic can give, and how often. The central idea
+      of the course: you hold one dot of such a pile. Its spread, here 1.9 mm Hg,
+      is the standard error.
+
+  - layout: statement
+    heading: How unusual is the doctor's gap?
+    body: |
+      **14 in 100** pairs of honest teams are at least as far apart.
+    notes: |
+      10,000 simulated pairs, gap of 4.0 mm Hg before rounding. About one pair in
+      seven. No evidence of a mistake, and no proof that there is none.
+
+  - layout: figure
+    heading: Four times the people, half the scatter
+    chunk: fig-sizes
+    body: |
+      Spread: **3.9**, **1.9**, **0.94** mm Hg.
+    notes: |
+      25, 100 and 400 people. The scatter shrinks with the square root of the
+      number. Precision is sold at a steep price.
+
+  - layout: content
+    heading: One team can tell
+    body: |
+      Team A's people: standard deviation 17.11 mm Hg.
+
+      $$\frac{s}{\sqrt{n}} = \frac{17.11}{\sqrt{100}} = 1.71$$
+
+      The 5,000 teams scattered by 1.9.
+    notes: |
+      The standard error, from one sample alone. It takes for granted that chance
+      picked the people, each separately of the others.
+
+  - layout: content
+    heading: The waiting room team
+    chunk: waiting
+    show: [code, output]
+    body: |
+      Our pretence: only people treated for high pressure.
+    notes: |
+      All 3,389 of them give 132.8 against 127.3: no scatter, 5.5 off. This does
+      not mean the medicines fail. People get them because their pressure was high.
+
+  - layout: figure
+    heading: Two ways to miss
+    chunk: fig-target
+    body: |
+      **Variance:** wide. **Bias:** off centre.
+    notes: |
+      Each shot is a team. Across: systolic miss. Up and down: diastolic miss.
+      More people shrink the variance and leave the bias where it was. US adults,
+      the waiting room is our pretence.
+
+  - layout: statement
+    heading: 25 from the town, or 400 from the waiting room?
+    body: |
+      The **25** land closer **84 times in 100**.
+    notes: |
+      They miss by 3.1 mm Hg on average, the 400 by 5.5. In May 2021 a US online
+      survey of COVID-19 vaccination, about 250,000 answers a week, was 17
+      percentage points too high (Bradley and others, Nature, 2021).
+
+  - layout: content
+    heading: One team, and no town
+    body: |
+      $$\bar{x} \pm 1.96 \, \frac{s}{\sqrt{n}}$$
+
+      Team A: **121.9 to 128.6** mm Hg (a 95% confidence interval).
+    notes: |
+      The recipe catches the town's average in about 95 of 100 teams. Whether this
+      range is one of them, the team cannot know. It does not see bias. Team B:
+      125.3 to 133.2.
+
+  - layout: content
+    heading: Before the number comes the plan
+    body: |
+      1. Question
+      2. Plan
+      3. Data
+      4. Analysis
+      5. Answer
+    notes: |
+      The cycle of enquiry (Wild and Pfannkuch, 1999), in five words of ours. A
+      crooked sample is made at the plan, before anybody adds anything up.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Neither team need be wrong.
+
+      Report each answer with its range, and check how the people were chosen.
+    notes: |
+      And the margin: our 303 patients have a mean cholesterol of 246 mg/dL,
+      plausible values 240 to 252, for patients like these. They were referred, so
+      they are not a town.
+
+  - layout: statement
+    heading: Next
+    body: |
+      Scatter comes from chance.
+
+      How do you do sums with chance?
+    notes: |
+      The next chapter: The Same Day. Two children of one family fall ill on the
+      same day.
