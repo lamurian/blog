@@ -1,0 +1,206 @@
+{
+  "chunks": {
+    "after": {
+      "code": "after <- function(co, months = 36) {\n  w <- ARMAtoMA(ar = co[1:2], ma = c(rep(0, 11), co[3]), months)\n  x <- c(1, w) # effect on the change over a year\n  for (h in 13:length(x)) x[h] <- x[h] + x[h - 12]\n  x # effect on the level itself, month 0 onwards\n}\nlasting <- after(coef(fit))\nround(100 * lasting[1:13])",
+      "output": " [1] 100 137 141 130 114  96  80  65  52  42  34  27  44"
+    },
+    "ahead": {
+      "code": "other <- arima(y, order = c(1, 1, 0),\n  seasonal = list(order = c(0, 1, 1), period = 12))\np_fit <- predict(fit, n.ahead = 36)\np_other <- predict(other, n.ahead = 36)\njanuaries <- c(1, 25) # January 2025 and January 2027\nround(exp(rbind(chosen = p_fit$pred[januaries],\n                other = p_other$pred[januaries])))\nround(rbind(chosen = p_fit$se[c(1, 36)],\n            other = p_other$se[c(1, 36)]), 2)",
+      "output": "        [,1]  [,2]\nchosen 27653 18221\nother  29721 38454\n       [,1] [,2]\nchosen 0.19 0.65\nother  0.19 2.29"
+    },
+    "air-model": {
+      "code": "air_fit <- arima(co2, order = c(0, 1, 1),\n  seasonal = list(order = c(0, 1, 1), period = 12))\nround(coef(air_fit), 2)\n# the fingerprint that two such ripples should leave\nth <- coef(air_fit)[[\"ma1\"]]\nbig <- coef(air_fit)[[\"sma1\"]]\ntwo_ripples <- ARMAacf(ma = c(th, rep(0, 10), big, th * big),\n  lag.max = 13)[-1]\nround(two_ripples[c(1, 11, 12, 13)], 2)",
+      "output": "  ma1  sma1 \n-0.35 -0.85 \n    1    11    12    13 \n-0.31  0.15 -0.49  0.15 "
+    },
+    "astray": {
+      "code": "plain <- arima(y, order = c(2, 0, 0),\n  seasonal = list(order = c(0, 1, 1), period = 12),\n  optim.control = list(maxit = 1000))\nround(rbind(plain = coef(plain), started = coef(fit)), 2)\nround(c(plain = plain$loglik, started = fit$loglik), 1)\nplain$code # 0: it believes it has finished\nround(aicc(plain) - min(scores), 1)",
+      "output": "         ar1   ar2  sma1\nplain   1.88 -1.00 -0.69\nstarted 1.37 -0.45 -0.77\n  plain started \n    1.6    20.7 \n[1] 0\n[1] 38.1"
+    },
+    "blanks": {
+      "code": "sum(is.na(y))            # blank months\nsum(is.na(diff(y, 12)))  # blank yearly changes\nround(rbind(blank = coef(fit), filled = coef(arima(filled,\n  c(2, 0, 0), list(order = c(0, 1, 1), period = 12)))), 2)",
+      "output": "[1] 2\n[1] 4\n        ar1   ar2  sma1\nblank  1.37 -0.45 -0.77\nfilled 1.35 -0.44 -0.78"
+    },
+    "candidates": {
+      "code": "aicc <- function(f) {\n  k <- length(coef(f)) + 1 # the coefficients and the noise\n  AIC(f) + 2 * k * (k + 1) / (f$nobs - k - 1)\n}\ncands <- list(\"Echo 2\" = shape(2, 0),\n  \"Echo 2, yearly echo\" = shape(2, 0, P = 1),\n  \"Echo 3\" = shape(3, 0),\n  \"Echo 1, ripple 1\" = shape(1, 1),\n  \"Echo 1\" = shape(1, 0),\n  \"Ripple 3\" = shape(0, 3))\nscores <- sapply(cands, aicc)\nbehind <- scores - min(scores)\nround(behind, 1)",
+      "output": "             Echo 2 Echo 2, yearly echo              Echo 3    Echo 1, ripple 1 \n                0.0                 0.8                 2.2                 4.2 \n             Echo 1            Ripple 3 \n               19.8                42.2 "
+    },
+    "fig-ahead": {
+      "alt": "Two panels from 2021 to 2027. In the upper one, the chosen model, the forecast falls back from the high of 2024 and then repeats a yearly shape, with a band that soon stops widening much. In the lower one, with one more difference, the forecast stays high and drifts upwards, to about 38,500 in January 2027, with a band that keeps widening.",
+      "caption": "Reported dengue and two forecasts for 2025 to 2027, with 80% ranges. Log scale.",
+      "code": "pick <- c(\"Chosen model\", \"One more difference\")\nseen <- data.frame(when = 2021 + (0:47) / 12,\n                   cases = monthly[73:120] / 1000)\nfan <- function(p, name) {\n  data.frame(when = 2025 + (0:35) / 12, panel = name,\n    mid = exp(as.vector(p$pred)) / 1000,\n    wide = exp(qnorm(0.9) * as.vector(p$se)))\n}\nfans <- rbind(fan(p_fit, pick[1]), fan(p_other, pick[2]))\nfans$panel <- factor(fans$panel, levels = pick)\nggplot(fans, aes(when)) +\n  geom_ribbon(aes(ymin = mid / wide, ymax = mid * wide),\n              fill = \"#0f7981\", alpha = 0.25) +\n  geom_line(data = seen, aes(y = cases), linewidth = 0.6,\n            na.rm = TRUE) +\n  geom_line(aes(y = mid), colour = \"#0f7981\",\n            linetype = \"dashed\", linewidth = 0.9) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_y_log10(breaks = c(3, 10, 30, 100)) +\n  scale_x_continuous(breaks = c(2021, 2023, 2025, 2027)) +\n  labs(x = NULL, y = \"Cases (thousands)\")",
+      "figure": "figures/fig-ahead-1.svg",
+      "output": ""
+    },
+    "fig-air": {
+      "alt": "Two bar charts over 1 to 26 months apart. In the autocorrelation, a clear bar below zero at 1 month and a taller one at 12, small bars above zero at 9 and 11, and little else. In the partial autocorrelation, bars below zero at 1, 3, 12 and 24 months, shrinking from year to year.",
+      "caption": "Carbon dioxide, differenced twice. The autocorrelation has two clear bars, 1 and 12 months apart (−0.30 and −0.42).",
+      "code": "kinds <- c(\"Autocorrelation\", \"Partial autocorrelation\")\nair <- data.frame(apart = rep(1:26, 2),\n  r = c(r_co2, pc(left_co2, 26)),\n  panel = factor(rep(kinds, each = 26), levels = kinds))\nair$year <- ifelse(air$apart %in% c(1, 12, 24), \"at\", \"other\")\nggplot(air, aes(apart, r, fill = year)) +\n  geom_col(width = 0.7, colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-2, 2) / sqrt(length(left_co2)),\n             linetype = \"dashed\", linewidth = 0.4) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  facet_wrap(~panel, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +\n  labs(x = \"Months apart\", y = NULL)",
+      "figure": "figures/fig-air-1.svg",
+      "output": ""
+    },
+    "fig-bad": {
+      "alt": "A line that starts at 100, rises to 141 two months later, falls to half by about 9 months and to 27 at eleven months, then shows a small second hump after a year and ever smaller ones after two and three.",
+      "caption": "What one surprise of 100 adds to the forecasts of later months, according to the model.",
+      "code": "wake <- data.frame(later = 0:36, size = 100 * lasting)\nggplot(wake, aes(later, size)) +\n  geom_hline(yintercept = c(0, 50), linewidth = 0.4,\n             linetype = c(\"solid\", \"dashed\")) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  geom_point(data = wake[c(1, 3, 13, 25, 37), ], size = 2.4) +\n  scale_x_continuous(breaks = seq(0, 36, 6)) +\n  labs(x = \"Months after the surprise\", y = \"Added excess\")",
+      "figure": "figures/fig-bad-1.svg",
+      "output": ""
+    },
+    "fig-finger": {
+      "alt": "Two bar charts over 1 to 26 months apart. Autocorrelation: fading smoothly from 0.93 to zero at eight months, then below zero for over a year. Partial autocorrelation: a bar near 0.93, one near 0.51 below zero, then small bars, with one at 14 months below zero. Dots follow the bars closely up to about a year, and less well just after.",
+      "caption": "Year-on-year change in dengue. Bars: the data. Dots: what the chosen model would leave.",
+      "code": "ar <- coef(fit)[c(\"ar1\", \"ar2\")]\nma <- c(rep(0, 11), coef(fit)[[\"sma1\"]]) # a ripple at 12\nfinger <- data.frame(apart = rep(1:26, 2),\n  r = c(ac(yearly, 26), pc(yearly, 26)),\n  model = c(ARMAacf(ar, ma, 26)[-1],\n            ARMAacf(ar, ma, 26, pacf = TRUE)),\n  panel = factor(rep(kinds, each = 26), levels = kinds))\nggplot(finger, aes(apart, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\", colour = NA) +\n  geom_point(aes(y = model), colour = \"#8a4b00\", size = 1.8) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-2, 2) / sqrt(length(yearly)),\n             linetype = \"dashed\", linewidth = 0.4) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +\n  labs(x = \"Months apart\", y = NULL)",
+      "figure": "figures/fig-finger-1.svg",
+      "output": ""
+    },
+    "fig-home": {
+      "alt": "Three line charts of 40 past months and 12 forecast months. Echo: after the last high point the forecast glides back down towards the usual level. Ripple: the forecast stays up for one month and then lies on the usual level. Random walk: the forecast is a flat line at the height of the last value.",
+      "caption": "Simulated. Solid: the past. Dashed: the forecast. The dotted line is the usual level.",
+      "code": "names3 <- c(\"Echo\", \"Ripple\", \"Random walk\")\nhistory <- data.frame(t = rep(21:60, 3),\n  value = c(kept[21:60], brief[21:60], walk[21:60]),\n  panel = factor(rep(names3, each = 40), levels = names3))\nfuture <- data.frame(t = rep(60:72, 3),\n  value = c(kept[now], paths[[1]], brief[now], paths[[2]],\n            walk[now], paths[[3]]),\n  panel = factor(rep(names3, each = 13), levels = names3))\nggplot(history, aes(t, value)) +\n  geom_hline(yintercept = 0, linetype = \"dotted\") +\n  geom_line(linewidth = 0.6) +\n  geom_line(data = future, colour = \"#0f7981\",\n            linetype = \"dashed\", linewidth = 1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Month\", y = NULL)",
+      "figure": "figures/fig-home-1.svg",
+      "output": ""
+    },
+    "fig-prints": {
+      "alt": "Four small bar charts over 1 to 8 months apart. Echo, autocorrelation: bars fading steadily from 0.80. Echo, partial: one tall bar, the rest near zero. Ripple, autocorrelation: one bar at 0.48, the rest near zero. Ripple, partial: bars that alternate above and below zero and shrink.",
+      "caption": "Simulated. The echo fades in one and stops in the other. The ripple does the reverse. Dashed lines: how far chance usually goes.",
+      "code": "library(ggplot2)\npanels <- c(\"Echo: plain\", \"Echo: partial\",\n            \"Ripple: plain\", \"Ripple: partial\")\nprints <- data.frame(\n  apart = rep(1:8, 4),\n  r = c(ac(echo), pc(echo), ac(ripple), pc(ripple)),\n  panel = factor(rep(panels, each = 8), levels = panels))\nggplot(prints, aes(apart, r)) +\n  geom_col(width = 0.6, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-2, 2) / sqrt(n),\n             linetype = \"dashed\", linewidth = 0.4) +\n  facet_wrap(~panel, ncol = 2) +\n  scale_x_continuous(breaks = c(1, 4, 8)) +\n  labs(x = \"Months apart\", y = NULL)",
+      "figure": "figures/fig-prints-1.svg",
+      "output": ""
+    },
+    "fig-resid": {
+      "alt": "Two bar charts over 1 to 24 months apart. Echo of two months: all bars small, scattered around zero. Echo of one month: a tall bar above zero at one month, the rest small.",
+      "caption": "Autocorrelation of the leftovers of two models.",
+      "code": "u <- sapply(cands[c(\"Echo 2\", \"Echo 1\")], function(f) {\n  acf(residuals(f)[-(1:12)], 24, na.action = na.pass,\n      plot = FALSE)$acf[-1]\n})\ntwo_fits <- c(\"Echo of 2 months\", \"Echo of 1 month\")\nleft <- data.frame(apart = rep(1:24, 2), r = c(u),\n  model = factor(rep(two_fits, each = 24), levels = two_fits))\nggplot(left, aes(apart, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-2, 2) / sqrt(108),\n             linetype = \"dashed\", linewidth = 0.4) +\n  facet_wrap(~model, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +\n  labs(x = \"Months apart\", y = \"Autocorrelation\")",
+      "figure": "figures/fig-resid-1.svg",
+      "output": ""
+    },
+    "fig-yearly": {
+      "alt": "A line from 2016 to 2024 around a dashed line at one. It makes long smooth swings, from a low of 0.23 times in 2017 to a high of 4.7 times in 2024, and keeps coming back.",
+      "caption": "Each month’s cases, as a multiple of the same month a year earlier. Log scale.",
+      "code": "change <- data.frame(year = 2016 + (seq_along(yearly) - 1) / 12,\n                     times = exp(yearly))\nggplot(change, aes(year, times)) +\n  geom_hline(yintercept = 1, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  scale_y_log10(breaks = c(0.25, 0.5, 1, 2, 4),\n                labels = c(\"0.25\", \"0.5\", \"1\", \"2\", \"4\")) +\n  scale_x_continuous(breaks = seq(2016, 2024, 2)) +\n  labs(x = NULL, y = \"Times a year before\")",
+      "figure": "figures/fig-yearly-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "shape <- function(p, q, P = 0) {\n  # where the search begins (see \"Going deeper\")\n  start <- c(if (p > 0) c(0.5, rep(0, p - 1)),\n             rep(0, q + P), -0.5)\n  arima(y, order = c(p, 0, q), init = start,\n    seasonal = list(order = c(P, 1, 1), period = 12),\n    optim.control = list(maxit = 1000))\n}\nfit <- shape(2, 0) # an echo of two months, a yearly ripple\nround(coef(fit), 3)",
+      "output": "   ar1    ar2   sma1 \n 1.365 -0.455 -0.771 "
+    },
+    "home": {
+      "code": "set.seed(1)\nshocks <- c(rnorm(59), 3) # the last month is a bad one\nnow <- 60\nkept <- as.vector(stats::filter(shocks, 0.8, \"recursive\"))\nbrief <- shocks + 0.8 * c(0, head(shocks, -1))\nwalk <- cumsum(shocks)\nahead <- 1:12\npaths <- list(kept[now] * 0.8^ahead,\n              c(0.8 * shocks[now], rep(0, 11)),\n              rep(walk[now], 12))\nsapply(paths, function(p) round(p[c(1, 2, 12)], 2))",
+      "output": "     [,1] [,2] [,3]\n[1,] 3.00  2.4 9.59\n[2,] 2.40  0.0 9.59\n[3,] 0.26  0.0 9.59"
+    },
+    "how-sure": {
+      "code": "set.seed(5) # coefficients as uncertain as the fit says\ndraws <- MASS::mvrnorm(10000, coef(fit), fit$var.coef)\nfades <- apply(draws, 1, function(v) {\n  all(Mod(polyroot(c(1, -v[1:2]))) > 1) && abs(v[3]) <= 1\n})\nhalves <- apply(draws[fades, ], 1, function(v) {\n  x <- after(v, 240)\n  which(x < 0.5 & seq_along(x) > 3)[1] - 1\n})\nhalves[is.na(halves)] <- Inf # not halved in twenty years\nrange90 <- quantile(halves, c(0.05, 0.95))\nrange90",
+      "output": " 5% 95% \n  6  33 "
+    },
+    "left-over": {
+      "code": "# the series the last chapter ended on\nleft_co2 <- diff(diff(co2, lag = 12))\nr_co2 <- acf(left_co2, lag.max = 26, plot = FALSE)$acf[-1]\nround(r_co2[c(1, 12)], 2)",
+      "output": "[1] -0.30 -0.42"
+    },
+    "leftovers": {
+      "code": "check <- function(f) {\n  u <- residuals(f)[-(1:12)] # the first year only starts it off\n  test <- Box.test(u, lag = 24, type = \"Ljung-Box\",\n    fitdf = length(coef(f)))\n  c(one_month = acf(u, na.action = na.pass, plot = FALSE)$acf[2],\n    p = test$p.value)\n}\nround(sapply(cands[c(\"Echo 2\", \"Echo 1\")], check), 3)",
+      "output": "          Echo 2 Echo 1\none_month  0.020  0.388\np          0.856  0.006"
+    },
+    "months": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nmonthly <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum))\ny <- log(monthly)\ngap <- which(is.na(y))\nfilled <- y # for the pictures only\nfilled[gap] <- (y[gap - 1] + y[gap + 1]) / 2\nyearly <- diff(filled, lag = 12)\nround(acf(filled, plot = FALSE)$acf[2], 2)\nround(exp(range(yearly)), 2)",
+      "output": "[1] 0.87\n[1] 0.23 4.75"
+    },
+    "one-push": {
+      "code": "push <- 10\nshare <- 0.8\necho_left <- push * share^(0:4) # a share of what was there\nripple_left <- c(push, share * push, 0, 0, 0) # of the surprise\nrbind(echo = round(echo_left, 1), ripple = ripple_left)",
+      "output": "       [,1] [,2] [,3] [,4] [,5]\necho     10    8  6.4  5.1  4.1\nripple   10    8  0.0  0.0  0.0"
+    },
+    "partial-two": {
+      "code": "partial_two <- function(x) {\n  r <- ac(x, 2)\n  (r[2] - r[1]^2) / (1 - r[1]^2)\n}\nround(c(echo = partial_two(echo),\n        ripple = partial_two(ripple)), 3)\nround(c(pc(echo, 2)[2], pc(ripple, 2)[2]), 3) # ready made",
+      "output": "  echo ripple \n 0.045 -0.295 \n[1]  0.045 -0.295"
+    },
+    "recover": {
+      "code": "found_echo <- arima(echo, order = c(1, 0, 0))\nfound_ripple <- arima(ripple, order = c(0, 0, 1))\nrbind(echo = confint(found_echo)[\"ar1\", ],\n      ripple = confint(found_ripple)[\"ma1\", ])\nc(coef(found_echo)[\"ar1\"], coef(found_ripple)[\"ma1\"])",
+      "output": "           2.5 %    97.5 %\necho   0.7134562 0.8781450\nripple 0.6999795 0.9255631\n      ar1       ma1 \n0.7958006 0.8127713 "
+    },
+    "spread": {
+      "code": "year <- rep(2015:2024, each = 12)\nspread <- tapply(residuals(fit)[-(1:12)], year[-(1:12)], sd,\n  na.rm = TRUE)\nround(spread, 2)",
+      "output": "2016 2017 2018 2019 2020 2021 2022 2023 2024 \n0.12 0.17 0.19 0.22 0.17 0.28 0.22 0.16 0.09 "
+    },
+    "table": {
+      "code": "round(cbind(estimate = coef(fit), confint(fit)), 2)\nround(sqrt(fit$sigma2), 3) # spread of the surprises",
+      "output": "     estimate 2.5 % 97.5 %\nar1      1.37  1.20   1.53\nar2     -0.45 -0.63  -0.28\nsma1    -0.77 -1.00  -0.54\n[1] 0.185"
+    },
+    "two-series": {
+      "code": "set.seed(1)\nn <- 200\ne <- rnorm(n + 1) # the surprises\necho <- as.vector(stats::filter(e, 0.8, \"recursive\"))[-1]\nripple <- e[-1] + 0.8 * e[-(n + 1)]\nac <- function(x, k = 8) acf(x, k, plot = FALSE)$acf[-1]\npc <- function(x, k = 8) as.vector(pacf(x, k, plot = FALSE)$acf)\nround(rbind(echo = ac(echo, 4), ripple = ac(ripple, 4)), 2)",
+      "output": "       [,1] [,2] [,3] [,4]\necho   0.80 0.65 0.53 0.44\nripple 0.48 0.01 0.00 0.00"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/arima/figures/fig-ahead-1.svg": "972a24c9f16606ad1b49a5ccca530b6e76e97e16d8c31741ff04402d9deac8ce",
+    "content/lectures/time-series/arima/figures/fig-air-1.svg": "4d2cb7b1cf2a33cbd905de86c269055c726c2b18a843f94e46965f979fb9cb8e",
+    "content/lectures/time-series/arima/figures/fig-bad-1.svg": "c55cc3c73fe09409dd29150406270bc4398975807bc449c8b84bacf2e00f9e65",
+    "content/lectures/time-series/arima/figures/fig-finger-1.svg": "3314cc1da0928e238e41e24c977694d5adc3c2cc4daa296cdc7c2ed3a5a1d8c9",
+    "content/lectures/time-series/arima/figures/fig-home-1.svg": "bdfa05a5e8be5425063cd5ea36bc2878756668c8643a0d7147c00bd9ea27c473",
+    "content/lectures/time-series/arima/figures/fig-prints-1.svg": "5b5bc67db8c5bc7119a36de669ec2f9ec93ed7f304b03d011e1757cc87c52a6d",
+    "content/lectures/time-series/arima/figures/fig-resid-1.svg": "7cfba0913b1ebd2df5a00c2563670c240e835c0b76bc88595e1754e72d64e957",
+    "content/lectures/time-series/arima/figures/fig-yearly-1.svg": "d4812d41745d8f938365cdf9916fe0279f02622267c4d4189d53b3410f68c019",
+    "content/lectures/time-series/arima/index.md": "5a183f3900abac8155b08ad599161ab67c6ae3e618b686f86442d28de3dc639f",
+    "content/lectures/time-series/arima/index.qmd": "f563b4c478d2483b90a112628b67c344bd9882bf91de04958be814f17c943777",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

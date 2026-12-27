@@ -1,0 +1,186 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A bad month is followed by a bad month. For how long?
+
+slides:
+  - layout: statement
+    body: |
+      "A bad month of dengue is followed by a bad month," says the health officer.
+
+      "For how long?"
+    notes: |
+      The last chapter ended on carbon dioxide, differenced twice: still an
+      autocorrelation of -0.30 one month apart and -0.42 twelve months apart.
+      Autocorrelation says that a series remembers, not how.
+
+  - layout: content
+    heading: An echo or a ripple
+    body: |
+      | Months after | 0 | 1 | 2 | 3 | 4 |
+      |---|---|---|---|---|---|
+      | **Echo** | 10 | 8 | 6.4 | 5.1 | 4.1 |
+      | **Ripple** | 10 | 8 | 0 | 0 | 0 |
+
+      A made-up clinic, one month with 10 visits too many.
+    notes: |
+      Then no further surprise. An echo
+      keeps a share of where the series stood (autoregressive, AR). A ripple passes
+      on a share of the surprise only (moving average, MA).
+
+  - layout: figure
+    heading: Two fingerprints
+    chunk: fig-prints
+    body: |
+      **Simulated**, 200 months each.
+    notes: |
+      Plain autocorrelation on the left, partial on the right. Partial: the link
+      some months apart once the months between are allowed for. Grandmother and
+      mother.
+
+  - layout: content
+    heading: What to look for
+    body: |
+      | Memory | Autocorrelation | Partial |
+      |---|---|---|
+      | Echo | fades | stops |
+      | Ripple | stops | fades |
+      | Both | fades | fades |
+    notes: |
+      An echo or a ripple of 2 months stops after 2 bars. About one bar in twenty
+      leaves the dashed lines by luck alone.
+
+  - layout: figure
+    heading: The air at Mauna Loa
+    chunk: fig-air
+    notes: |
+      Carbon dioxide differenced twice. Upper panel stops, lower fades, by months
+      and by years: two ripples, one of a month and one of a year. The fitted model
+      takes back 0.35 of last month's surprise and 0.85 of the one a year before.
+
+  - layout: figure
+    heading: Dengue, against a year before
+    chunk: fig-yearly
+    body: |
+      Reported cases, Indonesia, all provinces.
+    notes: |
+      Real data (OpenDengue). February 2016 and September 2020 are blank. For the
+      pictures they are filled halfway between their neighbours; the models get
+      them as blanks. The ratio swings from 0.23 to 4.7 times and comes back.
+
+  - layout: figure
+    heading: Its fingerprints
+    chunk: fig-finger
+    body: |
+      Bars: data. Dots: the model we choose.
+    notes: |
+      The autocorrelation fades; the partial one has two large bars, 0.93 and
+      -0.51. An echo of two months, with a hint of a ripple at a year.
+
+  - layout: content
+    heading: ARIMA in six numbers
+    body: |
+      $$\text{ARIMA}(p,d,q)(P,D,Q)_{12}$$
+
+      Echo, differences, ripple. Once in months, once in years.
+
+      Ours: \((2,0,0)(0,1,1)_{12}\)
+    notes: |
+      An echo of two months, a comparison with the same month a year before, and a
+      ripple of one year.
+
+  - layout: content
+    heading: Let a score decide
+    body: |
+      | Memory | Points behind (AICc) |
+      |---|---|
+      | Echo 2 | 0 |
+      | Echo 2, yearly echo | 0.8 |
+      | Echo 3 | 2.2 |
+      | Echo 1, ripple 1 | 4.2 |
+      | Echo 1 | 20 |
+      | Ripple 3 | 42 |
+    notes: |
+      Lower is better: misfit plus a charge for each number. All take the same
+      differences and all have a ripple at one year. Echo 1 is the model of
+      "Same as Last Year?".
+
+  - layout: content
+    heading: A search that stops in the wrong place
+    chunk: astray
+    show: [output]
+    body: |
+      Same model, two places to start the search. No warning either time.
+    notes: |
+      With blank months the search starts from zero. For our model it ends far from
+      the best fit, with no warning, and the model would look 38 points worse.
+      Start in more than one place.
+
+  - layout: content
+    heading: What is left should be noise
+    body: |
+      | Model | Leftovers, one month apart | Ljung-Box p |
+      |---|---|---|
+      | Echo of 2 | 0.02 | 0.86 |
+      | Echo of 1 | 0.39 | 0.006 |
+    notes: |
+      If the leftovers of the first were pure noise, a total this large would turn
+      up about 86 times in 100. That does not prove there is no memory left. The
+      test takes the spread as constant; here it is not quite.
+
+  - layout: content
+    heading: One surprise of 100
+    body: |
+      $$1.365 \times 100 = 136.5$$
+
+      $$1.365 \times 136.5 - 0.455 \times 100 = 141$$
+
+      The excess grows before it fades.
+    notes: |
+      The surprise is measured on the scale of ratios. If it was 1.5 times the
+      expected cases, the forecast two months on is 1.8 times what it would have
+      been.
+
+  - layout: figure
+    heading: For how long?
+    chunk: fig-bad
+    body: |
+      Half gone after **9 months** (90% interval 6 to 33).
+    notes: |
+      The second hump a year on is the yearly ripple. About 29 of the 100 is still
+      there two years later. This describes past reports; it does not show that one
+      month's cases cause the next.
+
+  - layout: figure
+    heading: Where forecasts go
+    chunk: fig-home
+    body: |
+      **Simulated**, the same surprises.
+    notes: |
+      The echo comes home by degrees, the ripple after one month, the walk not at
+      all.
+
+  - layout: figure
+    heading: Two models, two futures
+    chunk: fig-ahead
+    notes: |
+      80% ranges. Nearly the same for January 2025 (27,700 and 29,700), far apart
+      for January 2027 (18,200 and 38,500). The score cannot rank models with
+      different differences. Say which you chose.
+
+  - layout: statement
+    heading: What the officer can be told
+    body: |
+      The excess grows for 2 months. Less than half is left after 9.
+
+      Ten years cannot pin that down well.
+    notes: |
+      According to this model of past reports. It knows nothing of rain,
+      mosquitoes or control work.
+
+  - layout: statement
+    heading: Nobody thinks like that
+    body: |
+      1.37 of last month, minus 0.45 of the month before, corrected for last year.
+
+      Can we simply forget slowly?
+    notes: |
+      The next chapter: Forgetting Slowly.
