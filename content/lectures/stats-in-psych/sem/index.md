@@ -23,36 +23,35 @@ sends all arrows out of stress, because one cause would be cheaper to treat. The
 psychologist draws one from low mood back to sleep. "You have never lain awake
 feeling bad?"
 
-You ask which napkin the data prefer. Keep that question. The answer is the
-most useful thing in this chapter.
+You ask which napkin the data prefer. Does poor sleep bring low mood, or is it
+the other way round? Keep that question. The answer is the most useful thing in
+this chapter.
 
 The answers come from students at a medical university in China who filled in
 four questionnaires online in 2021, not from our heart patients.[^1] The
-PHQ-9 asks about symptoms of depression, the GAD-7 about anxiety, the Insomnia
-Severity Index (ISI) about sleep, and the Perceived Stress Scale (PSS) about
-stress. Each student answered on one occasion. This is a **cross-section**, and
-no arrow in this chapter is proven to be a cause.
-
-A new reader needs two ideas.
-[Now Commit to It](/lectures/stats-in-psych/cfa/) measures a thing we cannot
-see by several questions, and
-[What Carries the Effect?](/lectures/stats-in-psych/path/) draws arrows
-between things and estimates them with the package `lavaan`.
+questionnaires ask about symptoms of depression (our "mood"), anxiety, insomnia
+(our "sleep") and stress. Their scores screen for symptoms and are no diagnosis.
+Each student answered once. This is a **cross-section**, like a single
+photograph, and no arrow in this chapter is proven to be a cause.
 
 ## Draw it with the totals
 
-The cleaning is the one that every chapter with these students uses, explained
-in [You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/). We work in
-the half called `confirm`, as in the chapter on confirming factors.
+The obvious start is to add up each questionnaire into a **sum score** and to
+draw arrows between the four totals. We choose one napkin: stress feeds
+insomnia, stress and insomnia feed anxiety, and all three feed depression. A
+model that puts numbers on such a drawing is a **path model**, as in
+[What Carries the Effect?](/lectures/stats-in-psych/path/). We fit it to
+1,594 students, the half set aside for
+testing, without the careless answers
+([You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/) says how).
 
-The quickest model uses the four sum scores. We pick one napkin: stress feeds
-insomnia; stress and insomnia feed anxiety; all three feed depression. In
-`lavaan`, `~` reads "is predicted by".
-
-`std` is the standardised coefficient: how many standard deviations the target
-differs for one standard deviation of the source, with the other sources held
-equal. `low` and `high` are its 95% interval. It looks finished. Insomnia has a
-solid arrow to anxiety, 0.35, and the doctor nods.
+To compare questionnaires we count in **standard deviations**: one is a typical
+distance of a student from the average. Take two students equal in stress and
+one standard deviation apart in insomnia. The arrow from insomnia to anxiety
+says how far apart they are in anxiety, on average:
+0.35
+(95% confidence interval 0.29 to
+0.40). It looks finished, and the doctor nods.
 
 {{% lectures/code %}}
 
@@ -111,23 +110,37 @@ paths_of(pa)
 
 ## Noise moves the arrows
 
-A sum score is not the thing itself. It carries noise: a question misread, a
-bad morning, a box ticked in haste.
+A total carries noise: a question misread, a bad morning, a box ticked in haste.
 [Ask Again Tomorrow](/lectures/stats-in-psych/reliability/) showed that noise
-weakens a correlation. In a model with several arrows it does something more
-awkward. To show it, we add invented noise to the stress score only, and fit
-the same model again.
+weakens the link between two scores. With several arrows it does something more
+awkward. To see it, we add invented noise, as large as the score's own spread,
+to every student's stress total, and fit the same drawing again.
 
-The arrows out of stress shrank. That was expected. But the arrow from insomnia
-to anxiety **grew**, from 0.35 to
-0.48, although we did not touch a single answer
-about sleep or anxiety.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-Think of a leaky filter. "Holding stress equal" filters stress out before
-insomnia and anxiety are compared. With a noisy stress score the filter leaks,
-and what leaks through is credited to insomnia. The scores we started with are
-noisy too, just less. So which of our arrows are too small, and which too
-large?
+| Arrow                  | As answered | Noisy stress |
+|:-----------------------|------------:|-------------:|
+| Stress to insomnia     |        0.52 |         0.38 |
+| Stress to anxiety      |        0.42 |         0.23 |
+| Insomnia to anxiety    |        0.35 |         0.48 |
+| Stress to depression   |        0.22 |         0.14 |
+| Insomnia to depression |        0.25 |         0.28 |
+| Anxiety to depression  |        0.49 |         0.55 |
+
+</div>
+<!--slot-->
+Noise in the stress score alone also changes arrows between other things.
+{{% /lectures/table %}}
+
+The arrows out of stress shrank, as expected. But the arrow from insomnia to
+anxiety **grew**, although we did not touch a single answer about sleep or
+anxiety.
+
+Think of a leaky filter. Comparing students who are equal in stress is meant to
+filter stress out first. With a noisy stress score the filter leaks, and what
+leaks through is credited to insomnia. The scores we started with are noisy
+too, only less. So which of our arrows are too small, and which too large?
 
 {{% lectures/code %}}
 
@@ -154,101 +167,37 @@ data.frame(paths_of(pa)[c("from", "to")],
 
 ## Measure first, then connect
 
-A **structural equation model** (SEM) is two models that you already know,
-fitted together. The **measurement model** is a confirmatory factor analysis:
-which questions measure which hidden thing. The **structural model** is a path
-model between the hidden things. A questionnaire's noise stays with its
-questions, and the arrows run between what the questions share.
+The cure is to treat stress as a **hidden thing**, also called a factor: nobody
+can see it, but each of several questions catches a part of it. What the
+questions share is our measure of stress, and what belongs to one question alone
+is left behind as noise. A **structural equation model**, or SEM, fits two
+models together. The **measurement model** says which questions measure which
+hidden thing. The **structural model** is a path model between the hidden
+things.
 
 <figure id="fig-idea">
-<img src="figures/fig-idea-1.svg" alt="A diagram with four ovals, Stress on the left, Insomnia at the top, Anxiety at the bottom and Depression on the right. Each oval has thin arrows to three small squares of question names. One square, phq3, receives arrows from both Insomnia and Depression. Thick arrows join the ovals: from Stress to the other three, from Insomnia to Anxiety and Depression, and from Anxiety to Depression." loading="lazy">
-<figcaption>Figure 1: A structural equation model of the students’ answers, in outline. Grey arrows and squares measure; teal arrows between ovals are the path model. Only a few of the 29 questions are drawn.</figcaption>
+<img src="figures/fig-idea-1.svg" alt="A diagram with four ovals at the corners of a square: Stress top left, Insomnia top right, Anxiety bottom left and Depression bottom right. Each oval has thin arrows to three small squares of question names. One square, phq3, receives arrows from both Insomnia and Depression. Thick arrows join the ovals: from Stress to the other three, from Insomnia to Anxiety and Depression, and from Anxiety to Depression." loading="lazy">
+<figcaption>Figure 1: The model in outline. Squares are questions, and grey lines show what each one measures. Teal arrows between the hidden things are the path model. Only a few of the 29 questions are drawn.</figcaption>
 </figure>
 
-James Anderson and David Gerbing recommended doing it in **two steps**: get the
-measurement model right first, then add the structure.[^2] If both go in
-at once and the fit is poor, you cannot tell whether the questions or the arrows
-are to blame.
+James Anderson and David Gerbing recommended **two steps**: get the measurement
+model right first, then add the arrows.[^2] If both go in at once and the
+fit is poor, you cannot tell whether the questions or the arrows are to blame.
 
-{{% lectures/code %}}
+{{% lectures/deeper %}}
+Which questions measure what, and how well
+<!--slot-->
 
-``` r
-library(ggplot2)
-at <- data.frame(
-  name = c("Stress", "Insomnia", "Anxiety", "Depression"),
-  x = c(0, 1.6, 1.6, 3.2), y = c(1, 2.1, -0.1, 1))
-rx <- 0.6 # half the width and the height of an oval
-ry <- 0.24
-place <- function(d) { # where each arrow starts and ends
-  i <- match(d$from, at$name)
-  j <- match(d$to, at$name)
-  dx <- at$x[j] - at$x[i]
-  dy <- at$y[j] - at$y[i]
-  edge <- 1 / sqrt((dx / rx)^2 + (dy / ry)^2)
-  d$x <- at$x[i] + edge * dx
-  d$y <- at$y[i] + edge * dy
-  d$xend <- at$x[j] - edge * dx
-  d$yend <- at$y[j] - edge * dy
-  # two arrows cross, so their numbers sit off centre
-  part <- ifelse(abs(dx) > 2 | abs(dy) > 1.5, 0.32, 0.5)
-  a <- pmin(i, j)
-  b <- pmax(i, j)
-  d$lx <- at$x[a] + part * (at$x[b] - at$x[a])
-  d$ly <- at$y[a] + part * (at$y[b] - at$y[a])
-  d
-}
-angle <- seq(0, 2 * pi, length.out = 60)
-ovals <- do.call(rbind, lapply(1:4, function(k) data.frame(
-  name = at$name[k], x = at$x[k] + rx * cos(angle),
-  y = at$y[k] + ry * sin(angle))))
-head_of <- arrow(length = unit(8, "pt"), type = "closed")
+Depression, anxiety and insomnia are measured by their own questionnaires, with
+one exception. The third depression question asks about sleep, so it counts for
+insomnia too, as settled in [Now Commit to It](/lectures/stats-in-psych/cfa/).
 
-links_drawn <- place(data.frame(
-  from = c("Stress", "Stress", "Stress", "Insomnia",
-           "Insomnia", "Anxiety"),
-  to = c("Insomnia", "Anxiety", "Depression", "Anxiety",
-         "Depression", "Depression")))
-boxes <- data.frame(
-  item = c("pss1", "pss2", "pss3", "isi1", "isi2", "isi3",
-           "gad1", "gad2", "gad3", "phq1", "phq2", "phq4",
-           "phq3"),
-  of = c(rep(c("Stress", "Insomnia", "Anxiety",
-               "Depression"), each = 3), "Insomnia"),
-  x = c(-1.15, -1.15, -1.15, 0.85, 1.6, 2.35, 0.85, 1.6, 2.35,
-        4.35, 4.35, 4.35, 3.2),
-  y = c(1.5, 1, 0.5, 2.85, 2.85, 2.85, -0.85, -0.85, -0.85,
-        1.5, 1, 0.5, 2.1))
-tails <- rbind(boxes, data.frame(item = "phq3",
-  of = "Depression", x = 3.2, y = 2.1))
-tails$x0 <- at$x[match(tails$of, at$name)]
-tails$y0 <- at$y[match(tails$of, at$name)]
-ggplot() +
-  geom_segment(aes(x0, y0, xend = x, yend = y), data = tails,
-               colour = "#9a9fa6") +
-  geom_segment(aes(x, y, xend = xend, yend = yend),
-    data = links_drawn, colour = "#0f7981", linewidth = 1.2,
-    arrow = head_of) +
-  geom_polygon(aes(x, y, group = name), data = ovals,
-               fill = "white", colour = "#0f7981") +
-  geom_text(aes(x, y, label = name), data = at, size = 4.8) +
-  geom_label(aes(x, y, label = item), data = boxes,
-             fill = "white", label.r = unit(0, "pt"),
-             size = 4.4) +
-  theme_void()
-```
-
-{{% /lectures/code %}}
-
-## Step one: the measurement
-
-Depression, anxiety and insomnia are the three questionnaires, with `phq3`, the
-question on sleep, on insomnia too, as settled in the chapter on confirming
-factors. Stress needs a choice. Seven PSS questions are worded as trouble and
-seven as coping. The seven on coping gather into a second factor that
-follows the wording, and `pss12` stands apart: see
+Stress needs a choice. Seven questions of the stress scale are worded as trouble
+and seven as coping. The seven on coping gather into a second factor that
+follows the wording, and question 12 stands apart: see
 [How Many Things Are We Asking?](/lectures/stats-in-psych/efa/). So stress is
-measured by the six questions worded as trouble that behave. The factors get a
-capital letter, to tell the hidden thing from the sum.
+measured by the six questions worded as trouble that behave. In the model, the
+factors get a capital letter, to tell the hidden thing from the total.
 
 `MLR` is maximum likelihood with a correction for answers that are far from a
 bell curve. The robust CFI is 0.930, the RMSEA
@@ -256,15 +205,15 @@ bell curve. The robust CFI is 0.930, the RMSEA
 the usual guide numbers this is a lukewarm fit that we can work with, not a good
 one.
 
-Look at the correlations between hidden things. Stress and anxiety stand at
-0.84. The sums that a clinic
-would add up, with all 14 PSS questions, correlate at only
-0.60. Part of that gap is the choice of
-questions and part is noise. The chapter on reliability promised to build a
-correction for noise into the model. Here it is, checked by hand on the six
-questions.
+The chapter on [reliability](/lectures/stats-in-psych/reliability/) promised to
+build a correction for noise into the model. Here it is, checked by hand on the
+six stress questions and anxiety.
 
-The correction by hand and the model nearly agree.
+The two totals correlate at 0.70. Divided by the square root of the two
+reliabilities (Cronbach's alpha), this becomes
+0.82. The model says
+0.84 for the hidden things, so
+the correction by hand and the model nearly agree.
 
 {{% lectures/code %}}
 
@@ -321,48 +270,115 @@ round(c(sums = r, corrected = r / sqrt(prod(rel))), 2)
          0.70      0.82 
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
-## Step two: the arrows
+Step one passes, but only just. A score called CFI says how well the model
+accounts for the way the answers go together. It runs up to 1, and 0.95 or more
+is usually called good. Ours is 0.930: something we can
+work with, not something to boast of. Stress and anxiety, as hidden things, now
+go together at 0.84, where 0
+means no link and 1 a perfect one (their **correlation**). The totals that a
+clinic would add up correlate at only 0.60.
+Part of that gap is the choice of stress questions, and part is noise.
 
-We add the same napkin as before, now between the factors. A label in front of
-an arrow (`s_i *`, stress to insomnia) lets us multiply arrows with `:=`.
-`sem()` fits both parts at once.
+{{% lectures/code %}}
+
+``` r
+library(ggplot2)
+at <- data.frame(
+  name = c("Stress", "Insomnia", "Anxiety", "Depression"),
+  x = c(0, 3, 0, 3), y = c(2, 2, 0, 0)) # a square
+rx <- 0.55 # half the width and the height of an oval
+ry <- 0.24
+place <- function(d, rx = 0.55) { # where each arrow runs
+  i <- match(d$from, at$name)
+  j <- match(d$to, at$name)
+  dx <- at$x[j] - at$x[i]
+  dy <- at$y[j] - at$y[i]
+  edge <- 1 / sqrt((dx / rx)^2 + (dy / ry)^2)
+  d$x <- at$x[i] + edge * dx
+  d$y <- at$y[i] + edge * dy
+  d$xend <- at$x[j] - edge * dx
+  d$yend <- at$y[j] - edge * dy
+  # the two diagonals cross, so their numbers sit off centre
+  part <- ifelse(dx != 0 & dy != 0, 0.3, 0.5)
+  a <- pmin(i, j)
+  b <- pmax(i, j)
+  d$lx <- at$x[a] + part * (at$x[b] - at$x[a])
+  d$ly <- at$y[a] + part * (at$y[b] - at$y[a])
+  # on a level arrow the number sits outside the square
+  d$ly <- d$ly + ifelse(dy == 0, sign(at$y[i] - 1) * 0.19, 0)
+  d
+}
+angle <- seq(0, 2 * pi, length.out = 60)
+ovals_of <- function(rx) do.call(rbind, lapply(1:4, function(k)
+  data.frame(name = at$name[k], x = at$x[k] + rx * cos(angle),
+             y = at$y[k] + ry * sin(angle))))
+head_of <- arrow(length = unit(8, "pt"), type = "closed")
+no_axes <- theme(axis.text = element_blank(),
+  axis.title = element_blank(),
+  panel.grid.major = element_blank())
+
+links_drawn <- place(data.frame(
+  from = c("Stress", "Stress", "Stress", "Insomnia",
+           "Insomnia", "Anxiety"),
+  to = c("Insomnia", "Anxiety", "Depression", "Anxiety",
+         "Depression", "Depression")))
+# three questions for each hidden thing
+boxes <- data.frame(
+  of = rep(c("Stress", "Insomnia", "Anxiety", "Depression"),
+           each = 3),
+  x = rep(c(-0.95, 3.95, -0.95, 3.95), each = 3),
+  y = rep(c(2, 2, 0, 0), each = 3) + c(0.45, 0, -0.45))
+sleep <- data.frame(of = c("Insomnia", "Depression"),
+                    x = 3.62, y = 1) # the question on two
+tails <- rbind(boxes, sleep)
+tails$x0 <- at$x[match(tails$of, at$name)]
+tails$y0 <- at$y[match(tails$of, at$name)]
+ggplot() +
+  geom_segment(aes(x0, y0, xend = x, yend = y), data = tails,
+               colour = "#9a9fa6") +
+  geom_segment(aes(x, y, xend = xend, yend = yend),
+    data = links_drawn, colour = "#0f7981", linewidth = 1.2,
+    arrow = head_of) +
+  geom_polygon(aes(x, y, group = name), data = ovals_of(rx),
+               fill = "white", colour = "#0f7981") +
+  geom_point(aes(x, y), data = boxes, shape = 22, size = 4,
+             fill = "white", colour = "#6b7078") +
+  geom_text(aes(x, y, label = name), data = at) +
+  geom_label(aes(x, y), label = "sleep\nquestion",
+             data = sleep[1, ], fill = "white",
+             label.r = unit(0, "pt")) +
+  no_axes
+```
+
+{{% lectures/then %}}
+Which questions measure what, and how well
+{{% /lectures/then %}}
+{{% /lectures/code %}}
+
+## The arrows between hidden things
+
+Now the same napkin, drawn between the hidden things.
 
 <figure id="fig-model">
-<img src="figures/fig-model-1.svg" alt="Four ovals joined by six arrows with numbers. The largest are Stress to Anxiety 0.74, Stress to Insomnia 0.63 and Anxiety to Depression 0.50. Smaller are Stress to Depression 0.32, Insomnia to Depression 0.16 and Insomnia to Anxiety 0.15." loading="lazy">
-<figcaption>Figure 2: Students, confirm half. The structural model with standardised coefficients; the questions behind each oval are not drawn.</figcaption>
+<img src="figures/fig-model-1.svg" alt="Four ovals at the corners of a square, Stress top left, Insomnia top right, Anxiety bottom left and Depression bottom right, joined by six arrows with numbers. The largest are Stress to Anxiety 0.74, Stress to Insomnia 0.63 and Anxiety to Depression 0.50. Smaller are Stress to Depression 0.32, Insomnia to Depression 0.16 and Insomnia to Anxiety 0.15." loading="lazy">
+<figcaption>Figure 2: The same napkin between hidden things, without the questions. Each number is the strength of its arrow, in standard deviations; thicker means larger.</figcaption>
 </figure>
 
-Read it line by line. `lhs` is where an arrow ends and `rhs` where it starts.
-`est` is in an awkward unit, because a hidden thing has none of its own, so read
-`std.all`. `se` belongs to `est`, and `z` is their ratio. All six `z` are far
-from 0.
+Read the largest arrow first. Two students equal in insomnia and one standard
+deviation apart in stress are, on average,
+0.74 standard deviations apart in anxiety. Stress also has its own arrow to depression,
+0.32 (95% interval 0.21 to
+0.42). Insomnia adds little, to anxiety or to depression, though
+all six arrows are clearly away from 0.
 
-- Stress to insomnia, 0.63: students one
-  standard deviation higher in stress are
-  0.63 standard deviations higher in insomnia.
-- Stress to anxiety, 0.74, the strongest link.
-  Insomnia adds little to it, 0.15.
-- Into depression: anxiety 0.50, stress
-  0.32 (95% interval 0.21 to
-  0.42), insomnia 0.16.
-
-`r2` is R squared for the hidden things. The arrows into depression account for
-80% of the differences between students in the
-depression factor, for anxiety
-71% and for insomnia
-40%.
-
-One **indirect path**, in words, as this drawing has it: students higher in
-stress are higher in anxiety, and higher anxiety goes with higher depression.
-The two arrows multiplied, 0.74 times
-0.50, give
-0.37 for this route. Add the direct arrow
-0.32, the route
-through sleep, 0.10, and the one through both,
-0.05, and you get 0.84: the correlation
-of stress with depression. The model has divided that correlation into routes.
-The drawing decided how.
+Arrows can also be chained. Stress to anxiety to depression is an **indirect
+path**: students higher in stress are higher in anxiety, and higher anxiety goes
+with higher depression. The drawing splits the
+0.84 between stress and
+depression into such routes, and a box further down adds them up. A route is a
+way along the arrows as we drew them, not a process that anyone has watched.
 
 {{% lectures/code %}}
 
@@ -404,8 +420,8 @@ round(lavInspect(m2, "r2")[c("Insomnia", "Anxiety",
           0.40       0.71       0.80 
 
 ``` r
-draw <- function(d, size = 4.2) { # d: from, to, std, low, high
-  d <- place(d)
+draw <- function(d, rx = 0.55) { # d: from, to, std, low, high
+  d <- place(d, rx)
   d$size <- abs(d$std)
   d$zero <- ifelse(d$low < 0 & d$high > 0,
                    "interval includes 0", "interval excludes 0")
@@ -417,19 +433,19 @@ draw <- function(d, size = 4.2) { # d: from, to, std, low, high
   ggplot() +
     one(d[!d$turned, ], "#0f7981", "open") +
     one(d[d$turned, ], "#8a4b00", "closed") +
-    geom_polygon(aes(x, y, group = name), data = ovals,
+    geom_polygon(aes(x, y, group = name), data = ovals_of(rx),
                  fill = "white", colour = "#484d54") +
-    geom_text(aes(x, y, label = name), data = at, size = size) +
+    geom_text(aes(x, y, label = name), data = at) +
     geom_label(aes(lx, ly, label = sprintf("%.2f", std)),
-               data = d, fill = "white", size = size) +
+               data = d, fill = "white") +
     scale_linewidth(range = c(0.4, 2), limits = c(0, 1),
                     guide = "none") +
     scale_linetype_manual(values = c(
       "interval excludes 0" = "solid",
       "interval includes 0" = "dashed"), guide = "none") +
-    coord_cartesian(xlim = c(-0.62, 3.82),
+    coord_cartesian(xlim = c(-rx - 0.05, 3.05 + rx),
                     ylim = c(-0.35, 2.35)) +
-    theme_void(base_size = 13)
+    no_axes
 }
 draw(paths_of(m2))
 ```
@@ -438,16 +454,21 @@ draw(paths_of(m2))
 
 ## A perfect fit that means nothing
 
-Compare the fit of the measurement model alone with the fit after the arrows
-were added.
+Surely the fit says whether the arrows are right. The CFI was
+0.930 without the arrows and is
+0.930 with them.
 
-They are the same to the last digit. Four factors have six correlations, and we
-drew six arrows. Nothing was claimed to be absent, so there is nothing to test.
-Such a structure is called **saturated**.
+Four hidden things make six pairs, and we drew one arrow for each. The drawing
+rules nothing out, so there is nothing the data could object to. Such a drawing is called **saturated**.
 
-The CFI of 0.930 is a verdict on the questions and
-their factors. It says **nothing** about these arrows. Reading it as support for
-the arrows is one of the most common misunderstandings of SEM.
+{{% lectures/takeaway %}}
+
+Here the fit judges the questions. It says nothing about which arrows are right.
+
+{{% /lectures/takeaway %}}
+
+Reading a good CFI as support for the arrows is one of the most common
+misunderstandings of SEM.
 
 {{% lectures/code %}}
 
@@ -461,42 +482,34 @@ rbind(measurement = fit_row(m1), with_arrows = fit_row(m2))
 
 {{% /lectures/code %}}
 
-## What the sums got wrong
+## What the totals got wrong
 
-Now we can answer the question about the leaky filter. The figure adds a third
-version between the sums and the factors: sums with exactly the six stress
-questions that the factor uses.
+Now for the leaky filter. <a href="#fig-sums" class="quarto-xref">Figure 3</a> adds a third version in between: totals
+with exactly the six stress questions that the hidden factor uses.
 
 <figure id="fig-sums">
-<img src="figures/fig-sums-1.svg" alt="A dot chart with one row for each of six arrows and three markers per row. For the three arrows from stress, the sum of 14 questions is lowest, the sum of six questions in between or close to it, and the hidden factors highest. For the two arrows from insomnia to anxiety and depression the order is reversed: the factor values, about 0.15, are lowest. For anxiety to depression all three lie near 0.45 to 0.50." loading="lazy">
-<figcaption>Figure 3: Students, confirm half. The same six arrows from three models, standardised, with 95% intervals.</figcaption>
+<img src="figures/fig-sums-1.svg" alt="A dot chart with one row for each of six arrows and three markers per row: totals with 14 stress questions, totals with six stress questions, and hidden things. For the three arrows from stress, the sum of 14 questions is lowest, the sum of six questions in between or close to it, and the hidden things highest. For the two arrows from insomnia to anxiety and depression the order is reversed: the values between hidden things, about 0.15, are lowest. For anxiety to depression all three lie near 0.45 to 0.50." loading="lazy">
+<figcaption>Figure 3: The same six arrows from three models, with 95% intervals. Totals make the arrows from stress too weak and those from insomnia too strong.</figcaption>
 </figure>
 
-The two arrows from insomnia were **too large** in the sums:
+The two arrows from insomnia were **too large** in the totals:
 0.35 to anxiety against
-0.15 between the factors, and
-0.25 to depression against
-0.16. The arrows from stress were **too
-small**, the one to anxiety by far the most: 0.42
-against 0.74. With the same six questions it is
-0.56, so part of that gap came from the other
-eight questions and much of it from noise. More than half of the doctor's arrow
-from sleep to anxiety was stress that the sums had failed to hold equal.
-
-David Cole and Kristopher Preacher describe this: with fallible measures in a
-path analysis, coefficients may be overestimated or underestimated, and even a
-little error can make a valid model look wrong.[^3] Factors with several
-questions each are one of their remedies. It is only as good as the measurement
-model. Noise that two questions share, and that the model does not know about,
-is not removed.
+0.15 between the hidden things. The arrows
+from stress were **too small**, the one to anxiety by far the most:
+0.42 against
+0.74. More than half of the doctor's arrow from
+sleep to anxiety is gone, and we read most of that loss as stress which the
+totals had failed to hold equal. This cure is only as good as the measurement
+model. Noise that two questions share, unknown to the model, stays in.
 
 {{% lectures/code %}}
 
 ``` r
 six_path <- gsub("stress", "stress6", sums_path)
 pa6 <- sem(six_path, data = confirm, estimator = "MLR")
-kinds <- c("sums, PSS-14", "sums, 6 stress questions",
-           "hidden factors")
+kinds <- c("totals, 14 stress questions",
+           "totals, 6 stress questions",
+           "hidden things")
 plain <- c(isi = "Insomnia", gad = "Anxiety", phq = "Depression",
            stress = "Stress", stress6 = "Stress")
 tidy <- function(fit, kind) {
@@ -520,55 +533,96 @@ ggplot(all3, aes(std, row, colour = model, shape = model)) +
                      labels = levels(all3$arrow)) +
   scale_colour_manual(values = c("#8a4b00", "#6b7078",
                                  "#0f7981")) +
-  labs(x = "Standardised coefficient", y = NULL,
-       colour = NULL, shape = NULL)
+  labs(x = "Strength of the arrow", y = NULL,
+       colour = NULL, shape = NULL) +
+  guides(colour = guide_legend(ncol = 1),
+         shape = guide_legend(ncol = 1)) +
+  theme(legend.location = "plot")
 ```
 
 {{% /lectures/code %}}
 
 ## Turn the arrows round
 
-Back to the napkins. The psychologist wants depression to start it. A colleague
-wants anxiety and depression to change places, and somebody wants sleep first.
-We fit all three.
+Back to the napkins, and to your question. Take only two of the four things,
+insomnia and depression.
 
-Four stories, one chi-squared, one CFI, one RMSEA. These are **equivalent
-models**. (A last digit that differs is the computer's rounding.) They rebuild
-the same correlations exactly, so no amount of data of
-this kind can choose between them.
+{{% lectures/walkthrough id="1" %}}
+Does poor sleep bring low mood, or the other way round?
+<!--slot-->
+
+1.  The two hidden things go together at 0.67.
+
+2.  Say that poor sleep comes first. With nothing else in the drawing, the arrow
+    to low mood has the correlation itself as its strength, and gives it back.
+
+    sleep → mood: 0.67
+
+3.  Say that low mood comes first, and turn the arrow round.
+
+    mood → sleep: 0.67
+
+{{% lectures/result %}}
+
+Both drawings explain the link completely. The data cannot say which came first.
+
+{{% /lectures/result %}}
+{{% lectures/code %}}
+
+``` r
+both <- lavInspect(m2, "cor.lv")["Insomnia", "Depression"]
+round(both, 2)
+```
+
+    [1] 0.67
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+A photograph of two people holding hands does not show who reached first. With
+four hidden things the same happens. The psychologist wants depression to start
+it all, a colleague wants anxiety and depression to change places, and somebody
+wants sleep first. All three drawings, and ours, fit exactly equally well. These
+are **equivalent models**, and no amount of data of this kind can choose between
+them.
 
 <figure id="fig-equivalent">
 <img src="figures/fig-equivalent-1.svg" alt="Four panels, each with the same four ovals and six numbered arrows. In our napkin all arrows are teal and Insomnia to Anxiety is 0.15. With depression first, arrows leave Depression for the three others, and the arrow between Insomnia and Anxiety is 0.02 and dashed. With anxiety and depression swapped, the arrow runs from Depression to Anxiety with 0.54. With sleep first, one brown arrow runs from Insomnia to Stress with 0.63 and the other numbers equal those of our napkin." loading="lazy">
-<figcaption>Figure 4: Students, confirm half. Four structural models with identical fit. Brown arrows with solid heads point the other way than in our first model; a dashed arrow has an interval that includes 0.</figcaption>
+<figcaption>Figure 4: Four drawings that fit the same students equally well. Brown arrows with solid heads point the other way than on our napkin. A dashed arrow has a 95% interval that includes 0.</figcaption>
 </figure>
 
-The numbers change, and so does the advice. On our napkin, sleep has a small
-arrow to anxiety, 0.15. Put depression first,
-and it is 0.02 with an interval around 0,
-which a reader would report as "poor sleep does not add to anxiety". There
-depression feeds stress with
-0.75. In the swapped model depression
-feeds anxiety with 0.54, about as
-strongly as anxiety fed depression before. "Sleep first" turns one arrow and
-changes no number, yet now poor sleep produces stress. Four things can be put in a row in
-24 orders, and every order gives a model with exactly this fit.
+The numbers change, and so does the advice. On our napkin, the arrow from
+insomnia to depression is a small 0.16.
+With depression first, the arrow from depression to insomnia is
+0.67. The arrow
+from insomnia to anxiety drops to 0.02, with a range that
+includes 0. A reader would report that "poor sleep does not add to anxiety".
 
-MacCallum and others looked at 53 published applications and found that
-equivalent models existed routinely, often in large numbers, and were almost
-always ignored.[^4]
+{{% lectures/keynumber %}}
+24
+<!--slot-->
+
+orders for four things in a row. Draw all six arrows forwards in any of them,
+and the drawing fits these students exactly as well.
+
+{{% /lectures/keynumber %}}
+
+MacCallum and others looked at 53 published applications. Equivalent models
+existed routinely, often in large numbers, and were almost always
+ignored.[^3]
 
 What can decide, if fit cannot?
 
 - **Time.** A cause comes before its effect, so measure the same people
   repeatedly. One occasion can mislead badly about a process that runs over
-  time.[^5]
+  time.[^4]
 - **Experiments.** Treat insomnia in half of the people, chosen by lot, and see
   what else changes.
 - **Knowledge.** Some arrows are impossible: nothing you feel today changes your
   year of birth.
 
-None of this is in our file. And all four stories share one assumption: nothing
-outside the drawing drives the four things. An illness or money worries could.
+None of this is in our file. And all four drawings assume that nothing outside
+them, such as an illness or money worries, drives the four things.
 
 {{% lectures/code %}}
 
@@ -599,6 +653,10 @@ t(sapply(all4, fit_row))
     anxiety and depression swapped 1380.564 370 0.93 0.052 0.039
     sleep first                    1380.564 370 0.93 0.052 0.039
 
+{{% lectures/then %}}
+Does poor sleep bring low mood, or the other way round?
+{{% /lectures/then %}}
+
 ``` r
 pair <- function(p) paste(p$from, p$to)
 ours <- pair(paths_of(m2))
@@ -608,8 +666,8 @@ quad <- do.call(rbind, lapply(names(all4), function(n) {
   p$panel <- factor(n, names(all4))
   p
 }))
-draw(quad, size = 3.5) + facet_wrap(~panel) +
-  theme(strip.text = element_text(face = "bold", size = 13))
+draw(quad, rx = 1.15) +
+  facet_wrap(~panel, labeller = label_wrap_gen(20))
 ```
 
 {{% /lectures/code %}}
@@ -617,30 +675,95 @@ draw(quad, size = 3.5) + facet_wrap(~panel) +
 ## Bet on a missing arrow
 
 A model can only be wrong where it claims something. Suppose somebody bets that
-stress is linked to depression *only through* sleep and anxiety. That removes
-one arrow, and now the data can object. The two models are **nested**, and
-`lavTestLRT()` compares them with a scaled chi-squared difference test, which
-respects the correction of `MLR`.
-
-The difference is 39.6 on 1 degree of
-freedom. If the arrow were truly zero, and the rest of the model right, such a
-value would almost never occur, so we reject the bet. Now ask how big the damage is, because with
+stress is linked to depression *only through* sleep and anxiety, with no direct
+arrow. Now the data can object, and they do: if there were truly no direct
+arrow, and the rest of the drawing were right, a loss of fit this large would
+almost never turn up. Then ask how much it matters, because with
 1,594 students a test notices small things.
 
-- The arrow we removed was 0.32, not a
-  trifle.
-- Without it, the model rebuilds the correlation of stress with depression as
-  0.78 instead of 0.84.
-- Its work moves to anxiety, whose arrow to depression grows from
-  0.50 to
-  0.75.
-- CFI only falls from 0.930 to
-  0.927.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-The last line is a warning. One missing arrow is a small matter among 29
-questions, so the fit indices hardly move, while the story changes a great deal.
-And the test speaks about this arrow *given the direction of the others*.
+|                                  | With the arrow | Without |
+|:---------------------------------|---------------:|--------:|
+| Arrow from anxiety to depression |           0.50 |    0.75 |
+| Stress with depression, rebuilt  |           0.84 |    0.78 |
+| Fit (CFI)                        |          0.930 |   0.927 |
 
+</div>
+<!--slot-->
+Leaving out one arrow hardly moves the fit and changes the story.
+{{% /lectures/table %}}
+
+The arrow we removed was 0.32, not a
+trifle, and its work moves to anxiety. Yet the fit score barely moves, because
+one missing arrow is a small matter among 29 questions. And the test speaks
+about this arrow *given the direction of the others*.
+
+{{% lectures/deeper %}}
+The arrows one by one, the routes, and the test
+<!--slot-->
+
+**Four routes.** Stress is the start of the drawing, so the routes from stress to
+depression add up to their correlation. Along each route, multiply the arrows.
+
+<div class="table-scroll">
+
+| Route from stress to depression | Strength |
+|:--------------------------------|---------:|
+| direct                          |     0.32 |
+| through anxiety: 0.74 × 0.50    |     0.37 |
+| through insomnia: 0.63 × 0.16   |     0.10 |
+| through insomnia, then anxiety  |     0.05 |
+| all four                        |     0.84 |
+
+</div>
+
+Stress to insomnia is 0.63, anxiety to
+depression 0.50, insomnia to anxiety
+0.15 and to depression
+0.16.
+
+**Sums against factors.** Insomnia's arrow to depression was
+0.25 in the totals and is
+0.16 between the hidden things. Totals of
+the same six stress questions that the factor uses give stress to anxiety
+0.56, so part of its growth came from leaving out
+the other eight questions and much of it from noise. David Cole and Kristopher Preacher describe this: when the measures in a
+path model contain error, arrows may come out too large or too small, and even a little
+error can make a valid model look wrong.[^5] Factors with several questions
+each are one of their remedies.
+
+**The other drawings.** With depression first, depression feeds stress with
+0.75. In the swapped drawing depression
+feeds anxiety with 0.54, about as strongly
+as anxiety fed depression before. "Sleep first" turns one arrow and changes no
+number, yet now poor sleep produces stress.
+
+**Reading lavaan.** In the code, `~` reads "is predicted by" and `=~` "is measured by". For the
+totals, `std` is the standardised coefficient: how many standard deviations the
+target differs for one standard deviation of the source, with the other sources
+held equal. `low` and `high` are its 95% interval.
+
+In the longer table for the hidden things, `lhs` is where an arrow ends and
+`rhs` where it starts. `est` is in an awkward unit, because a hidden thing has
+none of its own, so read `std.all`. `se` belongs to `est`, and `z` is their
+ratio. All six `z` are far from 0. A label in front of an arrow (`s_i *`, stress
+to insomnia) lets us multiply arrows with `:=`, and `sem()` fits both parts at
+once.
+
+`r2` is R squared for the hidden things. The arrows into depression account for
+80% of the differences between students in the
+depression factor, for anxiety 71% and for
+insomnia 40%. Where the fits of equivalent models
+differ in a last digit, that is the computer's rounding.
+
+The model with the bet and the model without are **nested**: one is the other
+with an arrow removed. `lavTestLRT()` compares them with a scaled chi-squared
+difference test, which respects the correction of `MLR`. The difference is
+39.6 on 1 degree of freedom.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -688,17 +811,25 @@ paths_of(m3)[, 1:3]
 
 {{% /lectures/code %}}
 
-## The trial, seen as a curve
+## Factors need not be feelings
 
-Factors need not be feelings. Our trial of counselling against friendly phone
-calls is **simulated**: nobody was randomised and nobody answered.[^6] Its
-PHQ-9 was taken every week from 0 to 12. Give each patient two hidden things, a
-**level** at the start and a **pace**. Every weekly score "measures" them: the
-level with loading 1, the pace with loading equal to the week. Because we fix
-the loadings, the factors mean what we say. This is a **latent growth curve**.
+Our trial of counselling against friendly phone calls is **simulated**: nobody
+was randomised and nobody answered, so it says nothing about whether
+counselling works.[^6] A hidden thing can also be where a patient's
+depression score starts, or how fast it changes over twelve weeks. A model with
+these two is a **latent growth curve**, and in it counselling changes the pace
+just as much as in the mixed model of
+[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/).
 
-[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/) fitted a mixed
-model to these scores. Here it is without the therapists, fitted by maximum
+{{% lectures/deeper %}}
+The trial, seen as a curve
+<!--slot-->
+
+The two hidden things are a **level** at the start and a **pace**. The level has
+loading 1 on every weekly score, the pace a loading equal to the week. Because
+we fix the loadings, the factors mean what we say.
+
+Here is the mixed model of that chapter without the therapists, fitted by maximum
 likelihood like ours.
 
 The effect of counselling on pace is -0.242 points a week,
@@ -709,27 +840,27 @@ factor. `missing = "fiml"` uses every score that is there, as `lmer` does, and
 rests on the same assumption about those who left. We ignore the 16 therapists
 here, which the mixed model need not do.
 
-What does this side add? That chapter found that change is not
-straight: faster in the first six weeks. So let the data draw the shape of time.
-We fix the loadings of week 0 at 0 and of week 12 at 12, and leave the eleven
-between them free.
+What does this side add? That chapter found that change is not straight: it is
+faster in the first six weeks. So let the data draw the shape of time. We fix the
+loadings of week 0 at 0 and of week 12 at 12, and leave the eleven between them
+free.
 
 <figure id="fig-growth">
-<img src="figures/fig-growth-1.svg" alt="Two panels, calls and counselling, over weeks 0 to 12. In both, the scores fall. The solid curve falls more steeply than the dashed line up to week 6 and more slowly after. The bend is clearer under counselling. The points of late weeks lie a little below the curves." loading="lazy">
-<figcaption>Figure 5: SIMULATED trial. Mean PHQ-9 of those still answering each week (points), and the average curve of each arm from the growth model with straight lines (dashed) and with free loadings (solid).</figcaption>
+<img src="figures/fig-growth-1.svg" alt="Two panels, friendly calls and counselling, over weeks 0 to 12. In both, the scores fall. The solid curve falls more steeply than the dashed line up to week 6 and more slowly after. The bend is clearer under counselling. The points of late weeks lie a little below the curves." loading="lazy">
+<figcaption>Figure 5: SIMULATED trial. Average depression score of those still answering each week (points), and each arm’s curve from the growth model: straight (dashed) or shaped by the data (solid).</figcaption>
 </figure>
 
 The loading of week 6 is 8.9 out of 12, where a straight
 line has 6: about 75% of the change is done by then. The
 small zigzags in the solid line are probably noise, since nothing holds the
-loadings smooth. The fit gains, with CFI from 0.975 to
-0.993, for eleven more numbers. The gap between the
-arms at week 12 goes from 2.88 to 2.47 points. The
-mixed model chapter also found a smaller gap once it gave up straight lines. The
-price: both arms are given the same shape and differ only in how far they go.
-Late on, many points lie under the curves. Those who left, who had been
-scoring higher, are probably the reason: they are missing from the points but
-not from the model.
+loadings smooth. The fit gains, with CFI from
+0.975 to 0.993, for
+eleven more numbers. The gap between the arms at week 12 goes from
+2.88 to 2.47 points. The mixed model chapter also
+found a smaller gap once it gave up straight lines. The price: both arms are
+given the same shape and differ only in how far they go. Late on, many points
+lie under the curves. Those who left, who had been scoring higher, are probably
+the reason: they are missing from the points but not from the model.
 
 {{% lectures/code %}}
 
@@ -802,18 +933,33 @@ seen <- aggregate(phq ~ week + arm, data = therapy, FUN = mean)
 ggplot(curves, aes(week, phq)) +
   geom_point(data = seen) +
   geom_line(aes(linetype = model)) +
-  facet_wrap(~arm) +
+  facet_wrap(~arm, labeller = as_labeller(c(
+    calls = "Friendly calls",
+    counselling = "Counselling"))) +
   scale_linetype_manual(values = c(free = "solid",
-                                   straight = "dashed")) +
+                                   straight = "dashed"),
+    labels = c("shaped by the data", "straight")) +
   scale_x_continuous(breaks = c(0, 6, 12)) +
   labs(x = "Week", y = "PHQ-9 score", linetype = NULL)
 ```
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
-## How many people?
+One more habit: try a reasonable rival measurement model.
+[Now Commit to It](/lectures/stats-in-psych/cfa/) has one, which moves four of
+the nine depression questions to anxiety.
 
-The model `m2` estimates 65 numbers from
+It fits just as well, with a CFI of 0.930, and the arrow from
+anxiety to depression becomes 0.42 instead
+of 0.50.
+
+{{% lectures/deeper %}}
+Before you report a model
+<!--slot-->
+
+**How many people?** The model with the arrows estimates
+65 numbers from
 1,594 students. No count of people per
 number holds for every model. What you need depends on how good the questions
 are, how many measure each factor, how large the arrows are and how much is
@@ -821,18 +967,31 @@ missing. For your own study, simulate data from the model you expect and see how
 often the arrows come out. With too few people `lavaan` may fail to converge or
 report impossible values, such as a negative variance. Then draw a smaller
 model. Cole and Preacher name other remedies too: better measures, simpler
-models, and a correction of each sum for its error.
+models, and a correction of each total for its error.
 
-Two more habits. Report the measurement model and its loadings, not only the
-arrows. And check that a conclusion does not hang on one reasonable choice. The
-rival measurement model of the chapter on confirming factors (PHQ-9 questions 6
-to 9 on anxiety) is one.
+**What to show.** Report the measurement model and its loadings, not only the
+arrows. In the rival model, "Depression" is only low mood, loss of interest,
+tiredness and appetite, which is why anxiety's arrow to it changes.
 
-It fits as well, CFI 0.930. There "Depression" is only
-low mood, loss of interest, tiredness and appetite, and anxiety's arrow to it is
-0.42, not
-0.50.
+**The paragraph for the paper.**
 
+> In a random half of a student sample (*n* =
+> 1,594, one occasion) we fitted a
+> structural equation model with lavaan 0.6-17
+> (robust maximum likelihood). The measurement model had four factors (robust
+> CFI 0.930, RMSEA 0.052, SRMR
+> 0.039). The structural part was saturated and adds no
+> test of fit. Stress was associated with insomnia
+> (β = 0.63) and anxiety
+> (β = 0.74), insomnia with anxiety
+> (β = 0.15), and depression with anxiety
+> (β = 0.50), stress
+> (β = 0.32, 95% CI 0.21 to
+> 0.42) and insomnia
+> (β = 0.16). The directions were assumed.
+> Models with other directions fit identically, and the data cannot show cause.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -867,35 +1026,19 @@ paths_of(m4)[, 1:3]
 
 {{% /lectures/code %}}
 
-## What goes in the paper
-
-> In a random half of a student sample (*n* =
-> 1,594, one occasion) we fitted a
-> structural equation model with lavaan 0.6-17
-> (robust maximum likelihood). The measurement model had four factors (robust
-> CFI 0.930, RMSEA 0.052, SRMR
-> 0.039). The structural part was saturated and adds no
-> test of fit. Stress was associated with insomnia
-> (β = 0.63) and anxiety
-> (β = 0.74), insomnia with anxiety
-> (β = 0.15), and depression with anxiety
-> (β = 0.50), stress
-> (β = 0.32, 95% CI 0.21 to
-> 0.42) and insomnia
-> (β = 0.16). The directions were assumed.
-> Models with other directions fit identically, and the data cannot show cause.
+## What we tell the doctor
 
 The common misreading is "the model fits, so stress causes depression". Its
 parent is "this is causal modelling, so it proves causes". The arrows were our
 input. The program estimated how strong they would have to be, *if* they ran as
 we drew them.
 
-## What we tell the doctor
-
-Measured with less noise, stress goes closely with anxiety and depression. On
-our napkin, sleep has less of a separate part than the totals suggested. Which of them moves
-first, we do not know. The napkin stays a napkin until somebody follows people
-over time or changes one thing on purpose.
+So does poor sleep bring low mood, or is it the other way round? From one
+sitting we cannot say: both directions fit these students equally well. Measured
+with less noise, stress goes closely with anxiety and depression, and on our
+napkin sleep has less of a separate part than the totals suggested. The napkin
+stays a napkin until somebody follows people over time or changes one thing on
+purpose.
 
 The director looks up. "Our model fits our people. What did everyone else
 find?" For that we need other people's studies, many of them:
@@ -912,19 +1055,19 @@ find?" For that we need other people's studies, many of them:
     *Psychological Bulletin*, 103(3), 411-423.
     <https://doi.org/10.1037/0033-2909.103.3.411>
 
-[^3]: Cole, D. A., & Preacher, K. J. (2014). Manifest variable path analysis:
-    Potentially serious and misleading consequences due to uncorrected
-    measurement error. *Psychological Methods*, 19(2), 300-315.
-    <https://doi.org/10.1037/a0033805>
-
-[^4]: MacCallum, R. C., Wegener, D. T., Uchino, B. N., & Fabrigar, L. R.
+[^3]: MacCallum, R. C., Wegener, D. T., Uchino, B. N., & Fabrigar, L. R.
     (1993). The problem of equivalent models in applications of covariance
     structure analysis. *Psychological Bulletin*, 114(1), 185-199.
     <https://doi.org/10.1037/0033-2909.114.1.185>
 
-[^5]: Maxwell, S. E., & Cole, D. A. (2007). Bias in cross-sectional
+[^4]: Maxwell, S. E., & Cole, D. A. (2007). Bias in cross-sectional
     analyses of longitudinal mediation. *Psychological Methods*, 12(1), 23-44.
     <https://doi.org/10.1037/1082-989X.12.1.23>
+
+[^5]: Cole, D. A., & Preacher, K. J. (2014). Manifest variable path analysis:
+    Potentially serious and misleading consequences due to uncorrected
+    measurement error. *Psychological Methods*, 19(2), 300-315.
+    <https://doi.org/10.1037/a0033805>
 
 [^6]: Simulated by the script
     [`therapy.R`](/lectures/data/therapy.R) from `heart.csv`: Janosi, A.,
