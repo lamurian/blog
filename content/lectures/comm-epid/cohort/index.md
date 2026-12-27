@@ -217,8 +217,9 @@ We would like to see *when* people died.
 Think of a row of hurdles. The share of runners who finish is the share that
 clears the first, times the share of *those* that clears the second, and so on. A
 **survival curve** treats every death as a hurdle, faced only by the people
-still being watched. Its recipe is named after Kaplan and Meier. Try it on our
-six.
+still being watched. Its recipe is named after Kaplan and Meier, and
+[After the Trial Ends](/lectures/health-econ/survival/) takes it more slowly. Try
+it on our six.
 
 {{% lectures/walkthrough id="2" %}}
 What share of the six is still alive after 14 years?
