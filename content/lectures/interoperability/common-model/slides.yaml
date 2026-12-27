@@ -1,0 +1,209 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Can hospitals answer together without sharing a single patient?
+
+slides:
+  - layout: statement
+    body: |
+      "Nobody may send us their patients."
+
+      Four hospitals, one question.
+    notes: |
+      The doctor wants the heart patients of three other hospitals, in Budapest,
+      in Switzerland and in Long Beach, added to our 303. The refusal is part of
+      our story. The records are real, from the 1980s, names removed, and public
+      today, which lets us play all four hospitals.
+
+  - layout: statement
+    heading: Send the question instead
+    body: |
+      The patients stay. A **script** travels, and counts come back.
+    notes: |
+      A script is a list of instructions a computer follows. Ask the room what
+      could go wrong when a stranger runs it on their own file.
+
+  - layout: content
+    heading: One habit differs
+    chunk: habit
+    show: [code, output]
+    notes: |
+      Invented: Budapest writes cholesterol in mmol/L. The same script reports
+      6.5 instead of 251, and raises no alarm.
+
+  - layout: figure
+    heading: The plan
+    chunk: fig-travel
+    notes: |
+      The question goes out, counts come back, every patient's row stays at
+      home. It only works if all four look alike inside.
+
+  - layout: statement
+    heading: Same box, different kitchens
+    body: |
+      Each kitchen cooks its own way. All deliver in the same box.
+
+      For data, the box is a **common data model**.
+    notes: |
+      Agreed tables, agreed columns, agreed codes. Ours is shaped after the OMOP
+      Common Data Model, version 5.4, of 2021. OMOP stands for Observational
+      Medical Outcomes Partnership.
+
+  - layout: content
+    heading: Three tables of many
+    body: |
+      | Table | One row for |
+      |---|---|
+      | PERSON | a patient |
+      | CONDITION_OCCURRENCE | a disease or complaint recorded |
+      | MEASUREMENT | a measured value |
+    notes: |
+      Each fact is a row, with a standard concept that all share and, beside it,
+      what the hospital itself had written. Making these tables is called ETL:
+      extract, transform, load.
+
+  - layout: content
+    heading: Our patient, cut into rows
+    chunk: his
+    show: [output]
+    notes: |
+      The first line of the Cleveland file. He has a condition row for typical
+      angina and none for heart disease, since the study found none. His other
+      facts stayed behind. The codes are SNOMED CT and LOINC; OMOP also gives
+      each concept a number of its own, which we leave out.
+
+  - layout: statement
+    heading: Who gets turned away
+    body: |
+      OMOP asks for a year of birth.
+
+      Our files give only an age.
+    notes: |
+      The specification says that a person without a year of birth should be
+      dropped. A strict load would accept none of the 920. What we built is
+      shaped like OMOP and is not OMOP.
+
+  - layout: content
+    heading: One script, four runs
+    chunk: parcel-print
+    show: [output]
+    body: |
+      All that leaves Budapest. Patients sent: **0**.
+    notes: |
+      How many patients, how many with disease, and for heart rate a count, a
+      total and a total of squares for each group. Enough for an average and an
+      interval.
+
+  - layout: figure
+    heading: Four answers
+    chunk: fig-share
+    notes: |
+      Budapest 106 of 294, Cleveland 139 of 303, Long Beach 149 of 200,
+      Switzerland 115 of 123. The lines are 95% confidence intervals: the values
+      that fit reasonably well, allowing for the luck of which patients came.
+
+  - layout: figure
+    heading: And the heart rates
+    chunk: fig-rate
+    notes: |
+      Lower with disease in every hospital. Switzerland has only 8 patients
+      without disease, so its line is very long. In Long Beach the two overlap.
+
+  - layout: content
+    heading: Add the counts, not the percentages
+    body: |
+      $$\frac{139+106+115+149}{303+294+123+200} = 55\%$$
+
+      The average of the four percentages: **62%**.
+    notes: |
+      Adding the counts gives exactly what all 920 lines on one desk would give.
+      Averaging percentages lets the small Swiss group weigh as much as
+      Cleveland.
+
+  - layout: statement
+    heading: The doors differ
+    body: |
+      Switzerland 93%, Budapest 36%.
+
+      Most likely this is who was **sent for the test**, not who lives there.
+    notes: |
+      Everybody in the data had been sent for an angiography. Why each place
+      sent whom it did, the files cannot say. Long Beach is a Veterans
+      Administration hospital: 194 of 200 are men.
+
+  - layout: statement
+    heading: One number, or four?
+    body: |
+      Added up, the gap in heart rate is **21** beats.
+
+      In no single hospital is it that wide.
+    notes: |
+      Those without disease come mostly from Cleveland and Budapest, where heart
+      rates ran high. The combined gap mixes disease with address. A common
+      model removes differences in writing, not in people. Ask who would report
+      one number, and who four.
+
+  - layout: content
+    heading: A zero goes travelling
+    chunk: zero
+    show: [output]
+    body: |
+      The 0 kept as a value, or left empty.
+    notes: |
+      Cholesterol is 0 for all 123 Swiss patients and 49 in Long Beach. The
+      total is the same either way. Only the number of values changes: 890 or
+      718. So the network's average is 199 or 247 mg/dL.
+
+  - layout: statement
+    heading: The mapping is part of the study
+    body: |
+      Write it down. Give it a version. Use the same one everywhere.
+    notes: |
+      A second example: the standard code says only "heart rate". The standard
+      is wider than our "highest in an exercise test", so a resting pulse would
+      slip in unnoticed.
+
+  - layout: statement
+    heading: Real databases
+    body: |
+      10 databases, loaded into OMOP.
+
+      About **four people for six months** for one conversion.
+    notes: |
+      Overhage and others, 2012. Most records found a standard code, programming
+      mistakes were found and fixed, and the authors judged the representation
+      acceptable, warning that some detail may be lost.
+
+  - layout: content
+    heading: A count can point at a person
+    chunk: hide
+    show: [output]
+    body: |
+      Swiss patients with disease, small counts hidden.
+    notes: |
+      By age group and sex the four hospitals make 40 counts, and 11 lie between
+      1 and 4. The limit of 5 is a choice for local rules. Hidden cells can come
+      back by subtraction from totals, so somebody must look before it leaves.
+
+  - layout: content
+    heading: Now and later
+    body: |
+      | | What it does | For |
+      |---|---|---|
+      | FHIR | moves one patient's record | care now |
+      | OMOP | arranges many patients where they are | questions later |
+    notes: |
+      OHDSI, Observational Health Data Sciences and Informatics, is the open
+      group around OMOP. As a paper of 2015 tells it, data stay with their owner
+      and only combined results travel.
+
+  - layout: content
+    heading: On Monday, ask
+    steps: true
+    body: |
+      - Are the question and codes written down first?
+      - Is the hospital's own value kept?
+      - Are the loading decisions the same everywhere?
+      - Is each hospital's answer shown?
+      - Who checks what leaves?
+    notes: |
+      That was research. Every Monday somebody else wants numbers, counted their
+      own way. Next chapter: Typed Again Every Monday.
