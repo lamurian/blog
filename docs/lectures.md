@@ -181,7 +181,7 @@ differ:
   formula (skewed outcome, unequal groups, dropout, clusters); planning for precision; an
   interaction needs about four times the patients of a main effect of the same size, and
   sixteen if it is half the size; what a small study does to those who win: with 20 a group
-  and a true gap of 5 beats (SD 23) it finds something 11 times in 100, then shows it about
+  and a true gap of 5 beats (SD 23) it finds something 10 times in 100, then shows it about
   3.5 times too large, and in 4 of 100 such finds in the wrong direction.
 - `design` (`isis2`, `ghana`): why the lottery makes the test valid, **randomisation test**
   worked from the lottery itself; blocking and stratifying, comparing like with like within
