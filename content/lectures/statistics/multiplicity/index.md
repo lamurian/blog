@@ -382,6 +382,9 @@ same way whatever the stopping plan, but that does not hold false alarms at 5%:
 with a flat prior, "stop when the probability passes 97.5%" is the 1.96 line
 again, for benefit.
 
+A trial watched with a belief instead of a bar is in
+[May We Stop Now?](/lectures/bayes/trials/).
+
 {{% lectures/code %}}
 
 ``` r

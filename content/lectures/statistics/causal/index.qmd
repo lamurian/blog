@@ -924,10 +924,12 @@ wrong, `r num(spoil[4], 2)`.
 > holds if what we measured accounts for who stopped, and it speaks of people in
 > the 1970s who lived to be asked. It is no reason to keep smoking.
 
-We left out **instruments** (nudges towards a treatment that touch the outcome
-in no other way), treatments that change over time,
-[mediation](/lectures/stats-in-psych/path/) (by what route an effect travels) and
-matching on scores.
+We left out [mediation](/lectures/stats-in-psych/path/) (by what route an effect
+travels). The course [Causal Inference](/lectures/causal/) takes up
+[instruments](/lectures/causal/instruments/) (nudges towards a treatment that
+touch the outcome in no other way),
+[treatments that change over time](/lectures/causal/time-varying/) and
+[matching](/lectures/causal/matching/).
 [Hernán and Robins](https://miguelhernan.org/whatifbook) go much further.
 
 The statistician looks once more at the list of nine. "Who chose those?" We did,

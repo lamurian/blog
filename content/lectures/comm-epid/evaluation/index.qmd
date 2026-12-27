@@ -300,6 +300,8 @@ all, one this large would still turn up in about
 (p = `r num(slope_row[4], 3)`). It is chance, and we know only because we wrote
 the truth.
 
+What to do when each month remembers the last is in
+[The Seat Belt Law](/lectures/time-series/intervention/).
 :::
 
 One worry remains, and no model of the capital alone removes it. A new test at

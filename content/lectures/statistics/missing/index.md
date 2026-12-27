@@ -1099,6 +1099,9 @@ Five routes through the same blanks.
 All five say much the same: a small gap in favour of the nurses, with no clear
 answer about its size.
 
+Another route treats every blank as an unknown inside the model:
+[Everything Unknown Is a Parameter](/lectures/bayes/unknowns/).
+
 {{% lectures/code %}}
 
 ``` r

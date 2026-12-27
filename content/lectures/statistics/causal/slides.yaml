@@ -179,8 +179,8 @@ slides:
 
       It is no reason to keep smoking.
     notes: |
-      Left out: instruments, treatments that change over time, mediation,
-      matching. Hernán and Robins go further, and their book is free.
+      Left out: mediation. The course Causal Inference takes up instruments,
+      matching and treatments that change over time. Hernán and Robins go further, and their book is free.
 
   - layout: statement
     heading: Next

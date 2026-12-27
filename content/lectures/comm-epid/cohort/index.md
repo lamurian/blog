@@ -794,6 +794,9 @@ confidence interval 2.22 to 2.72; adjusted for age and sex 1.40,
 1.26 to 1.56)." Add how censoring arose, that the assumption was checked, and
 what was found.
 
+When the clock should start is a question of its own:
+[When Does the Clock Start?](/lectures/survival/time-zero/).
+
 {{% lectures/code %}}
 
 ``` r

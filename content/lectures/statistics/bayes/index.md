@@ -1018,9 +1018,11 @@ argue about where priors should come from and how to choose between hypotheses.
 And [looking again and again](/lectures/statistics/multiplicity/) until the
 posterior pleases still raises false alarms.
 
-We have left out engines such as Stan and packages such as `brms`, which send
-far cleverer walkers over far larger hills, the comparison of models, and Bayes
-factors. *Bayes Rules!* by Johnson, Ott and Dogucu is a gentle next step,
+The course [Bayesian Statistics](/lectures/bayes/) goes on to
+[engines such as Stan](/lectures/bayes/computation/), which send far cleverer
+walkers over far larger hills, and to
+[comparing models](/lectures/bayes/comparison/). *Bayes Rules!* by Johnson, Ott
+and Dogucu is a gentle next step,
 [free to read online](https://www.bayesrulesbook.com/).
 
 We now have more tools than the doctor has questions. Which one, and who

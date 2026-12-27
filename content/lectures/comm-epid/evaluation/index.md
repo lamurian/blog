@@ -282,6 +282,9 @@ all, one this large would still turn up in about
 (p = 0.048). It is chance, and we know only because we wrote
 the truth.
 
+What to do when each month remembers the last is in
+[The Seat Belt Law](/lectures/time-series/intervention/).
+
 {{% lectures/code %}}
 
 ``` r

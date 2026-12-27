@@ -494,6 +494,9 @@ changes with time. It came out negative, -0.12, though with
 20 deaths it is very uncertain. A negative \(b\) means a hazard
 that shrinks year after year, so fast that most patients never die.
 
+How such shapes stretch time from one group to the other is in
+[Time That Stretches](/lectures/survival/aft/).
+
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
 
