@@ -1,0 +1,193 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Two lines that move together, made by two coins
+
+slides:
+  - layout: statement
+    body: |
+      The doctor has two lines that climb and stumble together.
+
+      "Which of them drives the other?"
+    notes: |
+      Show the next slide and let the room guess what the lines are before saying
+      anything.
+
+  - layout: figure
+    heading: Two coins that never met
+    chunk: fig-two
+    body: |
+      **Simulated.** Heads is one step up, tails one step down.
+    notes: |
+      Correlation 0.93. We did help the trap along: pairs were tossed until one
+      looked this good, and it was pair number 38.
+
+  - layout: statement
+    heading: The question
+    body: |
+      When do two series that move together have nothing to do with each other?
+
+      How do we tell a trend from mere wandering?
+    notes: |
+      Keep both questions on the board. The first is answered by looking at steps,
+      the second only partly.
+
+  - layout: content
+    heading: A walker who forgets where he was going
+    body: |
+      - Each step: a fresh surprise, no memory. **White noise**
+      - The position: the last position plus one surprise. **Random walk**
+      - A weighted coin: a **walk with drift**
+    notes: |
+      The drunkard's walk is the classic picture. Someone leaves a lamp post and
+      each step goes left or right, whatever the last one did.
+
+  - layout: content
+    heading: How far in four steps?
+    chunk: four
+    show: [code, output]
+    notes: |
+      16 ways to fall. Ends at -4, -2, 0, 2, 4 in 1, 4, 6, 4, 1 ways. The average
+      squared distance is 4, the number of steps, so the typical distance is 2.
+      After 100 steps it is 10.
+
+  - layout: figure
+    heading: Steps stay put, positions spread
+    chunk: fig-walkers
+    notes: |
+      200 simulated walkers. A series whose rules do not change with time (level,
+      spread, likeness of neighbours) is stationary. The steps are, the positions
+      are not.
+
+  - layout: figure
+    heading: A thousand pairs that have nothing to do with each other
+    chunk: fig-nonsense
+    notes: |
+      All simulated. The dashed lines are where a textbook test calls a correlation
+      significant with 100 values, about 0.2. It assumes every value is a fresh
+      draw.
+
+  - layout: statement
+    heading: Nonsense correlations
+    body: |
+      The test promised 5 in 100.
+
+      Pairs of tosses: **4**. Pairs of walks: **76**.
+    notes: |
+      Longer walks make it worse: 54 in 100 with 25 steps, 94 with 1,600. Yule asked
+      about such correlations in 1926; Granger and Newbold, and Phillips, later
+      made the warning famous.
+
+  - layout: content
+    heading: Look at the steps
+    chunk: steps
+    show: [code, output]
+    notes: |
+      Differencing: keep only the change from one time to the next. The levels
+      correlate at 0.93, the steps at 0.01.
+
+  - layout: figure
+    heading: A real series, differenced twice
+    chunk: fig-co2
+    body: |
+      Carbon dioxide at Mauna Loa, 1959 to 1997.
+    notes: |
+      Real data, Keeling and Whorf, as shipped with R. First compare each month
+      with the same month a year earlier, then take month to month changes. In
+      September 1996 the level fell by 2.03 ppm but was 1.40 ppm above a year
+      before. For series whose swings grow with the level, take logarithms first.
+
+  - layout: figure
+    heading: A push that fades, a push that stays
+    chunk: fig-push
+    body: |
+      **Simulated**: the same surprises, forgotten or kept.
+    notes: |
+      One big push at month 61. At month 100 the trend series is 0.7 above its old
+      path, the walk 14.3 above. For planning this is the whole difference.
+
+  - layout: figure
+    heading: Does the series pull back?
+    chunk: fig-pull
+    notes: |
+      Simulated. Each step against where the series stood. A downhill line means a
+      pull. The score is the slope over its uncertainty: -7.3 and -2.5.
+
+  - layout: content
+    heading: The Dickey-Fuller idea
+    body: |
+      | Where to draw the line | Score |
+      |---|---|
+      | Usual bell curve | −1.64 |
+      | 40,000 simulated walks | −2.91 |
+
+      The bell curve would see a pull in **46 of 100** walks that have none.
+    notes: |
+      The test starts from "this is a walk" and asks whether the pull is too strong
+      for that. Even pure walks tend to slope a little downhill, so we let luck
+      set the line.
+
+  - layout: content
+    heading: The KPSS idea, the other way round
+    body: |
+      Same eight numbers, running total of the distances from 5.
+
+      | Order | Running total | Score |
+      |---|---|---|
+      | As given | −1, 0, 0, 2, 0, 0, −1, 0 | 0.06 |
+      | Sorted | −2, −3, −4, −4, −4, −3, −2, 0 | 0.77 |
+    notes: |
+      Start from "the series stays put". A wanderer spends long stretches on one
+      side and the total piles up. For long series of noise, luck exceeds about
+      0.46 only 5 times in 100. Eight numbers only show the sum.
+
+  - layout: content
+    heading: Both tests on yearly carbon dioxide
+    body: |
+      | Test | Score | Needed to reject |
+      |---|---|---|
+      | Pull back | −2.22 | below −3.56 |
+      | Straying | 0.26 | above 0.14 |
+
+      A walk is not ruled out. A straight line is.
+    notes: |
+      Yearly averages, tested around a straight line. The picture explains it: the
+      average yearly rise grew from 0.9 ppm to 1.5 ppm. The path bends, and
+      neither test was asked about a bend.
+
+  - layout: content
+    heading: A test that does not reject proves nothing
+    chunk: power
+    show: [code, output]
+    notes: |
+      Simulated series that do pull back, slowly, 100 values each. The pull test
+      notices in only 12 of 100. The other 88 times it says "might be a walk".
+
+  - layout: statement
+    heading: Two walkers on one leash
+    body: |
+      Each wanders. The gap between them stays small.
+
+      That is **cointegration**.
+    notes: |
+      A tired walker and a dog. Here moving together means something, and the sign
+      is a gap that keeps pulling back.
+
+  - layout: statement
+    heading: The doctor's answer
+    body: |
+      Two series that each wander or climb on their own can move together and mean
+      nothing.
+
+      Look at the steps, and at the gap.
+    notes: |
+      Or take out each trend and look at what is left. And a link that survives is
+      still not a cause.
+
+  - layout: statement
+    heading: What is left remembers
+    body: |
+      Carbon dioxide, differenced twice: **−0.30** one month apart, **−0.42**
+      twelve months apart.
+
+      How long, and in what way?
+    notes: |
+      The next chapter: Two Kinds of Memory.

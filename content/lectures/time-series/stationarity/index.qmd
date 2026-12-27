@@ -1,0 +1,937 @@
+---
+title: "The Drunkard's Walk"
+description: >-
+  Two lines rise together, and both were made by tossing a coin. Why wandering
+  series so often seem to be linked, how taking their steps cures it, and what
+  the tests for a trend or a walk can and cannot tell.
+date: 2021-04-17
+weight: 30
+tags: ["time-series", "random-walk", "stationarity", "simulation", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+library(ggplot2)
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+two <- function(x) num(x, 2)
+plus <- function(x, d = 0) {
+  paste0(ifelse(x < 0, "", "+"), num(x, d))
+}
+```
+
+Taking [a line apart](/lectures/time-series/decomposition/) can leave a rest that
+still wanders. Is it going anywhere, or only walking? As you wonder, the doctor
+hands you a sheet with two lines, climbing and stumbling together. "Where one
+goes, the other goes," says the doctor. "Which of them drives the other?"
+
+The statistician confesses. The lines are **simulated**, a trap set that
+morning. Each comes from its own coin, tossed a hundred times by a
+computer: heads is one step up, tails one step down. The two coins never met.
+
+```{r}
+#| chunk: coins
+set.seed(4)
+toss <- function(n) sample(c(-1, 1), n, replace = TRUE)
+tries <- 0
+repeat {
+  a <- toss(100) # two coins, tossed apart
+  b <- toss(100)
+  tries <- tries + 1
+  if (cor(cumsum(a), cumsum(b)) > 0.9) break
+}
+first <- cumsum(a)
+second <- cumsum(b)
+c(pair = tries, r = round(cor(first, second), 2))
+```
+
+```{r}
+#| label: fig-two
+#| fig-cap: !expr sprintf("Two simulated lines, each made by its own coin. Their correlation is %s.", two(cor(first, second)))
+#| fig-alt: !expr sprintf("Two jagged lines over 100 coin tosses. Both start near zero and drift upwards together, one ending at %s and the other at %s, rising and dipping at similar times.", num(first[100]), num(second[100]))
+#| fig-height: 3.4
+two_lines <- data.frame(toss = rep(1:100, 2),
+  height = c(first, second),
+  coin = rep(c("First coin", "Second coin"), each = 100))
+ggplot(two_lines, aes(toss, height, colour = coin,
+                      linetype = coin)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(NULL, values = c("#0f7981", "#8a4b00")) +
+  scale_linetype_manual(NULL, values = c("solid", "longdash")) +
+  labs(x = "Toss", y = "Steps above the start")
+```
+
+The [correlation](/lectures/biostatistics/cor/) of the two lines in @fig-two is
+`r two(cor(first, second))`, where 1 would mean perfect step along a straight
+line. The trap had help: pair after pair was tossed until one looked this good,
+number `r tries`. Still, **when do two series that move
+together have nothing to do with each other?** And how do we tell a trend from
+mere wandering?
+
+## A walker who forgets where he was going
+
+Picture someone who has had far too much to drink, setting out from a lamp post.
+Each step goes left or right, whatever the last one did. We wish him a safe way
+home. Where is he likely to be?
+
+His steps are like the tosses: fresh surprises, each with the same odds and no
+memory of the one before. Such a series is called **white noise**. His position
+is something else. It is where he stood a moment ago, plus one more surprise. A
+series built by adding up surprises is a **random walk**.
+
+::: {.walkthrough title="How far does a walker get in four steps?"}
+```{r}
+#| chunk: four
+ways <- expand.grid(rep(list(c(-1, 1)), 4)) # every way to fall
+end <- rowSums(ways)
+table(end)
+mean(end^2)
+sqrt(mean(end^2))
+```
+
+1. Four tosses can fall in `r nrow(ways)` ways, all equally likely. Count where
+   the walker ends.
+
+   −4 once, −2 four times, 0 six times, +2 four times, +4 once
+
+2. Left and right would cancel, so square each distance, and average over the
+   `r nrow(ways)` ways.
+
+   (16 + 4 × 4 + 6 × 0 + 4 × 4 + 16) / `r nrow(ways)` = `r mean(end^2)`
+
+3. Take the square root, to get back to steps.
+
+   √`r mean(end^2)` = `r sqrt(mean(end^2))`
+
+::: {.result}
+The typical distance after four steps is `r sqrt(mean(end^2))` steps. The
+average squared distance, `r mean(end^2)`, equals the number of steps taken.
+:::
+
+::: {.formula}
+After \(t\) steps of length 1 the position is \(y_t\), and
+
+$$\text{average of } y_t^2 = t$$
+
+so the typical distance from the start is \(\sqrt{t}\).
+:::
+:::
+
+After a hundred steps the typical distance is ten. Let 200 walkers set out.
+
+```{r}
+#| label: fig-walkers
+#| fig-cap: !expr 'sprintf("Above, the steps of one walker: the same picture from start to finish. Below, 200 simulated walkers: the crowd keeps spreading. At toss 100, %.0f in 100 are between the dashed lines.", 100 * mean(abs(many[100, ]) <= 20))'
+#| fig-alt: "Two panels over 100 tosses. In the upper one, dots at plus one and minus one are scattered evenly from left to right. In the lower one, 200 faint paths start at zero and fan out into a widening funnel, between dashed curves that reach plus and minus 20 at toss 100."
+#| fig-height: 5
+set.seed(2)
+many <- replicate(200, cumsum(toss(100)))
+kinds <- c("The steps of one walker", "Where 200 walkers are")
+paths <- data.frame(toss = rep(1:100, 200), height = c(many),
+  walker = rep(1:200, each = 100), what = kinds[2])
+steps <- data.frame(toss = 1:100, height = diff(c(0, many[, 1])),
+  walker = 1, what = kinds[1])
+edge <- data.frame(toss = rep(1:100, 2), walker = 0,
+  height = c(2 * sqrt(1:100), -2 * sqrt(1:100)),
+  side = rep(1:2, each = 100), what = kinds[2])
+ggplot(paths, aes(toss, height, group = walker)) +
+  geom_line(colour = "#0f7981", alpha = 0.12, linewidth = 0.4) +
+  geom_line(data = edge, aes(group = side), linetype = "dashed",
+            linewidth = 0.7) +
+  geom_point(data = steps, colour = "#8a4b00", size = 1.2) +
+  facet_wrap(~factor(what, levels = kinds), ncol = 1,
+             scales = "free_y") +
+  labs(x = "Toss", y = "Steps")
+```
+
+The upper panel of @fig-walkers looks alike wherever you cut it: the same
+level, the same spread, the same lack of memory. A series whose rules do not
+change with time is called **stationary**. The crowd below is not: the later
+you look, the further it may be.
+
+A coin weighted towards heads makes the walker climb on average. That is a
+**walk with drift**.
+
+::: {.deeper title="Noise, walks and drift written out"}
+Write \(e_t\) for the surprise at time \(t\): mean 0, variance \(\sigma^2\), and
+no correlation with other surprises. That is white noise. A random walk adds
+them up:
+
+$$y_t = y_{t-1} + e_t$$
+
+so, starting at 0, \(y_t = e_1 + \dots + e_t\) and
+\(\operatorname{Var}(y_t) = t \sigma^2\). A walk with drift \(c\) is
+
+$$y_t = c + y_{t-1} + e_t$$
+
+with mean \(ct\) and the same variance. A series is (weakly) **stationary** when
+its mean and variance do not depend on \(t\), and the covariance of \(y_t\) and
+\(y_{t-k}\) depends only on \(k\). Between noise and walk lies
+\(y_t = \phi \, y_{t-1} + e_t\). With \(|\phi| < 1\) each surprise fades and the
+series can be stationary, with variance \(\sigma^2 / (1 - \phi^2)\). With
+\(\phi = 1\) nothing fades. This case is called a **unit root**.
+
+```{r}
+#| chunk: check-walkers
+c(at_25 = sd(many[25, ]), at_100 = sd(many[100, ]))
+mean(abs(many[100, ]) <= 2 * sqrt(100))
+```
+
+In the simulation the standard deviation of the positions is
+`r num(sd(many[25, ]), 1)` after 25 steps and `r num(sd(many[100, ]), 1)` after
+100, close to the square roots, 5 and 10.
+:::
+
+## Two walks find each other
+
+Is our pair a freak? We let the computer make a thousand more, and correlate
+each.
+
+```{r}
+#| chunk: pairs
+one_pair <- function(n, walk = TRUE) {
+  a <- toss(n)
+  b <- toss(n)
+  if (walk) cor(cumsum(a), cumsum(b)) else cor(a, b)
+}
+# the size of r that the textbook test calls "p < 0.05"
+limit <- function(n) {
+  t95 <- qt(0.975, n - 2)
+  t95 / sqrt(n - 2 + t95^2)
+}
+set.seed(1986)
+walks <- replicate(1000, one_pair(100))
+tosses <- replicate(1000, one_pair(100, walk = FALSE))
+c(limit = limit(100), walks = mean(abs(walks) > limit(100)),
+  tosses = mean(abs(tosses) > limit(100)))
+```
+
+A textbook test offers a line. If two things have nothing to do with each
+other, and each value is a fresh draw, then with a hundred values a correlation
+beyond about `r num(limit(100), 1)`, up or down, should turn up only 5 times in 100. Correlations
+beyond the line are called "significant".
+
+```{r}
+#| label: fig-nonsense
+#| fig-cap: "1,000 simulated pairs of unrelated series. A textbook test calls whatever lies beyond the dashed lines significant."
+#| fig-alt: !expr sprintf("Two histograms of correlations from minus 1 to 1. For pairs of coin tosses the bars form a narrow hill at zero, almost all between the dashed lines at plus and minus %s. For pairs of walks they spread flat and wide across nearly the whole range.", two(limit(100)))
+#| fig-height: 4.6
+kinds <- c("Pairs of tosses", "Pairs of walks")
+both_kinds <- data.frame(r = c(tosses, walks),
+  kind = factor(rep(kinds, each = 1000), levels = kinds))
+ggplot(both_kinds, aes(r)) +
+  geom_histogram(binwidth = 0.08, boundary = 0, colour = NA) +
+  geom_vline(xintercept = c(-1, 1) * limit(100),
+             linetype = "dashed", linewidth = 0.7) +
+  facet_wrap(~kind, ncol = 1, scales = "free_y") +
+  scale_x_continuous(limits = c(-1.04, 1.04)) +
+  labs(x = "Correlation of the pair", y = "Pairs")
+```
+
+For pairs of tosses the test keeps its word: `r num(100 * mean(abs(tosses) > limit(100)))`
+in 100 cross the line. For pairs of walks it breaks down (@fig-nonsense).
+
+::: {.keynumber value="`r num(100 * mean(abs(walks) > limit(100)))`"}
+of 100 pairs of unrelated random walks, each a hundred steps long, look
+"significantly" correlated. The test promised 5.
+:::
+
+A walk that strays upwards tends to stay up for a long while, and two lines with
+long stretches high or low can hardly help looking related, one way or the
+other. Points that cling to their neighbours carry less news than fresh ones,
+as with [patients from one family](/lectures/statistics/dependence/).
+
+```{r}
+#| chunk: longer
+lengths <- c(25, 100, 400, 1600)
+set.seed(5)
+fooled <- sapply(lengths, function(n) {
+  mean(abs(replicate(1000, one_pair(n))) > limit(n))
+})
+round(setNames(fooled, lengths), 2)
+```
+
+More data makes it worse. With walks of 25 steps about `r num(100 * fooled[1])`
+pairs in 100 are called significant, and with 1,600 steps about
+`r num(100 * fooled[4])`. The statistician
+Udny Yule asked about such "nonsense-correlations" between time series in
+1926.[^yule] Simulations by Granger and Newbold later made the warning well known,
+and Phillips showed why longer series only deepen the trap.[^phillips]
+
+::: {.takeaway}
+That two wandering lines move together is, by itself, no evidence that they are
+linked.
+:::
+
+## Look at the steps
+
+A position drags its whole past along. A step does not. So take each line and
+keep only the change from one toss to the next. This is called
+**differencing**.
+
+```{r}
+#| chunk: steps
+round(c(walks = cor(first, second),
+        steps = cor(diff(first), diff(second))), 2)
+```
+
+The doctor's two lines correlate at `r two(cor(first, second))`. Their steps
+correlate at `r two(cor(diff(first), diff(second)))`, which is as good as
+nothing. The steps are the coin tosses again, and pairs of tosses behave.
+
+Now a real series, carbon dioxide in the air, in parts
+per million (ppm), measured each month at Mauna Loa in Hawaii from 1959 to
+1997.[^co2] It climbs, and every year it also swings up and down.
+
+To remove a season, compare each month with the same month a year earlier. This
+is **seasonal differencing**.
+
+::: {.walkthrough title="Carbon dioxide fell in September 1996. Was it falling?"}
+```{r}
+#| chunk: rise
+when <- function(y, m) {
+  window(co2, c(y, m), c(y, m))[[1]]
+}
+sep96 <- when(1996, 9)
+aug96 <- when(1996, 8)
+sep95 <- when(1995, 9)
+aug95 <- when(1995, 8)
+c(month_step = sep96 - aug96, sep_rise = sep96 - sep95,
+  aug_rise = aug96 - aug95)
+```
+
+1. Compare September with August 1996, in ppm.
+
+   `r num(sep96, 2)` − `r num(aug96, 2)` = `r plus(sep96 - aug96, 2)`
+
+2. Compare September 1996 with September 1995 instead.
+
+   `r num(sep96, 2)` − `r num(sep95, 2)` = `r plus(sep96 - sep95, 2)`
+
+3. Do the same for August.
+
+   `r num(aug96, 2)` − `r num(aug95, 2)` = `r plus(aug96 - aug95, 2)`
+
+4. Difference once more: did the yearly rise itself change from August to
+   September?
+
+   `r num(sep96 - sep95, 2)` − `r num(aug96 - aug95, 2)` =
+   `r plus((sep96 - sep95) - (aug96 - aug95), 2)`
+
+::: {.result}
+No. The fall of `r num(aug96 - sep96, 2)` ppm was the autumn dip. Over the
+year carbon dioxide had risen `r num(sep96 - sep95, 2)` ppm.
+:::
+:::
+
+All the months, treated the same way, give @fig-co2.
+
+```{r}
+#| label: fig-co2
+#| fig-cap: "Carbon dioxide at Mauna Loa, differenced twice. The rise and the season are gone from the bottom panel."
+#| fig-alt: "Three time plots from 1959 to 1997. At the top, carbon dioxide climbs from about 315 to 365 ppm with a regular yearly wiggle. In the middle, the rise over twelve months wanders between about 0 and 3 ppm, higher in later decades. At the bottom, the month to month change of that rise is a band of noise around zero from start to end."
+#| fig-height: 5.6
+yearly_rise <- diff(co2, lag = 12) # same month, a year apart
+change <- diff(yearly_rise)        # then month to month
+panels <- c("Carbon dioxide (ppm)", "Rise over 12 months",
+            "Change in that rise")
+series <- list(co2, yearly_rise, change)
+air <- data.frame(
+  year = unlist(lapply(series, function(x) as.vector(time(x)))),
+  value = unlist(lapply(series, as.vector)),
+  panel = factor(rep(panels, lengths(series)), levels = panels))
+ggplot(air, aes(year, value)) +
+  geom_line(colour = "#0f7981", linewidth = 0.5) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = NULL, y = NULL)
+```
+
+Where swings grow with the level, as with counts of sick people, take the
+**logarithm** first: equal ratios, such as each doubling, become equal steps.
+
+::: {.deeper title="Why walks fool the test, and what differencing costs"}
+Why does the textbook test for a correlation fail on walks? It is the test for
+the slope of a straight line, and it takes the leftovers around that line to be
+unrelated from one value to the next. For two walks they are nearly a walk
+themselves.
+
+```{r}
+#| chunk: leftovers
+left_over <- residuals(lm(first ~ second))
+acf(left_over, lag.max = 1, plot = FALSE)$acf[2]
+set.seed(1)
+share <- mean(abs(replicate(20000, one_pair(100))) > limit(100))
+share
+```
+
+For our two lines the leftovers have an autocorrelation of
+`r two(acf(left_over, plot = FALSE)$acf[2])` one step apart. With 20,000 pairs
+instead of 1,000 the share that passes as significant is
+`r num(100 * share)` in 100.
+
+A first difference and a seasonal difference of period \(m\) are
+
+$$\nabla y_t = y_t - y_{t-1}$$
+
+$$\nabla_m y_t = y_t - y_{t-m}$$
+
+A walk has \(\nabla y_t = e_t\), white noise. For monthly data \(m = 12\), and
+for a strong season take \(\nabla_{12}\) first, then \(\nabla\) if the result
+still wanders. For a series that grows by ratios, difference its logarithm:
+\(\log y_t - \log y_{t-1} = \log(y_t / y_{t-1})\), close to the percentage
+change when changes are small. A logarithm needs values above zero.
+[Same as Last Year?](/lectures/statistics/time/) works this way with dengue.
+
+```{r}
+#| chunk: logs
+grow <- c(100, 200, 400, 800)
+diff(grow)
+round(diff(log(grow)), 3)
+```
+
+Differencing is not free. It throws away the level, and with it any link between
+levels. Apply it where it is not needed and it manufactures a memory: the
+differences of white noise have an autocorrelation of −0.5 one step apart.
+
+```{r}
+#| chunk: over
+set.seed(8)
+noise <- rnorm(10000)
+r1 <- function(x) acf(x, lag.max = 1, plot = FALSE)$acf[2]
+round(c(noise = r1(noise), differenced = r1(diff(noise))), 2)
+```
+
+So use as few differences as will do, as Hyndman and Athanasopoulos
+advise.[^fpp] Look at the plot and at the
+[autocorrelation](/lectures/time-series/order/): in a series that wanders it
+starts near 1 and dies slowly.
+
+```{r}
+#| chunk: acf-co2
+ac <- function(x) acf(x, lag.max = 12, plot = FALSE)$acf[-1]
+round(rbind(level = ac(co2), rise = ac(yearly_rise),
+            change = ac(change))[, c(1, 6, 12)], 2)
+```
+
+For carbon dioxide one month apart it is `r two(ac(co2)[1])` for the level,
+`r two(ac(yearly_rise)[1])` for the yearly rise and `r two(ac(change)[1])` after
+both differences. At twelve months the last has `r two(ac(change)[12])`.
+
+A straight trend with stationary noise around it can be handled another way:
+fit the line and keep what is left over. Which way is right depends on the kind
+of rise.
+:::
+
+But what kind of rise is it?
+
+## A push that fades and a push that stays
+
+Two series can climb at the same pace in quite different ways. One has a fixed
+path, a **trend**, and strays from it only for a while, as a train sways on its
+rails. The other is a walk with drift, and has no rails.
+
+We make both from the *same* simulated surprises, month by month, and add one
+large push after five years.
+
+```{r}
+#| chunk: push
+set.seed(38)
+surprise <- rnorm(120, sd = 1.5)
+surprise[61] <- 15 # one big push
+path <- 0.5 * (1:120)
+# the first forgets: it keeps 0.6 of last month's distance
+forgets <- as.vector(stats::filter(surprise, 0.6, "recursive"))
+keeps <- cumsum(surprise) # the second keeps everything
+round(c(trend = forgets[100], walk = keeps[100]), 1)
+```
+
+```{r}
+#| label: fig-push
+#| fig-cap: "Simulated. The same surprises and the same big push (dotted line). The trend returns to its old path (dashed); the walk carries the push for good."
+#| fig-alt: "Two panels over 120 months, each with a dashed straight line rising from 0 to 60 and a solid series that follows it closely or loosely. Both jump at month 61. In the upper panel the series is back on the dashed line within about ten months. In the lower panel it stays well above the line until the end."
+#| fig-height: 5
+kinds <- c("Noise around a trend", "Walk with drift")
+pushed <- data.frame(month = rep(1:120, 2),
+  value = c(path + forgets, path + keeps),
+  path = rep(path, 2),
+  kind = factor(rep(kinds, each = 120), levels = kinds))
+ggplot(pushed, aes(month, value)) +
+  geom_vline(xintercept = 61, linetype = "dotted") +
+  geom_line(aes(y = path), linetype = "dashed") +
+  geom_line(colour = "#0f7981", linewidth = 0.8) +
+  facet_wrap(~kind, ncol = 1) +
+  labs(x = "Month", y = NULL)
+```
+
+By month 100 in @fig-push, the first series is `r num(forgets[100], 1)` above
+its old path and the second `r num(keeps[100], 1)` above. For planning, a bad
+month on a trend passes. On a walk it is the new starting point.
+
+Can a test tell them apart?
+
+## Does the line pull back?
+
+A stationary series that stands high tends to step down next, and one that
+stands low tends to step up. Something pulls it back. A walker high above his
+start is as likely to step up as down.
+
+So set each step against where the series stood just before it, and draw the
+best straight line through the dots. A downhill slope means a pull.
+
+```{r}
+#| chunk: pull
+set.seed(11)
+e <- rnorm(100)
+returns <- as.vector(stats::filter(e, 0.5, "recursive"))
+wanders <- cumsum(e)
+# slope of step on position, divided by its uncertainty
+df_score <- function(y, trend = FALSE, more = 0) {
+  d <- diff(y)
+  z <- embed(d, more + 1) # the step, and `more` steps before it
+  n <- nrow(z)
+  before <- y[more + seq_len(n)] # where the series stood
+  x <- cbind(1, before, z[, -1], if (trend) seq_len(n))
+  f <- .lm.fit(x, z[, 1])
+  s2 <- sum(f$residuals^2) / (n - ncol(x))
+  v <- chol2inv(f$qr[seq_len(ncol(x)), ])[2, 2]
+  f$coefficients[2] / sqrt(s2 * v)
+}
+round(c(returns = df_score(returns),
+        wanders = df_score(wanders)), 2)
+```
+
+```{r}
+#| label: fig-pull
+#| fig-cap: "Simulated. Each dot is one step. The series that returns slopes clearly downhill; the walk hardly does."
+#| fig-alt: "Two scatter plots of the next step against where the series stood. For the series that returns, the dots and the fitted line slope clearly downwards from left to right. For the walk, the dots spread over a wider range of positions and the fitted line is nearly flat."
+#| fig-height: 5
+kinds <- c("A series that returns", "A walk, same surprises")
+dots <- data.frame(
+  before = c(head(returns, -1), head(wanders, -1)),
+  step = c(diff(returns), diff(wanders)),
+  kind = factor(rep(kinds, each = 99), levels = kinds))
+ggplot(dots, aes(before, step)) +
+  geom_point(alpha = 0.6, size = 1.6) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "#8a4b00") +
+  facet_wrap(~kind, ncol = 1) +
+  labs(x = "Where the series stood", y = "Next step")
+```
+
+To judge a slope, divide it by its own uncertainty: the more negative this
+score, the clearer the pull. In @fig-pull the returning series scores
+`r num(df_score(returns), 1)` and the walk `r num(df_score(wanders), 1)`.
+
+How low is low enough? The usual bell curve misleads here, because even a pure
+walk tends to slope a little downhill. So we let luck show what it can do:
+simulate 40,000 walks with no pull, score each, and see where the lowest 5 in
+100 begin.
+
+```{r}
+#| chunk: df-cut
+set.seed(1979)
+luck <- replicate(40000, df_score(cumsum(rnorm(100))))
+cut_df <- quantile(luck, 0.05)[[1]]
+round(c(cut = cut_df,
+        fooled_by_bell = mean(luck < qnorm(0.05))), 2)
+```
+
+They begin at `r two(cut_df)`. The usual bell-curve line, `r two(qnorm(0.05))`,
+would have found a pull in `r num(100 * mean(luck < qnorm(0.05)))` of every 100
+walks that have none, our walk above among them. This is the idea of the
+**Dickey-Fuller test**.[^df] It starts from "this is a walk" and asks whether
+the pull is too strong for that.
+
+## How far does it stray?
+
+Or start from the other side: suppose the series stays put, and look for
+evidence that it does not. Add up each value's distance from the average as
+you go. If the series keeps crossing its average, pluses and minuses cancel. A
+wanderer spends long stretches on one side, and the total piles up.
+
+::: {.walkthrough title="Same eight numbers, two orders: which one strays?"}
+```{r}
+#| chunk: stray
+near <- c(4, 6, 5, 7, 3, 5, 4, 6)
+away <- sort(near)
+kpss_score <- function(y, trend = FALSE, lags = 0) {
+  n <- length(y)
+  e <- y - mean(y) # distances from the level, or from a line
+  if (trend) e <- .lm.fit(cbind(1, seq_len(n)), y)$residuals
+  v <- sum(e^2) / n # their variance
+  for (s in seq_len(lags)) { # allow for short memory
+    w <- 1 - s / (lags + 1)
+    v <- v + 2 * w * sum(e[-(1:s)] * head(e, -s)) / n
+  }
+  sum(cumsum(e)^2) / n^2 / v
+}
+round(c(near = kpss_score(near), away = kpss_score(away)), 2)
+```
+
+```{r}
+#| include: false
+run_near <- cumsum(near - 5)
+run_away <- cumsum(away - 5)
+```
+
+1. One order is `r paste(near, collapse = ", ")`. The other is the same numbers
+   sorted. The average is `r mean(near)` in both.
+
+2. Keep a running total of the distances from `r mean(near)`.
+
+   As given: `r paste(num(run_near), collapse = ", ")`
+
+   Sorted: `r paste(num(run_away), collapse = ", ")`
+
+3. Square the totals and add them up.
+
+   As given: `r sum(run_near^2)`
+
+   Sorted: `r sum(run_away^2)`
+
+4. Divide each by 64, the count squared, and by
+   `r num(mean((near - 5)^2), 1)`, the variance of the eight.
+
+   `r sum(run_near^2)` / `r 64 * mean((near - 5)^2)` = `r two(kpss_score(near))`
+
+   `r sum(run_away^2)` / `r 64 * mean((near - 5)^2)` = `r two(kpss_score(away))`
+
+::: {.result}
+The sorted order scores `r two(kpss_score(away))` against
+`r two(kpss_score(near))`. Only the order differs.
+:::
+
+::: {.formula}
+$$\eta = \frac{\sum_{t=1}^{n} S_t^2}{n^2 \, s^2}$$
+
+\(S_t\) is the running total of the distances up to time \(t\), and \(s^2\) the
+variance.
+:::
+:::
+
+```{r}
+#| chunk: stray-cut
+set.seed(1992)
+cut_kpss <- quantile(replicate(40000,
+  kpss_score(rnorm(100))), 0.95)[[1]]
+cut_kpss
+```
+
+This is the idea of the **KPSS test**, named after Kwiatkowski, Phillips, Schmidt
+and Shin.[^kpss] Simulating long series of plain noise shows that luck exceeds
+about `r two(cut_kpss)` only 5 times in 100. Eight numbers only show
+the sum.
+
+```{r}
+#| chunk: co2-tests
+yearly <- as.vector(aggregate(co2, FUN = mean))
+pull_co2 <- df_score(yearly, trend = TRUE)
+stray_co2 <- kpss_score(yearly, trend = TRUE, lags = 3)
+# what luck does with 39 values and the same settings
+set.seed(39)
+cut_pull <- quantile(replicate(20000,
+  df_score(cumsum(rnorm(39)), trend = TRUE)), 0.05)[[1]]
+cut_stray <- quantile(replicate(20000,
+  kpss_score(rnorm(39), trend = TRUE, lags = 3)), 0.95)[[1]]
+round(c(pull_co2, cut_pull, stray_co2, cut_stray), 3)
+```
+
+Now both tests on the air at Mauna Loa. One average for each year removes the
+season. Are these `r length(yearly)` values noise around a straight line, or a walk with
+drift?
+
+```{r}
+#| label: tbl-co2
+#| tbl-cap: "Yearly carbon dioxide, 1959 to 1997, tested around a straight line."
+#| echo: false
+f2 <- function(x) sprintf("%.2f", x) # plain hyphen in tables
+knitr::kable(
+  data.frame(c("Pull back", "Straying"),
+    f2(c(pull_co2, stray_co2)),
+    c(paste("below", f2(cut_pull)),
+      paste("above", f2(cut_stray))),
+    c("A walk is not ruled out", "A straight line is rejected")),
+  col.names = c("Test", "Score", "Needed", "Verdict"),
+  align = "lrll")
+```
+
+The second test rejects noise around a straight line, and the first cannot rule
+out a walk (@tbl-co2). The picture says why. The average yearly rise grew from
+`r num(mean(diff(yearly)[1:10]), 1)` ppm over the first ten years to
+`r num(mean(tail(diff(yearly), 10)), 1)` over the last ten. The path bends, and
+neither test was asked about a bend.
+
+And "a walk is not ruled out" is weak. Take a simulated series that does pull
+back, but slowly, keeping 95 hundredths of its distance from home at each step.
+
+```{r}
+#| chunk: power
+set.seed(95)
+found <- mean(replicate(4000, {
+  slow <- as.vector(arima.sim(list(ar = 0.95), 100))
+  df_score(slow) < cut_df
+}))
+found
+```
+
+With 100 values the test notices in only
+`r num(100 * found)` of 100 such series. The other `r num(100 - 100 * found)`
+times it says, in effect, "might be a walk".
+
+::: {.takeaway}
+A test that fails to reject has not shown that a series walks, or that it stays
+put. It may only be too short to tell.
+:::
+
+Both tests take for granted that one level or straight line, and one kind of
+short memory, hold throughout.
+
+::: {.deeper title="The two tests written out, checked, and where they bite"}
+The **Dickey-Fuller** regression is
+
+$$\nabla y_t = \alpha + \beta \, t + \gamma \, y_{t-1} + e_t$$
+
+with \(\beta = 0\) when testing around a level. The null hypothesis is
+\(\gamma = 0\), a unit root, and the score is \(\hat{\gamma}\) divided by its
+standard error. It assumes white noise \(e_t\). The **augmented** test adds
+\(\nabla y_{t-1}, \dots, \nabla y_{t-k}\) to soak up short memory.
+
+For **KPSS** the null hypothesis is stationarity, around a level or a line. The
+\(s^2\) in its formula becomes a long-run variance, which allows for memory up
+to \(\ell\) lags, with falling weights. A common rule takes
+\(\ell\) as the whole part of \(4 (n/100)^{1/4}\), which is `r trunc(4 * (length(yearly) / 100)^0.25)` for `r length(yearly)` years.
+
+Are our simulated lines right? We compare them with published ones: MacKinnon's
+response surfaces for Dickey-Fuller,[^mackinnon] and Table 1 of the KPSS paper.
+The first are worked out for 100 values, the second for very long series.
+
+```{r}
+#| chunk: compare
+set.seed(1980)
+ours <- c(
+  cut_df,
+  quantile(replicate(40000,
+    df_score(cumsum(rnorm(100)), trend = TRUE)), 0.05)[[1]],
+  cut_kpss,
+  quantile(replicate(40000,
+    kpss_score(rnorm(100), trend = TRUE)), 0.95)[[1]])
+# MacKinnon (2010), 5%, with 99 usable steps
+surface <- function(b) sum(b / 99^(0:3))
+printed <- c(
+  surface(c(-2.86154, -2.8903, -4.234, -40.040)),
+  surface(c(-3.41049, -4.3904, -9.036, -45.374)),
+  0.463, 0.146)
+round(cbind(ours, printed, difference = ours - printed), 3)
+```
+
+```{r}
+#| echo: false
+f3 <- function(x) sprintf("%.3f", x)
+knitr::kable(
+  data.frame(c("Pull, level", "Pull, line", "Straying, level",
+    "Straying, line"), f3(ours), f3(printed), f3(ours - printed)),
+  col.names = c("5% line", "Ours", "Published", "Gap"),
+  align = "lrrr",
+  caption = "Simulated and published lines for 100 values.")
+```
+
+The gaps are no larger than `r num(max(abs(ours - printed)), 3)`, the size one
+expects from a finite number of simulations.
+
+A method should also find a known truth. Here are 1,000 simulated series of 120
+months of each kind in @fig-push, without the push, tested around a line with 4
+lags for KPSS.
+
+```{r}
+#| chunk: truth
+kind <- function(walk) {
+  e <- rnorm(120, sd = 1.5)
+  dev <- if (walk) cumsum(e) else
+    as.vector(stats::filter(e, 0.6, "recursive"))
+  y <- 0.5 * (1:120) + dev
+  c(pull = df_score(y, trend = TRUE) < -3.45,
+    stray = kpss_score(y, trend = TRUE, lags = 4) > 0.146)
+}
+set.seed(120)
+right <- rbind(trend = rowMeans(replicate(1000, kind(FALSE))),
+               walk = rowMeans(replicate(1000, kind(TRUE))))
+right
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("Trend", "Walk with drift"),
+    num(100 * right[, 1]), num(100 * right[, 2])),
+  col.names = c("Truth", "Pull found", "Line rejected"),
+  align = "lrr", row.names = FALSE,
+  caption = "Series out of 100 in which each test rejects.")
+```
+
+Here they mostly get it right, though KPSS rejects a true trend more often than
+the promised 5 in 100. Its allowance for memory is only approximate. Length is
+what gives power. With the slow series above and 400 values:
+
+```{r}
+#| chunk: power-400
+set.seed(96)
+longer_found <- mean(replicate(2000, {
+  df_score(as.vector(arima.sim(list(ar = 0.95), 400))) < -2.87
+}))
+longer_found
+```
+
+The pull is then found in `r num(100 * longer_found)` of 100.
+
+Settings can flip a verdict. For the yearly rise of carbon dioxide, tested
+around a level:
+
+```{r}
+#| chunk: settings
+rises <- diff(yearly)
+by_lag <- sapply(0:3, function(k) df_score(rises, more = k))
+round(by_lag, 2)
+# MacKinnon's 5% line around a level, for this length
+n_used <- length(rises) - 1
+rise_line <- sum(c(-2.86154, -2.8903, -4.234, -40.040) /
+  n_used^(0:3))
+round(sapply(0:4, function(l) kpss_score(rises, lags = l)), 2)
+```
+
+The line for the pull test is near `r two(rise_line)` here. With 0 to 3 added steps the score
+is `r paste(num(by_lag, 1), collapse = ", ")`: it rejects a walk with one added
+step or none, and not with two or three. KPSS rejects a steady level at every
+setting tried. Where both reject, neither picture fits: the rise is neither a
+walk nor steady.
+
+The table on the yearly values around a line holds up better. With 1 to 3 added
+steps the pull score is
+`r paste(num(sapply(1:3, function(k) df_score(yearly, TRUE, k)), 1), collapse = ", ")`,
+never past the line, and with 0 to 4 lags the straying score stays at
+`r two(min(sapply(0:4, function(l) kpss_score(yearly, TRUE, l))))` or more.
+
+Base R has a related test, Phillips and Perron's, which corrects the
+Dickey-Fuller score for short memory instead of adding steps.
+
+```{r}
+#| chunk: pp
+PP.test(yearly)
+```
+
+It gives `r two(PP.test(yearly)$statistic)` for the yearly values, not far from
+our `r two(pull_co2)`, with the same verdict.
+
+For a paper: say which test, with a level or a line, how many lags, the score
+and the line it was held against. "An augmented Dickey-Fuller test did not
+reject a unit root" is a statement about this test and this length of series.
+Report the plot too.
+:::
+
+## Two walkers on one leash
+
+One case is left. Picture a tired walker with a dog on a leash. Both wander,
+yet the gap between them stays small. Such series are called **cointegrated**:
+each wanders, and some combination of them does not.[^eg] Here moving together
+means something, and the sign of it is not a high correlation but a gap that
+keeps pulling back.
+
+::: {.deeper title="Finding the leash"}
+Make two simulated series from one shared walk, each with its own noise.
+
+```{r}
+#| chunk: leash
+set.seed(1987)
+shared <- cumsum(rnorm(100))
+owner <- shared + rnorm(100)
+dog <- shared + rnorm(100)
+gap <- residuals(lm(dog ~ owner))
+round(c(levels = cor(owner, dog),
+        steps = cor(diff(owner), diff(dog)),
+        gap_score = df_score(gap)), 2)
+# the line when the gap itself has been fitted
+set.seed(1988)
+eg <- replicate(10000, {
+  u <- cumsum(rnorm(100))
+  w <- cumsum(rnorm(100))
+  df_score(residuals(lm(u ~ w)))
+})
+round(quantile(eg, 0.05), 2)
+```
+
+The levels correlate at `r two(cor(owner, dog))`, as nonsense pairs can, and the
+steps at only `r two(cor(diff(owner), diff(dog)))`. What gives the leash away is
+the gap: it scores `r num(df_score(gap), 1)`. Because the gap was fitted to look
+as small as possible, the line must be stricter than before,
+`r two(quantile(eg, 0.05))` here. MacKinnon's tables give
+`r two(-3.33613 - 6.1101 / 100 - 6.823 / 100^2)` for this case. This two-step
+recipe is Engle and Granger's. Differencing both series and stopping there would
+have thrown the leash away.
+:::
+
+So the doctor has an answer. Two series that each wander, or climb, on their own
+can move together and have nothing to do with each other. Before believing
+a link, look at the steps, or at what is left once each trend is taken out, and
+ask whether the gap between the two stays put. Even then a link is not a cause.
+To tell a trend from a walk, ask whether a push fades, and remember that short
+series rarely say.
+
+```{r}
+#| chunk: remember
+left <- acf(change, lag.max = 12, plot = FALSE)$acf[-1]
+round(c(one_month = left[1], twelve_months = left[12]), 2)
+```
+
+One thing remains. The carbon dioxide, differenced twice, is not quite white
+noise. Its [autocorrelation](/lectures/time-series/order/), the likeness of a
+series to itself some steps earlier, is `r two(left[1])` one month apart and
+`r two(left[12])` twelve months apart. A move in one direction tends to be
+followed by a partial move back, a month later and a year later. The wandering
+is gone, and the series still remembers. How long, and in what way? That is for
+[Two Kinds of Memory](/lectures/time-series/arima/).
+
+[^yule]: Yule, G. U. (1926). Why do we sometimes get nonsense-correlations
+    between time-series? A study in sampling and the nature of time-series.
+    *Journal of the Royal Statistical Society*, 89(1), 1.
+    <https://doi.org/10.2307/2341482>
+
+[^phillips]: Phillips, P. C. B. (1986). Understanding spurious regressions in
+    econometrics. *Journal of Econometrics*, 33(3), 311-340.
+    <https://doi.org/10.1016/0304-4076(86)90001-1>. It recounts the
+    simulations of Granger, C. W. J., & Newbold, P. (1974),
+    <https://doi.org/10.1016/0304-4076(74)90034-7>.
+
+[^co2]: The carbon dioxide data that come with R: monthly concentrations from
+    C. D. Keeling and T. P. Whorf, Scripps Institution of Oceanography, on a
+    preliminary 1997 scale. Three months of 1964 were missing and are filled in
+    by interpolation. <https://scrippsco2.ucsd.edu/data/atmospheric_co2/>
+
+[^fpp]: Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles
+    and Practice* (3rd ed.). OTexts. Section 9.1 treats stationarity and
+    differencing: <https://otexts.com/fpp3/>.
+
+[^df]: Dickey, D. A., & Fuller, W. A. (1979). Distribution of the estimators for
+    autoregressive time series with a unit root. *Journal of the American
+    Statistical Association*, 74(366), 427. <https://doi.org/10.2307/2286348>
+
+[^kpss]: Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., & Shin, Y. (1992).
+    Testing the null hypothesis of stationarity against the alternative of a
+    unit root. *Journal of Econometrics*, 54(1-3), 159-178.
+    <https://doi.org/10.1016/0304-4076(92)90104-Y>. We read it as Cowles
+    Foundation Discussion Paper 979 (1991).
+
+[^mackinnon]: MacKinnon, J. G. (1996). Numerical distribution functions for unit
+    root and cointegration tests. *Journal of Applied Econometrics*, 11(6),
+    601-618.
+    <https://doi.org/10.1002/(SICI)1099-1255(199611)11:6%3C601::AID-JAE417%3E3.0.CO;2-T>.
+    We use the updated tables: Queen's Economics Department Working Paper 1227
+    (2010), <http://hdl.handle.net/10419/67744>.
+
+[^eg]: Engle, R. F., & Granger, C. W. J. (1987). Co-integration and error
+    correction: representation, estimation, and testing. *Econometrica*, 55(2),
+    251. <https://doi.org/10.2307/1913236>
