@@ -1,0 +1,176 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "What if a few people make up most of the count?"
+
+slides:
+  - layout: statement
+    body: |
+      Measles, 1861. 188 children, 184 infections.
+
+      "Each sick child infected about **one** other," writes the doctor.
+    notes: |
+      Real children of Hagelloch, a German village. Who infected whom was worked
+      out by a researcher long afterwards, so it is "probably". Twelve of the
+      children died.
+
+  - layout: content
+    heading: '"Show me the child who infected one"'
+    chunk: open
+    show: [code, output]
+    body: |
+      21 infected one. **126** infected nobody. One is given **30**.
+    notes: |
+      The average is 0.98, the variance 6.9. The average had to be near one,
+      since a child catches measles only once. How unevenly the infections are
+      shared is the news.
+
+  - layout: content
+    heading: What does luck alone do?
+    chunk: chances
+    show: [code, output]
+    body: |
+      Many small, separate chances make a **Poisson** count.
+
+      Its variance equals its mean.
+    notes: |
+      A made-up village: one sick child, 100 healthy ones, each with a chance of
+      1 in 100. Run 10,000 times. One number, the mean, settles the whole shape.
+
+  - layout: figure
+    heading: Children are not Poisson
+    chunk: fig-poisson
+    body: |
+      Expected to infect nobody: 71. Seen: 126.
+    notes: |
+      This is what 188 children who are all alike would do. Too few zeros, too
+      many ones and twos, and no tail. Variance about 7 times the mean.
+
+  - layout: content
+    heading: Give every child their own chance
+    chunk: mixture
+    show: [code, output]
+    body: |
+      First a rate for each child, then luck on top. A made-up village.
+    notes: |
+      The rates come from a gamma curve: near zero for most, large for a few.
+      One falls ill early in a full classroom, another when nearly everybody
+      has had it.
+
+  - layout: figure
+    heading: The negative binomial
+    chunk: fig-nb
+    body: |
+      A dial **k** for how alike the children are. Here 0.25.
+    notes: |
+      Counts that spread more than Poisson allows are overdispersed. Large k is
+      the Poisson again. Small k means very unequal chances. The model says that
+      chances differed, not why. Blame no child.
+
+  - layout: content
+    heading: A small k and the next outbreak
+    chunk: extinct
+    show: [code, output]
+    body: |
+      One case, 3 others each on average (our number).
+
+      The chain dies by chance: **6** in 100 if all alike, **67** with k = 0.25.
+    notes: |
+      Outbreaks mostly fizzle and now and then explode. Lloyd-Smith and
+      colleagues, 2005, described this for several infections.
+
+  - layout: content
+    heading: Now who counts more?
+    chunk: meps
+    show: [code, output]
+    body: |
+      17,264 US adults in 2022: office visits, and told of coronary heart
+      disease or not.
+    notes: |
+      A real household survey (MEPS). We ignore the survey weights, so this is
+      about these people, not the US. Raw averages 12.6 and 7.3, but those with
+      heart disease are older.
+
+  - layout: content
+    heading: A line that multiplies
+    chunk: poisson
+    show: [code, output]
+    body: |
+      At equal age and sex, heart disease goes with **1.33** times as many visits.
+    notes: |
+      The line is for the logarithm of the expected count, so each column
+      multiplies. Ten more years: 1.19 times. Men: 0.69 times. A rate ratio, and
+      an association, nothing more.
+
+  - layout: content
+    heading: Check the promise
+    chunk: spread
+    show: [code, output]
+    body: |
+      **22 times** the scatter that Poisson allows.
+
+      No visit: 240 in 1,000. Poisson expects 5.
+    notes: |
+      The Poisson interval for the ratio runs from 1.30 to 1.35. It rests on a
+      promise that is badly broken.
+
+  - layout: figure
+    heading: Visits come in bunches
+    chunk: fig-visits
+    notes: |
+      One complaint, then five follow-ups. A person with 40 visits is not 40
+      pieces of evidence.
+
+  - layout: content
+    heading: Three repairs
+    chunk: repairs
+    show: [output]
+    body: |
+      Quasi-Poisson, robust errors, negative binomial.
+    notes: |
+      The Poisson standard error was about 5 times too small. Quasi-Poisson and
+      robust errors keep the ratio at 1.33, from 1.22 to 1.45. Negative
+      binomial: 1.37, from 1.25 to 1.50.
+
+  - layout: figure
+    heading: Look before you add
+    chunk: fig-zeros
+    body: |
+      The total of zeros is right. The people are not.
+    notes: |
+      Negative binomial: 25 in 100 with no visit, seen 24. With heart disease:
+      it says 18, seen 7.
+
+  - layout: content
+    heading: Two questions, two models
+    body: |
+      | Woman of 65 | No heart disease | Heart disease |
+      |---|---|---|
+      | Goes at all, in 100 | 89 | 95 |
+      | Visits, among those who go | 12 | 15 |
+    notes: |
+      A hurdle model: logistic regression for any visit, then a negative
+      binomial for those who went, with zero cut off. Being told of heart
+      disease takes a visit to a doctor in the first place.
+
+  - layout: content
+    heading: One recipe
+    body: |
+      A **distribution**, a **line**, a **link**.
+
+      | What you have | Scatter | Line for |
+      |---|---|---|
+      | a blood pressure | bell curve | the mean |
+      | ill or not | coin toss | log-odds |
+      | a count | Poisson, negative binomial | log of the mean |
+    notes: |
+      The generalised linear model. The straight line with a bell curve is the
+      same recipe with a link that does nothing.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      On average just under one. But **126 of 188** infected nobody.
+
+      Does the variance equal the mean? Do the zeros land on the right people?
+    notes: |
+      When a few make up most of a count, the average still adds up but
+      describes almost nobody. Next: which columns belong in a model?
