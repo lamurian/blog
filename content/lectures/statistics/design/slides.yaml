@@ -1,0 +1,173 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Can a clever plan replace a thousand patients?"
+
+slides:
+  - layout: statement
+    body: |
+      Two drugs. One hospital. Money for **one** trial.
+
+      "So which question do I drop?"
+    notes: |
+      The doctor's problem. The two drugs belong to the story. The answers come
+      from two real trials and from one that we invent, and each is marked.
+
+  - layout: statement
+    heading: '"Why drop one?"'
+    body: |
+      A clever plan can do the work of a great many patients.
+    notes: |
+      The statistician. The doctor doubts it: can it replace a thousand? Take a
+      vote before going on.
+
+  - layout: content
+    heading: Two ways to waste patients
+    body: |
+      - Give both drugs to everybody: which one did it?
+      - Two trials with half the patients each: both blurred
+    notes: |
+      Everybody on both drugs, compared with last year: either, both or neither
+      may explain a change. Half the patients give about 1.4 times the scatter.
+
+  - layout: content
+    heading: A real trial in Ghana
+    chunk: centres
+    show: [code, output]
+    body: |
+      32 health centres, two groups of 16, by lot.
+    notes: |
+      Both groups had health insurance, one also had nurses trained to treat.
+      One number a centre: the mean fall in systolic pressure in a year. The
+      pressure fell 2.9 mm Hg more with nurses.
+
+  - layout: statement
+    heading: Suppose the training did nothing
+    body: |
+      Then each centre shows the same fall, whatever its label.
+
+      Only the **lots** decide who is called "nurses".
+    notes: |
+      This is a supposition about every centre, not only about the average. And we
+      know how the labels were given out, so we can give them out again. With six
+      centres there are 20 ways, and 12 give a gap as large as the 2.8 seen.
+
+  - layout: figure
+    heading: Draw the lots again, 5,000 times
+    chunk: fig-shuffle
+    body: |
+      As far out as 2.9 in about **14 of 100** (p = 0.14).
+    notes: |
+      The randomisation test. No bell curve, no town: the chance in the sum is the
+      chance that was used. Not rare, and no proof that nurses do nothing. The
+      real lots were drawn within pairs of centres that the public file does not
+      name, so this free shuffle is an approximation.
+
+  - layout: statement
+    heading: Two coins
+    body: |
+      One for the first drug, another for the second.
+
+      Four groups: both, one, the other, neither.
+    notes: |
+      A factorial trial.
+
+  - layout: figure
+    heading: Read the same patients twice
+    chunk: fig-factorial
+    notes: |
+      ISIS-2, 1988, a real trial: 17,187 patients with a suspected heart attack,
+      streptokinase infusion and aspirin, each against a placebo. Outcome: death
+      from heart and blood vessel causes within five weeks.
+
+  - layout: content
+    heading: Two answers from one trial
+    body: |
+      Deaths prevented per 100 patients (95% confidence interval):
+
+      - Streptokinase: **2.8** (1.8 to 3.7)
+      - Aspirin: **2.5** (1.5 to 3.4)
+
+      Each uses all 17,187.
+    notes: |
+      12.0 against 9.2 in 100 for streptokinase, 11.8 against 9.4 for aspirin.
+      Odds ratios 0.75 (0.68 to 0.82) and 0.77 (0.70 to 0.85). A second trial,
+      as precise, would have needed as many patients again. A trial of the 1980s,
+      not advice for today. Streptokinase also brought more bleeding.
+
+  - layout: figure
+    heading: Do the drugs get in each other's way?
+    chunk: fig-isis
+    body: |
+      Nearly parallel. Ratio of odds: 0.95 (0.78 to 1.15).
+    notes: |
+      Streptokinase saved 2.8 in 100 without aspirin and 2.7 with it. Both together
+      saved 5.2. On odds the two ratios multiply, as near as we can tell
+      (p = 0.58). That is no proof of no interaction: an interaction takes far
+      more patients to see.
+
+  - layout: figure
+    heading: A lottery can be unlucky
+    chunk: fig-age
+    body: |
+      Heart rate in the exercise test falls with age.
+    notes: |
+      Our 303 heart patients, real data. If chance puts more young patients on one
+      side, the comparison tilts.
+
+  - layout: statement
+    heading: Compare like with like
+    body: |
+      Pair patients of like age. The coin only picks **which of the two**.
+    notes: |
+      Blocking. With two patients of 35 and two of 65 and a drug that does
+      nothing, the average miss falls from 15.5 to 8.5 beats a minute. Those four
+      were picked to make the point.
+
+  - layout: figure
+    heading: A trial we invented
+    chunk: fig-blocks
+    body: |
+      Simulated effect on real patients: spread **2.6** against **2.4**.
+    notes: |
+      The invented drug raises the highest heart rate by 8 beats. About 260
+      patients in pairs do the work of 302 in a free lottery, 14 in 100 saved.
+      Block what you can, randomise what you cannot, and analyse as you drew.
+
+  - layout: content
+    heading: The patient as their own control
+    body: |
+      **Crossover:** both treatments, in an order drawn by lot.
+
+      - Carry-over: the first is still working
+      - Period: patients change with time
+      - Not for cures, or likely deaths
+    notes: |
+      A washout between the two is meant to stop carry-over. Suits lasting
+      complaints and treatments that wear off. ISIS-2 could not have been one.
+
+  - layout: statement
+    heading: Lotteries leak
+    body: |
+      An envelope held to the window.
+
+      "Perhaps enrol them tomorrow?"
+    notes: |
+      A thought experiment about the doctor. Allocation concealment: whoever
+      enrols cannot know what comes next. In a study of 250 trials, odds ratios
+      were overstated by 41% on average where concealment was poor (Schulz and
+      others, 1995). Later work found this mainly for judged outcomes.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Yes. A second lottery did the work of **17,187** more patients.
+    notes: |
+      As long as the drugs do not get much in each other's way. Pairs of like age
+      save about 14 in 100 in our invented trial. A crossover can save more where
+      the illness allows. Keep the next lot hidden.
+
+  - layout: statement
+    heading: Next
+    body: |
+      "Just a quick look at the results. Once a month."
+    notes: |
+      The next chapter: Looking Too Often.
