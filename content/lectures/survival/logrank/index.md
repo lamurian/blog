@@ -996,8 +996,8 @@ Pair by pair, levamisole alone against watching gives p = 0.81, with
 a hazard ratio of 0.97 (0.78 to
 1.21). Both drugs differ from watching
 (p = 0.002) and from levamisole alone (p = 0.004). Three
-looks are three chances for luck, which [The Jelly Bean
-Problem](/lectures/statistics/multiplicity/) deals with.
+looks are three chances for luck, which [Looking Too
+Often](/lectures/statistics/multiplicity/) deals with.
 
 {{% lectures/code %}}
 

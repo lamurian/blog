@@ -752,8 +752,8 @@ Pair by pair, levamisole alone against watching gives p = `r pv(pair_p[1])`, wit
 a hazard ratio of `r num(lev_hr[1], 2)` (`r num(lev_hr[2], 2)` to
 `r num(lev_hr[3], 2)`). Both drugs differ from watching
 (p = `r pv(pair_p[2])`) and from levamisole alone (p = `r pv(pair_p[3])`). Three
-looks are three chances for luck, which [The Jelly Bean
-Problem](/lectures/statistics/multiplicity/) deals with.
+looks are three chances for luck, which [Looking Too
+Often](/lectures/statistics/multiplicity/) deals with.
 
 ## What we can tell the doctor
 

@@ -458,7 +458,7 @@ interval 4.1 to 5.8). The rules of this world say
 Holding weight as well as age leaves
 2.1 mm Hg: losing weight is part of how the group works, and
 we told the model to ignore that part.
-[Through What?](/lectures/stats-in-psych/path/) is about taking an effect apart,
+[What Carries the Effect?](/lectures/stats-in-psych/path/) is about taking an effect apart,
 and how easily that goes wrong.
 
 Holding the extra visit instead leaves 2.3. The visit

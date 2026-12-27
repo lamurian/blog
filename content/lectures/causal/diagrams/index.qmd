@@ -433,7 +433,7 @@ interval `r fall("Age", 3)` to `r fall("Age", 2)`). The rules of this world say
 Holding weight as well as age leaves
 `r fall("Age, weight")` mm Hg: losing weight is part of how the group works, and
 we told the model to ignore that part.
-[Through What?](/lectures/stats-in-psych/path/) is about taking an effect apart,
+[What Carries the Effect?](/lectures/stats-in-psych/path/) is about taking an effect apart,
 and how easily that goes wrong.
 
 Holding the extra visit instead leaves `r fall("Age, extra visit")`. The visit

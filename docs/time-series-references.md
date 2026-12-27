@@ -117,6 +117,16 @@ further reading only.
 - Paul, M., Held, L., & Toschke, A. M. (2008). Multivariate modelling of infectious
   disease surveillance data. *Statistics in Medicine*, 27(29), 6250-6267.
   <https://doi.org/10.1002/sim.3440>
+- O'Hara, R. B., & Kotze, D. J. (2010). Do not log-transform count data. *Methods in
+  Ecology and Evolution*, 1(2), 118-122. <https://doi.org/10.1111/j.2041-210X.2010.00021.x>
+- Held, L., Höhle, M., & Hofmann, M. (2005). A statistical framework for the analysis of
+  multivariate infectious disease surveillance counts. *Statistical Modelling*, 5(3),
+  187-199. <https://doi.org/10.1191/1471082x05st098oa>
+- Meyer, S., Held, L., & Höhle, M. (2017). Spatio-temporal analysis of epidemic phenomena
+  using the R package surveillance. *Journal of Statistical Software*, 77(11).
+  <https://doi.org/10.18637/jss.v077.i11>
+- Czado, C., Gneiting, T., & Held, L. (2009). Predictive model assessment for count data.
+  *Biometrics*, 65(4), 1254-1261. <https://doi.org/10.1111/j.1541-0420.2009.01191.x>
 
 ## 9. `exposure`
 

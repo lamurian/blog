@@ -839,7 +839,7 @@ multiplied.[^5] The same device returns, visit after visit, in
 
 For what may have happened to leavers who differ in ways nobody recorded, try
 several guesses and see which would change the decision, as
-[The Blank and the Zero](/lectures/statistics/missing/) does for missing values.
+[What the Blanks Know](/lectures/statistics/missing/) does for missing values.
 
 {{% lectures/code %}}
 
