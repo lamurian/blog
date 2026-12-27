@@ -1,0 +1,185 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One date on a form, and how to write things down
+
+slides:
+  - layout: statement
+    body: |
+      An invented referral form arrives.
+
+      Date of birth: **03/04/50**
+
+      March or April? 1950 or 2050?
+    notes: |
+      The doctor says third of April. The records officer asks which hospital
+      filled it in. Ask the room before going on.
+
+  - layout: content
+    heading: Ask the computer, and it answers
+    chunk: ask
+    show: [code, output]
+    body: |
+      Two rules, two dates, no complaint.
+    notes: |
+      With a two-digit year, R reads 00 to 68 as 2000 and something. Our patient
+      is now born in the future. A machine picks a meaning and carries on.
+
+  - layout: content
+    heading: Four readings from six digits
+    chunk: readings
+    show: [output]
+    body: |
+      50 must be the year. Which century? Which of 03 and 04 is the day?
+    notes: |
+      Common sense removes the two in 2050. Nothing on the paper chooses between
+      the other two.
+
+  - layout: statement
+    heading: Year, month, day
+    body: |
+      **1950-04-03**
+
+      ISO 8601, and a strict slice of it for the internet, RFC 3339.
+    notes: |
+      One reading, provided both sides have agreed to the rule. The writing alone
+      cannot do it.
+
+  - layout: figure
+    heading: Most of the year keeps quiet
+    chunk: fig-year
+    notes: |
+      132 of 365 days can be swapped into another day. 12 swap into themselves.
+      The other 221 can be read only one way, which is why the muddle gets by.
+      Ask the sender; do not guess.
+
+  - layout: statement
+    heading: An age grows old
+    body: |
+      A birth date stays put.
+
+      Record the date, and work out the age when somebody asks.
+    notes: |
+      Our folder has only ages, from examinations in the 1980s with no date
+      given. The birth dates are unknown, and no program can bring them back.
+
+  - layout: content
+    heading: A place for each kind of thing
+    chunk: kinds
+    show: [code, output]
+    notes: |
+      Text sorting puts 85 above 603. The mean of the chest pain codes is 0.97,
+      which means nothing. The invented identity number comes back with another
+      last digit. Beside every number, a unit.
+
+  - layout: figure
+    heading: What stands where nothing is
+    chunk: fig-nothing
+    notes: |
+      617 patients in three other hospitals. Cholesterol 0 for all 123 in
+      Switzerland and 49 of 200 in Long Beach. Vessels blank for 291 of 294 in
+      Budapest. A count of 0 vessels is a finding; a cholesterol of 0 is not.
+
+  - layout: content
+    heading: Six kinds of nothing
+    steps: true
+    body: |
+      - Not asked
+      - Not known
+      - Not done
+      - Refused
+      - **Zero**, measured
+      - **None**, asked and answered
+    notes: |
+      The first four are about the visit, the last two about the patient. For the
+      first four, leave the value out and write the reason beside it. How finely
+      to cut the reasons is open to argument.
+
+  - layout: content
+    heading: One sheet, three ages
+    chunk: repeat
+    show: [output]
+    body: |
+      **Simulated** follow-up: one row a visit repeats the age. Correct it once,
+      and patient 2 has two ages.
+    notes: |
+      These visits never happened. The correction from 37 to 38 is invented too.
+
+  - layout: figure
+    heading: Two tables and a key
+    chunk: fig-key
+    notes: |
+      Simulated patients. What is true of the person sits once in the patient
+      table; what is true of a day sits in the visit table. The patient number
+      ties them. Month 3 says "not asked" about chest pain.
+
+  - layout: content
+    heading: The same patient as a tree, in JSON
+    chunk: json
+    show: [output]
+    notes: |
+      Names and values; brackets hold what belongs together. JSON has no kind for
+      dates, so dates travel as text and need the rule from before.
+
+  - layout: content
+    heading: The same tree in XML
+    chunk: xml
+    show: [output]
+    notes: |
+      Opening and closing tags. A few lines of our own code wrote it. A tree
+      keeps one person together; a table counts easily.
+
+  - layout: statement
+    heading: Make the file promise
+    body: |
+      A **schema** lists what must exist, what may stand in each place, and
+      whether it may be empty.
+    notes: |
+      We check the 617 patients of the three other hospitals.
+
+  - layout: content
+    heading: A promise from the wrong code book
+    chunk: wrong-book
+    show: [code, output]
+    body: |
+      352 patients "fail". Nothing is wrong with them.
+    notes: |
+      Their codes run from 1 to 4, ours from 0 to 3. Those with 1 to 3 passed,
+      and mean something else. A schema comes from the code book of its file.
+
+  - layout: content
+    heading: Six promises, 617 patients
+    chunk: promises
+    show: [output]
+    body: |
+      How many break each one?
+    notes: |
+      Blood pressure blank 59, one zero; cholesterol blank 30, zero 172; vessel
+      count blank 607. The last promise is too strict for this file.
+
+  - layout: content
+    heading: The slip that no schema sees
+    chunk: swap
+    show: [code, output]
+    body: |
+      Two results change places. Every promise still holds.
+    notes: |
+      The slip is invented. A check says a value is possible, never that it is
+      true. Catching this takes the paper or the machine it came from.
+
+  - layout: content
+    heading: What to ask for on Monday
+    steps: true
+    body: |
+      - Year, month, day
+      - One kind per place, a unit per number
+      - A reason where a value is missing
+      - Each fact once, with a key
+      - Written promises, and somebody to read what fails
+    notes: |
+      For a date already written as 03/04/50, only the sender can help.
+
+  - layout: statement
+    heading: One row has its places
+    body: |
+      What do two machines say to each other?
+    notes: |
+      Next: A Message at Three in the Morning.

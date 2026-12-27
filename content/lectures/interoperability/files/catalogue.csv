@@ -1,0 +1,22 @@
+laboratory,code,name,unit,low,high,loinc
+hospital,1001,Kolesterol total,mg/dL,,200,2093-3
+hospital,1002,HDL,mg/dL,40,,2085-9
+hospital,1003,LDL direk,mg/dL,,130,18262-6
+hospital,1004,Trigliserida,mg/dL,,150,2571-8
+hospital,1010,Glukosa puasa,mg/dL,70,100,1558-6
+hospital,1011,Glukosa sewaktu,mg/dL,70,140,2345-7
+hospital,1012,HbA1c,%,,5.7,4548-4
+hospital,1020,Kreatinin,mg/dL,0.6,1.2,2160-0
+hospital,1030,Hemoglobin,g/dL,12,17,718-7
+private,CHOL,Cholesterol,mmol/L,,5.2,14647-2
+private,HDLC,HDL Chol.,mmol/L,1.0,,14646-4
+private,LDLC,LDL Chol.,mmol/L,,3.4,22748-8
+private,TG,Triglycerides,mmol/L,,1.7,14927-8
+private,GLU,Glucose,mmol/L,3.9,5.6,14771-0
+private,A1C,Glycated Hb,mmol/mol,,39,59261-8
+private,CREA,Creatinine,umol/L,53,106,14682-9
+private,HGB,Haemoglobin,g/dL,12,17,718-7
+centre,KOL,Kol,mg/dL,,200,2093-3
+centre,LDL,LDL hitung,mg/dL,,130,13457-7
+centre,GLU,Gula darah,mg/dL,70,140,2345-7
+centre,HB,Hb,g/dL,12,17,718-7

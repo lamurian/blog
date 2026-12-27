@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='331.20pt' viewBox='0 0 439.20 331.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='331.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NS45OHwzMjUuMjI='>
+    <rect x='5.98' y='5.98' width='415.29' height='319.24' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NS45OHwzMjUuMjI=)'>
+<rect x='24.85' y='20.49' width='293.64' height='44.27' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt; stroke-linejoin: miter; fill: #EBEBEB;' />
+<rect x='24.85' y='102.47' width='293.64' height='44.27' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt; stroke-linejoin: miter; fill: #EBEBEB;' />
+<rect x='24.85' y='184.46' width='293.64' height='44.27' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt; stroke-linejoin: miter; fill: #EBEBEB;' />
+<rect x='24.85' y='266.44' width='293.64' height='44.27' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt; stroke-linejoin: miter; fill: #EBEBEB;' />
+<text x='171.67' y='47.35' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='128.89px' lengthAdjust='spacingAndGlyphs'>The visit, typed once</text>
+<text x='171.67' y='129.34' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='143.55px' lengthAdjust='spacingAndGlyphs'>A line on the patient list</text>
+<text x='171.67' y='211.32' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='142.03px' lengthAdjust='spacingAndGlyphs'>Counts by written rules</text>
+<text x='171.67' y='293.31' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='108.19px' lengthAdjust='spacingAndGlyphs'>The district office</text>
+<line x1='171.67' y1='64.76' x2='171.67' y2='102.47' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<polyline points='168.13,96.34 171.67,102.47 175.22,96.34 ' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='171.67' y1='146.74' x2='171.67' y2='184.46' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<polyline points='168.13,178.32 171.67,184.46 175.22,178.32 ' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='171.67' y1='228.73' x2='171.67' y2='266.44' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<polyline points='168.13,260.30 171.67,266.44 175.22,260.30 ' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<polyline points='318.49,288.58 360.44,288.58 360.44,42.62 320.59,42.62 ' style='stroke-width: 1.36; stroke: #8A4B00; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<polyline points='326.73,39.08 320.59,42.62 326.73,46.17 ' style='stroke-width: 1.36; stroke: #8A4B00; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<text transform='translate(390.34,165.60) rotate(-90.00)' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='112.56px' lengthAdjust='spacingAndGlyphs'>results come back</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+</g>
+</g>
+</svg>

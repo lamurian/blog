@@ -1,0 +1,612 @@
+---
+title: "Good Enough for What?"
+description: >-
+  A statistician says the data are bad, and the records officer asks what for.
+  We put three questions to 920 patients in four hospitals, and find records
+  that can answer one research question and cannot answer another.
+date: 2023-08-12
+weight: 160
+tags: ["data-quality", "provenance", "interoperability", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+# A share as a whole number, rounded down: only all reads as 100%.
+pct <- function(x) {
+  ifelse(x > 0 & x < 0.01, "<1%", paste0(floor(100 * x), "%"))
+}
+```
+
+```{r}
+#| chunk: load
+places <- c(cleveland = "Cleveland", budapest = "Budapest",
+            switzerland = "Switzerland",
+            longbeach = "Long Beach")
+heart <- read.csv("../../data/heart.csv")
+original <- read.csv("../../data/cleveland.csv")
+others <- read.csv("../../data/hospitals.csv")
+all4 <- rbind(data.frame(hospital = "cleveland", original),
+              others)
+all4$hospital <- factor(all4$hospital, levels = names(places))
+table(all4$hospital)
+n_at <- table(all4$hospital)
+# the first patient of our folder, and his row in the original
+him <- heart[1, ]
+his <- subset(original, age == him$age & chol == him$chol &
+                trestbps == him$trestbps)
+```
+
+The doctor has a plan: lay the records of four hospitals side by side and see
+what they say about heart disease. The statistician has had a first look.
+
+"The data are bad," says the statistician.
+
+The records officer does not look up. "For what?"
+
+Take one value. The patient whose record travelled, the first of our folder,
+reached `r him$thalach` heartbeats a minute in an exercise test, where a person
+works harder and harder while the heart is watched.
+
+A doctor in the room would have needed little more, having seen the effort and
+asked what he had taken that morning. Somebody who reads "`r him$thalach`" years
+later, to study many patients at once, has neither. The full study had places for
+the kind of exercise test and for medicines that slow the heart. The widely used
+short version, with 14 items for each patient, has dropped them.[^data]
+
+The number is the same, and the job is new. So can data collected
+for care answer a question for research?
+
+## One mark out of a hundred
+
+The doctor likes a number, and asks for a mark out of 100 for each hospital's
+data. We have `r nrow(all4)` patients, examined in the 1980s:
+`r n_at[["cleveland"]]` from Cleveland (our folder, in its original codes),
+`r n_at[["budapest"]]` from Budapest, `r n_at[["longbeach"]]` from Long Beach in
+California and `r n_at[["switzerland"]]` from two university hospitals in
+Switzerland, counted here as one. Each has the same 14 places to fill.
+
+The obvious mark is the number of places in every hundred that have something in
+them.
+
+```{r}
+#| chunk: score
+items <- names(original)
+filled <- !is.na(all4[, items])
+score <- tapply(rowMeans(filled), all4$hospital, mean)
+round(100 * score, 1)
+```
+
+```{r}
+#| chunk: empty
+empty <- colSums(!filled[all4$hospital == "budapest", ])
+sort(empty, decreasing = TRUE)[1:3]
+sum(empty)
+```
+
+Switzerland gets `r num(100 * score[["switzerland"]])`, although every one of its
+places for cholesterol, a fat carried in the blood, holds a zero. No living
+person has a cholesterol of 0.
+
+Budapest gets `r num(100 * score[["budapest"]])`, and most of its empty places
+belong to just three items: a count of blood vessels, a scan and a detail of the
+heart tracing. A study that needs none of the three would not miss them.
+
+The mark has failed. It counts a zero as an answer, and it cannot say which item
+is at fault, or whether you need that item at all.
+
+## Three questions for every value
+
+Instead of one mark, put three plain questions to each item.
+
+**Is it written the agreed way?** His chest pain stands as `r him$cp` in our copy
+of the folder and as `r his$cp` in the original file. Both mean the typical pain
+of a heart short of blood, each by its own list of codes. A 0 would pass in our
+copy and be refused in the original. This is **conformance**: the value keeps to
+the agreed kind, format and list.
+
+**Is it there?** The Swiss zeros stand where no number is, and
+so do `r sum(all4$chol[all4$hospital == "longbeach"] == 0, na.rm = TRUE)` zeros
+in Long Beach. We count them as empty. This is **completeness**.
+
+**Can it be true?** One patient in Long Beach has a blood pressure at rest of 0.
+The place is filled, with a number, as agreed. It still cannot be. This is
+**plausibility**: the value is believable, by itself and beside the others.
+
+The three words come from a paper of 2016 that set out to settle what people mean
+when they complain about data.[^kahn] None of them promises that a value is true:
+it can pass all three and belong to
+[somebody else](/lectures/interoperability/structure/).
+
+::: {.deeper title="Other ways to cut quality"}
+An earlier review of research that reused health records found five dimensions:
+completeness, correctness, concordance (do two records of the same thing
+agree?), plausibility and currency (is it recent enough?). Its authors argue
+that only correctness, completeness and currency are basic, and that the other
+two stand in for them when truth cannot be checked directly.[^weiskopf13]
+
+The 2016 framework also separates two ways of checking. *Verification* tests the
+data against expectations from inside: the code book, local knowledge, what is
+impossible. *Validation* compares them with an outside source that people trust.
+Everything on this page is verification. We have no outside source that could
+tell us whether any patient's value is right.
+:::
+
+## Write the questions down as rules
+
+A **rule** is a sentence that a computer can test on every patient, with a yes or
+a no. Writing one forces a decision, such as what counts as possible, that each
+reader otherwise takes silently.
+
+We write eight. Among them: every code is on its list, blood pressure is from 50
+to 300 (in millimetres of mercury, the usual unit), and no patient's row is an
+exact copy of another. One concerns ST depression, a dip in one stretch of the
+heart tracing during exercise, measured in millimetres: it must not be below 0.
+
+```{r}
+#| chunk: rules
+listed <- list(sex = 0:1, cp = 1:4, fbs = 0:1, restecg = 0:2,
+               exang = 0:1, slope = 1:3, ca = 0:3,
+               thal = c(3, 6, 7), num = 0:4)
+on_list <- function(d) {
+  ok <- mapply(function(x, allowed) is.na(x) | x %in% allowed,
+               d[names(listed)], listed)
+  rowSums(!ok) == 0
+}
+usual <- function(age) 208 - 0.7 * age # usual highest rate
+rules <- list(
+  codes = on_list,
+  cholesterol = function(d) !is.na(d$chol) & d$chol > 0,
+  heart_rate = function(d) !is.na(d$thalach),
+  vessels = function(d) !is.na(d$ca),
+  pressure = function(d) d$trestbps >= 50 & d$trestbps <= 300,
+  st_dip = function(d) d$oldpeak >= 0,
+  age_fit = function(d) d$thalach <= usual(d$age) + 20,
+  no_copy = function(d)
+    !(duplicated(d) | duplicated(d, fromLast = TRUE)))
+# TRUE: holds. FALSE: fails. NA: nothing written to judge.
+passed <- sapply(rules, function(rule) rule(all4))
+share <- apply(passed, 2, function(x)
+  tapply(x, all4$hospital, mean, na.rm = TRUE))
+t(round(100 * share, 1))
+```
+
+A rule about what is possible judges only what was written, and leaves blanks to
+the rules about what is known. Each rule gets a traffic light at each hospital:
+all pass, few fail (at most 5 in 100), or many fail.
+
+```{r}
+#| label: fig-lights
+#| fig-cap: "Eight rules at four hospitals. Each tile gives the share of patients that passes, and says it in words."
+#| fig-alt: !expr 'sprintf("A grid of eight rules by four hospitals. Codes on the list pass everywhere. Cholesterol is known for all in Cleveland, %s in Budapest, %s in Switzerland and %s in Long Beach. Vessels are known for %s in Cleveland and %s, %s and %s elsewhere. ST dip not below 0 fails for many in Switzerland. The other rules pass or fail for few, except heart rate known in Long Beach, %s.", pct(share["budapest", 2]), pct(share["switzerland", 2]), pct(share["longbeach", 2]), pct(share["cleveland", 4]), pct(share["budapest", 4]), pct(share["switzerland", 4]), pct(share["longbeach", 4]), pct(share["longbeach", 3]))'
+#| fig-height: 6.4
+library(ggplot2)
+light <- function(x) {
+  ifelse(x == 1, "all pass",
+         ifelse(x >= 0.95, "few fail", "many fail"))
+}
+shown <- c(codes = "Codes on\nthe list",
+  cholesterol = "Cholesterol\nknown",
+  heart_rate = "Heart rate\nknown", vessels = "Vessels\nknown",
+  pressure = "Pressure\npossible",
+  st_dip = "ST dip not\nbelow 0",
+  age_fit = "Heart rate\nfits age", no_copy = "No copied\nrow")
+tiles <- expand.grid(hospital = names(places),
+                     rule = names(rules),
+                     stringsAsFactors = FALSE)
+tiles$share <- share[cbind(tiles$hospital, tiles$rule)]
+tiles$light <- light(tiles$share)
+ggplot(tiles, aes(factor(hospital, names(places)),
+                  factor(rule, rev(names(rules))))) +
+  geom_tile(aes(fill = light), colour = "white",
+            linewidth = 1.5) +
+  geom_text(aes(label = paste0(pct(share), "\n", light),
+                colour = light), lineheight = 0.9) +
+  scale_fill_manual(values = c("all pass" = "#dadbdb",
+    "few fail" = "#f4e3cc", "many fail" = "#8a4b00"),
+    guide = "none") +
+  scale_colour_manual(values = c("all pass" = "#161c26",
+    "few fail" = "#161c26", "many fail" = "white"),
+    guide = "none") +
+  scale_x_discrete(position = "top", labels = places,
+                   expand = c(0, 0)) +
+  scale_y_discrete(labels = shown, expand = c(0, 0)) +
+  labs(x = NULL, y = NULL) +
+  theme(panel.grid.major = element_blank(),
+        plot.margin = margin(6, 6, 6, 0))
+```
+
+In @fig-lights the codes pass everywhere, while blanks and zeros gather in certain
+items at certain hospitals. Read along a row to see where a question that needs
+that item can be asked. This grades no hospital.
+
+"Fail" means that the rule did not hold, which is less than "wrong". ST
+depression is below 0 for
+`r sum(all4$oldpeak[all4$hospital == "switzerland"] < 0, na.rm = TRUE)` patients
+in Switzerland. The documentation describes the item as depression during
+exercise compared with rest. A value below 0 would be a stretch of the tracing
+that rose instead, and nothing there forbids it. Our rule was surer than we had
+any right to be. The light means: ask.
+
+## Possible alone, odd together
+
+One rule looks at two values at once, because each can be fine by itself.
+
+::: {.walkthrough title="Can a heart rate of 195 be right at 54?"}
+```{r}
+#| chunk: odd
+flagged <- which(!passed[, "age_fit"])
+odd <- all4[flagged[1], c("hospital", "age", "thalach")]
+odd
+c(usual = usual(odd$age), limit = usual(odd$age) + 20)
+range(all4$age)
+range(all4$thalach, na.rm = TRUE)
+```
+
+1. Each value alone is unremarkable. Ages here run from
+   `r min(all4$age)` to `r max(all4$age)`, and the fastest heart made
+   `r max(all4$thalach, na.rm = TRUE)` beats.
+
+2. A rule of thumb for healthy adults gives the usual highest rate at an age:
+   208, less 0.7 for each year.[^tanaka]
+
+   208 - 0.7 × `r odd$age` = `r num(usual(odd$age))`
+
+3. People differ, so our rule allows 20 beats more.
+
+   `r num(usual(odd$age))` + 20 = `r num(usual(odd$age) + 20)`
+
+::: {.result}
+`r odd$thalach` is above `r num(usual(odd$age) + 20)`: ask. It may well be
+right. A rule of thumb about other people cannot say that it is not.
+:::
+
+::: {.formula}
+$$\text{limit} = 208 - 0.7 \times \text{age} + 20$$
+:::
+:::
+
+The limit is our choice, and it decides how much work follows. Another rule of
+thumb, 220 minus the age with no margin, would flag
+`r sum(all4$thalach > 220 - all4$age, na.rm = TRUE)` patients, and ours flags
+only `r length(flagged)`. Write the limits down before looking. We picked our margin
+with the data open in front of us, which is the wrong way round.
+
+::: {.deeper title="The decisions hidden in eight rules"}
+We treat a cholesterol of 0 as empty and a blood pressure of 0 as impossible.
+The first is a habit of writing: a whole hospital has it. The second occurs once,
+and might be a slip worth asking about. A different choice moves a patient from
+one rule to another, so write it down with the rule. The 2016 paper counts
+unwanted copies of a row under plausibility.
+
+The rule of thumb comes from healthy adults, and these patients had been sent for
+heart tests. It is a reason to look, and no more. Here is how
+the margin changes the number of patients flagged.
+
+```{r}
+#| chunk: margins
+margin <- c(10, 20, 30)
+flags_at <- sapply(margin, function(m)
+  sum(all4$thalach > usual(all4$age) + m, na.rm = TRUE))
+data.frame(margin, flagged = flags_at)
+```
+
+```{r}
+#| echo: false
+knitr::kable(data.frame(margin, flags_at),
+             col.names = c("Margin in beats", "Patients flagged"),
+             caption = "A wider margin, a shorter list.")
+```
+:::
+
+## A blank that nobody forgot
+
+The vessel count is the number of main heart vessels, 0 to 3, that showed up on
+a moving X-ray picture. It is blank for
+`r sum(is.na(all4$ca[all4$hospital == "budapest"]))` of
+`r n_at[["budapest"]]` patients in Budapest, about as often in Long Beach and in
+Switzerland, and for `r sum(is.na(all4$ca[all4$hospital == "cleveland"]))` of
+`r n_at[["cleveland"]]` in Cleveland.
+
+It is hard to believe that three hospitals mislaid nearly all of one item. The
+likely story is that nobody looked: one hospital did this examination as a matter
+of course, and the others did not. The documentation does not say. If that is
+right, the blank tells us about the care, and asking the typist would be useless.
+And a formula that needs this count cannot
+[travel to those hospitals](/lectures/statistics/selection/).
+
+```{r}
+#| chunk: together
+lb <- all4[all4$hospital == "longbeach", ]
+test <- c("trestbps", "thalach", "exang", "oldpeak")
+all_blank <- rowSums(is.na(lb[, test])) == length(test)
+sum(all_blank)
+sum(!is.na(all4$thalach))
+```
+
+Everybody has a heart rate, yet only `r sum(!is.na(all4$thalach))` of the
+`r nrow(all4)` records hold a highest one. In Long Beach, `r sum(all_blank)`
+patients lack it together with resting blood pressure and two other exercise
+results. Blanks that travel in company suggest one cause, which the file does not
+name.
+
+::: {.deeper title="A blank that is a habit"}
+Besides the depth of the dip, the form records its slope: whether that stretch
+of the tracing runs up, flat or down.
+
+```{r}
+#| chunk: slope
+zero <- all4$oldpeak == 0 & !is.na(all4$oldpeak)
+two <- all4$hospital %in% c("cleveland", "budapest")
+table(droplevels(all4$hospital[zero & two]),
+      slope_blank = is.na(all4$slope[zero & two]))
+```
+
+Among patients with no dip at all, the slope is blank for
+`r sum(zero & all4$hospital == "budapest" & is.na(all4$slope))` of
+`r sum(zero & all4$hospital == "budapest")` in Budapest and for
+`r sum(zero & all4$hospital == "cleveland" & is.na(all4$slope))` of
+`r sum(zero & all4$hospital == "cleveland")` in Cleveland. It looks as if
+Budapest wrote a slope only when there was a dip. We infer that from the pattern,
+and no document says it. The same empty place can mean "not looked at" in one
+building and "nothing to describe" in another.
+:::
+
+## One question yes, another no
+
+Now put two research questions to the same records. How many patients had heart
+disease, meaning a main heart vessel narrowed by more than half on an X-ray taken
+with dye? And does cholesterol go with disease?
+
+::: {.walkthrough title="How many patients can help with each question?"}
+```{r}
+#| chunk: two
+has_disease <- !is.na(all4$num)
+has_chol <- !is.na(all4$chol) & all4$chol > 0
+a <- table(all4$hospital[has_disease])
+b <- table(all4$hospital[has_disease & has_chol])
+rbind(disease = a, disease_and_cholesterol = b)
+sum(a)
+sum(b)
+sum(all4$num > 0)
+```
+
+1. The first question needs one item, the diagnosis. Nobody lacks it.
+
+   `r paste(a, collapse = " + ")` = `r sum(a)`
+
+2. The second needs the diagnosis and a cholesterol that was measured. Blanks and
+   zeros drop out.
+
+   `r paste(b, collapse = " + ")` = `r sum(b)`
+
+3. Each sum runs Cleveland, Budapest, Switzerland, Long Beach. The third place
+   falls from `r a[["switzerland"]]` to `r b[["switzerland"]]`.
+
+::: {.result}
+`r sum(a)` patients for the first question, `r sum(b)` for the second, and
+nobody from Switzerland.
+:::
+:::
+
+```{r}
+#| label: fig-two
+#| fig-cap: "Patients that each question can use. Asking about cholesterol loses all of Switzerland."
+#| fig-alt: !expr 'sprintf("Two sets of four horizontal bars. To count disease: Cleveland %d, Budapest %d, Switzerland %d, Long Beach %d. To compare with cholesterol: Cleveland %d, Budapest %d, Switzerland %d, Long Beach %d.", a[[1]], a[[2]], a[[3]], a[[4]], b[[1]], b[[2]], b[[3]], b[[4]])'
+#| fig-height: 4.4
+asked <- c("Question 1: count disease",
+           "Question 2: add cholesterol")
+usable <- data.frame(
+  place = factor(rep(places, 2), levels = rev(places)),
+  question = rep(asked, each = 4),
+  n = c(as.vector(a), as.vector(b)))
+ggplot(usable, aes(n, place)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = n), hjust = -0.2) +
+  scale_x_continuous(limits = c(0, 350),
+                     breaks = c(0, 100, 200, 300)) +
+  facet_wrap(~question, ncol = 1) +
+  labs(x = "Patients", y = NULL) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+::: {.keynumber value="`r sum(b)`"}
+of the `r nrow(all4)` patients can help to ask whether cholesterol goes with
+disease. All `r nrow(all4)` can help to count disease.
+:::
+
+This is **fitness for use**: data are good enough, or not, for a stated job. A
+guide of 2017 for researchers calls data complete when there are enough of them
+for the task at hand, and sets no pass mark.[^weiskopf17] Sensible people
+disagree: some experts who reviewed it disliked tying quality to the task, and
+another wanted it tied more firmly.
+
+Even the easy question has limits. `r sum(all4$num > 0)` of the `r nrow(all4)`
+patients had disease, but all had been sent for that X-ray, called an
+angiogram.[^detrano] This says nothing about people in the street, and records
+from the 1980s say little about patients today.
+
+::: {.takeaway}
+Before you ask whether data are good, say which question they have to answer.
+:::
+
+## Rules that run every night
+
+For care, the same rules can catch a value while somebody still remembers it. On
+Monday you can ask for this:
+
+- rules with limits agreed beforehand, run every night;
+- a short list for a named person, such as the records officer;
+- each doubt sent back soon to whoever typed the value, as a question;
+- the value kept and marked, never deleted or silently corrected.
+
+Short matters. We leave known blanks to a monthly count, and list only the codes
+and the rules about what is possible.
+
+```{r}
+#| chunk: list
+failed <- !passed & !is.na(passed)
+doubt <- c("codes", "pressure", "st_dip", "age_fit",
+           "no_copy")
+sum(failed)            # every failed rule
+sum(failed[, doubt])   # what a person can act on
+all4$to_ask <- rowSums(failed[, doubt]) > 0 # mark, keep all
+table(all4$hospital, to_ask = all4$to_ask)
+```
+
+That turns `r num(sum(failed))` lines, which nobody would read, into
+`r sum(failed[, doubt])`, which one person can. Here are four.
+
+```{r}
+#| echo: false
+first_of <- function(rule) all4[which(failed[, rule])[1], ]
+low <- all4[which.min(all4$oldpeak), ]
+zero_bp <- first_of("pressure")
+fast <- first_of("age_fit")
+copy <- first_of("no_copy")
+knitr::kable(
+  data.frame(
+    places[as.character(c(zero_bp$hospital, low$hospital,
+                          fast$hospital, copy$hospital))],
+    c(paste("Blood pressure", zero_bp$trestbps),
+      paste("ST depression", num(low$oldpeak, 1)),
+      paste(fast$thalach, "beats at age", fast$age),
+      "Two rows alike"),
+    c("Was it measured?", "Did the line rise?",
+      "Could you confirm it?", "One person or two?")),
+  row.names = FALSE,
+  col.names = c("Where", "Written", "Question"),
+  caption = "Four lines of a morning list, put as questions."
+)
+```
+
+Nobody can answer these now. In your clinic somebody can, if asked this week, and
+in a friendly way: a typist who is scolded for blanks learns to fill them, with
+anything. Two rows alike may well be
+[two different people](/lectures/interoperability/identity/), and a value that
+has been deleted can no longer be asked about.
+[Checks on the form itself](/lectures/comm-epid/fieldwork/) catch some of this
+even earlier.
+
+## What the rules cannot see
+
+All codes passed, including every Budapest diagnosis. Yet the documentation of
+the data counts five degrees of disease there, from none (0) to the worst (4).
+
+```{r}
+#| chunk: degrees
+# counts as printed in the documentation of the data
+documented <- c(188, 37, 26, 28, 15)
+in_file <- table(factor(
+  others$num[others$hospital == "budapest"], levels = 0:4))
+rbind(documented, in_file)
+paper <- 425 # Budapest patients in the 1989 article
+```
+
+The file we use holds `r in_file[["0"]]` zeros, `r in_file[["1"]]` ones and
+nothing higher. The ones are as many as the four degrees together, so it looks
+as if somebody folded them into one. A 1 is on the list, so the rule was
+content. The article of 1989 also speaks of `r paper` patients in
+Budapest, where the file holds `r n_at[["budapest"]]`. Neither need be a
+mistake. Somebody made these choices, and we found no note of who, or why.
+
+Such a note is called **provenance**: where a value came from, what was done to
+it, when and by whom. Here is one for a mark we might make tonight (date and
+author invented).
+
+| Question | Note |
+|:--|:--|
+| What changed? | A Swiss cholesterol |
+| From what to what? | 0 to empty, "zero in source" |
+| When? | 12 August 2023, at night |
+| Who? | The records officer's rule |
+
+: A provenance note answers four questions.
+
+FHIR (Fast Healthcare Interoperability Resources), the standard that
+[cuts records into small pieces](/lectures/interoperability/resources/), has a
+piece for this, called Provenance.[^fhir] With it, a poor decision can be
+undone.
+
+::: {.deeper title="The same note as a FHIR resource"}
+In FHIR R4 (version 4.0.1, 2019) a Provenance says what it is about (`target`),
+when it was written down (`recorded`) and who took part (`agent`). It can also
+say what was done and from which source. In that version the resource is marked
+for trial use, so it may still change.
+
+```{r}
+#| chunk: note
+note <- list(
+  resourceType = "Provenance",
+  target = list(list(reference = "Observation/7")),
+  recorded = "2023-08-12T02:00:00Z",
+  activity = list(text = "0 made empty"),
+  agent = list(list(
+    who = list(display = "officer"))),
+  entity = list(list(role = "source",
+    what = list(display = "hospitals.csv"))))
+```
+
+```{r}
+#| chunk: note-json
+#| echo: false
+json <- jsonlite::toJSON(note, auto_unbox = TRUE, pretty = 1)
+# the time on a line of its own, to fit a narrow screen
+cat(sub('"recorded": ', '"recorded":\n  ', json))
+```
+
+The address `Observation/7` is invented, and stands for the one cholesterol value
+that the note is about.
+:::
+
+## Good enough for one question
+
+"So are the data bad?" the doctor asks.
+
+"Which question?" says the statistician, who has been listening after all.
+
+Data collected for care can answer a research question if the items it needs are
+written the agreed way, are there, and can be true, and if the patients are the
+ones the question is about. Ours can count disease in `r nrow(all4)` records of
+people who had an angiogram. They cannot say anything about cholesterol in Switzerland.
+No rule here can say that a single value is true.
+
+The doctor has stopped listening at "count disease". "Good enough for one
+question, then, and four hospitals have it. Get their patients, and we will
+count."
+
+"They may not send us their patients," says the records officer. Can hospitals
+answer one question together without sharing a single one? That is
+[Four Hospitals, One Question](/lectures/interoperability/common-model/).
+
+[^data]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart Disease*
+    [Dataset]. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. CC BY 4.0. What we say about its items,
+    codes and counts comes from the description that travels with it, the file
+    `heart-disease.names`.
+[^kahn]: Kahn MG, Callahan TJ, Barnard J, et al. (2016). A harmonized data
+    quality assessment terminology and framework for the secondary use of
+    electronic health record data. *eGEMs*, 4(1), 18.
+    <https://doi.org/10.13063/2327-9214.1244>
+[^weiskopf13]: Weiskopf NG, Weng C (2013). Methods and dimensions of electronic
+    health record data quality assessment: enabling reuse for clinical research.
+    *Journal of the American Medical Informatics Association*, 20(1), 144-151.
+    <https://doi.org/10.1136/amiajnl-2011-000681>
+[^tanaka]: Tanaka H, Monahan KD, Seals DR (2001). Age-predicted maximal heart
+    rate revisited. *Journal of the American College of Cardiology*, 37(1),
+    153-156. <https://doi.org/10.1016/S0735-1097(00)01054-8>. We read the
+    abstract.
+[^weiskopf17]: Weiskopf NG, Bakken S, Hripcsak G, Weng C (2017). A data quality
+    assessment guideline for electronic health record data reuse. *eGEMs*, 5(1),
+    14. <https://doi.org/10.5334/egems.218>
+[^detrano]: Detrano R, Janosi A, Steinbrunn W, et al. (1989). International
+    application of a new probability algorithm for the diagnosis of coronary
+    artery disease. *The American Journal of Cardiology*, 64(5), 304-310.
+    <https://doi.org/10.1016/0002-9149(89)90524-9>. We read the abstract.
+[^fhir]: HL7 International (2019). *FHIR Release 4, version 4.0.1: Resource
+    Provenance*. <https://hl7.org/fhir/R4/provenance.html>

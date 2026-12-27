@@ -554,6 +554,15 @@ Where the spec is silent, the simplest option was chosen.
     and the packages `brms`, `rstan` and `loo`, so all chapters were rendered again. Dates:
     Saturdays, 2021-04-03 to 07-03, 2021-09-04 to 12-04, 2022-04-30 to 07-30, and 2022-09-17
     to 12-17; the last shares six Saturdays with data visualization.
+38. **A course on health informatics and interoperability**, at the owner's request, in
+    `content/lectures/interoperability/`: twenty-four chapters from what a bare number means
+    to a record that another hospital can read. It is the last course, after Bayesian
+    statistics, whose final page hands over to it. The
+    outline and the data are in `docs/lectures.md`, the references in
+    `docs/interoperability-references.md`. Its six files are in its own directory `files/`,
+    on which only its chapters depend, so no other chapter had to be rendered again. The
+    MIMIC-IV FHIR demo was left out (share-alike licence, large). `jsonlite` was already in
+    `renv.lock`. Dates: every second Saturday from 2023-01-14 to 2023-12-02.
 
 ## Risks
 

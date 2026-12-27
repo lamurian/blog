@@ -1,0 +1,146 @@
+{
+  "chunks": {
+    "agree": {
+      "code": "# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nboth$disease <- both$target == 0\nagree <- c(\n  \"High blood sugar\" = sum(both$fbs_ours == both$fbs_theirs),\n  \"Pain on exercise\" = sum(both$exang_ours == both$exang_theirs),\n  \"Kind of chest pain\" = sum(both$cp_ours == both$cp_theirs),\n  \"Resting tracing\" = sum(both$restecg_ours == both$restecg_theirs),\n  \"Exercise tracing\" = sum(both$slope_ours == both$slope_theirs),\n  \"Diagnosis\" = sum(both$target == (both$num > 0))\n)\nagree",
+      "output": "  High blood sugar   Pain on exercise Kind of chest pain    Resting tracing \n               303                303                  0                  0 \n  Exercise tracing          Diagnosis \n                 0                  0 "
+    },
+    "books": {
+      "code": "our_book <- list(\n  cp = c(\"0\" = \"no chest pain\", \"1\" = \"atypical angina\",\n         \"2\" = \"not angina\", \"3\" = \"typical angina\"),\n  restecg = c(\"0\" = \"thick wall\", \"1\" = \"normal\",\n              \"2\" = \"abnormal wave\"),\n  slope = c(\"0\" = \"downwards\", \"1\" = \"flat\", \"2\" = \"upwards\"),\n  target = c(\"0\" = \"yes\", \"1\" = \"no\")) # reversed in our copy\ntheir_book <- list(\n  cp = c(\"1\" = \"typical angina\", \"2\" = \"atypical angina\",\n         \"3\" = \"not angina\", \"4\" = \"no chest pain\"),\n  restecg = c(\"0\" = \"normal\", \"1\" = \"abnormal wave\",\n              \"2\" = \"thick wall\"),\n  slope = c(\"1\" = \"upwards\", \"2\" = \"flat\", \"3\" = \"downwards\"),\n  target = c(\"0\" = \"no\", \"1\" = \"yes\"))\nread_with <- function(book, row) {\n  sapply(names(book), function(v) {\n    word <- unname(book[[v]][as.character(row[[v]])])\n    if (is.na(word)) \"no such code\" else word\n  })\n}\nread_with(our_book, heart[him, ])\nread_with(their_book, heart[him, ])",
+      "output": "              cp          restecg            slope           target \n\"typical angina\"     \"thick wall\"      \"downwards\"             \"no\" \n            cp        restecg          slope         target \n  \"not angina\"       \"normal\" \"no such code\"          \"yes\" "
+    },
+    "check": {
+      "code": "coded <- c(\"cp\", \"restecg\", \"slope\")\nunknown <- sapply(coded, function(v) {\n  !(heart[[v]] %in% names(their_book[[v]]))\n})\ncolSums(unknown)\nsum(rowSums(unknown) == 0)",
+      "output": "     cp restecg   slope \n    143       0      21 \n[1] 150"
+    },
+    "cross": {
+      "code": "crossing <- table(ours = both$cp_ours, theirs = both$cp_theirs)\ncrossing",
+      "output": "    theirs\nours   1   2   3   4\n   0   0   0   0 143\n   1   0  50   0   0\n   2   0   0  87   0\n   3  23   0   0   0"
+    },
+    "fig-agree": {
+      "alt": "Six horizontal bars. High blood sugar and chest pain on exercise are written the same in 303 of 303 lines. Kind of chest pain, resting tracing, exercise tracing and diagnosis are written the same in 0 of 303.",
+      "caption": "Two facts that took no part in the pairing agree for every line. Four coded facts agree for none.",
+      "code": "library(ggplot2)\nbars <- data.frame(\n  fact = factor(names(agree), levels = rev(names(agree))),\n  same = unname(agree)\n)\nggplot(bars, aes(same, fact)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = same), hjust = -0.2) +\n  scale_x_continuous(limits = c(0, 1.18 * nrow(both)),\n                     breaks = c(0, 100, 200, 300)) +\n  labs(x = \"Lines written the same\", y = NULL)",
+      "figure": "figures/fig-agree-1.svg",
+      "output": ""
+    },
+    "fig-cross": {
+      "alt": "Four lines join the codes of our file, on the left, to those of the original, on the right. No chest pain goes from 0 to 4, 143 patients. Atypical angina from 1 to 2, 50. Pain that is not angina from 2 to 3, 87. Typical angina from 3 to 1, 23. No line is flat.",
+      "caption": "The same patients, the same kind of pain, two numbers. A flat line would mean that both files write the same number.",
+      "code": "pairs <- subset(as.data.frame(crossing), Freq > 0)\npairs$from <- as.numeric(as.character(pairs$ours))\npairs$to <- as.numeric(as.character(pairs$theirs))\nkind <- c(\"no pain\", \"atypical\", \"not angina\", \"typical\")\npairs$kind <- kind[pairs$from + 1]\n# each count stands near the left end, before any lines cross\npairs$y <- pairs$from + 0.15 * (pairs$to - pairs$from)\nggplot(pairs) +\n  geom_segment(aes(x = 0, xend = 1, y = from, yend = to),\n               colour = \"#0f7981\", linewidth = 1) +\n  geom_point(aes(0, from), size = 3) +\n  geom_point(aes(1, to), size = 3) +\n  geom_text(aes(-0.06, from, label = paste0(kind, \"  \", from)),\n            hjust = 1) +\n  geom_text(aes(1.06, to, label = paste0(to, \"  \", kind)),\n            hjust = 0) +\n  geom_label(aes(0.15, y, label = Freq), linewidth = 0,\n             fill = \"#fafaf8\") +\n  annotate(\"text\", x = c(0, 1), y = -0.8, fontface = \"bold\",\n           label = c(\"our file\", \"theirs\")) +\n  scale_x_continuous(limits = c(-0.75, 1.75)) +\n  scale_y_reverse(limits = c(4.3, -1)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-cross-1.svg",
+      "output": ""
+    },
+    "header": {
+      "code": "# the original is published without a line of column names\nbare <- readLines(\"../../data/cleveland.csv\")[-1]\nnrow(read.csv(text = bare)) # read as if it had one",
+      "output": "[1] 302"
+    },
+    "lines": {
+      "code": "him <- 1 # his row in our copy\nsame <- do.call(paste, theirs[key]) == do.call(paste, heart[him, key])\nfacts_of <- function(who, row, which) {\n  sprintf(\"%-7s %s\", who, paste(row[which], collapse = \",\"))\n}\nlines <- c(facts_of(\"ours\", heart[him, ], 1:7),\n           facts_of(\"theirs\", theirs[same, ], 1:7), \"\",\n           facts_of(\"ours\", heart[him, ], 8:14),\n           facts_of(\"theirs\", theirs[same, ], 8:14))",
+      "output": ""
+    },
+    "match": {
+      "code": "key <- c(\"age\", \"sex\", \"trestbps\", \"chol\", \"thalach\", \"oldpeak\")\nboth <- merge(heart, theirs, by = key,\n              suffixes = c(\"_ours\", \"_theirs\"))\nnrow(both)\nnrow(unique(heart))",
+      "output": "[1] 303\n[1] 302"
+    },
+    "raw": {
+      "code": "",
+      "output": "ours    63,1,3,145,233,1,0\ntheirs  63,1,1,145,233,1,2\n\nours    150,0,2.3,0,0,1,1\ntheirs  150,0,2.3,3,0,6,0"
+    },
+    "read": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")    # our copy\ntheirs <- read.csv(\"../../data/cleveland.csv\") # the original\nnrow(heart)\nnrow(theirs)",
+      "output": "[1] 303\n[1] 303"
+    },
+    "readback": {
+      "code": "tested <- c(\"cp\", \"restecg\", \"slope\", \"target\")\nhas <- sapply(tested, function(v) paste(v, heart[[v]]))\noften <- table(has)\nleft <- names(often)\nchosen <- c()\nwhile (length(left) > 0) {\n  # an untried code counts for more the rarer it is\n  worth <- apply(has, 1, function(x) {\n    sum(1 / often[intersect(x, left)])\n  })\n  best <- which.max(worth)\n  chosen <- c(chosen, best)\n  left <- setdiff(left, has[best, ])\n}\nlength(often)\nlength(chosen)\nmin(table(heart$restecg))",
+      "output": "[1] 12\n[1] 4\n[1] 4"
+    },
+    "spelled": {
+      "code": "",
+      "output": "chest pain   3 = typical angina\nrest trace   0 = thick wall\neffort trace 0 = downwards\ndisease      1 = no\ncode book    our copy, sent along"
+    },
+    "twice": {
+      "code": "anyDuplicated(theirs[key]) # 0: no two share all six\nheart[duplicated(heart) | duplicated(heart, fromLast = TRUE), key]\nfound <- do.call(paste, theirs[key]) %in%\n  do.call(paste, heart[key])\ntheirs[!found, c(key, \"num\")]",
+      "output": "[1] 0\n    age sex trestbps chol thalach oldpeak\n164  38   1      138  175     173       0\n165  38   1      138  175     173       0\n    age sex trestbps chol thalach oldpeak num\n185  60   0      158  305     161       0   1"
+    },
+    "words": {
+      "code": "facts <- c(\"chest pain\", \"rest trace\",\n           \"effort trace\", \"disease\")\ncodes <- unlist(heart[him, c(\"cp\", \"restecg\", \"slope\", \"target\")])\nspelled <- sprintf(\"%-12s %s = %s\", facts, codes,\n                   read_with(our_book, heart[him, ]))\nspelled <- c(spelled, \"code book    our copy, sent along\")",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
+    "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
+    "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",
+    "content/lectures/interoperability/files/exchange.R": "b4286f36eecd1a83a38f1ee9e39c70faca9ee3f4f4053d447925040244e8c91d",
+    "content/lectures/interoperability/files/registers.csv": "cf450f78009e3f0f91882842dc28c6269260f8f959d6560b5dd06aff42a7931f",
+    "content/lectures/interoperability/files/results.csv": "6f3a74446e5122d0b33f57f5a28a67bf0eb45aab63692d7d6dc56649eb847b5c",
+    "content/lectures/interoperability/files/standards.R": "61b4ea7bab3817ca9f7e7ece9e6fe6bceede54b4d6547ea87bd0edc8ddf19ff3",
+    "content/lectures/interoperability/files/terms.csv": "8e299c75ef57199de4e8b05d3c39e33bbb77032ff16e1ebde2b83499f994850e",
+    "content/lectures/interoperability/levels/figures/fig-agree-1.svg": "e8a93c6a6383e6f7bf1cca6c0c7af2fba6187b9c3add105a76948fbc96c7487f",
+    "content/lectures/interoperability/levels/figures/fig-cross-1.svg": "a4774cfe7cb58dbce19d54dfdef31e7cfa4c386b9475ddd0546d9fadead77961",
+    "content/lectures/interoperability/levels/index.md": "ca9b3fa7250ccafaeaf847d09dbb9f1d99d51978b4793415b2bd69253badcd4e",
+    "content/lectures/interoperability/levels/index.qmd": "6b758b3e436fc34deb87dcd78bd26e59ea64c9a89340de232f941734399f7dc3",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

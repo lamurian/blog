@@ -1,0 +1,174 @@
+{
+  "chunks": {
+    "a1c": {
+      "code": "percent <- 6\n(percent - 2.152) / 0.09148\n10.93 * percent - 23.5",
+      "output": "[1] 42.06384\n[1] 42.08"
+    },
+    "factor": {
+      "code": "molar_mass <- 386.65  # grams in one mole of cholesterol\nper_mmol_chol <- 38.67  # mg/dL in 1 mmol/L: 386.65 / 10\nprivate <- chol$value[chol$laboratory == \"private\"]\nprivate * per_mmol_chol",
+      "output": "[1] 204.951"
+    },
+    "fig-gaps": {
+      "alt": "Two rows of dots, private laboratory and health centre, showing differences from the hospital in mg/dL. Both scatter around zero, mostly within 5, a few as far as 13.",
+      "caption": "The same blood, 48 simulated tubes: how far each result lies from the hospital result for that tube.",
+      "code": "set.seed(1)\nggplot(gap, aes(gap, who)) +\n  geom_vline(xintercept = 0, linewidth = 0.5) +\n  geom_jitter(height = 0.2, width = 0, size = 2, alpha = 0.6) +\n  scale_y_discrete(labels = function(x) sub(\" \", \"\\n\", x)) +\n  labs(x = \"Difference from the hospital (mg/dL)\", y = NULL)",
+      "figure": "figures/fig-gaps-1.svg",
+      "output": ""
+    },
+    "fig-month": {
+      "alt": "Dots by month from January to October. In every month but March they cluster between 3 and 8. In March all of them lie between about 135 and 245, far to the right.",
+      "caption": "The private laboratory, simulated, 139 cholesterol results, all labelled mmol/L. In one month the numbers are of another size.",
+      "code": "sent <- results[results$code == \"CHOL\", ]\nmonth <- as.integer(format(as.Date(sent$date), \"%m\"))\nsent$month <- factor(month.abb[month],\n                     levels = rev(month.abb[1:10]))\nsent$march <- month == 3\nggplot(sent, aes(value, month, colour = march, shape = march)) +\n  geom_point(size = 2.2, alpha = 0.7) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_shape_manual(values = c(16, 17), guide = \"none\") +\n  labs(x = \"Value sent, labelled mmol/L\", y = NULL)",
+      "figure": "figures/fig-month-1.svg",
+      "output": ""
+    },
+    "fig-tubes": {
+      "alt": "Two panels of dots side by side on a stretched scale. As written, hospital and health centre results lie near 200, private ones near 5, with a few private ones near 200. After conversion all three lie near 200, except a few private results that jump to about 8,000.",
+      "caption": "Total cholesterol in the 60 simulated tubes. Converting brings the laboratories together, except for 7 results that fly off.",
+      "code": "library(ggplot2)\nbench <- results[results$sample %in% three &\n                   results$code %in% c(\"1001\", \"CHOL\", \"KOL\"), ]\nplaces <- c(hospital = \"Hosp.\", private = \"Private\",\n            centre = \"Centre\")\nbench$place <- factor(places[bench$laboratory], levels = places)\nbench$mgdl <- ifelse(bench$unit %in% \"mmol/L\",\n                     bench$value * per_mmol_chol, bench$value)\nbench$written <- ifelse(is.na(bench$unit),\n                        \"no unit\", \"has a unit\")\nfar <- bench$mgdl > 1000\npanels <- c(\"As written\", \"Converted to mg/dL\")\nboth <- rbind(\n  transform(bench, shown = value, panel = panels[1]),\n  transform(bench, shown = mgdl, panel = panels[2]))\nboth <- both[order(both$written), ] # triangles drawn last\nset.seed(1) # the same scatter every time\nggplot(both, aes(place, shown, shape = written,\n                 colour = written)) +\n  geom_jitter(width = 0.2, height = 0, size = 2.4, alpha = 0.7) +\n  facet_wrap(~panel, ncol = 2) +\n  scale_y_log10(breaks = c(5, 20, 200, 2000, 8000),\n                labels = function(x) format(x, big.mark = \",\",\n                                            trim = TRUE)) +\n  scale_shape_manual(\n    values = c(\"has a unit\" = 16, \"no unit\" = 17)) +\n  scale_colour_manual(values = c(\"has a unit\" = \"#0f7981\",\n                                 \"no unit\" = \"#8a4b00\")) +\n  labs(x = NULL, y = \"Cholesterol\", shape = NULL, colour = NULL) +\n  theme(legend.position = \"bottom\")",
+      "figure": "figures/fig-tubes-1.svg",
+      "output": ""
+    },
+    "gaps": {
+      "code": "wide <- reshape(bench[c(\"sample\", \"laboratory\", \"mgdl\")],\n                idvar = \"sample\", timevar = \"laboratory\",\n                direction = \"wide\")\ndoubt <- bench$sample[is.na(bench$unit) | far |\n  (bench$laboratory == \"private\" &\n     format(as.Date(bench$date), \"%m\") == \"03\")]\nclean <- wide[!wide$sample %in% doubt, ]\ngap <- data.frame(\n  who = rep(c(\"Private\", \"Health centre\"), each = nrow(clean)),\n  gap = c(clean$mgdl.private, clean$mgdl.centre) -\n    rep(clean$mgdl.hospital, 2))\ntapply(abs(gap$gap), gap$who, median)\nmax(abs(gap$gap))",
+      "output": "Health centre       Private \n        3.000         3.983 \n[1] 13.182"
+    },
+    "glu": {
+      "code": "lists[lists$code == \"GLU\", c(\"laboratory\", \"unit\", \"low\", \"high\")]",
+      "output": "   laboratory   unit  low  high\n14    private mmol/L  3.9   5.6\n20     centre  mg/dL 70.0 140.0"
+    },
+    "kept": {
+      "code": "p <- chol[chol$laboratory == \"private\", ]\nkept <- list(\n  loinc = lists$loinc[lists$laboratory == \"private\" &\n                        lists$code == p$code],\n  as_sent = list(lab = p$laboratory, code = p$code,\n                 name = p$name, value = p$value,\n                 unit = p$unit),\n  mg_dL = round(p$value * per_mmol_chol))",
+      "output": ""
+    },
+    "limit": {
+      "code": "raw <- reshape(bench[c(\"sample\", \"laboratory\", \"value\")],\n               idvar = \"sample\", timevar = \"laboratory\",\n               direction = \"wide\")\nraw <- raw[raw$sample %in% clean$sample, ]\nabove <- (raw$value.hospital > 200) + (raw$value.private > 5.2) +\n  (raw$value.centre > 200)\ntable(above)",
+      "output": "above\n 0  1  2  3 \n26  2  1 19 "
+    },
+    "march": {
+      "code": "middle <- tapply(sent$value, sent$march, median)\nmiddle\nratio <- mean(sent$value[sent$march]) /\n  mean(sent$value[!sent$march])\nratio",
+      "output": "FALSE  TRUE \n  5.1 201.0 \n[1] 39.60532"
+    },
+    "miss": {
+      "code": "missed <- rest[which(third_try != lists$loinc[rest])]\ndata.frame(lists[missed, c(\"laboratory\", \"name\", \"loinc\")],\n           guess = third_try[which(rest %in% missed)])",
+      "output": "   laboratory       name   loinc   guess\n19     centre LDL hitung 13457-7 18262-6"
+    },
+    "nounit": {
+      "code": "bare <- results[is.na(results$unit), ]\ntable(results$laboratory[is.na(results$unit)])\ntable(bare$code)\nsapply(split(bare$value, bare$code), range)\nother <- format(as.Date(results$date), \"%m\") != \"03\"\nrange(results$value[results$code == \"CHOL\" & other])",
+      "output": "\ncentre \n    46 \n\nGLU  HB KOL LDL \n  9  10  17  10 \n     GLU   HB KOL LDL\n[1,]  76 12.1 131 101\n[2,] 151 14.4 236 181\n[1] 2.8 7.9"
+    },
+    "parts": {
+      "code": "terms <- read.csv(\"../files/terms.csv\",\n                  colClasses = c(code = \"character\"))\nldl <- terms[terms$code == \"13457-7\", c(\"component\", \"property\",\n             \"timing\", \"specimen\", \"scale\", \"method\")]\nrownames(ldl) <- \"answer\"\nt(ldl)",
+      "output": "          answer              \ncomponent \"Cholesterol.in LDL\"\nproperty  \"MCnc\"              \ntiming    \"Pt\"                \nspecimen  \"Ser/Plas\"          \nscale     \"Qn\"                \nmethod    \"Calculated\"        "
+    },
+    "pile": {
+      "code": "mean(chol$value)\nlabs <- tapply(results$laboratory, results$sample,\n               function(x) length(unique(x)))\nthree <- as.integer(names(labs)[labs == 3])\nlength(three)",
+      "output": "[1] 136.4333\n[1] 60"
+    },
+    "range": {
+      "code": "property <- c(\"mg/dL\" = \"MCnc\", \"g/dL\" = \"MCnc\", \"%\" = \"MFr\",\n              \"mmol/L\" = \"SCnc\", \"umol/L\" = \"SCnc\",\n              \"mmol/mol\" = \"SFr\")\nsecond_try <- mapply(function(name, unit)\n  by_words(name, loinc[loinc$property == property[unit], ]),\n  lists$name, lists$unit)\nper_mmol <- c(\"1001\" = 38.67, \"1002\" = 38.67, \"1003\" = 38.67,\n              \"1004\" = 88.57, \"1010\" = 18.02, \"1011\" = 18.02)\n# a range in another unit, written in the unit of a hospital line\nconvert <- function(x, unit, test) {\n  if (unit == test$unit) return(x)\n  if (unit == \"mmol/L\") return(x * per_mmol[test$code])\n  if (unit == \"umol/L\" && test$code == \"1020\") return(x / 88.4)\n  if (unit == \"mmol/mol\" && test$code == \"1012\")\n    return((x + 23.5) / 10.93)\n  x * NA\n}\nhospital <- lists[lists$laboratory == \"hospital\", ]\nby_range <- function(i, strict = 0.05) {\n  here <- lists[i, ]\n  fits <- which(sapply(seq_len(nrow(hospital)), function(j) {\n    test <- hospital[j, ]\n    a <- convert(c(here$low, here$high), here$unit, test)\n    b <- c(test$low, test$high)\n    all(is.na(a) == is.na(b)) &&\n      all(abs(a / b - 1) < strict, na.rm = TRUE)\n  }))\n  if (length(fits) != 1) return(NA)\n  test <- hospital[fits, ]\n  if (here$unit == test$unit) return(test$loinc)\n  what <- sub(\"\\\\^\\\\^.*\", \"\", loinc$component)\n  loinc$code[what == what[loinc$code == test$loinc] &\n               loinc$property == property[here$unit] &\n               loinc$method == \"\"]\n}\nrest <- which(lists$laboratory != \"hospital\")\nthird_try <- sapply(rest, by_range)\ntruth <- lists$loinc[rest]\nmarks <- rbind(words = score(first_try[rest], truth),\n               and_unit = score(second_try[rest], truth),\n               unit_range = score(third_try, truth))\nmarks",
+      "output": "           right wrong blank\nwords          0     6     6\nand_unit       4     2     6\nunit_range    11     1     0"
+    },
+    "read": {
+      "code": "results <- read.csv(\"../files/results.csv\",\n                    colClasses = c(code = \"character\"),\n                    na.strings = \"\")\nlists <- read.csv(\"../files/catalogue.csv\",\n                  colClasses = c(code = \"character\",\n                                 loinc = \"character\"))",
+      "output": ""
+    },
+    "step": {
+      "code": "0.1 * per_mmol_chol\n(5.3 + c(-0.05, 0.05)) * per_mmol_chol",
+      "output": "[1] 3.867\n[1] 203.0175 206.8845"
+    },
+    "strict": {
+      "code": "strict <- sapply(c(0.01, 0.05, 0.6), function(s) {\n  guess <- sapply(rest, by_range, strict = s)\n  score(guess, lists$loinc[rest])\n})\ncolnames(strict) <- c(\"1%\", \"5%\", \"60%\")\nstrict",
+      "output": "      1% 5% 60%\nright  9 11   5\nwrong  1  1   0\nblank  2  0   7"
+    },
+    "tg": {
+      "code": "tg <- lists[lists$code == \"TG\", ]\ntg$high * c(cholesterol = 38.67, triglycerides = 88.57)",
+      "output": "  cholesterol triglycerides \n       65.739       150.569 "
+    },
+    "tube": {
+      "code": "one <- results[results$sample == 19, ]\nline <- match(paste(one$laboratory, one$code),\n              paste(lists$laboratory, lists$code))\none$name <- lists$name[line]\nchol <- one[one$code %in% c(\"1001\", \"CHOL\", \"KOL\"), ]\nchol <- chol[match(c(\"hospital\", \"private\", \"centre\"),\n                   chol$laboratory), ]\nchol[c(\"laboratory\", \"name\", \"value\", \"unit\")]",
+      "output": "    laboratory             name value   unit\n142   hospital Kolesterol total 202.0  mg/dL\n150    private      Cholesterol   5.3 mmol/L\n156     centre              Kol 202.0   <NA>"
+    },
+    "words": {
+      "code": "blood <- terms$system == \"loinc\" &\n  terms$specimen %in% c(\"Ser/Plas\", \"Bld\")\nloinc <- terms[blood, ]\nwords <- function(x) {\n  w <- strsplit(tolower(x), \"[^a-z0-9]+\")[[1]]\n  w[w != \"\"]\n}\n# most shared words wins; among equals the shortest name\nby_words <- function(name, codes = loinc) {\n  shared <- sapply(codes$display, function(d)\n    sum(words(name) %in% words(d)))\n  if (max(shared) == 0) return(NA)\n  best <- codes[shared == max(shared), ]\n  best$code[which.min(nchar(best$display))]\n}\nscore <- function(guess, truth) {\n  c(right = sum(guess == truth, na.rm = TRUE),\n    wrong = sum(guess != truth, na.rm = TRUE),\n    blank = sum(is.na(guess)))\n}\nfirst_try <- sapply(lists$name, by_words)\nscore(first_try, lists$loinc)",
+      "output": "right wrong blank \n    2     8    11 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
+    "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
+    "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",
+    "content/lectures/interoperability/files/exchange.R": "b4286f36eecd1a83a38f1ee9e39c70faca9ee3f4f4053d447925040244e8c91d",
+    "content/lectures/interoperability/files/registers.csv": "cf450f78009e3f0f91882842dc28c6269260f8f959d6560b5dd06aff42a7931f",
+    "content/lectures/interoperability/files/results.csv": "6f3a74446e5122d0b33f57f5a28a67bf0eb45aab63692d7d6dc56649eb847b5c",
+    "content/lectures/interoperability/files/standards.R": "61b4ea7bab3817ca9f7e7ece9e6fe6bceede54b4d6547ea87bd0edc8ddf19ff3",
+    "content/lectures/interoperability/files/terms.csv": "8e299c75ef57199de4e8b05d3c39e33bbb77032ff16e1ebde2b83499f994850e",
+    "content/lectures/interoperability/laboratory/figures/fig-gaps-1.svg": "43e6036069752ab0a97dd33073b6c13bf8b0386d0a6fde6b93dc7da6a10c8ff5",
+    "content/lectures/interoperability/laboratory/figures/fig-month-1.svg": "2459020f889746505173ed6cda0d1e15ca2eb4e118477b591bfb69b505612ddd",
+    "content/lectures/interoperability/laboratory/figures/fig-tubes-1.svg": "46703476f61a96400d8bfe8d40fbf6fb1c9d80a5e502535d4273db2f4f362e3d",
+    "content/lectures/interoperability/laboratory/index.md": "38d035f732741f0f94f39b35c8fe689631fbfcc528040603cafd95d6ae897714",
+    "content/lectures/interoperability/laboratory/index.qmd": "40c8a5f0d4a54dc32a4b3961a05b73e7eaa1010bb23ef68813c4c4a14d4db449",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -1,0 +1,227 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One record sent properly, and the end of the course
+
+slides:
+  - layout: statement
+    body: |
+      The telephone rings. The same patient, another town.
+
+      "Two hundred and thirty-three **what?**"
+    notes: |
+      The call is invented, the row of data is real: the first of 303 patients,
+      Cleveland Clinic, 1980s, published without names (UCI Machine Learning
+      Repository, CC BY 4.0). Ask the room what they would send.
+
+  - layout: statement
+    heading: The question
+    body: |
+      What does it take to send **one record** properly?
+    notes: |
+      Let people list what they think it takes before the next slides. Most
+      lists start with cables and end too early.
+
+  - layout: content
+    heading: What we made up
+    chunk: story
+    show: [code]
+    body: |
+      **Name, number, birth date and day are invented.**
+    notes: |
+      The sheet has none of them. The register holds two men with one name, on
+      purpose. Contoh is Indonesian for "example".
+
+  - layout: content
+    heading: Eleven steps
+    body: |
+      **Before packing**: ask, find the person, may we send it, choose what
+      is needed
+
+      **Packing**: codes and units, pieces, check
+
+      **Travel**: send, confirm arrival, read, write the log
+    notes: |
+      Each step was taught by one chapter, and the chapter page names it. Ask
+      which steps are about moving bytes. Very few are.
+
+  - layout: content
+    heading: Find him, ask, choose
+    chunk: before
+    show: [code]
+    notes: |
+      All three of number, birth date and name must agree. Consent has a purpose
+      and an end date. Only the four facts asked for leave the sheet.
+
+  - layout: content
+    heading: Codes, units and words
+    body: |
+      | In our row | What is sent |
+      |---|---|
+      | 233 | LOINC 2093-3, mg/dL |
+      | 145 | LOINC 8480-6, mm Hg |
+      | 3 | SNOMED CT 429559004, "typical angina" |
+      | no disease | a yes or no, in words |
+    notes: |
+      Every code comes from a published list. The words travel beside the code.
+      The pressure goes as a pair, with a reason for the missing lower number.
+
+  - layout: statement
+    heading: One code we did not send
+    body: |
+      "Coronary arteriosclerosis: ruled out"
+
+      would say **more than anybody looked for**.
+    notes: |
+      The study counted a vessel narrowed by more than half. A man with milder
+      hardening was also a "no". Our map calls the code only related.
+
+  - layout: content
+    heading: What happens to 233
+    chunk: excerpt-print
+    show: [output]
+    body: |
+      The answer travels with the number.
+    notes: |
+      A FHIR R4 Observation, cut down: what, whose, when, value and unit, and a
+      note of what we do not know. 2093-3 is cholesterol in serum.
+
+  - layout: content
+    heading: What the other doctor sees
+    body: |
+      | On their screen | Value |
+      |---|---|
+      | Patient | Budi Contoh, born 8 August 1959 |
+      | Cholesterol | 233 mg/dL |
+      | Blood pressure | 145 mm Hg, lower not recorded |
+      | Chest pain | typical angina |
+      | Narrowed vessel | no |
+    notes: |
+      Built by the receiver's code from the envelope alone. Five of five lines
+      agree with our row. We wrote both ends, so this shows only that nothing
+      was lost between them. The name, birth date and day are invented.
+
+  - layout: statement
+    heading: Read what is absent
+    body: |
+      No medicines. No allergies.
+
+      Nothing after that visit.
+    notes: |
+      An emergency summary would ask for these. "No narrowed vessel" is one
+      day's finding from the 1980s and says nothing about his heart now.
+
+  - layout: statement
+    heading: Are all the steps needed?
+    body: |
+      Leave out **one at a time**, send anyway, and look.
+    notes: |
+      Ask the room to guess which gaps a program at our door would catch.
+
+  - layout: content
+    heading: One step missing each time
+    body: |
+      | Left out | What arrives | Stopped? |
+      |---|---|---|
+      | Person check | another man's 250 | no |
+      | May we | all, agreed or not | no |
+      | Codes | "pain, not angina" | yes |
+      | Units | "233", of what? | yes |
+      | Diagnosis repair | narrowed: yes | no |
+      | Log | all, unrecorded | no |
+    notes: |
+      Every envelope was delivered and opened without complaint. The check is
+      our own small one, not an official validator.
+
+  - layout: statement
+    body: |
+      A check finds what is **missing**.
+
+      A wrong fact, neatly filled in, walks straight past it.
+    notes: |
+      Four of six pass. The rest is held by habits: a clean register, data
+      checked against their source, a log that somebody reads.
+
+  - layout: statement
+    heading: Would you hold it back?
+    body: |
+      The record **fails the check**.
+
+      The man is ill **tonight**.
+    notes: |
+      Sensible people disagree. We would send what we are sure of, say what is
+      missing, and telephone.
+
+  - layout: content
+    heading: Governance
+    steps: true
+    body: |
+      - **Who pays?** The sender works, the receiver gains
+      - **Who decides?** Each list needs a named owner
+      - **Who keeps it alive?** Codes and standards change
+    notes: |
+      FHIR Release 5 came out in March 2023; most systems used Release 4.
+
+  - layout: content
+    heading: A platform for a country
+    body: |
+      Indonesia, circular of 4 May 2023:
+
+      - electronic records by **31 December 2023**
+      - able to exchange with **SATUSEHAT**, using **FHIR**
+      - SNOMED CT, LOINC, ICD-10, ICD-9-CM, KFA
+    notes: |
+      Ministry of Health circular HK.02.02/D/7093/2023. KFA is the national
+      dictionary of medicines and devices. A study published in 2025 counted
+      developers' troubles with the server, mapping and profiles.
+
+  - layout: content
+    heading: Six mistakes
+    body: |
+      | The mistake | Instead |
+      |---|---|
+      | No unit | Keep them together |
+      | No list or version | Send both |
+      | Our words thrown away | Keep them |
+      | "None" never asked | Say why empty |
+      | Number alone | Name and birth date too |
+      | Tidy test examples | Read back real cases |
+    notes: |
+      Ask which one the room has met this month.
+
+  - layout: content
+    heading: Ask on Monday
+    body: |
+      1. May we answer?
+      2. Is it the same person?
+      3. What is the least that answers?
+      4. Units and code lists?
+      5. What do we write when we do not know?
+      6. Has the receiver read one back?
+      7. How do we learn it arrived?
+      8. Who answers when it is wrong?
+    notes: |
+      About any record that leaves your building.
+
+  - layout: content
+    heading: The map of the course
+    body: |
+      | Trouble | Where |
+      |---|---|
+      | Records do not travel | chapters 1 to 4 |
+      | The shape of a record | chapters 5 to 9 |
+      | What it means | chapters 10 to 14 |
+      | Many places, one question | chapters 15 to 19 |
+      | Trust, use and practice | chapters 20 to 24 |
+    notes: |
+      The chapter page lists every chapter with its trouble and a link. Left
+      out: genomics, imaging in depth, telemedicine, language models that code
+      text, security engineering.
+
+  - layout: statement
+    heading: The folder
+    body: |
+      303 patients.
+
+      We sent a few facts about **one**.
+    notes: |
+      The others wait until somebody rings about them. Then there is a list to
+      follow. This is the end of the course, and of the others.

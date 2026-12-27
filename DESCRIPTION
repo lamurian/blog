@@ -8,6 +8,7 @@ Imports:
     ggplot2,
     glmnet,
     GPArotation,
+    jsonlite,
     knitr,
     lavaan,
     lme4,

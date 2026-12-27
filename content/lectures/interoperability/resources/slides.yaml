@@ -1,0 +1,218 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Sending part of a folder without losing the rest
+
+slides:
+  - layout: statement
+    body: |
+      The telephone again.
+
+      "The other doctor **only needs the blood pressures**."
+
+      "Do I have to send the whole folder?"
+    notes: |
+      The patient who travelled is the man of 63 in row one. The last chapter
+      sent a whole parcel every time. Ask: what would you cut out, and what
+      would you keep with it?
+
+  - layout: split
+    heading: First attempt, cut out the number
+    chunk: lone
+    show: [code, output]
+    body: |
+      What arrives is **145**.
+    notes: |
+      Ask what is missing: whose, what was measured, what unit, when. The data
+      are real: Cleveland Clinic, 1980s, UCI Machine Learning Repository,
+      CC BY 4.0.
+
+  - layout: statement
+    heading: The idea
+    body: |
+      Each piece says **what it is**, carries what it needs to make sense, and
+      **points at the rest**.
+    notes: |
+      A tube of blood has a label on it. The tube travels alone because it says
+      whose it is. It does not carry the whole folder.
+
+  - layout: content
+    heading: One piece, opened up
+    chunk: pressure-excerpt
+    show: [output]
+    notes: |
+      His blood pressure as JSON (JavaScript Object Notation). A few small fields are left out to save room:
+      the piece's own number, the list's own words for the code, and the unit
+      spelled a second time for machines.
+      Read it from the top: kind of piece, status, code, subject, value.
+
+  - layout: content
+    heading: What it says, and what it does not
+    steps: true
+    body: |
+      - **Kind**: an Observation
+      - **Status**: unknown, since it may not be left out
+      - **Code**: what was measured
+      - **Subject**: an address
+      - **Value**: 145 and its unit
+      - **When**: nothing, because the sheet has no date
+    notes: |
+      A made-up day would look exactly like a true one. Leave out, never invent.
+
+  - layout: statement
+    heading: Its name
+    body: |
+      A piece is a **resource**.
+
+      The standard is **FHIR**, from HL7. Release 4, version 4.0.1, 2019.
+    notes: |
+      Fast Healthcare Interoperability Resources, said like "fire". HL7 is
+      Health Level Seven International. Ask any supplier which release they use.
+
+  - layout: figure
+    heading: Four pieces and their arrows
+    chunk: fig-arrows
+    notes: |
+      Each arrow is a reference, one piece holding the address of another. The
+      Patient holds no list of results. To find everything about him, look for
+      what points at him.
+
+  - layout: content
+    heading: His row becomes six pieces
+    body: |
+      | Piece | What it says |
+      |---|---|
+      | Patient | male |
+      | Observation | blood pressure 145 mm Hg |
+      | Observation | cholesterol 233 mg/dL |
+      | Observation | highest heart rate 150 a minute |
+      | Observation | ST depression 2.3 mm |
+      | Condition | typical angina |
+    notes: |
+      No Encounter: a visit must say what kind it was, and we do not know. No
+      birth date either: an age of 63 cannot give one, so it does not travel.
+
+  - layout: split
+    heading: Follow the arrow
+    chunk: follow
+    show: [code, output]
+    body: |
+      Whose is the 145?
+    notes: |
+      The piece names no person, only an address. Look it up in the pile.
+
+  - layout: content
+    heading: Three things to say one thing
+    body: |
+      **System**: which list, such as LOINC
+
+      **Code**: which entry, 8480-6
+
+      **Words**: Systolic blood pressure
+    notes: |
+      LOINC (Logical Observation Identifiers Names and Codes) for measurements,
+      SNOMED CT (Systematized Nomenclature of Medicine, Clinical Terms) for
+      complaints and diseases. A column
+      heading of ours means nothing outside the clinic.
+
+  - layout: content
+    heading: Where codes do not fit
+    steps: true
+    body: |
+      - Heart rate in an exercise test: the code means any heart rate
+      - ST depression: no code on our list, so our own words
+      - Angina: a Condition or an Observation?
+      - No heart disease: no piece, and silence is ambiguous
+    notes: |
+      Sensible people file angina either way, and the specification says the
+      border is a challenge. A missing piece does not tell a reader whether
+      anybody looked.
+
+  - layout: content
+    heading: The envelope is a Bundle
+    chunk: envelope
+    show: [code, output]
+    notes: |
+      The doctor asked for the blood pressure. We send two pieces: it, and the
+      Patient it points at. Without the second the arrow leads nowhere.
+
+  - layout: statement
+    heading: A stranger's envelope
+    body: |
+      A **synthetic** patient, invented by a program called Synthea.
+
+      Nobody real. Nobody we ever spoke to.
+    notes: |
+      Synthea makes realistic records for testing (Walonoski and others). We kept
+      a small part of one: 1 patient, 5 visits, 2 conditions, 5 observations and
+      a prescription.
+
+  - layout: statement
+    heading: The same few lines of code
+    body: |
+      Ours: a number for **4 of 4** results.
+
+      The stranger's: a number for **2 of 5**.
+    notes: |
+      The reader asks each Observation what it is called and what number it
+      holds. All three blood pressures came out empty. Is something broken?
+
+  - layout: content
+    heading: One floor down
+    chunk: parts-excerpt
+    show: [output]
+    notes: |
+      One piece for one measurement, upper and lower number as two parts inside.
+      8462-4 is the lower, 8480-6 the upper. Nothing is broken.
+
+  - layout: content
+    heading: Look in both places
+    body: |
+      | Year | The stranger's result (synthetic) |
+      |---|---|
+      | 2023 | cholesterol 136 mg/dL |
+      | 2024 | blood pressure 135/91 mm Hg |
+      | 2025 | blood pressure 139/87 mm Hg |
+      | 2026 | blood pressure 125/78 mm Hg |
+      | 2026 | cholesterol 192 mg/dL |
+    notes: |
+      The same codes and the same places: nobody phoned anybody.
+
+  - layout: content
+    heading: The stranger's arrows work too
+    chunk: age
+    show: [code, output]
+    body: |
+      Result, visit, patient: how old was the invented man?
+    notes: |
+      Three pieces and two arrows. He was 48 at the latest blood pressure.
+
+  - layout: content
+    heading: Two right ways, and two releases
+    steps: true
+    body: |
+      - General rules: one number in one piece is fine
+      - Vital sign rules: blood pressure goes as a **pair**, with a time
+      - Release 4 says `period`, Release 5 says `actualPeriod`
+    notes: |
+      By the vital sign rules the stranger is right and we are not. Use the pair
+      from the start. FHIR fixes where things go; meaning still needs agreement.
+      A review of 80 studies found it promising, with troubles.
+
+  - layout: content
+    heading: Ask this on Monday
+    body: |
+      - What is it, whose, and when?
+      - Which list for each code, which unit for each number?
+      - Does each arrow lead somewhere?
+      - What do you write when you do not know?
+      - Which release?
+    notes: |
+      Ask to see real output for a test patient, not a brochure.
+
+  - layout: statement
+    heading: '"How does it ask?"'
+    body: |
+      We can cut a folder into pieces.
+
+      How does the other side ask for just one?
+    notes: |
+      The next chapter, Ask Politely.

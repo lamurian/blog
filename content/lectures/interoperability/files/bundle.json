@@ -1,0 +1,799 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "798610d8-1ec4-e100-5e76-0953312f4f6c",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+     ]
+    },
+    "identifier": [
+     {
+      "system": "https://github.com/synthetichealth/synthea",
+      "value": "798610d8-1ec4-e100-5e76-0953312f4f6c"
+     }
+    ],
+    "name": [
+     {
+      "use": "official",
+      "family": "Bauch723",
+      "given": [
+       "Agustin437",
+       "Seth414"
+      ],
+      "prefix": [
+       "Mr."
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1978-10-07",
+    "maritalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+       "code": "D",
+       "display": "Divorced"
+      }
+     ],
+     "text": "Divorced"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-5098-aa0ffdae76a3",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "798610d8-1ec4-e100-5098-aa0ffdae76a3",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter"
+     ]
+    },
+    "identifier": [
+     {
+      "use": "official",
+      "system": "https://github.com/synthetichealth/synthea",
+      "value": "798610d8-1ec4-e100-5098-aa0ffdae76a3"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "162673000",
+        "display": "General examination of patient (procedure)"
+       }
+      ],
+      "text": "General examination of patient (procedure)"
+     }
+    ],
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c",
+     "display": "Mr. Agustin437 Seth414 Bauch723"
+    },
+    "period": {
+     "start": "2022-10-22T09:51:45+00:00",
+     "end": "2022-10-22T10:22:16+00:00"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-2123-212f180fceba",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "798610d8-1ec4-e100-2123-212f180fceba",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "59621000",
+       "display": "Essential hypertension (disorder)"
+      }
+     ],
+     "text": "Essential hypertension (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5098-aa0ffdae76a3"
+    },
+    "onsetDateTime": "2022-10-22T09:51:45+00:00",
+    "recordedDate": "2022-10-22T09:51:45+00:00"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-4645-c98479ff56eb",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "798610d8-1ec4-e100-4645-c98479ff56eb",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter"
+     ]
+    },
+    "identifier": [
+     {
+      "use": "official",
+      "system": "https://github.com/synthetichealth/synthea",
+      "value": "798610d8-1ec4-e100-4645-c98479ff56eb"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "162673000",
+        "display": "General examination of patient (procedure)"
+       }
+      ],
+      "text": "General examination of patient (procedure)"
+     }
+    ],
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c",
+     "display": "Mr. Agustin437 Seth414 Bauch723"
+    },
+    "period": {
+     "start": "2023-10-28T09:51:45+00:00",
+     "end": "2023-10-28T10:38:33+00:00"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-d901-993257574321",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "798610d8-1ec4-e100-d901-993257574321",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Cholesterol [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-4645-c98479ff56eb"
+    },
+    "effectiveDateTime": "2023-10-28T09:51:45+00:00",
+    "issued": "2023-10-28T09:51:45.020+00:00",
+    "valueQuantity": {
+     "value": 136.42,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-5a49-93cad95a03c7",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "798610d8-1ec4-e100-5a49-93cad95a03c7",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter"
+     ]
+    },
+    "identifier": [
+     {
+      "use": "official",
+      "system": "https://github.com/synthetichealth/synthea",
+      "value": "798610d8-1ec4-e100-5a49-93cad95a03c7"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "162673000",
+        "display": "General examination of patient (procedure)"
+       }
+      ],
+      "text": "General examination of patient (procedure)"
+     }
+    ],
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c",
+     "display": "Mr. Agustin437 Seth414 Bauch723"
+    },
+    "period": {
+     "start": "2024-11-02T09:51:45+00:00",
+     "end": "2024-11-02T10:38:24+00:00"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-fcbf-c05d09f6414b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "798610d8-1ec4-e100-fcbf-c05d09f6414b",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85354-9",
+       "display": "Blood pressure panel with all children optional"
+      }
+     ],
+     "text": "Blood pressure panel with all children optional"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5a49-93cad95a03c7"
+    },
+    "effectiveDateTime": "2024-11-02T09:51:45+00:00",
+    "issued": "2024-11-02T09:51:45.020+00:00",
+    "component": [
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8462-4",
+         "display": "Diastolic Blood Pressure"
+        }
+       ],
+       "text": "Diastolic Blood Pressure"
+      },
+      "valueQuantity": {
+       "value": 91,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8480-6",
+         "display": "Systolic Blood Pressure"
+        }
+       ],
+       "text": "Systolic Blood Pressure"
+      },
+      "valueQuantity": {
+       "value": 135,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-1b8b-25ba31e6bc78",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "798610d8-1ec4-e100-1b8b-25ba31e6bc78",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter"
+     ]
+    },
+    "identifier": [
+     {
+      "use": "official",
+      "system": "https://github.com/synthetichealth/synthea",
+      "value": "798610d8-1ec4-e100-1b8b-25ba31e6bc78"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "162673000",
+        "display": "General examination of patient (procedure)"
+       }
+      ],
+      "text": "General examination of patient (procedure)"
+     }
+    ],
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c",
+     "display": "Mr. Agustin437 Seth414 Bauch723"
+    },
+    "period": {
+     "start": "2025-11-08T09:51:45+00:00",
+     "end": "2025-11-08T10:31:18+00:00"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-a214-6477d2788040",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "798610d8-1ec4-e100-a214-6477d2788040",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis"
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis",
+        "display": "Encounter Diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "414545008",
+       "display": "Ischemic heart disease (disorder)"
+      }
+     ],
+     "text": "Ischemic heart disease (disorder)"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-1b8b-25ba31e6bc78"
+    },
+    "onsetDateTime": "2025-11-08T09:51:45+00:00",
+    "recordedDate": "2025-11-08T09:51:45+00:00"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-3d79-1aca8c3f8a52",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "798610d8-1ec4-e100-3d79-1aca8c3f8a52",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85354-9",
+       "display": "Blood pressure panel with all children optional"
+      }
+     ],
+     "text": "Blood pressure panel with all children optional"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-1b8b-25ba31e6bc78"
+    },
+    "effectiveDateTime": "2025-11-08T09:51:45+00:00",
+    "issued": "2025-11-08T09:51:45.020+00:00",
+    "component": [
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8462-4",
+         "display": "Diastolic Blood Pressure"
+        }
+       ],
+       "text": "Diastolic Blood Pressure"
+      },
+      "valueQuantity": {
+       "value": 87,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8480-6",
+         "display": "Systolic Blood Pressure"
+        }
+       ],
+       "text": "Systolic Blood Pressure"
+      },
+      "valueQuantity": {
+       "value": 139,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-83c9-4ff270e329f6",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "798610d8-1ec4-e100-83c9-4ff270e329f6",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter"
+     ]
+    },
+    "identifier": [
+     {
+      "use": "official",
+      "system": "https://github.com/synthetichealth/synthea",
+      "value": "798610d8-1ec4-e100-83c9-4ff270e329f6"
+     }
+    ],
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "162673000",
+        "display": "General examination of patient (procedure)"
+       }
+      ],
+      "text": "General examination of patient (procedure)"
+     }
+    ],
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c",
+     "display": "Mr. Agustin437 Seth414 Bauch723"
+    },
+    "period": {
+     "start": "2026-11-14T09:51:45+00:00",
+     "end": "2026-11-14T10:33:32+00:00"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-12ad-5dea736a02f3",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "798610d8-1ec4-e100-12ad-5dea736a02f3",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "85354-9",
+       "display": "Blood pressure panel with all children optional"
+      }
+     ],
+     "text": "Blood pressure panel with all children optional"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-83c9-4ff270e329f6"
+    },
+    "effectiveDateTime": "2026-11-14T09:51:45+00:00",
+    "issued": "2026-11-14T09:51:45.020+00:00",
+    "component": [
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8462-4",
+         "display": "Diastolic Blood Pressure"
+        }
+       ],
+       "text": "Diastolic Blood Pressure"
+      },
+      "valueQuantity": {
+       "value": 78,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     },
+     {
+      "code": {
+       "coding": [
+        {
+         "system": "http://loinc.org",
+         "code": "8480-6",
+         "display": "Systolic Blood Pressure"
+        }
+       ],
+       "text": "Systolic Blood Pressure"
+      },
+      "valueQuantity": {
+       "value": 125,
+       "unit": "mm[Hg]",
+       "system": "http://unitsofmeasure.org",
+       "code": "mm[Hg]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-82a0-7410c00d6803",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "798610d8-1ec4-e100-82a0-7410c00d6803",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab",
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory",
+        "display": "Laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Cholesterol [Mass/volume] in Serum or Plasma"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-83c9-4ff270e329f6"
+    },
+    "effectiveDateTime": "2026-11-14T09:51:45+00:00",
+    "issued": "2026-11-14T09:51:45.020+00:00",
+    "valueQuantity": {
+     "value": 191.74,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:798610d8-1ec4-e100-4d42-853f09a7096d",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "798610d8-1ec4-e100-4d42-853f09a7096d",
+    "meta": {
+     "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest"
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+        "code": "community",
+        "display": "Community"
+       }
+      ],
+      "text": "Community"
+     }
+    ],
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "308136",
+       "display": "amLODIPine 2.5 MG Oral Tablet"
+      }
+     ],
+     "text": "amLODIPine 2.5 MG Oral Tablet"
+    },
+    "subject": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-5e76-0953312f4f6c"
+    },
+    "encounter": {
+     "reference": "urn:uuid:798610d8-1ec4-e100-83c9-4ff270e329f6"
+    },
+    "authoredOn": "2026-11-14T09:51:45+00:00",
+    "reasonReference": [
+     {
+      "reference": "urn:uuid:798610d8-1ec4-e100-2123-212f180fceba",
+      "display": "Essential hypertension (disorder)"
+     }
+    ],
+    "dosageInstruction": [
+     {
+      "sequence": 1,
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 1,
+        "periodUnit": "d"
+       }
+      },
+      "asNeededBoolean": false,
+      "doseAndRate": [
+       {
+        "type": {
+         "coding": [
+          {
+           "system": "http://terminology.hl7.org/CodeSystem/dose-rate-type",
+           "code": "ordered",
+           "display": "Ordered"
+          }
+         ]
+        },
+        "doseQuantity": {
+         "value": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

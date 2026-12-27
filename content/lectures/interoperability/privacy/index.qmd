@@ -1,0 +1,556 @@
+---
+title: "Nobody's Name Is in It"
+description: >-
+  A researcher asks for a file about every adult of a district, and there is not
+  one name in it. We find the doctor's neighbour in it with three questions, then
+  try to hide her and see what that costs.
+date: 2023-10-07
+weight: 200
+tags: ["privacy", "anonymisation", "r", "interoperability"]
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+district <- read.csv("../../data/district.csv") # simulated
+villages <- read.csv("../../data/villages.csv")
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+pct <- function(x) paste0(num(100 * x), "%")
+```
+
+The district's files can now be found
+([A File Nobody Can Find](/lectures/interoperability/metadata/)), and the first
+request arrives within the week. A researcher would like the survey of blood
+pressure, one row for each of `r num(nrow(district))` adults. "Send it," says the
+doctor. "There is not a single name in it."
+
+The district and everyone in it are **simulated**: a computer made them up. So we
+may go looking for somebody, and nobody can be hurt. Never try this on real data
+about real people.
+
+## Three questions about the neighbour
+
+The records officer wants to try something first. "Your neighbour," they say.
+"Which village? We have them by number."
+
+"Eleven."
+
+"A man or a woman? How old?"
+
+"A woman. Sixty."
+
+The records officer types the three answers. One row comes back.
+
+```{r}
+#| chunk: neighbour
+district <- read.csv("../../data/district.csv") # simulated
+found <- subset(district,
+  village == 11 & sex == "female" & age == 60)
+nrow(found)
+found[, c("wealth", "smoker", "sbp", "dbp", "told")]
+```
+
+```{r}
+#| echo: false
+yesno <- function(x) if (x == 1) "Yes" else "No"
+fifth <- c("Poorest fifth", "Second fifth", "Middle fifth",
+           "Fourth fifth", "Richest fifth")
+knitr::kable(
+  data.frame(
+    what = c("Household wealth", "Smokes", "Blood pressure",
+             "Ever told it is high"),
+    says = c(fifth[found$wealth], yesno(found$smoker),
+             paste0(found$sbp, "/", found$dbp, " mm Hg"),
+             yesno(found$told))),
+  col.names = c("Also in her row", "The file says"),
+  caption = paste(
+    "Three facts went in, and the rest of a simulated person came out.")
+)
+```
+
+The neighbour's blood pressure is high, and according to the file nobody has ever
+told her so. The doctor now knows it. She may not. Nobody asked her whether the
+doctor could.
+
+The records officer closes the file. "I had no business reading that, and neither
+had you."
+
+A village, a sex and an age are not secrets; you learn them over a garden wall.
+Facts that are harmless one at a time and point to one person together are called
+**quasi-identifiers**: almost names.
+
+Was the neighbour simply unlucky?
+
+## Few facts are enough
+
+Picture a wall of pigeonholes, one for every possible combination of facts, with
+each person dropped into the one that fits. Whoever has a hole alone can be
+picked out.
+
+With the village alone there are `r nrow(villages)` holes. With village, sex and
+year of age there are
+`r num(nrow(villages) * 2 * length(unique(district$age)))`. Add five levels of
+wealth, and smoking or not, and there are
+`r num(nrow(villages) * 2 * length(unique(district$age)) * 10)`, many more than
+there are people. Each new fact multiplies the holes, and the people stay the
+same.
+
+```{r}
+#| chunk: alone
+alone <- function(x) !(x %in% x[duplicated(x)])
+combine <- function(...) paste(...)
+with(district, {
+  three <- combine(village, sex, age)
+  five <- combine(village, sex, age, wealth, smoker)
+  c(three_facts = mean(alone(three)),
+    five_facts = mean(alone(five)))
+})
+```
+
+```{r}
+#| label: fig-alone
+#| fig-cap: !expr 'sprintf("Share of the %s simulated adults who are the only one with their facts, as facts are added.", num(nrow(district)))'
+#| fig-alt: !expr 'sprintf("Five horizontal bars. Village alone: 0 percent. Village and sex: 0 percent. With age: %s. With wealth: %s. With smoking: %s.", pct(shares[3]), pct(shares[4]), pct(shares[5]))'
+#| fig-height: 3.2
+library(ggplot2)
+columns <- c("village", "sex", "age", "wealth", "smoker")
+shares <- sapply(1:5, function(n) {
+  mean(alone(do.call(paste, district[columns[1:n]])))
+})
+facts <- c("Village", "+ sex", "+ age", "+ wealth", "+ smoking")
+added <- data.frame(facts = factor(facts, rev(facts)), shares)
+added$label <- paste0(round(100 * shares), "%")
+ggplot(added, aes(shares, facts)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = label), hjust = -0.2) +
+  scale_x_continuous(limits = c(0, 0.8),
+                     labels = function(x) paste0(100 * x, "%")) +
+  labs(x = "Alone with these facts", y = NULL)
+```
+
+In @fig-alone nothing happens until age arrives. Then wealth and smoking carry
+it much further.
+
+::: {.keynumber value="`r pct(shares[5])`"}
+of the `r num(nrow(district))` adults are the only one in the district with their
+village, sex, age, wealth and smoking habit.
+:::
+
+In a small place, being one of a kind is ordinary. The neighbour's village shows
+how it happens.
+
+::: {.walkthrough title="How many people in the neighbour's village are alone?"}
+```{r}
+#| chunk: village
+home <- subset(district, village == 11)
+range(home$age)
+who <- paste(home$sex, home$age)
+c(adults = nrow(home), holes_used = length(unique(who)),
+  alone = sum(alone(who)))
+```
+
+1. Count the holes. From `r min(home$age)` to `r max(home$age)` there are
+   `r diff(range(home$age)) + 1` ages, for two sexes.
+
+   `r diff(range(home$age)) + 1` × 2 = `r 2 * (diff(range(home$age)) + 1)`
+
+2. Drop in the village's `r nrow(home)` adults. They fill
+   `r length(unique(who))` holes.
+
+3. Count the holes that hold exactly one person: `r sum(alone(who))`.
+
+4. Share these among all the adults of the village.
+
+   `r sum(alone(who))` / `r nrow(home)` =
+   `r num(100 * mean(alone(who)))` in 100
+
+::: {.result}
+In village 11, `r pct(mean(alone(who)))` of adults can be picked out by sex and
+age. The neighbour is one of them.
+:::
+:::
+
+What an outsider knows differs: a shopkeeper knows who smokes, an employer
+knows dates of birth. Our folder of heart patients gives itself away too
+([Who Answers for It?](/lectures/artificial-intelligence/practice/)).
+
+::: {.takeaway}
+A file without names is still a file about people whom somebody knows.
+:::
+
+## A number instead of a name
+
+"Then we split it," says the doctor. "Village, sex, age and blood pressure go in
+one file. Wealth and smoking go in another. In place of a name, each person gets
+a number drawn by lot."
+
+The second file looks safe: it can hold only ten kinds of row.
+
+```{r}
+#| chunk: pseudonym
+set.seed(5)
+number <- sample(nrow(district)) # a number drawn by lot
+pressure <- data.frame(number,
+  district[, c("village", "sex", "age", "sbp", "dbp")])
+habits <- data.frame(number, district[, c("wealth", "smoker")])
+min(table(habits$wealth, habits$smoker))
+hers <- subset(pressure,
+  village == 11 & sex == "female" & age == 60)$number
+subset(habits, number == hers)
+```
+
+Even the rarest kind is shared by
+`r num(min(table(habits$wealth, habits$smoker)))` people. But the neighbour's
+three facts still pick out one row in the first file, with the number
+`r hers`. Look up that number in the second file, and there are her wealth
+and her smoking again.
+
+A number or code that stands in for a name is a **pseudonym**. It is a mask:
+whoever wears it is recognisably the same person at every appearance. Somebody,
+too, usually keeps the list that leads back to names. Such data are
+**pseudonymous**, which is a different thing from **anonymous**, where nobody can
+be picked out any more.
+
+The tie that lets the curious follow the neighbour from file to file also lets
+the honest follow a patient over years
+([Is This the Same Person?](/lectures/interoperability/identity/)). It is worth
+having and has to be guarded. Where the law draws the line differs between
+countries, so ask.
+
+::: {.deeper title="Why not scramble the identity number?"}
+A tempting idea is to replace each identity number by its **hash**, a
+fingerprint computed from it. The same number always gives the same fingerprint,
+and the fingerprint looks like nonsense.
+
+Nonsense to look at, but anybody who knows the recipe can compute it. Identity
+numbers follow a pattern, and there are not endlessly many of them. An outsider
+can fingerprint every possible number and compare the results with the file. The
+fingerprint hides a secret only if the thing fingerprinted was hard to guess.
+
+Two better ways are a number drawn by lot, with the list kept by somebody who
+does not get the data, and a fingerprint that also needs a secret key. Both move
+the problem to a thing that can be locked up. Neither makes the other facts in the
+row disappear.
+:::
+
+## Hide in a crowd
+
+"So make sure nobody is alone," says the doctor.
+
+A witness who remembers a tall bearded man is no help if the police line up five
+of them. We can do the same for a row by making facts vaguer: sixty becomes
+"58 to 62", and a village becomes its health centre, which serves a dozen
+villages.
+
+A file is **k-anonymous** when everybody shares their quasi-identifiers with at
+least k − 1 others.[^sweeney] We take k to be 5, a choice and not a law of
+nature, and count the people still in smaller groups.
+
+```{r}
+#| chunk: blur
+district$centre <- villages$centre[district$village]
+small <- function(years, place) {
+  band <- (district$age - 18) %/% years
+  group <- paste(district[[place]], district$sex, band)
+  size <- ave(seq_along(group), group, FUN = length)
+  sum(size < 5)
+}
+steps <- data.frame(
+  years = c(1, 5, 10, 20, 1, 5),
+  place = rep(c("village", "centre"), c(4, 2)))
+steps$under_5 <- mapply(small, steps$years, steps$place)
+steps
+```
+
+```{r}
+#| echo: false
+ages <- ifelse(steps$years == 1, "Exact",
+               paste0(steps$years, "-year bands"))
+knitr::kable(
+  data.frame(ages,
+             c(village = "Village", centre = "Health centre")[steps$place],
+             num(steps$under_5)),
+  col.names = c("Ages", "Place", "In groups under 5"),
+  row.names = FALSE, align = "llr",
+  caption = "People still in a group of fewer than 5, as facts blur."
+)
+```
+
+Even twenty-year bands leave `r num(steps$under_5[4])` people behind, all 78 or
+older, too few in one village to hide among one another. Five-year bands with
+health centres bring the count to zero. The neighbour's three facts now fit
+`r with(district, sum(centre == 1 & sex == "female" & age >= 58 & age <= 62))`
+rows, one for every woman of 58 to 62 at her health centre.
+
+That has a price. Take the upper number of the blood pressure, and ask how it
+rises with age.
+
+```{r}
+#| label: fig-cost
+#| fig-cap: "Upper blood pressure by age in the simulated district. Bands of 5 years follow each year of age (dots) closely; bands of 20 years make steps."
+#| fig-alt: "Mean upper blood pressure rises steadily from about 116 mm Hg at age 18 to about 155 at age 87. Short lines for 5-year bands lie on the dots. Long flat lines for 20-year bands cut across them and jump at ages 38, 58 and 78."
+by_age <- aggregate(sbp ~ age, data = district, FUN = mean)
+band_means <- function(years, label) {
+  from <- 18 + years * ((by_age$age - 18) %/% years)
+  mid <- tapply(district$sbp,
+    18 + years * ((district$age - 18) %/% years), mean)
+  start <- as.numeric(names(mid))
+  data.frame(from = start,
+             to = pmin(start + years, max(district$age) + 1),
+             sbp = as.vector(mid), bands = label)
+}
+bands <- rbind(band_means(5, "5-year bands"),
+               band_means(20, "20-year bands"))
+bands$bands <- factor(bands$bands, unique(bands$bands))
+ggplot(by_age, aes(age, sbp)) +
+  geom_point(colour = "#484d54", size = 1.2) +
+  geom_segment(data = bands,
+    aes(x = from - 0.5, xend = to - 0.5, yend = sbp,
+        colour = bands, linetype = bands), linewidth = 1) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  labs(x = "Age (years)", y = "Upper pressure (mm Hg)",
+       colour = NULL, linetype = NULL)
+```
+
+Five-year bands lose little. Twenty-year bands make 38 and 57 look alike,
+although their average pressures differ by
+`r num(by_age$sbp[by_age$age == 57] - by_age$sbp[by_age$age == 38])` mm Hg.
+
+The larger loss is place. High blood pressure here means measured at 140/90 or
+above, or ever told, or under treatment.
+
+```{r}
+#| chunk: places
+district$high <- with(district,
+  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)
+by_village <- tapply(district$high, district$village, mean)
+by_centre <- tapply(district$high, district$centre, mean)
+range(by_village)
+range(by_centre)
+```
+
+Among villages, the share of adults with high blood pressure runs from
+`r pct(min(by_village))` to `r pct(max(by_village))`. Among health centres it
+runs only from `r pct(min(by_centre))` to `r pct(max(by_centre))`. The
+district's health officer had hoped to learn which village to visit first. That village has
+dissolved into its neighbours.
+
+We could instead keep the villages and delete the rows left in small groups.
+
+```{r}
+#| chunk: delete
+band <- paste(district$village, district$sex,
+              (district$age - 18) %/% 20)
+left_out <- ave(seq_along(band), band, FUN = length) < 5
+c(rows = sum(left_out), youngest = min(district$age[left_out]))
+mean(district$high[left_out])
+mean(district$high)
+```
+
+With twenty-year bands that removes `r num(sum(left_out))` rows, and not random
+ones: `r pct(mean(district$high[left_out]))` of these oldest people have high
+blood pressure, against `r pct(mean(district$high))` of all adults.
+
+::: {.takeaway}
+Every detail you keep is a use for the researcher and a handle for the neighbour.
+:::
+
+## The whole crowd has the same secret
+
+Zero people in small groups sounds safe. But if all five bearded men are known
+to have been to prison, the witness does not need to choose.
+
+```{r}
+#| chunk: same
+line <- paste(district$centre, district$sex,
+              (district$age - 18) %/% 5)
+size <- ave(seq_along(line), line, FUN = length)
+share <- ave(as.numeric(district$high), line, FUN = mean)
+same <- size >= 5 & share == 1
+sum(same)
+table(line[same])
+```
+
+```{r}
+#| include: false
+crowds <- table(line[same])
+big <- district[line == names(which.max(crowds)), ]
+youngest <- 18 + 5 * ((min(big$age) - 18) %/% 5)
+hers_blur <- subset(district,
+  centre == 1 & sex == "female" & age >= 58 & age <= 62)
+```
+
+In the file that passed, all `r nrow(big)` women aged `r youngest` to
+`r youngest + 4` at health centre `r big$centre[1]` have high blood
+pressure. Anybody who knows such a woman there now knows that about her, without
+finding her row. The file holds `r length(crowds)` groups like this, with
+`r sum(crowds)` people in them.
+
+Almost the same secret tells almost as much. Among the `r nrow(hers_blur)` women in the
+neighbour's group, `r sum(hers_blur$smoker == 0)` do not smoke. The records
+officer cannot find her row and can still be fairly sure of that.
+
+So what the members of a crowd have in common matters as much as its size. One
+remedy asks for variety in the sensitive fact inside every group, and is
+called **l-diversity**.[^diversity] It means blurring or deleting still more.
+
+::: {.deeper title="Two safe files can make an unsafe pair"}
+Suppose we send the health officer a file with villages and wide age bands, and
+send the researcher the same rows with health centres and narrow ones. Each file
+alone may be 5-anonymous. If some other column, such as the two pressure
+readings, lets the rows of one be matched with the rows of the other, the
+recipient has village *and* narrow age band, a combination that neither file was
+meant to give away.
+
+The paper that defined k-anonymity describes this, and a second trap over time:
+a file sent this year and again next year, with people added, can be compared
+with itself. So keep a record of what has already left, and treat each
+new release as if the old ones were on the same desk.
+:::
+
+## It has happened
+
+The paper on k-anonymity opens in Massachusetts. The insurer of state employees
+gave researchers a file believed to be anonymous. For twenty dollars the author bought a city's voter list, with
+names, postal codes, birth dates and sex. Six people in it had the state
+governor's birth date, three of them were men, and only one lived in his postal
+area. That was enough to pick out his medical records.
+
+The facts need not be about body or address. A company released film ratings by
+500,000 subscribers, names removed. Two researchers reported that eight ratings
+and rough dates, even with two ratings wrong, would single out a record in 99%
+of cases.[^netflix] With ratings posted in public on a film website, they found
+the records of known users, including what looked like their political
+leanings.
+
+Our file holds every adult. Most files hold only some people, and being one of a
+kind there does not mean being one of a kind outside.
+
+::: {.walkthrough title="Alone in a sample, but alone in the district?"}
+```{r}
+#| chunk: sample
+three <- paste(district$village, district$sex, district$age)
+set.seed(1) # the same draw every time
+drawn <- sample(nrow(district), 2040)
+in_sample <- alone(three[drawn])
+in_district <- alone(three)[drawn]
+c(alone_in_sample = sum(in_sample),
+  alone_in_district_too = sum(in_sample & in_district))
+```
+
+1. Draw one adult in ten by lot, `r num(length(drawn))` rows. That is the file
+   the researcher gets.
+
+2. By village, sex and age, the number alone in this file is
+   `r num(sum(in_sample))`.
+
+3. Of these, only `r num(sum(in_sample & in_district))` are alone in the
+   whole district as well.
+
+4. Divide.
+
+   `r num(sum(in_sample & in_district))` / `r num(sum(in_sample))` =
+   `r num(100 * mean(in_district[in_sample]))` in 100
+
+::: {.result}
+Only `r pct(mean(in_district[in_sample]))` of those who look unique in the sample
+are unique in the district. The others have a double who was not drawn.
+:::
+:::
+
+That doubt protects less than one might hope. Rocher and colleagues built a model
+that learns from a sample how likely a match is to be right.[^rocher] For the
+governor's three facts it put the chance at 77 in 100. Using the model, they
+estimated that 99.98% of Americans would be correctly re-identified in any
+dataset holding 15 demographic facts about them. That is a model's estimate, not
+a count of people found.[^where]
+
+## What to do on Monday
+
+The experts do not agree here. Some argue that nobody can be sure of a match in
+a partial file, and that open files let others check research. Rocher and
+colleagues argue that removing names and then forgetting about the file no longer
+protects people. Either way, you can shrink the risk before a file leaves.
+
+- **Send only what the question needs.** For blood pressure by age and sex,
+  three columns do. Every pair of sex and age is shared by at least
+  `r min(table(district$sex, district$age))` adults, and the village is not
+  there to blur.
+- **Let the question travel.** You run the researcher's calculation and send back
+  counts, with the small ones hidden
+  ([Four Hospitals, One Question](/lectures/interoperability/common-model/),
+  [The District on One Page](/lectures/comm-epid/report/)).
+- **Add noise on purpose.** **Differential privacy** adds random amounts to
+  published answers, sized so that any answer is almost as likely with as without
+  one person's row.[^dwork]
+- **Control the reader.** Named people, a purpose, an end date, a promise to look
+  nobody up. Better, a locked room where only results come out.
+- **Tell people** what their records are used for.
+
+Rules differ between countries. Ask whoever answers for data protection where you
+work before you copy the file.
+
+::: {.deeper title="Noise, on one count"}
+How many adults of village 11 smoke? Publish the true number with a random amount
+added, drawn so that small errors are common and large ones rare.
+
+```{r}
+#| chunk: noise
+smokers <- sum(district$village == 11 & district$smoker == 1)
+set.seed(4)
+noise <- rexp(5) - rexp(5) # Laplace noise of scale 1
+c(true = smokers)
+round(smokers + noise)
+```
+
+Five possible published values for a true count of `r smokers`. Adding or
+removing one person changes a count by 1, and noise of this size is large enough
+to blur that step while the count stays useful. A smaller step would matter less,
+and a sum of incomes, where one person can change the answer a lot, would need
+far more noise.
+
+The loss of privacy adds up over questions, since many noisy answers to the same
+question average out to the truth. So the questions have to be limited. Done
+properly this is mathematics with a stated guarantee, and it is worth using a
+tested tool and not these few lines.
+:::
+
+The records officer offers three columns by tomorrow, and the locked room for
+anything more. The doctor is not thrilled.
+
+So, is a file without names anonymous? Ours was not. It depends on what is in the
+file and on what others already know, and no sender knows all of that.
+
+Outsiders will now see less. Inside the clinic nobody needs to guess: every name
+is on the screen, for anyone with a password. "And what about the people inside?"
+says the records officer. That is the next chapter,
+[Who Looked?](/lectures/interoperability/access/)
+
+[^sweeney]: Sweeney L (2002). k-anonymity: a model for protecting privacy.
+    *International Journal of Uncertainty, Fuzziness and Knowledge-Based
+    Systems*. <https://doi.org/10.1142/S0218488502001648>
+
+[^diversity]: Machanavajjhala A, Kifer D, Gehrke J, Venkitasubramaniam M (2007).
+    l-diversity: privacy beyond k-anonymity. *ACM Transactions on Knowledge
+    Discovery from Data*. <https://doi.org/10.1145/1217299.1217302>
+
+[^netflix]: Narayanan A, Shmatikov V (2008). Robust de-anonymization of large
+    sparse datasets. *IEEE Symposium on Security and Privacy*.
+    <https://doi.org/10.1109/SP.2008.33>
+
+[^rocher]: Rocher L, Hendrickx JM, de Montjoye YA (2019). Estimating the success
+    of re-identifications in incomplete datasets using generative models.
+    *Nature Communications*. <https://doi.org/10.1038/s41467-019-10933-3>
+
+[^where]: The summary of the paper speaks of Americans. Its text states the same
+    figure for people in Massachusetts, the state whose census sample the
+    estimate was made from.
+
+[^dwork]: Dwork C, McSherry F, Nissim K, Smith A (2017). Calibrating noise to
+    sensitivity in private data analysis. *Journal of Privacy and
+    Confidentiality*. <https://doi.org/10.29012/jpc.v7i3.405> (first presented in
+    2006).

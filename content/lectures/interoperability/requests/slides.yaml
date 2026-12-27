@@ -1,0 +1,248 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How does one system ask another for exactly what it needs?
+
+slides:
+  - layout: statement
+    body: |
+      The telephone rings.
+
+      "Give me the **last three blood pressures** of this patient."
+    notes: |
+      The doctor in the other town again. Our folder holds one pressure for him,
+      145, with no date. Ask: how would you send three, if there were twelve?
+
+  - layout: statement
+    heading: The obvious cure
+    body: |
+      Let their computer send ours the same sentence.
+
+      It arrives perfectly. Nothing happens.
+    notes: |
+      "Last", "pressure", "this patient": each needs somebody who already knows
+      what was meant. A machine needs a question in a fixed form.
+
+  - layout: figure
+    heading: A clinic to practise on
+    chunk: fig-seven
+    body: |
+      **Simulated**: 2,500 patients, 26,090 visits. Nobody exists.
+    notes: |
+      We follow patient 7, who has 12 pressures. The dates are made up by us, and
+      we take each number to be the systolic, or upper, pressure.
+
+  - layout: content
+    heading: An address can be a question
+    body: |
+      ```
+      GET /Observation
+        ?subject=Patient/7
+        &code=http://loinc.org|8480-6
+        &_sort=-date
+        &_count=3
+      ```
+    notes: |
+      A request slip with boxes. The computer that answers is the server, the one
+      that asks is the client. FHIR release 4 (2019) says how to write the
+      address. In use it is one long line, written by a program.
+      The code is LOINC 8480-6, systolic blood pressure.
+
+  - layout: content
+    heading: Watch what is left
+    steps: true
+    body: |
+      - Every observation: **26,090**
+      - `subject`: this patient, **12**
+      - `code`: systolic pressure, **12**
+      - `_sort=-date`: newest first
+      - `_count=3`: **147, 140, 134** mm Hg
+    notes: |
+      The toy server holds only this one kind of measurement, so the third step
+      removes nothing. Data are simulated.
+
+  - layout: statement
+    heading: Three asked, twelve announced
+    body: |
+      `_count` is the size of a **page**, not a limit on the answer.
+
+      Sort, take the first page, stop at three.
+    notes: |
+      The answer says total 12 and links to the next page. A server may give
+      fewer than you asked: then follow the link until you hold three.
+
+  - layout: content
+    heading: Drop one letter
+    body: |
+      `subject` becomes `subjet`.
+
+      The toy skips what it does not know, and answers **26,090**: everybody's.
+
+      **Read what the server says you asked.**
+    notes: |
+      The first page holds three strangers' pressures. FHIR advises servers to
+      skip unknown conditions and to send back the address as understood.
+      A client may ask to be refused instead, with Prefer: handling=strict.
+
+  - layout: content
+    heading: Four things to say
+    body: |
+      | You say | Status |
+      |---|---|
+      | Read a record | 200 |
+      | Read one nobody has | 404 |
+      | Create one | 201 |
+      | Replace one | 200 |
+      | Replace an old copy | 412 |
+    notes: |
+      Read, search, create, update. 200 all went well, 201 something new exists,
+      404 nothing at this address, 412 a condition failed and nothing changed.
+      Some servers say 409 for a conflict.
+
+  - layout: statement
+    heading: Nothing found is not nothing there to find
+    body: |
+      A search that finds nothing: **200** and an empty list.
+
+      Not 404.
+    notes: |
+      404 means there is nothing at that address. A program that treats it as an
+      empty list may report no allergies when it never managed to look.
+
+  - layout: statement
+    heading: The line was cut
+    body: |
+      A nurse sends a new reading. No reply.
+
+      Did it arrive?
+    notes: |
+      The nurse is invented. A lost request and a lost reply look the same from
+      her chair. What would you do?
+
+  - layout: statement
+    heading: She sends it again
+    body: |
+      1,000 readings, one reply in ten lost.
+
+      **120 extra copies** on file.
+    notes: |
+      A simulation, and the loss rate is made up. Send an update three times
+      instead and no record is added: replacing is safe to repeat, creating is
+      not.
+
+  - layout: content
+    heading: Give the new record a name
+    body: |
+      ```
+      POST /Observation
+      If-None-Exist: identifier=sent-1
+      ```
+
+      File it, unless you already have one with this name.
+
+      Same lost replies: **0** extra copies.
+    notes: |
+      FHIR calls it conditional create. Trial use in release 4, so ask whether the
+      server supports it: its capability statement says. Two readings with one
+      name: the second is dropped with a 200.
+
+  - layout: content
+    heading: Two people, one record
+    chunk: clash
+    show: [code, output]
+    notes: |
+      Simulated record, invented mistake: the pressure was 137, on the 14th. The
+      nurse mends the number, the records officer the date. Both get 200. What is
+      on file now?
+
+  - layout: figure
+    heading: Say which version you read
+    chunk: fig-clash
+    body: |
+      Without a check the nurse's number is gone.
+    notes: |
+      FHIR sends the version in the If-Match header. The officer gets 412, reads
+      again, and saves with both corrections. A refusal is the system working.
+
+  - layout: statement
+    heading: Must every update say its version?
+    body: |
+      Insisting protects corrections.
+
+      It also turns away older senders.
+    notes: |
+      The specification lets each server decide. Ask which yours does.
+
+  - layout: content
+    heading: Fifty at a time
+    chunk: pages
+    show: [code, output]
+    body: |
+      Each page links to the next. Use the link as it comes.
+    notes: |
+      522 requests for every pressure in the simulated clinic, 2,500 patient by
+      patient, one for patient 7.
+
+  - layout: figure
+    heading: One patient now, everybody tonight
+    chunk: fig-ways
+    body: |
+      **Bulk export**: order, ask, fetch. Simulated clinic.
+    notes: |
+      The server answers 202, accepted, and prepares files with one record to a
+      line. Ask only for what the question needs: a whole clinic is worth
+      stealing.
+
+  - layout: content
+    heading: A program that plugs in
+    body: |
+      **SMART on FHIR**
+
+      - The record system opens the app
+      - It says which patient is on screen
+      - The app gets a limited pass
+      - It asks with addresses like ours
+    notes: |
+      Mandel and others, 2016. Prototypes with several vendors in 2014, not yet in
+      real clinical work when they wrote. Who gets a pass is a later chapter.
+
+  - layout: content
+    heading: An empty answer
+    body: |
+      ```
+      {
+        "resourceType": "Bundle",
+        "type": "searchset",
+        "total": 0
+      }
+      ```
+
+      The patient has 12 pressures.
+    notes: |
+      We asked the toy for the code of a blood pressure panel, which it does not
+      use. Status 200. Nothing is broken.
+
+  - layout: statement
+    heading: Where does the number live?
+    body: |
+      FHIR's rules for vital signs file both pressures **inside one panel**.
+
+      Ask for the upper one by `code`: nothing.
+    notes: |
+      The code parameter looks at the outer code only. combo-code looks inside as
+      well. Our toy filed the upper number alone, a shortcut.
+
+  - layout: content
+    heading: Before you believe an empty answer
+    steps: true
+    body: |
+      - What does the server say you asked?
+      - Is the patient number one of theirs?
+      - How do they file what you want?
+    notes: |
+      Their documentation, or one record of theirs that you know exists.
+
+  - layout: statement
+    heading: '"It answers whatever we ask."'
+    body: |
+      "And what if the answer is empty, and **correct**?"
+    notes: |
+      Next chapter: Optional Means Missing.

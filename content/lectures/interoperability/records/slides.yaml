@@ -1,0 +1,217 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Where does one patient's record really live?
+
+slides:
+  - layout: statement
+    body: |
+      "Now send me the **rest of his story**. What does he take? What has
+      happened since you saw him?"
+
+      "We have his folder," says the doctor.
+    notes: |
+      We are on the telephone with a doctor in another town. Last time we settled
+      what one number needs. Ask: what do you expect to find in our folder?
+
+  - layout: content
+    heading: Our folder holds one visit
+    chunk: folder
+    show: [code, output]
+    body: |
+      One line for him, the first: a man of 63. No medicines, no earlier visit, not even a date.
+    notes: |
+      303 patients, one line each, 14 columns: age, sex, chest pain, blood
+      pressure, cholesterol and tests of the heart. The data are real, from
+      Cleveland, published for research. Nothing in them says when.
+
+  - layout: figure
+    heading: The records officer draws five folders
+    chunk: fig-five
+    notes: |
+      A drawing of what such places keep, not a look into his. Ask the room to
+      add a sixth: a private practice, a dentist, a shoebox of receipts.
+      We have simulated lists only for the three solid folders.
+
+  - layout: content
+    heading: Do people really spread like this?
+    body: |
+      Three **registers** of an invented district: clinic, health centre,
+      laboratory.
+
+      The data are **simulated**. Nobody in them exists.
+    notes: |
+      A register here is one place's list of the people it has seen. Names put
+      together by lot, identity numbers that begin with 99, which no real one
+      does. No list for the pharmacy or the telephone.
+
+  - layout: content
+    heading: 1,106 records, 573 people
+    chunk: open
+    show: [code, output]
+    body: |
+      Records are not people. **Simulated** data.
+    notes: |
+      Clinic 337, health centre 447, laboratory 322. The last number is the count
+      of different people. It uses the true person number of the simulation,
+      which no real register has. Finding it is a chapter of its own.
+
+  - layout: content
+    heading: How many places know each person?
+    chunk: places
+    show: [code, output]
+    body: |
+      173 in one, 267 in two, 133 in all three.
+    notes: |
+      Check together: 173 + 2 x 267 + 3 x 133 = 1,106. Simulated data.
+
+  - layout: figure
+    heading: No place knows everybody
+    chunk: fig-places
+    body: |
+      **Simulated** registers.
+    notes: |
+      Simulated registers. A filled dot: in that list. A ring: not in it.
+      The health centre has the longest list and has never heard of 126 of the
+      573 people. Only 23% are in all three, and even then no place sees what
+      the other two wrote.
+
+  - layout: statement
+    heading: And those who never came?
+    body: |
+      The simulation drew 600 adults.
+
+      **27** are in none of the three registers.
+    notes: |
+      A register cannot count the people it never saw. A real district would not
+      know this number without counting its people some other way.
+
+  - layout: content
+    heading: One person, three versions
+    chunk: versions
+    show: [output]
+    body: |
+      A **simulated** woman, not our patient: born in 1989 or 1990, village 18 or 78.
+    notes: |
+      Of 400 people in two or three places, 31 have villages that differ and
+      64 have birth dates that differ. Here is a woman of the simulated
+      district, somebody else than the man on the telephone, as three places
+      wrote her down.
+      A birth date cannot change, so one is wrong. A village can, so the odd one
+      out may be the newest.
+
+  - layout: statement
+    heading: Copies grow old
+    body: |
+      Each copy stays as it was typed while the world moves on.
+
+      A change arrives at **one** place.
+    notes: |
+      Nobody typed wrongly. The fault is that one fact lives in several places.
+      Counting votes does not tell which village is current.
+
+  - layout: split
+    heading: Everybody moves, and tells one place
+    chunk: stale
+    show: [code, output]
+    body: |
+      A thought experiment on the **simulated** registers.
+    notes: |
+      A person in two places leaves one old copy, in three places two:
+      267 + 2 x 133 = 533 of 1,106 records, about half.
+
+  - layout: content
+    heading: Decide fact by fact
+    body: |
+      | Fact | Who may change it |
+      |---|---|
+      | Village | the desk the patient tells |
+      | A laboratory result | the laboratory |
+      | Medicine handed over | the pharmacy |
+      | Medicine at home | the patient, with a doctor |
+    notes: |
+      The source of truth: the place whose version wins. A proposal, not a
+      standard. The second thing to write down: who is told. A box handed over
+      is not a tablet swallowed.
+
+  - layout: statement
+    heading: On Monday
+    body: |
+      Pick one fact. Ask three colleagues where they would correct it, and who
+      would then find out.
+
+      "Is this still your village?"
+    notes: |
+      Three different answers are worth writing down. The question at the desk
+      costs seconds.
+
+  - layout: content
+    heading: Five kinds of record
+    body: |
+      | Record | Written by | Leaves out |
+      |---|---|---|
+      | Medical (EMR) | one practice | care elsewhere |
+      | Health (EHR) | all who give care | places not joined |
+      | Personal (PHR) | the patient | what was not added |
+      | Registry | staff or patients | other questions |
+      | Claims | whoever bills | what was not billed |
+    notes: |
+      EMR, EHR, PHR: electronic medical, electronic health and personal health
+      record. A registry collects the same items about everybody with one
+      disease or exposure. Claims are sent to be paid.
+
+  - layout: statement
+    heading: The names wobble
+    body: |
+      One official line: a medical record stays in one practice, a health record
+      is built to be shared.
+
+      Many use the two names for one thing.
+    notes: |
+      The line was drawn by the US health information technology office in 2011.
+      A 2006 symposium paper used the two as one thing. Ask of any system: what
+      arrives in it from outside?
+
+  - layout: content
+    heading: Written for one reader, read by four
+    body: |
+      | Reader | Sees |
+      |---|---|
+      | Doctor | a person to send home, or not |
+      | Payer | a visit to pay, or not |
+      | Health officer | one more case |
+      | Researcher | one row in thousands |
+    notes: |
+      Primary use: care, by those who collected the data while giving it.
+      Secondary use: everything else. An American informatics panel counted
+      payment as secondary too.
+
+  - layout: content
+    heading: A word for paper
+    steps: true
+    body: |
+      - Never needs charging
+      - Opens in a power cut
+      - Shows who wrote in a hurry
+      - Cannot be in two places at once
+    notes: |
+      A study at a US veterans' hospital with a full electronic record still
+      found paper in use, for eleven kinds of reason. Some helped, some opened
+      paths to error.
+
+  - layout: statement
+    heading: Where does his record live?
+    body: |
+      Wherever somebody wrote something down about him.
+
+      "Not in our folder" does not mean "not so".
+    notes: |
+      Read a missing entry as "not written here". Our piece is one visit, and we
+      should say so when we send it.
+
+  - layout: statement
+    heading: We send ours
+    body: |
+      It arrives. It **opens at once**.
+
+      Does anybody at the other end know what is in it?
+    notes: |
+      Next chapter: Connected Is Not Understood.

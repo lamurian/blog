@@ -3,7 +3,7 @@ title: From Belief to Action
 description: >-
   We know what we believe and how unsure we are. Writing down what each mistake
   costs turns that into a choice, and shows when more data are worth their
-  price. The last chapter of the course, and of all the courses.
+  price. The last chapter of the course.
 date: 2022-12-17T00:00:00.000Z
 weight: 140
 tags:
@@ -903,13 +903,12 @@ the work, stop. With many patients and mild priors, a
 "And on Monday?" says the doctor. We write the losses down with the people who
 will bear them, say what we believe and how surely, and take the act that loses
 least on average. Before asking for more data we ask what they could change. The one team goes
-where staying away would cost most, on average over what we believe.
+where staying away would cost most.
 
 ## How do you know?
 
 On your first morning the doctor put a folder on your desk and asked what a
-[typical patient](/lectures/biostatistics/intro/) looks like. It is still there,
-with its 303 rows and 302 people.
+[typical patient](/lectures/biostatistics/intro/) looks like. It is still there.
 
 Later a report on them came back from upstairs with
 [four words in the margin](/lectures/statistics/variation/). You have been
@@ -918,16 +917,17 @@ these are the people we counted, this is what we assumed, this is how far we may
 be wrong, and this is what would change our mind. The page for Monday adds one
 line: what each mistake would cost, and who would bear it.
 
-The doctor reads it to the end. Then the doctor, who used to change opinion
-after every patient, takes a pen, writes in the margin and turns the page
-towards you.
+The doctor, who used to change opinion after every patient, reads it to the
+end, takes a pen, writes in the margin and turns the page towards you.
 
 "How do you know?"
 
 The statistician, in the doorway, pulls up a chair.
 
-That is the end of this course, and of the others. Any of them is a good place to
-[begin again](/lectures/).
+Then the telephone rings. A doctor in another town has one of our patients, and
+asks what the folder says. Will our numbers mean the same there? The last course
+begins with that call:
+[What the Folder Does Not Say](/lectures/interoperability/information/).
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;dataset&#93;. UCI Machine Learning Repository.

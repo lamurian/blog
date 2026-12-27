@@ -1,0 +1,624 @@
+---
+title: "Small Pieces That Point at Each Other"
+description: >-
+  Another doctor wants one blood pressure, not the whole folder, and a number
+  cut out on its own means nothing. We cut a patient's record into pieces that
+  say what they are and whose they are, the FHIR way, and then read a
+  stranger's pieces with the same code.
+date: 2023-04-08
+weight: 70
+tags: ["fhir", "interoperability", "r"]
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Prints JSON one space a level, with closing brackets and short
+# openings on the line before, so that an excerpt fits a phone.
+squeeze <- function(x, width = 32) {
+  json <- jsonlite::toJSON(x, auto_unbox = TRUE, pretty = TRUE)
+  lines <- strsplit(json, "\n")[[1]]
+  depth <- (nchar(lines) - nchar(sub("^ +", "", lines))) %/% 2
+  out <- lines[1]
+  for (i in seq_along(lines)[-1]) {
+    last <- out[length(out)]
+    bare <- sub("^ +", "", lines[i])
+    closer <- grepl("^[]}]+,?$", bare)
+    room <- nchar(last) + nchar(bare) <= width
+    opener <- room && grepl("[[{]$", last)
+    if (closer || opener) {
+      out[length(out)] <- paste0(last, bare)
+    } else {
+      out <- c(out, paste0(strrep(" ", depth[i]), bare))
+    }
+  }
+  cat(out, sep = "\n")
+}
+day_words <- function(x) {
+  paste(as.integer(format(x, "%d")), format(x, "%B %Y"))
+}
+```
+
+The telephone again. The patient who travelled, the man of 63 with a
+cholesterol of 233, is still in the other town. "The other doctor only needs the
+blood pressures," says our doctor, a hand over the receiver.
+
+The records officer looks at
+[the message of the last chapter](/lectures/interoperability/messages/), which
+carried a whole parcel every time. "Do I have to send the whole folder?"
+
+A whole folder tells a stranger things that nobody asked for. So we send a part,
+without losing what the part needs from the rest.
+
+## A number cut out of the folder
+
+The first attempt takes a minute. Find his row in the clinic's sheet of
+patients, copy the number under blood pressure, and send it.
+
+```{r}
+#| chunk: lone
+heart <- read.csv("../../data/heart.csv")
+# the label is reversed, see chapter 5
+heart$disease <- heart$target == 0
+him <- heart[1, ]
+him$trestbps
+```
+
+What arrives is **`r him$trestbps`**.
+
+Inside the folder that number was never alone.[^heart] The cover said whose it
+was, the column heading said what had been measured, and people here know the
+unit: millimetres of mercury (mm Hg). Cut the number out and all of that stays
+behind.
+
+A laboratory meets this problem every day, and its answer is a label on every
+tube of blood. So we cut the folder into pieces that can travel alone. Each says
+what it is and carries what it needs to make sense. What it need not repeat, such
+as everything about the person, it points at: for the patient, see over there.
+
+## One piece, opened up
+
+Here is his blood pressure as such a piece. It is written in JSON (JavaScript
+Object Notation), named fields inside curly brackets, which
+[A Place for Everything](/lectures/interoperability/structure/) showed.
+
+```{r}
+#| chunk: pressure
+terms <- read.csv("../files/terms.csv", colClasses = "character")
+
+# A code is three things: which list, which entry, and the words.
+coded <- function(code, text = NULL) {
+  term <- terms[terms$code == code, ]
+  lists <- c(snomed = "http://snomed.info/sct",
+             loinc = "http://loinc.org")
+  out <- list(coding = list(list(system = lists[[term$system]],
+    code = code, display = term$display)))
+  out$text <- text
+  out
+}
+measured <- function(value, unit) {
+  list(value = value, unit = unit,
+       system = "http://unitsofmeasure.org", code = unit)
+}
+result <- function(id, code, value) {
+  list(resourceType = "Observation", id = id, status = "unknown",
+       code = code, subject = list(reference = "Patient/heart-1"),
+       valueQuantity = value)
+}
+
+pressure <- result("pressure",
+  coded("8480-6", "Resting pressure"),
+  measured(him$trestbps, "mm[Hg]"))
+```
+
+```{r}
+#| chunk: pressure-excerpt
+#| echo: false
+shown <- pressure[c("resourceType", "status", "code", "subject",
+                    "valueQuantity")]
+shown$valueQuantity <- shown$valueQuantity[c("value", "unit")]
+shown$code$coding[[1]]$display <- NULL
+squeeze(shown)
+```
+
+A few small fields are left out to save room. The piece is an **Observation**,
+something measured or noticed.
+`status` says how finished the result is. It may not be left out, and our sheet
+does not say, so we write `unknown` instead of promising that it is final. `code`
+says what was measured, `subject` whose it is, by address, and `valueQuantity`
+the number with its unit.
+
+Missing is when. Our sheet holds no date, and a made-up day would look exactly
+like a true one.
+
+A piece like this is called a **resource**. The standard that defines the kinds
+of resource and their fields is **FHIR**, Fast Healthcare Interoperability
+Resources, said like "fire". It comes from HL7, Health Level Seven
+International, which writes standards for health data. We follow Release 4
+(version 4.0.1, of 2019), the one that most systems use.[^fhir] When somebody
+says that their system "does FHIR", ask which release.
+
+::: {.deeper title="What a piece may leave out"}
+FHIR states for every field how often it may appear. An Observation must have a
+status and a code, and little else: its subject, its date and even its value are
+allowed to be missing. A Patient resource has no compulsory field at all. A
+Condition, a diagnosis or other problem, must name its subject. An Encounter, a
+visit or stay, must have a status and a class, which says for instance whether
+the patient was admitted.
+
+This looseness is deliberate, since one standard has to fit many kinds of place.
+It also means that a piece can pass every rule of FHIR and tell you next to
+nothing. [Optional Means Missing](/lectures/interoperability/profiles/) is about
+that.
+:::
+
+Now, something had better be over there.
+
+## Arrows between the pieces
+
+A clinic gets a long way with four kinds of resource: the **Patient**, the
+person; the **Encounter**, one visit or stay; the **Condition**, a diagnosis or
+other problem; and the Observation.
+
+```{r}
+#| label: fig-arrows
+#| fig-cap: "An arrow starts at the piece that holds an address and ends at the piece that it names. Nothing points back from the Patient."
+#| fig-alt: "Four boxes: Patient and Encounter above, Observation and Condition below. Solid arrows, meaning whose it is, run from Encounter, Observation and Condition to Patient. Dashed arrows, meaning at which visit, run from Observation and Condition to Encounter."
+#| fig-height: 3.6
+library(ggplot2)
+box <- data.frame(
+  x = c(2, 8, 2, 8), y = c(8, 8, 2, 2),
+  words = c("Patient\nthe person", "Encounter\none visit",
+            "Observation\none result", "Condition\none problem"))
+whose <- "whose it is"
+visit <- "at which visit"
+arrow_of <- data.frame(
+  x = c(6.2, 2, 6.6, 3.4, 8), y = c(8, 3.1, 3.1, 3.1, 3.1),
+  xend = c(3.8, 2, 3.4, 6.6, 8), yend = c(8, 6.9, 6.9, 6.9, 6.9),
+  says = c(whose, whose, whose, visit, visit))
+ggplot(box) +
+  geom_segment(data = arrow_of,
+    aes(x, y, xend = xend, yend = yend,
+        colour = says, linetype = says), linewidth = 0.9,
+    arrow = arrow(length = unit(9, "pt"), type = "closed")) +
+  geom_rect(aes(xmin = x - 1.75, xmax = x + 1.75,
+                ymin = y - 1, ymax = y + 1),
+            fill = NA, colour = "#484d54") +
+  geom_text(aes(x, y, label = words), lineheight = 1) +
+  scale_colour_manual(breaks = c(whose, visit),
+    values = setNames(c("#0f7981", "#8a4b00"), c(whose, visit))) +
+  scale_linetype_manual(breaks = c(whose, visit),
+    values = setNames(c("solid", "dashed"), c(whose, visit))) +
+  coord_cartesian(xlim = c(0, 10), ylim = c(0.8, 9.2)) +
+  labs(x = NULL, y = NULL, colour = NULL, linetype = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+Each arrow in @fig-arrows is a **reference**: one piece holding the address of
+another. A result names its patient, and the patient holds no list of results. To
+gather everything about him, you have to see which pieces point at him. Here are
+the pieces we can make from his row.
+
+```{r}
+#| chunk: pieces
+patient <- list(resourceType = "Patient", id = "heart-1",
+  gender = c("female", "male")[him$sex + 1])
+cholesterol <- result("cholesterol", coded("2093-3"),
+  measured(him$chol, "mg/dL"))
+pulse <- result("pulse",
+  coded("8867-4", "Highest heart rate in an exercise test"),
+  measured(him$thalach, "/min"))
+st <- result("st", list(text = "ST depression with exercise"),
+  list(value = him$oldpeak, unit = "mm"))
+pain_code <- c("1" = "371807002", "2" = "29857009",
+               "3" = "429559004")
+pain <- list(resourceType = "Condition", id = "pain",
+  code = coded(pain_code[[as.character(him$cp)]]),
+  subject = list(reference = "Patient/heart-1"))
+disease <- if (him$disease) list(resourceType = "Condition",
+  id = "disease", code = coded("53741008",
+    "A heart vessel narrowed by more than half"),
+  subject = list(reference = "Patient/heart-1"))
+
+pieces <- Filter(Negate(is.null), list(patient, pressure,
+  cholesterol, pulse, st, pain, disease))
+```
+
+```{r}
+#| echo: false
+code_of <- function(p) p$code$coding[[1]]$code
+with_unit <- function(name, p, unit) {
+  paste(name, p$valueQuantity$value, unit)
+}
+knitr::kable(
+  data.frame(
+    sapply(pieces, function(p) p$resourceType),
+    c(patient$gender,
+      with_unit("blood pressure", pressure, "mm Hg"),
+      with_unit("cholesterol", cholesterol, "mg/dL"),
+      with_unit("highest heart rate", pulse, "a minute"),
+      with_unit("ST depression", st, "mm"),
+      "typical angina"),
+    c("FHIR's word", code_of(pressure), code_of(cholesterol),
+      code_of(pulse), "none", code_of(pain))
+  ),
+  col.names = c("Piece", "What it says", "Code"),
+  caption = paste(
+    "His row as separate pieces. The codes come from two published",
+    "lists, met below. ST depression is a change in the heart",
+    "tracing, and mg/dL means milligrams in a tenth of a litre.")
+)
+```
+
+There is no Encounter. A visit must say what kind it was, our sheet does not,
+and we will not guess.
+
+The Patient says "`r patient$gender`" and nothing else. FHIR has a place for a
+birth date and none for an age, and his `r him$age` years cannot give a birth
+date. They are lost on the way, and the other doctor should hear of it. A working
+clinic would also send a name and a hospital number.
+
+::: {.walkthrough title="Whose blood pressure is it?"}
+```{r}
+#| chunk: follow
+address <- sapply(pieces, function(p) {
+  paste0(p$resourceType, "/", p$id)
+})
+pile <- setNames(pieces, address)
+pressure$subject$reference
+found <- pile[[pressure$subject$reference]]
+found$gender
+```
+
+1. Take the piece that says `r him$trestbps`. It holds no name, only an address.
+
+   `r pressure$subject$reference`
+
+2. Find the piece at that address: a Patient, filed as heart-1.
+
+3. Read it.
+
+   gender: `r found$gender`
+
+::: {.result}
+The `r him$trestbps` mm Hg belongs to the `r found$gender` patient filed as
+heart-1.
+:::
+:::
+
+We can tell whose a number is. The next worry is what kind of number.
+
+## Three things to say one thing
+
+"Blood pressure" at the top of our column means something in our clinic and
+nowhere else. The piece says it with three things: the published list that was
+used (the **system**), the entry in that list (the **code**), and words for a
+human reader.
+
+For results and measurements the list is LOINC, Logical Observation Identifiers
+Names and Codes, which
+[Two Hundred of What?](/lectures/interoperability/laboratory/) takes apart. For
+complaints and diseases it is SNOMED CT (Systematized Nomenclature of Medicine,
+Clinical Terms), a large clinical dictionary, met in
+[A Heart by Any Other Name](/lectures/interoperability/terminology/).[^codes]
+
+Codes do not always fit. His `r him$thalach` heartbeats a minute were the highest
+reached in an exercise test, and our code means any heart rate. So the piece also
+carries our own words. A program that reads only codes will miss them, and may
+file `r him$thalach` among resting pulses. His ST depression has no code on our
+list, and we do not borrow the nearest one. It travels with words alone: the
+receiver can show it but cannot safely compare it.
+
+His typical angina, the pain of a heart that gets too little blood, went in as a
+Condition. A colleague could fairly call it an Observation, and FHIR itself calls
+that border a challenge. Choose one and tell your partner.
+
+The study's diagnosis for him was no heart disease, so there is no piece for it.
+A reader cannot tell that silence from a test that was never done. Saying "we
+looked and found none" takes care:
+[Not Her, Her Mother](/lectures/interoperability/context/) returns to it.
+
+::: {.takeaway}
+Each piece says what it is and whose it is. What we do not know stays empty.
+:::
+
+## An envelope, and a stranger inside
+
+Loose pieces are easy to lose. FHIR puts them in one envelope, called a
+**Bundle**: a list of resources, each with its address. For the doctor's request
+it holds two, the blood pressure and the Patient that it points at. Leave the
+second out and the arrow leads nowhere. The rest of the folder stays at home.
+
+```{r}
+#| chunk: envelope
+envelope <- function(pieces) {
+  list(resourceType = "Bundle", type = "collection",
+    entry = lapply(pieces, function(p) list(
+      fullUrl = paste0("http://clinic.example/",
+                       p$resourceType, "/", p$id),
+      resource = p)))
+}
+wanted <- envelope(list(patient, pressure))
+length(wanted$entry)
+ours <- envelope(pieces)
+```
+
+::: {.deeper title="How an address works inside an envelope"}
+Every entry of our envelope has a full address, such as
+`http://clinic.example/Patient/heart-1` (an address reserved for examples, so it
+leads to no real computer). A piece inside may write the short form,
+`Patient/heart-1`, and a reader completes it from the address of its own entry.
+
+The stranger's envelope further down writes `urn:uuid:` and a long made-up
+number. That is a label with no place behind it, and it is matched exactly, among
+the entries of the envelope.
+
+The address is where a piece is filed, and it may well change when the piece is
+copied to another system. A number that follows the person, such as a hospital
+number, is a different thing and goes in a field of its own.
+[Is This the Same Person?](/lectures/interoperability/identity/) starts there.
+:::
+
+Now the test: does the format work between people who have never spoken? We pack
+all of his pieces and lay them beside an envelope from elsewhere. That second patient does not exist. His record is
+**synthetic**, invented by a program called Synthea that makes realistic records
+for testing.[^synthea] We kept a small part of it.
+
+```{r}
+#| chunk: counts
+theirs <- jsonlite::read_json("../files/bundle.json")
+kinds <- c("Patient", "Encounter", "Condition", "Observation",
+           "MedicationRequest")
+of_kind <- function(envelope, kind) {
+  inside <- lapply(envelope$entry, `[[`, "resource")
+  Filter(function(p) p$resourceType == kind, inside)
+}
+count <- function(envelope) {
+  sapply(kinds, function(k) length(of_kind(envelope, k)))
+}
+rbind(ours = count(ours), theirs = count(theirs))
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Patient", "Encounter", "Condition", "Observation",
+      "Prescription"),
+    count(ours), count(theirs)
+  ),
+  col.names = c("Piece", "Ours", "Stranger's"),
+  row.names = FALSE,
+  caption = paste(
+    "Both envelopes by kind of piece. The stranger is synthetic,",
+    "nobody real.")
+)
+```
+
+Now we read both envelopes with the same few lines of code. For every
+Observation they ask what it is called and what number it holds.
+
+```{r}
+#| chunk: top
+or_else <- function(x, y) if (is.null(x)) y else x
+top <- function(envelope) {
+  results <- of_kind(envelope, "Observation")
+  data.frame(
+    what = sapply(results, function(p) {
+      or_else(p$code$text, p$code$coding[[1]]$display)
+    }),
+    value = sapply(results, function(p) {
+      or_else(p$valueQuantity$value, NA)
+    }))
+}
+top(ours)
+top(theirs)
+```
+
+Ours gives up all `r nrow(top(ours))` of its numbers. From the stranger we get
+the cholesterol, and the blood pressures come out empty.
+
+::: {.keynumber value="`r sum(is.na(top(theirs)$value))` of `r nrow(top(theirs))`"}
+of the stranger's results showed our reader no number at all, although every one
+of them holds at least one.
+:::
+
+Nothing is broken. The stranger's record puts blood pressure one floor down: one
+piece for one measurement, with the upper and the lower number as two parts
+inside it. Here is the latest, cut down to codes and numbers: 85354-9 names the
+pair, 8462-4 the lower number and 8480-6 the upper.
+
+```{r}
+#| chunk: parts
+results <- of_kind(theirs, "Observation")
+named <- function(p, code) p$code$coding[[1]]$code == code
+pressures <- Filter(function(p) named(p, "85354-9"), results)
+latest <- pressures[[length(pressures)]]
+```
+
+```{r}
+#| chunk: parts-excerpt
+#| echo: false
+squeeze(list(
+  code = list(coding = list(latest$code$coding[[1]]["code"])),
+  component = lapply(latest$component, function(p) {
+    list(code = list(coding = list(p$code$coding[[1]]["code"])),
+         valueQuantity = p$valueQuantity["value"])
+  })
+), width = 28)
+```
+
+So we teach our reader to look on the piece and in its parts. Nothing else has
+to change, because the parts are named from the same list: the upper number is
+`r code_of(pressure)` on both sides.
+
+```{r}
+#| chunk: inside
+numbers <- function(piece) {
+  places <- c(list(piece), piece$component) # itself and its parts
+  places <- Filter(function(p) !is.null(p$valueQuantity), places)
+  do.call(rbind, lapply(places, function(p) data.frame(
+    code = or_else(p$code$coding[[1]]$code, "none"),
+    value = p$valueQuantity$value,
+    unit = p$valueQuantity$unit)))
+}
+do.call(rbind, lapply(results, numbers))
+```
+
+```{r}
+#| echo: false
+in_words <- function(p) {
+  n <- numbers(p)
+  if (!named(p, "85354-9")) {
+    return(c("Cholesterol", sprintf("%.0f %s", n$value, n$unit)))
+  }
+  c("Blood pressure", sprintf("%s/%s mm Hg",
+    n$value[n$code == "8480-6"], n$value[n$code == "8462-4"]))
+}
+said <- t(sapply(results, in_words))
+year <- sapply(results, function(p) {
+  substr(p$effectiveDateTime, 1, 4)
+})
+knitr::kable(
+  data.frame(year, said[, 1], said[, 2]),
+  col.names = c("Year", "Result", "Value"),
+  align = "llr",
+  caption = paste(
+    "The stranger's results (synthetic), with the upper blood",
+    "pressure written first.")
+)
+```
+
+That is the payoff. Nobody phoned anybody. We agreed nothing with the makers of
+that record, and still their upper blood pressure and ours can be recognised as
+the same kind of thing. The arrows work too.
+
+::: {.walkthrough title="How old was the stranger at the latest blood pressure?"}
+```{r}
+#| chunk: age
+filed <- setNames(lapply(theirs$entry, `[[`, "resource"),
+                  sapply(theirs$entry, `[[`, "fullUrl"))
+seen <- filed[[latest$encounter$reference]]
+person <- filed[[latest$subject$reference]]
+day <- as.Date(substr(seen$period$start, 1, 10))
+born <- as.Date(person$birthDate)
+age <- length(seq(born, day, by = "year")) - 1
+c(age = age)
+```
+
+1. Follow the piece's arrow to its visit, and read the day.
+
+   `r day_words(day)`
+
+2. Follow its other arrow to the Patient, and read the birth date.
+
+   `r day_words(born)`
+
+3. Count the birthdays between the two.
+
+   `r age`
+
+::: {.result}
+The invented man was `r age` when those numbers were taken. Three pieces, two
+arrows, and no question to whoever sent them.
+:::
+:::
+
+## The same thing, said another way
+
+Is our own blood pressure wrong, then? By the general rules, no. But FHIR adds
+tighter rules for vital signs, such as pulse, temperature and blood pressure. A system that handles blood pressure is to send the pair as one
+piece, with the time of measuring, and with a reason wherever a number is
+missing.[^vitals] By those rules the stranger's piece has the right shape and
+ours does not. One number in one piece is easier to read first. In a real system,
+use the pair from the start.
+
+::: {.deeper title="His blood pressure as a pair"}
+The sheet has no lower number. The pair says so, instead of leaving the reader to
+wonder, and our second reader still finds the upper one.
+
+```{r}
+#| chunk: pair
+pair <- result("pressure-pair", coded("85354-9"), NULL)
+pair$valueQuantity <- NULL # no number on the piece itself
+pair$component <- list(
+  list(code = coded("8480-6"),
+       valueQuantity = measured(him$trestbps, "mm[Hg]")),
+  list(code = coded("8462-4"),
+       dataAbsentReason = list(text = "not in our sheet")))
+numbers(pair)
+```
+
+It still falls short. The vital sign rules also ask for a label saying that this
+is a vital sign, which is easy to add, and for the time, which we do not have.
+There are agreed ways to say that something is missing, and they belong to
+[Optional Means Missing](/lectures/interoperability/profiles/).
+:::
+
+Releases differ too. Release 5, of March 2023, files the start and end of a visit
+under `actualPeriod`, where Release 4 says `period`.[^r5] A reader written for one
+may find nothing in the other and raise no alarm.
+
+Nor does the format supply meaning. FHIR was built from the ordinary tools of the
+web, so that people who write web software could take it up quickly. It settles
+where things go. What a code covers, or what an empty place means, people still
+have to agree. A review of 80 studies, published from 2012 to 2019, found FHIR
+promising and listed troubles too, among them complexity, adoption and moving old
+data into it.[^ayaz] It counted what had been written, not records that arrived
+and were understood. And our envelopes were unusually tidy. A busy ward has
+typing errors, local habits and gaps.
+
+So how do you send a part of a folder and not lose the rest? On Monday, ask your
+own system or your supplier to show the pieces for a test patient, and check:
+
+- Does each piece say what it is, whose it is, and when?
+- Does every code name its list, and every number its unit?
+- Does each arrow lead to a piece that is sent, or can be fetched?
+- What is written when something is not known?
+- Which release of FHIR is it?
+
+The records officer goes off to pack two pieces, with the blood pressure as a
+pair. The doctor, still holding the telephone, has one more question. The other side would rather fetch what it needs than wait
+for us to choose. How does it ask? That is the next chapter,
+[Ask Politely](/lectures/interoperability/requests/).
+
+[^heart]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
+    *Heart Disease* [Dataset]. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. Licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use the
+    Cleveland records in the widely shared `heart.csv` version.
+
+[^fhir]: HL7 International (2019). *FHIR Release 4*, version 4.0.1.
+    <https://hl7.org/fhir/R4/>. We follow its pages on the
+    [Observation](https://hl7.org/fhir/R4/observation.html), whose first section
+    calls the border between findings and disorders a challenge, on the
+    [Bundle](https://hl7.org/fhir/R4/bundle.html), and its
+    [summary](https://hl7.org/fhir/R4/summary.html) on the tools of the web.
+
+[^codes]: This material contains content from LOINC (<https://loinc.org>). LOINC
+    is copyright Regenstrief Institute, Inc. and the Logical Observation
+    Identifiers Names and Codes (LOINC) Committee and is available at no cost
+    under the license at <https://loinc.org/license>. LOINC is a registered
+    United States trademark of Regenstrief Institute, Inc. SNOMED CT concepts and
+    terms are copyright SNOMED International; use in a system needs a licence.
+
+[^synthea]: Walonoski J, Kramer M, Nichols J, et al. (2017). Synthea: An
+    approach, method, and software mechanism for generating synthetic patients
+    and the synthetic electronic health care record. *Journal of the American
+    Medical Informatics Association*, 25(3), 230-238.
+    <https://doi.org/10.1093/jamia/ocx079>. The record here is from the Synthea
+    sample data, Apache License 2.0.
+
+[^vitals]: HL7 International (2019). *FHIR Release 4: Observation, vital signs
+    profile*. <https://hl7.org/fhir/R4/observation-vitalsigns.html>
+
+[^r5]: HL7 International (2023). *FHIR Release 5: Resource Encounter*, with its
+    list of changes since Release 4.
+    <https://hl7.org/fhir/R5/encounter.html>
+
+[^ayaz]: Ayaz M, Pasha MF, Alzahrani MY, Budiarto R, Stiawan D (2021). The Fast
+    Health Interoperability Resources (FHIR) Standard: Systematic Literature
+    Review of Implementations, Applications, Challenges and Opportunities. *JMIR
+    Medical Informatics*, 9(7), e21929. <https://doi.org/10.2196/21929>

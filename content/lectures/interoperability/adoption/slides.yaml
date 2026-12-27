@@ -1,0 +1,234 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Two extra minutes, and a fringe of yellow notes
+
+slides:
+  - layout: statement
+    body: |
+      A record system that passed every test.
+
+      A month later: paper notes on the screen, the old book under the desk, a
+      queue at the door.
+    notes: |
+      Ask who has seen a screen like this. The system does everything the course
+      asked for, and the director paid for it.
+
+  - layout: statement
+    heading: '"People resist change"'
+    body: |
+      It comes with a cure: more training, and a memo.
+
+      It gives us nothing to repair.
+    notes: |
+      The better question: why does a good system fail in a good hospital?
+
+  - layout: statement
+    heading: Two minutes
+    body: |
+      Writing a patient down now takes 10 minutes instead of 8.
+
+      Who cannot spare two minutes?
+    notes: |
+      Ask them to guess how much longer the average patient waits. Write the
+      guesses down.
+
+  - layout: content
+    heading: A desk we invented
+    body: |
+      - One nurse, from eight o'clock
+      - Patients arrive one by one
+      - Every number is made up
+      - The computer plays through the mornings: a **simulation**
+    notes: |
+      Say it clearly: this is a simulation, not data from any clinic. It shows how
+      a queue behaves, not how your desk behaves.
+
+  - layout: figure
+    heading: Six invented patients
+    chunk: fig-six
+    body: |
+      Simulated: all of them made up.
+    notes: |
+      Dot: arrival. Thin line: waiting. Thick bar: at the desk.
+      Do one by hand: the second arrives at 7, the desk is busy until 10.
+      Average wait 0.7 minutes before, 5.2 after.
+
+  - layout: content
+    heading: Now 5,000 mornings
+    chunk: mornings
+    show: [code]
+    notes: |
+      24 patients a morning, arriving at random before noon. The same patients
+      twice; the second time each takes exactly 2 minutes longer.
+      All invented.
+
+  - layout: figure
+    heading: The later you come, the worse it is
+    chunk: fig-morning
+    body: |
+      Simulated, at an invented desk.
+    notes: |
+      Simulated, invented desk. Both ways start with an empty room.
+      Only the old one settles down.
+
+  - layout: statement
+    heading: Two minutes at the desk
+    body: |
+      The average wait goes from **10** to **20 minutes**.
+
+      The desk finishes at 12:32 instead of 12:12.
+
+      *Simulated.*
+    notes: |
+      Compare with their guesses. 7% waited more than half an hour before, 26%
+      after.
+
+  - layout: content
+    heading: An idle minute cannot be saved
+    body: |
+      | Work in a morning of 240 minutes | |
+      |---|--:|
+      | Old way, 24 × 8 | 192 |
+      | New way, 24 × 10 | 240 |
+    notes: |
+      The spare minutes let the desk recover after three arrivals at once.
+      With half as many patients, the same change adds about 1.5 minutes.
+      The cost depends on how full the place already was.
+
+  - layout: content
+    heading: Read the notes
+    body: |
+      | The note | The message |
+      |---|---|
+      | No telephone? Type 0000 | A box insists on what some lack |
+      | Save before printing | A normal step destroys work |
+      | Pressure on paper first | The screen is in the wrong place |
+      | Not listed? Pick "cough" | The list is too short |
+    notes: |
+      All four are invented. A workaround is a private repair, and a message to
+      the designer. The last one spoils the counts.
+
+  - layout: statement
+    heading: Barcodes, five hospitals
+    body: |
+      **15** kinds of workaround, **31** kinds of cause.
+
+      Some nurses scanned copies of barcodes fixed to carts and door frames.
+    notes: |
+      Koppel and others, 2008. The copy removes the check. The authors found
+      nothing malicious, and many causes lay in the design.
+
+  - layout: statement
+    heading: Remove the note, or read it?
+    body: |
+      Read. Repair. Then remove.
+
+      Where the repair must wait, say openly which workaround is allowed.
+    notes: |
+      Sensible people differ. The director has a point: a repair can skip a safety
+      check. The records officer has one too: a note torn off comes back.
+
+  - layout: content
+    heading: A fine stove in the wrong kitchen
+    body: |
+      | Part | Fault | Shows up as |
+      |---|---|---|
+      | People | No training on corrections | Wrong entries |
+      | Tasks | Measured here, typed there | Scraps of paper |
+      | Tools | Five screens | A queue |
+      | The house | Committee for a change | Old notes |
+    notes: |
+      The socio-technical view. Sittig and Singh have eight parts; these are four.
+      A fault in one part shows up in another. The faults here are invented.
+
+  - layout: statement
+    heading: Nobody meant any harm
+    body: |
+      A system bought to prevent prescribing errors helped along **22 kinds of
+      risk** of a mistake.
+    notes: |
+      Koppel and others, 2005, one teaching hospital. Kinds of risk are not a
+      count of errors, and it does not show that paper is safer.
+
+  - layout: content
+    heading: Unintended consequences
+    steps: true
+    body: |
+      - People talk less, and an order typed is taken for an order seen
+      - Paper stays, because two programs do not connect
+      - The system is down, and the paper is gone
+    notes: |
+      Harrison, Koppel and Bar-Lev, 2007. Watch how the system is really used,
+      and learn from it instead of calling it resistance.
+
+  - layout: statement
+    heading: Who pays the two minutes?
+    body: |
+      The nurse types **48** extra minutes a morning.
+
+      Others get the figures.
+    notes: |
+      Give something back: tomorrow's list, a referral letter half written. For
+      every box, ask who reads it.
+
+  - layout: content
+    heading: Ask before you buy
+    body: |
+      1. The illness
+      2. The technology
+      3. The value
+      4. The users
+      5. The organisation
+      6. The world outside
+      7. Time
+    notes: |
+      NASSS, Greenhalgh and others, 2017. For each: simple, complicated or
+      complex? Say one question aloud for each.
+
+  - layout: statement
+    heading: Where it gets hard
+    body: |
+      Complicated: hard, but possible.
+
+      Complex in several places: rarely, if ever, everyday practice.
+    notes: |
+      From six programmes in British health and social care. Not a score sheet.
+
+  - layout: content
+    heading: Go live on Monday
+    body: |
+      - Measure first
+      - Start small
+      - Train at the desk
+      - Be there in the first weeks
+      - Make room for the queue
+      - Say what would make you stop
+    notes: |
+      Measuring before and after has its traps; see the chapter of community
+      epidemiology. Without a before there is nothing.
+
+  - layout: statement
+    heading: The day it is down
+    body: |
+      Paper forms in a drawer.
+
+      A named person who types them in afterwards.
+    notes: |
+      One dead morning, 24 invented patients, 4 minutes a form: 96 minutes of
+      typing that somebody owes.
+
+  - layout: statement
+    heading: Why does a good system fail?
+    body: |
+      It was judged by itself, and then put among busy people, at a desk with no
+      minutes to spare.
+    notes: |
+      None of that shows in a demonstration. All of it can be looked for.
+
+  - layout: statement
+    heading: The telephone rings again
+    body: |
+      The other town, asking about our first patient.
+
+      This time we should be able to send his record.
+    notes: |
+      The last chapter: one record, sent properly.

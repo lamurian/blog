@@ -29,7 +29,8 @@ const (
 	Record = "chunks.json"
 )
 
-// shared lists what every chapter is rendered from, besides its own source.
+// shared lists what every chapter is rendered from, besides its own source and
+// the directory "files" of its course, if it has one.
 var shared = []string{"_quarto.yml", "quarto", "renv.lock", Dir + "/data"}
 
 type record struct {
@@ -118,7 +119,7 @@ func read(name string) (record, error) {
 // does not exist is left out.
 func hashes(root, chapter string) (map[string]string, error) {
 	sums := map[string]string{}
-	own := []string{path.Join(chapter, Source), path.Join(chapter, "index.md"), path.Join(chapter, "figures")}
+	own := []string{path.Join(path.Dir(chapter), "files"), path.Join(chapter, Source), path.Join(chapter, "index.md"), path.Join(chapter, "figures")}
 	for _, name := range slices.Concat(shared, own) {
 		found, err := hashTree(root, name)
 		if err != nil {

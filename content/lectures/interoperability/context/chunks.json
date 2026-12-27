@@ -1,0 +1,146 @@
+{
+  "chunks": {
+    "boxes": {
+      "code": "# every note that speaks of a heart attack gets the code\nnotes$about <- ifelse(notes$sure == \"-\", \"\", attack)\nin_boxes <- notes$about == attack &\n  notes$who == \"self\" & notes$sure == \"yes\"\nsearches <- rbind(\"Code only\" = score(by_code),\n                  \"Words only\" = score(by_word),\n                  \"Code or words\" = score(either),\n                  \"Code and both boxes\" = score(in_boxes))\nsearches",
+      "output": "                    rightly falsely missed\nCode only                 9      10      7\nWords only               10      18      6\nCode or words            13      19      3\nCode and both boxes      16       0      0"
+    },
+    "clean": {
+      "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nmind$phq <- rowSums(mind[paste0(\"phq\", 1:9)])\nmind$gad <- rowSums(mind[paste0(\"gad\", 1:7)])\nmind$isi <- rowSums(mind[paste0(\"isi\", 1:7)])\nmind$stress <- rowSums(mind[paste0(\"pss\", 1:14)]) - 14 # 0 to 56",
+      "output": ""
+    },
+    "direction": {
+      "code": "again <- mind[paste0(\"pss\", 1:14)]\nagain[turned] <- 6 - again[turned]\nstress_again <- rowSums(again) - 14\nr <- c(as_stored = cor(mind$stress, mind$phq),\n       turned_again = cor(stress_again, mind$phq))\nround(r, 2)",
+      "output": "   as_stored turned_again \n        0.65        -0.01 "
+    },
+    "drawing": {
+      "code": "pressure <- read.csv(\"../../data/heart.csv\")$trestbps[1]\ndrawing <- data.frame(\n  group = rep(c(\"The value\", \"The person then\",\n                \"How it was measured\"), c(2, 3, 4)),\n  box = c(\"Systolic\", \"Diastolic\",\n          \"Exertion\", \"Position\", \"What might disturb\",\n          \"Cuff size\", \"Place on the body\", \"Method\", \"Device\"),\n  ours = c(paste(pressure, \"mm Hg, probably\"), NA,\n           \"at rest\", NA, NA,\n           NA, NA, NA, NA))\ndrawing",
+      "output": "                group                box                ours\n1           The value           Systolic 145 mm Hg, probably\n2           The value          Diastolic                <NA>\n3     The person then           Exertion             at rest\n4     The person then           Position                <NA>\n5     The person then What might disturb                <NA>\n6 How it was measured          Cuff size                <NA>\n7 How it was measured  Place on the body                <NA>\n8 How it was measured             Method                <NA>\n9 How it was measured             Device                <NA>"
+    },
+    "fig-finds": {
+      "alt": "Notes by what they really say, the found part coloured. The patient's own: 13 of 16 found. A relative's: 7 of 8 found. Ruled out: 7 of 7 found. Not yet known: 3 of 4 found. Only feared: 2 of 2 found. Something else: 0 of 3 found.",
+      "caption": "Invented notes. Coloured: brought up by the search. Only the top bar should be coloured.",
+      "code": "library(ggplot2)\nggplot(bars, aes(y = says)) +\n  geom_col(aes(x = all), fill = \"white\", colour = \"grey30\",\n           width = 0.62) +\n  geom_col(aes(x = found, fill = right), width = 0.62) +\n  geom_text(aes(x = all + 0.4, label = paste(found, \"of\", all)),\n            hjust = 0) +\n  scale_fill_manual(values = c(`TRUE` = \"#0f7981\",\n                               `FALSE` = \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 21), breaks = 0:3 * 5) +\n  labs(x = \"Notes\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-finds-1.svg",
+      "output": ""
+    },
+    "fig-pressure": {
+      "alt": "Boxes in three groups. Systolic: 145 mm Hg, probably. Diastolic: empty. Exertion: at rest. Position: empty. What might disturb: empty. Cuff size: empty. Place on the body: empty. Method: empty. Device: empty.",
+      "caption": "Our folder fills 2 of these 9 boxes.",
+      "code": "rows <- c(\"h1\", drawing$box[1:2], \"h2\", drawing$box[3:5],\n          \"h3\", drawing$box[6:9])\ndrawing$y <- -match(drawing$box, rows)\nheads <- data.frame(y = -match(c(\"h1\", \"h2\", \"h3\"), rows),\n                    label = unique(drawing$group))\ndrawing$filled <- !is.na(drawing$ours)\ndrawing$label <- paste0(drawing$box, \": \",\n  ifelse(drawing$filled, drawing$ours, \"not written\"))\nggplot(drawing) +\n  geom_rect(aes(xmin = 0, xmax = 10, ymin = y - 0.4,\n                ymax = y + 0.4, fill = filled,\n                linetype = filled), colour = \"grey25\") +\n  geom_text(aes(x = 0.3, y = y, label = label), hjust = 0) +\n  geom_text(data = heads, aes(x = 0, y = y - 0.1, label = label),\n            hjust = 0, fontface = \"bold\") +\n  scale_fill_manual(values = c(`TRUE` = \"#bfe3e1\",\n                               `FALSE` = \"white\"),\n                    guide = \"none\") +\n  scale_linetype_manual(values = c(`TRUE` = \"solid\",\n                                   `FALSE` = \"dashed\"),\n                        guide = \"none\") +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        axis.ticks = element_blank(),\n        panel.grid.major = element_blank(),\n        panel.grid.minor = element_blank())",
+      "figure": "figures/fig-pressure-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "five <- data.frame(\n  sentence = c(\"She is having a heart attack.\",\n               \"Her mother had a heart attack.\",\n               \"A heart attack has been ruled out.\",\n               \"She is afraid of a heart attack.\",\n               \"She had a heart attack in 1998.\"),\n  who = c(\"her\", \"her mother\", \"her\", \"her\", \"her\"),\n  happened = c(\"yes, now\", \"yes, earlier\", \"no\", \"only feared\",\n               \"yes, in 1998\"),\n  code = attack)\nfive",
+      "output": "                            sentence        who     happened     code\n1      She is having a heart attack.        her     yes, now 22298006\n2     Her mother had a heart attack. her mother yes, earlier 22298006\n3 A heart attack has been ruled out.        her           no 22298006\n4   She is afraid of a heart attack.        her  only feared 22298006\n5    She had a heart attack in 1998.        her yes, in 1998 22298006"
+    },
+    "notes": {
+      "code": "notes <- read.table(sep = \"|\", header = TRUE, quote = \"\", text = \"\ntext|coded|who|sure\nHeart attack last night. Admitted.|1|self|yes\nSeen after a heart attack in March.|1|self|yes\nHeart attack in 1998. Well since.|1|self|yes\nOld heart attack, seen on tracing.|1|self|yes\nLetter: myocardial infarction.|1|self|yes\nHad an MI in 2011. Takes tablets.|0|self|yes\nSecond infarct this year.|0|self|yes\nHeart attack at 50. Records agree.|0|self|yes\nInfarction confirmed, ward day 3.|1|self|yes\nNo chest pain. Heart attack 2019.|0|self|yes\nMI five years ago. Follow-up.|0|self|yes\nTreated abroad for a heart attack.|1|self|yes\nHeart attack in 2015, again today.|1|self|yes\nHeart attack 2007. Repeat tablets.|0|self|yes\nAcute infarction. Stent placed.|1|self|yes\nRehabilitation after heart attack.|0|self|yes\nMother had a heart attack at 52.|1|family|yes\nFather died of a heart attack.|1|family|yes\nBrother had a heart attack in May.|0|family|yes\nFamily history: mother, heart attack.|1|family|yes\nHer sister had an MI.|0|family|yes\nDad had a heart attack. Wants check.|0|family|yes\nMother's heart attack was in 1998.|1|family|yes\nUncle had a heart attack. He is well.|0|family|yes\nHeart attack ruled out. Sent home.|1|self|no\nNot a heart attack. Pulled muscle.|0|self|no\nNo evidence of a heart attack.|1|self|no\nTracing and blood: no heart attack.|0|self|no\nNever had a heart attack.|0|self|no\n?MI on arrival. Excluded next day.|1|self|no\nLetter says heart attack. Wrong.|1|self|no\nPossible heart attack. Await blood.|1|self|maybe\nChest pain. Cannot exclude infarct.|0|self|maybe\nSuspected heart attack. Referred.|1|self|maybe\nHeart attack or inflammation?|0|self|maybe\nWorried it is a heart attack.|0|self|fear\nFears a heart attack like her father.|0|self|fear\nChest pain after lifting boxes.|0|-|-\nBlood pressure check. No complaints.|0|-|-\nSprained ankle while gardening.|0|-|-\n\")\nnotes$code <- ifelse(notes$coded == 1, attack, \"\")\ntruth <- notes$who == \"self\" & notes$sure == \"yes\"\ntable(notes$who, notes$sure)",
+      "output": "        \n          - fear maybe no yes\n  -       3    0     0  0   0\n  family  0    0     0  0   8\n  self    0    2     4  7  16"
+    },
+    "rules": {
+      "code": "more <- either |\n  grepl(\"infarct\", notes$text, ignore.case = TRUE) |\n  grepl(\"\\\\bMI\\\\b\", notes$text)\ndenial <- \"\\\\b(no|not|never|ruled out|excluded|wrong)\\\\b\"\ndenied <- grepl(denial, notes$text, ignore.case = TRUE)\nrules <- rbind(\"Code or heart attack\" = score(either),\n               \"Longer word list\" = score(more),\n               \"Then drop denials\" = score(more & !denied))\nrules",
+      "output": "                     rightly falsely missed\nCode or heart attack      13      19      3\nLonger word list          16      21      0\nThen drop denials         15      14      1"
+    },
+    "score": {
+      "code": "score <- function(found) {\n  c(rightly = sum(found & truth),\n    falsely = sum(found & !truth),\n    missed = sum(!found & truth))\n}",
+      "output": ""
+    },
+    "search": {
+      "code": "by_code <- notes$code == attack\nby_word <- grepl(\"heart attack\", notes$text, ignore.case = TRUE)\neither <- by_code | by_word\nrbind(code = score(by_code), words = score(by_word),\n      either = score(either))",
+      "output": "       rightly falsely missed\ncode         9      10      7\nwords       10      18      6\neither      13      19      3"
+    },
+    "shown": {
+      "code": "",
+      "output": "Condition\n  subject: this woman\n  code: 266897007\n  says: FH: Myocardial infarction\nFamilyMemberHistory\n  patient: this woman\n  relationship: mother\n  condition: 22298006\n  says: Myocardial infarction"
+    },
+    "sorted": {
+      "code": "groups <- c(\"The patient's own\", \"A relative's\", \"Ruled out\",\n            \"Not yet known\", \"Only feared\", \"Something else\")\nsays <- with(notes, ifelse(\n  who == \"family\", groups[2], ifelse(\n  sure == \"no\", groups[3], ifelse(\n  sure == \"maybe\", groups[4], ifelse(\n  sure == \"fear\", groups[5], ifelse(\n  who == \"self\", groups[1], groups[6]))))))\nsays <- factor(says, levels = rev(groups))\nbars <- data.frame(says = factor(levels(says), levels(says)),\n                   all = as.vector(table(says)),\n                   found = as.vector(tapply(either, says, sum)))\nbars$right <- bars$says == groups[1]\nalt_finds <- paste0(\n  \"Notes by what they really say, the found part coloured. \",\n  paste0(rev(levels(says)), \": \", rev(bars$found), \" of \",\n         rev(bars$all), \" found.\", collapse = \" \"))",
+      "output": ""
+    },
+    "terms": {
+      "code": "terms <- read.csv(\"../files/terms.csv\", colClasses = \"character\")\npick <- function(name) terms$code[terms$display == name]\nattack <- pick(\"Myocardial infarction\")\nfamily <- pick(\"FH: Myocardial infarction\")\nc(heart_attack = attack, family_history = family)",
+      "output": "  heart_attack family_history \n    \"22298006\"    \"266897007\" "
+    },
+    "ways": {
+      "code": "ways <- list(\n  Condition = c(subject = \"this woman\",\n                code = family,\n                says = \"FH: Myocardial infarction\"),\n  FamilyMemberHistory = c(patient = \"this woman\",\n                          relationship = \"mother\",\n                          condition = attack,\n                          says = \"Myocardial infarction\"))",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/interoperability/context/figures/fig-finds-1.svg": "77a6ae794774233a9f795b1a2808217c16530f7748e867bde5e78f1c2f238fbc",
+    "content/lectures/interoperability/context/figures/fig-pressure-1.svg": "672149298e573d9fcf009c04a36e2ad466f7d61bf189fb6fcc79a7de2c6bd976",
+    "content/lectures/interoperability/context/index.md": "adc9db27f0c7e8944ee61cd5fd269c25fa4361b997e96719a484994daea50089",
+    "content/lectures/interoperability/context/index.qmd": "654fd3de96317f0cd289b5cd33a391020adb3e5bfa86960114e336309a9fc331",
+    "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
+    "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
+    "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",
+    "content/lectures/interoperability/files/exchange.R": "b4286f36eecd1a83a38f1ee9e39c70faca9ee3f4f4053d447925040244e8c91d",
+    "content/lectures/interoperability/files/registers.csv": "cf450f78009e3f0f91882842dc28c6269260f8f959d6560b5dd06aff42a7931f",
+    "content/lectures/interoperability/files/results.csv": "6f3a74446e5122d0b33f57f5a28a67bf0eb45aab63692d7d6dc56649eb847b5c",
+    "content/lectures/interoperability/files/standards.R": "61b4ea7bab3817ca9f7e7ece9e6fe6bceede54b4d6547ea87bd0edc8ddf19ff3",
+    "content/lectures/interoperability/files/terms.csv": "8e299c75ef57199de4e8b05d3c39e33bbb77032ff16e1ebde2b83499f994850e",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
