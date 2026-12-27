@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='172.80pt' viewBox='0 0 439.20 172.80'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwxNzIuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='172.80' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxNzIuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpODguMzB8NDIxLjI3fDUuOTh8MTMxLjU4'>
+    <rect x='88.30' y='5.98' width='332.97' height='125.60' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpODguMzB8NDIxLjI3fDUuOTh8MTMxLjU4)'>
+<polyline points='88.30,97.32 421.27,97.32 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='88.30,40.23 421.27,40.23 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='103.44,131.58 103.44,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='163.98,131.58 163.98,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='224.51,131.58 224.51,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='285.05,131.58 285.05,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='345.59,131.58 345.59,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='406.13,131.58 406.13,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='163.98' y1='131.58' x2='163.98' y2='5.98' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<polyline points='342.87,104.46 342.87,90.19 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polyline points='342.87,97.32 167.30,97.32 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polyline points='167.30,104.46 167.30,90.19 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polyline points='368.90,47.37 368.90,33.10 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polyline points='368.90,40.23 132.80,40.23 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polyline points='132.80,47.37 132.80,33.10 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<circle cx='255.09' cy='97.32' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='250.85' cy='40.23' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxNzIuODA=)'>
+<text x='82.02' y='95.03' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='53.00px' lengthAdjust='spacingAndGlyphs'>Patients,</text>
+<text x='82.02' y='109.07' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='68.45px' lengthAdjust='spacingAndGlyphs'>one by one</text>
+<text x='82.02' y='37.94' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='76.05px' lengthAdjust='spacingAndGlyphs'>One number</text>
+<text x='82.02' y='51.98' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='63.27px' lengthAdjust='spacingAndGlyphs'>per centre</text>
+<text x='103.44' y='147.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.47px' lengthAdjust='spacingAndGlyphs'>-2</text>
+<text x='163.98' y='147.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='224.51' y='147.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.92px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='285.05' y='147.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.39px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='345.59' y='147.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='406.13' y='147.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.05px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='254.78' y='163.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='199.55px' lengthAdjust='spacingAndGlyphs'>Extra fall with nurses (mm Hg)</text>
+</g>
+</g>
+</svg>

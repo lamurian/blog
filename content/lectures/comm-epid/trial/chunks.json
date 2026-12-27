@@ -1,9 +1,102 @@
 {
-  "chunks": {},
+  "chunks": {
+    "by-centre": {
+      "code": "by_centre <- t.test(nurses, usual)\nresult(by_centre)",
+      "output": " more   low  high     p \n 2.87 -1.03  6.77  0.14 "
+    },
+    "by-centre-parts": {
+      "code": "round(c(sd_nurses = sd(nurses), sd_insurance = sd(usual),\n        standard_error = by_centre$stderr), 2)\nqt(0.975, unname(by_centre$parameter)) # the \"about two\"",
+      "output": "     sd_nurses   sd_insurance standard_error \n          4.27           6.28           1.90 \n[1] 2.053926"
+    },
+    "by-patient": {
+      "code": "by_patient <- t.test(\n  done$fall[done$arm == \"nurses\"],\n  done$fall[done$arm == \"insurance\"])\nresult(by_patient)",
+      "output": "more  low high    p \n3.01 0.11 5.91 0.04 "
+    },
+    "centres": {
+      "code": "centre <- aggregate(fall ~ centre + arm, data = done, FUN = mean)\nsize <- table(done$centre)[as.character(centre$centre)]\ncentre$patients <- as.vector(size)\nusual <- centre$fall[centre$arm == \"insurance\"]\nnurses <- centre$fall[centre$arm == \"nurses\"]\nround(c(insurance = mean(usual), nurses = mean(nurses)), 2)",
+      "output": "insurance    nurses \n    16.66     19.52 "
+    },
+    "data": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\") # a real trial\n# fall in upper blood pressure over 12 months, mm Hg\nghana$fall <- ghana$sbp_0 - ghana$sbp_12\ndone <- ghana[!is.na(ghana$fall), ]\nc(enrolled = nrow(ghana), with_both_readings = nrow(done))\ntable(ghana$arm[!duplicated(ghana$centre)]) # centres\ntable(ghana$arm)                            # patients\nmean(ghana$sbp_0, na.rm = TRUE)",
+      "output": "          enrolled with_both_readings \n               757                641 \n\ninsurance    nurses \n       16        16 \n\ninsurance    nurses \n      389       368 \n[1] 155.8709"
+    },
+    "fig-centres": {
+      "alt": "Two rows of 16 dots, the average fall in systolic pressure of each health centre. With insurance only the dots run from about 7 to 27 mm Hg, with a mean line near 17. With insurance and nurses they run from about 13 to 28, with a mean line near 20.",
+      "caption": "Each dot is a real health centre in Ghana. Centres with the same care differ a lot, and the two groups overlap.",
+      "code": "library(ggplot2)\nkinds <- c(\"Insurance\\nonly\", \"Insurance\\nand nurses\")\ncentre$care <- factor(centre$arm, labels = kinds)\nmiddle <- aggregate(fall ~ care, data = centre, FUN = mean)\nset.seed(4) # scatter the dots the same way every time\nggplot(centre, aes(fall, care)) +\n  geom_point(aes(shape = care, colour = care), size = 2.6,\n    position = position_jitter(height = 0.16, width = 0)) +\n  geom_errorbar(data = middle, aes(xmin = fall, xmax = fall),\n                width = 0.6, linewidth = 1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_x_continuous(limits = c(0, 30)) +\n  labs(x = \"Average fall in pressure (mm Hg)\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-centres-1.svg",
+      "output": ""
+    },
+    "fig-counting": {
+      "alt": "Two estimates with intervals, for the extra fall in pressure with nurses. One number per centre: 2.9, from -1.0 to 6.8, crossing zero. Patients one by one: 3.0, from 0.1 to 5.9, just clear of zero.",
+      "caption": "The same patients, two sums. Counting them one by one gives a narrower interval, which no longer reaches zero.",
+      "code": "rows <- c(\"Patients,\\none by one\", \"One number\\nper centre\")\ntwo <- rbind(result(by_patient), result(by_centre))\ntwo <- data.frame(how = factor(rows, levels = rows), two)\nggplot(two, aes(more, how)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.25,\n                linewidth = 0.9, colour = \"#0f7981\") +\n  geom_point(size = 3) +\n  scale_x_continuous(limits = c(-2, 8), breaks = seq(-2, 8, 2)) +\n  labs(x = \"Extra fall with nurses (mm Hg)\", y = NULL)",
+      "figure": "figures/fig-counting-1.svg",
+      "output": ""
+    },
+    "fig-size": {
+      "alt": "Three curves of the chance of finding the difference against patients per centre, from 5 to 200. With 4 centres in each group the curve flattens below 45 in 100. With 10 it levels off at about 80 to 85. With 20 it passes 80 near 20 patients and nears 100.",
+      "caption": "The chance of finding a true difference of 5 mm Hg. More patients a centre soon stop helping; more centres help.",
+      "code": "power <- function(k, m, d = 5) {\n  se <- sqrt(2 * spread_fall^2 * (1 + (m - 1) * icc) / (k * m))\n  edge <- qt(0.975, 2 * k - 2)\n  pt(edge, 2 * k - 2, ncp = d / se, lower.tail = FALSE) +\n    pt(-edge, 2 * k - 2, ncp = d / se)\n}\nsizes <- expand.grid(m = 5:200, k = c(20, 10, 4))\nsizes$chance <- 100 * mapply(power, sizes$k, sizes$m)\nsizes$trial <- factor(paste(sizes$k, \"+\", sizes$k, \"centres\"))\nnames_at <- data.frame(\n  m = 200, chance = 100 * mapply(power, c(20, 10, 4), 200) - 8,\n  label = paste(c(20, 10, 4), \"+\", c(20, 10, 4), \"centres\"))\nggplot(sizes, aes(m, chance)) +\n  geom_hline(yintercept = 80, linetype = \"dotted\") +\n  geom_line(aes(group = trial), linewidth = 0.9,\n            colour = \"#0f7981\") +\n  geom_text(data = names_at, aes(label = label), hjust = 1) +\n  scale_y_continuous(limits = c(0, 100),\n                     breaks = seq(0, 100, 20)) +\n  labs(x = \"Patients per centre\", y = \"Chance of finding it (%)\")",
+      "figure": "figures/fig-size-1.svg",
+      "output": ""
+    },
+    "fig-wedge": {
+      "alt": "A grid of 8 health centres by 5 periods. In period 1 all have usual care. In each later period two more centres switch to new care, so that the new tiles form a staircase, and in period 5 all 8 have new care.",
+      "caption": "A plan, not data, for the 8 puskesmas of our simulated district. Chance sets the order in which they switch.",
+      "code": "set.seed(2025) # the lot that sets the order\nswitch_in <- sample(rep(2:5, each = 2))\nplan <- expand.grid(centre = 1:8, period = 1:5)\nplan$care <- ifelse(plan$period >= switch_in[plan$centre],\n                    \"new\", \"usual\")\nfirst_to_switch <- order(switch_in)\nggplot(plan, aes(period,\n                 factor(centre, levels = rev(first_to_switch)))) +\n  geom_tile(aes(fill = care), colour = \"white\", linewidth = 1.5) +\n  geom_text(data = subset(plan, care == \"new\"), aes(label = care),\n            colour = \"white\") +\n  scale_fill_manual(\n    values = c(new = \"#0f7981\", usual = \"#dadbdb\")) +\n  labs(x = \"Period (grey: usual care)\", y = \"Puskesmas\") +\n  theme(legend.position = \"none\",\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-wedge-1.svg",
+      "output": ""
+    },
+    "icc": {
+      "code": "fit <- anova(lm(fall ~ arm + factor(centre), data = done))\nbetween <- fit[2, \"Mean Sq\"] # centres with the same care\nwithin <- fit[3, \"Mean Sq\"]  # patients of the same centre\nin_arm <- tapply(centre$patients, centre$arm, sum)\nsquares <- tapply(centre$patients^2, centre$arm, sum)\nm0 <- (nrow(done) - sum(squares / in_arm)) / (32 - 2)\nicc <- (between - within) / (between + (m0 - 1) * within)\nm <- nrow(done) / 32          # patients per centre\ndeff <- 1 + (m - 1) * icc     # design effect\nc(icc = icc, per_centre = m, design_effect = deff,\n  worth = nrow(done) / deff)",
+      "output": "          icc    per_centre design_effect         worth \n   0.03542655   20.03125000    1.67421144  382.86681436 "
+    },
+    "icc-range": {
+      "code": "ratio <- between / within\nlow <- ratio / qf(0.975, 30, fit[3, \"Df\"])\nhigh <- ratio * qf(0.975, fit[3, \"Df\"], 30)\nicc_range <- (c(low, high) - 1) / (c(low, high) + m0 - 1)\nround(icc_range, 3)\n# is each group of centre averages roughly bell-shaped?\nround(c(shapiro.test(usual)$p.value,\n        shapiro.test(nurses)$p.value), 2)\n# a test that uses only the order of the centres\nround(wilcox.test(nurses, usual)$p.value, 2)",
+      "output": "[1] 0.005 0.096\n[1] 0.59 0.21\n[1] 0.16"
+    },
+    "lost": {
+      "code": "lost <- tapply(is.na(ghana$sbp_12), ghana$arm, sum)\nenrolled <- table(ghana$arm)\nrbind(lost = lost, enrolled = enrolled,\n      percent = round(100 * lost / enrolled))\n# a harsh guess: the missing in nurse centres did not fall at all,\n# the missing elsewhere fell like their neighbours\nharsh <- ghana[!is.na(ghana$sbp_0), ]\ngone <- is.na(harsh$sbp_12)\nharsh$fall[gone & harsh$arm == \"nurses\"] <- 0\nharsh$fall[gone & harsh$arm == \"insurance\"] <-\n  mean(done$fall[done$arm == \"insurance\"])\nagain <- aggregate(fall ~ centre + arm, data = harsh, FUN = mean)\nleft <- -diff(rev(tapply(again$fall, again$arm, mean)))\nleft <- unname(left)\nleft",
+      "output": "         insurance nurses\nlost            70     45\nenrolled       389    368\npercent         18     12\n[1] 0.606029"
+    },
+    "models": {
+      "code": "library(lme4)\neffect <- function(model, term) {\n  x <- coef(summary(model))[term, ]\n  reach <- qt(0.975, x[[\"df\"]]) * x[[\"Std. Error\"]]\n  c(more = x[[\"Estimate\"]], low = x[[\"Estimate\"]] - reach,\n    high = x[[\"Estimate\"]] + reach, se = x[[\"Std. Error\"]])\n}\nchange <- lmerTest::lmer(fall ~ arm + (1 | centre), data = done)\n# the same question, allowing for where each patient started\nstart <- lmerTest::lmer(sbp_12 ~ sbp_0 + arm + (1 | centre),\n                        data = done)\nlong <- reshape(\n  ghana[c(\"person\", \"centre\", \"arm\", \"sbp_0\", \"sbp_6\", \"sbp_12\")],\n  direction = \"long\", varying = c(\"sbp_0\", \"sbp_6\", \"sbp_12\"),\n  v.names = \"sbp\", timevar = \"month\", times = c(\"0\", \"6\", \"12\"),\n  idvar = \"person\")\nlong$month <- factor(long$month, levels = c(\"0\", \"6\", \"12\"))\nlevel <- lmerTest::lmer(\n  sbp ~ month * arm + (1 | centre) + (1 | person), data = long)\ndrift <- lmerTest::lmer(\n  sbp ~ month * arm + (1 | centre) + (1 | centre:month) +\n    (1 | person), data = long)\nmodels <- rbind(\n  effect(change, \"armnurses\"),\n  -effect(start, \"armnurses\")[c(1, 3, 2, 4)],\n  -effect(level, \"month12:armnurses\")[c(1, 3, 2, 4)],\n  -effect(drift, \"month12:armnurses\")[c(1, 3, 2, 4)])\nmodels[, \"se\"] <- abs(models[, \"se\"])\nround(models, 2)",
+      "output": "     more   low high   se\n[1,] 2.95 -0.97 6.87 1.92\n[2,] 2.15 -1.79 6.10 1.93\n[3,] 3.07  0.20 5.93 1.46\n[4,] 3.07 -0.61 6.76 1.84"
+    },
+    "paper": {
+      "code": "# typed from the paper of the trial, which did these sums\nauthors_plain <- c(more = 2.9, low = -1.0, high = 6.9)\nauthors_model <- c(more = 3.6, low = 0.5, high = 6.1)",
+      "output": ""
+    },
+    "result": {
+      "code": "# difference, its 95% interval and p, from a t test\nresult <- function(test) {\n  e <- unname(test$estimate)\n  round(c(more = e[1] - e[2], low = test$conf.int[1],\n          high = test$conf.int[2], p = test$p.value), 2)\n}",
+      "output": ""
+    },
+    "size": {
+      "code": "# how much falls differ within one group\nspread_fall <- sqrt(sum(fit[2:3, \"Sum Sq\"]) / sum(fit[2:3, \"Df\"]))\nz <- qnorm(0.975) + qnorm(0.80)\n# patients per group if each had a coin of their own\nalone <- 2 * (z * spread_fall / 5)^2\nplanned <- 1 + (20 - 1) * icc\nc(spread = spread_fall, alone = alone, design_effect = planned,\n  clustered = alone * planned, centres = alone * planned / 20)",
+      "output": "       spread         alone design_effect     clustered       centres \n    18.666923    218.797882      1.673104    366.071690     18.303584 "
+    },
+    "size-range": {
+      "code": "# centres per group at the two ends of the correlation's interval\nrange_k <- ceiling(alone * (1 + 19 * icc_range) / 20) + 1\nrange_k",
+      "output": "[1] 13 32"
+    },
+    "start": {
+      "code": "round(tapply(ghana$age, ghana$arm, mean, na.rm = TRUE), 1)\nround(tapply(ghana$sbp_0, ghana$arm, mean, na.rm = TRUE), 1)\nmodel <- lmerTest::lmer(sbp_12 ~ sbp_0 + arm + (1 | centre),\n                        data = done)\nadjusted <- coef(summary(model))[\"armnurses\", ]\nallow <- -adjusted[[\"Estimate\"]]\nreach <- qt(0.975, adjusted[[\"df\"]]) * adjusted[[\"Std. Error\"]]\nround(c(more = allow, low = allow - reach,\n        high = allow + reach), 1)",
+      "output": "insurance    nurses \n     56.9      59.2 \ninsurance    nurses \n    154.9     156.9 \nmore  low high \n 2.2 -1.8  6.1 "
+    },
+    "town": {
+      "code": "one <- ghana[!duplicated(ghana$centre), ]\ntowns <- table(one$arm, town = one$urban)\ntowns\ntown <- lmerTest::lmer(fall ~ arm + urban + (1 | centre),\n                       data = done)\nround(effect(town, \"armnurses\"), 1)",
+      "output": "           town\n             0  1\n  insurance  7  9\n  nurses    11  5\nmore  low high   se \n 3.2 -0.8  7.3  2.0 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/trial/index.md": "e0d9ca65454074558f2a177193d29234f4910ce3ac377ca3927fd5148ae2e30c",
-    "content/lectures/comm-epid/trial/index.qmd": "abd5cfd7890a8dcf914f0caf071ac89abb92041fcfe7005b773feb56271fbe8e",
+    "content/lectures/comm-epid/trial/figures/fig-centres-1.svg": "810b566683461e05607d7541e999254a12024212d3f89d007f53b729562642ac",
+    "content/lectures/comm-epid/trial/figures/fig-counting-1.svg": "e5830b53daa732694916aa52a2e33a5c0e1e2f3f7111537ef1f6b0a628508dbf",
+    "content/lectures/comm-epid/trial/figures/fig-size-1.svg": "af339badf773cf8c1099161f758b4c74e8afd30fbc1efd760f97c9557d531a93",
+    "content/lectures/comm-epid/trial/figures/fig-wedge-1.svg": "c89319b233fa58545777f100163dea3fff3b3ec935ef22a0a3d0e37b2d80f433",
+    "content/lectures/comm-epid/trial/index.md": "92b482ad1f449943a6636bb89d1abd4b34384afcb885b5d9ec2bd7f7f1f34296",
+    "content/lectures/comm-epid/trial/index.qmd": "4978cb78dd78ac7a42212abb2ffe4a79903e88961922cd17a3082853b096b02b",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
