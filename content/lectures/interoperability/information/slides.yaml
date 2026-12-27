@@ -1,0 +1,199 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A telephone call, and what one number needs
+
+slides:
+  - layout: statement
+    body: |
+      The telephone rings.
+
+      One of our patients has fallen ill in another town.
+
+      The doctor reads from the folder: "**Two hundred and thirty-three.**"
+    notes: |
+      The call is invented, the row of data is real. Ask the room what 233 is
+      before going on.
+
+  - layout: statement
+    body: |
+      "Two hundred and thirty-three **what?**"
+    notes: |
+      The question of the chapter: when does a number become information?
+
+  - layout: content
+    heading: All that the file holds in his row
+    chunk: row
+    show: [output]
+    body: |
+      14 entries and no words.
+    notes: |
+      The first patient of 303, Cleveland Clinic, 1980s, published without
+      names (UCI Machine Learning Repository, CC BY 4.0). Age first, 233 fifth.
+
+  - layout: content
+    heading: One number, four readings
+    body: |
+      | 233 could be | Then it means |
+      |---|---|
+      | His cholesterol | A measurement of his blood |
+      | His weight | 233 pounds, about 106 kg |
+      | A room | Where to find him |
+      | A bill | What somebody owes |
+    notes: |
+      A number is a key without a tag. Only the first reading is what our file
+      means; the other three are invented.
+
+  - layout: content
+    heading: '"His cholesterol" is not enough'
+    chunk: same
+    show: [code, output]
+    body: |
+      Four patients have exactly 233.
+    notes: |
+      All four are men. In which unit? Which man? Cholesterol is a fatty
+      substance carried in the blood.
+
+  - layout: content
+    heading: What a number travels with
+    steps: true
+    body: |
+      - **What** was measured
+      - In which **unit**
+      - On **whom**
+      - **When** and **how**
+      - **By whom**
+    notes: |
+      A suitcase without a label. Let the room fill the list before you reveal it.
+
+  - layout: figure
+    heading: Datum, information, knowledge
+    chunk: fig-stairs
+    notes: |
+      The bare 233 is a datum. With what, unit, whose and when it is information.
+      The rule about 240 is knowledge, learnt from many people, and it is not in
+      his row.
+
+  - layout: content
+    heading: Now a rule can be used
+    chunk: decide
+    show: [code, output]
+    body: |
+      Not high by this rule of thumb, by 7 mg/dL.
+    notes: |
+      The rule says nothing about what to do for him. Day and fasting are still
+      unknown, and we say so.
+
+  - layout: statement
+    heading: The borders are fuzzy
+    body: |
+      One study collected **130 definitions** of data, information and knowledge
+      from 45 scholars.
+    notes: |
+      Zins 2007. Use the words as handles. What travels with the number can be
+      checked.
+
+  - layout: statement
+    heading: '"Any chest pain?"'
+    body: |
+      "Three."
+
+      "Three **what?**"
+    notes: |
+      The records officer comes up from the basement. The doctor wants the record
+      there now; they want it to mean the same when it arrives.
+
+  - layout: content
+    heading: The same mark, read three ways
+    body: |
+      | Read | "3" means |
+      |---|---|
+      | With our code book | Typical angina |
+      | With the original's | Pain that is not angina |
+      | With none | Three of something |
+    notes: |
+      Our table is a copy with other marks than the file it was copied from. For
+      this very man the original writes 1. The chapter on levels takes this up.
+
+  - layout: content
+    heading: What the file says for itself
+    chunk: sheet
+    show: [output]
+    body: |
+      14 columns. Units written: 0.
+    notes: |
+      The sorting of the columns is ours, by hand. Every entry is a bare number;
+      no day, no name, nobody who measured.
+
+  - layout: statement
+    heading: A true number in the wrong place
+    body: |
+      "His heart rate is **150**."
+
+      "At rest?"
+    notes: |
+      No. The highest rate reached in an exercise test. Half of the patients
+      reached 153 or more. The first collection had a separate field for the
+      resting rate; our copy left it out.
+
+  - layout: statement
+    heading: Recorded for a purpose
+    body: |
+      A number keeps the question it was recorded for, even when the file has
+      forgotten it.
+    notes: |
+      These data were gathered to study how to detect narrowed heart arteries.
+
+  - layout: content
+    heading: Health informatics
+    body: |
+      The study of how information about health is made, moved and used, and how
+      to do that better.
+
+      Not repairing printers. Not statistics.
+    notes: |
+      AMIA's definition of the wider field, biomedical informatics: the effective
+      use of data, information and knowledge to improve health. Health
+      informatics: clinical and public health informatics.
+
+  - layout: figure
+    heading: Is the pair better than the person?
+    chunk: fig-friedman
+    notes: |
+      Friedman 2009. The source may be a computer, a code book or a colleague.
+      The lower line is our invented case.
+
+  - layout: content
+    heading: A rule that lost its unit
+    chunk: rule
+    show: [code, output]
+    body: |
+      Right unit: 155 marked. Wrong: nobody, or all 303.
+    notes: |
+      The other hospital and its unit are invented. No error message appears.
+      Silence looks like good news.
+
+  - layout: statement
+    heading: Interoperability
+    body: |
+      Systems that can exchange data **and use** them.
+    notes: |
+      HIMSS, as quoted by the US National Library of Medicine: the ability of
+      different systems to access, exchange, integrate and cooperatively use
+      data in a coordinated manner, across boundaries. Four levels come later.
+
+  - layout: content
+    heading: On Monday
+    steps: true
+    body: |
+      - Say what, unit, whose, when and how
+      - Put the unit at the head of the column
+      - Keep the code book with the file
+      - Get a bare number? Ask
+    notes: |
+      None of this needs a new computer.
+
+  - layout: statement
+    heading: Who has the rest of his story?
+    body: |
+      Medicines? Other illnesses? Has anyone else seen him since?
+    notes: |
+      The next chapter: One Patient, Five Folders.
