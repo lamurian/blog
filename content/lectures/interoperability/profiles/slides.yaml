@@ -1,0 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A record that passes every check and says nothing
+
+slides:
+  - layout: statement
+    body: |
+      A doctor in another town asks for our patient.
+
+      The answer says: **this is a patient**.
+
+      The checker says: **no errors**.
+    notes: |
+      Ask the room: would you treat somebody on this? Then ask why a computer
+      was satisfied.
+
+  - layout: content
+    heading: A whole measurement
+    chunk: smallest-json
+    show: [output]
+    body: |
+      Final. A cholesterol. No number, unit, day or patient.
+    notes: |
+      This is FHIR, release R4 of 2019, written in JSON. A measurement must
+      carry a status and a code. Nothing else is compulsory.
+
+  - layout: statement
+    heading: Optional on purpose
+    body: |
+      One standard serves the ambulance, the maternity ward and the study of a
+      million.
+
+      Whatever it makes compulsory, it makes compulsory **for all of them**.
+    notes: |
+      The school form that demands a swimming certificate: the school without a
+      pool can enrol nobody.
+
+  - layout: content
+    heading: The 303, as resources
+    chunk: folders
+    show: [output]
+    body: |
+      One piece for the person, three measurements each, and a diagnosis for
+      those with a narrowed heart artery.
+
+      The number of pieces:
+    notes: |
+      The data are real: Cleveland Clinic, 1980s, CC BY 4.0. In this copy the
+      diagnosis is written backwards, and we turn it round first.
+
+  - layout: content
+    heading: All 303 pass
+    chunk: base-rules
+    show: [output]
+    body: |
+      Nothing is an empty shell, a measurement has a status and a code, a
+      diagnosis says whose it is. Patients who keep these rules:
+    notes: |
+      Our checker holds a handful of the base rules, not all. Say so. A real
+      validator, such as HL7's, checks far more: FHIR R4's own vital signs
+      profile would ask our pressure and heart rate for a time, among other
+      things.
+
+  - layout: content
+    heading: Now empty them
+    chunk: hollow
+    show: [code, output]
+    body: |
+      Throw away all that is not compulsory, and check again.
+    notes: |
+      Still all of them. A full folder and an empty one give the same answer, so
+      we asked the wrong question.
+
+  - layout: statement
+    heading: A profile
+    body: |
+      A narrower promise between partners.
+
+      It may only **narrow** what the standard allows.
+    notes: |
+      The school that takes the ministry's form and writes "must be filled in"
+      beside some boxes.
+
+  - layout: content
+    heading: Our six promises
+    body: |
+      For a patient who turns up in another town:
+
+      1. Sex
+      2. Birth date
+      3. A value for each measurement
+      4. A unit, written the agreed way
+      5. A day for each measurement
+      6. One of three agreed codes
+    notes: |
+      The profile is invented by us for the story. Ask which of the six they
+      expect the sheet to keep.
+
+  - layout: figure
+    heading: Two promises nobody keeps
+    chunk: fig-promises
+    notes: |
+      No patient keeps all six. The sheet has an age and no birth date, and no
+      day for anything. A missing column fails everybody at once.
+
+  - layout: content
+    heading: How often a box may appear
+    body: |
+      | Written | Means |
+      |---|---|
+      | 0..1 | may be left out, at most one |
+      | 1..1 | exactly one |
+      | 0..* | any number |
+      | 0..0 | do not send it |
+    notes: |
+      This is cardinality. Our line "Patient.birthDate 1..1" narrows the base
+      standard's 0..1.
+
+  - layout: content
+    heading: How binding is a list of codes
+    body: |
+      | Strength | The sender |
+      |---|---|
+      | required | uses a code from the list |
+      | extensible | uses it if a code fits |
+      | preferred | is advised to use it |
+      | example | sees what kind of thing is meant |
+    notes: |
+      In the base standard the code of a measurement is bound only as an
+      example. Our profile makes its three codes required.
+
+  - layout: statement
+    heading: Must support
+    body: |
+      It does **not** mean "must be filled in".
+
+      It means software must handle the box, and the profile says how.
+    notes: |
+      Store it, show it, pass it on: the profile has to say which. An extension
+      is an extra box with a public address; an implementation guide is the book
+      that holds it all.
+
+  - layout: content
+    heading: '"Give it a birth date"'
+    chunk: absent-json
+    show: [output]
+    body: |
+      A box may say why it is empty.
+    notes: |
+      The data absent reason extension; its long address is cut short here. Ask:
+      is "unsupported" more honest than "unknown" for a sheet with no column?
+
+  - layout: figure
+    heading: Now he passes
+    chunk: fig-turn
+    notes: |
+      All 303 pass after the repair. The sheet answered 4 of the 8 questions
+      before and answers 4 after. Valid is a statement about the form.
+
+  - layout: statement
+    heading: Valid is not useful
+    body: |
+      The checker knows the rules.
+
+      Only the reader knows what is **enough**.
+    notes: |
+      Sensible people disagree: compulsory with a reason for emptiness, or
+      optional and must support. Let them take sides.
+
+  - layout: content
+    heading: The International Patient Summary
+    body: |
+      | Asked | Parts |
+      |---|---|
+      | required | name, birth date; problems, allergies, medicines |
+      | recommended | results, vaccinations, operations, devices |
+      | optional | vital signs and others |
+    notes: |
+      Meant for unplanned care, above all abroad. Version 1.1 of 2022; 2.0.1 of
+      2026 keeps this division. A required part with nothing in it must say so,
+      and say why.
+
+  - layout: statement
+    heading: What our folder would give
+    body: |
+      No name. No birth date. Allergies and medicines not recorded.
+
+      A cholesterol from the 1980s.
+    notes: |
+      "No allergy" and "never asked" are different statements. Writing the first
+      for the second can hurt somebody.
+
+  - layout: content
+    heading: One country's boxes
+    body: |
+      Indonesia, circular of 4 May 2023: records able to exchange with
+      SATUSEHAT, using FHIR.
+
+      A study of 2025 counted developers' troubles: server, then mapping codes,
+      then choosing profiles.
+    notes: |
+      Six weeks of one public chat group from December 2022: 61, 37 and 9
+      messages of 107. It counts questions, not faults in records.
+
+  - layout: content
+    heading: On Monday
+    steps: true
+    body: |
+      - Name a reader for every compulsory box
+      - Start from a guide that exists, and narrow it
+      - Test on your partner's real records
+      - Report passes **and** unknowns
+    notes: |
+      A pass rate alone can be bought with the word "unknown".
+
+  - layout: statement
+    heading: '"Which code?"'
+    body: |
+      The places are filled.
+
+      With which words?
+    notes: |
+      Next: The Drawer Called Other.
