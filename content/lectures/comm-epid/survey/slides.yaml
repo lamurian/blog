@@ -14,7 +14,7 @@ slides:
   - layout: content
     heading: A district where we know the answer
     body: |
-      96 villages, 20,399 adults, 1,304 children of 12 to 23 months.
+      96 villages, 20,399 adults, 1,304 children of 1 to 4 years.
       It is **simulated**: no such district exists.
 
       | The truth | Share |
@@ -118,7 +118,7 @@ slides:
   - layout: content
     heading: Children need their own list
     body: |
-      About **1 house in 7** has a child of 12 to 23 months.
+      About **1 house in 7** has a child of 1 to 4 years.
 
       Twelve doors would find about two.
 

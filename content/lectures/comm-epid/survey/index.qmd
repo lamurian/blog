@@ -55,7 +55,7 @@ for a whole district?
 Simulation lets us find out, because we hold the true answers. Of the adults,
 `r pct(mean(district$high), 1)` have high blood pressure (140/90 mm Hg or
 higher, ever told that it is high, or treated for it). Of the
-`r num(nrow(children))` children of 12 to 23 months,
+`r num(nrow(children))` children of 1 to 4 years,
 `r pct(mean(children$vaccinated), 1)` have had all their basic vaccines. A real
 survey never learns these numbers, so ours must not peek.
 
@@ -225,7 +225,7 @@ which the authors still preferred, because the walk is not a proper draw by
 chance.[^gambia]
 
 Children need their own list. Only one household in about
-`r num(sum(villages$households) / nrow(children))` has a child of 12 to 23 months,
+`r num(sum(villages$households) / nrow(children))` has a child of 1 to 4 years,
 so 12 doors find about
 `r num(12 * nrow(children) / sum(villages$households))`. Instead, list those
 households first and draw 10 a village, or take all where there are fewer, as in
@@ -593,7 +593,7 @@ other, which is close but not exact.
 A report says who, how they were drawn, how many, and how unsure. From the first
 of our simulated surveys:
 
-> Of children aged 12 to 23 months, `r pct(child_30["p", 1], 1)` had all basic
+> Of children aged 1 to 4 years, `r pct(child_30["p", 1], 1)` had all basic
 > vaccines (95% confidence interval
 > `r pct(child_30["p", 1] - qt(0.975, 29) * child_30["se", 1], 1)` to
 > `r pct(child_30["p", 1] + qt(0.975, 29) * child_30["se", 1], 1)`, allowing for

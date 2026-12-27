@@ -34,7 +34,7 @@ for a whole district?
 Simulation lets us find out, because we hold the true answers. Of the adults,
 32.8% have high blood pressure (140/90 mm Hg or
 higher, ever told that it is high, or treated for it). Of the
-1,304 children of 12 to 23 months,
+1,304 children of 1 to 4 years,
 62.7% have had all their basic vaccines. A real
 survey never learns these numbers, so ours must not peek.
 
@@ -283,7 +283,7 @@ which the authors still preferred, because the walk is not a proper draw by
 chance.[^1]
 
 Children need their own list. Only one household in about
-7 has a child of 12 to 23 months,
+7 has a child of 1 to 4 years,
 so 12 doors find about
 2. Instead, list those
 households first and draw 10 a village, or take all where there are fewer, as in
@@ -739,7 +739,7 @@ other, which is close but not exact.
 A report says who, how they were drawn, how many, and how unsure. From the first
 of our simulated surveys:
 
-> Of children aged 12 to 23 months, 62.1% had all basic
+> Of children aged 1 to 4 years, 62.1% had all basic
 > vaccines (95% confidence interval
 > 51.4% to
 > 72.7%, allowing for
