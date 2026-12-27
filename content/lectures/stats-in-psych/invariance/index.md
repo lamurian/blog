@@ -1,9 +1,9 @@
 ---
 title: The Same Question, Another Person
 description: >-
-  People told of a heart condition score higher on a depression questionnaire.
-  Before we compare the scores, we check that the questions work as the same
-  ruler in both groups, and find one question that does not quite: being tired.
+  Adults told of a heart condition score higher on a depression questionnaire.
+  Before comparing the scores, we check that the nine questions work as the same
+  ruler in both groups, and find one that does not quite: being tired.
 date: 2026-12-26T00:00:00.000Z
 weight: 90
 tags:
@@ -29,40 +29,36 @@ a bag of flour on each and the numbers differ. The flour may differ too, but you
 cannot tell until you have checked the scales.
 
 A questionnaire can be a scale of this kind. "I feel tired" may mean a poor week
-to one person, and a body that cannot climb stairs to another. Today we ask
-whether the nine questions of the **PHQ-9** work in the same way for people with
-and without a heart condition. The PHQ-9 asks how often something bothered you
-in the last two weeks, from 0 (not at all) to 3 (nearly every day), and its sum
-runs from 0 to 27.
+to one person, and a body that cannot climb stairs to another. The questionnaire
+here is the **PHQ-9**: nine questions about how often something has bothered you
+in the last two weeks, each answered from 0 (not at all) to 3 (nearly every
+day). The nine answers add up to a total from 0 to 27. Today we ask whether the
+questions work in the same way for people with and without a heart condition.
 
-We use one tool from [Now Commit to It](/lectures/stats-in-psych/cfa/): a
-**factor model**. In it a hidden quantity, here called depression, drives the
-answers. A **loading** says how strongly a question follows the hidden quantity,
-and CFI, RMSEA and SRMR say how well the model fits.
-
-The people are adults in the United States, who answered an interviewer in a
-national health survey.[^1] They are not our patients. The file holds every
-adult of 20 or older who had ever been told of coronary heart disease or a heart
-attack and answered all nine questions, and as many others **matched** on sex and
-age. Matching makes the groups alike in these two things. It also means that no
+The answers come from US adults who were interviewed for a national health
+survey.[^1] They are not our patients. We took everybody of 20 or older who
+had ever been told of coronary heart disease or a heart attack and had answered
+all nine questions, and as many others **matched** to them on sex and age. So no
 share in this chapter is the share in any population.
 
-## The doctor runs a t-test
+## The doctor compares two totals
 
-The quick way is to add the nine answers and compare the two means with a
-[t-test](/lectures/biostatistics/par-meandiff/).
+The quick way is to add up each person's nine answers and compare the two
+groups' averages.
 
-The mean total is 4.38 with a heart condition and
-2.71 without, a difference of
-1.67 points (95% CI 1.41 to
-1.92). If the two true means were equal, a difference
-this large would almost never turn up. The doctor stops here.
+With a heart condition the average total is 4.38,
+without it 2.71. The difference is
+1.67 points, and plausible values run from
+1.41 to 1.92 (a 95%
+confidence interval). A
+[t-test](/lectures/biostatistics/par-meandiff/) adds that if the two true
+averages were equal, a difference this large would almost never turn up. The
+doctor stops here.
 
-The test compares the numbers on two dials. It takes for granted that a point
-means the same on both, and nothing in its output can say whether that is so.
-The survey also sampled people in clusters and with unequal chances. We ignore
-this all through the chapter, so the true uncertainty is probably larger than
-shown.
+But the test takes for granted that a point means the same on both dials, and it
+has no way to tell whether that is so. (The survey also picked people in
+clusters and with unequal chances. We ignore this, so the true uncertainty is
+probably larger than shown.) Before we compare people, we look at the ruler.
 
 {{% lectures/code %}}
 
@@ -98,132 +94,108 @@ naive
 
 ## Three ways for a ruler to differ
 
-A factor model lets us say what "the same ruler" means. Three things can differ
-between groups, and each is a step of a test.
+What lies behind the answers? In
+[Now Commit to It](/lectures/stats-in-psych/cfa/) our idea was a **factor
+model**: one hidden quantity, here called depression, pushes all nine answers up
+or down. We never see it, only the answers.
 
-1.  **Which questions belong together.** In both groups the nine answers should
-    follow one hidden quantity. This step is called **configural** invariance.
-2.  **The marks on the ruler.** A step of one unit in the hidden quantity should
-    raise an answer by the same amount in both groups. These are the loadings,
-    and the step is called **metric** invariance.
-3.  **The zero of the ruler.** Two people at the same hidden level should give,
-    on average, the same answer. In the model this is the **intercept** of each
-    question, and the step is called **scalar** invariance.
-
-<a href="#fig-lines" class="quarto-xref">Figure 1</a> draws one question for two groups.
+For one question you can draw that push as a line: the higher the hidden level,
+the higher the answer that we expect. Two groups share a ruler when they share
+the line. <a href="#fig-lines" class="quarto-xref">Figure 1</a> shows two ways to fail.
 
 <figure id="fig-lines">
-<img src="figures/fig-lines-1.svg" alt="Three panels with a solid and a dashed line rising from left to right. In the first the lines lie on each other. In the second the dashed line is steeper. In the third the lines are parallel and the dashed line lies higher." loading="lazy">
-<figcaption>Figure 1: A drawing, not data. The expected answer to one question against the hidden level, for two groups, in three cases.</figcaption>
+<img src="figures/fig-lines-1.svg" alt="Three small panels, each with a solid line for group A and a dashed line for group B, rising from left to right. In the first, same ruler, the two lines lie on each other. In the second, other marks, the dashed line is steeper. In the third, other zero, the lines are parallel and the dashed one lies higher." loading="lazy">
+<figcaption>Figure 1: A drawing, not data. The answer expected to one question, at each hidden level, in two groups. Only when the lines lie on each other is the ruler the same.</figcaption>
 </figure>
 
-Each step that passes allows one more kind of comparison.
+A whole questionnaire can differ in three ways, and we check them in turn.
+**Invariance** means staying the same.
+
+1.  **Which questions belong together.** In both groups, the nine answers should
+    follow one hidden quantity: **configural** invariance.
+2.  **The marks on the ruler.** The lines should be equally steep. The steepness
+    is a question's **loading**, and this is **metric** invariance.
+3.  **The zero of the ruler.** At the same hidden level, both groups should give
+    on average the same answer. The height of that line is the question's
+    **intercept**, and this is **scalar** invariance.
+
+Each part that holds allows one more kind of comparison.
 
 <div class="table-scroll">
 
-| Held equal across groups | What you may then compare |
-|------------------------------------|------------------------------------|
-| nothing but the pattern (configural) | no numbers yet; only that both groups have one such factor |
-| loadings (metric) | relations: slopes and covariances of the hidden quantity |
-| loadings and intercepts (scalar) | also the means of the hidden quantity |
+| The same in both groups | What you may then compare |
+|----|----|
+| which questions belong together | no numbers yet |
+| and the marks | how the hidden quantity goes with other things |
+| and the zeros | average levels too |
 
 </div>
 
-The doctor wants to compare means, so we need the third row.
+The doctor wants to compare averages, so all three have to hold.
 
 {{% lectures/code %}}
 
 ``` r
 library(ggplot2)
-cases <- c("same ruler", "other marks (slope)",
-           "other zero (start)")
-drawing <- expand.grid(hidden = c(-2, 2), group = c("A", "B"),
-                       case = factor(cases, cases))
-b <- drawing$group == "B"
-slope <- 0.5 + 0.25 * (b & drawing$case == cases[2])
-start <- 1.2 + 0.6 * (b & drawing$case == cases[3])
+cases <- c("same ruler", "other marks", "other zero")
+drawing <- expand.grid(hidden = c(-2, 2),
+  group = c("Group A", "Group B"), case = factor(cases, cases))
+b <- drawing$group == "Group B"
+slope <- 0.4 + 0.25 * (b & drawing$case == cases[2])
+start <- 1.4 + 0.6 * (b & drawing$case == cases[3])
 drawing$answer <- start + slope * drawing$hidden
 ggplot(drawing, aes(hidden, answer, colour = group,
                     linetype = group)) +
   geom_line(linewidth = 1.2) +
   facet_wrap(~case) +
   scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  labs(x = "Hidden level", y = "Expected answer")
+  scale_x_continuous(breaks = c(-2, 0, 2)) +
+  scale_y_continuous(limits = c(0, 3)) +
+  labs(x = "Hidden level", y = "Expected answer",
+       colour = NULL, linetype = NULL) +
+  theme(legend.position = "top")
 ```
 
 {{% /lectures/code %}}
 
-## Fit the same model three times
+## Force the rulers to be equal
 
-`lavaan` fits one model to several groups at once, and `group.equal` says what
-must be the same in each. `MLR` is maximum likelihood with standard errors and
-tests that allow for answers that are far from bell-shaped. It assumes that
-people answer independently.
+We fit the model to both groups at once, three times. First each group gets its
+own marks and zeros. Then we force the marks to be equal, and after that the
+zeros too. If an equality is false, the model should describe the answers worse.
 
-`std.lv = TRUE` sets the unit of the hidden quantity: in the group without a
-heart condition it has mean 0 and standard deviation (SD) 1. Once loadings and
-intercepts are held equal, the other group gets a mean and a spread of its own,
-in that unit.
+The **comparative fit index** (CFI) sums up how well it describes them. It runs
+from 0, no better than supposing that the nine questions have nothing to do with
+each other, to 1, the best there is.
 
-First look at the model with nothing held equal. Are the loadings alike?
+{{% lectures/walkthrough id="1" %}}
+How much worse does the model get when the rulers are forced equal?
+<!--slot-->
 
-Every question follows the hidden quantity in both groups, and the two columns
-look much alike. The last one is item 9, which asks about thoughts of being
-better off dead or of self-harm. In a real clinic, a person follows up any answer
-to it above "not at all" the same day.
+1.  Start with each group free to have its own ruler. The CFI is:
 
-Now the fit of the three models, and how much it changes from step to step.
+    0.9425
 
-Read the first row before the others. With everything free, CFI is
-0.943 and RMSEA 0.076. A
-single factor describes these answers reasonably, and no better than that. The
-later steps are judged against this starting point.
+2.  Force the marks to be equal. The CFI falls by:
 
-Holding the loadings equal costs almost nothing. Holding the intercepts equal
-too lowers CFI by 0.0039. RMSEA even improves
-a little. It counts misfit for each degree of freedom, so constraints that add
-little misfit can lower it.
+    0.9425 − 0.9423 =
+    0.0002
 
+3.  Force the zeros to be equal as well. It falls again, by:
+
+    0.9423 − 0.9384 =
+    0.0039
+
+4.  Compare each fall with the usual limit.
+
+    0.01
+
+{{% lectures/result %}}
+
+Both falls stay well inside the usual limit. By that habit, the ruler passes.
+
+{{% /lectures/result %}}
 {{% lectures/code %}}
-
-``` r
-library(lavaan)
-model <- paste("depression =~",
-               paste(questions, collapse = " + "))
-model
-```
-
-    [1] "depression =~ phq1 + phq2 + phq3 + phq4 + phq5 + phq6 + phq7 + phq8 + phq9"
-
-``` r
-fit <- function(..., spec = model)
-  cfa(spec, data = nhanes, group = "group",
-      estimator = "MLR", std.lv = TRUE, ...)
-configural <- fit()
-metric <- fit(group.equal = "loadings")
-scalar <- fit(group.equal = c("loadings", "intercepts"))
-```
-
-``` r
-items <- c("little interest", "feeling down", "sleep", "tired",
-  "appetite", "feeling a failure", "concentration",
-  "slow or restless", "death or self-harm")
-std <- standardizedSolution(configural)
-loadings <- matrix(std$est.std[std$op == "=~"], nrow = 9,
-  dimnames = list(items, levels(nhanes$group)))
-round(loadings, 2)
-```
-
-                       no heart condition heart condition
-    little interest                  0.64            0.69
-    feeling down                     0.74            0.79
-    sleep                            0.51            0.59
-    tired                            0.65            0.63
-    appetite                         0.53            0.61
-    feeling a failure                0.65            0.71
-    concentration                    0.63            0.63
-    slow or restless                 0.53            0.59
-    death or self-harm               0.49            0.48
 
 ``` r
 what <- c("cfi.robust", "rmsea.robust", "srmr",
@@ -248,36 +220,152 @@ round(diff(shown[, 1:3]), 4) # change from the step before
     scalar    -0.0039       -0.002 0.0017
 
 {{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The starting point matters too. A CFI of 0.943 says
+that one hidden quantity describes these answers reasonably, and no better.
+
+{{% lectures/code %}}
+
+``` r
+library(lavaan)
+model <- paste("depression =~",
+               paste(questions, collapse = " + "))
+model
+```
+
+    [1] "depression =~ phq1 + phq2 + phq3 + phq4 + phq5 + phq6 + phq7 + phq8 + phq9"
+
+``` r
+fit <- function(..., spec = model)
+  cfa(spec, data = nhanes, group = "group",
+      estimator = "MLR", std.lv = TRUE, ...)
+configural <- fit()
+metric <- fit(group.equal = "loadings")
+scalar <- fit(group.equal = c("loadings", "intercepts"))
+```
+
+{{% lectures/then %}}
+How much worse does the model get when the rulers are forced equal?
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## Two tests, two answers
 
-There is also a formal test. `lavTestLRT()` asks whether each set of constraints
-makes the fit worse than chance would.
+There is also a formal test, and it seems to disagree. About the marks it finds
+nothing: if they were exactly equal, differences at least this large would turn
+up in about 35 such surveys in 100
+(p = 0.35). That is not proof of equality. About the
+zeros it objects loudly: if they were exactly equal, a misfit this large would
+almost never turn up (p below 0.001).
 
-Each row compares a model with the one above. `Df diff` counts the constraints
-added, `Chisq diff` is the **scaled** difference, corrected as `MLR` requires,
-and `Pr(>Chisq)` is its p-value. The note warns that the column `Chisq` itself is
-the uncorrected statistic. Do not subtract it by hand.
+Both are right, because they answer different questions. A jeweller's scale will
+tell you that two bags of sugar never weigh quite the same. The cook asks whether
+the cake will notice. The formal test asks whether the equalities are **exactly**
+true, and with 5,054 people it can see very
+small departures. The change in CFI asks how much **worse the description**
+gets, and in computer simulations it depended little on the number of
+people.[^2]
 
-The metric step gives \(p\) = 0.35: we have no evidence
-that the loadings differ. The scalar step gives \(p\) below 0.001. So the test
-says that the intercepts are not all equal, and the change in CFI,
-0.0039, looks small. Which is right?
+The limit of 0.01 is a habit, not a law. Some have proposed 0.002, and by that
+rule the third part fails.[^3] So we look closer.
 
-Both, because they answer different questions. The chi-squared test asks whether
-the constraints are **exactly** true. With 5,054
-people it can see a very small departure, and almost no ruler is exact. The
-change in CFI asks how much **worse the description** gets, and in simulations
-it depended little on the number of people.[^2]
+{{% lectures/deeper %}}
+How the models were fitted and judged
+<!--slot-->
 
-The habit in psychology is to accept a step if CFI falls by no more than 0.01.
+`lavaan` fits one model to several groups at once, and `group.equal` says what
+must be the same in each. `MLR` is maximum likelihood with standard errors and
+tests that allow for answers that are far from bell-shaped. It assumes that
+people answer independently. `std.lv = TRUE` sets the unit of the hidden
+quantity: in the group without a heart condition it has mean 0 and standard
+deviation (SD) 1. With equal loadings you may compare relations across groups,
+such as slopes and covariances of the hidden quantity. Once loadings and intercepts are held equal, the other group
+gets a mean and a spread of its own, in that unit.
+
+First, the model with nothing held equal. A **standardised loading** says how
+closely a question follows the hidden quantity, where 1 would be perfectly.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Question           | No heart condition | Heart condition |
+|:-------------------|-------------------:|----------------:|
+| little interest    |               0.64 |            0.69 |
+| feeling down       |               0.74 |            0.79 |
+| sleep              |               0.51 |            0.59 |
+| tired              |               0.65 |            0.63 |
+| appetite           |               0.53 |            0.61 |
+| feeling a failure  |               0.65 |            0.71 |
+| concentration      |               0.63 |            0.63 |
+| slow or restless   |               0.53 |            0.59 |
+| death or self-harm |               0.49 |            0.48 |
+
+</div>
+<!--slot-->
+US adults: standardised loadings in each group alone.
+{{% /lectures/table %}}
+
+Every question follows the hidden quantity in both groups, and the two columns
+look much alike.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Model           |   CFI | RMSEA |  SRMR |
+|:----------------|------:|------:|------:|
+| All free        | 0.943 | 0.076 | 0.037 |
+| Marks equal     | 0.942 | 0.071 | 0.041 |
+| Marks and zeros | 0.938 | 0.069 | 0.043 |
+
+</div>
+<!--slot-->
+The three fits. RMSEA and SRMR measure misfit: lower is better.
+{{% /lectures/table %}}
+
+RMSEA even improves a little as we add equalities. It counts misfit for each
+degree of freedom, so constraints that add little misfit can lower it.
+
+The formal test is a **chi-squared difference test**. Each step is compared with
+the one before, and the statistic is scaled as `MLR` requires: metric against
+configural, 8.9 on
+8 degrees of freedom (one for each equality added); scalar
+against metric,
+58.7 on 8. `lavaan` warns
+that its column `Chisq` holds the uncorrected statistics, so do not subtract them
+by hand.
+
+The habit of accepting a fall in CFI of up to 0.01 rests on simulation work.
 Cheung and Rensvold proposed changes in CFI and two related measures for this
-purpose, and Chen studied such limits further.[^3] A review reports that Chen
-suggested as a companion a rise in RMSEA of no more than 0.015.[^4] These
-are habits with some evidence, not laws. The same review finds no agreement on
-the best limits, and notes that others have proposed 0.002 for CFI. By that
-stricter rule, our scalar step fails. So we do not stop at the summary.
+purpose, and Chen studied such limits further.[^4] A review reports that Chen
+suggested as a companion a rise in RMSEA of no more than 0.015. The same review
+finds no agreement on the best limits.
 
+{{% lectures/code %}}
+
+``` r
+items <- c("little interest", "feeling down", "sleep", "tired",
+  "appetite", "feeling a failure", "concentration",
+  "slow or restless", "death or self-harm")
+std <- standardizedSolution(configural)
+loadings <- matrix(std$est.std[std$op == "=~"], nrow = 9,
+  dimnames = list(items, levels(nhanes$group)))
+round(loadings, 2)
+```
+
+                       no heart condition heart condition
+    little interest                  0.64            0.69
+    feeling down                     0.74            0.79
+    sleep                            0.51            0.59
+    tired                            0.65            0.63
+    appetite                         0.53            0.61
+    feeling a failure                0.65            0.71
+    concentration                    0.63            0.63
+    slow or restless                 0.53            0.59
+    death or self-harm               0.49            0.48
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -299,34 +387,54 @@ lrt
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
+{{% lectures/then %}}
+How the models were fitted and judged
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Which question is off?
+## One question stands out
 
-`lavTestScore()` takes every equality in the scalar model and asks how much the
-chi-squared would drop if that one were freed.
+A small fall can still hide one bad question. So a second check asks, for each
+"must be equal" in turn, how much better the model would fit without it. The
+larger its number, the more that rule hurts.
 
-One line stands out. The intercept of `phq4`, "feeling tired or having little
-energy", has a statistic of 41.8. The next largest is
-8.4. Treat the small p-values further down with
-care: we ran 18 tests on many people, and `lavaan` computes this one without the
-`MLR` correction, as a warning says when you run it. You will also meet **modification indices**
-(`modindices()`). They ignore equality constraints, so for this question the
-score test is the tool.
+One rule stands far above the rest: the equal zero for "feeling tired or having
+little energy". Its number is 41.8, and the next
+largest is 8.4.
 
-A picture shows the same thing. For each question, how far apart are the two
-groups, and how far apart would the scalar model put them?
+A picture shows the same. For each question, how far apart are the average
+answers of the two groups? And how far apart would they be if both used one
+ruler, and differed only in their hidden level?
 
 <figure id="fig-items">
-<img src="figures/fig-items-1.svg" alt="Nine rows of questions. In most rows the observed circle and the model's cross lie close together. In the row tired the circle lies far to the right of the cross, and in the row sleep somewhat to the right." loading="lazy">
-<figcaption>Figure 2: US adults: difference in the mean answer to each question, heart condition minus none, as observed and as the scalar model expects it.</figcaption>
+<img src="figures/fig-items-1.svg" alt="Nine rows, one for each question. In most rows the circle for the survey and the cross for one shared ruler lie close together. In the row tired the circle lies far to the right of the cross, and in the row sleep somewhat to the right." loading="lazy">
+<figcaption>Figure 2: US adults: how much higher the group with a heart condition averages on each question (circles), and what one shared ruler would predict (crosses). Tiredness is furthest apart.</figcaption>
 </figure>
 
-The scalar model lets the two groups' means differ only through the hidden
-quantity. In <a href="#fig-items" class="quarto-xref">Figure 2</a> most crosses lie near their circles. For tiredness the
-observed gap is clearly larger than the model can give. Sleep is further out
-too, by less, and some questions about mood fall short of their crosses.
+In <a href="#fig-items" class="quarto-xref">Figure 2</a> most crosses lie near their circles. For tiredness the gap in the
+survey is clearly larger than one shared ruler can produce. Sleep is out too, by
+less, and some questions about mood fall short of their crosses. The last row is
+item 9 of the PHQ-9, which asks about thoughts of being better off dead or of
+self-harm. In a real clinic, a person follows up any answer above "not at all"
+the same day.
 
+{{% lectures/deeper %}}
+The search for the odd question, and its cautions
+<!--slot-->
+
+The check is called a **score test**, and `lavTestScore()` runs it. It asks how
+much the chi-squared of the scalar model would drop if one equality were freed.
+The small p-values of the other equalities need care. We ran 18
+tests on many people, and `lavaan` computes this one without the `MLR`
+correction, as a warning says when you run it. To free an equality, name it in
+`group.partial`.
+
+You will also meet **modification indices** (`modindices()`). They ignore
+equality constraints, so for this question the score test is the tool. And since
+the data chose which rule to free, what follows is a finding to repeat in new
+data.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -354,39 +462,105 @@ head(off(scalar), 5)
 ``` r
 apart <- function(x) unname(diff(tapply(x, nhanes$group, mean)))
 expected <- fitted(scalar)
+seen <- c("in the survey", "one shared ruler")
 dots <- data.frame(
   item = factor(items, rev(items)),
   gap = c(sapply(nhanes[questions], apart),
           expected[[2]]$mean - expected[[1]]$mean),
-  what = rep(c("observed", "scalar model"), each = 9))
-ggplot(dots, aes(gap, item, shape = what, colour = what)) +
-  geom_point(size = 3, stroke = 1.2) +
+  source = rep(factor(seen, seen), each = 9))
+ggplot(dots, aes(gap, item, shape = source, colour = source)) +
+  geom_point(size = 3.5, stroke = 1.3) +
   scale_shape_manual(values = c(16, 4)) +
   scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  labs(x = "Difference in mean answer (points)", y = NULL,
-       shape = NULL, colour = NULL)
+  scale_x_continuous(limits = c(0, 0.4)) +
+  labs(x = "Gap in average answer (points)", y = NULL,
+       shape = NULL, colour = NULL) +
+  theme(legend.position = "top")
 ```
 
 {{% /lectures/code %}}
 
-## Free one intercept
+## Give tiredness its own zero
 
-A model in which some, but not all, constraints hold is called **partial**
-invariance. `group.partial` names the ones to set free.
+So we drop that one rule, and only that one. The tiredness question may now lie
+at a different height in each group, while the other eight keep a common ruler
+and anchor the comparison. A model with some of the rules, but not all, is called
+**partial** invariance.
 
-Partial invariance brings CFI to 0.941, within
-0.001 of the metric
-model. The chi-squared test still objects (\(p\) =
-0.007), so some of the other constraints are probably not
-exactly true either.
+The fit recovers. CFI is 0.941, within
+0.001 of the model with
+only the marks equal. The formal test still objects (p =
+0.007), so some of the other rules are probably not
+exactly true either. One rule of thumb asks that more than half of the questions
+keep a common ruler.[^5] Here eight of nine do.
 
-The two intercepts of `phq4` are 0.63 and
-0.78. At the same hidden level, people with a heart
-condition answer the tiredness question
-0.15 points higher, on its scale of 0 to 3. Eight
-questions out of nine still anchor the comparison. One rule of thumb asks that
-more than half of them do.[^5]
+{{% lectures/walkthrough id="2" %}}
+How much of the gap in totals is tiredness itself?
+<!--slot-->
 
+1.  Take the gap that the doctor saw, in points of the total.
+
+    4.38 − 2.71 =
+    1.67
+
+2.  Compare the two zeros of the tiredness question. At the same hidden level,
+    people with a heart condition answer it higher, on its scale of 0 to 3.
+
+    0.78 − 0.63 =
+    0.15
+
+3.  Ask the model how much of the gap comes through the hidden quantity, which
+    all nine questions share.
+
+    1.45 points
+
+4.  Set the extra of tiredness against the whole gap.
+
+    0.15 / 1.67 =
+    9%
+
+{{% lectures/result %}}
+
+About 9% of the gap is extra tiredness that the
+hidden level does not account for. Most of the rest comes through that level.
+
+{{% /lectures/result %}}
+{{% lectures/formula %}}
+
+The two parts, 1.45 and
+0.15, do not quite add up to
+1.67, because a model with rules does not reproduce every
+average exactly. What comes through the hidden quantity is the sum of the nine loadings times the
+average hidden level of the heart group:
+
+$$\text{through} = \kappa \sum_{j=1}^{9} \lambda_j$$
+
+Here \(\lambda_j\) is the loading of question <span class="lc-nowrap">\(j\),</span> and \(\kappa\) the average
+hidden level:
+3.609 ×
+0.403 = 1.45.
+
+{{% /lectures/formula %}}
+{{% lectures/code %}}
+
+``` r
+points <- function(m) {
+  e <- lavInspect(m, "est")
+  c(through_hidden = sum(e[[1]]$lambda) * e[[2]]$alpha[1],
+    extra_of_tired = sum(e[[2]]$nu - e[[1]]$nu))
+}
+parts <- rbind(scalar = points(scalar),
+               partial = points(partial))
+round(cbind(parts, model_total = rowSums(parts),
+            observed = diff(naive$estimate)), 2)
+```
+
+            through_hidden extra_of_tired model_total observed
+    scalar            1.57           0.00        1.57     1.67
+    partial           1.45           0.15        1.61     1.67
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
 {{% lectures/code %}}
 
 ``` r
@@ -428,39 +602,6 @@ subset(parameterEstimates(partial),
     23     1 0.630 0.018
     52     2 0.782 0.022
 
-{{% /lectures/code %}}
-
-## What it does to the score
-
-A practitioner needs to know how much the odd question moves the answer. The line `~1` is the mean of the hidden quantity in the heart
-group, and `~~` its variance.
-
-With all intercepts equal, the heart group stands
-0.43 SD higher on the hidden quantity. With tiredness set
-free, it stands 0.40 SD higher (95% CI
-0.31 to 0.49). The SD is that
-of the group without a heart condition.
-
-The same can be put in points of the total score. A part of the gap comes through
-the hidden quantity: its mean times the sum of the loadings. Another part is the
-extra of the freed intercept.
-
-In the partial model, 1.45 points come through the
-hidden quantity and 0.15 from tiredness itself. The
-second is about 9% of the observed
-1.67. The model totals stay a little below the observed gap,
-because a model with constraints does not reproduce every mean.
-
-So the doctor's t-test was not far wrong. In SDs of the group without a heart
-condition, the gap in sums is 0.42, and in the
-hidden quantity 0.40. Without the check, we could not have
-known that.
-
-The variance in the heart group is 1.82 against 1. Its
-members differ more among themselves, at least on this linear ruler.
-
-{{% lectures/code %}}
-
 ``` r
 hidden <- function(m) {
   p <- parameterEstimates(m)
@@ -482,46 +623,118 @@ hidden(partial)
     48 ~~ 1.824    1.519    2.130
     58 ~1 0.403    0.314    0.491
 
-``` r
-points <- function(m) {
-  e <- lavInspect(m, "est")
-  c(through_hidden = sum(e[[1]]$lambda) * e[[2]]$alpha[1],
-    extra_of_tired = sum(e[[2]]$nu - e[[1]]$nu))
-}
-parts <- rbind(scalar = points(scalar),
-               partial = points(partial))
-round(cbind(parts, model_total = rowSums(parts),
-            observed = diff(naive$estimate)), 2)
-```
-
-            through_hidden extra_of_tired model_total observed
-    scalar            1.57           0.00        1.57     1.67
-    partial           1.45           0.15        1.61     1.67
-
+{{% lectures/then %}}
+How much of the gap in totals is tiredness itself?
+{{% /lectures/then %}}
 {{% /lectures/code %}}
+
+## So, are they more depressed?
+
+Now we can answer on the hidden quantity itself. Its yardstick is the
+**standard deviation** (SD): roughly how far a person typically lies from the
+average. We use the SD of the group without a heart condition.
+
+{{% lectures/keynumber %}}
+0.40
+<!--slot-->
+
+standard deviations higher: where the heart group stands on the hidden quantity,
+once tiredness has its own zero. Plausible values run from
+0.31 to 0.49 (a 95%
+confidence interval).
+
+{{% /lectures/keynumber %}}
+
+With every zero forced equal it was 0.43, so tiredness
+moved the answer only a little. The doctor's t-test was not far wrong: counted
+in the SD of the group without a heart condition, the gap in totals is
+0.42. But only the check could tell us that.
+
+{{% lectures/takeaway %}}
+
+Before you compare two groups' scores, check that they were read off the same
+ruler.
+
+{{% /lectures/takeaway %}}
 
 ## Why would tiredness be different?
 
 A likely story is easy to tell. A weak heart makes people tired, and so can some
 of the medicines given for it. Such a person may tick "nearly every day" with no
-change in mood. The story fits the result, but the data do not show it. The file
-has no record of drugs or of how well the heart pumps, and the survey was taken
-once. An extra in one intercept tells us *that* the question behaves differently,
-not *why*.
+change in mood. The story fits the result, but the data do not show it. There is
+no record of drugs or of how well the heart pumps, and the survey asked each
+person once. An odd zero tells us *that* the question behaves differently, not
+*why*.
 
-It also depends on the model. In the same survey, Patel and colleagues preferred
-two factors: a bodily one (sleep, tiredness, appetite) and one for the other six
-questions.[^6] We can try theirs.
+The finding also depends on the model. Tiredness looks much less odd if we
+suppose two hidden quantities, a bodily one and one for the rest, or if we treat
+the answers as ordered steps rather than as numbers. So hold the size of its
+extra loosely.
 
-Two factors fit better than one (metric CFI
+{{% lectures/deeper %}}
+Two other ways to model the answers
+<!--slot-->
+
+### Two factors
+
+The split into a bodily and another factor is the one that Patel and colleagues
+preferred, working with the same survey.[^6] It fits better than one factor:
+with equal loadings, CFI is
 0.965 against
-0.942). With them the scalar step costs CFI
-0.0002, and the statistic for the intercept of
-`phq4` shrinks to 6.9. The loading of `phq4` now tops the
-list. The heart group is higher by 0.53 SD on the
-bodily factor and 0.37 SD on the other. Part of what
-looked like one odd question may be a bodily side that is raised more than mood.
+0.942. The scalar step then costs
+CFI 0.0002. In the score test the number for the
+zero of the tiredness question shrinks from 41.8 to
+6.9, and the loading of that question now comes first.
 
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Factor        | Gap (SD) | 95% interval |
+|:--------------|---------:|-------------:|
+| Bodily        |     0.53 | 0.43 to 0.62 |
+| The other six |     0.37 | 0.28 to 0.46 |
+
+</div>
+<!--slot-->
+How much higher the heart group stands, two factors.
+{{% /lectures/table %}}
+
+Part of what looked like one odd question may be a bodily side that is raised
+more than mood.
+
+### Ordered answers
+
+Answers from 0 to 3 are [ordered steps](/lectures/stats-in-psych/ordinal/), and
+we have treated them as numbers. With `ordered =`, `lavaan` supposes a smooth
+quantity behind each answer, cut at three **thresholds**. These take the place
+of intercepts. The thresholds are held equal first, then the loadings as well.
+With `parameterization = "theta"`, the noise of each item is fixed at 1 in the
+first group and, once thresholds are equal, free in the second. With both held
+equal, the hidden quantity again carries the whole difference in level between
+the groups, which is the counterpart of the scalar step.
+
+Neither step is rejected at 0.05 (p = 0.12 and
+0.06), though the second comes close. CFI does not get
+worse from the first model to the last. This CFI is computed another way, so do
+not compare it with the values above, and we do not carry the 0.01 habit over
+without thought.
+
+Then we give tiredness its own thresholds and loading in the heart group. Its
+noise must then be fixed in both groups, or the model cannot be estimated.
+Freeing tiredness helps here too, but faintly (p = 0.04), and
+we chose that item after the first analysis. The heart group's mean goes from
+0.47 to 0.43 SD when it is set
+free. That is nearly the same move as before, from 0.43 to
+0.40.
+
+The spread is another matter. In the model with numbers, the variance in the
+heart group is 1.82 against 1 in the other: its members
+differ more among themselves, at least on this linear ruler. With ordered
+answers it is 1.00. The wider spread of the linear model may
+well come from the floor, where many people answer 0 and the group with fewer
+zeros looks more varied.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -557,40 +770,6 @@ subset(parameterEstimates(two_scalar),
            lhs   est ci.lower ci.upper
     63 somatic 0.528    0.435    0.621
     64    mood 0.372    0.281    0.462
-
-{{% /lectures/code %}}
-
-## Treating the answers as ordered
-
-Answers from 0 to 3 are [ordered steps](/lectures/stats-in-psych/ordinal/), and
-we have treated them as numbers. With `ordered =`, `lavaan` supposes a smooth
-quantity behind each answer, cut at three **thresholds**. These take the place
-of intercepts. The thresholds are held equal first, then the loadings as well.
-With `parameterization = "theta"`, the noise of each item is fixed at 1 in the
-first group and, once thresholds are equal, free in the second. With both held
-equal, the hidden quantity again carries the whole difference in level between
-the groups, which is the counterpart of the scalar step.
-
-Neither step is rejected at 0.05, though the second comes close. CFI does not get
-worse from the first model to the last. This CFI is computed another way, so do
-not compare it with the values above, and we do not carry the 0.01 habit over
-without thought.
-
-Now give tiredness its own thresholds and loading in the heart group. Its noise
-must then be fixed in both groups, or the model cannot be estimated.
-
-Freeing tiredness helps here too, but faintly (\(p\) = 0.04),
-and we chose that item after the first analysis.
-The heart group's mean goes from 0.47 to
-0.43 SD when it is set free. That is nearly the same
-move as before, from 0.43 to
-0.40. The spread is another matter: the variance in the
-heart group is 1.00, against
-1.82 in the linear model. The wider spread there may well
-come from the floor, where many people answer 0 and the group with fewer zeros
-looks more varied.
-
-{{% lectures/code %}}
 
 ``` r
 ordinal <- function(..., spec = model)
@@ -665,21 +844,30 @@ hidden(o_part)
 
 {{% /lectures/code %}}
 
-## Where else the ruler is checked
+## What we tell the doctor
 
-The same three steps are routine wherever scores are compared. Between men and
-women. Between countries and languages, where a translated phrase may be stronger
-or weaker than the original. And in the **same people over time**, for example
-before and after therapy. Therapy teaches people new words for what they feel, so
-the ruler may move while the patient does.
+"More depressed, or another ruler?" Mostly the same ruler. One factor holds in
+both groups, the marks are alike, and with one zero freed the comparison of
+averages stands. In this survey, people told of a heart condition do report more
+of what these questions measure. These are screening answers, and none of them is
+a diagnosis.
 
-Patel and colleagues checked the PHQ-9 in 31,366 adults of the same survey, up to
-2016, across sex, race and ethnicity, and level of education. With ordered
-answers and their two factors, they concluded that invariance held, down to equal
-noise in the items (**strict** invariance, which latent means do not
-need[^7]). They did not compare people with and without heart disease.
+The **common misreading** is "the ruler is the same, so the groups do not
+differ". Our ruler held well enough, and the groups differ by
+0.40 SD. The reverse is as wrong: a large difference in
+scores does not show a bent ruler. Nor does passing the check show that the
+questionnaire measures depression, or why anyone scores higher.
 
-## The sentence for a paper
+The same check belongs wherever scores are compared: between men and women,
+between countries and languages, and in the **same people** before and after therapy. Therapy
+teaches new words for feelings, so the ruler may move while the patient does.
+
+{{% lectures/deeper %}}
+The sentence for a paper, and a check by others
+<!--slot-->
+
+Between languages, a translated phrase may be stronger or weaker than the
+original. When you report a check like ours, the sentence can run:
 
 > In a multi-group confirmatory factor analysis (`MLR`) of the PHQ-9 in
 > 5,054 US adults matched on sex and age, one
@@ -694,26 +882,20 @@ need[^7]). They did not compare people with and without heart disease.
 Report which constraints you freed and how you chose them. We chose after
 looking, so the partial model is a finding to repeat in new data.
 
-The **common misreading** is "invariance holds, so the groups do not differ".
-Invariance is about the ruler. Our ruler held well enough, and the groups differ
-by 0.40 SD. The reverse is as wrong: a large difference in
-scores does not show that the ruler is bent. Nor does invariance show that the
-questionnaire measures depression, or why anyone scores higher.
+Patel and colleagues checked the PHQ-9 in 31,366 adults of the same survey, up to
+2016, across sex, race and ethnicity, and level of education. With ordered
+answers and their two factors, they concluded that invariance held, down to equal
+noise in the items (**strict** invariance, which latent means do not
+need[^7]). They did not compare people with and without heart disease.
 
-## What we tell the doctor
+{{% /lectures/deeper %}}
 
-"More depressed, or another ruler?" Mostly the same ruler. One factor holds in
-both groups, the marks are alike, and with one intercept freed the comparison of
-means stands. In this survey, people told of a heart condition do report more of
-what these questions measure. These are screening answers, and none of them is a
-diagnosis.
-
-One question looks odd: being tired. It adds a little to the heart group's score
+One question looks odd: being tired. It adds a little to the heart group's total
 beyond what the other questions lead us to expect.
 
 "Of course they are tired," says the doctor. "Their hearts are sick." Perhaps.
-How much does that one question tell us about mood, in a person with a sick heart?
-We take the question apart, answer by answer, in
+How much does that one question tell us about mood, in a person with a sick
+heart? We take the question apart, answer by answer, in
 [Is a Tired Heart a Sad Heart?](/lectures/stats-in-psych/irt/)
 
 [^1]: National Center for Health Statistics. *National Health and
@@ -726,14 +908,14 @@ We take the question apart, answer by answer, in
     indexes for testing measurement invariance. *Structural Equation Modeling*,
     9(2), 233-255. <https://doi.org/10.1207/S15328007SEM0902_5>
 
-[^3]: Chen, F. F. (2007). Sensitivity of goodness of fit indexes to lack of
-    measurement invariance. *Structural Equation Modeling*, 14(3), 464-504.
-    <https://doi.org/10.1080/10705510701301834>
-
-[^4]: Putnick, D. L., & Bornstein, M. H. (2016). Measurement invariance
+[^3]: Putnick, D. L., & Bornstein, M. H. (2016). Measurement invariance
     conventions and reporting: the state of the art and future directions for
     psychological research. *Developmental Review*, 41, 71-90.
     <https://doi.org/10.1016/j.dr.2016.06.004>
+
+[^4]: Chen, F. F. (2007). Sensitivity of goodness of fit indexes to lack of
+    measurement invariance. *Structural Equation Modeling*, 14(3), 464-504.
+    <https://doi.org/10.1080/10705510701301834>
 
 [^5]: The rule is by Steenkamp and Baumgartner (1998), as reported in the
     review by Putnick and Bornstein.

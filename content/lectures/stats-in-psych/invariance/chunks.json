@@ -1,16 +1,16 @@
 {
   "chunks": {
     "fig-items": {
-      "alt": "Nine rows of questions. In most rows the observed circle and the model's cross lie close together. In the row tired the circle lies far to the right of the cross, and in the row sleep somewhat to the right.",
-      "caption": "US adults: difference in the mean answer to each question, heart condition minus none, as observed and as the scalar model expects it.",
-      "code": "apart <- function(x) unname(diff(tapply(x, nhanes$group, mean)))\nexpected <- fitted(scalar)\ndots <- data.frame(\n  item = factor(items, rev(items)),\n  gap = c(sapply(nhanes[questions], apart),\n          expected[[2]]$mean - expected[[1]]$mean),\n  what = rep(c(\"observed\", \"scalar model\"), each = 9))\nggplot(dots, aes(gap, item, shape = what, colour = what)) +\n  geom_point(size = 3, stroke = 1.2) +\n  scale_shape_manual(values = c(16, 4)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Difference in mean answer (points)\", y = NULL,\n       shape = NULL, colour = NULL)",
+      "alt": "Nine rows, one for each question. In most rows the circle for the survey and the cross for one shared ruler lie close together. In the row tired the circle lies far to the right of the cross, and in the row sleep somewhat to the right.",
+      "caption": "US adults: how much higher the group with a heart condition averages on each question (circles), and what one shared ruler would predict (crosses). Tiredness is furthest apart.",
+      "code": "apart <- function(x) unname(diff(tapply(x, nhanes$group, mean)))\nexpected <- fitted(scalar)\nseen <- c(\"in the survey\", \"one shared ruler\")\ndots <- data.frame(\n  item = factor(items, rev(items)),\n  gap = c(sapply(nhanes[questions], apart),\n          expected[[2]]$mean - expected[[1]]$mean),\n  source = rep(factor(seen, seen), each = 9))\nggplot(dots, aes(gap, item, shape = source, colour = source)) +\n  geom_point(size = 3.5, stroke = 1.3) +\n  scale_shape_manual(values = c(16, 4)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(limits = c(0, 0.4)) +\n  labs(x = \"Gap in average answer (points)\", y = NULL,\n       shape = NULL, colour = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-items-1.svg",
       "output": ""
     },
     "fig-lines": {
-      "alt": "Three panels with a solid and a dashed line rising from left to right. In the first the lines lie on each other. In the second the dashed line is steeper. In the third the lines are parallel and the dashed line lies higher.",
-      "caption": "A drawing, not data. The expected answer to one question against the hidden level, for two groups, in three cases.",
-      "code": "library(ggplot2)\ncases <- c(\"same ruler\", \"other marks (slope)\",\n           \"other zero (start)\")\ndrawing <- expand.grid(hidden = c(-2, 2), group = c(\"A\", \"B\"),\n                       case = factor(cases, cases))\nb <- drawing$group == \"B\"\nslope <- 0.5 + 0.25 * (b & drawing$case == cases[2])\nstart <- 1.2 + 0.6 * (b & drawing$case == cases[3])\ndrawing$answer <- start + slope * drawing$hidden\nggplot(drawing, aes(hidden, answer, colour = group,\n                    linetype = group)) +\n  geom_line(linewidth = 1.2) +\n  facet_wrap(~case) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Hidden level\", y = \"Expected answer\")",
+      "alt": "Three small panels, each with a solid line for group A and a dashed line for group B, rising from left to right. In the first, same ruler, the two lines lie on each other. In the second, other marks, the dashed line is steeper. In the third, other zero, the lines are parallel and the dashed one lies higher.",
+      "caption": "A drawing, not data. The answer expected to one question, at each hidden level, in two groups. Only when the lines lie on each other is the ruler the same.",
+      "code": "library(ggplot2)\ncases <- c(\"same ruler\", \"other marks\", \"other zero\")\ndrawing <- expand.grid(hidden = c(-2, 2),\n  group = c(\"Group A\", \"Group B\"), case = factor(cases, cases))\nb <- drawing$group == \"Group B\"\nslope <- 0.4 + 0.25 * (b & drawing$case == cases[2])\nstart <- 1.4 + 0.6 * (b & drawing$case == cases[3])\ndrawing$answer <- start + slope * drawing$hidden\nggplot(drawing, aes(hidden, answer, colour = group,\n                    linetype = group)) +\n  geom_line(linewidth = 1.2) +\n  facet_wrap(~case) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(-2, 0, 2)) +\n  scale_y_continuous(limits = c(0, 3)) +\n  labs(x = \"Hidden level\", y = \"Expected answer\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-lines-1.svg",
       "output": ""
     },
@@ -90,10 +90,10 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/invariance/figures/fig-items-1.svg": "7c1f826acc28f893416705dedcb3faa282211b0496239f6c6d9f80397499c204",
-    "content/lectures/stats-in-psych/invariance/figures/fig-lines-1.svg": "08860eff3ca77355d53dae4cd155d63f9dbf680e9295546bae864029c88adf92",
-    "content/lectures/stats-in-psych/invariance/index.md": "f93cdeeb00f99d9392a4171f8eae943d99091d1e46bb4b02ba3c8c33852bb5ee",
-    "content/lectures/stats-in-psych/invariance/index.qmd": "80807f74f42decaa923847728b4ff62bc92873d3d01464db2f6223655a19adf9",
+    "content/lectures/stats-in-psych/invariance/figures/fig-items-1.svg": "3dfea5f77bd548239c74c201d39c3a4dbc841205366efea7fc67c18db871fcae",
+    "content/lectures/stats-in-psych/invariance/figures/fig-lines-1.svg": "e424a66837601ae3bf854eacaf9aa78a3cbe2f1c6a388240772a95acce34f18c",
+    "content/lectures/stats-in-psych/invariance/index.md": "22993ce0de27c80c64c7df8c02087525094eb2dc9003bdf7128fc63ef33b6823",
+    "content/lectures/stats-in-psych/invariance/index.qmd": "9f16643345c16696b199f1ca1928445bb0dca751b28e7f1a6461a71e5ef6b0aa",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
