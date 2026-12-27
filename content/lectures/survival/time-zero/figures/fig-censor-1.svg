@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='259.20pt' viewBox='0 0 439.20 259.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='259.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NzYuMDJ8MTA5LjI1'>
+    <rect x='5.98' y='76.02' width='415.29' height='33.23' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NzYuMDJ8MTA5LjI1)'>
+<line x1='5.98' y1='92.64' x2='421.27' y2='92.64' style='stroke-width: 1.36; stroke: #999999; stroke-linecap: butt;' />
+<line x1='251.38' y1='92.64' x2='402.39' y2='92.64' style='stroke-width: 8.54; stroke: #8A4B00; stroke-dasharray: 22.76,22.76; stroke-linecap: butt;' />
+<circle cx='24.85' cy='92.64' r='5.26' style='stroke-width: 1.98; stroke: #0F7981; fill: #FFFFFF;' />
+<circle cx='251.38' cy='92.64' r='5.26' style='stroke-width: 1.98; stroke: #0F7981; fill: #FFFFFF;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8MTM5LjY1fDE3Mi44OQ=='>
+    <rect x='5.98' y='139.65' width='415.29' height='33.23' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8MTM5LjY1fDE3Mi44OQ==)'>
+<line x1='5.98' y1='156.27' x2='421.27' y2='156.27' style='stroke-width: 1.36; stroke: #999999; stroke-linecap: butt;' />
+<line x1='24.85' y1='156.27' x2='138.12' y2='156.27' style='stroke-width: 8.54; stroke: #8A4B00; stroke-dasharray: 22.76,22.76; stroke-linecap: butt;' />
+<circle cx='138.12' cy='156.27' r='5.26' style='stroke-width: 1.98; stroke: none; fill: #0F7981;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8MjAzLjI5fDIzNi41Mg=='>
+    <rect x='5.98' y='203.29' width='415.29' height='33.23' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8MjAzLjI5fDIzNi41Mg==)'>
+<line x1='5.98' y1='219.91' x2='421.27' y2='219.91' style='stroke-width: 1.36; stroke: #999999; stroke-linecap: butt;' />
+<line x1='175.87' y1='219.91' x2='289.13' y2='219.91' style='stroke-width: 8.54; stroke: #8A4B00; stroke-dasharray: 22.76,22.76; stroke-linecap: butt;' />
+<circle cx='175.87' cy='219.91' r='5.26' style='stroke-width: 1.98; stroke: #0F7981; fill: #FFFFFF;' />
+<circle cx='289.13' cy='219.91' r='5.26' style='stroke-width: 1.98; stroke: none; fill: #0F7981;' />
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8MTc5Ljg2fDIwMy4yOQ=='>
+    <rect x='5.98' y='179.86' width='415.29' height='23.43' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8MTc5Ljg2fDIwMy4yOQ==)'>
+<text x='11.56' y='196.31' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='276.09px' lengthAdjust='spacingAndGlyphs'>Interval censored: came between two visits</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8MTE2LjIzfDEzOS42NQ=='>
+    <rect x='5.98' y='116.23' width='415.29' height='23.43' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8MTE2LjIzfDEzOS42NQ==)'>
+<text x='11.56' y='132.67' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='247.09px' lengthAdjust='spacingAndGlyphs'>Left censored: already there at the first</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NTIuNTl8NzYuMDI='>
+    <rect x='5.98' y='52.59' width='415.29' height='23.43' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NTIuNTl8NzYuMDI=)'>
+<text x='11.56' y='69.04' style='font-size: 13.00px; font-weight: bold;fill: #161C26; font-family: "Inter";' textLength='242.56px' lengthAdjust='spacingAndGlyphs'>Right censored: not yet at the last visit</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+<text x='213.62' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='32.84px' lengthAdjust='spacingAndGlyphs'>Time</text>
+<circle cx='122.98' cy='22.31' r='5.26' style='stroke-width: 1.98; stroke: #0F7981; fill: #FFFFFF;' />
+<circle cx='231.73' cy='22.31' r='5.26' style='stroke-width: 1.98; stroke: none; fill: #0F7981;' />
+<text x='139.32' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='76.08px' lengthAdjust='spacingAndGlyphs'>Visit: not yet</text>
+<text x='248.06' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='65.56px' lengthAdjust='spacingAndGlyphs'>Visit: there</text>
+</g>
+</g>
+</svg>
