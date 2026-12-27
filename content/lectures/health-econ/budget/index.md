@@ -459,7 +459,7 @@ far from a bell curve.
 The interval in the text is Welch's, which lets the two groups differ in spread and
 leans on their averages behaving like a bell curve. As a check we redraw each group
 from its own patients, 10,000 times, and take the difference each time. This is a
-**bootstrap**. The middle 95% of the differences runs from
+[**bootstrap**](/lectures/statistics/bootstrap/). The middle 95% of the differences runs from
 -1.39 to 1.98, close to
 Welch's -1.44 to 1.99. Both count
 nights saved, so a minus sign means more nights.

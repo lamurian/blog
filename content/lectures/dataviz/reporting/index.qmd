@@ -33,7 +33,7 @@ the 1980s.[^source]
 #| chunk: read
 rows <- read.csv("../../data/heart.csv")
 heart <- unique(rows)
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 c(rows = nrow(rows), patients = nrow(heart))
 ```
@@ -332,7 +332,7 @@ Harms from trials are often printed as long tables of counts. A consensus study 
 at 28 kinds of plot for them and recommended 10, with a decision tree that starts from
 what was measured.[^phillips] For instance, it recommends a dot plot to put many
 yes-or-no events side by side. For the time until one event, it recommends a
-Kaplan-Meier curve, a stepped line that follows who is still free of the event, with
+[Kaplan-Meier curve](/lectures/statistics/survival/), a stepped line that follows who is still free of the event, with
 the numbers still at risk. We have no data on time to an event, so we draw none.
 
 Know what kind of evidence this is. The group was mostly statisticians from UK trial

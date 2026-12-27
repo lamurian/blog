@@ -584,7 +584,7 @@ the running total in 5.4.
 The reasons are assumptions that fail. Eight weeks give a shaky average and a
 shakier spread. Counts of a few patients are lopsided: they cannot go below 0
 but can go far above the average. They also vary more than Poisson counts, which
-is called **overdispersion**: the recipe uses a **negative binomial**
+is called [**overdispersion**](/lectures/statistics/counts/): the recipe uses a **negative binomial**
 distribution, which allows for it. And the season moves on while the baseline
 lags behind.
 

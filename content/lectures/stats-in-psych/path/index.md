@@ -458,7 +458,7 @@ Another 232 patients would not give exactly 1.47. The usual error bar
 assumes that the doubt is shaped like a bell, the same to both sides. The doubt
 about a product of two uncertain numbers leans to one side.
 
-The **bootstrap** does without the bell. Picture our 232 patients as
+The [**bootstrap**](/lectures/statistics/bootstrap/) does without the bell. Picture our 232 patients as
 tickets in a hat. Draw one, note it, put it back, and draw until you have
 232 again. Some patients now appear twice, others not at all. Work
 out both slopes and multiply. Do this 5,000 times, and the spread of the answers
@@ -917,7 +917,7 @@ in opposite directions it can exceed 100% or drop below zero.
 
 "So does it work through avoidance?" asks the doctor. "Probably in part," you
 say, "and here is what that rests on." That is as far as this trial goes: one
-arrow at a time, and every arrow carries measurement error. The psychologist is
+arrow at a time, and every arrow carries [measurement error](/lectures/statistics/error/). The psychologist is
 already drawing stress, sleep, anxiety and mood on a napkin, each as a thing we
 cannot see. That is
 [Arrows Between Things Unseen](/lectures/stats-in-psych/sem/).

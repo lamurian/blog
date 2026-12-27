@@ -678,7 +678,7 @@ The diagnosis in our folder was recorded backwards, as the first course
 
 ```{r}
 #| chunk: bayes-counts
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 counts <- table(disease = heart$disease, pain = heart$exang)
 counts
@@ -755,7 +755,7 @@ The chance of pain at all, \(P(+)\), adds up both ways of getting it:
 $$\begin{aligned} P(+) ={} & P(+ \mid D) \, P(D) \\
 & + P(+ \mid \text{no } D) \, P(\text{no } D) \end{aligned}$$
 
-\(P(D)\) is what we believed before, the **prior**. \(P(D \mid +)\) is what we
+\(P(D)\) is what we believed before, the [**prior**](/lectures/statistics/bayes/). \(P(D \mid +)\) is what we
 believe after, the **posterior**. The confidence intervals above treat patients
 as independent.
 

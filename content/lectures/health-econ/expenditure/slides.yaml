@@ -142,7 +142,7 @@ slides:
 
       **Logistic** regression for any spending, **gamma** model for the amount.
     notes: |
-      The logistic part is built in "Predicting Yes or No" of the statistics course.
+      The logistic part is built in "Predicting Yes or No" of the biostatistics course.
       The odds of spending anything are 3.6 times as high with heart disease. But the
       director wants dollars, not ratios.
 

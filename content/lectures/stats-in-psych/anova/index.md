@@ -806,7 +806,7 @@ Invented data in which nothing works.
 Now it is the other way round. ANCOVA is about right, and the change score
 reports an improvement of 1.7 points that did not
 happen. People picked for a high score tend to score lower next time, which is
-regression to the mean.
+[regression to the mean](/lectures/statistics/error/).
 
 Neither method wins everywhere. Lüdtke and Robitzsch sum it up: ANCOVA assumes
 that everything which confounds the comparison has been measured, while the

@@ -400,7 +400,7 @@ which.min(each)
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- factor(heart$target == 0,
                         labels = c("no", "yes"))
 heart <- heart[, c("disease", "age", "sex", "trestbps", "chol",

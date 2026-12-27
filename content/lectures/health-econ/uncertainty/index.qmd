@@ -206,7 +206,7 @@ tornado$input[top > lim[3]]
 ```
 
 One bar in @fig-tornado dwarfs the rest: the programme's effect on heart
-attacks. It is a **hazard ratio**, the rate of attacks with the programme against the
+attacks. It is a [**hazard ratio**](/lectures/statistics/survival/), the rate of attacks with the programme against the
 rate without. Our guess, `r base$hr_event`, means
 `r pct(1 - base$hr_event)` fewer. Its range runs from
 `r round(tornado$low[1], 2)`, far fewer attacks, to

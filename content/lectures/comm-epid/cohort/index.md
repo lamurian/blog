@@ -450,7 +450,7 @@ A risk is like the distance a car has covered since it set out. There is also th
 speedometer, which says how fast it is going *now*. For death, the speedometer
 reads: among the people still alive at this moment, how fast are deaths arriving?
 That speed is the **hazard**. Dividing one group's hazard by the other's gives the
-**hazard ratio**.
+[**hazard ratio**](/lectures/statistics/survival/).
 
 We cannot read a single instant by hand, but we can read a single year.
 

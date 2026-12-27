@@ -340,7 +340,7 @@ A **prevalence** is the share who have something now, so ours is a
 **prevalence ratio**. A logistic model would give an odds ratio, which lies
 further from 1 when the thing is common. A **Poisson model**, made for counts,
 gives ratios of shares directly. For a yes-or-no outcome its own standard errors
-are wrong, usually too wide. A **robust** or **sandwich** error repairs
+are wrong, usually too wide. A [**robust** or **sandwich** error](/lectures/statistics/diagnostics/) repairs
 them.[^zou]
 
 $$V = B^{-1} M B^{-1}$$
@@ -599,7 +599,7 @@ looks.[^hernan]
 
 **For a report**, name every variable in the model and why it is there, give the
 number of people and deaths, show the crude figure beside the adjusted one, and
-call it "adjusted", not "the effect".
+call it "adjusted", not ["the effect"](/lectures/statistics/causal/).
 :::
 
 ## One number is not always enough

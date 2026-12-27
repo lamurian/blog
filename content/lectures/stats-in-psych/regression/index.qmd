@@ -615,8 +615,8 @@ half, and the model fits better. A good part of the fan was curve: a product of
 two things that go together can soak up a bend. The last two fits count in
 ratios, and there the tilt changes direction. And the scatter is uneven: the
 typical miss grows from about `r sprintf("%.1f", spread[1])` to
-`r sprintf("%.1f", spread[5])` points as predictions rise. Allowing for that
-widens the doubt about the straight-line result, but it stays above zero.
+`r sprintf("%.1f", spread[5])` points as predictions rise.
+[Allowing for that](/lectures/statistics/diagnostics/) widens the doubt about the straight-line result, but it stays above zero.
 
 ::: {.takeaway}
 In points the stress slope is steeper for poor sleepers, in ratios it is

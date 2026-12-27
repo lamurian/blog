@@ -744,7 +744,7 @@ eta <- replicate(2000, {
 quantile(eta, c(0.025, 0.975))
 ```
 
-A bootstrap interval for it runs from `r num(100 * quantile(eta, 0.025))`% to
+A [bootstrap](/lectures/statistics/bootstrap/) interval for it runs from `r num(100 * quantile(eta, 0.025))`% to
 `r num(100 * quantile(eta, 0.975))`%.
 :::
 

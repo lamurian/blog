@@ -428,7 +428,7 @@ luck in one trial.
 
 For the whole trial we draw from each arm as many cards as it holds, and write
 down two differences: extra cost and extra QALYs. Then we do it all again, 2,000
-times. This is the **bootstrap**.
+times. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 <figure id="fig-cloud">
 <img src="figures/fig-cloud-1.svg" alt="A cloud of dots centred near 0.05 extra QALYs and 250 extra dollars, almost wholly right of zero QALYs. The lines for 662 and 2,413 pass below nearly all of it, the line for 4,731 cuts through its middle, and the line for 14,192 passes above nearly all of it." loading="lazy">
@@ -705,7 +705,7 @@ random. Doing this for every gap gives one complete file. We do it 25 times over
 <figcaption>Figure 3: Six patients with no answers at twelve months. Dots: 25 values filled in. Cross: utility at the start. Simulated trial.</figcaption>
 </figure>
 
-This is **multiple imputation**. For each gap we get a spread of answers that
+This is [**multiple imputation**](/lectures/statistics/missing/). For each gap we get a spread of answers that
 could have been, as <a href="#fig-guesses" class="quarto-xref">Figure 3</a> shows for six patients. Each
 arm is filled from its own patients. The dead keep a utility of 0, and never lend
 a value to the living.

@@ -44,7 +44,7 @@
       "output": "                  \n                   Without disease With disease\n  No symptoms                   24           75\n  Atypical angina               25            7\n  Non-anginal pain              41           13\n  Typical angina                10            5"
     },
     "read": {
-      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the statistics course\nheart$disease <- heart$target == 0",
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the biostatistics course\nheart$disease <- heart$target == 0",
       "output": ""
     }
   },
@@ -69,7 +69,9 @@
     "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
     "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
     "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
     "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
     "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
     "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
@@ -78,6 +80,7 @@
     "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
     "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
     "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
     "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
     "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
     "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
@@ -85,6 +88,7 @@
     "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
     "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
     "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
     "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
     "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
     "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
@@ -97,8 +101,8 @@
     "content/lectures/dataviz/perception/figures/fig-focus-1.svg": "c1d1229cc12ef66a89a3f586a8541fd57c0d68827887f806e54eec6c84cf3f13",
     "content/lectures/dataviz/perception/figures/fig-rows-1.svg": "048592919a0f0d56775cf0f03d01f7e147e888b92112703c22476f15de05891c",
     "content/lectures/dataviz/perception/figures/fig-sent-1.svg": "c291c872012e0df10704f8827c43aa7389c4efc7b3e9fe9ce1d3dfa76a8f8099",
-    "content/lectures/dataviz/perception/index.md": "271697af0e8d21b855d91b3fb9af530a94cbd4d21d875bf584476a9538b444ea",
-    "content/lectures/dataviz/perception/index.qmd": "83dca03abd029f0250dcd2c6a7c3ca6ca1be27d25ca4fc684865c32597daba49",
+    "content/lectures/dataviz/perception/index.md": "021c1b35d5fa9c406d97604d03293c39cebaca9525a06a03d2c8e332959b5ea6",
+    "content/lectures/dataviz/perception/index.qmd": "ddf6254486793ba9151b5142249c1fa038a7d28f63ba3da23a27774335d40364",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

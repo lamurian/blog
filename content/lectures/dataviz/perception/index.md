@@ -51,7 +51,7 @@ surprise, which should help. Now try to check it against the picture.
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 ```
 

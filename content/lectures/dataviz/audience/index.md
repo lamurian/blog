@@ -64,7 +64,7 @@ It may well be the person at your desk.
 
 ``` r
 heart <- unique(read.csv("../../data/heart.csv"))
-# the label is reversed, see the statistics course
+# the label is reversed, see the biostatistics course
 heart$disease <- heart$target == 0
 total <- tapply(heart$disease, heart$exang, length)
 ill <- tapply(heart$disease, heart$exang, sum)

@@ -40,7 +40,7 @@ So a repeat is "significant" half the time, not 95 times in 100. After p = 0.01
 it is 73 times in 100, and after
 p = 0.001 it is 91, if the next study is
 alike and the first estimate was not lucky. This chance of finding an effect that
-is really there is called **power**.[^2]
+is really there is called [**power**](/lectures/statistics/power/).[^2]
 
 {{% lectures/code %}}
 

@@ -247,7 +247,7 @@ quantile(boot, c(0.025, 0.975))
 Other patients would have given another number. So the computer builds new arms by
 drawing from the patients of each arm, the same one perhaps more than once. It
 does this `r format(length(boot), big.mark = ",")` times and works out g each time,
-a trick called the **bootstrap**. The 95% confidence interval for g runs from
+a trick called the [**bootstrap**](/lectures/statistics/bootstrap/). The 95% confidence interval for g runs from
 `r sprintf("%.2f", quantile(boot, 0.025))` to
 `r sprintf("%.2f", quantile(boot, 0.975))`, from a modest effect to a large one.
 

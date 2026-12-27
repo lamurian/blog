@@ -773,8 +773,8 @@ half, and the model fits better. A good part of the fan was curve: a product of
 two things that go together can soak up a bend. The last two fits count in
 ratios, and there the tilt changes direction. And the scatter is uneven: the
 typical miss grows from about 1.3 to
-3.3 points as predictions rise. Allowing for that
-widens the doubt about the straight-line result, but it stays above zero.
+3.3 points as predictions rise.
+[Allowing for that](/lectures/statistics/diagnostics/) widens the doubt about the straight-line result, but it stays above zero.
 
 {{% lectures/takeaway %}}
 

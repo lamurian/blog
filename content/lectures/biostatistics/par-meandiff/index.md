@@ -824,7 +824,7 @@ shuffles need no bell curve, and none of the 2,000 reached more than
 
 $$\eta^2 = \frac{SS_{effect}}{SS_{total}}$$
 
-A bootstrap interval for it runs from 9% to
+A [bootstrap](/lectures/statistics/bootstrap/) interval for it runs from 9% to
 24%.
 
 {{% lectures/code %}}

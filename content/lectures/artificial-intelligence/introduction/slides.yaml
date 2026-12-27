@@ -20,7 +20,7 @@ slides:
       A man, 55 or older, pain on exercise. **Two of three**, and the doctor worries.
     notes: |
       The output is the share of patients judged correctly: 76%. The label column
-      is stored back to front, which the statistics course found out.
+      is stored back to front, which the biostatistics course found out.
 
   - layout: statement
     heading: Is that good?

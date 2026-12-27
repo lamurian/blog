@@ -358,7 +358,7 @@ To talk about misses, we need a world where something does happen. Suppose 68 in
 In <a href="#fig-curves" class="quarto-xref">Figure 3</a>, each curve shows the shares that chance would give. The dark tails
 of the top one are false alarms. In the bottom one, the part between the lines is
 a miss. The chance of finding an
-effect that is really there is the **power** of a study.
+effect that is really there is the [**power**](/lectures/statistics/power/) of a study.
 
 Here it is 51 in 100. A real and sizeable effect, and we
 would find it about one time in two: a coin toss with a budget. With our ten

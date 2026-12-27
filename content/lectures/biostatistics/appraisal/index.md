@@ -298,7 +298,7 @@ of those rounds had at least one column of pure noise that was "significant".
 
 Try enough things and you will have something to publish. Of the 13 real
 columns, 11 pass that line. The
-**Bonferroni** correction is stricter: it divides 0.05 by the number of tests,
+[**Bonferroni** correction](/lectures/statistics/multiplicity/) is stricter: it divides 0.05 by the number of tests,
 and 9 still pass, chest pain in
 exercise among them. The lesson is to name the main comparison and the correction
 *before* looking. We did not, so this study is **exploratory**: its findings are
@@ -581,7 +581,7 @@ A reading is a usual level plus the day's luck. In a class that sits two
 tests, the top scorers on the first mostly do a little worse on the second,
 though nobody forgot anything. Choose patients *because* they read high, and you
 collect many whose luck was high. On average the luck does not repeat. This is
-**regression to the mean**.
+[**regression to the mean**](/lectures/statistics/error/).
 
 To see it, invent 100,000 people whose readings spread like our patients', treat
 nobody, and measure each twice. We do not know how much a reading **wobbles**
@@ -875,8 +875,10 @@ The doctor closes the folder. "Your tests took one column at a time, and your
 models a few. When I see a new patient, I think of the earlier one most like
 them. Could a machine do that?"
 
-Here this course ends, and the doctor's question opens the next one:
-[Could a Machine Do That?](/lectures/artificial-intelligence/introduction/)
+Here this course ends, and the doctor's question opens another one:
+[Could a Machine Do That?](/lectures/artificial-intelligence/introduction/) If you
+would rather know why the tests work, and what to do when they break, begin with
+[Two Honest Teams](/lectures/statistics/variation/).
 
 {{% lectures/code %}}
 
