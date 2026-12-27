@@ -785,6 +785,9 @@ gender). The doctor wants the record there now, the records officer wants it to 
 same tomorrow; each is sometimes right. The director, the health officer and the
 statistician look in. A reader may start here.
 
+The patient who travelled is the first of the folder, coded male, 63 years old: "the patient"
+or "he". The mother of `context` belongs to another, invented patient.
+
 **The other courses ask what a number says. This one asks whether it still says it after a
 move.** It is about records, not about analysis: no test, no model beyond a table and a
 share, unless the outline asks for it. It names standards, but teaches the problem each one
@@ -802,16 +805,16 @@ it, judge an alert, and plan an exchange that people will use. The papers are in
 
 | Weight | Directory | Title | Opens with | Ends with |
 |---|---|---|---|---|
-| 10 | `information` | What the Folder Does Not Say | The telephone. "Her value is 233," says the doctor. "233 what?" asks the voice | We know what one number needs. Who has the rest of her story? |
-| 20 | `records` | One Patient, Five Folders | The clinic, the health centre, the laboratory, the pharmacy and her own telephone each hold a piece | We know where the pieces are. We send ours. It opens at once |
+| 10 | `information` | What the Folder Does Not Say | The telephone. "The value is 233," says the doctor. "233 what?" asks the voice | We know what one number needs. Who has the rest of the story? |
+| 20 | `records` | One Patient, Five Folders | The clinic, the health centre, the laboratory, the pharmacy and the patient's own telephone each hold a piece | We know where the pieces are. We send ours. It opens at once |
 | 30 | `levels` | Connected Is Not Understood | The file arrived, it opened, and every chest pain in it is wrong | We need more than a wire. But where should the wires go? |
 | 40 | `exchange` | Where Should the Records Live? | "Just connect everybody to everybody" | We have a road. What does a parcel look like? |
 | 50 | `structure` | A Place for Everything | 03/04/50. March or April? 1950 or 2050? | One row has its places. What do two machines say to each other? |
 | 60 | `messages` | A Message at Three in the Morning | A line of bars and carets, sent while everybody slept | The whole parcel every time. "Do I have to send the whole folder?" |
-| 70 | `resources` | Small Pieces That Point at Each Other | "She only needs the blood pressures" | We can cut a folder into pieces. How does the other side ask for one? |
+| 70 | `resources` | Small Pieces That Point at Each Other | "The other doctor only needs the blood pressures" | We can cut a folder into pieces. How does the other side ask for one? |
 | 80 | `requests` | Ask Politely | "Give me the last three blood pressures of this patient" | It answers whatever we ask. And what if the answer is empty and correct? |
 | 90 | `profiles` | Optional Means Missing | A record that passes every check and says nothing | The places are filled. With which words? |
-| 100 | `classification` | The Drawer Called Other | "Which code?" "Which one pays?" | A drawer is for counting. How do we say what she really has? |
+| 100 | `classification` | The Drawer Called Other | "Which code?" "Which one pays?" | A drawer is for counting. How do we say what a patient really has? |
 | 110 | `terminology` | A Heart by Any Other Name | Six people write down one disease in six ways | We can name a disease. What about a number from a laboratory? |
 | 120 | `laboratory` | Two Hundred of What? | One tube of blood, three laboratories: 201, 5.2 and "198" with no unit | Three lists became one. Can we do that with anything? |
 | 130 | `mapping` | Lost in Translation | Our chest pain goes to the other code and back, and is not what it was | The codes fit. Then why is the record wrong? |
@@ -981,7 +984,7 @@ differ:
   too tight is dangerous too; roles, and the care team as a better rule; consent, for what, and taken back;
   emergency access that opens and rings a bell; tokens and scopes (OAuth 2.0, SMART) as a hotel
   key card; reading the log: 41 readers of one record (`record` 77), 8 of them in the care team; the usual
-  record has 4 to 5; one nurse with 25 people not under his or her care (write "their"); a
+  record has 4 to 5; one nurse with 25 people not under their care; a
   shared account that never sleeps; what a log proves and what it does not: ask before you
   accuse. A reason that says "x".
 - `decision-support` (`clinic`, **simulated**): the rule "140 or higher and no medicine": 10,819
