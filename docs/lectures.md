@@ -918,7 +918,7 @@ repeated events, judge a prognosis, and plan and report a study.
 | 80 | `aft` | Time That Stretches | "Do not tell me about hazards. How much longer?" | All of this was known on day one. What about things that happen on the way? |
 | 90 | `time-dependent` | He Had to Live to Get the Heart | Those who got a new heart lived longer. They had to, to get it | Some people we counted too early. Others we never met |
 | 100 | `truncation` | The People We Never Met | "Nobody in our study died before 40." Of course not | One clock, one end. But there are stations on the way |
-| 110 | `multi-state` | From Well to Ill to Dead | "Will it turn into cancer?" "You may die of something else first" | A state one enters once. Some things come back |
+| 110 | `multi-state` | From Well to Ill to Dead | "Will it turn into cancer?" "Something else may come first" | A state one enters once. Some things come back |
 | 120 | `recurrent` | It Came Back | "That was the fourth infection. Do I count one patient or four?" | We know groups. The patient asks about one person |
 | 130 | `prediction` | What Do We Tell This Patient? | "And I? How long do I have?" | We learnt it from others' trials. How would we plan our own? |
 | 140 | `planning` | Counting Events, Not Patients | "Five hundred patients are enough, surely." Three have died | The end of the course: the plan on one page. We say who lives longer. Would they have done so anyway? |
