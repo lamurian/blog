@@ -1,0 +1,213 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "What do the blanks know?"
+
+slides:
+  - layout: statement
+    body: |
+      "Average cholesterol in Switzerland: **zero**."
+
+      "How do you know that anybody measured it?"
+    notes: |
+      Our formula went to three other hospitals, and one sent back this. The
+      doctor reads it, the statistician asks. Ask the room what a cholesterol of
+      0 could mean.
+
+  - layout: figure
+    heading: A hospital with no cholesterol
+    chunk: fig-zeros
+    body: |
+      All 123 Swiss patients have a zero, and 49 in Long Beach.
+    notes: |
+      Real patients, examined in the 1980s: our Cleveland ones and those of
+      Budapest, Switzerland and Long Beach. The zero is a code for "not
+      measured". Empty cells are not drawn.
+
+  - layout: content
+    heading: A computer adds zeros cheerfully
+    chunk: longbeach
+    show: [code, output]
+    body: |
+      With the zeros: **179** mg/dL. Among those measured: **240**.
+    notes: |
+      Long Beach: 200 patients, 7 empty cells, 49 zeros. An average of 0 gets
+      noticed. An average of 179 could pass.
+
+  - layout: statement
+    heading: First rule
+    body: |
+      Before any sum, ask which values are **impossible**.
+
+      Those are blanks in disguise.
+    notes: |
+      Blanks dress up as 0, 9, 99, -9. A widely shared copy of our own file
+      codes a missing vessel count as 4 and a missing heart scan as 0.
+
+  - layout: content
+    heading: Three repairs
+    steps: true
+    body: |
+      - Drop the patient: **complete case analysis**
+      - Put in the average of the others
+      - Copy the previous reading: **last value carried forward**
+    notes: |
+      Ask for a vote. We cannot judge them on real holes, because the truth is
+      what is missing.
+
+  - layout: statement
+    heading: Make holes in values that we know
+    body: |
+      552 patients of a real trial in Ghana, with three readings each.
+
+      **We** hide about 3 in 10 of their 12-month readings, more often after a
+      high reading at month 6.
+    notes: |
+      Systolic pressure at the start, after 6 and after 12 months. We pretend
+      that these 552 are everybody, hide, repair, and compare. 1,000 times.
+
+  - layout: content
+    heading: Each repair breaks something
+    body: |
+      | Repair | Average | Spread | Link |
+      |:--|--:|--:|--:|
+      | Nothing hidden | 137.1 | 18.1 | 0.40 |
+      | Drop the row | 135.2 | 17.7 | 0.37 |
+      | Average for all | 135.2 | 14.8 | 0.29 |
+      | Copy month 6 | 139.6 | 18.9 | 0.62 |
+      | Guess with scatter | 137.0 | 17.9 | 0.40 |
+    notes: |
+      Averages of 1,000 hidings of our own. Spread is the standard deviation in
+      mm Hg, link the correlation with month 6. The fourth repair: predict from
+      month 6 and add as much scatter as real patients show.
+
+  - layout: figure
+    heading: What goes into the holes
+    chunk: fig-repairs
+    notes: |
+      A flat row, a straight diagonal, and a cloud that looks like people. But
+      the cloud had an advantage: we let the hiding depend on month 6, which it
+      could see.
+
+  - layout: content
+    heading: Why is it blank?
+    steps: true
+    body: |
+      - A page falls in the water: **completely at random**
+      - Older people skip visits: **at random**, given what is written
+      - The unwell stay at home: **not at random**
+    notes: |
+      "At random" does not mean haphazard. It means left to chance once you know
+      what is written down. In our experiment a high reading at month 6 plays
+      the part of age.
+
+  - layout: figure
+    heading: Three stories, four repairs
+    chunk: fig-stories
+    notes: |
+      1,000 hidings of our own for each story. Story one: dropping is fine.
+      Story two: only guessing from month 6 works. Story three: every repair
+      misses.
+
+  - layout: statement
+    body: |
+      The data cannot tell you whether values are missing at random.
+
+      You **assume** it, and you say so.
+    notes: |
+      Stories two and three can look the same in a real table. The difference is
+      in readings that nobody took.
+
+  - layout: figure
+    heading: Who disappears in Ghana?
+    chunk: fig-who
+    body: |
+      No 12-month reading: 70 of 389, and 45 of 368.
+    notes: |
+      Real blanks. 32 health centres split by lot: insurance only, or insurance
+      and nurses trained to treat. A missed visit at month 6 says most. The
+      difference between the groups is smaller and could be partly chance.
+
+  - layout: statement
+    heading: Complete cases
+    body: |
+      The nurse group ends **2.2** mm Hg lower.
+
+      From 6.2 lower to 1.8 higher.
+    notes: |
+      Gap at 12 months for equal pressure at the start, 641 patients, a 95%
+      confidence interval that respects the centres. This is our own reanalysis.
+      The trial's planned analysis reported 3.6 (0.5 to 6.1).
+
+  - layout: content
+    heading: Guess many times, not once
+    steps: true
+    body: |
+      - Make 50 copies of the table
+      - Fill each hole with a different plausible value
+      - Analyse all 50
+      - Combine: **multiple imputation**
+    notes: |
+      One guess treated as a measurement makes us too sure. Each guess carries
+      the scatter of patients and our doubt about the rule. Holes at months 6
+      and 12 are filled in turn, each group on its own.
+
+  - layout: figure
+    heading: A blank becomes a spread
+    chunk: fig-guesses
+    notes: |
+      Eight real patients without a 12-month reading, 50 guesses each. The
+      triangle is their own reading at month 6.
+
+  - layout: content
+    heading: Five tables, one answer
+    chunk: pool
+    show: [code, output]
+    body: |
+      $$T = W + \left(1 + \frac{1}{M}\right) B$$
+    notes: |
+      Rubin's rules. W is the doubt within a table, B the disagreement between
+      tables, M the number of tables, here 5. The standard error is the square
+      root of T.
+
+  - layout: statement
+    heading: All 50 tables
+    body: |
+      The nurse group ends **2.1** mm Hg lower.
+
+      From 5.9 lower to 1.7 higher.
+    notes: |
+      Complete cases said 2.2. Imputation cannot create readings that nobody
+      took. The small move: those who vanished from nurse centres stood higher
+      at month 6 than those who stayed.
+
+  - layout: figure
+    heading: What if the missing were worse off?
+    chunk: fig-tipping
+    notes: |
+      A sensitivity analysis: add mm Hg to every guess, in one group or both.
+      Alike in both groups it hardly matters. A difference between the groups
+      does.
+
+  - layout: statement
+    heading: The tipping point
+    body: |
+      **17 mm Hg**
+
+      How much worse than their look-alikes the absent patients of the nurse
+      centres alone must be for the estimated gain to vanish.
+    notes: |
+      About one standard deviation of the readings. The other way round, 10 mm
+      Hg in the insurance group alone would make the interval clear zero. Is
+      either believable? Ask people who know the clinics.
+
+  - layout: content
+    heading: What to write down
+    steps: true
+    body: |
+      - How many are missing, and in whom
+      - Why, as far as anyone knows
+      - What was done, and what it assumes
+      - What happens if that is wrong
+      - Next: values that are there, and **wrong**
+    notes: |
+      And the best repair comes earlier: ring the patient who did not come, and
+      if that fails, write down why. Next chapter: The Ruler That Wobbles.

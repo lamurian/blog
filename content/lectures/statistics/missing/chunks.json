@@ -1,0 +1,200 @@
+{
+  "chunks": {
+    "blank": {
+      "code": "other$chol[which(other$chol == 0)] <- NA\nother$trestbps[which(other$trestbps == 0)] <- NA\ncolSums(is.na(other[c(\"trestbps\", \"chol\")]))",
+      "output": "trestbps     chol \n      60      202 "
+    },
+    "centres-again": {
+      "code": "both <- ghana[!ghana$gone & !is.na(ghana$sbp_0), ]\nby_centre <- split(both, both$centre)\narm_of <- sapply(by_centre, function(d) d$arm[1])\nset.seed(7)\nredrawn <- replicate(2000, {\n  take <- unlist(lapply(split(names(by_centre), arm_of),\n                        sample, replace = TRUE))\n  d <- do.call(rbind, by_centre[take])\n  coef(lm(sbp_12 ~ arm + sbp_0, data = d))[[\"armnurses\"]]\n})\nc(bootstrap = sd(redrawn), formula = cc[[\"se\"]])",
+      "output": "bootstrap   formula \n 1.988016  1.956687 "
+    },
+    "complete": {
+      "code": "# standard error with the 32 centres as the units\nrobust_se <- function(fit, centre) {\n  X <- model.matrix(fit)\n  w <- weights(fit)\n  if (is.null(w)) w <- 1\n  score <- rowsum(X * resid(fit) * w, centre)\n  bread <- solve(crossprod(X * sqrt(w)))\n  g <- nrow(score)\n  n <- nrow(X)\n  v <- bread %*% crossprod(score) %*% bread *\n    g / (g - 1) * (n - 1) / (n - ncol(X))\n  sqrt(diag(v))\n}\n# nurses minus insurance at month 12, equal pressure at start\nanalyse <- function(d, w = rep(1, nrow(d))) {\n  d$w <- w\n  fit <- lm(sbp_12 ~ arm + sbp_0, data = d, weights = w)\n  centre <- d[rownames(model.frame(fit)), \"centre\"]\n  c(gap = coef(fit)[[\"armnurses\"]],\n    se = robust_se(fit, centre)[[\"armnurses\"]])\n}\ncc <- analyse(ghana)\ncc_range <- cc[[\"gap\"]] + c(-1, 1) * qt(0.975, 30) * cc[[\"se\"]]\nc(cc, low = cc_range[1], high = cc_range[2])\nnaive <- lm(sbp_12 ~ arm + sbp_0, data = ghana)\nconfint(naive)[\"armnurses\", ]",
+      "output": "      gap        se       low      high \n-2.196842  1.956687 -6.192930  1.799246 \n     2.5 %     97.5 % \n-4.9634516  0.5697678 "
+    },
+    "data": {
+      "code": "# the three other hospitals, and ours (cleveland.csv)\nother <- read.csv(\"../../data/hospitals.csv\")\nours <- read.csv(\"../../data/cleveland.csv\")\ntable(other$hospital)\ntable(other$hospital, zero = other$chol == 0, useNA = \"ifany\")",
+      "output": "\n   budapest   longbeach switzerland \n        294         200         123 \n             zero\n              FALSE TRUE <NA>\n  budapest      271    0   23\n  longbeach     144   49    7\n  switzerland     0  123    0"
+    },
+    "fifty": {
+      "code": "set.seed(1)\ntables <- replicate(50, one_table(), simplify = FALSE)\neach <- t(sapply(tables, analyse))\nround(head(each, 5), 2)",
+      "output": "       gap   se\n[1,] -1.63 1.79\n[2,] -3.13 1.75\n[3,] -2.24 1.73\n[4,] -2.44 1.83\n[5,] -1.47 1.94"
+    },
+    "fig-guesses": {
+      "alt": "Eight rows of dots. Each row spreads over a wide range of pressures, roughly 100 to 180 mm Hg. Rows of patients with a higher reading at month 6 lie somewhat further right, but much less far than their own reading.",
+      "caption": "Eight real patients with no 12-month reading: 50 guesses each. Triangle: their own reading at month 6.",
+      "code": "absent <- which(ghana$gone)\nhad6 <- absent[!is.na(ghana$sbp_6[absent])]\nhad6 <- had6[order(ghana$sbp_6[had6])]\npick <- c(had6[round(seq(1, length(had6), length.out = 6))],\n          setdiff(absent, had6)[1:2])\nsaid <- ifelse(is.na(ghana$sbp_6[pick]), \"missed\",\n               round(ghana$sbp_6[pick]))\nlabel <- paste0(LETTERS[1:8], \": \", said)\nlabel <- factor(label, levels = rev(label))\nguesses <- data.frame(\n  who = rep(label, 50),\n  value = unlist(lapply(tables, function(t) t$sbp_12[pick])))\nown <- data.frame(who = label, value = ghana$sbp_6[pick])\nggplot(guesses, aes(value, who)) +\n  geom_point(alpha = 0.3, size = 1.6,\n             position = position_jitter(0, 0.2, seed = 1)) +\n  geom_point(data = own, shape = 17, size = 4,\n             colour = \"#8a4b00\", na.rm = TRUE) +\n  labs(x = \"Pressure (mm Hg)\", y = \"Patient: month 6\")",
+      "figure": "figures/fig-guesses-1.svg",
+      "output": ""
+    },
+    "fig-repairs": {
+      "alt": "Three scatter plots of the 12-month against the 6-month pressure. With the average for all, the filled values form a flat row. With month 6 copied, they form a straight diagonal line. With guesses with scatter, they form a cloud much like the real readings.",
+      "caption": "One of our hidings. Triangles: what each repair made up.",
+      "code": "set.seed(2)\ngone <- runif(length(m6)) < high6\none <- repair(gone)\nkinds <- c(\"Average for all\", \"Month 6 copied\",\n           \"Guess with scatter\")\nshown <- data.frame(\n  m6 = rep(m6, 3), m12 = unlist(one, use.names = FALSE),\n  repair = factor(rep(kinds, each = length(m6)), levels = kinds),\n  cell = ifelse(rep(gone, 3), \"filled in\", \"kept\"))\nggplot(shown, aes(m6, m12, shape = cell, colour = cell)) +\n  geom_point(alpha = 0.6, size = 1.6) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  facet_wrap(~repair, ncol = 1) +\n  labs(x = \"Month 6 (mm Hg)\", y = \"Month 12 (mm Hg)\",\n       shape = NULL, colour = NULL)",
+      "figure": "figures/fig-repairs-1.svg",
+      "output": ""
+    },
+    "fig-stories": {
+      "alt": "Three panels. When a page is lost by chance, dropping, filling in the average and guessing all sit on the truth, and copying is slightly high. When hiding follows month 6, only guessing sits on the truth. When hiding follows the missing value itself, no repair does: dropping, averaging and guessing are too low, copying less low.",
+      "caption": "What each repair finds in 1,000 hidings of our own. Dot: average. Line: 95 results in 100. Upright line: the truth.",
+      "code": "stories <- c(\"Lost by chance\", \"Depends on month 6\",\n             \"Depends on the missing value\")\nrepairs <- c(\"Drop the row\", \"Average for all\",\n             \"Copy month 6\", \"Guess with scatter\")\nspread_of <- function(r, story) data.frame(\n  story = story, repair = repairs, mid = rowMeans(r[, 1, ]),\n  low = apply(r[, 1, ], 1, quantile, 0.025),\n  high = apply(r[, 1, ], 1, quantile, 0.975))\ndots <- rbind(spread_of(water, stories[1]),\n              spread_of(runs, stories[2]),\n              spread_of(unwell, stories[3]))\ndots$story <- factor(dots$story, levels = stories)\ndots$repair <- factor(dots$repair, levels = rev(repairs))\nggplot(dots, aes(mid, repair)) +\n  geom_vline(xintercept = mean(m12), linewidth = 0.8) +\n  geom_linerange(aes(xmin = low, xmax = high), linewidth = 0.9,\n                 colour = \"#0f7981\") +\n  geom_point(size = 2.8) +\n  facet_wrap(~story, ncol = 1) +\n  labs(x = \"Average at month 12 (mm Hg)\", y = NULL)",
+      "figure": "figures/fig-stories-1.svg",
+      "output": ""
+    },
+    "fig-tipping": {
+      "alt": "Three panels. Shifting only the nurse group raises the line from about -2 towards zero, which it crosses near 17 mm Hg. Shifting only the insurance group lowers it, and the whole band drops below zero near 10. Shifting both groups moves it only slightly downwards.",
+      "caption": "The gap as guesses are made worse. Below zero favours the nurses. Band: 95% confidence interval.",
+      "code": "moved$who <- factor(moved$who, levels = names(groups))\nggplot(moved, aes(add, gap)) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.2) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1.1) +\n  facet_wrap(~who, ncol = 1) +\n  labs(x = \"mm Hg added to the guesses\", y = \"Gap (mm Hg)\")",
+      "figure": "figures/fig-tipping-1.svg",
+      "output": ""
+    },
+    "fig-who": {
+      "alt": "Dot plot of the share with no 12-month reading. Insurance only 18 in 100, with nurses 12. Cannot read 17, can read 11. Men 17, women 14. Missed the 6-month visit 41, came at 6 months 9.",
+      "caption": "A missed visit at month 6 says most about who will be missing.",
+      "code": "split_by <- function(v, names, about) {\n  share <- tapply(ghana$gone, v, mean)\n  data.frame(about = about, group = names,\n             share = 100 * as.vector(share[c(\"1\", \"0\")]))\n}\nwho <- rbind(\n  split_by(as.numeric(ghana$arm == \"insurance\"),\n           c(\"Insurance only\", \"With nurses\"), \"Group\"),\n  split_by(1 - ghana$literate,\n           c(\"Cannot read\", \"Can read\"), \"Reading\"),\n  split_by(as.numeric(ghana$sex == \"male\"),\n           c(\"Men\", \"Women\"), \"Sex\"),\n  split_by(as.numeric(missed6),\n           c(\"Missed\", \"Came\"), \"Visit at month 6\"))\nwho$about <- factor(who$about, levels = unique(who$about))\nggplot(who, aes(share, group)) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = round(share)), hjust = 0,\n            nudge_x = 1.2) +\n  facet_wrap(~about, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(limits = c(0, 48)) +\n  labs(x = \"Without a 12-month reading, in 100\", y = NULL)",
+      "figure": "figures/fig-who-1.svg",
+      "output": ""
+    },
+    "fig-zeros": {
+      "alt": "Four histograms. Cleveland and Budapest form humps between about 150 and 400 mg/dL. Switzerland is a single bar at zero holding all 123 patients. Long Beach has a bar of 49 at zero beside a hump of ordinary values.",
+      "caption": "The bars at zero are not measurements.",
+      "code": "library(ggplot2)\nplaces <- c(cleveland = \"Cleveland (ours)\", budapest = \"Budapest\",\n            switzerland = \"Switzerland\", longbeach = \"Long Beach\")\npiles <- data.frame(\n  chol = c(ours$chol, other$chol),\n  at = c(rep(\"cleveland\", nrow(ours)), other$hospital))\npiles$at <- factor(places[piles$at], levels = places)\nnone <- aggregate(chol ~ at, data = piles,\n                  FUN = function(x) sum(x == 0))\nnone <- none[none$chol > 0, ]\nggplot(piles, aes(chol)) +\n  geom_histogram(binwidth = 20, center = 0, na.rm = TRUE) +\n  geom_text(data = none, hjust = 0, vjust = 1.2,\n            aes(x = 20, y = Inf, label = paste(chol, \"zeros\"))) +\n  facet_wrap(~at, ncol = 1, scales = \"free_y\") +\n  scale_y_continuous(breaks = function(l) pretty(l, 2),\n                     expand = expansion(mult = c(0, 0.1))) +\n  labs(x = \"Recorded cholesterol (mg/dL)\", y = \"Patients\")",
+      "figure": "figures/fig-zeros-1.svg",
+      "output": ""
+    },
+    "fill": {
+      "code": "ghana$male <- as.numeric(ghana$sex == \"male\")\ncols <- c(\"age\", \"male\", \"literate\", \"urban\",\n          \"sbp_0\", \"sbp_6\", \"sbp_12\")\n# guesses for the NA in y, borrowed from 5 close patients\npmm <- function(y, X, donors = 5) {\n  seen <- which(!is.na(y))\n  again <- sample(seen, replace = TRUE) # doubt about the rule\n  b_seen <- lm.fit(X[seen, ], y[seen])$coefficients\n  b_new <- lm.fit(X[again, ], y[again])$coefficients\n  old <- drop(X[seen, ] %*% b_seen)\n  new <- drop(X[is.na(y), , drop = FALSE] %*% b_new)\n  vapply(new, function(p) {\n    near <- seen[order(abs(old - p))[1:donors]]\n    y[near[sample.int(donors, 1)]]\n  }, numeric(1))\n}\n# one column after another, several rounds\nchained <- function(d, rounds = 10) {\n  gap <- is.na(d)\n  gappy <- names(d)[colSums(gap) > 0]\n  for (v in gappy) # a first, crude filling\n    d[gap[, v], v] <- sample(d[!gap[, v], v], sum(gap[, v]), TRUE)\n  for (round in 1:rounds) for (v in gappy) {\n    y <- replace(d[[v]], gap[, v], NA)\n    X <- cbind(1, as.matrix(d[names(d) != v]))\n    d[gap[, v], v] <- pmm(y, X)\n  }\n  d\n}\n# one complete copy of the trial, each group on its own\none_table <- function() {\n  full <- ghana\n  for (a in c(\"insurance\", \"nurses\")) {\n    mine <- full$arm == a\n    full[mine, cols] <- chained(full[mine, cols])\n  }\n  full\n}",
+      "output": ""
+    },
+    "fmi": {
+      "code": "r <- (1 + 1 / 50) * mi[[\"B\"]] / mi[[\"W\"]]\nfmi <- (r + 2 / (mi[[\"df\"]] + 3)) / (r + 1)\nc(lambda = mi[[\"lambda\"]], df = mi[[\"df\"]], fmi = fmi)",
+      "output": "     lambda          df         fmi \n 0.07304934 26.04904895  0.13686903 "
+    },
+    "ghana": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\") # a real trial\nall3 <- ghana[complete.cases(\n  ghana[c(\"sbp_0\", \"sbp_6\", \"sbp_12\")]), ]\nc(enrolled = nrow(ghana), all_three_readings = nrow(all3))",
+      "output": "          enrolled all_three_readings \n               757                552 "
+    },
+    "hide": {
+      "code": "m6 <- all3$sbp_6    # month 6: we keep all of these\nm12 <- all3$sbp_12  # month 12: we hide some\n# chances of hiding that rise with z, 3 in 10 on average\nhide_by <- function(z, share = 0.3, slope = 0.05) {\n  a <- uniroot(function(a)\n    mean(plogis(a + slope * (z - mean(z)))) - share,\n    c(-20, 20))$root\n  plogis(a + slope * (z - mean(z)))\n}\nrepair <- function(gone) {\n  line <- lm(m12 ~ m6, subset = !gone)\n  noise <- rnorm(sum(gone), 0, sigma(line))\n  guess <- predict(line, data.frame(m6 = m6[gone])) + noise\n  list(mean = replace(m12, gone, mean(m12[!gone])),\n       carry = replace(m12, gone, m6[gone]),\n       guess = replace(m12, gone, guess))\n}\n# average, spread, and link with month 6\nthree <- function(y, x) c(mean(y), sd(y), cor(x, y))\nonce <- function(chance) {\n  gone <- runif(length(chance)) < chance\n  rbind(drop = three(m12[!gone], m6[!gone]),\n        t(sapply(repair(gone), three, x = m6)))\n}",
+      "output": ""
+    },
+    "longbeach": {
+      "code": "lb <- other$chol[other$hospital == \"longbeach\"]\nc(patients = length(lb), empty = sum(is.na(lb)),\n  zeros = sum(lb == 0, na.rm = TRUE), sum = sum(lb, na.rm = TRUE))\nc(with_zeros = mean(lb, na.rm = TRUE),\n  measured = mean(lb[lb > 0], na.rm = TRUE))",
+      "output": "patients    empty    zeros      sum \n     200        7       49    34498 \nwith_zeros   measured \n  178.7461   239.5694 "
+    },
+    "mixed": {
+      "code": "long <- reshape(\n  ghana[c(\"person\", \"centre\", \"arm\", \"sbp_0\", \"sbp_6\", \"sbp_12\")],\n  direction = \"long\", idvar = \"person\", v.names = \"sbp\",\n  varying = c(\"sbp_0\", \"sbp_6\", \"sbp_12\"),\n  timevar = \"month\", times = c(0, 6, 12))\nin_nurses <- long$arm == \"nurses\"\nlong$nurses6 <- as.numeric(long$month == 6 & in_nurses)\nlong$nurses12 <- as.numeric(long$month == 12 & in_nurses)\nlong$month <- factor(long$month)\nlibrary(lme4)\nmix <- lmer(sbp ~ month + nurses6 + nurses12 + (1 | centre) +\n              (1 | centre:month) + (1 | person), data = long)\nmixed_gap <- summary(mix)$coefficients[\"nurses12\", 1:2]\nmixed_gap",
+      "output": "  Estimate Std. Error \n -2.065409   1.595469 "
+    },
+    "pool": {
+      "code": "few <- each[1:5, ]\nW <- mean(few[, \"se\"]^2)  # doubt within a table\nB <- var(few[, \"gap\"])    # disagreement between tables\ntotal <- W + (1 + 1 / 5) * B\nc(gap = mean(few[, \"gap\"]), W = W, B = B, se = sqrt(total))",
+      "output": "       gap          W          B         se \n-2.1803195  3.2819320  0.4477342  1.9542807 "
+    },
+    "pooled50": {
+      "code": "mi <- rubin(each)\nround(mi, 3)",
+      "output": "   gap    low   high     se      W      B     df lambda \n-2.053 -5.855  1.748  1.849  3.171  0.245 26.049  0.073 "
+    },
+    "proper": {
+      "code": "one_study <- function() {\n  seen <- rnorm(40) # 60 more were lost\n  fill <- function(M, redraw) {\n    t(replicate(M, {\n      from <- if (redraw) sample(seen, replace = TRUE) else seen\n      full <- c(seen, rnorm(60, mean(from), sd(from)))\n      c(gap = mean(full), se = sd(full) / sqrt(100))\n    }))\n  }\n  once <- fill(1, FALSE)\n  hit <- function(f) {\n    p <- rubin(f, dfcom = 99)\n    c(se = p[[\"se\"]], hit = p[[\"low\"]] < 0 && p[[\"high\"]] > 0)\n  }\n  one_hit <- abs(once[[1, \"gap\"]]) < 1.98 * once[[1, \"se\"]]\n  c(once = c(se = once[[1, \"se\"]], hit = one_hit),\n    fixed = hit(fill(20, FALSE)), proper = hit(fill(20, TRUE)),\n    est_seen = mean(seen))\n}\nset.seed(6)\nstudies <- replicate(2000, one_study())\nkept <- rowMeans(studies)\nround(kept, 3)\nsd(studies[\"est_seen\", ]) # how much the 40 seen really scatter",
+      "output": "   once.se   once.hit   fixed.se  fixed.hit  proper.se proper.hit   est_seen \n     0.099      0.720      0.126      0.881      0.156      0.945      0.001 \n[1] 0.157603"
+    },
+    "rubin": {
+      "code": "rubin <- function(each, dfcom = 30) {\n  M <- nrow(each)\n  gap <- mean(each[, \"gap\"])\n  W <- mean(each[, \"se\"]^2)\n  B <- var(each[, \"gap\"])\n  total <- W + (1 + 1 / M) * B\n  lambda <- (1 + 1 / M) * B / total\n  old <- (M - 1) / lambda^2\n  obs <- (dfcom + 1) / (dfcom + 3) * dfcom * (1 - lambda)\n  df <- old * obs / (old + obs)\n  half <- qt(0.975, df) * sqrt(total)\n  c(gap = gap, low = gap - half, high = gap + half,\n    se = sqrt(total), W = W, B = B, df = df, lambda = lambda)\n}",
+      "output": ""
+    },
+    "safe": {
+      "code": "line_in <- function(chance) {\n  rowMeans(replicate(1000, {\n    seen <- runif(length(chance)) >= chance\n    coef(lm(m12 ~ m6, subset = seen))\n  }))\n}\nset.seed(4)\nslopes <- rbind(everybody = coef(lm(m12 ~ m6)),\n                follows_month_6 = line_in(high6),\n                follows_month_12 = line_in(high12))\nround(slopes, 3)",
+      "output": "                 (Intercept)    m6\neverybody             82.451 0.393\nfollows_month_6       82.693 0.390\nfollows_month_12      85.981 0.341"
+    },
+    "stories": {
+      "code": "set.seed(3)\nchance <- rep(0.3, length(m12)) # the bucket of water\nwater <- replicate(1000, once(chance))\nhigh12 <- hide_by(m12)          # high on the day, stays away\nunwell <- replicate(1000, once(high12))\nsapply(list(water = water, seen = runs, unseen = unwell),\n       function(r) rowMeans(r[, 1, ]))",
+      "output": "         water     seen   unseen\ndrop  137.0578 135.2179 132.7305\nmean  137.0578 135.2179 132.7305\ncarry 137.6401 139.5718 135.9045\nguess 137.0402 136.9762 133.3554"
+    },
+    "tenmore": {
+      "code": "shifted <- function(add, who) {\n  moved <- t(sapply(tables, function(t) {\n    hit <- ghana$gone & t$arm %in% who\n    t$sbp_12[hit] <- t$sbp_12[hit] + add\n    analyse(t)\n  }))\n  rubin(moved)[c(\"gap\", \"low\", \"high\")]\n}\nshare <- lost[[\"nurses\"]] / size[[\"nurses\"]]\nten <- shifted(10, \"nurses\")\nc(share = share, ten, by_hand = mi[[\"gap\"]] + 10 * share)",
+      "output": "     share        gap        low       high    by_hand \n 0.1222826 -0.8392451 -4.6728418  2.9943516 -0.8306603 "
+    },
+    "thousand": {
+      "code": "set.seed(1)\nhigh6 <- hide_by(m6) # more often after a high month 6\nruns <- replicate(1000, once(high6))\nfound <- rbind(truth = three(m12, m6), apply(runs, 1:2, mean))\nround(found, 2)\nknitr::kable(\n  data.frame(\n    c(\"Nothing hidden\", \"Drop the row\", \"Average for all\",\n      \"Copy month 6\", \"Guess with scatter\"),\n    num(found[, 1], 1), num(found[, 2], 1), num(found[, 3], 2)),\n  col.names = c(\"Repair\", \"Average\", \"Spread\", \"Link\"),\n  align = \"lrrr\", row.names = FALSE)",
+      "output": "        [,1]  [,2] [,3]\ntruth 137.05 18.12 0.40\ndrop  135.22 17.69 0.37\nmean  135.22 14.80 0.29\ncarry 139.57 18.85 0.62\nguess 136.98 17.91 0.40"
+    },
+    "tipping": {
+      "code": "steps <- 0:20\ngroups <- list(\"nurses\", \"insurance\", c(\"insurance\", \"nurses\"))\nnames(groups) <- c(\"Only the nurse group\",\n                   \"Only the insurance group\", \"Both groups\")\nmoved <- do.call(rbind, lapply(names(groups), function(g)\n  data.frame(who = g, add = steps,\n             t(sapply(steps, shifted, who = groups[[g]])))))\n# the gap moves in a straight line, so solve for zero\nper_mm <- shifted(1, \"nurses\")[[\"gap\"]] - mi[[\"gap\"]]\ntip <- -mi[[\"gap\"]] / per_mm\nclear <- uniroot(function(a) shifted(a, \"insurance\")[[\"high\"]],\n                 c(0, 30), tol = 0.01)$root\nc(nurses_gain_gone = tip, insurance_interval_clear = clear)",
+      "output": "        nurses_gain_gone insurance_interval_clear \n               16.911683                 9.797852 "
+    },
+    "variants": {
+      "code": "pooled_gap <- function(make) {\n  rubin(t(sapply(replicate(50, make(), simplify = FALSE),\n                 analyse)))[c(\"gap\", \"se\", \"low\", \"high\")]\n}\nno_group <- function() { # both groups guessed together\n  full <- ghana\n  full[cols] <- chained(full[cols])\n  full\n}\nno_month6 <- function() {\n  full <- ghana\n  x <- setdiff(cols, \"sbp_6\")\n  for (a in c(\"insurance\", \"nurses\"))\n    full[full$arm == a, x] <- chained(full[full$arm == a, x])\n  full\n}\nswitches <- function() {\n  full <- ghana\n  for (a in c(\"insurance\", \"nurses\")) {\n    part <- full[full$arm == a, ]\n    on <- model.matrix(~ factor(part$centre))[, -1]\n    colnames(on) <- paste0(\"centre\", seq_len(ncol(on)))\n    x <- setdiff(cols, \"urban\") # fixed within a centre\n    full[full$arm == a, x] <- chained(cbind(part[x], on))[x]\n  }\n  full\n}\nset.seed(5)\nvariants <- rbind(\n  no_group = pooled_gap(no_group),\n  no_month6 = pooled_gap(no_month6),\n  centre_switches = pooled_gap(switches))\nround(variants, 2)",
+      "output": "                  gap   se   low high\nno_group        -1.98 1.84 -5.76 1.80\nno_month6       -1.98 1.89 -5.87 1.90\ncentre_switches -2.03 2.12 -6.38 2.32"
+    },
+    "weigh": {
+      "code": "ghana$seen <- !ghana$gone\nghana$visit6 <- !is.na(ghana$sbp_6)\nknown <- ghana[complete.cases(\n  ghana[c(\"age\", \"literate\", \"sbp_0\")]), ]\nstay <- glm(seen ~ arm * (visit6 + literate + male + age +\n                            urban + sbp_0),\n            family = binomial, data = known)\nw <- 1 / fitted(stay)\nrange(w[known$seen])\nipw <- analyse(known[known$seen, ], w[known$seen])\nipw",
+      "output": "[1] 1.028936 2.951455\n      gap        se \n-2.425539  1.973486 "
+    },
+    "who": {
+      "code": "ghana$gone <- is.na(ghana$sbp_12)\ntable(ghana$arm, ghana$gone)\nmissed6 <- is.na(ghana$sbp_6)\ntapply(ghana$sbp_6, list(ghana$arm, ghana$gone), mean,\n       na.rm = TRUE)",
+      "output": "           \n            FALSE TRUE\n  insurance   319   70\n  nurses      323   45\n             FALSE     TRUE\ninsurance 140.5708 142.9125\nnurses    137.5993 143.6952"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/missing/figures/fig-guesses-1.svg": "86654989b2e4c8fe2f794fbe7db2e884dac1435816ff6d4209c3eb302aa5a44c",
+    "content/lectures/statistics/missing/figures/fig-repairs-1.svg": "ee502dbf99652731cc9c1a3efff94011550f110f3c60511cb2e30b8244cdd868",
+    "content/lectures/statistics/missing/figures/fig-stories-1.svg": "15273ba26538777af62955c6b15f52d8c4b85d39938cb6fa8b41edc7a2a2c1d0",
+    "content/lectures/statistics/missing/figures/fig-tipping-1.svg": "c32f5ab924dc6c1815aa744bc47169e81758770f631b7326750e01824d702069",
+    "content/lectures/statistics/missing/figures/fig-who-1.svg": "ba2ea16834ff994373f756edad96f33556d4c118fcca6b3f5a7b0e0335530342",
+    "content/lectures/statistics/missing/figures/fig-zeros-1.svg": "9b7a4e0b5e9586eae501c337451035e7238d892360e4d0fec6f9636f7fbe4ced",
+    "content/lectures/statistics/missing/index.md": "edfe4b9d6797a2a34f8bc5e091153d5a517813f559f3c7c43760656cb0e22917",
+    "content/lectures/statistics/missing/index.qmd": "24e68243ca407ce954acafc75dad50ac324b1a5c1935f6e31f30edc6424e824a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
