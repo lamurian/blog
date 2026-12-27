@@ -1143,7 +1143,7 @@ groups, compare models, monitor a trial, pool evidence, and turn a belief into a
 | 10 | `updating` | One Patient at a Time | The doctor changes opinion after every patient, by a lot | One curve, one kind of question. What about counts and pressures? |
 | 20 | `families` | Curves That Stay in the Family | "Do I have to start again every month?" | The sums are easy. Where did the first curve come from? |
 | 30 | `priors` | Where Beliefs Come From | "So I can write down anything?" "No" | Two unknowns we can draw. What about two hundred? |
-| 40 | `computation` | From a Grid to a Skateboard | A grid for ten unknowns needs more points than there are grains of sand | The engine runs. What do we drive? |
+| 40 | `computation` | From a Grid to a Skateboard | A grid for ten unknowns: one grain of sand a point makes a heap of 12 cubic kilometres | The engine runs. What do we drive? |
 | 50 | `regression` | A Line with a Doubt | "Pressure rises with age. By how much? And for me?" | Pressure can be anything. Many answers cannot |
 | 60 | `outcomes` | Yes, No, How Many | A model that is infinitely sure | One line for everybody. But patients belong to centres |
 | 70 | `hierarchies` | Borrowing, Done Properly | A centre with four patients and a miracle | The models grow. Would we notice if one were nonsense? |
@@ -1171,8 +1171,8 @@ differ:
   has an opinion: draw it); **prior predictive check**: pressures of 700 mm Hg; units and
   scaling; how far the answer moves; priors written before the data.
 - `computation` (simulation, **say so**; `heart`): the grid and why it dies with more unknowns;
-  Gibbs, one direction at a time; **Hamiltonian** movement as a push on a skateboard, twenty
-  lines in R; step size and energy; Stan as the same idea, tuned; reading R-hat, effective
+  Gibbs, one direction at a time; **Hamiltonian** movement as a push on a skateboard, under
+  thirty lines in R; step size and energy; Stan as the same idea, tuned; reading R-hat, effective
   sample size, trace pictures, divergences. The Metropolis walker is in `statistics/bayes`:
   link. A Stan program written out, line by line, in "Going deeper".
 - `regression` (`bp`): pressure on age, sex and body mass index: a cloud of lines; the doubt
