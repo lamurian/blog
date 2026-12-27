@@ -85,6 +85,11 @@ further reading only.
   Experimental Psychology: General*, 142(2), 573-603. <https://doi.org/10.1037/a0029146>
 - Bürkner, P. (2017). brms : An R Package for Bayesian Multilevel Models Using Stan.
   *Journal of Statistical Software*, 80(1). <https://doi.org/10.18637/jss.v080.i01>
+- Franklin, S. S., et al. (1997). Hemodynamic Patterns of Age-Related Changes in Blood
+  Pressure: The Framingham Heart Study. *Circulation*, 96(1), 308-315.
+  <https://doi.org/10.1161/01.cir.96.1.308>
+- Ji, H., et al. (2020). Sex Differences in Blood Pressure Trajectories Over the Life
+  Course. *JAMA Cardiology*, 5(3), 255. <https://doi.org/10.1001/jamacardio.2019.5306>
 
 ## 6. `outcomes`
 
