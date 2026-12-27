@@ -1,9 +1,102 @@
 {
-  "chunks": {},
+  "chunks": {
+    "adjusted": {
+      "code": "adj <- coxph(Surv(years, died) ~ high + age + sex, data = cohort)\nahr <- exp(coef(adj))[[\"highTRUE\"]]\nci_ahr <- exp(confint(adj))[\"highTRUE\", ]\nround(summary(adj)$conf.int, 3)",
+      "output": "         exp(coef) exp(-coef) lower .95 upper .95\nhighTRUE     1.404      0.712     1.263     1.560\nage          1.083      0.923     1.077     1.089\nsexmale      1.535      0.652     1.394     1.690"
+    },
+    "by-age": {
+      "code": "age <- cut(cohort$age, c(39, 49, 59, 69, 79),\n           labels = c(\"40s\", \"50s\", \"60s\", \"70s\"))\nage_hr <- t(sapply(split(cohort, age), function(part) {\n  fit <- coxph(Surv(years, died) ~ high, data = part)\n  c(ratio = exp(coef(fit))[[1]], exp(confint(fit))[1, ])\n}))\nround(age_hr, 2)",
+      "output": "    ratio 2.5 % 97.5 %\n40s  3.16  2.24   4.46\n50s  1.78  1.40   2.27\n60s  1.39  1.15   1.66\n70s  1.10  0.94   1.29"
+    },
+    "clusters": {
+      "code": "area <- with(cohort, interaction(year, stratum, psu, drop = TRUE))\nrows <- function(model) {\n  fit <- coxph(model, data = cohort, cluster = area)\n  c(ratio = exp(coef(fit))[[1]], exp(confint(fit))[1, ])\n}\nwide <- rbind(\n  crude = rows(Surv(years, died) ~ high),\n  adjusted = rows(Surv(years, died) ~ high + age + sex))\nround(wide, 2)",
+      "output": "         ratio 2.5 % 97.5 %\ncrude     2.45  2.20   2.74\nadjusted  1.40  1.24   1.59"
+    },
+    "cox": {
+      "code": "crude <- coxph(Surv(years, died) ~ high, data = cohort)\nhr <- exp(coef(crude))[[1]]\nci_hr <- exp(confint(crude))[1, ]\nsummary(crude)$conf.int",
+      "output": "         exp(coef) exp(-coef) lower .95 upper .95\nhighTRUE  2.454023  0.4074941  2.217146  2.716208"
+    },
+    "fig-km": {
+      "alt": "Two survival curves over 14 years, starting at 100 percent. The curve for people without high blood pressure stays higher and ends near 86 percent. The curve for people with high blood pressure ends near 68 percent. The gap widens steadily.",
+      "caption": "The share still alive falls faster with high blood pressure. Shaded bands are 95% confidence intervals. The numbers underneath count the people still watched. These people, not adjusted for age.",
+      "code": "grid <- summary(km, times = seq(0, 14, 1 / 12))\nalive <- data.frame(years = grid$time, share = 100 * grid$surv,\n  low = 100 * grid$lower, up = 100 * grid$upper,\n  group = ifelse(grid$strata == \"high=TRUE\", \"High\", \"Not high\"))\nticks <- c(0, 5, 9, 13)\nrisk <- summary(km, times = ticks)\nunder <- data.frame(years = risk$time,\n  y = ifelse(risk$strata == \"high=TRUE\", -24, -12),\n  n = num(risk$n.risk),\n  group = ifelse(risk$strata == \"high=TRUE\", \"High\", \"Not high\"))\nggplot(alive, aes(years, share, colour = group)) +\n  geom_ribbon(aes(ymin = low, ymax = up, fill = group),\n              alpha = 0.2, colour = NA) +\n  geom_line(aes(linetype = group), linewidth = 0.9) +\n  geom_text(data = under, aes(years, y, label = n),\n            show.legend = FALSE) +\n  annotate(\"text\", x = 7, y = 103, label = \"not high pressure\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 7, y = 65, label = \"high pressure\",\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = 0, y = 6, hjust = 0,\n           label = \"Still watched:\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_x_continuous(breaks = ticks, limits = c(-0.5, 14)) +\n  scale_y_continuous(breaks = seq(0, 100, 25),\n                     limits = c(-28, 108)) +\n  labs(x = \"Years since the examination\", y = \"Still alive (%)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-km-1.svg",
+      "output": ""
+    },
+    "fig-lines": {
+      "alt": "Six horizontal lines starting at year zero, one for each person, A to F. A ends in a death at 3.3 years, C at 10.4 and E at 12.5. B, D and F end alive, at 9.2, 11.2 and 14.6 years. A dashed line at 9 years cuts across all six.",
+      "caption": "Six people from the cohort, chosen to show the cases. Each line is the time we could watch one of them. The nine-year sum stops at the dashed line.",
+      "code": "library(ggplot2)\nends <- c(\"Died\", \"Alive when last seen\")\nfew$end <- factor(ends[2 - few$died], levels = ends)\nfew$name <- factor(paste(\"Person\", few$who),\n                   levels = paste(\"Person\", rev(few$who)))\nggplot(few, aes(years, name)) +\n  geom_vline(xintercept = 9, linetype = \"dashed\") +\n  geom_segment(aes(x = 0, xend = years, yend = name),\n               colour = \"grey60\", linewidth = 1.2) +\n  geom_point(aes(shape = end, colour = end), size = 4,\n             stroke = 1.6) +\n  scale_shape_manual(values = c(4, 1)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_x_continuous(limits = c(0, 15), breaks = seq(0, 15, 3)) +\n  labs(x = \"Years since the examination\", y = NULL,\n       shape = NULL, colour = NULL)",
+      "figure": "figures/fig-lines-1.svg",
+      "output": ""
+    },
+    "fig-periods": {
+      "alt": "Hazard ratios for four stretches of follow-up: years 0 to 3, 3 to 6, 6 to 9, and 9 onwards. With nothing else considered they are all between 2.2 and 2.7. Comparing the same age and sex they lie between 1.2 and 1.5. All intervals lie above 1, and neighbouring intervals overlap.",
+      "caption": "For high blood pressure the hazard ratio stays much the same in each stretch of follow-up. Lines are 95% confidence intervals.",
+      "code": "spans <- c(\"Years 0 to 3\", \"3 to 6\", \"6 to 9\", \"9 to 15\")\nby_piece$span <- factor(spans[by_piece$piece],\n                        levels = rev(spans))\nby_piece$model <- factor(by_piece$model,\n  levels = c(\"Nothing else\", \"Same age and sex\"))\nggplot(by_piece, aes(hr, span, colour = model, shape = model)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low, xmax = up), linewidth = 0.9,\n    position = position_dodge(width = 0.55)) +\n  geom_point(size = 3,\n             position = position_dodge(width = 0.55)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_x_log10(breaks = c(1, 1.5, 2, 3), limits = c(0.95, 3.4)) +\n  labs(x = \"Hazard ratio\", y = NULL, colour = NULL, shape = NULL)",
+      "figure": "figures/fig-periods-1.svg",
+      "output": ""
+    },
+    "km": {
+      "code": "library(survival)\nkm <- survfit(Surv(years, died) ~ high, data = cohort)\nsummary(km, times = c(1, 5, 9, 13))",
+      "output": "Call: survfit(formula = Surv(years, died) ~ high, data = cohort)\n\n                high=FALSE \n time n.risk n.event survival std.err lower 95% CI upper 95% CI\n    1   4709      29    0.994 0.00113        0.992        0.996\n    5   4569     140    0.964 0.00270        0.959        0.970\n    9   4346     206    0.921 0.00393        0.913        0.929\n   13   1166     158    0.866 0.00592        0.854        0.877\n\n                high=TRUE \n time n.risk n.event survival std.err lower 95% CI upper 95% CI\n    1   4417      75    0.983 0.00192        0.980        0.987\n    5   4097     318    0.912 0.00422        0.904        0.921\n    9   3637     453    0.811 0.00584        0.800        0.823\n   13    840     284    0.707 0.00811        0.691        0.723"
+    },
+    "km-six": {
+      "code": "few$watched <- 6:1 # still watched just before each ending\nfew$through <- 1 - few$died / few$watched\nfew$curve <- cumprod(few$through)\nprint(few[, c(\"who\", \"years\", \"died\", \"watched\", \"curve\")],\n      digits = 2, row.names = FALSE)",
+      "output": " who years died watched curve\n   A   3.3    1       6  0.83\n   B   9.2    0       5  0.83\n   C  10.4    1       4  0.62\n   D  11.2    0       3  0.62\n   E  12.5    1       2  0.31\n   F  14.6    0       1  0.31"
+    },
+    "one-year": {
+      "code": "in_year <- function(k) {\n  start <- cohort[cohort$months > 12 * (k - 1), ]\n  died <- start$died == 1 & start$months <= 12 * k\n  group <- factor(start$high, labels = c(\"not_high\", \"high\"))\n  rbind(alive = table(group),\n    died = tapply(died, group, sum),\n    share = 100 * tapply(died, group, mean))\n}\nsecond <- in_year(2)\nfifth <- in_year(5)\nround(second, 2)\nround(fifth, 2)",
+      "output": "      not_high    high\nalive  4705.00 4409.00\ndied     36.00   70.00\nshare     0.77    1.59\n      not_high    high\nalive  4599.00 4175.00\ndied     34.00   84.00\nshare     0.74    2.01"
+    },
+    "over-time": {
+      "code": "at <- summary(km, times = c(1, 5, 9, 13))\ndead_by <- matrix(1 - at$surv, ncol = 2,\n  dimnames = list(c(1, 5, 9, 13), c(\"not_high\", \"high\")))\nratio_by <- dead_by[, \"high\"] / dead_by[, \"not_high\"]\nround(cbind(100 * dead_by, ratio = ratio_by), 2)\nlogrank <- survdiff(Surv(years, died) ~ high, data = cohort)\nlogrank",
+      "output": "   not_high  high ratio\n1      0.61  1.67  2.73\n5      3.57  8.76  2.46\n9      7.92 18.87  2.38\n13    13.44 29.30  2.18\nCall:\nsurvdiff(formula = Surv(years, died) ~ high, data = cohort)\n\n              N Observed Expected (O-E)^2/E (O-E)^2/V\nhigh=FALSE 4734      550      919       148       321\nhigh=TRUE  4484     1162      793       172       321\n\n Chisq= 321  on 1 degrees of freedom, p= <2e-16 "
+    },
+    "periods": {
+      "code": "pieces <- survSplit(Surv(years, died) ~ high + age + sex,\n  data = cohort, cut = c(3, 6, 9), episode = \"piece\")\none <- function(k, model, name) {\n  fit <- coxph(model, data = pieces[pieces$piece == k, ])\n  data.frame(piece = k, model = name,\n    hr = exp(coef(fit))[[1]], low = exp(confint(fit))[1, 1],\n    up = exp(confint(fit))[1, 2])\n}\nby_piece <- rbind(\n  do.call(rbind, lapply(1:4, one, name = \"Nothing else\",\n    model = Surv(tstart, years, died) ~ high)),\n  do.call(rbind, lapply(1:4, one, name = \"Same age and sex\",\n    model = Surv(tstart, years, died) ~ high + age + sex)))\nprint(by_piece, digits = 3, row.names = FALSE)",
+      "output": " piece            model   hr  low   up\n     1     Nothing else 2.34 1.86 2.95\n     2     Nothing else 2.53 2.03 3.15\n     3     Nothing else 2.67 2.21 3.23\n     4     Nothing else 2.28 1.89 2.74\n     1 Same age and sex 1.41 1.11 1.80\n     2 Same age and sex 1.51 1.20 1.90\n     3 Same age and sex 1.51 1.24 1.84\n     4 Same age and sex 1.23 1.01 1.49"
+    },
+    "rates": {
+      "code": "deaths <- tapply(cohort$died, cohort$high, sum)\nwatched <- tapply(cohort$years, cohort$high, sum)\nrate <- 1000 * deaths / watched\nrate_ratio <- rate[[\"TRUE\"]] / rate[[\"FALSE\"]]\nse <- sqrt(sum(1 / deaths))\nci_rate <- exp(log(rate_ratio) + c(-1.96, 1.96) * se)\nround(rbind(deaths, watched, rate), 1)\nc(ratio = rate_ratio, low = ci_rate[1], high = ci_rate[2])",
+      "output": "          FALSE    TRUE\ndeaths    550.0  1162.0\nwatched 52839.6 46321.8\nrate       10.4    25.1\n   ratio      low     high \n2.410000 2.177513 2.667309 "
+    },
+    "read": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\ncohort$years <- cohort$months / 12 # time watched",
+      "output": ""
+    },
+    "same-mix": {
+      "code": "# dead by 13 years, both groups with everybody's age and sex\ndead13 <- function(data) {\n  fit <- coxph(Surv(years, died) ~ high + age + sex, data = data)\n  base <- basehaz(fit, centered = FALSE)\n  h <- max(base$hazard[base$time <= 13])\n  risk <- function(v) {\n    data$high <- v\n    lp <- predict(fit, data, type = \"lp\", reference = \"zero\")\n    mean(1 - exp(-h * exp(lp)))\n  }\n  c(high = risk(TRUE), not_high = risk(FALSE))\n}\nsame <- dead13(cohort)\nset.seed(1) # redraw the people 200 times for an interval\ndraws <- replicate(200, {\n  again <- cohort[sample(nrow(cohort), replace = TRUE), ]\n  -diff(dead13(again))[[1]]\n})\ngap <- quantile(draws, c(0.025, 0.975))\n100 * c(same, difference = same[[1]] - same[[2]], gap)",
+      "output": "      high   not_high difference       2.5%      97.5% \n 23.300108  17.740548   5.559561   3.754877   7.123873 "
+    },
+    "six": {
+      "code": "# six people picked by hand to show the different endings\nids <- c(81, 6064, 872, 2580, 247, 26)\nfew <- cohort[match(ids, cohort$person), ]\nfew$who <- LETTERS[1:6]\nfew[, c(\"who\", \"year\", \"months\", \"died\")]\nlater <- sum(cohort$died == 1 & cohort$months > 108)\nseen <- range(cohort$years[cohort$died == 0]) # the living",
+      "output": "     who year months died\n81     A 2005     40    1\n6064   B 2009    110    0\n872    C 2005    125    1\n2580   D 2007    135    0\n247    E 2005    150    1\n26     F 2005    175    0"
+    },
+    "tenth": {
+      "code": "tenth <- quantile(km, 0.1)$quantile\ntenth",
+      "output": "                  10\nhigh=FALSE 10.500000\nhigh=TRUE   5.583333"
+    },
+    "with-age": {
+      "code": "varying <- coxph(Surv(years, died) ~ high * age + sex,\n                 data = cohort)\nround(summary(varying)$coefficients, 4)",
+      "output": "                coef exp(coef) se(coef)       z Pr(>|z|)\nhighTRUE      1.9587    7.0900   0.3486  5.6182        0\nage           0.0939    1.0985   0.0041 23.1319        0\nsexmale       0.4193    1.5209   0.0493  8.5066        0\nhighTRUE:age -0.0249    0.9754   0.0053 -4.7166        0"
+    },
+    "years-lived": {
+      "code": "lived <- summary(km, rmean = 13)$table[, \"rmean\"]\nlived # average years alive out of the first 13",
+      "output": "high=FALSE  high=TRUE \n  12.27001   11.29301 "
+    },
+    "zph": {
+      "code": "cox.zph(crude)\ncheck <- cox.zph(adj)\ncheck\n# compare only within the same year of age and the same sex\nbanded <- coxph(Surv(years, died) ~ high + strata(age, sex),\n  data = cohort)\nexp(coef(banded))",
+      "output": "       chisq df   p\nhigh    0.27  1 0.6\nGLOBAL  0.27  1 0.6\n        chisq df      p\nhigh    0.175  1 0.6756\nage     9.612  1 0.0019\nsex     3.543  1 0.0598\nGLOBAL 15.268  3 0.0016\nhighTRUE \n1.423281 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/cohort/index.md": "7b12f12ff19cfa176ea638695e8951a3578a49f161010e4ee5a970ae25bbc058",
-    "content/lectures/comm-epid/cohort/index.qmd": "fcb6c22321bb64e98720ded753617ca4083ec308c0ceb4bf9749e1029ec367c8",
+    "content/lectures/comm-epid/cohort/figures/fig-km-1.svg": "3473ce2360c0bc8f65b0ef4871feee1e291efb7d2d0470de80906ce332e34687",
+    "content/lectures/comm-epid/cohort/figures/fig-lines-1.svg": "274986e9e1bf6e98a79d669a2ee669a1b9cc9b1363b9419e6a6cb1278dd50110",
+    "content/lectures/comm-epid/cohort/figures/fig-periods-1.svg": "3a39311f3052387a521b3fad0376fb383324c2e4d11043e25c5ac7a1a38d983b",
+    "content/lectures/comm-epid/cohort/index.md": "ad0bb03428a5051f715b022d190a2c0f23704c467ebc6ebd117af625a26cf740",
+    "content/lectures/comm-epid/cohort/index.qmd": "54ce202a9fa456b9312c63c0fab5a855139b9f0684c21f609d3e16fc36c597ac",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
