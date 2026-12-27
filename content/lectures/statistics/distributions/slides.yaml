@@ -1,0 +1,194 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do you draw chance itself?
+
+slides:
+  - layout: statement
+    body: |
+      "Draw me chance," says the doctor, and holds out a pen.
+
+      Not one chance. **All of them at once.**
+    notes: |
+      Hand out paper. Ask everybody to draw chance, for one minute. Keep the
+      drawings until the end.
+
+  - layout: split
+    heading: A list is not a drawing
+    chunk: kids
+    show: [output]
+    body: |
+      How many others did a child with measles infect?
+
+      A list says what **can** happen, not how often.
+    notes: |
+      Hagelloch, a German village, 1861. The records give the likely source of
+      each child's measles. The first line of output is the list of values that
+      occurred; the table below it counts the children.
+
+  - layout: figure
+    heading: A bar on every value
+    chunk: fig-pmf
+    notes: |
+      Pick one of the 188 children at random. 126 infected nobody: 67 in 100.
+      One infected 30: about 0.5 in 100.
+
+  - layout: statement
+    heading: Probability mass function (PMF)
+    body: |
+      A chance on every value of a **count**.
+
+      No lump below zero. All together **exactly one**.
+    notes: |
+      One unit of chance, cut into lumps and set on the values.
+      The average is 0.98 others a child, which describes few of them.
+
+  - layout: content
+    heading: Exactly 150?
+    body: |
+      Highest heart rate, 302 patients. **7** are written down as 150.
+
+      | Window around 150 | Chance per beat |
+      |:--|--:|
+      | 10 beats | 1.73% |
+      | 1 beat | 1.74% |
+      | 0.1 beat | 1.74% |
+    notes: |
+      The clinic records whole beats. At three decimals we would expect nobody
+      at 150.000. The model is a normal curve with mean 150 and standard
+      deviation 23. The chance shrinks with the window; the chance per beat
+      stays.
+
+  - layout: figure
+    heading: So draw chance as area
+    chunk: fig-bins
+    notes: |
+      Top: our 302 real patients. The other two panels are simulated from the
+      normal curve: 10,000 and 1,000,000 invented patients. They settle on the
+      curve because they come from it.
+
+  - layout: statement
+    heading: Probability density function (PDF)
+    body: |
+      For a **measurement**, chance is the **area** under a curve.
+
+      One exact value has no width, so no area.
+    notes: |
+      The whole area is one. Its height, the density, says how thickly chance
+      lies near a value. Some value does turn up all the same.
+
+  - layout: split
+    heading: A height that passes one
+    chunk: quick
+    show: [output]
+    body: |
+      One person, 290 reaction times.
+
+      - per second: **2.6**
+      - per millisecond: **0.0026**
+
+      The area is the same: 26 in 100.
+    notes: |
+      An experiment: 25 people decide whether a string of letters is a word.
+      This is the one with the quickest middle time. The bar is the answers from
+      0.6 to 0.7 seconds: 74 of 290. A height is not a chance.
+
+  - layout: figure
+    heading: Walk along and add up
+    chunk: fig-area
+    notes: |
+      Cumulative distribution function, CDF: the chance of this much or less.
+      Area above is height below. Model: the normal curve. 34 in 100 at 140 or
+      less. The PDF is the slope of the CDF.
+
+  - layout: figure
+    heading: Staircases
+    chunk: fig-stairs
+    notes: |
+      Counts climb in big steps. Our patients climb one part in 302 at a time:
+      the empirical CDF. At 140 the staircase says 30 in 100, the normal curve
+      34. Our patients are a little lopsided.
+
+  - layout: split
+    heading: Read it backwards
+    chunk: backwards
+    show: [code, output]
+    body: |
+      Which rate do at least 95 in 100 stay at or below? **182**.
+
+      The curve says 187.
+    notes: |
+      The quantile function. Median 152.5, quartiles 133 and 166 (rounded).
+      This describes the folder, not what is healthy.
+
+  - layout: figure
+    heading: How a computer simulates patients
+    chunk: fig-back
+    notes: |
+      Twenty simulated patients. A random height, across to the curve, down.
+      Steep parts of the CDF catch most of them. On the staircase this would
+      pick one of the 302 real patients: the bootstrap, later.
+
+  - layout: content
+    heading: Four questions, four tools
+    body: |
+      | Question | Tool | Answer |
+      |:--|:--|--:|
+      | Exactly 3 of 10 | PMF | 26% |
+      | At most 140 | CDF | 30% |
+      | From 140 to 160 | CDF, twice | 36% |
+      | 95% do not pass | quantile | 182 |
+    notes: |
+      The first: chest pain in exercise, 99 of 302, among the next ten patients,
+      a binomial model that takes them as independent with the same chance. The
+      other three are counted in our patients.
+
+  - layout: content
+    heading: Between is one subtraction
+    body: |
+      Rate from 140 to 160:
+
+      $$63.9\% - 28.1\% = 35.8\%$$
+
+      The normal curve, from 139.5 to 160.5: **35.3%**.
+    notes: |
+      At most 160 minus at most 139, because rates are whole beats. 193 of 302
+      and 85 of 302. The close agreement here is no promise elsewhere.
+
+  - layout: content
+    heading: Every shape has a story
+    body: |
+      | Story | Shape |
+      |:--|:--|
+      | yes among a fixed number | binomial |
+      | rare events in an hour | Poisson |
+      | waiting for the next | exponential |
+      | small pushes added | normal |
+      | small pushes multiplied | log-normal |
+    notes: |
+      A story is a reason to try a shape, not proof. Measles: a Poisson story
+      expects 71 children who infected nobody; we found 126.
+
+  - layout: figure
+    heading: The test by eye
+    chunk: fig-qq
+    notes: |
+      Q-Q plot: the curve and the data answer the same backwards questions. 7,358
+      reaction times of 25 people. The normal curve puts 3 answers in 100 below
+      zero seconds. The log-normal is much better and still misses both ends.
+
+  - layout: statement
+    heading: How do you draw chance?
+    body: |
+      Spread **one unit** of it over all that can happen.
+
+      Counts: PMF. Measurements: PDF. Both: CDF.
+    notes: |
+      Give the drawings from the start back. What would they change?
+
+  - layout: statement
+    heading: Next
+    body: |
+      Reaction times: mean **1.14 s**, median **0.95 s**.
+
+      Which one number should speak for the crowd?
+    notes: |
+      The next chapter: The Best Guess.
