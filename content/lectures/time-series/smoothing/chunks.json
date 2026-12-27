@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "all-deaths": {
+      "code": "over <- optimize(miss_at, c(0, 1.6), y = known$all)$minimum\ncapped <- HoltWinters(ts(known$all),\n                      beta = FALSE, gamma = FALSE)$alpha\nround(c(best = over, kept_to_one = capped), 2)",
+      "output": "       best kept_to_one \n        1.1         1.0 "
+    },
+    "by-hand": {
+      "code": "five <- known$cancer[1:5]\nnurse <- five[1] # the forecast for week 2\nfor (t in 2:5) {\n  nurse[t] <- nurse[t - 1] + 0.4 * (five[t] - nurse[t - 1])\n}\nfive\nnurse # the forecasts for weeks 2 to 6\n# the same, ready made\nready <- HoltWinters(ts(five), alpha = 0.4,\n                     beta = FALSE, gamma = FALSE)\nas.vector(predict(ready, 1))",
+      "output": "[1] 11244 11504 11496 11629 11584\n[1] 11244.00 11348.00 11407.20 11495.92 11531.15\n[1] 11531.15"
+    },
+    "cancer-test": {
+      "code": "all_weeks <- weekly$cancer\nin_2019 <- function(f) tail(f, nrow(hidden))\nfaded <- in_2019(head(smooth(all_weeks, best), -1))\nagain <- in_2019(c(NA, head(all_weeks, -1)))\nlong <- in_2019(c(NA, head(cumsum(all_weeks) /\n                           seq_along(all_weeks), -1)))\ntest_c <- c(\n  faded = typical(hidden$cancer - faded),\n  last_week = typical(hidden$cancer - again),\n  all_so_far = typical(hidden$cancer - long))\nround(test_c)\n# blocks of 4 weeks, drawn again and again\nset.seed(5)\nedge <- replicate(5000, {\n  i <- rep(sample(49, 13, replace = TRUE), each = 4) + 0:3\n  typical(hidden$cancer[i] - again[i]) -\n    typical(hidden$cancer[i] - faded[i])\n})\nround(quantile(edge, c(0.025, 0.975)))",
+      "output": "     faded  last_week all_so_far \n       140        157        192 \n 2.5% 97.5% \n   -8    35 "
+    },
+    "check": {
+      "code": "miss <- known$cancer - head(smooth(known$cancer, best), -1)\nmiss <- miss[-1]\nround(acf(miss, lag.max = 4, plot = FALSE)$acf[-1], 2)\nBox.test(miss, lag = 20, type = \"Ljung-Box\", fitdf = 1)\nround(quantile(miss, c(0.025, 0.975)) /\n        miss_at(best, known$cancer), 2)",
+      "output": "[1] -0.04  0.01  0.05  0.07\n\n    Box-Ljung test\n\ndata:  miss\nX-squared = 23.075, df = 19, p-value = 0.234\n 2.5% 97.5% \n-1.96  1.98 "
+    },
+    "choose": {
+      "code": "# forecasts for weeks 1 to n + 1; week 1 has none\nsmooth <- function(y, a) {\n  f <- y[1]\n  for (t in seq_along(y)[-1]) {\n    f[t] <- f[t - 1] + a * (y[t] - f[t - 1])\n  }\n  c(NA, f)\n}\nmiss_at <- function(a, y) typical(y - head(smooth(y, a), -1))\nweights <- seq(0.02, 1, by = 0.02)\ncurve <- sapply(weights, miss_at, y = known$cancer)\nfit <- HoltWinters(ts(known$cancer),\n                   beta = FALSE, gamma = FALSE)\nbest <- fit$alpha\nc(weight = best, miss = miss_at(best, known$cancer))",
+      "output": "     weight        miss \n  0.3834279 173.9219348 "
+    },
+    "damped": {
+      "code": "with_slope <- function(y, a, b, damp) {\n  level <- y[2]\n  slope <- y[2] - y[1]\n  one <- rep(NA, length(y))\n  for (t in 3:length(y)) {\n    one[t] <- level + damp * slope\n    old <- level\n    level <- a * y[t] + (1 - a) * one[t]\n    slope <- b * (level - old) + (1 - b) * damp * slope\n  }\n  list(one = one, level = level, slope = slope)\n}\nsq <- function(p) {\n  f <- with_slope(known$all, p[1], p[2], p[3])$one\n  sum((known$all - f)^2, na.rm = TRUE)\n}\nd <- optim(c(0.9, 0.2, 0.9), sq, method = \"L-BFGS-B\",\n  lower = c(0, 0, 0.8), upper = c(1, 1, 0.98))$par\nround(c(level = d[1], slope = d[2], damping = d[3]), 2)\nholt <- HoltWinters(ts(known$all), gamma = FALSE,\n  optim.start = c(alpha = 0.9, beta = 0.25))\nround(c(level = holt$alpha[[1]], slope = holt$beta[[1]]), 2)\n# check: with no damping, our function gives Holt's numbers\ncheck <- with_slope(known$all, holt$alpha, holt$beta, 1)\nc(ours = check$level, theirs = holt$coefficients[[\"a\"]])",
+      "output": "  level   slope damping \n   0.94    0.27    0.80 \nlevel slope \n 0.99  0.24 \nours.alpha     theirs \n  56035.02   56035.02 "
+    },
+    "data": {
+      "code": "weekly <- read.csv(\"../../data/weekly-deaths.csv\")\nweekly <- subset(weekly, year <= 2019)\nweekly$ending <- as.Date(weekly$ending)\nknown <- subset(weekly, year <= 2018)  # to learn from\nhidden <- subset(weekly, year == 2019) # in the envelope\nc(known = nrow(known), hidden = nrow(hidden))\nround(tapply(weekly$cancer, weekly$year, mean))",
+      "output": " known hidden \n   261     52 \n 2014  2015  2016  2017  2018  2019 \n11350 11422 11439 11489 11494 11502 "
+    },
+    "envelope": {
+      "code": "m <- nrow(known)\nlevel_one <- head(smooth(weekly$all, over), -1)\nslope_one <- with_slope(weekly$all, holt$alpha, holt$beta, 1)$one\ndamp_one <- with_slope(weekly$all, d[1], d[2], d[3])$one\nseason_one <- HoltWinters(ts(weekly$all, frequency = 52),\n  alpha = hw$alpha, beta = hw$beta, gamma = hw$gamma)$fitted\nweek_ahead <- list(\n  in_2019(c(NA, head(weekly$all, -1))),\n  weekly$all[m - 52 + 1:52],\n  in_2019(level_one), in_2019(slope_one), in_2019(damp_one),\n  in_2019(season_one[, \"xhat\"]))\ndamped <- with_slope(known$all, d[1], d[2], d[3])\nyear_ahead <- list(\n  rep(known$all[m], 52),\n  tail(known$all, 52),\n  rep(tail(smooth(known$all, over), 1), 52),\n  as.vector(predict(holt, 52)),\n  damped$level + cumsum(d[3]^(1:52)) * damped$slope,\n  as.vector(predict(hw, 52)))\nscore <- function(f) typical(hidden$all - f)\nresults <- data.frame(\n  recipe = c(\"Same again (last week)\", \"Same week last year\",\n             paste(\"Level only, weight\", round(over, 1)),\n             \"Level and slope\",\n             \"Level and fading slope\", \"Holt-Winters\"),\n  week = sapply(week_ahead, score),\n  year = sapply(year_ahead, score))\nprint(results, digits = 4)",
+      "output": "                  recipe   week year\n1 Same again (last week)  686.8 2890\n2    Same week last year 2412.4 2412\n3 Level only, weight 1.1  692.2 2868\n4        Level and slope  678.1 7353\n5 Level and fading slope  669.4 2933\n6           Holt-Winters  813.7 3618"
+    },
+    "fig-choose": {
+      "alt": "A curve of typical miss against smoothing weight from 0 to 1. It falls steeply from 226 deaths, has a broad flat bottom between about 0.3 and 0.5 near 174, and rises to 208 at a weight of 1.",
+      "caption": "Deaths from cancer, 2014 to 2018: the typical miss for each smoothing weight. The lowest point is at 0.38.",
+      "code": "ggplot(data.frame(weight = weights, miss = curve),\n       aes(weight, miss)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = data.frame(weight = best,\n               miss = miss_at(best, known$cancer)), size = 3) +\n  annotate(\"text\", x = best, y = 182, vjust = 0,\n           label = paste(\"best:\", two(best))) +\n  expand_limits(y = c(165, 230)) +\n  labs(x = \"Smoothing weight\", y = \"Typical miss (deaths)\")",
+      "figure": "figures/fig-choose-1.svg",
+      "output": ""
+    },
+    "fig-lag": {
+      "alt": "Weekly deaths from September 2017 to April 2018 as dots, rising from about 51,000 to a peak near 67,500 in January and falling again. The smoothed forecast is a line that stays below the dots all the way up and above them on the way down.",
+      "caption": "All deaths in the winter of 2017 to 2018, with forecasts one week ahead at the cancer weight, 0.38. While counts climb, the rule trails below them.",
+      "code": "winter <- known$ending >= as.Date(\"2017-09-01\") &\n  known$ending <= as.Date(\"2018-04-30\")\nslow <- head(smooth(known$all, best), -1)\nggplot(known[winter, ], aes(ending)) +\n  geom_point(aes(y = all / 1000), colour = \"#80868d\", size = 2) +\n  geom_line(aes(y = slow[winter] / 1000), colour = \"#8a4b00\",\n            linewidth = 1) +\n  annotate(\"text\", x = as.Date(\"2017-09-01\"), y = 66, hjust = 0,\n           label = \"line: forecast\\ndots: what happened\",\n           lineheight = 0.9) +\n  scale_x_date(date_breaks = \"2 months\", date_labels = \"%b\\n%Y\") +\n  labs(x = NULL, y = \"Deaths a week (thousands)\")",
+      "figure": "figures/fig-lag-1.svg",
+      "output": ""
+    },
+    "fig-stubborn": {
+      "alt": "Dots of weekly cancer deaths over 2017 and 2018, mostly between 11,000 and 12,000, higher in each winter. A jagged line repeats each week one step later. A dashed line, the average of all weeks so far, is almost flat near 11,400.",
+      "caption": "Deaths from cancer by week, 2017 and 2018 (dots), and the two stubborn guesses. One jumps with every chance wobble, the other hardly moves.",
+      "code": "since17 <- known$year >= 2017\nguesses <- data.frame(ending = rep(known$ending[since17], 2),\n  deaths = c(last_week[since17], all_so_far[since17]),\n  guess = rep(c(\"Last week\", \"All weeks so far\"),\n              each = sum(since17)))\nggplot(guesses, aes(ending, deaths / 1000)) +\n  geom_point(data = known[since17, ], aes(y = cancer / 1000),\n             colour = \"#80868d\", size = 1.4) +\n  geom_line(aes(colour = guess, linetype = guess),\n            linewidth = 0.8) +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL, values = c(\"longdash\", \"solid\")) +\n  scale_x_date(date_breaks = \"6 months\", date_labels = \"%b\\n%Y\") +\n  labs(x = NULL, y = \"Deaths a week (thousands)\")",
+      "figure": "figures/fig-stubborn-1.svg",
+      "output": ""
+    },
+    "fig-weights": {
+      "alt": "Three bar charts of the share of the forecast given to the weeks 1 to 12 steps back. With weight 0.1 the bars start low and shrink very gently. With weight 0.4 the first bar is four tenths and the bars are tiny after about eight weeks. With weight 0.8 nearly everything is in the first bar.",
+      "caption": "The share of a forecast that comes from each earlier week, for three smoothing weights. A large weight forgets fast, a small one slowly.",
+      "code": "kinds <- paste(\"Weight\", c(0.1, 0.4, 0.8))\nfades <- data.frame(back = rep(1:12, 3),\n  share = c(sapply(c(0.1, 0.4, 0.8),\n                   function(a) a * (1 - a)^(0:11))),\n  weight = factor(rep(kinds, each = 12), levels = kinds))\nggplot(fades, aes(back, share)) +\n  geom_col(width = 0.7, colour = NA) +\n  facet_wrap(~weight, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 3, 6, 9, 12)) +\n  scale_y_continuous(breaks = c(0, 0.4, 0.8)) +\n  labs(x = \"Weeks back\", y = \"Share of the forecast\")",
+      "figure": "figures/fig-weights-1.svg",
+      "output": ""
+    },
+    "fig-year": {
+      "alt": "Weekly deaths over 2019 as dots, near 58,000 in winter and 52,000 in summer. A line repeating 2018 follows them closely except in the first weeks, where it is far above. The Holt–Winters line has a similar shape but lies several thousand below the dots for most of the year. A dotted line, level and slope, climbs steadily from about 56,000 to 65,000.",
+      "caption": "Forecasts of all of 2019 made at the end of 2018. A slope carried for a year runs away, and Holt–Winters runs low.",
+      "code": "names3 <- c(\"Same week 2018\", \"Holt\\u2013Winters\",\n            \"Level and slope\")\nforecasts <- data.frame(ending = rep(hidden$ending, 3),\n  deaths = unlist(year_ahead[c(2, 6, 4)]),\n  recipe = factor(rep(names3, each = 52), levels = names3))\nggplot(forecasts, aes(ending, deaths / 1000)) +\n  geom_point(data = hidden, aes(y = all / 1000),\n             colour = \"#80868d\", size = 1.6) +\n  geom_line(aes(colour = recipe, linetype = recipe),\n            linewidth = 0.9) +\n  scale_colour_manual(NULL,\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"longdash\", \"solid\", \"11\")) +\n  scale_x_date(date_breaks = \"3 months\", date_labels = \"%b\") +\n  labs(x = \"2019\", y = \"Deaths a week (thousands)\") +\n  guides(colour = guide_legend(nrow = 2),\n         linetype = guide_legend(nrow = 2))",
+      "figure": "figures/fig-year-1.svg",
+      "output": ""
+    },
+    "holt-winters": {
+      "code": "yearly <- ts(known$all, frequency = 52) # a season of 52 weeks\nhw <- HoltWinters(yearly)\nround(c(level = hw$alpha[[1]], slope = hw$beta[[1]],\n        season = hw$gamma[[1]]), 2)\nround(hw$coefficients[c(\"a\", \"b\", \"s1\")])",
+      "output": " level  slope season \n  0.76   0.00   1.00 \n    a     b    s1 \n50591    34  9913 "
+    },
+    "later-start": {
+      "code": "since15 <- ts(known$all[known$year >= 2015], frequency = 52)\nlater <- HoltWinters(since15)\ntypical(hidden$all - predict(later, 52))",
+      "output": "[1] 626.5517"
+    },
+    "range": {
+      "code": "level <- tail(smooth(known$cancer, best), 1)\nspread <- miss_at(best, known$cancer)\nh <- c(1, 52) # weeks ahead\nhalf <- qnorm(0.975) * spread * sqrt(1 + (h - 1) * best^2)\nround(data.frame(weeks_ahead = h, forecast = level,\n                 low = level - half, high = level + half))",
+      "output": "  weeks_ahead forecast   low  high\n1           1    11610 11269 11951\n2          52    11610 10617 12604"
+    },
+    "same-forecast": {
+      "code": "c(theta = theta, weight = 1 + theta, smoothing = best)\nrbind(\n  arima = predict(walk, 1)$pred[1],\n  smoothing = tail(smooth(known$cancer, 1 + theta), 1))",
+      "output": "     theta     weight  smoothing \n-0.6215282  0.3784718  0.3834279 \n              [,1]\narima     11611.37\nsmoothing 11611.37"
+    },
+    "starts": {
+      "code": "from <- function(o) { # stand after week o, look 52 ahead\n  z <- ts(weekly$all[1:o], frequency = 52)\n  f <- predict(HoltWinters(z), 52)\n  t <- weekly$all[o + 1:52]\n  c(holt_winters = typical(t - f),\n    last_year = typical(t - weekly$all[o + 1:52 - 52]))\n}\nstarts <- seq(m - 52, m, by = 4)\ntrials <- sapply(starts, from)\ncolnames(trials) <- format(weekly$ending[starts])\nround(t(trials))\nwins <- sum(trials[1, ] < trials[2, ])",
+      "output": "           holt_winters last_year\n2017-12-30         1804      1970\n2018-01-27         4459      2310\n2018-02-24         2057      2332\n2018-03-24         1985      2356\n2018-04-21         2394      2370\n2018-05-19         1667      2393\n2018-06-16         2067      2443\n2018-07-14         2041      2452\n2018-08-11         2097      2461\n2018-09-08         1759      2470\n2018-10-06         1728      2481\n2018-11-03         2053      2487\n2018-12-01         1565      2512\n2018-12-29         3618      2412"
+    },
+    "stubborn": {
+      "code": "y <- known$cancer\n# guesses for each week, made from the weeks before it\nlast_week <- c(NA, head(y, -1))\nall_so_far <- c(NA, head(cumsum(y) / seq_along(y), -1))\n# the typical miss: square, average, take the root\ntypical <- function(miss) sqrt(mean(miss^2, na.rm = TRUE))\nround(c(last_week = typical(y - last_week),\n        all_so_far = typical(y - all_so_far)))",
+      "output": " last_week all_so_far \n       208        227 "
+    },
+    "three-parts": {
+      "code": "now <- hw$coefficients[[\"a\"]]\nrise <- hw$coefficients[[\"b\"]]\nfirst_week <- hw$coefficients[[\"s1\"]]\nround(c(now, rise, first_week, sum = now + rise + first_week))\nhidden$all[1]",
+      "output": "                    sum \n50591    34  9913 60538 \n[1] 58305"
+    },
+    "walk-model": {
+      "code": "walk <- arima(known$cancer, order = c(0, 1, 1), method = \"ML\")\ntheta <- coef(walk)[[\"ma1\"]]\nrange_best <- 1 + theta +\n  c(-1.96, 1.96) * sqrt(walk$var.coef[1])\nround(c(from_arima = 1 + theta, low = range_best[1],\n        high = range_best[2]), 2)",
+      "output": "from_arima        low       high \n      0.38       0.29       0.47 "
+    },
+    "worth": {
+      "code": "share <- c(0.4 * 0.6^(0:3), 0.6^4) # weeks 5, 4, 3, 2 and 1\nround(share, 4)\nsum(share)\nsum(share * rev(five))",
+      "output": "[1] 0.4000 0.2400 0.1440 0.0864 0.1296\n[1] 1\n[1] 11531.15"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/smoothing/figures/fig-choose-1.svg": "c5ceaa94b8fe749c454f426ada003f084655c575eaffbbec785485a11441010c",
+    "content/lectures/time-series/smoothing/figures/fig-lag-1.svg": "554e1e076e1f2940ee156c959daab3b026a1b25eef734ebcc3eb6182a30d4b57",
+    "content/lectures/time-series/smoothing/figures/fig-stubborn-1.svg": "62f80ce155c8c7d4fe1dbffdd26e21a1a28805954d00ff13b749f8468a6f0ddb",
+    "content/lectures/time-series/smoothing/figures/fig-weights-1.svg": "c2835f884f3c966571ca4cfc12972cf60453f376cba22323698eced1928ae8d0",
+    "content/lectures/time-series/smoothing/figures/fig-year-1.svg": "39361e898fdc3f16145c19f61b8c4f50ef0b6b2738601fd555f59ae573b98727",
+    "content/lectures/time-series/smoothing/index.md": "e99ea04b67a13ae03f4480bfb85dc0f927778954ef0ac5aeb658cbeaf8b91f17",
+    "content/lectures/time-series/smoothing/index.qmd": "b7ee1772f2c2ef9a768c3538510bf86078ed9656d3bb8f5cddb81b0d467aebf9",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

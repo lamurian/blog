@@ -1,0 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How much should last week count?
+
+slides:
+  - layout: statement
+    body: |
+      The nurse forecasts by feel.
+
+      "Mostly last week, and a little of the week before."
+    notes: |
+      The doctor asks: and the week before that, nothing at all? Let the room
+      guess weights and write them down.
+
+  - layout: statement
+    heading: The question
+    body: |
+      How much should last week count, how much the week before, and how much
+      the same week last year?
+    notes: |
+      Data: weekly deaths in the United States, 2014 to 2019, real and final,
+      from the National Center for Health Statistics. We choose everything on
+      2014 to 2018 and hide 2019 for the test.
+
+  - layout: figure
+    heading: Two stubborn guesses
+    chunk: fig-stubborn
+    body: |
+      Deaths from cancer: "same again", and the average of all weeks so far.
+    notes: |
+      Cancer deaths, about 11,400 a week. Winter lifts them only a little. One
+      guess chases noise, the other is slow to notice any change.
+
+  - layout: content
+    heading: Keeping score
+    body: |
+      **Typical miss**: square each miss, average, take the root.
+
+      | Guess, 2014 to 2018 | Typical miss |
+      |---|---|
+      | Same again | 208 deaths |
+      | Average of all so far | 227 deaths |
+    notes: |
+      Squaring makes large misses count for more. The nurse's rule lies between
+      these two.
+
+  - layout: content
+    heading: Keep one number and nudge it
+    steps: true
+    body: |
+      Move **four tenths** of the way towards each new week.
+
+      - Week 2: 11,244 + 0.4 × 260 = 11,348
+      - Week 3: 11,348 + 0.4 × 148 = 11,407
+      - Week 4: 11,407 + 0.4 × 222 = 11,496
+      - Week 5: 11,496 + 0.4 × 88 = **11,531**, the forecast for week 6
+    notes: |
+      The first five weeks of 2014. The forecast for week 2 is week 1 itself,
+      11,244. Week 6 then brought 11,355. Four tenths is picked only to make the
+      sums easy. This is simple exponential smoothing.
+
+  - layout: content
+    heading: What each past week is worth
+    chunk: worth
+    show: [code, output]
+    notes: |
+      Newest first: 0.4, 0.24, 0.144, 0.0864, and 0.1296 left on the first week.
+      They add to 1, and give 11,531 again. Each step back is six tenths of the
+      one after it.
+
+  - layout: figure
+    heading: The weight decides how fast we forget
+    chunk: fig-weights
+    notes: |
+      With 0.1 the newest five weeks supply 41% of the forecast. With 0.8 they
+      supply nearly all. A weight of 1 is "same again".
+
+  - layout: figure
+    heading: Let the past choose
+    chunk: fig-choose
+    notes: |
+      Forecast every week of 2014 to 2018 from the weeks before it, for each
+      weight. The bottom is at 0.38 and flat: a 95% confidence interval runs
+      from 0.29 to 0.47.
+
+  - layout: statement
+    heading: Not "mostly"
+    body: |
+      Last week **38%**, the week before **24%**, the one before that **15%**.
+    notes: |
+      For cancer deaths. "Mostly last week" was too much: well over half belongs
+      to older weeks.
+
+  - layout: statement
+    heading: Why neither all nor nothing
+    body: |
+      A level that wanders slowly, plus a jolt that is gone next week.
+    notes: |
+      Level still, jolts large: average many weeks. Level wandering, jolts small:
+      trust the newest. For a series built in just this way, fading weights give
+      the best forecast (Muth, 1960).
+
+  - layout: content
+    heading: The hidden year, one week ahead
+    body: |
+      | Cancer deaths, 2019 | Typical miss |
+      |---|---|
+      | Fading weights (0.38) | 140 |
+      | Same again | 157 |
+      | Average of all so far | 192 |
+    notes: |
+      The margin over "same again" is modest: from blocks of weeks, anything from
+      -8 to 35 deaths, so it might even be nothing.
+
+  - layout: content
+    heading: A number is not enough
+    chunk: range
+    show: [output]
+    body: |
+      Cancer deaths in 2019, forecast from the end of 2018, with 95% ranges.
+    notes: |
+      The forecast is flat, about 11,610. The range widens from 11,270 to 11,950
+      for week 1 to 10,620 to 12,600 for week 52. It assumes the future behaves
+      like the past. Judging ranges is the next chapter.
+
+  - layout: figure
+    heading: All deaths, and the rule trails behind
+    chunk: fig-lag
+    notes: |
+      The winter of 2017 to 2018, at the cancer weight. Below the dots in all 15
+      weeks from October to mid January. The best single weight on all deaths is
+      1.10, more than everything.
+
+  - layout: content
+    heading: Remember more than a level
+    steps: true
+    body: |
+      - A **level**: simple exponential smoothing
+      - And a **slope**: Holt's method
+      - A slope that fades: **damped** trend
+      - And a **season**: Holt–Winters
+    notes: |
+      Each running number has a weight of its own. The family is named by error,
+      trend and season.
+
+  - layout: content
+    heading: Holt–Winters, first week of 2019
+    body: |
+      | Part | Deaths |
+      |---|---|
+      | Level at the end of 2018 | 50,591 |
+      | One week of slope | 34 |
+      | Season, week 1 | 9,913 |
+      | **Forecast** | **60,538** |
+    notes: |
+      The week brought 58,305. Weights chosen by the past: level 0.76, slope
+      0.00, season 1.00. Last year's shape counts fully.
+
+  - layout: content
+    heading: The envelope, all causes
+    chunk: envelope
+    show: [output]
+    body: |
+      Typical miss in 2019, one week ahead and a whole year ahead.
+    notes: |
+      A week ahead "same again" is very hard to beat. A year ahead "same
+      week last year" wins, with no weights at all.
+
+  - layout: figure
+    heading: A whole year ahead
+    chunk: fig-year
+    notes: |
+      Holt's slope carries the rise of late December on for 52 weeks.
+      Holt–Winters has the right shape at too low a level.
+
+  - layout: statement
+    heading: Why so low?
+    body: |
+      December 2017: deaths shot up, 54,762 to 61,093.
+
+      December 2018: 55,064 to 56,030.
+    notes: |
+      The method expected last year's rise, did not get it, and concluded that
+      the level had sunk. Its 2019 forecast ran about 3,300 deaths a week too low.
+
+  - layout: statement
+    heading: Stand four weeks earlier
+    body: |
+      Holt–Winters misses by **1,565**, "same week last year" by **2,512**.
+    notes: |
+      Forecasting 52 weeks from the start of December 2018. Over 14 starting
+      weeks Holt–Winters came closer in 11. The years overlap, so these are not
+      separate trials. One start is one trial.
+
+  - layout: content
+    heading: The same rule as ARIMA(0,1,1)
+    chunk: same-forecast
+    show: [code, output]
+    body: |
+      $$\alpha = 1 + \theta$$
+    notes: |
+      On cancer deaths arima finds theta = -0.62, a weight of 0.378, and smoothing
+      found 0.383. With the same weight the forecasts agree.
+
+  - layout: content
+    heading: Which recipe
+    body: |
+      | The series | Lean on |
+      |---|---|
+      | Slow drift | Fading weights |
+      | Season, a week ahead | The newest week |
+      | Season, a year ahead | Last year's week |
+      | Steady climb | A slope, damped if far |
+    notes: |
+      Keep the simple guess beside the recipe. These weights belong to national
+      counts; a ward must let its own past choose.
+
+  - layout: statement
+    heading: Every method gives a number
+    body: |
+      How sure is it, and who checks?
+    notes: |
+      The next chapter: Seventy Per Cent Sure.
