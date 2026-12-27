@@ -1,0 +1,172 @@
+{
+  "chunks": {
+    "backwards": {
+      "code": "quantile(rate, 0.95, type = 1) # patients\nqnorm(0.95, m, s)              # curve\nquantile(rate, c(0.25, 0.5, 0.75))",
+      "output": "95% \n182 \n[1] 187.2425\n   25%    50%    75% \n133.25 152.50 166.00 "
+    },
+    "between": {
+      "code": "up_to_160 <- sum(rate <= 160)\nup_to_139 <- sum(rate <= 139)\nc(up_to_160, up_to_139, up_to_160 - up_to_139) / nrow(heart)\npnorm(c(160.5, 139.5), m, s)\ndiff(pnorm(c(139.5, 160.5), m, s))",
+      "output": "[1] 0.6390728 0.2814570 0.3576159\n[1] 0.6834041 0.3300953\n[1] 0.3533088"
+    },
+    "fig-area": {
+      "alt": "Two panels on the same heart rate axis. Above, a bell curve with the area left of 140 shaded. Below, an S-shaped curve rising from 0 to 100 percent, with a point at 140 beats about a third of the way up and a dashed line leading from it to the vertical axis.",
+      "caption": "The normal model of heart rate, twice. The shaded area above, up to 140 beats, is the height of the point below: 34 in 100.",
+      "code": "top <- \"PDF: how thickly chance lies\"\nlow <- \"CDF: chance up to here\"\nbeats <- seq(70, 220, 0.5)\npair <- rbind(\n  data.frame(panel = top, beats, y = dnorm(beats, m, s)),\n  data.frame(panel = low, beats, y = pnorm(beats, m, s)))\npair$panel <- factor(pair$panel, c(top, low))\nshade <- pair[pair$panel == top & pair$beats <= 140, ]\nhere <- data.frame(panel = factor(low, c(top, low)),\n                   beats = 140, y = pnorm(140, m, s))\nsaid <- data.frame(panel = factor(c(top, low), c(top, low)),\n                   beats = c(70, 70), y = c(0.013, 0.66),\n                   label = sprintf(c(\"this area:\\n%.0f in 100\",\n                                     \"this height:\\n%.0f in 100\"),\n                                   100 * here$y))\nggplot(pair, aes(beats, y)) +\n  geom_area(data = shade, fill = \"#8a4b00\", alpha = 0.35) +\n  geom_line(linewidth = 0.8) +\n  geom_segment(aes(x = 70, xend = beats, yend = y), data = here,\n               linetype = \"dashed\", colour = \"#8a4b00\") +\n  geom_vline(xintercept = 140, linetype = \"dotted\") +\n  geom_point(data = here, colour = \"#8a4b00\", size = 3) +\n  geom_text(aes(label = label), data = said, hjust = 0) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_y_continuous(labels = function(v) {\n    if (max(v, na.rm = TRUE) > 0.1) percent(v) else v\n  }) +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
+      "figure": "figures/fig-area-1.svg",
+      "output": ""
+    },
+    "fig-back": {
+      "alt": "An S-shaped curve. Twenty thin horizontal lines start at random heights on the vertical axis, run right until they meet the curve, then drop to the horizontal axis. The drops crowd between about 120 and 180 beats and are sparse at both ends.",
+      "caption": "Twenty simulated patients. Random heights on the left, spread without favourites, land mostly where the curve is steep.",
+      "code": "set.seed(4)\nheight <- runif(20)\nmade_up <- qnorm(height, m, s)\nways <- data.frame(height, made_up)\ncurve <- data.frame(beats = 70:230, chance = pnorm(70:230, m, s))\nggplot(ways) +\n  geom_segment(aes(x = 70, xend = made_up, y = height,\n                   yend = height), colour = \"grey60\") +\n  geom_segment(aes(x = made_up, xend = made_up, y = height,\n                   yend = 0), colour = \"#8a4b00\") +\n  geom_point(aes(made_up, 0), colour = \"#8a4b00\", size = 2) +\n  geom_line(aes(beats, chance), data = curve, linewidth = 1) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Highest heart rate (beats a minute)\",\n       y = \"Random height\")",
+      "figure": "figures/fig-back-1.svg",
+      "output": ""
+    },
+    "fig-bins": {
+      "alt": "Three histograms stacked with the same bell curve drawn over each. The top one, of 302 real patients in wide bars, follows the curve roughly and leans to the right. The middle one, of 10,000 simulated patients, follows it closely. The bottom one, of a million simulated patients in very narrow bars, is indistinguishable from the curve.",
+      "caption": "Area is chance. Top: our patients. Below: patients simulated from the normal curve, more of them in narrower bars, until the tops trace the curve.",
+      "code": "set.seed(10)\ngroups <- list(rate, rnorm(1e4, m, s), rnorm(1e6, m, s))\nwidths <- c(20, 5, 1)\ntitles <- c(\"Our 302 patients, bars 20 beats wide\",\n            \"10,000 simulated, bars 5 beats wide\",\n            \"1,000,000 simulated, bars 1 beat wide\")\ntitles <- factor(titles, levels = titles)\nsteps <- do.call(rbind, lapply(1:3, function(i) {\n  x <- groups[[i]]\n  w <- widths[i]\n  breaks <- seq(floor(min(x) / w) * w, max(x) + w, by = w)\n  h <- hist(x, breaks = breaks, plot = FALSE)\n  data.frame(panel = titles[i], left = h$breaks[-length(breaks)],\n             right = h$breaks[-1], density = h$density)\n}))\nbell <- expand.grid(beats = 60:240, panel = titles)\nbell$density <- dnorm(bell$beats, m, s)\nggplot(steps) +\n  geom_rect(aes(xmin = left, xmax = right, ymin = 0,\n                ymax = density), fill = \"grey75\") +\n  geom_line(aes(beats, density), data = bell, linewidth = 0.8,\n            colour = \"#0f7981\") +\n  facet_wrap(~panel, ncol = 1) +\n  coord_cartesian(xlim = c(70, 230)) +\n  scale_y_continuous(n.breaks = 3) +\n  labs(x = \"Highest heart rate (beats a minute)\",\n       y = \"Share of patients per beat\")",
+      "figure": "figures/fig-bins-1.svg",
+      "output": ""
+    },
+    "fig-pmf": {
+      "alt": "Bar chart from 0 to 30 others infected. One very tall bar at 0, about 67 percent. Bars near 11 percent at 1 and below 10 percent at 2, 3 and 4, tiny bars at 6, 7 and 8, and one tiny bar far out at 30.",
+      "caption": "The chance that a child picked from the 188 infected a given number of others. All the bars together make 100%.",
+      "code": "library(ggplot2)\nbars <- data.frame(others = values, chance = pmf)\nggplot(bars, aes(others, chance)) +\n  geom_col(width = 0.8, colour = NA) +\n  annotate(\"text\", x = 1.2, y = 0.6, hjust = 0,\n           label = sprintf(\"%.0f in 100\\ninfected nobody\",\n                           100 * pmf[1])) +\n  annotate(\"text\", x = 30.5, y = 0.1, hjust = 1,\n           label = \"one child\\ninfected 30\") +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Others infected by one child\", y = \"Chance\")",
+      "figure": "figures/fig-pmf-1.svg",
+      "output": ""
+    },
+    "fig-qq": {
+      "alt": "Two panels of dots and a diagonal line. Against the normal curve the dots form a strong bend: the curve reaches below zero seconds at the fast end and stops far short of the slowest times. Against the log-normal the dots lie near the line for most of the range but leave it at the fastest and the slowest ends.",
+      "caption": "7,358 reaction times of 25 people, summed up at 200 places from fastest to slowest, against two curves fitted to them.",
+      "code": "rt <- words$rt\nplace <- ppoints(200)\nhas <- quantile(rt, place, names = FALSE)\nkinds <- c(\"Normal\", \"Log-normal\")\nqq <- rbind(\n  data.frame(curve = kinds[1],\n             says = qnorm(place, mean(rt), sd(rt)), has),\n  data.frame(curve = kinds[2], has,\n             says = qlnorm(place, mean(log(rt)), sd(log(rt)))))\nqq$curve <- factor(qq$curve, kinds)\nggplot(qq, aes(says, has)) +\n  geom_abline(linewidth = 0.5) +\n  geom_point(size = 1.2) +\n  facet_wrap(~curve) +\n  coord_fixed(xlim = c(-0.7, 4.5), ylim = c(0, 4.5)) +\n  scale_x_continuous(breaks = c(0, 2, 4)) +\n  labs(x = \"What the curve says (seconds)\",\n       y = \"What people did (seconds)\")",
+      "figure": "figures/fig-qq-1.svg",
+      "output": ""
+    },
+    "fig-stairs": {
+      "alt": "Two staircases. The top one, for the measles children, jumps at once to about two thirds at zero others infected, climbs in a few steps and is almost full by eight. The bottom one, for heart rate, rises in many small steps in an S shape from about 70 to 200 beats, close to a dashed curve, with dotted lines leading down from 25, 50 and 75 percent to about 133, 152 and 166 beats.",
+      "caption": "Both staircases climb from 0 to 100%. The counts take a few big steps. Our patients take many small ones, near the normal curve (dashed). Dotted lines mark a quarter, half and three quarters.",
+      "code": "counted <- \"Measles: others infected\"\nbeaten <- \"Patients: highest heart rate\"\nseen <- sort(unique(rate))\nstairs <- rbind(\n  data.frame(panel = counted, x = c(-2, values),\n             y = c(0, cumsum(pmf))),\n  data.frame(panel = beaten, x = c(66, seen),\n             y = c(0, ecdf(rate)(seen))))\nstairs$panel <- factor(stairs$panel, c(counted, beaten))\non_patients <- function(...) {\n  data.frame(panel = factor(beaten, c(counted, beaten)), ...)\n}\nmodel <- on_patients(x = 66:205, y = pnorm(66:205, m, s))\ncuts <- on_patients(y = c(0.25, 0.5, 0.75),\n                    x = quantile(rate, c(0.25, 0.5, 0.75)))\nggplot(stairs, aes(x, y)) +\n  geom_segment(aes(x = 66, xend = x, yend = y), data = cuts,\n               linetype = \"dotted\") +\n  geom_segment(aes(xend = x, yend = 0), data = cuts,\n               linetype = \"dotted\") +\n  geom_line(data = model, linetype = \"dashed\",\n            colour = \"#8a4b00\") +\n  geom_step(colour = \"#0f7981\", linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_x\") +\n  scale_y_continuous(labels = percent) +\n  labs(x = NULL, y = \"Chance of this much or less\")",
+      "figure": "figures/fig-stairs-1.svg",
+      "output": ""
+    },
+    "hazard": {
+      "code": "t <- c(0.1, 0.5, 2)\ndexp(t, 4) / pexp(t, 4, lower.tail = FALSE)",
+      "output": "[1] 4 4 4"
+    },
+    "inverse": {
+      "code": "set.seed(5)\nu <- runif(1e5)\n# a measurement\nc(mean(qnorm(u, m, s) <= 140), pnorm(140, m, s))\n# a count: chest pain in exercise among ten patients\np <- mean(heart$exang == 1)\nround(rbind(made = table(factor(qbinom(u, 10, p), 0:10)) / 1e5,\n            exact = dbinom(0:10, 10, p))[, 1:6], 3)\n# and back: F(X) is uniform\nquantile(pnorm(rnorm(1e5, m, s), m, s), c(0.1, 0.5, 0.9))",
+      "output": "[1] 0.3424900 0.3380396\n          0     1     2     3     4     5\nmade  0.019 0.094 0.203 0.261 0.221 0.129\nexact 0.019 0.092 0.202 0.262 0.224 0.131\n       10%        50%        90% \n0.09890806 0.49618240 0.89804182 "
+    },
+    "joint": {
+      "code": "age <- ifelse(heart$age < 55, \"under 55\", \"55 or more\")\nfast <- ifelse(rate >= 150, \"150 or more\", \"below 150\")\njoint <- prop.table(table(age, fast))\nround(addmargins(joint), 2)\nround(prop.table(joint, margin = 1), 2)",
+      "output": "            fast\nage          150 or more below 150  Sum\n  55 or more        0.23      0.29 0.53\n  under 55          0.33      0.14 0.47\n  Sum               0.56      0.44 1.00\n            fast\nage          150 or more below 150\n  55 or more        0.44      0.56\n  under 55          0.70      0.30"
+    },
+    "kids": {
+      "code": "measles <- read.csv(\"../../data/measles.csv\")\n# one entry a child: how many others name them as the source\nsource_child <- factor(measles$infector, levels = measles$case)\ninfected <- as.vector(table(source_child))\nsort(unique(infected))\ntable(infected)",
+      "output": "[1]  0  1  2  3  4  6  7  8 30\ninfected\n  0   1   2   3   4   6   7   8  30 \n126  21  16  12   6   2   3   1   1 "
+    },
+    "lognormal": {
+      "code": "mu <- mean(log(words$rt))\nsigma <- sd(log(words$rt))\ny <- 1.5\nexp(-(log(y) - mu)^2 / (2 * sigma^2)) /\n  (y * sigma * sqrt(2 * pi))\ndlnorm(y, mu, sigma)\nset.seed(2)\nmade <- exp(rnorm(1e5, mu, sigma))\nmean(made > 1.4 & made < 1.6) / 0.2",
+      "output": "[1] 0.4144208\n[1] 0.4144208\n[1] 0.42535"
+    },
+    "mixed": {
+      "code": "depth <- heart$oldpeak\nzeros <- mean(depth == 0)\nothers <- depth[depth > 0]\nzeros\nmean(depth <= 1)\nzeros + (1 - zeros) * mean(others <= 1)",
+      "output": "[1] 0.3245033\n[1] 0.5927152\n[1] 0.5927152"
+    },
+    "moments": {
+      "code": "mu_kids <- sum(values * pmf)\nc(mu_kids, sum((values - mu_kids)^2 * pmf))\nex <- function(g) {\n  integrate(function(x) g(x) * dnorm(x, m, s),\n            m - 10 * s, m + 10 * s)$value\n}\nc(ex(identity), sqrt(ex(function(x) (x - m)^2)))",
+      "output": "[1] 0.9787234 6.8718877\n[1] 149.56954  22.90353"
+    },
+    "pmf": {
+      "code": "values <- 0:max(infected)\npmf <- as.vector(table(factor(infected, levels = values))) /\n  length(infected)\nsum(pmf)",
+      "output": "[1] 1"
+    },
+    "quick": {
+      "code": "middle <- tapply(words$rt, words$person, median)\nquick <- words$rt[words$person == which.min(middle)]\nlength(quick)\ninside <- sum(quick >= 0.6 & quick < 0.7)\nshare <- inside / length(quick)\nc(share = share, per_s = share / 0.1, per_ms = share / 100)",
+      "output": "[1] 290\n      share       per_s      per_ms \n0.255172414 2.551724138 0.002551724 "
+    },
+    "rate": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\nrate <- heart$thalach # highest heart rate in the exercise test\nnrow(heart)\nsum(rate == 150)\nm <- mean(rate)\ns <- sd(rate)\nc(mean = m, sd = s)",
+      "output": "[1] 302\n[1] 7\n     mean        sd \n149.56954  22.90353 "
+    },
+    "seconds": {
+      "code": "60 * dnorm(60 * 2.5, m, s)  # by the rule\ndnorm(2.5, m / 60, s / 60)  # R's own\ndnorm(m / 60, m / 60, s / 60)  # the peak",
+      "output": "[1] 1.044918\n[1] 1.044918\n[1] 1.045103"
+    },
+    "tools": {
+      "code": "p <- mean(heart$exang == 1) # chest pain in exercise\ndbinom(3, 10, p)\nmean(rate <= 140)\nmean(rate >= 140 & rate <= 160)\nquantile(rate, 0.95, type = 1)",
+      "output": "[1] 0.2621137\n[1] 0.3013245\n[1] 0.3576159\n95% \n182 "
+    },
+    "window": {
+      "code": "width <- c(10, 1, 0.1, 0.01)\nchance <- pnorm(150 + width / 2, m, s) -\n  pnorm(150 - width / 2, m, s)\ndata.frame(width, chance, per_beat = chance / width)",
+      "output": "  width      chance   per_beat\n1 10.00 0.172780031 0.01727800\n2  1.00 0.017413918 0.01741392\n3  0.10 0.001741529 0.01741529\n4  0.01 0.000174153 0.01741530"
+    },
+    "words": {
+      "code": "words <- read.csv(\"../../data/words.csv\")\nlength(unique(words$person))",
+      "output": "[1] 25"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/distributions/figures/fig-area-1.svg": "4fea87efa9f1db6bafdb86b6fe684e648b35ff9664cb7d33ef97eafefd3967f2",
+    "content/lectures/statistics/distributions/figures/fig-back-1.svg": "c0eb538c9c4968fd346b2ef491bd6c30dfcd0d9640bf99d8cff09297c67aee53",
+    "content/lectures/statistics/distributions/figures/fig-bins-1.svg": "c976be4d196b1bf5c2c4ca252d681730daf1822900e9bda839c4241e014cf589",
+    "content/lectures/statistics/distributions/figures/fig-pmf-1.svg": "b197265686bc18b5517a0ab096c7a779994f5b6c689d0c713cbab6477d0ef810",
+    "content/lectures/statistics/distributions/figures/fig-qq-1.svg": "6a6f06422304936282a4b3f5ee40537991fa541ac41a90590a02878537a80ce6",
+    "content/lectures/statistics/distributions/figures/fig-stairs-1.svg": "845ab6f957a5fb5fced6590d9ff3cbd4f4fc3ca527b8c4f5b19049e064fa5340",
+    "content/lectures/statistics/distributions/index.md": "1b0a0127bda20c61454dff9ae246f492c5df67e71c54e9ec84f2d4527640e649",
+    "content/lectures/statistics/distributions/index.qmd": "8a1a4c960d15482b196c735638f299b110b59a6dd400417223c044abc178ca7c",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
