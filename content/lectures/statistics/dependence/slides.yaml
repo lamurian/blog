@@ -1,0 +1,208 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Are a hundred readings of ten people a hundred facts?"
+
+slides:
+  - layout: statement
+    body: |
+      "Seven thousand answers. We must be sure."
+
+      "Of how many people?"
+
+      "Twenty-five."
+    notes: |
+      The doctor and the statistician. A real experiment, not our patients:
+      people see a string of letters and say whether it is a word (Freeman and
+      others, 2010). Ask the room how much they would trust it.
+
+  - layout: content
+    heading: The file
+    chunk: open
+    show: [code, output]
+    body: |
+      7,096 correct answers. 25 people.
+    notes: |
+      We use the times of the correct answers, on the logarithm, so that a few
+      very slow ones do not take over. The typical time (geometric mean) is 1.02
+      seconds. The usual recipe gives 1.01 to 1.03 (95% confidence interval).
+
+  - layout: content
+    heading: Test the recipe with imaginary coffee
+    chunk: lottery
+    show: [output]
+    body: |
+      12 of 25 people by lot, 2,000 times. Nobody drinks anything.
+
+      Share of lotteries called significant:
+    notes: |
+      12 of the 25 people drawn by lot, 2,000 times. Any gap is the work of the
+      lot, so about 5 lotteries in 100 should come out significant. Comparing
+      the answers gives 84. Comparing one number a person gives about 4. The
+      last line is the gap, in per cent, that the answer-by-answer recipe puts
+      down to chance.
+
+  - layout: figure
+    heading: An imaginary cup of coffee "works"
+    chunk: fig-lottery
+    body: |
+      The dashed lines: what the recipe allows for chance.
+    notes: |
+      Each bar counts lotteries. The recipe believes that it has met 7,096
+      people. It has met 25.
+
+  - layout: figure
+    heading: One person sounds like that person
+    chunk: fig-people
+    body: |
+      25 rows, 25 people.
+    notes: |
+      Typical times run from 0.72 to 1.65 seconds. The dots are 60 answers of
+      each person, picked by lot. Two answers from one row tend to be closer
+      than two answers from different rows.
+
+  - layout: content
+    heading: How alike? The intraclass correlation
+    body: |
+      **0.29**
+
+      0: a person's answers are no more alike than strangers'.
+
+      1: they are copies.
+    notes: |
+      About 29 parts in 100 of all the variation in the logarithms of the times
+      are lasting differences between people. The same quantity as the
+      intracluster correlation of villages and health centres.
+
+  - layout: content
+    heading: What 7,096 answers are worth
+    body: |
+      $$1 + (284 - 1) \times 0.289 = 83$$
+
+      $$7096 / 83 \approx 86$$
+    notes: |
+      The design effect and the effective sample size. For the typical time the
+      answers are worth about 86 answers from as many different people. One
+      person's 284 are worth about 3.4, and never more than 3.5. With the honest
+      error the typical time runs from 0.92 to 1.12 seconds (95% confidence
+      interval).
+
+  - layout: statement
+    heading: It depends on the question
+    body: |
+      **Between** people: all their differences land in the gap. Standard
+      error 9%.
+
+      **Within** each person: the person cancels. Standard error 2%.
+    notes: |
+      Real words against made-up words is a comparison within each person, as
+      with before and after in the same patient. The recipe for separate answers
+      claims about 1% for both.
+
+  - layout: figure
+    heading: But people differ in the effect
+    chunk: fig-gaps
+    body: |
+      16 quicker with real words, 9 slower.
+    notes: |
+      The gap is the difference of the logarithms times 100, close to a
+      percentage for small gaps. Chance within each person would spread the dots
+      by about 4; they spread by 10. So the usual error, 1.0, is too small by
+      half. The honest one is 2.1.
+
+  - layout: content
+    heading: One person, one block
+    chunk: sandwich
+    show: [output]
+    body: |
+      Add up the leftovers person by person, then compare the totals.
+
+      Standard error of the word advantage, in per cent:
+    notes: |
+      The cluster-robust standard error, a sandwich with a person as a slice.
+      Redrawing whole people gives the same, and so does one number a person:
+      2.1 against 1.0.
+
+  - layout: content
+    heading: The simplest honest way
+    body: |
+      One gap a person. 25 numbers.
+
+      $$5.26 \pm 2.06 \times \frac{10.49}{\sqrt{25}}$$
+
+      Real words quicker by **0.9 to 9.6** per cent or so.
+    notes: |
+      A 95% confidence interval, and p = 0.02 for no advantage on average. It
+      takes for granted that people are independent and no gap is wildly out of
+      line. It speaks about these words. A mixed model agrees only if it gives
+      each person an own gap.
+
+  - layout: figure
+    heading: With few blocks, even this is short
+    chunk: fig-few
+    body: |
+      Simulated trials in health centres. The care does nothing.
+    notes: |
+      A 95% interval should hold the truth 95 times in 100. Patients as
+      strangers: about 83. Block errors with 1.96: 84 with 8 centres, 93 with
+      32. Stretch the error and use a t value: 92 with 8. Very unequal or very
+      few blocks can still fall short.
+
+  - layout: content
+    heading: Ghana, 32 health centres
+    chunk: ghana
+    show: [output]
+    body: |
+      Nurses: about 2.2 mm Hg lower at 12 months.
+
+      Range with centres: 6.2 lower to 1.8 higher.
+    notes: |
+      A real trial, 641 patients with both readings. Columns: estimate, standard
+      error, low, high. Patients as strangers: 1.41. Centres as blocks: 1.96.
+      Mixed model: 1.93. A range that includes zero does not show that nurses
+      add nothing. The authors' own analysis, of the change and allowing for
+      centres, found 3.6 mm Hg (0.5 to 6.1) in favour of nurses.
+
+  - layout: figure
+    heading: This person, or people in general?
+    chunk: fig-curves
+    body: |
+      Invented people. Their average is flatter than each of them.
+    notes: |
+      A mixed model describes one thin curve: the conditional effect. Estimating
+      equations describe the thick one: the population average. For yes-or-no
+      answers the two give different numbers.
+
+  - layout: content
+    heading: The same answers, two questions
+    body: |
+      Odds ratio of a correct answer, real against made-up words:
+
+      | Whose chance | Odds ratio |
+      |:--|--:|
+      | Average over people | 1.47 |
+      | A middling person | 1.71 |
+    notes: |
+      Neither is firm. Counted answer by answer the average one looks settled
+      (p = 0.003); in blocks of people it does not (p = 0.13). That does not show
+      that the two kinds of word are equally easy.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      A hundred readings of ten people are not a hundred facts.
+
+      Here they are worth about **28**.
+
+      Count the people first.
+    notes: |
+      100 / (1 + 9 × 0.29) = 28, for an average over people, with the
+      correlation of these reaction times. Other measurements have their own.
+      Report people and readings, and compute the error in blocks of people.
+
+  - layout: statement
+    heading: Next
+    body: |
+      Months of one country hang together too.
+
+      Can last year tell us about next month?
+    notes: |
+      The next chapter: Same as Last Year? Forecasting dengue and hospital beds.
