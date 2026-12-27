@@ -23,7 +23,7 @@ params:
 [Small Numbers Every Week](/lectures/time-series/counts/). What does one hot
 day do?
 
-Her health centre cannot say, since one day adds too few people to notice. So
+The health centre cannot say, since one day adds too few people to notice. So
 we borrow a city. For each of the 5,114 days from 1987 to
 2000, our file holds the number of people who died in Chicago and the day's
 average temperature.[^1] A usual day saw about 115 deaths. Who
