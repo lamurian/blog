@@ -22,22 +22,36 @@
     },
     "fig-collider": {
       "alt": "A round cloud of dots with no tilt. The referred people, drawn as triangles, fill its upper right corner beyond a diagonal edge, and a line fitted to them falls from left to right.",
-      "caption": "SIMULATED people. Referred people (triangles) show a falling line, although tracing and worry are unrelated among all 5,000.",
-      "code": "drawn <- data.frame(ecg, worry,\n  who = ifelse(referred, \"referred\", \"not referred\"))\nggplot(drawn, aes(ecg, worry, colour = who, shape = who)) +\n  geom_point(alpha = 0.4) +\n  geom_smooth(data = drawn[referred, ], method = \"lm\",\n              formula = y ~ x, se = FALSE, show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#9aa0a6\", \"#8a4b00\")) +\n  labs(x = \"Heart tracing (standard units)\",\n       y = \"Worry (standard units)\", colour = NULL, shape = NULL)",
+      "caption": "SIMULATED people. Among those referred (triangles) the line falls, although tracing and worry are unrelated among all 5,000.",
+      "code": "drawn <- data.frame(ecg, worry,\n  who = ifelse(referred, \"referred\", \"not referred\"))\nggplot(drawn, aes(ecg, worry, colour = who, shape = who)) +\n  geom_point(alpha = 0.4) +\n  geom_smooth(data = drawn[referred, ], method = \"lm\",\n              formula = y ~ x, se = FALSE, show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#9aa0a6\", \"#8a4b00\")) +\n  labs(x = \"Heart tracing (0 is average)\",\n       y = \"Worry (0 is average)\", colour = NULL, shape = NULL)",
       "figure": "figures/fig-collider-1.svg",
       "output": ""
     },
+    "fig-cut": {
+      "alt": "Bar chart of insomnia scores. A tall bar at 0 and most students below 7, with a thin tail to 28. Scores 0 to 2 are one colour, labelled better, and 3 and above another, labelled worse. A dashed line at 10 stands far to the right of the cut.",
+      "caption": "Insomnia scores of the students. The cut at the middle score calls everybody from 3 upwards a worse sleeper.",
+      "code": "counts <- as.data.frame(table(isi = mind$isi))\ncounts$isi <- as.numeric(as.character(counts$isi))\ncounts$sleep <- ifelse(counts$isi > median(mind$isi),\n                       \"worse\", \"better\")\nggplot(counts, aes(isi, Freq, fill = sleep)) +\n  geom_col(colour = NA, width = 0.85) +\n  geom_vline(xintercept = 9.5, linetype = \"dashed\") +\n  annotate(\"text\", x = 10.3, y = Inf, hjust = 0, vjust = 1.3,\n           label = \"10 or more:\\nthe score that\\npicks out insomnia\") +\n  scale_fill_manual(\n    values = c(better = \"#0f7981\", worse = \"#8a4b00\"),\n    labels = c(better = \"\\\"better\\\": 0 to 2\",\n               worse = \"\\\"worse\\\": 3 to 28\")) +\n  labs(x = \"Insomnia score\", y = \"Students\", fill = NULL)",
+      "figure": "figures/fig-cut-1.svg",
+      "output": ""
+    },
+    "fig-order": {
+      "alt": "Two stacked bars of equal length, about 55% each. With stress first, stress gets 42% and sleep 13%. With sleep first, sleep gets 41% and stress only 14%.",
+      "caption": "The same total, shared out in two ways. Age and sex go in first both times and add too little to see.",
+      "code": "library(ggplot2)\nbars <- data.frame(row = c(2, 2, 1, 1),\n  part = c(\"Stress\", \"Sleep\", \"Sleep\", \"Stress\"),\n  share = 100 * c(diff(r2), diff(r2_other)))\nbars$end <- 100 * r2[1] + ave(bars$share, bars$row, FUN = cumsum)\nbars$start <- bars$end - bars$share\nbars$label <- sprintf(\"%s\\n%.0f%%\", bars$part, bars$share)\nggplot(bars) +\n  geom_rect(aes(xmin = start, xmax = end, ymin = row - 0.4,\n                ymax = row + 0.4, fill = part),\n            colour = \"white\") +\n  geom_text(aes((start + end) / 2, row, label = label),\n            colour = \"white\", lineheight = 0.95) +\n  scale_fill_manual(values = c(Stress = \"#0f7981\",\n                               Sleep = \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_y_continuous(breaks = c(2, 1),\n                     labels = c(\"Stress\\nfirst\", \"Sleep\\nfirst\")) +\n  labs(x = \"Share accounted for (%)\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-order-1.svg",
+      "output": ""
+    },
     "fig-scale": {
-      "alt": "Two panels with three rising lines each, one per insomnia group. In points the lines spread apart as stress rises. On the logarithm the same lines draw closer together as stress rises.",
-      "caption": "Mean PHQ-9 of students by stress group and insomnia group, in points and as the logarithm of the same means.",
-      "code": "long <- as.data.frame(as.table(cells))\nboth <- rbind(\n  data.frame(long, value = long$Freq, scale = \"Points\"),\n  data.frame(long, value = log(long$Freq), scale = \"Logarithm\"))\nboth$scale <- factor(both$scale, c(\"Points\", \"Logarithm\"))\nggplot(both, aes(stress, value, group = isi, colour = isi,\n                 linetype = isi, shape = isi)) +\n  geom_line() +\n  geom_point(size = 3) +\n  facet_wrap(~scale, scales = \"free_y\") +\n  scale_colour_manual(values = colours) +\n  labs(x = \"Stress score\", y = \"Mean PHQ-9, or its logarithm\",\n       colour = \"ISI\", linetype = \"ISI\", shape = \"ISI\") +\n  theme(axis.text.x = element_text(angle = 30, hjust = 1))",
+      "alt": "Two panels, each with three rising lines, one for each insomnia group, over three stress groups. The means are written at the points. In points the lines spread apart as stress rises. On the logarithm scale the same lines draw closer together.",
+      "caption": "The same nine means of students. In points the lines spread apart as stress rises; on a ratio scale they draw together.",
+      "code": "long <- as.data.frame(as.table(cells))\nboth <- rbind(\n  data.frame(long, value = long$Freq, scale = \"In points\"),\n  data.frame(long, value = log(long$Freq), scale = \"In ratios\"))\nboth$scale <- factor(both$scale, c(\"In points\", \"In ratios\"))\nggplot(both, aes(stress, value, group = isi, colour = isi,\n                 linetype = isi, shape = isi)) +\n  geom_line() +\n  geom_point(size = 2.5) +\n  geom_text(aes(label = sprintf(\"%.1f\", Freq),\n                vjust = ifelse(isi == \"0\", 1.8, -0.8)),\n            show.legend = FALSE) +\n  facet_wrap(~scale, scales = \"free_y\") +\n  scale_x_discrete(labels = c(\"14 or\\nless\", \"15 to\\n22\",\n                              \"23 or\\nmore\")) +\n  scale_colour_manual(values = colours) +\n  scale_y_continuous(expand = expansion(mult = 0.15)) +\n  labs(x = \"Stress score\", y = \"Mean depression score\",\n       colour = \"Insomnia\", linetype = \"Insomnia\",\n       shape = \"Insomnia\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-scale-1.svg",
       "output": ""
     },
     "fig-slopes": {
-      "alt": "Three rising straight lines of predicted depression score against stress from 4 to 32. The dotted line for ISI 10 is highest and steepest, the dashed line for ISI 5 is in the middle, and the solid line for ISI 0 is lowest and flattest.",
-      "caption": "Predicted PHQ-9 of students (female, average age) against stress, at three insomnia scores, with 95% confidence bands.",
-      "code": "library(ggplot2)\nnew <- expand.grid(stress = 4:32, isi = c(0, 5, 10),\n                   age = mean(mind$age), sex = \"female\")\nnew <- cbind(new, predict(m4, new, interval = \"confidence\"))\nnew$sleep <- factor(paste(\"ISI\", new$isi),\n                    levels = c(\"ISI 0\", \"ISI 5\", \"ISI 10\"))\ncolours <- c(\"#0f7981\", \"#8a4b00\", \"#161c26\")\nggplot(new, aes(stress, fit, colour = sleep, linetype = sleep)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr, fill = sleep),\n              alpha = 0.15, colour = NA) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = colours) +\n  scale_fill_manual(values = colours) +\n  labs(x = \"Stress score\", y = \"Predicted PHQ-9\",\n       colour = NULL, linetype = NULL, fill = NULL)",
+      "alt": "Three rising straight lines of expected depression score against stress from 4 to 32. The long-dashed line for insomnia score 10 is highest and steepest, the short-dashed line for 5 is in the middle, and the solid line for 0 is lowest and flattest.",
+      "caption": "Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show 95% confidence intervals.",
+      "code": "new <- expand.grid(stress = 4:32, isi = c(0, 5, 10),\n                   age = mean(mind$age), sex = \"female\")\nnew <- cbind(new, predict(m4, new, interval = \"confidence\"))\nnew$sleep <- factor(new$isi)\ncolours <- c(\"#0f7981\", \"#8a4b00\", \"#161c26\")\nggplot(new, aes(stress, fit, colour = sleep, linetype = sleep)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr, fill = sleep),\n              alpha = 0.15, colour = NA) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = colours) +\n  scale_fill_manual(values = colours) +\n  labs(x = \"Stress score\", y = \"Expected depression score\",\n       colour = \"Insomnia score\", linetype = \"Insomnia score\",\n       fill = \"Insomnia score\")",
       "figure": "figures/fig-slopes-1.svg",
       "output": ""
     },
@@ -117,11 +131,13 @@
     "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
     "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/stats-in-psych/regression/figures/fig-collider-1.svg": "b9f5979b46726828ce4bd6110483362d15444d7257136f7989ab3b0d57b2c6d2",
-    "content/lectures/stats-in-psych/regression/figures/fig-scale-1.svg": "86c671b170673e3384cd2b42a9827e5a85a34aea656bb875d7065209bb204f06",
-    "content/lectures/stats-in-psych/regression/figures/fig-slopes-1.svg": "291dbbd9165e5b76f952119adce463cbfddbe6a8f09a90b0cb6d95bf27289320",
-    "content/lectures/stats-in-psych/regression/index.md": "976184ce39937b47c82786b3cbe9325f7bc57f5570664d2a3db346bb713def3f",
-    "content/lectures/stats-in-psych/regression/index.qmd": "407b5c4343bbdb2f3746458c45a2051768c6a2c6794919a37d576201ca383261",
+    "content/lectures/stats-in-psych/regression/figures/fig-collider-1.svg": "b80db9076637f6018bb34879a1cb7eb09a7d8d967a3f4119fbe081b3e0da9243",
+    "content/lectures/stats-in-psych/regression/figures/fig-cut-1.svg": "b4f5972c6cf63d1e755d5cdce0c9a98e6435a3b33daab4791c2a4b1f41f10096",
+    "content/lectures/stats-in-psych/regression/figures/fig-order-1.svg": "2bead332c1eead44dab179cc98e3e7b05c3bbd9d46d76bc826e2fd17540da638",
+    "content/lectures/stats-in-psych/regression/figures/fig-scale-1.svg": "594d77d5614404060ae0e2d873852208bbb4e86ba397e2288dd157fb7ecf4492",
+    "content/lectures/stats-in-psych/regression/figures/fig-slopes-1.svg": "712be88eff1f2af9b43ccd57aa3813eb9ee22918df37c11dff4093b91e4b031c",
+    "content/lectures/stats-in-psych/regression/index.md": "6b2e7fcbbaf76a9040a04219788d61f1184c541e287a424583b934aad391a2c4",
+    "content/lectures/stats-in-psych/regression/index.qmd": "9e5cb3850775732ee228eb802ca8f5b8909ca3cd6aa1bb16905879fb7c4da6b6",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -64,16 +64,17 @@
 <text x='261.37' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.12px' lengthAdjust='spacingAndGlyphs'>20</text>
 <text x='380.70' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.23px' lengthAdjust='spacingAndGlyphs'>30</text>
 <text x='237.50' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='82.44px' lengthAdjust='spacingAndGlyphs'>Stress score</text>
-<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='112.38px' lengthAdjust='spacingAndGlyphs'>Predicted PHQ-9</text>
-<rect x='149.64' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; fill: #0F7981; fill-opacity: 0.15;' />
-<line x1='150.61' y1='22.31' x2='165.58' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
-<rect x='209.48' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-dasharray: 3.62,3.62; stroke-linecap: butt; fill: #8A4B00; fill-opacity: 0.15;' />
-<line x1='210.45' y1='22.31' x2='225.42' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<rect x='269.02' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-dasharray: 7.24,3.62; stroke-linecap: butt; fill: #161C26; fill-opacity: 0.15;' />
-<line x1='269.99' y1='22.31' x2='284.97' y2='22.31' style='stroke-width: 2.13; stroke: #161C26; stroke-dasharray: 11.38,5.69; stroke-linecap: butt;' />
-<text x='174.43' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='27.17px' lengthAdjust='spacingAndGlyphs'>ISI 0</text>
-<text x='234.27' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='26.88px' lengthAdjust='spacingAndGlyphs'>ISI 5</text>
-<text x='293.81' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='32.45px' lengthAdjust='spacingAndGlyphs'>ISI 10</text>
+<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='180.14px' lengthAdjust='spacingAndGlyphs'>Expected depression score</text>
+<text x='123.45' y='27.41' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='100.50px' lengthAdjust='spacingAndGlyphs'>Insomnia score</text>
+<rect x='231.83' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; fill: #0F7981; fill-opacity: 0.15;' />
+<line x1='232.80' y1='22.31' x2='247.77' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<rect x='272.70' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-dasharray: 3.62,3.62; stroke-linecap: butt; fill: #8A4B00; fill-opacity: 0.15;' />
+<line x1='273.67' y1='22.31' x2='288.64' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<rect x='313.27' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: none; stroke-dasharray: 7.24,3.62; stroke-linecap: butt; fill: #161C26; fill-opacity: 0.15;' />
+<line x1='314.24' y1='22.31' x2='329.22' y2='22.31' style='stroke-width: 2.13; stroke: #161C26; stroke-dasharray: 11.38,5.69; stroke-linecap: butt;' />
+<text x='256.62' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='297.49' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='338.06' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
 </g>
 </g>
 </svg>
