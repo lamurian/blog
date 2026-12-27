@@ -1,9 +1,74 @@
 {
-  "chunks": {},
+  "chunks": {
+    "ages": {
+      "code": "age <- cut(cohort$age, c(39, 49, 59, 69, 79),\n           labels = c(\"40s\", \"50s\", \"60s\", \"70s\"))\nby_age <- tapply(cohort$dead, list(age, cohort$high), mean)\ncolnames(by_age) <- c(\"not_high\", \"high\")\nround(cbind(100 * by_age,\n            ratio = by_age[, 2] / by_age[, 1]), 1)\ntapply(cohort$age, cohort$high, median)",
+      "output": "    not_high high ratio\n40s      2.3  7.1   3.1\n50s      5.8 10.9   1.9\n60s     12.2 17.3   1.4\n70s     30.1 33.4   1.1\nFALSE  TRUE \n   51    63 "
+    },
+    "clusters": {
+      "code": "# each person's pull on the log risk ratio\npull <- with(cohort, ifelse(high,\n  (dead - r1) / (r1 * sum(high)),\n  -(dead - r0) / (r0 * sum(!high))))\narea <- paste(cohort$year, cohort$stratum)\nsums <- aggregate(pull ~ area + psu,\n  data.frame(pull, area, psu = cohort$psu), sum)\n# spread between sampled areas within each stratum\nv <- tapply(sums$pull, sums$area,\n  function(x) length(x) * var(x))\nci_area <- exp(log(rr) + c(-1.96, 1.96) * sqrt(sum(v)))\nci_area",
+      "output": "[1] 2.098287 2.703577"
+    },
+    "cohort": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108",
+      "output": ""
+    },
+    "dots": {
+      "code": "hundred <- function(deaths, group) {\n  data.frame(x = rep(1:10, 10), y = rep(1:10, each = 10), group,\n             state = ifelse(1:100 <= deaths, \"Died\", \"Alive\"))\n}\nwords <- paste0(c(\"Not high\", \"High pressure\"), \"\\n\",\n                round(100 * c(r0, r1)), \" of 100 died\")\ndots <- rbind(hundred(round(100 * r0), words[1]),\n              hundred(round(100 * r1), words[2]))\ndots$group <- factor(dots$group, levels = words)",
+      "output": ""
+    },
+    "drift": {
+      "code": "usual <- seq(0.005, 0.4, by = 0.005) # risk without\ntwice <- 2 * usual                   # risk with\ndrift <- data.frame(usual,\n  or = (twice / (1 - twice)) / (usual / (1 - usual)))\nmarks <- drift[c(2, 20, 40, 60, 80), ] # at 1, 10, 20, 30, 40%",
+      "output": ""
+    },
+    "fig-drift": {
+      "alt": "A line chart. The horizontal axis is the risk in the group without the exposure, from 0 to 40 percent. The risk ratio is a flat dashed line at 2. The odds ratio is a solid curve that starts at 2, is 2.25 at a risk of 10 percent, 2.67 at 20, 3.5 at 30, and 6 at 40 percent.",
+      "caption": "Arithmetic, not data: the risk is always exactly doubled, yet the odds ratio climbs as the outcome gets common.",
+      "code": "ggplot(drift, aes(100 * usual, or)) +\n  geom_line(linewidth = 1, colour = \"#8a4b00\") +\n  geom_hline(yintercept = 2, linetype = \"dashed\",\n             linewidth = 0.8, colour = \"#0f7981\") +\n  geom_point(data = marks, size = 2.5, colour = \"#8a4b00\") +\n  geom_text(data = marks, aes(label = round(or, 2)),\n            hjust = c(0.2, 0.9, 0.9, 0.9, 0.9), vjust = -0.6) +\n  annotate(\"text\", x = 29, y = 4.6, label = \"odds ratio\",\n           hjust = 1, colour = \"#8a4b00\") +\n  annotate(\"text\", x = 40, y = 1.6, hjust = 1, colour = \"#0f7981\",\n           label = \"risk ratio: always 2\") +\n  scale_y_continuous(limits = c(1, 6.5), breaks = 1:6) +\n  labs(x = \"Risk without the exposure (%)\", y = \"Ratio\")",
+      "figure": "figures/fig-drift-1.svg",
+      "output": ""
+    },
+    "fig-hundred": {
+      "alt": "Two square grids of 100 dots. In the grid for people without high blood pressure, 8 dots are filled, less than one row. In the grid for people with high blood pressure, 19 dots are filled, almost two rows.",
+      "caption": "Out of 100 US adults aged 40 to 79, about 8 without high pressure died within nine years, and about 19 with it.",
+      "code": "library(ggplot2)\nggplot(dots, aes(x, y, shape = state, colour = state)) +\n  geom_point(size = 3, stroke = 0.8) +\n  facet_wrap(~group) +\n  coord_equal() +\n  scale_shape_manual(values = c(Alive = 1, Died = 16)) +\n  scale_colour_manual(values = c(Alive = \"#484d54\",\n                                 Died = \"#8a4b00\")) +\n  labs(x = NULL, y = NULL, shape = NULL, colour = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank(),\n        strip.text = element_text(hjust = 0.5))",
+      "figure": "figures/fig-hundred-1.svg",
+      "output": ""
+    },
+    "intervals": {
+      "code": "se_rr <- sqrt(1 / h_dead - 1 / (h_dead + h_alive) +\n              1 / o_dead - 1 / (o_dead + o_alive))\nci_rr <- exp(log(rr) + c(-1.96, 1.96) * se_rr)\nse_rd <- sqrt(r1 * (1 - r1) / (h_dead + h_alive) +\n              r0 * (1 - r0) / (o_dead + o_alive))\nci_rd <- rd + c(-1.96, 1.96) * se_rd\nci_rr\nci_rd\nrev(1 / ci_rd) # number needed to harm",
+      "output": "[1] 2.124038 2.670799\n[1] 0.09566049 0.12325278\n[1]  8.113407 10.453637"
+    },
+    "odds": {
+      "code": "odds1 <- h_dead / h_alive\nodds0 <- o_dead / o_alive\nor <- odds1 / odds0\nse_or <- sqrt(1 / h_dead + 1 / h_alive +\n              1 / o_dead + 1 / o_alive)\nci_or <- exp(log(or) + c(-1.96, 1.96) * se_or)\nc(odds_high = odds1, odds_other = odds0, odds_ratio = or)\nci_or",
+      "output": " odds_high odds_other odds_ratio \n0.23254535 0.08602891 2.70310720 \n[1] 2.375212 3.076268"
+    },
+    "oldest": {
+      "code": "old <- cohort[age == \"70s\", ]\np70 <- tapply(old$dead, old$high, mean)\nse70 <- sqrt(sum(p70 * (1 - p70) / table(old$high)))\nci70 <- diff(p70)[[1]] + c(-1.96, 1.96) * se70\nci70\n1 / ci70",
+      "output": "[1] -0.01603697  0.08195384\n[1] -62.35591  12.20199"
+    },
+    "prevalence": {
+      "code": "known <- cohort[!is.na(cohort$diabetes), ]\np <- tapply(known$diabetes, known$high, mean)\nx <- tapply(known$diabetes, known$high, sum)\nn <- table(known$high)\npr <- p[[\"TRUE\"]] / p[[\"FALSE\"]]\nci_pr <- exp(log(pr) + c(-1.96, 1.96) * sqrt(sum(1 / x - 1 / n)))\nodds_pr <- (p / (1 - p))[[\"TRUE\"]] / (p / (1 - p))[[\"FALSE\"]]\nc(prevalence_ratio = pr, low = ci_pr[1], high = ci_pr[2],\n  odds_ratio = odds_pr)",
+      "output": "prevalence_ratio              low             high       odds_ratio \n        3.110986         2.791636         3.466869         3.823893 "
+    },
+    "risk": {
+      "code": "r1 <- h_dead / (h_dead + h_alive) # risk with high pressure\nr0 <- o_dead / (o_dead + o_alive) # risk without\nrr <- r1 / r0\nrd <- r1 - r0\nc(risk_high = r1, risk_other = r0, ratio = rr,\n  difference = rd, number_needed = 1 / rd)",
+      "output": "    risk_high    risk_other         ratio    difference number_needed \n    0.1886708     0.0792142     2.3817806     0.1094566     9.1360383 "
+    },
+    "table": {
+      "code": "h_dead <- sum(cohort$high & cohort$dead)\nh_alive <- sum(cohort$high & !cohort$dead)\no_dead <- sum(!cohort$high & cohort$dead)\no_alive <- sum(!cohort$high & !cohort$dead)\nmatrix(c(h_dead, o_dead, h_alive, o_alive), 2,\n       dimnames = list(pressure = c(\"high\", \"not high\"),\n                       after_9_years = c(\"died\", \"alive\")))",
+      "output": "          after_9_years\npressure   died alive\n  high      846  3638\n  not high  375  4359"
+    },
+    "tests": {
+      "code": "two <- table(high = cohort$high, dead = cohort$dead)\nchisq.test(two, correct = FALSE)\nchisq.test(two)$expected\nfisher.test(two)",
+      "output": "\n    Pearson's Chi-squared test\n\ndata:  two\nX-squared = 240.09, df = 1, p-value < 2.2e-16\n       dead\nhigh       FALSE     TRUE\n  FALSE 4106.943 627.0573\n  TRUE  3890.057 593.9427\n\n    Fisher's Exact Test for Count Data\n\ndata:  two\np-value < 2.2e-16\nalternative hypothesis: true odds ratio is not equal to 1\n95 percent confidence interval:\n 2.371508 3.084673\nsample estimates:\nodds ratio \n  2.702826 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/association/index.md": "e584d0dd86564950386dd25bfa1b727fd0737176f4caf5196cba20f782c60935",
-    "content/lectures/comm-epid/association/index.qmd": "3fee2aa20399b4b6aed0d537a683984300ff46c2d67bd7a247b19421f1d8296e",
+    "content/lectures/comm-epid/association/figures/fig-drift-1.svg": "80fad285814c0dd3998c4dee8dd262392539290737b169472f384f78f58471f9",
+    "content/lectures/comm-epid/association/figures/fig-hundred-1.svg": "9a15edcdb3c30f36cc77e26c09a37ac5f5eb0bdc40afd5be9cf31e356d6089e9",
+    "content/lectures/comm-epid/association/index.md": "9c8a14d675456e125abf696f34cb1a96145d613ec93ede452ff883d15d490113",
+    "content/lectures/comm-epid/association/index.qmd": "f27a7d819a8b726d5eebfc2dd603dab7b8c6ce51e99735e632b9a85ec463e738",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
