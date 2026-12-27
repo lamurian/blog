@@ -1,0 +1,216 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How many days does a hot day last?
+
+slides:
+  - layout: statement
+    body: |
+      Chicago, 15 July 1995.
+
+      **411 people** died that day. A usual day saw about 115.
+    notes: |
+      The nurse of the last chapter asked what one hot day does. Her centre is
+      too small to say, so we borrow a city: daily deaths and average
+      temperature, 1987 to 2000. These were people. Who they were is not in the
+      file.
+
+  - layout: figure
+    heading: The hottest days came first
+    chunk: fig-july
+    notes: |
+      The day's average reached 33.3 degrees on 13 July. Deaths peaked two days
+      later. The medical examiner recorded 514 deaths that month as related to
+      heat (Whitman and others, 1997).
+
+  - layout: statement
+    heading: The question
+    body: |
+      How much of what a hot day does falls on that day, how much on the days
+      after, and how do we add it up?
+    notes: |
+      Ask the room for a guess: is the harm over by midnight?
+
+  - layout: content
+    heading: Hot days look safe
+    body: |
+      All days together: warmer days had **fewer** deaths (correlation −0.37).
+
+      | Month | Deaths a day |
+      |---|---|
+      | January | 128 |
+      | July | 109 |
+    notes: |
+      Season again, as with rain and dengue. Compare each day with the days
+      around it.
+
+  - layout: content
+    heading: Compare each day with its neighbours
+    body: |
+      A very stiff smooth curve through 14 years, and the day of the week.
+
+      The same day only, against 20 °C:
+
+      | Temperature | Factor on deaths |
+      |---|---|
+      | 30 °C | 1.15 |
+      | −10 °C | 0.96 |
+    notes: |
+      A count model for the logarithm of the expected deaths, scatter widened.
+      Is cold harmless? Perhaps its harm comes later.
+
+  - layout: statement
+    heading: A hot day does not end at midnight
+    body: |
+      A river on Tuesday carries Tuesday's rain, Monday's and Sunday's.
+
+      One factor for each day back: a **distributed lag**.
+    notes: |
+      The factors multiply. Each compares a day with a mild one of 25.3
+      degrees, the temperature after which Chicago saw the fewest deaths.
+
+  - layout: content
+    heading: Three hot days on 15 July
+    body: |
+      | Day | Average | Factor |
+      |---|---|---|
+      | 15 July | 30.0 °C | 1.04 |
+      | 14 July | 33.1 °C | 1.39 |
+      | 13 July | 33.3 °C | 1.40 |
+
+      109 × 1.04 × 1.39 × 1.40 = **221**. The city saw **411**.
+    notes: |
+      109 is the model's number had every day been mild. With three weeks of
+      lags it says 244, still far short. No humidity, no night temperatures,
+      nothing on who was alone; and each day adds its share on its own.
+
+  - layout: statement
+    heading: One hot day, followed forwards
+    body: |
+      A day of 30 °C: **41** extra deaths over that day and the next three, on
+      top of about 437.
+
+      Only **5** of them on the day itself.
+    notes: |
+      95% confidence interval 37 to 45. A model estimate for a July day in
+      Chicago. The interval does not cover our choices of model.
+
+  - layout: content
+    heading: Two curves, crossed
+    body: |
+      - A bending curve for temperature
+      - A bending curve for the days since
+      - Cross them: a surface, the **cross-basis**
+    notes: |
+      A distributed lag non-linear model (Gasparrini and others, 2010). The
+      settings are taken unchanged from a study of 384 places (2015), so we did
+      not tune them on our data.
+
+  - layout: figure
+    heading: One map, temperature by days since
+    chunk: fig-surface
+    notes: |
+      Read up a column. Hot: the bottom rows. Cold: nothing on the day, then a
+      wide warm band for two weeks.
+
+  - layout: figure
+    heading: Heat is quick, cold is slow
+    chunk: fig-lags
+    notes: |
+      Two columns cut out of the map. Bands are 95% confidence intervals. The
+      dip on a cold day itself is odd; do not read much into it.
+
+  - layout: figure
+    heading: Added up, a U
+    chunk: fig-u
+    body: |
+      −10 °C: **1.29** (1.20 to 1.39). 30 °C: **1.45** (1.28 to 1.64).
+    notes: |
+      The factors of one temperature multiplied over the day and 21 after.
+      Counting only the same day, the cold side is missing. Across 384 places,
+      more deaths were put down to cold than to heat, because cool days are
+      common.
+
+  - layout: figure
+    heading: Would it find a delay that we hid?
+    chunk: fig-sim
+    body: |
+      **Simulated** deaths on real temperatures.
+    notes: |
+      Each degree above 22 raises made-up deaths for four days and lowers them a
+      little for nine more. Over four days: planted 1.44, found 1.41. A model
+      with the same day only says 1.24, where the truth for that day is 1.10.
+
+  - layout: figure
+    heading: Were the days only borrowed?
+    chunk: fig-bend
+    notes: |
+      Harvesting: deaths brought forward, so the weeks after have fewer. With 21
+      days the curve falls from 1.58 to 1.45. With 14 or 30 days it does not
+      (1.66 and 1.62 at the end). The model cannot settle it.
+
+  - layout: content
+    heading: Count the weeks after
+    body: |
+      | Week from | Seen | Usual | Extra |
+      |---|---|---|---|
+      | 14 July | 1,576 | 738 | 838 |
+      | 21 July | 747 | 739 | 8 |
+      | 28 July | 720 | 731 | −11 |
+      | 4 August | 734 | 738 | −4 |
+    notes: |
+      Usual: the same dates, a week either side, in 1993, 1994, 1996 and 1997.
+      Other years give back up to about one death in eight. Kaiser and others
+      (2007), with a smoother method over 50 days: 26% of 692 extra deaths were
+      brought forward, less among Black residents, who were at higher risk.
+
+  - layout: content
+    heading: Matched days
+    chunk: saturdays
+    show: [output]
+    body: |
+      One person, their day of death against the other Saturdays of July.
+    notes: |
+      Case-crossover, time-stratified: same month, same weekday. Deaths add to
+      841. An even share would be a fifth; 15 July held 49%. The last column is
+      the average temperature of that day and the two before.
+
+  - layout: content
+    heading: Two ways, one answer
+    body: |
+      | Temperature | Smooth curve | Matched days |
+      |---|---|---|
+      | −10 °C | 1.29 | 1.33 |
+      | 30 °C | 1.45 | 1.40 |
+    notes: |
+      All 1,176 sets of matched days, same crossed curves. Intervals: 1.24 to
+      1.41 and 1.23 to 1.60. Same data and same curves, so this checks only how
+      the season was removed.
+
+  - layout: content
+    heading: What the nurse can take home
+    body: |
+      - Heat: the hot day and the next three
+      - Cold: from the next day, for two weeks
+      - The worst days went far beyond the curve
+      - Visit the ill who are alone and without air conditioning
+    notes: |
+      The last line is from a study of that week (Semenza and others, 1996).
+      Chicago's curve belongs to Chicago.
+
+  - layout: statement
+    heading: What these numbers cannot say
+    body: |
+      Without the summer of 1995, the first four factors of a 30 °C day,
+      multiplied, fall from **1.43** to **1.20**.
+
+      Counts and a thermometer alone do not show what caused a death.
+    notes: |
+      One extreme week carries much of what we know about days this hot. Who
+      died, and of what, is not in the file.
+
+  - layout: statement
+    heading: A change that somebody made
+    body: |
+      Heat comes and goes by itself. What about a change with a date and a
+      purpose?
+    notes: |
+      The next chapter: the seat belt law in Great Britain.
