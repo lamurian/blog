@@ -1,0 +1,176 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: May we look at the results before the end?
+
+slides:
+  - layout: statement
+    body: |
+      "It is working. Why go on **tossing coins**?"
+    notes: |
+      We can compare models. Now the doctor wants to judge a treatment while the
+      trial is still running. May we stop, and what does a stop do to our
+      conclusions and to our errors?
+
+  - layout: content
+    heading: Six months in
+    body: |
+      A **simulated** trial of 302 patients: exercise programme or usual care
+
+      | | Heart attack or death | Neither |
+      |---|---|---|
+      | Programme | 7 | 144 |
+      | Usual care | 17 | 134 |
+    notes: |
+      Nobody was ever randomised. Only age, sex and diagnosis come from real
+      patients. For simplicity, all joined on the same day.
+
+  - layout: content
+    heading: One number with a doubt
+    chunk: result
+    show: [code, output]
+    body: |
+      - **Logarithm** of the odds ratio: no difference is 0
+      - Variance: one over each count, added up
+    notes: |
+      Odds ratio: below 1, fewer events with the programme. It is 0.38, its logarithm -0.96, with a variance of 0.216. The
+      two small counts bring most of the doubt.
+
+  - layout: content
+    heading: Read as it stands
+    body: |
+      With a **flat prior**
+
+      - best guess: odds ratio **0.38**
+      - chance that the programme helps: **98 in 100**
+    notes: |
+      A flat prior finds it as believable that exercise cuts the odds to a tenth
+      as that it gains a little. Nobody believed that a week ago.
+
+  - layout: content
+    heading: Two colleagues, equally sure
+    body: |
+      | Who | Middle | Only 2.5 in 100 |
+      |---|---|---|
+      | Director, **sceptic** | 1 | 0.6 or better |
+      | Doctor, **enthusiast** | 0.6 | 1 or worse |
+
+      Odds ratios. The planners hoped for 0.6.
+    notes: |
+      The hope and both priors are invented. Each prior weighs as much as a trial
+      with about 59 events. Ours has 24 so far.
+
+  - layout: figure
+    heading: Doubt on the scales
+    chunk: fig-scales
+    notes: |
+      Simulated trial, six months. A weighted average, each side by one over its
+      variance. The sceptic ends at 0.79, 95% credible interval 0.51 to 1.24,
+      with 84 in 100 that the programme helps. The enthusiast: 0.54, more than 99.
+
+  - layout: statement
+    body: |
+      To stop for success, convince the **sceptic**.
+
+      To give up, convince the **enthusiast**.
+    notes: |
+      Two real radiotherapy trials were watched this way. Neither stopped early,
+      though a rule based on p-values would probably have stopped one.
+
+  - layout: figure
+    heading: Look every six months
+    chunk: fig-looks
+    notes: |
+      Simulated trial. The bar is 97.5. The trial alone passes it at six months
+      only. By the end the odds ratio is 0.70, and the truth we built in is about
+      0.74. The sceptic never passes: 82 at the end. The trial is too small for a
+      doubter.
+
+  - layout: figure
+    heading: Help, or help enough
+    chunk: fig-band
+    notes: |
+      The band from 0.9 to 1.11 is the region of practical equivalence. At the
+      end the sceptic has 64 in 100 below it, 29 inside and 7 above. The aspirin
+      line is a real trial, ISIS-2 of 1988, 17,187 patients: 0.78, 0.71 to 0.86.
+      No advice on who should take aspirin today.
+
+  - layout: content
+    heading: Two answers, both right
+    body: |
+      - The sceptic's **84 in 100** has no place for our plans to look
+      - A rule that may stop at any look gets **many tries** to be fooled
+    notes: |
+      The posterior uses the prior and the patients seen. The false alarms are
+      about all the trials that might have been.
+
+  - layout: figure
+    heading: False alarms rise
+    chunk: fig-alarms
+    notes: |
+      100,000 simulated trials of a programme that does nothing, up to 800
+      patients each. Flat prior: 2.5 in 100 with one look, 12 with 20. Sceptic:
+      1.1 and 2.5. The simulation's own doubt is at most 0.2.
+
+  - layout: content
+    heading: The meaning holds if the prior is meant
+    body: |
+      Stopped trials, true effects drawn from the sceptic, 20 looks
+
+      | Prior used | Claimed | Truly helped |
+      |---|---|---|
+      | Sceptical | 98 | 98 |
+      | Flat | 98 | 91 |
+    notes: |
+      Simulated, per 100. With the prior that made the world, looking does not
+      spoil the claim. The flat prior describes no world, and overclaims.
+
+  - layout: figure
+    heading: The winner looks too good
+    chunk: fig-early
+    notes: |
+      Simulated, true odds ratio 0.75, five looks with a flat prior. Stops at the
+      first look report 0.39, at the fifth 0.69. With a truth of 0.6 the early
+      winners read 0.49, and the sceptic's 0.73 is then too timid.
+
+  - layout: content
+    heading: Try the rule before the first patient
+    body: |
+      | Up to 800 patients | False alarms | Found | Patients |
+      |---|---|---|---|
+      | One look, flat | 2.5 | 86 | 800 |
+      | Five looks, flat | 7.0 | 89 | 431 |
+      | Five looks, sceptic | 1.9 | 78 | 602 |
+      | Five looks, stricter bar | 2.5 | 78 | 536 |
+    notes: |
+      Simulated, per 100 trials. Found and patients: odds ratio 0.6. These are
+      the operating characteristics. The stricter bar is 99.2. No rule wins on
+      everything.
+
+  - layout: content
+    heading: A trial must be able to give up
+    body: |
+      | Give up when | Useless trials ended early |
+      |---|---|
+      | the **enthusiast** gives up hope | 0.8 in 100 |
+      | the **trial alone** says so | 39 in 100 |
+    notes: |
+      Gives up: chance of an odds ratio below 0.9 under 5 in 100 for the
+      enthusiast, under 10 for the trial alone. With the second the chance of
+      finding a working programme stays at 78.
+
+  - layout: content
+    heading: Written down first
+    steps: true
+    body: |
+      - Outcome, priors, band
+      - Dates of the looks and both bars
+      - Who looks: a data monitoring committee
+      - How often the rule errs
+    notes: |
+      A rule chosen after a peek can be bent. Weighing costs against gains is a
+      later chapter, From Belief to Action.
+
+  - layout: statement
+    body: |
+      One trial at a time. What do we do with **twenty-two**?
+    notes: |
+      Next: The Magnesium Affair.
