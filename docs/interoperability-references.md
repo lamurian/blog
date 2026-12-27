@@ -405,6 +405,10 @@ course. Cite them as further reading only.
   Cardiology*, 64(5), 304-310. <https://doi.org/10.1016/0002-9149(89)90524-9> The hospitals.
 - The Book of OHDSI: <https://ohdsi.github.io/TheBookOfOhdsi/>
 - OMOP CDM 5.4: <https://ohdsi.github.io/CommonDataModel/cdm54.html>
+- Madigan, Ryan, Schuemie et al. (2013). Evaluating the impact of database heterogeneity on
+  observational study results. *American Journal of Epidemiology*.
+  <https://doi.org/10.1093/aje/kwt010> Abstract: one model, ten databases, answers that
+  differ. Read: Hripcsak 2015 in full, passages of Overhage 2012, the pages of OMOP 5.4.
 
 ## 18. `aggregate`
 
@@ -443,13 +447,21 @@ course. Cite them as further reading only.
 - Chapters: SC 12.
 - Sweeney (2002). k-ANONYMITY: A MODEL FOR PROTECTING PRIVACY. *International Journal of
   Uncertainty, Fuzziness and Knowledge-Based Systems*, 10(05), 557-570.
-  <https://doi.org/10.1142/S0218488502001648> K-anonymity; not open.
+  <https://doi.org/10.1142/S0218488502001648> K-anonymity; a free copy is below.
 - Narayanan, Shmatikov (2008). Robust De-anonymization of Large Sparse Datasets. *2008 IEEE
   Symposium on Security and Privacy (sp 2008)*, 111-125.
-  <https://doi.org/10.1109/SP.2008.33> Film ratings; not open.
+  <https://doi.org/10.1109/SP.2008.33> Film ratings; a preprint is below.
 - Rocher, Hendrickx, de Montjoye (2019). Estimating the success of re-identifications in
   incomplete datasets using generative models. *Nature Communications*, 10(1), 3069.
   <https://doi.org/10.1038/s41467-019-10933-3> Open: PMC6650473. How sure a match is.
+- Sweeney 2002 can be read at <https://dataprivacylab.org/dataprivacy/projects/kanonymity/>,
+  and Narayanan and Shmatikov as a preprint, <https://arxiv.org/abs/cs/0610105>. Both, and
+  Rocher 2019, were read in full. Rocher's abstract says Americans where its text says
+  Massachusetts.
+- Machanavajjhala, Kifer, Gehrke, Venkitasubramaniam (2007). l-diversity: privacy beyond
+  k-anonymity. *ACM TKDD*. <https://doi.org/10.1145/1217299.1217302>; Dwork, McSherry,
+  Nissim, Smith (2017). Calibrating noise to sensitivity in private data analysis. *Journal
+  of Privacy and Confidentiality*. <https://doi.org/10.29012/jpc.v7i3.405> Abstracts.
 
 ## 21. `access`
 
