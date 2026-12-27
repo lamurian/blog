@@ -12,4 +12,659 @@ params:
   kind: lecture
 ---
 
-This lecture is being written. Should we test everybody?
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+pct <- function(x) num(100 * x)
+```
+
+The health officer cannot forget one visit. Had anybody ever said that the
+pressure was high? "No." The cuff said 170. Asking people [misses most high blood
+pressure](/lectures/comm-epid/measurement/).
+
+"Then we stop asking," says the health officer. "We test. A machine on every
+market square, and anybody can walk up to it."
+
+The doctor does not look up. "And who sits beside it?"
+
+Testing people who have not come with a complaint, to find a disease they do not
+know they have, is called **screening**. Should we test everybody?
+
+```{r}
+#| chunk: district
+district <- read.csv("../../data/district.csv") # simulated
+district$high <- with(district,
+  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)
+# never told and on no drugs: the people a screen is meant for
+unknown <- district[district$told == 0 & district$treated == 0, ]
+unknown$raised <- unknown$sbp >= 140 | unknown$dbp >= 90
+c(adults = nrow(district), high = sum(district$high),
+  not_told = nrow(unknown), hidden = sum(unknown$raised))
+```
+
+We are in the district of this course, with its `r num(8)` *puskesmas*, the
+public health centres that each serve a subdistrict. The district is invented
+and its people are simulated. That has one use: we can see who has high blood
+pressure, which no health office can.
+
+High blood pressure here means an upper reading of 140 mm Hg or more or a lower
+one of 90 or more (written 140/90), or having been told of it, or taking drugs
+for it. Of the `r num(nrow(district))` adults,
+`r num(sum(district$high))` have it. And `r num(sum(unknown$raised))` of those,
+`r pct(sum(unknown$raised) / sum(district$high))` in 100, have never been told.
+They are the people a machine could find.
+
+The machine would be for everybody who has never been told:
+`r num(nrow(unknown))` adults. What happens to them when it beeps?
+
+## An alarm is not a diagnosis
+
+We invent a machine to try the idea. It measures you once and either sounds an
+alarm or stays quiet. Of 100 people whose pressure is truly high, it sounds for
+90: that is its **sensitivity**. Of 100 people whose pressure is not high, it
+stays quiet for 85: its **specificity**. Both were explained in [Nobody Told
+Me](/lectures/comm-epid/measurement/).
+
+To judge it we need a truth: the pressure in the simulated file, which we take
+to be what a careful check would find. High means 140/90 or higher.
+
+It sounds like a good machine. Now a young man walks up, it beeps, and he asks:
+"So do I have it?" Sensitivity cannot answer him. It starts from people already
+known to have high pressure. He starts from an alarm. So we follow
+1,000 people like him: adults under 30 who have never been told.
+
+::: {.walkthrough title="The machine beeps for somebody under 30. Is it right?"}
+```{r}
+#| chunk: machine
+sens <- 0.90  # an invented machine
+spec <- 0.85
+young <- unknown[unknown$age < 30, ]
+sick <- round(1000 * mean(young$raised)) # of 1,000 like him
+well <- 1000 - sick
+right <- round(sens * sick)          # alarms that are right
+wrongly <- round((1 - spec) * well)  # false alarms
+c(sick = sick, right = right, false = wrongly,
+  percent_right = round(100 * right / (right + wrongly)))
+```
+
+1. Of 1,000 such adults, some truly have high pressure and the rest do not.
+
+   `r sick` high, `r well` not high
+
+2. The machine sounds for 90 in 100 of those with high pressure.
+
+   `r right` right alarms, `r sick - right` missed
+
+3. It also sounds for 15 in 100 of those without.
+
+   `r wrongly` false alarms, `r well - wrongly` left in peace
+
+4. He is one of those it sounded for. Count all the alarms.
+
+   `r right` + `r wrongly` = `r right + wrongly` alarms
+
+5. See how many of those alarms are right.
+
+   `r right` / `r right + wrongly` = `r pct(right / (right + wrongly))` in 100
+
+::: {.result}
+About `r pct(right / (right + wrongly))` alarms in 100 are right and
+`r pct(wrongly / (right + wrongly))` are false. For somebody like him, the alarm is
+more often wrong than right.
+:::
+
+::: {.formula}
+$$\text{share of alarms that are right} = \frac{\text{right alarms}}{\text{all alarms}}$$
+:::
+:::
+
+This share is the **positive predictive value**: of those with a positive test,
+the proportion who have the condition.[^altman] In machine learning it is called
+[precision](/lectures/artificial-intelligence/evaluation/).
+
+::: {.keynumber value="`r pct(right / (right + wrongly))` in 100"}
+alarms are right when our invented machine is used on adults under 30 who have
+never been told.
+:::
+
+The machine is not broken. At that age there are far more people without high
+pressure than with it, and a small share of a large group outnumbers a large
+share of a small one. Would it do better in another crowd?
+
+## The same machine, a different crowd
+
+```{r}
+#| chunk: byage
+unknown$band <- cut(unknown$age, c(17, 29, 39, 49, 59, Inf),
+  c("18 to 29", "30 to 39", "40 to 49", "50 to 59",
+    "60 and over"))
+hidden <- tapply(unknown$raised, unknown$band, mean)
+# predictive values from sensitivity, specificity and prevalence
+ppv <- sens * hidden / (sens * hidden + (1 - spec) * (1 - hidden))
+npv <- spec * (1 - hidden) /
+  (spec * (1 - hidden) + (1 - sens) * hidden)
+round(100 * cbind(hidden, ppv, npv))
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(names(hidden), pct(hidden), pct(ppv), pct(npv)),
+  col.names = c("Age", "High, in 100", "Alarms right",
+                "Quiet right"),
+  align = "lrrr", row.names = FALSE,
+  caption = paste(
+    "Never-told adults of the simulated district. The last two",
+    "columns are out of 100 alarms and 100 quiet results."
+  )
+)
+```
+
+We gave the machine the same sensitivity and specificity at every age. What
+changes from row to row is how many in the crowd have high pressure before
+anybody is tested, the **prevalence**. Where it is higher, an alarm deserves
+more belief.
+
+The last column is the other side, the **negative predictive value**: how often
+quiet means not high. At 60 and over, about `r pct(1 - npv[5])` in 100 of
+those the machine passes do have high pressure, and walk home reassured.
+@fig-thousand compares the youngest crowd with the oldest.
+
+```{r}
+#| label: fig-thousand
+#| fig-cap: "One mark is one person, 1,000 from each age group of the simulated district. The same invented machine gives mostly false alarms in the young and mostly right ones in the old."
+#| fig-alt: !expr 'sprintf("Two blocks of 1,000 marks. Under 30: %d right alarms, %d missed, %d false alarms and the rest quiet and not high. At 60 and over: about %s in 100 are high, and right alarms far outnumber false ones.", right, sick - right, wrongly, pct(hidden[5]))'
+#| fig-height: 7
+library(ggplot2)
+kinds <- c("Right alarm", "Missed", "False alarm",
+           "Rightly quiet")
+crowd <- function(share, title) {
+  ill <- round(1000 * share)
+  found <- round(sens * ill)
+  wrong <- round((1 - spec) * (1000 - ill))
+  how_many <- c(found, ill - found, wrong, 1000 - ill - wrong)
+  data.frame(title, kind = factor(rep(kinds, how_many), kinds),
+             x = rep(1:40, 25), y = rep(25:1, each = 40))
+}
+two <- rbind(crowd(hidden[1], "Under 30"),
+             crowd(hidden[5], "60 and over"))
+two$title <- factor(two$title, c("Under 30", "60 and over"))
+ggplot(two, aes(x, y, colour = kind, shape = kind)) +
+  geom_point(size = 1.6, stroke = 0.7) +
+  facet_wrap(~title, ncol = 1) +
+  scale_colour_manual(values = c("#8a4b00", "#8a4b00",
+                                 "#0f7981", "#b9bdc1")) +
+  scale_shape_manual(values = c(15, 0, 16, 20)) +
+  guides(colour = guide_legend(ncol = 2)) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+::: {.takeaway}
+A machine has a sensitivity. Only a machine used on a particular crowd has a
+predictive value.
+:::
+
+Now switch on every market square. Suppose all `r num(nrow(unknown))` never-told
+adults walk up.
+
+```{r}
+#| chunk: workload
+found <- round(sens * sum(unknown$raised))
+wrong <- round((1 - spec) * sum(!unknown$raised))
+missed <- sum(unknown$raised) - found
+c(alarms = found + wrong, right = found, false = wrong,
+  missed = missed, per_centre = round((found + wrong) / 8))
+older <- unknown$age >= 40
+round(100 * c(tested = mean(older),
+  of_hidden = sum(unknown$raised[older]) / sum(unknown$raised)))
+```
+
+We should expect about `r num(found + wrong)` alarms: `r num(found)` right,
+`r num(wrong)` false. About `r num(missed)` people with high pressure get a quiet
+machine. Every alarm is somebody to see again, on average about
+`r num(round((found + wrong) / 8, -1))` for each health centre.
+
+We could test only those of 40 or older. That means
+`r pct(mean(older))` in 100 of the tests, and it reaches
+`r pct(sum(unknown$raised[older]) / sum(unknown$raised))` in 100 of the hidden
+cases. The others are younger and would not be asked.
+
+**An alarm is a reason for a careful second check, never a diagnosis.** Nobody
+should be told they have high blood pressure, or handed a drug, because a
+machine in a market beeped. A US panel of experts, the Preventive Services Task
+Force, wants readings from outside the clinic before treatment
+starts.[^uspstf] And a real first reading misses far more than our invention
+does. Studies checked a first clinic reading against a cuff that people then wore
+through their day. Pooled, the first reading caught about 54 in 100 of those
+with high pressure (plausible values 37 to 70) and passed 90 in 100 of those
+without (84 to 95). The studies differed a lot.[^review]
+
+::: {.deeper title="For a report: the formula, what it assumes, what to write"}
+Call the sensitivity \(a\), the specificity \(b\) and the prevalence in the
+crowd \(p\). The positive predictive value is
+
+$$\text{PPV} = \frac{a p}{a p + (1 - b)(1 - p)}$$
+
+and the negative predictive value is
+
+$$\text{NPV} = \frac{b (1 - p)}{b (1 - p) + (1 - a) p}$$
+
+A shortcut uses the **likelihood ratio** of an alarm, how much more often it
+sounds with the condition than without: \(a / (1 - b)\), here
+`r num(sens / (1 - spec))`. Multiply the odds before the test by it to get the
+odds after. Under 30 the odds before are `r sick` to `r well`, and
+after an alarm `r num(sens / (1 - spec))` times that.
+
+The formulas assume that:
+
+- sensitivity and specificity are the same in every crowd. For blood pressure
+  this is doubtful: a crowd with many pressures close to 140 is harder to sort.
+- the truth we judge against has no error. A real second check has some.
+- the counts are what we expect on average. A real day at the market would
+  differ by chance.
+
+With the review's values instead of ours, 54 and 90 in 100, the alarms that are
+right under 30 would be about
+`r pct(0.54 * hidden[1] / (0.54 * hidden[1] + 0.10 * (1 - hidden[1])))` in 100.
+
+Report the test, the truth it was judged against, who was tested, the
+prevalence, and the counts in all four cells. In a real study the sensitivity and
+specificity come with confidence intervals, and so do the predictive values. For
+our invented machine: "Among never-told adults under 30 (prevalence
+`r pct(hidden[1])`%), an invented test with sensitivity 90% and specificity 85%
+would have a positive predictive value of `r pct(ppv[1])`% and a negative
+predictive value of `r pct(npv[1])`%."
+:::
+
+Suppose we do all this well. A year later, how would we show that it helped?
+
+## Looking early can look like living longer
+
+A tempting report says that people found by screening lived longer after
+diagnosis than people who came feeling ill. That can be true when screening has
+done nothing at all.
+
+Take one invented person with a slow disease, who dies at 68 whatever happens.
+
+```{r}
+#| label: fig-lead
+#| fig-cap: "A drawing of one invented person. The screen moves the diagnosis earlier and leaves the death where it was."
+#| fig-alt: "Two timelines from age 50 to 68. Without screening the diagnosis comes with symptoms at 62, so the person lives 6 years with the diagnosis. With screening it comes at 55, so the person lives 13 years with it. Both timelines end at death at 68."
+#| fig-height: 3
+ways <- c("Waits for symptoms", "Is screened")
+one <- data.frame(way = factor(ways, ways), told = c(62, 55))
+one$years <- paste(68 - one$told, "years \"after diagnosis\"")
+ggplot(one) +
+  geom_segment(aes(x = 50, xend = told, y = 0, yend = 0),
+               linetype = "dotted", linewidth = 0.8) +
+  geom_segment(aes(x = told, xend = 68, y = 0, yend = 0),
+               colour = "#0f7981", linewidth = 4) +
+  geom_point(aes(told, 0), size = 4, colour = "#8a4b00") +
+  geom_point(aes(68, 0), shape = 4, size = 4, stroke = 1.5,
+             colour = "#161c26") +
+  geom_text(aes((told + 68) / 2, 0.55, label = years)) +
+  geom_text(aes(told, -0.55, label = paste("told at", told))) +
+  annotate("text", x = 68, y = -0.55, label = "dies",
+           hjust = 0.8) +
+  facet_wrap(~way, ncol = 1) +
+  scale_x_continuous(limits = c(49, 70)) +
+  scale_y_continuous(limits = c(-0.9, 0.9)) +
+  labs(x = "Age", y = NULL) +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+In @fig-lead the screened person has
+`r (68 - 55) - (68 - 62)` more years of *knowing*, not one more day of living.
+This head start is **lead time**.
+
+There is a second trap. A disease does not run at one speed. A screen on one day
+finds whoever is silently ill on that day, and a slow disease stays silent for
+longer, so it is more likely to be there to be found.
+
+```{r}
+#| label: fig-length
+#| fig-cap: "A drawing with invented cases. Each line is the silent time of one person, and the screen on one day catches the long lines far more often."
+#| fig-alt: "Eight short lines, one year long, and eight long lines, five years long, starting at even intervals. A vertical line marks the screening day. It crosses one of the eight short lines and five of the eight long ones."
+#| fig-height: 4.6
+screen_day <- 7
+silent <- data.frame(
+  speed = rep(c("Fast: silent for 1 year",
+                "Slow: silent for 5 years"), each = 8),
+  start = rep(0:7 + 0.5, 2), length = rep(c(1, 5), each = 8),
+  case = rep(8:1, 2))
+silent$caught <- with(silent,
+  start < screen_day & screen_day < start + length)
+ggplot(silent, aes(y = case, colour = caught,
+                   linewidth = caught)) +
+  geom_segment(aes(x = start, xend = start + length,
+                   yend = case)) +
+  geom_vline(xintercept = screen_day, linetype = "dashed") +
+  facet_wrap(~speed, ncol = 1) +
+  scale_colour_manual(values = c("#b9bdc1", "#8a4b00"),
+                      labels = c("missed", "found")) +
+  scale_linewidth_manual(values = c(1, 2.4),
+                         labels = c("missed", "found")) +
+  labs(x = "Years (screening day dashed)", y = NULL,
+       colour = NULL, linewidth = NULL) +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+In @fig-length the two kinds are equally common, yet the screen catches
+`r sum(silent$caught[silent$length == 5])` of the `r sum(silent$length == 5)`
+slow cases and `r sum(silent$caught[silent$length == 1])` of the
+`r sum(silent$length == 1)` fast ones. Slow cases tend to do better
+anyway. This is **length bias**. Its far end is **overdiagnosis**: finding
+something real that would never have caused trouble before the person died of
+something else.[^welch] That person gets the label, and maybe the treatment,
+for nothing.
+
+```{r}
+#| chunk: biases
+set.seed(9)
+n <- 200000
+slow <- runif(n) < 0.5
+onset <- runif(n, 0, 100)                 # silent disease begins
+quiet <- rexp(n, 1 / ifelse(slow, 6, 1))  # years until symptoms
+later <- rexp(n, 1 / ifelse(slow, 8, 2))  # symptoms to its death
+other <- onset + rexp(n, 1 / 20)          # dies of other things
+symptom <- onset + quiet
+death <- pmin(symptom + later, other)     # no screen changes this
+felt <- symptom < other                   # lives to have symptoms
+day <- 70                                 # one screen, on one day
+found <- onset < day & day < pmin(symptom, death)
+five <- c(by_symptoms = mean((death - symptom)[felt] > 5),
+          by_screen = mean((death - day)[found] > 5))
+never <- mean(!felt[found])
+round(100 * c(five, never_symptoms = never))
+```
+
+How big can the illusion be? We simulate a world of invented cases where
+screening changes nobody's date of death. With no screen at all, of those
+diagnosed because of symptoms, `r pct(five["by_symptoms"])` in 100 are alive five years later. Of
+those found by one screen, counting from the screen,
+`r pct(five["by_screen"])` in 100 are. And `r pct(never)` in 100 of the screen's
+finds would never have had symptoms. The sizes depend on what we put in. The
+direction is the lesson.
+
+::: {.deeper title="The simulation, and how a real programme is judged"}
+Half the invented cases are fast and half slow. Slow ones stay silent for
+6 years on average and fast ones for 1, and after symptoms they die of the
+disease after 8 and 2 years on average. Everybody can also die of something
+else, on average 20 years after the disease begins. The screen is perfect and
+happens once.
+
+The screen's finds look better for two reasons at once. They are a slower
+selection: among those of them who live to have symptoms,
+`r pct(mean((death - symptom)[found & felt] > 5))` in 100 live five years *from
+the symptoms*, against `r pct(five["by_symptoms"])` in 100 of all who have
+symptoms. And their clock starts early, on average
+`r num(mean((symptom - day)[found & felt]), 1)` years before the symptoms.
+
+So survival after diagnosis cannot judge a programme. Compare deaths, or
+strokes and heart attacks, among **everybody invited** and everybody not
+invited, whether they came or not. Best is when chance decides who is invited,
+for instance [village by village](/lectures/comm-epid/trial/). Comparing those
+who walk up with those who do not is weak: they may differ in health and habits
+before any test.
+:::
+
+Finding people is only the start.
+
+## Where the people are lost
+
+Follow people with high blood pressure through care: told, then treated, then
+**controlled**, which here means on drugs and now below 140/90. The steps are
+called the **care cascade**. A national survey of Indonesia in 2023 found high
+blood pressure in `r num(31.6, 1)` of every 100 adults of 18 and over.[^indonesia]
+
+::: {.walkthrough title="Of 100 Indonesians with high blood pressure, where are they lost?"}
+```{r}
+#| chunk: indonesia
+# Indonesia 2023: of 100 with high blood pressure, typed from
+# the paper by Muharram and others (2025)
+indonesia <- c(has = 100, told = 26.9, treated = 22.4,
+               controlled = 4.2)
+-diff(indonesia) # lost at each step
+```
+
+1. Start with 100 who have it. Few have been told.
+
+   100 − `r num(indonesia[["told"]], 1)` = `r num(100 - indonesia[["told"]], 1)`
+   lost before diagnosis
+
+2. Some who were told take no drugs.
+
+   `r num(indonesia[["told"]], 1)` − `r num(indonesia[["treated"]], 1)` =
+   `r num(indonesia[["told"]] - indonesia[["treated"]], 1)` lost before treatment
+
+3. Most who take drugs are still at 140/90 or higher.
+
+   `r num(indonesia[["treated"]], 1)` −
+   `r num(indonesia[["controlled"]], 1)` =
+   `r num(indonesia[["treated"]] - indonesia[["controlled"]], 1)` lost before
+   control
+
+::: {.result}
+The biggest loss is before diagnosis. The next is between taking drugs and
+having the pressure down.
+:::
+:::
+
+Finding new people narrows the first loss and leaves the others. Suppose every case were found tomorrow and
+then fared as those already diagnosed did. About
+`r pct(indonesia[["treated"]] / indonesia[["told"]])` in 100 would be treated
+and `r pct(indonesia[["controlled"]] / indonesia[["told"]])` in 100 controlled.
+People found in a market might fare otherwise.
+
+::: {.keynumber value="`r num(indonesia[['controlled']], 1)` in 100"}
+Indonesian adults with high blood pressure had it controlled in 2023.
+:::
+
+We compute the same steps for US adults examined in 2017 and 2018, and for our
+simulated district.
+
+```{r}
+#| chunk: us
+bp <- read.csv("../../data/bp.csv")
+# both pressures on file, as in the paper
+full <- !is.na(bp$sbp) & !is.na(bp$dbp)
+has <- full & (bp$sbp >= 140 | bp$dbp >= 90 |
+                 bp$told %in% 1 | bp$treated %in% 1)
+steps <- list(
+  told = bp$told %in% 1 | bp$treated %in% 1,
+  treated = bp$treated %in% 1,
+  controlled = bp$treated %in% 1 & full &
+    bp$sbp < 140 & bp$dbp < 90)
+# weighted share, with an interval that respects the survey design
+share <- function(yes, among, w) {
+  p <- sum(w[among & yes]) / sum(w[among])
+  u <- ifelse(among, w * (yes - p), 0) / sum(w[among])
+  u <- rowsum(u, paste(bp$stratum, bp$psu))
+  h <- sub(" .*", "", rownames(u))
+  se <- sqrt(sum(tapply(u, h, function(z) length(z) * var(z))))
+  half <- qt(0.975, length(h) - length(unique(h))) * se
+  100 * c(share = p, low = p - half, high = p + half)
+}
+us <- sapply(steps, share, among = has, w = bp$weight)
+round(us, 1)
+```
+
+```{r}
+#| chunk: cascade
+ours <- district$high
+village <- 100 * c(
+  told = mean((district$told | district$treated)[ours]),
+  treated = mean(district$treated[ours]),
+  controlled = mean((district$treated == 1 & district$sbp < 140 &
+                       district$dbp < 90)[ours]))
+places <- c("Indonesia, 2023", "US, 2017 and 2018",
+            "Our district (simulated)")
+stages <- c("Has it", "Told", "Treated", "Controlled")
+cascade <- data.frame(
+  place = factor(rep(places, each = 4), places),
+  stage = factor(rep(stages, 3), rev(stages)),
+  of_100 = c(indonesia, 100, us["share", ], 100, village))
+```
+
+```{r}
+#| label: fig-cascade
+#| fig-cap: "Of 100 adults with high blood pressure, how many reach each step. The district is simulated, and the US figures say nothing about Indonesia."
+#| fig-alt: !expr 'sprintf("Three sets of bars falling from 100. Indonesia: told %s, treated %s, controlled %s. United States: told %s, treated %s, controlled %s. Simulated district: told %s, treated %s, controlled %s.", num(indonesia[2]), num(indonesia[3]), num(indonesia[4]), num(us[1, 1]), num(us[1, 2]), num(us[1, 3]), num(village[1]), num(village[2]), num(village[3]))'
+#| fig-height: 6
+ggplot(cascade, aes(of_100, stage, fill = place)) +
+  geom_col() +
+  geom_text(aes(label = round(of_100)), hjust = -0.2) +
+  facet_wrap(~place, ncol = 1) +
+  scale_fill_manual(values = c("#0f7981", "#8a4b00", "#6b7178"),
+                    guide = "none") +
+  scale_x_continuous(limits = c(0, 115),
+                     breaks = c(0, 50, 100)) +
+  labs(x = "Of 100 with high blood pressure", y = NULL)
+```
+
+In the US, `r num(us["share", "told"])` in 100 had been told (plausible values
+`r num(us["low", "told"])` to `r num(us["high", "told"])`),
+`r num(us["share", "treated"])` were treated
+(`r num(us["low", "treated"])` to `r num(us["high", "treated"])`) and
+`r num(us["share", "controlled"])` controlled
+(`r num(us["low", "controlled"])` to `r num(us["high", "controlled"])`). These
+are 95% confidence intervals. The surveys differ in years, ages and routines,
+so read the gap as large, not exact. Even in the US, most did not have it
+controlled.
+
+The district was built to resemble Indonesia, and is no evidence about it.
+
+::: {.deeper title="The US figures: how they were counted"}
+We took adults of 18 and over with both pressures on file, weighted each by the
+number of people he or she stands for, and used the paper's definitions. The
+intervals allow for the sampling of areas in the survey, as [Thirty
+Villages](/lectures/comm-epid/survey/) explains. The pressure is a mean of up to
+four readings in the US and of two or three in Indonesia. The paper left out
+pregnant women, whom our file does not mark. By this definition somebody once
+told, whose pressure is now normal without drugs, counts as not controlled.
+
+Americans are older than Indonesians, and older people are more often told and
+treated. So we give the US sample the age mix of the Indonesian one and count
+again.
+
+```{r}
+#| chunk: same-ages
+band <- cut(bp$age, c(17, 29, 39, 49, 59, 69, 79, Inf))
+# the paper's weighted age mix in 2023, %
+target <- c(24.0, 22.2, 20.5, 16.4, 10.8, 4.8, 1.4)
+target <- target / sum(target)
+mine <- tapply(bp$weight[full], band[full], sum)
+w <- bp$weight * as.vector(target / (mine / sum(mine)))[band]
+young_us <- sapply(steps, share, among = has, w = w)
+round(young_us, 1)
+```
+
+With Indonesia's ages the US figures are `r num(young_us["share", "told"])`
+told, `r num(young_us["share", "treated"])` treated and
+`r num(young_us["share", "controlled"])` controlled in 100. Age explains only a
+small part of the gap.
+
+The paper's discussion prints slightly different percentages from its summary
+and results. We use the latter.
+
+Being measured is not the same as being told. A pooled study of 44 low and
+middle income countries, with a somewhat different definition, found that about
+74 in 100 of those with high blood pressure had had it measured at some time,
+but only 39 had been diagnosed.[^geldsetzer] An old measurement may of course
+date from before the pressure rose.
+:::
+
+So what would the health officer need before testing anybody?
+
+## Before the first machine is switched on
+
+In 1968 Wilson and Jungner set out, for the World Health Organization, what
+should be true before people are screened. Their list is still the usual
+starting point.[^andermann] Here is the heart of it, with ideas added since,
+turned into questions.
+
+| The programme needs | Ask before starting |
+|:--|:--|
+| A problem that matters | How many have it and do not know? |
+| A test people accept, and a second check | Who confirms an alarm, and how soon? |
+| An agreed rule on whom to treat | At what pressure, after how many readings? |
+| Treatment within reach, for years | Are there staff and drugs for the newly found? |
+| More good than harm, at a fair cost | What does a false alarm cost a person? |
+| Fair reach and informed choice | Who never comes, and who sees the results? |
+
+: Six things to settle first, in our own words.
+
+For blood pressure, the US task force judges with high
+certainty that screening adults has a substantial net benefit, and advises it
+from age 18 for people not known to have high pressure. That is advice
+about US adults. The direct test is thinner: the review cited above reports one
+large randomised trial, of a package that included screening, which reported
+about 9 in 100 fewer hospital admissions for heart and blood vessel disease
+(plausible values 3 to 14). Nothing in this chapter shows that machines
+in our markets would save a life.
+
+So our answer to the health officer is this. Offering adults a blood pressure
+check is reasonable. Machines that beep and leave people to it are not a
+programme. Count the second checks, the treatment places and the drugs
+first, start no faster than the health centres can take people in, and name who
+answers for each person found.
+
+::: {.deeper title="The criteria in full"}
+Wilson and Jungner's ten, in short: an important health problem; an
+accepted treatment; facilities to diagnose and treat; a stage that can be
+recognised early; a suitable test; a test people accept; a disease whose course
+is understood; an agreed policy on whom to treat; costs in balance with other
+spending on care; and case finding as a continuing process, not a single
+campaign.
+
+Andermann and colleagues gathered criteria proposed since. A programme should
+answer a recognised need, state its aims and its target group, rest on evidence
+that it works, join education, testing, care and management, assure quality,
+protect informed choice and confidentiality, give the whole target group fair
+access, plan its evaluation from the start, and do more good than harm.
+:::
+
+The health officer reads the six questions twice. "Say we do all of it. Next
+year, how would I know whether anything has changed?"
+
+We looked once. Noticing a change means looking again and again, the same way
+each time. That is [The Monday Report](/lectures/comm-epid/surveillance/).
+
+[^altman]: Altman, D. G., & Bland, J. M. (1994). Statistics Notes: Diagnostic
+    tests 2: predictive values. *BMJ*, 309(6947), 102.
+    <https://doi.org/10.1136/bmj.309.6947.102>
+
+[^uspstf]: US Preventive Services Task Force (2021). Screening for hypertension
+    in adults: reaffirmation recommendation statement. *JAMA*, 325(16), 1650.
+    <https://doi.org/10.1001/jama.2021.4987>
+
+[^review]: Guirguis-Blake, J. M., Evans, C. V., Webber, E. M., Coppola, E. L.,
+    Perdue, L. A., & Weyrich, M. S. (2021). Screening for hypertension in adults:
+    updated evidence report and systematic review for the US Preventive Services
+    Task Force. *JAMA*, 325(16), 1657. <https://doi.org/10.1001/jama.2020.21669>
+
+[^welch]: Welch, H. G., & Black, W. C. (2010). Overdiagnosis in cancer.
+    *Journal of the National Cancer Institute*, 102(9), 605-613.
+    <https://doi.org/10.1093/jnci/djq099>
+
+[^indonesia]: Muharram, F. R., Widyahening, I. S., & Danaei, G. (2025).
+    Hypertension care performance in Indonesia: evidence from three waves of
+    nationally representative cross-sectional surveys. *BMJ Open*, 15(12),
+    e109588. <https://doi.org/10.1136/bmjopen-2025-109588>
+
+[^geldsetzer]: Geldsetzer, P., Manne-Goehler, J., Marcus, M. E., and others
+    (2019). The state of hypertension care in 44 low-income and middle-income
+    countries. *The Lancet*, 394(10199), 652-662.
+    <https://doi.org/10.1016/s0140-6736(19)30955-9>
+
+[^andermann]: Andermann, A., Blancquaert, I., Beauchamp, S., & Déry, V. (2008).
+    Revisiting Wilson and Jungner in the genomic age: a review of screening
+    criteria over the past 40 years. *Bulletin of the World Health
+    Organization*, 86(4), 317-319. <https://doi.org/10.2471/blt.07.050112>

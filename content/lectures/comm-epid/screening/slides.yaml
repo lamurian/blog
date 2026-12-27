@@ -3,5 +3,202 @@ subtitle: "Should we test everybody?"
 
 slides:
   - layout: statement
-    body: This lecture is being written.
-    notes: To come.
+    body: |
+      "We test. A machine on every market square," says the health officer.
+
+      "And who sits beside it?" says the doctor.
+    notes: |
+      Asking people misses most high blood pressure. Testing people who have not
+      come with a complaint is called screening. Ask the room: who would walk up to
+      such a machine, and what would they expect to hear?
+
+  - layout: content
+    heading: Who is there to find?
+    chunk: district
+    show: [code, output]
+    body: |
+      The district is **simulated**, so we can see the truth.
+    notes: |
+      High blood pressure: 140/90 or higher, or ever told, or on drugs. 20,399
+      adults, 6,699 of them have it, and 4,918 of those were never told: 73 in 100.
+      18,618 adults have never been told and take no drugs. They are the people the
+      machine is for.
+
+  - layout: statement
+    heading: An invented machine
+    body: |
+      High pressure: it alarms for **90 in 100**.
+
+      Pressure not high: it stays quiet for **85 in 100**.
+    notes: |
+      Sensitivity and specificity. Both numbers are our invention. The truth we
+      judge against is the pressure in the simulated file, taken as what a careful
+      check would find.
+
+  - layout: statement
+    body: |
+      It beeps for a man under 30.
+
+      "So do I have it?"
+    notes: |
+      Let them guess before showing anything. Many will say 90%. Sensitivity starts
+      from people who have it; he starts from an alarm.
+
+  - layout: content
+    heading: Count 1,000 people like him
+    chunk: machine
+    show: [code, output]
+    body: |
+      **98 of 232** alarms are right: 42 in 100.
+    notes: |
+      Simulated district, never-told adults under 30. 15 in 100 of the large group
+      is more people than 90 in 100 of the small one. This share is the positive
+      predictive value.
+
+  - layout: content
+    heading: The same machine, a different crowd
+    body: |
+      | Never told | High, in 100 | Alarms right | Quiet right |
+      |:--|--:|--:|--:|
+      | 18 to 29 | 11 | 42 | 99 |
+      | 30 to 39 | 19 | 58 | 97 |
+      | 40 to 49 | 28 | 70 | 96 |
+      | 50 to 59 | 39 | 79 | 93 |
+      | 60 and over | 58 | 89 | 86 |
+
+      Simulated district, invented machine.
+    notes: |
+      The sensitivity and specificity are held the same in every row. Only the
+      prevalence changes. The last column is the negative predictive value: among
+      older people, 14 in 100 of those passed do have high pressure.
+
+  - layout: figure
+    heading: 1,000 young, 1,000 old
+    chunk: fig-thousand
+    notes: |
+      Simulated district. Compare the filled squares with the filled circles in each
+      block. A machine has a sensitivity; only a machine used on a particular crowd
+      has a predictive value.
+
+  - layout: content
+    heading: Switch on every market square
+    chunk: workload
+    show: [code, output]
+    body: |
+      About **6,500 alarms**, 2,000 of them false. About 500 cases missed.
+    notes: |
+      Simulated district. About 810 second checks for each health centre on
+      average. Testing only those of 40 or older needs 48 in 100 of the tests and
+      reaches 72 in 100 of the hidden cases.
+
+  - layout: statement
+    heading: An alarm is not a diagnosis
+    body: |
+      A careful second check comes first.
+
+      Nobody is labelled, and nobody gets a drug, because a machine beeped.
+    notes: |
+      The US Preventive Services Task Force (2021) asks for readings outside the
+      clinic before treatment. Its evidence review: a first clinic reading had a
+      sensitivity of about 54% and a specificity of about 90% against readings
+      taken through the day. Real first readings are weaker than our machine.
+
+  - layout: figure
+    heading: '"Those we found lived longer"'
+    chunk: fig-lead
+    notes: |
+      An invented person who dies at 68 either way. Screening adds seven years of
+      knowing and not one day of living. This is lead time.
+
+  - layout: figure
+    heading: A screen catches the slow ones
+    chunk: fig-length
+    notes: |
+      A drawing with invented cases, as many fast as slow. One screening day finds 5
+      slow and 1 fast. Slow disease often has a kinder course anyway: length bias.
+
+  - layout: statement
+    heading: Survival can rise while nobody lives longer
+    body: |
+      Alive five years after diagnosis, in a **simulated** world where screening
+      changes no date of death:
+
+      found by symptoms **22 in 100**, found by the screen **56 in 100**.
+    notes: |
+      And 21 in 100 of the screen's finds would never have had symptoms:
+      overdiagnosis. So compare deaths or strokes among everybody invited and
+      everybody not invited, best with chance deciding who is invited.
+
+  - layout: content
+    heading: Where are people lost?
+    chunk: indonesia
+    show: [code, output]
+    body: |
+      Indonesia, 2023. Of 100 with high blood pressure: told, treated, controlled.
+    notes: |
+      Muharram and others, BMJ Open 2025: adults of 18 and over, national survey.
+      Lost before diagnosis 73, before treatment 4.5, before control 18.
+
+  - layout: figure
+    heading: The care cascade
+    chunk: fig-cascade
+    notes: |
+      The same definitions in all three. US adults, 2017 and 2018, weighted, our own
+      computation: they say nothing about Indonesia. The district is simulated.
+      The surveys differ in years, ages and routines.
+
+  - layout: statement
+    heading: Finding is only the first step
+    body: |
+      Find everybody, and let them fare like those already diagnosed:
+
+      about **16 in 100** controlled.
+    notes: |
+      Arithmetic on the Indonesian figures, not a forecast: 4.2 divided by 26.9.
+      People found in a market might fare otherwise.
+
+  - layout: content
+    heading: Before the first machine is switched on
+    steps: true
+    body: |
+      - A problem that matters
+      - A test people accept, and a second check
+      - An agreed rule on whom to treat
+      - Treatment within reach, for years
+      - More good than harm, at a fair cost
+      - Fair reach and informed choice
+    notes: |
+      After Wilson and Jungner (1968) and later additions, as reviewed by
+      Andermann and others (2008). For each, ask the question for our district: who
+      confirms an alarm, are there drugs and staff, who never comes?
+
+  - layout: statement
+    heading: Does screening for blood pressure help?
+    body: |
+      A US task force judges the net benefit for adults **substantial**.
+
+      The direct trial evidence is much thinner.
+    notes: |
+      That is advice about US adults. The evidence review reports one large trial of
+      a package that included screening: about 9% fewer hospital admissions for
+      heart and blood vessel disease (3 to 14%). Nothing here shows that machines
+      in our markets would save a life.
+
+  - layout: statement
+    heading: Should we test everybody?
+    body: |
+      Offer adults a check, yes.
+
+      A beep with nothing behind it is not a programme.
+    notes: |
+      Count second checks, treatment places and drugs first. Start no faster than
+      the health centres can take people in, and name who answers for each person
+      found.
+
+  - layout: statement
+    body: |
+      "How would I know whether anything has changed?"
+
+      We looked once. How would we notice a change?
+    notes: |
+      The next chapter: The Monday Report, on surveillance.
