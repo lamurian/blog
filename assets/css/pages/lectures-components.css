@@ -102,6 +102,3 @@
   .lectures :is(.deeper > summary, .deeper__body) { padding-inline: 0.875rem; }
   .lectures .prose :is(th, td) { padding-inline: 0.5rem; }
 }
-
-/* Two notes in a row: "6, 7", not "67". */
-.lectures .prose sup + sup::before { content: ", "; }
