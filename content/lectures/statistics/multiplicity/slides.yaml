@@ -1,0 +1,211 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "How often may we look before luck finds us?"
+
+slides:
+  - layout: statement
+    body: |
+      The trial is running.
+
+      "Just a quick look, every month," says the doctor.
+
+      "Looking cannot change what the drugs do."
+    notes: |
+      The statistician's answer: it cannot. It changes what you will say about
+      them. Ask the room: is a look free? The plan is to test that with a drug
+      that does nothing at all.
+
+  - layout: content
+    heading: A drug that does nothing
+    chunk: paths
+    show: [code, output]
+    body: |
+      **Simulated**: 100,000 trials, 20 monthly looks each.
+    notes: |
+      Every month 10 more patients on the drug and 10 on a dummy, blood pressure
+      from the same bell. The test statistic at each look uses everybody so far.
+      Beyond 1.96, up or down, p is below 0.05.
+
+  - layout: figure
+    heading: One trial crosses, and comes back
+    chunk: fig-paths
+    body: |
+      Forty simulated trials of a useless drug.
+    notes: |
+      The dark trial, picked by us, is beyond the line in month 5 and ends near zero. A doctor
+      who stops in month 5 reports a finding that would have melted away.
+
+  - layout: content
+    heading: Every look is another chance
+    body: |
+      | Looks | False alarms in 100 |
+      |--:|--:|
+      | 1 | 5 |
+      | 5 | 14 |
+      | 20 | **25** |
+    notes: |
+      Simulated, looks spread evenly, 1.96 each time. With 2 looks 8, with 10
+      looks 19. The plan promised 5. Nobody cheated.
+
+  - layout: statement
+    heading: Related lottery tickets
+    body: |
+      20 separate tickets: **64 in 100**.
+
+      20 looks at one growing trial: **25 in 100**.
+
+      Never just 5.
+    notes: |
+      Month 12 holds all of month 11's patients and 20 more. Sharing the 5%
+      equally (Bonferroni, a bar at 3.02) is safe but wasteful: only 1.9 false
+      alarms in 100, and more working drugs missed.
+
+  - layout: figure
+    heading: Spend the 5% on purpose
+    chunk: fig-bars
+    body: |
+      Five looks, bars fixed **before** the first. Found by simulation.
+    notes: |
+      Pocock: the same bar, 2.41, each time. O'Brien and Fleming: 4.55 at look 1,
+      falling to 2.04 at look 5. Both found by simulating useless trials. Each
+      raises a false alarm 5 times in 100.
+
+  - layout: content
+    heading: Look 2 of 5
+    body: |
+      Invented trial: 6.2 mm Hg lower on the drug, 100 a group.
+
+      $$z = \frac{6.2}{17\sqrt{2/100}} = 2.58$$
+
+      | Plan | Bar | Stop? |
+      |:--|--:|:--|
+      | Pocock | 2.41 | yes |
+      | O'Brien-Fleming | 3.22 | no |
+    notes: |
+      The same numbers, two honest plans, two answers. Whichever was written down
+      before the first look decides. 17 mm Hg is the standard deviation of single
+      readings, taken as known.
+
+  - layout: content
+    heading: What each plan costs
+    chunk: plans
+    show: [output]
+    body: |
+      A drug that works (4.3 mm Hg), 5 looks. **Simulated.**
+    notes: |
+      One look: finds it 81 in 100. Five looks at 1.96: 85, but 14 false alarms.
+      Bonferroni: 66. Pocock: 72, using 70% of the patients. O'Brien-Fleming: 80,
+      using 80%.
+
+  - layout: statement
+    heading: Who looks?
+    body: |
+      A **data monitoring committee**, not the treating doctors.
+
+      **Alpha spending**: the dates may move, the rule may not.
+    notes: |
+      A doctor who has seen one drug ahead may choose the next patient
+      differently. The committee also weighs harm, and may stop for harm on
+      weaker evidence than for benefit. Meeting dates must not depend on the
+      results.
+
+  - layout: figure
+    heading: Early winners look too good
+    chunk: fig-early
+    body: |
+      Truth: **4.3 mm Hg**. Simulated.
+    notes: |
+      Trials stopped at Pocock's first look report 10 on average. O'Brien and
+      Fleming stop there about 1 time in 2,000, and then report nearly four times
+      the truth. A review of published trials (Bassler 2010) found the same lean.
+
+  - layout: content
+    heading: The same problem, sideways
+    chunk: students
+    show: [output]
+    body: |
+      3,188 students, 74 questions: **25** pass 0.05.
+    notes: |
+      Online forms from 2021 (Su, Zenodo). 37 items on mood, worry, sleep and
+      stress, each against sex and against age. Bonferroni keeps 10, the
+      false discovery rule 20.
+
+  - layout: figure
+    heading: A line that rises
+    chunk: fig-slant
+    body: |
+      **False discovery rate**: what share of the finds is false? (Simulated.)
+    notes: |
+      Benjamini and Hochberg: sort the p-values, find the last one under the
+      line, keep it and all before it. A simulated study where we know the truth:
+      20 real effects among 200 questions.
+
+  - layout: content
+    heading: Three rules, 200 simulated questions
+    body: |
+      | Rule | Real found (of 20) | False finds |
+      |:--|--:|--:|
+      | 0.05 each time | 17.0 | 9.0 |
+      | Bonferroni | 5.0 | 0.0 |
+      | Benjamini-Hochberg | 10.0 | 0.5 |
+    notes: |
+      Averages of 10,000 simulated studies. At 0.05 a third of the finds are
+      false. The 5% of the last rule is an average over studies and does not say
+      which find is the false one.
+
+  - layout: figure
+    heading: One birth sign gets nothing
+    chunk: fig-signs
+    body: |
+      Simulated: aspirin equally good under every sign.
+    notes: |
+      ISIS-2 split its patients by star sign, and aspirin seemed not to work for
+      Gemini and Libra. This picture was picked to have two such signs. In 20,000 simulated trials of that size, 58 in 100 have
+      at least one sign with no benefit.
+
+  - layout: content
+    heading: Test the difference
+    body: |
+      Invented trial, drop in mm Hg (standard error):
+
+      Men 5.0 (1.9), p = 0.008. Women 2.9 (2.6), p = 0.26.
+
+      Difference 2.1, **p = 0.51**.
+
+      We cannot say that the drug acts differently, or the same.
+    notes: |
+      "It works in men and not in women" compares two p-values. The question is
+      whether the effects differ: an interaction. Plausible values of the
+      difference run from −4.2 to 8.4. Plan few subgroups, beforehand.
+
+  - layout: content
+    heading: When to adjust
+    body: |
+      | | |
+      |:--|:--|
+      | One planned question | no adjustment |
+      | Several tests, one decision | adjust |
+      | Exploring | say so, show all |
+    notes: |
+      Experts differ. Bender and Lange require adjustment where results are
+      combined into one conclusion; Rothman argued against it for observational
+      work. An unreported look or question cannot be repaired by any rule.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Look as often as the **plan** says.
+
+      Fix each bar, or its share of the 5%, beforehand.
+    notes: |
+      Twenty unplanned looks at 1.96 turn 5 false alarms in 100 into 25. The half
+      page: five looks, O'Brien and Fleming's bars, a committee, sex and age as
+      the only subgroups, the rest exploratory.
+
+  - layout: statement
+    heading: Next
+    body: |
+      One question at a time, a test for each.
+
+      Are they really so many tests?
+    notes: |
+      The next chapter: One Model Underneath.
