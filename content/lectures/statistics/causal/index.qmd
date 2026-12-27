@@ -1,0 +1,984 @@
+---
+title: "If They Had Not Quit"
+description: >-
+  Smokers who stopped gained more weight than smokers who carried on, but
+  they were different people to begin with. We write down the trial we wish
+  we had, weight the smokers to imitate it, and ask what could still be
+  hidden.
+date: 2021-03-13
+weight: 200
+tags: ["confounding", "study-design", "epidemiology", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+```
+
+"If I stop smoking, will I put on weight?" The doctor hears it often, has found
+some numbers, and carries them upstairs. "Smokers who stopped gained two and a
+half kilos more than smokers who did not. Because they stopped?"
+
+"You mean, what if the same people had not stopped?" says the statistician.
+
+"That nobody can know."
+
+"Not for any one of them. For all of them together, perhaps."
+
+The numbers come from US smokers aged 25 to 74, examined between 1971 and 1975
+and again in 1982, in the follow-up of a national health survey. The example is
+borrowed from Hernán and Robins, whose free book *Causal Inference: What If*
+works through it.[^whatif]
+
+```{r}
+#| chunk: open
+nhefs <- read.csv("../../data/nhefs.csv")
+nrow(nhefs)
+# quit: stopped smoking by 1982; gain: weight change in kg
+table(quit = nhefs$quit, no_weight = is.na(nhefs$gain))
+smokers <- nhefs[!is.na(nhefs$gain), ]
+n <- nrow(smokers)
+q <- smokers$quit # 1 stopped, 0 did not
+means <- tapply(smokers$gain, q, mean)
+means
+crude <- means[["1"]] - means[["0"]]
+crude_ci <- t.test(gain ~ I(quit == 0), data = smokers)$conf.int
+crude_ci
+```
+
+```{r}
+#| include: false
+n_quit <- sum(q == 1)
+n_on <- sum(q == 0)
+lost <- sum(is.na(nhefs$gain))
+```
+
+Of their `r num(nrow(nhefs))` smokers, `r lost` have no weight for 1982, and we
+set them aside for now. Of the other `r num(n)`, `r num(n_quit)` had stopped
+smoking by 1982. This chapter is only a short introduction to asking about
+causes when no lot decided who did what. And to be clear from the start:
+stopping smoking is worth far more than some kilos.
+
+## One person, two futures
+
+Picture one smoker at the first examination. Two roads lead from there, one
+where they stop and one where they carry on. Each ends in 1982 on the scales.
+What stopping does to this person's weight is the difference between the two.
+
+```{r}
+#| label: tbl-futures
+#| tbl-cap: "Four of the smokers. Each question mark is a future that did not happen."
+four <- smokers[c(which(smokers$quit == 1)[1:2],
+                  which(smokers$quit == 0)[1:2]), ]
+four[, c("quit", "age", "gain")]
+kg <- function(x) sprintf("%+.1f kg", x)
+knitr::kable(
+  data.frame(
+    c("A", "B", "C", "D"),
+    ifelse(four$quit == 1, kg(four$gain), "?"),
+    ifelse(four$quit == 0, kg(four$gain), "?")),
+  col.names = c("Smoker", "Weight change if they stop",
+                "If they carry on"),
+  align = "lrr")
+```
+
+Each person in @tbl-futures shows us one road. The two are called **potential
+outcomes**, and the one that did not happen is the **counterfactual**. No test
+and no larger study fills in a question mark.[^rubin]
+
+We can hope for an average: the mean change if all these smokers had stopped,
+minus the mean change if none had. This is the **average causal effect**.
+
+## Those who stopped were other people
+
+The doctor's first attempt is to subtract what we do see. Those who stopped
+gained `r num(means[["1"]], 1)` kg on average, the others
+`r num(means[["0"]], 1)` kg. The difference is `r num(crude, 1)` kg (95%
+confidence interval `r num(crude_ci[1], 1)` to `r num(crude_ci[2], 1)`). The
+interval allows for the play of chance and knows nothing about who chose to
+stop.
+
+Chance did not choose. At the first examination, when all still smoked, the
+future quitters were older (`r num(mean(smokers$age[q == 1]))` years against
+`r num(mean(smokers$age[q == 0]))`), smoked fewer cigarettes a day
+(`r num(mean(smokers$cigarettes[q == 1]))` against
+`r num(mean(smokers$cigarettes[q == 0]))`) and were a little heavier.
+
+```{r}
+#| chunk: groups
+start <- c("age", "cigarettes", "years", "weight_71")
+aggregate(smokers[start], list(quit = q), mean)
+tapply(smokers$sex == "male", q, mean)
+```
+
+```{r}
+#| label: fig-age
+#| fig-cap: "US smokers, 1971 to 1982. Older smokers more often stopped, and older people gained less weight, or lost some, whether they stopped or not."
+#| fig-alt: !expr 'sprintf("Two panels over five age groups from 25 to 74 years. Top: the share who stopped rises from %.0f in 100 in the youngest group to about %.0f in the two oldest. Bottom: mean weight change falls with age in both groups, from a gain to a loss of about 4 kg in the oldest. Quitters lie above the others in the four younger groups and level with them in the oldest.", 100 * mean(smokers$quit[smokers$age < 35]), 100 * mean(smokers$quit[smokers$age >= 55]))'
+#| fig-height: 4.6
+library(ggplot2)
+brown <- "#8a4b00" # those who stopped, in every figure
+teal <- "#0f7981"  # those who did not
+ages <- cut(smokers$age, c(24, 34, 44, 54, 64, 74),
+  labels = c("25-34", "35-44", "45-54", "55-64", "65-74"))
+panel <- c("Share who stopped (in 100)",
+           "Mean weight change (kg)")
+panel <- factor(panel, panel)
+share <- data.frame(age = factor(levels(ages)), panel = panel[1],
+  y = 100 * as.vector(tapply(q, ages, mean)))
+who <- c("Did not stop", "Stopped")
+gains <- as.data.frame(as.table(
+  tapply(smokers$gain, list(age = ages, who = who[q + 1]), mean)),
+  responseName = "y")
+gains$panel <- panel[2]
+ggplot(gains, aes(age, y)) +
+  geom_col(data = share, fill = "#b4b7ba", width = 0.7) +
+  geom_hline(data = gains, yintercept = 0, linewidth = 0.3) +
+  geom_line(aes(group = who, colour = who)) +
+  geom_point(aes(colour = who, shape = who), size = 3.2) +
+  scale_colour_manual(values = c(teal, brown)) +
+  scale_shape_manual(values = c(16, 17)) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Age at first examination", y = NULL,
+       colour = NULL, shape = NULL)
+```
+
+So in @fig-age the quitters included many people who would have gained little
+anyway. Something that goes with the habit we study, and also
+with the outcome, is a **confounder**.
+[The Smokers Looked Fine](/lectures/comm-epid/confounding/) shows one hiding a
+harm. Here one hides part of a gain. The cure is to compare like with like.
+
+::: {.walkthrough title="What is the gap when ages are compared like with like?"}
+```{r}
+#| chunk: strata
+older <- factor(smokers$age >= 50, c(FALSE, TRUE),
+                c("under 50", "50 and over"))
+size <- table(older)
+slice <- tapply(smokers$gain, list(older, quit = q), mean)
+size
+slice
+within <- slice[, "1"] - slice[, "0"]
+sum(within * size / n)
+```
+
+```{r}
+#| include: false
+by_age <- sum(within * size / n)
+w_under <- size[[1]] / n
+```
+
+1. Under 50, those who stopped gained `r num(slice[1, 2], 2)` kg and the others
+   `r num(slice[1, 1], 2)`.
+
+   gap: `r num(within[[1]], 2)` kg
+
+2. From 50 on: `r num(slice[2, 2], 2)` against `r num(slice[2, 1], 2)`, a loss.
+
+   gap: `r num(within[[2]], 2)` kg
+
+3. Of `r num(n)` smokers, `r num(size[[1]])` are under 50. Mix the gaps in the
+   shares of the two ages.
+
+   `r num(within[[1]], 2)` &times; `r num(w_under, 3)` +
+   `r num(within[[2]], 2)` &times; `r num(1 - w_under, 3)` =
+   `r num(by_age, 2)` kg
+
+::: {.result}
+With like ages compared, the gap is `r num(by_age, 1)` kg and not
+`r num(crude, 1)`.
+:::
+
+::: {.formula}
+$$\sum_{s} (\bar{y}_{1s} - \bar{y}_{0s}) \, \frac{n_s}{n}$$
+
+In slice \(s\), \(\bar{y}_{1s}\) and \(\bar{y}_{0s}\) are the mean changes of
+those who stopped and those who did not, and \(n_s\) of the \(n\) people are in
+it.
+:::
+:::
+
+That mixing by shares is called
+[standardisation](/lectures/comm-epid/standardisation/). But the file also has
+sex, race as the survey recorded it, schooling, cigarettes a day, years of
+smoking, exercise, daily activity and weight at the start. Slice by all nine and
+there are more slices than people.
+
+## The trial we would have liked
+
+With no limit on money or manners, we would take smokers, draw lots, tell half
+to stop and half to carry on, and weigh everybody ten years later. The lots make
+the groups alike in everything, measured or not
+([Two Questions, One Trial](/lectures/statistics/design/)). Nobody would allow
+it. Writing it down still shows where our data fall short. It is called the
+**target trial**.[^target]
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Who", "Groups", "Who decides", "Start", "Outcome"),
+    c("smokers aged 25 to 74", "stop now, or carry on",
+      "a lot", "the day of the lot",
+      "weight change ten years on"),
+    c("those still found in 1982", "had stopped by 1982, or not",
+      "each smoker", "first examination; quit date not used",
+      "weight change by 1982")),
+  col.names = c("", "The trial", "Our data"),
+  caption = "The trial we would run, and what we have instead.")
+```
+
+To read our data as if they came from that trial, three things must hold.
+
+First, among people alike in what we measured, who stopped must be as good as
+drawn by lot: whatever else made one of them stop has nothing to do with how
+their weight would have gone. This is **exchangeability**, the large
+assumption, and the data cannot show it.
+
+Second, everybody must have had some chance of going either way, or we cannot
+learn what the other way would do for people like them. This is **positivity**.
+
+Third, "stopping" must mean one thing. This is **consistency**, and ours is
+shaky: stopping in 1972 and stopping last week both count.
+
+::: {.deeper title="The same in symbols, and why weighting works"}
+For each person there are two potential outcomes: \(Y^1\), the weight change
+if they stop, and \(Y^0\), if they carry on. \(A\) is 1 for those who stopped
+and 0 for the others, \(Y\) is the change we see, and \(L\) stands for the nine
+measured things. The effect we want is \(E[Y^1] - E[Y^0]\).
+
+The three conditions are:
+
+- consistency: \(Y = Y^a\) for those with \(A = a\);
+- exchangeability: \(Y^a\) is independent of \(A\) given \(L\);
+- positivity: \(0 < e(L) < 1\), where \(e(L) = \Pr(A = 1 \mid L)\).
+
+**Claim.** Weighting those who stopped by \(1/e(L)\) recovers \(E[Y^1]\). By
+consistency, \(AY = AY^1\). Average first among people with the same \(L\), where
+exchangeability lets the average of a product split into two averages:
+
+$$E[A Y^1 \mid L] = E[A \mid L] \; E[Y^1 \mid L]$$
+
+Divide by \(e(L)\), which is fixed once \(L\) is known:
+
+$$\frac{E[AY \mid L]}{e(L)}
+  = \frac{E[A \mid L]}{e(L)} \, E[Y^1 \mid L]$$
+
+Since \(E[A \mid L] = e(L)\), the right side is \(E[Y^1 \mid L]\). Positivity
+keeps the division legal. Averaging over everybody's \(L\) gives \(E[Y^1]\). The
+others, weighted by \(1/(1 - e(L))\), give \(E[Y^0]\) in the same way.
+
+Real data never show both outcomes. A simulation can. Here 100,000 **simulated**
+people have one confounder \(L\) that makes stopping likelier and gain smaller,
+and the effect of stopping differs from person to person.
+
+```{r}
+#| chunk: world
+set.seed(3)
+m <- 1e5 # simulated people
+l <- rnorm(m)
+e <- plogis(-1 + 0.8 * l)
+a <- rbinom(m, 1, e)
+y0 <- 2 - 2 * l + rnorm(m, sd = 3)
+y1 <- y0 + 3 + l          # both futures, for everybody
+y <- ifelse(a == 1, y1, y0) # the one that we get to see
+e_hat <- fitted(glm(a ~ l, binomial))
+w <- ifelse(a == 1, 1 / e_hat, 1 / (1 - e_hat))
+diff_w <- function(w) {
+  weighted.mean(y[a == 1], w[a == 1]) -
+    weighted.mean(y[a == 0], w[a == 0])
+}
+sim <- c(truth = mean(y1 - y0),
+  simple = mean(y[a == 1]) - mean(y[a == 0]),
+  weighted = diff_w(w))
+round(sim, 2)
+```
+
+The true effect is `r num(sim[["truth"]], 2)`. Simple subtraction gives
+`r num(sim[["simple"]], 2)`, weighting `r num(sim[["weighted"]], 2)`.
+
+```{r}
+#| chunk: hidden
+u <- rnorm(m) # a second confounder that nobody records
+a <- rbinom(m, 1, plogis(-1 + 0.8 * l + 0.8 * u))
+y <- ifelse(a == 1, y1, y0) - 2 * u
+e_hat <- fitted(glm(a ~ l, binomial))
+w <- ifelse(a == 1, 1 / e_hat, 1 / (1 - e_hat))
+hidden <- diff_w(w)
+hidden
+```
+
+Add a confounder that nobody records, and the same weighting gives
+`r num(hidden, 2)`. The proof needed exchangeability, and no amount of data
+replaces it.
+:::
+
+Grant the three for now. How do we compare like with like on nine things?
+
+## One number for each smoker
+
+Ask one question about all nine together: for a smoker like this, how likely was
+stopping? A [logistic regression](/lectures/biostatistics/glm/) gives a chance
+for every smoker, the **propensity score**. People with the same score who did
+and did not stop are, on average, alike in all that went into it.[^ps]
+
+```{r}
+#| chunk: score
+model_quit <- quit ~ sex + race + age + I(age^2) +
+  factor(education) + cigarettes + I(cigarettes^2) +
+  years + I(years^2) + exercise + active +
+  weight_71 + I(weight_71^2)
+score <- fitted(glm(model_quit, binomial, smokers))
+tapply(score, q, range)
+tapply(score, q, mean)
+```
+
+```{r}
+#| include: false
+low <- min(score)
+high <- max(score)
+```
+
+```{r}
+#| label: fig-piles
+#| fig-cap: "Each smoker's estimated chance of stopping. Upwards those who did, downwards those who did not. The two piles cover much the same ground."
+#| fig-alt: !expr 'sprintf("Two histograms of the chance of stopping, one above and one below a common line. Both run from about %.0f to about %.0f in 100 with most people between 10 and 40. The upper pile, those who stopped, is smaller and leans a little further to the right. Above 60 in 100 there are few people in either.", 100 * low, 100 * high)'
+#| fig-height: 3.8
+piles <- data.frame(p = 100 * score, quit = q)
+bars <- function(who, sign, colour) {
+  geom_histogram(data = piles[piles$quit == who, ],
+    aes(y = sign * after_stat(count)), fill = colour,
+    binwidth = 2.5, boundary = 0)
+}
+ggplot(piles, aes(p)) +
+  bars(1, 1, brown) + bars(0, -1, teal) +
+  geom_hline(yintercept = 0) +
+  annotate("text", x = 80, y = c(50, -80), hjust = 1,
+           label = c("Stopped", "Did not stop")) +
+  scale_y_continuous(labels = abs) +
+  labs(x = "Chance of stopping (in 100)", y = "Smokers")
+```
+
+In @fig-piles the scores run from about `r num(100 * low)` to
+`r num(100 * high)` in 100. Almost everywhere there are smokers of both kinds,
+which is positivity as far as it can be seen.
+
+Take a smoker who stopped, though the chance of it was only 10 in
+100. For each such person there are about nine alike who carried on. In the
+world where everybody stops, this one has to speak for all ten. So we count them
+ten times.
+
+::: {.walkthrough title="How much does each smoker count?"}
+```{r}
+#| chunk: weights
+weight <- ifelse(q == 1, 1 / score, 1 / (1 - score))
+# for each group, the smoker nearest a chance of 10 and of 50
+near <- function(who, p) {
+  rows <- which(q == who)
+  rows[which.min(abs(score[rows] - p))]
+}
+ex <- c(near(1, 0.1), near(1, 0.5), near(0, 0.1), near(0, 0.5))
+data.frame(smokers[ex, c("quit", "age", "cigarettes")],
+           chance = score[ex], weight = weight[ex])
+range(weight)
+tapply(weight, q, sum)
+```
+
+```{r}
+#| include: false
+pc <- num(100 * score[ex], 1)
+pd <- num(100 - 100 * score[ex], 1)
+wt <- num(weight[ex], 1)
+who_is <- paste0(smokers$age[ex], " years old, ",
+                 smokers$cigarettes[ex], " cigarettes a day")
+crowd <- tapply(weight, q, sum)
+```
+
+1. A smoker who stopped, `r who_is[1]`, chance `r pc[1]` in 100. Divide
+   one by the chance.
+
+   100 / `r pc[1]` = `r wt[1]`
+
+2. Another who stopped, chance `r pc[2]` in 100.
+
+   100 / `r pc[2]` = `r wt[2]`
+
+3. A smoker who carried on, chance of stopping `r pc[3]` in 100. Divide by the
+   chance of what they did, carrying on.
+
+   100 / `r pd[3]` = `r wt[3]`
+
+4. Another who carried on, chance of stopping `r pc[4]` in 100.
+
+   100 / `r pd[4]` = `r wt[4]`
+
+::: {.result}
+The surprising cases count most. The first smoker stands for about
+`r num(weight[ex[1]])` people, the third for hardly more than themselves.
+:::
+
+::: {.formula}
+$$w = \frac{1}{e} \quad \text{if they stopped}$$
+
+$$w = \frac{1}{1 - e} \quad \text{if not}$$
+
+\(e\) is the estimated chance of stopping.
+:::
+:::
+
+Do this for all `r num(n)`, and the weights of each group add up to about
+`r num(n)`, the size of everybody. Each group now stands for everybody and, if the model is
+right, looks like everybody. On paper we have built the two worlds. This is
+**inverse probability weighting**. Did it work, at least for what we measured?
+
+```{r}
+#| chunk: balance
+x <- with(smokers, cbind(
+  "Age" = age, "Cigarettes a day" = cigarettes,
+  "Years of smoking" = years, "Weight at start" = weight_71,
+  "Men" = sex == "male", "White" = race == "white",
+  "Least schooling" = education == 1,
+  "Most schooling" = education == 5,
+  "Little exercise" = exercise == "little",
+  "Much exercise" = exercise == "much",
+  "Inactive days" = active == "inactive",
+  "Very active days" = active == "very"))
+# difference of weighted means, in standard deviations
+gap_sd <- function(v, w) {
+  part <- sapply(0:1, function(k) {
+    v <- v[q == k]
+    w <- w[q == k]
+    centre <- weighted.mean(v, w)
+    spread <- sum(w) / (sum(w)^2 - sum(w^2)) *
+      sum(w * (v - centre)^2)
+    c(centre, spread)
+  })
+  (part[1, 2] - part[1, 1]) / sqrt(mean(part[2, ]))
+}
+before <- apply(x, 2, gap_sd, w = rep(1, n))
+after <- apply(x, 2, gap_sd, w = weight)
+round(cbind(before, after), 3)
+```
+
+```{r}
+#| label: fig-balance
+#| fig-cap: "How far those who stopped differed from the others, before weighting (open circles) and after (dots)."
+#| fig-alt: !expr 'sprintf("Dot chart of twelve characteristics. Before weighting several gaps lie outside the dashed lines at plus and minus 0.1, the largest for age at %.2f and for cigarettes a day at %.2f. After weighting all twelve dots sit close to zero, none further than %.2f.", before[["Age"]], before[["Cigarettes a day"]], max(abs(after)))'
+#| fig-height: 4.5
+love <- data.frame(
+  what = factor(colnames(x), rev(colnames(x))),
+  gap = c(before, after),
+  when = factor(rep(c("Before", "After"), each = ncol(x)),
+                c("Before", "After")))
+ggplot(love, aes(gap, what, shape = when)) +
+  geom_vline(xintercept = 0, linewidth = 0.3) +
+  geom_vline(xintercept = c(-0.1, 0.1), linetype = "dashed") +
+  geom_point(size = 3) +
+  scale_shape_manual(values = c(1, 16)) +
+  labs(x = "Gap, in standard deviations", y = NULL,
+       shape = NULL)
+```
+
+@fig-balance measures each gap in standard deviations, so that years and kilos
+fit on one axis. After weighting the largest is `r num(max(abs(after)), 2)`,
+and a common rule of thumb calls less than 0.1 negligible.[^balance]
+
+::: {.deeper title="The weights in practice: stabilised, trimmed, and their error"}
+**Stabilised weights** put the overall share on top: \(\Pr(A = 1)/e\) for those
+who stopped, \(\Pr(A = 0)/(1 - e)\) for the others. Within a group every weight
+is multiplied by the same number, so the two weighted means do not move. The
+weights now average about 1.[^cole] Weights of this kind also serve for
+[people who drop out of a study](/lectures/statistics/missing/).
+
+```{r}
+#| chunk: stable
+share <- mean(q)
+stable <- weight * ifelse(q == 1, share, 1 - share)
+c(range(stable), mean = mean(stable))
+gap <- function(w, y = smokers$gain, quit = q) {
+  weighted.mean(y[quit == 1], w[quit == 1]) -
+    weighted.mean(y[quit == 0], w[quit == 0])
+}
+c(plain = gap(weight), stabilised = gap(stable))
+# cut the most extreme weights back to a percentile
+trim <- function(k) {
+  lim <- quantile(stable, c(k, 1 - k))
+  gap(pmin(pmax(stable, lim[1]), lim[2]))
+}
+trimmed <- c(trim(0.01), trim(0.05))
+trimmed
+# effective size of each group
+tapply(stable, q, function(w) sum(w)^2 / sum(w^2))
+```
+
+```{r}
+#| include: false
+ess <- tapply(stable, q, function(w) sum(w)^2 / sum(w^2))
+```
+
+The stabilised weights run from `r num(min(stable), 2)` to `r num(max(stable), 2)` and leave the
+answer at `r num(gap(stable), 2)` kg. **Trimming**, or truncating, the largest
+and smallest weights to the 1st and 99th percentile gives
+`r num(trimmed[1], 2)` kg, to the 5th and 95th `r num(trimmed[2], 2)` kg. It
+lowers the variance and lets some confounding back in. Unequal weights cost
+information: the `r num(n_quit)` who stopped are worth about
+`r num(ess[["1"]])` equally weighted people, the `r num(n_on)` others about
+`r num(ess[["0"]])`.
+
+**Positivity** is checked by looking, as in @fig-piles: the scores in each
+group, their extremes (`r num(low, 2)` and `r num(high, 2)`), and large
+weights. An average stabilised weight far from 1 is a warning too.
+
+**The error.** A robust, or **sandwich**, error treats the weights as known.
+For a difference of two weighted means it is
+
+$$\sqrt{\sum_{g} \frac{\sum_{i \in g} w_i^2 (y_i - \bar{y}_g)^2}
+  {\left(\sum_{i \in g} w_i\right)^2}}$$
+
+where \(g\) runs over the two groups.
+
+```{r}
+#| chunk: sandwich
+part <- sapply(0:1, function(k) {
+  w <- weight[q == k]
+  y <- smokers$gain[q == k]
+  sum(w^2 * (y - weighted.mean(y, w))^2) / sum(w)^2
+})
+robust <- sqrt(sum(part))
+c(se = robust, low = gap(weight) - 1.96 * robust,
+  high = gap(weight) + 1.96 * robust)
+```
+
+It gives `r num(robust, 2)` kg, and an interval from
+`r num(gap(weight) - 1.96 * robust, 1)` to
+`r num(gap(weight) + 1.96 * robust, 1)`. It tends to be a little wide, since it
+ignores what is gained by estimating the weights. The bootstrap that refits the
+score model each time takes that into account.
+
+**Whose effect?** We asked for the **average treatment effect**, over
+everybody (ATE). The effect **in those who stopped** (ATT) is another question.
+Those who stopped then keep weight 1, and the others get
+\(e/(1 - e)\).
+
+```{r}
+#| chunk: att
+att <- gap(ifelse(q == 1, 1, score / (1 - score)))
+att
+```
+
+It is `r num(att, 2)` kg, close to the other. They differ when the effect varies
+between people and those who stopped are a special lot.
+
+**For a report**: "Among `r num(n)` smokers, stopping was associated with
+`r num(crude, 1)` kg more weight gain. After inverse probability weighting for
+nine baseline variables (largest standardised difference
+`r num(max(abs(after)), 2)`) the estimated average effect was
+`r num(gap(weight), 1)` kg (95% confidence interval
+`r num(gap(weight) - 1.96 * robust, 1)` to
+`r num(gap(weight) + 1.96 * robust, 1)`, robust error), assuming no unmeasured
+confounding."
+:::
+
+## The answer, by two roads
+
+```{r}
+#| chunk: answer
+both <- sapply(0:1, function(k) {
+  weighted.mean(smokers$gain[q == k], weight[q == k])
+})
+effect <- both[2] - both[1]
+c(none_stop = both[1], all_stop = both[2], effect = effect)
+```
+
+In the weighted crowd, the mean gain had everybody stopped is
+`r num(both[2], 1)` kg, and had nobody stopped `r num(both[1], 1)` kg. The
+difference is `r num(effect, 1)` kg. For its uncertainty we
+[redraw our smokers](/lectures/statistics/bootstrap/) 2,000 times, and each
+time fit, weigh and subtract afresh.
+
+There is a second road. Weighting models **who stops**. We can model **what
+happens to weight** instead, and ask that model about every person twice, once
+as if they stopped and once as if not. This is standardisation again, with a
+model doing the slicing.
+
+```{r}
+#| chunk: standard
+model_gain <- update(model_quit, gain ~ quit +
+                       quit:cigarettes + .)
+standardise <- function(data) {
+  fit <- lm(model_gain, data)
+  c(all = mean(predict(fit, transform(data, quit = 1))),
+    none = mean(predict(fit, transform(data, quit = 0))))
+}
+worlds <- standardise(smokers)
+worlds
+std <- worlds[["all"]] - worlds[["none"]]
+std
+```
+
+```{r}
+#| chunk: boot
+redraw <- function(i) {
+  b <- smokers[sample(n, replace = TRUE), ]
+  p <- fitted(glm(model_quit, binomial, b))
+  w <- ifelse(b$quit == 1, 1 / p, 1 / (1 - p))
+  mean_w <- function(y, k) {
+    weighted.mean(y[b$quit == k], w[b$quit == k])
+  }
+  s <- standardise(b)
+  big <- b$gain > 10 # used further down
+  c(weighted = mean_w(b$gain, 1) - mean_w(b$gain, 0),
+    standardised = s[["all"]] - s[["none"]],
+    ratio = mean_w(big, 1) / mean_w(big, 0))
+}
+set.seed(1)
+redrawn <- sapply(1:2000, redraw)
+limits <- apply(redrawn, 1, quantile, c(0.025, 0.975))
+round(limits, 2)
+lim_w <- limits[, "weighted"]
+lim_s <- limits[, "standardised"]
+```
+
+::: {.keynumber value="`r num(effect, 1)` kg"}
+more weight gained, on average, if all of these smokers had stopped than if none
+had (95% confidence interval `r num(lim_w[1], 1)` to `r num(lim_w[2], 1)`),
+provided the nine things account for who stopped.
+:::
+
+The second road arrives at `r num(std, 1)` kg
+(`r num(lim_s[1], 1)` to `r num(lim_s[2], 1)`).
+
+```{r}
+#| label: fig-answer
+#| fig-cap: "Extra weight gain with stopping, three ways, with 95% confidence intervals. The two corrected answers agree."
+#| fig-alt: !expr 'sprintf("Three estimates with intervals. As the groups come: %.1f kg. After weighting: %.1f kg. After standardising: %.1f kg. The intervals of the last two are alike and overlap the first only in part.", crude, effect, std)'
+#| fig-height: 2.8
+rows <- c("As they come", "Weighted", "Standardised")
+ways <- data.frame(way = factor(rows, rev(rows)),
+  kg = c(crude, effect, std),
+  low = c(crude_ci[1], lim_w[1], lim_s[1]),
+  high = c(crude_ci[2], lim_w[2], lim_s[2]))
+ggplot(ways, aes(kg, way)) +
+  geom_errorbar(aes(xmin = low, xmax = high), width = 0.25,
+                colour = teal, orientation = "y") +
+  geom_point(size = 3) +
+  geom_text(aes(label = sprintf("%.1f", kg)), vjust = -0.8) +
+  scale_x_continuous(limits = c(0, 5)) +
+  scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +
+  labs(x = "Extra gain with stopping (kg)", y = NULL)
+```
+
+The two roads lean on different models and end close together
+(@fig-answer). That is some comfort about the models, and none about what both
+left out.
+
+Why was the simple figure too small? Those who stopped were older and heavier at
+the start, and in these data older and heavier people gained less.
+
+```{r}
+#| chunk: spread
+cor(smokers[c("age", "weight_71")], smokers$gain)
+range(smokers$gain[q == 1])
+```
+
+Read `r num(effect, 1)` kg as an average. It says little about one person: among
+those who stopped, the changes ran from a loss of
+`r num(-min(smokers$gain[q == 1]))` kg to a gain of
+`r num(max(smokers$gain[q == 1]))` kg. It is also small beside what stopping
+buys. In a 50-year study of male British doctors, those who stopped at about 40
+lived some 9 years longer than those who carried on, and those who stopped at
+about 60 some 3.[^doll]
+
+"So stopping causes `r num(effect, 1)` kilos," says the doctor.
+
+"If nothing is missing from our list," says the statistician.
+
+::: {.takeaway}
+Adjusting can make two groups alike in what was measured. About the rest it
+promises nothing.
+:::
+
+## What no method repairs
+
+Suppose an illness, which nobody wrote down, led some to give up smoking and
+took weight off them too. Weighting cannot balance what it has never seen. We
+can only ask how strong such a thing would have to be. Take a yes-or-no version of the question: did a person gain
+more than 10 kg?
+
+```{r}
+#| chunk: evalue
+big <- smokers$gain > 10
+risk <- sapply(0:1, function(k) {
+  weighted.mean(big[q == k], weight[q == k])
+})
+ratio <- risk[2] / risk[1]
+evalue <- function(rr) rr + sqrt(rr * (rr - 1))
+c(none_stop = risk[1], all_stop = risk[2], ratio = ratio)
+ev <- evalue(ratio)
+ev_low <- evalue(limits[[1, "ratio"]])
+c(estimate = ev, lower_limit = ev_low)
+```
+
+Weighted, `r num(100 * risk[2])` in 100 would have gained that much had all
+stopped, and `r num(100 * risk[1])` in 100 had none, a risk ratio of
+`r num(ratio, 1)`. For something hidden to produce all of that, with stopping
+doing nothing, it would have to be tied both to stopping and to a large gain,
+over and above the nine. If the two ties are equally strong, each needs a risk
+ratio of at least `r num(ev, 1)`: say, a trait `r num(ev, 1)` times as common
+among those who stopped, which makes a large gain `r num(ev, 1)` times as
+likely.
+
+This number is the **E-value**.[^evalue] Nothing we measured is tied to stopping
+that strongly, which does not show that no such thing exists. And it belongs to
+the yes-or-no question. A rough conversion for the kilos gives a smaller one.
+
+::: {.deeper title="The E-value derived, converted for kilos, and criticised"}
+Let \(U\) be what was not measured. Write \(R_{AU}\) for how many times as
+common a level of \(U\) is among those who stopped, at most, and \(R_{UY}\) for
+how many times the risk of the outcome \(U\) can multiply, both given the
+measured things. Ding and VanderWeele showed that \(U\) can then explain no
+more of a risk ratio than the **bounding factor**
+
+$$B = \frac{R_{AU} \, R_{UY}}{R_{AU} + R_{UY} - 1}$$
+
+with no assumption about what \(U\) is.[^bound] To explain an observed ratio
+\(RR > 1\) away we need \(B \ge RR\). Set both ties to the same value \(E\):
+
+$$\frac{E^2}{2E - 1} = RR$$
+
+That is \(E^2 - 2 \, RR \, E + RR = 0\), and the root above 1 is
+
+$$E = RR + \sqrt{RR \, (RR - 1)}$$
+
+```{r}
+#| chunk: check
+b <- function(au, uy) au * uy / (au + uy - 1)
+c(bound_at_evalue = b(ev, ev), observed = ratio)
+```
+
+For the lower end of the interval of the risk ratio, the same formula gives
+`r num(ev_low, 1)`: what it would take to stretch the interval down to "no
+difference".
+
+For a measured outcome, VanderWeele and Ding suggest
+\(RR \approx \exp(0.91 \, d)\), where \(d\) is the effect divided by the
+standard deviation of the outcome. It rests on further assumptions, so read it
+as a rough guide.
+
+```{r}
+#| chunk: rough
+d <- effect / sd(smokers$gain)
+d_low <- lim_w[1] / sd(smokers$gain)
+rr_kg <- exp(0.91 * c(d, d_low))
+ev_kg <- evalue(rr_kg)
+round(rbind(d = c(d, d_low), rr = rr_kg, evalue = ev_kg), 2)
+```
+
+Here \(d\) is `r num(d, 2)`, the risk ratio about `r num(rr_kg[1], 2)` and the
+E-value `r num(ev_kg[1], 1)` (`r num(ev_kg[2], 1)` at the lower limit). The same
+data give a smaller number than for the cut at 10 kg, so the E-value depends on
+how the outcome is put.
+
+How strong are the things that we did measure? Each dot below is one of them,
+cut into yes or no.
+
+```{r}
+#| chunk: bench
+yes <- with(smokers, cbind(
+  old = age >= 50, light = cigarettes < 15,
+  long = years >= 30, heavy = weight_71 >= 80,
+  man = sex == "male", white = race == "white",
+  school = education == 5, idle = active == "inactive",
+  sport = exercise == "much"))
+up <- function(x) pmax(x, 1 / x) # a ratio, turned above 1
+ties <- data.frame(
+  au = up(apply(yes, 2, function(u) mean(u[q == 1]) /
+                  mean(u[q == 0]))),
+  uy = up(apply(yes, 2, function(u) mean(big[u]) /
+                  mean(big[!u]))))
+round(ties, 2)
+```
+
+```{r}
+#| label: fig-evalue
+#| fig-cap: "A hidden cause on or above the line could explain all of the risk ratio. The dots are things we measured, far below it."
+#| fig-alt: !expr 'sprintf("A curve falling from top left to bottom right: the pairs of ties that could explain the risk ratio away. A triangle on it marks equal ties of %.1f. All nine measured things sit in the lower left corner, their tie with stopping below %.1f.", ev, max(ties$au) + 0.05)'
+#| fig-height: 4
+au <- seq(ratio + 0.25, 12, length.out = 200)
+curve <- data.frame(au,
+  uy = ratio * (au - 1) / (au - ratio))
+ggplot(curve, aes(au, uy)) +
+  geom_line(linewidth = 0.8, colour = brown) +
+  geom_point(data = ties) +
+  annotate("point", x = ev, y = ev, shape = 17, size = 4) +
+  annotate("text", x = ev + 0.3, y = ev + 0.5, hjust = 0,
+           label = sprintf("Both %.1f", ev)) +
+  coord_cartesian(xlim = c(1, 12), ylim = c(1, 12)) +
+  labs(x = "Tie with stopping (risk ratio)",
+       y = "Tie with a large gain (risk ratio)")
+```
+
+In @fig-evalue no measured thing comes near the line. These are one at a time and
+not adjusted for one another, so they are a yardstick and no proof.
+
+**What critics say.** Ioannidis and colleagues point out that the E-value rises
+almost in step with the effect estimate, so it adds no information of its own.
+No size is "large enough" in general. It says nothing about whether such a
+hidden cause is likely, nor about other biases.[^evalue2] It helps only next to
+a serious list of what might be missing and how strong that could be.
+:::
+
+```{r}
+#| chunk: censored
+tapply(is.na(nhefs$gain), nhefs$quit, mean)
+tapply(nhefs$weight_71, is.na(nhefs$gain), mean)
+p_quit <- fitted(glm(model_quit, binomial, nhefs))
+nhefs$seen <- !is.na(nhefs$gain)
+p_seen <- fitted(glm(update(model_quit, seen ~ quit + .),
+                     binomial, nhefs))
+w_all <- ifelse(nhefs$quit == 1, 1 / p_quit, 1 / (1 - p_quit))
+w_all <- (w_all / p_seen)[nhefs$seen]
+censor <- gap(w_all)
+censor
+```
+
+Two holes are of another kind. The `r lost` without a weight in 1982 had been
+heavier at the start, and a weight was missing more often among those who
+stopped. We can weigh for that too: those who were weighed speak for people like them who were not. The answer
+is then `r num(censor, 1)` kg. And smokers who died before 1982 are not in the
+file at all, since nobody could ask them whether they had stopped. If stopping
+changes who survives, comparing survivors misleads, and no weighting of ours
+mends it.
+
+::: {.deeper title="Two chances to be right: the doubly robust estimate"}
+A model built for prediction is here asked about a cause, and that asks other
+things of its columns than [forecasting
+does](/lectures/statistics/selection/). The two roads can be joined. Start from the predictions of the outcome model,
+\(m_1\) and \(m_0\), and correct each with the weighted errors that it made:
+
+$$d_1 = m_1 + \frac{A \, (Y - m_1)}{e}$$
+
+$$d_0 = m_0 + \frac{(1 - A)(Y - m_0)}{1 - e}$$
+
+The effect is the mean of \(d_1\) over everybody minus the mean of \(d_0\). If the outcome model is right,
+its errors average to nothing, whatever we divide them by. If the score model is
+right, the weighted errors repair what the outcome model got wrong. It is enough
+that one of the two is right, so this is called **doubly robust**. It does not protect
+against a confounder that both lack.
+
+```{r}
+#| chunk: doubly
+aipw <- function(y, a, m1, m0, e) {
+  mean(m1 + a * (y - m1) / e) -
+    mean(m0 + (1 - a) * (y - m0) / (1 - e))
+}
+fit <- lm(model_gain, smokers)
+m1 <- predict(fit, transform(smokers, quit = 1))
+m0 <- predict(fit, transform(smokers, quit = 0))
+robust2 <- aipw(smokers$gain, q, m1, m0, score)
+robust2
+```
+
+For our smokers it gives `r num(robust2, 2)` kg. To see the promise kept, take
+simulated people again, and spoil one model at a time.
+
+```{r}
+#| chunk: spoil
+set.seed(4)
+l <- rnorm(1e5) # simulated, as before
+a <- rbinom(1e5, 1, plogis(-1 + 0.8 * l))
+y <- 2 - 2 * l + a * (3 + l) + rnorm(1e5, sd = 3)
+right_e <- fitted(glm(a ~ l, binomial))
+wrong_e <- rep(mean(a), 1e5) # ignores l
+everyone <- data.frame(y, l)
+model <- function(f, k) {
+  predict(lm(f, everyone[a == k, ]), everyone)
+}
+r1 <- model(y ~ l, 1); r0 <- model(y ~ l, 0)
+w1 <- model(y ~ 1, 1); w0 <- model(y ~ 1, 0) # ignores l
+spoil <- c(
+  both_right = aipw(y, a, r1, r0, right_e),
+  score_wrong = aipw(y, a, r1, r0, wrong_e),
+  outcome_wrong = aipw(y, a, w1, w0, right_e),
+  both_wrong = aipw(y, a, w1, w0, wrong_e))
+round(spoil, 2)
+```
+
+The truth is 3. With both models right, or either one, we get
+`r num(spoil[1], 2)`, `r num(spoil[2], 2)` and `r num(spoil[3], 2)`. With both
+wrong, `r num(spoil[4], 2)`.
+:::
+
+## What we tell the doctor
+
+> Among these smokers, those who stopped gained `r num(crude, 1)` kg more than
+> those who did not, but they were different people. Had all of them stopped,
+> rather than none, we estimate `r num(effect, 1)` kg more on average by 1982
+> (95% confidence interval `r num(lim_w[1], 1)` to `r num(lim_w[2], 1)`). That
+> holds if what we measured accounts for who stopped, and it speaks of people in
+> the 1970s who lived to be asked. It is no reason to keep smoking.
+
+We left out **instruments** (nudges towards a treatment that touch the outcome
+in no other way), treatments that change over time,
+[mediation](/lectures/stats-in-psych/path/) (by what route an effect travels) and
+matching on scores.
+[Hernán and Robins](https://miguelhernan.org/whatifbook) go much further.
+
+The statistician looks once more at the list of nine. "Who chose those?" We did,
+from what we already believed about who stops smoking and what moves weight.
+Nothing in the file could have told us. We leaned on what we already believed.
+May one do that openly, with numbers? That is
+[What We Believed Before](/lectures/statistics/bayes/).
+
+[^whatif]: Hernán, M. A., & Robins, J. M. (2020). *Causal Inference: What If*.
+    Chapman & Hall/CRC. Free at <https://miguelhernan.org/whatifbook>. We read
+    chapter 12 in the version of August 2026. The data are from the first
+    National Health and Nutrition Examination Survey Epidemiologic Follow-up
+    Study, of the US National Center for Health Statistics. For statistics only:
+    nobody may try to find out who a person is.
+
+[^rubin]: Rubin, D. B. (1974). Estimating causal effects of treatments in
+    randomized and nonrandomized studies. *Journal of Educational Psychology*,
+    66(5), 688-701. <https://doi.org/10.1037/h0037350>
+
+[^target]: Hernán, M. A., & Robins, J. M. (2016). Using big data to emulate a
+    target trial when a randomized trial is not available. *American Journal of
+    Epidemiology*, 183(8), 758-764. <https://doi.org/10.1093/aje/kwv254>
+
+[^ps]: Rosenbaum, P. R., & Rubin, D. B. (1983). The central role of the
+    propensity score in observational studies for causal effects. *Biometrika*,
+    70(1), 41-55. <https://doi.org/10.1093/biomet/70.1.41>
+
+[^balance]: Austin, P. C. (2011). An introduction to propensity score methods
+    for reducing the effects of confounding in observational studies.
+    *Multivariate Behavioral Research*, 46(3), 399-424.
+    <https://doi.org/10.1080/00273171.2011.568786>. For checks after weighting:
+    Austin, P. C., & Stuart, E. A. (2015). *Statistics in Medicine*, 34(28),
+    3661-3679. <https://doi.org/10.1002/sim.6607>
+
+[^cole]: Cole, S. R., & Hernán, M. A. (2008). Constructing inverse probability
+    weights for marginal structural models. *American Journal of Epidemiology*,
+    168(6), 656-664. <https://doi.org/10.1093/aje/kwn164>
+
+[^doll]: Doll, R., Peto, R., Boreham, J., & Sutherland, I. (2004). Mortality in
+    relation to smoking: 50 years' observations on male British doctors. *BMJ*,
+    328(7455), 1519. <https://doi.org/10.1136/bmj.38142.554479.AE>
+
+[^evalue]: VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in
+    observational research: introducing the E-value. *Annals of Internal
+    Medicine*, 167(4), 268-274. <https://doi.org/10.7326/M16-2607>
+
+[^bound]: Ding, P., & VanderWeele, T. J. (2016). Sensitivity analysis without
+    assumptions. *Epidemiology*, 27(3), 368-377.
+    <https://doi.org/10.1097/EDE.0000000000000457>
+
+[^evalue2]: Ioannidis, J. P. A., Tan, Y. J., & Blum, M. R. (2019). Limitations
+    and misinterpretations of E-values for sensitivity analyses of observational
+    studies. *Annals of Internal Medicine*, 170(2), 108-111.
+    <https://doi.org/10.7326/M18-2159>
