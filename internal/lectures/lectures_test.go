@@ -39,6 +39,8 @@ func TestCheck(t *testing.T) {
 		{"dot file", func(w func(string, string), _ func(string)) { w(Dir+"/data/.DS_Store", "x") }, nil},
 		{"source", func(w func(string, string), _ func(string)) { w(chapter+"/index.qmd", "x") }, []string{chapter + "/index.qmd"}},
 		{"data", func(w func(string, string), _ func(string)) { w(Dir+"/data/d.csv", "a\n2\n") }, []string{Dir + "/data/d.csv"}},
+		{"files of the course", func(w func(string, string), _ func(string)) { w(Dir+"/course/files/e.csv", "2") }, []string{Dir + "/course/files/e.csv"}},
+		{"files of another course", func(w func(string, string), _ func(string)) { w(Dir+"/other/files/e.csv", "2") }, nil},
 		{"settings", func(w func(string, string), _ func(string)) { w("_quarto.yml", "x") }, []string{"_quarto.yml"}},
 		{"result", func(w func(string, string), _ func(string)) { w(chapter+"/index.md", "x") }, []string{chapter + "/index.md"}},
 		{"new figure", func(w func(string, string), _ func(string)) { w(chapter+"/figures/b.svg", "x") }, []string{chapter + "/figures/b.svg"}},

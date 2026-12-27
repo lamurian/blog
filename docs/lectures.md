@@ -776,6 +776,281 @@ you notice when yours differ.
 Differences between two of these figures are often a matter of definition or of who is
 counted (18 or 20 and over; with or without missing diastolic readings). Say which.
 
+### Health Informatics and Interoperability
+
+The telephone rings. One of the patients has fallen ill in another town, and the doctor on
+duty there asks for the folder. It goes out, it opens, and nobody can read it. Somebody new
+comes up from the basement: **the records officer** ("the records officer": no name, no
+gender). The doctor wants the record there now, the records officer wants it to mean the
+same tomorrow; each is sometimes right. The director, the health officer and the
+statistician look in. A reader may start here.
+
+**The other courses ask what a number says. This one asks whether it still says it after a
+move.** It is about records, not about analysis: no test, no model beyond a table and a
+share, unless the outline asks for it. It names standards, but teaches the problem each one
+solves: the problem comes first, on our own data, then the idea, then the name of the
+standard with its version and year. No list of abbreviations. An abbreviation is written
+out at first use in every chapter.
+
+By the end you can say what a system must know to use a record, tell the four levels of
+interoperability apart, read a message and a FHIR resource, ask a server for one, judge a
+profile, choose between a classification and a terminology, match laboratory lists and
+units, map codes and say what was lost, link people, check data for a purpose, ask a
+question of many hospitals, count an indicator from records, describe a data set, protect
+it, judge an alert, and plan an exchange that people will use. The papers are in
+[interoperability-references.md](interoperability-references.md).
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `information` | What the Folder Does Not Say | The telephone. "Her value is 233," says the doctor. "233 what?" asks the voice | We know what one number needs. Who has the rest of her story? |
+| 20 | `records` | One Patient, Five Folders | The clinic, the health centre, the laboratory, the pharmacy and her own telephone each hold a piece | We know where the pieces are. We send ours. It opens at once |
+| 30 | `levels` | Connected Is Not Understood | The file arrived, it opened, and every chest pain in it is wrong | We need more than a wire. But where should the wires go? |
+| 40 | `exchange` | Where Should the Records Live? | "Just connect everybody to everybody" | We have a road. What does a parcel look like? |
+| 50 | `structure` | A Place for Everything | 03/04/50. March or April? 1950 or 2050? | One row has its places. What do two machines say to each other? |
+| 60 | `messages` | A Message at Three in the Morning | A line of bars and carets, sent while everybody slept | The whole parcel every time. "Do I have to send the whole folder?" |
+| 70 | `resources` | Small Pieces That Point at Each Other | "She only needs the blood pressures" | We can cut a folder into pieces. How does the other side ask for one? |
+| 80 | `requests` | Ask Politely | "Give me the last three blood pressures of this patient" | It answers whatever we ask. And what if the answer is empty and correct? |
+| 90 | `profiles` | Optional Means Missing | A record that passes every check and says nothing | The places are filled. With which words? |
+| 100 | `classification` | The Drawer Called Other | "Which code?" "Which one pays?" | A drawer is for counting. How do we say what she really has? |
+| 110 | `terminology` | A Heart by Any Other Name | Six people write down one disease in six ways | We can name a disease. What about a number from a laboratory? |
+| 120 | `laboratory` | Two Hundred of What? | One tube of blood, three laboratories: 201, 5.2 and "198" with no unit | Three lists became one. Can we do that with anything? |
+| 130 | `mapping` | Lost in Translation | Our chest pain goes to the other code and back, and is not what it was | The codes fit. Then why is the record wrong? |
+| 140 | `context` | Not Her, Her Mother | "Heart attack" is in the record. It was her mother's | We know what was said. Are we sure about whom? |
+| 150 | `identity` | Is This the Same Person? | One name, two birthdays | One person, one record. Is what it says any good? |
+| 160 | `quality` | Good Enough for What? | "The data are bad." "For what?" | Our data are good enough for one question. Four hospitals have it too |
+| 170 | `common-model` | Four Hospitals, One Question | "Nobody may send us their patients" | That was research. Every Monday somebody else wants numbers |
+| 180 | `aggregate` | Typed Again Every Monday | A nurse counts by hand what the computer already knows | The numbers are out. A year later somebody asks which file they came from |
+| 190 | `metadata` | A File Nobody Can Find | "Which version did you use?" | Everybody can find it now. Should everybody? |
+| 200 | `privacy` | Nobody's Name Is in It | The records officer finds the doctor's neighbour in a file without names | Outsiders see less now. What about the people inside? |
+| 210 | `access` | Who Looked? | A well-known patient, and 41 people who read the record | The right people can read. Can the computer read along and help? |
+| 220 | `decision-support` | The Alarm That Cried Wolf | "It beeps at everybody" | The rule is better. Nobody uses it |
+| 230 | `adoption` | The System Nobody Used | A perfect system, with paper notes stuck to the screen | We have all the pieces. The telephone rings again |
+| 240 | `practice` | The Folder Travels | The other hospital, the same question as on the first day | The end of the course: the record is read, and a map of what we used |
+
+What each one teaches, and with which data. The numbers are ours, to notice when yours
+differ:
+
+- `information` (`heart`): 233 is a datum; "serum cholesterol, 233 mg/dL, this patient, that
+  day, fasting or not" is information; "above the limit, so talk about it" uses knowledge.
+  What each step adds, on one patient. The same digits as cholesterol, weight in pounds, room
+  or price. What the clinic's sheet never says: no unit, no date, no who; the code book lives
+  in somebody's head. Data are recorded for a purpose. **Health informatics** as the study of
+  how information about health is made, moved and used; not repairing computers, not
+  statistics; Friedman's idea that a person with a tool should be better than the same
+  person without it, and that this can fail. Health, medical, clinical and public health
+  informatics in two sentences. Interoperability as the word for the whole course, defined once.
+- `records` (`registers`, **simulated**): clinic 337 records, health centre 447, laboratory
+  322, of 573 different people; 173 are in one register only, 267 in two, 133 in all three:
+  no place knows everybody, nobody has everything. Electronic medical record, health record,
+  personal record, registry, claims, in plain words; what paper does well; who writes, who
+  reads, and why (care, payment, public health, research: primary and secondary use); one
+  source of truth for each fact; copies grow old. A fact changes in one place only (a moved
+  village) and what follows. Linking uses the true person number from the script: say that
+  real registers have none, and that `identity` finds it.
+- `levels` (`heart` against `cleveland`): one group of patients in two files. All 303 rows match
+  on age, sex, blood pressure, cholesterol, highest heart rate and ST depression, and yet the
+  codes for chest pain, resting ECG and slope agree in **0 of 303 rows**, and our
+  diagnosis is reversed. Nothing was lost, no program complained. **Foundational, structural,
+  semantic, organisational** as four questions (did it arrive, can I open it, do I
+  understand it, may and will we use it), each with a failure from our two files; why it is hard
+  (many right ways, no owner, nobody pays); standards as agreements, and who makes them (HL7,
+  ISO, IHE, SNOMED International, Regenstrief, WHO, DICOM) in a small table by the
+  problem they solve. Do not blame whoever recoded the copy.
+- `exchange` (arithmetic; a small simulation, **say so**): links between every two: 4 places 6,
+  10 places 45, 100 places 4,950; a hub needs one each; an agreed language is what
+  makes a hub work. Record in one store, record where it was made with an index, record
+  carried by the patient: what happens in each when the network fails, a place closes, a thief comes, a
+  patient objects. Push and pull. The registries that any design needs (patient, facility,
+  health worker, terms), as in OpenHIE; document sharing with registry and repository
+  (IHE XDS). What studies of exchange found, and how sure that is.
+- `structure` (`hospitals`, `followup` **simulated**, `heart`): text, number, date, code, yes
+  or no; ISO 8601 dates, age against birth date; a unit beside every number; kinds of nothing:
+  not asked, not known, not done, refused, zero, none (link to `missing`: 0 cholesterol for
+  123 of 123 in Switzerland, 49 of 200 in Long Beach); one fact in one place: a patient table, a
+  visit table, a key, from the wide `followup`; a table against a tree: the same patient in
+  rows, in JSON and in XML (written by our code); a schema as a list of promises, and
+  checking 617 patients against one. Validation says that a value is possible, not true.
+- `messages` (built from one row of `heart`; name, number and date **invented**: say so): an
+  event makes a message; the segments of HL7 version 2 read bar by bar with field positions; a
+  result message (ORU^R01) made and taken apart in base R; escape characters; acknowledgement
+  and what happens without one, a message sent twice; optional fields and local habits ("if
+  you have seen one interface, you have seen one"); clinical documents (CDA) as something to
+  read and sign; pictures (DICOM) in a paragraph; message, document, service: which
+  for what. HL7 v2 is old and everywhere: respect it.
+- `resources` (`heart`, `bundle.json` **synthetic**): the folder cut into **resources** that
+  point at each other: Patient, Observation, Condition, Encounter; the anatomy of one
+  Observation (status, code, subject, when, value, unit); references as addresses; coded
+  values as system, code and text; bundle; one of our patients turned into resources by hand
+  with `jsonlite`; then a stranger's bundle (Synthea) read by the same few lines of code. What
+  our sheet cannot fill: a birth date, a day. FHIR R4 (4.0.1, 2019) is what most use;
+  R5 came out in March 2023.
+- `requests` (`clinic` **simulated**, as resources): a web address as a question; read, search,
+  create, update, and the answers (200, 201, 404, 409 or 412); a toy server of some thirty
+  lines of R, no network; the last three blood pressures of one patient; pages; versions, and two people
+  who change one record at once; asking twice must not create twice; one patient against all
+  (bulk export); SMART on FHIR: apps that plug in, in a paragraph (who may ask is `access`).
+  Never call a real server when rendering.
+- `profiles` (the resources of the chapter before, made again here): a valid, empty record: most
+  things in FHIR are optional on purpose; **profile** as a narrower promise between partners:
+  how many times (cardinality), must support, which codes (binding strength), extensions; a small
+  validator in R: how many of our 303 patients pass the base rules and how many the
+  profile we wrote; saying why something is absent; the International Patient Summary, a
+  minimum for a stranger's emergency; national profiles, Indonesia's as one example. A
+  profile that asks for everything gets "unknown".
+- `classification` (`weekly-deaths`; coders **simulated**): every case in exactly one drawer, so that
+  drawers can be counted; "other" and "unspecified" as necessary drawers; ICD-10 by its
+  letters; the cause columns of the US file are groups of ICD-10 codes (take the ranges from
+  the source or the ICD, not from memory; the influenza column includes pneumonia); COVID-19 needed a new
+  drawer, and what the other drawers did in 2020 (careful: a comparison, not a cause);
+  revisions break time lines; the purpose of a code (treating, paying, counting) bends it;
+  how accurate codes are against the chart; ICD-11 in brief. Kappa is in `reliability`: link.
+- `terminology` (`terms.csv`): word, concept, code; synonyms and one word for two things; a code
+  without meaning in its digits; **SNOMED CT**: "is a" as a tree with more than one parent (angina is a heart
+  disease and a chest pain); one question that finds all kinds: our small tree drawn; **the trap:
+  coronary arteriosclerosis is not under ischaemic heart disease, but under disorders of the
+  coronary artery**, so the obvious question misses it; Cimino's rules on a page (never reuse
+  a code, no "elsewhere classified", many levels of detail); codes put together; retired codes.
+  The tree holds only concepts on our list, with steps between left out: say so. The licence,
+  in a sentence: check whether your country is a member.
+- `laboratory` (`catalogue`, `results`, **simulated**): one tube, three answers (60 samples went to all three);
+  the name of a test as six questions (**LOINC**: what, which property, when, in what, which
+  scale, which method); "GLU" is a fasting test in one place and any time in another; LDL
+  measured or calculated; UCUM units; cholesterol mg/dL = 38.67 times mmol/L, and other
+  factors for other substances: triglycerides 88.57; matching 21 names by words, then by unit and range;
+  what the values themselves betray: 46 results without a unit, and in March one
+  laboratory wrote mmol/L beside mg/dL. Find it, ask, do not repair in silence.
+- `mapping` (`heart`, `cleveland`, `hospitals`): the map between our codes and the original as a
+  table with a column for "how well": equal, wider, narrower, related, none (FHIR calls it a
+  ConceptMap); built from the pairs, 0 to 4, 1 to 2, 2 to 3, 3 to 1; what is lost there and back:
+  our disease yes or no against 0 to 4 in the original; five "4" for vessels
+  and two "0" that mean missing; the shared map to SNOMED CT and LOINC (below); value sets for a purpose; maps
+  age, so versions; two coders disagree (Andrews: real figures from the paper); unmapped is
+  not absent: count what fell off.
+- `context` (invented notes, **say so**; `mind`): one code in five sentences: she has it, her
+  mother had it, ruled out, feared, in 1998; who, when, how sure, said by whom belongs in the
+  structure, not in the reader's head; family history has its own code and its own place in
+  FHIR, so two right ways (a decision to write down); search by code
+  only, on 40 invented notes, and count the false finds; information model and terminology as
+  two halves; openEHR **archetypes** in brief: the model of blood pressure made by clinicians;
+  a questionnaire as data: PHQ-9 with its LOINC codes; stress items of `mind` that are stored
+  already reversed and do not say so (link to `constructs`): the direction of a score is
+  context too.
+- `identity` (`registers`, **simulated**): clinic and health centre share 254 people. The
+  number finds 160 of them, and makes 3 false pairs (numbers lent by relatives); name, birth
+  date and sex, all exact, find 195; **weights** by hand for one pair (Fellegi and Sunter): a
+  shared rare thing counts for more, and 1 January counts for little; two thresholds with a
+  pile for a person between; missed against false in one picture; twins; single names; who is
+  missed (join `person` with `district.csv`: the poor more often lack a number); a false link
+  puts another's allergy into the record. Splitting a merged record is hard. Master patient
+  index. The number is from an invented scheme.
+- `quality` (`cleveland`, `hospitals`): good for one use, not good in general; **conformance,
+  completeness, plausibility** (Kahn), each a rule run on 920 patients in four hospitals and shown
+  as a small table of traffic lights with words; vessels blank for 291 of 294 in Budapest: not a
+  fault, nobody examined them; everybody has a heart rate, so that question may be asked; plausible one by one
+  and odd together; rules every night, who gets the list, provenance: where a value
+  came from; feedback to who types. Imputing is in `missing`, range checks on forms in `fieldwork`: link.
+- `common-model` (`cleveland`, `hospitals`): the question travels, the data stay; **OMOP**
+  tables person, condition, measurement with standard concepts, built from the four files in base
+  R; the local code is kept beside the standard one; one script, four runs, only counts come back:
+  share with disease (Cleveland 139 of 303, Budapest 106 of 294, Switzerland 115 of 123, Long Beach
+  149 of 200) and highest heart rate with and without; the number differs since the doors differ
+  (who was sent for the test); a mapping decision that changes the answer (cholesterol 0
+  as a value: mean in Switzerland 0); small counts hidden before they leave; OHDSI. FHIR for
+  one patient now, OMOP for many later. Validity across hospitals is in `selection`: link.
+- `aggregate` (`cases`, `reports`, **simulated**): 5,387 patients behind the reports, 5,011 in
+  them, and 92 of 1,248 reports never sent; an indicator is a sentence (who, what, when, where, from which
+  record), written as a function that anybody can run; week of falling ill, of the
+  visit or of the report: three curves; under fives; which denominator; the same patients
+  counted by the machine: what it saves and what it still cannot know (who never came);
+  aggregate data in **DHIS2**; one entry, many uses; targets change what is written down.
+  Alarms and silence are in `surveillance`: link.
+- `metadata` (this site's own data files): "Which version?" as a true problem: `heart.csv` is a
+  copy whose codes differ and nobody wrote down why; **findable, accessible, interoperable,
+  reusable** as four questions put to a dozen of our files, scored openly from what `docs/lectures.md` and
+  the scripts say: identifier, licence, code book, origin, version; a fingerprint
+  (`tools::md5sum`) to know a file again; a data sheet for `heart.csv` on one page;
+  FAIR is not open: a closed file can be FAIR. Sharing with a paper is in `reporting`: link.
+- `privacy` (`district`, **simulated**): without names, village, sex and age are unique for 17%
+  of 20,399 adults; with wealth and smoking 66%; how few facts it takes; a pseudonym is not anonymous;
+  **k-anonymity**: how many share your row, rounding ages and villages until at least 5 do, and
+  what the rounding costs (a table or curve of share alone against detail); when all k have the same
+  secret; the famous cases, only as the papers tell them; differential privacy in a sentence;
+  take only what is needed; rules differ by country. Link to `practice` (AI) and `report`,
+  which start the topic.
+- `access` (`access.csv`, **simulated**): three promises: secret, unaltered, there when needed;
+  too tight is dangerous too; roles, and the care team as a better rule; consent, for what, and taken back;
+  emergency access that opens and rings a bell; tokens and scopes (OAuth 2.0, SMART) as a hotel
+  key card; reading the log: 41 readers of one record (`record` 77), 8 of them in the care team; the usual
+  record has 4 to 5; one nurse with 25 people not under his or her care (write "their"); a
+  shared account that never sleeps; what a log proves and what it does not: ask before you
+  accuse. A reason that says "x".
+- `decision-support` (`clinic`, **simulated**): the rule "140 or higher and no medicine": 10,819
+  alerts at 26,090 visits, 2,069 of 2,500 patients; 1.3% are followed by an event before the next visit,
+  and a missed visit is no reason to blame anybody; raising the limit to 160: 1,815 alerts and
+  2.6%; repeated alerts; only when two visits agree; what an alert costs in attention; right
+  information, person, form, channel, moment; what trials found makes such systems work (Kawamoto: from the paper);
+  overridden alerts (van der Sijs: from the paper); order sets, reminders and calculators are support too; the rule
+  as shared text (CQL) called by any system (CDS Hooks); it fires only if units and codes are right;
+  who answers when it is wrong (link AI `practice`). Never a treatment threshold as advice.
+- `adoption` (a small **simulation** of a front desk, say so; the papers): two more minutes a patient fill
+  a waiting room: arrivals and service, by simulation; the note on the screen as a message to
+  the designer; people, tasks, tools, organisation; unintended harm (Koppel, Harrison: from the papers); start
+  small, train at the desk, plan for the day it is down, somebody to call; judge before and after (link
+  `evaluation`); NASSS as questions before you buy; who does the work and who gets the benefit.
+- `practice` (`heart`, `terms.csv`; other details **invented**): the first telephone call again. One
+  record from end to end, each step a function used before: ask, find the person, may we, choose what is
+  needed, codes and units, resources, check, send, receive, read, log. What the other doctor sees.
+  Count what each step would have lost without it. Common mistakes on a page; who pays, who decides,
+  who keeps it alive; national platforms, with Indonesia's circular of May 2023 as an example
+  (below); a checklist; what was left out (genomics, imaging in depth, telemedicine, language models that code text); a
+  map of the course: which chapter for which problem. The author's own project, Konsulin (`/work/konsulin/`), may be
+  named once, as such. This closes the course; the end of all courses is in `bayes`.
+
+**The map that chapters share.** `resources`, `profiles`, `mapping`, `common-model` and
+`practice` turn the clinic's columns into standard codes in the same way. In words:
+
+| Column of `heart.csv` | Standard | How well |
+|---|---|---|
+| `chol` | LOINC 2093-3, unit mg/dL | equal |
+| `trestbps` | LOINC 8480-6, unit mm[Hg] | equal ("at rest" is lost) |
+| `thalach` | LOINC 8867-4, unit /min | our code is narrower: the highest in an exercise test |
+| `oldpeak` | no code on our list | none: keep the local code and the words |
+| `cp` 3 typical angina | SNOMED CT 429559004 | equal |
+| `cp` 1 atypical angina | SNOMED CT 371807002 | equal |
+| `cp` 2 non-anginal pain | SNOMED CT 29857009, chest pain | the standard is wider. Not 274668005, non-cardiac chest pain: pain can come from the heart and not be angina |
+| `cp` 0 asymptomatic | SNOMED CT 84387000 | related: here it only says no chest pain |
+| disease (repaired label) | SNOMED CT 53741008, coronary arteriosclerosis | related: the study called a vessel narrowed by more than half disease |
+| `sex` 0, 1 | female, male (FHIR `gender`) | equal in form; the study did not say what it asked |
+| `age` | no birth date can be made from it | say that it is unknown |
+
+**Do not repeat, link to it**: the code book, double entry and range checks in
+`comm-epid/fieldwork`; alarms, late and silent reports in `comm-epid/surveillance`; small
+tables that give a family away in `comm-epid/report`; names removed and who answers for a
+model in `artificial-intelligence/practice`; the reversed diagnosis in
+`biostatistics/independence` (here it is known from the start, in the usual words); zeros
+that mean "not measured", and imputation, in `statistics/missing`; other hospitals and
+prediction in `statistics/selection`; kappa in `stats-in-psych/reliability`, reversed items in
+`stats-in-psych/constructs`; sensitivity and predictive values in `comm-epid/measurement`
+and `comm-epid/screening`; data and code beside a paper in `dataviz/reporting`; before and after in
+`comm-epid/evaluation`. **Two chapters share the name `practice` with this one's**: always link with
+the course. Inside the course, each idea in bold above belongs to its chapter; elsewhere a
+sentence and a link.
+
+**An excerpt may show.** A message or a resource is the subject here, so the main path may show
+up to two of them, at most twelve lines of at most 48 characters, printed by R from the data:
+make the object in a chunk with its code, and print it in the next with `#| echo: false`. The
+text explains each part it needs in plain words. Everything else about code holds: names of
+fields only where they are what is taught, and never of our own columns.
+
+**Facts about standards.** Give the version and the year. The lectures carry dates of 2023 and
+the facts were checked in December 2026: say "since" or "in 2023" only when it is true of that
+year, and never call a later thing new. Take every code from `terms.csv`; a code that is not
+there is not used. For Indonesia, use only what the circular HK.02.02/D/7093/2023 of the
+Ministry of Health (4 May 2023) says: electronic records in every facility by 31 December 2023,
+able to exchange with the SATUSEHAT platform; HL7 FHIR as the protocol; ICD-10, ICD-9-CM, SNOMED
+CT, LOINC and the national dictionary of medicines and devices (KFA) as standards. We did not
+get to read the regulation behind it, Permenkes 24/2022: name it, do not describe it.
+
 ### Time Series
 
 The health officer keeps ten years of numbers and trusts their order; the statistician
@@ -1258,7 +1533,8 @@ the lesson. Round so that the text survives another seed.
 ## The data
 
 Shared files, in `content/lectures/data/`. A chapter reads them as
-`../../data/<file>`.
+`../../data/<file>`. A new file there asks for a new render of every chapter of every
+course. A file that one course alone uses goes to `<course>/files/` instead.
 
 `heart.csv`: 303 real patients, UCI Heart Disease, Cleveland Clinic, collected in
 the 1980s, CC BY 4.0, <https://doi.org/10.24432/C52P4X>. This is a widely shared
@@ -1538,6 +1814,26 @@ cohort$dead <- cohort$died == 1 & cohort$months <= 108
 Here `told` is not in the file, so `high` counts those treated and those measured high.
 25 of these people who were alive at the end were followed for less than 108 months; they count as
 alive in `dead`, and the chapter says so once.
+
+### Data of the course on health informatics
+
+Its own files are in `content/lectures/interoperability/files/`, read as
+`../files/<file>`; the shared ones as `../../data/<file>`, with the rules written above.
+`exchange.R` makes the simulated files, `standards.R` the others.
+
+**Say that the simulated files are simulated at their first use in every chapter, in the text
+and on a slide, and in the caption of every figure drawn from them.** Nobody in them exists,
+the names are put together by lot, and the identity numbers begin with 99, which no real one
+does. The truth is written in `exchange.R`; a chapter may open that script at its end.
+
+| File | Is |
+|---|---|
+| `registers.csv` | **simulated**, 1,106 records of 573 adults of the invented district: `record`, `register` (`clinic`, `centre`, `laboratory`), `name`, `born` (as typed), `sex`, `village`, `number` (identity number, 16 digits; often empty), `person` (**the truth**: the person in `district.csv`; no real register has it). Read `number` as text. Faults: other spellings, swapped letters, day and month turned, years off, 1 January for "not known", villages after a move, borrowed numbers, twins |
+| `catalogue.csv` | **simulated**, the test lists of three laboratories: `laboratory` (`hospital`, `private`, `centre`), `code` and `name` as used there, `unit`, `low`, `high` (usual range), `loinc` (**the truth**) |
+| `results.csv` | **simulated**, 2,343 results of 2023: `result`, `sample` (one tube of blood), `record` (in the register of the laboratory), `date`, `laboratory`, `code`, `value`, `unit` (46 are empty). 60 tubes went to all three. **In March the private laboratory's cholesterol is in mg/dL and says mmol/L** |
+| `access.csv` | **simulated**, 3,903 openings of records at the clinic in 90 days: `entry`, `time`, `user`, `role`, `record`, `treating` (1 in the care team), `reason` (often empty). Record 77 is the well-known patient, `u20` the curious nurse, `u45` the shared account |
+| `terms.csv` | **real**, 85 codes: `system` (`snomed`, `loinc`, `icd10`, `ucum`), `code`, `display`, `version`, `parent` (SNOMED CT: the nearest wider concepts on this list, separated by a space; **our selection, steps between are left out**), and the parts of a LOINC name. Read `code` as text. From tx.fhir.org, December 2026: SNOMED CT International 2026-07-01, LOINC 2.83, ICD-10 2019, UCUM 2.2. The licences are in [interoperability-references.md](interoperability-references.md) |
+| `bundle.json` | one **synthetic** patient as FHIR R4 resources, cut from the Synthea sample of 18 December 2026: Patient, 5 Encounters, 2 Conditions, 5 Observations, a MedicationRequest. Apache License 2.0, <https://doi.org/10.1093/jamia/ocx079>. Nobody real |
 
 ### Data of the courses on time series, survival, causal inference and Bayesian statistics
 
@@ -1849,7 +2145,7 @@ on the one and 21px on the other. So:
 
 - R only. Base R with `|>`, and `ggplot2`. Also available: `class`, `MASS`, `boot`, `mgcv`, `splines`,
   `randomForest`, `glmnet`, `dbscan`, `survival`, `quadprog`, and for the psychology course `lme4`,
-  `lmerTest`, `lavaan`, `psych`, `mirt`, `metafor`, `GPArotation`, and for the Bayesian course `brms`, `rstan`, `loo`. Nothing else: a new
+  `lmerTest`, `lavaan`, `psych`, `mirt`, `metafor`, `GPArotation`, for the course on health informatics `jsonlite`, and for the Bayesian course `brms`, `rstan`, `loo`. Nothing else: a new
   package changes `renv.lock`, and then every chapter has to be rendered again. The ten
   are from April 2024, to match R 4.3.3; lavaan 0.7-4 did not converge on our data.
 - R is the source of every number. In sentences, boxes and titles, write inline R,

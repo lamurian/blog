@@ -1,4 +1,4 @@
-# Draws the covers of the eleven courses, assets/illustrations/<course>.svg, from
+# Draws the covers of the twelve courses, assets/illustrations/<course>.svg, from
 # the data of the lectures. Run from the root of the repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
 library(ggplot2)
@@ -262,6 +262,29 @@ square$colour[one] <- accent
 draw("comm-epid",
   geom_tile(aes(x, y), square, fill = square$colour, colour = NA,
             width = cell - 5, height = cell - 5))
+
+# Health informatics and interoperability ----------------------------------
+# The same 303 patients in two copies of one file: the four codes for chest pain
+# in ours (left, 0 to 3 from the top) and in the original (right, 1 to 4), joined
+# by the patients who hold them. No code kept its meaning. A band is as wide as
+# its patients are many. Typical angina is picked out.
+pain <- data.frame(ours = 0:3, original = c(4, 2, 3, 1))
+pain$patients <- as.vector(table(heart$cp))
+level <- function(i) to(i, c(1, 4), c(top - 24, bottom + 24))
+ends <- c(left + 26, right - 26)
+bend <- function(i) {
+  t <- seq(0, 1, length.out = 60)
+  y <- level(c(pain$ours[i] + 1, pain$original[i]))
+  data.frame(x = ends[1] + t * diff(ends),
+             y = y[1] + (3 * t^2 - 2 * t^3) * diff(y))
+}
+bands <- lapply(1:4, function(i) strokes(bend(i),
+  c(mid, grey, muted, accent)[i], 5 + 30 * pain$patients[i] / 303))
+draw("interoperability",
+  bands,
+  dots(data.frame(x = rep(ends, each = 4), y = level(rep(1:4, 2))), dark,
+       halo * 1.2),
+  dots(data.frame(x = ends, y = level(c(4, 1))), accent, halo * 1.2))
 
 # Time series --------------------------------------------------------------
 # Reported dengue in Indonesia by month, on a log scale, and the last year in

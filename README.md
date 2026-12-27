@@ -78,7 +78,9 @@ params:
 The covers, `assets/illustrations/<course>.svg`, are drawn from the data by
 `illustrations/covers.R` and committed: `mise run covers`.
 
-**Chapters.** Data shared by the courses is in `content/lectures/data/`. Write
+**Chapters.** Data shared by the courses is in `content/lectures/data/`. A file that
+only one course uses can go to `content/lectures/<course>/files/` instead: a change
+there asks for a new render of that course, not of all. Write
 numbers in sentences as inline R, so that they follow the data. Name a chunk that
 the slides use: a figure with `#| label: fig-name`, anything else with
 `#| chunk: name`. A figure needs `fig-cap` and `fig-alt`. Set a seed before anything random.
@@ -159,6 +161,7 @@ and checks.
 - References for the health economics course: [docs/health-econ-references.md](docs/health-econ-references.md)
 - References for the psychology course: [docs/stats-in-psych-references.md](docs/stats-in-psych-references.md)
 - References for the community epidemiology course: [docs/comm-epid-references.md](docs/comm-epid-references.md)
+- References for the course on health informatics: [docs/interoperability-references.md](docs/interoperability-references.md)
 - References for the time series course: [docs/time-series-references.md](docs/time-series-references.md)
 - References for the survival analysis course: [docs/survival-references.md](docs/survival-references.md)
 - References for the causal inference course: [docs/causal-references.md](docs/causal-references.md)
