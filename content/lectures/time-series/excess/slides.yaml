@@ -1,0 +1,203 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do you count deaths that should not have happened?
+
+slides:
+  - layout: statement
+    body: |
+      "The certificates say one number. The graves say another."
+
+      United States, 2020.
+    notes: |
+      The last chapter asked about a blow that nobody planned. A certificate
+      records why one person died. Its underlying cause is the disease or injury
+      that started the chain of events. For 2020 the weekly reports name
+      COVID-19 as underlying cause 358,331 times. Every count is made of people.
+
+  - layout: statement
+    heading: The question
+    body: |
+      How many more people died than expected, when nobody can see the expected?
+    notes: |
+      Data: weekly deaths, National Center for Health Statistics. Final up to
+      2019, provisional after, as of 27 September 2023. The last weeks are far
+      from complete, so we stop at the end of June 2023.
+
+  - layout: content
+    heading: The quick answer trips
+    body: |
+      | | Deaths |
+      |---|---|
+      | 2020, as reported | 3,441,000 |
+      | A usual year, 2015 to 2019 | 2,783,000 |
+      | Difference | 658,000 |
+      | One week too many | −57,000 |
+      | **Week against week** | **601,000** |
+    notes: |
+      2020 has 53 weekly reports, the five years before have 52 each. Compare
+      week with week. The number we would have expected for a week is the
+      baseline. Deaths seen minus baseline are the excess deaths.
+
+  - layout: figure
+    heading: Counts and two baselines
+    chunk: fig-weeks
+    notes: |
+      The baseline describes a 2020 without the pandemic, which did not happen.
+      It is a forecast from the past, as for the seat belts. Flat or climbing:
+      we have to choose.
+
+  - layout: content
+    heading: Five baselines
+    steps: true
+    body: |
+      - The same week of 2019
+      - The average of that week, 2015 to 2019
+      - The average risk, applied to the people of 2020
+      - The average, carried on along the trend
+      - The trend of the risk, applied to the people of 2020
+    notes: |
+      A rate is deaths divided by the number of people. Ask the room which one
+      they would defend, before showing any result.
+
+  - layout: content
+    heading: The week ending 11 April 2020
+    body: |
+      **79,113** deaths were counted.
+
+      | Baseline | Extra |
+      |---|---|
+      | Same week of 2019 | 23,617 |
+      | Five-year average | 24,720 |
+      | Average rate | 23,846 |
+      | Trend | 22,460 |
+      | Trend of the rate | 22,597 |
+    notes: |
+      The trend by hand: the average of this week over five years, 54,393, plus
+      3 years times a rise of 753 a year. Certificates named COVID-19 15,528
+      times that week.
+
+  - layout: content
+    heading: One year, five answers
+    body: |
+      | Baseline | Excess in 2020 |
+      |---|---|
+      | Same week of 2019 | 536,000 |
+      | Five-year average | 601,000 |
+      | Average rate | 555,000 |
+      | Trend | 481,000 |
+      | Trend of the rate | 489,000 |
+    notes: |
+      The gap between the smallest and the largest is 120,000 people. The
+      country grew and aged, which a trend carries on and a flat average does
+      not.
+
+  - layout: figure
+    heading: Try them when nothing happened
+    chunk: fig-quiet
+    notes: |
+      Baselines made from the years since 2014, each forecasting the next year.
+      No pandemic came, so the right answer is near zero. The plain average
+      finds more than 100,000 extra deaths every time. The trend is off too, by
+      51,000 in 2019.
+
+  - layout: statement
+    heading: A scale set ten grams low
+    body: |
+      The flicker of its last digit cancels.
+
+      The wrong setting does not.
+    notes: |
+      A baseline has both. A week's count wobbles. The line was drawn from
+      wobbling counts, and if it is too low it stays too low all year.
+
+  - layout: figure
+    heading: Simulated years with no pandemic
+    chunk: fig-futures
+    notes: |
+      Simulated data. 4,000 made-up pasts and futures, weeks hanging together as
+      the real ones did. Top: the true line is known. Bottom: we estimate it
+      from five made-up years, and the running total strays further.
+
+  - layout: content
+    heading: One week against one year
+    body: |
+      | Typical miss from | One week | 2020 |
+      |---|---|---|
+      | Wobble of the weeks | 1,280 | 31,100 |
+      | Doubt about the baseline | 810 | 34,000 |
+      | Both | 1,500 | 44,900 |
+    notes: |
+      One standard deviation, in deaths, for the trend baseline. From one week
+      to the year the wobble grows 24 times, the doubt about the line 42 times.
+      A recipe that treats the weeks as separate would claim far too little.
+
+  - layout: statement
+    heading: 2020, trend baseline
+    body: |
+      **481,000** more deaths than expected.
+
+      95% interval 393,000 to 569,000.
+    notes: |
+      The interval takes a straight line as the right kind of line. The choice
+      among the five baselines comes on top.
+
+  - layout: figure
+    heading: The graves and the certificates
+    chunk: fig-gap
+    notes: |
+      The gap at the end of the year is 123,000 with the trend (95% interval
+      35,000 to 211,000) and 243,000 with the plain average. Before COVID-19 the
+      year ran below the trend.
+
+  - layout: content
+    heading: What is in the gap
+    body: |
+      | Underlying cause | Above trend, 2020 |
+      |---|---|
+      | COVID-19 | 358,300 |
+      | Heart disease | 29,000 |
+      | Stroke | 7,100 |
+      | Cancer | 100 |
+      | Influenza, pneumonia | 700 |
+      | All other | 86,100 |
+    notes: |
+      Cancer is a check: the method finds next to nothing. The rest could be
+      COVID-19 not recognised, or care avoided or not available. The counts
+      cannot tell which.
+
+  - layout: statement
+    heading: The excess is a balance
+    body: |
+      Missed COVID-19 deaths and other harm **add**.
+
+      Deaths that would have come anyway, and deaths that did not happen,
+      **take away**.
+    notes: |
+      So the gap is not a count of missed COVID-19 deaths. We see only the sum.
+
+  - layout: figure
+    heading: The years after
+    chunk: fig-years
+    notes: |
+      First half of 2023: the average says 133,000 extra, the trend 16,000 (95%
+      interval from 57,000 fewer to 89,000 more). Some who would have died then
+      had died already: harvesting, from the heat chapter.
+
+  - layout: statement
+    heading: What the officer can be told
+    body: |
+      In 2020 about **481,000** more people died than the trend led us to expect.
+
+      Other baselines give up to 601,000. Certificates name COVID-19 358,000
+      times.
+    notes: |
+      Name the baseline, give an interval, show another baseline. Excess deaths
+      do not point to any one person.
+
+  - layout: statement
+    heading: '"And the level itself?"'
+    body: |
+      Every baseline assumed a level that we never see.
+
+      Can we follow it as it drifts?
+    notes: |
+      The next chapter: The Level Nobody Sees.
