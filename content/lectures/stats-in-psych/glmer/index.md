@@ -2,8 +2,8 @@
 title: Who Comes Back Next Week?
 description: >-
   Empty chairs cost a clinic time, and some patients miss far more than others.
-  A logistic mixed model for attendance, one patient against the whole waiting
-  room, and words that are a sample too.
+  We give every patient a habit of their own, ask what distance does to
+  attendance, and find that words in an experiment are a sample too.
 date: 2026-12-26T00:00:00.000Z
 weight: 120
 tags:
@@ -21,25 +21,32 @@ closes the file. "People who want to get better come," says the doctor. The
 clinic's planner has no theory. "I book rooms. Tell me who comes back next
 week."
 
-We can ask the clinic's trial. It is **simulated**.[^1] Our patients were
-drawn by lot into counselling or friendly phone calls, weekly for twelve weeks.
-The column `attended` is 1 if the patient came to that week's session or took
-the call, and 0 if not.
+We can ask the clinic's trial. It is **simulated**, made up by a computer: it
+shows how a method works and says nothing about real people.[^1] Its
+patients were drawn by lot into counselling or friendly phone calls, weekly for
+twelve weeks. For each week we know whether the patient came to the session, or
+took the call.
 
-If you start here, you need logistic regression and odds ratios, which
-[Predicting Yes or No](/lectures/biostatistics/glm/) teaches. Random intercepts
-belong to [Patients Belong to Therapists](/lectures/stats-in-psych/mixed/), and
-we remind you of them in a line.
+One idea is needed first. The **odds** of coming compare appointments kept with
+appointments missed: keep nine, miss one, and the odds are 9 to 1.
+[Predicting Yes or No](/lectures/biostatistics/glm/) has more.
 
 ## Count the empty chairs
 
-Be exact about what is counted. A row is a week in which a patient was still in
-the trial. Week 0 is not there, and the weeks after somebody left are not
-counted as missed. So "attendance is 86%"
-means: of the appointments of people still taking part. Leaving is not random
-here, and
-[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/) discusses what
-that does. The column `travel` is the one-way journey in minutes.
+First, look. <a href="#fig-chairs" class="quarto-xref">Figure 1</a> shows every patient of the trial who lives 32 minutes
+from the clinic, one way.
+
+<figure id="fig-chairs">
+<img src="figures/fig-chairs-1.svg" alt="A grid of eleven patients by twelve weeks, with a filled square for an appointment kept and a cross for one missed. Some rows are all squares. One patient has five crosses among twelve weeks. One row has a single square in week 1 and is blank after it." loading="lazy">
+<figcaption>Figure 1: SIMULATED trial: all patients who live 32 minutes away, one row each. Same journey, very different records. A blank means that the patient had left the trial.</figcaption>
+</figure>
+
+Part of the difference is luck, for even a steady patient misses a week now and
+then. Note also what is counted. Once a patient leaves the trial, the later weeks
+are not marked as missed. So "patients kept
+86% of their appointments" means those of
+people still taking part. Leaving is not random here, as
+[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/) shows.
 
 {{% lectures/code %}}
 
@@ -64,24 +71,45 @@ table(weeks$week) # patients still in the trial
       1   2   3   4   5   6   7   8   9  10  11  12 
     302 292 288 279 277 265 263 257 249 243 238 232 
 
+``` r
+library(ggplot2)
+same <- weeks[weeks$travel == 32, ]
+kept <- aggregate(attended ~ patient, data = same, FUN = sum)
+kept$of <- as.vector(table(same$patient))
+kept <- kept[order(kept$attended / kept$of, kept$of), ]
+same$row <- match(same$patient, kept$patient)
+same$what <- factor(same$attended, c(1, 0), c("came", "missed"))
+ggplot(same, aes(week, row, shape = what, colour = what)) +
+  geom_point(size = 4.5, stroke = 1.3) +
+  scale_shape_manual(values = c(15, 4)) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_x_continuous(breaks = c(1, 4, 8, 12)) +
+  scale_y_continuous(breaks = seq_len(nrow(kept)),
+                     labels = paste(kept$attended, "of", kept$of)) +
+  labs(x = "Week of the trial", y = "Appointments kept",
+       shape = NULL, colour = NULL) +
+  theme(panel.grid.major = element_blank())
+```
+
 {{% /lectures/code %}}
 
 ## One percentage for each patient
 
-The first idea is tidy. Give each patient a percentage of appointments kept,
-and compare the arms with a t-test.
+A tidy idea: give every patient one number, the share of appointments kept, and
+compare the two groups of the trial.
 
-Counselled patients kept 2.1
-percentage points more, p = .27.
-Three things are wrong with the way we got there. A patient seen for one week
-scores 0% or 100%, and weighs as much as a patient seen for twelve.
-114 of 302 patients stand at 100%, against
-a ceiling that the t-test knows nothing about. And the week has vanished, so we
-cannot ask whether attendance wears off.
+Counselled patients kept 2.1 percentage
+points more. Plausible values run from 1.7 points
+fewer to 5.9 more (a 95% confidence interval). With
+no real difference, a gap this large either way would turn up in about
+27 trials in 100 (p =
+.27).
 
-Psycholinguistics had the same habit, with percentages correct. Jaeger showed
-that an ANOVA on proportions can give spurious results, even after the usual
-transformation, and advised logistic mixed models.[^2]
+But the method is broken. A patient seen for one week scores 0% or 100%, and
+weighs as much as one seen for twelve. 114 of
+302 patients are stuck at 100%, a ceiling that the usual comparison
+of two averages knows nothing about. And the week has vanished, so we cannot ask
+whether attendance wears off.
 
 {{% lectures/code %}}
 
@@ -117,15 +145,20 @@ round(percent$p.value, 2)
 
 ## Three thousand strangers
 
-The second idea keeps every row. Attendance is a yes or a no, so we use
-logistic regression.
+So keep every appointment. Each is a yes or a no, and the standard tool for that
+is **logistic regression**: it describes how the odds of coming change with the
+distance, with the week of the trial, and with counselling.
 
-Now counselling raises attendance, p =
-.013.
-The price of this good news is an assumption: that the 3185 rows are
-3185 unrelated people. They are 302
-people, asked again and again. Travel and arm belong to the patient. Seeing the
-same patient a twelfth time tells us nothing new about what distance does.
+Fed all 3,185 appointments, it says that
+counselling raises attendance. With no real difference, a gap this large would
+turn up either way in only about
+13 trials in 1,000.
+
+The good news rests on a false belief: that these are
+3,185 unrelated people. They come from
+302, asked again and again. A patient's twelfth
+week says nothing new about how far away that patient lives. The method is sure
+because it thinks that it has met far more people than it has.
 
 {{% lectures/code %}}
 
@@ -147,36 +180,98 @@ round(cbind(coef(summary(naive))[, c(1, 2, 4)],
 ## Give every patient a habit
 
 Think of two patients who live equally far. One comes through rain. The other
-finds a reason. Each has a habit that we did not measure and that lasts from
-week to week.
+finds a reason. Each has a habit that nobody measured, and that lasts from week
+to week.
 
-A **logistic mixed model** gives every patient a private shift up or down on the
-log-odds scale of coming, and every therapist another:
+A **logistic mixed model** gives each patient such a habit: a private push up or
+down on the odds of coming, the same every week. Each therapist gets one too.
+The push is called a **random intercept**, as in
+[the chapter before](/lectures/stats-in-psych/mixed/).
 
-$$\text{log-odds} = \text{common line} + \text{patient} + \text{therapist}$$
+The model does not fit 302 habits one by one. It
+assumes that most patients are near the middle and few far out, in a bell curve,
+and estimates how wide the curve is. It also takes for granted that habit has
+nothing to do with distance. We count travel in tens of minutes, and the unit
+turns out to matter to the computer.
 
-The model does not estimate 302 free numbers. It
-assumes that the shifts scatter around zero in a bell curve, and estimates how
-wide the bell is. It also assumes that a patient's habit is unrelated to the
-distance travelled. These are the **random intercepts** of
-[the chapter before](/lectures/stats-in-psych/mixed/), now for a yes or no. The
-command is `glmer()`.
+{{% lectures/deeper %}}
+The model in full, and a warning about units
+<!--slot-->
 
-## Mind the units
+The model works on the **log-odds**, the logarithm of the odds, where adding up
+is safe: there is no floor and no ceiling.
+
+$$\begin{aligned}
+\text{log-odds} = {} & \text{common line} \\
+& + \text{patient} + \text{therapist}
+\end{aligned}$$
+
+The command is `glmer()`, from the R package `lme4`. It estimates by maximum
+likelihood with its default, the Laplace approximation.
 
 Why tens of minutes? Suppose the folder had stored travel in seconds. The
 information is the same. We collect what R says about it.
 
-"Failed to converge" means that the search for the best estimates could not
-confirm that it had arrived. A common reflex is to try another search method,
-here the one called `bobyqa`. We try that, and then the honest repair, a
-sensible unit.
+R complains that the predictors are on very different scales and that the model
+"failed to converge": the search for the best estimates could not confirm that
+it had arrived. A common reflex is to try another search method, here the one
+called `bobyqa`. We try that, and then the honest repair, a sensible unit.
 
-A higher `logLik` is a better fit. The warned first try had in fact arrived.
-Changing only the method did worse, and still complained. Changing the unit
-removed the complaint. In minutes the model also runs quietly; we keep tens
-because "per ten minutes" is easier to say. When `glmer` warns, look at the
-scale of your predictors first.
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Travel counted in     | Per 10 minutes |      Fit |
+|:----------------------|---------------:|---------:|
+| Seconds               |         -0.238 | -1213.94 |
+| Seconds, other search |         -0.207 | -1214.53 |
+| Tens of minutes       |         -0.238 | -1213.94 |
+
+</div>
+<!--slot-->
+Only the unit and the search changed. A higher fit is better.
+{{% /lectures/table %}}
+
+The warned first try had in fact arrived. Changing only the search did worse,
+and still complained. Changing the unit removed the complaint. In minutes the
+model also runs quietly; we keep tens because "per ten minutes" is easier to
+say. When `glmer` warns, look at the scale of your predictors first.
+
+Here is what the finished model prints.
+
+`Family: binomial (logit)` says that the outcome is yes or no, on the log-odds
+scale. `AIC` and its neighbours are for comparing models. Under
+`Random effects`, read `Std.Dev.`, the width of the bell curve: patients spread
+with 0.81 log-odds, therapists with
+0.32. The line below counts rows,
+patients and therapists. Check it: it shows whether R understood who is who.
+Under `Fixed effects`, `(Intercept)` is the log-odds for a typical patient (no
+push either way, therapist included) in the calls group, at week 0 and no
+travel. Nobody is there, but every prediction starts from it. The other rows are
+changes in log-odds.
+
+Do the therapists earn their line? We fit the model without them.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| In log-odds                | Without therapists |   With |
+|:---------------------------|-------------------:|-------:|
+| Travel, per 10 minutes     |             -0.231 | -0.238 |
+| Week                       |             -0.048 | -0.048 |
+| Counselling                |              0.287 |  0.292 |
+| Uncertainty of counselling |              0.157 |  0.151 |
+| Spread of patients         |              0.881 |  0.811 |
+
+</div>
+<!--slot-->
+The same model without and with a push for each therapist.
+{{% /lectures/table %}}
+
+Without a therapist term, the differences between therapists are booked to their
+patients, whose spread grows. The other numbers move little. A likelihood ratio
+test favours keeping therapists (p =
+.029). With only
+16 of them, their spread is a rough figure.
 
 {{% lectures/code %}}
 
@@ -231,45 +326,6 @@ data.frame(
     2 seconds, bobyqa     -0.207 -1214.53
     3 tens of minutes     -0.238 -1213.94
 
-{{% /lectures/code %}}
-
-## Read the output
-
-`Family: binomial (logit)` says that the outcome is yes or no, on the log-odds
-scale. `AIC` and its neighbours are for comparing models.
-
-Under `Random effects`, read `Std.Dev.`, the width of the bell. Patients spread
-with 0.81 log-odds,
-therapists with
-0.32. The line below
-counts rows, patients and therapists. Check it: it shows whether R understood
-who is who.
-
-Under `Fixed effects`, `(Intercept)` is the log-odds for a typical patient
-(shift zero) in the calls arm, at week 0 and no travel. Nobody is there, but
-every prediction starts from it. The other rows are changes in log-odds. We turn
-them into odds ratios.
-
-Each ten minutes of travel multiplies the odds of coming by
-0.79. Each week of the trial
-multiplies them by 0.95.
-Counselling multiplies them by
-1.34, but the interval runs
-from 0.996, just on the side of no
-effect (a ratio of 1), to
-1.80, and p =
-.054.
-The data do not settle whether counselled patients come more often.
-
-Do the therapists earn their line? We fit the model without them.
-
-Without a therapist term, the differences between therapists are booked to their
-patients, whose spread grows. The other numbers move little. The comparison
-favours keeping therapists. With only
-16 of them, their spread is a rough figure.
-
-{{% lectures/code %}}
-
 ``` r
 print(summary(model), correlation = FALSE)
 ```
@@ -303,16 +359,6 @@ print(summary(model), correlation = FALSE)
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 ``` r
-ci <- confint(model, parm = "beta_", method = "Wald")
-round(exp(cbind(ratio = fixef(model), ci))[-1, ], 2)
-```
-
-                   ratio 2.5 % 97.5 %
-    travel10        0.79  0.73   0.85
-    week            0.95  0.92   0.98
-    armcounselling  1.34  1.00   1.80
-
-``` r
 without <- glmer(attended ~ travel10 + week + arm + (1 | patient),
                  family = binomial, data = weeks)
 sapply(list(without = without, with = model), function(m) {
@@ -337,23 +383,125 @@ round(anova(without, model)[["Pr(>Chisq)"]][2], 3)
     [1] 0.029
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
-## Three answers, side by side
+## What distance does
 
-For travel, the plain regression promised a narrow interval. One repair keeps
-`glm` and adds up each patient's errors before squaring them, so that a patient
+A mixed model reports **odds ratios**: what each change multiplies the odds by,
+for patients with the same habit and therapist. Below 1 lowers the odds, above 1
+raises them.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| What changes           | Odds multiplied by | Plausible range |
+|:-----------------------|-------------------:|----------------:|
+| 10 minutes more travel |               0.79 |    0.73 to 0.85 |
+| One week later         |               0.95 |    0.92 to 0.98 |
+| Counselling, not calls |               1.34 |   0.996 to 1.80 |
+
+</div>
+<!--slot-->
+SIMULATED trial. The plausible ranges are 95% confidence intervals.
+{{% /lectures/table %}}
+
+Longer journeys and later weeks lower the odds. Counselling raises them in our data, but its
+range starts just below 1, which would mean no effect. With no real effect, a
+gap this large either way would turn up in about
+5 trials in 100 (p =
+.054). The data do not settle
+whether counselled patients come more often, and they do not show that
+counselling makes no difference.
+
+Odds are not chances, so let us follow one patient.
+
+{{% lectures/walkthrough id="1" %}}
+What do ten more minutes do to one patient?
+<!--slot-->
+
+1.  Take a patient with a middling habit who lives 30 minutes away and gets the
+    phone calls, in week 6. The model gives a chance of coming of 89.4%.
+
+2.  Turn the chance into odds: the chance of coming for each chance of not
+    coming.
+
+    89.4 / 10.6 = 8.4
+
+3.  Move this patient ten minutes farther away, and multiply the odds by the
+    number from the table.
+
+    8.4 × 0.79 = 6.6
+
+4.  Turn the odds back into a chance.
+
+    6.6 / (6.6 + 1) = 87%
+
+{{% lectures/result %}}
+
+The odds are multiplied by 0.79, yet the chance falls only from
+89% to 87%.
+
+{{% /lectures/result %}}
+{{% lectures/code %}}
+
+``` r
+x30 <- predict(model, data.frame(travel10 = 3, week = 6,
+                                 arm = "calls"), re.form = NA)
+now <- round(100 * plogis(x30)[[1]], 1) # typical patient, percent
+odds <- round(now / (100 - now), 1)
+times <- round(exp(fixef(model)[["travel10"]]), 2)
+farther <- round(odds * times, 1)
+c(chance = now, odds = odds, times = times, new_odds = farther,
+  new_chance = round(100 * farther / (farther + 1)))
+```
+
+        chance       odds      times   new_odds new_chance 
+         89.40       8.40       0.79       6.60      87.00 
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+So "0.79 means 21% fewer visits" is wrong: a high
+chance moves much less than the odds. And this link between distance and missed
+visits does not show that moving the clinic would change anybody.
+
+Would the simpler methods have told the same story about counselling? The box
+below sets all three side by side.
+
+{{% lectures/deeper %}}
+Three analyses of one trial
+<!--slot-->
+
+Psycholinguistics had our first habit, with percentages of correct answers.
+Jaeger showed that an ANOVA on proportions can give spurious results, even after
+the usual transformation, and advised logistic mixed models.[^2]
+
+The second analysis, plain logistic regression, can be repaired without random
+intercepts: add up each patient's errors before squaring them, so that a patient
 counts once. These are **cluster-robust** standard errors.
 
-The first interval for travel is too narrow: compare it with the second, which
-has the same estimate. For the arm it matters more, since only the first
-interval leaves out zero. The mixed model's estimates are also a little further
-from zero than those of `glm`. That is not an error in either. They answer
-different questions. So one trial has now given three p-values for the arm:
-.27 from percentages,
-.013
-from weeks taken as strangers and
-.054
-from the mixed model.
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Analysis           |  10 minutes farther |          Counselling |
+|:-------------------|--------------------:|---------------------:|
+| Weeks as strangers | 0.81 (0.77 to 0.85) |  1.29 (1.05 to 1.58) |
+| Grouped by patient | 0.81 (0.76 to 0.87) |  1.29 (0.98 to 1.71) |
+| Mixed model        | 0.79 (0.73 to 0.85) | 1.34 (0.996 to 1.80) |
+
+</div>
+<!--slot-->
+Odds ratios with 95% intervals, SIMULATED trial. Only the first rules out no effect of counselling.
+{{% /lectures/table %}}
+
+For travel, the first interval is too narrow: compare it with the second, which
+has the same estimate. For counselling it matters more, since only the first
+interval leaves out 1. The mixed model's estimates are also a little further
+from 1 than those of plain regression. That is not an error in either. They
+answer different questions, as the next section shows. The three p-values for
+counselling are .27 from percentages,
+.013 from weeks taken as strangers
+and .054 from the mixed model.
 
 {{% lectures/code %}}
 
@@ -391,37 +539,103 @@ look(fixef(model), vcov(model)) # mixed model
     armcounselling    0.292 -0.005  0.588
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+ci <- confint(model, parm = "beta_", method = "Wald")
+round(exp(cbind(ratio = fixef(model), ci))[-1, ], 2)
+```
+
+                   ratio 2.5 % 97.5 %
+    travel10        0.79  0.73   0.85
+    week            0.95  0.92   0.98
+    armcounselling  1.34  1.00   1.80
+
+{{% lectures/then %}}
+What do ten more minutes do to one patient?
+{{% /lectures/then %}}
+{{% lectures/then %}}
+Three analyses of one trial
+{{% /lectures/then %}}
+{{% /lectures/code %}}
 
 ## One patient, or the waiting room?
 
-The odds ratio of `glmer` is **conditional**: it compares the same patient, with
-the same habit and therapist, ten minutes farther away. The `glm` estimate is a
-**population average**: it compares everybody who lives at one distance with
-everybody who lives ten minutes farther.
+We followed one patient, and that is what the mixed model's odds ratio
+describes: the same patient, with the same habit and therapist, ten minutes
+farther away. Such a comparison is called **conditional**. The planner asks about
+everybody who lives at one distance, keen and reluctant together: a
+**population average**.
 
-To see the gap, we draw the curve of a typical patient (shift zero) and the
-average of the curves of many patients. We imagine 1,000 of them, spread as the
-model says patients and therapists differ.
+The two are not the same, and three imagined patients show why.
+
+{{% lectures/walkthrough id="2" %}}
+Is the typical patient also the average one?
+<!--slot-->
+
+1.  All three live 30 minutes away, get the phone calls and are in week 6. Their
+    habits are reluctant, middling and keen, one typical step (a standard
+    deviation) apart. Their chances of coming are:
+
+    77.8%, 89.4% and 95.3%
+
+2.  The keen one gains little on the middle one, being near the top already. The
+    reluctant one loses more.
+
+    gain 5.9 points, loss
+    11.6 points
+
+3.  Average the three.
+
+    (77.8 + 89.4 + 95.3) / 3 = 87.5%
+
+{{% lectures/result %}}
+
+The average, 87.5%, is below the typical patient's
+89.4%.
+
+{{% /lectures/result %}}
+{{% lectures/code %}}
+
+``` r
+three <- plogis(x30 + c(-1, 0, 1) * spread)
+pct <- round(100 * three, 1)
+c(reluctant = pct[1], middling = pct[2], keen = pct[3],
+  mean = round(mean(pct), 1))
+```
+
+    reluctant  middling      keen      mean 
+         77.8      89.4      95.3      87.5 
+
+{{% /lectures/code %}}
+{{% /lectures/walkthrough %}}
+
+The model does the same with a thousand imagined patients spread along the bell
+curve, and gets 86.7%. <a href="#fig-curves" class="quarto-xref">Figure 2</a> repeats this at
+every distance.
 
 <figure id="fig-curves">
 <img src="figures/fig-curves-1.svg" alt="Falling curves of the chance of coming against travel time from 0 to 110 minutes. Four thin grey curves lie far apart, the lowest dropping to about 15 percent. A dashed curve for the typical patient runs slightly above a solid curve for the average of patients." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: chance of coming in week 6, calls arm, by travel time. Thin lines: patients one and two standard deviations below and above the typical one.</figcaption>
+<figcaption>Figure 2: SIMULATED trial: chance of coming in week 6, phone calls, by travel time. Thin lines show patients one and two typical steps below and above the middle one.</figcaption>
 </figure>
 
-The averages agree closely with `glm`, which was aiming at them all along. Its
-fault was the uncertainty. The typical patient comes more often than the
-average, because near the top of the scale a keen patient cannot gain as much
-as a reluctant one loses.
+From 30 to 40 minutes the average chance falls from 86.7% to
+84.0%, about 3%
+fewer visits. The plain logistic regression was aiming at this average all
+along, and lands close to it. Its fault was its certainty, not its aim.
 
-The average curve also falls more gently on the log-odds scale. Here is its
-own odds ratio, from 30 to 40 minutes.
+And habit matters a great deal. Keep the same therapist, the phone calls, week 6
+and a journey of 30 minutes. The model puts the chance of coming somewhere
+between 63% and
+98% for 95 patients in 100.
 
-It is 0.81, against
-0.79 for one patient. Here the
-two are close. With more spread between patients they part further. The planner
-needs the average, because every booked patient fills or empties a chair, not
-only the typical one.
+{{% lectures/takeaway %}}
 
+The mixed model's odds ratio is about one patient; a planner, who must fill
+every chair, needs the average over all of them.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -445,8 +659,11 @@ data.frame(minutes = 10 * at$travel10,
     3      60   0.804   0.773 0.775
     4      90   0.668   0.646 0.648
 
+{{% lectures/then %}}
+Is the typical patient also the average one?
+{{% /lectures/then %}}
+
 ``` r
-library(ggplot2)
 line <- data.frame(travel10 = seq(0, 11, 0.1), week = 6,
                    arm = "calls")
 eta <- predict(model, line, re.form = NA)
@@ -458,11 +675,12 @@ two <- data.frame(minutes,
   who = rep(c("typical patient", "average of patients"),
             each = length(eta)))
 ggplot(two, aes(minutes, chance)) +
-  geom_line(data = few, aes(group = k), colour = "grey70") +
+  geom_line(data = few, aes(group = k), colour = "grey60") +
   geom_line(aes(linetype = who, colour = who), linewidth = 1) +
   scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
   scale_linetype_manual(values = c("solid", "dashed")) +
-  scale_y_continuous(limits = c(0, 1)) +
+  scale_y_continuous(limits = c(0, 1), breaks = 0:4 / 4,
+                     labels = paste0(0:4 * 25, "%")) +
   labs(x = "Travel to the clinic (minutes)",
        y = "Chance of coming", colour = NULL, linetype = NULL)
 ```
@@ -484,25 +702,6 @@ exp(diff(qlogis(at_30_40))) # the population's odds ratio
             2 
     0.8050506 
 
-{{% /lectures/code %}}
-
-## How different are the patients?
-
-A standard deviation of log-odds means little to anybody. The **median odds
-ratio** helps. Take two patients at random who match in everything in the model,
-and divide the larger odds by the smaller. The median of that ratio, over many
-pairs, is a function of the patient spread alone.[^3]
-
-The median odds ratio is 2.2, about as much as
-32 extra minutes of travel.
-The second line says it in chances. Take one therapist, the calls arm, week 6:
-95% of patients who live 30 minutes away have a chance of coming between
-63% and
-98%. Two patients with the same
-journey can be very different bookings.
-
-{{% lectures/code %}}
-
 ``` r
 sd_patient <- attr(VarCorr(model)$patient, "stddev")[[1]]
 mor <- exp(sqrt(2) * sd_patient * qnorm(0.75))
@@ -523,26 +722,36 @@ round(plogis(x30 + c(-1.96, 0, 1.96) * sd_patient), 2)
 
 ## What the planner gets
 
-For each travel time we average over patients, and over the two arms, half and
-half, since we cannot tell them apart well. We take week 6, the middle of the
-trial. The band carries the uncertainty of
-the fixed effects only, so it is a little too narrow.
+For each travel time we average over all kinds of habit, and over counselling
+and calls half and half, since we cannot tell those two apart well. We take week
+6, the middle of the trial.
+
+{{% lectures/keynumber %}}
+21
+<!--slot-->
+
+of every 100 appointments stay empty among patients an hour from the clinic, by
+the model's reckoning (plausible values 16 to
+26). Ten minutes away it is
+8.
+
+{{% /lectures/keynumber %}}
+
+That is 2.6 times
+as many empty chairs, booking for booking. <a href="#fig-planner" class="quarto-xref">Figure 3</a> draws the whole line, and checks it: the dots
+show what patients did keep, over all weeks, in groups of 15 minutes of travel.
 
 <figure id="fig-planner">
 <img src="figures/fig-planner-1.svg" alt="A line with a band falls from about 93 percent near zero minutes to about 60 percent at 105 minutes, the band widening to the right. Large dots lie close to the line. Two tiny dots for the longest journeys lie below it." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: predicted chance of coming in week 6 by travel time (line, 95% band), and the share of appointments kept in all weeks by patients grouped in steps of 15 minutes (dots; size shows how many).</figcaption>
+<figcaption>Figure 3: SIMULATED trial: predicted chance of coming in week 6 (line, with its 95% band) and appointments kept (dots, larger for more appointments).</figcaption>
 </figure>
 
-The dots are a check: the model should pass near what was seen. In
-<a href="#fig-planner" class="quarto-xref">Figure 2</a> it does where the dots are large. The two lowest dots, beyond 90
-minutes, lie under the line, and hold only
-4 patients. The planner can
-expect
-2.6 times as many
-empty chairs from patients an hour away as from those ten minutes away. These numbers are for
-patients still in the trial. They say that distant patients come less, not that
-moving the clinic would change anybody. And nothing here lets us promise that
-counselling fills chairs.
+Where the dots are large, the line passes close. The two lowest, beyond 90
+minutes, lie under it and hold only
+4 patients. The band is a
+little too narrow, since it leaves out the doubt about how much patients differ.
+These are chances for patients still in the trial, not the names of who will
+miss next week. And nothing here lets us promise that counselling fills chairs.
 
 {{% lectures/code %}}
 
@@ -584,8 +793,10 @@ ggplot(plan, aes(10 * travel10, chance)) +
   geom_point(data = na.omit(seen_share),
              aes(minutes, chance, size = rows),
              colour = "#8a4b00") +
+  scale_y_continuous(labels = function(x) paste0(100 * x, "%")) +
   labs(x = "Travel to the clinic (minutes)",
-       y = "Chance of coming", size = "Appointments")
+       y = "Chance of coming") +
+  guides(size = "none")
 ```
 
 {{% /lectures/code %}}
@@ -595,32 +806,194 @@ ggplot(plan, aes(10 * travel10, chance)) +
 "You treated our patients as a sample of patients," says the psychologist. "In
 my old laboratory we forgot that the words were a sample too."
 
-We leave the clinic for a classic experiment: a string of letters appears, and
-you decide whether it is a word.[^4] We use only the trials with real
-words. They are common or rare (`frequency`), with many look-alike words or few
-(`density`). The outcome is again a yes or no: `correct`.
+We leave the clinic for a real experiment. A string of letters appears, and you
+decide whether it is a word.[^3] We use only the real words: common or rare,
+with many look-alikes (other words one letter away) or few. The answer is again
+yes or no: right or wrong.
 
 <figure id="fig-crossed">
 <img src="figures/fig-crossed-1.svg" alt="Two grids. On the left, patients against therapists: the marks form a neat staircase, each patient in one column only. On the right, persons against 60 words: marks are scattered all over, about half of each column filled." loading="lazy">
-<figcaption>Figure 3: Who meets whom. Left, SIMULATED trial: each patient has one therapist (nested). Right, every fifth word of the experiment: persons and words meet in many combinations (crossed).</figcaption>
+<figcaption>Figure 4: Who meets whom. Left, SIMULATED trial: each patient has one therapist (nested). Right, every fifth word of the experiment: persons and words meet in many combinations (crossed).</figcaption>
 </figure>
 
-Patients are **nested** in therapists: each belongs to one. Persons and words
-are **crossed**: each person sees many words, and many persons see each word.
+In the trial each patient has one therapist, so patients are **nested** in
+therapists. In the experiment 25 people and
+300 words meet in many combinations: they are
+**crossed**. The question is whether look-alikes help common words less than
+rare ones.
 
-The traditional analysis averages over the words, so that each person has four
-percentages, and compares them within persons. Does density help common words
-less than rare ones?
+{{% lectures/table %}}
+<div class="table-scroll">
 
-Look-alikes add 1.6 points for rare
-words and take 0.5 from common ones,
-and p = .018: an "interaction". But
-this test treats the words as if they were the only words in the language. It
-asks whether other people, reading *these* words, would show the pattern. We
-want to speak about other words too. Baayen and colleagues showed how a mixed
-model with persons and items crossed does that,[^5] and Judd and colleagues
-showed that leaving out either sample can bias the analysis
-substantially.[^6]
+| Words  | Few look-alikes | Many |
+|:-------|----------------:|-----:|
+| Rare   |            94.0 | 95.6 |
+| Common |            99.7 | 99.1 |
+
+</div>
+<!--slot-->
+Percent of real words recognised, averaged over people. Look-alikes change rare words the most.
+{{% /lectures/table %}}
+
+Look-alikes add 1.6 points for rare words and take
+about half a point from common ones. The traditional way averages over the words and
+compares the people. It finds an **interaction**: the effect of one thing
+depends on another. If there were none, a pattern this strong would turn up in
+about 2 experiments in 100 (p =
+.018).
+
+But it treats these words as the only words in the language. We want to speak
+about other words too. So the model gets a habit for each word, easy or hard,
+crossed with the habit of each person.
+
+Now the interaction is no longer established: with none at all, one this large
+either way would turn up in about
+6 experiments in 100 (p =
+.058). The words get only a little of the
+credit, for the same model without them already gives p =
+.054. Most of the step comes from leaving
+percentages for odds, which behave differently near 100%. What the words add is
+honest doubt: every estimate becomes less certain.
+
+Does frequency also matter more to some people than to others? The model can
+give each person a private effect of frequency, a **random slope**. With it or
+without, common words keep a large advantage and the interaction is not
+established.
+
+{{% lectures/deeper %}}
+The word models, and how many slopes
+<!--slot-->
+
+With "rare" and "few look-alikes" as the starting point, the model's numbers are
+changes in log-odds: the advantage of common words among words with few
+look-alikes, what look-alikes add among rare words, and the interaction. Words
+differ about as much as people do. In chances:
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Word, look-alikes | Typical | Average |
+|:------------------|--------:|--------:|
+| Rare, few         |    96.9 |    93.9 |
+| Common, few       |    99.9 |    99.7 |
+| Rare, many        |    98.0 |    95.8 |
+| Common, many      |    99.6 |    99.1 |
+
+</div>
+<!--slot-->
+Percent correct: a typical person with a typical word, and the average over people and words.
+{{% /lectures/table %}}
+
+Rare words with few look-alikes are missed most. A typical person with a typical
+word does better than the average over people and words, the gap we met with
+attendance. The average is close to the percentages in the data.
+
+Leaving out the words makes every standard error smaller:
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Standard error of | People only | With words |
+|:------------------|------------:|-----------:|
+| Starting point    |        0.25 |       0.31 |
+| Common words      |        0.58 |       0.63 |
+| Many look-alikes  |        0.21 |       0.29 |
+| Interaction       |        0.69 |       0.77 |
+
+</div>
+<!--slot-->
+In log-odds.
+{{% /lectures/table %}}
+
+Baayen and colleagues showed how to model persons and items crossed,[^4]
+and Judd and colleagues showed that leaving out either sample can bias the
+analysis substantially.[^5]
+
+A random slope of frequency over people is written `(frequency | person)`. Each
+person saw all four kinds of word, so each could have an own effect of
+frequency, of look-alikes and of both together: the **maximal** model. Words get
+no slope, since each word is of one kind only.
+
+Barr and colleagues advise exactly that for a confirmatory test, since leaving
+out slopes can raise the rate of false alarms.[^6] Matuschek and colleagues
+answer that the maximal model can lose much power, and that the data should have
+a say in which terms stay.[^7] Both wrote about linear mixed models; the
+same pull is felt here. Try it.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Fit                 | Frequency (SE) | Interaction p |
+|:--------------------|---------------:|--------------:|
+| No slope            |    3.12 (0.63) |          .058 |
+| Slope (singular)    |    2.62 (0.67) |          .058 |
+| Slope, other search |    2.79 (0.75) |          .059 |
+| Maximal (singular)  |    3.43 (1.31) |          .186 |
+
+</div>
+<!--slot-->
+Four fits of the same data, in log-odds.
+{{% /lectures/table %}}
+
+A **singular** fit is one where part of the random structure has collapsed: a
+spread of zero, or shifts that move in perfect step, such as a correlation of
+exactly 1 or -1. The first slope model is singular. The same model, on the same
+data, searched with `bobyqa`, is not, and it fits better (log-likelihood
+-415.75 against
+-415.94). So the first search had stopped short.
+The maximal model stays singular: 25 people, who are
+nearly always right, cannot fill a table of four spreads and six correlations.
+
+An honest analyst fixes the order of retreat before looking: the maximal model,
+then another search method, then fewer correlations or slopes, keeping the slope
+of the effect in question. Then report every step. For the effect of frequency
+we would report the model with a frequency slope, searched with `bobyqa`, and
+say that the maximal model was singular. If the question is the interaction,
+Barr and colleagues would want its slope too, which only the maximal model has,
+and there p is .19.
+
+{{% lectures/code %}}
+
+``` r
+slope <- glmer(correct ~ frequency * density +
+                 (frequency | person) + (1 | item),
+               family = binomial, data = real)
+bobyqa <- glmerControl(optimizer = "bobyqa",
+                       optCtrl = list(maxfun = 1e5))
+again <- update(slope, control = bobyqa)
+maximal <- update(again, . ~ frequency * density +
+                    (frequency * density | person) + (1 | item))
+report <- function(m) {
+  s <- coef(summary(m))
+  data.frame(logLik = round(logLik(m)[1], 2),
+             singular = isSingular(m),
+             freq = round(s[2, 1], 2),
+             freq_se = round(s[2, 2], 2),
+             inter_p = round(s[4, 4], 3))
+}
+fits <- list(none = crossed, slope = slope,
+             bobyqa = again, maximal = maximal)
+do.call(rbind, lapply(fits, report))
+```
+
+             logLik singular freq freq_se inter_p
+    none    -418.40    FALSE 3.12    0.63   0.058
+    slope   -415.94     TRUE 2.62    0.67   0.058
+    bobyqa  -415.75    FALSE 2.79    0.75   0.059
+    maximal -413.89     TRUE 3.43    1.31   0.186
+
+``` r
+sapply(list(slope = slope, bobyqa = again), function(m)
+  round(attr(VarCorr(m)$person, "correlation")[1, 2], 2))
+```
+
+     slope bobyqa 
+     -1.00  -0.84 
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+
+One thing is left to check.
 
 {{% lectures/code %}}
 
@@ -691,35 +1064,6 @@ round(c(t = paired$statistic[[1]], p = paired$p.value), 3)
          t      p 
     -2.547  0.018 
 
-{{% /lectures/code %}}
-
-## Two shifts that cross
-
-The model gets a shift for each person and one for each word.
-
-Words differ about as much as people do. With `low` as the first level,
-`frequencyhigh` is the advantage of common over rare words among words with few
-look-alikes, and `densityhigh` what look-alikes add among rare words. The last
-row is the interaction. In chances:
-
-Common words are almost always recognised. Rare words with few look-alikes are
-missed most. A typical person with a typical word does better than the average
-over people and words, the gap we met with attendance. The `average` column is
-close to the percentages in the data above.
-
-The interaction now has p =
-.058. Before you
-credit the words with that change, fit the model without them.
-
-Without words, p is already
-.054. So the step
-from the paired test is mostly not about words. It comes from leaving
-percentages for log-odds: near 100%, a gap in one and a gap in the other behave
-differently. What the words add is honest width, larger standard errors in
-every row.
-
-{{% lectures/code %}}
-
 ``` r
 crossed <- glmer(correct ~ frequency * density +
                    (1 | person) + (1 | item),
@@ -777,94 +1121,52 @@ round(coef(summary(people))[4, 4], 3)
 
     [1] 0.054
 
+{{% lectures/then %}}
+The word models, and how many slopes
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## How many slopes?
+## How close did we come?
 
-Perhaps frequency also matters more to some people than to others. That is a
-**random slope**, `(frequency | person)`. Each person saw all four kinds of
-word, so we could let each have an own effect of frequency, of density and of
-both together: the **maximal** model. Words get no slope, since each word is of
-one kind only.
+The trial is simulated, so we can open the program that made it and see what was
+put in.
 
-Barr and colleagues advise exactly that for a confirmatory test, since leaving
-out slopes can raise the rate of false alarms.[^7] Matuschek and colleagues
-answer that the maximal model can lose much power, and that the data should
-have a say in which terms stay.[^8] Both wrote about linear mixed
-models; the same pull is felt here. Try it.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-A **singular** fit is one where part of the random structure has collapsed: a
-spread of zero, or shifts that move in perfect step, such as a correlation of
-exactly 1 or -1. The first slope model is
-singular. The same model, on the same data, searched with `bobyqa`, is not, and
-its `logLik` is higher. So the first search had stopped short. The maximal
-model stays singular: 25 people, who are nearly always right, cannot fill a
-table of four spreads and six correlations.
+| What changes           | Put in | Found |
+|:-----------------------|-------:|------:|
+| 10 minutes more travel |   0.78 |  0.79 |
+| One week later         |   0.93 |  0.95 |
+| Counselling, not calls |   1.49 |  1.34 |
 
-An honest analyst fixes the order of retreat before looking: the maximal model,
-then another search method, then fewer correlations or slopes, keeping the
-slope of the effect in question. Then report every step. We would report the
-model with a frequency slope, searched with `bobyqa`, and say that the maximal
-model was singular. The frequency effect is large in all four. The interaction
-is not established in any of them, and in the maximal model p is
-.19.
+</div>
+<!--slot-->
+Odds ratios built into the simulated trial, and ours.
+{{% /lectures/table %}}
 
-{{% lectures/code %}}
+All three built values lie inside our plausible ranges. Counselling really does
+raise attendance in this invented world, by more than we estimated, and our data
+could not show it for sure. That is why "not significant" never means "no
+difference".
 
-``` r
-slope <- glmer(correct ~ frequency * density +
-                 (frequency | person) + (1 | item),
-               family = binomial, data = real)
-bobyqa <- glmerControl(optimizer = "bobyqa",
-                       optCtrl = list(maxfun = 1e5))
-again <- update(slope, control = bobyqa)
-maximal <- update(again, . ~ frequency * density +
-                    (frequency * density | person) + (1 | item))
-report <- function(m) {
-  s <- coef(summary(m))
-  data.frame(logLik = round(logLik(m)[1], 2),
-             singular = isSingular(m),
-             freq = round(s[2, 1], 2),
-             freq_se = round(s[2, 2], 2),
-             inter_p = round(s[4, 4], 3))
-}
-fits <- list(none = crossed, slope = slope,
-             bobyqa = again, maximal = maximal)
-do.call(rbind, lapply(fits, report))
-```
+{{% lectures/deeper %}}
+For a paper, two more numbers, and what was built in
+<!--slot-->
 
-             logLik singular freq freq_se inter_p
-    none    -418.40    FALSE 3.12    0.63   0.058
-    slope   -415.94     TRUE 2.62    0.67   0.058
-    bobyqa  -415.75    FALSE 2.79    0.75   0.059
-    maximal -413.89     TRUE 3.43    1.31   0.186
+A sentence for the paper:
 
-``` r
-sapply(list(slope = slope, bobyqa = again), function(m)
-  round(attr(VarCorr(m)$person, "correlation")[1, 2], 2))
-```
-
-     slope bobyqa 
-     -1.00  -0.84 
-
-{{% /lectures/code %}}
-
-## What goes in the paper
-
-> In a simulated trial, 3185 appointments of
+> In a simulated trial, 3,185 appointments of
 > 302 patients were analysed with a logistic mixed
-> model with random intercepts for patients (SD
-> 0.81) and
+> model with random intercepts for patients (SD 0.81) and
 > 16 therapists (SD
-> 0.32). Conditional on
-> patient and therapist, the odds of attending were lower with each 10 minutes
-> of travel (OR 0.79, 95% CI
-> 0.73 to
-> 0.85) and with each week (OR
-> 0.95, 95% CI
-> 0.92 to
-> 0.98). The difference between counselling
-> and calls was uncertain (OR
+> 0.32). Conditional on patient and
+> therapist, the odds of attending were lower with each 10 minutes of travel (OR
+> 0.79, 95% CI
+> 0.73 to 0.85) and with each
+> week (OR 0.95, 95% CI
+> 0.92 to 0.98). The difference
+> between counselling and calls was uncertain (OR
 > 1.34, 95% CI
 > 0.996 to
 > 1.80).
@@ -872,33 +1174,32 @@ sapply(list(slope = slope, bobyqa = again), function(m)
 Name the software, the estimation method (here `glmer`'s default, the Laplace
 approximation) and how any warning was resolved.
 
-The common misreading has two layers. An odds ratio of
-0.79 is not
-21% fewer visits: from 30 to
-40 minutes the average chance falls from
-86.7% to
-84.0%, about
-3% fewer. And the
-0.79 is a statement about one
-patient, not about the clinic's population.
+The **median odds ratio** puts the spread among patients into one number. Take
+two patients at random who match in everything in the model, and divide the
+larger odds by the smaller. The median of that ratio over many pairs depends on
+the patient spread alone.[^8] With \(\sigma\) the standard deviation of
+patients, it is <span class="lc-nowrap">\(\exp(\sqrt{2}\,\sigma \times 0.6745)\).</span> Here it is
+2.2, about as much as
+32 extra minutes of travel.
 
-## How close did we come?
+The average curve also has its own odds ratio, from 30 to 40 minutes:
+0.81, against
+0.79 for one patient. The average falls more
+gently on the log-odds scale. Here the two are close. With more spread between
+patients they part further.
 
-The trial is simulated, so we can open `therapy.R`. It built attendance from
-travel, week, arm, a little from age (which our model left out), and a habit for
-each patient and therapist.
-
-All three built values lie inside their intervals. Counselling really does raise
-attendance in this invented world, by more than we estimated, and our data could
-not show it for sure. The spreads were built as 0.9 for patients and 0.5 for
-therapists; we found 0.81 and
+The program behind the trial, `therapy.R`, also let attendance depend a little on
+age, which our model left out. It built the spread of patients' habits as 0.9
+log-odds and of therapists' as 0.5. We found 0.81 and
 0.32.
 
-We know more about who comes: distance, the week, and a habit of each person's
-own. Earlier chapters found that counselled patients' depression scores fell
+{{% /lectures/deeper %}}
+
+We know more about who comes: distance, the week and a personal habit. Earlier
+chapters found that counselled patients' depression scores fell
 further in this trial. The psychologist has the next question: *how* does
 counselling help? That is
-[What Carries the Effect?](/lectures/stats-in-psych/path/).
+[What Carries the Effect?](/lectures/stats-in-psych/path/)
 
 {{% lectures/code %}}
 
@@ -926,34 +1227,34 @@ round(cbind(built, found = fixef(model)[names(built)],
     (transformation or not) and towards logit mixed models. *Journal of Memory
     and Language*, 59(4), 434--446. <https://doi.org/10.1016/j.jml.2007.11.007>.
 
-[^3]: Merlo, J., Chaix, B., Ohlsson, H., et al. (2006). A brief conceptual
-    tutorial of multilevel analysis in social epidemiology: using measures of
-    clustering in multilevel logistic regression to investigate contextual
-    phenomena. *Journal of Epidemiology and Community Health*, 60(4), 290--297.
-    <https://doi.org/10.1136/jech.2004.029454>.
-
-[^4]: `words.csv`, the lexical decision part of the data set `fhch2010` of
+[^3]: `words.csv`, the lexical decision part of the data set `fhch2010` of
     the R package `afex` (GPL);
     [download the file](/lectures/data/words.csv). The experiment: Freeman, E.,
     Heathcote, A., Chalmers, K., & Hockley, W. (2010). Item effects in
     recognition memory for words. *Journal of Memory and Language*, 62(1),
     1--18. <https://doi.org/10.1016/j.jml.2009.09.004>.
 
-[^5]: Baayen, R. H., Davidson, D. J., & Bates, D. M. (2008). Mixed-effects
+[^4]: Baayen, R. H., Davidson, D. J., & Bates, D. M. (2008). Mixed-effects
     modeling with crossed random effects for subjects and items. *Journal of
     Memory and Language*, 59(4), 390--412.
     <https://doi.org/10.1016/j.jml.2007.12.005>.
 
-[^6]: Judd, C. M., Westfall, J., & Kenny, D. A. (2012). Treating stimuli as a
+[^5]: Judd, C. M., Westfall, J., & Kenny, D. A. (2012). Treating stimuli as a
     random factor in social psychology. *Journal of Personality and Social
     Psychology*, 103(1), 54--69. <https://doi.org/10.1037/a0028347>.
 
-[^7]: Barr, D. J., Levy, R., Scheepers, C., & Tily, H. J. (2013). Random
+[^6]: Barr, D. J., Levy, R., Scheepers, C., & Tily, H. J. (2013). Random
     effects structure for confirmatory hypothesis testing: Keep it maximal.
     *Journal of Memory and Language*, 68(3), 255--278.
     <https://doi.org/10.1016/j.jml.2012.11.001>.
 
-[^8]: Matuschek, H., Kliegl, R., Vasishth, S., Baayen, H., & Bates, D.
+[^7]: Matuschek, H., Kliegl, R., Vasishth, S., Baayen, H., & Bates, D.
     (2017). Balancing Type I error and power in linear mixed models. *Journal of
     Memory and Language*, 94, 305--315.
     <https://doi.org/10.1016/j.jml.2017.01.001>.
+
+[^8]: Merlo, J., Chaix, B., Ohlsson, H., et al. (2006). A brief conceptual
+    tutorial of multilevel analysis in social epidemiology: using measures of
+    clustering in multilevel logistic regression to investigate contextual
+    phenomena. *Journal of Epidemiology and Community Health*, 60(4), 290--297.
+    <https://doi.org/10.1136/jech.2004.029454>.
