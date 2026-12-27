@@ -195,7 +195,7 @@ alerts. Whether that is a good price, arithmetic cannot say.
 </div>
 
 <!--slot-->
-Table 1: SIMULATED clinic. How many of its 260 heart attacks and strokes had had an alert, at the visit just before or at any visit up to then.
+Table 1: Simulated clinic. How many of its 260 heart attacks and strokes had had an alert, at the visit just before or at any visit up to then.
 {{% /lectures/table %}}
 
 With the higher limit an event follows 2.6
@@ -238,7 +238,7 @@ The limit need not be 140 or 160. <a href="#fig-limits" class="quarto-xref">Figu
 
 <figure id="fig-limits">
 <img src="figures/fig-limits-1.svg" alt="A line with five points, for limits of 140 to 180. From 140, at 10,819 alerts and 139 events, it falls through 150 and 160 to 170 and 180, with hardly any alerts and almost no events." loading="lazy">
-<figcaption>Figure 1: SIMULATED clinic. Each point is one limit. Fewer alerts come with fewer events that had an alert at the visit just before.</figcaption>
+<figcaption>Figure 1: Simulated clinic. Each point is one limit. Fewer alerts come with fewer events that had an alert at the visit just before.</figcaption>
 </figure>
 {{% lectures/code %}}
 
@@ -307,7 +307,7 @@ The shepherd boy who cried wolf ended up shouting alone. With computers this is
 
 <figure id="fig-repeat">
 <img src="figures/fig-repeat-1.svg" alt="Bar chart of the number of patients by how many alerts they had, from 1 to 12. The bar is highest at one alert, about 340, falls to about 110 at eight to ten, and rises a little to 142 at twelve." loading="lazy">
-<figcaption>Figure 2: SIMULATED clinic. Of the patients with at least one alert, 142 had one at each of their 12 visits.</figcaption>
+<figcaption>Figure 2: Simulated clinic. Of the patients with at least one alert, 142 had one at each of their 12 visits.</figcaption>
 </figure>
 
 To **override** an alert is to carry on despite it. A review of studies of drug safety
@@ -364,7 +364,7 @@ whose pressure crosses our limit most often.
 
 <figure id="fig-display">
 <img src="figures/fig-display-1.svg" alt="Blood pressure over 12 visits, moving between 131 and 149 mm Hg around a dashed line at 140. Visits at or above the line are marked as alerts, six of them, separated by quiet visits below it." loading="lazy">
-<figcaption>Figure 3: SIMULATED. One patient who took no medicine. The pressure hovers about the limit, so the rule beeps, falls silent and beeps again.</figcaption>
+<figcaption>Figure 3: Simulated. One patient who took no medicine. The pressure hovers about the limit, so the rule beeps, falls silent and beeps again.</figcaption>
 </figure>
 
 Six beeps do not show what one glance does.
@@ -427,7 +427,7 @@ under a name the rule does not know.
 
 </div>
 <!--slot-->
-SIMULATED clinic, broken on purpose: the same rule throughout.
+Simulated clinic, broken on purpose: the same rule throughout.
 {{% /lectures/table %}}
 
 With units lost, 1,061 alerts vanish, and a silent

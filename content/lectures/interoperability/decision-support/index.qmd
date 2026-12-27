@@ -182,7 +182,7 @@ alerts. Whether that is a good price, arithmetic cannot say.
 ```{r}
 #| echo: false
 #| label: tbl-repairs
-#| tbl-cap: !expr sprintf("SIMULATED clinic. How many of its %d heart attacks and strokes had had an alert, at the visit just before or at any visit up to then.", sum(clinic$event))
+#| tbl-cap: !expr sprintf("Simulated clinic. How many of its %d heart attacks and strokes had had an alert, at the visit just before or at any visit up to then.", sum(clinic$event))
 knitr::kable(
   data.frame(
     c("140 or higher", "160 or higher", "Two visits agree",
@@ -230,7 +230,7 @@ The limit need not be 140 or 160. @fig-limits tries five.
 
 ```{r}
 #| label: fig-limits
-#| fig-cap: "SIMULATED clinic. Each point is one limit. Fewer alerts come with fewer events that had an alert at the visit just before."
+#| fig-cap: "Simulated clinic. Each point is one limit. Fewer alerts come with fewer events that had an alert at the visit just before."
 #| fig-alt: "A line with five points, for limits of 140 to 180. From 140, at 10,819 alerts and 139 events, it falls through 150 and 160 to 170 and 180, with hardly any alerts and almost no events."
 library(ggplot2)
 limits <- seq(140, 180, 10)
@@ -258,7 +258,7 @@ The shepherd boy who cried wolf ended up shouting alone. With computers this is
 
 ```{r}
 #| label: fig-repeat
-#| fig-cap: !expr sprintf("SIMULATED clinic. Of the patients with at least one alert, %d had one at each of their 12 visits.", sum(table(clinic$patient[beep]) == 12))
+#| fig-cap: !expr sprintf("Simulated clinic. Of the patients with at least one alert, %d had one at each of their 12 visits.", sum(table(clinic$patient[beep]) == 12))
 #| fig-alt: "Bar chart of the number of patients by how many alerts they had, from 1 to 12. The bar is highest at one alert, about 340, falls to about 110 at eight to ten, and rises a little to 142 at twelve."
 #| fig-height: 3.2
 library(ggplot2)
@@ -310,7 +310,7 @@ whose pressure crosses our limit most often.
 
 ```{r}
 #| label: fig-display
-#| fig-cap: !expr 'sprintf("SIMULATED. One patient who took no medicine. The pressure hovers about the limit, so the rule beeps, falls silent and beeps again.")'
+#| fig-cap: !expr 'sprintf("Simulated. One patient who took no medicine. The pressure hovers about the limit, so the rule beeps, falls silent and beeps again.")'
 #| fig-alt: "Blood pressure over 12 visits, moving between 131 and 149 mm Hg around a dashed line at 140. Visits at or above the line are marked as alerts, six of them, separated by quiet visits below it."
 #| fig-height: 3.4
 crossings <- sapply(split(clinic, clinic$patient), function(d) {
@@ -376,7 +376,7 @@ knitr::kable(
   ),
   col.names = c("What reaches the rule", "Alerts"),
   align = "lr", row.names = FALSE,
-  caption = "SIMULATED clinic, broken on purpose: the same rule throughout."
+  caption = "Simulated clinic, broken on purpose: the same rule throughout."
 )
 ```
 

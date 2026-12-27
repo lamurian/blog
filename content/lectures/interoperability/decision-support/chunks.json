@@ -26,21 +26,21 @@
     },
     "fig-display": {
       "alt": "Blood pressure over 12 visits, moving between 131 and 149 mm Hg around a dashed line at 140. Visits at or above the line are marked as alerts, six of them, separated by quiet visits below it.",
-      "caption": "SIMULATED. One patient who took no medicine. The pressure hovers about the limit, so the rule beeps, falls silent and beeps again.",
+      "caption": "Simulated. One patient who took no medicine. The pressure hovers about the limit, so the rule beeps, falls silent and beeps again.",
       "code": "crossings <- sapply(split(clinic, clinic$patient), function(d) {\n  if (any(d$medicine == 1)) 0 else sum(diff(d$pressure >= 140) != 0)\n})\none <- subset(clinic, patient == names(which.max(crossings)))\none$rule <- ifelse(one$pressure >= 140, \"alert\", \"quiet\")\nggplot(one, aes(visit + 1, pressure)) +\n  geom_hline(yintercept = 140, linetype = \"dashed\") +\n  geom_line(colour = \"grey60\") +\n  geom_point(aes(colour = rule, shape = rule), size = 3.5) +\n  scale_colour_manual(values = c(alert = \"#8a4b00\",\n                                 quiet = \"#0f7981\")) +\n  scale_shape_manual(values = c(alert = 17, quiet = 16)) +\n  scale_x_continuous(breaks = 1:12) +\n  labs(x = \"Visit\", y = \"Blood pressure (mm Hg)\",\n       colour = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-display-1.svg",
       "output": ""
     },
     "fig-limits": {
       "alt": "A line with five points, for limits of 140 to 180. From 140, at 10,819 alerts and 139 events, it falls through 150 and 160 to 170 and 180, with hardly any alerts and almost no events.",
-      "caption": "SIMULATED clinic. Each point is one limit. Fewer alerts come with fewer events that had an alert at the visit just before.",
+      "caption": "Simulated clinic. Each point is one limit. Fewer alerts come with fewer events that had an alert at the visit just before.",
       "code": "library(ggplot2)\nlimits <- seq(140, 180, 10)\nsweep <- data.frame(limit = limits, t(sapply(limits, function(l) {\n  score(clinic$pressure >= l & clinic$medicine == 0)\n})))\nggplot(sweep, aes(alerts, at_visit)) +\n  geom_line() +\n  geom_point(size = 3) +\n  geom_text(aes(label = limit,\n                hjust = ifelse(limit < 180, 1.2, -0.3),\n                vjust = ifelse(limit < 180, -0.5, 1.1))) +\n  scale_x_continuous(limits = c(-1200, 11500)) +\n  scale_y_continuous(limits = c(-10, 155)) +\n  labs(x = \"Alerts\", y = \"Events warned just before\")",
       "figure": "figures/fig-limits-1.svg",
       "output": ""
     },
     "fig-repeat": {
       "alt": "Bar chart of the number of patients by how many alerts they had, from 1 to 12. The bar is highest at one alert, about 340, falls to about 110 at eight to ten, and rises a little to 142 at twelve.",
-      "caption": "SIMULATED clinic. Of the patients with at least one alert, 142 had one at each of their 12 visits.",
+      "caption": "Simulated clinic. Of the patients with at least one alert, 142 had one at each of their 12 visits.",
       "code": "library(ggplot2)\ntimes <- as.vector(table(clinic$patient[beep]))\nggplot(data.frame(times), aes(times)) +\n  geom_bar() +\n  scale_x_continuous(breaks = 1:12) +\n  labs(x = \"Alerts about one patient\", y = \"Patients\")",
       "figure": "figures/fig-repeat-1.svg",
       "output": ""
@@ -127,8 +127,8 @@
     "content/lectures/interoperability/decision-support/figures/fig-display-1.svg": "f00cb6c403bcd390d7ef8a69a89f4da8175c9ad91dd38d554070e6bc1affad9f",
     "content/lectures/interoperability/decision-support/figures/fig-limits-1.svg": "34c0dd70c0141628426030b4dff13788ef0332212fc22f972d9e6ad567d8dc14",
     "content/lectures/interoperability/decision-support/figures/fig-repeat-1.svg": "6d32315d970e30ad5e6f373b0206f62933ddd576b14200f96eb01ee646465b05",
-    "content/lectures/interoperability/decision-support/index.md": "e7b3a05133ba666be46e21eb27e0d989b8cdf21d8db8ab86de360f8963468c51",
-    "content/lectures/interoperability/decision-support/index.qmd": "7ef1c85f00c30990b75da1f734e127efdd5be74735a68bdf4c7c06e8698029c4",
+    "content/lectures/interoperability/decision-support/index.md": "d0e470367d5822c4883caea1f1dd2ebfe8a140ead59c751257a550a9afec962f",
+    "content/lectures/interoperability/decision-support/index.qmd": "cdebc7b75221c827e257a93255eac839184bcf6e506d7e289a1ffb4cec4d5f07",
     "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
     "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
     "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",
