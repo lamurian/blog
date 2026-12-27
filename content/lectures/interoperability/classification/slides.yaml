@@ -1,0 +1,184 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One box on the form, and a patient with three illnesses
+
+slides:
+  - layout: statement
+    body: |
+      The other hospital sends a form with one box.
+
+      **Main diagnosis, ICD-10 code.**
+
+      "Which code?" says the doctor. "Which one pays?" says the director.
+    notes: |
+      The records officer says these may not have the same answer. Keep the two
+      questions apart and ask which one the listeners have met.
+
+  - layout: statement
+    heading: One box, three illnesses
+    body: |
+      An invented woman comes because she is always thirsty. Her chart names
+      diabetes, high blood pressure and angina.
+
+      Who decides which drawer a diagnosis goes into?
+    notes: |
+      She is made up for this chapter. Angina is chest pain from a heart muscle
+      that gets too little blood. Let people vote before going on.
+
+  - layout: content
+    heading: "First attempt: write all of them"
+    chunk: ticks
+    show: [code, output]
+    body: |
+      200 **simulated** visits, 320 ticks.
+    notes: |
+      The charts are made by our own code and nobody in them exists. The count of
+      ticks is useful, but its parts add to more than the visits. A share needs
+      each case once.
+
+  - layout: statement
+    heading: A chest of drawers
+    body: |
+      Every card goes into a drawer. No card goes into two.
+
+      So the counts add up. This is a **classification**.
+    notes: |
+      The two rules are all of it. Ask what happens to a card that fits nowhere.
+
+  - layout: content
+    heading: Two drawers that look lazy
+    body: |
+      - **Other**: we know what it is, and it has no drawer of its own
+      - **Unspecified**: the card does not say enough
+
+      Without them a card is left on the table.
+    notes: |
+      ICD-10's manual says such drawers must exist and that as few conditions as
+      possible should end up in them.
+
+  - layout: figure
+    heading: In ICD-10 a code is an address
+    chunk: fig-address
+    notes: |
+      International Classification of Diseases, tenth revision, World Health
+      Organization, version of 2019. The card said only typical angina, so the
+      last step is .9, unspecified.
+
+  - layout: statement
+    heading: Somebody already counted
+    body: |
+      US deaths by week. Each death is counted once, by its **underlying cause**.
+
+      In 2019, **49%** fall in none of the named columns: heart disease, stroke,
+      cancer, influenza with pneumonia.
+    notes: |
+      The data are from the CDC. Behind every number are people. The leftover
+      column is our own subtraction, and it is the largest one.
+
+  - layout: content
+    heading: Each column is a sum of drawers
+    body: |
+      | Column | ICD-10 codes |
+      |---|---|
+      | Heart disease | I00 to I09, I11, I13, I20 to I51 |
+      | Stroke | I60 to I69 |
+      | Cancer | C00 to C97 |
+      | Influenza and pneumonia | J09 to J18 |
+      | COVID-19 | U07.1 |
+    notes: |
+      Ranges as the CDC labels them. High blood pressure with no heart disease
+      named, I10, is not in the heart column. Before 2020 the influenza column is
+      labelled J10 to J18.
+
+  - layout: figure
+    heading: A new drawer in 2020
+    chunk: fig-weeks
+    notes: |
+      Each panel has its own scale, from zero. Counts from 2020 are provisional. COVID-19 went into a
+      code that ICD-10 had kept empty for new diseases.
+
+  - layout: content
+    heading: The old drawers moved too
+    chunk: rise
+    show: [output]
+    body: |
+      About 66 in 100 of the added deaths are in the new drawer.
+    notes: |
+      Averages per week, since 2020 had 53 weeks and 2019 had 52. This compares
+      two years. It does not show a cause, and the file cannot say why the heart
+      drawer grew.
+
+  - layout: content
+    heading: "The manual's rule for one box"
+    body: |
+      1. The condition mainly responsible for the need for care
+      2. If more than one is, the one that used the **most resources**
+    notes: |
+      A rule with the word resources in it will sooner or later meet a price
+      list.
+
+  - layout: content
+    heading: The same charts, two coders
+    chunk: coders
+    show: [code]
+    body: |
+      **Simulated.** One codes for treatment. One codes for payment, by a rule
+      and fees that we invented.
+    notes: |
+      The payment coder writes the condition on the chart with the highest fee.
+      Nothing is written that is not on the chart.
+
+  - layout: figure
+    heading: The patients did not change
+    chunk: fig-coders
+    body: |
+      Simulated charts, invented fees.
+    notes: |
+      Angina goes from 31 visits to 63, high blood pressure from 81 to 51. The
+      total stays at 200. The coders agree on 74 charts in 100. Following a rule
+      is not fraud. Reading the payment count as why people came is the mistake.
+
+  - layout: statement
+    heading: And plain errors
+    body: |
+      What the patient says, what the clinician writes, what the coder can read,
+      which code is put first.
+
+      Each is a place to go wrong.
+    notes: |
+      O'Malley and colleagues, 2005. Studies of the 1990s reported error rates
+      from 0 to 70 in 100, largely because they measured different things.
+
+  - layout: content
+    heading: The chest gets rebuilt
+    body: |
+      - **ICD-9 to ICD-10**: the same US certificates, coded both ways, gave
+        different counts
+      - **ICD-11**: in effect since January 2022
+      - Our own file: two labels for the influenza column
+    notes: |
+      Anderson and Rosenberg, 2003: for influenza and pneumonia, among others,
+      the jump was substantial. In ICD-11 stroke lives with the diseases of the
+      nervous system.
+
+  - layout: content
+    heading: What to do on Monday
+    steps: true
+    body: |
+      - Ask what the codes were written for
+      - Keep the clinician's words beside the code
+      - Look at the size of "other" and "unspecified"
+      - Mark on the graph when the drawers changed
+    notes: |
+      Each is cheap. The second is the one that lets somebody code again later.
+
+  - layout: statement
+    heading: A drawer is for counting
+    body: |
+      The form says I20.9, and beside it "typical angina".
+
+      "I asked what the man has."
+
+      How do we say that?
+    notes: |
+      Next chapter: A Heart by Any Other Name. Names as fine as the doctor's, and
+      a computer that knows which names mean the same.
