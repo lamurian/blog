@@ -1,0 +1,883 @@
+---
+title: "Time That Stretches"
+description: >-
+  The doctor wants to hear how much longer, without any hazards. We read
+  survival curves sideways, fit a model in which one group's clock runs faster,
+  and say what a ratio of times can and cannot promise.
+date: 2021-10-23
+weight: 80
+tags: ["survival-analysis", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  sub("-", "\u2212", formatC(x, format = "f", digits = d,
+                             big.mark = ","))
+}
+in100 <- function(x, d = 0) num(100 * x, d)
+ci <- function(x, d = 2) paste(num(x[2], d), "to", num(x[3], d))
+```
+
+```{r}
+#| chunk: read
+library(survival)
+library(ggplot2)
+# breast cancer, Rotterdam tumour bank: real patients, no trial
+tumour <- rotterdam
+tumour$years <- tumour$dtime / 365.25 # to death or last contact
+tumour$group <- cut(tumour$nodes, c(-1, 0, 3, Inf),
+                    labels = c("none", "1 to 3", "4 or more"))
+table(tumour$group, tumour$death, dnn = c("nodes", "died"))
+range(tumour$year) # year of the operation
+# deaths on file after the watch for a return had stopped
+late <- with(tumour, recur == 0 & death == 1 & rtime < dtime)
+sum(late)
+```
+
+```{r}
+#| include: false
+patients <- table(tumour$group)
+alive_share <- 1 - tapply(tumour$death, tumour$group, mean)
+```
+
+"Months within five years stop at five years," says the doctor. "Do not tell me
+about hazards. How much longer?"
+
+"Longer than whom?" asks the statistician.
+
+[When the Ratio Changes](/lectures/survival/non-proportional/) gave a
+difference as months lived up to a chosen day. This time we look for the answer
+in time itself: how many times sooner, or how many years later.
+
+We borrow `r num(nrow(tumour))` patients with breast cancer from the Rotterdam
+tumour bank, operated on between `r min(tumour$year)` and
+`r max(tumour$year)`.[^royston-altman] They are real people, and this was no
+trial. Treatment was not drawn by lot, so a gap between treated and untreated
+patients would not show what a treatment does.
+
+We compare something known from the operation instead: the number of lymph nodes
+in which cancer was found. Doctors call these **positive nodes**.
+`r num(patients[["none"]])` patients had none,
+`r num(patients[["4 or more"]])` had four or more, and the rest had one to
+three.
+
+Our event is death from any cause, counted in years from the operation. The file
+also says when the cancer came back, but its help page asks for care. For
+`r sum(late)` patients a death is on file from after the day on which the watch
+for a return had stopped. Whether the cancer was back by then, nobody can say.
+Death needs no such guess.
+
+## The average of those who died
+
+```{r}
+#| chunk: dead-only
+dead <- tumour[tumour$death == 1, ]
+mean_dead <- tapply(dead$years, dead$group, mean)
+round(mean_dead, 1)
+round(100 * tapply(tumour$death == 0, tumour$group, mean))
+```
+
+The doctor has a quick way: take those who died, and average their times. With no
+positive node that gives `r num(mean_dead[["none"]], 1)` years, with four or
+more `r num(mean_dead[["4 or more"]], 1)`. A gap of
+`r num(round(mean_dead[["none"]], 1) - round(mean_dead[["4 or more"]], 1), 1)`
+years does not sound like much.
+
+It is the trap that [When Does the Clock Start?](/lectures/survival/time-zero/)
+warned of. Those still alive have no time of death, only a time they have
+lasted at least. We call such a time **censored**. When last seen,
+`r in100(alive_share[["none"]])` in 100 of the patients with no positive node
+were alive, against `r in100(alive_share[["4 or more"]])` in 100 with four or
+more. We averaged those who died while we were still looking, and threw the others
+away.
+
+## A clock that runs faster
+
+How could two sets of times differ? Think of a film played at three times its speed. Every scene still comes, in the
+same order, only three times as soon.
+
+Suppose one group's course is like that. What the other group reaches after nine
+years, this one reaches after three. Every waiting time is multiplied by the same
+number, here a third. That number is the **time ratio**. Turned over, the clock
+"runs three times as fast", and the 3 is called the **acceleration factor**.
+Books do not all say which way round they divide, so always say which group is
+sooner.
+
+With nobody censored, this number is easy to find. Take ten patients who died.
+
+::: {.walkthrough title="By how much are ten survival times stretched?"}
+```{r}
+#| chunk: ten
+# five deaths from each group, picked by rule: the 10th, 30th,
+# 50th, 70th and 90th of every 100, in order of time
+pick <- function(g) {
+  months <- sort(dead$dtime[dead$group == g]) * 12 / 365.25
+  round(months[round(c(0.1, 0.3, 0.5, 0.7, 0.9) *
+                       length(months))])
+}
+none <- pick("none")
+four <- pick("4 or more")
+rbind(none, four)
+ratios <- four / none
+round(ratios, 2)
+hand <- exp(mean(log(ratios)))
+ten <- data.frame(months = c(none, four),
+                  four = rep(0:1, each = 5))
+model_ten <- survreg(Surv(months) ~ four, data = ten,
+                     dist = "lognormal")
+c(by_hand = hand, survreg = exp(coef(model_ten))[["four"]])
+```
+
+```{r}
+#| include: false
+stopifnot(abs(exp(coef(model_ten))[["four"]] - hand) < 1e-6)
+```
+
+1. Take five of each group by rule, at even steps from the early deaths to the
+   late ones. Here are their months from operation to death, first with no
+   positive node, then with four or more.
+
+   `r paste(none, collapse = ", ")`
+
+   `r paste(four, collapse = ", ")`
+
+2. Divide each time in the second line by the one above it.
+
+   `r paste(num(ratios, 2), collapse = ", ")`
+
+3. Ratios are averaged through their logarithms, so that "half as long" and
+   "twice as long" cancel.
+
+   `r paste(num(log(ratios), 2), collapse = ", ")`
+
+   average: `r num(mean(log(ratios)), 2)`
+
+4. Turn the average back into a ratio.
+
+   e to the power `r num(mean(log(ratios)), 2)` = `r num(hand, 2)`
+
+::: {.result}
+Among these ten, the times with four or more nodes are about
+`r num(hand, 2)` of the times with none.
+:::
+
+::: {.formula}
+$$\text{time ratio} = \exp\left(\frac{1}{n}
+  \sum_{i=1}^{n} \log\frac{b_i}{a_i}\right)$$
+
+\(a_i\) is the \(i\)-th shortest time with no positive node, \(b_i\) with four
+or more.
+:::
+:::
+
+The arithmetic is right. The patients are the wrong ones. All ten died, and in
+the group with no positive node the deaths we can see are mostly early ones,
+while most of the group is still waiting. So `r num(hand, 2)` makes the two
+groups look more alike than they are.
+
+## Read the curve sideways
+
+The living must count. The [survival curve](/lectures/survival/curves/) does
+that: each patient stays in it for as long as we saw them. Usually we read it
+upwards, from a time to the share still alive. Now turn it round. Pick a share,
+and read across to the time at which the curve has fallen to it.
+
+```{r}
+#| chunk: across
+curves <- survfit(Surv(years, death) ~ group, data = tumour)
+shares <- c(0.9, 0.8, 0.7, 0.6)
+reached <- quantile(curves, probs = 1 - shares)
+at <- reached$quantile # one row for each group
+colnames(at) <- paste(100 * shares, "alive")
+round(at, 1)
+sideways <- at[3, ] / at[1, ]
+round(sideways, 2)
+```
+
+```{r}
+#| label: fig-across
+#| fig-cap: "Share alive by years since the operation. Each level line joins the times at which the two groups reached the same share; the number is the shorter time divided by the longer."
+#| fig-alt: !expr sprintf("Two falling survival curves over 15 years, no positive node above and four or more below. Level lines at 90, 80, 70 and 60 percent alive join them. The ratios of the joined times are %s.", paste(num(sideways, 2), collapse = ", "))
+#| fig-height: 4.2
+steps_of <- function(g, label) {
+  km <- survfit(Surv(years, death) ~ 1,
+                data = tumour[tumour$group == g, ])
+  data.frame(years = c(0, km$time), alive = 100 * c(1, km$surv),
+             nodes = label)
+}
+two <- rbind(steps_of("none", "No positive node"),
+             steps_of("4 or more", "Four or more"))
+two$nodes <- factor(two$nodes,
+                    levels = c("No positive node", "Four or more"))
+joins <- data.frame(share = 100 * shares, from = at[3, ],
+                    to = at[1, ], ratio = num(sideways, 2))
+ggplot(two, aes(years, alive)) +
+  geom_segment(data = joins, inherit.aes = FALSE,
+    aes(x = from, xend = to, y = share, yend = share),
+    colour = "grey50") +
+  geom_step(aes(colour = nodes, linetype = nodes),
+            linewidth = 0.9) +
+  geom_point(data = joins, inherit.aes = FALSE,
+             aes(to, share), size = 2) +
+  geom_point(data = joins, inherit.aes = FALSE,
+             aes(from, share), size = 2) +
+  geom_text(data = joins, inherit.aes = FALSE,
+            aes(to, share, label = ratio),
+            hjust = -0.2, vjust = -0.3) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "longdash")) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(0, 100)) +
+  scale_x_continuous(breaks = seq(0, 15, 3)) +
+  labs(x = "Years", y = "Still alive (%)",
+       colour = NULL, linetype = NULL) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#| label: tbl-across
+#| tbl-cap: "Years until the share still alive had fallen this far."
+#| echo: false
+knitr::kable(
+  data.frame(paste(100 * shares, "in 100"), num(at[1, ], 1),
+             num(at[3, ], 1), num(sideways, 2)),
+  col.names = c("Alive", "No node", "4 or more", "Ratio"),
+  align = "lrrr", row.names = FALSE)
+```
+
+With four or more positive nodes, one patient in ten had died by
+`r num(at[3, 1], 1)` years. With none, that took `r num(at[1, 1], 1)`. The ratio
+of the two times is `r num(sideways[1], 2)`, and lower down the curves it is
+`r num(sideways[2], 2)`, `r num(sideways[3], 2)` and `r num(sideways[4], 2)`.
+
+The four are not equal. Yet they stay near a third while the times grow more
+than twofold, roughly as a faster clock would have it.
+
+## One number for the whole curve
+
+Why stop at four heights? An
+**accelerated failure time** model takes the faster clock as given and finds the
+time ratio that fits all patients best.[^wei] The "failure" is the event, here a
+death.
+
+It is a regression on the logarithm of the survival time, because there "a third
+as long" becomes "the same step down" for everybody. A patient who died gives
+their time. A patient still alive gives what we know: longer than this. It takes
+for granted that those we stopped watching fare like those we still watch.
+
+```{r}
+#| chunk: aft
+aft <- survreg(Surv(years, death) ~ group, data = tumour,
+               dist = "lognormal")
+ratio <- cbind(exp(coef(aft)), exp(confint(aft)))[-1, ]
+rownames(ratio) <- c("1 to 3 nodes", "4 or more nodes")
+round(ratio, 2)
+```
+
+```{r}
+#| label: tbl-ratio
+#| tbl-cap: "Time ratios against no positive node, with 95% confidence intervals."
+#| echo: false
+knitr::kable(
+  data.frame(c("1 to 3", "4 or more"), num(ratio[, 1], 2),
+             paste(num(ratio[, 2], 2), "to", num(ratio[, 3], 2))),
+  col.names = c("Positive nodes", "Time ratio", "95% interval"),
+  align = "lrr", row.names = FALSE)
+```
+
+::: {.keynumber value="`r num(ratio[2, 1], 2)`"}
+is the time ratio for four or more positive nodes against none. The group
+reached each share of deaths in about `r in100(ratio[2, 1])`% of the time
+(95% confidence interval `r ci(ratio[2, ])`).
+:::
+
+To see the stretch, slow the faster clock down: multiply every time in the group
+with four or more nodes by `r num(1 / ratio[2, 1], 1)`.
+
+```{r}
+#| label: fig-stretch
+#| fig-cap: !expr sprintf("The dotted line shows four or more nodes as observed, the dashed line the same curve with every time multiplied by %s. It lands close to the curve for no positive node.", num(1 / ratio[2, 1], 1))
+#| fig-alt: !expr sprintf("Three survival curves over 15 years. The dotted curve for four or more nodes falls steeply. Stretched by %s in time, it becomes a dashed curve that runs close to the solid curve for no positive node.", num(1 / ratio[2, 1], 1))
+#| fig-height: 4.2
+slowed <- steps_of("4 or more", "Four or more, slowed")
+slowed$years <- slowed$years / ratio[2, 1]
+three <- rbind(steps_of("none", "No node"),
+  steps_of("4 or more", "Four or more"), slowed)
+names3 <- c("No node", "Four or more", "Four or more, slowed")
+three$nodes <- factor(three$nodes, levels = names3)
+ggplot(three, aes(years, alive, colour = nodes,
+                  linetype = nodes)) +
+  geom_step(linewidth = 0.9) +
+  scale_colour_manual(
+    values = c("#0f7981", "#8a4b00", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "13", "longdash")) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(0, 100)) +
+  scale_x_continuous(breaks = seq(0, 15, 3)) +
+  guides(colour = guide_legend(nrow = 2),
+         linetype = guide_legend(nrow = 2)) +
+  labs(x = "Years", y = "Still alive (%)",
+       colour = NULL, linetype = NULL) +
+  theme(legend.position = "top", legend.key.width = unit(2, "lines"))
+```
+
+Now the doctor can have years. By the model, one in five of the patients with
+four or more nodes had died by `r num(predict(aft, newdata = data.frame(group = "4 or more"), type = "quantile", p = 0.2)[[1]], 1)`
+years, and one in five of those with none by
+`r num(predict(aft, newdata = data.frame(group = "none"), type = "quantile", p = 0.2)[[1]], 1)`.
+Read straight off the curves, without a model, the times are
+`r num(at[3, 2], 1)` years (95% confidence interval
+`r num(reached$lower[3, 2], 1)` to `r num(reached$upper[3, 2], 1)`) and
+`r num(at[1, 2], 1)` (`r num(reached$lower[1, 2], 1)` to
+`r num(reached$upper[1, 2], 1)`). The same share was reached about
+`r num(12 * (at[1, 2] - at[3, 2]))` months later.
+
+That is a statement about two groups. It does not tell a patient with four nodes
+that they will live a third as long as they would have without them. Ten years
+after
+the operation, `r in100(summary(curves, times = 10)$surv[3])` in 100 of those
+with four or more nodes were still alive.
+
+::: {.takeaway}
+A time ratio compares when two groups reach the same share. It does not say what
+one patient gains or loses.
+:::
+
+Nor may we call it the effect of the nodes. The groups differ in other ways:
+none of the patients without a positive
+node had chemotherapy or hormone treatment, while
+`r in100(with(tumour[tumour$nodes > 0, ], mean(chemo == 1 | hormon == 1)))`
+in 100 of the others had one or both.
+
+```{r}
+#| chunk: adjusted
+table(tumour$group, tumour$chemo, dnn = c("nodes", "chemo"))
+table(tumour$group, tumour$hormon, dnn = c("nodes", "hormones"))
+full <- update(aft, . ~ . + age + size + factor(grade) +
+                 log(er + 1) + log(pgr + 1) + hormon + chemo)
+adjusted <- cbind(exp(coef(full)), exp(confint(full)))
+round(adjusted[-1, ], 2)
+```
+
+The ratio describes these patients as they were treated then. Allowing for age,
+the tumour and the treatments moves it to
+`r num(adjusted["group4 or more", 1], 2)`
+(`r ci(adjusted["group4 or more", ])`). Nothing can allow for what was not
+written down.
+
+```{r}
+#| chunk: truth
+# SIMULATED patients. The true time ratio is one third, and the
+# watch stops for each after 4 to 14 years.
+set.seed(80)
+one_study <- function(n = 500) {
+  g <- rep(0:1, each = n)
+  death <- exp(log(16) + log(1 / 3) * g + 1.1 * rnorm(2 * n))
+  stop_at <- runif(2 * n, 4, 14)
+  time <- pmin(death, stop_at)
+  died <- death <= stop_at
+  logs <- function(x, keep) exp(diff(tapply(log(x[keep]),
+                                            g[keep], mean)))
+  fit <- survreg(Surv(time, died) ~ g, dist = "lognormal")
+  limits <- exp(confint(fit)["g", ])
+  c(only_dead = logs(time, died)[[1]],
+    all_as_dead = logs(time, TRUE)[[1]],
+    model = exp(coef(fit))[["g"]],
+    covers = limits[[1]] < 1 / 3 && limits[[2]] > 1 / 3)
+}
+sims <- rowMeans(replicate(1000, one_study()))
+round(sims, 3)
+```
+
+Does this method find a ratio that we put in ourselves? We **simulated**
+patients, invented ones, with a true time ratio of `r num(1 / 3, 2)`, and stopped watching
+many of them early. On average, taking only those who died gave
+`r num(sims[["only_dead"]], 2)`. Treating the living as if they had died at last
+contact gave `r num(sims[["all_as_dead"]], 2)`. The model gave
+`r num(sims[["model"]], 2)`.
+
+::: {.deeper title="The likelihood, by our own hand"}
+The model is a line for the logarithm of the time, with noise of a chosen shape:
+
+$$\log T = \mu + \beta x + \sigma W$$
+
+\(x\) marks the group, \(\beta\) moves it, \(\sigma\) sets the spread, and
+\(e^{\beta}\) is the time ratio. With \(W\) standard normal this is the
+**log-normal** model. A death at \(t_i\) contributes the density \(f(t_i)\) to
+the [likelihood](/lectures/statistics/likelihood/), a censored time the share
+still alive \(S(t_i)\):
+
+$$L = \prod_i f(t_i)^{\delta_i} \, S(t_i)^{1 - \delta_i}$$
+
+where \(\delta_i = 1\) for a death. We write its logarithm down and let `optim`
+climb it from three starting points.
+
+```{r}
+#| chunk: by-hand
+design <- model.matrix(~ group, data = tumour)
+minus_log_lik <- function(p) {
+  z <- (log(tumour$years) - drop(design %*% p[1:3])) / exp(p[4])
+  -sum(ifelse(tumour$death == 1,
+    dnorm(z, log = TRUE) - p[4] - log(tumour$years),
+    pnorm(z, lower.tail = FALSE, log.p = TRUE)))
+}
+starts <- list(c(2, 0, 0, 0), c(1, -1, -1, 1), c(3, 0, -2, -1))
+runs <- lapply(starts, optim, fn = minus_log_lik,
+  method = "BFGS", control = list(maxit = 1000, reltol = 1e-12))
+best <- runs[[which.min(sapply(runs, `[[`, "value"))]]
+se <- sqrt(diag(solve(optimHess(best$par, minus_log_lik))))
+own <- exp(cbind(best$par, best$par - 1.96 * se,
+                 best$par + 1.96 * se))[2:3, ]
+round(own, 3)
+round(cbind(exp(coef(aft)), exp(confint(aft)))[-1, ], 3)
+c(ours = -best$value, survreg = aft$loglik[2])
+```
+
+```{r}
+#| include: false
+stopifnot(max(abs(own - ratio)) < 0.002,
+          abs(-best$value - aft$loglik[2]) < 0.01)
+```
+
+Both give the same ratios, intervals and likelihood. The simulation above drew
+`r num(1000)` studies of `r num(1000)` patients each. The model's 95% intervals
+held the true ratio in `r in100(sims[["covers"]])` studies of 100. It was told
+the right shape, which in real life nobody is.
+:::
+
+## Which clock?
+
+A faster clock needs something to speed up. The model takes a shape for the
+curve of one group, and stretches it for the others. [The Shape of
+Danger](/lectures/survival/hazard/) met two shapes: the exponential, with a
+danger that never changes, and the Weibull, where it only rises or only falls.
+The **log-normal** and the **log-logistic** let it rise and then fall.
+
+```{r}
+#| chunk: shapes
+kinds <- c("exponential", "weibull", "loglogistic", "lognormal")
+fits <- lapply(setNames(kinds, kinds), function(k)
+  survreg(Surv(years, death) ~ group, data = tumour, dist = k))
+scores <- sapply(fits, AIC)
+four_of <- sapply(fits, function(f) exp(coef(f))[[3]])
+round(rbind(AIC = scores, ratio = four_of), 2)
+```
+
+```{r}
+#| label: tbl-shapes
+#| tbl-cap: "Four shapes. A smaller score is better."
+#| echo: false
+knitr::kable(
+  data.frame(c("Exponential", "Weibull", "Log-logistic",
+               "Log-normal"), num(scores), num(four_of, 2)),
+  col.names = c("Shape", "AIC", "Ratio, 4 or more"),
+  align = "lrr", row.names = FALSE)
+```
+
+The score, called AIC, measures how badly a model misses the data, with a
+penalty for each number it has to estimate. The log-normal does best, which is
+why we used it. Best of four does not mean right.
+
+The Weibull has a special property. With it, running the clock faster and
+multiplying the danger by a fixed number are the same thing. That fixed number
+is the **hazard ratio** of the [Cox model](/lectures/survival/cox/), and these
+data do not keep it fixed.
+
+```{r}
+#| chunk: periods
+ends <- tumour[tumour$group != "1 to 3", ]
+ends$four <- as.numeric(ends$group == "4 or more")
+overall <- coxph(Surv(years, death) ~ four, data = ends)
+steady <- cox.zph(overall)
+steady
+pieces <- survSplit(Surv(years, death) ~ ., data = ends,
+                    cut = c(3, 6, 10), episode = "piece")
+by_piece <- coxph(Surv(tstart, years, death) ~ four:strata(piece),
+                  data = pieces)
+period <- cbind(exp(coef(by_piece)), exp(confint(by_piece)))
+rownames(period) <- c("years 0-3", "3-6", "6-10", "after 10")
+round(period, 1)
+```
+
+```{r}
+#| include: false
+# what the words below claim
+stopifnot(steady$table["four", "p"] < 0.001,
+          all(tumour$chemo[tumour$nodes == 0] == 0),
+          all(tumour$hormon[tumour$nodes == 0] == 0),
+          which.min(scores) == 4)
+```
+
+In the first three years, the danger of death with four or more nodes was
+`r num(period[1, 1], 1)` times that with none (95% confidence interval
+`r ci(period[1, ], 1)`). After ten years it was `r num(period[4, 1], 1)` times
+(`r ci(period[4, ], 1)`). If the ratio were truly the same all along, data
+straying from that this far would turn up in fewer than one study in a thousand
+(p < 0.001).
+
+```{r}
+#| label: fig-ratios
+#| fig-cap: "Hazard ratio, four or more nodes against none. Level pieces with bars: Cox's model, one ratio for each stretch of years. Curve: what one log-normal time ratio implies. Dashed line: what a Weibull implies."
+#| fig-alt: !expr sprintf("Hazard ratio against years on a logarithmic scale. Four measured pieces fall from %s in the first three years to %s after ten. A smooth log-normal curve falls through or near them. The dashed Weibull line stays flat near 4.", num(period[1, 1], 1), num(period[4, 1], 1))
+#| fig-height: 4
+sigma <- aft$scale
+mu <- coef(aft)[[1]]
+shift <- coef(aft)[[3]]
+hazard_at <- function(t, m) {
+  dlnorm(t, m, sigma) / plnorm(t, m, sigma, lower.tail = FALSE)
+}
+year <- seq(0.8, 15, 0.05)
+implied <- data.frame(year,
+  ratio = hazard_at(year, mu + shift) / hazard_at(year, mu))
+w <- fits$weibull
+flat <- exp(-coef(w)[[3]] / w$scale)
+pieces_drawn <- data.frame(from = c(0, 3, 6, 10),
+  to = c(3, 6, 10, 15), ratio = period[, 1],
+  low = period[, 2], high = period[, 3])
+ggplot(pieces_drawn) +
+  geom_segment(aes(x = from, xend = to, y = ratio, yend = ratio),
+               linewidth = 1.1) +
+  geom_linerange(aes(x = (from + to) / 2, ymin = low,
+                     ymax = high)) +
+  geom_line(data = implied, aes(year, ratio), colour = "#0f7981",
+            linewidth = 1) +
+  geom_hline(yintercept = flat, colour = "#8a4b00",
+             linetype = "longdash", linewidth = 0.8) +
+  annotate("text", x = 2.2, y = 9.5, label = "log-normal",
+           hjust = 0, colour = "#0f7981") +
+  annotate("text", x = 14.8, y = flat * 1.13, label = "Weibull",
+           hjust = 1, colour = "#8a4b00") +
+  scale_y_log10(breaks = c(2, 3, 4, 6, 10)) +
+  scale_x_continuous(breaks = seq(0, 15, 3)) +
+  coord_cartesian(ylim = c(1.5, 11)) +
+  labs(x = "Years", y = "Hazard ratio")
+```
+
+In @fig-ratios, one steady time ratio with a log-normal shape makes a ratio of dangers that falls on its own, much as the measured one
+does. So a drifting hazard ratio need not mean that something new happens in
+later years. Sorting among survivors can do it too, and these data cannot say
+why it happens here. They do say that one ratio of times describes them better
+than one ratio of dangers.
+
+::: {.deeper title="Four shapes, and whether the stretch holds"}
+In \(\log T = \mu + \beta x + \sigma W\) the law of \(W\) names the model. A
+**Weibull** has an extreme-value \(W\), with \(\sigma\) one divided by the shape
+(the number `survreg` calls the scale).
+The exponential is the Weibull with \(\sigma = 1\). A normal \(W\) gives the
+log-normal, a logistic one the log-logistic.
+
+In the Weibull alone, the stretch is also a proportional hazards model:
+
+$$\text{hazard ratio} = (\text{time ratio})^{-1/\sigma}$$
+
+Here that is `r num(exp(coef(w))[[3]], 2)` to the power
+`r num(-1 / w$scale, 2)`, or `r num(flat, 1)`. In the log-logistic, the stretch
+instead multiplies the *odds* of having died by a fixed number at every time. In
+the log-normal nothing is fixed but the time ratio.
+
+```{r}
+#| label: fig-shapes
+#| fig-cap: "The curves as observed (grey), with the Weibull and the log-normal fits. Upper pair: no positive node. Lower pair: four or more."
+#| fig-alt: "Two grey step curves over 15 years. For each, a smooth log-normal curve follows the steps closely, and a Weibull curve strays a little more, most for the group with four or more nodes in later years."
+#| fig-height: 4
+time <- seq(0.05, 15, 0.05)
+fitted_at <- function(f, g) {
+  new <- data.frame(group = factor(g, levels(tumour$group)))
+  p <- seq(0.001, 0.95, 0.001)
+  t <- predict(f, newdata = new, type = "quantile", p = p)
+  data.frame(years = c(t), alive = 100 * (1 - p), nodes = g)
+}
+lines_fit <- do.call(rbind, lapply(c("none", "4 or more"),
+  function(g) rbind(
+    cbind(fitted_at(fits$weibull, g), shape = "Weibull"),
+    cbind(fitted_at(fits$lognormal, g), shape = "Log-normal"))))
+ggplot(lines_fit, aes(years, alive)) +
+  geom_step(data = two, aes(group = nodes), colour = "grey65",
+            linewidth = 1.8) +
+  geom_line(aes(colour = shape, linetype = shape,
+                group = interaction(shape, nodes)),
+            linewidth = 0.8) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "longdash")) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(0, 100)) +
+  scale_x_continuous(breaks = seq(0, 15, 3)) +
+  labs(x = "Years", y = "Still alive (%)",
+       colour = NULL, linetype = NULL) +
+  theme(legend.position = "top")
+```
+
+**Is it one stretch?** A pure stretch leaves the spread \(\sigma\) the same in
+every group. We let each group have its own.
+
+```{r}
+#| chunk: spread
+own_spread <- survreg(Surv(years, death) ~ group + strata(group),
+                      data = tumour, dist = "lognormal")
+round(own_spread$scale, 2)
+round(c(shared = AIC(aft), own = AIC(own_spread)), 1)
+```
+
+The spreads are close, and the extra two numbers lower the score by only
+`r num(AIC(aft) - AIC(own_spread), 1)`. Differences of one or two mean little.
+
+**Residuals.** For each patient take \((\log t - \hat\mu - \hat\beta x) /
+\hat\sigma\), censored if the time was. If the model fits, these follow one
+standard normal curve in every group. In @fig-resid they stay close to it,
+except far to the right, where few patients are left.
+
+```{r}
+#| label: fig-resid
+#| fig-cap: "Residuals of the log-normal model for each group (steps), against the standard normal curve they should follow (black)."
+#| fig-alt: "Three step curves, one for each node group, lying close to one smooth black curve that falls from 100 to 0 percent. They stray from it mostly at the right-hand end, where few patients are left."
+#| fig-height: 3.8
+residual <- (log(tumour$years) - predict(aft, type = "lp")) /
+  aft$scale
+km <- survfit(Surv(residual, tumour$death) ~ tumour$group)
+drawn_resid <- data.frame(z = km$time, alive = 100 * km$surv,
+  nodes = factor(rep(levels(tumour$group), km$strata),
+                 levels(tumour$group)))
+normal <- data.frame(z = seq(-3.5, 2, 0.05))
+normal$alive <- 100 * pnorm(normal$z, lower.tail = FALSE)
+ggplot(drawn_resid, aes(z, alive)) +
+  geom_step(aes(colour = nodes, linetype = nodes),
+            linewidth = 0.8) +
+  geom_line(data = normal, linewidth = 0.6) +
+  scale_colour_manual(
+    values = c("#0f7981", "#6b3fa0", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "13", "longdash")) +
+  coord_cartesian(xlim = c(-3.5, 2)) +
+  labs(x = "Residual", y = "Still alive (%)",
+       colour = NULL, linetype = NULL) +
+  theme(legend.position = "top")
+```
+:::
+
+Must we choose among four ready-made shapes at all? We can let the data draw it.
+
+::: {.deeper title="A shape that bends: splines"}
+Royston and Parmar model the logarithm of the cumulative hazard, the danger
+built up so far, as a smooth curve in \(\log t\): a **natural cubic
+spline**.[^royston-parmar] It is made of cubic pieces joined at **knots**, and it
+is a straight line beyond the outer ones. A straight line all the way is the
+Weibull. Each inner knot lets it bend once more.
+
+We can put the groups in two places. To multiply the danger, as they do in their
+proportional hazards version, we add \(x\beta\) to the curve. To stretch time,
+we move the curve along the time axis:
+
+$$\log H(t \mid x) = s(\log t - x\beta)$$
+
+```{r}
+#| chunk: spline
+logt <- log(tumour$years)
+x <- design[, -1]
+basis <- function(z, k) { # spline columns and their slopes
+  lo <- min(k)
+  hi <- max(k)
+  value <- cbind(1, z)
+  slope <- cbind(0, rep(1, length(z)))
+  cube <- function(a) pmax(z - a, 0)^3
+  square <- function(a) 3 * pmax(z - a, 0)^2
+  for (j in k[-c(1, length(k))]) {
+    w <- (hi - j) / (hi - lo)
+    value <- cbind(value,
+      cube(j) - w * cube(lo) - (1 - w) * cube(hi))
+    slope <- cbind(slope,
+      square(j) - w * square(lo) - (1 - w) * square(hi))
+  }
+  list(value = value, slope = slope)
+}
+spline_fit <- function(stretch, inner) {
+  from <- if (stretch) drop(x %*% coef(aft)[-1]) else 0
+  # knots spread evenly over the times of the deaths
+  k <- quantile((logt - from)[tumour$death == 1],
+                seq(0, 1, length.out = inner + 2))
+  nb <- inner + 2
+  minus <- function(p) {
+    b <- p[-(1:nb)]
+    z <- if (stretch) logt - drop(x %*% b) else logt
+    s <- basis(z, k)
+    eta <- drop(s$value %*% p[1:nb])
+    if (!stretch) eta <- eta + drop(x %*% b)
+    rise <- drop(s$slope %*% p[1:nb])
+    if (any(rise <= 0)) return(1e10) # hazard must be positive
+    -sum(tumour$death * (eta + log(rise) - logt) - exp(eta))
+  }
+  w <- fits$weibull
+  start <- c(-coef(w)[[1]] / w$scale, 1 / w$scale, rep(0, inner),
+    if (stretch) coef(w)[-1] else -coef(w)[-1] / w$scale)
+  go <- function(p, ...) optim(p, minus, method = "BFGS",
+    control = list(maxit = 2000, reltol = 1e-12), ...)
+  o <- go(go(start)$par, hessian = TRUE)
+  se <- sqrt(diag(solve(o$hessian)))
+  b <- o$par[-(1:nb)][2]
+  s <- se[-(1:nb)][2]
+  c(inner = inner, AIC = 2 * o$value + 2 * length(start),
+    ratio = exp(b), low = exp(b - 1.96 * s),
+    high = exp(b + 1.96 * s))
+}
+stretched <- sapply(0:3, spline_fit, stretch = TRUE)
+danger <- sapply(0:3, spline_fit, stretch = FALSE)
+round(stretched, 3)
+round(danger, 3)
+cox <- coxph(Surv(years, death) ~ group, data = tumour)
+round(exp(coef(cox)), 3)
+```
+
+```{r}
+#| include: false
+# with no inner knot the spline must be the Weibull
+stopifnot(abs(stretched[2, 1] - AIC(fits$weibull)) < 0.01,
+          abs(danger[2, 1] - AIC(fits$weibull)) < 0.01,
+          all(stretched[2, -1] < danger[2, -1]),
+          all(stretched[2, ] > AIC(aft)))
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(0:3, num(stretched[2, ]), num(stretched[3, ], 2),
+             num(danger[2, ]), num(danger[3, ], 2)),
+  col.names = c("Knots", "AIC, time", "Time ratio", "AIC, danger",
+                "Hazard ratio"),
+  align = "lrrrr", row.names = FALSE,
+  caption = paste("Splines with 0 to 3 inner knots. Ratios are for",
+                  "four or more nodes against none.")
+)
+```
+
+With no inner knot both are exactly the Weibull, a check on the code. With
+two, the hazard ratio is `r num(danger[3, 3], 2)`, beside Cox's
+`r num(exp(coef(cox))[[2]], 2)`. At every number of knots from one up, stretching
+time scores better than multiplying the danger, and the time ratio stays between
+`r num(min(stretched[3, -1]), 2)` and `r num(max(stretched[3, -1]), 2)`. None
+beats the log-normal's `r num(AIC(aft))`, which uses fewer numbers. Royston and
+Parmar also let the effect of a group change with time, which frees the hazard
+ratio altogether.
+:::
+
+With the shape left free, the time ratio for four or more nodes came out near
+`r num(stretched[3, 3], 2)`. The third does not hang on the log-normal.
+
+The log-normal would also name the time by which half of the node-free patients
+die: `r num(exp(coef(aft))[[1]])` years. Only
+`r summary(curves, times = 15)$n.risk[1]` of them were still watched after 15
+years, so we would not lean on it. [After the Trial
+Ends](/lectures/health-econ/survival/) shows what a shape can do where the data
+run out.
+
+## Some may never see it return
+
+Everybody dies in the end, so a model of death from any cause has no room for
+cure. The return
+of a cancer is different: some patients never see it. A **cure model** says that
+a share of patients never has the event, and runs a clock only for the
+rest.[^farewell]
+
+```{r}
+#| chunk: return
+tumour$ryears <- tumour$rtime / 365.25
+free <- survfit(Surv(ryears, recur) ~ 1,
+                data = tumour[tumour$group == "none", ])
+later <- summary(free, times = c(10, 15))
+round(100 * cbind(later$surv, later$lower, later$upper))
+later$n.risk
+```
+
+To tell the cured from the merely slow, patients must be watched until the curve
+has clearly levelled off. Among those without a positive node, the share with no
+return on record was `r in100(later$surv[1])` in 100 after ten years and
+`r in100(later$surv[2])` after fifteen, with only `r later$n.risk[2]` patients
+still watched. We see no level stretch that we could trust, so we fit no cure
+model.
+
+::: {.deeper title="The other event, cure, and a sentence for a paper"}
+**The other event.** "Alive without return" counts the first of two things: the
+cancer comes back, or the patient dies. The help page shows two ways to treat
+the `r sum(late)` late deaths: count them, or stop at the last day the return
+was watched for.
+
+```{r}
+#| chunk: events
+tumour$gone <- pmax(tumour$recur, tumour$death)
+tumour$gone_t <- with(tumour,
+  ifelse(recur == 1, rtime, dtime)) / 365.25
+tumour$strict <- with(tumour,
+  ifelse(recur == 1 | late, recur, death))
+tumour$strict_t <- with(tumour,
+  ifelse(recur == 1 | late, rtime, dtime)) / 365.25
+ratio_for <- function(f) exp(coef(survreg(f, data = tumour,
+  dist = "lognormal")))[[3]]
+other <- c(
+  death = ratio_for(Surv(years, death) ~ group),
+  count_late = ratio_for(Surv(gone_t, gone) ~ group),
+  stop_late = ratio_for(Surv(strict_t, strict) ~ group))
+round(other, 3)
+```
+
+For return or death the time ratio is `r num(other[["count_late"]], 2)` one way
+and `r num(other[["stop_late"]], 2)` the other, against
+`r num(other[["death"]], 2)` for death alone. The choice of late deaths hardly
+matters here. The choice of event does, so name it. The help page's worry can
+touch death too: if deaths found later are added, while the living are not
+followed to the same date, the curves lie a little low. The file cannot show
+whether that happened.
+
+**Cure.** Our curve for return treats a death without one as the end of
+watching, so read it with care. With \(\pi\) the share who never have the event and \(S_u\) the curve
+of the others, a mixture cure model is
+
+$$S(t) = \pi + (1 - \pi)\, S_u(t)$$
+
+The formula will return a \(\pi\) even when follow-up is too short to support
+one. It then rests on the shape chosen for \(S_u\).
+
+**For a paper.** "Overall survival from surgery was modelled with a log-normal
+accelerated failure time model, chosen by AIC among four distributions. Against
+no positive node, the time ratio for four or more was
+`r num(ratio[2, 1], 2)` (95% confidence interval `r ci(ratio[2, ])`), and
+`r num(adjusted["group4 or more", 1], 2)`
+(`r ci(adjusted["group4 or more", ])`) after adjustment for age, tumour size,
+grade, hormone receptors and treatment." State the event, the time origin, the
+distribution and how it was chosen.
+:::
+
+## So how much longer?
+
+"Give me the sentence," says the doctor.
+
+"Among patients operated on in Rotterdam in those years, one in five of those
+with four or more positive nodes had died within
+`r num(at[3, 2], 1)` years. Among those with none, that took
+`r num(at[1, 2], 1)`."
+
+That answers in years, about groups treated long ago. What one person in the clinic may
+expect is a harder question, for [What Do We Tell This
+Patient?](/lectures/survival/prediction/).
+
+We treated every trait as known from the start. A cancer may come
+back in the third year, or a new treatment may begin after months of waiting,
+and only those still alive can have either. How to handle things that happen on
+the way is [He Had to Live to Get the
+Heart](/lectures/survival/time-dependent/).
+
+[^royston-altman]: Royston, P., & Altman, D. G. (2013). External validation of a
+    Cox prognostic model: principles and methods. *BMC Medical Research
+    Methodology*, 13, 33. <https://doi.org/10.1186/1471-2288-13-33>
+
+[^wei]: Wei, L. J. (1992). The accelerated failure time model: a useful
+    alternative to the Cox regression model in survival analysis. *Statistics in
+    Medicine*, 11(14-15), 1871-1879. <https://doi.org/10.1002/sim.4780111409>
+
+[^royston-parmar]: Royston, P., & Parmar, M. K. B. (2002). Flexible parametric
+    proportional-hazards and proportional-odds models for censored survival
+    data, with application to prognostic modelling and estimation of treatment
+    effects. *Statistics in Medicine*, 21(15), 2175-2197.
+    <https://doi.org/10.1002/sim.1203>
+
+[^farewell]: Farewell, V. T. (1982). The use of mixture models for the analysis
+    of survival data with long-term survivors. *Biometrics*, 38(4), 1041-1046.
+    <https://doi.org/10.2307/2529885>

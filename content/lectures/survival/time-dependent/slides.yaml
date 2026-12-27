@@ -1,0 +1,209 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Did the new heart help, or did only the survivors get one?
+
+slides:
+  - layout: statement
+    body: |
+      "Those who got a new heart lived longer."
+
+      **"They had to, to get it."**
+    notes: |
+      Every model so far used what was known on day one. A new heart arrives
+      later. Let the room say why that matters.
+
+  - layout: content
+    heading: The people who waited
+    body: |
+      Stanford heart transplant programme, 1967 to 1974.
+
+      **103** accepted, **69** got a new heart, **75** had died by April 1974.
+    notes: |
+      Real people, accepted as candidates and then waiting for a donor. Some
+      died waiting. Speak of them with care.
+
+  - layout: figure
+    heading: Sorted by the end of the story
+    chunk: fig-naive
+    notes: |
+      Half without a new heart had died by day 21, half with one by day 285.
+      Hazard ratio 0.27, 95% confidence interval 0.17 to 0.43. Unfair.
+
+  - layout: figure
+    heading: They had to wait
+    chunk: fig-lines
+    notes: |
+      Five patients picked by hand. The dashed days of C, D and E were counted
+      for the new heart, though a death then would have put them in the other
+      group. That is immortal time.
+
+  - layout: content
+    heading: Move the waiting days
+    body: |
+      Deaths for each 1,000 days, five patients:
+
+      | | By the end | By the day |
+      |---|---:|---:|
+      | No new heart | 22.0 | 8.5 |
+      | New heart | 7.3 | 11.3 |
+    notes: |
+      Left: days sorted by the end of the story. Right: each day where it was lived.
+      Five people prove nothing, but the advantage is gone for them.
+
+  - layout: content
+    heading: All 103
+    body: |
+      | Days | Per 1,000 |
+      |---|---:|
+      | Never got a heart | 9.1 |
+      | Got one, all days | 1.6 |
+      | Spent waiting | 5.0 |
+      | With a new heart | 1.7 |
+    notes: |
+      The ratio of the rates goes from 0.17 to 0.34. Still a large benefit, and
+      still unfair: the waiting days are mostly early, dangerous days.
+
+  - layout: content
+    heading: Same stretch of the wait
+    body: |
+      | Since acceptance | Waiting | New heart |
+      |---|---:|---:|
+      | Day 1 to 30 | 8.3 | 10.1 |
+      | Day 31 to 90 | 6.9 | 6.8 |
+      | Day 91 to 365 | 2.7 | 1.6 |
+      | After a year | 0.0 | 0.6 |
+    notes: |
+      Deaths for each 1,000 days. Compared like with like, the two are much
+      closer. Counts are small in the last row: no deaths among the waiting.
+
+  - layout: content
+    heading: The room when A died
+    steps: true
+    body: |
+      - Day 6: **94** people still watched
+      - **12** have a new heart by then
+      - By the end of the story: **68**
+      - **56** of those are still waiting
+    notes: |
+      The hat of the Cox chapter. On the day's labels the chance that a death
+      falls on a new-heart patient is 12 in 94. Labels from the future say 68,
+      and most of those cannot die there as such.
+
+  - layout: split
+    heading: One row for each label
+    chunk: daily
+    show: [code]
+    body: |
+      From day, to day, label, died or not.
+
+      Hazard ratio **1.14**
+
+      (0.63 to 2.05)
+    notes: |
+      A time-dependent covariate. If the new heart made no difference, a ratio
+      this far from 1 would turn up in about 67 studies in 100 (p = 0.67).
+      That is not proof of no effect.
+
+  - layout: statement
+    heading: The rule
+    body: |
+      Give every day the label the patient had **that day**.
+    notes: |
+      Never a label from later. The next slides ask how large the error was.
+
+  - layout: content
+    heading: A heart that does nothing (simulated)
+    body: |
+      **Simulated** patients: 1,000 programmes of 103.
+
+      The day of a heart and the day of death are drawn **independently**. The
+      heart changes nothing.
+    notes: |
+      All invented, with waits and lifetimes roughly like the real ones. The
+      true ratio is 1 by construction.
+
+  - layout: figure
+    heading: What nothing looks like (simulated)
+    chunk: fig-nothing
+    notes: |
+      Simulated. Sorted by the end of the story the middle ratio is 0.16, and
+      96 in 100 are at 0.27 or lower. Label of the day: 1.01. So 0.27 is no
+      evidence that the hearts helped.
+
+  - layout: content
+    heading: Pick a day and start there
+    body: |
+      Stand on day 30. Who is still watched? Who has a new heart **by now**?
+
+      Count from that day, and never change the label.
+    notes: |
+      Landmark analysis. No label uses the future. Those transplanted later
+      stay in the group without.
+
+  - layout: figure
+    heading: Two landmark days
+    chunk: fig-landmark
+    notes: |
+      From day 30: 33 with a heart, 46 without. From day 90: 40 with, 11
+      without. The answer looks different.
+
+  - layout: content
+    heading: The day changes the answer
+    body: |
+      | Day | Ratio | 95% interval |
+      |---|---:|---:|
+      | 30 | 1.05 | 0.61 to 1.83 |
+      | 60 | 0.81 | 0.41 to 1.60 |
+      | 90 | 0.57 | 0.23 to 1.45 |
+    notes: |
+      Each day asks about different people. Choose the day before looking. We
+      chose with the file open.
+
+  - layout: figure
+    heading: Values that move
+    chunk: fig-bili
+    notes: |
+      Another trial: liver patients at the Mayo Clinic, bilirubin at each visit.
+      Each step holds the last value until the next visit.
+
+  - layout: content
+    heading: Day one against latest
+    body: |
+      Hazard for each doubling of bilirubin:
+
+      day-one value: **2.09** times
+
+      latest value: **2.44** times (2.18 to 2.74)
+    notes: |
+      Never use a value from the future. This record follows patients longer
+      than the day-one file, so it holds more deaths: 140.
+
+  - layout: content
+    heading: Inside or outside
+    body: |
+      **External**: the date, the weather.
+
+      **Internal**: measured in the patient, only while alive.
+
+      With an internal value: **no survival curve from day one**.
+    notes: |
+      A curve for five years would need five years of bilirubin, and whoever had
+      that would know the patient had lived. A joint model is another route.
+
+  - layout: content
+    heading: What we tell the doctor
+    body: |
+      Ratio **1.14** (0.63 to 2.05).
+
+      Nobody drew lots for the hearts.
+
+      Nothing here speaks of transplants **today**.
+    notes: |
+      The file cannot say whether the operation lengthened or shortened lives.
+      Who got a heart, and when, was not left to chance.
+
+  - layout: statement
+    heading: Others we never met
+    body: |
+      **And those who died before anybody could accept them?**
+    notes: |
+      They are not in the file at all. Next: The People We Never Met.

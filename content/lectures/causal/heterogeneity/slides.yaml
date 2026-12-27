@@ -1,0 +1,202 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The average patient does better. Will mine?
+
+slides:
+  - layout: statement
+    body: |
+      "On average it does **nothing**.
+
+      In my patients it **does**."
+    notes: |
+      The doctor on a real trial from Ghana. Ask the room: what would it take to
+      believe the second sentence?
+
+  - layout: content
+    heading: A real trial in Ghana
+    body: |
+      - **32 health centres**, drawn by lot
+      - Insurance, with or without nurses who treat
+      - Extra fall in pressure with nurses: **2.9 mm Hg**
+      - 95% confidence interval **−1.0 to 6.8**
+    notes: |
+      Our sum, one average a centre. The authors' fuller model finds 3.6 (0.5 to
+      6.1). An interval that reaches below zero does not show that nurses do
+      nothing.
+
+  - layout: statement
+    heading: Nobody can show you their own benefit
+    body: |
+      We see one year of each person, with nurses or without.
+
+      We can only speak of **people like you**.
+    notes: |
+      Like a chance of rain: it speaks of many days like tomorrow. So: like me in
+      what, and better by which measure?
+
+  - layout: content
+    heading: A quarter off, two savings
+    body: |
+      | Numbers made up | Low risk | High risk |
+      |---|---|---|
+      | Without, in 100 | 4 | 20 |
+      | With, in 100 | 3 | 15 |
+      | Spared, in 100 | 1 | 5 |
+      | Treated to spare one | 100 | 20 |
+    notes: |
+      The same risk ratio, 0.75. Five times as many strokes spared at high risk.
+      An effect differs, or not, only on a named scale.
+
+  - layout: figure
+    heading: Trait by trait
+    chunk: fig-subgroups
+    notes: |
+      Real trial. Seven traits, one at a time, each centre one average. Ask the
+      room to pick the finding. They will pick women.
+
+  - layout: statement
+    heading: Nurses help women, not men?
+    body: |
+      Women: **6.3** (1.3 to 11.2)
+
+      Men: **−0.9** (−7.9 to 6.1)
+    notes: |
+      mm Hg, 95% confidence intervals. One clear of zero, one not. That compares
+      each with zero, not with the other.
+
+  - layout: content
+    heading: Compare the groups with each other
+    body: |
+      Women minus men: **7.6 mm Hg**
+
+      95% confidence interval **−0.6 to 15.9**
+
+      If the gain were the same for both, a gap this large would turn up in about
+      7 trials in 100 (p = 0.069).
+    notes: |
+      The interaction test. Patient by patient with cluster-robust errors: p =
+      0.036. Adjusted for the first pressure: 0.069. The result sits on the line.
+
+  - layout: statement
+    heading: Draw the lots again
+    body: |
+      The same gain for **everybody**.
+
+      Still, in **64 of 100** redraws some trait "works in one group and not the
+      other".
+    notes: |
+      4,000 redraws of which 16 centres had nurses, the gain fixed at 2.9 mm Hg.
+      A p-value for some interaction as small as the one for sex: 42 in 100.
+
+  - layout: content
+    heading: How such claims fare
+    steps: true
+    body: |
+      - 117 claims in 64 trials
+      - 46 backed by an interaction test
+      - 5 of those tried again
+      - 0 confirmed
+    notes: |
+      Wallach and others, 2017: claims about groups in the summaries of
+      randomised trials.
+
+  - layout: content
+    heading: A trial with a truth we set
+    body: |
+      **Simulated**: 6,000 invented people, a coin, a tablet or a dummy.
+
+      The tablet takes **30% off** everybody's risk.
+
+      No trait changes that.
+    notes: |
+      Heart attacks and strokes over five years. Split at age 65: 8.6 and 3.3
+      events spared in 100, a true difference in people spared. Ratios 0.71 and
+      0.73.
+
+  - layout: figure
+    heading: Sort by risk
+    chunk: fig-risk
+    body: |
+      **Simulated** trial.
+    notes: |
+      Simulated. One forecast of risk from all traits, blind to the arm. The
+      spared events climb from 1.4 to 12.4 per 100; the truth from 1.8 to 11.7.
+
+  - layout: content
+    heading: Let a machine ask "for whom?"
+    steps: true
+    body: |
+      - **Two forests**: one saw only the tablet, one only the dummy. Subtract
+      - **One forest**: the tablet is one more trait. Ask twice
+    notes: |
+      The recipes are often called T-learner and S-learner.
+
+  - layout: figure
+    heading: A tablet that does nothing
+    chunk: fig-learners
+    body: |
+      **Simulated**.
+    notes: |
+      Simulated, and the truth is zero for all. Two forests tell 18% of people
+      they gain more than 5 in 100, and 14% that they lose as much.
+
+  - layout: content
+    heading: Grow on one half, read on the other
+    body: |
+      | **Simulated**, spared in 100 | Same | Other | Truth |
+      |---|---|---|---|
+      | Does nothing | 6.6 | 0.5 | 0.0 |
+      | Takes 30% off | 16.6 | 10.0 | 10.7 |
+    notes: |
+      The best-looking group of a tree with two questions, over 100 halvings.
+      This is honest splitting.
+
+  - layout: content
+    heading: Check a ranking in new people
+    body: |
+      **Simulated**: ranked by a risk forecast from one half.
+
+      In the other half, above the middle the tablet spares **7.2** more in 100
+      than below.
+
+      95% confidence interval **2.0 to 12.4**
+    notes: |
+      Above: 30.8 against 21.2 events in 100. Below: 9.2 against 6.8. The truth
+      for this gap is about 6.
+
+  - layout: content
+    heading: The forests sit the same exam
+    body: |
+      | **Simulated**, top minus bottom | Promised | Found | Truth |
+      |---|---|---|---|
+      | Risk forecast | 5.7 | 7.8 | 6.3 |
+      | Two forests | 10.0 | 3.5 | 3.7 |
+      | One forest | 5.2 | 3.9 | 4.1 |
+    notes: |
+      Extra events spared per 100, averaged over 20 halvings. The risk forecast
+      has an unfair start: we built the world around risk.
+
+  - layout: figure
+    heading: The real trial, 200 halvings
+    chunk: fig-check
+    notes: |
+      Real trial. Forests learn in 16 centres and are checked in the other 16.
+      They promise about 10 mm Hg. The typical result is −0.9, with 95 halvings
+      in 100 between −10.4 and 5.8. This is not a confidence interval.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      A difference **between** groups, on a named scale, chosen **before**
+      looking, seen **again** in new people.
+
+      In Ghana we have none.
+    notes: |
+      Not proof that none exists: the trial is too small to tell. And no reason
+      to give nurses to women only.
+
+  - layout: statement
+    heading: What would it take to break it?
+    body: |
+      Every answer leans on something.
+    notes: |
+      Next: What Would Change Our Mind?

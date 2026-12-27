@@ -1,0 +1,1056 @@
+---
+title: "The Level Nobody Sees"
+description: >-
+  February 2016 is blank in the dengue file. A model with a hidden level and a
+  season, followed month by month by the Kalman filter, says how the level
+  drifts and what to put in the blank, with how much doubt.
+date: 2021-06-19
+weight: 120
+tags: ["time-series", "state-space", "kalman-filter", "dengue", "simulation", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+library(ggplot2)
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+one <- function(x) num(x, 1)
+two <- function(x) num(x, 2)
+tens <- function(x) num(round(x, -1))
+hundreds <- function(x) num(round(x, -2))
+pct <- function(x, d = 0) paste0(num(100 * x, d), "%")
+```
+
+```{r}
+#| chunk: data
+dengue <- read.csv("../../data/dengue.csv")
+monthly <- as.vector(tapply(dengue$cases,
+  list(dengue$month, dengue$year), sum))
+month <- seq(as.Date("2015-01-01"), by = "month",
+  length.out = length(monthly))
+year <- rep(2015:2024, each = 12)
+logs <- log(monthly)
+month[is.na(monthly)]
+```
+
+Every baseline in [Deaths Nobody Expected](/lectures/time-series/excess/) assumed
+a level that we never see: how many would die in a week, season and chance aside. We drew it as an average or a straight line, and had to
+hope.
+
+The same trouble sits on the district health officer's desk. The officer scrolls
+down the dengue sheet and stops. "February 2016. Blank, in every province."
+"Dengue did not take February off," says the doctor. "Put something in."
+
+What number? **What is the true level behind a noisy count, how does it drift,
+and what do we put in a month that nobody recorded?**
+
+These are real reports of dengue in Indonesia, month by month from 2015 to 2024,
+all provinces added together.[^data] February 2016 and September 2020 are blank.
+[Three Things in One Line](/lectures/time-series/decomposition/) put a value
+between the neighbours into each, and called it an invention.
+
+## A light on a collar
+
+[The Drunkard's Walk](/lectures/time-series/stationarity/) had a tired walker
+with a dog on a leash. Meet them again on a dark night, when all you can see is
+the light on the dog's collar. The light jumps left and right. Somewhere behind
+it the walker goes a slow, wandering way. Where is the walker now?
+
+The light is the count. The walker is the **level**: where the series really
+stands. Two things move the light. The walker takes a step, and the step stays:
+next month starts from there. The dog darts aside, and next month that is
+forgotten. The walker's steps are called **drift**, the dog's darts **noise**.
+
+A model with a hidden part that moves by its own rule, and that we see only
+through noise, is a **state-space model**. The simplest, a level that takes
+random steps with counts scattered around it, is the **local level model**. It
+needs two sizes: how far the level steps in a month, and how far a count
+scatters.
+
+## Meet in the middle, and remember your doubt
+
+You have a belief about the level, and you are unsure of it. Then a new count
+arrives, which is noisy too. Which do you believe?
+
+Both, in shares. The surer you are of the old belief, the less the new count
+moves it. So we carry the belief and its **doubt**, the square of a typical
+miss (the variance). Such squares simply add.
+
+We try July to November 2020, counts in thousands, with the blank September in
+the middle. We pick round sizes: a month of drift adds a doubt of 2 to the
+level, and one count carries a doubt of 4.
+
+::: {.walkthrough title="What do we believe, month by month?"}
+```{r}
+#| chunk: filter-hand
+four <- month >= "2020-07-01" & month <= "2020-11-01"
+y <- round(monthly[four] / 1000) # July to November, thousands
+y
+step <- 2  # doubt that one month of drift adds to the level
+noise <- 4 # doubt about any one count
+level <- c(y[1], 0, 0, 0, 0)    # July: where we start
+doubt <- c(2, 0, 0, 0, 0)
+before <- share <- numeric(5)
+for (t in 2:5) {
+  before[t] <- doubt[t - 1] + step
+  blank <- is.na(y[t])
+  share[t] <- if (blank) 0 else before[t] / (before[t] + noise)
+  move <- if (blank) 0 else share[t] * (y[t] - level[t - 1])
+  level[t] <- level[t - 1] + move
+  doubt[t] <- (1 - share[t]) * before[t]
+}
+round(rbind(before, share, level, doubt), 2)
+```
+
+1. Start in July with a level of `r y[1]` and a doubt of `r doubt[1]`.
+
+2. Before August's count, the level has had a month to drift.
+
+   `r doubt[1]` + `r step` = `r before[2]`
+
+3. August says `r y[2]`, with a doubt of `r noise`. Equal doubts, so equal
+   trust: move half the way, and the doubt halves.
+
+   share: `r before[2]` / (`r before[2]` + `r noise`) = `r share[2]`
+
+   level: `r level[1]` + `r share[2]` × (`r y[2]` − `r level[1]`) = `r level[2]`
+
+   doubt: `r before[2]` × `r 1 - share[2]` = `r doubt[2]`
+
+4. September is blank. The level stays and the doubt grows.
+
+   level `r level[3]`, doubt `r doubt[2]` + `r step` = `r doubt[3]`
+
+5. October says `r y[4]`. The doubt is larger now, so the count gets more.
+
+   share: `r before[4]` / (`r before[4]` + `r noise`) = `r share[4]`
+
+   level: `r level[3]` + `r share[4]` × (`r y[4]` − `r level[3]`) = `r level[4]`
+
+   doubt: `r before[4]` × `r 1 - share[4]` = `r doubt[4]`
+
+6. November says `r y[5]`.
+
+   share: `r before[5]` / (`r before[5]` + `r noise`) = `r two(share[5])`
+
+   level: `r level[4]` + `r two(share[5])` × (`r y[5]` − `r level[4]`) =
+   `r one(level[5])`
+
+::: {.result}
+A blank month is no trouble. We skip the meeting in the middle, let the doubt
+grow, and give the next count a larger share.
+:::
+
+::: {.formula}
+\(Q\) is the doubt a month of drift adds and \(H\) the doubt about a count:
+
+$$R_t = P_{t-1} + Q$$
+
+$$K_t = \frac{R_t}{R_t + H}$$
+
+$$a_t = a_{t-1} + K_t \, (y_t - a_{t-1})$$
+
+$$P_t = (1 - K_t) \, R_t$$
+
+\(a_t\) is the level we believe after month \(t\), \(P_t\) its doubt and \(y_t\)
+the count.
+:::
+:::
+
+This recipe is the **Kalman filter**, after R. E. Kalman, who published its
+general form in 1960.[^kalman] The share given to a new count is the **Kalman
+gain**.
+
+```{r}
+#| chunk: cancer
+weekly <- read.csv("../../data/weekly-deaths.csv")
+cancer <- subset(weekly, year <= 2018)$cancer
+two_sizes <- StructTS(ts(cancer), type = "level")
+q <- two_sizes$coef[["level"]] / two_sizes$coef[["epsilon"]]
+gain <- (sqrt(q^2 + 4 * q) - q) / 2 # where the share settles
+nurse <- HoltWinters(ts(cancer), beta = FALSE, gamma = FALSE)
+round(c(filter = gain, smoothing = nurse$alpha), 3)
+```
+
+This is the nurse's rule from
+[Forgetting Slowly](/lectures/time-series/smoothing/): exponential smoothing
+gives the same forecasts as a settled local level model. The filter also works
+out the share, and raises it after a gap. On the weekly cancer deaths of that
+chapter it gives the newest week `r pct(gain)`. Trying weight after weight
+there gave `r pct(nurse$alpha)`.
+
+::: {.deeper title="Smoothing, ARIMA, and a forecast that watches other series"}
+With steady sizes the doubt stops changing. Write \(q = Q / H\). The gain
+settles at
+
+$$K = \frac{\sqrt{q^2 + 4q} - q}{2}$$
+
+For \(q = `r step` / `r noise`\), as above, this is one half. The one-step
+forecasts are then those of simple exponential smoothing with weight \(K\), and
+of an [ARIMA](/lectures/time-series/arima/) model of order (0, 1, 1) with
+moving-average number \(\theta = K - 1\). So \(\theta\) lies between −1 and 0.
+At −1 the level never moves. At 0 the level is a random walk and there is no
+noise.
+
+```{r}
+#| chunk: same-forecast
+walk <- arima(cancer, order = c(0, 1, 1), method = "ML")
+same <- data.frame(
+  share = c(gain, nurse$alpha, 1 + coef(walk)[["ma1"]]),
+  forecast = c(predict(two_sizes, 1)$pred,
+               predict(nurse, 1)[1], predict(walk, 1)$pred))
+row.names(same) <- c("filter", "smoothing", "ARIMA")
+round(same, 3)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("Local level model", "Exponential smoothing",
+               "ARIMA(0,1,1)"),
+             pct(same$share, 1), num(same$forecast)),
+  col.names = c("Method", "Share", "Next week"),
+  align = "lrr", row.names = FALSE,
+  caption = "Weekly cancer deaths: three routes, one forecast.")
+```
+
+The small differences come from how each is fitted: two by likelihood, smoothing
+by squared misses, each with its own start.
+
+**Watched series.** Let the count be a level of its own plus a share \(\beta\)
+of another series \(x_t\) that moves with it:
+
+$$y_t = \mu_t + \beta \, x_t + e_t$$
+
+$$\mu_t = \mu_{t-1} + \eta_t$$
+
+Fit this up to the day of some event, then run it forward with only the watched
+series: the forecast, with its widening range, is the **counterfactual**, what
+would have been expected without the event.
+[The California That Never Was](/lectures/causal/synthetic/) does so with sales
+of cigarettes. It holds only if the event left the watched series alone and
+their tie would have lasted.
+
+**A changing effect.** Make the share a hidden state as well, with a step of its
+own, \(\beta_t = \beta_{t-1} + \zeta_t\). The filter then follows an effect that
+grows or fades. A step size of zero brings back the fixed share.
+:::
+
+## What we knew then, and what we know now
+
+The filter runs forwards: its belief about September uses nothing later. Today
+we also have October, which came in low. The
+**smoother** runs back from the last month to the first, and lets each month
+learn from those after it.
+
+::: {.walkthrough title="What do we now think September was?"}
+```{r}
+#| chunk: smoother-hand
+now <- level     # November: nothing later to learn from
+unsure <- doubt
+back <- doubt / (doubt + step) # share of the later news
+for (t in 4:1) {
+  now[t] <- level[t] + back[t] * (now[t + 1] - level[t])
+  unsure[t] <- doubt[t] +
+    back[t]^2 * (unsure[t + 1] - doubt[t] - step)
+}
+round(rbind(back, now, unsure), 2)
+```
+
+1. Nothing comes after November, so there the smoother agrees with the filter:
+   `r two(now[5])`.
+
+2. In October the filter believed `r two(level[4])`, and expected the same for
+   November. November came out at `r two(now[5])`. October takes a share of that
+   news: its own doubt over the doubt of the expectation.
+
+   share: `r doubt[4]` / `r doubt[4] + step` = `r two(back[4])`
+
+   `r two(level[4])` + `r two(back[4])` × (`r two(now[5])` − `r two(level[4])`)
+   = `r two(now[4])`
+
+3. September, then August, take their share in the same way.
+
+   September: `r two(now[3])`
+
+   August: `r two(now[2])`
+
+::: {.result}
+At the time, September looked like `r level[3]` thousand, with a doubt of
+`r doubt[3]`. Looking back it looks like `r one(now[3])` thousand, with a doubt
+of `r one(unsure[3])`.
+:::
+
+::: {.formula}
+$$s_t = a_t + \frac{P_t}{P_t + Q} \, (s_{t+1} - a_t)$$
+
+\(s_t\) is the smoothed level of month \(t\). The last month has \(s_t = a_t\).
+:::
+:::
+
+The filter says what could be known that day, so judge a forecast by it. The
+smoother uses all there is, so fill a hole in the past with it.
+
+::: {.deeper title="Filter, smoother and likelihood written out, and in base R"}
+A state-space model has a hidden **state** \(\alpha_t\), a list of numbers, and
+two equations:
+
+$$y_t = Z \alpha_t + e_t$$
+
+$$\alpha_{t+1} = T \alpha_t + \eta_t$$
+
+The noise \(e_t\) has variance \(H\), the steps \(\eta_t\) the covariance matrix
+\(Q\), and both are taken as independent and bell-shaped. In the local level
+model the state is one number and \(Z = T = 1\). Let \(a\) be the expected
+state before the count and \(P\) its doubt. The count's miss and the variance
+of that miss are
+
+$$v_t = y_t - Z a$$
+
+$$F_t = Z P Z^{\mathsf T} + H$$
+
+The state then moves to \(a + K_t v_t\), with the gain
+\(K_t = P Z^{\mathsf T} / F_t\). A blank month gives no miss and no update.
+
+The same misses score the sizes. The **log likelihood**, how little the data
+surprise a model, is
+
+$$-\frac{1}{2} \sum_t \left[ \log (2 \pi F_t) + \frac{v_t^2}{F_t} \right]$$
+
+summed over the recorded months. The sizes that make it largest are the
+**maximum likelihood** estimates.
+
+Base R has all of it. `KalmanRun` filters, `KalmanSmooth` smooths and
+`KalmanLike` returns the two parts of the likelihood. The model is a list, and
+`nit = -1` says that `a` and `P` describe the state one month before the first
+count. Here they repeat our sums for August to November.
+
+```{r}
+#| chunk: check
+toy <- list(T = matrix(1), Z = 1, V = matrix(step), h = noise,
+            a = y[1], P = matrix(2), Pn = matrix(0))
+by_r <- KalmanRun(y[-1], toy, nit = -1)$states[, 1]
+smoothed <- KalmanSmooth(y[-1], toy, nit = -1)
+round(rbind(filter = by_r, smoother = drop(smoothed$smooth),
+            doubt = drop(smoothed$var)), 3)
+stopifnot(all.equal(by_r, level[-1]),
+          all.equal(drop(smoothed$smooth), now[-1]))
+```
+
+The smoother of the walkthrough is the fixed-interval smoother, written for one
+level. Harvey's book and that of Durbin and Koopman treat the general case.[^books]
+:::
+
+## Does it find a level that we hid?
+
+A method that reports what nobody sees should first be tried where we can see.
+So we **simulate** a clinic. We set the level and let it take steps of typical
+size 4. Counts scatter around it with typical size 12. We delete eight months,
+and tell the filter the two sizes and the counts, never the level.
+
+```{r}
+#| chunk: simulate
+set.seed(4)
+n <- 100
+truth <- 200 + cumsum(c(0, rnorm(n - 1, sd = 4))) # the level
+count <- truth + rnorm(n, sd = 12)                # what we see
+gone <- 61:68
+seen <- replace(count, gone, NA)
+# a level that takes steps, seen through noise
+known <- list(T = matrix(1), Z = 1, V = matrix(4^2), h = 12^2,
+              a = 200, P = matrix(1e6), Pn = matrix(0))
+filtered <- KalmanRun(seen, known, nit = -1)$states[, 1]
+smoothed <- KalmanSmooth(seen, known, nit = -1)
+filtered_doubt <- numeric(n) # KalmanRun does not report it
+d <- 1e6
+for (t in 1:n) {
+  d <- d + 4^2
+  if (!is.na(seen[t])) d <- d * 12^2 / (d + 12^2)
+  filtered_doubt[t] <- d
+}
+# the typical miss, on the months that have a count
+typical <- function(miss) sqrt(mean(miss[-gone]^2))
+round(c(counts = typical(seen - truth),
+        filter = typical(filtered - truth),
+        smoother = typical(drop(smoothed$smooth) - truth)), 1)
+```
+
+```{r}
+#| label: fig-sim
+#| fig-cap: "Simulated. Dots: counts. Dashed: the level we set. Solid line and band: the estimate and its 95% range. No counts in the shaded months."
+#| fig-alt: "Two panels over 100 simulated months. In both, noisy dots scatter around a slowly wandering dashed level, and a solid estimate follows it inside a band. In the upper panel, the filter, the band swells through the eight months without counts while the estimate runs flat, then shrinks at once. In the lower panel, the smoother, the line is smoother, lies closer to the dashed level, and crosses the gap in a slope with a lower, rounder band."
+#| fig-height: 5.2
+panels <- c("Filter: what we knew then",
+            "Smoother: what we know now")
+estimate <- data.frame(
+  month = rep(1:n, 2),
+  value = c(filtered, smoothed$smooth),
+  half = 1.96 * sqrt(c(filtered_doubt, smoothed$var)),
+  truth = rep(truth, 2), count = rep(seen, 2),
+  panel = factor(rep(panels, each = n), levels = panels))
+ggplot(estimate, aes(month)) +
+  annotate("rect", xmin = 60.5, xmax = 68.5, ymin = -Inf,
+           ymax = Inf, fill = "#8a4b00", alpha = 0.12) +
+  geom_ribbon(aes(ymin = value - half, ymax = value + half),
+              fill = "#0f7981", alpha = 0.25) +
+  geom_point(aes(y = count), colour = "#80868d", size = 0.9,
+             na.rm = TRUE) +
+  geom_line(aes(y = value), colour = "#0f7981", linewidth = 1) +
+  geom_line(aes(y = truth), colour = "#8a4b00", linewidth = 0.8,
+            linetype = "22") +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = "Month (simulated)", y = "Count")
+```
+
+In @fig-sim the counts typically miss the true level by
+`r num(typical(seen - truth))`, the filter by `r num(typical(filtered - truth))`
+and the smoother by `r num(typical(drop(smoothed$smooth) - truth))`. In the gap
+the filter carries its last level forward, and its range widens. The smoother
+knows where the level came out.
+
+```{r}
+#| chunk: many-sims
+one_run <- function(seed) {
+  set.seed(seed)
+  truth <- 200 + cumsum(c(0, rnorm(n - 1, sd = 4)))
+  count <- truth + rnorm(n, sd = 12)
+  s <- KalmanSmooth(count, known, nit = -1)
+  mean(abs(drop(s$smooth) - truth) <= 1.96 * sqrt(drop(s$var)))
+}
+held <- mean(sapply(1:500, one_run))
+held
+```
+
+Over 500 such series, the smoother's 95% range held the true level
+`r pct(held)` of the time, with the right model and sizes, which real data
+never promise.
+
+## Dengue keeps a calendar
+
+Dengue rises and falls with the year, so a level alone will not do. We add a
+**season**: a factor for each calendar month, by which the level is multiplied,
+and which may itself change slowly. A model built from named parts like these is
+called a **structural model**.
+
+Now there are three sizes: the level's step, the change in the season and the
+noise. The computer picks the three under which the ten years would be least
+surprising.
+
+```{r}
+#| chunk: structural
+# 12 hidden numbers: the level, this month's season and the ten
+# before it (the twelve seasons add up to zero)
+structural <- function(v) {
+  Tm <- matrix(0, 12, 12)
+  Tm[1, 1] <- 1              # the level stays, but for a step
+  Tm[2, 2:12] <- -1          # the new month's season
+  Tm[cbind(3:12, 2:11)] <- 1 # the others move along
+  list(T = Tm, Z = c(1, 1, rep(0, 10)), h = v[3],
+       V = diag(c(v[1], v[2], rep(0, 10))), a = numeric(12),
+       P = diag(1e4, 12), Pn = matrix(0, 12, 12))
+}
+fit_structural <- function(x, start = c(0.01, 0.01, 0.01)) {
+  surprise <- function(v) { # minus the log likelihood, a month
+    k <- KalmanLike(x, structural(v), nit = -1)
+    value <- (k$s2 + 2 * k$Lik - log(k$s2)) / 2
+    if (is.finite(value)) value else 1000
+  }
+  optim(start, surprise, method = "L-BFGS-B", lower = 0,
+        control = list(parscale = rep(0.01, 3)))
+}
+fit <- fit_structural(logs) # logs: seasons add, not multiply
+sizes <- setNames(fit$par, c("step", "season", "noise"))
+signif(sizes, 3)
+fit$convergence # 0: the search says that it has finished
+```
+
+```{r}
+#| chunk: dengue-level
+model <- structural(fit$par)
+smooth <- KalmanSmooth(logs, model, nit = -1)
+run <- KalmanRun(logs, model, nit = -1)
+level_now <- exp(smooth$smooth[, 1])
+level_then <- exp(run$states[, 1])
+season <- exp(smooth$smooth[1:12, 2]) # January to December
+round(setNames(season, month.abb), 2)
+apart <- abs(level_then / level_now - 1)
+round(100 * c(in_2016 = median(apart[13:24]),
+              later = median(apart[25:120]),
+              largest_later = max(apart[25:120])))
+```
+
+The level's step comes out large: a typical month moves it by about
+`r pct(exp(sqrt(sizes[["step"]])) - 1)`. The other two come out at zero.
+
+A season that does not change gives every year the same calendar: January stands
+at `r two(season[1])` times the level, September at `r two(season[9])`.
+[Three Things in One Line](/lectures/time-series/decomposition/) drew a season
+that shrank. This model finds no need for that, and ten years cannot settle it.
+
+No noise does not mean that the reports are exact. The luck of counting would
+move 10,000 cases by only about `r num(100 / sqrt(10000))` in 100, and a month
+of late reports looks to the model like a step and a step back. So the level
+behind these national counts is very nearly the count with the calendar taken
+out.
+
+```{r}
+#| label: fig-level
+#| fig-cap: "Dengue. Dots: reported cases. Solid: the level with the season taken out, as we see it now. Dashed: as the filter saw it then. Log scale."
+#| fig-alt: !expr sprintf("Monthly dengue cases from 2015 to 2024 as dots, and two nearly coinciding lines for the level, which swings between about %s and %s with the highest peaks in 2016 and 2024. In 2016 the dashed line lies clearly apart from the solid one; later they are close. Each January the dots stand well above the lines, each September below.", hundreds(min(level_now)), hundreds(max(level_now)))
+#| fig-height: 3.8
+whens <- c("Level, now", "Level, then")
+levels_seen <- data.frame(
+  month = c(month, month[13:120]),
+  level = c(level_now, level_then[13:120]) / 1000,
+  when = factor(rep(whens, c(120, 108)), levels = whens))
+ggplot(levels_seen, aes(month, level)) +
+  geom_point(data = data.frame(month, level = monthly / 1000),
+             colour = "#80868d", size = 1.2, na.rm = TRUE) +
+  geom_line(aes(colour = when, linetype = when), linewidth = 0.8) +
+  scale_colour_manual(NULL, values = c("#0f7981", "#8a4b00")) +
+  scale_linetype_manual(NULL, values = c("solid", "22")) +
+  scale_y_log10(breaks = c(2.5, 5, 10, 20, 40)) +
+  labs(x = NULL, y = "Cases (thousands)") +
+  theme(legend.position = "top")
+```
+
+In @fig-level the two lines part in 2016, when the model had seen each calendar
+month only once: a typical gap of `r pct(median(apart[13:24]))`. From 2017 on it
+is `r pct(median(apart[25:120]))`.
+
+The effect of rain or of a law can be one more hidden number for the filter to
+follow, a **changing effect**. Harvey and Durbin studied
+[the seat belt law](/lectures/time-series/intervention/) with a structural
+model.[^seatbelt]
+
+::: {.deeper title="R's ready function: several peaks, and a start that is not empty"}
+`StructTS` fits such models in one line. Its type `"BSM"` has a level, a slope,
+a season and noise. Started in two places, it gives two answers.
+
+```{r}
+#| chunk: structts
+series <- ts(logs, frequency = 12, start = c(2015, 1))
+ready <- StructTS(series, type = "BSM")
+other <- StructTS(series, type = "BSM",
+                  init = c(0.1, 0.001, 0.001, 0.001))
+signif(rbind(default = ready$coef, other = other$coef), 2)
+round(c(default = ready$loglik, other = other$loglik), 2)
+c(ready$code, other$code) # both say: finished
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("Level", "Slope", "Season", "Noise",
+               "Log likelihood"),
+             sub("\u2212", "&minus;",
+                 c(num(ready$coef, 4), num(ready$loglik, 1))),
+             sub("\u2212", "&minus;",
+                 c(num(other$coef, 4), num(other$loglik, 1)))),
+  col.names = c("Size (variance)", "Default", "Other start"),
+  align = "lrr", row.names = FALSE,
+  caption = "The same function and data, two starting places.")
+```
+
+Both searches report success, a code of 0. That says that the search stopped, not that it reached the highest point.
+The likelihood can have several peaks. Start in several places, and keep the
+highest.
+
+A size of zero is a common place to stop, and it means that this part never
+changes, or, for the noise, is not there. In a short series it can happen even
+when the truth is not zero. We fit 500 simulated series of only 30 months whose
+level does move.
+
+```{r}
+#| chunk: zero-sizes
+at_zero <- sapply(1:500, function(seed) {
+  set.seed(seed)
+  truth <- 200 + cumsum(c(0, rnorm(29, sd = 4)))
+  y30 <- ts(truth + rnorm(30, sd = 12))
+  StructTS(y30, type = "level")$coef[["level"]] < 1e-6
+})
+mean(at_zero)
+```
+
+In `r pct(mean(at_zero))` of them the best step size is zero: a level said to
+stand still, although we moved it.
+
+There is a second catch, in this series and this version of R (4.3.3). The
+filter must start with a table of doubts about the hidden numbers, twelve or
+thirteen of them, and of how those doubts hang together. `StructTS` puts one
+large number in every cell of that table, which ties all the unknowns together.
+
+```{r}
+#| chunk: tied
+table(ready$model0$P)   # one number in all 13 x 13 cells
+first <- KalmanRun(logs[1], ready$model0, nit = -1,
+                   update = TRUE)
+round(diag(attr(first, "mod")$P), 4) # doubt after one month
+```
+
+After the first month it is nearly sure that the other months have no season,
+and can learn one only a little at a time. The level and its slope then have to
+draw the yearly wave. Our `structural` function gives each number its own doubt.
+Then all starting places we tried agree. And if we keep the slope and change
+only the start of `StructTS`'s own model, the slope's size is zero too.
+
+```{r}
+#| chunk: agree
+starts <- list(c(0.1, 0.001, 0.001), c(0.001, 0.1, 0.001),
+               c(0.001, 0.001, 0.1), c(0.1, 0.1, 0.1))
+found <- sapply(starts, function(s) fit_structural(logs, s)$par)
+signif(t(found), 4)
+fair <- ready$model0 # with the slope, but separate doubts
+fair$P <- diag(diag(fair$P))
+with_slope <- optim(rep(0.01, 4), function(v) {
+  fair$V[cbind(1:3, 1:3)] <- v[1:3]
+  fair$h <- v[4]
+  k <- KalmanLike(logs, fair, nit = -1)
+  value <- (k$s2 + 2 * k$Lik - log(k$s2)) / 2
+  if (is.finite(value)) value else 1000
+}, method = "L-BFGS-B", lower = 0,
+control = list(parscale = rep(0.01, 4)))
+round(setNames(with_slope$par,
+               c("level", "slope", "season", "noise")), 4)
+states <- tsSmooth(ready)
+ready_fill <- exp(states[is.na(logs), "level"] +
+                  states[is.na(logs), "sea"])
+round(ready_fill)
+```
+
+As it comes, `StructTS` would put `r hundreds(ready_fill[1])` in February 2016
+and `r hundreds(ready_fill[2])` in September 2020, close to our fills below.
+Good fills do not make its season believable.
+:::
+
+## What goes in February 2016
+
+A blank month has no count of its own, so the months on both sides speak for it.
+
+::: {.walkthrough title="How many cases belong in February 2016?"}
+```{r}
+#| chunk: fill-hand
+gap <- 14 # February 2016
+sides <- monthly[gap + c(-1, 1)] # January and March
+factors <- round(season[1:3], 3) # January, February, March
+beside <- sides / factors[c(1, 3)]
+between <- sqrt(prod(beside))
+filled <- between * factors[2]
+factors
+round(c(beside, between = between, filled = filled))
+```
+
+1. January 2016 had `r num(sides[1])` cases. Take out January's factor to get
+   its level.
+
+   `r num(sides[1])` / `r num(factors[1], 3)` = `r tens(beside[1])`
+
+2. March had `r num(sides[2])`.
+
+   `r num(sides[2])` / `r num(factors[3], 3)` = `r tens(beside[2])`
+
+3. The level stepped from one to the other by way of February, and neither side
+   is more telling. Take the point halfway, as a ratio.
+
+   √(`r tens(beside[1])` × `r tens(beside[2])`) = `r tens(between)`
+
+4. Put February's factor back.
+
+   `r tens(between)` × `r num(factors[2], 3)` = `r tens(filled)`
+
+::: {.result}
+About `r hundreds(filled)` cases. The smoother, run over the whole series, gives
+the same.
+:::
+
+::: {.formula}
+$$\hat{y}_2 = \gamma_2 \sqrt{\frac{y_1}{\gamma_1} \cdot
+\frac{y_3}{\gamma_3}}$$
+
+\(y_1\) and \(y_3\) are the counts beside the blank and \(\gamma\) the monthly
+factors. This short form holds when the noise is zero.
+:::
+:::
+
+```{r}
+#| chunk: blanks
+gaps <- which(is.na(logs))
+signal <- drop(smooth$smooth %*% model$Z) # level plus season
+gap_doubt <- sapply(gaps, function(t) {
+  drop(model$Z %*% smooth$var[t, , ] %*% model$Z)
+})
+half <- qnorm(0.975) * sqrt(gap_doubt + sizes[["noise"]])
+fills <- data.frame(month = month[gaps], cases = exp(signal[gaps]),
+  low = exp(signal[gaps] - half), high = exp(signal[gaps] + half))
+# what could be said before the next month came in
+then_fills <- t(sapply(gaps, function(g) {
+  past <- KalmanRun(logs[1:(g - 1)], model, nit = -1,
+                    update = TRUE)
+  ahead <- KalmanForecast(1, attr(past, "mod"))
+  half <- qnorm(0.975) * sqrt(ahead$var)
+  exp(ahead$pred + c(cases = 0, low = -half, high = half))
+}))
+colnames(then_fills) <- c("cases", "low", "high")
+data.frame(month = fills$month, round(fills[, -1]))
+round(then_fills)
+stopifnot(abs(fills$cases[1] / filled - 1) < 0.001)
+```
+
+The number needs its range, for the level took two unseen steps, into February
+and out of it.
+
+::: {.keynumber value="`r hundreds(fills$cases[1])`"}
+cases is our estimate for February 2016, with a 95% range of
+`r hundreds(fills$low[1])` to `r hundreds(fills$high[1])`. Nobody reported it.
+:::
+
+For September 2020 the model says `r hundreds(fills$cases[2])`, from
+`r hundreds(fills$low[2])` to `r hundreds(fills$high[2])`.
+
+```{r}
+#| label: fig-blanks
+#| fig-cap: "The two blank months. Circle: the estimate now, with all later months. Triangle: the guess at the time. Bars: 95% ranges."
+#| fig-alt: !expr sprintf("Two panels of monthly cases around the blanks. Around February 2016 the circle sits near %s with a bar from %s to %s; the triangle beside it has about the same height and a much longer bar, up to %s. Around September 2020 the circle sits near %s, between the recorded August and October, and the triangle is higher with a longer bar.", hundreds(fills$cases[1]), hundreds(fills$low[1]), hundreds(fills$high[1]), hundreds(then_fills[1, "high"]), hundreds(fills$cases[2]))
+#| fig-height: 5
+panels <- c("Around February 2016", "Around September 2020")
+near <- c(10:18, 65:73)
+around <- data.frame(month = month[near],
+  cases = monthly[near] / 1000,
+  panel = factor(rep(panels, each = 9), levels = panels))
+whens <- c("Now", "At the time")
+guesses <- data.frame(
+  month = c(fills$month + 5, fills$month - 5),
+  rbind(fills[, -1], then_fills) / 1000,
+  when = factor(rep(whens, each = 2), levels = whens),
+  panel = factor(rep(panels, 2), levels = panels))
+ggplot(around, aes(month, cases)) +
+  geom_line(colour = "#80868d", na.rm = TRUE) +
+  geom_point(colour = "#5f6368", size = 2, na.rm = TRUE) +
+  geom_pointrange(data = guesses, linewidth = 0.8, size = 0.6,
+    aes(ymin = low, ymax = high, colour = when, shape = when)) +
+  facet_wrap(~panel, ncol = 1, scales = "free") +
+  scale_colour_manual(NULL, values = c("#0f7981", "#8a4b00")) +
+  scale_shape_manual(NULL, values = c(16, 17)) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  labs(x = NULL, y = "Cases (thousands)") +
+  theme(legend.position = "top")
+```
+
+@fig-blanks also shows what the filter could have said at the time. For February
+2016 it was almost the same number, but its range ran from
+`r hundreds(then_fills[1, "low"])` to `r hundreds(then_fills[1, "high"])`.
+The later months narrow it. For September 2020 the guess at the time was
+`r hundreds(then_fills[2, "cases"])`.
+
+Keep a filled number apart from the reports, and say so when it goes into a
+total. The year 2016 comes to about
+`r num(round(sum(monthly[year == 2016], na.rm = TRUE) + fills$cases[1], -3))`
+cases, of which about `r num(round(fills$cases[1], -3))` are our estimate and
+nobody's report.
+
+## Hide what we know
+
+Nobody will ever tell us what February 2016 held. So we hide months that were
+recorded, from 2016 to 2023, one at a time, fill each from the rest, and
+compare. Four ways compete:
+
+- our level and season model, its three sizes fitted again each time;
+- halfway between the month before and the month after;
+- the average of the same month in the year before and the year after;
+- SSA, the method of
+  [Three Things in One Line](/lectures/time-series/decomposition/): guess the
+  hole, rebuild the series from its main shapes, take the rebuilt value, and
+  repeat until it settles.[^gaps] We chose its window and number of shapes on
+  2015 and 2024, which are not in the test.
+
+```{r}
+#| chunk: ssa
+# rebuild a series from the r main shapes in windows of length L
+ssa <- function(x, L, r) {
+  X <- t(embed(x, L))[L:1, ]
+  s <- svd(X, nu = r, nv = r)
+  M <- s$u %*% (s$d[1:r] * t(s$v))
+  week <- row(M) + col(M) - 1 # here: the month in each cell
+  as.vector(rowsum(c(M), c(week))) / tabulate(week)
+}
+# fill the gaps, rebuild, fill again, until nothing moves
+iterate <- function(x, rebuild, close = 1e-4) {
+  gap <- is.na(x)
+  t <- seq_along(x)
+  x[gap] <- approx(t[!gap], x[!gap], t[gap], rule = 2)$y
+  for (turn in 1:500) {
+    new <- rebuild(x)[gap]
+    moved <- max(abs(new - x[gap]))
+    x[gap] <- new
+    if (moved < close) break
+  }
+  x
+}
+```
+
+```{r}
+#| chunk: choose
+practice <- which(!is.na(logs) & year %in% c(2015, 2024))
+ssa_miss <- function(t, L, r) { # hide month t and fill it
+  x <- logs
+  x[t] <- NA
+  iterate(x, function(z) ssa(z, L, r))[t] - logs[t]
+}
+tried <- expand.grid(window = c(12, 24, 36, 48),
+                     shapes = c(3, 5, 7, 9, 11, 13, 16, 20))
+tried <- subset(tried, shapes < window)
+tried$miss <- mapply(function(L, r) {
+  sqrt(mean(sapply(practice, ssa_miss, L = L, r = r)^2))
+}, tried$window, tried$shapes)
+pick <- tried[which.min(tried$miss), ]
+pick
+```
+
+```{r}
+#| chunk: hide
+test <- which(!is.na(logs) & year %in% 2016:2023)
+fill_one <- function(t) {
+  x <- logs
+  x[t] <- NA # hidden
+  f <- fit_structural(x)
+  m <- structural(f$par)
+  s <- KalmanSmooth(x, m, nit = -1)
+  V <- drop(m$Z %*% s$var[t, , ] %*% m$Z) + f$par[3]
+  c(model = sum(m$Z * s$smooth[t, ]), sd = sqrt(max(V, 0)),
+    halfway = approx(which(!is.na(x)), x[!is.na(x)], t)$y,
+    ssa = logs[t] + ssa_miss(t, pick$window, pick$shapes),
+    beside = log(mean(monthly[t + c(-12, 12)], na.rm = TRUE)))
+}
+tries <- as.data.frame(t(sapply(test, fill_one)))
+ways <- c("model", "halfway", "ssa", "beside")
+score <- function(fill) { # fills on the log scale
+  off <- abs(exp(fill) - monthly[test])
+  c(middle = median(off / monthly[test]), cases = mean(off))
+}
+scores <- sapply(tries[ways], score)
+round(scores, 3)
+```
+
+```{r}
+#| chunk: ranges
+true <- logs[test]
+within <- function(level) {
+  abs(tries$model - true) <= qnorm(0.5 + level / 2) * tries$sd
+}
+c(months = length(test), inside95 = sum(within(0.95)))
+round(c(half = mean(within(0.5)), most = mean(within(0.8))), 2)
+month[test][!within(0.95)]
+# is the model really closer than halfway? blocks of 6 months
+gain_cases <- abs(exp(tries$halfway) - monthly[test]) -
+  abs(exp(tries$model) - monthly[test])
+set.seed(9)
+redraw <- replicate(5000, {
+  start <- sample(length(test) - 5, 16, replace = TRUE)
+  i <- rep(start, each = 6) + 0:5
+  mean(gain_cases[i][seq_along(test)])
+})
+edge <- quantile(redraw, c(0.025, 0.975))
+round(c(gain = mean(gain_cases), edge))
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("Level and season model", "Halfway between neighbours",
+               "SSA", "Same month, years beside"),
+             pct(scores["middle", ], 1), tens(scores["cases", ])),
+  col.names = c("Way of filling", "Middle miss",
+                "Average miss, cases"),
+  align = "lrr", row.names = FALSE,
+  caption = paste("Filling", length(test), "hidden months. Half of",
+                  "the fills came closer than the middle miss."))
+```
+
+The model did best, and the same month in the years beside did badly: dengue's
+level differs too much between years. The model is also a halfway rule, with the
+calendar taken out first. That brought it closer than plain halfway by
+`r tens(mean(gain_cases))` cases a month on average, with plausible values from
+`r tens(edge[1])` to `r tens(edge[2])` (a 95% interval).
+
+Did the ranges hold the truth? The 95% ranges held `r sum(within(0.95))` of the
+`r length(test)` hidden counts.
+```{r}
+#| include: false
+missed <- month[test][!within(0.95)]
+turn <- sum(format(missed, "%m") %in% c("12", "01"))
+```
+`r if (turn == length(missed)) "All the misses" else paste(turn, "of the", length(missed), "misses")`
+fell in a December or a January: the jump into January differs a lot from year
+to year. The narrower
+ranges were too wide: ranges meant to hold half the counts held
+`r pct(mean(within(0.5)))`. The model expects misses shaped like a bell, and
+dengue gives many small ones and a few large.
+
+SSA gave no range, and it depends heavily on what we ask of it.
+
+::: {.takeaway}
+Fill a blank with an estimate and its doubt, mark it as an estimate, and test
+the way of filling on months whose answer you know.
+:::
+
+These results are for single months. Longer holes are harder.
+
+::: {.deeper title="SSA's choices, and holes of three and six months"}
+The loop used here follows Kondrashov and Ghil. Golyandina and Osipov fill gaps
+another way, from the shapes of the complete windows.[^gaps-other] SSA has no
+likelihood to choose the window and the number of shapes, so we hid months of
+2015 and 2024 and took the choice that filled them best: a window of
+`r pick$window` months and `r pick$shapes` shapes. Here are other choices on the
+test months, among them the recipe for trend and season from
+[Three Things in One Line](/lectures/time-series/decomposition/).
+
+```{r}
+#| chunk: choices
+two_pass <- function(z) {
+  slow <- ssa(z, 12, 1)
+  slow + ssa(z - slow, 60, 2)
+}
+fill_with <- function(rebuild) {
+  sapply(test, function(t) {
+    x <- logs
+    x[t] <- NA
+    iterate(x, rebuild)[t]
+  })
+}
+others <- cbind(
+  recipe = score(fill_with(two_pass)),
+  w24s16 = score(fill_with(function(z) ssa(z, 24, 16))),
+  w24s20 = score(fill_with(function(z) ssa(z, 24, 20))))
+round(others, 3)
+```
+
+```{r}
+#| echo: false
+all_choices <- cbind(scores[, "ssa"], others)
+knitr::kable(
+  data.frame(c(paste0(pick$window, " months, ", pick$shapes,
+                      " (chosen)"),
+               "Trend and season recipe", "24 months, 16",
+               "24 months, 20"),
+             pct(all_choices["middle", ], 1),
+             tens(all_choices["cases", ])),
+  col.names = c("Window, shapes", "Middle miss",
+                "Average miss"),
+  align = "lrr", row.names = FALSE,
+  caption = "SSA under four choices, one hidden month at a time.")
+```
+
+The recipe keeps too few shapes to follow single months. Some settings come near
+the model in average miss, but we know that only with the answers in view.
+
+Now hide three or six months in a row, from every possible starting month.
+
+```{r}
+#| chunk: long-holes
+holes <- function(len) {
+  starts <- which(year %in% 2016:2023)
+  starts <- starts[sapply(starts, function(a) {
+    g <- a + 0:(len - 1)
+    all(!is.na(logs[g])) && all(year[g] <= 2023)
+  })]
+  each <- lapply(starts, function(a) {
+    g <- a + 0:(len - 1)
+    x <- logs
+    x[g] <- NA
+    f <- fit_structural(x)
+    m <- structural(f$par)
+    s <- KalmanSmooth(x, m, nit = -1)
+    est <- drop(s$smooth[g, ] %*% m$Z)
+    V <- sapply(g, function(t) {
+      drop(m$Z %*% s$var[t, , ] %*% m$Z) + f$par[3]
+    })
+    filled <- iterate(x,
+      function(z) ssa(z, pick$window, pick$shapes))[g]
+    line <- approx(which(!is.na(x)), x[!is.na(x)], g)$y
+    cbind(model = est - logs[g], line = line - logs[g],
+          ssa = filled - logs[g],
+          inside = abs(est - logs[g]) <= 1.96 * sqrt(V))
+  })
+  all <- do.call(rbind, each)
+  c(apply(abs(exp(all[, 1:3]) - 1), 2, median),
+    sqrt(colMeans(all[, 1:3]^2)), mean(all[, "inside"]))
+}
+long <- sapply(c(3, 6), holes)
+round(long, 3)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("Model", "Straight line", "SSA"),
+             pct(long[1:3, 1]), pct(long[1:3, 2])),
+  col.names = c("Way of filling", "3 months", "6 months"),
+  align = "lrr", row.names = FALSE,
+  caption = "Middle miss for holes of several months.")
+```
+
+In the middle miss the model and a straight line between the ends (on
+logarithms) are about level. The model's large misses are smaller: the root
+mean square of its log misses is `r two(long[4, 1])` against
+`r two(long[5, 1])` for the line at three months, and `r two(long[4, 2])` against
+`r two(long[5, 2])` at six months. The model's 95% ranges now held less often
+than promised, `r pct(long[7, 1])` and `r pct(long[7, 2])` of the hidden months.
+
+A sentence for a report: "Missing months were estimated with a structural model
+(random-walk level and monthly season, on logarithms; Kalman smoother); they are
+marked as estimates and given with 95% ranges."
+:::
+
+## One line, and thirty-three
+
+The officer types the two estimates into the sheet, in another colour, each with
+its range. "February," you tell the doctor, "probably brought about
+`r num(round(fills$cases[1], -3))` cases."
+
+We followed one hidden level under one line, the whole country's. That line is a
+sum over thirty-three provinces, each with a level and a season of its own. Do
+they move together, and do thirty-three series know more than one? That is
+[Thirty-Three Provinces](/lectures/time-series/many/).
+
+[^data]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
+    Brady, O. J. (2024). A global dataset of publicly available dengue case
+    count data. *Scientific Data*, 11, 296.
+    <https://doi.org/10.1038/s41597-024-03120-7>. We use OpenDengue version 1.4,
+    <https://doi.org/10.6084/m9.figshare.24259573> (CC BY 4.0).
+
+[^kalman]: Kalman, R. E. (1960). A new approach to linear filtering and
+    prediction problems. *Journal of Basic Engineering*, 82(1), 35-45.
+    <https://doi.org/10.1115/1.3662552>
+
+[^books]: Harvey, A. C. (1990). *Forecasting, Structural Time Series Models and
+    the Kalman Filter*. Cambridge University Press.
+    <https://doi.org/10.1017/CBO9781107049994>. Durbin, J., & Koopman, S. J.
+    (2012). *Time Series Analysis by State Space Methods* (2nd ed.). Oxford
+    University Press.
+    <https://doi.org/10.1093/acprof:oso/9780199641178.001.0001>
+
+[^seatbelt]: Harvey, A. C., & Durbin, J. (1986). The effects of seat belt
+    legislation on British road casualties: a case study in structural time
+    series modelling. *Journal of the Royal Statistical Society. Series A*,
+    149(3), 187. <https://doi.org/10.2307/2981553>
+
+[^gaps]: Golyandina, N. (2020). Particularities and commonalities of singular
+    spectrum analysis as a method of time series analysis and signal
+    processing. *WIREs Computational Statistics*, 12(4), e1487.
+    <https://doi.org/10.1002/wics.1487>. Its section on gap filling describes
+    this loop and the choice of its settings by hiding values. Free version:
+    <https://arxiv.org/abs/1907.02579>.
+
+[^gaps-other]: Kondrashov, D., & Ghil, M. (2006). Spatio-temporal filling of
+    missing points in geophysical data sets. *Nonlinear Processes in
+    Geophysics*, 13(2), 151-159. <https://doi.org/10.5194/npg-13-151-2006>.
+    Golyandina, N., & Osipov, E. (2007). The "Caterpillar"-SSA method for
+    analysis of time series with missing values. *Journal of Statistical
+    Planning and Inference*, 137(8), 2642-2653.
+    <https://doi.org/10.1016/j.jspi.2006.05.014>

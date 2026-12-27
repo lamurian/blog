@@ -1,0 +1,218 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Do thirty-three series know more than one?
+
+slides:
+  - layout: statement
+    body: |
+      A forecast of December for every province, and one for the country.
+
+      The provinces added up: **11,100**. The country: **11,500**.
+
+      Which do we send?
+    notes: |
+      The forecasts were made at the end of November 2024, each from its own
+      past. Real reports of dengue in Indonesia, 33 provinces, by month, 2015 to
+      2024. February 2016 and September 2020 are blank; a forecast takes a value
+      between the neighbours there, and no such value is scored. Three
+      questions: does one province run ahead of another, does its past help, and
+      how do we make the numbers add up?
+
+  - layout: figure
+    heading: Thirty-three calendars
+    chunk: fig-peaks
+    notes: |
+      Busiest month of an average year: January in 23 provinces, February in 6.
+      Every January in the national series stood above the December before it,
+      and the file does not say why. Darker squares have a stronger season.
+
+  - layout: statement
+    heading: Small places, many zeros
+    body: |
+      West Java: about **2,200** cases in an average month.
+
+      Maluku: about **17**.
+
+      **54** times a province reports no case at all for a month.
+    notes: |
+      Some of these zeros will matter a lot in a few slides.
+
+  - layout: content
+    heading: Slide one line along the other
+    body: |
+      The correlation at each shift is the **cross-correlation**.
+
+      First try it where we know the answer: two **simulated** districts. The
+      first runs two months ahead. The second's season peaks two months earlier.
+    notes: |
+      Ask which district a plain look at the two lines would call the leader.
+
+  - layout: figure
+    heading: A shared season can point the wrong way
+    chunk: fig-sim
+    notes: |
+      Simulated. As recorded the best shift is -2: the second district seems to
+      lead, which is backwards. Season out: +2, the truth, on a broad hill.
+      Season and memory out (prewhitening): one bar at +2.
+      In 400 repeats the recorded series were on the wrong side every time, and
+      after both steps the shift was exactly 2 in 98 per cent.
+
+  - layout: figure
+    heading: Jakarta and West Java
+    chunk: fig-pair
+    notes: |
+      Real data. As recorded they fit at almost any small shift. With season and
+      memory out, one tall bar at the same month (0.43). Jakarta a month ahead
+      (0.13) is within reach of chance. Across all pairs of provinces, season
+      out, 95 per cent move together to some degree; typical correlation 0.46.
+
+  - layout: content
+    heading: Does the neighbour's past help?
+    chunk: granger
+    show: [code]
+    body: |
+      Two nested regressions: West Java from its own past, then with Jakarta's
+      past as well. **Granger causality**.
+    notes: |
+      Walk through the two sums of squared misses: 9.135 and 8.003. Two numbers
+      added, 96 spare months: F = 6.79, p = 0.002. With one month of each past
+      instead of two, p = 0.42.
+
+  - layout: statement
+    heading: The name promises too much
+    body: |
+      "Granger causes" means: its past helped to forecast, in these data.
+
+      A shared cause is enough.
+    notes: |
+      Simulated: rain reaches valley one a month before valley two, and nothing
+      passes between them. The test says one "causes" two in 999 of 1,000 runs.
+      Told about the rain, in 55 of 1,000.
+
+  - layout: figure
+    heading: A thousand questions
+    chunk: fig-many
+    notes: |
+      33 × 32 = 1,056 ordered pairs. Chance alone would pass about 53 at
+      p < 0.05. Here 265 pass, after the suspect zeros are set aside. With
+      warmth and El Niño known, 195; with the recent past of the rest of the
+      country, 143.
+
+  - layout: statement
+    heading: The star pair was a lost report
+    body: |
+      Lampung "causes" West Kalimantan: p about **1.5 in 100 million**.
+
+      But Lampung reports **0** cases in December 2016, between **127** and
+      **487**.
+
+      Set such zeros aside: p = **0.07**.
+    notes: |
+      The strongest of all pairs. West Kalimantan also reports 0, from October
+      to December 2016. Zeros in provinces that usually report 50 or more a
+      month are set to blank, 27 of them.
+
+  - layout: statement
+    heading: And on new months?
+    body: |
+      West Java's score, one month ahead: **480** without Jakarta, **477** with.
+
+      Three months ahead: **695** without, **731** with.
+    notes: |
+      Weighted interval score in cases, lower is better, 2020 to 2024. The link
+      was found on all ten years, which include these.
+
+  - layout: content
+    heading: Let every province listen
+    body: |
+      A **vector autoregression**: each series explained by the past of all.
+
+      | Forecast sees | 1 month | 3 months |
+      |:--|--:|--:|
+      | Own past | 1,997 | 3,470 |
+      | + average of others | 1,959 | 3,501 |
+      | + its island group | 2,074 | 3,929 |
+      | + all 32 others | 6,347 | 297,532 |
+    notes: |
+      Scores added over 33 provinces, months not seen in fitting. The average
+      helps by 2 per cent at one month, within luck. The big model has 46
+      numbers an equation and, at first, hardly more months.
+
+  - layout: figure
+    heading: Forty forecasts do not add up
+    chunk: fig-gap
+    notes: |
+      Country, 6 island groups, 33 provinces. Typical gap one month ahead 7 per
+      cent, at most 28. Part of it is arithmetic: middles of lopsided ranges do
+      not add.
+
+  - layout: statement
+    heading: Three ways out
+    body: |
+      **Bottom up**: add the provinces.
+
+      **Top down**: keep the country, cut it by past shares.
+
+      **Reconciliation**: everyone gives way, the less reliable more.
+    notes: |
+      Ask which the audience would choose before seeing any score.
+
+  - layout: content
+    heading: A country of two provinces
+    body: |
+      December 2024: Jakarta 276, West Java 2,166, together 2,488.
+
+      Gap: 2,488 − 2,442 = 46.
+
+      Shares of squared misses: 4%, 43%, 53%.
+
+      **278 + 2,186 = 2,464**
+    notes: |
+      The truth was 382 and 2,792: all three forecasts were too low. Agreement
+      is not accuracy. Top down would give Jakarta 22 per cent of 2,488.
+
+  - layout: content
+    heading: With a matrix
+    chunk: matrix
+    show: [code]
+    body: |
+      $$r = S G \hat y$$
+
+      \(r\): the reconciled forecasts. \(S\) says what adds to what; \(G\) weighs by
+      past misses.
+    notes: |
+      For two provinces this is the calculation on the last slide. For forty
+      series the same two lines.
+
+  - layout: content
+    heading: One month ahead, 2020 to 2024
+    body: |
+      | Method | Country | Provinces |
+      |:--|--:|--:|
+      | Each on its own | 1,131 | 1,997 |
+      | Bottom up | 1,385 | 1,997 |
+      | Top down | 1,131 | 4,008 |
+      | Equal weights | 1,148 | 1,915 |
+      | By past misses | 1,290 | 1,927 |
+    notes: |
+      Lower is better. Only the first row does not add up. Reconciling gains 3
+      to 4 per cent for the provinces and costs the country 2 to 14 per cent.
+      Three months ahead the gain for the provinces all but vanishes.
+
+  - layout: statement
+    heading: What the officer can send
+    body: |
+      One set that adds up, by a rule chosen beforehand.
+
+      Say that it was made to agree. It is not much sharper.
+    notes: |
+      Provinces move together. A past that seems to help another often reflects
+      shared movement, luck or lost reports.
+
+  - layout: statement
+    heading: Next
+    body: |
+      More tools than one page can hold.
+
+      Which go on it?
+    notes: |
+      The Forecast on One Page.

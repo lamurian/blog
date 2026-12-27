@@ -698,6 +698,9 @@ clear positive p-value had a lower chance to appear. It puts that chance at
 0.59 of the others (p = 0.06 for a test of any
 such selection). The regression on group sizes gives 0.80.
 
+Small trials once promised much for a cheap drug, until a large one found no
+gain: [The Magnesium Affair](/lectures/bayes/evidence/).
+
 {{% lectures/code %}}
 
 ``` r

@@ -1,0 +1,177 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Is there a shortcut for the sums?
+
+slides:
+  - layout: statement
+    body: |
+      "Four cases, or four thousand, and next month another number.
+
+      Do I have to start again every month?"
+    notes: |
+      The doctor turns from our patients to reported dengue, by province and
+      month. Last time a pocket of cards did the sums. Ask: what would go into
+      the pocket now?
+
+  - layout: content
+    heading: A year in North Maluku
+    chunk: load
+    show: [code, output]
+    body: |
+      Twelve months of reported cases, 2017.
+    notes: |
+      A province of about 1.2 million people. We want the rate: cases a month on
+      average while conditions stay as they are. Data: OpenDengue 1.4.
+
+  - layout: content
+    heading: Cases and months
+    steps: true
+    body: |
+      - The doctor's memory: **6 cases, 1 month** (invented)
+      - January brings 2: now 8 cases, 2 months
+      - February brings 2: now 10 cases, 3 months
+      - After the year: 43 cases, 13 months, **3.3** a month
+    notes: |
+      Each month is two additions. Nothing earlier is looked up again.
+
+  - layout: figure
+    heading: The curve keeps its shape
+    chunk: fig-rate
+    body: |
+      Memory, after January, after the year.
+    notes: |
+      The gamma family: one knob is cases, the other months. 95% credible
+      interval after the year: 2.4 to 4.4 cases a month.
+
+  - layout: statement
+    heading: Why counting was enough
+    body: |
+      Old curve times likelihood gives a curve **of the same family**.
+
+      Such a prior is called **conjugate**.
+    notes: |
+      The Poisson likelihood is built from the same pieces as the gamma curve.
+      The cards of the last chapter were the beta curve and yes-or-no data.
+
+  - layout: statement
+    heading: What the data hand over
+    body: |
+      The total and the number of months.
+
+      A **sufficient summary**.
+    notes: |
+      All 37 cases in January and none afterwards would give the same curve.
+      Ask them to remember this.
+
+  - layout: content
+    heading: Between memory and reports
+    chunk: weights
+    show: [code, output]
+    body: |
+      $$6 \times \tfrac{1}{13} + 3.1 \times \tfrac{12}{13} = 3.3$$
+    notes: |
+      A weighted average, counted in months. A memory worth a year would give
+      4.5. How much it deserves is the next chapter's question.
+
+  - layout: figure
+    heading: Next month
+    chunk: fig-next
+    body: |
+      Rings: the rate taken as known.
+    notes: |
+      The predictive distribution is wider than the Poisson. Before any month its
+      variance is twice as large. After the year: 0 to 7 cases, with a
+      probability of 98 in 100, if nothing changes.
+
+  - layout: content
+    heading: Blood pressure
+    body: |
+      Average systolic pressure of women in their forties, US adults examined in
+      2017 and 2018.
+
+      "Around **130**, give or take **5**." (invented)
+
+      Spread between women, taken as known: **20**.
+    notes: |
+      Give or take is a standard deviation. The survey is NHANES.
+
+  - layout: statement
+    heading: What is counted now
+    body: |
+      "Give or take 5" is worth **16 women**.
+    notes: |
+      The average of 16 women with a standard deviation of 20 is uncertain by
+      20 / 4 = 5.
+
+  - layout: content
+    heading: Nine women join
+    chunk: nine
+    show: [code, output]
+    body: |
+      $$\frac{16 \times 130 + 9 \times 117.7}{16 + 9} = 125.6$$
+    notes: |
+      The first nine women of that age in the file. The answer stays nearer to
+      130, because nine count for less than sixteen. 95% credible interval 117.7
+      to 133.4.
+
+  - layout: figure
+    heading: A bell times a bell is a bell
+    chunk: fig-pressure
+    notes: |
+      The data hand over the number of women and their average. All 388 women of
+      that age average 120.8; with all of them in the pocket the guess is 121.2.
+
+  - layout: statement
+    heading: The average is not a woman
+    body: |
+      The average: **118 to 133** mm Hg.
+
+      The next woman: **86 to 166**.
+    notes: |
+      Both are 95% ranges after nine women. This says nothing about what pressure
+      is healthy, and the figures are not weighted to all US women.
+
+  - layout: content
+    heading: West Java, the same recipe
+    chunk: big
+    show: [output]
+    body: |
+      A memory of 1,000 a month, then the 12 months of 2021.
+
+      The interval for the rate is very narrow.
+    notes: |
+      Memory of 1,000 a month, one month, invented. Rate 1,920, interval 1,896 to
+      1,944. A month is expected to bring 1,831 to 2,010 cases.
+
+  - layout: figure
+    heading: It does not fit
+    chunk: fig-months
+    notes: |
+      One of West Java's twelve months falls inside the band. Its variance is 547
+      times its average; a Poisson has them equal. North Maluku 2017: 1.03.
+
+  - layout: statement
+    heading: Overdispersion is the rule
+    body: |
+      **324 of 330** province-years: variance more than twice the average.
+
+      We picked the calmest one.
+    notes: |
+      A total and a number of months throw away the rise and fall that show the
+      model is wrong. In 2018 North Maluku had up to 31 cases in a month.
+
+  - layout: statement
+    heading: What we may say
+    body: |
+      A family makes the sums easy. It does not make the model right.
+    notes: |
+      Reported cases are not all cases, and some zeros may be unsent reports.
+      No causes, and no advice about anybody's pressure.
+
+  - layout: statement
+    heading: Next
+    body: |
+      "Six a month, and 130 give or take 5: I made those up while you waited.
+
+      Where is the first curve supposed to come from?"
+    notes: |
+      The next chapter: Where Beliefs Come From.

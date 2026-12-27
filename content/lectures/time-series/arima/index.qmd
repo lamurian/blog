@@ -1,0 +1,883 @@
+---
+title: "Two Kinds of Memory"
+description: >-
+  A bad month of dengue is followed by a bad month. For how long? How a series
+  can remember as a fading echo or as a ripple that stops, how to tell the two
+  apart, and how to build and check an ARIMA model.
+date: 2021-04-24
+weight: 40
+tags: ["time-series", "arima", "autocorrelation", "dengue", "simulation", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+two <- function(x) num(x, 2)
+three <- function(x) num(x, 3)
+four <- function(x) num(x, 4)
+thousands <- function(x) num(round(x, -2))
+```
+
+```{r}
+#| chunk: left-over
+# the series the last chapter ended on
+left_co2 <- diff(diff(co2, lag = 12))
+r_co2 <- acf(left_co2, lag.max = 26, plot = FALSE)$acf[-1]
+round(r_co2[c(1, 12)], 2)
+```
+
+[The Drunkard's Walk](/lectures/time-series/stationarity/) ended on carbon
+dioxide in the air. Differenced twice, it no longer wandered, and still it was
+not pure noise. Its autocorrelation was `r two(r_co2[1])` one month apart
+and `r two(r_co2[12])` twelve months apart.
+
+Downstairs, the district health officer has a plainer version of the puzzle. "A
+bad month of dengue is followed by a bad month," says the officer. "For how
+long?"
+
+[Autocorrelation](/lectures/time-series/order/), the correlation of a series
+with its own earlier values, tells us *that* a series remembers. The officer
+needs to know **how a series remembers**.
+
+## An echo or a ripple
+
+Shout in a stairwell. The sound comes back weaker, then weaker again, each echo
+made from the one before. Now close a clinic for one stormy afternoon. Some
+patients come the next day instead, and the day after that nothing of the storm
+is left. One surprise, two ways of being remembered.
+
+A monthly series can do either. Each month brings something that the past could
+not foresee, a **surprise**. In an **echo**, this month keeps a share of how far
+last month stood from its usual level, whatever put it there. In a **ripple**,
+this month feels a share of last month's surprise, and of nothing else.
+
+::: {.walkthrough title="What is left of one surprise?"}
+```{r}
+#| chunk: one-push
+push <- 10
+share <- 0.8
+echo_left <- push * share^(0:4) # a share of what was there
+ripple_left <- c(push, share * push, 0, 0, 0) # of the surprise
+rbind(echo = round(echo_left, 1), ripple = ripple_left)
+```
+
+1. A made-up clinic has `r push` visits more than expected in one month, and
+   no surprise after that. Both memories use a share of `r share`.
+
+2. The echo keeps `r share` of last month's excess, month after month.
+
+   `r paste(num(echo_left, 1), collapse = ", ")`
+
+3. The ripple passes on `r share` of last month's surprise, and after one
+   month there is none.
+
+   `r paste(ripple_left, collapse = ", ")`
+
+::: {.result}
+Four months later the echo still holds `r num(echo_left[5], 1)` extra visits.
+The ripple holds none.
+:::
+:::
+
+Statisticians call the echo **autoregressive** memory (AR), because the series
+is predicted from its own past, and the ripple **moving average** memory (MA), a
+poor name for a sum of recent surprises. Either may reach back more than one
+month. How can we tell
+which memory a real series has?
+
+## Each memory leaves a fingerprint
+
+```{r}
+#| chunk: two-series
+set.seed(1)
+n <- 200
+e <- rnorm(n + 1) # the surprises
+echo <- as.vector(stats::filter(e, 0.8, "recursive"))[-1]
+ripple <- e[-1] + 0.8 * e[-(n + 1)]
+ac <- function(x, k = 8) acf(x, k, plot = FALSE)$acf[-1]
+pc <- function(x, k = 8) as.vector(pacf(x, k, plot = FALSE)$acf)
+round(rbind(echo = ac(echo, 4), ripple = ac(ripple, 4)), 2)
+```
+
+We practise where the answer is known. A computer makes two **simulated** series
+of `r n` months from the same surprises, one with an echo of 0.8 and one with a
+ripple of 0.8 that lasts one month.
+
+The echo's autocorrelations fade: `r two(ac(echo)[1])` one month apart,
+`r two(ac(echo)[2])` two months apart, then `r two(ac(echo)[3])`. The ripple's
+stop: `r two(ac(ripple)[1])`, then `r two(ac(ripple)[2])` and
+`r two(ac(ripple)[3])`. Months two apart share no surprise.
+
+In the echo, is there a direct link across two months, or only one handed on by
+the month between? You may resemble your grandmother mostly because your mother
+does. The link between months some distance apart, once the months between are
+allowed for, is the **partial autocorrelation**.
+
+::: {.walkthrough title="Does the month before last add anything?"}
+```{r}
+#| chunk: partial-two
+partial_two <- function(x) {
+  r <- ac(x, 2)
+  (r[2] - r[1]^2) / (1 - r[1]^2)
+}
+round(c(echo = partial_two(echo),
+        ripple = partial_two(ripple)), 3)
+round(c(pc(echo, 2)[2], pc(ripple, 2)[2]), 3) # ready made
+```
+
+1. A link handed on twice is multiplied by itself. One month apart the echo
+   series has `r four(ac(echo)[1])`, so the month between hands on this much.
+
+   `r four(ac(echo)[1])` × `r four(ac(echo)[1])` = `r four(ac(echo)[1]^2)`
+
+2. Two months apart it has `r four(ac(echo)[2])`. Divide what is left over by
+   the share still open.
+
+   (`r four(ac(echo)[2])` − `r four(ac(echo)[1]^2)`) /
+   (1 − `r four(ac(echo)[1]^2)`) = `r three(partial_two(echo))`
+
+3. Do the same for the ripple, with `r three(ac(ripple)[1])` and
+   `r three(ac(ripple)[2])`.
+
+   (`r three(ac(ripple)[2])` − `r three(ac(ripple)[1]^2)`) /
+   (1 − `r three(ac(ripple)[1]^2)`) = `r two(partial_two(ripple))`
+
+::: {.result}
+In the echo the month before last adds almost nothing. In the ripple it has a
+partial link of `r two(partial_two(ripple))`.
+:::
+
+::: {.formula}
+$$\phi_{22} = \frac{r_2 - r_1^2}{1 - r_1^2}$$
+
+\(r_1\) and \(r_2\) are the autocorrelations one and two steps apart, and
+\(\phi_{22}\) is the partial autocorrelation two steps apart.
+:::
+:::
+
+@fig-prints sets the fingerprints side by side.
+
+```{r}
+#| label: fig-prints
+#| fig-cap: "Simulated. The echo fades in one and stops in the other. The ripple does the reverse. Dashed lines: how far chance usually goes."
+#| fig-alt: !expr 'sprintf("Four small bar charts over 1 to 8 months apart. Echo, autocorrelation: bars fading steadily from %s. Echo, partial: one tall bar, the rest near zero. Ripple, autocorrelation: one bar at %s, the rest near zero. Ripple, partial: bars that alternate above and below zero and shrink.", two(ac(echo)[1]), two(ac(ripple)[1]))'
+#| fig-height: 4.4
+library(ggplot2)
+panels <- c("Echo: plain", "Echo: partial",
+            "Ripple: plain", "Ripple: partial")
+prints <- data.frame(
+  apart = rep(1:8, 4),
+  r = c(ac(echo), pc(echo), ac(ripple), pc(ripple)),
+  panel = factor(rep(panels, each = 8), levels = panels))
+ggplot(prints, aes(apart, r)) +
+  geom_col(width = 0.6, fill = "#0f7981", colour = NA) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_hline(yintercept = c(-2, 2) / sqrt(n),
+             linetype = "dashed", linewidth = 0.4) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_x_continuous(breaks = c(1, 4, 8)) +
+  labs(x = "Months apart", y = NULL)
+```
+
+| Memory | Autocorrelation | Partial |
+|---|---|---|
+| Echo, 2 months | fades | stops after 2 |
+| Ripple, 2 months | stops after 2 | fades |
+| Both at once | fades | fades |
+
+: What to look for. The same holds for 1 month or 3.
+
+::: {.takeaway}
+An echo passes on where the series stood. A ripple passes on only the surprise,
+and then it stops.
+:::
+
+Pure noise, too, sends about one bar in twenty past the dashed lines.
+
+::: {.deeper title="Echo and ripple written out, and the truth recovered"}
+Write \(y_t\) for the value in month \(t\), measured from its usual level, and
+\(e_t\) for the surprise: **white noise**, with mean 0 and no memory. An
+autoregression of order \(p\) and a moving average of order \(q\) are
+
+$$y_t = \phi_1 y_{t-1} + \dots + \phi_p y_{t-p} + e_t$$
+
+$$y_t = e_t + \theta_1 e_{t-1} + \dots + \theta_q e_{t-q}$$
+
+With one step, the echo has autocorrelation \(\rho_k = \phi^k\). The ripple has
+
+$$\rho_1 = \frac{\theta}{1 + \theta^2}$$
+
+and nothing beyond. So a ripple of one month can never reach more than 0.5,
+however strong it is. Here \(0.8 / 1.64\) is `r two(0.8 / 1.64)`.
+
+An echo must fade to be **stationary** (level, spread and memory that do not
+change with time): with one step, \(|\phi| < 1\). A ripple is always
+stationary. We also ask that \(|\theta| < 1\), so that each surprise can be
+worked out from the past (**invertibility**). Without it two values of
+\(\theta\), here 0.8 and 1.25, give the same fingerprint.
+
+The partial autocorrelation \(k\) steps apart is the last coefficient of an
+autoregression of order \(k\). Software computes all of them from the
+autocorrelations in one recursion.
+
+A method should find a truth that we built in. We ask `arima` for the model that
+made each series.
+
+```{r}
+#| chunk: recover
+found_echo <- arima(echo, order = c(1, 0, 0))
+found_ripple <- arima(ripple, order = c(0, 0, 1))
+rbind(echo = confint(found_echo)["ar1", ],
+      ripple = confint(found_ripple)["ma1", ])
+c(coef(found_echo)["ar1"], coef(found_ripple)["ma1"])
+```
+
+It estimates `r two(coef(found_echo)[["ar1"]])` for the echo (95% confidence
+interval `r two(confint(found_echo)["ar1", 1])` to
+`r two(confint(found_echo)["ar1", 2])`) and
+`r two(coef(found_ripple)[["ma1"]])` for the ripple
+(`r two(confint(found_ripple)["ma1", 1])` to
+`r two(confint(found_ripple)["ma1", 2])`). Both intervals hold 0.8.
+
+A series can echo and ripple at once, an ARMA model. Then neither fingerprint
+stops, and reading the order off a picture becomes guesswork. That is one reason
+for the score further down.[^fpp]
+:::
+
+## The air remembers a month and a year
+
+@fig-air shows both fingerprints of the carbon dioxide left over.[^co2]
+
+```{r}
+#| label: fig-air
+#| fig-cap: !expr sprintf("Carbon dioxide, differenced twice. The autocorrelation has two clear bars, 1 and 12 months apart (%s and %s).", two(r_co2[1]), two(r_co2[12]))
+#| fig-alt: "Two bar charts over 1 to 26 months apart. In the autocorrelation, a clear bar below zero at 1 month and a taller one at 12, small bars above zero at 9 and 11, and little else. In the partial autocorrelation, bars below zero at 1, 3, 12 and 24 months, shrinking from year to year."
+#| fig-height: 4.6
+kinds <- c("Autocorrelation", "Partial autocorrelation")
+air <- data.frame(apart = rep(1:26, 2),
+  r = c(r_co2, pc(left_co2, 26)),
+  panel = factor(rep(kinds, each = 26), levels = kinds))
+air$year <- ifelse(air$apart %in% c(1, 12, 24), "at", "other")
+ggplot(air, aes(apart, r, fill = year)) +
+  geom_col(width = 0.7, colour = NA) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_hline(yintercept = c(-2, 2) / sqrt(length(left_co2)),
+             linetype = "dashed", linewidth = 0.4) +
+  scale_fill_manual(values = c("#8a4b00", "#0f7981"),
+                    guide = "none") +
+  facet_wrap(~panel, ncol = 1) +
+  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +
+  labs(x = "Months apart", y = NULL)
+```
+
+Apart from a few small bars, the upper panel stops and the lower one fades,
+month by month and again year by year. That is a ripple, or rather two: one
+lasting a month and one lasting a year.
+
+```{r}
+#| chunk: air-model
+air_fit <- arima(co2, order = c(0, 1, 1),
+  seasonal = list(order = c(0, 1, 1), period = 12))
+round(coef(air_fit), 2)
+# the fingerprint that two such ripples should leave
+th <- coef(air_fit)[["ma1"]]
+big <- coef(air_fit)[["sma1"]]
+two_ripples <- ARMAacf(ma = c(th, rep(0, 10), big, th * big),
+  lag.max = 13)[-1]
+round(two_ripples[c(1, 11, 12, 13)], 2)
+```
+
+A model with just these two ripples takes back `r two(-th)` of last month's
+surprise and `r two(-big)` of the one a year earlier. It predicts bars of
+`r two(two_ripples[1])` at one month, `r two(two_ripples[12])` at twelve and,
+where the two ripples cross at eleven, `r two(two_ripples[11])`. The data show
+`r two(r_co2[1])`, `r two(r_co2[12])` and `r two(r_co2[11])`.
+
+So what is left of the carbon dioxide remembers for one month, and again one
+year later, as a ripple. The level itself wanders like the drunkard and never
+forgets a step. Does dengue remember the same way?
+
+## Dengue echoes for two months
+
+```{r}
+#| chunk: months
+dengue <- read.csv("../../data/dengue.csv")
+monthly <- as.vector(tapply(dengue$cases,
+  list(dengue$month, dengue$year), sum))
+y <- log(monthly)
+gap <- which(is.na(y))
+filled <- y # for the pictures only
+filled[gap] <- (y[gap - 1] + y[gap + 1]) / 2
+yearly <- diff(filled, lag = 12)
+round(acf(filled, plot = FALSE)$acf[2], 2)
+round(exp(range(yearly)), 2)
+```
+
+These are real reports of dengue in Indonesia, each month from 2015 to 2024,
+all provinces added up.[^data] As in
+[Same as Last Year?](/lectures/statistics/time/), we take logarithms, so that
+equal ratios count as equal steps.
+
+February 2016 and September 2020 are blank in the file. For the pictures we fill
+each halfway between its neighbours, and one month apart the autocorrelation is
+then `r two(acf(filled, plot = FALSE)$acf[2])`. ([Shuffle the Months](/lectures/time-series/order/) found
+`r two(acf(monthly, na.action = na.pass, plot = FALSE)$acf[2])`, on the counts
+themselves.) The models will get the blanks as blanks.
+
+Much of that memory is the season. So, as with the air, we compare each month
+with the same month a year earlier (@fig-yearly).
+
+```{r}
+#| label: fig-yearly
+#| fig-cap: "Each month's cases, as a multiple of the same month a year earlier. Log scale."
+#| fig-alt: !expr sprintf("A line from 2016 to 2024 around a dashed line at one. It makes long smooth swings, from a low of %s times in 2017 to a high of %s times in 2024, and keeps coming back.", two(exp(min(yearly))), num(exp(max(yearly)), 1))
+#| fig-height: 2.8
+change <- data.frame(year = 2016 + (seq_along(yearly) - 1) / 12,
+                     times = exp(yearly))
+ggplot(change, aes(year, times)) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_line(colour = "#0f7981", linewidth = 0.8) +
+  scale_y_log10(breaks = c(0.25, 0.5, 1, 2, 4),
+                labels = c("0.25", "0.5", "1", "2", "4")) +
+  scale_x_continuous(breaks = seq(2016, 2024, 2)) +
+  labs(x = NULL, y = "Times a year before")
+```
+
+The line swings widely and keeps coming back to 1. @fig-finger has its
+fingerprints, with dots from a model not yet chosen.
+
+```{r}
+#| chunk: fit
+shape <- function(p, q, P = 0) {
+  # where the search begins (see "Going deeper")
+  start <- c(if (p > 0) c(0.5, rep(0, p - 1)),
+             rep(0, q + P), -0.5)
+  arima(y, order = c(p, 0, q), init = start,
+    seasonal = list(order = c(P, 1, 1), period = 12),
+    optim.control = list(maxit = 1000))
+}
+fit <- shape(2, 0) # an echo of two months, a yearly ripple
+round(coef(fit), 3)
+```
+
+```{r}
+#| label: fig-finger
+#| fig-cap: "Year-on-year change in dengue. Bars: the data. Dots: what the chosen model would leave."
+#| fig-alt: !expr 'sprintf("Two bar charts over 1 to 26 months apart. Autocorrelation: fading smoothly from %s to zero at eight months, then below zero for over a year. Partial autocorrelation: a bar near %s, one near %s below zero, then small bars, with one at 14 months below zero. Dots follow the bars closely up to about a year, and less well just after.", two(ac(yearly)[1]), two(pc(yearly)[1]), two(-pc(yearly)[2]))'
+#| fig-height: 4.8
+ar <- coef(fit)[c("ar1", "ar2")]
+ma <- c(rep(0, 11), coef(fit)[["sma1"]]) # a ripple at 12
+finger <- data.frame(apart = rep(1:26, 2),
+  r = c(ac(yearly, 26), pc(yearly, 26)),
+  model = c(ARMAacf(ar, ma, 26)[-1],
+            ARMAacf(ar, ma, 26, pacf = TRUE)),
+  panel = factor(rep(kinds, each = 26), levels = kinds))
+ggplot(finger, aes(apart, r)) +
+  geom_col(width = 0.7, fill = "#0f7981", colour = NA) +
+  geom_point(aes(y = model), colour = "#8a4b00", size = 1.8) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_hline(yintercept = c(-2, 2) / sqrt(length(yearly)),
+             linetype = "dashed", linewidth = 0.4) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +
+  labs(x = "Months apart", y = NULL)
+```
+
+The autocorrelation fades smoothly. The partial one has two large bars,
+`r two(pc(yearly)[1])` and `r two(pc(yearly)[2])`, and then mostly small ones.
+By the table, that is an echo looking back two months. The long dip after a year
+hints at a ripple of a year as well. Reading pictures takes practice. Can a
+score decide?
+
+## Six numbers, and a score to choose them
+
+Models built from echoes, ripples and differences are called **ARIMA**:
+autoregressive, integrated, moving average. "Integrated" means that the model
+works on differences and adds them up again. Three numbers describe steps of a
+month and three steps of a year.
+
+| Letter | Counts | Dengue |
+|---|---|---|
+| p | echo, months back | 2 |
+| d | monthly differences | 0 |
+| q | ripple, months | 0 |
+| P | echo, years back | 0 |
+| D | yearly differences | 1 |
+| Q | ripple, years | 1 |
+
+: Our model, written ARIMA(2,0,0)(0,1,1) with a period of 12.
+
+More memory always fits the past a little better, so a score must charge for
+each extra number. **AICc** measures how badly a model fits and adds that
+charge.[^aicc] Lower is better. It can only compare models that take the same
+differences. All those below compare each month with a year before.
+
+```{r}
+#| chunk: candidates
+aicc <- function(f) {
+  k <- length(coef(f)) + 1 # the coefficients and the noise
+  AIC(f) + 2 * k * (k + 1) / (f$nobs - k - 1)
+}
+cands <- list("Echo 2" = shape(2, 0),
+  "Echo 2, yearly echo" = shape(2, 0, P = 1),
+  "Echo 3" = shape(3, 0),
+  "Echo 1, ripple 1" = shape(1, 1),
+  "Echo 1" = shape(1, 0),
+  "Ripple 3" = shape(0, 3))
+scores <- sapply(cands, aicc)
+behind <- scores - min(scores)
+round(behind, 1)
+```
+
+```{r}
+#| label: tbl-aicc
+#| tbl-cap: "Six candidates. Each also has a ripple at one year."
+#| echo: false
+knitr::kable(
+  data.frame(names(cands), sapply(cands, function(f) {
+    length(coef(f))
+  }), sprintf("%.1f", behind)),
+  col.names = c("Memory", "Numbers fitted", "Points behind"),
+  align = "lrr", row.names = FALSE)
+```
+
+The score agrees with the eye: an echo of two months and a ripple of a year
+come first (@tbl-aicc). The runner-up is only
+`r num(behind[["Echo 2, yearly echo"]], 1)` points behind, too close to call, so
+we keep the smaller. The model of Same as Last Year?, an echo of one month, is
+`r num(behind[["Echo 1"]])` points behind. A score on the past is not a test on
+months the model has never seen. That race
+[is run there](/lectures/statistics/time/).
+
+::: {.deeper title="The score, the differences, and two traps with blank months"}
+With \(L\) the likelihood (how probable the model makes the data), \(k\) the
+number of fitted quantities including the noise variance, and \(n\) the number
+of months used,
+
+$$\text{AIC} = -2 \log L + 2k$$
+
+$$\text{AICc} = \text{AIC} + \frac{2k(k+1)}{n - k - 1}$$
+
+The second term matters when \(n\) is small for the size of the model. Here
+\(n\) is `r fit$nobs`: 120 months, less 12 used up by the yearly difference and
+2 blanks.
+
+**Choosing d and D** comes first, by plot and fingerprint, with as few as will
+do. We took \(D = 1\) for the season and \(d = 0\) because the year-on-year
+change keeps coming back. That is a judgement. Ten years cannot settle
+[walk or slow return](/lectures/time-series/stationarity/), and the section on
+forecasts shows what the other choice would do.
+
+**Blank months.** `arima` accepts them. It carries its expectation across the
+gap, with more doubt, and lets the next month correct it. No value is made up.
+Differencing by hand first would be worse: each blank would spoil two
+year-on-year changes.
+
+```{r}
+#| chunk: blanks
+sum(is.na(y))            # blank months
+sum(is.na(diff(y, 12)))  # blank yearly changes
+round(rbind(blank = coef(fit), filled = coef(arima(filled,
+  c(2, 0, 0), list(order = c(0, 1, 1), period = 12)))), 2)
+```
+
+Here filling would have changed little.
+
+**A search that stops in the wrong place.** With blanks, `arima` finds its
+numbers by a search that starts from zero. For our model that search goes
+astray.
+
+```{r}
+#| chunk: astray
+plain <- arima(y, order = c(2, 0, 0),
+  seasonal = list(order = c(0, 1, 1), period = 12),
+  optim.control = list(maxit = 1000))
+round(rbind(plain = coef(plain), started = coef(fit)), 2)
+round(c(plain = plain$loglik, started = fit$loglik), 1)
+plain$code # 0: it believes it has finished
+round(aicc(plain) - min(scores), 1)
+```
+
+No warning appears, and the report says that the search finished. Yet the fit
+is far worse than the one found from a better start, and on its score the model
+would have been thrown out, `r num(aicc(plain) - min(scores))` points behind.
+Its two echo numbers, `r two(coef(plain)[["ar1"]])` and
+`r two(coef(plain)[["ar2"]])`, describe an echo that hardly fades, a sign of
+trouble. So start the search in more than one place, and keep the fit with the
+highest likelihood.
+:::
+
+## What is left should be noise
+
+A model that has caught the memory leaves only surprises behind, the
+**residuals**.
+
+```{r}
+#| chunk: leftovers
+check <- function(f) {
+  u <- residuals(f)[-(1:12)] # the first year only starts it off
+  test <- Box.test(u, lag = 24, type = "Ljung-Box",
+    fitdf = length(coef(f)))
+  c(one_month = acf(u, na.action = na.pass, plot = FALSE)$acf[2],
+    p = test$p.value)
+}
+round(sapply(cands[c("Echo 2", "Echo 1")], check), 3)
+```
+
+In our model, leftovers one month apart have an autocorrelation of
+`r two(check(fit)[["one_month"]])`. The **Ljung-Box test** adds up their squared
+autocorrelations over two years, taking for granted that the surprises keep the
+same spread (here they do so only roughly).[^ljung] If they were pure noise, a total at least this large would
+turn up about `r num(100 * check(fit)[["p"]])` times in 100
+(p = `r two(check(fit)[["p"]])`). So we see no memory left, which does not prove
+that there is none.
+
+The echo of one month fails. Its leftovers still correlate at
+`r two(check(cands[["Echo 1"]])[["one_month"]])` one month apart, and noise
+would give such a total only about
+`r num(1000 * check(cands[["Echo 1"]])[["p"]])` times in 1,000.
+
+::: {.deeper title="The leftover test, and what it takes for granted"}
+With \(n\) residuals and \(r_k\) their autocorrelation \(k\) months apart,
+
+$$Q = n (n + 2) \sum_{k=1}^{h} \frac{r_k^2}{n - k}$$
+
+If the residuals are noise, \(Q\) behaves about like a chi-square with \(h\)
+degrees of freedom, less one for each echo or ripple number fitted. We took
+\(h = 24\), two seasons.
+
+```{r}
+#| label: fig-resid
+#| fig-cap: "Autocorrelation of the leftovers of two models."
+#| fig-alt: "Two bar charts over 1 to 24 months apart. Echo of two months: all bars small, scattered around zero. Echo of one month: a tall bar above zero at one month, the rest small."
+#| fig-height: 4
+u <- sapply(cands[c("Echo 2", "Echo 1")], function(f) {
+  acf(residuals(f)[-(1:12)], 24, na.action = na.pass,
+      plot = FALSE)$acf[-1]
+})
+two_fits <- c("Echo of 2 months", "Echo of 1 month")
+left <- data.frame(apart = rep(1:24, 2), r = c(u),
+  model = factor(rep(two_fits, each = 24), levels = two_fits))
+ggplot(left, aes(apart, r)) +
+  geom_col(width = 0.7, fill = "#0f7981", colour = NA) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  geom_hline(yintercept = c(-2, 2) / sqrt(108),
+             linetype = "dashed", linewidth = 0.4) +
+  facet_wrap(~model, ncol = 1) +
+  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +
+  labs(x = "Months apart", y = "Autocorrelation")
+```
+
+The test takes for granted that the spread of the surprises stays the same. It
+does not quite.
+
+```{r}
+#| chunk: spread
+year <- rep(2015:2024, each = 12)
+spread <- tapply(residuals(fit)[-(1:12)], year[-(1:12)], sd,
+  na.rm = TRUE)
+round(spread, 2)
+```
+
+The leftovers scatter `r num(max(spread) / min(spread))` times as widely in
+`r names(which.max(spread))` as in `r names(which.min(spread))`. A forecast
+range built on one spread for all years will be too narrow in restless years
+and too wide in calm ones. Also look at the residuals against time, and at
+their largest values, before you trust a passed test.
+:::
+
+## So, for how long?
+
+Suppose one month comes in higher than the model expected, and nothing
+surprising follows. How much higher are the forecasts of later months?
+
+```{r}
+#| chunk: after
+after <- function(co, months = 36) {
+  w <- ARMAtoMA(ar = co[1:2], ma = c(rep(0, 11), co[3]), months)
+  x <- c(1, w) # effect on the change over a year
+  for (h in 13:length(x)) x[h] <- x[h] + x[h - 12]
+  x # effect on the level itself, month 0 onwards
+}
+lasting <- after(coef(fit))
+round(100 * lasting[1:13])
+```
+
+```{r}
+#| include: false
+a1 <- coef(fit)[["ar1"]]
+a2 <- coef(fit)[["ar2"]]
+s <- 100 * lasting
+peak <- which.max(s[1:12]) - 1
+under <- function(x) which(x < 0.5 & seq_along(x) > 3)[1] - 1
+half <- under(lasting)
+half_times <- function(k) 1.5^lasting[k]
+```
+
+::: {.walkthrough title="What becomes of one bad month of dengue?"}
+1. Call the surprise 100, on the scale of ratios. The model takes
+   `r three(a1)` of last month's excess and `r three(a2)` of the month before.
+
+2. One month later only the surprise itself lies behind.
+
+   `r three(a1)` × 100 = `r num(s[2], 1)`
+
+3. Two months later the last two months both count.
+
+   `r three(a1)` × `r num(s[2], 1)` − `r three(-a2)` × 100 =
+   `r num(s[3])`
+
+4. And three months later.
+
+   `r three(a1)` × `r num(s[3])` − `r three(-a2)` × `r num(s[2], 1)` =
+   `r num(s[4])`
+
+::: {.result}
+The excess grows before it fades. If the surprise was 1.5 times the expected
+cases, the forecast two months on is `r num(half_times(3), 1)` times what it
+would have been.
+:::
+
+::: {.formula}
+$$\text{times} = 1.5^{\,\text{excess} / 100}$$
+
+The model works on logarithms, so an excess of `r num(s[3])` means
+\(1.5^{`r two(s[3] / 100)`}\) times.
+:::
+:::
+
+It is as if the model kept most of the gap to last year and added part of its
+latest change, so a new gap opens a little further. @fig-bad follows it.
+
+```{r}
+#| label: fig-bad
+#| fig-cap: "What one surprise of 100 adds to the forecasts of later months, according to the model."
+#| fig-alt: !expr sprintf("A line that starts at 100, rises to %s two months later, falls to half by about %d months and to %s at eleven months, then shows a small second hump after a year and ever smaller ones after two and three.", num(max(s[1:12])), half, num(s[12]))
+#| fig-height: 3.2
+wake <- data.frame(later = 0:36, size = 100 * lasting)
+ggplot(wake, aes(later, size)) +
+  geom_hline(yintercept = c(0, 50), linewidth = 0.4,
+             linetype = c("solid", "dashed")) +
+  geom_line(colour = "#0f7981", linewidth = 0.9) +
+  geom_point(data = wake[c(1, 3, 13, 25, 37), ], size = 2.4) +
+  scale_x_continuous(breaks = seq(0, 36, 6)) +
+  labs(x = "Months after the surprise", y = "Added excess")
+```
+
+```{r}
+#| chunk: how-sure
+set.seed(5) # coefficients as uncertain as the fit says
+draws <- MASS::mvrnorm(10000, coef(fit), fit$var.coef)
+fades <- apply(draws, 1, function(v) {
+  all(Mod(polyroot(c(1, -v[1:2]))) > 1) && abs(v[3]) <= 1
+})
+halves <- apply(draws[fades, ], 1, function(v) {
+  x <- after(v, 240)
+  which(x < 0.5 & seq_along(x) > 3)[1] - 1
+})
+halves[is.na(halves)] <- Inf # not halved in twenty years
+range90 <- quantile(halves, c(0.05, 0.95))
+range90
+```
+
+::: {.keynumber value="`r half`"}
+months after a surprise, less than half of it is left in the forecast. Plausible
+values run from about `r range90[[1]]` to `r num(range90[[2]])` months (an
+approximate 90% interval), and a few reach several years.
+:::
+
+Ten years of data leave that range wide. The second hump, a year on, is the yearly
+ripple. About `r num(s[25])` of the 100 is still there two years later, because
+the model takes part of any surprise into what it calls usual for that time of
+year.
+
+For the officer: after a bad month, plan for several months above what you would
+otherwise expect. This describes how past reports hang together. It does not show
+that one month's cases cause the next, and the model knows nothing of rain,
+mosquitoes or control work. Where does its forecast go in the end?
+
+## Some forecasts come home, others do not
+
+In **simulation** again, three series get the same surprises, the last one large.
+Each is then forecast with no further surprises.
+
+```{r}
+#| chunk: home
+set.seed(1)
+shocks <- c(rnorm(59), 3) # the last month is a bad one
+now <- 60
+kept <- as.vector(stats::filter(shocks, 0.8, "recursive"))
+brief <- shocks + 0.8 * c(0, head(shocks, -1))
+walk <- cumsum(shocks)
+ahead <- 1:12
+paths <- list(kept[now] * 0.8^ahead,
+              c(0.8 * shocks[now], rep(0, 11)),
+              rep(walk[now], 12))
+sapply(paths, function(p) round(p[c(1, 2, 12)], 2))
+```
+
+```{r}
+#| label: fig-home
+#| fig-cap: "Simulated. Solid: the past. Dashed: the forecast. The dotted line is the usual level."
+#| fig-alt: "Three line charts of 40 past months and 12 forecast months. Echo: after the last high point the forecast glides back down towards the usual level. Ripple: the forecast stays up for one month and then lies on the usual level. Random walk: the forecast is a flat line at the height of the last value."
+#| fig-height: 5.4
+names3 <- c("Echo", "Ripple", "Random walk")
+history <- data.frame(t = rep(21:60, 3),
+  value = c(kept[21:60], brief[21:60], walk[21:60]),
+  panel = factor(rep(names3, each = 40), levels = names3))
+future <- data.frame(t = rep(60:72, 3),
+  value = c(kept[now], paths[[1]], brief[now], paths[[2]],
+            walk[now], paths[[3]]),
+  panel = factor(rep(names3, each = 13), levels = names3))
+ggplot(history, aes(t, value)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line(linewidth = 0.6) +
+  geom_line(data = future, colour = "#0f7981",
+            linetype = "dashed", linewidth = 1) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Month", y = NULL)
+```
+
+In @fig-home the echo returns to its usual level by degrees, the ripple is home
+after one month, and the walk stays where it last stood.
+
+For dengue there is a choice. Our model expects the gap to last year to close.
+The best model with a month-to-month difference keeps it. @fig-ahead asks both
+for three years.
+
+```{r}
+#| chunk: ahead
+other <- arima(y, order = c(1, 1, 0),
+  seasonal = list(order = c(0, 1, 1), period = 12))
+p_fit <- predict(fit, n.ahead = 36)
+p_other <- predict(other, n.ahead = 36)
+januaries <- c(1, 25) # January 2025 and January 2027
+round(exp(rbind(chosen = p_fit$pred[januaries],
+                other = p_other$pred[januaries])))
+round(rbind(chosen = p_fit$se[c(1, 36)],
+            other = p_other$se[c(1, 36)]), 2)
+```
+
+```{r}
+#| label: fig-ahead
+#| fig-cap: "Reported dengue and two forecasts for 2025 to 2027, with 80% ranges. Log scale."
+#| fig-alt: !expr sprintf("Two panels from 2021 to 2027. In the upper one, the chosen model, the forecast falls back from the high of 2024 and then repeats a yearly shape, with a band that soon stops widening much. In the lower one, with one more difference, the forecast stays high and drifts upwards, to about %s in January 2027, with a band that keeps widening.", thousands(exp(p_other$pred[25])))
+#| fig-height: 5.4
+pick <- c("Chosen model", "One more difference")
+seen <- data.frame(when = 2021 + (0:47) / 12,
+                   cases = monthly[73:120] / 1000)
+fan <- function(p, name) {
+  data.frame(when = 2025 + (0:35) / 12, panel = name,
+    mid = exp(as.vector(p$pred)) / 1000,
+    wide = exp(qnorm(0.9) * as.vector(p$se)))
+}
+fans <- rbind(fan(p_fit, pick[1]), fan(p_other, pick[2]))
+fans$panel <- factor(fans$panel, levels = pick)
+ggplot(fans, aes(when)) +
+  geom_ribbon(aes(ymin = mid / wide, ymax = mid * wide),
+              fill = "#0f7981", alpha = 0.25) +
+  geom_line(data = seen, aes(y = cases), linewidth = 0.6,
+            na.rm = TRUE) +
+  geom_line(aes(y = mid), colour = "#0f7981",
+            linetype = "dashed", linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_y_log10(breaks = c(3, 10, 30, 100)) +
+  scale_x_continuous(breaks = c(2021, 2023, 2025, 2027)) +
+  labs(x = NULL, y = "Cases (thousands)")
+```
+
+For January 2025 they nearly agree: `r thousands(exp(p_fit$pred[1]))` and
+`r thousands(exp(p_other$pred[1]))` reported cases. For January 2027 they say
+`r thousands(exp(p_fit$pred[25]))` and `r thousands(exp(p_other$pred[25]))`.
+The score cannot rank them, since they take different differences. We choose the first
+because the year-on-year change has so far kept coming back, and we say that we
+chose. Whether such ranges hold what they promise is a matter for
+[Seventy Per Cent Sure](/lectures/time-series/scoring/).
+
+::: {.deeper title="The model in full, and what to report"}
+Write \(w_t = y_t - y_{t-12}\), the year-on-year change of the log of the cases.
+The model is
+
+$$w_t = \phi_1 w_{t-1} + \phi_2 w_{t-2} + e_t + \Theta e_{t-12}$$
+
+```{r}
+#| chunk: table
+round(cbind(estimate = coef(fit), confint(fit)), 2)
+round(sqrt(fit$sigma2), 3) # spread of the surprises
+```
+
+The estimates, with 95% confidence intervals, are
+\(\phi_1\) `r two(a1)` (`r two(confint(fit)[1, 1])` to
+`r two(confint(fit)[1, 2])`), \(\phi_2\) `r two(a2)`
+(`r two(confint(fit)[2, 1])` to `r two(confint(fit)[2, 2])`) and \(\Theta\)
+`r two(coef(fit)[["sma1"]])` (`r two(max(confint(fit)[3, 1], -1))` to
+`r two(confint(fit)[3, 2])`; values below −1 are not allowed). There is no
+constant, so no drift is built in.
+
+The effect of one surprise follows the same rule as the series. For the first
+eleven months \(\psi_0 = 1\), \(\psi_1 = \phi_1\) and
+
+$$\psi_h = \phi_1 \psi_{h-1} + \phi_2 \psi_{h-2}$$
+
+At \(h = 12\) the ripple adds \(\Theta\), and undoing the yearly difference adds
+the effect from 12 months before. The range for the half-way point comes from
+`r num(nrow(draws))` sets of coefficients drawn from their estimated
+uncertainty. It leaves out the choice of model, so it is too narrow. In
+`r num(100 * mean(halves > 120))`% of the usable sets the effect had not
+halved in ten years.
+
+For a paper, say: the series and the transform; the differences; the orders and
+how they were chosen; the estimates with intervals; how blanks were treated;
+the check of the residuals; and the software. The same kind of model can
+estimate the effect of a new rule; Schaffer and colleagues give a guide, and
+[The Seat Belt Law](/lectures/time-series/intervention/) takes up such
+questions.[^schaffer]
+:::
+
+## What the officer can be told
+
+A series can echo or ripple, and its two autocorrelations usually show which. A
+bad month of dengue is followed by more: in our model the excess grows for `r peak` months, and less than half of the surprise is left after
+`r half`, though ten years cannot pin that down well.
+
+"So you take `r two(a1)` of last month," says the doctor, "take
+away `r two(-a2)` of the month before, and correct for last year. Nobody thinks
+like that. The nurse just remembers mostly last week, and a little of the week
+before." Can we simply forget slowly? That is
+[Forgetting Slowly](/lectures/time-series/smoothing/).
+
+[^fpp]: Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles
+    and Practice* (3rd ed.). OTexts. Chapter 9 treats ARIMA models and the
+    reading of the two autocorrelations: <https://otexts.com/fpp3/>.
+
+[^co2]: The carbon dioxide data that come with R: monthly concentrations at
+    Mauna Loa, 1959 to 1997, from C. D. Keeling and T. P. Whorf, Scripps
+    Institution of Oceanography.
+    <https://scrippsco2.ucsd.edu/data/atmospheric_co2/>
+
+[^data]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
+    Brady, O. J. (2024). A global dataset of publicly available dengue case
+    count data. *Scientific Data*, 11, 296.
+    <https://doi.org/10.1038/s41597-024-03120-7>. We use OpenDengue version 1.4,
+    <https://doi.org/10.6084/m9.figshare.24259573> (CC BY 4.0).
+
+[^aicc]: Hurvich, C. M., & Tsai, C.-L. (1989). Regression and time series model
+    selection in small samples. *Biometrika*, 76(2), 297-307.
+    <https://doi.org/10.1093/biomet/76.2.297>
+
+[^ljung]: Ljung, G. M., & Box, G. E. P. (1978). On a measure of lack of fit in
+    time series models. *Biometrika*, 65(2), 297-303.
+    <https://doi.org/10.1093/biomet/65.2.297>
+
+[^schaffer]: Schaffer, A. L., Dobbins, T. A., & Pearson, S. A. (2021).
+    Interrupted time series analysis using autoregressive integrated moving
+    average (ARIMA) models: a guide for evaluating large-scale health
+    interventions. *BMC Medical Research Methodology*, 21, 58.
+    <https://doi.org/10.1186/s12874-021-01235-8>

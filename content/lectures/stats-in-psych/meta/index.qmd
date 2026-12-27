@@ -620,6 +620,9 @@ above. The selection model (`r f2(chosen$b[1])`) supposes that results without a
 clear positive p-value had a lower chance to appear. It puts that chance at
 `r f2(chosen$delta[2])` of the others (p = `r f2(chosen$LRTp)` for a test of any
 such selection). The regression on group sizes gives `r f2(coef(sized)[[1]])`.
+
+Small trials once promised much for a cheap drug, until a large one found no
+gain: [The Magnesium Affair](/lectures/bayes/evidence/).
 :::
 
 Methods that try to correct for missing trials answer from `r f2(egger$est)` to

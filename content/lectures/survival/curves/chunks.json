@@ -1,0 +1,162 @@
+{
+  "chunks": {
+    "by-hand": {
+      "code": "ends <- summary(fit, times = c(fit$time[1], last))\nS <- ends$surv      # first death, last death\nse <- ends$std.err\nplain <- cbind(S - 1.96 * se, S + 1.96 * se)\nf <- exp(1.96 * se / (S * abs(log(S))))\nstretched <- cbind(S^f, S^(1 / f))\nround(100 * cbind(S, se, plain, stretched), 2)\nround(f, 2)",
+      "output": "         S   se                         \n[1,] 99.68 0.32 99.05 100.31 97.73 99.95\n[2,] 39.25 5.63 28.21  50.28 28.27 50.04\n[1] 7.10 1.35"
+    },
+    "coverage": {
+      "code": "truth <- function(t) 0.42 + 0.58 * exp(-(t / 2.6)^1.4)\ninvent <- function(n) { # simulated patients\n  u <- runif(n)\n  death <- rep(Inf, n) # 42 in 100 never die of this\n  k <- u > 0.42\n  death[k] <- 2.6 * (-log((u[k] - 0.42) / 0.58))^(1 / 1.4)\n  gone <- runif(n, 4.5, 9) # when the counting stops\n  data.frame(years = pmin(death, gone), died = death <= gone)\n}\n# is the truth inside the band from one time to another?\nholds <- function(f, k, from, to) {\n  i <- max(1, sum(f$time <= from)):sum(f$time <= to)\n  p <- exp(k * f$std.err[i] / abs(log(f$surv[i])))\n  start <- pmax(f$time[i], from)\n  end <- c(f$time[i][-1], to)\n  all(truth(start) <= f$surv[i]^(1 / p) &\n      truth(end) >= f$surv[i]^p)\n}\nset.seed(2)\nhits <- replicate(2000, {\n  f <- survfit(Surv(years, died) ~ 1, data = invent(nrow(lev)))\n  c(at_five = holds(f, 1.96, 5, 5),\n    all_along = holds(f, 1.96, 0.25, stop_at),\n    wider = holds(f, wide, 0.25, stop_at))\n})\nrowMeans(hits)",
+      "output": "  at_five all_along     wider \n   0.9495    0.5550    0.9265 "
+    },
+    "fig-band": {
+      "alt": "The survival curve with a shaded band that widens from left to right. A dotted horizontal line at 50 percent meets the lower edge of the band at 4.1 years and the curve at 5.9 years. The upper edge stays above the line to the end.",
+      "caption": "The same 310 patients with a 95% band. The dotted line marks half. It meets the lower edge of the band and then the curve, but never the upper edge.",
+      "code": "half <- data.frame(t = c(middle$lower, middle$quantile), s = 50)\nggplot(whole, aes(t, s)) +\n  geom_ribbon(aes(ymin = lo, ymax = hi), fill = \"#0f7981\",\n              alpha = 0.22) +\n  geom_hline(yintercept = 50, linetype = \"dotted\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  geom_point(data = half, size = 3, colour = \"#8a4b00\") +\n  scale_x_continuous(breaks = seq(0, 8, 2)) +\n  scale_y_continuous(breaks = seq(0, 100, 25),\n                     limits = c(0, 101)) +\n  labs(x = \"Years since joining the trial\", y = \"Still alive (%)\")",
+      "figure": "figures/fig-band-1.svg",
+      "output": ""
+    },
+    "fig-cliff": {
+      "alt": "A step curve of the share alive against years. It falls from 100 percent to about 54 percent at five years, then runs almost flat, and at 8.0 years drops from 44 to 39 percent. Below it, the numbers still watched at 0, 2, 4, 6 and 8 years are 310, 235, 173, 108, 7.",
+      "caption": "The 310 patients on levamisole alone. Small ticks mark patients last seen alive. The heavy step at the right is the doctor’s cliff.",
+      "code": "drop <- data.frame(t = last, top = 100 * step$surv[1],\n                   bottom = 100 * step$surv[2])\nggplot(whole, aes(t, s)) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  geom_point(data = seen, shape = 3, size = 1.6,\n             colour = \"#0f7981\") +\n  geom_segment(data = drop,\n               aes(x = t, xend = t, y = top, yend = bottom),\n               colour = \"#8a4b00\", linewidth = 2.5) +\n  geom_text(data = watched(seq(0, 8, 2)), aes(t, -5, label = n)) +\n  annotate(\"text\", x = 0, y = 7, hjust = 0,\n           label = \"Still watched:\") +\n  scale_x_continuous(breaks = seq(0, 8, 2)) +\n  scale_y_continuous(breaks = seq(0, 100, 25),\n                     limits = c(-8, 101)) +\n  labs(x = \"Years since joining the trial\", y = \"Still alive (%)\")",
+      "figure": "figures/fig-cliff-1.svg",
+      "output": ""
+    },
+    "fig-follow": {
+      "alt": "A curve that stays at 100 percent for about four years and then falls steeply between five and eight years. It crosses the dotted line at 50 percent at 6.5 years.",
+      "caption": "The curve turned round: the share we would still be watching if nobody had died. It crosses half at the median follow-up.",
+      "code": "back <- stairs(c(0, follow$time), c(1, follow$surv))\nggplot(back, aes(t, 100 * s)) +\n  geom_hline(yintercept = 50, linetype = \"dotted\") +\n  geom_line(colour = \"#8a4b00\", linewidth = 0.9) +\n  annotate(\"point\", x = quantile(follow, 0.5)$quantile, y = 50,\n           size = 3, colour = \"#8a4b00\") +\n  scale_x_continuous(breaks = seq(0, 8, 2)) +\n  scale_y_continuous(breaks = seq(0, 100, 25),\n                     limits = c(0, 101)) +\n  labs(x = \"Years since joining the trial\",\n       y = \"Would be watched (%)\")",
+      "figure": "figures/fig-follow-1.svg",
+      "output": ""
+    },
+    "fig-paper": {
+      "alt": "The finished figure, with the survival curve with its band from 0 to 7.4 years, ticks for patients last seen alive, and below the axis the numbers still watched at each year, 310, 281, 235, 195, 173, 164, 108, 47.",
+      "caption": "Survival of 310 patients on levamisole alone after surgery for colon cancer, with a 95% band. Ticks mark patients last seen alive. Drawn until one in ten was still watched.",
+      "code": "ggplot(whole[whole$t <= stop_at, ], aes(t, s)) +\n  geom_ribbon(aes(ymin = lo, ymax = hi), fill = \"#0f7981\",\n              alpha = 0.22) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  geom_point(data = seen[seen$t <= stop_at, ], shape = 3,\n             size = 1.6, colour = \"#0f7981\") +\n  geom_text(data = watched(0:7), aes(t, -6, label = n)) +\n  annotate(\"text\", x = 0, y = 7, hjust = 0,\n           label = \"Number at risk:\") +\n  scale_x_continuous(breaks = 0:7) +\n  scale_y_continuous(breaks = seq(0, 100, 25),\n                     limits = c(-9, 101)) +\n  labs(x = \"Years since joining the trial\", y = \"Still alive (%)\")",
+      "figure": "figures/fig-paper-1.svg",
+      "output": ""
+    },
+    "fig-whole": {
+      "alt": "The survival curve from 3 months to 7.4 years, with a shaded band around it and two dashed lines outside the shade. The dashed lines are about 1.5 times as far from the curve as the edges of the shade.",
+      "caption": "Shaded, the band for one time. Dashed, the wider band for the whole curve. The scale is enlarged.",
+      "code": "f <- exp(wide * fit$std.err / abs(log(fit$surv)))\nboth_bands <- stairs(fit$time, fit$surv,\n                     fit$surv^f, fit$surv^(1 / f))\nboth_bands$low1 <- stairs(fit$time, fit$lower)$s\nboth_bands$high1 <- stairs(fit$time, fit$upper)$s\nboth_bands <- both_bands[both_bands$t >= 0.25 &\n                           both_bands$t <= stop_at, ]\nggplot(both_bands, aes(t, 100 * s)) +\n  geom_ribbon(aes(ymin = 100 * low1, ymax = 100 * high1),\n              fill = \"#0f7981\", alpha = 0.22) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  geom_line(aes(y = 100 * lo), linetype = \"dashed\",\n            colour = \"#8a4b00\") +\n  geom_line(aes(y = 100 * hi), linetype = \"dashed\",\n            colour = \"#8a4b00\") +\n  scale_x_continuous(breaks = seq(0, 7)) +\n  labs(x = \"Years since joining the trial\", y = \"Still alive (%)\")",
+      "figure": "figures/fig-whole-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "fit <- survfit(Surv(years, status) ~ 1, data = lev,\n               conf.type = \"log-log\")\nlast <- max(fit$time[fit$n.event > 0]) # the last death\nstep <- summary(fit, times = c(last - 0.001, last))\ndata.frame(years = step$time, watched = step$n.risk,\n           alive = round(step$surv, 3))",
+      "output": "     years watched alive\n1 7.966146       9 0.442\n2 7.967146       9 0.392"
+    },
+    "five": {
+      "code": "few <- lev[match(c(756, 40, 359, 722, 241), lev$id),\n           c(\"years\", \"status\")]\nfew$patient <- LETTERS[1:5]\nfew\nmedian(few$years)\nmedian(few$years[few$status == 0])\nturned <- survfit(Surv(years, 1 - status) ~ 1, data = few)\nquantile(turned, 0.5)$quantile",
+      "output": "         years status patient\n1511 0.8596851      1       A\n79   1.5140315      1       B\n717  2.6064339      1       C\n1443 6.3052704      0       D\n481  7.1184120      0       E\n[1] 2.606434\n[1] 6.711841\n      50 \n6.711841 "
+    },
+    "median": {
+      "code": "middle <- quantile(fit, 0.5)\nunlist(middle)\nfive <- summary(fit, times = 5)\nc(five$surv, five$lower, five$upper)\nc(last_upper = min(fit$upper, na.rm = TRUE))",
+      "output": "quantile.50    lower.50    upper.50 \n   5.891855    4.131417          NA \n[1] 0.5353707 0.4782463 0.5890629\nlast_upper \n 0.5003685 "
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\ncolon2 <- subset(colon, etype == 2) # one row a patient: death\ncolon2$years <- colon2$time / 365.25\nlev <- subset(colon2, rx == \"Lev\") # levamisole alone\nc(all = nrow(colon2), died = sum(colon2$status))\nc(levamisole = nrow(lev), died = sum(lev$status))",
+      "output": " all died \n 929  452 \nlevamisole       died \n       310        161 "
+    },
+    "reverse": {
+      "code": "follow <- survfit(Surv(years, 1 - status) ~ 1, data = lev)\nquantile(follow, 0.5)\neveryone <- survfit(Surv(years, 1 - status) ~ 1, data = colon2)\nquantile(everyone, 0.5)\nc(all_times = median(lev$years),\n  the_living = median(lev$years[lev$status == 0]),\n  the_dead = median(lev$years[lev$status == 1]))",
+      "output": "$quantile\n      50 \n6.529774 \n\n$lower\n      50 \n6.360027 \n\n$upper\n      50 \n6.767967 \n$quantile\n      50 \n6.439425 \n\n$lower\n      50 \n6.332649 \n\n$upper\n     50 \n6.55989 \n all_times the_living   the_dead \n  5.152635   6.439425   2.091718 "
+    },
+    "stairs": {
+      "code": "# corners of a step curve, and of the band around it\nstairs <- function(t, s, lo = s, hi = s) {\n  i <- rep(seq_along(t), each = 2)\n  data.frame(t = t[i][-1], s = s[i][-length(i)],\n             lo = lo[i][-length(i)], hi = hi[i][-length(i)])\n}\nwhole <- stairs(c(0, fit$time), c(1, fit$surv),\n                c(1, fit$lower), c(1, fit$upper))\nwhole[, 2:4] <- 100 * whole[, 2:4]\nseen <- data.frame(t = fit$time, s = 100 * fit$surv)\nseen <- seen[fit$n.censor > 0, ] # last seen alive\nwatched <- function(at) {\n  data.frame(t = at,\n             n = summary(fit, times = at, extend = TRUE)$n.risk)\n}",
+      "output": ""
+    },
+    "tail": {
+      "code": "at_stop <- summary(fit, times = stop_at)\nc(years = stop_at, watched = at_stop$n.risk,\n  alive = at_stop$surv)\nsum(lev$status == 1 & lev$years > stop_at)",
+      "output": "     years    watched      alive \n 7.4004107 30.0000000  0.4592131 \n[1] 2"
+    },
+    "three": {
+      "code": "kinds <- c(\"plain\", \"log\", \"log-log\")\nupper <- sapply(kinds, function(k) {\n  one <- survfit(Surv(years, status) ~ 1, data = lev,\n                 conf.type = k)\n  x <- summary(one, times = c(one$time[1], last))\n  c(x$lower, x$upper)\n})\nrownames(upper) <- c(\"low, start\", \"low, end\",\n                     \"high, start\", \"high, end\")\nround(100 * upper, 2)",
+      "output": "             plain    log log-log\nlow, start   99.05  99.05   97.73\nlow, end     28.21  29.63   28.27\nhigh, start 100.00 100.00   99.95\nhigh, end    50.28  51.99   50.04"
+    },
+    "what-if": {
+      "code": "other <- lev\nother$status[other$years == last] <- 0 # as if seen alive\nagain <- survfit(Surv(years, status) ~ 1, data = other)\nmin(again$surv)\nboth <- survfit(Surv(years, status) ~ 1, data = colon2)\nsame <- summary(both, times = c(last - 0.001, last))\nsame$n.risk\nround(100 * same$surv, 1)\nsum(colon2$status == 0 & colon2$years < 5) # alive, seen < 5 y",
+      "output": "[1] 0.441551\n[1] 31 31\n[1] 47.0 45.5\n[1] 14"
+    },
+    "whole-band": {
+      "code": "# how many standard errors make a band for the whole curve?\nmultiplier <- function(fit, from, to, paths = 2000) {\n  keep <- fit$n.event > 0 & fit$time <= to\n  v <- fit$std.err[keep]^2\n  inside <- fit$time[keep] >= from\n  top <- replicate(paths, {\n    walk <- cumsum(rnorm(length(v), 0, sqrt(diff(c(0, v)))))\n    max(abs(walk / sqrt(v))[inside])\n  })\n  unname(quantile(top, 0.95))\n}\nstop_at <- min(fit$time[fit$n.risk < 0.1 * nrow(lev)])\nset.seed(1)\nwide <- multiplier(fit, 0.25, stop_at)\nc(one_time = 1.96, whole_curve = wide)",
+      "output": "   one_time whole_curve \n   1.960000    2.928131 "
+    },
+    "worth": {
+      "code": "when <- c(0.001, 4, 6, last - 0.001)\nnow <- summary(fit, times = when)\ndata.frame(years = round(when, 1), watched = now$n.risk,\n           points = round(100 * now$surv / now$n.risk, 2))",
+      "output": "  years watched points\n1     0     310   0.32\n2     4     173   0.32\n3     6     108   0.46\n4     8       9   4.91"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival/curves/figures/fig-band-1.svg": "46b1c867043bf9f7de229ca0b80c0ef413ce20a7688733c4ddf31fcb7cb70a1f",
+    "content/lectures/survival/curves/figures/fig-cliff-1.svg": "ebadee2f5eab0b13ca7ec691103c224fe811372e4d14fc7395ad6410d64a5dd9",
+    "content/lectures/survival/curves/figures/fig-follow-1.svg": "22ba4dd9541de790884fea87b7062e13a856ded1929998253b89e158077a8c56",
+    "content/lectures/survival/curves/figures/fig-paper-1.svg": "9cf9937fd61c2d0f07fa290ad69c9e4913bd3029a0a392c9afec392b27c2ed39",
+    "content/lectures/survival/curves/figures/fig-whole-1.svg": "969dec7de09ef1aa3d09664d5e0197e566cbb3ecc27117f10df9eb02c4f64d42",
+    "content/lectures/survival/curves/index.md": "7c8fa0e82f21dad7558d7ef421167e0c98d5974603bbcc88596bc11e52c7ec30",
+    "content/lectures/survival/curves/index.qmd": "5617cba1a0a44d29df18bd8463fedf159ee45cf815f42269ad159f17de50dc5c",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

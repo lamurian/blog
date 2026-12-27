@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "around": {
+      "code": "first <- with(clinic, tapply(visit[medicine == 1],\n                             patient[medicine == 1], min))\nsince <- clinic$visit - first[as.character(clinic$patient)]\naround <- tapply(clinic$pressure, since, mean)[as.character(-4:4)]\nround(around, 1)",
+      "output": "   -4    -3    -2    -1     0     1     2     3     4 \n151.1 152.3 153.2 153.4 158.1 141.5 141.8 142.2 142.8 "
+    },
+    "cox": {
+      "code": "library(survival)\n# each row is three months at risk, starting at the visit\nclinic$from <- 3 * clinic$visit\nm <- Surv(from, from + 3, event) ~ medicine + age + female +\n  smoker + diabetes\nleft_alone <- coxph(m, clinic)\nheld_still <- coxph(update(m, . ~ . + pressure), clinic)\nhr <- function(fit) {\n  exp(c(coef(fit)[[\"medicine\"]], confint(fit)[\"medicine\", ]))\n}\nround(rbind(left_alone = hr(left_alone),\n            held_still = hr(held_still)), 2)",
+      "output": "                2.5 % 97.5 %\nleft_alone 0.86  0.66   1.13\nheld_still 0.86  0.66   1.11"
+    },
+    "fig-around": {
+      "alt": "A line over nine visits, from four before the start to four after. Average pressure climbs slowly from 151 to 158 mm Hg at the visit where the medicine starts, drops to 142 at the next visit and stays near there.",
+      "caption": "Simulated patients who started the medicine: average upper blood pressure. The reading at visit 0 is taken before the first tablet.",
+      "code": "library(ggplot2)\nbrown <- \"#8a4b00\"\nteal <- \"#0f7981\"\nline <- data.frame(visit = -4:4, mmhg = as.vector(around))\nggplot(line, aes(visit, mmhg)) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  geom_line(colour = teal, linewidth = 0.9) +\n  geom_point(size = 3) +\n  geom_text(data = line[line$visit %in% c(-4, 0, 1, 4), ],\n            aes(label = sprintf(\"%.0f\", mmhg),\n                hjust = ifelse(visit == 1, -0.3, 0.5),\n                vjust = ifelse(visit == 1, -0.6, -1))) +\n  annotate(\"text\", x = 0.7, y = 137, hjust = 0,\n           label = \"on it\") +\n  annotate(\"text\", x = 0.3, y = 137, hjust = 1,\n           label = \"not yet\") +\n  scale_x_continuous(breaks = -4:4) +\n  scale_y_continuous(limits = c(135, 165)) +\n  labs(x = \"Visits since the first prescription\",\n       y = \"Pressure (mm Hg)\")",
+      "figure": "figures/fig-around-1.svg",
+      "output": ""
+    },
+    "fig-forward": {
+      "alt": "Two panels over 36 months. Top, average pressure: with the medicine it drops after the first visit to about 138 mm Hg, without it stays about 151. Bottom, share with a heart attack or stroke so far: both lines rise from zero, ending at 9 in 100 with the medicine and 15 without. Dotted lines show the truth: close to the solid ones, except that without the medicine it ends higher, near 17.",
+      "caption": "Simulated patients under two rules. Solid: played forward from the file. Dotted: the truth.",
+      "code": "panel <- c(\"Average pressure (mm Hg)\",\n           \"Heart attack or stroke so far (in 100)\")\nrules <- c(\"Medicine from the start\", \"Never\")\nlines <- function(values, k, rule, what) {\n  month <- if (k == 1) 3 * (0:11) else 3 * (0:12)\n  data.frame(month = month, y = values, panel = panel[k],\n             rule = rules[rule], what = what)\n}\nboth <- rbind(\n  lines(by_play$pressure[\"with\", ], 1, 1, \"played\"),\n  lines(by_play$pressure[\"never\", ], 1, 2, \"played\"),\n  lines(true_with[\"pressure\", ], 1, 1, \"truth\"),\n  lines(true_never[\"pressure\", ], 1, 2, \"truth\"),\n  lines(c(0, 100 * by_play$risk[\"with\", ]), 2, 1, \"played\"),\n  lines(c(0, 100 * by_play$risk[\"never\", ]), 2, 2, \"played\"),\n  lines(c(0, 100 * true_with[\"risk\", ]), 2, 1, \"truth\"),\n  lines(c(0, 100 * true_never[\"risk\", ]), 2, 2, \"truth\"))\nboth$panel <- factor(both$panel, panel)\nboth$rule <- factor(both$rule, rules)\nggplot(both, aes(month, y, colour = rule,\n                 group = paste(rule, what))) +\n  geom_line(data = both[both$what == \"played\", ], linewidth = 0.9) +\n  geom_point(data = both[both$what == \"played\" &\n               both$month %% 6 == 0, ], aes(shape = rule),\n             size = 2.5) +\n  geom_line(data = both[both$what == \"truth\", ], linewidth = 0.9,\n            linetype = \"dotted\", colour = \"#161c26\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(teal, brown)) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(breaks = seq(0, 36, 6)) +\n  labs(x = \"Months from the first visit\", y = NULL,\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-forward-1.svg",
+      "output": ""
+    },
+    "fig-loop": {
+      "alt": "A causal diagram. Medicine at visit 1 points to Pressure at visit 2, to Medicine at visit 2 and to Heart attack or stroke. Pressure at visit 2 points to Medicine at visit 2 and to Heart attack or stroke, and Medicine at visit 2 points to it too. An unrecorded Usual pressure points to Pressure at visit 2 and, by way of later visits, to Heart attack or stroke.",
+      "caption": "Two visits of the simulated clinic. The grey box is not in the file.",
+      "code": "at <- data.frame(\n  row.names = c(\"m1\", \"p2\", \"m2\", \"y\", \"u\"),\n  label = c(\"Medicine,\\nvisit 1\", \"Pressure,\\nvisit 2\",\n            \"Medicine,\\nvisit 2\", \"Heart attack\\nor stroke\",\n            \"Usual\\npressure\"),\n  x = c(0, 2, 4, 3, 3), y = c(2.2, 2.2, 2.2, 0.4, 4.1),\n  hidden = c(FALSE, FALSE, FALSE, FALSE, TRUE))\narrows <- data.frame(\n  from = c(\"m1\", \"p2\", \"m1\", \"p2\", \"m2\", \"u\", \"u\"),\n  to = c(\"p2\", \"m2\", \"y\", \"y\", \"y\", \"p2\", \"y\"))\np <- at[arrows$from, ]\nq <- at[arrows$to, ]\ncut_off <- pmin(0.62 / abs(q$x - p$x), 0.42 / abs(q$y - p$y))\nseg <- data.frame(\n  x = p$x + cut_off * (q$x - p$x), y = p$y + cut_off * (q$y - p$y),\n  xend = q$x - cut_off * (q$x - p$x),\n  yend = q$y - cut_off * (q$y - p$y), hidden = p$hidden)\ntip <- grid::arrow(length = grid::unit(7, \"pt\"), type = \"closed\")\nggplot(at, aes(x, y)) +\n  geom_segment(data = seg,\n    aes(xend = xend, yend = yend, linetype = hidden),\n    colour = \"#484d54\", arrow = tip) +\n  # the second prescription also follows from the first\n  annotate(\"curve\", x = 0.2, y = 2.75, xend = 3.8, yend = 2.75,\n           curvature = -0.22, colour = \"#484d54\", arrow = tip) +\n  geom_label(aes(label = label, fill = hidden), lineheight = 0.9) +\n  scale_fill_manual(values = c(\"white\", \"#dadbdb\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  coord_cartesian(xlim = c(-0.55, 4.55), ylim = c(0.1, 4.4)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(), legend.position = \"none\",\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-loop-1.svg",
+      "output": ""
+    },
+    "fig-result": {
+      "alt": "Three rows of two points with intervals. Pressure left alone: 10 with the medicine and 12 without, close together. Weights: 9 and 14. Played forward: 9 and 15. The truth, dashed lines, is at 9 and 17.",
+      "caption": "Simulated patients: events in 100 within three years, with 95% intervals. Dashed lines are the truth for each rule.",
+      "code": "ways <- c(\"Pressure\\nleft alone\", \"Weights\", \"Played\\nforward\")\nres <- data.frame(\n  way = factor(rep(ways, each = 2), rev(ways)),\n  rule = factor(rep(rules, 3), rules),\n  y = 100 * c(est$plain, est$weights, est$play),\n  low = 100 * c(limits[1, ]), high = 100 * c(limits[2, ]))\nres$row <- as.numeric(res$way) +\n  ifelse(res$rule == \"Never\", -0.17, 0.17)\nggplot(res, aes(y, row, colour = rule, shape = rule)) +\n  geom_vline(xintercept = 100 * truth, linetype = \"dashed\") +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.14,\n                orientation = \"y\", linewidth = 0.8) +\n  geom_point(size = 3.5) +\n  scale_colour_manual(values = c(teal, brown)) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_y_continuous(breaks = 1:3, labels = rev(ways)) +\n  labs(x = \"Events in 100 within three years\", y = NULL,\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-result-1.svg",
+      "output": ""
+    },
+    "fig-strict": {
+      "alt": "Four rows of dots, events spared in 100. With the usual doctor, weights and playing forward scatter around the truth of 8. With the strict doctor, playing forward stays near it, while the weights scatter very widely, some below zero, and average 5.",
+      "caption": "Simulated clinics, 40 for each doctor. Dot: one clinic. Bar: average. Dashed: truth.",
+      "code": "groups <- c(\"Usual doctor,\\nweights\", \"Usual doctor,\\nforward\",\n            \"Strict doctor,\\nweights\", \"Strict doctor,\\nforward\")\ndots <- data.frame(\n  who = factor(rep(groups, each = 40), rev(groups)),\n  y = 100 * c(usual[\"weights\", ], usual[\"play\", ],\n              firm[\"weights\", ], firm[\"play\", ]))\nmeans <- aggregate(y ~ who, dots, mean)\nset.seed(3)\nggplot(dots, aes(y, who)) +\n  geom_vline(xintercept = 100 * true_fewer, linetype = \"dashed\") +\n  geom_vline(xintercept = 0, colour = \"#b4b7ba\") +\n  geom_jitter(height = 0.18, width = 0, alpha = 0.45,\n              colour = teal) +\n  geom_point(data = means, shape = \"|\", size = 10, colour = brown) +\n  labs(x = \"Events spared in 100\", y = NULL)",
+      "figure": "figures/fig-strict-1.svg",
+      "output": ""
+    },
+    "forward": {
+      "code": "g_risk <- function(d, noise, count = rep(1, nrow(d)),\n                   pm = pressure ~ avg + share + prev + visit +\n                     diabetes + age, start = NULL) {\n  # 1. how pressure moves, from all visits after the first\n  later <- d$visit > 0\n  P <- model.matrix(pm, d[later, ])\n  fit <- lm.wfit(P, d$pressure[later], count[later])\n  b <- fit$coefficients\n  spread <- sqrt(sum(count[later] * fit$residuals^2) /\n                   sum(count[later]))\n  # 2. how risk depends on pressure and medicine\n  E <- model.matrix(~ pressure + medicine + age + smoker +\n                      diabetes, d)\n  e <- logit(E, d$event, count, start)$b\n  # 3. play it forward, \"copies\" times for each patient\n  copies <- nrow(noise) / sum(d$visit == 0)\n  i <- rep(which(d$visit == 0), copies)\n  x <- d[i, ]\n  n <- count[i]\n  term <- function(name, v) if (name %in% names(b)) b[[name]] * v\n                            else 0\n  own <- e[[1]] + e[[\"age\"]] * x$age + e[[\"smoker\"]] * x$smoker +\n    e[[\"diabetes\"]] * x$diabetes\n  run <- function(a) {\n    p <- x$pressure\n    total <- taken <- 0\n    free <- 1\n    sapply(0:11, function(k) {\n      if (k > 0) {\n        p <<- b[[1]] + term(\"avg\", total / k) +\n          term(\"last\", p) + term(\"share\", taken / k) +\n          term(\"prev\", a) + term(\"visit\", k) +\n          term(\"diabetes\", x$diabetes) + term(\"age\", x$age) +\n          spread * noise[, k]\n        taken <<- taken + a\n      }\n      total <<- total + p\n      # average pressure among those still free of an event\n      now <- weighted.mean(p, n * free)\n      free <<- free * (1 - plogis(own + e[[\"pressure\"]] * p +\n                                    e[[\"medicine\"]] * a))\n      c(risk = 1 - weighted.mean(free, n), pressure = now)\n    })\n  }\n  with <- run(1)\n  never <- run(0)\n  list(b = b, spread = spread, e = e,\n       risk = rbind(with = with[\"risk\", ],\n                    never = never[\"risk\", ]),\n       pressure = rbind(with = with[\"pressure\", ],\n                        never = never[\"pressure\", ]))\n}\nset.seed(12)\nnoise <- matrix(rnorm(n_people * 40 * 11), ncol = 11)\nby_play <- g_risk(clinic, noise)\nround(100 * by_play$risk[, 12], 1)\nround(by_play$b, 2)",
+      "output": " with never \n  8.7  14.8 \n(Intercept)         avg       share        prev       visit    diabetes \n      13.23        0.90       13.65      -14.16        0.09        0.25 \n        age \n       0.02 "
+    },
+    "msm": {
+      "code": "# what happens to re-weighted visits, by treatment and time\noutcome <- function(d) {\n  cbind(sapply(0:11, function(k) as.numeric(d$visit == k)),\n        as.matrix(d[c(\"medicine\", \"prev\", \"age\", \"female\",\n                      \"smoker\", \"diabetes\")]))\n}\nM <- outcome(clinic)\nmsm_risk <- function(d, M, w, count = rep(1, nrow(d)),\n                     start = NULL) {\n  b <- logit(M, d$event, w * count, start)$b\n  people <- d$visit == 0\n  n <- count[people]\n  V <- c(\"age\", \"female\", \"smoker\", \"diabetes\")\n  own <- drop(as.matrix(d[people, V]) %*% b[V])\n  # everybody under one rule: a = 1 always, a = 0 never\n  run <- function(a) {\n    free <- 1\n    sapply(1:12, function(k) {\n      eta <- b[k] + own + a * b[[\"medicine\"]]\n      if (k > 1 && \"prev\" %in% names(b)) eta <- eta + a * b[[\"prev\"]]\n      free <<- free * (1 - plogis(eta))\n      1 - weighted.mean(free, n)\n    })\n  }\n  list(b = b, risk = rbind(with = run(1), never = run(0)))\n}\nby_weight <- msm_risk(clinic, M, full$w)\nplain <- msm_risk(clinic, M, rep(1, nrow(clinic)))\nround(100 * cbind(weighted = by_weight$risk[, 12],\n                  as_they_come = plain$risk[, 12]), 1)",
+      "output": "      weighted as_they_come\nwith       8.7          9.9\nnever     14.1         12.2"
+    },
+    "past": {
+      "code": "# what had happened before each visit (rows are in visit order)\nwith_past <- function(d) {\n  new <- d$visit == 0\n  d$prev <- ifelse(new, 0, c(0, d$medicine[-nrow(d)]))\n  d$last <- ifelse(new, d$pressure, c(0, d$pressure[-nrow(d)]))\n  d$avg <- d$pressure # average pressure at earlier visits\n  d$share <- 0        # share of those readings taken on medicine\n  total <- d$pressure\n  taken <- d$prev\n  for (k in 1:11) {\n    i <- which(d$visit == k)\n    d$avg[i] <- total[i - 1] / k\n    d$share[i] <- taken[i - 1] / k\n    total[i] <- total[i] + total[i - 1]\n    taken[i] <- taken[i] + taken[i - 1]\n  }\n  d\n}\n# multiply a number along each patient's visits\nso_far <- function(d, x) {\n  for (k in 1:11) {\n    i <- which(d$visit == k)\n    x[i] <- x[i] * x[i - 1]\n  }\n  x\n}\nclinic <- with_past(clinic)",
+      "output": ""
+    },
+    "patient": {
+      "code": "who <- 1017 # waited three visits, then started\none <- which(clinic$patient == who & clinic$visit <= 3)\nprint(round(data.frame(\n  clinic[one, c(\"visit\", \"pressure\", \"medicine\")],\n  ignoring = full$top[one], given = full$low[one],\n  factor = full$step[one], weight = full$sw[one]), 2),\n  row.names = FALSE)",
+      "output": " visit pressure medicine ignoring given factor weight\n     0      175        0     0.12  0.41   1.49   1.49\n     1      179        0     0.12  0.50   1.76   2.61\n     2      181        0     0.11  0.54   1.93   5.04\n     3      169        1     0.10  0.28   0.37   1.85"
+    },
+    "read": {
+      "code": "clinic <- read.csv(\"../../data/clinic.csv\") # simulated patients\nn_people <- max(clinic$patient)\n# per 1,000 visits, with and without the medicine\nrate <- 1000 * tapply(clinic$event, clinic$medicine, mean)\nstarted <- sum(tapply(clinic$medicine, clinic$patient, max))\nc(patients = n_people, visits = nrow(clinic), started = started)\nround(rate, 1)",
+      "output": "patients   visits  started \n    2500    26090     1492 \n   0    1 \n10.3  9.6 "
+    },
+    "redraw": {
+      "code": "# redraw whole patients 200 times and do everything again\nonce <- function() {\n  drawn <- tabulate(sample(n_people, replace = TRUE), n_people)\n  count <- drawn[clinic$patient]\n  w <- weigh(clinic, X, count, full$start)\n  a <- msm_risk(clinic, M, w$w, count, by_weight$b)$risk[, 12]\n  p <- msm_risk(clinic, M, 1, count, plain$b)$risk[, 12]\n  g <- g_risk(clinic, noise[seq_len(n_people), ], count,\n              start = by_play$e)$risk[, 12]\n  c(plain = p, weights = a, play = g)\n}\nset.seed(21)\nagain <- replicate(200, once())\nfewer <- again[c(\"plain.never\", \"weights.never\", \"play.never\"), ] -\n  again[c(\"plain.with\", \"weights.with\", \"play.with\"), ]\nlimits <- apply(again, 1, quantile, c(0.025, 0.975))\ngap_limits <- apply(fewer, 1, quantile, c(0.025, 0.975))\nround(100 * limits, 1)\nround(100 * gap_limits, 1)",
+      "output": "      plain.with plain.never weights.with weights.never play.with play.never\n2.5%         8.4        10.3          6.6          11.4       7.2       12.3\n97.5%       12.5        14.3         11.3          17.1      10.7       17.2\n      plain.never weights.never play.never\n2.5%         -1.1           1.9        2.8\n97.5%         5.1           9.0        9.0"
+    },
+    "reruns": {
+      "code": "# the same rules with one number changed\nrules <- paste(deparse(follow), collapse = \"\\n\")\nnew <- sub(\"0.09 *\", \"0.3 *\", rules, fixed = TRUE)\nstopifnot(new != rules)\nstrict <- eval(parse(text = new))\n# a whole new clinic, analysed several ways\nrerun <- function(i, doctor, extra) {\n  set.seed(1000 + i)\n  d <- with_past(doctor(2500))\n  X <- designs(d)\n  M <- outcome(d)\n  w <- weigh(d, X)\n  gap <- function(x) unname(x$risk[2, 12] - x$risk[1, 12])\n  fit <- function(wt, M2 = M) gap(msm_risk(d, M2, wt))\n  play <- function(...) {\n    gap(g_risk(d, noise[1:2500, ], ...))\n  }\n  out <- c(weights = fit(w$w), play = play(),\n           largest = max(w$sw), events = sum(d$event))\n  if (extra) {\n    blind <- weigh(d, X, bottom = X$top)\n    out <- c(out, blind = fit(blind$w),\n      nodelay = fit(w$w, M[, colnames(M) != \"prev\"]),\n      lastonly = play(pm = pressure ~ last + prev + visit +\n                        diabetes + age),\n      nomed = play(pm = pressure ~ avg + visit + diabetes + age))\n  }\n  out\n}\nusual <- sapply(1:40, rerun, doctor = follow, extra = TRUE)\nfirm <- sapply(1:40, rerun, doctor = strict, extra = FALSE)\nround(100 * rowMeans(usual[c(\"weights\", \"play\"), ]), 1)\nround(100 * rowMeans(firm[c(\"weights\", \"play\"), ]), 1)",
+      "output": "weights    play \n      8       8 \nweights    play \n    4.6     8.3 "
+    },
+    "riddle": {
+      "code": "chance <- function(d, pressure, medicine) {\n  plogis(-4.75 + 0.04 * (pressure - 150) + 0.05 * (d$age - 60) +\n           0.6 * d$smoker + 0.6 * d$diabetes - 0.25 * medicine)\n}\non <- clinic$medicine == 1\ntapply(clinic$pressure, clinic$medicine, mean)\ntapply(clinic$diabetes, clinic$medicine, mean)\n# by the rules: as they were, and the treated without medicine\nreal <- chance(clinic, clinic$pressure, clinic$medicine)\nwithout <- chance(clinic, clinic$pressure + 14 * clinic$prev, 0)\n1000 * c(treated = mean(real[on]), had_none = mean(without[on]),\n         untreated = mean(real[!on]))\nc(events = sum(clinic$event), expected = sum(real))",
+      "output": "       0        1 \n146.3687 144.9597 \n         0          1 \n0.08135296 0.18664657 \n  treated  had_none untreated \n 10.09496  20.23990  11.69483 \n  events expected \n260.0000 287.0747 "
+    },
+    "rules": {
+      "code": "writeLines(as.character(attr(follow, \"srcref\"))) # as in clinic.R\nround(100 * truth, 1)",
+      "output": "function(n, plan = NULL, leaving = TRUE) {\n  age <- round(runif(n, 45, 75))\n  female <- rbinom(n, 1, 0.5)\n  smoker <- rbinom(n, 1, 0.3)\n  diabetes <- rbinom(n, 1, plogis(-1.8 + 0.03 * (age - 60)))\n  usual <- rnorm(n, 150 + 0.25 * (age - 60) + 4 * diabetes, 11)\n  medicine <- rep(0, n)\n  here <- rep(TRUE, n)   # still followed, no event yet\n  visits <- vector(\"list\", 12)\n  for (visit in 0:11) {\n    # A year of ageing adds about 1 mm Hg; the medicine takes off 14.\n    pressure <- round(usual + 0.25 * visit - 14 * medicine + rnorm(n, 0, 6))\n    medicine <- if (!is.null(plan)) rep(plan(visit), n) else\n      pmax(medicine, rbinom(n, 1, plogis(\n        -2.6 + 0.09 * (pressure - 150) + 0.5 * diabetes)))\n    # The risk before the next visit: through the pressure at this visit,\n    # and a part of the medicine that does not go through the pressure.\n    event <- rbinom(n, 1, plogis(\n      -4.75 + 0.04 * (pressure - 150) + 0.05 * (age - 60) + 0.6 * smoker +\n        0.6 * diabetes - 0.25 * medicine))\n    left <- if (leaving) rbinom(n, 1, plogis(\n      -4.4 + 0.02 * (pressure - 150) + 0.4 * smoker)) * (1 - event) else 0\n    visits[[visit + 1]] <- data.frame(\n      patient = seq_len(n), visit, age, female, smoker, diabetes,\n      pressure, medicine, event, left)[here, ]\n    here <- here & event == 0 & left == 0\n  }\n  rows <- do.call(rbind, visits)\n  rows[order(rows$patient, rows$visit), ]\n}\n with never \n  8.9  17.3 "
+    },
+    "stubborn": {
+      "code": "kinds <- data.frame(\n  medicine = rep(c(\"no\", \"yes\"), each = 2),\n  kind = rep(c(\"stubborn\", \"mild\"), 2),\n  people = 500, risk = rep(c(0.3, 0.1), 2),\n  # how many of each kind are still high at visit 2\n  high = c(500, 300, 350, 50))\nkinds$lower <- kinds$people - kinds$high\nheld <- function(column) {\n  by(kinds, kinds$medicine, function(k) {\n    weighted.mean(k$risk, k[[column]])\n  })\n}\nt_hi <- c(held(\"high\"))\nt_lo <- c(held(\"lower\"))\nt_all <- c(held(\"people\"))\nround(100 * rbind(t_hi, t_lo, t_all), 1)",
+      "output": "        no  yes\nt_hi  22.5 27.5\nt_lo  10.0 15.0\nt_all 20.0 20.0"
+    },
+    "terms": {
+      "code": "round(exp(by_weight$b[c(\"medicine\", \"prev\")]), 2)\ngone <- full$cw\nnone_left <- msm_risk(clinic, M, full$sw)$risk[, 12]\nw99 <- quantile(full$w, 0.99)\ncapped <- msm_risk(clinic, M, pmin(full$w, w99))$risk[, 12]\nfree <- clinic$prev == 0\nunstab <- so_far(clinic, ifelse(!free, 1,\n  ifelse(clinic$medicine == 1, 1 / full$low, 1 / (1 - full$low))))\ness <- function(w) sum(w)^2 / sum(w^2)\nround(c(mean = mean(full$sw), max = max(full$sw),\n        unstabilised_max = max(unstab),\n        visits_worth = ess(full$w), visits = nrow(clinic)))\nround(100 * rbind(no_leaving_weights = none_left, capped), 1)\nrange(gone)",
+      "output": "medicine     prev \n    0.81     0.71 \n            mean              max unstabilised_max     visits_worth \n               1               39              363            13015 \n          visits \n           26090 \n                   with never\nno_leaving_weights  8.5  14.1\ncapped              8.4  14.7\n[1] 0.8763865 1.3570391"
+    },
+    "toy": {
+      "code": "# an invented table: medicine at visit 1 and 2, pressure between\ntoy <- data.frame(\n  first = c(1, 1, 0, 0, 0), high = c(1, 0, 1, 1, 0),\n  second = c(1, 1, 1, 0, 0),\n  people = c(400, 600, 600, 200, 200),\n  events = c(96, 24, 144, 60, 20))\n# the share with an event among the chosen rows\nshare <- function(rows) {\n  sum(toy$events[rows]) / sum(toy$people[rows])\n}\ntoy",
+      "output": "  first high second people events\n1     1    1      1    400     96\n2     1    0      1    600     24\n3     0    1      1    600    144\n4     0    1      0    200     60\n5     0    0      0    200     20"
+    },
+    "truth": {
+      "code": "# the truth: half a million new people under each rule, nobody\n# lost. The throws of the dice are those of truth() in clinic.R,\n# without building the table of visits, which is slow\nsource(\"../../data/clinic.R\", keep.source = TRUE)\nworld <- function(medicine, n = 5e5) {\n  age <- round(runif(n, 45, 75))\n  female <- rbinom(n, 1, 0.5)\n  smoker <- rbinom(n, 1, 0.3)\n  diabetes <- rbinom(n, 1, plogis(-1.8 + 0.03 * (age - 60)))\n  usual <- rnorm(n, 150 + 0.25 * (age - 60) + 4 * diabetes, 11)\n  here <- rep(TRUE, n)\n  sapply(0:11, function(visit) {\n    on <- if (visit > 0) medicine else 0\n    pressure <- round(usual + 0.25 * visit - 14 * on +\n                        rnorm(n, 0, 6))\n    event <- rbinom(n, 1, plogis(\n      -4.75 + 0.04 * (pressure - 150) + 0.05 * (age - 60) +\n        0.6 * smoker + 0.6 * diabetes - 0.25 * medicine))\n    now <- mean(pressure[here])\n    here <<- here & event == 0\n    c(risk = 1 - mean(here), pressure = now)\n  })\n}\n# the same seed and rules give the same events as follow()\nset.seed(9)\nquick <- world(1, 1000)[[\"risk\", 12]]\nset.seed(9)\nslow <- sum(follow(1000, function(v) 1, leaving = FALSE)$event)\nstopifnot(isTRUE(all.equal(quick, slow / 1000)))\nset.seed(2022)\ntrue_with <- world(1)\ntrue_never <- world(0)\ntruth <- c(with = true_with[[\"risk\", 12]],\n           never = true_never[[\"risk\", 12]])\nround(100 * truth, 1)",
+      "output": " with never \n  8.9  17.3 "
+    },
+    "weigh": {
+      "code": "# logistic regression by Newton's steps; \"count\" says how often a\n# row counts. Faster than glm(), for the many refits to come\nlogit <- function(X, y, count, start = NULL) {\n  b <- if (is.null(start)) numeric(ncol(X)) else start\n  for (i in 1:30) {\n    p <- plogis(drop(X %*% b))\n    step <- solve(crossprod(X, X * (count * p * (1 - p))),\n                  crossprod(X, count * (y - p)))\n    b <- b + drop(step)\n    if (max(abs(step)) < 1e-6) {\n      return(list(b = b, p = plogis(drop(X %*% b))))\n    }\n  }\n  stop(\"no convergence\")\n}\ndesigns <- function(d) {\n  mm <- function(f) model.matrix(f, d)\n  list(\n    top = mm(~ age + female + smoker + diabetes + visit),\n    bottom = mm(~ pressure + age + female + smoker + diabetes +\n                  visit),\n    stay_top = mm(~ medicine + age + smoker + diabetes + visit),\n    stay_bottom = mm(~ pressure + medicine + age + smoker +\n                       diabetes + visit))\n}\nweigh <- function(d, X, count = rep(1, nrow(d)), s = list(),\n                  bottom = X$bottom) {\n  # starting the medicine: only those not yet on it can\n  free <- d$prev == 0\n  fit <- function(M, y, rows, start) {\n    f <- logit(M[rows, ], y[rows], count[rows], start)\n    p <- rep(1, nrow(d))\n    p[rows] <- f$p\n    list(p = p, b = f$b)\n  }\n  top <- fit(X$top, d$medicine, free, s$top)\n  low <- fit(bottom, d$medicine, free, s$low)\n  step <- ifelse(!free, 1, ifelse(d$medicine == 1,\n    top$p / low$p, (1 - top$p) / (1 - low$p)))\n  sw <- so_far(d, step)\n  # staying in the clinic, among those with no event\n  ok <- d$event == 0\n  st <- fit(X$stay_top, 1 - d$left, ok, s$st)\n  sb <- fit(X$stay_bottom, 1 - d$left, ok, s$sb)\n  stayed <- so_far(d, st$p / sb$p)\n  # a visit is weighted for having stayed up to the visit before\n  cw <- ifelse(d$visit == 0, 1, c(1, stayed[-nrow(d)]))\n  list(sw = sw, cw = cw, w = sw * cw, step = step,\n       top = top$p, low = low$p,\n       start = list(top = top$b, low = low$b, st = st$b,\n                    sb = sb$b))\n}\nX <- designs(clinic)\nfull <- weigh(clinic, X)\nsummary(full$sw)\n# the same fit as glm() gives, up to rounding\nfree <- clinic$prev == 0\nby_glm <- glm(medicine ~ pressure + age + female + smoker +\n                diabetes + visit, binomial, clinic[free, ])\nmax(abs(coef(by_glm) - full$start$low))",
+      "output": "   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.1264  0.6101  0.8318  1.0045  1.0476 39.0159 \n[1] 4.460432e-12"
+    },
+    "wrong": {
+      "code": "blind <- weigh(clinic, X, bottom = X$top)\ngp <- function(x) unname(x$risk[2, 12] - x$risk[1, 12])\nfirst_noise <- noise[1:2500, ]\nours <- c(\n  blind = gp(msm_risk(clinic, M, blind$w)),\n  nodelay = gp(msm_risk(clinic, M[, colnames(M) != \"prev\"],\n                        full$w)),\n  lastonly = gp(g_risk(clinic, noise, pm = pressure ~ last +\n                         prev + visit + diabetes + age)),\n  nomed = gp(g_risk(clinic, noise,\n                    pm = pressure ~ avg + visit + diabetes + age)))\nwrong <- names(ours)\nround(100 * rbind(ours, forty = m_u[wrong]), 1)",
+      "output": "      blind nodelay lastonly nomed\nours    2.3     5.1      4.3   1.4\nforty   3.2     7.5      6.0   2.9"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal/time-varying/figures/fig-around-1.svg": "0387cf70e46edc20b29c9df599dd5a26f6e69593f05a99924dfb6cc8d86e1ba5",
+    "content/lectures/causal/time-varying/figures/fig-forward-1.svg": "c821f72ec4d668a95b260346a0f9a511e44660de9ac66549d83089af9f4123d8",
+    "content/lectures/causal/time-varying/figures/fig-loop-1.svg": "f602c3925a18fba85362f85e39553f811bd1dba542e068254862f52b26638ad7",
+    "content/lectures/causal/time-varying/figures/fig-result-1.svg": "f272a18124a072d2e77b0dfa21cc9b01bf05839414598270e999ef0496706cec",
+    "content/lectures/causal/time-varying/figures/fig-strict-1.svg": "fdb4ec14797e2f27484c78b0c662261d341c23d7961e2ba6df6f3820b4f91da7",
+    "content/lectures/causal/time-varying/index.md": "00448e00b3143232ca003b75bd393f5849538de2af823c85a280ea6d5f75a593",
+    "content/lectures/causal/time-varying/index.qmd": "74178517f094f87e3be85cd4b5ec763ebe63b047a0e46a40902766cfeafc6ed0",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -891,6 +891,9 @@ interval down to 1, 3.3 and
 The number does not say whether such a thing exists, and it covers confounding
 only, not poor measurement or who got into the study.
 
+More ways to size a hidden cause are in
+[What Would Change Our Mind?](/lectures/causal/sensitivity/).
+
 {{% lectures/code %}}
 
 ``` r

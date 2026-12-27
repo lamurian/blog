@@ -684,6 +684,9 @@ round(wide, 2)
 confidence interval `r ci(ci_hr)`; adjusted for age and sex `r num(ahr, 2)`,
 `r ci(ci_ahr)`)." Add how censoring arose, that the assumption was checked, and
 what was found.
+
+When the clock should start is a question of its own:
+[When Does the Clock Start?](/lectures/survival/time-zero/).
 :::
 
 The health officer has read to the end. "Eleven years. I have to decide things

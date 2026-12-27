@@ -1,0 +1,202 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What do we tell the hospital, and when do we refuse?
+
+slides:
+  - layout: statement
+    body: |
+      "The hospital wants next year's number by four o'clock."
+
+      "One page."
+    notes: |
+      The data are real reports of dengue in Indonesia, by month, 2015 to 2024,
+      all provinces added up. February 2016 and September 2020 are blank; where
+      history needs them we use estimates, about 27,300 and 2,800, and score no
+      forecast against them. In our story it is 31 December 2024.
+
+  - layout: statement
+    heading: The question
+    body: |
+      What goes on the page, how sure may we sound, and when should we refuse?
+    notes: |
+      Let the room draft the page first. Most drafts hold one number. Ask what
+      the reader would do with it.
+
+  - layout: content
+    heading: What is the number for?
+    body: |
+      - **Decision:** what to order and whom to roster for 2025
+      - **Target:** reported cases in Indonesia, year and quarters
+      - **Horizon:** up to 12 months
+    notes: |
+      A reported case is not an occupied bed. The hospital needs two numbers of
+      its own: the share of the country's cases it admits, and the length of
+      stay.
+
+  - layout: content
+    heading: Only what was known that day
+    chunk: late
+    show: [code]
+    body: |
+      December only 70% complete (a delay we made up): the forecast for 2025
+      falls **30%**.
+    notes: |
+      Our file is the final one. On 31 December the latest months would still
+      have been filling up. The year moves one for one with the last month, so
+      the page names the month it rests on.
+
+  - layout: statement
+    heading: The bar to clear
+    body: |
+      A typical year: about **122,000** reported cases.
+
+      The ten years ran from 66,000 to 257,000.
+    notes: |
+      The median of the ten annual totals. This is the baseline. Anything
+      cleverer must beat it.
+
+  - layout: content
+    heading: One model, named before the answer
+    body: |
+      | Answer | Cases in 2025 |
+      |:--|--:|
+      | A typical year | 122,000 |
+      | The model | 183,000 |
+      | Same as last year | 257,000 |
+    notes: |
+      The model is that of Two Kinds of Memory. It tells 20,000 versions of
+      2025; seven in ten hold between 128,000 and 263,000. Naming it first
+      avoids picking a winner that won by luck.
+
+  - layout: figure
+    heading: Ask the past years
+    chunk: fig-record
+    notes: |
+      Six times: stand at the end of a year and forecast the next. The model's
+      seven-in-ten range held 4 of 6. In 2024 it said about 144,000 and 257,000
+      came.
+
+  - layout: statement
+    heading: The record
+    body: |
+      Score, lower is better: **21,100** for the model, **31,200** for a typical
+      year.
+
+      Leave out 2024: 12,600 against 14,000.
+    notes: |
+      Weighted interval score in cases, averaged over 2019 to 2024. Most of the
+      lead comes from one year in which both failed. Six tries are very few.
+
+  - layout: figure
+    heading: The further you look
+    chunk: fig-horizon
+    notes: |
+      Monthly forecasts, 2020 to 2024. The model's score is 71% below the
+      typical month's at one month, 38% at three, 10% at twelve. A year ahead
+      its seven-in-ten ranges held 58% of the months (plausibly 37 to 75).
+
+  - layout: statement
+    heading: News goes stale
+    body: |
+      A year ahead, the model beats a typical year by little.
+
+      And its ranges held less often than they promise.
+    notes: |
+      In an open dengue forecasting contest with sixteen teams, skill was low
+      early in a season and generally lowest for seasons with many cases.
+
+  - layout: content
+    heading: The page, 31 December 2024
+    body: |
+      **About 180,000 reported cases in 2025.**
+
+      | Thousands | Middle | Seven in ten |
+      |:--|--:|--:|
+      | Jan to Mar | 74 | 56 to 99 |
+      | Apr to Jun | 50 | 30 to 82 |
+      | Jul to Sep | 28 | 16 to 50 |
+      | Oct to Dec | 27 | 15 to 49 |
+      | Year | 179 | 128 to 263 |
+    notes: |
+      The quarters add to the year because we made them: their own middles fall
+      6,000 short, and the gap is shared by the size of past misses.
+
+  - layout: figure
+    heading: Month by month
+    chunk: fig-page
+    notes: |
+      Solid: middle and seven-in-ten range for 2025. Dashed: a typical month.
+      Dots: 2024.
+
+  - layout: content
+    heading: What else the page says
+    body: |
+      - Ranges like this held 4 of 6 years, 12 of 24 quarters
+      - It leans on complete December reports, and nothing changing
+      - It does not say how many beds, where, or why
+      - New page: end of March 2025
+    notes: |
+      Plan for the middle, and know how to cope at the top of the range. The
+      page is unmarked: the file ends where it begins.
+
+  - layout: content
+    heading: When to say no
+    body: |
+      A **scenario** says what would follow *if* something came about.
+
+      - "What if we release mosquitoes carrying *Wolbachia*?"
+      - Far past any horizon you have tested
+      - A broken series
+      - Nothing would be done differently
+    notes: |
+      In a trial in Yogyakarta, such releases cut confirmed dengue illness by
+      77% in people aged 3 to 45 (95% CI 65 to 85). A forecast from the past
+      cannot include that.
+
+  - layout: statement
+    heading: A forecast that is heard
+    body: |
+      The district acts on "a high year". Cases come in low.
+
+      Was the page wrong, or did it work?
+    notes: |
+      Write down the date, the last month of data, model and baseline, numbers,
+      assumptions and what was done. Later add what came, inside or not, and
+      both scores.
+
+  - layout: figure
+    heading: New month, new page
+    chunk: fig-update
+    notes: |
+      The 2024 total, renewed each month. The April page said about 221,000,
+      seven in ten 184,000 to 278,000; 257,000 came. In real time late reports
+      would keep early pages low.
+
+  - layout: content
+    heading: The course in one slide
+    body: |
+      - Look first: order, decomposition, stationarity
+      - Memory and ranges: ARIMA, smoothing, scoring
+      - What moves it: regression, counts, exposure
+      - What changed it: intervention, excess deaths
+      - Beyond one line: state space, many series
+    notes: |
+      Each has its own chapter, listed with its title at the end of this one.
+
+  - layout: statement
+    heading: And if the months had been shuffled?
+    body: |
+      The typical month would not change.
+
+      The forecast needed the order: 71% better a month ahead, 10% a year ahead.
+    notes: |
+      Shuffle the years, January with January. The order holds information, and
+      it goes out of date.
+
+  - layout: statement
+    heading: Next course
+    body: |
+      How long until something happens to one person?
+
+      First: when does the clock start?
+    notes: |
+      Survival analysis.

@@ -2,6 +2,7 @@ Type: project
 Description: R packages of the lecture chapters; renv.lock holds their versions.
 Depends: R (>= 4.3)
 Imports:
+    brms,
     class,
     dbscan,
     ggplot2,
@@ -11,10 +12,12 @@ Imports:
     lavaan,
     lme4,
     lmerTest,
+    loo,
     MASS,
     metafor,
     mirt,
     psych,
     randomForest,
     rmarkdown,
+    rstan,
     svglite

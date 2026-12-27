@@ -1,4 +1,4 @@
-# Draws the covers of the seven courses, assets/illustrations/<course>.svg, from
+# Draws the covers of the eleven courses, assets/illustrations/<course>.svg, from
 # the data of the lectures. Run from the root of the repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
 library(ggplot2)
@@ -262,3 +262,125 @@ square$colour[one] <- accent
 draw("comm-epid",
   geom_tile(aes(x, y), square, fill = square$colour, colour = NA,
             width = cell - 5, height = cell - 5))
+
+# Time series --------------------------------------------------------------
+# Reported dengue in Indonesia by month, on a log scale, and the last year in
+# the colour that matters. Two months are blank in the source: the line breaks.
+dengue <- read.csv(data_file("dengue.csv"))
+months <- aggregate(cases ~ year + month, dengue, sum, na.action = na.pass)
+months <- months[order(months$year, months$month), ]
+index <- seq_len(nrow(months))
+waves <- data.frame(
+  x = to(index, range(index), c(left, right - dot)),
+  y = to(log(months$cases), range(log(months$cases), na.rm = TRUE),
+         c(bottom + 14, top - dot)),
+  g = cumsum(is.na(months$cases)))
+last <- index > max(index) - 12
+now <- waves[last | c(last[-1], FALSE), ]
+seen <- !is.na(waves$y)
+draw("time-series",
+  rule(left, bottom - 4, right),
+  strokes(waves[seen & !last, ], muted, thick),
+  strokes(now, accent, thick * 1.4),
+  dots(now[nrow(now), ], accent, dot * 2.2))
+
+# Survival -----------------------------------------------------------------
+# Kaplan-Meier curves of the German breast cancer study: how many are alive and
+# without a return of the cancer, with hormone treatment (accent) and without.
+# Thirty patients of each group drawn by lot, so that single steps show; the
+# draw has the hazard ratio of all 686, 0.69. An upright mark is a patient still
+# well when last seen.
+library(survival)
+set.seed(275)
+drawn <- c(sample(which(gbsg$hormon == 1), 30),
+           sample(which(gbsg$hormon == 0), 30))
+curve_of <- function(hormone)
+  survfit(Surv(rfstime, status) ~ 1,
+          gbsg[intersect(drawn, which(gbsg$hormon == hormone)), ])
+treated <- curve_of(1)
+untreated <- curve_of(0)
+watched <- 2400 # days; few were watched for longer
+day <- function(t) to(t, c(0, watched), c(left, right))
+height_of <- function(p) to(p, c(0, 1), c(bottom, top - 6))
+steps <- function(f) {
+  t <- f$time[f$n.event > 0 & f$time < watched]
+  p <- f$surv[f$n.event > 0 & f$time < watched]
+  end <- min(watched, max(f$time))
+  data.frame(x = day(c(0, rep(t, each = 2), end)),
+             y = height_of(c(1, 1, rep(p, each = 2))[seq_len(2 * length(t) + 2)]))
+}
+marks <- function(f) {
+  at <- which(f$n.censor > 0 & f$time < watched)
+  # only marks that do not crowd the one before
+  at <- at[c(TRUE, diff(day(f$time[at])) > 7)]
+  data.frame(x = rep(day(f$time[at]), each = 2),
+             y = rep(height_of(f$surv[at]), each = 2) + c(-8, 8),
+             g = rep(at, each = 2))
+}
+draw("survival",
+  rule(left, bottom - 4, yend = top),
+  rule(left, bottom - 4, right),
+  strokes(marks(untreated), muted, thin),
+  strokes(steps(untreated), muted, thick),
+  strokes(marks(treated), accent, thin),
+  strokes(steps(treated), accent, thick * 1.4))
+
+# Causal inference ---------------------------------------------------------
+# A causal diagram: the SIMULATED walking group of causal/diagrams, without the
+# home cuff and what leads to it. The final one is picked out: the extra visit,
+# to which both the walking and the blood pressure lead, and nothing follows.
+node <- 36 # diameter
+things <- data.frame(
+  row.names = c("distance", "age", "salt", "walk", "pressure", "weight",
+                "visit"),
+  x = c(52, 216, 380, 116, 316, 216, 216),
+  y = c(240, 240, 240, 164, 164, 114, 48))
+leads <- read.table(header = TRUE, text = "
+  from      to
+  distance  walk
+  age       walk
+  age       pressure
+  salt      pressure
+  walk      pressure
+  walk      weight
+  weight    pressure
+  walk      visit
+  pressure  visit")
+# Arrows stop a little short of the nodes.
+arrows <- function(from, onto, colour, gap = node / 2 + 5) {
+  far <- sqrt((onto$x - from$x)^2 + (onto$y - from$y)^2)
+  dx <- gap * (onto$x - from$x) / far
+  dy <- gap * (onto$y - from$y) / far
+  geom_segment(aes(x, y, xend = xend, yend = yend),
+    data.frame(x = from$x + dx, y = from$y + dy,
+               xend = onto$x - dx, yend = onto$y - dy),
+    colour = colour, linewidth = gg(thin * 1.3), lineend = "butt",
+    linejoin = "mitre",
+    arrow = arrow(angle = 26, length = unit(11, "pt"), type = "closed"))
+}
+draw("causal",
+  arrows(things[leads$from, ], things[leads$to, ], muted),
+  dots(things[rownames(things) != "visit", ], muted, node),
+  dots(things["visit", ], accent, node))
+
+# Bayesian statistics ------------------------------------------------------
+# What we believe about the share of patients with heart disease after 0, 5,
+# 20, 60 and all 302 different patients: the curve narrows and settles.
+set.seed(9)
+patients <- unique(read.csv(data_file("heart.csv")))
+sick <- sample(patients$target == 0)
+after <- c(0, 5, 20, 60, length(sick))
+share <- seq(0, 1, length.out = 400)
+belief <- lapply(after, function(n)
+  dbeta(share, 2 + sum(sick[seq_len(n)]), 4 + n - sum(sick[seq_len(n)])))
+peak <- max(unlist(belief))
+hill <- function(i) data.frame(
+  x = to(share, c(0, 1), c(left, right)),
+  y = to(belief[[i]], c(0, peak), c(bottom + 3, top)))
+draw("bayes",
+  strokes(hill(1), pale, thick),
+  strokes(hill(2), grey, thick),
+  strokes(hill(3), muted, thick),
+  strokes(hill(4), dark, thick),
+  strokes(hill(5), accent, thick * 1.4),
+  rule(left, bottom - 2, right))

@@ -1,0 +1,166 @@
+{
+  "chunks": {
+    "across": {
+      "code": "curves <- survfit(Surv(years, death) ~ group, data = tumour)\nshares <- c(0.9, 0.8, 0.7, 0.6)\nreached <- quantile(curves, probs = 1 - shares)\nat <- reached$quantile # one row for each group\ncolnames(at) <- paste(100 * shares, \"alive\")\nround(at, 1)\nsideways <- at[3, ] / at[1, ]\nround(sideways, 2)",
+      "output": "                90 alive 80 alive 70 alive 60 alive\ngroup=none           3.9      7.0     10.3     12.8\ngroup=1 to 3         2.5      4.2      6.0      8.7\ngroup=4 or more      1.5      2.3      2.8      4.0\n90 alive 80 alive 70 alive 60 alive \n    0.38     0.32     0.27     0.31 "
+    },
+    "adjusted": {
+      "code": "table(tumour$group, tumour$chemo, dnn = c(\"nodes\", \"chemo\"))\ntable(tumour$group, tumour$hormon, dnn = c(\"nodes\", \"hormones\"))\nfull <- update(aft, . ~ . + age + size + factor(grade) +\n                 log(er + 1) + log(pgr + 1) + hormon + chemo)\nadjusted <- cbind(exp(coef(full)), exp(confint(full)))\nround(adjusted[-1, ], 2)",
+      "output": "           chemo\nnodes          0    1\n  none      1436    0\n  1 to 3     390  374\n  4 or more  576  206\n           hormones\nnodes          0    1\n  none      1436    0\n  1 to 3     625  139\n  4 or more  582  200\n                    2.5 % 97.5 %\ngroup1 to 3    0.54  0.47   0.62\ngroup4 or more 0.34  0.30   0.38\nage            0.99  0.99   1.00\nsize20-50      0.78  0.70   0.86\nsize>50        0.60  0.52   0.70\nfactor(grade)3 0.78  0.70   0.86\nlog(er + 1)    1.03  1.00   1.05\nlog(pgr + 1)   1.08  1.05   1.10\nhormon         1.46  1.25   1.69\nchemo          1.33  1.15   1.53"
+    },
+    "aft": {
+      "code": "aft <- survreg(Surv(years, death) ~ group, data = tumour,\n               dist = \"lognormal\")\nratio <- cbind(exp(coef(aft)), exp(confint(aft)))[-1, ]\nrownames(ratio) <- c(\"1 to 3 nodes\", \"4 or more nodes\")\nround(ratio, 2)",
+      "output": "                     2.5 % 97.5 %\n1 to 3 nodes    0.61  0.55   0.69\n4 or more nodes 0.31  0.28   0.34"
+    },
+    "by-hand": {
+      "code": "design <- model.matrix(~ group, data = tumour)\nminus_log_lik <- function(p) {\n  z <- (log(tumour$years) - drop(design %*% p[1:3])) / exp(p[4])\n  -sum(ifelse(tumour$death == 1,\n    dnorm(z, log = TRUE) - p[4] - log(tumour$years),\n    pnorm(z, lower.tail = FALSE, log.p = TRUE)))\n}\nstarts <- list(c(2, 0, 0, 0), c(1, -1, -1, 1), c(3, 0, -2, -1))\nruns <- lapply(starts, optim, fn = minus_log_lik,\n  method = \"BFGS\", control = list(maxit = 1000, reltol = 1e-12))\nbest <- runs[[which.min(sapply(runs, `[[`, \"value\"))]]\nse <- sqrt(diag(solve(optimHess(best$par, minus_log_lik))))\nown <- exp(cbind(best$par, best$par - 1.96 * se,\n                 best$par + 1.96 * se))[2:3, ]\nround(own, 3)\nround(cbind(exp(coef(aft)), exp(confint(aft)))[-1, ], 3)\nc(ours = -best$value, survreg = aft$loglik[2])",
+      "output": "      [,1]  [,2]  [,3]\n[1,] 0.613 0.547 0.688\n[2,] 0.308 0.276 0.345\n                     2.5 % 97.5 %\ngroup1 to 3    0.613 0.547  0.688\ngroup4 or more 0.308 0.276  0.345\n     ours   survreg \n-4561.656 -4561.656 "
+    },
+    "dead-only": {
+      "code": "dead <- tumour[tumour$death == 1, ]\nmean_dead <- tapply(dead$years, dead$group, mean)\nround(mean_dead, 1)\nround(100 * tapply(tumour$death == 0, tumour$group, mean))",
+      "output": "     none    1 to 3 4 or more \n      5.6       5.3       4.1 \n     none    1 to 3 4 or more \n       72        55        31 "
+    },
+    "events": {
+      "code": "tumour$gone <- pmax(tumour$recur, tumour$death)\ntumour$gone_t <- with(tumour,\n  ifelse(recur == 1, rtime, dtime)) / 365.25\ntumour$strict <- with(tumour,\n  ifelse(recur == 1 | late, recur, death))\ntumour$strict_t <- with(tumour,\n  ifelse(recur == 1 | late, rtime, dtime)) / 365.25\nratio_for <- function(f) exp(coef(survreg(f, data = tumour,\n  dist = \"lognormal\")))[[3]]\nother <- c(\n  death = ratio_for(Surv(years, death) ~ group),\n  count_late = ratio_for(Surv(gone_t, gone) ~ group),\n  stop_late = ratio_for(Surv(strict_t, strict) ~ group))\nround(other, 3)",
+      "output": "     death count_late  stop_late \n     0.308      0.271      0.265 "
+    },
+    "fig-across": {
+      "alt": "Two falling survival curves over 15 years, no positive node above and four or more below. Level lines at 90, 80, 70 and 60 percent alive join them. The ratios of the joined times are 0.38, 0.32, 0.27, 0.31.",
+      "caption": "Share alive by years since the operation. Each level line joins the times at which the two groups reached the same share; the number is the shorter time divided by the longer.",
+      "code": "steps_of <- function(g, label) {\n  km <- survfit(Surv(years, death) ~ 1,\n                data = tumour[tumour$group == g, ])\n  data.frame(years = c(0, km$time), alive = 100 * c(1, km$surv),\n             nodes = label)\n}\ntwo <- rbind(steps_of(\"none\", \"No positive node\"),\n             steps_of(\"4 or more\", \"Four or more\"))\ntwo$nodes <- factor(two$nodes,\n                    levels = c(\"No positive node\", \"Four or more\"))\njoins <- data.frame(share = 100 * shares, from = at[3, ],\n                    to = at[1, ], ratio = num(sideways, 2))\nggplot(two, aes(years, alive)) +\n  geom_segment(data = joins, inherit.aes = FALSE,\n    aes(x = from, xend = to, y = share, yend = share),\n    colour = \"grey50\") +\n  geom_step(aes(colour = nodes, linetype = nodes),\n            linewidth = 0.9) +\n  geom_point(data = joins, inherit.aes = FALSE,\n             aes(to, share), size = 2) +\n  geom_point(data = joins, inherit.aes = FALSE,\n             aes(from, share), size = 2) +\n  geom_text(data = joins, inherit.aes = FALSE,\n            aes(to, share, label = ratio),\n            hjust = -0.2, vjust = -0.3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  coord_cartesian(xlim = c(0, 15), ylim = c(0, 100)) +\n  scale_x_continuous(breaks = seq(0, 15, 3)) +\n  labs(x = \"Years\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-across-1.svg",
+      "output": ""
+    },
+    "fig-ratios": {
+      "alt": "Hazard ratio against years on a logarithmic scale. Four measured pieces fall from 5.7 in the first three years to 2.4 after ten. A smooth log-normal curve falls through or near them. The dashed Weibull line stays flat near 4.",
+      "caption": "Hazard ratio, four or more nodes against none. Level pieces with bars: Cox’s model, one ratio for each stretch of years. Curve: what one log-normal time ratio implies. Dashed line: what a Weibull implies.",
+      "code": "sigma <- aft$scale\nmu <- coef(aft)[[1]]\nshift <- coef(aft)[[3]]\nhazard_at <- function(t, m) {\n  dlnorm(t, m, sigma) / plnorm(t, m, sigma, lower.tail = FALSE)\n}\nyear <- seq(0.8, 15, 0.05)\nimplied <- data.frame(year,\n  ratio = hazard_at(year, mu + shift) / hazard_at(year, mu))\nw <- fits$weibull\nflat <- exp(-coef(w)[[3]] / w$scale)\npieces_drawn <- data.frame(from = c(0, 3, 6, 10),\n  to = c(3, 6, 10, 15), ratio = period[, 1],\n  low = period[, 2], high = period[, 3])\nggplot(pieces_drawn) +\n  geom_segment(aes(x = from, xend = to, y = ratio, yend = ratio),\n               linewidth = 1.1) +\n  geom_linerange(aes(x = (from + to) / 2, ymin = low,\n                     ymax = high)) +\n  geom_line(data = implied, aes(year, ratio), colour = \"#0f7981\",\n            linewidth = 1) +\n  geom_hline(yintercept = flat, colour = \"#8a4b00\",\n             linetype = \"longdash\", linewidth = 0.8) +\n  annotate(\"text\", x = 2.2, y = 9.5, label = \"log-normal\",\n           hjust = 0, colour = \"#0f7981\") +\n  annotate(\"text\", x = 14.8, y = flat * 1.13, label = \"Weibull\",\n           hjust = 1, colour = \"#8a4b00\") +\n  scale_y_log10(breaks = c(2, 3, 4, 6, 10)) +\n  scale_x_continuous(breaks = seq(0, 15, 3)) +\n  coord_cartesian(ylim = c(1.5, 11)) +\n  labs(x = \"Years\", y = \"Hazard ratio\")",
+      "figure": "figures/fig-ratios-1.svg",
+      "output": ""
+    },
+    "fig-resid": {
+      "alt": "Three step curves, one for each node group, lying close to one smooth black curve that falls from 100 to 0 percent. They stray from it mostly at the right-hand end, where few patients are left.",
+      "caption": "Residuals of the log-normal model for each group (steps), against the standard normal curve they should follow (black).",
+      "code": "residual <- (log(tumour$years) - predict(aft, type = \"lp\")) /\n  aft$scale\nkm <- survfit(Surv(residual, tumour$death) ~ tumour$group)\ndrawn_resid <- data.frame(z = km$time, alive = 100 * km$surv,\n  nodes = factor(rep(levels(tumour$group), km$strata),\n                 levels(tumour$group)))\nnormal <- data.frame(z = seq(-3.5, 2, 0.05))\nnormal$alive <- 100 * pnorm(normal$z, lower.tail = FALSE)\nggplot(drawn_resid, aes(z, alive)) +\n  geom_step(aes(colour = nodes, linetype = nodes),\n            linewidth = 0.8) +\n  geom_line(data = normal, linewidth = 0.6) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"#6b3fa0\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"13\", \"longdash\")) +\n  coord_cartesian(xlim = c(-3.5, 2)) +\n  labs(x = \"Residual\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-resid-1.svg",
+      "output": ""
+    },
+    "fig-shapes": {
+      "alt": "Two grey step curves over 15 years. For each, a smooth log-normal curve follows the steps closely, and a Weibull curve strays a little more, most for the group with four or more nodes in later years.",
+      "caption": "The curves as observed (grey), with the Weibull and the log-normal fits. Upper pair: no positive node. Lower pair: four or more.",
+      "code": "time <- seq(0.05, 15, 0.05)\nfitted_at <- function(f, g) {\n  new <- data.frame(group = factor(g, levels(tumour$group)))\n  p <- seq(0.001, 0.95, 0.001)\n  t <- predict(f, newdata = new, type = \"quantile\", p = p)\n  data.frame(years = c(t), alive = 100 * (1 - p), nodes = g)\n}\nlines_fit <- do.call(rbind, lapply(c(\"none\", \"4 or more\"),\n  function(g) rbind(\n    cbind(fitted_at(fits$weibull, g), shape = \"Weibull\"),\n    cbind(fitted_at(fits$lognormal, g), shape = \"Log-normal\"))))\nggplot(lines_fit, aes(years, alive)) +\n  geom_step(data = two, aes(group = nodes), colour = \"grey65\",\n            linewidth = 1.8) +\n  geom_line(aes(colour = shape, linetype = shape,\n                group = interaction(shape, nodes)),\n            linewidth = 0.8) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  coord_cartesian(xlim = c(0, 15), ylim = c(0, 100)) +\n  scale_x_continuous(breaks = seq(0, 15, 3)) +\n  labs(x = \"Years\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-shapes-1.svg",
+      "output": ""
+    },
+    "fig-stretch": {
+      "alt": "Three survival curves over 15 years. The dotted curve for four or more nodes falls steeply. Stretched by 3.2 in time, it becomes a dashed curve that runs close to the solid curve for no positive node.",
+      "caption": "The dotted line shows four or more nodes as observed, the dashed line the same curve with every time multiplied by 3.2. It lands close to the curve for no positive node.",
+      "code": "slowed <- steps_of(\"4 or more\", \"Four or more, slowed\")\nslowed$years <- slowed$years / ratio[2, 1]\nthree <- rbind(steps_of(\"none\", \"No node\"),\n  steps_of(\"4 or more\", \"Four or more\"), slowed)\nnames3 <- c(\"No node\", \"Four or more\", \"Four or more, slowed\")\nthree$nodes <- factor(three$nodes, levels = names3)\nggplot(three, aes(years, alive, colour = nodes,\n                  linetype = nodes)) +\n  geom_step(linewidth = 0.9) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"#8a4b00\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"13\", \"longdash\")) +\n  coord_cartesian(xlim = c(0, 15), ylim = c(0, 100)) +\n  scale_x_continuous(breaks = seq(0, 15, 3)) +\n  guides(colour = guide_legend(nrow = 2),\n         linetype = guide_legend(nrow = 2)) +\n  labs(x = \"Years\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\", legend.key.width = unit(2, \"lines\"))",
+      "figure": "figures/fig-stretch-1.svg",
+      "output": ""
+    },
+    "periods": {
+      "code": "ends <- tumour[tumour$group != \"1 to 3\", ]\nends$four <- as.numeric(ends$group == \"4 or more\")\noverall <- coxph(Surv(years, death) ~ four, data = ends)\nsteady <- cox.zph(overall)\nsteady\npieces <- survSplit(Surv(years, death) ~ ., data = ends,\n                    cut = c(3, 6, 10), episode = \"piece\")\nby_piece <- coxph(Surv(tstart, years, death) ~ four:strata(piece),\n                  data = pieces)\nperiod <- cbind(exp(coef(by_piece)), exp(confint(by_piece)))\nrownames(period) <- c(\"years 0-3\", \"3-6\", \"6-10\", \"after 10\")\nround(period, 1)",
+      "output": "       chisq df       p\nfour    15.4  1 8.5e-05\nGLOBAL  15.4  1 8.5e-05\n              2.5 % 97.5 %\nyears 0-3 5.7   4.5    7.2\n3-6       3.5   2.8    4.3\n6-10      3.3   2.5    4.3\nafter 10  2.4   1.5    4.0"
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\n# breast cancer, Rotterdam tumour bank: real patients, no trial\ntumour <- rotterdam\ntumour$years <- tumour$dtime / 365.25 # to death or last contact\ntumour$group <- cut(tumour$nodes, c(-1, 0, 3, Inf),\n                    labels = c(\"none\", \"1 to 3\", \"4 or more\"))\ntable(tumour$group, tumour$death, dnn = c(\"nodes\", \"died\"))\nrange(tumour$year) # year of the operation\n# deaths on file after the watch for a return had stopped\nlate <- with(tumour, recur == 0 & death == 1 & rtime < dtime)\nsum(late)",
+      "output": "           died\nnodes          0    1\n  none      1041  395\n  1 to 3     423  341\n  4 or more  246  536\n[1] 1978 1993\n[1] 43"
+    },
+    "return": {
+      "code": "tumour$ryears <- tumour$rtime / 365.25\nfree <- survfit(Surv(ryears, recur) ~ 1,\n                data = tumour[tumour$group == \"none\", ])\nlater <- summary(free, times = c(10, 15))\nround(100 * cbind(later$surv, later$lower, later$upper))\nlater$n.risk",
+      "output": "     [,1] [,2] [,3]\n[1,]   58   55   61\n[2,]   43   36   52\n[1] 307  16"
+    },
+    "shapes": {
+      "code": "kinds <- c(\"exponential\", \"weibull\", \"loglogistic\", \"lognormal\")\nfits <- lapply(setNames(kinds, kinds), function(k)\n  survreg(Surv(years, death) ~ group, data = tumour, dist = k))\nscores <- sapply(fits, AIC)\nfour_of <- sapply(fits, function(f) exp(coef(f))[[3]])\nround(rbind(AIC = scores, ratio = four_of), 2)",
+      "output": "      exponential weibull loglogistic lognormal\nAIC       9322.98 9204.37     9149.27   9131.31\nratio        0.27    0.35        0.32      0.31"
+    },
+    "spline": {
+      "code": "logt <- log(tumour$years)\nx <- design[, -1]\nbasis <- function(z, k) { # spline columns and their slopes\n  lo <- min(k)\n  hi <- max(k)\n  value <- cbind(1, z)\n  slope <- cbind(0, rep(1, length(z)))\n  cube <- function(a) pmax(z - a, 0)^3\n  square <- function(a) 3 * pmax(z - a, 0)^2\n  for (j in k[-c(1, length(k))]) {\n    w <- (hi - j) / (hi - lo)\n    value <- cbind(value,\n      cube(j) - w * cube(lo) - (1 - w) * cube(hi))\n    slope <- cbind(slope,\n      square(j) - w * square(lo) - (1 - w) * square(hi))\n  }\n  list(value = value, slope = slope)\n}\nspline_fit <- function(stretch, inner) {\n  from <- if (stretch) drop(x %*% coef(aft)[-1]) else 0\n  # knots spread evenly over the times of the deaths\n  k <- quantile((logt - from)[tumour$death == 1],\n                seq(0, 1, length.out = inner + 2))\n  nb <- inner + 2\n  minus <- function(p) {\n    b <- p[-(1:nb)]\n    z <- if (stretch) logt - drop(x %*% b) else logt\n    s <- basis(z, k)\n    eta <- drop(s$value %*% p[1:nb])\n    if (!stretch) eta <- eta + drop(x %*% b)\n    rise <- drop(s$slope %*% p[1:nb])\n    if (any(rise <= 0)) return(1e10) # hazard must be positive\n    -sum(tumour$death * (eta + log(rise) - logt) - exp(eta))\n  }\n  w <- fits$weibull\n  start <- c(-coef(w)[[1]] / w$scale, 1 / w$scale, rep(0, inner),\n    if (stretch) coef(w)[-1] else -coef(w)[-1] / w$scale)\n  go <- function(p, ...) optim(p, minus, method = \"BFGS\",\n    control = list(maxit = 2000, reltol = 1e-12), ...)\n  o <- go(go(start)$par, hessian = TRUE)\n  se <- sqrt(diag(solve(o$hessian)))\n  b <- o$par[-(1:nb)][2]\n  s <- se[-(1:nb)][2]\n  c(inner = inner, AIC = 2 * o$value + 2 * length(start),\n    ratio = exp(b), low = exp(b - 1.96 * s),\n    high = exp(b + 1.96 * s))\n}\nstretched <- sapply(0:3, spline_fit, stretch = TRUE)\ndanger <- sapply(0:3, spline_fit, stretch = FALSE)\nround(stretched, 3)\nround(danger, 3)\ncox <- coxph(Surv(years, death) ~ group, data = tumour)\nround(exp(coef(cox)), 3)",
+      "output": "                         [,1]     [,2]     [,3]     [,4]\ninner                   0.000    1.000    2.000    3.000\nAIC                  9204.367 9134.238 9134.292 9132.553\nratio.group4 or more    0.347    0.312    0.315    0.304\nlow.group4 or more      0.313    0.279    0.281    0.270\nhigh.group4 or more     0.386    0.348    0.353    0.342\n                         [,1]     [,2]     [,3]     [,4]\ninner                   0.000    1.000    2.000    3.000\nAIC                  9204.367 9144.242 9138.873 9138.436\nratio.group4 or more    4.062    3.970    3.960    3.961\nlow.group4 or more      3.564    3.483    3.474    3.475\nhigh.group4 or more     4.629    4.525    4.514    4.515\n   group1 to 3 group4 or more \n         1.818          3.958 "
+    },
+    "spread": {
+      "code": "own_spread <- survreg(Surv(years, death) ~ group + strata(group),\n                      data = tumour, dist = \"lognormal\")\nround(own_spread$scale, 2)\nround(c(shared = AIC(aft), own = AIC(own_spread)), 1)",
+      "output": "     none    1 to 3 4 or more \n     1.15      1.13      1.03 \nshared    own \n9131.3 9129.9 "
+    },
+    "ten": {
+      "code": "# five deaths from each group, picked by rule: the 10th, 30th,\n# 50th, 70th and 90th of every 100, in order of time\npick <- function(g) {\n  months <- sort(dead$dtime[dead$group == g]) * 12 / 365.25\n  round(months[round(c(0.1, 0.3, 0.5, 0.7, 0.9) *\n                       length(months))])\n}\nnone <- pick(\"none\")\nfour <- pick(\"4 or more\")\nrbind(none, four)\nratios <- four / none\nround(ratios, 2)\nhand <- exp(mean(log(ratios)))\nten <- data.frame(months = c(none, four),\n                  four = rep(0:1, each = 5))\nmodel_ten <- survreg(Surv(months) ~ four, data = ten,\n                     dist = \"lognormal\")\nc(by_hand = hand, survreg = exp(coef(model_ten))[[\"four\"]])",
+      "output": "     [,1] [,2] [,3] [,4] [,5]\nnone   24   41   62   85  124\nfour   14   28   40   60   96\n[1] 0.58 0.68 0.65 0.71 0.77\n  by_hand   survreg \n0.6753178 0.6753178 "
+    },
+    "truth": {
+      "code": "# SIMULATED patients. The true time ratio is one third, and the\n# watch stops for each after 4 to 14 years.\nset.seed(80)\none_study <- function(n = 500) {\n  g <- rep(0:1, each = n)\n  death <- exp(log(16) + log(1 / 3) * g + 1.1 * rnorm(2 * n))\n  stop_at <- runif(2 * n, 4, 14)\n  time <- pmin(death, stop_at)\n  died <- death <= stop_at\n  logs <- function(x, keep) exp(diff(tapply(log(x[keep]),\n                                            g[keep], mean)))\n  fit <- survreg(Surv(time, died) ~ g, dist = \"lognormal\")\n  limits <- exp(confint(fit)[\"g\", ])\n  c(only_dead = logs(time, died)[[1]],\n    all_as_dead = logs(time, TRUE)[[1]],\n    model = exp(coef(fit))[[\"g\"]],\n    covers = limits[[1]] < 1 / 3 && limits[[2]] > 1 / 3)\n}\nsims <- rowMeans(replicate(1000, one_study()))\nround(sims, 3)",
+      "output": "  only_dead all_as_dead       model      covers \n      0.638       0.595       0.335       0.956 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival/aft/figures/fig-across-1.svg": "7a30eeb7bdf52e0ba167e104c2d55771f24ce4aa8b1a10565c8d37a6cafd749f",
+    "content/lectures/survival/aft/figures/fig-ratios-1.svg": "25559525c731c985257f89215fd0f3f47206130d2e9b11e4c17b2f1a150434cd",
+    "content/lectures/survival/aft/figures/fig-resid-1.svg": "e120ee8708ad8232e8153225a1df46a77341c8b08f642e50ebe1d26f848a438f",
+    "content/lectures/survival/aft/figures/fig-shapes-1.svg": "be551b29f7e7f04de64455a3d0c8fbaf447ec7c404657fbe209714c2d267792c",
+    "content/lectures/survival/aft/figures/fig-stretch-1.svg": "681cf0d657ca421cf9f63b782df933f7b8acb4523dcd73523b1f7b3d74e32a51",
+    "content/lectures/survival/aft/index.md": "bdeb2fd42cad214cfe42c9c30150013ed881f95b8204a1528d7b48a7d79307df",
+    "content/lectures/survival/aft/index.qmd": "66f88e6ed619f82b852ae3bc3be17820e63e36ebc4c5f74db38a08b66284be26",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -1,9 +1,16 @@
-{{- /* Math is rendered at build time; invalid math fails the build. */ -}}
+{{- /* Math is rendered at build time; invalid math fails the build. A drawer in
+       a box is read as Markdown twice, and the second reading would take the
+       marks of Markdown in the finished math (~ _ * \ `) at their word: it struck
+       out or slanted what follows. So write them as character references. */ -}}
 {{- $options := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
 {{- with try (transform.ToMath .Inner $options) -}}
   {{- with .Err -}}
     {{- errorf "invalid math in page %q (%s): %s" $.Page.Path $.Position . -}}
   {{- else -}}
-    {{- .Value -}}
+    {{- $html := string .Value -}}
+    {{- range $mark, $reference := dict "\\" "&#92;" "~" "&#126;" "_" "&#95;" "*" "&#42;" "`" "&#96;" -}}
+      {{- $html = replace $html $mark $reference -}}
+    {{- end -}}
+    {{- $html | safeHTML -}}
   {{- end -}}
 {{- end -}}

@@ -1036,9 +1036,11 @@ That takes larger assumptions, and it describes a crowd. No curve says how long
 one person has.
 
 We have left out how to carry a curve past the last
-day watched ([After the Trial Ends](/lectures/health-econ/survival/)), ratios
-that change over time, and moving between states such as well, ill and dead. A
-textbook goes further.[^6]
+day watched ([After the Trial Ends](/lectures/health-econ/survival/)). The course
+[Survival Analysis](/lectures/survival/) takes up
+[ratios that change over time](/lectures/survival/non-proportional/) and
+[moving between well, ill and dead](/lectures/survival/multi-state/). A textbook
+goes further.[^6]
 
 The doctor is still looking at the two curves. "People with high pressure died
 sooner than others of their age and sex. Would they have lived longer without

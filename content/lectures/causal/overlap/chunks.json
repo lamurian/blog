@@ -1,0 +1,154 @@
+{
+  "chunks": {
+    "alike": {
+      "code": "set.seed(51)\nalike <- replicate(2000,\n  one_study(effect = function(ill) rep(-8, length(ill))))\nways4 <- c(\"inverse\", \"trimmed\", \"overlap\", \"capped\")\n# typical miss: root of the mean squared distance from -8\nmiss <- function(runs) sqrt(rowMeans((runs[ways4, ] + 8)^2))\nround(rbind(mean = rowMeans(alike[ways4, ]),\n            spread = apply(alike[ways4, ], 1, sd),\n            miss_alike = miss(alike),\n            miss_differs = miss(studies)), 2)",
+      "output": "             inverse trimmed overlap capped\nmean           -7.87   -8.03   -8.04  -5.86\nspread          2.10    0.99    0.85   1.01\nmiss_alike      2.11    0.99    0.85   2.36\nmiss_differs    2.03    1.64    1.46   2.24"
+    },
+    "balance": {
+      "code": "X <- with(d, cbind(age = age, men = sex == \"male\", bmi = bmi,\n  diabetes = diabetes, heart = heart,\n  current = smoking == \"current\", former = smoking == \"former\"))\n# weights as equal as possible whose averages hit the target\nbalance <- function(X, target) {\n  Z <- scale(X, center = target, scale = apply(X, 2, sd))\n  share <- function(l) {\n    w <- exp(drop(Z %*% l))\n    w / sum(w)\n  }\n  fit <- optim(numeric(ncol(Z)),\n    fn = function(l) log(sum(exp(Z %*% l))),\n    gr = function(l) drop(share(l) %*% Z),\n    method = \"BFGS\", control = list(reltol = 1e-14, maxit = 500))\n  stopifnot(fit$convergence == 0)\n  share(fit$par) * nrow(X) # average weight 1\n}\ntarget <- colMeans(X[A == 1, ])\nexact <- balance(X[A == 0, ], target)\nodds <- (e / (1 - e))[A == 0] # from the model, same question\naverages <- rbind(\n  take_it = target,\n  as_they_come = colMeans(X[A == 0, ]),\n  model = colSums(X[A == 0, ] * odds) / sum(odds),\n  balanced = colSums(X[A == 0, ] * exact) / sum(exact))\nround(t(averages), 3)\nmax(abs(averages[\"balanced\", ] - target))",
+      "output": "         take_it as_they_come  model balanced\nage       62.678       59.278 63.503   62.678\nmen        0.471        0.553  0.444    0.471\nbmi       31.559       29.107 32.187   31.559\ndiabetes   0.295        0.107  0.317    0.295\nheart      0.144        0.052  0.177    0.144\ncurrent    0.170        0.251  0.170    0.170\nformer     0.347        0.275  0.341    0.347\n[1] 9.069101e-08"
+    },
+    "checks": {
+      "code": "rbind(sum = tapply(w, A, sum), effective = tapply(w, A, ess),\n      largest = tapply(w, A, max))\nAIC(glm(model_takes, binomial, d),\n    glm(update(model_takes, . ~ . - log(bmi) + bmi), binomial, d))",
+      "output": "                   0           1\nsum       4541.18682 4398.123953\neffective  594.96562 3213.120828\nlargest     44.21832    2.992039\n                                                              df      AIC\nglm(model_takes, binomial, d)                                  8 4497.114\nglm(update(model_takes, . ~ . - log(bmi) + bmi), binomial, d)  8 4509.333"
+    },
+    "diabetes": {
+      "code": "on <- mean(d$diabetes[A == 1])\noff <- mean(d$diabetes[A == 0])\nwith_it <- on / off\nwithout_it <- (1 - on) / (1 - off)\nc(on = on, off = off, with_it = with_it, without_it = without_it,\n  check = weighted.mean(d$diabetes[A == 0],\n    ifelse(d$diabetes[A == 0] == 1, with_it, without_it)))",
+      "output": "        on        off    with_it without_it      check \n 0.2945247  0.1072089  2.7472042  0.7901908  0.2945247 "
+    },
+    "exact": {
+      "code": "cols <- cbind(X[, -3], log_bmi = log(d$bmi))\nmean_in <- function(k) {\n  colSums(cols[A == k, ] * overlap[A == k]) / sum(overlap[A == k])\n}\nsignif(mean_in(1) - mean_in(0), 2)\nc(effective = c(model = ess(odds), balanced = ess(exact)))",
+      "output": "     age      men diabetes    heart  current   former  log_bmi \n 4.3e-14  1.6e-15  4.1e-15  8.8e-15  4.2e-16  1.3e-15  4.4e-16 \n   effective.model effective.balanced \n          448.8179           578.0439 "
+    },
+    "fig-line": {
+      "alt": "Two scatterplots of weight against BMI for those who take no medicine, weight on a ratio scale. With the flattening curve the largest weight is 44 and no point stands alone. With a straight line one point at a BMI of 130 reaches 281, far above and to the right of all others.",
+      "caption": "The untreated, two models. Each dot is a person. With a straight line for BMI, one record far to the right counts for hundreds.",
+      "code": "shapes <- c(\"A curve that flattens\", \"A straight line\")\ntwo <- data.frame(bmi = rep(d$bmi[A == 0], 2),\n  weight = c(w[A == 0], w2[A == 0]),\n  model = factor(rep(shapes, each = sum(A == 0)), shapes))\nggplot(two, aes(bmi, weight)) +\n  geom_point(colour = teal, alpha = 0.4) +\n  facet_wrap(~model, ncol = 1) +\n  scale_y_log10(breaks = c(1, 3, 10, 30, 100, 300)) +\n  scale_x_continuous(breaks = seq(25, 125, 25)) +\n  labs(x = \"BMI\", y = \"People stood for\")",
+      "figure": "figures/fig-line-1.svg",
+      "output": ""
+    },
+    "fig-piles": {
+      "alt": "Two histograms of the chance of taking the medicine, one above and one below a common line. Both run from about 26 to 99 in 100. The upper pile, those who take it, is tall between 60 and 95. The lower pile, those who do not, is much smaller and thins out towards the right: above 90 in 100 it holds 44 people against 615 above the line.",
+      "caption": "Estimated chance of taking the medicine. Upwards those who take it, downwards those who do not. To the right of the dashed line, few go without.",
+      "code": "library(ggplot2)\nbrown <- \"#8a4b00\" # those who take the medicine\nteal <- \"#0f7981\"  # those who do not\npiles <- data.frame(p = 100 * e, takes = A)\nbars <- function(who, sign, colour) {\n  geom_histogram(data = piles[piles$takes == who, ],\n    aes(y = sign * after_stat(count)), fill = colour,\n    binwidth = 2.5, boundary = 0)\n}\nggplot(piles, aes(p)) +\n  bars(1, 1, brown) + bars(0, -1, teal) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 90, linetype = \"dashed\") +\n  annotate(\"text\", x = 2, y = c(150, -90), hjust = 0,\n           label = c(\"Take it\", \"Do not\")) +\n  scale_x_continuous(limits = c(0, 100),\n                     breaks = c(0, 25, 50, 75, 90)) +\n  scale_y_continuous(labels = abs) +\n  labs(x = \"Chance of taking it (in 100)\", y = \"People\")",
+      "figure": "figures/fig-piles-1.svg",
+      "output": ""
+    },
+    "fig-sim": {
+      "alt": "Three estimates of the change in blood pressure. Inverse probability weights average -7.8, with a long bar from -12.3 to -4.9 around the truth for everybody, minus 8. Trimmed averages -6.7 and overlap weights -6.8, both with bars about half as long, centred on their own crosses to the right of minus 8.",
+      "caption": "Simulated patients, 2,000 studies. Dots are averages, bars hold 95 of every 100 studies, and each cross is the truth for that method’s own crowd. The dashed line is the truth for everybody.",
+      "code": "ways <- c(inverse = \"Inverse\\nprobability\", trimmed = \"Trimmed\",\n          overlap = \"Overlap\\nweights\")\nk <- names(ways)\nsim <- data.frame(way = factor(ways, rev(ways)),\n  found = found[k], low = middle[1, k], high = middle[2, k],\n  own = truth[k])\nggplot(sim, aes(found, way)) +\n  geom_vline(xintercept = -8, linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = way),\n               linewidth = 1, colour = teal) +\n  geom_point(size = 3.5, colour = teal) +\n  geom_point(aes(x = own), shape = 4, size = 4, stroke = 1.2,\n             colour = brown) +\n  labs(x = \"Change in blood pressure (mm Hg)\", y = NULL)",
+      "figure": "figures/fig-sim-1.svg",
+      "output": ""
+    },
+    "fig-who": {
+      "alt": "Dot chart in two panels, share with diabetes and share with heart disease, for five crowds. Everybody: 25 and 12 in 100. Those who take the medicine: 29 and 14. Kept after trimming: 14 and 7. Overlap weights: 14 and 6. Left out by trimming: 84 and 43.",
+      "caption": "Whom each answer is about. The people whom trimming leaves out, at the bottom, are unlike the rest.",
+      "code": "crowds <- list(\"Everybody\" = rep(1, n), \"Take it\" = A,\n  \"Trimmed: kept\" = as.numeric(keep),\n  \"Overlap weights\" = e * (1 - e),\n  \"Trimmed: left out\" = as.numeric(!keep))\nshares <- sapply(crowds, who)[c(\"diabetes\", \"heart\"), ]\npanel <- c(\"With diabetes (in 100)\",\n           \"With heart disease (in 100)\")\ncrowd <- data.frame(\n  crowd = factor(rep(names(crowds), each = 2), rev(names(crowds))),\n  what = factor(rep(panel, length(crowds)), panel),\n  share = as.vector(shares))\nggplot(crowd, aes(share, crowd)) +\n  geom_segment(aes(x = 0, xend = share, yend = crowd),\n               colour = \"grey70\") +\n  geom_point(size = 3, colour = teal) +\n  geom_text(aes(label = sprintf(\"%.0f\", share)), hjust = -0.6) +\n  facet_wrap(~what, ncol = 1) +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-who-1.svg",
+      "output": ""
+    },
+    "gaps": {
+      "code": "d$dead <- d$died == 1 & d$months <= 108\ngaps <- function(d) {\n  A <- d$treated\n  e <- fitted(glm(model_takes, binomial, d))\n  X <- with(d, cbind(age, sex == \"male\", bmi, diabetes, heart,\n    smoking == \"current\", smoking == \"former\"))\n  b <- rep(1, nrow(d))\n  b[A == 0] <- balance(X[A == 0, ], colMeans(X[A == 1, ]))\n  gap <- function(w) {\n    100 * (weighted.mean(d$dead[A == 1], w[A == 1]) -\n      weighted.mean(d$dead[A == 0], w[A == 0]))\n  }\n  inverse <- ifelse(A == 1, 1 / e, 1 / (1 - e))\n  c(\"As they come\" = gap(rep(1, nrow(d))),\n    \"Inverse probability\" = gap(inverse),\n    \"Trimmed\" = gap(inverse * (e > 0.1 & e < 0.9)),\n    \"Overlap weights\" = gap(ifelse(A == 1, 1 - e, e)),\n    \"Balanced (those treated)\" = gap(b))\n}\nestimate <- gaps(d)\nset.seed(5)\nagain <- replicate(1000, gaps(d[sample(n, replace = TRUE), ]))\nends <- apply(again, 1, quantile, c(0.025, 0.975))\nround(t(rbind(estimate, ends)), 1)",
+      "output": "                         estimate 2.5% 97.5%\nAs they come                  4.9  2.2   7.4\nInverse probability           0.6 -3.7   4.1\nTrimmed                       1.4 -1.6   4.0\nOverlap weights               1.1 -1.6   3.5\nBalanced (those treated)      1.0 -2.8   4.7"
+    },
+    "kinds": {
+      "code": "d$ages <- cut(d$age, c(39, 49, 59, 69, 79),\n              labels = c(\"40-49\", \"50-59\", \"60-69\", \"70-79\"))\nkinds <- aggregate(treated ~ sex + ages + diabetes + heart, d,\n  function(x) c(people = length(x), without = sum(1 - x)))\nkinds <- do.call(data.frame, kinds)\nnames(kinds)[5:6] <- c(\"people\", \"without\")\nkinds$speaks_for <- round(kinds$people / kinds$without, 1)\nmen <- kinds[kinds$sex == \"male\", ]\npick <- rbind(\n  men[men$ages == \"40-49\" & men$diabetes + men$heart == 0, ],\n  men[men$ages == \"60-69\" & men$diabetes + men$heart == 2, ],\n  men[men$ages == \"50-59\" & men$diabetes + men$heart == 2, ])\npick\nnrow(kinds)",
+      "output": "    sex  ages diabetes heart people without speaks_for\n2  male 40-49        0     0    280     130        2.2\n30 male 60-69        1     1     58       3       19.3\n28 male 50-59        1     1     23       0        Inf\n[1] 32"
+    },
+    "line": {
+      "code": "straight <- update(model_takes, . ~ . - log(bmi) + bmi)\ne2 <- fitted(glm(straight, binomial, d))\nw2 <- ifelse(A == 1, 1 / e2, 1 / (1 - e2))\nround(head(sort(w2[A == 0], decreasing = TRUE), 4))\nfar <- which.max(w2 * (A == 0))\nc(bmi = d$bmi[far], chance = e2[far], weight = w2[far],\n  share = w2[far] / sum(w2[A == 0]), next_bmi = sort(d$bmi,\n  decreasing = TRUE)[2])",
+      "output": "[1] 281  48  44  37\n         bmi   chance.495       weight        share     next_bmi \n130.21000000   0.99643583 280.56994534   0.05842413  84.87000000 "
+    },
+    "overlap": {
+      "code": "near <- function(p) which(A == 0)[which.min(abs(e[A == 0] - p))]\nthree <- c(near(0.5), near(0.9), top)\ndata.frame(chance = e[three], inverse = 1 / (1 - e[three]),\n           overlap = e[three], kind = (e * (1 - e))[three])\noverlap <- ifelse(A == 1, 1 - e, e)",
+      "output": "        chance   inverse   overlap       kind\n8097 0.5000793  2.000317 0.5000793 0.24999999\n7299 0.8997028  9.970372 0.8997028 0.09023764\n1590 0.9773849 44.218323 0.9773849 0.02210362"
+    },
+    "read": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# people with high blood pressure and nothing else blank\nd <- cohort[cohort$high & !is.na(cohort$bmi) &\n              !is.na(cohort$diabetes) & cohort$smoking != \"\", ]\nn <- nrow(d)\nc(high_pressure = sum(cohort$high), used = n,\n  takes = sum(d$treated), does_not = sum(1 - d$treated))",
+      "output": "high_pressure          used         takes      does_not \n         4484          4406          3324          1082 "
+    },
+    "score": {
+      "code": "model_takes <- treated ~ age + sex + log(bmi) + diabetes +\n  heart + smoking\ne <- fitted(glm(model_takes, binomial, d))\nA <- d$treated # 1 takes the medicine, 0 does not\nw <- ifelse(A == 1, 1 / e, 1 / (1 - e))\ntapply(e, A, range)\ntable(takes = A, chance = cut(e, c(0, 0.1, 0.5, 0.9, 1)))\nround(head(sort(w[A == 0], decreasing = TRUE)), 1)\ntop <- which(A == 0)[which.max(w[A == 0])] # that largest one\n# effective size: how many equally counted people\ness <- function(w) sum(w)^2 / sum(w^2)\n# for comparison, the smokers and the model of What If We Did?\nnhefs <- read.csv(\"../../data/nhefs.csv\")\nsmokers <- nhefs[!is.na(nhefs$gain), ]\nmodel_quit <- quit ~ sex + race + age + I(age^2) +\n  factor(education) + cigarettes + I(cigarettes^2) +\n  years + I(years^2) + exercise + active +\n  weight_71 + I(weight_71^2)\nhighest <- max(fitted(glm(model_quit, binomial, smokers)))\nhighest",
+      "output": "$`0`\n[1] 0.2567398 0.9773849\n\n$`1`\n[1] 0.3342202 0.9880394\n     chance\ntakes (0,0.1] (0.1,0.5] (0.5,0.9] (0.9,1]\n    0       0        98       940      44\n    1       0        64      2645     615\n[1] 44.2 38.5 38.0 36.5 35.5 34.5\n[1] 0.7768887"
+    },
+    "sim": {
+      "code": "one_study <- function(n = 1000, effect = function(ill) -8 - 4 * ill) {\n  ill <- rnorm(n) # 0 is average\n  drug <- rbinom(n, 1, plogis(1 + 2 * ill))\n  bp <- 150 + 8 * ill + drug * effect(ill) + rnorm(n, sd = 10)\n  p <- fitted(suppressWarnings(glm(drug ~ ill, binomial)))\n  gap <- function(w) {\n    weighted.mean(bp[drug == 1], w[drug == 1]) -\n      weighted.mean(bp[drug == 0], w[drug == 0])\n  }\n  inverse <- ifelse(drug == 1, 1 / p, 1 / (1 - p))\n  c(crude = gap(rep(1, n)), inverse = gap(inverse),\n    trimmed = gap(inverse * (p > 0.1 & p < 0.9)),\n    overlap = gap(ifelse(drug == 1, 1 - p, p)),\n    capped = gap(pmin(inverse, quantile(inverse, 0.99))),\n    largest = max(inverse), kept = mean(p > 0.1 & p < 0.9))\n}\nset.seed(50) # invented patients\nstudies <- replicate(2000, one_study())\n# the truth for each crowd, from a very large invented one\nill <- rnorm(1e6)\np <- plogis(1 + 2 * ill)\neffect <- -8 - 4 * ill\ntruth <- c(inverse = -8,\n  trimmed = mean(effect[p > 0.1 & p < 0.9]),\n  overlap = weighted.mean(effect, p * (1 - p)))\nfound <- rowMeans(studies)\nmiddle <- apply(studies, 1, quantile, c(0.025, 0.975))\nround(rbind(found, middle), 2)\nround(truth, 2)\nmedian(studies[\"largest\", ])",
+      "output": "      crude inverse trimmed overlap capped largest kept\nfound  0.11   -7.85   -6.69   -6.82  -6.00   79.28 0.67\n2.5%  -1.36  -12.35   -8.69   -8.62  -8.16   24.80 0.60\n97.5%  1.52   -4.90   -4.82   -5.12  -4.13  287.44 0.73\ninverse trimmed overlap \n  -8.00   -6.67   -6.80 \n[1] 56.9901"
+    },
+    "trim": {
+      "code": "keep <- e > 0.1 & e < 0.9\ntable(takes = A, kept = keep)\nwho <- function(h) {\n  c(age = weighted.mean(d$age, h),\n    diabetes = 100 * weighted.mean(d$diabetes, h),\n    heart = 100 * weighted.mean(d$heart, h))\n}\nround(rbind(everybody = who(rep(1, n)), left_out = who(!keep),\n            kept = who(keep)), 1)\nmax(w[keep])",
+      "output": "     kept\ntakes FALSE TRUE\n    0    44 1038\n    1   615 2709\n           age diabetes heart\neverybody 61.8     24.9  12.1\nleft_out  67.1     84.4  43.1\nkept      60.9     14.4   6.7\n[1] 9.970372"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal/overlap/figures/fig-line-1.svg": "193da8cb7c1a64c4c6a894e28bdd3fa87d2dff515ace9fdd7fb292e03dc2b2aa",
+    "content/lectures/causal/overlap/figures/fig-piles-1.svg": "72f11fab6b8db20aeaa23c67f8c7d0ea02312b88c1598e080daeb5de4034f52a",
+    "content/lectures/causal/overlap/figures/fig-sim-1.svg": "474f15a1bfed14c217abcba42643374f1c4bb7540472f3f3daa15a53e5333f8f",
+    "content/lectures/causal/overlap/figures/fig-who-1.svg": "9f962f5ad96ac21e4535b87de37934930a6eeee88f67f28fd920973c18261e1e",
+    "content/lectures/causal/overlap/index.md": "b14f55fcef16cbcc298d9e7342830c3a5de60bb8890ea9a0cc57bdfde12a1b65",
+    "content/lectures/causal/overlap/index.qmd": "f0a74f48b2965e8651c80a5c26e0c09279a9977f0f45b8abbd77ebc530280726",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

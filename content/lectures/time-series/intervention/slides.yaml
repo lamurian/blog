@@ -1,0 +1,212 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Did the law do it, or was it coming anyway?"
+
+slides:
+  - layout: statement
+    body: |
+      From 31 January 1983: **seat belts** in the front of cars, Great Britain.
+
+      "Fewer drivers were badly hurt afterwards. So the law worked."
+    notes: |
+      The health officer says it, the statistician is not so quick. Ask the room:
+      what else could have made the number fall?
+
+  - layout: content
+    heading: The data
+    body: |
+      Real monthly counts, 1969 to 1984.
+
+      Car drivers **killed or seriously injured**.
+
+      Passengers in the front and back seats.
+    notes: |
+      The data set Seatbelts that comes with R, studied by Harvey and Durbin
+      (1986). Everyone counted is a person. "Hurt" on these slides means killed
+      or seriously injured. The law applied to drivers and front seat
+      passengers, with a few exceptions.
+
+  - layout: figure
+    heading: After is lower
+    chunk: fig-series
+    notes: |
+      1983 had 20% fewer than 1982. But 1974 and 1975 each fell by about 10% with
+      no belt law. A before and after cannot tell what was coming anyway.
+
+  - layout: statement
+    heading: The world that did not happen
+    body: |
+      What would have happened **without** the law?
+
+      The counterfactual. We borrow it from the past.
+    notes: |
+      A growth chart: the old line is a fair guess for where the child would be.
+      The model is the kind from Two Kinds of Memory, fitted to January 1969 to
+      January 1983 only. It has never heard of the law.
+
+  - layout: content
+    heading: Three months by hand
+    body: |
+      | 1983 | Forecast | Happened | Fewer |
+      |---|---|---|---|
+      | Feb | 1,426 | 1,057 | 369 |
+      | Mar | 1,473 | 1,218 | 255 |
+      | Apr | 1,382 | 1,168 | 214 |
+    notes: |
+      838 fewer out of 4,281 forecast, about 1 in 5.
+
+  - layout: figure
+    heading: All 23 months
+    chunk: fig-forecast
+    notes: |
+      Forecast 37,757, happened 30,399: 7,358 fewer, 19%. Every month is below
+      its forecast, yet 10 of the 23 lie inside their 95% range.
+
+  - layout: statement
+    heading: The total, with its range
+    body: |
+      About **7,400** fewer drivers hurt.
+
+      95% interval: 3,400 to 12,100.
+    notes: |
+      A computer draws 20,000 versions of the 23 months without the law, with
+      months hanging together, and adds up each. These are simulated futures.
+      Only 1 came out as low as what happened. The model itself is taken as
+      right, so the real doubt is wider.
+
+  - layout: figure
+    heading: Flash, switch or dimmer
+    chunk: fig-shapes
+    notes: |
+      Pulse, step, ramp. Say which you expect before you look. A belt works from
+      the first journey and the law stayed, so a step. The bars drop at once and
+      stay down.
+
+  - layout: content
+    heading: The law inside the model
+    body: |
+      All 192 months, with a switch from February 1983.
+
+      **20%** fewer (12% to 27%).
+
+      With petrol price and distance: 18% (11% to 24%).
+    notes: |
+      95% confidence intervals. Real petrol prices after the law may be used, as
+      long as the law did not set them. The leftovers of the model with the
+      switch still show a little memory.
+
+  - layout: statement
+    heading: Pretend it came early
+    body: |
+      A false law at the end of January 1981: the forecast and the count agree.
+
+      It looks splendid. It is one try.
+    notes: |
+      Forecast 23 months from January 1981, all before the real law. Then do the
+      same from every month from 1974 that leaves 23 months before the law.
+
+  - layout: figure
+    heading: Every false date
+    chunk: fig-false
+    notes: |
+      87 false dates, from January 1974 on. With no law, the count came out 5.5% below the forecast on
+      average, at worst 14.8% below. The forecast runs high. The true date is
+      lower than all of them. If the habit carried on, the law's share is nearer
+      15%. The windows overlap a lot.
+
+  - layout: statement
+    heading: People who wore no belt
+    body: |
+      The back seat shares the roads and the weather, and the law did not name
+      it.
+
+      A **control series**.
+    notes: |
+      Ask: what must be true of a good control? It feels what the drivers feel,
+      apart from the law.
+
+  - layout: content
+    heading: Drivers for each rear passenger
+    body: |
+      February 1981 to December 1982: **4.114**
+
+      The same months two years later: **3.242**
+
+      Drivers, against the back seat: **21%** fewer.
+    notes: |
+      37,135 / 9,026 before; 30,399 / 9,378 after. Kept pace, there would have
+      been 9,378 x 4.114 = 38,583 drivers hurt.
+
+  - layout: figure
+    heading: Level until the law
+    chunk: fig-ratio
+    notes: |
+      In a model with the switch, drivers are 24% lower (21% to 27%). False dates
+      for this ratio average +0.2%, between -5% and +7%.
+
+  - layout: content
+    heading: The answer depends on the stand-in
+    body: |
+      | Stand-in | Fewer | 95% interval |
+      |---|---|---|
+      | Forecast from before | 19% | 10 to 28 |
+      | Law inside the model | 20% | 12 to 27 |
+      | With petrol, distance | 18% | 11 to 24 |
+      | Rear seat as control | 24% | 21 to 27 |
+    notes: |
+      A narrow interval is not the same as a right answer. The control's interval
+      is narrow only if the control is a good one.
+
+  - layout: content
+    heading: Something else changed
+    body: |
+      Same day: children under 14 barred from the front without a belt or seat.
+
+      6 May 1983: new drink-driving rules.
+    notes: |
+      With a few exceptions for the children's rule. A child with no belt or seat
+      now belonged in the back. The drink rules cannot explain February to April,
+      when the gap was already there.
+
+  - layout: statement
+    heading: The back seat
+    body: |
+      Against its forecast: **+4.6%** (−6% to +15%).
+
+      At false dates it never did worse than +3%.
+    notes: |
+      Moved children, or drivers taking more risk (risk compensation), or
+      something else. These counts cannot choose. If the law raised the back seat
+      numbers, the control flatters the law for drivers.
+
+  - layout: statement
+    heading: So, did it work?
+    body: |
+      For car drivers, yes: about **15 to 24 in 100** fewer killed
+      or seriously injured.
+
+      Passengers in the back may not have been helped.
+    notes: |
+      The intervals run from 10 to 28. About 470 fewer drivers died than
+      forecast (about 200 to 820). Pedestrians
+      and cyclists are not in these figures.
+
+  - layout: content
+    heading: What must be true
+    body: |
+      The past pattern carries on. *Roughly.*
+
+      Nothing else changes at that moment. *Something did.*
+
+      People are counted as before. *On trust.*
+    notes: |
+      The counterfactual is never seen. These are the conditions under which a
+      forecast may stand in for it.
+
+  - layout: statement
+    heading: A blow nobody planned
+    body: |
+      A law has a date and a purpose.
+
+      What about a blow that nobody planned?
+    notes: |
+      The next chapter: Deaths Nobody Expected.

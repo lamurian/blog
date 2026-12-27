@@ -280,8 +280,8 @@ differ:
   which chapter of which course for which problem.
 
 **Overviews.** `time`, `survival`, `causal` and `bayes` open a door. Each says once that it
-is a short introduction and what it leaves out, and points to a textbook. It does not
-promise another course, and links only to pages that exist.
+is a short introduction and what it leaves out, and points to a textbook. Each links
+to the course that goes on from there: `time-series`, `survival`, `causal`, `bayes`.
 
 **Do not repeat, link to it**: mean, median, spread in `intro`; the named distributions and
 their table in `data`; the standard errors, p-values, `power.t.test()` and sample size
@@ -776,6 +776,466 @@ you notice when yours differ.
 Differences between two of these figures are often a matter of definition or of who is
 counted (18 or 20 and over; with or without missing diastolic readings). Say which.
 
+### Time Series
+
+The health officer keeps ten years of numbers and trusts their order; the statistician
+trusts nothing that was not tested on days it had not seen; the hospital wants beds.
+[Same as Last Year?](/lectures/statistics/time/) in the statistics course
+is the short version: one series, one ARIMA model, one fair race. **This course says how such
+models work, what else moves a series, and what happens when somebody or something changes
+it.** A reader may start here, so autocorrelation, ARIMA and the race get a sentence of
+explanation and a link, never a second full treatment.
+
+By the end you can draw and take apart a series, tell a trend from a walk, choose and check a
+model, score a forecast with its range, use a predictor with a delay, estimate the effect of a
+law or of a disaster, follow a hidden level, and forecast many series that must add up.
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `order` | Shuffle the Months | The doctor sorts the monthly dengue counts from small to large. "Tidier." The health officer turns pale | The order holds a trend, a season and something else, all in one line. Can we pull them apart? |
+| 20 | `decomposition` | Three Things in One Line | "Are deaths going up, or is it only winter?" | What is left over still wanders. Is it going anywhere, or only walking? |
+| 30 | `stationarity` | The Drunkard's Walk | Two series that move together beautifully, and were made by two coins | Once the wandering is taken out, what remains remembers. How long, and in what way? |
+| 40 | `arima` | Two Kinds of Memory | "A bad month is followed by a bad month. For how long?" | That model weighs the past by a formula. Can we simply forget slowly? |
+| 50 | `smoothing` | Forgetting Slowly | The nurse who forecasts by feel: mostly last week, a little of the week before | Every method gives a number. How sure is it, and who checks? |
+| 60 | `scoring` | Seventy Per Cent Sure | "You said between 5,000 and 18,000. That is not a forecast, that is a shrug" | Our forecasts know only their own past. Rain comes before dengue. Can we use it? |
+| 70 | `regression` | Rain Before Fever | "It rained for weeks. Get the beds ready" | That works for a whole country. One health centre sees seven patients a week |
+| 80 | `counts` | Small Numbers Every Week | A forecast of minus two patients | Weekly numbers hide single days. What does one hot day do? |
+| 90 | `exposure` | The Heat and the Day After | Chicago, July 1995 | Heat comes and goes by itself. What about a change that somebody made? |
+| 100 | `intervention` | The Seat Belt Law | 31 January 1983: from tomorrow, front seat belts are compulsory in Great Britain | A law has a date and a purpose. What about a blow that nobody planned? |
+| 110 | `excess` | Deaths Nobody Expected | "The certificates say one number. The graves say another" | Every baseline assumed a level that we never see. Can we follow it as it drifts? |
+| 120 | `state-space` | The Level Nobody Sees | February 2016 is blank everywhere in the dengue file | One hidden level for one line. We have thirty-three provinces |
+| 130 | `many` | Thirty-Three Provinces | The provinces' forecasts are added up, and they do not add up | We have more tools than one page can hold. Which go on it? |
+| 140 | `practice` | The Forecast on One Page | The hospital wants the number for next year by four o'clock | The end of the course: the beds, the first shuffled months, and the next question, how long until something happens to one person |
+
+What each one teaches, and with which data. The numbers are ours, to notice when yours
+differ:
+
+- `order` (`dengue`, summed over provinces; `weekly-deaths`): a series against a pile of
+  numbers: what shuffling destroys (show the shuffled one); time plot, seasonal plot, lag plot;
+  trend, season, cycle; calendar effects (months of 28 and 31 days, weeks 53, a holiday week);
+  counts against rates; regular and irregular spacing; blanks are not zeros. Autocorrelation
+  as the correlation of a series with itself moved along.
+- `decomposition` (`weekly-deaths` to 2019, `dengue`): the moving average by hand on a few
+  weeks; adding against multiplying; STL in a paragraph with a link; a season that changes;
+  what "seasonally adjusted" means and hides. Then the heart of the chapter, **singular
+  spectrum analysis (SSA)** of Golyandina and others, which assumes neither a period nor a
+  model: cut the series into overlapping windows, lay them side by side, find the few shapes
+  that build them (singular value decomposition), group shapes into trend, season and rest,
+  average back along the diagonals. In base R (`embed`, `svd`), a small window worked by hand;
+  the choice of window (about half the length, a multiple of the period); pairs of shapes with
+  near equal weight are waves; w-correlation as the check that parts are separable. It is not
+  free of choices: window and grouping are ours. SSA beside STL on the same weeks.
+- `stationarity` (simulation, **say so**; `co2` in base R): white noise, random walk, drift;
+  stationary in plain words (the rules do not change with time); differencing, seasonal
+  differencing, the logarithm; the nonsense correlation of Yule, by simulating 1,000 pairs of
+  walks and counting the "significant" ones; the Dickey-Fuller idea and the KPSS idea, both by
+  hand in base R with simulated critical values (no package has them here), and why a test that
+  does not reject proves nothing; cointegration in a sentence.
+- `arima` (`dengue`, logarithm): autoregressive against moving average memory as an echo and a
+  ripple; ACF and PACF as fingerprints, on simulated series first; the letters p, d, q and the
+  seasonal ones; choosing by AICc and by looking; residuals should be noise (Ljung-Box);
+  forecasts return to the mean, or do not. The race against naive forecasts is in
+  `statistics/time`: link. State the two blank months and what `arima()` does with them.
+- `smoothing` (`weekly-deaths` to 2019): simple exponential smoothing by hand for five weeks;
+  how fast it forgets; Holt's trend, damped trend, Holt-Winters season; error, trend, season
+  as a family; the same forecast as ARIMA(0,1,1); starting values; when to prefer which. Test
+  on weeks that were hidden.
+- `scoring` (`dengue`): a forecast as a distribution; coverage and width; the pinball loss by
+  hand; the interval and the weighted interval score; CRPS in a picture; the logarithmic
+  score; a proper score cannot be cheated (show the cheat); calibration histogram; averaging
+  several models. Rolling origins are in `statistics/time`: link and reuse the idea.
+- `regression` (`dengue` with `climate`): the trap first: month by month, rain and dengue go
+  together because both have a season. After taking out the usual season, more rain does **not**
+  go with more dengue (correlation of the national anomalies at lags 0 to 2 near 0, at 4 to 6
+  months about -0.3 to -0.45), while warmth (about 0.65 after 2 to 3 months) and El Niño
+  (about 0.55 after 3 to 4) do. Few independent years, so be modest. Regression with ARIMA
+  errors, Fourier terms for the season, lags, prewhitening; the future rain is not known, so
+  a forecast needs a forecast of the predictor (or only lags long enough). The climate file is
+  a reanalysis at one city per province, not a gauge. Association, not cause: link to `causal`.
+- `counts` (`reports`, **simulated**, one health centre): why a bell curve fails at seven a
+  week; Poisson and negative binomial regression with season and trend; memory in counts
+  (last week's cases as a predictor; the idea of an epidemic and an endemic part); forecasts
+  that stay whole and above zero by simulation; blank weeks. Alarms are in `surveillance`.
+- `exposure` (`chicago`, daily deaths 1987 to 2000, mean 115; 411 on 15 July 1995): the day,
+  slow time taken out by a smooth curve, temperature as a U; **distributed lags**: the effect
+  spread over days; the cross-basis in a picture, built with `splines` and `glm`; harvesting
+  (deaths brought forward) in cumulative effects; the time-stratified **case-crossover** as
+  the same question asked with matched days; overdispersion. Who died is not in the file. Be
+  plain and kind about 1995.
+- `intervention` (`Seatbelts` in base R: drivers killed or seriously hurt in Great Britain,
+  1969 to 1984; law of 31 January 1983): the forecast from before the law as the
+  **counterfactual** (explain in a sentence, link to `causal/question`); step, pulse, ramp; an
+  ARIMA model with the law in it; rear passengers as a control series; petrol price and
+  kilometres; what must be true: nothing else changed that month. Segmented regression with a
+  comparison city is in `comm-epid/evaluation`: link, do not repeat.
+- `excess` (`weekly-deaths`): expected deaths from the years before; five baselines side by
+  side; for 2020 a trend and season from 2015 to 2019 gives about 481,000 more than expected
+  (95% interval 393,000 to 569,000), without a trend about 601,000, against 358,000 with COVID-19 as underlying cause; the error
+  of the baseline, not only of the week; the years after, when many had already died; week 53;
+  provisional counts at the end of the file are incomplete (drop the last weeks, say so).
+  Death certificates and excess deaths answer different questions. Plain and kind.
+- `state-space` (`dengue`): signal and noise; the local level model; the **Kalman filter** by
+  hand for four months, as a weighted compromise; filter against smoother; `StructTS`; a blank
+  month is no problem: the interval widens, then closes; SSA fills the same blanks another
+  way (iterate until it settles), link to `decomposition`; the bridge to exponential smoothing;
+  a changing effect in a sentence.
+- `many` (`dengue`): maps of when each province peaks; cross-correlation, after prewhitening;
+  **Granger causality** and why the name promises too much; a small vector autoregression by
+  `lm`; borrowing between provinces; forecasts for provinces, islands and country that add up
+  (bottom-up, top-down, reconciliation with a small matrix by hand). Small places, many zeros.
+- `practice` (`dengue`, the earlier results): the whole way for one question on one page:
+  purpose, horizon, data as they stood, baseline, model, score, range, words; EPIFORGE; when
+  not to forecast; how forecasts change what they forecast; how to update. It closes the
+  course with a map: which chapter for which problem.
+
+**Do not repeat, link to it**: the fair race, MASE and the ARIMA box in `statistics/time`;
+alarms, reporting delay and nowcasting in `comm-epid/surveillance`; before and after with a
+comparison city in `comm-epid/evaluation`; dengue by person, place and time in
+`comm-epid/description`; Poisson and negative binomial models in `statistics/counts`; splines
+and additive models in `statistics/curves`; clustered errors in `statistics/dependence`.
+
+### Survival Analysis
+
+The doctor asks "when", and the statistician asks "from when, and who is no longer in the
+room". The files are other people's patients, from old and famous studies: say whose and when.
+[Most Are Still Alive](/lectures/statistics/survival/) in the statistics
+course is the short version. **Kaplan-Meier is worked by hand in three chapters of other
+courses. It is not worked by hand here again**: a sentence, a picture and a link.
+
+By the end you can start the clock in the right place, read a curve to its last honest step,
+test and model a difference, check the model, treat what changes on the way, handle several and
+repeated events, judge a prognosis, and plan and report a study.
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `time-zero` | When Does the Clock Start? | "Our patients live two years longer than theirs." "From when?" | The clock runs, and some people leave the room. What can the curve still tell us at its end? |
+| 20 | `curves` | The Last Step of the Curve | The curve drops at the very end, and the doctor takes fright | One curve we can read. There are two |
+| 30 | `logrank` | Two Curves, One Question | Two curves that lie apart, then cross | We can say that they differ. What does danger itself look like, day by day? |
+| 40 | `hazard` | The Shape of Danger | "The worst is behind you." Is it? | Danger has a shape, and every patient has their own. How do we compare people without knowing the shape? |
+| 50 | `cox` | The Baseline Nobody Needs | Thirteen people at risk, one dies. Which one was it likely to be? | The model answers whatever you ask it. Is it right? |
+| 60 | `checks` | What the Residuals Say | One patient alone moves the answer | One promise breaks most often: that the ratio stays the same |
+| 70 | `non-proportional` | When the Ratio Changes | "So it works." "In which year?" | A ratio of dangers is hard to feel. Can we speak in time instead? |
+| 80 | `aft` | Time That Stretches | "Do not tell me about hazards. How much longer?" | All of this was known on day one. What about things that happen on the way? |
+| 90 | `time-dependent` | He Had to Live to Get the Heart | Those who got a new heart lived longer. They had to, to get it | Some people we counted too early. Others we never met |
+| 100 | `truncation` | The People We Never Met | "Nobody in our study died before 40." Of course not | One clock, one end. But there are stations on the way |
+| 110 | `multi-state` | From Well to Ill to Dead | "Will it turn into cancer?" "Something else may come first" | A state one enters once. Some things come back |
+| 120 | `recurrent` | It Came Back | "That was the fourth infection. Do I count one patient or four?" | We know groups. The patient asks about one person |
+| 130 | `prediction` | What Do We Tell This Patient? | "And I? How long do I have?" | We learnt it from others' trials. How would we plan our own? |
+| 140 | `planning` | Counting Events, Not Patients | "Five hundred patients are enough, surely." Three have died | The end of the course: the plan on one page. We say who lives longer. Would they have done so anyway? |
+
+What each one teaches, and with which data. All but `cohort` come from the R package
+`survival`. The numbers are ours, to notice when yours differ:
+
+- `time-zero` (`cohort`; a small simulation, **say so**): origin, event, scale; diagnosis,
+  randomisation, birth, first visit; what earlier detection does to "survival" (link to
+  `screening`); right, left and interval censoring; the assumption that those who leave are
+  like those who stay, and a simulation in which the sick leave; writing the definition of an
+  outcome in one sentence (event, origin, scale, competing events, end of watching).
+- `curves` (`colon`, death, 929 patients, trial of the 1980s): the curve read, not computed:
+  bands (plain, log, log-log, and why the plain one passes 1), at one time against along the
+  whole curve; the median and its interval; "median follow-up" with the roles of event and
+  censoring turned round (observation and 5-FU arms: 6.4 years); numbers at risk; when to stop
+  drawing; a drop at the end made by one patient; how to draw it for a paper.
+- `logrank` (`colon`, `veteran`): observed against expected at each death, by hand for a few
+  days; the test for levamisole and fluorouracil against observation (chi-squared about 10;
+  hazard ratio of death 0.69, 0.55 to 0.87); weighted versions that look early or late;
+  crossing curves, where a flat test hides a difference: `veteran` by treatment, hazard ratio
+  1.02 (0.71 to 1.45); stratified; three groups; a test is not a size.
+- `hazard` (`cohort`, `survexp.us`, `veteran`): from a curve to its steepness; cumulative
+  hazard and Nelson-Aalen; smoothing a hazard; shapes: falling, flat, rising, bathtub (the US
+  life table); deaths over person-time in pieces, and the same fit from a Poisson regression;
+  exponential and Weibull as shapes. Link to `comm-epid/cohort` for person-years.
+- `cox` (`pbc`, 312 randomised patients with a liver disease, Mayo Clinic, 1974 to 1984):
+  at each death, who was it likely to be, among those at risk: the **partial likelihood** by
+  hand for a few patients; why the baseline drops out; ties; reading several hazard ratios
+  (bilirubin on a log scale); strata; from ratios back to a curve for a person, and the
+  adjusted curve for everybody (average the curves, not the patients). Treatment made no
+  visible difference (drug against dummy pill 1.06, 0.75 to 1.50): say so. A first Cox model is elsewhere: link.
+- `checks` (`pbc`): expected against observed for each patient: martingale residuals and the
+  shape of bilirubin; Schoenfeld residuals; influence of one patient (dfbeta); what to do for
+  each finding; how many events a model can carry; overall fit in a sentence.
+- `non-proportional` (`veteran`, `gbsg`): the Karnofsky score, whose ratio fades (test p <
+  0.001; hazard ratio early and late); what one ratio then averages, and that it depends on
+  the length of follow-up; interaction with time, split time; difference at a milestone;
+  **restricted mean survival time** (months alive within a horizon) as an answer in time;
+  the built-in selection of hazard ratios over time (Hernan). Choose before looking.
+  In `gbsg` only 473 of the 720 patients recruited (686 are in the file) had their hormone
+  treatment drawn by chance, and the file does not say who: its comparison is not causal.
+- `aft` (`rotterdam`, 2,982 breast cancer patients): stretching time: log time as an outcome
+  with censoring; the time ratio; Weibull is both; log-normal and log-logistic; choosing by
+  AIC and by the picture; a flexible cumulative hazard with a spline (Royston and Parmar) by
+  `optim` or `survreg`, folded; cure models in a sentence. Extrapolation and the five curves
+  are in `health-econ/survival`: link, do not repeat.
+- `time-dependent` (`jasa`, `heart`: Stanford heart transplants, 1967 to 1974, 103 patients,
+  69 transplanted): "ever transplanted" gives a hazard ratio of 0.27; counting the waiting
+  time as waiting gives about 1.1 (0.6 to 2.0). **Immortal time** drawn as lines; rows of
+  start and stop; landmark analysis; things measured on the way (inside or outside the
+  patient), and joint models in a sentence. What this may not say about transplants today.
+- `truncation` (`cohort`, `pbcseq`): late entry: those who died before are not in the file;
+  age as the scale, entry at examination; what ignoring it does; **interval censoring**: a
+  change found at a visit happened before it; `survfit` and `survreg` with intervals against
+  taking the visit as the date; the midpoint shortcut and when it is harmless.
+- `multi-state` (`mgus2`, 1,384 people with a harmless-looking blood protein, 115 turned
+  malignant, 963 died): boxes and arrows; probability of being in each state (Aalen-Johansen),
+  6% malignant after ten years, 10% after twenty, while 53% and 72% had died without it; a
+  hazard for each arrow; Cox for each arrow with `survival`; years spent in a state; the clock
+  that restarts. Competing risks as the smallest case: link to `statistics/survival`.
+- `recurrent` (`cgd`, gamma interferon against placebo, 128 patients, 76 infections: 56 and
+  20; `bladder1`): first event only throws away most of the story; all events with robust
+  errors (rate ratio about 0.33, 0.18 to 0.62); total time against gap time; the mean number
+  of events by a day; frailty as a patient's own tendency; death stops the counting.
+- `prediction` (`rotterdam` to `gbsg`): a score from one country tried in another; **C-index**
+  by hand on a few pairs (0.69 at home, 0.68 in Germany); calibration at a fixed year; the Brier score
+  with censoring; recalibration; decision curve in a sentence; how to say five-year risk to a
+  person ("of 100 people like you"); link to `statistics/selection` and AI `evaluation`.
+- `planning` (simulation, **say so**; design numbers in the spirit of `colon`): events, not
+  patients, carry the information; Schoenfeld's formula by hand; accrual and follow-up to reach
+  the events; power by simulation when the effect comes late; interim looks (link to
+  `multiplicity`); a reporting checklist; the map that closes the course.
+
+**Do not repeat, link to it**: Kaplan-Meier by hand, the first Cox model and competing risks
+in `statistics/survival`; person-years and rates in `comm-epid/cohort`; extrapolation, life
+tables and partitioned survival in `health-econ/survival`; optimism and external validation in
+`statistics/selection`; censored likelihood in `statistics/likelihood`; interim looks in
+`statistics/multiplicity`. **Two chapters and one course share the name `survival`**: always
+link with the course.
+
+### Causal Inference
+
+The director must act, and asks what an action would do. The doctor, the health officer and
+the statistician each hold a different piece of the answer.
+[If They Had Not Quit](/lectures/statistics/causal/) in the statistics
+course is the short version (two futures, propensity score, weighting, standardising,
+E-value), and [The Smokers Looked Fine](/lectures/comm-epid/confounding/)
+has the first diagrams. **This course asks where a believable comparison can come from when
+nobody tossed a coin.** The words *potential outcome*, *counterfactual*, *exchangeability*,
+*positivity* and *consistency* are explained again in a sentence each at first use.
+
+By the end you can put a causal question into words that data can answer, read a diagram, see
+who is missing, match and weight, use a lottery that nature or a law provides, copy a trial
+from records, handle treatment that reacts, and say what would overturn the answer.
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `question` | What If We Did? | "Those on the medicine have just as many heart attacks. So why do we pay for it?" asks the director | We know what we ask. What must we hold still to answer it? |
+| 20 | `diagrams` | Reading the Arrows | A colleague adjusts for everything in the file, "to be safe" | Leaving a column alone is easy. What if the file has already chosen for us? |
+| 30 | `selection` | The Missing Rows | Among heart patients, the heavier ones live longer | The rows are honest. The groups still differ. Can we find twins? |
+| 40 | `matching` | Twins on Paper | 15,992 people, and we need 185 | Some have no double anywhere. What then? |
+| 50 | `overlap` | Nobody to Compare With | One patient counts for forty-four | We wrote the models by hand. Could a machine do the boring part? |
+| 60 | `robust` | A Machine for the Boring Part | "You chose nine columns and straight lines. Why?" | All this rests on having measured everything. What if we have not? |
+| 70 | `instruments` | Offered Is Not Taken | 450 villages in Aceh, a capsule, and one child in five who never got it | A lottery drew the villages. Sometimes a birthday does it |
+| 80 | `threshold` | The Sixty-Fifth Birthday | A person of 64 and a person of 65 | A line in age. What about a line in time? |
+| 90 | `differences` | The State That Asked Again | "Do you want to be an organ donor?" From July 2011 you must answer | It had twenty-six states to compare with. What if none is like it? |
+| 100 | `synthetic` | The California That Never Was | There is only one California | A law starts on one day. A treatment goes on, and off, and on |
+| 110 | `target-trial` | The Trial We Could Not Run | "It is all in the records. Just compare them" | We followed a rule from day one. In the clinic, the doctor reacts |
+| 120 | `time-varying` | The Doctor Reacts | Visits with the medicine end in a heart attack as often as visits without. The medicine works | It works on average. For whom? |
+| 130 | `heterogeneity` | Better for Whom? | "On average it does nothing. In my patients it does" | We have an answer for everybody. What would it take to break it? |
+| 140 | `sensitivity` | What Would Change Our Mind? | The director signs tomorrow. "Tell me how this could be wrong" | The end of the course: the answer with its doubts on one page. A doubt is a belief with a size. May we calculate with it? |
+
+What each one teaches, and with which data. The numbers are ours, to notice when yours
+differ:
+
+- `question` (`clinic`, **simulated**; `isis2`; `nhefs`): describing, predicting and
+  explaining are three jobs; **the counterfactual** as the idea under all the rest: compare a
+  world with a world, not a group with a group; which people (all, those treated, those who
+  could go either way), which contrast (difference or ratio), by when; an action defined well
+  enough to be carried out ("losing weight" is not one); interference. The crude look at
+  `clinic` finds no benefit (events after 9.6 and 10.3 in 1,000 visits with and without the
+  medicine), though the script that made it says the medicine nearly halves the risk: a riddle
+  to be solved in `time-varying`, **do not solve it here**.
+- `diagrams` (simulation, **say so**; `cohort`): paths, chains, forks and colliders; which
+  paths are open; the **back door**; d-separation by hand on a small diagram; adjusting for a
+  consequence, an M-shaped trap; good, bad and useless controls; why the other rows of a
+  regression table are not effects (the table 2 fallacy); a diagram comes from knowledge, and
+  its missing arrows are the claims. First diagrams are in `confounding`: link.
+- `selection` (`cohort`; simulation, **say so**): being in the table as a collider; among the
+  752 with heart disease at the start the overweight and the obese died somewhat less (hazard
+  ratios 0.78, 0.57 to 1.06, and 0.83, 0.62 to 1.11, against normal weight, for equal age and
+  sex): a faint and uncertain paradox, told as such; illness that lowers weight,
+  smoking, survivors; what can and cannot be concluded (never health advice); loss to
+  follow-up and weights for it; a simulated example with a known truth. Berkson is in
+  `population`: link.
+- `matching` (`jobs`: a **real** trial of job training, USA, 1970s, and a survey): the trial
+  says 1,794 dollars more pay in 1978; the same trained people against the survey say 8,498
+  **less**; exact matching, the propensity score as a distance, calipers, with and without
+  replacement, balance (standardised differences) and not p-values; the effect in those
+  treated; how close matching comes to the trial, and how much that depends on choices; the
+  error after matching. Not a clinic file: say why the statistician brings it (the answer is
+  known). No jokes about poor people; `black` and `hispanic` only as the source's columns.
+- `overlap` (`nhefs`, `cohort`): some kinds of people always or never get the treatment;
+  weights that explode; trimming and what it does to the question; **overlap weights** by
+  hand; entropy balancing (weights chosen to balance) with `optim`; which people the answer
+  is then about. Basic weighting is in `statistics/causal`: link.
+- `robust` (`nhefs`): two models, two chances (link); why a flexible learner breaks the usual
+  error; **cross-fitting** with folds in a picture; double machine learning and the targeted
+  step (TMLE) by hand with `glmnet` and `randomForest`; beside the 3.4 kg of the simple road;
+  the machine does not choose what to adjust for.
+- `instruments` (`vitamin-a`: a **real** trial in Aceh, Indonesia, published counts; then a
+  simulation, **say so**): offered against received: 3.8 and 6.4 deaths per 1,000; 2.6 fewer
+  for the offer, 3.2 fewer for those who take it (divide by the 80% who did); why "as treated"
+  (6.5) and "per protocol" (5.1) mislead: those who were missed died most; compliers, never
+  takers; two-stage least squares; weak instruments; **Mendelian randomisation** with
+  simulated genes and its traps (pleiotropy). Villages were drawn, not children, and the counts
+  do not show villages: the errors are too small, say so. Children died: plain and kind.
+- `threshold` (`meps`): most US residents get Medicare at 65; the uninsured share jumps down by
+  about 4 points (weighted: 4.4 with 5 ages a side, 3.6 with 10), out-of-pocket spending and
+  visits do not visibly jump (wide intervals); **regression discontinuity**: what is compared,
+  lines on each side, bandwidth, placebo ages, heaping, age in whole years as a limit, fuzzy
+  jumps (link to `instruments`); retirement also happens near 65. Survey weights: say what was
+  done.
+- `differences` (`donors`: 27 US states, six quarters; California began to demand an answer
+  in July 2011): before and after, here and there: about 2.2 points **fewer** donors than
+  expected, though 4 of 26 unchanged states moved as far (p = 0.19), so luck is not ruled out; the table of four numbers; **parallel trends** as an assumption, looked at before
+  the change; event study; one treated state, so errors from the other states (placebo);
+  staggered starts and why the usual regression then compares wrongly, on a small simulation;
+  link to `comm-epid/evaluation`.
+- `synthetic` (`tobacco`: packs per head, 51 areas, 1970 to 2019; California's Proposition 99
+  taxed cigarettes from January 1989): weights on other states so that their mixture was
+  California before 1989 (`quadprog`); leave out states with large programmes or tax rises of
+  their own (say which, after Abadie and others); the gap after; placebo states and years; the
+  ratio of misses; no extrapolation. The time series version (a model of the series with
+  others as predictors, CausalImpact) in a "Going deeper" box, link to
+  `time-series/state-space`.
+- `target-trial` (`clinic`, **simulated**): the trial written as a protocol, row by row; three
+  mistakes in one table: starting the clock late, counting those already treated, sorting by
+  the future (**immortal time**, link to `survival/time-dependent`); start within two visits
+  against never: **clone, censor, weight**; the truth from `clinic.R` within
+  three years: 17.3% for "never", 9.5% for "start by the second visit" (8.9% for "from the
+  first visit"); TARGET reporting.
+- `time-varying` (`clinic`, **simulated**): pressure brings the medicine, the medicine lowers
+  the pressure: adjusting for pressure hides part of the effect, not adjusting leaves the
+  confounding; **marginal structural model** with stabilised weights; the **g-formula** by
+  simulating visit after visit; both near the truth of 8.9 against 17.3% where the crude
+  comparison sees nothing (weights give 8.7 and 14.1, the g-formula 8.7 and 14.8: this file is a quiet draw;
+  over fresh clinics both average close to the truth); patients who left. It solves the
+  riddle of `question`, and opens `clinic.R` at its end.
+- `heterogeneity` (`ghana`, a **real** trial with 32 centres; simulation, **say so**): the
+  scale decides (a constant ratio is not a constant difference); one factor at a time and its
+  false finds; risk-based subgroups; learners with two models and with one, trees that ask
+  "for whom" (with `randomForest`); honest splitting; how well such claims repeat; tested on a
+  simulated trial where the truth is known. Link to `statistics/multiplicity`.
+- `sensitivity` (`nhefs`, `cohort`): what if there is a hidden cause (the E-value is in
+  `statistics/causal`: link); **negative controls**: an outcome that the treatment cannot
+  touch, an exposure that cannot matter; probabilistic bias analysis for a misread treatment;
+  different designs with different faults (triangulation); the report on one page; it closes
+  the course with a map: which design for which situation.
+
+**Do not repeat, link to it**: potential outcomes, weighting, standardising, double
+robustness and the E-value in `statistics/causal`; Mantel-Haenszel, first diagrams and Hill in
+`comm-epid/confounding`; mediation in `stats-in-psych/path`; before and after with a neighbour
+in `comm-epid/evaluation`; the forecast as counterfactual in `time-series/intervention` and
+`excess`; cluster trials in `comm-epid/trial`; randomisation in `statistics/design`.
+
+### Bayesian Statistics
+
+Everybody at the clinic believes something already. The doctor changes opinion too fast, the
+director too slowly, and the statistician writes the opinion down first.
+[What We Believed Before](/lectures/statistics/bayes/) in the statistics
+course is the short version (beta and binomial by hand, a Metropolis walker, 32 centres that
+borrow). **This course teaches the craft**: where priors come from, how the engine works, how
+to doubt a model, and how to act on a posterior. *Prior*, *likelihood*, *posterior* and
+*credible interval* are explained again in a sentence each at first use.
+
+By the end you can update by hand where a hand is enough, choose and defend a prior, run Stan
+through `brms` and see when it failed, fit and check models for the usual outcomes and for
+groups, compare models, monitor a trial, pool evidence, and turn a belief into a decision.
+
+| Weight | Directory | Title | Opens with | Ends with |
+|---|---|---|---|---|
+| 10 | `updating` | One Patient at a Time | The doctor changes opinion after every patient, by a lot | One curve, one kind of question. What about counts and pressures? |
+| 20 | `families` | Curves That Stay in the Family | "Do I have to start again every month?" | The sums are easy. Where did the first curve come from? |
+| 30 | `priors` | Where Beliefs Come From | "So I can write down anything?" "No" | Two unknowns we can draw. What about two hundred? |
+| 40 | `computation` | From a Grid to a Skateboard | A grid for ten unknowns: one grain of sand a point makes a heap of 12 cubic kilometres | The engine runs. What do we drive? |
+| 50 | `regression` | A Line with a Doubt | "Pressure rises with age. By how much? And for me?" | Pressure can be anything. Many answers cannot |
+| 60 | `outcomes` | Yes, No, How Many | A model that is infinitely sure | One line for everybody. But patients belong to centres |
+| 70 | `hierarchies` | Borrowing, Done Properly | A centre with four patients and a miracle | The models grow. Would we notice if one were nonsense? |
+| 80 | `checking` | Can the Model Fake Our Data? | The model is asked to invent an epidemic | Two models pass. Which one? |
+| 90 | `comparison` | Which Model Deserves the Vote? | Three models, one curve, three opinions | We can judge models. Can we judge a treatment while the trial runs? |
+| 100 | `trials` | May We Stop Now? | "It is working. Why go on tossing coins?" | One trial at a time. What do we do with twenty-two? |
+| 110 | `evidence` | The Magnesium Affair | 1993: cheap, safe, and it halves deaths. 1995: it does nothing | All those tables were complete. Ours never is |
+| 120 | `unknowns` | Everything Unknown Is a Parameter | A hospital where nobody's cholesterol was measured | A blank borrows from its own row. Can a place borrow from next door? |
+| 130 | `maps` | Neighbours Know Something | The reddest province on the map was below the typical one a year before | We know what to believe. What do we do? |
+| 140 | `decisions` | From Belief to Action | "Is it more likely than not? Then why do you hesitate?" | The end of the course and of all courses: the 303 patients, the four words in the margin, and what we would do on Monday |
+
+What each one teaches, and with which data. The numbers are ours, to notice when yours
+differ:
+
+- `updating` (`heart`, repaired label; 139 of 303 rows have heart disease, 138 of the 302
+  different patients): yesterday's posterior is today's prior; patient by patient, in any
+  order; how much one patient moves a strong and a weak belief; the prior as so many earlier
+  patients; **predicting the next patient**, and the next ten: the range is wider than that of
+  the share; two people with different priors meet; what never moves (a prior of zero).
+- `families` (`dengue`, `bp`): counts with a rate: gamma and Poisson, for provinces with few
+  and many cases; a mean with known spread: weights by precision; unknown spread; what the data
+  need to hand over (sufficient summaries); a table of families, folded; when no family fits.
+- `priors` (`heart`, `bp`): asking an expert (quantiles, not parameters; check back in plain
+  words); weakly informative, sceptical, enthusiastic; flat is not neutral (on another scale it
+  has an opinion: draw it); **prior predictive check**: pressures of 700 mm Hg; units and
+  scaling; how far the answer moves; priors written before the data.
+- `computation` (simulation, **say so**; `heart`): the grid and why it dies with more unknowns;
+  Gibbs, one direction at a time; **Hamiltonian** movement as a push on a skateboard, under
+  thirty lines in R; step size and energy; Stan as the same idea, tuned; reading R-hat, effective
+  sample size, trace pictures, divergences. The Metropolis walker is in `statistics/bayes`:
+  link. A Stan program written out, line by line, in "Going deeper".
+- `regression` (`bp`): pressure on age, sex and body mass index: a cloud of lines; the doubt
+  about the line against the spread of patients; centring; what a slope's posterior lets you
+  say; wild values and a t distribution; comparing with least squares (nearly the same, and
+  why); a real difference: a prior that matters with 15 patients.
+- `outcomes` (`heart`, `measles`, `nhanes`): logistic, with a column that separates perfectly
+  and an estimate that runs away until a prior holds it; Poisson and negative binomial for the
+  children infected by a child; ordered answers with thresholds (item on tiredness); reading
+  each on the scale of people (of 100). US adults matched on heart disease: no prevalence.
+- `hierarchies` (`ghana`, a **real** trial; `therapy`, **simulated**): between all alike and
+  all apart; centres with their own level and their own effect of the nurses' arm (a cluster
+  trial: the arm varies between centres, so no centre has both: what can then vary?); a prior
+  for a spread with few groups; the **funnel** and divergences, cured by writing the same model
+  another way; shrinkage shown; predicting a new centre; beside `lme4` (link to `mixed`).
+- `checking` (`measles`): the model invents data; a Poisson epidemic never has a child who
+  infected 30 and hardly 126 who infected nobody; pictures chosen for the use of the model;
+  the posterior p-value and its limits; **simulation-based calibration**: does the engine get
+  back what we put in; a passed check is no proof.
+- `comparison` (`bp`, `measles`): fit, flexibility and new data; **leave-one-out** by the
+  weights trick and its warning light; differences with their errors; averaging and stacking;
+  **Bayes factors** for a null, and how a wide prior buys any answer (Lindley); when not to
+  choose. Link to `selection` for cross-validation.
+- `trials` (`isis2`; `trial`, **simulated**): the chance that the treatment helps, and helps
+  enough; a sceptic and an enthusiast must both be convinced; a **region of practical
+  equivalence**; stopping early: the posterior keeps its meaning, the false alarms still rise,
+  shown by simulation; how often a design errs must be reported; link to `multiplicity`.
+- `evidence` (`dat.li2007` of `metadat`: 22 trials of magnesium after a heart attack, 1984 to
+  2004): own truths for all 22: average odds ratio of death 0.59 (0.41 to 0.80), one truth
+  0.99 (0.94 to 1.05); the 11 trials up to 1992: 0.57 (0.33 to 0.83), next trial 0.20 to 1.26; ISIS-4 alone (58,050 patients): 2,216 against 2,103 deaths; random effects
+  with a prior on the spread between trials; what a sceptical prior would have said in 1993;
+  small-study effects; borrowing from history with a discount. Pooling itself is in `meta`:
+  link. Do not say which patients should get magnesium.
+- `unknowns` (`hospitals`, `cohort`): a blank, a noisy reading and a censored time are all
+  unknown numbers with a distribution; imputing inside the model (`mi()` in `brms`); error in a
+  predictor with known size (**noise added by us, say so**); censored survival times with a
+  Weibull model; mixture of two kinds of patients in a sentence; the assumption stays:
+  link to `missing`, `error`.
+- `maps` (`dengue`, one year, 33 provinces; neighbours on our map of tiles, plus the sea
+  crossings that we chose: **say so**): rates of small places jump; unstructured shrinkage;
+  **neighbours** (conditional autoregression) in Stan; how much is place and how much is
+  chance; the probability of being above a line instead of a rank; reporting differs between
+  provinces.
+- `decisions` (`heart`, `trial`, **simulated**, earlier results): losses decide, not 95%;
+  asymmetric mistakes; expected loss by drawing; a threshold for treating; the value of more
+  data (link to `uncertainty`); the workflow on one page; reporting (Kruschke's BARG); when
+  not to bother. It closes this course and all courses: back to the 303 patients and to the
+  four words "How do you know?", without inventing new results.
+
+**Engine.** `brms` with `rstan`, four chains, `cores = 1`, a fixed `seed`, `refresh = 0`,
+`silent = 2`, at most 2,000 iterations unless needed; no more than four compiled models in a
+chapter (each takes about a minute); report R-hat below 1.01 and no divergences, unless that is
+the lesson. Round so that the text survives another seed.
+
+**Do not repeat, link to it**: Bayes' theorem for a test in
+`artificial-intelligence/mathematics`; beta-binomial by hand, Metropolis and the 32 centres in
+`statistics/bayes`; meta-analysis in `stats-in-psych/meta`; mixed models in `mixed` and
+`glmer`; probabilistic sensitivity analysis and the value of information in
+`health-econ/uncertainty`; missing values and measurement error in `statistics/missing` and
+`error`; interim looks in `statistics/multiplicity`.
+
 ### Names and order
 
 - Name a directory for its topic, in lower case, without a number or the name of an
@@ -1079,6 +1539,29 @@ Here `told` is not in the file, so `high` counts those treated and those measure
 25 of these people who were alive at the end were followed for less than 108 months; they count as
 alive in `dead`, and the chapter says so once.
 
+### Data of the courses on time series, survival, causal inference and Bayesian statistics
+
+`courses.R` makes the real files from open sources; `clinic.R` makes the simulated one. They
+borrow the rest from the other courses, with the rules written there. Say in every chapter
+whose data it uses, and say it when we add noise, hide values or invent a trial.
+
+| File | Is |
+|---|---|
+| `climate.csv` | 33 provinces of `dengue.csv` by month, 2014 to 2024: `province`, `year`, `month`, `rain` (mm a day), `temperature` (°C), at one point, the largest city; `nino` (Oceanic Niño Index, °C, the same for all provinces; from 0.5 up is El Niño weather). Rain and temperature come from a weather model fed with observations, not from gauges. NASA Langley Research Center, POWER project, <https://power.larc.nasa.gov/>, fetched in December 2026; index from the NOAA Climate Prediction Center. US government data |
+| `weekly-deaths.csv` | deaths in the United States by week, January 2014 to 16 September 2023: `year` and `week` (**2014 and 2020 have 53 weeks**), `ending` (the Saturday), `all`, `heart`, `stroke`, `cancer`, `influenza` (and pneumonia), `covid` (as underlying cause). Final to 2019, **provisional after, and the last weeks are far from complete** as of 27 September 2023. National Center for Health Statistics, public domain, <https://data.cdc.gov/> 3yf8-kanr and muzy-jte6 |
+| `chicago.csv` | Chicago by day, 1987 to 2000: `date`, `deaths` (all ages), `temperature` (°C), `pm10` and `ozone` (differences from their usual level; `pm10` is missing on some days). National Morbidity, Mortality, and Air Pollution Study, from the R package gamair, GPL |
+| `tobacco.csv` | 50 US states and the District of Columbia, 1970 to 2019: `state`, `year`, `packs` sold per head, `price` of a pack and state `tax` on it, in US$ of that year. Sold in the state, not smoked by its people: some is bought across the border. Orzechowski and Walker, *The Tax Burden on Tobacco*, through the CDC, ODC-By, <https://data.cdc.gov/> 7nwe-3aj9 |
+| `donors.csv` | 27 US states (one is the District of Columbia), six quarters from the end of 2010: `state`, `period` (1 to 6), `quarter`, `rate` (share of people who register as organ donors when they get a driving licence). California changed the question in period 4. Kessler and Roth (2014), <https://doi.org/10.3386/w20378>, from the R package causaldata, MIT |
+| `jobs.csv` | `source` (`trial` 445 people, `survey` 15,992), `training` (1 given; only in the trial), `age`, `school` (years), `black`, `hispanic`, `married`, `no_degree`, `pay_74`, `pay_75`, `pay_78` (US$ a year; many zeros). The National Supported Work Demonstration as selected by Dehejia and Wahba (1999), <https://doi.org/10.1080/01621459.1999.10473858>, and the Current Population Survey; from causaldata, MIT |
+| `vitamin-a.csv` | a **real** trial in 450 villages of Aceh: `offered`, `received`, `children`, `deaths` within a year. Counts published by Sommer and Zeger (1991), <https://doi.org/10.1002/sim.4780100110>; we compared them with the Stan case study that reprints them, not with the paper itself |
+| `clinic.csv` | **simulated**, 2,500 patients with high blood pressure at visits every three months for three years: `patient`, `visit` (0 to 11), `age`, `female`, `smoker`, `diabetes`, `pressure` (mm Hg, at the visit), `medicine` (1 from the visit at which it starts; never stopped), `event` (heart attack or stroke before the next visit), `left` (stopped coming). Nobody in it exists. The truth is in `clinic.R`: with the medicine from the first visit 8.9% have an event within three years, without it 17.3% |
+
+**Say that `clinic.csv` is simulated at its first use in every chapter, in the text and on a
+slide, and in the caption of every figure drawn from it.** It says nothing about any medicine.
+
+Data sets inside R packages (`survival`, `metadat`, base R) are read from there, not copied.
+Give the study behind each, from the help page of the package.
+
 ## Text
 
 - Short paragraphs, plain words, short sentences. Dry humour is welcome,
@@ -1365,9 +1848,9 @@ on the one and 21px on the other. So:
 ## Code
 
 - R only. Base R with `|>`, and `ggplot2`. Also available: `class`, `MASS`, `boot`, `mgcv`, `splines`,
-  `randomForest`, `glmnet`, `dbscan`, `survival`, and for the psychology course `lme4`,
-  `lmerTest`, `lavaan`, `psych`, `mirt`, `metafor`, `GPArotation`. Nothing else: a new
-  package changes `renv.lock`, and then every chapter has to be rendered again. The seven
+  `randomForest`, `glmnet`, `dbscan`, `survival`, `quadprog`, and for the psychology course `lme4`,
+  `lmerTest`, `lavaan`, `psych`, `mirt`, `metafor`, `GPArotation`, and for the Bayesian course `brms`, `rstan`, `loo`. Nothing else: a new
+  package changes `renv.lock`, and then every chapter has to be rendered again. The ten
   are from April 2024, to match R 4.3.3; lavaan 0.7-4 did not converge on our data.
 - R is the source of every number. In sentences, boxes and titles, write inline R,
   and check that the sentence around it is true. `set.seed()` before anything

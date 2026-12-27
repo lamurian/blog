@@ -1,0 +1,186 @@
+{
+  "chunks": {
+    "baselines": {
+      "code": "others <- list(near = near,\n  wider = expect(c(1991:1994, 1996:1999)),\n  earlier = expect(1987:1994))\nback <- sapply(others, function(e) {\n  c(first = seen[1] - e[1], after = sum(seen[2:4] - e[2:4]))\n})\nround(back)\nmost_back <- max(-back[2, ] / back[1, ])",
+      "output": "      near wider earlier\nfirst  838   841     820\nafter   -7   -19    -104"
+    },
+    "bend": {
+      "code": "m14 <- fit_lags(deaths, L = 14)\nm30 <- fit_lags(deaths, L = 30)\nadded <- function(mm) {\n  do.call(rbind, lapply(0:mm$L, function(k) {\n    cbind(ratio(mm, 30, mild, 0:k), after = k, L = mm$L)\n  }))\n}\nbend <- rbind(added(m14), added(m), added(m30))\nends <- sapply(list(m14, m, m30), function(mm) {\n  ratio(mm, 30, mild)$ratio\n})\npeak <- max(bend$ratio[bend$L == 21])\nround(c(peak_21 = peak, end_14 = ends[1], end_21 = ends[2],\n        end_30 = ends[3]), 2)",
+      "output": "peak_21  end_14  end_21  end_30 \n   1.58    1.66    1.45    1.62 "
+    },
+    "choices": {
+      "code": "summer95 <- day >= as.Date(\"1995-06-01\") &\n  day <= as.Date(\"1995-08-31\")\nhidden <- deaths\nhidden[summer95] <- NA\nmodels <- list(\n  \"As above\" = m,\n  \"Delays up to 14 days\" = m14,\n  \"Delays up to 30 days\" = m30,\n  \"Slow curve 4 a year\" = fit_lags(deaths, per_year = 4),\n  \"Slow curve 10 a year\" = fit_lags(deaths, per_year = 10),\n  \"Other temperature knots\" =\n    fit_lags(deaths, curve = curve_at(c(0.1, 0.5, 0.9))),\n  \"Ozone and particles added\" = fit_lags(deaths,\n    more = cbind(chicago$ozone, chicago$pm10)),\n  \"Without summer 1995\" = fit_lags(hidden))\nchecks <- t(sapply(models, function(mm) {\n  c(four = ratio(mm, 30, mild, 0:3)$ratio,\n    hot = ratio(mm, 30, mild)$ratio,\n    cold = ratio(mm, -10, mild)$ratio)\n}))\nround(checks, 2)",
+      "output": "                          four  hot cold\nAs above                  1.43 1.45 1.29\nDelays up to 14 days      1.43 1.66 1.27\nDelays up to 30 days      1.42 1.62 1.32\nSlow curve 4 a year       1.42 1.34 1.32\nSlow curve 10 a year      1.43 1.47 1.25\nOther temperature knots   1.37 1.30 1.25\nOzone and particles added 1.42 1.43 1.29\nWithout summer 1995       1.20 1.31 1.24"
+    },
+    "clogit": {
+      "code": "library(survival)\ns <- which(summer95)\nset <- droplevels(matched[s])\nabove <- pmax(temp[s] - 25, 0)\nn_s <- deaths[s]\ncounts <- glm(n_s ~ set + above, family = poisson)\n# one row for each death and each of its matched days\nlong <- do.call(rbind, lapply(levels(set), function(k) {\n  days <- which(set == k)\n  died <- rep(days, n_s[days])\n  data.frame(\n    person = paste(k, rep(seq_along(died), each = length(days))),\n    case = as.numeric(rep(days, length(died)) ==\n                        rep(died, each = length(days))),\n    above = above[rep(days, length(died))])\n}))\npersons <- clogit(case ~ above + strata(person), data = long,\n                  method = \"breslow\")\nc(rows = nrow(long), counts = coef(counts)[[\"above\"]],\n  persons = coef(persons)[[\"above\"]])",
+      "output": "        rows       counts      persons \n4.878600e+04 6.709614e-02 6.709614e-02 "
+    },
+    "crossbasis": {
+      "code": "lagged <- function(x, k) c(rep(NA, k), head(x, length(x) - k))\n# a curve over the days since, 0 to L, bending most early on\nday_curve <- function(L) {\n  bends <- exp((1 + log(L)) * (1:3) / 4 - 1)\n  ns(0:L, knots = bends, intercept = TRUE,\n     Boundary.knots = c(0, L))\n}\n# cross the two curves: one column for each pair of pieces\ncrossed <- function(x, L, curve = shape) {\n  B <- curve(x)\n  C <- day_curve(L)\n  do.call(cbind, lapply(seq_len(ncol(B)), function(j) {\n    sapply(0:L, function(k) lagged(B[, j], k)) %*% C\n  }))\n}\nfit_lags <- function(y, L = 21, curve = shape, per_year = 8,\n                     more = NULL) {\n  W <- crossed(temp, L, curve)\n  smooth <- ns(seq_along(y), df = per_year * 14)\n  X <- cbind(smooth, more)\n  fit <- glm(y ~ X + weekday + W, family = quasipoisson)\n  i <- grep(\"^W\", names(coef(fit)))\n  list(fit = fit, b = coef(fit)[i], V = vcov(fit)[i, i],\n       C = day_curve(L), curve = curve, L = L)\n}\n# factor on deaths, temperature x against ref, for the days\n# since in `lags`, all multiplied together; 95% interval\nratio <- function(m, x, ref, lags = 0:m$L) {\n  d <- m$curve(x) - m$curve(rep(ref, length(x)))\n  A <- d %x% t(colSums(m$C[lags + 1, , drop = FALSE]))\n  est <- drop(A %*% m$b)\n  se <- sqrt(rowSums((A %*% m$V) * A))\n  data.frame(temp = x, ratio = exp(est),\n             low = exp(est - 1.96 * se),\n             high = exp(est + 1.96 * se))\n}\nm <- fit_lags(deaths) # up to 21 days after\ngrid <- seq(-20, 32, 0.1)\n# the temperature with the fewest deaths after it\nmild <- grid[which.min(ratio(m, grid, 20)$ratio)]\nmild",
+      "output": "[1] 25.3"
+    },
+    "crossover": {
+      "code": "# one set of matched days: same year, month and weekday\nmatched <- interaction(format(day, \"%Y-%m\"), weekday,\n                       drop = TRUE)\nW <- crossed(temp, 21) # the same crossed curves\npairs_fit <- glm(deaths ~ matched + W, family = quasipoisson)\nj <- grep(\"^W\", names(coef(pairs_fit)))\ncc <- list(b = coef(pairs_fit)[j], V = vcov(pairs_fit)[j, j],\n           C = m$C, curve = shape, L = 21)\ncc_cold <- ratio(cc, -10, mild)\ncc_hot <- ratio(cc, 30, mild)\nround(rbind(cc_cold, cc_hot), 2)\nnlevels(matched)",
+      "output": "  temp ratio  low high\n1  -10  1.33 1.24 1.41\n2   30  1.40 1.23 1.60\n[1] 1176"
+    },
+    "data": {
+      "code": "chicago <- read.csv(\"../../data/chicago.csv\")\nday <- as.Date(chicago$date)\ndeaths <- chicago$deaths\ntemp <- chicago$temperature # the day's average, degrees C\nusually <- mean(deaths)\nc(days = length(deaths), deaths_a_day = usually,\n  blank = sum(is.na(temp)))\nat <- function(x) which(day == as.Date(x))",
+      "output": "        days deaths_a_day        blank \n   5114.0000     115.4189       0.0000 "
+    },
+    "excess": {
+      "code": "# expected: the same dates, a week either side, in other years\nsame_dates <- function(x, years) {\n  mean(sapply(years, function(y) {\n    centre <- as.Date(paste0(y, format(x, \"-%m-%d\")))\n    mean(deaths[abs(day - centre) <= 7])\n  }))\n}\nstarts <- as.Date(\"1995-07-14\") + c(0, 7, 14, 21)\nin_week <- function(s) day >= s & day < s + 7\nseen <- sapply(1:4, function(w) sum(deaths[in_week(starts[w])]))\nexpect <- function(years) {\n  round(sapply(1:4, function(w) {\n    sum(sapply(starts[w] + 0:6, same_dates, years = years))\n  }))\n}\nnear <- expect(c(1993, 1994, 1996, 1997))\nover <- seen - near\nrbind(seen = seen, expected = near, extra = over)",
+      "output": "         [,1] [,2] [,3] [,4]\nseen     1576  747  720  734\nexpected  738  739  731  738\nextra     838    8  -11   -4"
+    },
+    "fig-bend": {
+      "alt": "Added-up factor on deaths by days counted, three models. All rise steeply to about 1.5 within a week. With 21 days allowed the curve then falls to 1.45. With 14 days it ends at 1.66 and with 30 days at 1.62, with no comparable fall.",
+      "caption": "A day of 30 degrees. The fall depends on how far ahead the model may look.",
+      "code": "bend$allowed <- factor(paste(bend$L, \"days\"),\n                       levels = paste(c(14, 21, 30), \"days\"))\nggplot(bend, aes(after, ratio, colour = allowed,\n                 linetype = allowed)) +\n  geom_line(linewidth = 0.8) +\n  scale_colour_manual(\"Looks ahead\",\n    values = c(\"#8a4b00\", \"#0f7981\", \"#161c26\")) +\n  scale_linetype_manual(\"Looks ahead\",\n    values = c(\"dashed\", \"solid\", \"dotted\")) +\n  scale_x_continuous(breaks = c(0, 7, 14, 21, 30)) +\n  labs(x = \"Days counted after the hot day\",\n       y = \"Factor on deaths\")",
+      "figure": "figures/fig-bend-1.svg",
+      "output": ""
+    },
+    "fig-july": {
+      "alt": "Two panels over June to August 1995. Upper panel, daily average temperature, with a sharp peak of 33.3 degrees on 13 July. Lower panel, deaths a day, flat near 110 except for a tall spike reaching 411 on 15 July.",
+      "caption": "Chicago, summer 1995. The worst day for deaths came after the hottest days.",
+      "code": "summer <- day >= as.Date(\"1995-06-01\") &\n  day <= as.Date(\"1995-08-31\")\npanels <- c(\"Temperature (\\u00b0C)\", \"Deaths a day\")\njuly <- data.frame(day = rep(day[summer], 2),\n  value = c(temp[summer], deaths[summer]),\n  panel = factor(rep(panels, each = sum(summer)),\n                 levels = panels))\npeaks <- data.frame(\n  day = as.Date(c(\"1995-07-13\", \"1995-07-15\")),\n  value = c(temp[at(\"1995-07-13\")], deaths[at(\"1995-07-15\")]),\n  label = c(\"13 July\", \"15 July\"),\n  panel = factor(panels, levels = panels))\nggplot(july, aes(day, value)) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.7) +\n  geom_point(data = peaks, size = 2.5, colour = \"#8a4b00\") +\n  geom_text(data = peaks, aes(label = label), hjust = -0.15) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_x_date(breaks = as.Date(c(\"1995-06-01\", \"1995-07-01\",\n    \"1995-08-01\")), labels = c(\"1 June\", \"1 July\", \"1 Aug\")) +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-july-1.svg",
+      "output": ""
+    },
+    "fig-lags": {
+      "alt": "Two panels, deaths factor against days since. A day of 30 degrees: about 1.04 on the day, 1.13 one day later, back to 1 by day 6 and slightly below 1 after day 17. A day of minus 10 degrees: below 1 on the day, rising to 1.08 two days later, then slowly falling to 1 by day 19.",
+      "caption": "Heat acts at once and is soon over. Cold starts late and lasts. Bands are 95% confidence intervals.",
+      "code": "kinds <- c(\"A day of 30 \\u00b0C\", \"A day of \\u221210 \\u00b0C\")\nslices <- do.call(rbind, lapply(1:2, function(j) {\n  do.call(rbind, lapply(0:21, function(k) {\n    cbind(ratio(m, c(30, -10)[j], mild, k), after = k,\n          kind = kinds[j])\n  }))\n}))\nslices$kind <- factor(slices$kind, levels = kinds)\nggplot(slices, aes(after, ratio)) +\n  geom_hline(yintercept = 1, linewidth = 0.4) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.25) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  facet_wrap(~kind, ncol = 1) +\n  scale_x_continuous(breaks = c(0, 3, 7, 14, 21)) +\n  labs(x = \"Days since that day\", y = \"Factor on deaths\")",
+      "figure": "figures/fig-lags-1.svg",
+      "output": ""
+    },
+    "fig-sim": {
+      "alt": "Simulated data, two panels. Lag by lag, the found curve follows the planted one: about 1.12 one day after, a little below 1 from about day 5 to day 12, then close to 1. Added up, both rise to about 1.4 by day 3 and then fall back: planted 1.25, found 1.28 after three weeks.",
+      "caption": "Simulated deaths, day of 30 against 22 degrees: planted truth (dashed), found (solid, 95% band).",
+      "code": "views <- c(\"Each day after (simulated)\", \"Added up (simulated)\")\ncheck <- do.call(rbind, lapply(0:21, function(k) {\n  rbind(\n    data.frame(found(k), view = views[1], after = k,\n               planted = exp(planted[k + 1])),\n    data.frame(found(0:k), view = views[2], after = k,\n               planted = exp(sum(planted[1:(k + 1)]))))\n}))\ncheck$view <- factor(check$view, levels = views)\nggplot(check, aes(after, ratio)) +\n  geom_hline(yintercept = 1, linewidth = 0.4) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.25) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  geom_line(aes(y = planted), colour = \"#8a4b00\",\n            linetype = \"dashed\", linewidth = 0.8) +\n  facet_wrap(~view, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = c(0, 3, 7, 14, 21)) +\n  labs(x = \"Days since the hot day\", y = \"Factor on deaths\")",
+      "figure": "figures/fig-sim-1.svg",
+      "output": ""
+    },
+    "fig-surface": {
+      "alt": "A map with temperature from minus 20 to 32 degrees across and 0 to 21 days since going up. A dark brown block of many more deaths stands at the right, above 29 degrees, in the lowest four rows. On the cold and cool side the bottom row shows fewer deaths, and above it a wide band of a few percent more reaches from 1 day to about 13.",
+      "caption": "Deaths against those after a day of 25.3 degrees, by the temperature of a day (across) and the days since (up).",
+      "code": "map <- do.call(rbind, lapply(0:21, function(k) {\n  cbind(ratio(m, seq(-20, 32, 0.5), mild, k), after = k)\n}))\nclasses <- c(\"Fewer, over 3%\", \"Fewer, 1 to 3%\", \"Within 1%\",\n             \"More, 1 to 3%\", \"More, 3 to 8%\", \"More, 8 to 20%\",\n             \"More, over 20%\")\nmap$class <- cut(100 * (map$ratio - 1), labels = classes,\n                 breaks = c(-Inf, -3, -1, 1, 3, 8, 20, Inf))\nfills <- c(\"#0f7981\", \"#8cc0c4\", \"#e9e9e4\", \"#f2d9b5\",\n           \"#dca05c\", \"#a96218\", \"#5a2f00\")\nggplot(map, aes(temp, after, fill = class)) +\n  geom_raster() +\n  scale_fill_manual(NULL, values = setNames(fills, classes),\n                    drop = FALSE) +\n  scale_x_continuous(expand = c(0, 0)) +\n  scale_y_continuous(expand = c(0, 0), breaks = c(0, 7, 14, 21)) +\n  guides(fill = guide_legend(ncol = 2)) +\n  labs(x = \"Temperature of a day (\\u00b0C)\",\n       y = \"Days since that day\")",
+      "figure": "figures/fig-surface-1.svg",
+      "output": ""
+    },
+    "fig-u": {
+      "alt": "Factor on deaths against temperature from minus 20 to 32 degrees. The solid line, counting 22 days, is U shaped: about 1.29 at minus 10, lowest at 25.3 degrees, then rising steeply to 1.45 at 30. The dashed line, same day only, stays close to 1 on the cold side and rises only in the heat.",
+      "caption": "With later days counted, a U. With the day alone, no cold side.",
+      "code": "x <- seq(-20, 32, 0.25)\nways <- c(\"Day itself and 21 after\", \"Day itself only\")\nu <- rbind(\n  cbind(ratio(m, x, mild), way = ways[1]),\n  data.frame(temp = x, ratio = same_day(x, mild), low = NA,\n             high = NA, way = ways[2]))\nu$way <- factor(u$way, levels = ways)\nggplot(u, aes(temp, ratio, colour = way, linetype = way)) +\n  geom_hline(yintercept = 1, linewidth = 0.4) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.2, colour = NA) +\n  geom_line(linewidth = 0.8) +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL, values = c(\"solid\", \"dashed\")) +\n  coord_cartesian(ylim = c(0.8, 2.2)) +\n  labs(x = \"Temperature (\\u00b0C)\", y = \"Factor on deaths\")",
+      "figure": "figures/fig-u-1.svg",
+      "output": ""
+    },
+    "one-day": {
+      "code": "# one day of 30 degrees, followed for that day and three more\nfour <- sapply(0:3, function(k) ratio(m, 30, mild, k)$ratio)\nextra <- base_day * sum(four - 1)\n# its standard error, by the delta method\nA <- (shape(30) - shape(mild)) %x% m$C[1:4, ]\ng <- base_day * drop(t(A) %*% exp(A %*% m$b))\nextra_se <- sqrt(drop(t(g) %*% m$V %*% g))\nround(c(four, extra = extra, low = extra - 1.96 * extra_se,\n        high = extra + 1.96 * extra_se), 3)",
+      "output": "                             extra    low   high \n 1.043  1.135  1.127  1.072 41.159 37.123 45.196 "
+    },
+    "raw": {
+      "code": "# every day, its deaths against its own temperature\nraw <- cor(deaths, temp)\nraw\nmonth <- as.numeric(format(day, \"%m\"))\nround(rbind(deaths = tapply(deaths, month, mean),\n            temperature = tapply(temp, month, mean)))",
+      "output": "[1] -0.3684807\n              1   2   3   4   5   6   7   8   9  10  11  12\ndeaths      128 123 120 114 111 109 109 107 109 114 116 125\ntemperature  -4  -2   4   9  15  21  23  22  18  11   4  -2"
+    },
+    "same-arithmetic": {
+      "code": "W <- crossed(temp, 21)\nflat <- matrix(shape(mild), nrow = 1) %x%\n  matrix(colSums(m$C), nrow = 1)\nby_model <- exp(sum((W[i, ] - flat) * m$b))\nc(by_model = by_model, by_lags = prod(all_f))",
+      "output": "by_model  by_lags \n2.235281 2.235281 "
+    },
+    "saturdays": {
+      "code": "sat <- which(format(day, \"%Y-%m\") == \"1995-07\" & weekday == 6)\nwarm3 <- sapply(sat, function(k) mean(temp[k - 0:2]))\ndata.frame(day = day[sat], deaths = deaths[sat],\n           three_days = round(warm3, 1))\nshare <- deaths[i] / sum(deaths[sat])",
+      "output": "         day deaths three_days\n1 1995-07-01    109       21.8\n2 1995-07-08    112       21.7\n3 1995-07-15    411       32.1\n4 1995-07-22     94       23.6\n5 1995-07-29    115       27.3"
+    },
+    "scatter": {
+      "code": "round(c(scatter = summary(today)$dispersion,\n  knots = quantile(temp, c(0.1, 0.75, 0.9))), 2)",
+      "output": "  scatter knots.10% knots.75% knots.90% \n      1.3      -3.9      19.4      23.9 "
+    },
+    "simulate": {
+      "code": "# made-up deaths on Chicago's real temperatures\nhot <- pmax(temp - 22, 0)\ntruth <- c(0.012, 0.016, 0.012, 0.006, rep(-0.002, 9)) # lags 0-12\npast <- sapply(0:12, function(k) lagged(hot, k))\npast[is.na(past)] <- 0\nwinter <- 0.1 * cos(2 * pi * seq_along(temp) / 365.25)\nset.seed(1995)\nmade_up <- rpois(length(temp),\n                 110 * exp(winter + drop(past %*% truth)))\nsim <- fit_lags(made_up)\n# day 30 against day 22, lag by lag and added up\nplanted <- c(truth, rep(0, 9)) * (30 - 22)\nfound <- function(lags) ratio(sim, 30, 22, lags)\nround(rbind(planted = exp(planted[1:8]),\n  found = sapply(0:7, function(k) found(k)$ratio)), 3)\nfirst4 <- c(planted = exp(sum(planted[1:4])),\n            found = found(0:3)$ratio)\nwhole <- c(planted = exp(sum(planted)), found = found(0:21)$ratio)\n# a model that looks only at the same day\nnaive <- glm(made_up ~ slow + weekday + shape(temp),\n             family = quasipoisson)\nb_naive <- coef(naive)[grep(\"shape\", names(coef(naive)))]\nnaive30 <- exp(sum((shape(30) - shape(22)) * b_naive))\nround(rbind(first4, whole), 2)\nround(c(same_day_only = naive30), 2)",
+      "output": "         [,1]  [,2]  [,3]  [,4]  [,5]  [,6]  [,7]  [,8]\nplanted 1.101 1.137 1.101 1.049 0.984 0.984 0.984 0.984\nfound   1.097 1.123 1.094 1.045 1.011 0.993 0.986 0.984\n       planted found\nfirst4    1.44  1.41\nwhole     1.25  1.28\nsame_day_only \n         1.24 "
+    },
+    "three-days": {
+      "code": "i <- at(\"1995-07-15\")\ntemps <- temp[i - 0:2] # that day, the day before, two before\nf <- sapply(0:2, function(k) {\n  ratio(m, temps[k + 1], mild, k)$ratio\n})\nall_f <- sapply(0:21, function(k) {\n  ratio(m, temp[i - k], mild, k)$ratio\n})\nfitted_day <- fitted(m$fit)[[as.character(i)]]\nbase_day <- fitted_day / prod(all_f) # had every day been mild\nround(c(temps = temps, factors = f), 2)\nround(c(mild_days = base_day, three = base_day * prod(f),\n        all = fitted_day, seen = deaths[i]))",
+      "output": "  temps1   temps2   temps3 factors1 factors2 factors3 \n   30.00    33.10    33.30     1.04     1.39     1.40 \nmild_days     three       all      seen \n      109       221       244       411 "
+    },
+    "today": {
+      "code": "library(splines)\nweekday <- factor(format(day, \"%u\")) # 1 Monday to 7 Sunday\n# a smooth curve through the years: 8 bends' worth for each year\nslow <- ns(seq_along(deaths), df = 8 * 14)\n# a bending curve for temperature, the same shape all chapter\ncurve_at <- function(share) {\n  knots <- quantile(temp, share)\n  function(x) bs(x, knots = knots, degree = 2,\n                 Boundary.knots = range(temp))\n}\nshape <- curve_at(c(0.1, 0.75, 0.9))\ntoday <- glm(deaths ~ slow + weekday + shape(temp),\n             family = quasipoisson)\n# factor on deaths at temperatures x against ref, same day only\nsame_day <- function(x, ref) {\n  b <- coef(today)[grep(\"shape\", names(coef(today)))]\n  d <- shape(x) - shape(rep(ref, length(x)))\n  exp(drop(d %*% b))\n}\nround(same_day(c(-10, 0, 30), ref = 20), 3)",
+      "output": "[1] 0.961 0.950 1.152"
+    },
+    "whole": {
+      "code": "cold_all <- ratio(m, -10, mild)\nhot_all <- ratio(m, 30, mild)\nround(rbind(cold_all, hot_all), 2)\n# the shares of extra deaths, added over the 22 days\nshares <- sapply(c(-10, 30), function(x) {\n  sum(sapply(0:21, function(k) ratio(m, x, mild, k)$ratio - 1))\n})\nround(shares, 2)",
+      "output": "  temp ratio  low high\n1  -10  1.29 1.20 1.39\n2   30  1.45 1.28 1.64\n[1] 0.27 0.39"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/exposure/figures/fig-bend-1.svg": "7f6c7c6e28d42eb3f50d35e1f52e5134af0bf722f141f8e357c3fbd186d21e26",
+    "content/lectures/time-series/exposure/figures/fig-july-1.svg": "fee67c65cbe20625f208eacf84f9bb12d2854626cc1c84702c19d24586814023",
+    "content/lectures/time-series/exposure/figures/fig-lags-1.svg": "6ea8389fe74de1d005288cb88a7911ae93dc4b1efdb212fe4fa0d087fd3e8f3b",
+    "content/lectures/time-series/exposure/figures/fig-sim-1.svg": "1a1e0136a962404b305d9acc5ed3955fdb9c2d6d7b2d93bd0e1e55545f4414a6",
+    "content/lectures/time-series/exposure/figures/fig-surface-1.svg": "5d4f4fa01aa06cb65bee52cef38cb6dc67df26eb4952a47d67985ba3fef75196",
+    "content/lectures/time-series/exposure/figures/fig-u-1.svg": "9e9aaf580a511add366b2adbfa92bb12ef77e1e357e40ee9fb0a0361881d3eb4",
+    "content/lectures/time-series/exposure/index.md": "76682eccb478bd24863bd31a5972e055089efb250ece5c83bdc202533d164174",
+    "content/lectures/time-series/exposure/index.qmd": "a582e82ed3771e9ede8648e3739ee2d0b8c8bf7f2bbe1bbfb28c343b704b96a1",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

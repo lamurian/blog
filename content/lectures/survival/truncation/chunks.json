@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "both-ways": {
+      "code": "late <- survfit(Surv(age, exit, died) ~ 1, data = cohort)\nnaive <- survfit(Surv(exit, died) ~ 1, data = cohort)\nat70 <- sapply(list(late = late, naive = naive), function(f) {\n  s <- summary(f, times = 70)\n  c(dead = 1 - s$surv, low = 1 - s$upper, high = 1 - s$lower)\n})\nround(100 * at70, 1)\nhalf <- rbind(late = unlist(quantile(late, 0.5)),\n              naive = unlist(quantile(naive, 0.5)))\nround(half, 1)",
+      "output": "     late naive\ndead 20.1   9.4\nlow  18.6   8.6\nhigh 21.7  10.1\n      quantile.50 lower.50 upper.50\nlate         83.1     82.4     83.7\nnaive        85.5     85.1     85.9"
+    },
+    "by-hand": {
+      "code": "# in the room at age t: joined before t, not yet gone\nin_room <- function(t) six$who[six$age < t & six$exit >= t]\n# the same, forgetting when people joined\nas_if <- function(t) six$who[six$exit >= t]\nfor (t in deaths) print(list(age = t, met = in_room(t),\n                             forgot = as_if(t)))\nmet <- survfit(Surv(age, exit, died) ~ 1, data = six)\nforgot <- survfit(Surv(exit, died) ~ 1, data = six)\nc(met = min(met$surv), forgot = min(forgot$surv))",
+      "output": "$age\n[1] 63.25\n\n$met\n[1] \"B\" \"C\"\n\n$forgot\n[1] \"B\" \"C\" \"D\" \"E\" \"F\"\n\n$age\n[1] 72.91667\n\n$met\n[1] \"D\" \"E\"\n\n$forgot\n[1] \"D\" \"E\" \"F\"\n\n$age\n[1] 79.83333\n\n$met\n[1] \"E\" \"F\"\n\n$forgot\n[1] \"E\" \"F\"\n      met    forgot \n0.1250000 0.2666667 "
+    },
+    "condition": {
+      "code": "joined <- coxph(Surv(age, exit, died) ~ I(age / 10) + sex,\n                data = cohort)\nparts <- survSplit(Surv(months, died) ~ ., data = cohort,\n                   cut = 24, episode = \"period\")\nparts$from <- parts$age + parts$tstart / 12\nparts$to <- parts$age + parts$months / 12\nafter <- coxph(Surv(from, to, died) ~ factor(period) + sex,\n               data = parts)\nchecks <- rbind(\n  older_at_joining = c(exp(coef(joined))[1],\n                       exp(confint(joined))[1, ]),\n  after_two_years = c(exp(coef(after))[1],\n                      exp(confint(after))[1, ]))\ncolnames(checks) <- c(\"ratio\", \"low\", \"high\")\nround(checks, 2)",
+      "output": "                 ratio  low high\nolder_at_joining  1.00 0.87 1.16\nafter_two_years   1.03 0.88 1.19"
+    },
+    "cox": {
+      "code": "on_age <- coxph(Surv(age, exit, died) ~ high + sex, cohort)\nforgot_in <- coxph(Surv(exit, died) ~ high + sex, cohort)\non_time <- coxph(Surv(months, died) ~ high + sex + age, cohort)\nfits <- list(age = on_age, lost = forgot_in, time = on_time)\nratios <- sapply(fits, function(f) {\n  c(exp(coef(f))[[\"highTRUE\"]], exp(confint(f))[\"highTRUE\", ])\n})\nround(ratios, 2)",
+      "output": "        age lost time\n       1.42 1.11 1.40\n2.5 %  1.27 1.00 1.26\n97.5 % 1.57 1.23 1.56"
+    },
+    "fig-heart": {
+      "alt": "In the upper panel, two falling step curves of the share alive against age. The curve from 40 drops at once, at age 40.6, and then stays flat until age 51.1. The curve from 50 starts at 100 percent and stays above it. In the lower panel the number watched is 7 just after 40 and climbs to over a hundred only in the fifties.",
+      "caption": "Above, 752 people told of heart disease, counted from 40 and from 50. Below, how many of them were being watched at each age.",
+      "code": "panels <- c(\"Still alive (%)\", \"People being watched\")\nsteps <- function(f, ages, label) {\n  s <- summary(f, times = ages, extend = TRUE)\n  data.frame(age = s$time, y = 100 * s$surv, curve = label)\n}\ntop <- rbind(\n  steps(from40, seq(40, 90, 0.1), \"Counted from 40\"),\n  steps(from50, seq(50, 90, 0.1), \"Counted from 50\"))\ntop$panel <- panels[1]\nages <- seq(40.1, 90, 0.1)\nunder <- data.frame(age = ages, y = sapply(ages, watched),\n                    panel = panels[2])\ntop$panel <- factor(top$panel, panels)\nunder$panel <- factor(under$panel, panels)\nggplot(top, aes(age, y)) +\n  geom_line(aes(colour = curve, linetype = curve),\n            linewidth = 0.9) +\n  geom_line(data = under, linewidth = 0.9) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  labs(x = \"Age (years)\", y = NULL, colour = NULL,\n       linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-heart-1.svg",
+      "output": ""
+    },
+    "fig-late": {
+      "alt": "Two falling curves of the share alive against age, from 40 to 90. The curve that counts people from the age they joined falls faster, at 70 standing at 80 percent, against 91 for the curve that forgets the joining ages. It reaches one half at age 83.1, the other at 85.5.",
+      "caption": "The same 9,218 US adults counted two ways. Forgetting when they joined makes death look later than it was.",
+      "code": "ways <- c(\"From the age of joining\", \"Joining age forgotten\")\ncurve <- function(f, label) {\n  s <- summary(f, times = seq(40, 90, 0.25), extend = TRUE)\n  data.frame(age = s$time, alive = 100 * s$surv, way = label)\n}\ntwo <- rbind(curve(late, ways[1]), curve(naive, ways[2]))\ntwo$way <- factor(two$way, ways)\nggplot(two, aes(age, alive, colour = way, linetype = way)) +\n  geom_hline(yintercept = 50, colour = \"grey60\",\n             linetype = \"dotted\") +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  guides(colour = guide_legend(ncol = 1),\n         linetype = guide_legend(ncol = 1)) +\n  labs(x = \"Age (years)\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-late-1.svg",
+      "output": ""
+    },
+    "fig-six": {
+      "alt": "Six horizontal lines, people A to F, on an axis of age. They start at ages 45, 52, 58, 66, 71, 77. Dashed vertical lines stand at the three deaths, at ages 63.2, 72.9 and 79.8. Each dashed line crosses only two of the six lines.",
+      "caption": "Six people by age. Each line starts where the person joined; dashed lines mark the deaths.",
+      "code": "six$name <- factor(paste(\"Person\", six$who),\n                   levels = paste(\"Person\", rev(six$who)))\nsix$end <- factor(ifelse(six$died == 1, \"Died\", \"Alive\"),\n                  c(\"Died\", \"Alive\"))\nggplot(six, aes(y = name)) +\n  geom_vline(xintercept = deaths, linetype = \"dashed\",\n             colour = \"grey40\") +\n  geom_segment(aes(x = age, xend = exit, yend = name),\n               colour = \"#0f7981\", linewidth = 1.2) +\n  geom_point(aes(x = age), shape = 124, size = 5,\n             colour = \"#0f7981\") +\n  geom_point(aes(x = exit, shape = end), size = 3.5,\n             stroke = 1.4) +\n  scale_shape_manual(values = c(4, 1)) +\n  labs(x = \"Age (years)\", y = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-six-1.svg",
+      "output": ""
+    },
+    "fig-stretches": {
+      "alt": "Six horizontal lines of visits against years since the first visit. Patients K, L, N and O have open circles for visits without fluid, then a thick dashed stretch ending in a filled circle for the first visit with it. N's stretch is the longest, about 3.7 years. M has only open circles. P has open circles and then a cross for death.",
+      "caption": "The thick dashed stretch is where the fluid came. M and P were never seen with it.",
+      "code": "seen <- merge(v[v$id %in% who, ], six_ids)\nseen$years <- seen$day / 365.25\nhit <- merge(a[a$id %in% who, ], six_ids)\nseen <- seen[seen$years <=\n  ifelse(is.na(hit$found), hit$last, hit$found)[\n    match(seen$id, hit$id)] + 0.001, ]\nseen$what <- factor(ifelse(seen$ascites == 1, \"Fluid\", \"No fluid\"),\n                    c(\"No fluid\", \"Fluid\"))\ndead <- merge(start[start$id %in% who[[\"P\"]], ], six_ids)\ndead$years <- dead$futime / 365.25\nggplot(seen, aes(years, name)) +\n  geom_line(colour = \"grey60\") +\n  geom_segment(data = hit[!is.na(hit$found), ],\n               aes(x = last, xend = found, yend = name),\n               colour = \"#8a4b00\", linewidth = 3,\n               linetype = \"22\") +\n  geom_point(aes(shape = what), size = 3, stroke = 1.2,\n             fill = \"white\") +\n  geom_point(data = dead, shape = 4, size = 3.5,\n             stroke = 1.4) +\n  scale_shape_manual(values = c(21, 16),\n    labels = c(\"Visit: no fluid\", \"Visit: fluid\")) +\n  labs(x = \"Years since the first visit\", y = NULL,\n       shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-stretches-1.svg",
+      "output": ""
+    },
+    "fig-three": {
+      "alt": "Three rising step curves of the share with fluid against years since the first visit, over the first five years. The curve from both visits and the curve from the halfway day lie close together. The curve from the visit date lies below them in the early years, at three years standing at 16 percent, against 20 and 19.",
+      "caption": "Fluid found, three ways. The visit date puts it late.",
+      "code": "ways <- c(\"Both visits kept\", \"Halfway day\", \"Visit date\")\nrising <- function(f, label) {\n  s <- summary(f, times = seq(0, 5, 0.02), extend = TRUE)\n  data.frame(years = s$time, share = 100 * (1 - s$surv),\n             way = label)\n}\nthree <- rbind(rising(kept, ways[1]), rising(halfway, ways[2]),\n               rising(dated, ways[3]))\nthree$way <- factor(three$way, ways)\nggplot(three, aes(years, share, colour = way,\n                  linetype = way)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(\n    values = c(\"#161c26\", \"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"22\", \"longdash\")) +\n  scale_x_continuous(breaks = 0:5) +\n  guides(colour = guide_legend(nrow = 2),\n         linetype = guide_legend(nrow = 2)) +\n  labs(x = \"Years since the first visit\", y = \"Fluid found (%)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-three-1.svg",
+      "output": ""
+    },
+    "guesses": {
+      "code": "free <- function(t, gets) (1 - gets)^t # share still without it\nslow <- c(free(0.5, 0.05) - free(1, 0.05),\n          free(2, 0.05) - free(3, 0.05), free(5, 0.05))\nfast <- c(free(0.5, 0.20) - free(1, 0.20),\n          free(2, 0.20) - free(3, 0.20), free(5, 0.20))\nround(rbind(slow, fast), 3)\nc(slow = prod(slow), fast = prod(fast))\nprod(fast) / prod(slow)",
+      "output": "      [,1]  [,2]  [,3]\nslow 0.025 0.045 0.774\nfast 0.094 0.128 0.328\n        slow         fast \n0.0008617285 0.0039605634 \n[1] 4.596069"
+    },
+    "heart": {
+      "code": "ill <- cohort[cohort$heart == 1, ]\nwatched <- function(t) sum(ill$age < t & ill$exit >= t)\nfrom40 <- survfit(Surv(age, exit, died) ~ 1, data = ill)\n# the same, for those alive at 50\nfrom50 <- survfit(Surv(age, exit, died) ~ 1, data = ill,\n                  start.time = 50)\nfirst <- data.frame(age = from40$time, room = from40$n.risk,\n                    died = from40$n.event, alive = from40$surv)\nhead(first[first$died > 0, ], 4)\nsapply(c(45, 50, 60), watched)\nalive70 <- function(f) summary(f, times = 70)$surv\nc(from_40 = alive70(from40), from_50 = alive70(from50))\nmiddle <- rbind(from_40 = unlist(quantile(from40, 0.5)),\n                from_50 = unlist(quantile(from50, 0.5)))\nall50 <- survfit(Surv(age, exit, died) ~ 1, data = cohort,\n                 start.time = 50)\nround(rbind(middle, everyone = unlist(quantile(all50, 0.5))), 1)",
+      "output": "       age room died     alive\n1 40.58333    7    1 0.8571429\n5 51.08333   77    1 0.8460111\n6 51.83333   76    1 0.8348794\n7 52.00000   75    1 0.8237477\n[1]  17  55 123\n  from_40   from_50 \n0.4765692 0.5559974 \n         quantile.50 lower.50 upper.50\nfrom_40         68.9     56.5     75.5\nfrom_50         71.8     69.5     74.9\neveryone        83.4     82.8     84.0"
+    },
+    "intervals": {
+      "code": "# a single visit says nothing, so it is left out\nuse <- a[ev | a$last > 0, ]\nev2 <- !is.na(use$found)\nuse$lower <- ifelse(use$last == 0, NA, use$last)\nuse$upper <- use$found\nuse$visit <- ifelse(ev2, use$found, use$last)\nuse$mid <- ifelse(ev2, (use$last + use$found) / 2, use$last)\nkept <- survfit(Surv(lower, upper, type = \"interval2\") ~ 1,\n                data = use)\ndated <- survfit(Surv(visit, ev2) ~ 1, data = use)\nhalfway <- survfit(Surv(mid, ev2) ~ 1, data = use)\nby3 <- sapply(list(kept = kept, visit = dated, mid = halfway),\n  function(f) 1 - summary(f, times = 3, extend = TRUE)$surv)\nround(100 * by3, 1)\n# a smooth (Weibull) curve through the same intervals\nsmooth <- survreg(Surv(lower, upper, type = \"interval2\") ~ 1,\n                  data = use)",
+      "output": " kept visit   mid \n 19.8  15.6  19.2 "
+    },
+    "invented": {
+      "code": "set.seed(11) # every person here is invented\nborn <- 12000\ndies_at <- rweibull(born, shape = 8, scale = 85)\ninvited <- runif(born, 40, 79)\ncame <- dies_at > invited # the dead cannot come\nmade <- data.frame(entry = invited[came],\n  exit = pmin(dies_at, invited + 12)[came],\n  died = as.numeric(dies_at <= invited + 12)[came])\ntruth <- exp((40 / 85)^8 - (70 / 85)^8) # alive at 70, from 40\nalive70 <- function(f) summary(f, times = 70)$surv\nest <- c(truth = truth,\n  late = alive70(survfit(Surv(entry, exit, died) ~ 1, made)),\n  naive = alive70(survfit(Surv(exit, died) ~ 1, made)))\nc(joined = nrow(made), never_met = born - nrow(made))\nround(100 * est, 1)",
+      "output": "   joined never_met \n    10680      1320 \ntruth  late naive \n 81.1  81.9  91.0 "
+    },
+    "own-interval": {
+      "code": "l <- ifelse(is.na(use$lower), 0, use$lower)\nr <- ifelse(is.na(use$upper), Inf, use$upper)\nminus_log <- function(p) {\n  S <- function(t) exp(-(t / exp(p[2]))^exp(p[1]))\n  -sum(log(S(l) - S(r)))\n}\no <- optim(c(0, log(5)), minus_log, method = \"BFGS\",\n           control = list(reltol = 1e-12))\nmine <- c(shape = exp(o$par[1]), scale = exp(o$par[2]),\n          loglik = -o$value)\ntheirs <- c(1 / smooth$scale, exp(coef(smooth)),\n            smooth$loglik[2])\nrbind(mine, theirs)",
+      "output": "           shape    scale   loglik\nmine   0.9146116 16.55029 -301.381\ntheirs 0.9146120 16.55028 -301.381"
+    },
+    "own-late": {
+      "code": "# minus the log likelihood of a Weibull curve\nminus_log <- function(p, entry, d = made) {\n  shape <- exp(p[1]); scale <- exp(p[2])\n  h <- log(shape / scale) + (shape - 1) * log(d$exit / scale)\n  -sum(d$died * h - (d$exit / scale)^shape +\n         (entry / scale)^shape)\n}\nsearch <- function(entry) {\n  o <- optim(c(log(5), log(80)), minus_log, entry = entry,\n             method = \"BFGS\", control = list(reltol = 1e-12))\n  setNames(exp(o$par), c(\"shape\", \"scale\"))\n}\nwith_entry <- search(made$entry)\nwithout <- search(0)\npackage <- survreg(Surv(exit, died) ~ 1, data = made)\nrbind(truth = c(8, 85), with_entry, without,\n  survreg_without = c(1 / package$scale, exp(coef(package))))",
+      "output": "                    shape    scale\ntruth            8.000000 85.00000\nwith_entry       8.037959 84.88187\nwithout         10.740282 86.68822\nsurvreg_without 10.740307 86.68814"
+    },
+    "patients": {
+      "code": "who <- c(K = 100, L = 111, M = 280, N = 89, O = 9, P = 5)\nsix_ids <- data.frame(id = who, name = factor(\n  paste(\"Patient\", names(who)),\n  paste(\"Patient\", rev(names(who)))))\na[match(who, a$id), c(\"id\", \"last\", \"found\", \"status\")]",
+      "output": "     id      last     found status\n100 100 0.4681725 0.9801506      2\n111 111 2.0068446 3.0061602      1\n280 280 5.0321697        NA      0\n89   89 0.4928131 4.1943874      2\n9     9 3.8220397 6.2368241      2\n5     5 3.9835729        NA      1"
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\n# the cohort, as every chapter that uses it starts\ncohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# age when last known of, alive or dead\ncohort$exit <- cohort$age + cohort$months / 12\nc(people = nrow(cohort), died = sum(cohort$died))\nrange(cohort$age) # age at the examination",
+      "output": "people   died \n  9218   1712 \n[1] 40 79"
+    },
+    "shapes": {
+      "code": "exact <- survreg(Surv(pmax(visit, 1 / 365), ev2) ~ 1, data = use)\n# shape and its 95% interval\nshape_of <- function(f) {\n  se <- sqrt(vcov(f)[\"Log(scale)\", \"Log(scale)\"])\n  c(shape = 1, low = exp(-1.96 * se), high = exp(1.96 * se)) /\n    f$scale\n}\nshapes <- rbind(kept = shape_of(smooth), visit = shape_of(exact))\nround(shapes, 2)",
+      "output": "      shape  low high\nkept   0.91 0.75 1.12\nvisit  1.15 0.96 1.38"
+    },
+    "six": {
+      "code": "ids <- c(150, 4178, 6058, 9605, 9, 1425) # picked by hand\nsix <- cohort[match(ids, cohort$person), ]\nsix$who <- LETTERS[1:6]\nsix[, c(\"who\", \"age\", \"exit\", \"died\")]\ndeaths <- six$exit[six$died == 1] # ages at death",
+      "output": "     who age     exit died\n150    A  45 59.66667    0\n4178   B  52 63.25000    1\n6058   C  58 68.00000    0\n9605   D  66 72.91667    1\n9      E  71 84.00000    0\n1425   F  77 79.83333    1"
+    },
+    "turnbull": {
+      "code": "cuts <- sort(unique(c(l, r)))\npieces <- length(cuts) - 1\nallows <- sapply(seq_len(pieces), function(k) {\n  l <= cuts[k] & r >= cuts[k + 1]\n})\np <- rep(1 / pieces, pieces)\nrepeat {\n  share <- sweep(allows, 2, p, \"*\")\n  new <- colMeans(share / rowSums(share))\n  done <- max(abs(new - p)) < 1e-9\n  p <- new\n  if (done) break\n}\nown3 <- sum(p[cuts[-1] <= 3])\nround(100 * c(by_hand = own3, survfit = by3[[\"kept\"]]), 2)",
+      "output": "by_hand survfit \n  19.77   19.77 "
+    },
+    "two-diaries": {
+      "code": "set.seed(10) # both groups and all patients are invented\ngroup <- function(gap, n = 2000) {\n  came <- rexp(n, log(2) / 2) # half within 2 years, both groups\n  seen <- came <= 8           # we watch for 8 years\n  data.frame(gap, seen,\n    last = pmin(floor(came / gap) * gap, 8),\n    found = ifelse(seen, ceiling(came / gap) * gap, NA))\n}\nmiddle_of <- function(f) {\n  unname(predict(f, data.frame(x = 1), \"quantile\", p = 0.5))\n}\nmedians <- function(d) {\n  visit <- ifelse(d$seen, d$found, d$last)\n  mid <- ifelse(d$seen, (d$last + d$found) / 2, d$last)\n  lower <- ifelse(d$last == 0, NA, d$last)\n  c(visit = middle_of(survreg(Surv(visit, seen) ~ 1, d)),\n    halfway = middle_of(survreg(Surv(mid, seen) ~ 1, d)),\n    both = middle_of(survreg(\n      Surv(lower, d$found, type = \"interval2\") ~ 1, d)))\n}\nsim <- cbind(often = medians(group(0.5)),\n             rarely = medians(group(2)))\nround(sim, 2)",
+      "output": "        often rarely\nvisit    2.46   3.53\nhalfway  2.08   2.35\nboth     2.00   1.99"
+    },
+    "visits": {
+      "code": "# visits of the trial's patients where ascites was noted\nv <- pbcseq[!is.na(pbcseq$ascites), ]\nstart <- v[!duplicated(v$id), ]\nc(patients = nrow(start), had_it_at_once = sum(start$ascites))\nv <- v[v$id %in% start$id[start$ascites == 0], ]\n# for each: last visit without it, first visit with it (years)\none <- function(d) {\n  k <- which(d$ascites == 1)[1] # first visit with it\n  none <- is.na(k)\n  data.frame(id = d$id[1], status = d$status[1],\n    last = if (none) max(d$day) else d$day[k - 1],\n    found = if (none) NA else d$day[k],\n    later = !none && k < nrow(d),\n    gone = !none && any(d$ascites[-seq_len(k)] == 0))\n}\na <- do.call(rbind, lapply(split(v, v$id), one))\na$last <- a$last / 365.25\na$found <- a$found / 365.25\nev <- !is.na(a$found)\nc(free_at_start = nrow(a), found = sum(ev))\ngap <- (a$found - a$last)[ev]\nround(c(middle_gap = median(gap), longest = max(gap)), 2)\n# not found: 0 alive, 1 new liver, 2 died\ntable(a$status[!ev])\nc(later_record = sum(a$later), found_none_again = sum(a$gone))",
+      "output": "      patients had_it_at_once \n           312             24 \nfree_at_start         found \n          288            79 \nmiddle_gap    longest \n      0.98       3.70 \n\n  0   1   2 \n124  20  65 \n    later_record found_none_again \n              41               26 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival/truncation/figures/fig-heart-1.svg": "11b9139ecf0a40488a8dd7256e319b77f1a2a7d95582315338d42f9e85d17564",
+    "content/lectures/survival/truncation/figures/fig-late-1.svg": "2ddf119e9df6169a9cc50d65e845b6188f2f9a63c6e65b7c97ae8ba96c53579d",
+    "content/lectures/survival/truncation/figures/fig-six-1.svg": "1e6a0d4ada607cfce2c99963d45a6aedb4f62a9a0f8a056939262ce15972f8b5",
+    "content/lectures/survival/truncation/figures/fig-stretches-1.svg": "1511336c807aa4e50601ede55f81d476db683e90281e3bfe1584108b579178ef",
+    "content/lectures/survival/truncation/figures/fig-three-1.svg": "721795844953dc0c99f3375cf34f88b93c6fc27c54c7cde25ec82aadd9eb4f33",
+    "content/lectures/survival/truncation/index.md": "f9186fa924d54d8bd03f70f3bbbe9cb7ea4192b3fde9551d06854068be8335cc",
+    "content/lectures/survival/truncation/index.qmd": "76600f0119ec162b423171da9521d7f5b4279b2463c43ba8cb764e45c5bb8270",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

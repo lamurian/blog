@@ -875,11 +875,14 @@ Give the range with the number, and check how often such ranges have held.
 
 ## What this short tour leaves out
 
-We forecast one series from its own past. We left out **state-space models**,
-which let level and season drift; several series at once, such as rain or all
-the provinces; the effect of an **intervention**, taken up in
-[Before and After the Rule](/lectures/comm-epid/evaluation/); and maps. Read on,
-free online, in Hyndman and Athanasopoulos,
+We forecast one series from its own past. The course
+[Time Series](/lectures/time-series/) goes on from here: with
+[rain](/lectures/time-series/regression/), with
+[all the provinces](/lectures/time-series/many/), with a level that
+[drifts unseen](/lectures/time-series/state-space/) and with
+[a law](/lectures/time-series/intervention/), as in
+[Before and After the Rule](/lectures/comm-epid/evaluation/). Free online:
+Hyndman and Athanasopoulos,
 [*Forecasting: Principles and Practice*](https://otexts.com/fpp3/).
 
 So, can last year tell us about next month? By itself, poorly. It tells us which

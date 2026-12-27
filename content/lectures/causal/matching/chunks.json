@@ -1,0 +1,174 @@
+{
+  "chunks": {
+    "abadie": {
+      "code": "logit <- qlogis(p)\nnearest <- function(i, pool) {\n  far <- abs(logit[pool] - logit[i])\n  pool[far <= min(far) + 1e-12]\n}\npairs_d <- numeric(length(one))\nK <- K2 <- numeric(length(a))\nfor (k in seq_along(one)) {\n  j <- nearest(one[k], other)\n  pairs_d[k] <- y[one[k]] - mean(y[j])\n  K[j] <- K[j] + 1 / length(j)\n  K2[j] <- K2[j] + 1 / length(j)^2\n}\nsigma2 <- sapply(which(K > 0), function(j) {\n  l <- nearest(j, setdiff(other, j))\n  length(l) / (length(l) + 1) * (y[j] - mean(y[l]))^2\n})\nV <- sum((pairs_d - mean(pairs_d))^2) +\n  sum((K^2 - K2)[K > 0] * sigma2)\nse_ai <- sqrt(V) / length(one)\nround(c(weighted = se, abadie_imbens = se_ai))",
+      "output": "     weighted abadie_imbens \n          823           743 "
+    },
+    "alone": {
+      "code": "cube_p <- score(sets$cubes)\nv <- match_score(cube_p, a, replace = FALSE, caliper = 0.2)\nalone <- one[v[one] == 0]\npaired <- one[v[one] == 1]\nlook <- c(\"no_degree\", \"no_pay_74\", \"married\", \"age\")\nround(rbind(alone = colMeans(X[alone, look]),\n            paired = colMeans(X[paired, look])), 2)\nlength(alone)",
+      "output": "       no_degree no_pay_74 married   age\nalone       1.00      1.00    0.06 26.35\npaired      0.65      0.65    0.21 25.71\n[1] 31"
+    },
+    "answer": {
+      "code": "chosen <- function(x) {\n  weighted.mean(x[one], w[one]) - weighted.mean(x[other], w[other])\n}\neffect <- chosen(y)\nused <- w[other][w[other] > 0]\npaid <- weighted.mean(y[other], w[other])\nc(trainees = mean(y[one]), doubles = paid, effect = effect)\nc(people_used = length(used), most_uses = max(used))\nm <- weighted.mean(y[other], w[other])\nse <- sqrt(var(y[one]) / length(one) +\n             sum(used^2 * (y[other][w[other] > 0] - m)^2) /\n             sum(used)^2)\neffect_ci <- effect + c(-1.96, 1.96) * se\nround(c(se = se, low = effect_ci[1], high = effect_ci[2]))",
+      "output": "trainees  doubles   effect \n6349.173 4635.688 1713.485 \npeople_used   most_uses \n        152          10 \n  se  low high \n 823  101 3326 "
+    },
+    "balance": {
+      "code": "columns <- c(\"age\", \"school\", \"black\", \"hispanic\", \"married\",\n             \"no_degree\", \"pay_74\", \"pay_75\",\n             \"no_pay_74\", \"no_pay_75\")\nX <- as.matrix(d[columns])\nspread <- apply(X[one, ], 2, sd) # among the trainees, always\n# standardised differences, trainees minus the others\nbalance <- function(w, X, a) {\n  mean_of <- function(k) {\n    colSums(w[a == k] * X[a == k, ]) / sum(w[a == k])\n  }\n  (mean_of(1) - mean_of(0)) / spread\n}\nw <- match_score(p, a)\nw_plain <- match_score(score(sets$both), a) # no zero marks\nbefore <- balance(rep(1, length(a)), X, a)\nplain <- balance(w_plain, X, a)\nafter <- balance(w, X, a)\nround(cbind(before, plain, after), 2)\nshare <- function(w) weighted.mean(X[other, \"no_pay_74\"], w[other])\nshares <- c(trainees = mean(X[one, \"no_pay_74\"]),\n            survey = share(rep(1, length(a))),\n            plain = share(w_plain), marked = share(w))\nround(shares, 3)\nspread[[\"no_pay_74\"]]",
+      "output": "          before plain after\nage        -1.04  0.40  0.03\nschool     -0.84 -0.02 -0.05\nblack       2.11  0.04  0.01\nhispanic   -0.05  0.07 -0.07\nmarried    -1.33  0.11  0.00\nno_degree   0.90  0.00  0.01\npay_74     -2.44  0.02 -0.09\npay_75     -3.76  0.06  0.00\nno_pay_74   1.29  0.57  0.04\nno_pay_75   1.00  0.17  0.10\ntrainees   survey    plain   marked \n   0.708    0.120    0.449    0.692 \n[1] 0.4558666"
+    },
+    "beyond": {
+      "code": "mine <- which(a == 0 & w > 0)\nratio <- sapply(c(\"age\", \"school\", \"pay_74\", \"pay_75\"), function(v) {\n  m <- weighted.mean(d[[v]][mine], w[mine])\n  var(d[[v]][one]) /\n    (sum(w[mine] * (d[[v]][mine] - m)^2) / (sum(w[mine]) - 1))\n})\nround(ratio, 2)\npairs <- combn(columns, 2)\namounts <- c(\"age\", \"school\", \"pay_74\", \"pay_75\")\nZ <- cbind(X[, amounts]^2,\n           apply(pairs, 2, function(v) X[, v[1]] * X[, v[2]]))\ncolnames(Z) <- c(paste(amounts, \"squared\"),\n                 paste(pairs[1, ], \"x\", pairs[2, ]))\nZ <- Z[, apply(Z[one, ], 2, sd) > 0]\nm1 <- colMeans(Z[one, ])\nm0 <- colSums(w[other] * Z[other, ]) / sum(w[other])\ndeep <- abs(m1 - m0) / apply(Z[one, ], 2, sd)\nround(head(sort(deep, decreasing = TRUE), 4), 2)\nsum(deep > 0.1)",
+      "output": "   age school pay_74 pay_75 \n  0.52   0.63   0.85   0.94 \n   pay_74 x no_pay_75 no_pay_74 x no_pay_75          age x pay_74 \n                 0.65                  0.22                  0.18 \nno_degree x no_pay_75 \n                 0.15 \n[1] 10"
+    },
+    "dials": {
+      "code": "widths <- c(Inf, 0.2, 0.1, 0.02, 0.005)\ndial <- function(set) {\n  t(sapply(widths, function(k) {\n    recipe(set, replace = FALSE, caliper = k)\n  }))\n}\nmarks <- dial(\"marks\")\ncubes <- dial(\"cubes\")\ncbind(widths, round(cbind(marks[, 1:2], cubes[, 1:2])))\nset.seed(42)\norders <- replicate(200, {\n  v <- match_score(p, a, replace = FALSE, first = \"random\")\n  weighted.mean(y[one], v[one]) -\n    weighted.mean(y[other], v[other])\n})\nround(range(orders))",
+      "output": "     widths  gap matched  gap matched\n[1,]    Inf 1947     185 1188     185\n[2,]  0.200 1947     185  985     154\n[3,]  0.100 1720     178  941     142\n[4,]  0.020 1710     153  790     133\n[5,]  0.005 1889     132  765     108\n[1] 1932 2056"
+    },
+    "exact": {
+      "code": "exact <- function(columns) {\n  kind <- do.call(paste, d[columns])\n  usual <- tapply(y[other], kind[other], mean) # pay of each kind\n  has <- kind[one] %in% names(usual)\n  c(matched = sum(has),\n    gap = mean(y[one][has] - usual[kind[one][has]]))\n}\nfirst <- c(\"black\", \"hispanic\", \"married\", \"no_degree\")\nladder <- list(first,\n  c(first, \"age\"),\n  c(first, \"age\", \"school\"),\n  c(first, \"age\", \"school\", \"no_pay_74\", \"no_pay_75\"),\n  c(first, \"age\", \"school\", \"pay_74\", \"pay_75\"))\nrungs <- sapply(ladder, exact)\nround(rungs)",
+      "output": "         [,1]  [,2]  [,3]  [,4] [,5]\nmatched   185   176   132    73   29\ngap     -3240 -4072 -3119 -2353 3057"
+    },
+    "fig-balance": {
+      "alt": "Dot chart of ten columns. Before matching the gaps run from -3.8, for pay in 1975, to 2.1, for being recorded as Black. After matching on the plain score most are near zero, but no pay in 1974 stays at 0.57. After matching on the marked score all ten lie within 0.10 of zero.",
+      "caption": "How far the trainees differ from their comparison group, column by column. The dashed lines mark 0.1 either way.",
+      "code": "labels <- c(\"Age\", \"Years of school\", \"Black\", \"Hispanic\",\n            \"Married\", \"No degree\", \"Pay in 1974\",\n            \"Pay in 1975\", \"No pay in 1974\", \"No pay in 1975\")\ntries <- c(\"Before\", \"Matched, plain score\",\n           \"Matched, zeros marked\")\nlove <- data.frame(\n  what = factor(labels, rev(labels)),\n  gap = c(before, plain, after),\n  when = factor(rep(tries, each = length(columns)), tries))\nggplot(love, aes(gap, what, shape = when, colour = when)) +\n  geom_vline(xintercept = c(-0.1, 0.1), linetype = \"dashed\") +\n  geom_point(size = 3, stroke = 1.2) +\n  scale_shape_manual(values = c(1, 4, 16)) +\n  scale_colour_manual(values = c(\"grey45\", brown, teal)) +\n  guides(shape = guide_legend(ncol = 1),\n         colour = guide_legend(ncol = 1)) +\n  labs(x = \"Gap, in spreads of the trainees\", y = NULL,\n       shape = NULL, colour = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-balance-1.svg",
+      "output": ""
+    },
+    "fig-changes": {
+      "alt": "Nine estimates of the gain in 1978 pay. Our recipe gives 1713, close to the trial line at 1794. Without pay columns it gives -3384, far below zero. With only 1975 pay 754, with age and pay also squared 2737, and trimmed below 1 in 100 757.",
+      "caption": "One choice changed at a time. The line is the trial’s answer, the band its 95% confidence interval.",
+      "code": "ways <- data.frame(\n  what = factor(rownames(changes), rev(rownames(changes))),\n  gap = changes[, \"gap\"])\nggplot(ways, aes(gap, what)) +\n  annotate(\"rect\", xmin = known_ci[1], xmax = known_ci[2],\n           ymin = -Inf, ymax = Inf, fill = \"#b4b7ba\",\n           alpha = 0.4) +\n  geom_vline(xintercept = known, linewidth = 0.8) +\n  geom_point(size = 3.5, colour = teal) +\n  geom_text(aes(label = num(gap),\n                hjust = ifelse(gap < known, 1.25, -0.25))) +\n  scale_x_continuous(limits = c(-5000, 4200),\n                     labels = function(x) num(x)) +\n  labs(x = \"Gain in 1978 pay (US dollars)\", y = NULL)",
+      "figure": "figures/fig-changes-1.svg",
+      "output": ""
+    },
+    "fig-scores": {
+      "alt": "Two histograms over a scale of chances from 0.001 to 100 in 100. Top, the 15,992 survey people: most lie below 0.1 in 100 and few above 10. Bottom, the 185 trainees: most lie between 10 and 65 in 100.",
+      "caption": "The estimated chance of being a trainee, on a stretched scale. Most survey people are nothing like a trainee. Note the two counts on the left.",
+      "code": "library(ggplot2)\nbrown <- \"#8a4b00\" # trainees, in every figure\nteal <- \"#0f7981\"  # survey people\nkinds <- c(\"Survey people\", \"Trainees\")\npiles <- data.frame(chance = 100 * p,\n                    who = factor(kinds[a + 1], kinds))\nggplot(piles, aes(chance, fill = who)) +\n  geom_histogram(bins = 36) +\n  facet_wrap(~who, ncol = 1, scales = \"free_y\") +\n  scale_x_log10(breaks = c(0.001, 0.01, 0.1, 1, 10, 100),\n                labels = c(\"0.001\", \"0.01\", \"0.1\", \"1\", \"10\",\n                           \"100\")) +\n  scale_fill_manual(values = c(teal, brown)) +\n  labs(x = \"Chance of being a trainee (in 100)\", y = \"People\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-scores-1.svg",
+      "output": ""
+    },
+    "fig-versions": {
+      "alt": "Scatter of the largest gap in balance against the gain in pay. Recipes without pay columns, at gaps above 1, give losses of 2,764 to 3,781 dollars. Recipes with pay but poor balance scatter from 304 to 1,952. Recipes with gaps under 0.15 still run from 985 to 2,737.",
+      "caption": "All 54 recipes; some coincide. To the left, better balance. The horizontal line and band are the trial’s answer. The circled dot is our recipe.",
+      "code": "groups <- c(\"No pay columns\", \"Pay, zeros not marked\",\n            \"Pay, zeros marked\")\ngrid$group <- factor(groups[ifelse(grid$set == \"nothing\", 1,\n  ifelse(grid$set %in% c(\"one\", \"both\"), 2, 3))], groups)\nggplot(grid, aes(worst, gap)) +\n  annotate(\"rect\", ymin = known_ci[1], ymax = known_ci[2],\n           xmin = 0.08, xmax = 3, fill = \"#b4b7ba\", alpha = 0.4) +\n  geom_hline(yintercept = known, linewidth = 0.8) +\n  geom_vline(xintercept = 0.1, linetype = \"dashed\") +\n  geom_point(aes(shape = group, colour = group), size = 2.6,\n             stroke = 1.1) +\n  geom_point(data = best, shape = 1, size = 6, stroke = 1.2) +\n  scale_shape_manual(values = c(4, 17, 16)) +\n  scale_colour_manual(values = c(\"grey45\", brown, teal)) +\n  scale_x_log10(breaks = c(0.1, 0.2, 0.5, 1, 2),\n                labels = c(\"0.1\", \"0.2\", \"0.5\", \"1\", \"2\"),\n                limits = c(0.08, 3), expand = c(0, 0)) +\n  scale_y_continuous(labels = function(x) num(x)) +\n  guides(shape = guide_legend(ncol = 1),\n         colour = guide_legend(ncol = 1)) +\n  labs(x = \"Largest gap left in balance\",\n       y = \"Gain in pay (US dollars)\",\n       shape = NULL, colour = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-versions-1.svg",
+      "output": ""
+    },
+    "grid": {
+      "code": "grid <- expand.grid(\n  set = names(sets), trim = c(\"none\", \"lowest\", \"tiny\"),\n  way = c(\"twice\", \"once\", \"caliper\"), stringsAsFactors = FALSE)\nres <- t(mapply(function(set, trim, way) {\n  recipe(set, replace = way == \"twice\",\n         caliper = if (way == \"caliper\") 0.2 else Inf, trim = trim)\n}, grid$set, grid$trim, grid$way, USE.NAMES = FALSE))\ngrid <- cbind(grid, res)\nnrow(grid)\nrange(grid$gap)\nfull <- grid[grid$matched == length(one), ]\nhead(full[order(full$worst), ], 4)\nnear <- grid$gap[grid$worst < 0.15]\nc(under_0.1 = sum(grid$worst < 0.1),\n  under_0.15 = length(near), low = min(near), high = max(near))",
+      "output": "[1] 54\n[1] -3780.631  2736.808\n     set trim     way      gap matched      worst\n4  marks none   twice 1713.485     185 0.09903489\n22 marks none    once 1946.768     185 0.11558697\n40 marks none caliper 1946.768     185 0.11558697\n18 cubes tiny   twice 2427.991     185 0.13043172\n under_0.1 under_0.15        low       high \n    2.0000    13.0000   984.8052  2736.8083 "
+    },
+    "hide": {
+      "code": "w_hide <- match_score(score(update(people, . ~ . + pay_74 +\n                                     no_pay_74)), a)\nhidden <- weighted.mean(d$pay_75[one], w_hide[one]) -\n  weighted.mean(d$pay_75[other], w_hide[other])\nhidden",
+      "output": "[1] -1245.006"
+    },
+    "known": {
+      "code": "world <- function(hidden) {\n  n <- 2000\n  x1 <- rnorm(n)\n  x2 <- rbinom(n, 1, 0.5)\n  u <- rnorm(n) # a cause that may go unrecorded\n  a <- rbinom(n, 1, plogis(-3.5 + x1 + x2 + hidden * u))\n  y <- 10 + 2 * x1 + 2 * x2 + 2 * a + 2 * hidden * u +\n    rnorm(n, sd = 3)\n  p <- fitted(glm(a ~ x1 + x2, binomial))\n  w <- match_score(p, a)\n  c(plain = mean(y[a == 1]) - mean(y[a == 0]),\n    matched = weighted.mean(y[a == 1], w[a == 1]) -\n      weighted.mean(y[a == 0], w[a == 0]))\n}\nset.seed(40)\nseen <- rowMeans(replicate(400, world(0)))\nunseen <- rowMeans(replicate(400, world(0.5)))\nround(rbind(seen, unseen), 2)",
+      "output": "       plain matched\nseen    4.24    2.03\nunseen  4.61    2.46"
+    },
+    "match": {
+      "code": "# give every trainee the survey people with the nearest score;\n# the answer says how much each person counts\nmatch_score <- function(p, a, replace = TRUE, caliper = Inf,\n                        first = \"high\") {\n  logit <- qlogis(p) # we measure distance on the log-odds\n  one <- which(a == 1)\n  other <- which(a == 0)\n  spread <- sqrt((var(logit[one]) + var(logit[other])) / 2)\n  weight <- numeric(length(p))\n  free <- rep(TRUE, length(other))\n  turn <- switch(first, high = order(-logit[one]),\n                 low = order(logit[one]),\n                 random = sample(length(one)))\n  for (i in one[turn]) {\n    far <- abs(logit[other] - logit[i])\n    far[!free] <- Inf\n    if (min(far) > caliper * spread) next # nobody near enough\n    if (replace) {\n      j <- other[far <= min(far) + 1e-12] # all equally near\n    } else {\n      j <- other[which.min(far)]\n      free[match(j, other)] <- FALSE\n    }\n    weight[j] <- weight[j] + 1 / length(j)\n    weight[i] <- 1\n  }\n  weight\n}\n# two trainees and three survey people, picked by hand\nfew <- c(147, 136, 7776, 9416, 5512)\nchance <- round(100 * p[few], 2)\ndata.frame(who = c(\"A\", \"B\", \"C\", \"D\", \"E\"), chance,\n           pay_78 = y[few], row.names = NULL)\nagain <- match_score(p[few], a[few])\nonce <- match_score(p[few], a[few], replace = FALSE)\nrbind(again, once)",
+      "output": "  who chance pay_78\n1   A  44.14   9971\n2   B  43.51  10363\n3   C  43.73      0\n4   D  45.13      0\n5   E  42.21    581\n      [,1] [,2] [,3] [,4] [,5]\nagain    1    1    2    0    0\nonce     1    1    1    0    1"
+    },
+    "naive": {
+      "code": "# leave out the trial's untrained: from here on we may not see them\nd <- jobs[!(jobs$source == \"trial\" & jobs$training == 0), ]\nd$no_pay_74 <- as.numeric(d$pay_74 == 0)\nd$no_pay_75 <- as.numeric(d$pay_75 == 0)\na <- d$training # 1 trainee, 0 survey\ny <- d$pay_78\none <- which(a == 1)\nother <- which(a == 0)\ncrude <- mean(y[one]) - mean(y[other])\nc(trainees = mean(y[one]), survey = mean(y[other]), gap = crude)",
+      "output": " trainees    survey       gap \n 6349.173 14846.743 -8497.570 "
+    },
+    "one-double": {
+      "code": "ego <- 117 # one trainee, picked by hand\nd[ego, c(\"age\", \"school\", \"black\", \"hispanic\", \"married\",\n         \"no_degree\", \"pay_75\", \"pay_78\")]\nsteps <- c(\"black\", \"hispanic\", \"married\", \"no_degree\",\n           \"age\", \"school\", \"pay_75\")\nalike <- rep(TRUE, length(other))\ncount <- sapply(steps, function(v) {\n  alike <<- alike & d[[v]][other] == d[[v]][ego]\n  sum(alike)\n})\ncount",
+      "output": "    age school black hispanic married no_degree pay_75 pay_78\n117  27     12     1        0       0         0    358  22163\n    black  hispanic   married no_degree       age    school    pay_75 \n     1176      1176       447       238         9         5         0 "
+    },
+    "open": {
+      "code": "jobs <- read.csv(\"../../data/jobs.csv\")\ntable(jobs$source, jobs$training)\ntrial <- jobs[jobs$source == \"trial\", ]\nmeans <- tapply(trial$pay_78, trial$training, mean)\nmeans\nknown <- means[[\"1\"]] - means[[\"0\"]]\nknown_ci <- t.test(trial$pay_78[trial$training == 1],\n                   trial$pay_78[trial$training == 0])$conf.int\nc(known, known_ci)",
+      "output": "        \n             0     1\n  survey 15992     0\n  trial    260   185\n       0        1 \n4554.823 6349.173 \n[1] 1794.350  474.018 3114.682"
+    },
+    "pvalue": {
+      "code": "pw <- match_score(score(sets$both), a, replace = FALSE)\nt1 <- X[one, \"no_pay_74\"]\nt0 <- X[a == 0 & pw == 1, \"no_pay_74\"]\np_all <- t.test(t1, t0)$p.value\nset.seed(41)\nfew_p <- replicate(1000, {\n  u <- sample(t1, 20)\n  v <- sample(t0, 20)\n  c(p = t.test(u, v)$p.value, gap = mean(u) - mean(v))\n})\nsignif(p_all, 2)\nround(c(all = mean(t1) - mean(t0), few = mean(few_p[\"gap\", ]),\n        passes = mean(few_p[\"p\", ] > 0.05, na.rm = TRUE)), 2)",
+      "output": "[1] 4.3e-06\n   all    few passes \n  0.23   0.23   0.70 "
+    },
+    "recipes": {
+      "code": "recipe <- function(set, replace = TRUE, caliper = Inf,\n                   trim = \"none\") {\n  p <- score(sets[[set]])\n  low <- switch(trim, none = 0, lowest = min(p[one]), tiny = 0.01)\n  keep <- a == 1 | p >= low # trim survey people below \"low\"\n  if (trim != \"none\") p <- score(sets[[set]], d[keep, ])\n  w <- match_score(p, a[keep], replace, caliper)\n  t <- a[keep] == 1\n  c(gap = weighted.mean(y[keep][t], w[t]) -\n      weighted.mean(y[keep][!t], w[!t]),\n    matched = sum(w[t]),\n    worst = max(abs(balance(w, X[keep, ], a[keep]))))\n}\nchanges <- rbind(\n  \"Our recipe\" = recipe(\"marks\"),\n  \"No double serves twice\" = recipe(\"marks\", replace = FALSE),\n  \"Caliper of 0.02\" = recipe(\"marks\", caliper = 0.02),\n  \"Zeros not marked\" = recipe(\"both\"),\n  \"Only 1975 pay\" = recipe(\"one\"),\n  \"No pay columns\" = recipe(\"nothing\"),\n  \"Age and pay\\nalso squared\" = recipe(\"squares\"),\n  \"Trimmed below\\nevery trainee\" = recipe(\"marks\",\n                                          trim = \"lowest\"),\n  \"Trimmed below\\n1 in 100\" = recipe(\"marks\", trim = \"tiny\"))\nround(changes, 2)",
+      "output": "                                  gap matched worst\nOur recipe                    1713.49     185  0.10\nNo double serves twice        1946.77     185  0.12\nCaliper of 0.02               1395.18     184  0.10\nZeros not marked              1757.46     185  0.57\nOnly 1975 pay                  753.70     185  0.54\nNo pay columns               -3383.57     185  2.11\nAge and pay\\nalso squared     2736.81     185  0.14\nTrimmed below\\nevery trainee  1210.02     185  0.14\nTrimmed below\\n1 in 100        756.68     185  0.21"
+    },
+    "score": {
+      "code": "people <- training ~ age + school + black + hispanic + married +\n  no_degree\nsets <- list(\n  nothing = people,\n  one = update(people, . ~ . + pay_75),\n  both = update(people, . ~ . + pay_74 + pay_75),\n  marks = update(people, . ~ . + pay_74 + pay_75 + no_pay_74 +\n                   no_pay_75))\nsets$squares <- update(sets$marks, . ~ . + I(age^2) +\n  I(school^2) + I(pay_74^2) + I(pay_75^2))\nsets$cubes <- update(sets$marks, . ~ . + I(age^2) + I(age^3) +\n  I(school^2) + school:pay_74)\nscore <- function(model, data = d) {\n  fitted(glm(model, binomial, data))\n}\np <- score(sets$marks)\n# lowest, middle and highest chance in 100, by group\nround(100 * sapply(split(p, a), quantile, c(0, 0.5, 1)), 4)\nsum(p[other] < min(p[one]))",
+      "output": "           0       1\n0%    0.0005  0.0512\n50%   0.0200 33.6173\n100% 63.7511 63.3364\n[1] 9891"
+    },
+    "untrained": {
+      "code": "back <- jobs[!(jobs$source == \"trial\" & jobs$training == 1), ]\nback$training <- as.numeric(back$source == \"trial\")\nback$no_pay_74 <- as.numeric(back$pay_74 == 0)\nback$no_pay_75 <- as.numeric(back$pay_75 == 0)\nt <- back$training == 1\nuntrained <- function(model) {\n  v <- match_score(score(model, back), back$training)\n  m <- weighted.mean(back$pay_78[!t], v[!t])\n  c(gap = weighted.mean(back$pay_78[t], v[t]) - m,\n    se = sqrt(var(back$pay_78[t]) / sum(t) +\n      sum(v[!t]^2 * (back$pay_78[!t] - m)^2) / sum(v[!t])^2))\n}\nzero <- sapply(sets, untrained)\nround(zero)",
+      "output": "    nothing one both marks squares cubes\ngap   -4687 294  434  -258    -970    78\nse      674 581  591   746     840   859"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal/matching/figures/fig-balance-1.svg": "07af37f85a270ec37aad35c975d46789c61f7fa61bb5467c478c10c4ad6a7ee8",
+    "content/lectures/causal/matching/figures/fig-changes-1.svg": "6433af89c9365225488eca012e36e8d8490ee79268dd651f247ce12a3429e451",
+    "content/lectures/causal/matching/figures/fig-scores-1.svg": "9406054b7da1962735de7093de7bee81c5f48eebe749240424d0f48b5cf29352",
+    "content/lectures/causal/matching/figures/fig-versions-1.svg": "18b14ebe00034966fca6596c8941bc1c6fba5b44d5a3f9d42896ff0fce4c2de7",
+    "content/lectures/causal/matching/index.md": "d118f6977a0a3787250fd54c2677416a9093dc6751d32aa4b653e590d284be65",
+    "content/lectures/causal/matching/index.qmd": "49e37afed167516feaf65bf72ea88698df661db18c71565333eafda209718259",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

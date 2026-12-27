@@ -1,0 +1,215 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Can we build the comparison that does not exist?
+
+slides:
+  - layout: statement
+    body: |
+      "You gave each state the same say. What if **none of them is like** the one
+      that changed?"
+    notes: |
+      The director's question from the last chapter. This time there is one
+      California, and we have to build what to compare it with.
+
+  - layout: content
+    heading: One law, one state
+    body: |
+      California, **Proposition 99**: from January 1989, 25 cents more tax on a
+      pack of cigarettes, and money for campaigns against smoking.
+
+      Did it cut the sale of cigarettes?
+    notes: |
+      Voters passed it in November 1988. What we want to know is what California
+      would have sold without it: the counterfactual.
+
+  - layout: content
+    heading: Real figures, packs sold per head
+    body: |
+      Every state, 1970 to 2000, from the tax collected.
+
+      **Sold** in the state is not **smoked** by its people.
+    notes: |
+      Orzechowski and Walker, The Tax Burden on Tobacco, published by the CDC.
+      Some people buy across a border. Nothing here counts anybody's health.
+
+  - layout: figure
+    heading: California was already pulling away
+    chunk: fig-states
+    notes: |
+      In 1970 it sold 3 packs a head more than the average of the other states,
+      in 1988 24 fewer. No parallel trends, and no single state fits either.
+
+  - layout: content
+    heading: Who may stand in
+    body: |
+      | Left out | Why |
+      |:--|:--|
+      | 4 states | own tobacco programme |
+      | 7 states | tax up 50 cents or more |
+      | District of Columbia | as Abadie and colleagues |
+
+      **38 states** remain: the donor pool.
+    notes: |
+      Programmes: Massachusetts, Arizona, Oregon, Florida. Taxes: Alaska,
+      Hawaii, Maryland, Michigan, New Jersey, New York, Washington. The paper
+      gives no reason for the District of Columbia.
+
+  - layout: statement
+    heading: Mix a California
+    body: |
+      Some of one state, more of another.
+
+      Shares are **zero or more** and **add to one**.
+    notes: |
+      A painter who cannot find the colour on the shelf mixes it. Paint can be
+      poured in, never taken out.
+
+  - layout: content
+    heading: Two states by hand, 1988
+    body: |
+      | | Packs per head |
+      |:--|--:|
+      | California | 90.1 |
+      | Utah | 55.0 |
+      | Nevada | 141.9 |
+
+      $$\frac{141.9 - 90.1}{141.9 - 55.0} = 0.60$$
+
+      of Utah, 0.40 of Nevada.
+    notes: |
+      The same mix gives 115.1 for 1970, when California sold 123.0. One pair
+      cannot fit every year, so we let all 38 in and match all 19 years.
+
+  - layout: content
+    heading: The California we built
+    body: |
+      | State | Share |
+      |:--|--:|
+      | Utah | 0.391 |
+      | Montana | 0.227 |
+      | Nevada | 0.207 |
+      | Connecticut | 0.109 |
+      | New Hampshire | 0.043 |
+      | Colorado | 0.024 |
+    notes: |
+      A synthetic control. The other 32 states get nothing. A mix always lies
+      between its parts: no extrapolation.
+
+  - layout: figure
+    heading: Close before, far apart after
+    chunk: fig-synth
+    notes: |
+      Typical miss up to 1988: 1.7 packs. Then the lines part.
+
+  - layout: statement
+    heading: The gap
+    body: |
+      About **19 packs a head fewer** a year, 1989 to 2000.
+
+      In 2000: **26.5** fewer.
+    notes: |
+      About 24 per cent below the mixture. Abadie and colleagues, with a richer
+      recipe, report about 26 in 2000. California raised its tax again in 1999.
+
+  - layout: content
+    heading: What we take for granted
+    steps: true
+    body: |
+      - Without the law, the mix would have **gone on matching**
+      - The law did **not change sales** in the states of the mix
+      - **Nothing else** struck California alone
+    notes: |
+      Nevada is next door. If Californians buy there, its sales rise and the gap
+      looks larger than it is.
+
+  - layout: content
+    heading: A truth we know (simulated states)
+    body: |
+      | Packs a year | Effect |
+      |:--|--:|
+      | Truth | −15 |
+      | Mixture | −15.7 |
+      | Difference-in-differences | −26.5 |
+    notes: |
+      SIMULATED: 200 made-up countries in which the treated state declines faster
+      than most. If it declines faster than all, the mixture fails too (−33.4),
+      and its bad fit before the law says so.
+
+  - layout: content
+    heading: Placebos, judged by the fit
+    body: |
+      $$\frac{\text{typical miss after}}{\text{typical miss before}}$$
+
+      California: 20.53 / 1.66 = **12.4**
+
+      Place **3 of 39** (p = 0.08).
+    notes: |
+      If the law had done nothing and California were one of the 39 picked by
+      lot, a ratio this large would turn up 3 times in 39. Missouri (up) and
+      Virginia (down) are ahead.
+
+  - layout: figure
+    heading: Gaps where nothing happened
+    chunk: fig-placebo
+    notes: |
+      Grey: each donor built from the others. New Hampshire sold more than every
+      other donor, Utah less: no mix reaches them.
+
+  - layout: figure
+    heading: A fake date
+    chunk: fig-fake
+    notes: |
+      Built on 1970 to 1979. By 1988 California is 9 packs below, before any new
+      tax. Part of the later gap may be a slide already under way.
+
+  - layout: content
+    heading: One state at a time, left out
+    body: |
+      Average gap: **17.9 to 20.5** packs a year.
+
+      Without Nevada: 19.0.
+    notes: |
+      No single donor carries the answer. Nevada is the neighbour we worried
+      about.
+
+  - layout: content
+    heading: A forecast that watches the neighbours
+    body: |
+      | Watched, gap in 2000 | 95% interval |
+      |:--|--:|
+      | 4 states: 18 | 16 to 20 |
+      | 3 states: 33 | 23 to 43 |
+    notes: |
+      A model of the series with other states as predictors, as in CausalImpact.
+      The intervals do not overlap: each speaks for its own model only.
+
+  - layout: content
+    heading: What we chose matters
+    body: |
+      | How we built it | Fewer a year |
+      |:--|--:|
+      | The mixture | 19 |
+      | Three years matched | 21 |
+      | A fixed distance allowed | 11 |
+      | Forecast from states | 12 to 23 |
+    notes: |
+      All say fewer. The size depends on choices that should be made before the
+      gap is seen, and reported.
+
+  - layout: content
+    heading: What one state cannot show
+    steps: true
+    body: |
+      - Which part was the **tax**, which the **campaigns**
+      - **Smoking**, as opposed to sales
+      - What a tax **in our town** would do
+    notes: |
+      Luck is not ruled out, and part of the slide began before the law. What one state does give is a comparison made in the open.
+
+  - layout: statement
+    heading: A law starts on one day
+    body: |
+      A medicine at the clinic starts on a different day for each patient.
+
+      **Can we copy a trial out of old records?**
+    notes: |
+      The next chapter: The Trial We Could Not Run.

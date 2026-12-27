@@ -1,0 +1,197 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Can we say it in months instead of ratios?
+
+slides:
+  - layout: statement
+    body: |
+      "Do not tell me about hazards."
+
+      **"How much longer?"**
+    notes: |
+      The doctor again. Ask back: longer than whom, and until what? Months within
+      five years stop at five years. We want an answer in time itself.
+
+  - layout: content
+    heading: Whose times
+    body: |
+      Rotterdam tumour bank: **2,982** patients with breast cancer, operated on
+      1978 to 1993.
+
+      | Positive lymph nodes | Patients |
+      |---|---:|
+      | None | 1,436 |
+      | 1 to 3 | 764 |
+      | 4 or more | 782 |
+    notes: |
+      Real patients, no trial. Doctors chose the treatments, so we compare
+      something known from the operation: in how many lymph nodes cancer was
+      found.
+
+  - layout: content
+    heading: Which event
+    body: |
+      **Death** from any cause, counted from the operation.
+
+      For **43** patients a death is on file from after the watch for a return had
+      stopped.
+    notes: |
+      The help page of the data warns of this. Whether the cancer had come back by
+      then, nobody can say. Death needs no such guess.
+
+  - layout: content
+    heading: The average of those who died
+    body: |
+      | Positive nodes | Mean years, those who died | Alive when last seen |
+      |---|---:|---:|
+      | None | 5.6 | 72% |
+      | 4 or more | 4.1 | 31% |
+    notes: |
+      The trap of censoring. In the first group we average the few who died while
+      we were still looking.
+
+  - layout: content
+    heading: A clock that runs faster
+    body: |
+      The same scenes, in the same order, three times as soon.
+
+      Every time multiplied by one number: the **time ratio**.
+    notes: |
+      A time ratio of one third means the clock runs three times as fast. The 3 is
+      the acceleration factor. Books differ on which way round, so say who is
+      sooner.
+
+  - layout: content
+    heading: Ten patients who died
+    steps: true
+    body: |
+      - None: 24, 41, 62, 85, 124 months
+      - 4 or more: 14, 28, 40, 60, 96
+      - Ratios: 0.58, 0.68, 0.65, 0.71, 0.77
+      - Average of their logarithms: −0.39
+      - Time ratio: **0.68**
+    notes: |
+      Real patients, picked by rule: the 10th, 30th, 50th, 70th and 90th of every
+      100 deaths in each group, in order of time.
+
+  - layout: statement
+    heading: Right arithmetic, wrong patients
+    body: |
+      All ten **died**.
+    notes: |
+      In the group without nodes the deaths we can see are mostly early ones. So
+      0.68 makes the groups look more alike than they are.
+
+  - layout: figure
+    heading: Read the curve sideways
+    chunk: fig-across
+    notes: |
+      Pick a share and read across to the time. The living are counted for as long
+      as we saw them.
+
+  - layout: content
+    heading: About a third
+    body: |
+      | Alive | No node | 4 or more | Ratio |
+      |---|---:|---:|---:|
+      | 90% | 3.9 | 1.5 | 0.38 |
+      | 80% | 7.0 | 2.3 | 0.32 |
+      | 70% | 10.3 | 2.8 | 0.27 |
+      | 60% | 12.8 | 4.0 | 0.31 |
+    notes: |
+      Years until the share still alive had fallen this far. Not equal, yet all
+      near a third, while the times grow more than twofold.
+
+  - layout: content
+    heading: Accelerated failure time
+    body: |
+      - A regression on the **logarithm** of time
+      - A death gives its time
+      - The living give "longer than this"
+    notes: |
+      The model takes one stretch as given and finds the best one for all 2,982.
+      It assumes that those we stopped watching fare like those we still watch.
+
+  - layout: content
+    heading: One number
+    body: |
+      | Positive nodes | Time ratio | 95% interval |
+      |---|---:|---:|
+      | 1 to 3 | 0.61 | 0.55 to 0.69 |
+      | 4 or more | **0.31** | 0.28 to 0.34 |
+
+      Against no positive node.
+    notes: |
+      Log-normal shape. Allowing for age, the tumour and the treatments, the ratio
+      for four or more is 0.34, 0.30 to 0.38.
+
+  - layout: figure
+    heading: Slow the faster clock down
+    chunk: fig-stretch
+    notes: |
+      Every time of the group with four or more nodes, multiplied by 3.2. The
+      stretched curve lands close to the curve without nodes.
+
+  - layout: content
+    heading: In years
+    body: |
+      One in five had died by
+
+      - **2.3** years with 4 or more nodes
+      - **7.0** years with none
+    notes: |
+      Read off the curves. Intervals 2.1 to 2.5 and 6.2 to 7.9. The model says 2.1
+      and 6.9. About groups treated long ago, not about one patient. 28 in 100
+      with four or more nodes were alive at ten years.
+
+  - layout: content
+    heading: Where we know the truth
+    body: |
+      **Simulated** patients, true time ratio **0.33**.
+
+      | What we did | Time ratio |
+      |---|---:|
+      | Only those who died | 0.64 |
+      | The living counted as dead | 0.60 |
+      | The model | **0.33** |
+    notes: |
+      All invented. A thousand studies of a thousand patients, many watched only
+      in part. The model was told the right shape, which in real life nobody is.
+
+  - layout: content
+    heading: Which clock?
+    body: |
+      | Shape | AIC | Ratio, 4 or more |
+      |---|---:|---:|
+      | Exponential | 9,323 | 0.27 |
+      | Weibull | 9,204 | 0.35 |
+      | Log-logistic | 9,149 | 0.32 |
+      | Log-normal | **9,131** | 0.31 |
+    notes: |
+      Smaller is better. Best of four does not mean right. With a shape left free,
+      a spline, the ratio is again about 0.31.
+
+  - layout: figure
+    heading: A ratio of dangers that falls by itself
+    chunk: fig-ratios
+    notes: |
+      Cox's ratio falls from 5.7 in the first three years to 2.4 after ten. One
+      time ratio with a log-normal shape does much the same. Weibull cannot: there
+      the hazard ratio is fixed.
+
+  - layout: content
+    heading: Some may never see it return
+    body: |
+      No return on record, no positive node:
+
+      - after 10 years, **58%**
+      - after 15 years, **43%**, with 16 still watched
+    notes: |
+      A cure model needs a curve that has clearly levelled off. We see no level
+      stretch we could trust, so we fit none.
+
+  - layout: statement
+    heading: All of this was known on day one
+    body: |
+      What about things that happen **on the way**?
+    notes: |
+      Next: He Had to Live to Get the Heart.

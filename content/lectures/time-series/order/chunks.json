@@ -1,0 +1,182 @@
+{
+  "chunks": {
+    "band": {
+      "code": "n <- length(pile)\nround(quantile(lucky, c(0.025, 0.975)), 2)\nround(c(-1.96, 1.96) / sqrt(n), 2) # the textbook band\nround(c(mean = mean(lucky), theory = -1 / n), 3)",
+      "output": " 2.5% 97.5% \n-0.18  0.18 \n[1] -0.18  0.18\n  mean theory \n-0.008 -0.008 "
+    },
+    "blanks": {
+      "code": "# skipping the blanks while adding turns them into zeros\nzeroed <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum, na.rm = TRUE))\nzeroed[is.na(monthly)]\n# deleting the empty lines moves every later month up\njanuary24 <- which(month == as.Date(\"2024-01-01\"))\nc(true = monthly[january24], after_deleting = pile[january24])\nformat(month[!is.na(monthly)][january24])",
+      "output": "[1] 0 0\n          true after_deleting \n         26945          32292 \n[1] \"2024-03-01\""
+    },
+    "calendar": {
+      "code": "weekly$month <- as.Date(format(weekly$ending, \"%Y-%m-01\"))\nby_month <- aggregate(all ~ month, weekly, sum)\nby_month$weeks <- as.vector(table(weekly$month))\nby_month$a_week <- by_month$all / by_month$weeks\ntable(by_month$weeks)\nround(tapply(by_month$all, by_month$weeks, mean))\nround(tapply(by_month$a_week, by_month$weeks, mean))",
+      "output": "\n 4  5 \n47 25 \n     4      5 \n212736 263586 \n    4     5 \n53184 52717 "
+    },
+    "days": {
+      "code": "first <- seq(as.Date(\"2015-01-01\"), by = \"month\",\n  length.out = 121)\ndays <- as.integer(diff(first))\na_day <- full$cases / days\ntable(diff(weekly$ending)) # every step is 7 days",
+      "output": "\n  7 \n312 "
+    },
+    "fig-lag": {
+      "alt": "Four square scatter plots. One month apart, the dots hug the slanted line, more loosely at high counts, and the number is 0.77. Six months apart they form a shapeless cloud, −0.03. Twelve months apart a cloud with a faint tilt, 0.13. Shuffled months, one apart, a shapeless cloud, 0.02.",
+      "caption": "Each dot sets one month against an earlier one. On the slanted line the two are equal. The number in each title, explained below, is near 1 when the dots follow a rising line and near 0 when they do not.",
+      "code": "pairs_at <- function(x, k, title) {\n  data.frame(before = head(x, -k), after = x[-(1:k)],\n             panel = title)\n}\ntitles <- c(paste(\"1 month apart:\", two(r[1])),\n  paste(\"6 months apart:\", two(r[6])),\n  paste(\"12 months apart:\", two(r[12])),\n  paste(\"Shuffled, 1:\", two(r_shuffled)))\ndots <- rbind(pairs_at(monthly, 1, titles[1]),\n  pairs_at(monthly, 6, titles[2]),\n  pairs_at(monthly, 12, titles[3]),\n  pairs_at(shuffled, 1, titles[4]))\ndots$panel <- factor(dots$panel, levels = titles)\ndots <- na.omit(dots)\nggplot(dots, aes(before / 1000, after / 1000)) +\n  geom_abline(colour = \"#8a4b00\", linewidth = 0.5) +\n  geom_point(alpha = 0.55, size = 1.6) +\n  facet_wrap(~panel, ncol = 2) +\n  coord_equal(xlim = c(0, 34), ylim = c(0, 34)) +\n  scale_x_continuous(breaks = c(0, 15, 30)) +\n  scale_y_continuous(breaks = c(0, 15, 30)) +\n  labs(x = \"Earlier month (thousands)\",\n       y = \"Later month (thousands)\")",
+      "figure": "figures/fig-lag-1.svg",
+      "output": ""
+    },
+    "fig-luck": {
+      "alt": "Histogram of the autocorrelation one month apart in 10,000 shuffled series. It forms a narrow hill centred near zero, from −0.29 to 0.35. A vertical line marked as it happened stands far to the right, at 0.77.",
+      "caption": "10,000 shuffles of the months gather around zero. The real order, 0.77, is far outside.",
+      "code": "ggplot(data.frame(r = lucky), aes(r)) +\n  geom_histogram(binwidth = 0.025, colour = NA) +\n  geom_vline(xintercept = r[1], colour = \"#8a4b00\",\n             linewidth = 1) +\n  annotate(\"text\", x = r[1] - 0.03, y = Inf,\n           label = \"as it\\nhappened\", hjust = 1, vjust = 1.2,\n           colour = \"#8a4b00\", lineheight = 0.9) +\n  scale_x_continuous(limits = c(-0.4, 1),\n                     breaks = seq(-0.4, 0.8, 0.4)) +\n  labs(x = \"Autocorrelation, one month apart\", y = \"Shuffles\")",
+      "figure": "figures/fig-luck-1.svg",
+      "output": ""
+    },
+    "fig-season": {
+      "alt": "Six lines of weekly deaths over weeks 1 to 53, one for each year from 2014 to 2019. All are high in the first weeks and the last, and lowest around weeks 28 to 35, near 47,000 to 51,000. The line for 2019 lies mostly above the line for 2015 except in the early weeks. One grey line rises to about 67,500 in the second week.",
+      "caption": "Deaths in the United States, one line a year. Every year dips in summer, and 2019 runs mostly above 2015.",
+      "code": "weekly$kind <- ifelse(weekly$year %in% c(2015, 2019),\n  as.character(weekly$year), \"other years\")\nweekly$kind <- factor(weekly$kind,\n  levels = c(\"2015\", \"2019\", \"other years\"))\nggplot(weekly, aes(week, all / 1000, group = year,\n    colour = kind, linetype = kind, linewidth = kind)) +\n  geom_line() +\n  scale_colour_manual(NULL,\n    values = c(\"#0f7981\", \"#8a4b00\", \"#b0b4b8\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"longdash\", \"solid\", \"solid\")) +\n  scale_linewidth_manual(NULL, values = c(0.9, 0.9, 0.6)) +\n  scale_x_continuous(breaks = c(1, 13, 26, 39, 52)) +\n  labs(x = \"Week of the year\",\n       y = \"Deaths a week (thousands)\")",
+      "figure": "figures/fig-season-1.svg",
+      "output": ""
+    },
+    "fig-three": {
+      "alt": "Three rows of thin bars, one bar for each month. In the first, as it happened, the bars rise and fall in smooth waves. In the second, sorted, they form one smooth ramp from about 2,400 to 32,000. In the third, shuffled, tall and short bars stand side by side with no pattern.",
+      "caption": "The same 118 numbers three times. Only the top row is what happened. The narrow gaps are the blank months, kept in their places when shuffling.",
+      "code": "library(ggplot2)\nrows <- c(\"As it happened\", \"Sorted by the doctor\", \"Shuffled\")\nthree <- data.frame(\n  place = c(seq_along(monthly), seq_along(pile),\n            seq_along(shuffled)),\n  cases = c(monthly, sort(pile), shuffled) / 1000,\n  row = factor(rep(rows, lengths(piles)), levels = rows))\nggplot(three, aes(place, cases)) +\n  geom_col(width = 0.85, colour = NA, na.rm = TRUE) +\n  facet_wrap(~row, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 30, 60, 90, 120)) +\n  labs(x = \"Place in the line\", y = \"Cases (thousands)\")",
+      "figure": "figures/fig-three-1.svg",
+      "output": ""
+    },
+    "fig-weeks": {
+      "alt": "Two time plots of US deaths by month, 2014 to 2019. In the upper one, the total of each month, the months with five weeks stick out as sharp spikes, about a quarter higher than their neighbours. In the lower one, the average week of each month, the spikes are gone and a smooth winter peak and summer low remain, drifting upwards.",
+      "caption": "Monthly totals jump whenever a month holds five weeks (triangles). The average week of each month does not.",
+      "code": "kinds <- c(\"Total of the month\", \"Average week of the month\")\nboth <- data.frame(\n  month = rep(by_month$month, 2),\n  deaths = c(by_month$all, by_month$a_week) / 1000,\n  weeks = factor(rep(by_month$weeks, 2)),\n  what = factor(rep(kinds, each = nrow(by_month)),\n                levels = kinds))\nggplot(both, aes(month, deaths)) +\n  geom_line(colour = \"#80868d\", linewidth = 0.5) +\n  geom_point(aes(shape = weeks, colour = weeks), size = 2) +\n  facet_wrap(~what, ncol = 1, scales = \"free_y\") +\n  scale_shape_manual(\"Weeks in the month\", values = c(16, 17)) +\n  scale_colour_manual(\"Weeks in the month\",\n    values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = NULL, y = \"Deaths (thousands)\")",
+      "figure": "figures/fig-weeks-1.svg",
+      "output": ""
+    },
+    "full-calendar": {
+      "code": "calendar <- data.frame(year = rep(2015:2024, each = 12),\n  month = rep(1:12, 10))\nhave <- aggregate(cases ~ year + month, data = dengue, sum)\nfull <- merge(calendar, have, all.x = TRUE)\nfull <- full[order(full$year, full$month), ] # order matters\nc(rows_without = nrow(have), rows_full = nrow(full))\nseries <- ts(full$cases, start = c(2015, 1), frequency = 12)",
+      "output": "rows_without    rows_full \n         118          120 "
+    },
+    "lags": {
+      "code": "r <- acf(monthly, lag.max = 24, na.action = na.pass,\n  plot = FALSE)$acf[-1]\nr_shuffled <- acf(shuffled, lag.max = 1, na.action = na.pass,\n  plot = FALSE)$acf[2]\nround(c(one = r[1], six = r[6], twelve = r[12],\n  shuffled = r_shuffled), 2)",
+      "output": "     one      six   twelve shuffled \n    0.77    -0.03     0.13     0.02 "
+    },
+    "months": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nmonthly <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum))\nmonth <- seq(as.Date(\"2015-01-01\"), by = \"month\",\n  length.out = length(monthly))\npile <- monthly[!is.na(monthly)]\nlength(monthly)\nlength(pile)",
+      "output": "[1] 120\n[1] 118"
+    },
+    "per-day": {
+      "code": "two_months <- monthly[month %in%\n  as.Date(c(\"2018-02-01\", \"2018-03-01\"))]\ntwo_months\nround(two_months / c(28, 31), 1)",
+      "output": "[1] 5061 5212\n[1] 180.8 168.1"
+    },
+    "piles": {
+      "code": "set.seed(11)\nshuffled <- monthly\nshuffled[!is.na(monthly)] <- sample(pile)\npiles <- list(happened = monthly, sorted = sort(pile),\n              shuffled = shuffled)\nsapply(piles, function(x) {\n  c(total = sum(x, na.rm = TRUE), mean = mean(x, na.rm = TRUE),\n    median = median(x, na.rm = TRUE),\n    highest = max(x, na.rm = TRUE))\n})",
+      "output": "          happened     sorted   shuffled\ntotal   1267837.00 1267837.00 1267837.00\nmean      10744.38   10744.38   10744.38\nmedian     8787.00    8787.00    8787.00\nhighest   32292.00   32292.00   32292.00"
+    },
+    "rates": {
+      "code": "# mid-year population of the United States, World Bank\npeople <- c(\"2015\" = 321815121, \"2019\" = 330226227)\ndeaths <- totals[names(people)]\nrate <- deaths / people * 100000\nround(rate, 1)\nround(100 * (c(count = deaths[[2]] / deaths[[1]],\n  rate = rate[[2]] / rate[[1]]) - 1), 1)",
+      "output": " 2015  2019 \n839.5 861.8 \ncount  rate \n  5.3   2.7 "
+    },
+    "six": {
+      "code": "six <- round(monthly[month >= \"2019-04-01\" &\n                     month <= \"2019-09-01\"] / 1000)\nsix\nset.seed(7)\nmixed <- sample(six)\nmixed\nlag_one <- function(x) {\n  away <- x - mean(x)\n  sum(head(away, -1) * away[-1]) / sum(away^2)\n}\nround(c(in_order = lag_one(six), shuffled = lag_one(mixed)), 2)\nround(acf(six, plot = FALSE)$acf[2], 2) # the same, ready made",
+      "output": "[1] 14 13 10  8  5  4\n[1] 13 10  5  8  4 14\nin_order shuffled \n    0.56    -0.19 \n[1] 0.56"
+    },
+    "squared-steps": {
+      "code": "ends <- off[c(1, length(off))]^2\nc(steps = sum(diff(six)^2),\n  formula = 2 * (1 - lag_one(six)) * sum(off^2) - sum(ends))",
+      "output": "  steps formula \n     24      24 "
+    },
+    "steps": {
+      "code": "apart_any <- mean(dist(pile))      # any two months of the pile\napart_next <- mean(abs(diff(monthly)), na.rm = TRUE) # neighbours\nround(c(any_two = apart_any, neighbours = apart_next))",
+      "output": "   any_two neighbours \n      7391       2346 "
+    },
+    "thousands": {
+      "code": "set.seed(1)\nlucky <- replicate(10000, {\n  x <- monthly\n  x[!is.na(x)] <- sample(pile)\n  acf(x, lag.max = 1, na.action = na.pass, plot = FALSE)$acf[2]\n})\nround(c(lowest = min(lucky), highest = max(lucky),\n  real = r[1]), 2)\nsum(lucky >= r[1])",
+      "output": " lowest highest    real \n  -0.29    0.35    0.77 \n[1] 0"
+    },
+    "versions": {
+      "code": "filled <- log(monthly)\ngap <- which(is.na(filled))\nfilled[gap] <- (filled[gap - 1] + filled[gap + 1]) / 2\nversions <- c(\n  acf = r[1],\n  cor_of_pairs = cor(monthly[-1], head(monthly, -1),\n    use = \"complete.obs\"),\n  log_filled = acf(filled, plot = FALSE)$acf[2])\nround(versions, 2)",
+      "output": "         acf cor_of_pairs   log_filled \n        0.77         0.82         0.87 "
+    },
+    "weekly": {
+      "code": "weekly <- read.csv(\"../../data/weekly-deaths.csv\")\nweekly <- subset(weekly, year <= 2019)\nweekly$ending <- as.Date(weekly$ending)\nnrow(weekly)\naverage_week <- tapply(weekly$all, weekly$year, mean)\nround(average_week)\ntop <- sapply(split(weekly, weekly$year),\n  function(y) format(y$ending[which.max(y$all)]))\nbottom <- sapply(split(weekly, weekly$year),\n  function(y) format(y$ending[which.min(y$all)]))\ntop\nbottom\nr_week <- acf(weekly$all, lag.max = 52, plot = FALSE)$acf[-1]\nround(c(one = r_week[1], half = r_week[26], year = r_week[52]), 2)",
+      "output": "[1] 313\n 2014  2015  2016  2017  2018  2019 \n50480 51958 52473 53932 54462 54730 \n        2014         2015         2016         2017         2018         2019 \n\"2015-01-03\" \"2015-01-10\" \"2016-12-31\" \"2017-12-30\" \"2018-01-13\" \"2019-03-09\" \n        2014         2015         2016         2017         2018         2019 \n\"2014-08-30\" \"2015-08-15\" \"2016-07-23\" \"2017-07-29\" \"2018-07-28\" \"2019-08-24\" \n  one  half  year \n 0.96 -0.51  0.68 "
+    },
+    "yearly": {
+      "code": "yearly <- tapply(dengue$cases, dengue$year, sum, na.rm = TRUE)\nyearly\n# years with more cases than the year before and the year after\nhigher <- diff(yearly) > 0\npeak <- c(FALSE, higher) & c(!higher, TRUE)\npeaks <- as.integer(names(yearly)[peak])\npeaks\ndiff(peaks)",
+      "output": "  2015   2016   2017   2018   2019   2020   2021   2022   2023   2024 \n129689 172055  68364  65591 138126 105560  73518 143266 114720 256948 \n[1] 2016 2019 2022 2024\n[1] 3 3 2"
+    },
+    "years": {
+      "code": "totals <- tapply(weekly$all, weekly$year, sum)\ntable(weekly$year)\n# how far 2014 lies below 2015, in per cent\nround(100 * (1 - totals[[\"2014\"]] / totals[[\"2015\"]]), 1)\nweek_2014 <- average_week[[\"2014\"]]\nround(100 * (1 - week_2014 / average_week[[\"2015\"]]), 1)",
+      "output": "\n2014 2015 2016 2017 2018 2019 \n  53   52   52   52   52   52 \n[1] 1\n[1] 2.8"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/order/figures/fig-lag-1.svg": "6e31b40cffb5eb14ffbaf0aacce207efa5e54ec74bf69d4a04639309168b94a4",
+    "content/lectures/time-series/order/figures/fig-luck-1.svg": "a5fe0588f9e0fbe58b05eb2535d95532a78f00f6e18553484418954b5d650550",
+    "content/lectures/time-series/order/figures/fig-season-1.svg": "043a1becf0aea3322668fef5160f520417527a2516caf847f19754a1cc20ad6a",
+    "content/lectures/time-series/order/figures/fig-three-1.svg": "92d764fc33e52acc59b73f4e26d45690be687e1e1a29843ede940b20e017dce1",
+    "content/lectures/time-series/order/figures/fig-weeks-1.svg": "aa24ea9b321776116f2c304612cdaf89ca04260f8ec7013bee5d29de0c2f2add",
+    "content/lectures/time-series/order/index.md": "e682570c5ff14f54e0148c7b5b564f0aef61b0b3af9222dcffa5f174540a6e3b",
+    "content/lectures/time-series/order/index.qmd": "84087a8a84dcaed9ec7257fa73991e5dab74841d16bdbbab1d1623c288d105c4",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

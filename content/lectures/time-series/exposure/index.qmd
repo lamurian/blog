@@ -1,0 +1,898 @@
+---
+title: "The Heat and the Day After"
+description: >-
+  A hot day may take lives today, tomorrow, or only bring a death forward by a
+  week. We add up an effect that is spread over days, with fourteen years of
+  daily deaths in Chicago.
+date: 2021-05-29
+weight: 90
+tags: ["time-series", "regression", "heat", "mortality", "simulation", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+library(ggplot2)
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+one <- function(x) num(x, 1)
+two <- function(x) num(x, 2)
+pct <- function(x) paste0(num(x), "%")
+```
+
+```{r}
+#| chunk: data
+chicago <- read.csv("../../data/chicago.csv")
+day <- as.Date(chicago$date)
+deaths <- chicago$deaths
+temp <- chicago$temperature # the day's average, degrees C
+usually <- mean(deaths)
+c(days = length(deaths), deaths_a_day = usually,
+  blank = sum(is.na(temp)))
+at <- function(x) which(day == as.Date(x))
+```
+
+"My patients do not come by the week," said the nurse at the end of
+[Small Numbers Every Week](/lectures/time-series/counts/). What does one hot
+day do?
+
+The health centre cannot say, since one day adds too few people to notice. So
+we borrow a city. For each of the `r num(length(deaths))` days from 1987 to
+2000, our file holds the number of people who died in Chicago and the day's
+average temperature.[^data] A usual day saw about `r num(usually)` deaths. Who
+they were is not in the file.
+
+```{r}
+#| label: fig-july
+#| fig-cap: "Chicago, summer 1995. The worst day for deaths came after the hottest days."
+#| fig-alt: !expr 'sprintf("Two panels over June to August 1995. Upper panel, daily average temperature, with a sharp peak of %s degrees on 13 July. Lower panel, deaths a day, flat near 110 except for a tall spike reaching %d on 15 July.", one(temp[at("1995-07-13")]), deaths[at("1995-07-15")])'
+#| fig-height: 4.6
+summer <- day >= as.Date("1995-06-01") &
+  day <= as.Date("1995-08-31")
+panels <- c("Temperature (\u00b0C)", "Deaths a day")
+july <- data.frame(day = rep(day[summer], 2),
+  value = c(temp[summer], deaths[summer]),
+  panel = factor(rep(panels, each = sum(summer)),
+                 levels = panels))
+peaks <- data.frame(
+  day = as.Date(c("1995-07-13", "1995-07-15")),
+  value = c(temp[at("1995-07-13")], deaths[at("1995-07-15")]),
+  label = c("13 July", "15 July"),
+  panel = factor(panels, levels = panels))
+ggplot(july, aes(day, value)) +
+  geom_line(colour = "#0f7981", linewidth = 0.7) +
+  geom_point(data = peaks, size = 2.5, colour = "#8a4b00") +
+  geom_text(data = peaks, aes(label = label), hjust = -0.15) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_x_date(breaks = as.Date(c("1995-06-01", "1995-07-01",
+    "1995-08-01")), labels = c("1 June", "1 July", "1 Aug")) +
+  labs(x = NULL, y = NULL)
+```
+
+In July 1995 a heat wave lay over the city. The hottest day was 13 July, with
+an average temperature of `r one(temp[at("1995-07-13")])` °C. Two days later,
+on 15 July, `r deaths[at("1995-07-15")]` people died (@fig-july). The medical examiner
+recorded 514 deaths that month as related to heat.[^whitman]
+
+So the question is this. **How much of what a hot day does falls on that day,
+how much on the days after, and how do we add it up?**
+
+## Hot days look safe
+
+```{r}
+#| chunk: raw
+# every day, its deaths against its own temperature
+raw <- cor(deaths, temp)
+raw
+month <- as.numeric(format(day, "%m"))
+round(rbind(deaths = tapply(deaths, month, mean),
+            temperature = tapply(temp, month, mean)))
+```
+
+First we set each day's deaths against the same day's temperature, over all
+fourteen years. The [correlation](/lectures/biostatistics/cor/) is
+`r two(raw)`: warmer days had *fewer* deaths.
+
+That is the season speaking, the trap of
+[Rain Before Fever](/lectures/time-series/regression/) again. January averaged
+`r num(mean(deaths[month == 1]))` deaths a day and July
+`r num(mean(deaths[month == 7]))`.
+
+The cure is to compare each day with the days around it. We draw a very smooth
+curve through the fourteen years, a [spline](/lectures/statistics/curves/) that
+follows winters and summers but is too stiff to follow a single week, and we
+allow for the day of the week. Together they say how many deaths to expect on a
+day like this one. As with the small weekly counts, each influence
+*multiplies* that number.[^bhaskaran]
+
+```{r}
+#| chunk: today
+library(splines)
+weekday <- factor(format(day, "%u")) # 1 Monday to 7 Sunday
+# a smooth curve through the years: 8 bends' worth for each year
+slow <- ns(seq_along(deaths), df = 8 * 14)
+# a bending curve for temperature, the same shape all chapter
+curve_at <- function(share) {
+  knots <- quantile(temp, share)
+  function(x) bs(x, knots = knots, degree = 2,
+                 Boundary.knots = range(temp))
+}
+shape <- curve_at(c(0.1, 0.75, 0.9))
+today <- glm(deaths ~ slow + weekday + shape(temp),
+             family = quasipoisson)
+# factor on deaths at temperatures x against ref, same day only
+same_day <- function(x, ref) {
+  b <- coef(today)[grep("shape", names(coef(today)))]
+  d <- shape(x) - shape(rep(ref, length(x)))
+  exp(drop(d %*% b))
+}
+round(same_day(c(-10, 0, 30), ref = 20), 3)
+```
+
+Now temperature gets a bending curve of its own, still matched only with the
+same day's deaths. A day of 30 °C goes with `r two(same_day(30, 20))` times the
+deaths of a day of 20 °C. A bitter day of −10 °C goes with
+`r two(same_day(-10, 20))` times, slightly fewer. Is cold
+harmless, or does its harm come later?
+
+::: {.deeper title="The count model and the slow curve"}
+The count \(Y_t\) on day \(t\) has mean \(\mu_t\) with
+
+$$\log \mu_t = a + s(t) + w_{d(t)} + f(x_t)$$
+
+\(s(t)\) is a natural spline of the date with 8 degrees of freedom for each
+year, \(w_{d(t)}\) the day of the week and \(f\) a quadratic spline of the
+day's temperature \(x_t\), bending at its 10th, 75th and 90th percentiles. The
+counts scatter a little more than a
+[Poisson](/lectures/biostatistics/glm/) count would, so we use quasi-Poisson:
+the same curve, with every standard error multiplied by the square root of the
+extra scatter, the [overdispersion](/lectures/statistics/counts/).
+
+```{r}
+#| chunk: scatter
+round(c(scatter = summary(today)$dispersion,
+  knots = quantile(temp, c(0.1, 0.75, 0.9))), 2)
+```
+
+The squared leftovers, scaled, average `r two(summary(today)$dispersion)`,
+where Poisson promises 1. The stiffness of the slow curve is our choice. Too
+stiff and the season leaks into the temperature curve; too loose and it
+swallows the hot spells we are after. Around seven or eight degrees of freedom
+a year is usual for daily deaths.
+:::
+
+## A hot day does not end at midnight
+
+Think of a river. On Tuesday it carries some of Tuesday's rain, some of
+Monday's and some of Sunday's. Deaths may carry the weather of several days in
+the same way. So we give today's
+temperature a factor, yesterday's another, and so on back. The gap in time is
+the [lag](/lectures/time-series/order/), and an effect shared out over many lags
+is a **distributed lag**. To put the days together, multiply the factors.
+
+```{r}
+#| chunk: crossbasis
+lagged <- function(x, k) c(rep(NA, k), head(x, length(x) - k))
+# a curve over the days since, 0 to L, bending most early on
+day_curve <- function(L) {
+  bends <- exp((1 + log(L)) * (1:3) / 4 - 1)
+  ns(0:L, knots = bends, intercept = TRUE,
+     Boundary.knots = c(0, L))
+}
+# cross the two curves: one column for each pair of pieces
+crossed <- function(x, L, curve = shape) {
+  B <- curve(x)
+  C <- day_curve(L)
+  do.call(cbind, lapply(seq_len(ncol(B)), function(j) {
+    sapply(0:L, function(k) lagged(B[, j], k)) %*% C
+  }))
+}
+fit_lags <- function(y, L = 21, curve = shape, per_year = 8,
+                     more = NULL) {
+  W <- crossed(temp, L, curve)
+  smooth <- ns(seq_along(y), df = per_year * 14)
+  X <- cbind(smooth, more)
+  fit <- glm(y ~ X + weekday + W, family = quasipoisson)
+  i <- grep("^W", names(coef(fit)))
+  list(fit = fit, b = coef(fit)[i], V = vcov(fit)[i, i],
+       C = day_curve(L), curve = curve, L = L)
+}
+# factor on deaths, temperature x against ref, for the days
+# since in `lags`, all multiplied together; 95% interval
+ratio <- function(m, x, ref, lags = 0:m$L) {
+  d <- m$curve(x) - m$curve(rep(ref, length(x)))
+  A <- d %x% t(colSums(m$C[lags + 1, , drop = FALSE]))
+  est <- drop(A %*% m$b)
+  se <- sqrt(rowSums((A %*% m$V) * A))
+  data.frame(temp = x, ratio = exp(est),
+             low = exp(est - 1.96 * se),
+             high = exp(est + 1.96 * se))
+}
+m <- fit_lags(deaths) # up to 21 days after
+grid <- seq(-20, 32, 0.1)
+# the temperature with the fewest deaths after it
+mild <- grid[which.min(ratio(m, grid, 20)$ratio)]
+mild
+```
+
+Suppose we know the factors. Each compares a day with a mild one of
+`r one(mild)` °C, the temperature after which Chicago saw the fewest deaths.
+
+::: {.walkthrough title="What did three hot days put on 15 July?"}
+```{r}
+#| chunk: three-days
+i <- at("1995-07-15")
+temps <- temp[i - 0:2] # that day, the day before, two before
+f <- sapply(0:2, function(k) {
+  ratio(m, temps[k + 1], mild, k)$ratio
+})
+all_f <- sapply(0:21, function(k) {
+  ratio(m, temp[i - k], mild, k)$ratio
+})
+fitted_day <- fitted(m$fit)[[as.character(i)]]
+base_day <- fitted_day / prod(all_f) # had every day been mild
+round(c(temps = temps, factors = f), 2)
+round(c(mild_days = base_day, three = base_day * prod(f),
+        all = fitted_day, seen = deaths[i]))
+```
+
+1. Had the weather been mild all along, we would expect this many deaths on
+   that July Saturday.
+
+   `r num(base_day)`
+
+2. The day itself averaged `r one(temps[1])` °C. Its factor the same day:
+
+   `r two(f[1])`
+
+3. The day before averaged `r one(temps[2])` °C. Its factor one day later:
+
+   `r two(f[2])`
+
+4. Two days before it was `r one(temps[3])` °C. Its factor two days later:
+
+   `r two(f[3])`
+
+5. Multiply.
+
+   `r num(base_day)` × `r two(f[1])` × `r two(f[2])` × `r two(f[3])` =
+   `r num(base_day * prod(f))`
+
+::: {.result}
+Three days of heat raise the expectation from `r num(base_day)` to about
+`r num(base_day * prod(f))`. The city saw `r deaths[i]`.
+:::
+
+::: {.formula}
+$$\mu_t = \mu^{0}_t \times F_0 \times F_1 \times F_2$$
+
+\(\mu^{0}_t\) is the number expected after mild weather and \(F_k\) the factor
+of the temperature \(k\) days before.
+:::
+:::
+
+With three weeks of lags, the model expects `r num(fitted_day)`, still far short
+of `r deaths[i]`. The file has no humidity, no night temperatures and nothing
+about who was alone. And our model lets each hot day add its own share, while a
+week of heat may do more than the sum of its days.
+
+```{r}
+#| chunk: one-day
+# one day of 30 degrees, followed for that day and three more
+four <- sapply(0:3, function(k) ratio(m, 30, mild, k)$ratio)
+extra <- base_day * sum(four - 1)
+# its standard error, by the delta method
+A <- (shape(30) - shape(mild)) %x% m$C[1:4, ]
+g <- base_day * drop(t(A) %*% exp(A %*% m$b))
+extra_se <- sqrt(drop(t(g) %*% m$V %*% g))
+round(c(four, extra = extra, low = extra - 1.96 * extra_se,
+        high = extra + 1.96 * extra_se), 3)
+```
+
+Now follow one hot day forwards instead. In the model, a day of 30 °C is
+followed by
+`r pct(100 * (four[1] - 1))` more deaths that day,
+`r pct(100 * (four[2] - 1))` the next, `r pct(100 * (four[3] - 1))` two days
+later and `r pct(100 * (four[4] - 1))` three days later. Take each share of the
+`r num(base_day)` deaths of a mild July day, and add.
+
+::: {.keynumber value="`r num(extra)`"}
+extra deaths went with one day of 30 °C in Chicago, over that day and the next
+three, on top of about `r num(4 * base_day)` (95% confidence interval
+`r num(extra - 1.96 * extra_se)` to `r num(extra + 1.96 * extra_se)`).
+:::
+
+Only `r num(base_day * (four[1] - 1))` of them came on the hot day itself. A
+count taken that evening would miss most of what followed.
+
+::: {.takeaway}
+A day's deaths carry the weather of several days. To see what one day did,
+follow it forwards and add.
+:::
+
+## Two curves, crossed
+
+Where do the factors come from? Each depends on how warm the day was and on how
+long ago it was. Temperature needs a bending curve, because both ends of the
+thermometer may do harm. Time needs one too, because an effect rises and fades.
+We **cross** the two curves and get a surface over temperature and days. The
+building block is a **cross-basis**, and the model a **distributed lag
+non-linear model**.[^dlnm]
+
+The heights are estimated from all fourteen years at once. We did not tune the
+settings on our data; we took them from a study of 384 places.[^lancet]
+
+```{r}
+#| label: fig-surface
+#| fig-cap: !expr 'sprintf("Deaths against those after a day of %s degrees, by the temperature of a day (across) and the days since (up).", one(mild))'
+#| fig-alt: "A map with temperature from minus 20 to 32 degrees across and 0 to 21 days since going up. A dark brown block of many more deaths stands at the right, above 29 degrees, in the lowest four rows. On the cold and cool side the bottom row shows fewer deaths, and above it a wide band of a few percent more reaches from 1 day to about 13."
+#| fig-height: 5.4
+map <- do.call(rbind, lapply(0:21, function(k) {
+  cbind(ratio(m, seq(-20, 32, 0.5), mild, k), after = k)
+}))
+classes <- c("Fewer, over 3%", "Fewer, 1 to 3%", "Within 1%",
+             "More, 1 to 3%", "More, 3 to 8%", "More, 8 to 20%",
+             "More, over 20%")
+map$class <- cut(100 * (map$ratio - 1), labels = classes,
+                 breaks = c(-Inf, -3, -1, 1, 3, 8, 20, Inf))
+fills <- c("#0f7981", "#8cc0c4", "#e9e9e4", "#f2d9b5",
+           "#dca05c", "#a96218", "#5a2f00")
+ggplot(map, aes(temp, after, fill = class)) +
+  geom_raster() +
+  scale_fill_manual(NULL, values = setNames(fills, classes),
+                    drop = FALSE) +
+  scale_x_continuous(expand = c(0, 0)) +
+  scale_y_continuous(expand = c(0, 0), breaks = c(0, 7, 14, 21)) +
+  guides(fill = guide_legend(ncol = 2)) +
+  labs(x = "Temperature of a day (\u00b0C)",
+       y = "Days since that day")
+```
+
+Read @fig-surface up a column. For a very hot day, on the right, the dark
+colour sits in the bottom rows: that day and the next few. For a cold day, on
+the left, the bottom row shows nothing extra. The warm colour starts a day or so
+later and lasts for two weeks. @fig-lags cuts two columns out of the map.
+
+```{r}
+#| label: fig-lags
+#| fig-cap: "Heat acts at once and is soon over. Cold starts late and lasts. Bands are 95% confidence intervals."
+#| fig-alt: !expr 'sprintf("Two panels, deaths factor against days since. A day of 30 degrees: about %s on the day, %s one day later, back to 1 by day 6 and slightly below 1 after day 17. A day of minus 10 degrees: below 1 on the day, rising to %s two days later, then slowly falling to 1 by day 19.", two(ratio(m, 30, mild, 0)$ratio), two(ratio(m, 30, mild, 1)$ratio), two(ratio(m, -10, mild, 2)$ratio))'
+#| fig-height: 4.8
+kinds <- c("A day of 30 \u00b0C", "A day of \u221210 \u00b0C")
+slices <- do.call(rbind, lapply(1:2, function(j) {
+  do.call(rbind, lapply(0:21, function(k) {
+    cbind(ratio(m, c(30, -10)[j], mild, k), after = k,
+          kind = kinds[j])
+  }))
+}))
+slices$kind <- factor(slices$kind, levels = kinds)
+ggplot(slices, aes(after, ratio)) +
+  geom_hline(yintercept = 1, linewidth = 0.4) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#0f7981",
+              alpha = 0.25) +
+  geom_line(colour = "#0f7981", linewidth = 0.8) +
+  facet_wrap(~kind, ncol = 1) +
+  scale_x_continuous(breaks = c(0, 3, 7, 14, 21)) +
+  labs(x = "Days since that day", y = "Factor on deaths")
+```
+
+Now multiply all the factors of one temperature, from the day itself to three
+weeks later. @fig-u draws that product for every temperature.
+
+```{r}
+#| chunk: whole
+cold_all <- ratio(m, -10, mild)
+hot_all <- ratio(m, 30, mild)
+round(rbind(cold_all, hot_all), 2)
+# the shares of extra deaths, added over the 22 days
+shares <- sapply(c(-10, 30), function(x) {
+  sum(sapply(0:21, function(k) ratio(m, x, mild, k)$ratio - 1))
+})
+round(shares, 2)
+```
+
+```{r}
+#| label: fig-u
+#| fig-cap: "With later days counted, a U. With the day alone, no cold side."
+#| fig-alt: !expr 'sprintf("Factor on deaths against temperature from minus 20 to 32 degrees. The solid line, counting 22 days, is U shaped: about %s at minus 10, lowest at %s degrees, then rising steeply to %s at 30. The dashed line, same day only, stays close to 1 on the cold side and rises only in the heat.", two(cold_all$ratio), one(mild), two(hot_all$ratio))'
+#| fig-height: 4
+x <- seq(-20, 32, 0.25)
+ways <- c("Day itself and 21 after", "Day itself only")
+u <- rbind(
+  cbind(ratio(m, x, mild), way = ways[1]),
+  data.frame(temp = x, ratio = same_day(x, mild), low = NA,
+             high = NA, way = ways[2]))
+u$way <- factor(u$way, levels = ways)
+ggplot(u, aes(temp, ratio, colour = way, linetype = way)) +
+  geom_hline(yintercept = 1, linewidth = 0.4) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#0f7981",
+              alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(NULL, values = c("#0f7981", "#8a4b00")) +
+  scale_linetype_manual(NULL, values = c("solid", "dashed")) +
+  coord_cartesian(ylim = c(0.8, 2.2)) +
+  labs(x = "Temperature (\u00b0C)", y = "Factor on deaths")
+```
+
+The cold side is back. A day of −10 °C comes to
+`r two(cold_all$ratio)` (95% confidence interval `r two(cold_all$low)` to
+`r two(cold_all$high)`), and a day of 30 °C to `r two(hot_all$ratio)`
+(`r two(hot_all$low)` to `r two(hot_all$high)`). Very roughly, one such cold
+day goes with extra deaths worth `r pct(100 * shares[1])` of one ordinary
+day's, spread over three weeks, and one such hot day with
+`r pct(100 * shares[2])`.
+
+Cool days are far more common than hot ones. Across those 384 places, far
+more deaths were put down to cold than to heat, mostly to days that were cool
+rather than extreme.
+
+::: {.deeper title="Building the cross-basis by hand"}
+Write the temperature curve as \(K\) pieces \(b_j(x)\) and the curve over lags
+as \(M\) pieces \(c_m(\ell)\). Here both have 5. Each pair gets one column:
+
+$$W_{t,jm} = \sum_{\ell=0}^{L} b_j(x_{t-\ell}) \, c_m(\ell)$$
+
+The model is \(\log \mu_t = a + s(t) + w_{d(t)} + \sum_{j,m} \theta_{jm} W_{t,jm}\),
+an ordinary `glm` with 25 extra columns. The effect of temperature \(x\) at lag
+\(\ell\), against a reference \(x_0\), is
+
+$$d_j = b_j(x) - b_j(x_0)$$
+
+$$\log F(x, \ell) = \sum_{j,m} \theta_{jm} \, d_j \, c_m(\ell)$$
+
+The cumulative effect sums this over \(\ell\) from 0 to \(L\) before taking
+the exponential. Its variance follows from the covariance matrix of the
+\(\theta_{jm}\), since it is a sum of them with known weights. Lags run to
+\(L = 21\), the curve over lags is a natural cubic spline with an intercept and
+three knots evenly spaced on a log scale, and the first 21 days drop out.
+
+```{r}
+#| chunk: same-arithmetic
+W <- crossed(temp, 21)
+flat <- matrix(shape(mild), nrow = 1) %x%
+  matrix(colSums(m$C), nrow = 1)
+by_model <- exp(sum((W[i, ] - flat) * m$b))
+c(by_model = by_model, by_lags = prod(all_f))
+```
+
+The walkthrough's arithmetic is the model's own. For 15 July, multiplying the
+factors of all 22 days gives `r two(prod(all_f))`, and working from the model's
+25 columns gives `r two(by_model)`.
+
+The package `dlnm` does all of this and more; we use only `splines` and `glm`
+so that nothing is hidden. In the study of 384 places, fewest deaths came at
+about the 80th to 90th percentile of temperature in temperate places. Our
+`r one(mild)` °C is higher, the `r num(100 * mean(temp < mild))`th. The lowest
+point of such a curve moves with the settings, so do not make much of it.
+:::
+
+## We hide a delay and try to find it
+
+A surface this flexible can draw shapes that are not there, so we test it where
+the answer is known. We keep Chicago's real temperatures and **simulate** the
+deaths. In this made-up city, each degree above 22 °C raises deaths for four
+days, and lowers them a little for the nine days after, as if some had been
+brought forward. The model is told none of this.
+
+```{r}
+#| chunk: simulate
+# made-up deaths on Chicago's real temperatures
+hot <- pmax(temp - 22, 0)
+truth <- c(0.012, 0.016, 0.012, 0.006, rep(-0.002, 9)) # lags 0-12
+past <- sapply(0:12, function(k) lagged(hot, k))
+past[is.na(past)] <- 0
+winter <- 0.1 * cos(2 * pi * seq_along(temp) / 365.25)
+set.seed(1995)
+made_up <- rpois(length(temp),
+                 110 * exp(winter + drop(past %*% truth)))
+sim <- fit_lags(made_up)
+# day 30 against day 22, lag by lag and added up
+planted <- c(truth, rep(0, 9)) * (30 - 22)
+found <- function(lags) ratio(sim, 30, 22, lags)
+round(rbind(planted = exp(planted[1:8]),
+  found = sapply(0:7, function(k) found(k)$ratio)), 3)
+first4 <- c(planted = exp(sum(planted[1:4])),
+            found = found(0:3)$ratio)
+whole <- c(planted = exp(sum(planted)), found = found(0:21)$ratio)
+# a model that looks only at the same day
+naive <- glm(made_up ~ slow + weekday + shape(temp),
+             family = quasipoisson)
+b_naive <- coef(naive)[grep("shape", names(coef(naive)))]
+naive30 <- exp(sum((shape(30) - shape(22)) * b_naive))
+round(rbind(first4, whole), 2)
+round(c(same_day_only = naive30), 2)
+```
+
+```{r}
+#| label: fig-sim
+#| fig-cap: "Simulated deaths, day of 30 against 22 degrees: planted truth (dashed), found (solid, 95% band)."
+#| fig-alt: !expr 'sprintf("Simulated data, two panels. Lag by lag, the found curve follows the planted one: about %s one day after, a little below 1 from about day 5 to day 12, then close to 1. Added up, both rise to about %s by day 3 and then fall back: planted %s, found %s after three weeks.", two(found(1)$ratio), one(first4[2]), two(whole[1]), two(whole[2]))'
+#| fig-height: 5
+views <- c("Each day after (simulated)", "Added up (simulated)")
+check <- do.call(rbind, lapply(0:21, function(k) {
+  rbind(
+    data.frame(found(k), view = views[1], after = k,
+               planted = exp(planted[k + 1])),
+    data.frame(found(0:k), view = views[2], after = k,
+               planted = exp(sum(planted[1:(k + 1)]))))
+}))
+check$view <- factor(check$view, levels = views)
+ggplot(check, aes(after, ratio)) +
+  geom_hline(yintercept = 1, linewidth = 0.4) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#0f7981",
+              alpha = 0.25) +
+  geom_line(colour = "#0f7981", linewidth = 0.8) +
+  geom_line(aes(y = planted), colour = "#8a4b00",
+            linetype = "dashed", linewidth = 0.8) +
+  facet_wrap(~view, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 3, 7, 14, 21)) +
+  labs(x = "Days since the hot day", y = "Factor on deaths")
+```
+
+The model finds the delay and the dip (@fig-sim). Over the first four days the
+planted factor is `r two(first4[1])` and it finds `r two(first4[2])`. A model that looks only
+at the same day says `r two(naive30)`, where the truth for that day is
+`r two(exp(planted[1]))`.
+
+## Some deaths may only be brought forward
+
+Some who die in a heat wave may have been so ill that they would have died
+within days anyway. This is called **harvesting**, or more gently **mortality
+displacement**. Then the weeks after have fewer deaths than usual, like the
+month after a bill paid early, and the added-up factor falls back, as in the
+lower panel of @fig-sim.
+
+```{r}
+#| chunk: bend
+m14 <- fit_lags(deaths, L = 14)
+m30 <- fit_lags(deaths, L = 30)
+added <- function(mm) {
+  do.call(rbind, lapply(0:mm$L, function(k) {
+    cbind(ratio(mm, 30, mild, 0:k), after = k, L = mm$L)
+  }))
+}
+bend <- rbind(added(m14), added(m), added(m30))
+ends <- sapply(list(m14, m, m30), function(mm) {
+  ratio(mm, 30, mild)$ratio
+})
+peak <- max(bend$ratio[bend$L == 21])
+round(c(peak_21 = peak, end_14 = ends[1], end_21 = ends[2],
+        end_30 = ends[3]), 2)
+```
+
+```{r}
+#| label: fig-bend
+#| fig-cap: "A day of 30 degrees. The fall depends on how far ahead the model may look."
+#| fig-alt: !expr 'sprintf("Added-up factor on deaths by days counted, three models. All rise steeply to about 1.5 within a week. With 21 days allowed the curve then falls to %s. With 14 days it ends at %s and with 30 days at %s, with no comparable fall.", two(ends[2]), two(ends[1]), two(ends[3]))'
+#| fig-height: 3.8
+bend$allowed <- factor(paste(bend$L, "days"),
+                       levels = paste(c(14, 21, 30), "days"))
+ggplot(bend, aes(after, ratio, colour = allowed,
+                 linetype = allowed)) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual("Looks ahead",
+    values = c("#8a4b00", "#0f7981", "#161c26")) +
+  scale_linetype_manual("Looks ahead",
+    values = c("dashed", "solid", "dotted")) +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 30)) +
+  labs(x = "Days counted after the hot day",
+       y = "Factor on deaths")
+```
+
+With the real deaths, the model that looks 21 days ahead peaks at `r two(peak)`
+and comes down to `r two(ends[2])`. That looks like harvesting. But let it look
+14 or 30 days ahead and the fall all but vanishes (@fig-bend). So we go back to
+counting, around the one heat wave everybody remembers.
+
+::: {.walkthrough title="Did the weeks after the heat wave give any deaths back?"}
+```{r}
+#| chunk: excess
+# expected: the same dates, a week either side, in other years
+same_dates <- function(x, years) {
+  mean(sapply(years, function(y) {
+    centre <- as.Date(paste0(y, format(x, "-%m-%d")))
+    mean(deaths[abs(day - centre) <= 7])
+  }))
+}
+starts <- as.Date("1995-07-14") + c(0, 7, 14, 21)
+in_week <- function(s) day >= s & day < s + 7
+seen <- sapply(1:4, function(w) sum(deaths[in_week(starts[w])]))
+expect <- function(years) {
+  round(sapply(1:4, function(w) {
+    sum(sapply(starts[w] + 0:6, same_dates, years = years))
+  }))
+}
+near <- expect(c(1993, 1994, 1996, 1997))
+over <- seen - near
+rbind(seen = seen, expected = near, extra = over)
+```
+
+1. For each week, take as expected the deaths of the same dates, and a week
+   either side, in 1993, 1994, 1996 and 1997.
+
+2. The week of 14 to 20 July: deaths seen, minus deaths expected.
+
+   `r num(seen[1])` − `r num(near[1])` = `r num(over[1])`
+
+3. Do the same for each of the three weeks after.
+
+   `r num(seen[2])` − `r num(near[2])` = `r num(over[2])`
+
+   `r num(seen[3])` − `r num(near[3])` = `r num(over[3])`
+
+   `r num(seen[4])` − `r num(near[4])` = `r num(over[4])`
+
+4. Add those three.
+
+   `r num(sum(over[2:4]))`
+
+::: {.result}
+After `r num(over[1])` extra deaths in one week, the next three weeks fell
+short of usual by only `r num(-sum(over[2:4]))`.
+:::
+:::
+
+```{r}
+#| chunk: baselines
+others <- list(near = near,
+  wider = expect(c(1991:1994, 1996:1999)),
+  earlier = expect(1987:1994))
+back <- sapply(others, function(e) {
+  c(first = seen[1] - e[1], after = sum(seen[2:4] - e[2:4]))
+})
+round(back)
+most_back <- max(-back[2, ] / back[1, ])
+```
+
+What counts as usual changes that answer. With other sets of years, the three
+weeks give back up to about one death in `r num(1 / most_back)` of the first
+week's extra. A study with a smoother method, over 50 days, put 26% of 692
+extra deaths that summer down to deaths brought forward.[^kaiser] It also found
+that Black residents were at higher risk, and that fewer of their deaths had
+merely been brought forward.
+
+So some deaths were probably early, and most were not made up for within three
+weeks. A death that comes a little early is still a loss.
+
+::: {.deeper title="How much do our choices matter?"}
+We change one choice at a time. The reference stays at `r one(mild)` °C.
+
+```{r}
+#| chunk: choices
+summer95 <- day >= as.Date("1995-06-01") &
+  day <= as.Date("1995-08-31")
+hidden <- deaths
+hidden[summer95] <- NA
+models <- list(
+  "As above" = m,
+  "Delays up to 14 days" = m14,
+  "Delays up to 30 days" = m30,
+  "Slow curve 4 a year" = fit_lags(deaths, per_year = 4),
+  "Slow curve 10 a year" = fit_lags(deaths, per_year = 10),
+  "Other temperature knots" =
+    fit_lags(deaths, curve = curve_at(c(0.1, 0.5, 0.9))),
+  "Ozone and particles added" = fit_lags(deaths,
+    more = cbind(chicago$ozone, chicago$pm10)),
+  "Without summer 1995" = fit_lags(hidden))
+checks <- t(sapply(models, function(mm) {
+  c(four = ratio(mm, 30, mild, 0:3)$ratio,
+    hot = ratio(mm, 30, mild)$ratio,
+    cold = ratio(mm, -10, mild)$ratio)
+}))
+round(checks, 2)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(rownames(checks), checks, row.names = NULL),
+  col.names = c("Choice", "Heat, 4 days", "Heat, all",
+                "Cold, all"),
+  digits = 2,
+  caption = "Factors on deaths: heat is 30 degrees, cold is -10."
+)
+```
+
+The first four days of heat hardly move with the settings. The total over all
+days does, and it is the part to distrust. Leaving out the summer of 1995
+moves everything about heat: one extreme week carries much of what we know
+about days this hot. Adding ozone and particles in the air changes little, though
+the particle readings are blank on `r sum(is.na(chicago$pm10))` days.
+
+With the later days in the model, the extra scatter is
+`r two(summary(m$fit)$dispersion)`, where Poisson promises 1. The leftovers of
+one day and the next correlate at
+`r two(acf(residuals(m$fit, "pearson"), plot = FALSE)$acf[2])`, so memory left
+in the counts is slight. In a report, give the lag length, both curves, the
+slow curve, the reference temperature, the cumulative effect with its interval,
+and what happens when these change.
+:::
+
+## The same question, with matched days
+
+```{r}
+#| chunk: saturdays
+sat <- which(format(day, "%Y-%m") == "1995-07" & weekday == 6)
+warm3 <- sapply(sat, function(k) mean(temp[k - 0:2]))
+data.frame(day = day[sat], deaths = deaths[sat],
+           three_days = round(warm3, 1))
+share <- deaths[i] / sum(deaths[sat])
+```
+
+There is a second way to remove the season, with no smooth curve. Take one
+person who died on Saturday 15 July 1995. Compare that day with the other
+Saturdays of July: same summer, same weekday, same person, same home. Was the
+day of death the hotter one?
+
+Each person is their own control. This is a **case-crossover** study, a
+relative of the [case-control study](/lectures/comm-epid/case-control/). Taking
+the same weekdays of the same month is called **time-stratified**.[^crossover]
+
+::: {.walkthrough title="Did 15 July hold more than its share of July's Saturdays?"}
+1. The five Saturdays were 1, 8, 15, 22 and 29 July. The average temperature of
+   each with the two days before it, in °C, was
+
+   `r paste(one(warm3), collapse = ", ")`
+
+2. Add up the deaths on the five days.
+
+   `r paste(deaths[sat], collapse = " + ")` = `r num(sum(deaths[sat]))`
+
+3. If the weather of the days made no difference, each Saturday would hold
+   about a fifth.
+
+   `r num(sum(deaths[sat]))` / `r length(sat)` = `r num(sum(deaths[sat]) / length(sat))`
+
+4. See what 15 July held.
+
+   `r deaths[i]` / `r num(sum(deaths[sat]))` = `r pct(100 * share)`
+
+::: {.result}
+The hottest of the five days held `r pct(100 * share)` of the deaths, where a
+fifth, `r pct(100 / length(sat))`, would be its even share.
+:::
+
+::: {.formula}
+$$p_t = \frac{\exp(\eta_t)}{\sum_{s} \exp(\eta_s)}$$
+
+\(p_t\) is the chance that a death in this group of days falls on day \(t\),
+and \(\eta_t\) what the weather adds to the logarithm on that day. The sum runs
+over the matched days.
+:::
+:::
+
+```{r}
+#| chunk: crossover
+# one set of matched days: same year, month and weekday
+matched <- interaction(format(day, "%Y-%m"), weekday,
+                       drop = TRUE)
+W <- crossed(temp, 21) # the same crossed curves
+pairs_fit <- glm(deaths ~ matched + W, family = quasipoisson)
+j <- grep("^W", names(coef(pairs_fit)))
+cc <- list(b = coef(pairs_fit)[j], V = vcov(pairs_fit)[j, j],
+           C = m$C, curve = shape, L = 21)
+cc_cold <- ratio(cc, -10, mild)
+cc_hot <- ratio(cc, 30, mild)
+round(rbind(cc_cold, cc_hot), 2)
+nlevels(matched)
+```
+
+Doing this for all `r num(nlevels(matched))` sets of matched days, with the same
+crossed curves, gives `r two(cc_cold$ratio)` for −10 °C
+(`r two(cc_cold$low)` to `r two(cc_cold$high)`) and `r two(cc_hot$ratio)` for
+30 °C (`r two(cc_hot$low)` to `r two(cc_hot$high)`). The smooth curve gave
+`r two(cold_all$ratio)` and `r two(hot_all$ratio)`. The two agree well. They
+share the data and the curves, so this checks only how the season was removed.
+
+::: {.deeper title="One likelihood, two names"}
+In a case-crossover analysis each death is a small group: the day it happened
+and its matched days, compared by conditional logistic regression. Deaths on
+the same day with the same matched days give the same term, so the whole
+analysis equals a Poisson model for the daily counts with one level for each set
+of matched days. We check this on the summer of 1995, with a single
+number for each degree above 25 °C.
+
+```{r}
+#| chunk: clogit
+library(survival)
+s <- which(summer95)
+set <- droplevels(matched[s])
+above <- pmax(temp[s] - 25, 0)
+n_s <- deaths[s]
+counts <- glm(n_s ~ set + above, family = poisson)
+# one row for each death and each of its matched days
+long <- do.call(rbind, lapply(levels(set), function(k) {
+  days <- which(set == k)
+  died <- rep(days, n_s[days])
+  data.frame(
+    person = paste(k, rep(seq_along(died), each = length(days))),
+    case = as.numeric(rep(days, length(died)) ==
+                        rep(died, each = length(days))),
+    above = above[rep(days, length(died))])
+}))
+persons <- clogit(case ~ above + strata(person), data = long,
+                  method = "breslow")
+c(rows = nrow(long), counts = coef(counts)[["above"]],
+  persons = coef(persons)[["above"]])
+```
+
+`r num(nrow(long))` rows of persons and `r num(length(s))` rows of days give
+the same coefficient for each degree, `r num(coef(counts)[["above"]], 4)`. The count form is faster
+and lets us allow for extra scatter. Matched days should be chosen before
+looking at who died when, and the month with its weekdays does that. Days
+picked only before each death would let any trend in temperature pass for an
+effect.
+:::
+
+## What the nurse can take home
+
+"So what do I tell my staff?" asks the nurse.
+
+In Chicago, heat was quick: most of its extra deaths came on the hot day and
+the next three. Cold was slow: nothing on the day, then a rise that lasted two
+weeks. A count of one evening misses much of both.
+
+The worst days went far beyond the usual curve. And the size of the heat effect
+leans on the summer of 1995. Leave that summer out, and the four factors of a
+30 °C day, multiplied, fall from `r two(checks["As above", "four"])` to
+`r two(checks["Without summer 1995", "four"])`.
+
+These are counts of deaths set against a thermometer. Other things travel with
+heat, and these numbers alone cannot show what caused a death. The medical
+examiner's count points the same way. A study of that week found the risk
+highest among ill people who were cut off from others and had no air
+conditioning.[^semenza] That is a list for home visits.
+
+A warning: the temperature with the fewest deaths differs between climates, so
+Chicago's curve belongs to Chicago.
+
+"Heat comes and goes by itself," says the doctor. "Nobody chooses the day. What
+about a change that somebody made, on a date we know?" That is
+[The Seat Belt Law](/lectures/time-series/intervention/).
+
+[^data]: The National Morbidity, Mortality, and Air Pollution Study, from the R
+    package gamair by Simon Wood (GPL). Peng, R. D., & Welty, L. J. (2004).
+    The NMMAPSdata package. *R News*, 4(2).
+
+[^whitman]: Whitman, S., Good, G., Donoghue, E. R., Benbow, N., Shou, W., & Mou,
+    S. (1997). Mortality in Chicago attributed to the July 1995 heat wave.
+    *American Journal of Public Health*, 87(9), 1515-1518.
+    <https://doi.org/10.2105/ajph.87.9.1515>
+
+[^bhaskaran]: Bhaskaran, K., Gasparrini, A., Hajat, S., Smeeth, L., &
+    Armstrong, B. (2013). Time series regression studies in environmental
+    epidemiology. *International Journal of Epidemiology*, 42(4), 1187-1195.
+    <https://doi.org/10.1093/ije/dyt092>
+
+[^dlnm]: Gasparrini, A., Armstrong, B., & Kenward, M. G. (2010). Distributed lag
+    non-linear models. *Statistics in Medicine*, 29(21), 2224-2234.
+    <https://doi.org/10.1002/sim.3940>
+
+[^lancet]: Gasparrini, A., Guo, Y., Hashizume, M., et al. (2015). Mortality risk
+    attributable to high and low ambient temperature: a multicountry
+    observational study. *The Lancet*, 386(9991), 369-375.
+    <https://doi.org/10.1016/S0140-6736(14)62114-0>
+
+[^kaiser]: Kaiser, R., Le Tertre, A., Schwartz, J., Gotway, C. A., Daley, W. R.,
+    & Rubin, C. H. (2007). The effect of the 1995 heat wave in Chicago on
+    all-cause and cause-specific mortality. *American Journal of Public
+    Health*, 97(S1), S158-S162. <https://doi.org/10.2105/AJPH.2006.100081>
+
+[^crossover]: Janes, H., Sheppard, L., & Lumley, T. (2005). Case-crossover
+    analyses of air pollution exposure data: referent selection strategies and
+    their implications for bias. *Epidemiology*, 16(6), 717-726.
+    <https://doi.org/10.1097/01.ede.0000181315.18836.9d>. On counting by
+    matched days: Armstrong, B. G., Gasparrini, A., & Tobias, A. (2014).
+    Conditional Poisson models: a flexible alternative to conditional logistic
+    case cross-over analysis. *BMC Medical Research Methodology*, 14, 122.
+    <https://doi.org/10.1186/1471-2288-14-122>
+
+[^semenza]: Semenza, J. C., Rubin, C. H., Falter, K. H., et al. (1996).
+    Heat-related deaths during the July 1995 heat wave in Chicago. *New England
+    Journal of Medicine*, 335(2), 84-90.
+    <https://doi.org/10.1056/NEJM199607113350203>
