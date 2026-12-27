@@ -1,0 +1,177 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Dengue next month and next year: how good is a forecast?"
+
+slides:
+  - layout: statement
+    body: |
+      "How many beds for dengue next month? And next year?"
+
+      The doctor: **same as last month**, and **same as last year**.
+    notes: |
+      A form from the hospital. The statistician answers: "Those are two
+      forecasts. How do you know how good they are?" A short introduction to
+      forecasting; it leaves much out.
+
+  - layout: content
+    heading: Ten years of dengue, one number a month
+    chunk: months
+    show: [code, output]
+    body: |
+      Reported cases in Indonesia, 2015 to 2024. Two months are **blank**.
+    notes: |
+      OpenDengue, provinces added up. A reported case is not every infection, and
+      it is not a bed. A blank is not a zero. The file ends in December 2024, so
+      "next month" is January 2025.
+
+  - layout: figure
+    heading: A ruler through the waves
+    chunk: fig-line
+    body: |
+      For January 2025 it says **12,830**.
+    notes: |
+      The two simple answers disagree too: December 2024 had 14,212 cases,
+      January 2024 had 26,945. The straight line does not know the month, or what
+      happened last month.
+
+  - layout: figure
+    heading: Slow waves, a season, and the rest
+    chunk: fig-parts
+    notes: |
+      Log scales: equal ratios take equal height. A typical January has 1.76
+      times the cases of the slow level, September 0.63 times. The two blank
+      months are filled between their neighbours for this picture only.
+
+  - layout: figure
+    heading: This month remembers last month
+    chunk: fig-memory
+    body: |
+      Autocorrelation: **0.87** after a month, **0.21** after a year.
+    notes: |
+      The correlation of the series with its own earlier self, on the log scale.
+      After four months it is 0.29. Last month is a strong clue, the same month
+      last year a weak one.
+
+  - layout: content
+    heading: A model with a memory
+    chunk: model
+    show: [code, output]
+    body: |
+      ARIMA: the usual value for the month, plus 95 hundredths of today's
+      distance from usual.
+    notes: |
+      Set out before the race, though by people who had seen all ten years. The
+      seasonal part comes out at -1: last year's surprise is discarded. The share
+      0.95 is on the log scale.
+
+  - layout: statement
+    heading: Hide the future
+    body: |
+      Stand at the end of a month. Forecast twelve months. Open the envelope.
+
+      Move one month on, and again.
+    notes: |
+      A rolling origin, from the end of 2019 to November 2024, the model refitted
+      each time. Miss: the larger of forecast and truth divided by the smaller.
+
+  - layout: content
+    heading: One starting point
+    body: |
+      End of February 2022. Truth for March: **10,082**.
+
+      | Guess | Said | Miss (times) |
+      |:--|--:|--:|
+      | Model | 11,268 | 1.12 |
+      | Last month | 11,849 | 1.18 |
+      | A year earlier | 5,712 | 1.77 |
+    notes: |
+      An ordinary starting point, picked because its misses are close to the
+      usual ones.
+
+  - layout: figure
+    heading: All starting points
+    chunk: fig-race
+    body: |
+      A month ahead: **1.20**. A year ahead: all near **1.9**.
+    notes: |
+      Month ahead: model 1.20, last month 1.23, ruler 1.59, a year earlier 1.82.
+      Year ahead: model 1.83, ruler 1.88, the two simple guesses 1.94 (they are
+      one guess there).
+
+  - layout: statement
+    heading: A modest win
+    body: |
+      Closer than "a year earlier" in **51 of 59** months.
+
+      Closer than "last month" in only **30**.
+    notes: |
+      Against last month it is a coin toss, and the small edge on average could
+      easily be luck.
+
+  - layout: content
+    heading: One test year, 2023
+    chunk: splits
+    show: [output]
+    body: |
+      Model 1.36, a year earlier 1.32, December repeated **1.15**.
+    notes: |
+      Built on 2015 to 2022 and asked for all of 2023, the model comes last. A
+      report could stop here. The table shows the same test for five years; the
+      numbers are typical misses, as factors.
+
+  - layout: figure
+    heading: The winner changes with the year
+    chunk: fig-years
+    notes: |
+      Each of the three methods wins at least once. The pandemic years may have
+      changed both care and reporting. Test on many starting points.
+
+  - layout: figure
+    heading: A forecast is a range
+    chunk: fig-fan
+    body: |
+      January 2025: about 29,000, from **22,000 to 38,000**.
+    notes: |
+      That is the model's own 80% range. December 2025: 5,600 to 21,900. The
+      further ahead, the wider.
+
+  - layout: content
+    heading: Did the 80% ranges keep their promise?
+    chunk: coverage
+    show: [output]
+    body: |
+      A month ahead: **76 in 100**. A year ahead: **55 in 100**.
+    notes: |
+      45 of 59, and 27 of 49. The year-ahead forecasts overlap, so they are far
+      fewer separate tries than they look. The model's range leaves out that its
+      numbers are estimates, that it may be the wrong model, and that the future
+      may change.
+
+  - layout: statement
+    heading: What to tell the hospital
+    body: |
+      January 2025: plan for **21,000 to 40,000** reported cases.
+
+      December 2025: **4,000 to 32,000**.
+    notes: |
+      Ranges built from the misses that happened in the race, meant to hold about
+      8 times in 10, not yet tested on new months. These are the country's
+      reported cases, not this hospital's beds.
+
+  - layout: statement
+    heading: Simple guesses are hard to beat
+    body: |
+      Make every clever forecast race "same as last month" first.
+    notes: |
+      M4 competition, 100,000 series: five of the six pure machine learning
+      entries were no more accurate than repeating the last value with an
+      allowance for the season (Makridakis and others, 2018).
+
+  - layout: statement
+    heading: Next
+    body: |
+      We forecast months.
+
+      Can we do it for a life?
+    notes: |
+      Left out: state-space models, several series, interventions, maps. Next:
+      Most Are Still Alive.
