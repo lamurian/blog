@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='244.80pt' viewBox='0 0 439.20 244.80'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='244.80' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpNDQuOTR8NDIxLjI3fDUuOTh8MjA2LjI0'>
+    <rect x='44.94' y='5.98' width='376.33' height='200.26' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNDQuOTR8NDIxLjI3fDUuOTh8MjA2LjI0)'>
+<polyline points='44.94,166.79 421.27,166.79 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='44.94,123.45 421.27,123.45 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='44.94,80.10 421.27,80.10 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='44.94,36.75 421.27,36.75 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='62.04,206.24 62.04,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='130.47,206.24 130.47,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='198.89,206.24 198.89,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='267.31,206.24 267.31,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='335.74,206.24 335.74,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='404.16,206.24 404.16,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='233.10' y1='206.24' x2='233.10' y2='5.98' style='stroke-width: 1.36; stroke: #7F7F7F; stroke-linecap: butt;' />
+<polyline points='62.04,138.18 130.47,110.01 198.89,104.81 267.31,151.19 335.74,163.76 404.16,149.02 ' style='stroke-width: 1.92; stroke: #8A4B00; stroke-linecap: butt;' />
+<polyline points='62.04,120.58 130.47,132.45 198.89,99.96 267.31,52.86 335.74,70.95 404.16,48.10 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-dasharray: 10.24,5.12; stroke-linecap: butt;' />
+<circle cx='62.04' cy='138.18' r='3.01' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='130.47' cy='110.01' r='3.01' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='198.89' cy='104.81' r='3.01' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='267.31' cy='151.19' r='3.01' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='335.74' cy='163.76' r='3.01' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='404.16' cy='149.02' r='3.01' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='62.04' cy='120.58' r='3.01' style='stroke-width: 0.90; stroke: #0F7981;' />
+<circle cx='130.47' cy='132.45' r='3.01' style='stroke-width: 0.90; stroke: #0F7981;' />
+<circle cx='198.89' cy='99.96' r='3.01' style='stroke-width: 0.90; stroke: #0F7981;' />
+<circle cx='267.31' cy='52.86' r='3.01' style='stroke-width: 0.90; stroke: #0F7981;' />
+<circle cx='335.74' cy='70.95' r='3.01' style='stroke-width: 0.90; stroke: #0F7981;' />
+<circle cx='404.16' cy='48.10' r='3.01' style='stroke-width: 0.90; stroke: #0F7981;' />
+<text x='62.04' y='32.81' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='183.81px' lengthAdjust='spacingAndGlyphs'>others, moved down (dashed)</text>
+<text x='62.04' y='193.20' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='100.62px' lengthAdjust='spacingAndGlyphs'>California (solid)</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+<text x='38.66' y='171.52' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>26</text>
+<text x='38.66' y='128.18' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>27</text>
+<text x='38.66' y='84.83' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.97px' lengthAdjust='spacingAndGlyphs'>28</text>
+<text x='38.66' y='41.48' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='15.98px' lengthAdjust='spacingAndGlyphs'>29</text>
+<text x='62.04' y='221.97' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.61px' lengthAdjust='spacingAndGlyphs'>Oct</text>
+<text x='62.04' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='29.61px' lengthAdjust='spacingAndGlyphs'>2010</text>
+<text x='130.47' y='221.97' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='22.41px' lengthAdjust='spacingAndGlyphs'>Jan</text>
+<text x='130.47' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>2011</text>
+<text x='198.89' y='221.97' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.81px' lengthAdjust='spacingAndGlyphs'>Apr</text>
+<text x='198.89' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>2011</text>
+<text x='267.31' y='221.97' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='18.27px' lengthAdjust='spacingAndGlyphs'>Jul</text>
+<text x='267.31' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>2011</text>
+<text x='335.74' y='221.97' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='21.61px' lengthAdjust='spacingAndGlyphs'>Oct</text>
+<text x='335.74' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>2011</text>
+<text x='404.16' y='221.97' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='22.41px' lengthAdjust='spacingAndGlyphs'>Jan</text>
+<text x='404.16' y='236.01' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='29.33px' lengthAdjust='spacingAndGlyphs'>2012</text>
+<text transform='translate(16.17,106.11) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='113.14px' lengthAdjust='spacingAndGlyphs'>Sign-ups per 100</text>
+</g>
+</g>
+</svg>
