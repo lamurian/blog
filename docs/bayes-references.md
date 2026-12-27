@@ -209,12 +209,21 @@ further reading only.
 
 ## 13. `maps`
 
-- Besag, J., York, J., & Molli�, A. (1991). Bayesian image restoration, with two
+- Besag, J., York, J., & Mollié, A. (1991). Bayesian image restoration, with two
   applications in spatial statistics. *Annals of the Institute of Statistical
   Mathematics*, 43(1), 1-20. <https://doi.org/10.1007/BF00116466>
 - Riebler, A., Sørbye, S. H., Simpson, D., & Rue, H. (2016). An intuitive Bayesian
   spatial model for disease mapping that accounts for scaling. *Statistical Methods in
   Medical Research*, 25(4), 1145-1165. <https://doi.org/10.1177/0962280216660421>
+- Freni-Sterrantino, A., Ventrucci, M., & Rue, H. (2018). A note on intrinsic conditional
+  autoregressive models for disconnected graphs. *Spatial and Spatio-temporal
+  Epidemiology*, 26, 25-34. <https://doi.org/10.1016/j.sste.2018.04.002>
+- Morris, M., et al. (2019). Bayesian hierarchical spatial models: Implementing the Besag
+  York Mollié model in Stan. *Spatial and Spatio-temporal Epidemiology*, 31, 100301.
+  <https://doi.org/10.1016/j.sste.2019.100301>
+- Richardson, S., Thomson, A., Best, N., & Elliott, P. (2004). Interpreting posterior
+  relative risk estimates in disease-mapping studies. *Environmental Health
+  Perspectives*, 112(9), 1016-1025. <https://doi.org/10.1289/ehp.6740>
 
 ## 14. `decisions`
 

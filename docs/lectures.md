@@ -1154,7 +1154,7 @@ groups, compare models, monitor a trial, pool evidence, and turn a belief into a
 | 100 | `trials` | May We Stop Now? | "It is working. Why go on tossing coins?" | One trial at a time. What do we do with twenty-two? |
 | 110 | `evidence` | The Magnesium Affair | 1993: cheap, safe, and it halves deaths. 1995: it does nothing | All those tables were complete. Ours never is |
 | 120 | `unknowns` | Everything Unknown Is a Parameter | A hospital where nobody's cholesterol was measured | A blank borrows from its own row. Can a place borrow from next door? |
-| 130 | `maps` | Neighbours Know Something | The reddest province on the map has the fewest people | We know what to believe. What do we do? |
+| 130 | `maps` | Neighbours Know Something | The reddest province on the map was below the typical one a year before | We know what to believe. What do we do? |
 | 140 | `decisions` | From Belief to Action | "Is it more likely than not? Then why do you hesitate?" | The end of the course and of all courses: the 303 patients, the four words in the margin, and what we would do on Monday |
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours
