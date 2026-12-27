@@ -1,0 +1,167 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One pile of reaction times, three "typical" answers
+
+slides:
+  - layout: statement
+    body: |
+      "How long does it take to decide that a string of letters is a word?"
+
+      The psychologist brings **7,358** reaction times.
+    notes: |
+      A real experiment by Freeman and colleagues: 25 people pressed "word" or
+      "not a word". These are not our patients and say nothing about hearts.
+      The data are words.csv, from the R package afex (GPL).
+
+  - layout: content
+    heading: Three colleagues, three answers
+    chunk: words
+    show: [code, output]
+    body: |
+      Seconds: mean, median and 10% **trimmed mean**.
+    notes: |
+      The doctor adds up and divides. The statistician takes the middle one.
+      The psychologist drops the fastest and slowest tenth and averages the rest.
+
+  - layout: figure
+    heading: A long right tail pulls them apart
+    chunk: fig-three
+    notes: |
+      63 answers in 100 are quicker than the mean. The doctor proposes a vote.
+      Ask the room which one they would vote for, and why. A vote cannot choose:
+      none of the three has been given a job.
+
+  - layout: content
+    heading: What do you want to know?
+    body: |
+      | 300 decisions, booked with | Seconds |
+      |---|---|
+      | the mean | **341** |
+      | the median | **286** |
+
+      The room needs the mean. "What is usual?" needs the median.
+    notes: |
+      Only the mean times the count gives the total back. The median would
+      leave the booking 55 seconds short. Times count deciding only, no pauses.
+
+  - layout: content
+    heading: Three words
+    steps: true
+    body: |
+      - **Estimand**: what you want to know. The dish you ordered
+      - **Estimator**: the recipe. "Add up and divide"
+      - **Estimate**: what it makes today, 1.135 s. Tonight's plate
+    notes: |
+      Say what you want to know before you choose how to guess it.
+
+  - layout: content
+    heading: Cook it many times
+    chunk: draws
+    show: [code]
+    body: |
+      Pretend the 7,358 answers are all there are. Draw 20, apply three recipes,
+      repeat 10,000 times.
+    notes: |
+      A pretence, so that the truth is known. It is also a pretence that the
+      answers are independent: they come from 25 people, and one person's
+      answers hang together.
+
+  - layout: figure
+    heading: Each recipe makes a pile
+    chunk: fig-dinners
+    notes: |
+      Target: the mean time, 1.135 s. The mean is centred on it. The trimmed mean
+      centres at 1.05 and the median at 0.97: that gap is bias. The width is
+      variance. Standard deviations: 0.131 mean, 0.125 median, 0.115 trimmed.
+
+  - layout: statement
+    heading: One score for two kinds of miss
+    body: |
+      $$\text{MSE} = \text{variance} + \text{bias}^2$$
+
+      The average of the squared distance to the target.
+    notes: |
+      Squaring makes left and right count alike and punishes large misses. The
+      split is proven in the chapter. Small is good.
+
+  - layout: content
+    heading: Ten answers, aiming at the mean
+    body: |
+      | Recipe | Variance | Bias² | Score |
+      |---|---|---|---|
+      | Mean | 0.0359 | 0 | 0.0359 |
+      | Trimmed | 0.0287 | 0.0056 | **0.0343** |
+
+      Yet the trimmed mean is nearer in only 39 samples in 100.
+    notes: |
+      It wins because its bad days are less bad: it misses by more than 0.4 s in
+      1.6 samples in 100, the mean in 3.3. A lower score does not mean nearer on
+      most days. Simulated from the real times, 40,000 samples.
+
+  - layout: figure
+    heading: The win does not last
+    chunk: fig-score
+    notes: |
+      With 20 answers the mean already scores best. With 200 the scores of the
+      median and the trimmed mean are almost all bias. More data shrinks scatter,
+      not bias. Note that each panel has its own scale.
+
+  - layout: split
+    heading: A clean bell, then 1 wild value in 10
+    chunk: bells
+    show: [output]
+    body: |
+      **Simulated.** Variance from 20 values, where the mean on a clean bell is
+      about 1.
+    notes: |
+      Symmetric shapes, so all three aim at the same centre. Wild values come
+      from a bell five times as wide, on both sides. On the clean bell the median
+      needs about 29 patients to be as steady as the mean of 20.
+
+  - layout: figure
+    heading: The mean pays the most
+    chunk: fig-wild
+    notes: |
+      The mean goes to 3.4, the median to 1.7, the trimmed mean to 1.5. Robust:
+      still good when the assumptions are a little wrong. Breakdown point: one
+      value can drag the mean anywhere; the median holds until half are spoilt.
+
+  - layout: figure
+    heading: Does more data help?
+    chunk: fig-more
+    notes: |
+      Simulated studies from the real times. The mean of all closes in on 1.135:
+      consistent. The mean of the first ten has no bias and never gets closer.
+      The median closes in on 0.953, so it is consistent for the median, not for
+      the mean.
+
+  - layout: content
+    heading: Which recipe for which question
+    body: |
+      | You want | Use |
+      |---|---|
+      | A total: time, cost, doses | Mean |
+      | A usual case | Median |
+      | Symmetric, with wild values | Trimmed mean |
+      | A clean bell | Mean |
+    notes: |
+      Booking the room: mean, 1.135 s a decision. Telling a volunteer what is
+      usual: median, 0.953 s.
+
+  - layout: content
+    heading: Two cautions
+    steps: true
+    body: |
+      - Decide how to trim **before** you look
+      - An odd value is a question. Look at it first
+    notes: |
+      Trying several cuts and keeping the nicest number is another recipe, and
+      none of the scores applies to it. All times in this file lie between 0.2
+      and 5 seconds; somebody seems to have set limits, and the description of
+      the file does not say.
+
+  - layout: statement
+    heading: Where do good recipes come from?
+    body: |
+      We judged three that somebody handed us.
+    notes: |
+      The next chapter: likelihood.

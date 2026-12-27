@@ -1,0 +1,830 @@
+---
+title: "The Best Guess"
+description: >-
+  Three colleagues find three typical reaction times in one pile of data. To
+  choose, say what you want to know, then judge each recipe by what it would do
+  on many other samples.
+date: 2020-11-21
+weight: 40
+tags: ["descriptive-statistics", "sampling", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  out <- formatC(x, format = "f", digits = d, big.mark = ",")
+  sub("^-", "\u2212", out)
+}
+```
+
+```{r}
+#| include: false
+words <- read.csv("../../data/words.csv")
+people <- length(unique(words$person))
+```
+
+[The last chapter](/lectures/statistics/distributions/) drew the whole shape of
+chance. Now the statistician wants one number to speak for such a shape.
+
+"How long does it take to decide that a string of letters is a word?" asks the
+doctor. The psychologist has something to practise on from their old laboratory,
+a real experiment by Freeman and colleagues.[^words] `r people` people saw
+strings of letters, one at a time. For each they pressed a button for "word" or
+"not a word", and a clock ran until they did. These are not our patients, and
+their times say nothing about anybody's heart.
+
+## Three numbers and a vote
+
+Three colleagues each go away to find the typical time.
+
+```{r}
+#| chunk: words
+words <- read.csv("../../data/words.csv")
+rt <- words$rt # seconds, one row for each answer
+centre <- c(mean = mean(rt), median = median(rt),
+            trimmed = mean(rt, trim = 0.1))
+length(rt)
+round(centre, 3)
+```
+
+The doctor adds up all `r num(length(rt))` times and divides by how many there
+are. That is the [mean](/lectures/biostatistics/intro/),
+`r num(centre[["mean"]], 3)` seconds.
+
+The statistician lines the times up and takes the one in the middle, the
+**median**: `r num(centre[["median"]], 3)` seconds.
+
+The psychologist has a habit from the laboratory: set aside the fastest tenth
+and the slowest tenth, and average what is left. This is a **trimmed mean**,
+here `r num(centre[["trimmed"]], 3)` seconds.
+
+```{r}
+#| label: fig-three
+#| fig-cap: !expr 'sprintf("All %s answers, three typical times. The few slower than 3.5 seconds are out of view.", num(length(rt)))'
+#| fig-alt: !expr 'sprintf("Histogram of reaction times. It rises steeply to a peak below one second and falls away in a long right tail. Three upright lines stand close together: the median at %s, the trimmed mean at %s and the mean at %s seconds.", num(centre[["median"]], 3), num(centre[["trimmed"]], 3), num(centre[["mean"]], 3))'
+library(ggplot2)
+kinds <- c("Median", "Trimmed", "Mean")
+shown <- factor(paste(kinds, num(centre[c(2, 3, 1)], 3)))
+shown <- factor(shown, levels = as.character(shown))
+marks <- data.frame(which = shown, at = centre[c(2, 3, 1)])
+ggplot(words, aes(rt)) +
+  geom_histogram(binwidth = 0.1, boundary = 0,
+                 fill = "#a9cdd0") +
+  geom_vline(data = marks, linewidth = 0.9,
+             aes(xintercept = at, colour = which,
+                 linetype = which)) +
+  scale_colour_manual(values = c("#161c26", "#8a4b00",
+                                 "#0f7981")) +
+  scale_linetype_manual(values = c("dashed", "dotted",
+                                   "solid")) +
+  coord_cartesian(xlim = c(0, 3.5)) +
+  labs(x = "Time to decide (seconds)", y = "Answers",
+       colour = NULL, linetype = NULL)
+```
+
+@fig-three shows why they differ. A time cannot go below zero but can go a long
+way up, so the pile has a long right tail. The tail pulls the mean upwards:
+`r num(100 * mean(rt < mean(rt)))` answers in 100 were quicker than it.
+
+The doctor proposes a vote. There are three voters and three candidates, and
+each voter is fond of their own. The doctor then offers the trimmed mean, since
+it is in the middle and nobody can be offended. "In the middle of three
+opinions," says the statistician. "Opinions about what?"
+
+All three sums are correct. A vote cannot choose between them, because none of
+the three has been given a job.
+
+## What did you want to know?
+
+Before asking which recipe is best, name the dish. The doctor is booking a room
+for a new volunteer and needs to know how long the answering will take. The
+volunteer asks something else: how long does one decision usually take?
+
+::: {.walkthrough title="How long will 300 decisions take?"}
+```{r}
+#| chunk: sitting
+strings <- 300 # about what each person in the experiment saw
+round(strings * centre[c("mean", "median")]) # seconds
+```
+
+```{r}
+#| include: false
+by_mean <- round(strings * centre[["mean"]])
+by_median <- round(strings * centre[["median"]])
+```
+
+1. Multiply the number of strings by the mean time.
+
+   `r strings` × `r num(centre[["mean"]], 3)` = `r num(by_mean)` seconds
+
+2. Try the same with the median.
+
+   `r strings` × `r num(centre[["median"]], 3)` = `r num(by_median)` seconds
+
+3. See how much the second booking falls short.
+
+   `r num(by_mean)` − `r num(by_median)` = `r num(by_mean - by_median)` seconds
+
+::: {.result}
+Book for the mean: about `r num(by_mean / 60, 1)` minutes of deciding, not
+counting pauses. The median would leave you about
+`r num(by_mean - by_median)` seconds short.
+:::
+:::
+
+Only the mean gives the total back when multiplied by the count, which is also
+why [a budget is paid in means](/lectures/health-econ/trial/#the-budget-is-paid-in-means).
+The volunteer asks about the middle answer, and there the median serves.
+
+Three words keep this straight. The **estimand** is what you want to know, such
+as the mean time of all such answers: the dish you ordered. An **estimator** is
+the recipe, such as "add up and divide". An **estimate** is what the recipe
+makes from the data in front of you, such as `r num(centre[["mean"]], 3)`
+seconds: tonight's plate.
+
+::: {.takeaway}
+Say what you want to know before you choose how to guess it.
+:::
+
+## Cook it many times
+
+Suppose the target is the mean time, and a small new study has 20 answers. Is
+"add up and divide" still the recipe to use?
+
+A cook is not judged by one dinner. To judge a recipe we need many samples, and
+a truth to compare them with. So we pretend that the `r num(length(rt))` times
+are all the answers there are. Then the truth is known:
+`r num(centre[["mean"]], 3)` seconds. We draw 20 times at random, putting each
+back before the next draw, try all three recipes on them, and do this 10,000
+times.
+
+It is a pretence in another way too. The times come from `r people` people, and
+[answers of one person hang together](/lectures/statistics/dependence/). Our
+draws ignore that.
+
+```{r}
+#| chunk: draws
+three <- function(x) {
+  c(mean = mean(x), median = median(x),
+    trimmed = mean(x, trim = 0.1))
+}
+set.seed(40)
+dinners <- replicate(10000,
+  three(sample(rt, 20, replace = TRUE)))
+round(rowMeans(dinners), 3)      # the centre of each pile
+round(apply(dinners, 1, sd), 3)  # its scatter
+```
+
+```{r}
+#| include: false
+cen <- rowMeans(dinners)
+wid <- apply(dinners, 1, sd)
+```
+
+```{r}
+#| label: fig-dinners
+#| fig-cap: "10,000 samples of 20 answers, drawn by computer from the real times. Each recipe makes a pile of its own."
+#| fig-alt: !expr 'sprintf("Three histograms under one another, with a solid line at the target, %s seconds. The mean is centred on the line. The trimmed mean is centred lower, at %s, and the median lower still, at %s. The trimmed mean is the narrowest.", num(centre[["mean"]], 3), num(cen[["trimmed"]], 2), num(cen[["median"]], 2))'
+#| fig-height: 5.2
+keys <- c("mean", "trimmed", "median")
+titles <- c("Mean", "Trimmed mean", "Median")
+piles <- data.frame(
+  recipe = factor(rep(titles, each = 10000), titles),
+  value = as.vector(t(dinners[keys, ])))
+ends <- c("Target", "Centre of the pile")
+marks <- data.frame(
+  recipe = factor(rep(titles, 2), titles),
+  line = factor(rep(ends, each = 3), ends),
+  at = c(rep(centre[["mean"]], 3), cen[keys]))
+ggplot(piles, aes(value)) +
+  geom_histogram(binwidth = 0.03, fill = "#a9cdd0") +
+  geom_vline(data = marks, linewidth = 0.8,
+             aes(xintercept = at, linetype = line,
+                 colour = line)) +
+  scale_colour_manual(values = c("#161c26", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  facet_wrap(~recipe, ncol = 1) +
+  coord_cartesian(xlim = c(0.7, 1.7)) +
+  labs(x = "Result from 20 answers (seconds)", y = "Samples",
+       colour = NULL, linetype = NULL)
+```
+
+Each pile in @fig-dinners shows what one recipe would have said on other days:
+its [sampling distribution](/lectures/statistics/variation/). Where is its
+centre? The mean's pile is centred on the target. The trimmed
+mean's centre is at `r num(cen[["trimmed"]], 2)` seconds and the median's at
+`r num(cen[["median"]], 2)`, both below it. The gap between a recipe's average
+result and the target is its **bias**.
+
+How widely does it scatter? The square of the pile's
+[standard deviation](/lectures/biostatistics/intro/) is its **variance**. Here
+the mean scatters most, with a standard deviation of `r num(wid[["mean"]], 3)`
+seconds, against `r num(wid[["median"]], 3)` for the median and
+`r num(wid[["trimmed"]], 3)` for the trimmed mean.
+
+So the mean is right on average and jumpy. The trimmed mean is steadier, and it
+aims low.
+
+## One score for two kinds of miss
+
+We want one number to rank them. For each sample, take the distance between the
+result and the target, and square it. A miss below then counts like a miss
+above, and a large miss counts for much more than a small one. Average over all
+samples. This is the **mean squared error**, and it splits neatly into the
+variance plus the bias squared. Small is good.
+
+Try it on an even smaller study, of ten answers, drawn 40,000 times. Here the
+trimmed mean drops the fastest and the slowest and averages the other eight.
+
+::: {.walkthrough title="With ten answers, which recipe scores better for the mean time?"}
+```{r}
+#| chunk: ten
+target <- mean(rt) # the mean of the whole pile
+draw <- function(n) {
+  replicate(40000, three(sample(rt, n, replace = TRUE)))
+}
+score <- function(g) {
+  data.frame(recipe = rownames(g),
+    bias = rowMeans(g) - target,
+    variance = rowMeans((g - rowMeans(g))^2),
+    mse = rowMeans((g - target)^2))
+}
+set.seed(41)
+days <- draw(10)
+ten <- score(days)
+ten
+```
+
+```{r}
+#| include: false
+m10 <- ten["mean", ]
+t10 <- ten["trimmed", ]
+miss <- abs(days - target)
+nearer <- mean(miss["trimmed", ] < miss["mean", ])
+far <- rowMeans(miss > 0.4)
+```
+
+1. The mean of ten answers is centred on the target, so it has no bias. Its
+   score is its variance.
+
+   0 + `r num(m10$variance, 4)` = `r num(m10$mse, 4)`
+
+2. The trimmed mean is centred `r num(-t10$bias, 3)` seconds too low. Square
+   that.
+
+   `r num(-t10$bias, 3)` × `r num(-t10$bias, 3)` = `r num(t10$bias^2, 4)`
+
+3. Add its variance, which is smaller.
+
+   `r num(t10$bias^2, 4)` + `r num(t10$variance, 4)` = `r num(t10$mse, 4)`
+
+4. Take square roots to get back to seconds: a typical size of miss.
+
+   √`r num(m10$mse, 4)` = `r num(sqrt(m10$mse), 3)` for the mean
+
+   √`r num(t10$mse, 4)` = `r num(sqrt(t10$mse), 3)` for the trimmed mean
+
+::: {.result}
+The trimmed mean scores better, although it is off on average. It wins by a
+whisker.
+:::
+
+::: {.formula}
+$$\text{MSE} = \text{variance} + \text{bias}^2$$
+:::
+:::
+
+Read the score for what it is. The trimmed mean was not nearer on most days: it
+beat the mean in only `r num(100 * nearer)` samples in 100. It wins because its
+bad days are less bad. It missed by more than 0.4 seconds in
+`r num(100 * far[["trimmed"]], 1)` samples in 100, and the mean in
+`r num(100 * far[["mean"]], 1)`.
+
+```{r}
+#| include: false
+set.seed(42)
+twenty <- score(draw(20))
+many <- score(draw(200))
+```
+
+```{r}
+#| label: fig-score
+#| fig-cap: "Computer draws from the real times, aiming at the mean. Each bar is a score, split into scatter and bias. Shorter is better; each panel has its own scale."
+#| fig-alt: !expr 'sprintf("Stacked bars for three recipes at 10, 20 and 200 answers. With 10, the trimmed mean is slightly shortest. With 20, the mean is shortest, and with 200 it is far shortest, while the bars of the median and the trimmed mean are almost all bias.")'
+#| fig-height: 5.4
+sizes <- c("10 answers", "20 answers", "200 answers")
+all3 <- rbind(ten, twenty, many)
+all3$size <- factor(rep(sizes, each = 3), sizes)
+all3$name <- factor(rep(c("Mean", "Median", "Trimmed"), 3),
+                    c("Trimmed", "Median", "Mean"))
+parts <- c("Scatter (variance)", "Bias, squared")
+long <- rbind(
+  data.frame(all3[c("size", "name")], part = parts[1],
+             value = all3$variance),
+  data.frame(all3[c("size", "name")], part = parts[2],
+             value = all3$bias^2))
+long$part <- factor(long$part, rev(parts))
+ggplot(long, aes(value, name, fill = part)) +
+  geom_col() +
+  facet_wrap(~size, ncol = 1, scales = "free_x") +
+  scale_fill_manual(values = c("#8a4b00", "#0f7981"),
+                    breaks = parts) +
+  scale_x_continuous(n.breaks = 4) +
+  labs(x = "Mean squared error", y = NULL, fill = NULL)
+```
+
+The win does not last. In @fig-score the mean is already best with 20 answers.
+Scatter shrinks as answers pile up, but a bias stays where it is. A little
+bias can be a good bargain when data are few, and a poor one when they are many.
+
+::: {.deeper title="Why the score splits in two, and a bias that pays"}
+Call the estimator \(T\) and the target \(\theta\). Add and subtract the average
+result \(E(T)\), and write \(b = E(T) - \theta\) for the bias:
+
+$$E(T - \theta)^2 = E\big(T - E(T) + b\big)^2$$
+
+Opening the square gives three terms:
+
+$$E\big(T - E(T)\big)^2 + 2b\,E\big(T - E(T)\big) + b^2$$
+
+The middle one is zero, since \(T - E(T)\) averages to zero. What is left is
+\(\text{Var}(T) + b^2\). The identity also holds among the simulated samples of
+ten: for all three recipes, variance plus squared bias gives the score, up to
+the computer's rounding.
+
+```{r}
+#| chunk: split
+round(ten$variance + ten$bias^2 - ten$mse, 12)
+```
+
+**When bias pays handsomely.** Estimate each person's mean time from only 10 of
+their answers. Then pull all 25 means towards their common average, each by the
+same share, and by more the noisier they are:
+
+$$\hat\mu_i = \bar{m} + c\,(m_i - \bar{m})$$
+
+$$c = \max\left(0,\ 1 - \frac{(k-3)\,v}{\sum_i (m_i - \bar{m})^2}\right)$$
+
+Here \(m_i\) is the mean of person \(i\), \(\bar{m}\) the average of those
+means, \(k = 25\) the number of people and \(v\) the noise variance of one such
+mean. This is the **James-Stein estimator**. Each shrunk mean is biased. Yet for
+independent normal means with a common, known \(v\), and \(k\) of at least 4,
+the total mean squared error is smaller than that of the plain means, whatever
+the true values are.[^efron] Our noise is neither normal nor equal, so we check.
+The yardstick is each person's mean over all their *other* answers.
+
+```{r}
+#| chunk: stein
+by_person <- split(words$rt, words$person)
+one_go <- function(i) {
+  pick <- lapply(by_person, function(x) sample(length(x), 10))
+  few <- mapply(function(x, p) x[p], by_person, pick)
+  rest <- mapply(function(x, p) mean(x[-p]), by_person, pick)
+  raw <- colMeans(few)
+  noise <- mean(apply(few, 2, var)) / 10
+  keep <- max(0, 1 - 22 * noise / sum((raw - mean(raw))^2))
+  shrunk <- mean(raw) + keep * (raw - mean(raw))
+  c(plain = mean((raw - rest)^2),
+    shrunk = mean((shrunk - rest)^2),
+    nearer = mean(abs(shrunk - rest) < abs(raw - rest)))
+}
+set.seed(45)
+stein <- rowMeans(sapply(1:2000, one_go))
+round(stein, 4)
+```
+
+Over 2,000 random picks of 10 answers, the score falls from
+`r num(stein[["plain"]], 4)` to `r num(stein[["shrunk"]], 4)`, by
+`r num(100 * (1 - stein[["shrunk"]] / stein[["plain"]]))`%. The gain is for the
+group: the shrunk value is nearer for `r num(100 * stein[["nearer"]])` people in
+100, not for all. Mixed models pull the same way, as in
+[two reviews do not make a ranking](/lectures/stats-in-psych/mixed/#two-reviews-do-not-make-a-ranking).
+:::
+
+## A clean bell, then a few wild values
+
+On the lopsided pile the recipes aim at different places. To compare their
+steadiness alone, take a shape that looks the same on both sides. Then all three
+aim at the same centre.
+
+This part is simulated. We draw 20 values from a
+[bell curve](/lectures/statistics/distributions/), 20,000 times, and measure each
+recipe's variance. Count the mean's as 1.
+
+```{r}
+#| chunk: bells
+bell <- function(n) rnorm(n)
+# 1 value in 10 from a bell five times as wide
+wild <- function(n) {
+  rnorm(n, sd = ifelse(runif(n) < 0.1, 5, 1))
+}
+spread <- function(shape) {
+  20 * apply(replicate(20000, three(shape(20))), 1, var)
+}
+set.seed(43)
+clean_v <- spread(bell)
+wild_v <- spread(wild)
+round(rbind(clean_v, wild_v), 2)
+```
+
+On the clean bell the median's variance is `r num(clean_v[["median"]], 2)` and
+the trimmed mean's `r num(clean_v[["trimmed"]], 2)`. The mean wins. What does
+the difference cost?
+
+::: {.walkthrough title="How many more patients does the median need?"}
+1. With a value that has a standard deviation of 1, the mean of 20 patients has
+   this variance.
+
+   1 / 20 = 0.050
+
+2. The median of 20 patients has a larger one.
+
+   `r num(clean_v[["median"]], 2)` / 20 =
+   `r num(clean_v[["median"]] / 20, 3)`
+
+3. A variance shrinks in step with the number of patients. So multiply the
+   patients by the same factor.
+
+   `r num(clean_v[["median"]], 2)` × 20 =
+   `r num(20 * clean_v[["median"]])`
+
+::: {.result}
+On a clean bell, about `r num(20 * clean_v[["median"]])` patients judged by
+their median are as steady as 20 judged by their mean. That is nearly half as
+many again to find and follow.
+:::
+:::
+
+A recipe that gets the most out of every value is called **efficient**. On a
+clean bell, no recipe without bias beats the mean.
+
+::: {.deeper title="How steady can a recipe be?"}
+**The median of a large sample.** Let \(m\) be the true median, \(f\) the
+density and \(F\) the [cumulative
+distribution](/lectures/statistics/distributions/). The sample median lies below
+\(m + d\) when more than half of the values do. The number that do is binomial,
+with chance \(F(m + d) \approx \tfrac12 + f(m)\,d\). For large \(n\) it is
+nearly normal, with mean \(n(\tfrac12 + f(m)\,d)\) and variance close to
+\(n/4\). So the chance that it passes \(n/2\) is about
+
+$$\Phi\big(2 f(m) \sqrt{n}\, d\big)$$
+
+where \(\Phi\) is the area of the standard bell to the left. That is the curve
+of a normal variable with mean 0 and this variance:
+
+$$\text{Var}(\text{median}) \approx \frac{1}{4\,n\,f(m)^2}$$
+
+For a normal curve with standard deviation \(\sigma\), \(f(m)\) is
+\(1/(\sigma\sqrt{2\pi})\), so the variance is \(\pi\sigma^2/(2n)\). Against the
+mean's \(\sigma^2/n\), the ratio is \(\pi/2\).
+
+```{r}
+#| chunk: medianvar
+set.seed(46)
+big <- 401 * var(replicate(20000, median(rnorm(401))))
+c(simulated = big, theory = pi / 2)
+# the reaction times, with 200 answers a sample
+dens <- density(rt, bw = "SJ")
+height <- approx(dens$x, dens$y, median(rt))$y
+set.seed(47)
+seen <- var(replicate(20000,
+  median(sample(rt, 200, replace = TRUE))))
+c(simulated = seen, theory = 1 / (4 * 200 * height^2))
+```
+
+At 20 values the ratio is still below \(\pi/2\). With 401 a simulation gives
+`r num(big, 2)`. On the reaction times the formula needs the height of the
+density at the median, which we estimated by smoothing. With 200 answers it
+gives a variance of `r num(1 / (4 * 200 * height^2), 4)`, and a simulation
+`r num(seen, 4)`.
+
+**The floor.** For an unbiased estimator of \(\theta\) from \(n\) independent
+values, under smoothness conditions,
+
+$$\text{Var}(T) \ge \frac{1}{n\,I(\theta)}$$
+
+This is the **Cramér-Rao bound**. \(I(\theta)\) is the **Fisher information** in
+one value, the average of the squared slope of the log density as \(\theta\)
+moves. For the centre of a bell, \(I = 1/\sigma^2\), so the floor is
+\(\sigma^2/n\) and the mean sits on it. Biased estimators are not bound by it.
+[The next chapter](/lectures/statistics/likelihood/) meets this information
+again.
+
+```{r}
+#| chunk: floor
+f <- function(x) 0.9 * dnorm(x) + 0.1 * dnorm(x, sd = 5)
+slope <- function(x) {
+  -x * (0.9 * dnorm(x) + 0.1 * dnorm(x, sd = 5) / 25)
+}
+info <- integrate(function(x) slope(x)^2 / f(x), -60, 60)$value
+1 / info # floor for n times the variance, large samples
+```
+
+On the bell with wild values the floor is far below what the mean reaches. In
+large samples no unbiased recipe can have less than `r num(1 / info, 2)` on the
+scale of this chapter's comparison, where the mean has
+`r num(wild_v[["mean"]], 1)`.
+:::
+
+Real data are seldom so tidy. Now let 1 value in 10 come from a bell five times
+as wide, standing for a sneeze, a phone call or a slip in typing. Wild values
+fall on both sides, so the centre stays where it was.
+
+```{r}
+#| label: fig-wild
+#| fig-cap: "Simulated samples of 20: scatter of each recipe, where 1 is the mean on a clean bell. Wild values hurt the mean most."
+#| fig-alt: !expr 'sprintf("Dot chart with three rows. On a clean bell the scatter is 1.0 for the mean, %s for the trimmed mean and %s for the median. With wild values it is %s for the mean, %s for the trimmed mean and %s for the median.", num(clean_v[["trimmed"]], 1), num(clean_v[["median"]], 1), num(wild_v[["mean"]], 1), num(wild_v[["trimmed"]], 1), num(wild_v[["median"]], 1))'
+#| fig-height: 3.4
+worlds <- c("Clean bell", "1 in 10 wild")
+names3 <- c("Mean", "Median", "Trimmed mean")
+dots <- data.frame(
+  recipe = factor(rep(names3, 2), rev(names3)),
+  world = factor(rep(worlds, each = 3), worlds),
+  v = c(clean_v, wild_v))
+ggplot(dots, aes(v, recipe, colour = world, shape = world)) +
+  geom_line(aes(group = recipe), colour = "#dadbdb",
+            linewidth = 2) +
+  geom_point(size = 3.5) +
+  geom_text(aes(label = num(v, 1)), vjust = -0.9,
+            show.legend = FALSE) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_shape_manual(values = c(16, 17)) +
+  scale_x_continuous(limits = c(0.5, 3.8)) +
+  labs(x = "Scatter (variance, compared)", y = NULL,
+       colour = NULL, shape = NULL)
+```
+
+The mean, best a moment ago, is now far the worst in @fig-wild.
+
+::: {.keynumber value="`r num(wild_v[['mean']], 1)`×"}
+is how much the mean's variance grows when 1 value in 10 is wild. The trimmed
+mean's goes to `r num(wild_v[["trimmed"]], 1)` and the median's to
+`r num(wild_v[["median"]], 1)`, on the same scale.
+:::
+
+A recipe that still does well when the assumptions are a little wrong is
+**robust**. One rough measure is the **breakdown point**: the share of spoilt
+values that can drag the result as far as they like. For the mean, one value is
+enough. The 10% trimmed mean holds until more than one value in ten is spoilt,
+and the median until half are.
+
+Do not carry this straight back to the reaction times. Their long tail is all on
+one side, and robustness cannot tell you which target you wanted.
+
+::: {.deeper title="Huber's compromise, and how hard one value can pull"}
+The mean makes the sum of squared distances \((x_i - t)^2\) as small as it can,
+the median the sum of plain distances \(|x_i - t|\). Huber proposed to square
+the small distances and to count the large ones only in proportion.[^huber] With
+\(u = (x_i - t)/s\), where \(s\) measures the spread robustly, each value costs
+
+$$\rho(u) = \tfrac12 u^2 \quad \text{if } |u| \le k$$
+
+$$\rho(u) = k|u| - \tfrac12 k^2 \quad \text{if } |u| > k$$
+
+A very large \(k\) gives the mean, a \(k\) near 0 the median. `huber()` in the R
+package MASS takes \(k = 1.5\) and the median absolute deviation for \(s\).
+
+```{r}
+#| chunk: huber
+MASS::huber(rt)$mu
+huber_of <- function(x) MASS::huber(x)$mu
+set.seed(48)
+huber_v <- sapply(list(clean = bell, wild = wild), function(s) {
+  20 * var(replicate(20000, huber_of(s(20))))
+})
+round(huber_v, 2)
+```
+
+On the scale of the comparison above it scores
+`r num(huber_v[["clean"]], 2)` on the clean bell, so it costs little there, and
+`r num(huber_v[["wild"]], 2)` with wild values, as good as any of the three.
+
+The **influence** of a value is how far it can move the result. Make up 19 tidy
+values, add a twentieth, and slide it from far left to far right.
+
+```{r}
+#| label: fig-influence
+#| fig-cap: "19 made-up values and one that moves. How far it shifts each result, times 20, the number of values. Only the mean has no limit."
+#| fig-alt: "Four panels. For the mean the line climbs straight without limit. For the median it makes a small step and stays flat. For the trimmed mean and for Huber's estimator it climbs near the middle and then goes flat."
+#| fig-height: 4.4
+tidy <- qnorm((1:19 - 0.5) / 19)
+z <- seq(-6, 6, 0.1)
+recipes <- list(Mean = mean, Median = median,
+  "Trimmed" = function(x) mean(x, trim = 0.1),
+  Huber = huber_of)
+pull <- do.call(rbind, lapply(names(recipes), function(r) {
+  f <- recipes[[r]]
+  moved <- sapply(z, function(v) f(c(tidy, v)) - f(tidy))
+  data.frame(recipe = r, z = z, moved = 20 * moved)
+}))
+pull$recipe <- factor(pull$recipe, names(recipes))
+ggplot(pull, aes(z, moved)) +
+  geom_line(colour = "#0f7981", linewidth = 0.9) +
+  facet_wrap(~recipe, ncol = 2) +
+  labs(x = "The added value", y = "Pull on the result")
+```
+:::
+
+## Does more data help?
+
+Now give the recipes more and more answers. Add a silly one for comparison: the
+mean of the first ten answers, whatever else arrives. We let 40 imagined studies
+grow from 10 answers to 5,000, drawing from the real times.
+
+```{r}
+#| chunk: grow
+set.seed(49)
+sizes <- c(10, 20, 50, 100, 200, 500, 1000, 2000, 5000)
+one_study <- function(i) {
+  x <- sample(rt, 5000, replace = TRUE)
+  data.frame(study = i, n = sizes,
+    all = sapply(sizes, function(n) mean(x[1:n])),
+    ten = mean(x[1:10]),
+    mid = sapply(sizes, function(n) median(x[1:n])))
+}
+studies <- do.call(rbind, lapply(1:40, one_study))
+last <- studies[studies$n == 5000, ]
+round(sapply(last[c("all", "ten", "mid")], range), 3)
+```
+
+```{r}
+#| label: fig-more
+#| fig-cap: "40 studies drawn by computer from the real times. The solid line is the mean time, the dashed one the median time."
+#| fig-alt: !expr 'sprintf("Three panels of thin lines against the number of answers. The mean of all answers narrows like a funnel onto the solid line at %s. The mean of the first ten stays as wide as it began. The median narrows onto a lower dashed line at %s.", num(centre[["mean"]], 3), num(centre[["median"]], 3))'
+#| fig-height: 6
+panels <- c("Mean of all answers", "Mean of the first ten",
+            "Median of all answers")
+long <- data.frame(studies[c("study", "n")],
+  panel = factor(rep(panels, each = nrow(studies)), panels),
+  value = c(studies$all, studies$ten, studies$mid))
+middle <- data.frame(panel = factor(panels[3], panels),
+                     at = centre[["median"]])
+ggplot(long, aes(n, value)) +
+  geom_line(aes(group = study), colour = "#0f7981",
+            alpha = 0.35) +
+  geom_hline(yintercept = centre[["mean"]]) +
+  geom_hline(data = middle, aes(yintercept = at),
+             linetype = "dashed", linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_x_log10(breaks = c(10, 100, 1000, 5000),
+                labels = c("10", "100", "1,000", "5,000")) +
+  coord_cartesian(ylim = c(0.7, 1.7)) +
+  labs(x = "Answers in the study", y = "Seconds")
+```
+
+In the top panel of @fig-more the studies close in on the mean time like a
+funnel. With 5,000 answers all 40 lie between `r num(min(last$all), 2)` and
+`r num(max(last$all), 2)` seconds. A recipe is **consistent** for a target if,
+as the data grow, the chance of missing it by more than any margin you name
+goes to zero.
+
+The mean of the first ten never gets there, though you collect all year. Its
+average is right, so it has no bias. It just does not listen: unbiased, and not
+consistent.
+
+The median narrows too, onto `r num(centre[["median"]], 3)` seconds. It is
+consistent for the median time. As a guess at the mean time, it grows more and
+more sure of the wrong number.
+
+The other combination exists too. The variance divided by the number of values
+is biased and consistent.
+
+::: {.deeper title="Why divide by one less, and should we?"}
+[Meet the Patients](/lectures/biostatistics/intro/) showed by simulation that
+dividing the squared distances by \(n\) guesses the variance too low. Here is
+why. Take independent values with mean \(\mu\) and variance \(\sigma^2\), and
+call the sum of squared distances \(S\):
+
+$$S = \sum (x_i - \bar{x})^2$$
+
+For any sample, this is the same as
+
+$$S = \sum (x_i - \mu)^2 - n(\bar{x} - \mu)^2$$
+
+On average, the first sum on the right is \(n\sigma^2\). The average of
+\((\bar{x} - \mu)^2\) is the variance of the mean, \(\sigma^2/n\), since
+[variances of independent values add](/lectures/statistics/probability/). So
+
+$$E(S) = n\sigma^2 - \sigma^2 = (n-1)\,\sigma^2$$
+
+Dividing by \(n - 1\) gives \(s^2\), which is unbiased. Its square root \(s\),
+the standard deviation, is still biased: a square root bends, and the average of
+the roots falls below the root of the average. We check with samples of five
+cholesterol values from our [heart patients](/lectures/biostatistics/intro/),
+drawn with replacement.
+
+```{r}
+#| chunk: oneless
+chol <- read.csv("../../data/heart.csv")$chol
+truth <- mean((chol - mean(chol))^2) # of these 303 values
+set.seed(44)
+squares <- replicate(200000, {
+  x <- sample(chol, 5, replace = TRUE)
+  sum((x - mean(x))^2)
+})
+guess <- c(by_n = mean(squares / 5),
+           by_n_1 = mean(squares / 4))
+round(c(guess, truth = truth))
+root <- c(mean_s = mean(sqrt(squares / 4)), true = sqrt(truth))
+round(root, 1)
+```
+
+The truth is `r num(truth)`. Dividing by 5 averages `r num(guess[["by_n"]])`,
+dividing by 4 `r num(guess[["by_n_1"]])`, as near as this many draws come. The
+standard deviation averages `r num(root[["mean_s"]], 1)` against
+`r num(root[["true"]], 1)`.
+
+**Unbiased is not the same as best.** For normal values, the sum of squares
+divided by \(d\) has this mean squared error, in units of \(\sigma^4\):
+
+$$\frac{2(n-1)}{d^2} + \left(\frac{n-1}{d} - 1\right)^2$$
+
+It is smallest at \(d = n + 1\).
+
+```{r}
+#| chunk: plusone
+set.seed(50)
+z <- replicate(200000, {
+  x <- rnorm(5)
+  sum((x - mean(x))^2)
+})
+d <- c(4, 5, 6)
+rbind(divide_by = d,
+  simulated = sapply(d, function(k) mean((z / k - 1)^2)),
+  formula = 8 / d^2 + (4 / d - 1)^2)
+```
+
+With \(n = 5\), dividing by 4, 5 and 6 scores `r num(0.5, 2)`,
+`r num(8 / 25 + 1 / 25, 2)` and `r num(1 / 3, 2)`, and a simulation agrees. So
+dividing by 6 is biased and has the smallest score. We keep \(n - 1\) because
+many later formulas are built on it. Both \(n\) and \(n - 1\) give consistent
+recipes, since the gap between them fades.
+
+**Score and consistency.** If the mean squared error goes to zero, the estimator
+is consistent, since \(P(|T - \theta| > \varepsilon) \le
+\text{MSE}/\varepsilon^2\) (Chebyshev).
+:::
+
+## What to tell the doctor
+
+| You want to know | Use | Watch out |
+|---|---|---|
+| A total: time, cost, doses | Mean | One huge value moves it far |
+| What a usual case is like | Median | It does not give a total back |
+| The centre of a symmetric pile with wild values | Trimmed mean | Say how much you trim |
+| The centre of a clean bell | Mean | Look whether it is one |
+
+: Which recipe for which question.
+
+For booking the room, answer with the mean, `r num(centre[["mean"]], 3)`
+seconds a decision. For the volunteer, the median,
+`r num(centre[["median"]], 3)`. "Best" belongs to a recipe, for a target, on a
+certain shape of data, with a certain amount of it.
+
+Two cautions. Decide before looking whether you will trim and what you will
+leave out. Trying several cuts and keeping the number you like is a different
+recipe, and no score above describes it. The choice matters: Ratcliff found the
+mean and standard deviation much more affected by stray values and cut-offs than
+robust measures are,[^ratcliff] and Whelan warns that comparing means alone can
+miss real differences.[^whelan]
+
+And an odd value is a question, to be looked at before anything is done with it.
+All times in our file lie between `r num(min(rt), 1)` and `r num(max(rt))`
+seconds, which suggests that somebody set limits before it reached us. Its
+description does not say.
+
+These answers return in
+[Words are a sample too](/lectures/stats-in-psych/glmer/#words-are-a-sample-too),
+and skewed groups are compared in
+[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
+
+Somebody handed us these three recipes. Where do good ones come from? The next chapter,
+[Which World Fits?](/lectures/statistics/likelihood/), starts to answer.
+
+[^words]: `words.csv`, the lexical decision part of the data set `fhch2010` of
+    the R package `afex` (GPL);
+    [download the file](/lectures/data/words.csv). The experiment: Freeman, E.,
+    Heathcote, A., Chalmers, K., & Hockley, W. (2010). Item effects in
+    recognition memory for words. *Journal of Memory and Language*, 62(1),
+    1-18. <https://doi.org/10.1016/j.jml.2009.09.004>.
+
+[^efron]: James and Stein showed this in 1961. The result is reviewed, with examples,
+    in: Efron, B., & Morris, C. (1975). Data analysis using Stein's estimator and
+    its generalizations. *Journal of the American Statistical Association*,
+    70(350), 311-319. <https://doi.org/10.1080/01621459.1975.10479864>.
+
+[^huber]: Huber, P. J. (1964). Robust estimation of a location parameter. *The
+    Annals of Mathematical Statistics*, 35(1), 73-101.
+    <https://doi.org/10.1214/aoms/1177703732>.
+
+[^ratcliff]: Ratcliff, R. (1993). Methods for dealing with reaction time
+    outliers. *Psychological Bulletin*, 114(3), 510-532.
+    <https://doi.org/10.1037/0033-2909.114.3.510>.
+
+[^whelan]: Whelan, R. (2008). Effective analysis of reaction time data. *The
+    Psychological Record*, 58(3), 475-482.
+    <https://doi.org/10.1007/BF03395630>.
