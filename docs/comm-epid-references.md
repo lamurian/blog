@@ -110,7 +110,7 @@ not be opened. Do not state its criteria.
   <https://doi.org/10.1136/bmj.316.7136.989>
   When an odds ratio may be read as a risk ratio and when not. Open. Its critics (Bland,
   Altman; Deeks) answered: be careful.
-- Knol, Le Cessie, Algra et al. (2011). Overestimation of risk ratios by odds ratios in
+- Knol, Le Cessie, Algra et al. (2012). Overestimation of risk ratios by odds ratios in
   trials and cohort studies: alternatives to logistic regression. *Canadian Medical
   Association Journal*, 184(8), 895-899.
   <https://doi.org/10.1503/cmaj.101715>
@@ -172,7 +172,7 @@ not be opened. Do not state its criteria.
 
 ## 9. `screening`
 
-- Andermann (2008). Revisting wilson and Jungner in the genomic age: a review of
+- Andermann, Blancquaert, Beauchamp et al. (2008). Revisting wilson and Jungner in the genomic age: a review of
   screening criteria over the past 40 years. *Bulletin of the World Health
   Organization*, 86(4), 317-319.
   <https://doi.org/10.2471/blt.07.050112>
@@ -195,6 +195,19 @@ not be opened. Do not state its criteria.
   *Read in part.* Indonesia: prevalence 27.9% (2013), 31.6% (2023); of those, 26.9%
   diagnosed, 22.4% treated, 4.2% controlled in 2023. Age 18 and over; 140/90 or higher,
   ever diagnosed, or on drugs. Open.
+
+- US Preventive Services Task Force (2021). Screening for hypertension in adults:
+  reaffirmation recommendation statement. *JAMA*, 325(16), 1650.
+  <https://doi.org/10.1001/jama.2021.4987>
+  *Guidance* for the United States. Abstract read.
+- Guirguis-Blake, Evans, Webber et al. (2021). Screening for hypertension in adults:
+  updated evidence report. *JAMA*, 325(16), 1657.
+  <https://doi.org/10.1001/jama.2020.21669>
+  How good a first reading is, and the one large trial. Abstract read.
+- Welch, Black (2010). Overdiagnosis in cancer. *Journal of the National Cancer
+  Institute*, 102(9), 605-613.
+  <https://doi.org/10.1093/jnci/djq099>
+  What overdiagnosis is. Abstract read.
 
 ## 10. `surveillance`
 
