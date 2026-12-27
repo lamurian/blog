@@ -124,7 +124,7 @@ slides:
     body: |
       Clotting time: p = **0.02**
 
-      In SIMULATED files with nothing wrong, **23 in 100** show some p below 0.05
+      In **simulated** files with nothing wrong, **23 in 100** show some p below 0.05
     notes: |
       If the ratio were constant, a drift this marked would turn up in about 2
       studies in 100. For swelling 4, for all five together 6. But we took five
