@@ -191,6 +191,17 @@ further reading only.
 - Golyandina, N., & Korobeynikov, A. (2014). Basic Singular Spectrum Analysis and
   forecasting with R. *Computational Statistics & Data Analysis*, 71, 934-954.
   <https://doi.org/10.1016/j.csda.2013.04.009>
+- Durbin, J., & Koopman, S. J. (2012). *Time Series Analysis by State Space Methods*
+  (2nd ed.). Oxford University Press.
+  <https://doi.org/10.1093/acprof:oso/9780199641178.001.0001>
+- Harvey, A. C. (1990). *Forecasting, Structural Time Series Models and the Kalman
+  Filter*. Cambridge University Press. <https://doi.org/10.1017/CBO9781107049994>
+- Kondrashov, D., & Ghil, M. (2006). Spatio-temporal filling of missing points in
+  geophysical data sets. *Nonlinear Processes in Geophysics*, 13(2), 151-159.
+  <https://doi.org/10.5194/npg-13-151-2006>
+- Golyandina, N., & Osipov, E. (2007). The "Caterpillar"-SSA method for analysis of time
+  series with missing values. *Journal of Statistical Planning and Inference*, 137(8),
+  2642-2653. <https://doi.org/10.1016/j.jspi.2006.05.014>
 
 ## 13. `many`
 
