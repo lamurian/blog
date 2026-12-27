@@ -116,6 +116,9 @@ further reading only.
 - Efron, B., & Morris, C. (1975). Data Analysis Using Stein's Estimator and its
   Generalizations. *Journal of the American Statistical Association*, 70(350), 311-319.
   <https://doi.org/10.1080/01621459.1975.10479864>
+- Betancourt, M., & Girolami, M. (2015). Hamiltonian Monte Carlo for hierarchical models.
+  In *Current Trends in Bayesian Methodology with Applications*. CRC Press.
+  <https://doi.org/10.1201/b18502-5>
 
 ## 8. `checking`
 
