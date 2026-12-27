@@ -263,7 +263,7 @@ differ:
   to `cohort` of epidemiology and `survival` of health economics for the rest.
 - `causal` (`nhefs`: 1,566 smokers with both weights): two futures of one person, only one
   seen; exchangeability, positivity, consistency in plain words; the target trial; the
-  **propensity score**; weighting: 2.5 kg becomes 3.4 kg (2.6 to 4.5 by bootstrap);
+  **propensity score**; weighting: 2.5 kg becomes 3.4 kg (2.5 to 4.4 by bootstrap);
   the same from standardising an outcome model (3.5); balance before and after; the
   E-value; what no method repairs. **Overview.** Leaves out: instruments, longitudinal
   treatments, mediation (link to `path`). Diagrams are in `confounding`.
