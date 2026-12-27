@@ -4,10 +4,10 @@ subtitle: Where does one patient's record really live?
 slides:
   - layout: statement
     body: |
-      "Now send me the **rest of her story**. What does she take? What has
-      happened since you saw her?"
+      "Now send me the **rest of his story**. What does he take? What has
+      happened since you saw him?"
 
-      "We have her folder," says the doctor.
+      "We have his folder," says the doctor.
     notes: |
       We are on the telephone with a doctor in another town. Last time we settled
       what one number needs. Ask: what do you expect to find in our folder?
@@ -17,7 +17,7 @@ slides:
     chunk: folder
     show: [code, output]
     body: |
-      One line for her. No medicines, no earlier visit, not even a date.
+      One line for him, the first: a man of 63. No medicines, no earlier visit, not even a date.
     notes: |
       303 patients, one line each, 14 columns: age, sex, chest pain, blood
       pressure, cholesterol and tests of the heart. The data are real, from
@@ -27,7 +27,7 @@ slides:
     heading: The records officer draws five folders
     chunk: fig-five
     notes: |
-      A drawing of what such places keep, not a look into hers. Ask the room to
+      A drawing of what such places keep, not a look into his. Ask the room to
       add a sixth: a private practice, a dentist, a shoebox of receipts.
       We have simulated lists only for the three solid folders.
 
@@ -89,10 +89,11 @@ slides:
     chunk: versions
     show: [output]
     body: |
-      **Simulated**: born in 1989 or 1990, in village 18 or 78.
+      A **simulated** woman, not our patient: born in 1989 or 1990, village 18 or 78.
     notes: |
       Of 400 people in two or three places, 31 have villages that differ and
-      64 have birth dates that differ. Here is one person, as three places
+      64 have birth dates that differ. Here is a woman of the simulated
+      district, somebody else than the man on the telephone, as three places
       wrote her down.
       A birth date cannot change, so one is wrong. A village can, so the odd one
       out may be the newest.
@@ -122,10 +123,10 @@ slides:
     body: |
       | Fact | Who may change it |
       |---|---|
-      | Village | the desk she tells |
+      | Village | the desk the patient tells |
       | A laboratory result | the laboratory |
       | Medicine handed over | the pharmacy |
-      | What she takes | she, with her doctor |
+      | Medicine at home | the patient, with a doctor |
     notes: |
       The source of truth: the place whose version wins. A proposal, not a
       standard. The second thing to write down: who is told. A box handed over
@@ -148,8 +149,8 @@ slides:
       | Record | Written by | Leaves out |
       |---|---|---|
       | Medical (EMR) | one practice | care elsewhere |
-      | Health (EHR) | all who treat her | places not joined |
-      | Personal (PHR) | herself | what she did not add |
+      | Health (EHR) | all who give care | places not joined |
+      | Personal (PHR) | the patient | what was not added |
       | Registry | staff or patients | other questions |
       | Claims | whoever bills | what was not billed |
     notes: |
@@ -197,9 +198,9 @@ slides:
       paths to error.
 
   - layout: statement
-    heading: Where does her record live?
+    heading: Where does his record live?
     body: |
-      Wherever somebody wrote something down about her.
+      Wherever somebody wrote something down about him.
 
       "Not in our folder" does not mean "not so".
     notes: |

@@ -19,16 +19,17 @@ params:
 We spent a whole telephone call on what one number needs before anybody else can
 use it ([the last chapter](/lectures/interoperability/information/)).
 
-"Good," says the voice on the telephone. "Now send me the rest of her story.
-What does she take? What has happened since you saw her?"
+"Good," says the voice on the telephone. "Now send me the rest of his story.
+What does he take? What has happened since you saw him?"
 
-"We have her folder," says the doctor, and opens it with some pride.
+"We have his folder," says the doctor, and opens it with some pride.
 
 ## Our folder holds one visit
 
 Our heart patients live in one table: 303 lines, one for each, with
-14 things written on each.[^1] Her line records one visit: age,
-sex, the kind of chest pain, blood pressure, cholesterol and some heart tests.
+14 things written on each.[^1] His is the first line, a man of
+63, and it records one visit: age, sex, the kind of chest pain,
+blood pressure, cholesterol and some heart tests.
 
 It has no list of medicines, no earlier visit, no later one, not even a date. As
 a story, it is one page torn from the middle.
@@ -37,15 +38,15 @@ Then a new colleague comes up from the basement. The records officer takes a
 sheet of paper and draws five folders.
 
 <figure id="fig-five">
-<img src="figures/fig-five-1.svg" alt="A drawing of five folders stacked one under another. Clinic: tests of the heart. Health centre: ordinary visits and vaccines. Laboratory: results of blood tests. Pharmacy, drawn with a dashed line: medicines handed over. Her own telephone, also dashed: steps, pulse, photos of papers." loading="lazy">
-<figcaption>Figure 1: Five places that may each hold a piece of one person’s record. A drawing of what such places keep, not a look into hers. Only the three with solid lines appear in our simulated files below.</figcaption>
+<img src="figures/fig-five-1.svg" alt="A drawing of five folders stacked one under another. Clinic: tests of the heart. Health centre: ordinary visits and vaccines. Laboratory: results of blood tests. Pharmacy, drawn with a dashed line: medicines handed over. His own telephone, also dashed: steps, pulse, photos of papers." loading="lazy">
+<figcaption>Figure 1: Five places that may each hold a piece of one person’s record. A drawing of what such places keep, not a look into his. Only the three with solid lines appear in our simulated files below.</figcaption>
 </figure>
 
 Each place in <a href="#fig-five" class="quarto-xref">Figure 1</a> writes down what it needs for its own work, and keeps it.
 A pharmacy knows what was carried home, though not what was swallowed. A
 telephone may hold a photograph of a prescription, slightly crooked.
 
-So "her record is in our folder" is wrong. It is in pieces. But a drawing is
+So "his record is in our folder" is wrong. It is in pieces. But a drawing is
 cheap. Do people really spread like this?
 
 {{% lectures/code %}}
@@ -69,8 +70,8 @@ names(heart)
 library(ggplot2)
 five <- data.frame(
   place = c("Clinic", "Health centre", "Laboratory", "Pharmacy",
-            "Her own telephone"),
-  holds = c("tests of her heart", "ordinary visits, vaccines",
+            "His own telephone"),
+  holds = c("tests of his heart", "ordinary visits, vaccines",
             "results of blood tests", "medicines handed over",
             "steps, pulse, photos of papers"),
   base = 4:0,
@@ -99,7 +100,7 @@ ggplot(five) +
 
 ## Nobody knows everybody
 
-We cannot open her five folders. To see the pattern, we borrow three lists from a
+We cannot open his five folders. To see the pattern, we borrow three lists from a
 district that does not exist. The data are **simulated**, with names put together
 by lot. Each list, or **register**, is what one place keeps about the people it
 has seen: the clinic, the health centre and the laboratory. We made none for the
@@ -250,8 +251,9 @@ sum(!drawn %in% registers$person)
 
 ## Three folders, three versions
 
-One person in the simulated lists is in all three, with both her village and her
-birth date in disagreement. Here is what each place wrote.
+We cannot see our patient's copies, so we take somebody else: a woman in the
+simulated lists. She is the only person in all three places whose village and
+birth date both disagree. Here is what each place wrote.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -264,7 +266,7 @@ birth date in disagreement. Here is what each place wrote.
 
 </div>
 <!--slot-->
-One simulated person, as three places wrote her down. Villages have numbers in this district.
+A simulated woman, not our patient, as three places wrote her down. Villages here have numbers.
 {{% /lectures/table %}}
 
 A birth date cannot change, so at least one of those years is wrong. A village
@@ -363,8 +365,8 @@ every pocket, somebody has to say which one counts. For records, that is the
 **source of truth**: the place whose version wins, and where a correction is made
 first.
 
-One source for everything would mean one office that knows her village, her
-cholesterol and what she took this morning. The better practice is to decide
+One source for everything would mean one office that knows where the patient
+lives, the latest cholesterol and this morning's tablets. The better practice is to decide
 **fact by fact**, and write down who may change it and who must be told. Here is
 one possible answer.
 
@@ -373,11 +375,11 @@ one possible answer.
 
 | Fact | Who may change it | Who is told |
 |------------------------|------------------------|------------------------|
-| Village | the desk she tells | every place with a copy |
+| Village | the desk the patient tells | every place with a copy |
 | Birth date | registration, on seeing a document | every place with a copy |
 | A laboratory result | the laboratory that measured it | whoever ordered the test |
 | Medicine handed over | the pharmacy | the one who prescribed it |
-| What she takes at home | she does, with her doctor | the next to prescribe |
+| Medicine taken at home | the patient, with a doctor | the next to prescribe |
 
 </div>
 <!--slot-->
@@ -408,13 +410,13 @@ records.
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Record          | Written by        | Mainly for    | Leaves out           |
-|-----------------|-------------------|---------------|----------------------|
-| Medical record  | one practice      | care there    | care elsewhere       |
-| Health record   | all who treat her | care anywhere | places not joined    |
-| Personal record | herself           | herself       | what she did not add |
-| Registry        | staff or patients | one question  | other questions      |
-| Claims          | whoever bills     | payment       | what was not billed  |
+| Record          | Written by        | Mainly for    | Leaves out          |
+|-----------------|-------------------|---------------|---------------------|
+| Medical record  | one practice      | care there    | care elsewhere      |
+| Health record   | all who give care | care anywhere | places not joined   |
+| Personal record | the patient       | the patient   | what was not added  |
+| Registry        | staff or patients | one question  | other questions     |
+| Claims          | whoever bills     | payment       | what was not billed |
 
 </div>
 <!--slot-->
@@ -429,8 +431,8 @@ how the United States office for health information technology drew the line in
 says they have an EHR, ask what arrives in it from outside.
 
 A **personal health record** (PHR) is managed by the person it is about. It may
-hold what she types in, what a device measures, or a view into her clinic's
-record.[^3]
+hold what that person types in, what a device measures, or a view into the
+clinic's record.[^3]
 
 A **registry** collects the same items about everybody with a particular disease,
 condition or exposure, for a stated purpose.[^4] It knows its question well and
@@ -516,11 +518,11 @@ what the screen is bad at.
 
 ## We send ours
 
-Where does her record live? Wherever somebody wrote something down about her: in
+Where does his record live? Wherever somebody wrote something down about him: in
 pieces, with copies that age, and with no place that knows it has them all.
 
 So be careful on the telephone. "There is no allergy in our folder" does not mean
-that she has none. Read a missing entry as "not written here", and ask.
+that he has none. Read a missing entry as "not written here", and ask.
 
 We cannot send five folders. We send ours, with a note that says what it is: one
 visit, one clinic, no list of medicines. It arrives. It opens at once.
