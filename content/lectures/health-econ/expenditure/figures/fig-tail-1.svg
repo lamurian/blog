@@ -89,9 +89,9 @@
 <rect x='67.06' y='96.41' width='9.77' height='125.68' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00;' />
 <line x1='93.11' y1='232.38' x2='93.11' y2='5.98' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
 <line x1='141.11' y1='232.38' x2='141.11' y2='5.98' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<text x='176.17' y='49.19' style='font-size: 13.00px; font-family: "Inter";' textLength='134.84px' lengthAdjust='spacingAndGlyphs'>orange: spent nothing</text>
-<text x='176.17' y='67.91' style='font-size: 13.00px; font-family: "Inter";' textLength='95.64px' lengthAdjust='spacingAndGlyphs'>solid line: mean</text>
-<text x='176.17' y='86.63' style='font-size: 13.00px; font-family: "Inter";' textLength='123.03px' lengthAdjust='spacingAndGlyphs'>dashed line: median</text>
+<text x='176.17' y='49.19' style='font-size: 13.00px; font-family: "Inter";' textLength='120.78px' lengthAdjust='spacingAndGlyphs'>orange bar: nothing</text>
+<text x='176.17' y='67.91' style='font-size: 13.00px; font-family: "Inter";' textLength='123.03px' lengthAdjust='spacingAndGlyphs'>dashed line: median</text>
+<text x='176.17' y='86.63' style='font-size: 13.00px; font-family: "Inter";' textLength='95.64px' lengthAdjust='spacingAndGlyphs'>solid line: mean</text>
 </g>
 <g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 <text x='38.80' y='226.82' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
