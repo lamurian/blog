@@ -339,6 +339,13 @@ course. Cite them as further reading only.
 - openEHR architecture:
   <https://specifications.openehr.org/releases/BASE/latest/architecture_overview.html>
 - FamilyMemberHistory: <https://hl7.org/fhir/R4/familymemberhistory.html>
+- openEHR *Architecture Overview*, BASE 1.2.0:
+  <https://specifications.openehr.org/releases/BASE/latest/architecture_overview.html>, and
+  the blood pressure archetype v2, revision 2.0.17 (CC BY-SA 4.0):
+  <https://ckm.openehr.org/>
+- FHIR R4 on Condition, <https://hl7.org/fhir/R4/condition.html>, and on the health of
+  relatives, <https://hl7.org/fhir/R4/familymemberhistory.html>. Read: Shivade 2014 and
+  parts of Palojoki 2024; of Garde 2007 the abstract. De Mello 2022 is not used here.
 
 ## 15. `identity`
 
@@ -371,6 +378,13 @@ course. Cite them as further reading only.
   patient outcomes)*, 5(1), 14. <https://doi.org/10.5334/egems.218> Open: PMC5983018.
   Fitness for a use.
 - Provenance: <https://hl7.org/fhir/R4/provenance.html>
+- Weiskopf, Bakken, Hripcsak, Weng (2017). A data quality assessment guideline for
+  electronic health record data reuse. *eGEMs*, 5(1), 14.
+  <https://doi.org/10.5334/egems.218> Complete for a task, no pass mark, and reviewers who
+  disagreed.
+- Tanaka, Monahan, Seals (2001). Age-predicted maximal heart rate revisited. *JACC*, 37(1),
+  153-156. <https://doi.org/10.1016/S0735-1097(00)01054-8> Abstract: 208 less 0.7 times the
+  age. Read in full: Kahn 2016, and the parts used of Weiskopf 2013.
 
 ## 17. `common-model`
 

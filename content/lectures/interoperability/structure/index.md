@@ -336,7 +336,7 @@ holds <- function(x, zero_is_nothing) {
 inside <- rbind(
   data.frame(item = "Cholesterol", at = other$hospital,
              state = holds(other$chol, TRUE)),
-  data.frame(item = "Narrowed vessels", at = other$hospital,
+  data.frame(item = "Vessel count", at = other$hospital,
              state = holds(other$ca, FALSE)))
 count <- as.data.frame(table(inside), responseName = "n")
 count$state <- factor(count$state, levels = states)

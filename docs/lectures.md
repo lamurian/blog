@@ -949,7 +949,7 @@ differ:
 - `quality` (`cleveland`, `hospitals`): good for one use, not good in general; **conformance,
   completeness, plausibility** (Kahn), each a rule run on 920 patients in four hospitals and shown
   as a small table of traffic lights with words; vessels blank for 291 of 294 in Budapest: not a
-  fault, nobody examined them; everybody has a heart rate, so that question may be asked; plausible one by one
+  fault, nobody examined them; everybody has a heart rate, though the highest is missing for 55 of 920 records (53 in Long Beach); plausible one by one
   and odd together; rules every night, who gets the list, provenance: where a value
   came from; feedback to who types. Imputing is in `missing`, range checks on forms in `fieldwork`: link.
 - `common-model` (`cleveland`, `hospitals`): the question travels, the data stay; **OMOP**
