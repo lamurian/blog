@@ -289,14 +289,14 @@
 <text x='208.74' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
 <text x='290.17' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.19px' lengthAdjust='spacingAndGlyphs'>15</text>
 <text x='371.60' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.12px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text x='233.17' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='113.45px' lengthAdjust='spacingAndGlyphs'>PHQ-9 at week 0</text>
-<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='118.84px' lengthAdjust='spacingAndGlyphs'>PHQ-9 at week 12</text>
-<circle cx='164.27' cy='22.31' r='2.49' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.60;' />
-<line x1='156.78' y1='22.31' x2='171.75' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
-<polygon points='224.95,18.44 228.30,24.25 221.60,24.25 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.60;' />
-<line x1='217.46' y1='22.31' x2='232.44' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<text x='180.60' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>calls</text>
-<text x='241.28' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.16px' lengthAdjust='spacingAndGlyphs'>counselling</text>
+<text x='233.17' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='106.84px' lengthAdjust='spacingAndGlyphs'>Score at week 0</text>
+<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='112.23px' lengthAdjust='spacingAndGlyphs'>Score at week 12</text>
+<circle cx='141.88' cy='22.31' r='2.49' style='stroke-width: 0.90; stroke: none; fill: #8A4B00; fill-opacity: 0.60;' />
+<line x1='134.39' y1='22.31' x2='149.36' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
+<polygon points='245.26,18.44 248.61,24.25 241.91,24.25 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981; fill-opacity: 0.60;' />
+<line x1='237.77' y1='22.31' x2='252.75' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<text x='158.21' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.72px' lengthAdjust='spacingAndGlyphs'>Phone calls</text>
+<text x='261.60' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='72.23px' lengthAdjust='spacingAndGlyphs'>Counselling</text>
 </g>
 </g>
 </svg>

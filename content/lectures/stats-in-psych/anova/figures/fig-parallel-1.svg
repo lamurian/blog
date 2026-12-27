@@ -64,13 +64,13 @@
 <text x='231.85' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
 <text x='404.05' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.20px' lengthAdjust='spacingAndGlyphs'>12</text>
 <text x='231.85' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='37.09px' lengthAdjust='spacingAndGlyphs'>Week</text>
-<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='127.08px' lengthAdjust='spacingAndGlyphs'>Mean PHQ-9 score</text>
-<line x1='155.46' y1='22.31' x2='170.43' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
-<circle cx='162.95' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<line x1='216.14' y1='22.31' x2='231.12' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<polygon points='223.63,16.63 228.55,25.15 218.71,25.15 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
-<text x='179.28' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>calls</text>
-<text x='239.96' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.16px' lengthAdjust='spacingAndGlyphs'>counselling</text>
+<text transform='translate(16.17,142.49) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='172.52px' lengthAdjust='spacingAndGlyphs'>Average depression score</text>
+<line x1='133.07' y1='22.31' x2='148.04' y2='22.31' style='stroke-width: 2.13; stroke: #8A4B00; stroke-linecap: butt;' />
+<circle cx='140.55' cy='22.31' r='3.65' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<line x1='236.45' y1='22.31' x2='251.43' y2='22.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<polygon points='243.94,16.63 248.86,25.15 239.02,25.15 ' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<text x='156.89' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='70.72px' lengthAdjust='spacingAndGlyphs'>Phone calls</text>
+<text x='260.28' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='72.23px' lengthAdjust='spacingAndGlyphs'>Counselling</text>
 </g>
 </g>
 </svg>

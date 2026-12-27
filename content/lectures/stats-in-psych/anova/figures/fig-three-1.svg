@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='273.60pt' viewBox='0 0 439.20 273.60'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='216.00pt' viewBox='0 0 439.20 216.00'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,44 +21,47 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA='>
-    <rect x='0.00' y='0.00' width='439.20' height='273.60' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyMTYuMDA='>
+    <rect x='0.00' y='0.00' width='439.20' height='216.00' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMTYuMDA=)'>
 </g>
 <defs>
-  <clipPath id='cpMTM4LjQ0fDQyMS4yN3w1Ljk4fDIzMi4zOA=='>
-    <rect x='138.44' y='5.98' width='282.83' height='226.40' />
+  <clipPath id='cpNjcuMDd8NDIxLjI3fDUuOTh8MTc0Ljc4'>
+    <rect x='67.07' y='5.98' width='354.20' height='168.80' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMTM4LjQ0fDQyMS4yN3w1Ljk4fDIzMi4zOA==)'>
-<polyline points='138.44,189.93 421.27,189.93 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='138.44,119.18 421.27,119.18 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='138.44,48.43 421.27,48.43 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='142.85,232.38 142.85,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='209.24,232.38 209.24,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='275.63,232.38 275.63,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='342.02,232.38 342.02,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='408.41,232.38 408.41,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<line x1='173.32' y1='48.43' x2='317.58' y2='48.43' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<line x1='151.30' y1='119.18' x2='276.72' y2='119.18' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<line x1='168.41' y1='189.93' x2='282.94' y2='189.93' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<circle cx='245.45' cy='48.43' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
-<circle cx='214.01' cy='119.18' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
-<circle cx='225.68' cy='189.93' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
-<line x1='408.41' y1='232.38' x2='408.41' y2='5.98' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<g clip-path='url(#cpNjcuMDd8NDIxLjI3fDUuOTh8MTc0Ljc4)'>
+<polyline points='67.07,149.20 421.27,149.20 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='67.07,98.05 421.27,98.05 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='67.07,46.90 421.27,46.90 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='72.58,174.78 72.58,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='155.73,174.78 155.73,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='238.88,174.78 238.88,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='322.02,174.78 322.02,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='405.17,174.78 405.17,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='110.75' y1='46.90' x2='291.42' y2='46.90' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='83.17' y1='98.05' x2='240.24' y2='98.05' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='104.60' y1='149.20' x2='248.03' y2='149.20' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<circle cx='201.08' cy='46.90' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
+<circle cx='161.70' cy='98.05' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
+<circle cx='176.32' cy='149.20' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
+<line x1='405.17' y1='174.78' x2='405.17' y2='5.98' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<text x='396.85' y='31.17' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='42.36px' lengthAdjust='spacingAndGlyphs'>no gap</text>
 </g>
-<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
-<text x='132.17' y='194.66' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='54.81px' lengthAdjust='spacingAndGlyphs'>ANCOVA</text>
-<text x='132.17' y='123.91' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='126.19px' lengthAdjust='spacingAndGlyphs'>change from week 0</text>
-<text x='132.17' y='53.16' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='79.23px' lengthAdjust='spacingAndGlyphs'>week 12 only</text>
-<text x='142.85' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='14.38px' lengthAdjust='spacingAndGlyphs'>-4</text>
-<text x='209.24' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.88px' lengthAdjust='spacingAndGlyphs'>-3</text>
-<text x='275.63' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.47px' lengthAdjust='spacingAndGlyphs'>-2</text>
-<text x='342.02' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='11.27px' lengthAdjust='spacingAndGlyphs'>-1</text>
-<text x='408.41' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='279.85' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='259.11px' lengthAdjust='spacingAndGlyphs'>Counselling minus calls (PHQ-9 points)</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMTYuMDA=)'>
+<text x='60.79' y='153.93' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='54.81px' lengthAdjust='spacingAndGlyphs'>ANCOVA</text>
+<text x='60.79' y='95.76' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='47.72px' lengthAdjust='spacingAndGlyphs'>Change</text>
+<text x='60.79' y='109.80' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='34.33px' lengthAdjust='spacingAndGlyphs'>score</text>
+<text x='60.79' y='44.61' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='51.31px' lengthAdjust='spacingAndGlyphs'>Week 12</text>
+<text x='60.79' y='58.65' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='26.02px' lengthAdjust='spacingAndGlyphs'>only</text>
+<text x='72.58' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='14.38px' lengthAdjust='spacingAndGlyphs'>-4</text>
+<text x='155.73' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.88px' lengthAdjust='spacingAndGlyphs'>-3</text>
+<text x='238.88' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.47px' lengthAdjust='spacingAndGlyphs'>-2</text>
+<text x='322.02' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='11.27px' lengthAdjust='spacingAndGlyphs'>-1</text>
+<text x='405.17' y='190.52' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='244.17' y='207.00' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='210.00px' lengthAdjust='spacingAndGlyphs'>Counselling minus calls (points)</text>
 </g>
 </g>
 </svg>
