@@ -1,0 +1,205 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What must a file say about itself to be used again?
+
+slides:
+  - layout: statement
+    body: |
+      A year after the report went out, the director asks:
+
+      "Which version of the file did you use?"
+    notes: |
+      The share of patients with heart disease, from last year's report. Ask the
+      room how they name their own files.
+
+  - layout: statement
+    heading: Three files on a drive
+    body: |
+      `heart_final.csv`
+
+      `heart_final2.csv`
+
+      `heart_new_FINAL.csv`
+    notes: |
+      These three are invented. The first idea is to take the one saved last, but
+      opening an old file and pressing save makes it the youngest. Each name was
+      right on the day it was given.
+
+  - layout: content
+    heading: A true case, our own file
+    chunk: compare
+    show: [code, output]
+    notes: |
+      heart.csv is a widely shared copy of the UCI original from the Cleveland
+      Clinic. In each pair the copy comes first. Same number of rows, one patient
+      twice and one missing. For the first patient, a man of 63, chest pain and
+      diagnosis are both written differently. A newcomer who takes 1 to mean ill
+      finds 165 sick patients; the original has 139.
+
+  - layout: statement
+    heading: Nothing complained
+    body: |
+      In the copy, 1 means **no** disease.
+
+      Nothing that came with it says who changed it, or why.
+    notes: |
+      The proof of the reversal is in the biostatistics chapter "The Label That
+      Lied". Had the report used a third copy, we could not tell.
+
+  - layout: statement
+    heading: A label on the jar
+    body: |
+      What is in it, who made it, when, from what, may I eat it?
+
+      For a file this is **metadata**: data about data.
+    notes: |
+      233 is data. That it is a cholesterol in mg/dL, measured in the 1980s, is
+      what makes it information.
+
+  - layout: content
+    heading: A data sheet for our copy
+    body: |
+      | On the label | Our heart file |
+      |---|---|
+      | What? | 303 rows, 14 items each |
+      | Who? | Data: Cleveland Clinic; copy: not recorded |
+      | From what? | The UCI original, other codes |
+      | May I use it? | CC BY 4.0: name source, flag changes |
+      | Watch for | Diagnosis reversed, one row doubled |
+    notes: |
+      Two entries are admissions. We can list the faults only because the
+      original is still there. The licence asks whoever shares a changed version
+      to say so; our copy came without that note.
+
+  - layout: content
+    heading: Four questions, FAIR
+    steps: true
+    body: |
+      - **Findable**: can people learn that it exists?
+      - **Accessible**: can they get it, or learn how to ask?
+      - **Interoperable**: can another system understand it?
+      - **Reusable**: may they use it, and trust it?
+    notes: |
+      Wilkinson and others, 2016. Machines are meant as much as people. An
+      identifier is a name that means one thing and keeps meaning it, such as a
+      DOI. A web address is weaker.
+
+  - layout: content
+    heading: A file that does better, one that does worse
+    body: |
+      | | Better | Worse |
+      |---|---|---|
+      | F | `kenya.csv` | `results.csv`, simulated |
+      | A | `heart.csv` | `heart_final.csv`, invented |
+      | I | `bundle.json` | `heart.csv` |
+      | R | `bundle.json` | `registers.csv`, simulated |
+    notes: |
+      The source of kenya.csv has a DOI; our simulated results have none.
+      heart.csv downloads in a second, yet its chest pain codes mean nothing
+      without our notes. heart_final.csv is the invented one. registers.csv is
+      simulated and has no licence of its own. Even the better files have gaps.
+
+  - layout: content
+    heading: We mark our own homework
+    body: |
+      Twelve files of this site, five of them simulated, one synthetic.
+
+      Six checks each: identifier, licence, code book, origin, version, public
+      codes.
+    notes: |
+      The marks are ours, given by hand from the site's notes and scripts.
+      Simulated: followup, registers, catalogue, results, access. Synthetic:
+      bundle.json, one patient made by a program.
+
+  - layout: figure
+    heading: Look at the first column
+    chunk: fig-score
+    notes: |
+      No file has an identifier of its own. Six have a clear licence, taken from
+      outside sources. Only three state a version. Five of these files hold
+      simulated data.
+
+  - layout: statement
+    heading: A score is a judgement
+    body: |
+      Others would mark differently. So would other tools.
+
+      Quote a score with the rules that made it.
+    notes: |
+      The site's version control keeps every earlier state of each file, which
+      one could count as a version. A study ran two data sets through ten FAIR
+      assessment tools and got widely varying results (Krans and others, 2022).
+
+  - layout: content
+    heading: A fingerprint for a file
+    chunk: fingerprint
+    show: [code]
+    notes: |
+      A short string computed from every character of the file. Change anything
+      and it changes. We save the table twice, the second time with one
+      cholesterol raised from 233 to 234.
+
+  - layout: content
+    heading: It says that, not where
+    chunk: fingerprint
+    show: [output]
+    notes: |
+      Two different fingerprints. To find the change we compare all 4,242 values:
+      one differs, in row 1, column 5, the cholesterol.
+
+  - layout: statement
+    heading: Same is not the same as right
+    body: |
+      A fingerprint tells you that a file is the same as before, never that it is
+      right.
+    notes: |
+      Our copy keeps a steady fingerprint, reversed diagnosis and all. And the
+      same table saved by another program gets another fingerprint. This site
+      keeps fingerprints of the files behind each chapter, and a test fails when
+      one changes.
+
+  - layout: statement
+    heading: Findable does not mean open
+    body: |
+      The world may see the label while the door stays locked.
+    notes: |
+      A closed hospital file can be FAIR: it exists, somebody keeps it, this is
+      how to ask. Getting the data may require permission, and the description
+      should outlive the data.
+
+  - layout: statement
+    heading: Good data in a drawer
+    body: |
+      The older the article, the less often its data still existed.
+    notes: |
+      Vines and others, 2014: 516 articles of 2 to 22 years old. Where authors
+      reported on the data, the odds that they still existed fell by 17% for each
+      year of age.
+
+  - layout: content
+    heading: A label that a machine reads
+    chunk: entry
+    show: [code]
+    notes: |
+      Field names from schema.org, version 22.0 (2023). A catalogue is a list of
+      such labels that can be searched. The version line admits that there is
+      none.
+
+  - layout: content
+    heading: Monday
+    body: |
+      - Write the label the day the file is made
+      - One number for one version, no "final"
+      - State a licence
+      - Public codes, or send the code book
+      - Keep the first file untouched
+    notes: |
+      After Wilson and others, 2017. Ask who in the clinic would do each.
+
+  - layout: statement
+    heading: Everybody can find it now
+    body: |
+      Should everybody?
+
+      Even if the files hold no names?
+    notes: |
+      The next chapter: Nobody's Name Is in It.
