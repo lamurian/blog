@@ -1,0 +1,177 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "How do we plan a study that no formula fits?"
+
+slides:
+  - layout: statement
+    body: |
+      A walking programme, run by health centres.
+
+      "**How many patients?**"
+    notes: |
+      The doctor's plan, and it is invented: nothing here says whether walking
+      helps anybody. Outcome: highest heart rate on an exercise test. Whole
+      centres drawn by lot, two with the programme for one without. About a
+      fifth of patients will not come back. The patients we borrow to plan it
+      are our 303.
+
+  - layout: statement
+    heading: The calculator says 85 a group
+    body: |
+      10 beats, standard deviation 23, power 80 in 100.
+
+      "Which of your groups has 85?"
+    notes: |
+      The statistician's question. The calculator takes for granted two equal
+      groups, that everybody returns, and that patients are strangers to one
+      another. The plan breaks all three.
+
+  - layout: figure
+    heading: A pilot cannot tell you the difference
+    chunk: fig-pilot
+    body: |
+      Simulated pilots, 10 a group. Truth: 10 beats.
+    notes: |
+      Middle 95 pilots in 100: from -10 to 30 beats. The spread does better but
+      still runs from 15 to 30. Planned from those spreads, the same study would
+      need anything from 36 to 140 patients a group.
+
+  - layout: statement
+    heading: People choose the difference
+    body: |
+      What would a patient notice?
+
+      What would change what we do?
+    notes: |
+      British guidance (DELTA2) asks for a difference that matters to a group
+      such as patients or clinicians. The doctor says 10 beats. It is a
+      judgement, and it is written down as one.
+
+  - layout: figure
+    heading: Power is a curve
+    chunk: fig-curves
+    body: |
+      At zero difference: 5 in 100, whatever the size.
+    notes: |
+      A test is a rule fixed before the data. How often it says "difference"
+      depends on the truth. At 10 beats: 27 in 100 with 20 a group, 80 with 85,
+      99 with 200.
+
+  - layout: statement
+    heading: Play the study before you run it
+    body: |
+      Invent. Analyse. Note. Repeat.
+
+      The share of runs that find it is the **power**.
+    notes: |
+      Power by simulation. Draw patients from our folder, add 10 beats to the
+      programme group, analyse as planned. Do it thousands of times.
+
+  - layout: content
+    heading: Ten rehearsals
+    chunk: ten
+    show: [code]
+    body: |
+      Found in **9** of 10. Too few to tell 70 in 100 from 90.
+    notes: |
+      The differences seen were between about 6 and 15 beats; one of the ten
+      had a p-value above 0.05. Simulated, from our patients.
+
+  - layout: content
+    heading: Ten thousand rehearsals
+    chunk: rehearse
+    show: [code]
+    body: |
+      **81** in 100. The calculator said 80.
+    notes: |
+      Where the calculator works, the simulation agrees. With 1,000 runs a power
+      near 80 is good to about 2.5 points either way, with 10,000 to less than 1.
+
+  - layout: figure
+    heading: One feature at a time
+    chunk: fig-steps
+    body: |
+      Simulated. The centres take the biggest bite.
+    notes: |
+      80, 81, 76, 66, 35. Two to one: 114 and 57 patients. A fifth lost at
+      random, which is hopeful. Centres: an intracluster correlation of 0.05,
+      borrowed from blood pressure in a trial in Ghana, and one average per
+      centre.
+
+  - layout: statement
+    heading: The doctor's plan, as it stands
+    body: |
+      **35 in 100**
+
+      to find a true difference of 10 beats. The calculator promised 80.
+    notes: |
+      Six centres against three. Such a study would more likely than not miss
+      what it was built to find, after asking patients for their time.
+
+  - layout: figure
+    heading: How many centres, then?
+    chunk: fig-centres
+    body: |
+      **24 centres**, 456 patients. Simulated.
+    notes: |
+      16 with the programme, 8 without. Nine centres with 50 patients each reach
+      50 in 100, with 1,000 each 66. With a correlation of 0.02 about 18 centres,
+      with 0.10 about 33.
+
+  - layout: figure
+    heading: What a small study does to its winners
+    chunk: fig-small
+    body: |
+      Truth: 5 beats. 20 a group. Simulated.
+    notes: |
+      Only 10 studies in 100 find anything. Those few report 17 beats on average,
+      3.5 times the truth, and 4 in 100 of them say the programme lowers the
+      heart rate. Gelman and Carlin: errors of magnitude and of sign.
+
+  - layout: statement
+    heading: When the question is how much
+    body: |
+      Plan the width of the interval.
+
+      5 beats to each side: **163** a group.
+    notes: |
+      Two equal groups, nobody lost. With 85 a group the 95% interval reaches
+      about 7 beats to each side. No difference worth finding has to be named.
+
+  - layout: content
+    heading: Who gains more?
+    body: |
+      Effect, two averages of 80:
+
+      $$23 \sqrt{\tfrac{1}{80} + \tfrac{1}{80}} = 3.64$$
+
+      Interaction, four averages of 40:
+
+      $$23 \sqrt{\tfrac{4}{40}} = 7.27$$
+    notes: |
+      Suppose half are women. Twice the standard error needs four times the
+      patients. If the interaction is half as large as the effect, sixteen
+      times. A trial with 80 in 100 power for its effect has about 29 for an
+      interaction of the same size (Brookes and others, 2004).
+
+  - layout: content
+    heading: A sheet for the doctor
+    body: |
+      - Outcome, difference and why, spread
+      - Error risks, split of groups
+      - Losses, centres, method
+      - What if the guesses are wrong?
+    notes: |
+      10 beats by judgement, standard deviation 23 from 303 earlier patients,
+      two-sided 5%, 2 to 1, one average per centre, correlation 0.05, 19 a
+      centre, a fifth lost: 24 centres and 456 patients by simulation. 18 or 33
+      centres with a correlation of 0.02 or 0.10. Send the code with it.
+
+  - layout: statement
+    heading: Next
+    body: |
+      "Then we go bigger."
+
+      "Is there a cleverer way?"
+    notes: |
+      The next chapter: Two Questions, One Trial. Two drugs, one hospital, money
+      for one trial.
