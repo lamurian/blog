@@ -4,7 +4,7 @@ description: >-
   The doctor says the patients feel better, and the director asks how much
   better. We turn five questions into a number between dead and healthy, count
   years with it, and look at what the number leaves out.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-08-17T00:00:00.000Z
 weight: 70
 tags:
   - health-economics

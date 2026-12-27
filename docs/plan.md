@@ -526,6 +526,10 @@ Where the spec is silent, the simplest option was chosen.
     text. Text, figures and boxes share one column, wider than the 55 characters of
     the other sections. Addresses, data and results stay, except for the corrections
     named in the history of each chapter.
+34. **Lecture dates**, at the owner's request: one Saturday a week in chapter order, from
+    2022-03-05 (artificial intelligence), 2022-09-03 (data visualization), 2023-07-01
+    (psychology) and 2024-07-06 (health economics). A course has the date of its first
+    chapter. Biostatistics keeps its dates of 2020. Some chapters cite later sources.
 
 ## Risks
 

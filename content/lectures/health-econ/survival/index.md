@@ -4,7 +4,7 @@ description: >-
   The trial stops at three years with most patients alive, and the model runs
   until they are a hundred. We learn to read an unfinished curve, to measure the
   area under it, and to see how much of the rest is our own choice.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-09-14T00:00:00.000Z
 weight: 110
 tags:
   - health-economics

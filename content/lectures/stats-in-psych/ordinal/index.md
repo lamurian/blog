@@ -4,7 +4,7 @@ description: >-
   Answers such as "several days" come in an order, but nobody has measured the
   steps between them. A model that uses nothing but the order shows when an
   ordinary average of the answers can be trusted, and when it cannot.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-07-29T00:00:00.000Z
 weight: 50
 tags:
   - psychology

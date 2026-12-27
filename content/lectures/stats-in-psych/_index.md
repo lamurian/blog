@@ -1,6 +1,6 @@
 ---
 title: "Statistics in Psychology"
-date: 2026-12-26
+date: 2023-07-01
 weight: 50
 params:
   kind: lecture

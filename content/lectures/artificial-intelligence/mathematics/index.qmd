@@ -4,7 +4,7 @@ description: >-
   A new patient walks in and the doctor asks for the most similar one in the
   folder. To answer, a machine must say in numbers what "similar" means, find a
   better guess step by step, and change its mind when new evidence arrives.
-date: 2020-10-09
+date: 2022-03-19
 weight: 30
 tags: ["mathematics", "machine-learning", "r"]
 math: true

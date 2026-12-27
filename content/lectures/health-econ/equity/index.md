@@ -4,7 +4,7 @@ description: >-
   Two households get the same bill. One shrugs, the other sells a goat. We count
   health payments that were too heavy in a Kenyan survey, ask whether the poor
   carry more of the bill, and find that the answer turns on who we call poor.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-07-27T00:00:00.000Z
 weight: 40
 tags:
   - health-economics

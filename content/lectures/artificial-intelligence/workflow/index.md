@@ -4,7 +4,7 @@ description: >-
   Training a model takes a second. Knowing afterwards whether it learnt anything
   takes a plan: what to predict, when, for whom, and which patients to hide. We
   see a model learn pure noise, and a careful check be fooled by it.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-03-26T00:00:00.000Z
 weight: 40
 tags:
   - machine-learning

@@ -5,7 +5,7 @@ description: >-
   but not the three questionnaires. In the other half we write our theories down
   first, test them, and see what happens when a model is patched until it looks
   beautiful.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-08-19T00:00:00.000Z
 weight: 80
 tags:
   - psychology

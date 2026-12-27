@@ -4,7 +4,7 @@ description: >-
   Before the team publishes, the psychologist asks it to attack its own result.
   We run every defensible analysis of the simulated trial, rehearse the next one
   on the computer, and say what may now be told to 125 patients.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-10-14T00:00:00.000Z
 weight: 160
 tags:
   - psychology

@@ -4,7 +4,7 @@ description: >-
   The journal sends our figure back: every value in it is correct, and nobody
   can say what it shows. We find out why its authors did not notice, and draw it
   again from a single sentence.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-09-03T00:00:00.000Z
 weight: 10
 tags:
   - data-visualization

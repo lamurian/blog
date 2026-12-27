@@ -4,7 +4,7 @@ description: >-
   Adults told of a heart condition score higher on a depression questionnaire.
   Before comparing the scores, we check that the nine questions work as the same
   ruler in both groups, and find one that does not quite: being tired.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-08-26T00:00:00.000Z
 weight: 90
 tags:
   - psychology

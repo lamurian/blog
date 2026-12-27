@@ -4,7 +4,7 @@ description: >-
   One bad night can cost more than a year's wages. We find out why a group can
   carry what a person cannot, why a voluntary pool can empty itself, and how
   insurance changes what patients and clinics do.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-07-20T00:00:00.000Z
 weight: 30
 tags:
   - health-economics

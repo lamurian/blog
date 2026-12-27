@@ -4,7 +4,7 @@ description: >-
   Counselled patients end a simulated trial with lower depression scores, but
   through what? We follow the effect through a step in between, ask how sure we
   can be of that route, and what a hidden cause could do to it.
-date: 2026-12-26
+date: 2023-09-23
 weight: 130
 tags: ["psychology", "mediation", "lavaan", "r"]
 math: true

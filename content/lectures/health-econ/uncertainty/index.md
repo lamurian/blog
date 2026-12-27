@@ -5,7 +5,7 @@ description: >-
   on twelve guesses, some taken from a simulated trial. We move them one at a
   time, then all together, count how often the programme is worth its price, and
   ask what it would be worth to know more.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-09-21T00:00:00.000Z
 weight: 120
 tags:
   - health-economics

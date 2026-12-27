@@ -4,7 +4,7 @@ description: >-
   Two means, two sets of whiskers, and an editor who asks what they are. We draw
   one gap in heart rate four ways, find that each tells a different story, and
   send back the difference with the patients still in it.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-09-24T00:00:00.000Z
 weight: 40
 tags:
   - data-visualization

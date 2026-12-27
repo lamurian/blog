@@ -4,7 +4,7 @@ description: >-
   One ratio from one trial, and the director asks how sure we are. Costs are
   lopsided, answers are missing, and money and health move together. We rerun a
   simulated trial in the computer and fill its gaps many times over.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-08-31T00:00:00.000Z
 weight: 90
 tags:
   - health-economics

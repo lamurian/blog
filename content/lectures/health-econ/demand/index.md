@@ -4,7 +4,7 @@ description: >-
   The director would charge a small fee for each session and break even. We draw
   a demand curve, measure how strongly people react to a price, watch an easy
   comparison fail, and read an experiment that set the price by lot.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-07-13T00:00:00.000Z
 weight: 20
 tags:
   - health-economics

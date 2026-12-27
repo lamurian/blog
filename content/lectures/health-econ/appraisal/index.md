@@ -4,7 +4,7 @@ description: >-
   Two reports land on the desk, a published one about statins and our own about
   the exercise programme. We ask both the same ten questions, try to rebuild the
   published model, and write down a decision.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-10-05T00:00:00.000Z
 weight: 140
 tags:
   - health-economics

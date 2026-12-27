@@ -4,7 +4,7 @@ description: >-
   A figure says that high cholesterol goes with heart disease, and every number
   in it is right. We find out who chose the cut-off, try all the others, and
   learn to tell a finding from a picture of noise.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-10-08T00:00:00.000Z
 weight: 60
 tags:
   - data-visualization

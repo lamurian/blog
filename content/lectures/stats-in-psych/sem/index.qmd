@@ -4,7 +4,7 @@ description: >-
   Stress, sleep, anxiety and mood, each measured by questions that carry noise.
   A structural equation model measures them and connects them in one step, and
   then shows that arrows turned round fit just as well.
-date: 2026-12-26
+date: 2023-09-30
 weight: 140
 tags: ["psychology", "lavaan", "sem", "r"]
 math: true

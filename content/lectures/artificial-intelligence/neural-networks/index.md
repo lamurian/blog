@@ -4,7 +4,7 @@ description: >-
   The salesperson returns with a machine that reads X-rays. To judge it we build
   a neural network small enough to see through, slide a window over a picture,
   and catch a machine that is right for the wrong reason.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-04-16T00:00:00.000Z
 weight: 70
 tags:
   - machine-learning

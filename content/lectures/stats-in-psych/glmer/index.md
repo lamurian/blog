@@ -4,7 +4,7 @@ description: >-
   Empty chairs cost a clinic time, and some patients miss far more than others.
   We give every patient a habit of their own, ask what distance does to
   attendance, and find that words in an experiment are a sample too.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-09-16T00:00:00.000Z
 weight: 120
 tags:
   - psychology

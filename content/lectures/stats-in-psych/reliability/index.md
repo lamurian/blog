@@ -4,7 +4,7 @@ description: >-
   One patient scores 8 on a depression questionnaire and 12 a week later. Before
   we call that worse, we ask how much the ruler wobbles: again tomorrow, again
   with other questions, and again through another person.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-08-05T00:00:00.000Z
 weight: 60
 tags:
   - psychology

@@ -4,7 +4,7 @@ description: >-
   A salesperson offers the doctor a model that is right 95 times in 100. To
   find out what such a number is worth, we take apart the mistakes of our own
   models, and end with what no score can show.
-date: 2020-10-30
+date: 2022-04-09
 weight: 60
 tags: ["machine-learning", "r"]
 math: true

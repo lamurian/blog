@@ -1,6 +1,6 @@
 ---
 title: "Artificial Intelligence"
-date: 2020-10-09
+date: 2022-03-05
 weight: 20
 aliases:
   - /lectures/aidv-fkui/

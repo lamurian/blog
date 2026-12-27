@@ -4,7 +4,7 @@ description: >-
   The doctor wants the exercise programme for every patient, and the director
   asks whom to send home. A small invented budget shows what a choice really
   costs and what economics cannot settle. Then we look at how countries choose.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-07-06T00:00:00.000Z
 weight: 10
 tags:
   - health-economics

@@ -4,7 +4,7 @@ description: >-
   The editor wants the data, the code and the missing patients. We count every
   row of the file, write a caption that stands alone, draw one figure twice to
   see that a script repeats itself, and hand in the first figure again.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-10-22T00:00:00.000Z
 weight: 80
 tags:
   - data-visualization

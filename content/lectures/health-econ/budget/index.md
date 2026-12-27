@@ -4,7 +4,7 @@ description: >-
   The programme may be good value, and the director still has to find the money
   by January. We count who could join, follow them year by year, ask which
   savings are real, and see how something worth its price can be too big to buy.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-09-28T00:00:00.000Z
 weight: 130
 tags:
   - health-economics

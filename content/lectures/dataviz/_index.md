@@ -1,6 +1,6 @@
 ---
 title: "Data Visualization"
-date: 2026-12-26
+date: 2022-09-03
 weight: 30
 params:
   kind: lecture

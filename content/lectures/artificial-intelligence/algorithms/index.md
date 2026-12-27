@@ -4,7 +4,7 @@ description: >-
   Can a machine learn who is sick from seven measurements? We let similar
   patients vote, let 500 small question trees argue, put a price on every
   measurement, and then hide the diagnosis to see what the machine finds alone.
-date: 2020-10-23T00:00:00.000Z
+date: 2022-04-02T00:00:00.000Z
 weight: 50
 tags:
   - machine-learning

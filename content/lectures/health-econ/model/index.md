@@ -4,7 +4,7 @@ description: >-
   The trial stops after three years and the patients do not. We follow an
   invented group of a thousand people from age 55 for the rest of their lives,
   and then try hard to catch the model out.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-09-07T00:00:00.000Z
 weight: 100
 tags:
   - health-economics

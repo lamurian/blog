@@ -4,7 +4,7 @@ description: >-
   Students who report more stress report more symptoms of depression, but not
   all of them by the same amount. Whether poor sleep changes that, and whether
   the answer survives measuring it another way.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-07-22T00:00:00.000Z
 weight: 40
 tags:
   - psychology

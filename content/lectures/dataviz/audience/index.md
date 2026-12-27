@@ -4,7 +4,7 @@ description: >-
   A patient reads the figure we drew for a journal and asks what their risk is.
   We draw a hundred people, check that the picture survives without colour and
   without sight, and say plainly what it cannot tell them.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-10-15T00:00:00.000Z
 weight: 70
 tags:
   - data-visualization

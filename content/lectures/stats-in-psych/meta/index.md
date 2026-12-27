@@ -4,7 +4,7 @@ description: >-
   The director has 167 trials of one sleep therapy and one afternoon. We pool
   real published results, ask how far they differ and why, and look for the
   small and missing studies that can make a literature look better than it is.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-10-07T00:00:00.000Z
 weight: 150
 tags:
   - psychology

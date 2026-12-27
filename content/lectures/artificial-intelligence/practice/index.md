@@ -4,7 +4,7 @@ description: >-
   The model is good, and on Monday it could be switched on. Before that we ask
   whom it fails, whose records it holds, and who will notice when it goes wrong
   without a word. The folder goes back on the shelf with an answer.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-04-23T00:00:00.000Z
 weight: 80
 tags:
   - machine-learning

@@ -4,7 +4,7 @@ description: >-
   The doctor compares each new patient with the ones before and wonders whether
   a machine could do the same. We write a rule by hand, let the folder write a
   better one, and find out what that folder is made of.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-03-05T00:00:00.000Z
 weight: 10
 tags:
   - machine-learning

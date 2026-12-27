@@ -4,7 +4,7 @@ description: >-
   Adults with a heart condition report more tiredness. We put people and
   questions on one line, see where the PHQ-9 measures well, and find how much of
   the extra tiredness the other symptoms do not explain.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-09-02T00:00:00.000Z
 weight: 100
 tags:
   - psychology

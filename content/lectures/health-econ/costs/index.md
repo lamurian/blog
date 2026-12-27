@@ -4,7 +4,7 @@ description: >-
   The doctor says four dollars a session. The director asks four dollars to
   whom, when, and if how many turn up. We add up a simulated trial, move money
   between years and countries, and find that the average hides most patients.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-08-03T00:00:00.000Z
 weight: 50
 tags:
   - health-economics

@@ -4,7 +4,7 @@ description: >-
   Students answered 23 questions about low mood, anxiety and sleep on one sheet.
   Factor analysis asks how many hidden things sit behind the answers, and how
   much of that number is our own choice.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-08-12T00:00:00.000Z
 weight: 70
 tags:
   - psychology

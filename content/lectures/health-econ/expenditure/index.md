@@ -4,7 +4,7 @@ description: >-
   The director asks what a patient costs, and the honest average describes
   hardly anybody. Many people spend nothing or little, a few spend a fortune,
   and a model that asks two questions predicts what groups of people will cost.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-08-10T00:00:00.000Z
 weight: 60
 tags:
   - health-economics

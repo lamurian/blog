@@ -4,7 +4,7 @@ description: >-
   Counselled patients and called patients both feel better, so did counselling
   do more? We look for parallel lines, compare the two changes, and give
   everybody the same starting line, in a simulated trial with three visits.
-date: 2026-12-26
+date: 2023-07-15
 weight: 30
 tags: ["psychology", "r", "hypothesis"]
 math: true

@@ -4,7 +4,7 @@ description: >-
   Two numbers on a napkin lead two people to opposite answers. We divide the
   extra cost by the extra health, draw it on a plane, drop the options that
   nobody should buy, and ask how much a year in good health may cost.
-date: 2026-12-26T00:00:00.000Z
+date: 2024-08-24T00:00:00.000Z
 weight: 80
 tags:
   - health-economics

@@ -4,7 +4,7 @@ description: >-
   A bar chart shows cholesterol towering in the sick, and the room gasps. We
   redraw it until the difference has the size it really has, and on the way let
   the pictures find something in the folder that no table had shown.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-03-12T00:00:00.000Z
 weight: 20
 tags:
   - data-visualization

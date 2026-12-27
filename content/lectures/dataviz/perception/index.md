@@ -4,7 +4,7 @@ description: >-
   A figure with one question and a sentence for a title still takes three looks.
   We find out which comparisons the eye makes well, and repair it step by step
   until it needs one.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-09-10T00:00:00.000Z
 weight: 20
 tags:
   - data-visualization

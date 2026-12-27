@@ -4,7 +4,7 @@ description: >-
   Two bars say that exercise moves the ECG further in patients with heart
   disease. The doctor asks where the patients are. We put them back, one kind of
   plot at a time, and see what each of those hides as well.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-09-17T00:00:00.000Z
 weight: 30
 tags:
   - data-visualization

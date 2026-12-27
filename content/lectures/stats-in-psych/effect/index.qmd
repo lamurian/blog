@@ -5,7 +5,7 @@ description: >-
   director asks whether that is a lot. We measure the size of an effect in
   points and in standard deviations, ask what a patient notices, and learn when
   we may say that two groups are alike.
-date: 2026-12-26
+date: 2023-07-08
 weight: 20
 tags: ["psychology", "effect-size", "equivalence-testing", "r"]
 math: true

@@ -1,6 +1,6 @@
 ---
 title: "Health Economics"
-date: 2026-12-26
+date: 2024-07-06
 weight: 40
 params:
   kind: lecture

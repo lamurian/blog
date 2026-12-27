@@ -4,7 +4,7 @@ description: >-
   The journal sends back a single falling line under a proud title. We give each
   patient a line of their own, find some who went the other way, and learn to
   draw a change instead of two averages. Then somebody asks for a second axis.
-date: 2026-12-26T00:00:00.000Z
+date: 2022-10-01T00:00:00.000Z
 weight: 50
 tags:
   - data-visualization

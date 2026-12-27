@@ -4,7 +4,7 @@ description: >-
   Thirteen scores of one patient are not thirteen patients, and some patients
   share a therapist. A model that gives everybody their own line takes this into
   account, keeps those who left, and then meets a real trial.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-09-09T00:00:00.000Z
 weight: 110
 tags:
   - psychology

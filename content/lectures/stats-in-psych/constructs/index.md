@@ -4,7 +4,7 @@ description: >-
   Many patients without heart disease still report chest pain, so a psychologist
   joins the team. Before anybody asks them how they feel, we learn to score a
   questionnaire, and find out which answers not to trust.
-date: 2026-12-26T00:00:00.000Z
+date: 2023-07-01T00:00:00.000Z
 weight: 10
 tags:
   - psychology
