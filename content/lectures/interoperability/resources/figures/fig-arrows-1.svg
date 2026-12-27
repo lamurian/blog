@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='259.20pt' viewBox='0 0 439.20 259.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='259.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NTIuNTl8MjUzLjIy'>
+    <rect x='5.98' y='52.59' width='415.29' height='200.63' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NTIuNTl8MjUzLjIy)'>
+<line x1='258.93' y1='87.77' x2='168.32' y2='87.77' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polygon points='176.08,83.29 168.32,87.77 176.08,92.25 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981;' />
+<line x1='100.36' y1='194.16' x2='100.36' y2='111.65' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polygon points='104.84,119.42 100.36,111.65 95.88,119.42 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981;' />
+<line x1='274.03' y1='194.16' x2='153.22' y2='111.65' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polygon points='162.16,112.33 153.22,111.65 157.10,119.73 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981;' />
+<line x1='153.22' y1='194.16' x2='274.03' y2='111.65' style='stroke-width: 1.92; stroke: #8A4B00; stroke-dasharray: 10.24,10.24; stroke-linecap: butt;' />
+<polygon points='270.14,119.73 274.03,111.65 265.09,112.33 ' style='stroke-width: 1.92; stroke: #8A4B00; stroke-dasharray: 10.24,10.24; stroke-linecap: butt; fill: #8A4B00;' />
+<line x1='326.88' y1='194.16' x2='326.88' y2='111.65' style='stroke-width: 1.92; stroke: #8A4B00; stroke-dasharray: 10.24,10.24; stroke-linecap: butt;' />
+<polygon points='331.37,119.42 326.88,111.65 322.40,119.42 ' style='stroke-width: 1.92; stroke: #8A4B00; stroke-dasharray: 10.24,10.24; stroke-linecap: butt; fill: #8A4B00;' />
+<rect x='34.29' y='66.06' width='132.14' height='43.43' style='stroke-width: 1.36; stroke: #484D54; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='260.81' y='66.06' width='132.14' height='43.43' style='stroke-width: 1.36; stroke: #484D54; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='34.29' y='196.33' width='132.14' height='43.43' style='stroke-width: 1.36; stroke: #484D54; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='260.81' y='196.33' width='132.14' height='43.43' style='stroke-width: 1.36; stroke: #484D54; stroke-linecap: butt; stroke-linejoin: miter;' />
+<text x='100.36' y='84.70' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='42.52px' lengthAdjust='spacingAndGlyphs'>Patient</text>
+<text x='100.36' y='100.30' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='65.94px' lengthAdjust='spacingAndGlyphs'>the person</text>
+<text x='326.88' y='84.70' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='62.69px' lengthAdjust='spacingAndGlyphs'>Encounter</text>
+<text x='326.88' y='100.30' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='51.45px' lengthAdjust='spacingAndGlyphs'>one visit</text>
+<text x='100.36' y='214.98' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='74.86px' lengthAdjust='spacingAndGlyphs'>Observation</text>
+<text x='100.36' y='230.58' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='61.11px' lengthAdjust='spacingAndGlyphs'>one result</text>
+<text x='326.88' y='214.98' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='58.98px' lengthAdjust='spacingAndGlyphs'>Condition</text>
+<text x='326.88' y='230.58' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='77.22px' lengthAdjust='spacingAndGlyphs'>one problem</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNTkuMjA=)'>
+<line x1='113.57' y1='22.31' x2='128.55' y2='22.31' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polygon points='120.78,26.79 128.55,22.31 120.78,17.83 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981;' />
+<line x1='211.54' y1='22.31' x2='226.51' y2='22.31' style='stroke-width: 1.92; stroke: #8A4B00; stroke-dasharray: 10.24,10.24; stroke-linecap: butt;' />
+<polygon points='218.75,26.79 226.51,22.31 218.75,17.83 ' style='stroke-width: 1.92; stroke: #8A4B00; stroke-dasharray: 10.24,10.24; stroke-linecap: butt; fill: #8A4B00;' />
+<text x='137.39' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='65.30px' lengthAdjust='spacingAndGlyphs'>whose it is</text>
+<text x='235.36' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='80.19px' lengthAdjust='spacingAndGlyphs'>at which visit</text>
+</g>
+</g>
+</svg>
