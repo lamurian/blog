@@ -1,0 +1,227 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Who may open a record, and how would we know that they did?
+
+slides:
+  - layout: statement
+    body: |
+      A well-known patient.
+
+      **41** accounts have opened the record.
+
+      **8** of them had a part in the care.
+    notes: |
+      The records officer puts a sheet on the doctor's desk. "We are popular,"
+      says the doctor. Ask the room who the other 33 might be. All data are
+      simulated.
+
+  - layout: content
+    heading: The clinic keeps a diary
+    body: |
+      One line for each record opened.
+
+      | When | Account | Care team? |
+      |---|---|---|
+      | 7 July, 10:10 | doctor u07 | yes |
+      | 12 August, 12:43 | nurse u31 | no |
+
+      **Simulated**: 3,903 openings in 90 days.
+    notes: |
+      The diary is called a log. The care team is the few people looking after a
+      patient. Nobody in this log exists.
+
+  - layout: statement
+    heading: The safest record
+    body: |
+      Is one that nobody can open.
+
+      At three in the morning, with a patient on the table.
+    notes: |
+      The first idea is always a better lock. Who is behind the lock when somebody
+      cannot speak and the list of medicines is needed?
+
+  - layout: content
+    heading: Three promises
+    steps: true
+    body: |
+      - Only those with a reason may read it: **confidentiality**
+      - Nobody may change it without the right: **integrity**
+      - It is there when needed: **availability**
+    notes: |
+      Pull hard at one and another gives way. In the simulated log, 18 openings at
+      night came from outside the care team, with a typed reason.
+
+  - layout: content
+    heading: Two ways to hand out keys
+    body: |
+      **By job**: what are you?
+
+      **By care team**: what are you doing?
+    notes: |
+      A rule by job title is called role-based access. Which would you choose for
+      a small clinic? Let them vote before the next slide.
+
+  - layout: content
+    heading: Replay the rules on the log
+    chunk: rules
+    show: [output]
+    body: |
+      Openings each rule would have stopped. **Simulated** log.
+    notes: |
+      job: everybody but administrators. narrow: doctors and nurses only.
+      team: stopped openings by the patient's own team. onlookers: of the 33
+      staff with no part in the well-known patient's care.
+
+  - layout: statement
+    heading: A job title does not know whose patient this is
+    body: |
+      Doctors and nurses only: **1,015** openings by the patient's own team
+      stopped.
+
+      And **23** onlookers still get in.
+    notes: |
+      Real systems mix the two: the job decides what you may see, the care team
+      decides whose.
+
+  - layout: content
+    heading: Breaking the glass
+    body: |
+      The door opens in an emergency.
+
+      It asks for a reason. It rings a bell.
+
+      One reason in our log is just **"x"**.
+    notes: |
+      The team rule would have stopped 236 openings, 18 of them night emergencies.
+      The x may have been the most urgent of the lot. A study of a real hospital
+      system (Røstad and Edsberg, 2006) found such exceptions too frequent to be
+      exceptions.
+
+  - layout: figure
+    heading: Five readers is usual
+    chunk: fig-readers
+    body: |
+      **Simulated** log, 337 records.
+    notes: |
+      Counting openings per person says little: the curious nurse and a busy
+      doctor both have 106. Count readers per record instead.
+
+  - layout: figure
+    heading: Two patterns that differ
+    chunk: fig-hours
+    notes: |
+      Simulated. One nurse opens 25 records outside their care, all in the
+      evening. The shared account at the front desk, 125 records, is used in all
+      24 hours.
+
+  - layout: statement
+    heading: What a log proves
+    body: |
+      Somebody signed in as that account.
+
+      Not who sat there. Not why.
+
+      **Ask before you accuse.**
+    notes: |
+      A nurse covering for a colleague would look the same. The shared account is
+      one of the "eight who treated": seven people and a login.
+
+  - layout: statement
+    heading: A bell for every outsider?
+    body: |
+      About **73** openings a year by people doing their job at night would
+      become suspects.
+    notes: |
+      18 in 90 days, times 365, divided by 90. Simulated, and with team lists
+      that are never wrong, so this is the low end.
+
+  - layout: content
+    heading: The patient has a say
+    body: |
+      **Consent**: who may or may not, do what, why, until when.
+
+      Taken back, it stops the next reading, not the last.
+    notes: |
+      FHIR release 4 (2019) has Consent and AuditEvent, both for trial use. A
+      Consent on file holds no door by itself. Rules differ by country.
+
+  - layout: statement
+    heading: May the patient see who looked?
+    body: |
+      A patient may spot the neighbour.
+
+      A member of staff may not wish to be named.
+    notes: |
+      Sensible people disagree about putting names on the report. What would your
+      clinic do?
+
+  - layout: statement
+    heading: Not the master key
+    body: |
+      A hotel card opens **one room** until **Sunday**.
+    notes: |
+      The doctor wants a program that draws pressures, and offers it the password.
+      The program would then hold everything the doctor can open.
+
+  - layout: content
+    heading: The program gets a pass
+    body: |
+      ```
+      {
+        "access_token": "(long string)",
+        "token_type": "Bearer",
+        "scope":
+          "patient/Observation.rs",
+        "patient": "7",
+        "expires_in": 3600
+      }
+      ```
+    notes: |
+      OAuth 2.0 (RFC 6749) and SMART App Launch 2.2.0. The doctor signs in at the
+      record system's own page, and the program never sees the password. Patient
+      7 is simulated.
+
+  - layout: content
+    heading: Take one scope apart
+    steps: true
+    body: |
+      `patient/Observation.rs`
+
+      - `patient`: one patient, named in the pass
+      - `Observation`: measurements and the like
+      - `r`: read one; `s`: search
+      - no `c`, `u`, `d`: change nothing
+    notes: |
+      The pass can only narrow what the doctor may do, never widen it.
+
+  - layout: content
+    heading: Try the card
+    body: |
+      | The program tries to | In? |
+      |---|---|
+      | Search patient 7 | Yes |
+      | The same, 61 minutes on | No |
+      | Search patient 8 | No |
+      | Add a reading | No |
+    notes: |
+      A toy lock of a few lines. The card ran out, wrong room, no permission to
+      create.
+
+  - layout: content
+    heading: What to ask for on Monday
+    steps: true
+    body: |
+      - Own accounts, and a quick way to sign in
+      - The least the work needs, with an emergency door
+      - Somebody who reads the log, and asks first
+      - Patients can ask who looked
+      - Programs get passes, never passwords
+    notes: |
+      A log does not record a look over a shoulder or a word at lunch.
+
+  - layout: statement
+    heading: '"Read, yes."'
+    body: |
+      "Pages of results at three in the morning. Which line matters?"
+    notes: |
+      Can the computer read along and help? Next chapter: The Alarm That Cried
+      Wolf.
