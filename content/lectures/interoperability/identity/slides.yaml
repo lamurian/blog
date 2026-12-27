@@ -1,0 +1,197 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Simulated registers, and one name with two birthdays
+
+slides:
+  - layout: statement
+    body: |
+      Three printouts, one name: **Yohanes Saputra**.
+
+      Born 2 July 1983, says the clinic.
+      Born 7 February 1983, says the health centre.
+
+      "Same man." "Show me."
+    notes: |
+      The records officer asks for proof. The health centre has two records of
+      that name. Ask the room what they would do before going on.
+
+  - layout: content
+    heading: Simulated registers
+    chunk: read
+    show: [code, output]
+    body: |
+      Invented people, invented identity numbers.
+
+      The script noted who each record truly belongs to.
+    notes: |
+      Say clearly that everything here is simulated. The extra column, person,
+      is the truth. No real register has it. We cover it while we work and use it
+      to mark the answers. The number is read as text: 16 digits are too long to
+      be held exactly as a number.
+
+  - layout: content
+    heading: Every record beside every record
+    chunk: pairs
+    show: [code, output]
+    body: |
+      254 **true pairs** hide among 150,639.
+    notes: |
+      337 clinic records times 447 health centre records. A true pair is two
+      records of one person. All the other pairs are two strangers.
+
+  - layout: content
+    heading: Use the number
+    chunk: number
+    show: [code, output]
+    body: |
+      160 true pairs found. 3 pairs of strangers joined.
+    notes: |
+      94 true pairs are missed: 83 because a number is missing on one side or
+      both, 11 because the two numbers differ.
+
+  - layout: statement
+    heading: Missing is not the worst
+    body: |
+      A man called Ahmad Prasetyo and a woman called Aminah share a number.
+
+      Merge them, and her allergy is in his record.
+    notes: |
+      Joining two people is a false match. Leaving one person in two is a missed
+      match. Somebody gave a number that was not their own.
+      The allergy is an example, the files hold none.
+
+  - layout: content
+    heading: Then the name
+    chunk: exact
+    show: [code, output]
+    body: |
+      Name, birth date and sex, all exactly the same: 195 found, 0 false.
+    notes: |
+      Better than the number, and it needs no card. 59 true pairs are still
+      missed.
+
+  - layout: content
+    heading: What broke the other 59
+    body: |
+      - Letters changed places: Susanto, Ssuanto
+      - Another spelling: Yusuf, Jusuf
+      - Day and month turned round
+      - A wrong year
+    notes: |
+      The names differ in 33 of the pairs, the birth dates in 28, and 2 have both.
+      1 January for "not known" splits no true pair here, but makes strangers
+      look alike.
+      Some people have one name only.
+      Using number or name together still misses 26 and keeps the 3 false ones.
+
+  - layout: statement
+    heading: A detective's sum
+    body: |
+      How often does a clue agree among **true pairs**?
+
+      How often by chance among **strangers**?
+
+      One **point**: twice as common among true pairs.
+    notes: |
+      Brown shoes and a green hat. Points add because we count doublings: ten
+      points is about a thousand times. Fellegi and Sunter, 1969.
+
+  - layout: content
+    heading: Susnato and Susanto
+    chunk: walk
+    show: [output]
+    body: |
+      22.1 points. The truth: one person.
+    notes: |
+      Name nearly the same 5.3, day and month (1 January) 3.7, year 5.7, sex 1.0,
+      village 6.4, number missing 0. Do the first line by hand: 11.2% of true
+      pairs, 0.29% of strangers, 39 times, 5.3 doublings.
+
+  - layout: split
+    heading: What each clue is worth
+    chunk: worth
+    show: [output]
+    body: |
+      A rare name counts for more. 1 January counts for little.
+    notes: |
+      These are the typical values. For a name, and for day and month, the chance
+      among strangers is how common that very value is. The shares come from the
+      truth column. A real project has to estimate them.
+
+  - layout: figure
+    heading: Two lines, and a pile between them
+    chunk: fig-points
+    notes: |
+      Fellegi and Sunter already had three answers: link, no link, possible link.
+      Simulated registers. Only pairs above zero are drawn. Below 8 points we
+      link nothing, from 28 we link without looking, in between a person looks.
+      Ask where they would put the lines, and why.
+
+  - layout: content
+    heading: Who goes to the desk
+    chunk: lines
+    show: [code, output]
+    body: |
+      **79 pairs** of 150,639 need a person: 66 true, 13 not.
+    notes: |
+      180 true pairs are linked automatically, 8 are lost. If the person judged
+      every pair rightly we would find 246 of 254. That is generous.
+      Yohanes Saputra of village 71 is in the pile, with 17.5 points.
+
+  - layout: statement
+    heading: Twins
+    body: |
+      Rini Lestari and Rina Lestari. Born 17 February 1966. Village 66.
+
+      Two numbers, **22.1 points**, two people.
+    notes: |
+      Simulated. All 13 pairs of strangers in the pile are twins. They score as
+      much as Susnato and Susanto. Twins share birthday, village and family name
+      for one reason, so the sum counts one fact several times. Ask them.
+
+  - layout: statement
+    heading: Which mistake can you afford?
+    body: |
+      A **false match** puts another person's allergy into the record.
+
+      A **missed match** hides the patient's own.
+    notes: |
+      For counting, a missed match counts one person twice. We put our lines
+      knowing the truth. A real team reads samples of pairs near the lines.
+
+  - layout: figure
+    heading: Who gets missed
+    chunk: fig-wealth
+    notes: |
+      Simulated district. The script makes the poor lack papers more often, so
+      this proves nothing about a real place. Report who was not linked, not only
+      how many. The lower panel supposes a person who never errs.
+
+  - layout: content
+    heading: Ask about the linkage
+    body: |
+      - How many records linked, and how many not?
+      - How do the two sorts differ?
+      - What method, and where are the lines?
+      - How were the error rates estimated?
+    notes: |
+      From the GUILD guidance on information about linking data sets, 2017.
+
+  - layout: content
+    heading: On Monday
+    body: |
+      - Ask people to spell their name and say their birth date
+      - Only the year known? Write only the year
+      - Never link on a number alone
+      - Link records, do not pour them together
+      - Report errors to where they were typed
+    notes: |
+      A master patient index lists the record number each department uses for a
+      person. FHIR R4 (2019) has an operation, match, that returns candidates with
+      a score and a grade. Splitting a wrongly merged record is hard.
+
+  - layout: statement
+    heading: One person, one record
+    body: |
+      Is what it says any good?
+    notes: |
+      The next chapter: Good Enough for What?
