@@ -130,6 +130,9 @@ course. Cite them as further reading only.
   <https://doi.org/10.1377/hlthaff.w5.10> A projection, not a finding.
 - OpenHIE architecture: <https://guides.ohie.org/arch-spec/>
 - IHE document sharing: <https://profiles.ihe.net/ITI/TF/Volume1/ch-10.html>
+- Read by the writer: Vest and Gamm 2010 and Menachemi 2018 in full; pages of the OpenHIE
+  specification 5.2 (2024) and chapter 10 of IHE's volume 1, revision 20.2. Walker 2005 was
+  not used.
 
 ## 5. `structure`
 
@@ -139,6 +142,13 @@ course. Cite them as further reading only.
   <https://doi.org/10.1136/jamia.1999.0060151> Open: PMC61354. Units as part of a value.
 - JSON: RFC 8259, <https://www.rfc-editor.org/rfc/rfc8259>
 - Dates on the internet: RFC 3339, <https://www.rfc-editor.org/rfc/rfc3339>
+- Wickham (2014). Tidy Data. *Journal of Statistical Software*, 59(10).
+  <https://doi.org/10.18637/jss.v059.i10> Open; relevant sections read. One fact in one
+  place.
+- XML 1.0, fifth edition (2008), <https://www.w3.org/TR/xml/>, and JSON Schema, draft
+  2020-12, <https://json-schema.org/draft/2020-12/json-schema-core>. Parts read. ISO 8601
+  itself is not free and was not read. Of Schadow 1999 only the abstract: the open copy
+  refuses programs.
 
 ## 6. `messages`
 
@@ -149,6 +159,14 @@ course. Cite them as further reading only.
   DICOM, by its makers.
 - HL7 v2.5.1, chapter 2 and 7: <https://www.hl7.eu/HL7v2x/v251/std251/ch02.html>,
   <https://www.hl7.eu/HL7v2x/v251/std251/ch07.html>
+- Dolin, Alschuler, Boyer et al. (2006). HL7 Clinical Document Architecture, Release 2.
+  *Journal of the American Medical Informatics Association*, 13(1), 30-39.
+  <https://doi.org/10.1197/jamia.M1888> Read in full; message against document.
+- Luu, Campbell, Cholan et al. (2024). Analysis of laboratory data transmission between two
+  healthcare institutions using a widely used point-to-point health information exchange
+  platform: a case report. *JAMIA Open*, 7(2), ooae032.
+  <https://doi.org/10.1093/jamiaopen/ooae032> Read in full. Later than the date of the
+  lecture, which says so.
 
 ## 7. `resources`
 
