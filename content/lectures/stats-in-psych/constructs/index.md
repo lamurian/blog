@@ -798,8 +798,8 @@ confidence interval). Only 232 of
 302 patients still had a score at week 12, which
 is a problem for another day.
 
-"Three points," says the doctor, who knows what 10 mm Hg of blood pressure
-means. "Is that a lot?"
+"Three points," says the director, who holds the clinic's budget. "Is that a
+lot?"
 
 We can now put a number on how somebody feels: ask several questions, check the
 answers, add them up, and remember what the sum cannot say. We cannot yet say

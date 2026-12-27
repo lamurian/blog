@@ -50,7 +50,7 @@
     },
     "fig-slopes": {
       "alt": "Three rising straight lines of expected depression score against stress from 4 to 32. The long-dashed line for insomnia score 10 is highest and steepest, the short-dashed line for 5 is in the middle, and the solid line for 0 is lowest and flattest.",
-      "caption": "Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show 95% confidence intervals.",
+      "caption": "Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show plausible values (95% confidence intervals).",
       "code": "new <- expand.grid(stress = 4:32, isi = c(0, 5, 10),\n                   age = mean(mind$age), sex = \"female\")\nnew <- cbind(new, predict(m4, new, interval = \"confidence\"))\nnew$sleep <- factor(new$isi)\ncolours <- c(\"#0f7981\", \"#8a4b00\", \"#161c26\")\nggplot(new, aes(stress, fit, colour = sleep, linetype = sleep)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr, fill = sleep),\n              alpha = 0.15, colour = NA) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = colours) +\n  scale_fill_manual(values = colours) +\n  labs(x = \"Stress score\", y = \"Expected depression score\",\n       colour = \"Insomnia score\", linetype = \"Insomnia score\",\n       fill = \"Insomnia score\")",
       "figure": "figures/fig-slopes-1.svg",
       "output": ""
@@ -136,8 +136,8 @@
     "content/lectures/stats-in-psych/regression/figures/fig-order-1.svg": "2bead332c1eead44dab179cc98e3e7b05c3bbd9d46d76bc826e2fd17540da638",
     "content/lectures/stats-in-psych/regression/figures/fig-scale-1.svg": "594d77d5614404060ae0e2d873852208bbb4e86ba397e2288dd157fb7ecf4492",
     "content/lectures/stats-in-psych/regression/figures/fig-slopes-1.svg": "712be88eff1f2af9b43ccd57aa3813eb9ee22918df37c11dff4093b91e4b031c",
-    "content/lectures/stats-in-psych/regression/index.md": "6b2e7fcbbaf76a9040a04219788d61f1184c541e287a424583b934aad391a2c4",
-    "content/lectures/stats-in-psych/regression/index.qmd": "9e5cb3850775732ee228eb802ca8f5b8909ca3cd6aa1bb16905879fb7c4da6b6",
+    "content/lectures/stats-in-psych/regression/index.md": "9ad2cff58da7652975018940c61a633b3ff467c9d1fdb944d54243f238b8d821",
+    "content/lectures/stats-in-psych/regression/index.qmd": "129dbcb58cf1f4da42d412238a354e370aeb442d66ca422130cd2ea2e08f4812",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

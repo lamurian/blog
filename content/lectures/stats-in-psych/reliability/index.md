@@ -697,20 +697,20 @@ Is a move from 8 to 12 more than wobble?
     that spread that is real, counted in squared distances. The rest is wobble:
     take its square root, times the spread, to get the SEM.
 
-    3.89 x
+    3.89 ×
     \(\sqrt{0.297}\) =
     2.12
 
 3.  A difference of two scores wobbles more than one score, by the square root
     of 2.
 
-    2.12 x 1.41 =
+    2.12 × 1.41 =
     3.00
 
 4.  Allow for luck. With no real change, only about 5 patients in 100 would
     move further than 1.96 times this.
 
-    3.00 x 1.96 =
+    3.00 × 1.96 =
     5.88
 
 {{% lectures/result %}}

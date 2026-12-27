@@ -755,8 +755,8 @@ So far we have left `r sum(wide$left)` patients out, a similar number from each
 arm. They lived farther from the clinic, on average
 `r round(mean(start$travel[start$left]))` minutes against
 `r round(mean(start$travel[!start$left]))`, and they had scored higher before the
-trial, `r num(mean(start$phq_screen[start$left]))` points against
-`r num(mean(start$phq_screen[!start$left]))`. Those who were still there at week
+trial, `r num(mean(start$phq[start$left]))` points against
+`r num(mean(start$phq[!start$left]))`. Those who were still there at week
 6 show something more.
 
 ```{r}

@@ -16,7 +16,7 @@ params:
 ---
 
 
-The psychologist lays one sheet on the table. It has 23 questions from three
+The psychologist has one long sheet. It holds 23 questions from three
 questionnaires, one after the other. The doctor sees three totals to add up.
 
 "Perhaps," says the psychologist. "Is this one distress, or several?"
@@ -517,7 +517,7 @@ PHQ-9 question 9 asks about thoughts of being better off dead or of hurting
 oneself. In a real clinic an answer above 0 to it is followed up by a person the
 same day, whatever its loading.
 
-Now savour one line of the figure: the depression questionnaire's own question
+Now look at one line of the figure: the depression questionnaire's own question
 on sleep.
 
 {{% lectures/keynumber %}}

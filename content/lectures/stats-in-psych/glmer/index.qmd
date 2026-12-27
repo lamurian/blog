@@ -81,8 +81,8 @@ Part of the difference is luck, for even a steady patient misses a week now and
 then. Note also what is counted. Once a patient leaves the trial, the later weeks
 are not marked as missed. So "patients kept
 `r round(100 * mean(weeks$attended))`% of their appointments" means those of
-people still taking part. Leaving is not random here, as
-[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/) shows.
+people still taking part. Nor do patients leave by chance alone: those who left lived farther away, as
+[Two Groups, Many Visits](/lectures/stats-in-psych/anova/) found.
 
 ## One percentage for each patient
 
@@ -109,7 +109,7 @@ points more. Plausible values run from `r pc(-percent$conf.int[1], 1)` points
 fewer to `r pc(percent$conf.int[2], 1)` more (a 95% confidence interval). With
 no real difference, a gap this large either way would turn up in about
 `r round(100 * percent$p.value)` trials in 100 (p =
-`r pval(percent$p.value, 2)`).
+`r sprintf("%.2f", percent$p.value)`).
 
 But the method is broken. A patient seen for one week scores 0% or 100%, and
 weighs as much as one seen for twelve. `r sum(share$attended == 1)` of
@@ -156,8 +156,7 @@ The push is called a **random intercept**, as in
 The model does not fit `r length(unique(weeks$patient))` habits one by one. It
 assumes that most patients are near the middle and few far out, in a bell curve,
 and estimates how wide the curve is. It also takes for granted that habit has
-nothing to do with distance. We count travel in tens of minutes, and the unit
-turns out to matter to the computer.
+nothing to do with distance. We count travel in tens of minutes.
 
 ::: {.deeper title="The model in full, and a warning about units"}
 The model works on the **log-odds**, the logarithm of the odds, where adding up
@@ -324,7 +323,7 @@ Longer journeys and later weeks lower the odds. Counselling raises them in our d
 range starts just below 1, which would mean no effect. With no real effect, a
 gap this large either way would turn up in about
 `r round(100 * coef(summary(model))["armcounselling", 4])` trials in 100 (p =
-`r pval(coef(summary(model))["armcounselling", 4])`). The data do not settle
+`r sprintf("%.3f", coef(summary(model))["armcounselling", 4])`). The data do not settle
 whether counselled patients come more often, and they do not show that
 counselling makes no difference.
 
@@ -697,7 +696,7 @@ about half a point from common ones. The traditional way averages over the words
 compares the people. It finds an **interaction**: the effect of one thing
 depends on another. If there were none, a pattern this strong would turn up in
 about `r round(100 * paired$p.value)` experiments in 100 (p =
-`r pval(paired$p.value)`).
+`r sprintf("%.3f", paired$p.value)`).
 
 But it treats these words as the only words in the language. We want to speak
 about other words too. So the model gets a habit for each word, easy or hard,
@@ -736,16 +735,11 @@ round(coef(summary(people))[4, 4], 3)
 Now the interaction is no longer established: with none at all, one this large
 either way would turn up in about
 `r round(100 * coef(summary(crossed))[4, 4])` experiments in 100 (p =
-`r pval(coef(summary(crossed))[4, 4])`). The words get only a little of the
+`r sprintf("%.3f", coef(summary(crossed))[4, 4])`). The words get only a little of the
 credit, for the same model without them already gives p =
-`r pval(coef(summary(people))[4, 4])`. Most of the step comes from leaving
+`r sprintf("%.3f", coef(summary(people))[4, 4])`. Most of the step comes from leaving
 percentages for odds, which behave differently near 100%. What the words add is
 honest doubt: every estimate becomes less certain.
-
-Does frequency also matter more to some people than to others? The model can
-give each person a private effect of frequency, a **random slope**. With it or
-without, common words keep a large advantage and the interaction is not
-established.
 
 ::: {.deeper title="The word models, and how many slopes"}
 With "rare" and "few look-alikes" as the starting point, the model's numbers are
@@ -787,7 +781,10 @@ Baayen and colleagues showed how to model persons and items crossed,[^baayen]
 and Judd and colleagues showed that leaving out either sample can bias the
 analysis substantially.[^judd]
 
-A random slope of frequency over people is written `(frequency | person)`. Each
+Does it help more to some people than to others that a word is common? The model
+can give each person a private effect of how common a word is, its frequency: a
+**random slope**, written `(frequency | person)`. With it or without, common
+words keep a large advantage and the interaction is not established. Each
 person saw all four kinds of word, so each could have an own effect of
 frequency, of look-alikes and of both together: the **maximal** model. Words get
 no slope, since each word is of one kind only.

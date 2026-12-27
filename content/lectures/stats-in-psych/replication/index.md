@@ -77,11 +77,11 @@ mistaken or, rarely, made up. One failed **replication** cannot tell these apart
 
 ## Try enough, and nothing becomes something
 
-Another reason needs no bad intention. An archer shoots at a barn wall and then
-paints the target around the arrow. An analyst does it in sensible steps: try
-another outcome, allow for sex, drop those who missed sessions. Each step can be
-defended. The trouble is choosing after seeing which one "works". This is **the
-garden of forking paths**. Let us try it in a new computer-made study, where the
+Another reason needs no bad intention. Another archer, a worse one, shoots at a
+barn wall and then paints the target around the arrow. An analyst does it in
+sensible steps: try another outcome, allow for sex, drop those who missed
+sessions. Each can be defended. The trouble is choosing after seeing which one
+"works". This is **the garden of forking paths**. Let us try it in a new computer-made study, where the
 treatment does nothing at all.
 
 {{% lectures/walkthrough id="1" %}}
@@ -476,9 +476,9 @@ The analyses choice by choice, and a sentence for a paper
 
 Real data can leave less room. A **real** trial with 100 patients tried Beating
 the Blues, a computer program for a talking therapy, against usual care.[^6]
-Ignore two facts about the patients, and a program that made no
-difference would show a gap this large in about
-5 trials in 100. Allow for them, and it is about
+Suppose the program made no difference. Leave out the patients' antidepressants
+and how long they had been depressed, and a gap this large would turn up in
+about 5 trials in 100. Allow for them, and it is about
 17. Only the first is called "significant", and
 neither shows that the program does nothing. Whoever reports one should report
 the other.

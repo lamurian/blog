@@ -49,9 +49,9 @@ To compare questionnaires we count in **standard deviations**: one is a typical
 distance of a student from the average. Take two students equal in stress and
 one standard deviation apart in insomnia. The arrow from insomnia to anxiety
 says how far apart they are in anxiety, on average:
-0.35
-(95% confidence interval 0.29 to
-0.40). It looks finished, and the doctor nods.
+0.35 standard deviations (plausible values
+0.29 to 0.40,
+a 95% confidence interval). It looks finished, and the doctor nods.
 
 {{% lectures/code %}}
 
@@ -764,6 +764,15 @@ difference test, which respects the correction of `MLR`. The difference is
 39.6 on 1 degree of freedom.
 
 {{% /lectures/deeper %}}
+
+One more habit is worth having: try a reasonable rival measurement model.
+[Now Commit to It](/lectures/stats-in-psych/cfa/) has one, which moves four of
+the nine depression questions to anxiety.
+
+It fits just as well, with a CFI of 0.930, and the arrow from
+anxiety to depression becomes 0.42 instead
+of 0.50.
+
 {{% lectures/code %}}
 
 ``` r
@@ -808,6 +817,36 @@ paths_of(m3)[, 1:3]
     3 Insomnia    Anxiety 0.13
     4 Insomnia Depression 0.21
     5  Anxiety Depression 0.75
+
+``` r
+rival <- '
+  Stress     =~ pss1 + pss2 + pss3 + pss8 + pss11 + pss14
+  Depression =~ phq1 + phq2 + phq4 + phq5
+  Anxiety    =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 +
+                gad7 + phq6 + phq7 + phq8 + phq9
+  Insomnia   =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 +
+                isi7 + phq3
+'
+m4 <- sem(paste(rival, links), data = confirm,
+          estimator = "MLR", std.lv = TRUE)
+rbind(ours = fit_row(m2), rival = fit_row(m4))
+```
+
+             chisq  df  cfi rmsea  srmr
+    ours  1380.565 370 0.93 0.052 0.039
+    rival 1380.581 371 0.93 0.052 0.040
+
+``` r
+paths_of(m4)[, 1:3]
+```
+
+          from         to  std
+    1   Stress   Insomnia 0.65
+    2   Stress    Anxiety 0.73
+    3 Insomnia    Anxiety 0.18
+    4   Stress Depression 0.31
+    5 Insomnia Depression 0.21
+    6  Anxiety Depression 0.42
 
 {{% /lectures/code %}}
 
@@ -945,15 +984,6 @@ ggplot(curves, aes(week, phq)) +
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-One more habit: try a reasonable rival measurement model.
-[Now Commit to It](/lectures/stats-in-psych/cfa/) has one, which moves four of
-the nine depression questions to anxiety.
-
-It fits just as well, with a CFI of 0.930, and the arrow from
-anxiety to depression becomes 0.42 instead
-of 0.50.
-
 {{% lectures/deeper %}}
 Before you report a model
 <!--slot-->
@@ -992,39 +1022,6 @@ tiredness and appetite, which is why anxiety's arrow to it changes.
 > Models with other directions fit identically, and the data cannot show cause.
 
 {{% /lectures/deeper %}}
-{{% lectures/code %}}
-
-``` r
-rival <- '
-  Stress     =~ pss1 + pss2 + pss3 + pss8 + pss11 + pss14
-  Depression =~ phq1 + phq2 + phq4 + phq5
-  Anxiety    =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 +
-                gad7 + phq6 + phq7 + phq8 + phq9
-  Insomnia   =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 +
-                isi7 + phq3
-'
-m4 <- sem(paste(rival, links), data = confirm,
-          estimator = "MLR", std.lv = TRUE)
-rbind(ours = fit_row(m2), rival = fit_row(m4))
-```
-
-             chisq  df  cfi rmsea  srmr
-    ours  1380.565 370 0.93 0.052 0.039
-    rival 1380.581 371 0.93 0.052 0.040
-
-``` r
-paths_of(m4)[, 1:3]
-```
-
-          from         to  std
-    1   Stress   Insomnia 0.65
-    2   Stress    Anxiety 0.73
-    3 Insomnia    Anxiety 0.18
-    4   Stress Depression 0.31
-    5 Insomnia Depression 0.21
-    6  Anxiety Depression 0.42
-
-{{% /lectures/code %}}
 
 ## What we tell the doctor
 
@@ -1040,7 +1037,7 @@ napkin sleep has less of a separate part than the totals suggested. The napkin
 stays a napkin until somebody follows people over time or changes one thing on
 purpose.
 
-The director looks up. "Our model fits our people. What did everyone else
+The director looks up. "Our model fits those students. What did everyone else
 find?" For that we need other people's studies, many of them:
 [One Study Is an Anecdote](/lectures/stats-in-psych/meta/).
 

@@ -19,7 +19,7 @@ f1 <- function(x) sprintf("%.1f", x)
 f2 <- function(x) sub("-", "\u2212", sprintf("%.2f", x))
 ```
 
-We have [a model](/lectures/stats-in-psych/sem/) that fits our own data.
+We have [a model](/lectures/stats-in-psych/sem/) that fits our students.
 "Good," says the director. "What did everyone else find?"
 
 The psychologist has an answer, and it is heavy: a pile of trials of
@@ -681,8 +681,8 @@ Three cautions before anyone orders leaflets.
   meta-analysis of heart patients.
 - **Pooling does not remove bias.** Only `r sum(one$rob == "low")` of the
   `r nrow(one)` trials were rated at low risk. They give `r f2(risk$b[2])`,
-  close to the whole, which is some comfort. But people rated their own sleep,
-  and those on a waiting list knew they were waiting. A bias that the trials
+  close to the whole, which is some comfort. But people nearly always rated
+  their own sleep, and those on a waiting list knew they were waiting. A bias that the trials
   share does not average out. It ends up in a very precise wrong number.
 - **The pile was built by somebody.** A review should say what it searched,
   what it left out and whether it registered its plan, as the PRISMA 2020 reporting checklist asks.[^prisma] It is a
@@ -690,9 +690,9 @@ Three cautions before anyone orders leaflets.
   registration.
 
 ::: {.deeper title="The sentence for the paper"}
-> In `r fit$k` randomised trials (one comparison each), self-reported insomnia
-> at the end of treatment was less severe after CBT for insomnia than in
-> control groups (random effects, REML with Knapp-Hartung adjustment: Hedges'
+> In `r fit$k` randomised trials (one comparison each), insomnia, nearly always
+> self-reported, at the end of treatment was less severe after CBT for
+> insomnia than in control groups (random effects, REML with Knapp-Hartung adjustment: Hedges'
 > g = `r f2(coef(fit))`, 95% CI `r f2(fit$ci.lb)` to `r f2(fit$ci.ub)`; 95%
 > prediction interval `r f2(predict(fit)$pi.lb)` to
 > `r f2(predict(fit)$pi.ub)`; tau = `r f2(sqrt(fit$tau2))`, I² =

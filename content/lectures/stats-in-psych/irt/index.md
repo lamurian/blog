@@ -799,8 +799,8 @@ Why is tiredness worth hearing? In 1,019 outpatients with stable coronary
 disease, bodily symptoms such as fatigue predicted later heart attacks,
 strokes, heart failure or death somewhat more strongly than mood and thinking
 symptoms did, though the two intervals overlapped considerably.[^4] In a
-study of 323 patients in hospital with coronary disease, the one that found the
-cluster above, fatigue was the most common symptom.
+study of 323 patients in hospital with coronary disease, which we meet again
+below, fatigue was the most common symptom.
 
 The totals differ by 1.67 points. The model's own
 version of that gap is 1.62, close and not equal,
@@ -888,9 +888,9 @@ wide error bar for many people here, and no diagnosis.
 we have a fair idea by how much it differs.
 
 We trust the ruler now. So the doctor goes back to our **simulated** trial of
-counselling against phone calls, and the psychologist notices something that we
-have ignored. Each patient saw one of 16 therapists. Was it the therapy, or was
-it the therapist? That is
+counselling against phone calls, and the director, who pays the therapists,
+notices something that we have ignored. Each patient saw one of 16 therapists.
+Was it the therapy, or was it the therapist? That is
 [Patients Belong to Therapists](/lectures/stats-in-psych/mixed/).
 
 [^1]: National Center for Health Statistics. *National Health and Nutrition

@@ -37,8 +37,6 @@ activity for fear of the heart. **We invented this scale.**
 
 We lean on **regression**, which predicts one number from several others at
 once: see [It Depends on Whom You Ask](/lectures/stats-in-psych/regression/).
-The trial itself is analysed in
-[Two Groups, Many Visits](/lectures/stats-in-psych/anova/).
 
 ## First this, then that
 
@@ -102,7 +100,8 @@ means
 
 The quick test watches the gap at week 12. Among patients who started with the
 same scores, counselled patients end
-2.77 points lower than called ones. Now
+2.77 points lower than called ones, almost the 2.75 of
+[Two Groups, Many Visits](/lectures/stats-in-psych/anova/). Now
 compare only patients who also had the same avoidance at week 6. The gap drops
 to 1.30. It is tempting to say that avoidance
 explains what disappeared.
@@ -258,7 +257,7 @@ began with.
 
 The diagram even fits the data perfectly. Do not be impressed. It has as many
 numbers to set as there are relations to explain, so it would fit whatever the
-truth is. It is a suit cut around the person wearing it: of course it fits.
+truth is. It is a plaster cast: of course it fits the arm that it was made on.
 
 {{% lectures/deeper %}}
 Both regressions at once, and a model that can fail

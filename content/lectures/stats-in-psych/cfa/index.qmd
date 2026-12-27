@@ -634,15 +634,15 @@ rise <- function(x) round(x[2], 3) - round(x[1], 3)
 ::: {.walkthrough title="With 250 students, how much of the gain was luck?"}
 1. Among the 250 students it searched, ten changes lift the CFI.
 
-   `r f3(own[2])` - `r f3(own[1])` = `r f3(rise(own))`
+   `r f3(own[2])` − `r f3(own[1])` = `r f3(rise(own))`
 
 2. Among students the search never saw, the same changes lift it less.
 
-   `r f3(new[2])` - `r f3(new[1])` = `r f3(rise(new))`
+   `r f3(new[2])` − `r f3(new[1])` = `r f3(rise(new))`
 
 3. Divide what went missing by what was gained.
 
-   (`r f3(rise(own))` - `r f3(rise(new))`) / `r f3(rise(own))` =
+   (`r f3(rise(own))` − `r f3(rise(new))`) / `r f3(rise(own))` =
    `r sprintf("%.0f", 100 * (1 - rise(new) / rise(own)))`%
 
 ::: {.result}
@@ -707,9 +707,10 @@ names say.
 
 ## Are anxiety and depression two things?
 
-The two factors correlate at `r f2(between$std.all[1])` (95% confidence interval
+The two factors correlate at `r f2(between$std.all[1])` (plausible values
 `r f2(between$std.all[1] - 1.96 * between$se[1])` to
-`r f2(between$std.all[1] + 1.96 * between$se[1])`). The two totals that a clinic
+`r f2(between$std.all[1] + 1.96 * between$se[1])`, a 95% confidence interval).
+The two totals that a clinic
 would add up correlate at only `r f2(cor(confirm$phq, confirm$gad))`, because
 every answer carries some noise. A total keeps the noise, and a factor
 [sets it aside](/lectures/stats-in-psych/reliability/).
@@ -746,13 +747,6 @@ rbind(second_order = fit_row(fit_h), bifactor = fit_row(fit_bi))
 round(lambda(fit_bi)[paste0("phq", c(1, 4, 6, 9)),
                      c("general", "depression")], 2)
 ```
-
-Another drawing puts a **general factor** of distress behind everything. At best
-it fits a little better than our three, and still less well than the one planned
-arrow.
-And answers such as "several days" are steps in order, not quantities. A method
-that respects this gives other fit numbers for the same students, so never
-compare fit numbers across methods.
 
 ::: {.deeper title="A general factor, and answers as ordered steps"}
 The correlation of anxiety with low mood depends on the drawing: in the rival it
@@ -821,7 +815,8 @@ study of the plain and scaled measures found that estimators of this kind give a
 larger CFI and a smaller RMSEA than maximum likelihood, so that the old
 cut-offs tend to miss misfit.[^xia] The robust column is a newer correction.
 Say which estimator you used and which column you read. Within WLSMV, three
-factors still beat one.
+factors still beat one. Never compare fit numbers from one method with those
+from another.
 :::
 
 ## What we can say

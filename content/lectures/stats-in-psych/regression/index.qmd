@@ -420,7 +420,7 @@ round(slopes, 3)
 
 ```{r}
 #| label: fig-slopes
-#| fig-cap: "Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show 95% confidence intervals."
+#| fig-cap: "Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show plausible values (95% confidence intervals)."
 #| fig-alt: "Three rising straight lines of expected depression score against stress from 4 to 32. The long-dashed line for insomnia score 10 is highest and steepest, the short-dashed line for 5 is in the middle, and the solid line for 0 is lowest and flattest."
 new <- expand.grid(stress = 4:32, isi = c(0, 5, 10),
                    age = mean(mind$age), sex = "female")

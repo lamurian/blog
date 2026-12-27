@@ -96,9 +96,9 @@ To compare questionnaires we count in **standard deviations**: one is a typical
 distance of a student from the average. Take two students equal in stress and
 one standard deviation apart in insomnia. The arrow from insomnia to anxiety
 says how far apart they are in anxiety, on average:
-`r arrow_of(pa, "isi", "gad")`
-(95% confidence interval `r arrow_of(pa, "isi", "gad", "low")` to
-`r arrow_of(pa, "isi", "gad", "high")`). It looks finished, and the doctor nods.
+`r arrow_of(pa, "isi", "gad")` standard deviations (plausible values
+`r arrow_of(pa, "isi", "gad", "low")` to `r arrow_of(pa, "isi", "gad", "high")`,
+a 95% confidence interval). It looks finished, and the doctor nods.
 
 ## Noise moves the arrows
 
@@ -672,6 +672,29 @@ difference test, which respects the correction of `MLR`. The difference is
 `r sprintf("%.1f", lrt[["Chisq diff"]][2])` on 1 degree of freedom.
 :::
 
+One more habit is worth having: try a reasonable rival measurement model.
+[Now Commit to It](/lectures/stats-in-psych/cfa/) has one, which moves four of
+the nine depression questions to anxiety.
+
+```{r}
+#| chunk: rival
+rival <- '
+  Stress     =~ pss1 + pss2 + pss3 + pss8 + pss11 + pss14
+  Depression =~ phq1 + phq2 + phq4 + phq5
+  Anxiety    =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 +
+                gad7 + phq6 + phq7 + phq8 + phq9
+  Insomnia   =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 +
+                isi7 + phq3
+'
+m4 <- sem(paste(rival, links), data = confirm,
+          estimator = "MLR", std.lv = TRUE)
+rbind(ours = fit_row(m2), rival = fit_row(m4))
+paths_of(m4)[, 1:3]
+```
+It fits just as well, with a CFI of `r three(fit_row(m4)["cfi"])`, and the arrow from
+anxiety to depression becomes `r arrow_of(m4, "Anxiety", "Depression")` instead
+of `r arrow_of(m2, "Anxiety", "Depression")`.
+
 ## Factors need not be feelings
 
 Our trial of counselling against friendly phone calls is **simulated**: nobody
@@ -800,29 +823,6 @@ lie under the curves. Those who left, who had been scoring higher, are probably
 the reason: they are missing from the points but not from the model.
 :::
 
-One more habit: try a reasonable rival measurement model.
-[Now Commit to It](/lectures/stats-in-psych/cfa/) has one, which moves four of
-the nine depression questions to anxiety.
-
-```{r}
-#| chunk: rival
-rival <- '
-  Stress     =~ pss1 + pss2 + pss3 + pss8 + pss11 + pss14
-  Depression =~ phq1 + phq2 + phq4 + phq5
-  Anxiety    =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 +
-                gad7 + phq6 + phq7 + phq8 + phq9
-  Insomnia   =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 +
-                isi7 + phq3
-'
-m4 <- sem(paste(rival, links), data = confirm,
-          estimator = "MLR", std.lv = TRUE)
-rbind(ours = fit_row(m2), rival = fit_row(m4))
-paths_of(m4)[, 1:3]
-```
-It fits just as well, with a CFI of `r three(fit_row(m4)["cfi"])`, and the arrow from
-anxiety to depression becomes `r arrow_of(m4, "Anxiety", "Depression")` instead
-of `r arrow_of(m2, "Anxiety", "Depression")`.
-
 ::: {.deeper title="Before you report a model"}
 **How many people?** The model with the arrows estimates
 `r fitMeasures(m2, "npar")[[1]]` numbers from
@@ -872,7 +872,7 @@ napkin sleep has less of a separate part than the totals suggested. The napkin
 stays a napkin until somebody follows people over time or changes one thing on
 purpose.
 
-The director looks up. "Our model fits our people. What did everyone else
+The director looks up. "Our model fits those students. What did everyone else
 find?" For that we need other people's studies, many of them:
 [One Study Is an Anecdote](/lectures/stats-in-psych/meta/).
 

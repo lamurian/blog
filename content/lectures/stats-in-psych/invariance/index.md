@@ -95,9 +95,10 @@ naive
 ## Three ways for a ruler to differ
 
 What lies behind the answers? In
-[Now Commit to It](/lectures/stats-in-psych/cfa/) our idea was a **factor
-model**: one hidden quantity, here called depression, pushes all nine answers up
-or down. We never see it, only the answers.
+[Now Commit to It](/lectures/stats-in-psych/cfa/) we drew a **factor model**:
+hidden quantities that push the answers up or down. For one questionnaire we use
+just one, here called depression, for all nine answers. We never see it, only
+the answers.
 
 For one question you can draw that push as a line: the higher the hidden level,
 the higher the answer that we expect. Two groups share a ruler when they share
@@ -893,7 +894,7 @@ need[^7]). They did not compare people with and without heart disease.
 One question looks odd: being tired. It adds a little to the heart group's total
 beyond what the other questions lead us to expect.
 
-"Of course they are tired," says the doctor. "Their hearts are sick." Perhaps.
+"Of course they are tired," says the doctor. "Their heart is weak." Perhaps.
 How much does that one question tell us about mood, in a person with a sick
 heart? We take the question apart, answer by answer, in
 [Is a Tired Heart a Sad Heart?](/lectures/stats-in-psych/irt/)

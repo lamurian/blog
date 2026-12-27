@@ -16,7 +16,7 @@ params:
 ---
 
 
-We have [a model](/lectures/stats-in-psych/sem/) that fits our own data.
+We have [a model](/lectures/stats-in-psych/sem/) that fits our students.
 "Good," says the director. "What did everyone else find?"
 
 The psychologist has an answer, and it is heavy: a pile of trials of
@@ -845,8 +845,8 @@ Three cautions before anyone orders leaflets.
   meta-analysis of heart patients.
 - **Pooling does not remove bias.** Only 20 of the
   167 trials were rated at low risk. They give 0.80,
-  close to the whole, which is some comfort. But people rated their own sleep,
-  and those on a waiting list knew they were waiting. A bias that the trials
+  close to the whole, which is some comfort. But people nearly always rated
+  their own sleep, and those on a waiting list knew they were waiting. A bias that the trials
   share does not average out. It ends up in a very precise wrong number.
 - **The pile was built by somebody.** A review should say what it searched,
   what it left out and whether it registered its plan, as the PRISMA 2020 reporting checklist asks.[^8] It is a
@@ -857,9 +857,9 @@ Three cautions before anyone orders leaflets.
 The sentence for the paper
 <!--slot-->
 
-> In 167 randomised trials (one comparison each), self-reported insomnia
-> at the end of treatment was less severe after CBT for insomnia than in
-> control groups (random effects, REML with Knapp-Hartung adjustment: Hedges'
+> In 167 randomised trials (one comparison each), insomnia, nearly always
+> self-reported, at the end of treatment was less severe after CBT for
+> insomnia than in control groups (random effects, REML with Knapp-Hartung adjustment: Hedges'
 > g = 0.87, 95% CI 0.79 to 0.96; 95%
 > prediction interval −0.03 to
 > 1.78; tau = 0.45, I² =

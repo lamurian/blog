@@ -556,20 +556,20 @@ round(cbind(reliability, sem, band = 1.96 * sem,
    that spread that is real, counted in squared distances. The rest is wobble:
    take its square root, times the spread, to get the SEM.
 
-   `r sprintf("%.2f", sd(w0$phq))` x
+   `r sprintf("%.2f", sd(w0$phq))` ×
    \(\sqrt{`r sprintf("%.3f", 1 - reliability[["retest_trial"]])`}\) =
    `r sprintf("%.2f", sem[["retest_trial"]])`
 
 3. A difference of two scores wobbles more than one score, by the square root
    of 2.
 
-   `r sprintf("%.2f", sem[["retest_trial"]])` x 1.41 =
+   `r sprintf("%.2f", sem[["retest_trial"]])` × 1.41 =
    `r sprintf("%.2f", sqrt(2) * sem[["retest_trial"]])`
 
 4. Allow for luck. With no real change, only about 5 patients in 100 would
    move further than 1.96 times this.
 
-   `r sprintf("%.2f", sqrt(2) * sem[["retest_trial"]])` x 1.96 =
+   `r sprintf("%.2f", sqrt(2) * sem[["retest_trial"]])` × 1.96 =
    `r sprintf("%.2f", 1.96 * sqrt(2) * sem[["retest_trial"]])`
 
 ::: {.result}

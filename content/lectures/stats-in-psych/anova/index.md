@@ -950,7 +950,7 @@ So far we have left 70 patients out, a similar number from each
 arm. They lived farther from the clinic, on average
 43 minutes against
 34, and they had scored higher before the
-trial, 13.4 points against
+trial, 12.9 points against
 11.8. Those who were still there at week
 6 show something more.
 

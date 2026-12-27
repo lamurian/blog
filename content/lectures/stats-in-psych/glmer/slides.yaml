@@ -26,7 +26,7 @@ slides:
   - layout: content
     heading: One percentage for each patient
     body: |
-      Simulated data. Counselled patients kept **2.1** points more, p = .27.
+      Simulated data. Counselled patients kept **2.1** points more, p = 0.27.
 
       - **10** patients were seen for one week: 0% or 100%
       - **114** of 302 stand at 100%
@@ -41,7 +41,7 @@ slides:
     chunk: naive
     show: [code, output]
     body: |
-      Simulated data. Now counselling "works": p = .013.
+      Simulated data. Now counselling "works": p = 0.013.
     notes: |
       glm treats 3185 rows as 3185 people. There are 302. Travel and arm belong
       to the patient; the twelfth week of the same patient says nothing new about
@@ -86,7 +86,7 @@ slides:
     chunk: ratios
     show: [code, output]
     body: |
-      Simulated data. Travel per 10 minutes. The arm: p = .054, not settled.
+      Simulated data. Travel per 10 minutes. The arm: p = 0.054, not settled.
     notes: |
       Each ten minutes multiplies the odds by 0.79, each week by 0.95.
       Counselling 1.34, interval 0.996 to 1.80. Do not sell it.
@@ -104,7 +104,7 @@ slides:
       | Its standard error | 0.157 | 0.151 |
     notes: |
       Without a therapist term, the therapist differences are booked to their
-      patients. The likelihood comparison favours keeping therapists, p = .029.
+      patients. The likelihood comparison favours keeping therapists, p = 0.029.
       16 therapists give a rough spread.
 
   - layout: content

@@ -45,8 +45,8 @@ Part of the difference is luck, for even a steady patient misses a week now and
 then. Note also what is counted. Once a patient leaves the trial, the later weeks
 are not marked as missed. So "patients kept
 86% of their appointments" means those of
-people still taking part. Leaving is not random here, as
-[Patients Belong to Therapists](/lectures/stats-in-psych/mixed/) shows.
+people still taking part. Nor do patients leave by chance alone: those who left lived farther away, as
+[Two Groups, Many Visits](/lectures/stats-in-psych/anova/) found.
 
 {{% lectures/code %}}
 
@@ -103,7 +103,7 @@ points more. Plausible values run from 1.7 points
 fewer to 5.9 more (a 95% confidence interval). With
 no real difference, a gap this large either way would turn up in about
 27 trials in 100 (p =
-.27).
+0.27).
 
 But the method is broken. A patient seen for one week scores 0% or 100%, and
 weighs as much as one seen for twelve. 114 of
@@ -191,8 +191,7 @@ The push is called a **random intercept**, as in
 The model does not fit 302 habits one by one. It
 assumes that most patients are near the middle and few far out, in a bell curve,
 and estimates how wide the curve is. It also takes for granted that habit has
-nothing to do with distance. We count travel in tens of minutes, and the unit
-turns out to matter to the computer.
+nothing to do with distance. We count travel in tens of minutes.
 
 {{% lectures/deeper %}}
 The model in full, and a warning about units
@@ -409,7 +408,7 @@ Longer journeys and later weeks lower the odds. Counselling raises them in our d
 range starts just below 1, which would mean no effect. With no real effect, a
 gap this large either way would turn up in about
 5 trials in 100 (p =
-.054). The data do not settle
+0.054). The data do not settle
 whether counselled patients come more often, and they do not show that
 counselling makes no difference.
 
@@ -840,7 +839,7 @@ about half a point from common ones. The traditional way averages over the words
 compares the people. It finds an **interaction**: the effect of one thing
 depends on another. If there were none, a pattern this strong would turn up in
 about 2 experiments in 100 (p =
-.018).
+0.018).
 
 But it treats these words as the only words in the language. We want to speak
 about other words too. So the model gets a habit for each word, easy or hard,
@@ -849,16 +848,11 @@ crossed with the habit of each person.
 Now the interaction is no longer established: with none at all, one this large
 either way would turn up in about
 6 experiments in 100 (p =
-.058). The words get only a little of the
+0.058). The words get only a little of the
 credit, for the same model without them already gives p =
-.054. Most of the step comes from leaving
+0.054. Most of the step comes from leaving
 percentages for odds, which behave differently near 100%. What the words add is
 honest doubt: every estimate becomes less certain.
-
-Does frequency also matter more to some people than to others? The model can
-give each person a private effect of frequency, a **random slope**. With it or
-without, common words keep a large advantage and the interaction is not
-established.
 
 {{% lectures/deeper %}}
 The word models, and how many slopes
@@ -909,7 +903,10 @@ Baayen and colleagues showed how to model persons and items crossed,[^4]
 and Judd and colleagues showed that leaving out either sample can bias the
 analysis substantially.[^5]
 
-A random slope of frequency over people is written `(frequency | person)`. Each
+Does it help more to some people than to others that a word is common? The model
+can give each person a private effect of how common a word is, its frequency: a
+**random slope**, written `(frequency | person)`. With it or without, common
+words keep a large advantage and the interaction is not established. Each
 person saw all four kinds of word, so each could have an own effect of
 frequency, of look-alikes and of both together: the **maximal** model. Words get
 no slope, since each word is of one kind only.

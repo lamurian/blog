@@ -706,15 +706,15 @@ With 250 students, how much of the gain was luck?
 
 1.  Among the 250 students it searched, ten changes lift the CFI.
 
-    0.936 - 0.855 = 0.081
+    0.936 − 0.855 = 0.081
 
 2.  Among students the search never saw, the same changes lift it less.
 
-    0.962 - 0.919 = 0.043
+    0.962 − 0.919 = 0.043
 
 3.  Divide what went missing by what was gained.
 
-    (0.081 - 0.043) / 0.081 =
+    (0.081 − 0.043) / 0.081 =
     47%
 
 {{% lectures/result %}}
@@ -856,9 +856,10 @@ round(c(planned = lavInspect(fit3, "cor.lv")[2, 1],
 
 ## Are anxiety and depression two things?
 
-The two factors correlate at 0.86 (95% confidence interval
+The two factors correlate at 0.86 (plausible values
 0.83 to
-0.89). The two totals that a clinic
+0.89, a 95% confidence interval).
+The two totals that a clinic
 would add up correlate at only 0.76, because
 every answer carries some noise. A total keeps the noise, and a factor
 [sets it aside](/lectures/stats-in-psych/reliability/).
@@ -868,13 +869,6 @@ falls from 0.912 to 0.885. So in
 these students, as these sheets measure them, depression and anxiety travel very
 closely together and are not quite the same. That does not show two disorders.
 It shows that two groups of questions are not interchangeable.
-
-Another drawing puts a **general factor** of distress behind everything. At best
-it fits a little better than our three, and still less well than the one planned
-arrow.
-And answers such as "several days" are steps in order, not quantities. A method
-that respects this gives other fit numbers for the same students, so never
-compare fit numbers across methods.
 
 {{% lectures/deeper %}}
 A general factor, and answers as ordered steps
@@ -928,7 +922,8 @@ study of the plain and scaled measures found that estimators of this kind give a
 larger CFI and a smaller RMSEA than maximum likelihood, so that the old
 cut-offs tend to miss misfit.[^8] The robust column is a newer correction.
 Say which estimator you used and which column you read. Within WLSMV, three
-factors still beat one.
+factors still beat one. Never compare fit numbers from one method with those
+from another.
 
 {{% lectures/code %}}
 

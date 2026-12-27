@@ -551,7 +551,7 @@ insomnia, the **simple slopes**. We choose 0 (no complaint), 5 and 10.
 
 <figure id="fig-slopes">
 <img src="figures/fig-slopes-1.svg" alt="Three rising straight lines of expected depression score against stress from 4 to 32. The long-dashed line for insomnia score 10 is highest and steepest, the short-dashed line for 5 is in the middle, and the solid line for 0 is lowest and flattest." loading="lazy">
-<figcaption>Figure 3: Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show 95% confidence intervals.</figcaption>
+<figcaption>Figure 3: Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show plausible values (95% confidence intervals).</figcaption>
 </figure>
 
 The lines in <a href="#fig-slopes" class="quarto-xref">Figure 3</a> open like a fan. How wide is it? "Significant" does
