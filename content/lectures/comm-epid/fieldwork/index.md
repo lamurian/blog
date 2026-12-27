@@ -94,8 +94,8 @@ Four lines of the data dictionary of our simulated survey.
 A **code** such as 9 is a label that looks like a number. Add up the answers
 about being told as they stand, and every "does not know" counts as nine times
 yes:
-"31% were told", where among those who knew
-it is 9%.
+"33% were told", where among those who knew
+it is 11%.
 
 {{% lectures/code %}}
 
@@ -104,7 +104,7 @@ table(second$told)
 ```
 
       0   1   9 
-    324  30   9 
+    317  37   9 
 
 {{% /lectures/code %}}
 
@@ -194,7 +194,7 @@ paper separately and a computer lists every place where they differ. They rarely
 slip at the same spot in the same way.
 
 Here they differ in 22 places. A lower pressure reads
-805. Others hide better: form F046
+805. Others hide better: form F045
 has an upper pressure of 103 in one file
 and 130 in the other, both ordinary.
 
@@ -234,7 +234,7 @@ head(queries[order(queries$form), ])
 
        form   item typist1 typist2
     10 F012 weight   58.50     585
-    13 F046   sbp1  103.00     130
+    13 F045   sbp1  103.00     130
     6  F052 height    1.75     175
     1  F070    age   24.00      42
     2  F074    age   18.00      81
@@ -243,8 +243,8 @@ head(queries[order(queries$form), ])
 ``` r
 # Read off the paper: the second typist is right on these forms,
 # the first typist on all the other forms with a disagreement.
-second_right <- c("F046", "F052", "F133", "F154", "F182",
-  "F215", "F220", "F231", "F259", "F307", "F328")
+second_right <- c("F045", "F052", "F133", "F152", "F182",
+  "F215", "F219", "F230", "F259", "F306", "F328")
 clean <- first
 for (k in seq_len(nrow(queries))) {
   r <- which(clean$form == queries$form[k])
@@ -275,8 +275,9 @@ year of birth. A yes to medicine needs a yes to having been told. And two
 readings minutes apart should not differ much: we look at any pair more than
 20 mm Hg apart.
 
-That last rule catches form F135: 182, then 129.
-Both typists typed 182, and the paper says 128. So the two methods cover each other. Of
+That last rule catches form F133, our short man again: 193, then
+138.
+Both typists typed 193, and the paper says 139. So the two methods cover each other. Of
 24 typing slips in the two files, comparing found 22, and rules
 on each file alone would have found 21. Together they found all
 24. A study with simulated blood pressures reached a similar view: typing
@@ -309,7 +310,8 @@ limits <- data.frame(
   low = c(120, 30, 40), high = c(200, 150, 150))
 dots <- do.call(rbind, lapply(1:3, function(k) {
   x <- before[[c("height", "weight", "dbp1")[k]]]
-  data.frame(limits[k, ], value = x[!is.na(x)])
+  data.frame(limits[k, ], value = x[!is.na(x)],
+             row.names = NULL)
 }))
 dots$out <- dots$value < dots$low | dots$value > dots$high
 set.seed(1) # scatter the dots the same way every time
@@ -360,7 +362,7 @@ clean[odd, c("form", "sbp1", "sbp2")]
 ```
 
         form sbp1 sbp2
-    135 F135  182  129
+    133 F133  193  138
 
 ``` r
 both_wrong <- clean$form[odd]
@@ -368,10 +370,10 @@ second[second$form == both_wrong, c("form", "sbp1", "sbp2")]
 ```
 
         form sbp1 sbp2
-    495 F135  182  129
+    493 F133  193  138
 
 ``` r
-clean$sbp1[odd] <- 128 # what the paper form says
+clean$sbp1[odd] <- 139 # what the paper form says
 ```
 
 ``` r
@@ -381,19 +383,24 @@ second_file <- second
 first_file <- before
 first_file$form[again] <- "F214"
 first_file <- first_file[order(first_file$form), ]
-measured <- c("age", "height", "weight", "sbp1", "sbp2",
-              "dbp1", "dbp2")
-slipped <- function(d) {
-  rowSums(sapply(measured, function(i) d[[i]] != clean[[i]]),
-          na.rm = TRUE) > 0
+# the rules that look at each measured item
+about <- list(age = c("age", "birth"), height = "height",
+  weight = "weight", sbp1 = c("upper", "apart"),
+  sbp2 = c("upper", "apart"), dbp1 = c("lower", "apart"),
+  dbp2 = c("lower", "apart"))
+# wrong values in one typed file, and how many a rule points to
+tally <- function(d) {
+  hit <- rules(d)
+  sapply(names(about), function(i) {
+    wrong <- which(d[[i]] != clean[[i]])
+    seen <- hit[wrong, about[[i]], drop = FALSE]
+    c(slips = length(wrong),
+      rules = sum(rowSums(seen, na.rm = TRUE) > 0))
+  }) |> rowSums()
 }
-flagged <- function(d) {
-  keep <- colnames(rules(d)) != "medicine"
-  rowSums(rules(d)[, keep], na.rm = TRUE) > 0
-}
-slips <- sum(slipped(first_file)) + sum(slipped(second_file))
-by_rules <- sum(slipped(first_file) & flagged(first_file)) +
-  sum(slipped(second_file) & flagged(second_file))
+total <- tally(first_file) + tally(second_file)
+slips <- total[["slips"]]
+by_rules <- total[["rules"]]
 by_twice <- nrow(queries)
 c(slips = slips, compared = by_twice, rules = by_rules)
 ```
@@ -402,7 +409,8 @@ c(slips = slips, compared = by_twice, rules = by_rules)
           24       22       21 
 
 ``` r
-stopifnot(slips == by_twice + 2, length(odd) == 1)
+stopifnot(slips == by_twice + 2, length(odd) == 1,
+          both_wrong == "F133")
 ```
 
 ``` r
@@ -410,7 +418,7 @@ never <- which(rules(clean)[, "medicine"])
 clean$form[never]
 ```
 
-    [1] "F029" "F145" "F157" "F170" "F245" "F289" "F298"
+    [1] "F029" "F150" "F163" "F175" "F255" "F295" "F305"
 
 ``` r
 clean$told[never] <- NA
@@ -450,7 +458,7 @@ High blood pressure, here as everywhere in this course, means a mean of
 
 1.  Take the 248 forms whose readings we trust, and count who has it.
 
-    75 of 248, or 30%
+    76 of 248, or 31%
 
 2.  Round every reading to the nearest ten, and count again.
 
@@ -458,11 +466,11 @@ High blood pressure, here as everywhere in this course, means a mean of
 
 3.  See who changed sides.
 
-    25 more count as high, 0 fewer
+    24 more count as high, 0 fewer
 
 {{% lectures/result %}}
 
-Rounding alone raises the share from 30% to
+Rounding alone raises the share from 31% to
 40%.
 
 {{% /lectures/result %}}
@@ -536,7 +544,7 @@ c(forms = nrow(good), as_read = sum(high(good)),
 ```
 
       forms as_read rounded 
-        248      75     100 
+        248      76     100 
 
 {{% /lectures/code %}}
 
@@ -603,7 +611,7 @@ clean copy, so anybody can check our work or undo it.[^2]
 |:---------|:---------------------------|:-------------|:---------------------|
 | F048     | typed twice                | one copy     | same row             |
 | F133     | height 1.66                | 166          | paper form           |
-| F135     | pressure 182               | 128          | paper form           |
+| F133     | pressure 193               | 139          | paper form           |
 | F029     | never told, takes medicine | both empty   | cannot both hold     |
 | Worker 6 | readings repeated          | second empty | not a second reading |
 
@@ -656,8 +664,8 @@ against the person.
 And the health officer's question? Of the 339 people who were
 measured, 31% have high blood pressure in the cleaned
 file, against 34% in one typist's file as it came. The
-difference is 9 people: 3 were counted only for that
-contradictory answer about medicine, 6 for a slipped digit. Without worker
+difference is 10 people: 5 were counted only for that
+contradictory answer about medicine, 5 for a slipped digit. Without worker
 4 it is 31%, hardly different. That does
 not clear the rounding, since worker 4 saw other villages. And all these are
 shares of the people on the forms, not yet of the district, which needs the
@@ -700,8 +708,8 @@ without what remains doubtful. For our survey:
 > The second reading was set to missing on 34 forms because it
 > repeated the first. All readings of one field worker
 > (57 forms) ended in zero; they were kept and the analysis repeated
-> without them (31.0% with,
-> 30.9% without).
+> without them (31.3% with,
+> 31.2% without).
 > "Does not know" was coded as missing. 21 forms had no
 > measurements.
 
@@ -733,7 +741,7 @@ The test takes two things for granted. The first is that all endings are equally
 likely when nobody rounds. That is close to true for pressures, unless the
 device shows only even numbers. The second is that the readings are independent.
 They are not: there are four on a form. Worker 6's copied readings even count a
-digit twice, so that worker's value (p = 0.31) means
+digit twice, so that worker's value (p = 0.59) means
 little. Read all of them as a screen for whom to visit, not as a verdict.
 
 {{% lectures/code %}}
@@ -743,7 +751,7 @@ ends <- table(long$worker, long$reading %% 10)
 sapply(1:6, function(w) signif(chisq.test(ends[w, ])$p.value, 2))
 ```
 
-    [1] 0.830 0.095 0.100 0.000 0.550 0.310
+    [1] 0.880 0.071 0.150 0.000 0.650 0.590
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
@@ -763,8 +771,8 @@ run on both typed files at three limits.
 
 | Limit         | Pairs to look up | Of them slips |
 |:--------------|-----------------:|--------------:|
-| Over 10 mm Hg |               25 |             9 |
-| Over 15 mm Hg |               11 |             9 |
+| Over 10 mm Hg |               26 |            10 |
+| Over 15 mm Hg |               12 |            10 |
 | Over 20 mm Hg |                7 |             7 |
 
 </div>
@@ -792,8 +800,8 @@ tried
 ```
 
             10 15 20
-    flagged 25 11  7
-    slips    9  9  7
+    flagged 26 12  7
+    slips   10 10  7
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
@@ -824,7 +832,7 @@ changes <- rbind(
         ifelse(paper_right, queries$typist1, queries$typist2),
         ifelse(paper_right, queries$typist2, queries$typist1),
         "paper form"),
-  entry(both_wrong, "sbp1", 182, 128, "paper form"),
+  entry(both_wrong, "sbp1", 193, 139, "paper form"),
   entry(clean$form[never], "told, treated", "0, 1", "empty",
         "cannot both hold"),
   entry(second$form[second$told == 9], "told", 9, "empty",
@@ -859,7 +867,7 @@ c(one_file_raw = mean(high(typed)),
 ```
 
        one_file_raw         cleaned without_worker4 
-          0.3362832       0.3097345       0.3085106 
+          0.3421829       0.3126844       0.3120567 
 
 ``` r
 # Who is counted in the typed file and no longer in the clean one?
@@ -875,7 +883,7 @@ c(moved = moved, by_answer = by_answer)
 ```
 
         moved by_answer 
-            9         3 
+           10         5 
 
 ``` r
 stopifnot(came == 0, left == moved, moved > by_answer,

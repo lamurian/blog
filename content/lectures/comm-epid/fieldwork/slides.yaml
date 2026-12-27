@@ -44,9 +44,9 @@ slides:
     body: |
       1 yes, 0 no, **9 does not know**
     notes: |
-      This is one typed file with its copied rows. Among the 360 people, 30 said
-      yes and 9 did not know. Add up the column as it is and you get "31% were told".
-      Among those who knew it is 9%.
+      This is one typed file with its copied rows. Among the 360 people, 37 said
+      yes and 9 did not know. Add up the column as it is and you get "33% were told".
+      Among those who knew it is 11%.
 
   - layout: content
     heading: Two files that do not match
@@ -75,7 +75,7 @@ slides:
       **Double entry:** 22 disagreements. Go back to the paper for each.
     notes: |
       The first six of the list. Further down is a lower pressure of 805, which is
-      absurd. F046 is harder: 103 and 130 both look ordinary, and only the second
+      absurd. F045 is harder: 103 and 130 both look ordinary, and only the second
       file shows it. Nobody votes and nobody guesses: we pull the form from the box.
 
   - layout: content
@@ -83,10 +83,10 @@ slides:
     chunk: apart
     show: [code, output]
     body: |
-      Two readings minutes apart: 182 and 129. The paper says **128**.
+      Two readings minutes apart: 193 and 138. The paper says **139**.
     notes: |
       Both typists swapped the same two digits, so the files agreed. A rule about
-      the two readings found it.
+      the two readings found it. It is the form of the man 1.66 cm tall.
 
   - layout: figure
     heading: Numbers that cannot be
@@ -134,7 +134,7 @@ slides:
     body: |
       Round 248 trusted forms to the nearest ten.
 
-      High blood pressure goes from **75** to **100** people: 30% to 40%.
+      High blood pressure goes from **76** to **100** people: 31% to 40%.
     notes: |
       High means a mean of 140/90 or more, or ever told, or on medicine. A true 137
       becomes 140 and crosses the line. A true 143 also becomes 140 and stays over.
@@ -154,7 +154,7 @@ slides:
       |---|---|---|
       | F048 | typed twice | one copy |
       | F133 | height 1.66 | 166 |
-      | F135 | pressure 182 | 128 |
+      | F133 | pressure 193 | 139 |
       | F029 | never told, takes medicine | both empty |
       | Worker 6 | readings repeated | second empty |
     notes: |
@@ -194,8 +194,8 @@ slides:
       | Cleaned | 31% |
       | Cleaned, without worker 4 | 31% |
     notes: |
-      Simulated. Nine people make the difference: 3 through a contradictory answer,
-      6 through slipped digits. Leaving out worker 4 does not clear the rounding,
+      Simulated. Ten people make the difference: 5 through a contradictory answer,
+      5 through slipped digits. Leaving out worker 4 does not clear the rounding,
       because worker 4 saw other villages. These shares are not yet the district
       estimate, which needs the survey weights.
 

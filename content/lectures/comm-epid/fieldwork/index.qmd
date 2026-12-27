@@ -213,9 +213,9 @@ head(queries[order(queries$form), ])
 ```
 
 Here they differ in `r nrow(queries)` places. A lower pressure reads
-`r max(queries$typist1[queries$item == "dbp1"])`. Others hide better: form F046
-has an upper pressure of `r queries$typist1[queries$form == "F046"]` in one file
-and `r queries$typist2[queries$form == "F046"]` in the other, both ordinary.
+`r max(queries$typist1[queries$item == "dbp1"])`. Others hide better: form F045
+has an upper pressure of `r queries$typist1[queries$form == "F045"]` in one file
+and `r queries$typist2[queries$form == "F045"]` in the other, both ordinary.
 
 Which is right? The file cannot tell us, and our opinion does not count. We take
 those forms out of the box and see which typist copied each one right.
@@ -224,8 +224,8 @@ those forms out of the box and see which typist copied each one right.
 #| chunk: paper
 # Read off the paper: the second typist is right on these forms,
 # the first typist on all the other forms with a disagreement.
-second_right <- c("F046", "F052", "F133", "F154", "F182",
-  "F215", "F220", "F231", "F259", "F307", "F328")
+second_right <- c("F045", "F052", "F133", "F152", "F182",
+  "F215", "F219", "F230", "F259", "F306", "F328")
 clean <- first
 for (k in seq_len(nrow(queries))) {
   r <- which(clean$form == queries$form[k])
@@ -255,7 +255,8 @@ limits <- data.frame(
   low = c(120, 30, 40), high = c(200, 150, 150))
 dots <- do.call(rbind, lapply(1:3, function(k) {
   x <- before[[c("height", "weight", "dbp1")[k]]]
-  data.frame(limits[k, ], value = x[!is.na(x)])
+  data.frame(limits[k, ], value = x[!is.na(x)],
+             row.names = NULL)
 }))
 dots$out <- dots$value < dots$low | dots$value > dots$high
 set.seed(1) # scatter the dots the same way every time
@@ -311,7 +312,7 @@ odd <- which(rules(clean)[, "apart"])
 clean[odd, c("form", "sbp1", "sbp2")]
 both_wrong <- clean$form[odd]
 second[second$form == both_wrong, c("form", "sbp1", "sbp2")]
-clean$sbp1[odd] <- 128 # what the paper form says
+clean$sbp1[odd] <- 139 # what the paper form says
 ```
 
 ```{r}
@@ -327,25 +328,32 @@ second_file <- second
 first_file <- before
 first_file$form[again] <- "F214"
 first_file <- first_file[order(first_file$form), ]
-measured <- c("age", "height", "weight", "sbp1", "sbp2",
-              "dbp1", "dbp2")
-slipped <- function(d) {
-  rowSums(sapply(measured, function(i) d[[i]] != clean[[i]]),
-          na.rm = TRUE) > 0
+# the rules that look at each measured item
+about <- list(age = c("age", "birth"), height = "height",
+  weight = "weight", sbp1 = c("upper", "apart"),
+  sbp2 = c("upper", "apart"), dbp1 = c("lower", "apart"),
+  dbp2 = c("lower", "apart"))
+# wrong values in one typed file, and how many a rule points to
+tally <- function(d) {
+  hit <- rules(d)
+  sapply(names(about), function(i) {
+    wrong <- which(d[[i]] != clean[[i]])
+    seen <- hit[wrong, about[[i]], drop = FALSE]
+    c(slips = length(wrong),
+      rules = sum(rowSums(seen, na.rm = TRUE) > 0))
+  }) |> rowSums()
 }
-flagged <- function(d) {
-  keep <- colnames(rules(d)) != "medicine"
-  rowSums(rules(d)[, keep], na.rm = TRUE) > 0
-}
-slips <- sum(slipped(first_file)) + sum(slipped(second_file))
-by_rules <- sum(slipped(first_file) & flagged(first_file)) +
-  sum(slipped(second_file) & flagged(second_file))
+total <- tally(first_file) + tally(second_file)
+slips <- total[["slips"]]
+by_rules <- total[["rules"]]
 by_twice <- nrow(queries)
 c(slips = slips, compared = by_twice, rules = by_rules)
-stopifnot(slips == by_twice + 2, length(odd) == 1)
+stopifnot(slips == by_twice + 2, length(odd) == 1,
+          both_wrong == "F133")
 ```
 
-That last rule catches form `r both_wrong`: `r twins$sbp1`, then `r twins$sbp2`.
+That last rule catches form `r both_wrong`, our short man again: `r twins$sbp1`, then
+`r twins$sbp2`.
 Both typists typed `r twins$sbp1`, and the paper says `r clean$sbp1[odd]`. So the two methods cover each other. Of
 `r slips` typing slips in the two files, comparing found `r by_twice`, and rules
 on each file alone would have found `r by_rules`. Together they found all
@@ -562,7 +570,7 @@ changes <- rbind(
         ifelse(paper_right, queries$typist1, queries$typist2),
         ifelse(paper_right, queries$typist2, queries$typist1),
         "paper form"),
-  entry(both_wrong, "sbp1", 182, 128, "paper form"),
+  entry(both_wrong, "sbp1", 193, 139, "paper form"),
   entry(clean$form[never], "told, treated", "0, 1", "empty",
         "cannot both hold"),
   entry(second$form[second$told == 9], "told", 9, "empty",
@@ -588,9 +596,9 @@ knitr::kable(
   data.frame(
     c("F048", "F133", both_wrong, clean$form[never][1],
       "Worker 6"),
-    c("typed twice", "height 1.66", "pressure 182",
+    c("typed twice", "height 1.66", "pressure 193",
       "never told, takes medicine", "readings repeated"),
-    c("one copy", "166", "128", "both empty", "second empty"),
+    c("one copy", "166", "139", "both empty", "second empty"),
     c("same row", "paper form", "paper form", "cannot both hold",
       "not a second reading")
   ),

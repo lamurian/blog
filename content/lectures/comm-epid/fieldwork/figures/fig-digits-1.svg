@@ -84,14 +84,14 @@
 <polyline points='365.13,246.78 365.13,153.29 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <polyline points='400.22,246.78 400.22,153.29 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
 <rect x='68.67' y='231.98' width='31.58' height='10.55' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='103.75' y='234.32' width='31.58' height='8.21' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='138.84' y='234.47' width='31.58' height='8.06' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='103.75' y='233.94' width='31.58' height='8.59' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='138.84' y='234.54' width='31.58' height='7.99' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='173.92' y='234.92' width='31.58' height='7.61' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='209.01' y='234.39' width='31.58' height='8.14' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='244.09' y='233.41' width='31.58' height='9.12' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='279.18' y='234.39' width='31.58' height='8.14' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='314.26' y='234.17' width='31.58' height='8.36' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<rect x='349.34' y='233.94' width='31.58' height='8.59' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='209.01' y='234.09' width='31.58' height='8.44' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='244.09' y='234.09' width='31.58' height='8.44' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='279.18' y='234.32' width='31.58' height='8.21' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='314.26' y='234.02' width='31.58' height='8.51' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<rect x='349.34' y='234.09' width='31.58' height='8.44' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <rect x='384.43' y='234.32' width='31.58' height='8.21' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
 <line x1='63.41' y1='234.03' x2='421.27' y2='234.03' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
 </g>
