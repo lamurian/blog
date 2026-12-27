@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='187.20pt' viewBox='0 0 439.20 187.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='187.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpMTAxLjMwfDQyMS4yN3w1Mi41OXwxNDUuOTg='>
+    <rect x='101.30' y='52.59' width='319.97' height='93.39' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTAxLjMwfDQyMS4yN3w1Mi41OXwxNDUuOTg=)'>
+<polyline points='101.30,129.00 421.27,129.00 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='101.30,86.55 421.27,86.55 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='115.84,145.98 115.84,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='219.73,145.98 219.73,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='323.62,145.98 323.62,52.59 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='182.98,129.00 281.79,129.00 ' style='stroke-width: 1.36; stroke: #999999; stroke-linecap: butt;' />
+<polyline points='255.82,86.55 373.95,86.55 ' style='stroke-width: 1.36; stroke: #999999; stroke-linecap: butt;' />
+<circle cx='255.82' cy='86.55' r='4.72' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='373.95,79.21 380.30,90.22 367.59,90.22 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='281.79' cy='129.00' r='4.72' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='182.98,121.66 189.34,132.67 176.62,132.67 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='255.82' y='78.04' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='18.55px' lengthAdjust='spacingAndGlyphs'>6.7</text>
+<text x='373.95' y='78.04' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='25.34px' lengthAdjust='spacingAndGlyphs'>12.4</text>
+<text x='281.79' y='120.48' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='19.38px' lengthAdjust='spacingAndGlyphs'>8.0</text>
+<text x='182.98' y='120.48' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='19.41px' lengthAdjust='spacingAndGlyphs'>3.2</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwxODcuMjA=)'>
+<text x='95.02' y='126.71' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='67.97px' lengthAdjust='spacingAndGlyphs'>Same ages</text>
+<text x='95.02' y='140.75' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='89.05px' lengthAdjust='spacingAndGlyphs'>(standardised)</text>
+<text x='95.02' y='84.26' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='61.62px' lengthAdjust='spacingAndGlyphs'>Own ages</text>
+<text x='95.02' y='98.30' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='44.72px' lengthAdjust='spacingAndGlyphs'>(crude)</text>
+<text x='115.84' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.20px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='219.73' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='323.62' y='161.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='13.48px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='261.28' y='178.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='157.00px' lengthAdjust='spacingAndGlyphs'>Deaths per 1,000 a year</text>
+<circle cx='192.82' cy='22.31' r='4.72' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='284.99,14.97 291.35,25.98 278.64,25.98 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='209.16' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='59.50px' lengthAdjust='spacingAndGlyphs'>Indonesia</text>
+<text x='301.32' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='37.78px' lengthAdjust='spacingAndGlyphs'>Japan</text>
+</g>
+</g>
+</svg>
