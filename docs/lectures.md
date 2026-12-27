@@ -1202,8 +1202,8 @@ differ:
   equivalence**; stopping early: the posterior keeps its meaning, the false alarms still rise,
   shown by simulation; how often a design errs must be reported; link to `multiplicity`.
 - `evidence` (`dat.li2007` of `metadat`: 22 trials of magnesium after a heart attack, 1984 to
-  2004): twenty small and middle ones together: odds ratio of death 0.54 (0.40 to 0.73)
-  without ISIS-4; ISIS-4 alone (58,050 patients): 2,216 against 2,103 deaths; random effects
+  2004): own truths for all 22: average odds ratio of death 0.59 (0.41 to 0.80), one truth
+  0.99 (0.94 to 1.05); the 11 trials up to 1992: 0.57 (0.33 to 0.83), next trial 0.20 to 1.26; ISIS-4 alone (58,050 patients): 2,216 against 2,103 deaths; random effects
   with a prior on the spread between trials; what a sceptical prior would have said in 1993;
   small-study effects; borrowing from history with a discount. Pooling itself is in `meta`:
   link. Do not say which patients should get magnesium.

@@ -176,6 +176,20 @@ further reading only.
 - Turner, R. M., et al. (2014). Predictive distributions for between‐study heterogeneity
   and simple methods for their application in Bayesian meta‐analysis. *Statistics in
   Medicine*, 34(6), 984-998. <https://doi.org/10.1002/sim.6381>
+- Turner, R. M., Davey, J., Clarke, M. J., Thompson, S. G., & Higgins, J. P. T. (2012).
+  Predicting the extent of heterogeneity in meta-analysis, using empirical data from the
+  Cochrane Database of Systematic Reviews. *International Journal of Epidemiology*, 41(3),
+  818-827. <https://doi.org/10.1093/ije/dys041>
+- Teo, K. K., et al. (1991). Effects of intravenous magnesium in suspected acute myocardial
+  infarction: overview of randomised trials. *BMJ*, 303(6816), 1499-1503.
+  <https://doi.org/10.1136/bmj.303.6816.1499>
+- Yusuf, S., Teo, K., & Woods, K. (1993). Intravenous magnesium in acute myocardial
+  infarction. An effective, safe, simple, and inexpensive intervention. *Circulation*,
+  87(6), 2043-2046. <https://doi.org/10.1161/01.cir.87.6.2043>
+- MAGIC Trial Investigators (2002). Early administration of intravenous magnesium to
+  high-risk patients with acute myocardial infarction in the Magnesium in Coronaries
+  (MAGIC) Trial: a randomised controlled trial. *The Lancet*, 360(9341), 1189-1196.
+  <https://doi.org/10.1016/S0140-6736(02)11278-5>
 
 ## 12. `unknowns`
 
