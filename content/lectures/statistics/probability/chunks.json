@@ -1,0 +1,144 @@
+{
+  "chunks": {
+    "attempt": {
+      "code": "c(one_named_day = 1 / span^2, any_of_the_days = span * (1 / span^2))",
+      "output": "  one_named_day any_of_the_days \n   0.0004526935    0.0212765957 "
+    },
+    "covariance": {
+      "code": "s3 <- sum(day_share^3)\nextra <- 2 * n * choose(n - 1, 2) * (s3 - s2^2)\nc(formula = sqrt(choose(n, 2) * s2 * (1 - s2) + extra),\n  simulated = sd(village))",
+      "output": "  formula simulated \n 83.75339  83.80472 "
+    },
+    "exact": {
+      "code": "e <- c(1, rep(0, 20)) # e_0 to e_20\nfor (m in table(onset)) e[-1] <- e[-1] + m * e[-21]\nexact <- 1 - e[birthday$k + 1] / choose(n, birthday$k)\nk <- birthday$k %in% c(2, half, big)\nrbind(k = birthday$k[k], simulated = birthday$real[k],\n      exact = exact[k])\n# equal days: the rule of thumb and the built-in sum\nc(rule = 1.2 * sqrt(span), exact = qbirthday(0.5, span))",
+      "output": "                [,1]      [,2]       [,3]\nk         2.00000000 6.0000000 14.0000000\nsimulated 0.04470000 0.5313000  0.9934500\nexact     0.04864035 0.5359794  0.9926649\n    rule    exact \n8.226786 9.000000 "
+    },
+    "fig-birthday": {
+      "alt": "Two curves rising from near zero towards 100 per cent as the number of children drawn goes from 2 to 20. The solid curve for the real days rises faster than the dashed curve for equal days. It passes 50 per cent at about 6 children, the dashed one at about 9.",
+      "caption": "A handful of children makes a match likely. Simulated, 20,000 draws a point. Dashed, an invented village with 47 equally likely days.",
+      "code": "onset <- as.integer(measles$day)\nchance <- function(k, days) {\n  mean(replicate(20000, anyDuplicated(days(k)) > 0))\n}\nset.seed(1861)\nbirthday <- data.frame(k = 2:20)\nbirthday$real <- sapply(birthday$k, chance,\n                        days = function(k) sample(onset, k))\nbirthday$equal <- sapply(birthday$k, chance,\n  days = function(k) sample(span, k, replace = TRUE))\nlong <- data.frame(k = birthday$k,\n  share = c(birthday$real, birthday$equal),\n  world = rep(c(\"As it was\", \"Equal days\"), each = nrow(birthday)))\nggplot(long, aes(k, share, linetype = world, colour = world)) +\n  geom_hline(yintercept = 0.5, colour = \"grey70\") +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Children drawn\", y = \"At least one shared day\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-birthday-1.svg",
+      "output": ""
+    },
+    "fig-days": {
+      "alt": "Bar chart of the number of children first ill on each day from late October to mid December 1861. A few children a day at first, a tall group around 21 November, a taller one around 1 December, then a tail.",
+      "caption": "Some days were far busier than others. The busiest brought 20 children. The late case in January is left out.",
+      "code": "library(ggplot2)\nggplot(data.frame(day = main), aes(day)) +\n  geom_bar() +\n  scale_x_date(breaks = as.Date(c(\"1861-11-01\", \"1861-11-15\",\n                                  \"1861-12-01\", \"1861-12-15\")),\n               labels = c(\"1 Nov\", \"15 Nov\", \"1 Dec\", \"15 Dec\")) +\n  labs(x = \"Day of first symptoms\", y = \"Children\")",
+      "figure": "figures/fig-days-1.svg",
+      "output": ""
+    },
+    "fig-gap": {
+      "alt": "Two lines showing the share of pairs for each number of days between first symptoms, from 0 to 25. The line for one family has a hump at 1 to 3 days and another at 9 to 12 days, then drops to almost nothing after 15 days. The line for two families declines smoothly with a long tail.",
+      "caption": "Children of one family bunch a few days apart, and again about ten days apart. The same day, at the far left, is nothing special.",
+      "code": "apart <- abs(onset[first] - onset[second])\ndays_apart <- function(rows) {\n  as.numeric(table(factor(apart[rows], 0:25))) / sum(rows)\n}\ngaps <- data.frame(days = 0:25,\n  share = c(days_apart(same_family), days_apart(!same_family)),\n  pair = rep(c(\"One family\", \"Two families\"), each = 26))\nggplot(gaps, aes(days, share, colour = pair, linetype = pair)) +\n  geom_line(linewidth = 0.9) +\n  geom_point(aes(shape = pair), size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Days between first symptoms\", y = \"Share of pairs\",\n       colour = NULL, linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-gap-1.svg",
+      "output": ""
+    },
+    "fig-shuffle": {
+      "alt": "A histogram of the number of family pairs sharing a day in 10,000 simulated shuffles. It is a single hump from about 2 to 24 with its top near 11, and a dashed line marks the 11 pairs found in the register.",
+      "caption": "Days dealt to the children at random, 10,000 times (a simulation). The count found in the register, 11, sits in the middle.",
+      "code": "i <- first[same_family]\nj <- second[same_family]\nset.seed(47)\nmatches <- replicate(10000, {\n  d <- sample(onset)\n  sum(d[i] == d[j])\n})\nc(mean = mean(matches), sd = sd(matches))\nggplot(data.frame(matches), aes(matches)) +\n  geom_bar() +\n  geom_vline(xintercept = sum(measles$day[i] == measles$day[j]),\n             linetype = \"dashed\", linewidth = 0.9,\n             colour = \"#8a4b00\") +\n  labs(x = \"Family pairs on the same day\", y = \"Shuffles\")",
+      "figure": "figures/fig-shuffle-1.svg",
+      "output": "     mean        sd \n11.380600  3.277197 "
+    },
+    "fig-square": {
+      "alt": "Two squares, each with shaded blocks along the diagonal. In the left square the blocks differ in size, several of them large. In the right square the blocks are many, small and all alike, and cover much less area.",
+      "caption": "Shaded, the draws where both children share a day. Left, the 47 days as they were; right, an invented village with equal days.",
+      "code": "ends <- cumsum(share)\nequal <- (1:span) / span\nblocks <- rbind(\n  data.frame(world = \"As it was\", from = c(0, head(ends, -1)),\n             to = ends),\n  data.frame(world = \"Equal days (invented)\",\n             from = c(0, head(equal, -1)), to = equal))\nggplot(blocks) +\n  geom_rect(aes(xmin = from, xmax = to, ymin = from, ymax = to),\n            fill = \"#0f7981\") +\n  annotate(\"rect\", xmin = 0, xmax = 1, ymin = 0, ymax = 1,\n           fill = NA, colour = \"grey55\") +\n  facet_wrap(~world) +\n  coord_equal(expand = FALSE, clip = \"off\") +\n  labs(x = \"First child drawn\", y = \"Second child drawn\") +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank(),\n        panel.spacing = unit(1.4, \"lines\"))",
+      "figure": "figures/fig-square-1.svg",
+      "output": ""
+    },
+    "fortnight": {
+      "code": "tapply(within(14), same_family, mean)\ntapply(within(3), same_family, mean)",
+      "output": "    FALSE      TRUE \n0.8275484 0.9786325 \n    FALSE      TRUE \n0.2943958 0.3632479 "
+    },
+    "pairs": {
+      "code": "pairs <- combn(n, 2) # every pair of children, each once\nfirst <- pairs[1, ]\nsecond <- pairs[2, ]\nsame_day <- measles$day[first] == measles$day[second]\nc(pairs = ncol(pairs), same_day = sum(same_day))\nmean(same_day)",
+      "output": "   pairs same_day \n   17578      855 \n[1] 0.04864035"
+    },
+    "read": {
+      "code": "measles <- read.csv(\"../../data/measles.csv\")\nmeasles$day <- as.Date(measles$prodrome) # first symptoms\nn <- nrow(measles)\n# one child fell ill weeks after all the others\nmain <- measles$day[measles$day < as.Date(\"1862-01-01\")]\nspan <- as.numeric(diff(range(main))) + 1\nc(children = n, days = span, died = sum(measles$death != \"\"))",
+      "output": "children     days     died \n     188       47       12 "
+    },
+    "rules": {
+      "code": "a <- same_day\nb <- measles$family[first] == measles$family[second]\nc(or = mean(a | b), by_rule = mean(a) + mean(b) - mean(a & b))\nc(total = mean(a),\n  in_parts = mean(a[b]) * mean(b) + mean(a[!b]) * mean(!b))",
+      "output": "        or    by_rule \n0.06132666 0.06132666 \n     total   in_parts \n0.04864035 0.04864035 "
+    },
+    "shuffle": {
+      "code": "a <- first[same_family]\nb <- second[same_family]\nset.seed(1889)\ndealt <- replicate(10000, {\n  d <- sample(onset)\n  g <- abs(d[a] - d[b])\n  c(day = sum(g == 0), d3 = mean(g <= 3), d14 = mean(g <= 14))\n})\nreal <- c(day = both, d3 = fam3, d14 = fam14)\n# shuffles at least as close as the register, plus the register\n(rowSums(dealt >= real - 1e-9) + 1) / (ncol(dealt) + 1)\nround(apply(dealt, 1, max), 2)",
+      "output": "       day         d3        d14 \n0.57514249 0.01709829 0.00009999 \n  day    d3   d14 \n26.00  0.44  0.92 "
+    },
+    "square-numbers": {
+      "code": "share <- as.numeric(table(main)) / length(main) # a day's share\nc(as_it_was = sum(share^2), equal_days = 1 / span)",
+      "output": " as_it_was equal_days \n0.05424805 0.02127660 "
+    },
+    "variance": {
+      "code": "one <- p_day * (1 - p_day)\nc(one_pair = one, all = n_fam * one, sd = sqrt(n_fam * one))\nquantile(matches, c(0.025, 0.975))",
+      "output": "   one_pair         all          sd \n 0.04627446 10.82822426  3.29062673 \n 2.5% 97.5% \n    6    18 "
+    },
+    "village": {
+      "code": "day_share <- as.numeric(table(onset)) / n\nset.seed(2)\nvillage <- replicate(10000, {\n  d <- sample(length(day_share), n, replace = TRUE, prob = day_share)\n  sum(choose(tabulate(d), 2))\n})\ns2 <- sum(day_share^2)\nc(mean = mean(village), expected = choose(n, 2) * s2)\nc(sd = sd(village), if_independent = sqrt(choose(n, 2) * s2 * (1 - s2)))",
+      "output": "    mean expected \n943.0113 943.9521 \n            sd if_independent \n      83.80472       29.88748 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/probability/figures/fig-birthday-1.svg": "5e748322a87a8a72b025ec349d5dbbce08d201eae31326050d69c3a453411050",
+    "content/lectures/statistics/probability/figures/fig-days-1.svg": "fc7af7a9ebcfd44e3d26b629ea44609a9be8b5b2fe1f028314ff8fc515e49440",
+    "content/lectures/statistics/probability/figures/fig-gap-1.svg": "d7a577ce924f26cf3a9cf05a1c9cd3126c66e38311980b5dc02a61804740a711",
+    "content/lectures/statistics/probability/figures/fig-shuffle-1.svg": "de5dfe433da99f9588d2a5ea7d42f46dc5c2065dcb557b823bd3b0aaf228cd0f",
+    "content/lectures/statistics/probability/figures/fig-square-1.svg": "872effdccc087689345e83691a2831ef564708ac43084ef71a9e43f6633116c0",
+    "content/lectures/statistics/probability/index.md": "8c3c6957c9f778e140f85290646963e348bbd825188a1ae567758e5d80f05455",
+    "content/lectures/statistics/probability/index.qmd": "55cfabe3488ea880fce7c6385ba52f557665fade39f4dffbcb38c82d26b61237",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}
