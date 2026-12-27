@@ -1019,7 +1019,7 @@ from records, handle treatment that reacts, and say what would overturn the answ
 | 20 | `diagrams` | Reading the Arrows | A colleague adjusts for everything in the file, "to be safe" | Leaving a column alone is easy. What if the file has already chosen for us? |
 | 30 | `selection` | The Missing Rows | Among heart patients, the heavier ones live longer | The rows are honest. The groups still differ. Can we find twins? |
 | 40 | `matching` | Twins on Paper | 15,992 people, and we need 185 | Some have no double anywhere. What then? |
-| 50 | `overlap` | Nobody to Compare With | One patient counts for forty | We wrote the models by hand. Could a machine do the boring part? |
+| 50 | `overlap` | Nobody to Compare With | One patient counts for forty-four | We wrote the models by hand. Could a machine do the boring part? |
 | 60 | `robust` | A Machine for the Boring Part | "You chose nine columns and straight lines. Why?" | All this rests on having measured everything. What if we have not? |
 | 70 | `instruments` | Offered Is Not Taken | 450 villages in Aceh, a capsule, and one child in five who never got it | A lottery drew the villages. Sometimes a birthday does it |
 | 80 | `threshold` | The Sixty-Fifth Birthday | A person of 64 and a person of 65 | A line in age. What about a line in time? |
