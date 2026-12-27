@@ -1,0 +1,229 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One tube of blood, three laboratories
+
+slides:
+  - layout: statement
+    body: |
+      Three slips for cholesterol.
+
+      **202 mg/dL**, **5.3 mmol/L**, and **202** with no unit.
+
+      Which of these people is ill?
+    notes: |
+      Let them answer before going on. All of it is simulated: the
+      laboratories, their lists and the results are invented.
+
+  - layout: content
+    heading: There is only one person
+    chunk: tube
+    show: [output]
+    body: |
+      One tube of blood, divided in three. All **simulated**.
+    notes: |
+      The health centre left the unit out. Sixty tubes were split like this, so
+      we have a test bench where we know the three results describe one thing.
+
+  - layout: content
+    heading: Pile them up
+    chunk: pile
+    show: [code, output]
+    body: |
+      The average of one tube is **136**.
+    notes: |
+      No blood contains 136. No program complains. The question of the day: when
+      are two laboratory results the same result?
+
+  - layout: content
+    heading: A count and a weight
+    chunk: factor
+    show: [code, output]
+    body: |
+      \( \text{mg/dL} = \text{mmol/L} \times 38.67 \) for cholesterol
+    notes: |
+      mg/dL weighs the cholesterol; mmol/L counts molecules. A mole of
+      cholesterol weighs 386.65 grams. Triglycerides have another factor, 88.57.
+      There is no single factor for every substance.
+
+  - layout: figure
+    heading: As written, and converted
+    chunk: fig-tubes
+    notes: |
+      Simulated. Converting brings the three together. Triangles are results
+      with no unit, taken as mg/dL: a guess. Seven private results jump to about
+      8,000. Keep them in mind.
+
+  - layout: content
+    heading: One spelling for each unit
+    body: |
+      | Seen in one laboratory | Meant |
+      |---|---|
+      | G, GM, GS | gram |
+      | ML, CC | millilitre |
+
+      **UCUM**, Unified Code for Units of Measure: units a program can read.
+    notes: |
+      From Schadow and colleagues, 1999, about their own hospital laboratory.
+
+  - layout: content
+    heading: Two tests called GLU
+    chunk: glu
+    show: [output]
+    body: |
+      Private: **fasting** sugar, in mmol/L.
+
+      Health centre: sugar at **any time**, in mg/dL.
+    notes: |
+      The printed ranges, invented, give it away: up to 5.6 mmol/L is about 101
+      mg/dL, the other runs to 140. Same code on the list, different question.
+
+  - layout: content
+    heading: A name is six questions
+    steps: true
+    body: |
+      - What was measured?
+      - What kind of quantity: a weight, a count?
+      - At one moment, or over a day?
+      - In what?
+      - A number or a word?
+      - By which method, if that matters?
+    notes: |
+      These are the six parts of a LOINC name. LOINC: Logical Observation
+      Identifiers Names and Codes, from the Regenstrief Institute. Only the
+      method may be empty.
+
+  - layout: content
+    heading: '"LDL hitung", taken apart'
+    body: |
+      | Question | LOINC 13457-7 |
+      |---|---|
+      | What | Cholesterol.in LDL |
+      | Quantity | MCnc, weight per volume |
+      | When | Pt, one moment |
+      | In what | Ser/Plas, serum or plasma |
+      | Answer | Qn, a number |
+      | Method | Calculated |
+    notes: |
+      The hospital's LDL is measured directly: only the last row differs, and it
+      has another code, 18262-6. Version 2.83. LOINC content, used under its
+      licence, copyright Regenstrief Institute.
+
+  - layout: content
+    heading: Match by the words
+    chunk: words
+    show: [output]
+    body: |
+      21 local names against 19 official ones.
+    notes: |
+      Two right, eight wrong, eleven blank. Most Indonesian names share nothing
+      with English ones. "Kolesterol total" lands on HbA1c, because of the word
+      "total".
+
+  - layout: content
+    heading: Let the usual range speak
+    chunk: tg
+    show: [code, output]
+    body: |
+      The private "TG" ends at 1.7 mmol/L. The hospital's triglycerides end at
+      **150** mg/dL.
+    notes: |
+      Converted as cholesterol the limit would be 66, which matches nothing.
+      Converted as triglycerides it is 151. The hospital's nine lines were
+      matched by hand first.
+
+  - layout: content
+    heading: The same twelve lines, three ways
+    chunk: range
+    show: [output]
+    body: |
+      Words; words and unit; unit and usual range.
+    notes: |
+      0, then 4, then 11 right. The ranges here agree better than real ones
+      would, because we invented them from one another.
+
+  - layout: statement
+    heading: The one that got through
+    body: |
+      "LDL hitung" (calculated) was filed as LDL **measured directly**.
+
+      A wrong match that looks right is worse than a blank.
+    notes: |
+      Unit right, range right, name says LDL. Nobody will look. A blank would
+      have raised a question.
+
+  - layout: content
+    heading: Can the number give away its unit?
+    body: |
+      | Bare result | Guess |
+      |---|---|
+      | Cholesterol 202 | safe to suggest: mg/dL |
+      | Glucose 30 | could be either: ask |
+    notes: |
+      46 simulated results have no unit, all from the health centre. Cholesterol
+      in mmol/L would be about 39 times smaller, so the readings do not overlap.
+      Glucose has a factor of about 18, and the readings meet where patients are
+      ill.
+
+  - layout: figure
+    heading: The unit was there, and false
+    chunk: fig-month
+    notes: |
+      Simulated. Every one of these is labelled mmol/L. In March they are of
+      another size.
+
+  - layout: content
+    heading: About forty times in March
+    chunk: march
+    show: [code, output]
+    body: |
+      Ask. Write down the answer. Keep what was sent beside the correction.
+    notes: |
+      The ratio is close to 38.67, a strong hint that March was sent in mg/dL.
+      A hint is not a licence to rewrite. Then draw the picture every month.
+
+  - layout: figure
+    heading: The same blood, not the same number
+    chunk: fig-gaps
+    notes: |
+      Simulated tubes where nothing is in doubt. A typical gap is about 4 mg/dL,
+      the largest 13. For 3 tubes of 48, one slip is above its printed limit and
+      another is not.
+
+  - layout: statement
+    heading: A shared code does not promise a shared answer
+    body: |
+      Same question, perhaps another machine and another method.
+    notes: |
+      Ours differ only by chance and rounding. Real laboratories may differ
+      steadily; harmonising them is a field of work (Miller and others, 2011).
+
+  - layout: content
+    heading: Keep what arrived
+    chunk: kept
+    show: [code]
+    body: |
+      The standard code and unit go **beside** the original, never on top.
+    notes: |
+      The original name, code, value and unit stay. If the match turns out
+      wrong, it can be redone.
+
+  - layout: content
+    heading: On Monday
+    steps: true
+    body: |
+      - Ask each laboratory for its list with LOINC and UCUM
+      - Check a sample of the matches, and sign it
+      - Flag every result without a unit
+      - Plot each test by month and by laboratory
+    notes: |
+      The laboratory knows its methods, so let it do the matching. It can still
+      be wrong: in one survey, 54 of 275 reported codes were incorrect.
+
+  - layout: statement
+    heading: Three lists became one
+    body: |
+      Can we do that with anything?
+
+      Next: **Lost in Translation**.
+    notes: |
+      A laboratory test has six parts to line up. A word for a kind of chest
+      pain has fewer handles.

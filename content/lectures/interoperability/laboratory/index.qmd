@@ -1,0 +1,673 @@
+---
+title: "Two Hundred of What?"
+description: >-
+  One tube of blood goes to three laboratories and comes back as three
+  different looking results. To know when two results are the same, we need
+  the unit, a shared code for the test, and some suspicion.
+date: 2023-06-17
+weight: 120
+tags: ["interoperability", "r", "loinc", "laboratory-data"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+```
+
+Our patient went to another town with a folder that gave his cholesterol as 233
+mg/dL, with the unit that
+[What the Folder Does Not Say](/lectures/interoperability/information/) found
+missing. Soon numbers will travel the other way, so the records officer has been
+finding out what strangers write.
+
+They put three slips of paper on the desk.
+
+```{r}
+#| chunk: read
+results <- read.csv("../files/results.csv",
+                    colClasses = c(code = "character"),
+                    na.strings = "")
+lists <- read.csv("../files/catalogue.csv",
+                  colClasses = c(code = "character",
+                                 loinc = "character"))
+```
+
+```{r}
+#| chunk: tube
+one <- results[results$sample == 19, ]
+line <- match(paste(one$laboratory, one$code),
+              paste(lists$laboratory, lists$code))
+one$name <- lists$name[line]
+chol <- one[one$code %in% c("1001", "CHOL", "KOL"), ]
+chol <- chol[match(c("hospital", "private", "centre"),
+                   chol$laboratory), ]
+chol[c("laboratory", "name", "value", "unit")]
+```
+
+```{r}
+#| echo: false
+slip <- paste(chol$value, ifelse(is.na(chol$unit), "", chol$unit))
+knitr::kable(
+  data.frame(c("Hospital", "Private laboratory", "Health centre"),
+             chol$name, trimws(slip)),
+  col.names = c("Slip from", "Name of the test", "Result"),
+  align = "lll",
+  caption = "Three slips for cholesterol. All of it is simulated."
+)
+```
+
+The doctor asks which of these people is ill.
+
+There is only one person. This is one tube of blood, divided in three and sent
+to three laboratories. Nobody in it exists: the laboratories, their lists and
+every result here are **simulated**, so that we may know the truth and check our
+work against it.
+
+When are two laboratory results the same result?
+
+## Pile them up and see
+
+A computer's first idea is to put the three lists in one column and take the
+average, `r num(mean(chol$value))` for our tube. No blood contains that. The
+program did not complain.
+
+```{r}
+#| chunk: pile
+mean(chol$value)
+labs <- tapply(results$laboratory, results$sample,
+               function(x) length(unique(x)))
+three <- as.integer(names(labs)[labs == 3])
+length(three)
+```
+
+The records officer has `r length(three)` tubes that went to all three places,
+our test bench. The slips differ in their units, in a missing unit and in the
+names of the test.
+
+## The unit travels with the number
+
+A basket of eggs can be weighed or counted. Both answers are honest, and they
+look nothing alike. The hospital weighs the cholesterol: **mg/dL** means
+milligrams in a tenth of a litre of blood. The private laboratory counts
+molecules: **mmol/L** means thousandths of a mole in a litre, a mole being a
+fixed, very large number of molecules. To turn a count into a weight you need the
+weight of one, and a quail's egg is not a duck's.
+
+::: {.walkthrough title="What is 5.3 mmol/L of cholesterol in mg/dL?"}
+```{r}
+#| chunk: factor
+molar_mass <- 386.65  # grams in one mole of cholesterol
+per_mmol_chol <- 38.67  # mg/dL in 1 mmol/L: 386.65 / 10
+private <- chol$value[chol$laboratory == "private"]
+private * per_mmol_chol
+```
+
+1. A thousandth of a mole of cholesterol weighs `r molar_mass` mg.
+
+   1 mmol/L = `r molar_mass` mg/L
+
+2. A decilitre is a tenth of a litre, and holds a tenth of it.
+
+   `r molar_mass` / 10 = `r per_mmol_chol` mg/dL
+
+3. Multiply the private laboratory's result.
+
+   `r private` × `r per_mmol_chol` = `r num(private * per_mmol_chol)` mg/dL
+
+::: {.result}
+The private slip says `r num(private * per_mmol_chol)` mg/dL, and the hospital
+`r chol$value[1]`.
+:::
+
+::: {.formula}
+$$\text{mg/dL} = \text{mmol/L} \times \frac{M}{10}$$
+
+\(M\) is the weight of one mole in grams.
+:::
+:::
+
+Each substance has its own factor. For triglycerides, another fat in blood, it
+is 88.57.
+
+A machine also needs each unit spelt one way. A study in 1999 found its authors'
+own hospital laboratory writing "G", "GM" and "GS", all for gram.[^units] The
+code they described is **UCUM**, the Unified Code for Units of Measure: units
+spelt so that a program can read and convert them. Our lists use version 2.2.
+
+@fig-tubes shows the bench as written and then converted, on an axis where each
+step up multiplies.
+
+```{r}
+#| label: fig-tubes
+#| fig-cap: !expr 'sprintf("Total cholesterol in the %d simulated tubes. Converting brings the laboratories together, except for %d results that fly off.", length(three), sum(far))'
+#| fig-alt: "Two panels of dots side by side on a stretched scale. As written, hospital and health centre results lie near 200, private ones near 5, with a few private ones near 200. After conversion all three lie near 200, except a few private results that jump to about 8,000."
+#| fig-height: 4.4
+library(ggplot2)
+bench <- results[results$sample %in% three &
+                   results$code %in% c("1001", "CHOL", "KOL"), ]
+places <- c(hospital = "Hosp.", private = "Private",
+            centre = "Centre")
+bench$place <- factor(places[bench$laboratory], levels = places)
+bench$mgdl <- ifelse(bench$unit %in% "mmol/L",
+                     bench$value * per_mmol_chol, bench$value)
+bench$written <- ifelse(is.na(bench$unit),
+                        "no unit", "has a unit")
+far <- bench$mgdl > 1000
+panels <- c("As written", "Converted to mg/dL")
+both <- rbind(
+  transform(bench, shown = value, panel = panels[1]),
+  transform(bench, shown = mgdl, panel = panels[2]))
+both <- both[order(both$written), ] # triangles drawn last
+set.seed(1) # the same scatter every time
+ggplot(both, aes(place, shown, shape = written,
+                 colour = written)) +
+  geom_jitter(width = 0.2, height = 0, size = 2.4, alpha = 0.7) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_log10(breaks = c(5, 20, 200, 2000, 8000),
+                labels = function(x) format(x, big.mark = ",",
+                                            trim = TRUE)) +
+  scale_shape_manual(
+    values = c("has a unit" = 16, "no unit" = 17)) +
+  scale_colour_manual(values = c("has a unit" = "#0f7981",
+                                 "no unit" = "#8a4b00")) +
+  labs(x = NULL, y = "Cholesterol", shape = NULL, colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Most of it behaves. The brown triangles are health centre results without a unit,
+which we have guessed to be mg/dL, a guess we will have to answer for. And
+`r sum(far)` private results have left for the ceiling. Keep an eye on them.
+
+::: {.deeper title="When one multiplication is not enough"}
+Creatinine, a waste that the kidneys remove, is one more multiplication:
+1 mg/dL is 88.4 µmol/L.
+
+HbA1c (glycated haemoglobin), the share of haemoglobin with sugar stuck to it,
+is different. Its two
+units come from two ways of calibrating the measurement, and they are joined by
+an equation with a subtraction in it, fitted by comparing the two:[^ngsp]
+
+```{r}
+#| chunk: a1c
+percent <- 6
+(percent - 2.152) / 0.09148
+10.93 * percent - 23.5
+```
+
+A value of `r percent`% becomes about `r num(10.93 * percent - 23.5)` mmol/mol,
+where a mole of one thing is counted against a mole of another. Multiplying
+alone would be wrong everywhere but at one point. A conversion table belongs to
+a test, never to a pair of units.
+:::
+
+## A name is six questions
+
+The names are next. Both the private laboratory and the health centre have a
+test coded "GLU", for glucose, the sugar in blood.
+
+```{r}
+#| chunk: glu
+lists[lists$code == "GLU", c("laboratory", "unit", "low", "high")]
+```
+
+The private laboratory's usual range ends at
+`r lists$high[lists$laboratory == "private" & lists$code == "GLU"]` mmol/L, about
+`r num(18.02 * lists$high[lists$laboratory == "private" & lists$code == "GLU"])`
+mg/dL, and means a **fasting** sample, taken before breakfast. The health
+centre's ends at
+`r lists$high[lists$laboratory == "centre" & lists$code == "GLU"]` mg/dL, for
+blood taken at any time. (Ranges are as printed on the invented lists.) Put both
+in one column and a sugar after lunch stands beside a sugar before breakfast.
+
+LDL (low-density lipoprotein) cholesterol, the part carried by one kind of
+particle, has a quieter version of the same trouble. The hospital measures it
+directly. The health centre calls its test "LDL hitung", Indonesian for a
+calculated one, worked out from the other fats.
+
+So a name has to answer six questions. What was measured? What kind of quantity,
+a weight or a count? At one moment, or gathered over a day? In what? Is the
+answer a number or a word? And by which method, where that matters?
+
+Those are the six parts of a name in **LOINC**, Logical Observation Identifiers
+Names and Codes, a free dictionary of tests and measurements from the
+Regenstrief Institute in the United States. Each combination of answers gets its
+own code, and only the method may be left empty.[^loincparts] Here is the health
+centre's LDL, code 13457-7 in LOINC version 2.83.
+
+```{r}
+#| chunk: parts
+terms <- read.csv("../files/terms.csv",
+                  colClasses = c(code = "character"))
+ldl <- terms[terms$code == "13457-7", c("component", "property",
+             "timing", "specimen", "scale", "method")]
+rownames(ldl) <- "answer"
+t(ldl)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("What?", "Which quantity?", "When?", "In what?",
+      "What kind of answer?", "How?"),
+    c("cholesterol in LDL", "weight per volume", "one moment",
+      "serum or plasma", "a number", "calculated"),
+    unlist(ldl, use.names = FALSE)),
+  col.names = c("Question", "Plain words", "In LOINC"),
+  caption = "One LOINC name, part by part."
+)
+```
+
+Serum and plasma are the liquid part of blood. The hospital's directly measured
+LDL differs in the last row only, and has its own code, 18262-6. Like the
+[codes for diseases](/lectures/interoperability/terminology/), these are made to
+be compared, so that results from many places can be filed in the right
+slot.[^loinc] First, somebody has to match every laboratory's list to the
+dictionary.
+
+## Twenty-one names to match
+
+Our three lists hold `r nrow(lists)` lines. Our extract of LOINC holds
+`r sum(terms$system == "loinc" & terms$specimen %in% c("Ser/Plas", "Bld"))` blood
+tests. A program could take, for each local name, the official name that shares
+most words with it, and among equals the shortest.
+
+```{r}
+#| chunk: words
+blood <- terms$system == "loinc" &
+  terms$specimen %in% c("Ser/Plas", "Bld")
+loinc <- terms[blood, ]
+words <- function(x) {
+  w <- strsplit(tolower(x), "[^a-z0-9]+")[[1]]
+  w[w != ""]
+}
+# most shared words wins; among equals the shortest name
+by_words <- function(name, codes = loinc) {
+  shared <- sapply(codes$display, function(d)
+    sum(words(name) %in% words(d)))
+  if (max(shared) == 0) return(NA)
+  best <- codes[shared == max(shared), ]
+  best$code[which.min(nchar(best$display))]
+}
+score <- function(guess, truth) {
+  c(right = sum(guess == truth, na.rm = TRUE),
+    wrong = sum(guess != truth, na.rm = TRUE),
+    blank = sum(is.na(guess)))
+}
+first_try <- sapply(lists$name, by_words)
+score(first_try, lists$loinc)
+```
+
+The lists are invented, so we know the right codes. The program gets `r score(first_try, lists$loinc)["right"]` right,
+`r score(first_try, lists$loinc)["wrong"]` wrong and leaves
+`r score(first_try, lists$loinc)["blank"]` blank. Most Indonesian names share
+nothing with English ones. And "Kolesterol total" shares one word, "total", with
+the official name of HbA1c (glycated haemoglobin, the red protein with sugar
+stuck to it), so a cholesterol is filed as a sugar test with a straight face.
+
+The unit helps, because it tells a weight from a count. The usual range helps
+more. Suppose the hospital's `r sum(lists$laboratory == "hospital")` lines have
+been matched by hand. Another laboratory's line is probably the same test as a
+hospital line if their ranges agree once written in the same unit.
+
+::: {.walkthrough title="Which hospital test is the private laboratory's \"TG\"?"}
+```{r}
+#| chunk: tg
+tg <- lists[lists$code == "TG", ]
+tg$high * c(cholesterol = 38.67, triglycerides = 88.57)
+```
+
+1. The private range ends at `r tg$high` mmol/L. Suppose the test were
+   cholesterol, and convert.
+
+   `r tg$high` × 38.67 = `r num(tg$high * 38.67)` mg/dL
+
+2. The hospital's cholesterol range ends at
+   `r lists$high[lists$code == "1001"]`, so no. Now suppose triglycerides.
+
+   `r tg$high` × 88.57 = `r num(tg$high * 88.57)` mg/dL
+
+::: {.result}
+The hospital's range for triglycerides ends at
+`r lists$high[lists$code == "1004"]`. TG is triglycerides.
+:::
+:::
+
+```{r}
+#| chunk: range
+property <- c("mg/dL" = "MCnc", "g/dL" = "MCnc", "%" = "MFr",
+              "mmol/L" = "SCnc", "umol/L" = "SCnc",
+              "mmol/mol" = "SFr")
+second_try <- mapply(function(name, unit)
+  by_words(name, loinc[loinc$property == property[unit], ]),
+  lists$name, lists$unit)
+per_mmol <- c("1001" = 38.67, "1002" = 38.67, "1003" = 38.67,
+              "1004" = 88.57, "1010" = 18.02, "1011" = 18.02)
+# a range in another unit, written in the unit of a hospital line
+convert <- function(x, unit, test) {
+  if (unit == test$unit) return(x)
+  if (unit == "mmol/L") return(x * per_mmol[test$code])
+  if (unit == "umol/L" && test$code == "1020") return(x / 88.4)
+  if (unit == "mmol/mol" && test$code == "1012")
+    return((x + 23.5) / 10.93)
+  x * NA
+}
+hospital <- lists[lists$laboratory == "hospital", ]
+by_range <- function(i, strict = 0.05) {
+  here <- lists[i, ]
+  fits <- which(sapply(seq_len(nrow(hospital)), function(j) {
+    test <- hospital[j, ]
+    a <- convert(c(here$low, here$high), here$unit, test)
+    b <- c(test$low, test$high)
+    all(is.na(a) == is.na(b)) &&
+      all(abs(a / b - 1) < strict, na.rm = TRUE)
+  }))
+  if (length(fits) != 1) return(NA)
+  test <- hospital[fits, ]
+  if (here$unit == test$unit) return(test$loinc)
+  what <- sub("\\^\\^.*", "", loinc$component)
+  loinc$code[what == what[loinc$code == test$loinc] &
+               loinc$property == property[here$unit] &
+               loinc$method == ""]
+}
+rest <- which(lists$laboratory != "hospital")
+third_try <- sapply(rest, by_range)
+truth <- lists$loinc[rest]
+marks <- rbind(words = score(first_try[rest], truth),
+               and_unit = score(second_try[rest], truth),
+               unit_range = score(third_try, truth))
+marks
+```
+
+@tbl-marks marks the ways of matching on the same `r length(rest)` lines, those
+of the private laboratory and the health centre.
+
+```{r}
+#| label: tbl-marks
+#| tbl-cap: !expr 'sprintf("The same %d lines, matched three ways.", length(rest))'
+#| echo: false
+knitr::kable(
+  data.frame(c("Words of the name", "Words and unit",
+               "Unit and usual range"), marks),
+  col.names = c("Matched by", "Right", "Wrong", "Blank"),
+  row.names = FALSE
+)
+```
+
+```{r}
+#| chunk: miss
+missed <- rest[which(third_try != lists$loinc[rest])]
+data.frame(lists[missed, c("laboratory", "name", "loinc")],
+           guess = third_try[which(rest %in% missed)])
+```
+
+The last row looks like victory. The one miss is "`r lists$name[missed]`". Its
+unit and its range are the hospital's, its name says LDL, and the program files
+it as the **directly measured** LDL. Nothing on the screen looks odd, so nobody
+will look. A blank would at least have raised a question. A wrong code that looks
+right gets believed, added up and sent on.
+
+::: {.takeaway}
+A wrong match that looks right is worse than a blank.
+:::
+
+That line needs somebody who knows the word "hitung". And our ranges agree
+better than real ones would, since we invented them from one another.
+
+::: {.deeper title="How close is close enough?"}
+The program calls two ranges the same when each limit agrees within 5%. The
+choice matters. Rounding alone separates some of them: the private laboratory's
+lower limit for HDL (high-density lipoprotein) cholesterol, 1.0 mmol/L, is
+38.67 mg/dL against the hospital's 40.
+
+```{r}
+#| chunk: strict
+strict <- sapply(c(0.01, 0.05, 0.6), function(s) {
+  guess <- sapply(rest, by_range, strict = s)
+  score(guess, lists$loinc[rest])
+})
+colnames(strict) <- c("1%", "5%", "60%")
+strict
+```
+
+At 1% the program is right `r strict["right", "1%"]` times and leaves
+`r strict["blank", "1%"]` blank. At 60% several hospital tests fit some lines,
+and it leaves `r strict["blank", "60%"]` blank. We set 5% after seeing the data,
+which flatters the method. On new lists it would need to be fixed first and
+checked afterwards. Ready-made tools exist, and LOINC has long come with a
+mapping program of its own. They suggest; a person still decides.
+:::
+
+## What the values give away
+
+Back to the health centre's "`r chol$value[3]`". It has company:
+`r sum(is.na(results$unit))` of the `r num(nrow(results))` results arrive with no
+unit, all from the health centre.
+
+```{r}
+#| chunk: nounit
+bare <- results[is.na(results$unit), ]
+table(results$laboratory[is.na(results$unit)])
+table(bare$code)
+sapply(split(bare$value, bare$code), range)
+other <- format(as.Date(results$date), "%m") != "03"
+range(results$value[results$code == "CHOL" & other])
+```
+
+Can the number itself tell us? Sometimes.
+`r sum(bare$code == "KOL")` of the bare results are total cholesterol, from
+`r min(bare$value[bare$code == "KOL"])` to
+`r max(bare$value[bare$code == "KOL"])`. Read as mmol/L, even the smallest would
+be `r num(min(bare$value[bare$code == "KOL"]) * per_mmol_chol)` mg/dL, many
+times the highest that the hospital reports,
+`r max(results$value[results$code == "1001"])`. The two readings cannot be
+confused.
+
+Glucose is another matter. Its factor is about 18, so a very low sugar in mg/dL
+can be the same figure as a very high one in mmol/L: a bare "30" could be either.
+Our `r sum(bare$code == "GLU")` bare glucose results are all large, from
+`r min(bare$value[bare$code == "GLU"])` to
+`r max(bare$value[bare$code == "GLU"])`, and read easily as mg/dL. A rule built on
+them would fail on exactly the patient for whom it matters.
+
+Now the results on the ceiling. Their unit was there, neatly written, and false.
+@fig-month shows every cholesterol the private laboratory sent, simulated like
+the rest.
+
+```{r}
+#| label: fig-month
+#| fig-cap: !expr 'sprintf("The private laboratory, simulated, %d cholesterol results, all labelled mmol/L. In one month the numbers are of another size.", nrow(sent))'
+#| fig-alt: "Dots by month from January to October. In every month but March they cluster between 3 and 8. In March all of them lie between about 135 and 245, far to the right."
+#| fig-height: 4
+sent <- results[results$code == "CHOL", ]
+month <- as.integer(format(as.Date(sent$date), "%m"))
+sent$month <- factor(month.abb[month],
+                     levels = rev(month.abb[1:10]))
+sent$march <- month == 3
+ggplot(sent, aes(value, month, colour = march, shape = march)) +
+  geom_point(size = 2.2, alpha = 0.7) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+                      guide = "none") +
+  scale_shape_manual(values = c(16, 17), guide = "none") +
+  labs(x = "Value sent, labelled mmol/L", y = NULL)
+```
+
+```{r}
+#| chunk: march
+middle <- tapply(sent$value, sent$march, median)
+middle
+ratio <- mean(sent$value[sent$march]) /
+  mean(sent$value[!sent$march])
+ratio
+```
+
+::: {.keynumber value="`r num(ratio)`"}
+times higher, on average, were the private laboratory's cholesterol numbers in
+March than in its other months, under the same unit.
+:::
+
+That is close to `r per_mmol_chol`, a strong hint that in March the laboratory
+sent mg/dL and went on writing mmol/L. A hint is what it is, and the
+`r sum(sent$march)` results are not ours to rewrite.
+
+Ask the laboratory, and write down who said what, and when. If they confirm it,
+keep each value as sent and put the corrected one beside it. A repair made in
+silence cannot be checked, or explained to a doctor who saw the old number. Then
+draw this picture every month.
+
+## The same code still does not promise the same number
+
+Set aside the March tubes and those with a missing unit, convert the rest, and
+every result has a true unit and a true code. Do the three slips now agree?
+
+```{r}
+#| chunk: gaps
+wide <- reshape(bench[c("sample", "laboratory", "mgdl")],
+                idvar = "sample", timevar = "laboratory",
+                direction = "wide")
+doubt <- bench$sample[is.na(bench$unit) | far |
+  (bench$laboratory == "private" &
+     format(as.Date(bench$date), "%m") == "03")]
+clean <- wide[!wide$sample %in% doubt, ]
+gap <- data.frame(
+  who = rep(c("Private", "Health centre"), each = nrow(clean)),
+  gap = c(clean$mgdl.private, clean$mgdl.centre) -
+    rep(clean$mgdl.hospital, 2))
+tapply(abs(gap$gap), gap$who, median)
+max(abs(gap$gap))
+```
+
+```{r}
+#| label: fig-gaps
+#| fig-cap: !expr 'sprintf("The same blood, %d simulated tubes: how far each result lies from the hospital result for that tube.", nrow(clean))'
+#| fig-alt: "Two rows of dots, private laboratory and health centre, showing differences from the hospital in mg/dL. Both scatter around zero, mostly within 5, a few as far as 13."
+#| fig-height: 2.8
+set.seed(1)
+ggplot(gap, aes(gap, who)) +
+  geom_vline(xintercept = 0, linewidth = 0.5) +
+  geom_jitter(height = 0.2, width = 0, size = 2, alpha = 0.6) +
+  scale_y_discrete(labels = function(x) sub(" ", "\n", x)) +
+  labs(x = "Difference from the hospital (mg/dL)", y = NULL)
+```
+
+Nearly. In @fig-gaps a typical difference from the hospital is about
+`r num(median(abs(gap$gap)))` mg/dL and the largest is `r num(max(abs(gap$gap)))`.
+The printed upper limit is 200 mg/dL at the hospital and 5.2 mmol/L at the
+private laboratory.
+
+```{r}
+#| chunk: limit
+raw <- reshape(bench[c("sample", "laboratory", "value")],
+               idvar = "sample", timevar = "laboratory",
+               direction = "wide")
+raw <- raw[raw$sample %in% clean$sample, ]
+above <- (raw$value.hospital > 200) + (raw$value.private > 5.2) +
+  (raw$value.centre > 200)
+table(above)
+```
+
+For `r sum(above %in% 1:2)` of the `r nrow(clean)` tubes, one slip shows the
+result above its limit and another does not. Same blood.
+
+Our invented laboratories differ only by chance and rounding. Real ones may also
+differ steadily, by machine and method, and laboratory scientists work to
+harmonise them.[^harmony] A shared code does not promise a shared answer.
+
+::: {.deeper title="What rounding throws away"}
+The private laboratory writes cholesterol with one decimal. One step of that
+decimal is `r num(0.1 * per_mmol_chol, 1)` mg/dL, so a converted value can be
+off by about half a step before any machine has erred. Converting cannot give
+back digits that were never written. That is one reason to convert when you
+compare, and to store what was sent.
+
+```{r}
+#| chunk: step
+0.1 * per_mmol_chol
+(5.3 + c(-0.05, 0.05)) * per_mmol_chol
+```
+
+A slip that says 5.3 stands for anything from
+`r num(5.25 * per_mmol_chol)` to `r num(5.35 * per_mmol_chol)` mg/dL.
+:::
+
+So on Monday, keep what arrived. The standard code and unit go **beside** the
+original name, code, number and unit, never on top of them, and a wrong match can
+then be redone. Our private slip, kept that way:
+
+```{r}
+#| chunk: kept
+p <- chol[chol$laboratory == "private", ]
+kept <- list(
+  loinc = lists$loinc[lists$laboratory == "private" &
+                        lists$code == p$code],
+  as_sent = list(lab = p$laboratory, code = p$code,
+                 name = p$name, value = p$value,
+                 unit = p$unit),
+  mg_dL = round(p$value * per_mmol_chol))
+```
+
+```{r}
+#| echo: false
+cat(jsonlite::toJSON(kept, auto_unbox = TRUE, pretty = TRUE))
+```
+
+And ask the laboratory to do the matching. It knows whether its LDL is measured
+or calculated, which the receiver can only guess. It can also be wrong. In a
+survey that few invited laboratories in the United States and Canada answered,
+54 of the 275 LOINC codes reported for common tests were incorrect.[^survey] So
+somebody checks a sample, and signs for it.
+
+Sensible people disagree on how much to repair on arrival. One side says that a
+cholesterol of `r chol$value[3]` with no unit is obviously mg/dL, and that a
+record full of blanks helps no doctor. The other says that the March results also
+looked obvious, until somebody drew them. A workable middle shows the guess,
+labelled as a guess, and keeps the original.
+
+## Three lists became one
+
+Two results are the same result when they answer the same six questions about
+the same sample, in the same unit, by methods that agree closely enough for the
+use in hand.
+
+With a shared code, a shared unit and a person to check, three lists became one.
+The doctor asks whether we can do that with anything: our chest pain, say, coded
+one way here and another way in the original study. A test has six parts to line
+up. A kind of pain has fewer handles.
+[Lost in Translation](/lectures/interoperability/mapping/) sends it there and
+back.
+
+[^units]: Schadow G, McDonald CJ, Suico JG, Föhring U, Tolxdorff T (1999).
+    Units of measure in clinical information systems. *Journal of the American
+    Medical Informatics Association*. <https://doi.org/10.1136/jamia.1999.0060151>
+
+[^ngsp]: NGSP. IFCC standardization of HbA1c, the master equation between the
+    two units. <https://ngsp.org/ifcc.asp>
+
+[^loincparts]: Bodenreider O, Cornet R, Vreeman DJ (2018). Recent developments
+    in clinical terminologies: SNOMED CT, LOINC, and RxNorm. *Yearbook of
+    Medical Informatics*. <https://doi.org/10.1055/s-0038-1667077>. This material
+    contains content from LOINC (<https://loinc.org>). LOINC is copyright
+    Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and
+    Codes (LOINC) Committee and is available at no cost under the license at
+    <https://loinc.org/license>. LOINC is a registered United States trademark of
+    Regenstrief Institute, Inc.
+
+[^loinc]: McDonald CJ, Huff SM, Suico JG, et al. (2003). LOINC, a universal
+    standard for identifying laboratory observations: a 5-year update. *Clinical
+    Chemistry*. <https://doi.org/10.1373/49.4.624>
+
+[^harmony]: Miller WG, Myers GL, Lou Gantzer M, et al. (2011). Roadmap for
+    harmonization of clinical laboratory measurement procedures. *Clinical
+    Chemistry*. <https://doi.org/10.1373/clinchem.2011.164012>
+
+[^survey]: Stram M, Seheult J, Sinard JH, et al. (2020). A survey of LOINC code
+    selection practices among participants of the College of American
+    Pathologists coagulation and cardiac markers proficiency testing programs.
+    *Archives of Pathology & Laboratory Medicine*.
+    <https://doi.org/10.5858/arpa.2019-0276-OA>
