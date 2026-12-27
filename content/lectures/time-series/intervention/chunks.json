@@ -1,0 +1,182 @@
+{
+  "chunks": {
+    "by-hand": {
+      "code": "w <- c(rep(NA, 12), diff(y[before], 12))\ne <- as.vector(residuals(old))\nt0 <- after[1]\nparts <- c(a_year_ago = y[t0 - 12],\n  echo_1 = coef(old)[[\"ar1\"]] * w[t0 - 1],\n  echo_2 = coef(old)[[\"ar2\"]] * w[t0 - 2],\n  ripple = coef(old)[[\"sma1\"]] * e[t0 - 12])\nround(parts, 4)\nc(by_hand = exp(sum(parts)),\n  predict = exp(ahead$pred[1]))",
+      "output": "a_year_ago     echo_1     echo_2     ripple \n    7.2759     0.0102     0.0653    -0.0889 \n by_hand  predict \n1425.674 1425.935 "
+    },
+    "control-hand": {
+      "code": "past <- which(month >= as.Date(\"1981-02-01\") &\n  month <= as.Date(\"1982-12-01\")) # the same 23 months\nd <- c(sum(belts$drivers[past]), sum(belts$drivers[after]))\nr <- c(sum(belts$rear[past]), sum(belts$rear[after]))\nexpected <- r[2] * d[1] / r[1]\nc(drivers = d, rear = r)\nround(c(per_rear = d / r, expected = expected,\n  percent = 100 * (d[2] / expected - 1)), 2)",
+      "output": "drivers1 drivers2    rear1    rear2 \n   37135    30399     9026     9378 \nper_rear1 per_rear2  expected   percent \n     4.11      3.24  38583.21    -21.21 "
+    },
+    "control-model": {
+      "code": "ratio <- log(belts$drivers / belts$rear)\nratio_step <- effect(with_law(cbind(step = law), ratio), \"step\")\nround(ratio_step, 1)\nfalse_ratio <- sapply(starts, gap_after, series = ratio)\n# (here a gap compares sums of monthly ratios)\nround(c(mean = mean(false_ratio), lowest = min(false_ratio),\n  highest = max(false_ratio)), 1)",
+      "output": "[1] -24.0 -27.3 -20.6\n   mean  lowest highest \n    0.2    -5.0     6.7 "
+    },
+    "data": {
+      "code": "data(Seatbelts) # comes with R: Great Britain, 1969 to 1984\nbelts <- as.data.frame(Seatbelts)\nmonth <- seq(as.Date(\"1969-01-01\"), by = \"month\",\n  length.out = nrow(belts))\ny <- log(belts$drivers) # car drivers killed or seriously hurt\nbefore <- which(month < as.Date(\"1983-02-01\"))\nafter <- which(month >= as.Date(\"1983-02-01\"))\nc(before = length(before), after = length(after))",
+      "output": "before  after \n   169     23 "
+    },
+    "false-all": {
+      "code": "starts <- 60:(before[length(before)] - 23)\nfalse <- t(sapply(starts, function(k) {\n  f <- usual_model(y[1:k])\n  p <- predict(f, n.ahead = 23)\n  seen <- sum(exp(y[k + 1:23]))\n  range <- quantile(colSums(futures(f, draws = 4000)),\n    c(0.025, 0.975))\n  c(gap = 100 * (seen / sum(exp(p$pred)) - 1),\n    held = seen >= range[[1]] && seen <= range[[2]])\n}))\nround(c(tries = length(starts), mean = mean(false[, \"gap\"]),\n  lowest = min(false[, \"gap\"]), highest = max(false[, \"gap\"]),\n  ranges_held = sum(false[, \"held\"])), 1)\n# the fall, once the forecast's usual miss is taken out\nusual_miss <- mean(false[, \"gap\"])\ncorrected <- -100 * ((1 + gap_pct / 100) / (1 + usual_miss / 100) - 1)\nround(corrected, 1)",
+      "output": "      tries        mean      lowest     highest ranges_held \n       87.0        -5.5       -14.8         2.2        78.0 \n[1] 14.8"
+    },
+    "false-date": {
+      "code": "# gap after month k: what happened against the forecast from k\ngap_after <- function(k, series = y) {\n  f <- usual_model(series[1:k])\n  p <- predict(f, n.ahead = 23)\n  100 * (sum(exp(series[k + 1:23])) / sum(exp(p$pred)) - 1)\n}\njan81 <- which(month == as.Date(\"1981-01-01\"))\ntwo_early <- gap_after(jan81)\nf81 <- usual_model(y[1:jan81])\nat81 <- c(forecast = sum(exp(predict(f81, n.ahead = 23)$pred)),\n  happened = sum(belts$drivers[jan81 + 1:23]))\nround(c(at81, percent = two_early), 1)",
+      "output": "forecast happened  percent \n 37130.5  37135.0      0.0 "
+    },
+    "fig-false": {
+      "alt": "Dots for false dates from 1974 to 1981 wander between −15% and +2%, mostly below zero. Far to the right and lower than all of them, a single triangle for the true date sits at −19%.",
+      "caption": "How far the count lay from the forecast over 23 months, from 87 false dates and from the true one.",
+      "code": "dots <- data.frame(start = month[c(starts + 1, after[1])],\n  gap = c(false[, \"gap\"], gap_pct),\n  date = rep(c(\"False date\", \"The law\"), c(length(starts), 1)))\nggplot(dots, aes(start, gap, colour = date, shape = date)) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_point(aes(size = date)) +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(NULL, values = c(16, 17)) +\n  scale_size_manual(NULL, values = c(1.6, 4)) +\n  labs(x = \"First month forecast\", y = \"Count against forecast (%)\")",
+      "figure": "figures/fig-false-1.svg",
+      "output": ""
+    },
+    "fig-forecast": {
+      "alt": "Two lines from 1981 to 1984. Until the law they are one, the count of drivers hurt. After it the dashed forecast repeats the yearly pattern, and the solid line runs below it in all 23 months, typically by about a fifth. A shaded band around the forecast widens a little; many months lie inside it, near its lower edge.",
+      "caption": "What happened (solid) and the forecast made before the law (dashed), with its 95% range for each month.",
+      "code": "shown <- month >= as.Date(\"1981-01-01\")\nfc <- data.frame(month = month[after], hurt = forecast,\n  low = monthly_low, high = monthly_high)\nggplot(data.frame(month, hurt = belts$drivers)[shown, ],\n       aes(month, hurt)) +\n  geom_ribbon(data = fc, aes(ymin = low, ymax = high),\n              fill = \"#8a4b00\", alpha = 0.18) +\n  geom_line(data = fc, colour = \"#8a4b00\", linewidth = 0.9,\n            linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  geom_vline(xintercept = law_line, linewidth = 0.4) +\n  labs(x = NULL, y = \"Drivers hurt a month\")",
+      "figure": "figures/fig-forecast-1.svg",
+      "output": ""
+    },
+    "fig-ratio": {
+      "alt": "A dot for each year from 1969 to 1984. From 1969 to 1982 the dots stay between 4.1 and 4.5. In 1983 and 1984 they drop to 3.4 and 3.2.",
+      "caption": "Drivers hurt for each rear passenger hurt, year by year. The law covers all of 1983 but January.",
+      "code": "in_year <- format(month, \"%Y\")\nper_year <- as.vector(tapply(belts$drivers, in_year, sum) /\n  tapply(belts$rear, in_year, sum))\nyears <- data.frame(year = 1969:1984, per_year)\nggplot(years, aes(year, per_year)) +\n  geom_vline(xintercept = 1982.5, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.6) +\n  geom_point(colour = \"#0f7981\", size = 2.2) +\n  scale_y_continuous(limits = c(0, 5)) +\n  labs(x = NULL, y = \"Drivers per rear\\npassenger\")",
+      "figure": "figures/fig-ratio-1.svg",
+      "output": ""
+    },
+    "fig-series": {
+      "alt": "A jagged line from 1969 to 1984 with a peak every winter. It runs high in the early 1970s, at times above 2,500, falls around 1974 and 1975, stays fairly level to 1982, and drops again where a dashed line marks the law in early 1983.",
+      "caption": "Car drivers killed or seriously hurt each month. The dashed line marks the law.",
+      "code": "law_line <- as.Date(\"1983-01-16\")\nggplot(data.frame(month, hurt = belts$drivers),\n       aes(month, hurt)) +\n  geom_vline(xintercept = law_line, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.6) +\n  labs(x = NULL, y = \"Drivers hurt a month\")",
+      "figure": "figures/fig-series-1.svg",
+      "output": ""
+    },
+    "fig-shapes": {
+      "alt": "Three panels with the same 23 downward bars, one a month, between 12% and 28% below forecast, with no clear growth or fading. In the first panel a line dips in the first month only. In the second a flat line at −20% runs through the bars. In the third a line slopes from zero downwards and misses the early months.",
+      "caption": "Bars: how far each month after the law lay from its forecast. Line: the best fit of each shape.",
+      "code": "later <- seq_along(after)\nlines <- c(\n  ifelse(later == 1, effect(fits$Flash, \"pulse\")[1], 0),\n  rep(switched[1], length(after)),\n  100 * (exp(coef(fits$Dimmer)[[\"ramp\"]] * later) - 1))\nkinds <- c(\"Flash (pulse)\", \"Switch (step)\", \"Dimmer (ramp)\")\npanel <- factor(rep(kinds, each = length(after)), levels = kinds)\nlamps <- data.frame(month = rep(month[after], 3), panel,\n  seen = rep(100 * (hurt / forecast - 1), 3), line = lines)\nggplot(lamps, aes(month)) +\n  geom_col(aes(y = seen), fill = \"#b0b4b8\", colour = NA,\n           width = 24) +\n  geom_line(aes(y = line), colour = \"#8a4b00\", linewidth = 1.2) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  facet_wrap(~panel, ncol = 1) +\n  labs(x = NULL, y = \"Against forecast (%)\")",
+      "figure": "figures/fig-shapes-1.svg",
+      "output": ""
+    },
+    "futures": {
+      "code": "# many possible courses of the months after a fitted series\nfutures <- function(f, ahead = 23, draws = 20000) {\n  p <- predict(f, n.ahead = ahead)\n  a <- coef(f)[1:2]\n  echo <- c(a, rep(0, 9), 1, -a) # with the yearly difference\n  ripple <- c(rep(0, 11), coef(f)[3])\n  w <- c(1, ARMAtoMA(echo, ripple, ahead - 1))\n  # what each month's surprise adds to the months after it\n  carry <- sapply(1:ahead, function(j) {\n    c(rep(0, j - 1), w[1:(ahead - j + 1)])\n  })\n  set.seed(1)\n  e <- matrix(rnorm(ahead * draws, 0, sqrt(f$sigma2)), ahead)\n  exp(as.vector(p$pred) + carry %*% e)\n}\npaths <- futures(old)\nwithout <- colSums(paths)\nfewer <- quantile(without - total[[\"happened\"]],\n  c(0.025, 0.975))\nround(fewer)\nsum(without <= total[[\"happened\"]])",
+      "output": " 2.5% 97.5% \n 3424 12070 \n[1] 1"
+    },
+    "gap": {
+      "code": "total <- c(happened = sum(hurt), forecast = sum(forecast))\ntotal\ngap <- total[[\"happened\"]] - total[[\"forecast\"]]\ngap_pct <- 100 * gap / total[[\"forecast\"]]\nround(c(drivers = gap, percent = gap_pct), 1)\nmonthly_low <- exp(as.vector(ahead$pred - 1.96 * ahead$se))\nmonthly_high <- exp(as.vector(ahead$pred + 1.96 * ahead$se))\nc(months_below_forecast = sum(hurt < forecast),\n  below_their_range = sum(hurt < monthly_low))",
+      "output": "happened forecast \n   30399    37757 \ndrivers percent \n-7358.0   -19.5 \nmonths_below_forecast     below_their_range \n                   23                    13 "
+    },
+    "independent": {
+      "code": "set.seed(2)\nalone <- colSums(exp(matrix(rnorm(23 * 20000,\n  as.vector(ahead$pred), as.vector(ahead$se)), 23)))\nround(rbind(hanging_together = quantile(without,\n  c(0.025, 0.975)),\n  as_if_separate = quantile(alone, c(0.025, 0.975))))",
+      "output": "                  2.5% 97.5%\nhanging_together 33823 42469\nas_if_separate   36366 39608"
+    },
+    "model": {
+      "code": "# echo of two months, yearly difference, yearly ripple\nusual_model <- function(x) {\n  arima(x, order = c(2, 0, 0),\n    seasonal = list(order = c(0, 1, 1), period = 12),\n    method = \"ML\", optim.control = list(maxit = 1000))\n}\nold <- usual_model(y[before])\nahead <- predict(old, n.ahead = length(after))\nforecast <- round(exp(as.vector(ahead$pred)))\nhurt <- belts$drivers[after]\nround(coef(old), 2)",
+      "output": "  ar1   ar2  sma1 \n 0.40  0.35 -0.85 "
+    },
+    "orders": {
+      "code": "other_order <- function(order) {\n  f <- arima(y[before], order = order,\n    seasonal = list(order = c(0, 1, 1), period = 12),\n    method = \"ML\", optim.control = list(maxit = 1000))\n  sum(exp(predict(f, n.ahead = length(after))$pred))\n}\ntotals <- c(echo_2 = total[[\"forecast\"]],\n  echo_3 = other_order(c(3, 0, 0)),\n  echo_1_ripple_1 = other_order(c(1, 0, 1)))\nround(totals)\ncheck <- Box.test(residuals(old)[-(1:13)], lag = 24,\n  type = \"Ljung-Box\", fitdf = 3)\nround(check$p.value, 2)",
+      "output": "         echo_2          echo_3 echo_1_ripple_1 \n          37757           37787           37690 \n[1] 0.12"
+    },
+    "others": {
+      "code": "front <- effect(with_law(cbind(step = law), log(belts$front)),\n  \"step\")\nround(front, 1)\nkilled <- log(belts$DriversKilled)\nold_killed <- usual_model(killed[before])\nkilled_without <- colSums(futures(old_killed))\nkilled_forecast <- sum(exp(predict(old_killed, 23)$pred))\nkilled_seen <- sum(belts$DriversKilled[after])\nkilled_fewer <- quantile(killed_without - killed_seen,\n  c(0.025, 0.975))\nround(c(seen = killed_seen, forecast = killed_forecast,\n  killed_fewer))\nround(mean(sapply(starts, gap_after, series = killed)), 1)",
+      "output": "[1] -28.1 -36.2 -18.9\n    seen forecast     2.5%    97.5% \n    2306     2772      197      821 \n[1] -5.1"
+    },
+    "petrol": {
+      "code": "road <- cbind(step = law, distance = log(belts$kms),\n  petrol = log(belts$PetrolPrice))\nwith_road <- with_law(road)\nround(cbind(estimate = coef(with_road),\n  se = sqrt(diag(with_road$var.coef))), 2)\nroaded <- effect(with_road, \"step\")\nround(roaded, 1)",
+      "output": "         estimate   se\nar1          0.32 0.07\nar2          0.27 0.07\nsma1        -0.81 0.08\nstep        -0.19 0.04\ndistance    -0.01 0.10\npetrol      -0.36 0.10\n[1] -17.6 -23.9 -10.8"
+    },
+    "rear": {
+      "code": "back <- log(belts$rear)\nold_back <- usual_model(back[before])\nback_without <- colSums(futures(old_back))\nback_seen <- sum(belts$rear[after])\nback_gap <- 100 * (back_seen /\n  sum(exp(predict(old_back, 23)$pred)) - 1)\nback_range <- 100 * (back_seen /\n  quantile(back_without, c(0.975, 0.025)) - 1)\nfalse_back <- sapply(starts, gap_after, series = back)\nround(c(gap = back_gap, back_range, false_mean = mean(false_back),\n  false_highest = max(false_back)), 1)\nleft_back <- Box.test(residuals(old_back)[-(1:13)], lag = 24,\n  type = \"Ljung-Box\", fitdf = 3)\nround(left_back$p.value, 3)",
+      "output": "          gap         97.5%          2.5%    false_mean false_highest \n          4.6          -5.6          14.5          -7.1           3.0 \n[1] 0.007"
+    },
+    "shapes": {
+      "code": "k <- seq_along(y)\nlaw <- as.numeric(k %in% after)\nwith_law <- function(x, series = y) {\n  arima(series, order = c(2, 0, 0),\n    seasonal = list(order = c(0, 1, 1), period = 12),\n    xreg = x, method = \"ML\",\n    optim.control = list(maxit = 1000))\n}\nshape <- list(\n  Flash = cbind(pulse = as.numeric(k == after[1])),\n  Switch = cbind(step = law),\n  Dimmer = cbind(ramp = pmax(0, k - after[1] + 1)))\nfits <- lapply(shape, with_law)\n# percent change for one unit of each, and its 95% interval\neffect <- function(f, name) {\n  b <- coef(f)[[name]]\n  se <- sqrt(f$var.coef[name, name])\n  100 * (exp(b + c(0, -1.96, 1.96) * se) - 1)\n}\nswitched <- effect(fits$Switch, \"step\")\nround(switched, 1)",
+      "output": "[1] -20.3 -27.4 -12.5"
+    },
+    "three": {
+      "code": "first <- data.frame(month = c(\"Feb\", \"Mar\", \"Apr\"),\n  forecast = forecast[1:3], happened = hurt[1:3])\nfirst$fewer <- first$forecast - first$happened\nfirst",
+      "output": "  month forecast happened fewer\n1   Feb     1426     1057   369\n2   Mar     1473     1218   255\n3   Apr     1382     1168   214"
+    },
+    "which-shape": {
+      "code": "aicc <- function(f) {\n  k <- length(coef(f)) + 1\n  AIC(f) + 2 * k * (k + 1) / (f$nobs - k - 1)\n}\nmore <- list(\n  none = arima(y, order = c(2, 0, 0),\n    seasonal = list(order = c(0, 1, 1), period = 12),\n    method = \"ML\"),\n  step_and_flash = with_law(cbind(shape$Switch, shape$Flash)),\n  step_and_ramp = with_law(cbind(shape$Switch,\n    ramp = pmax(0, k - after[1]))))\nscore <- sapply(c(fits, more), aicc)\nround(score - min(score), 1)\nleft <- Box.test(residuals(fits$Switch)[-(1:13)], lag = 24,\n  type = \"Ljung-Box\", fitdf = 3)\nround(left$p.value, 3)",
+      "output": "         Flash         Switch         Dimmer           none step_and_flash \n           8.2            0.1           14.7           15.5            0.0 \n step_and_ramp \n           1.2 \n[1] 0.032"
+    },
+    "years": {
+      "code": "yearly <- tapply(belts$drivers, format(month, \"%Y\"), sum)\nyearly[c(\"1973\", \"1974\", \"1975\", \"1981\", \"1982\", \"1983\")]\nchange <- function(a, b) 100 * (yearly[[b]] / yearly[[a]] - 1)\nround(c(law = change(\"1982\", \"1983\"),\n  in_1974 = change(\"1973\", \"1974\"),\n  in_1975 = change(\"1974\", \"1975\")))",
+      "output": " 1973  1974  1975  1981  1982  1983 \n23850 21460 19213 19149 19460 15472 \n    law in_1974 in_1975 \n    -20     -10     -10 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/intervention/figures/fig-false-1.svg": "5963cedeff6a7a79f3e2fd86da9ea160fdc1026d2ad4681dc565140e5195bad5",
+    "content/lectures/time-series/intervention/figures/fig-forecast-1.svg": "5e62a27dbf5b4a21e0f37e02d15f1856360a4985dbb8f2d7d75506cd8f0ae5a1",
+    "content/lectures/time-series/intervention/figures/fig-ratio-1.svg": "e84b1a0df4488c1158dd17f5b8abb4553b919a40a26682009288815977a177e4",
+    "content/lectures/time-series/intervention/figures/fig-series-1.svg": "b12dd0c430d0d870d4005691ab7c05a1e3a766ca435e5f4180222e81cccce3a3",
+    "content/lectures/time-series/intervention/figures/fig-shapes-1.svg": "40972c8c40eba723ec6069f2342cfb8d22cdbb4a1b565c8cd05718aaf06743c4",
+    "content/lectures/time-series/intervention/index.md": "d9497a66d317f001c60dce114925f8463e5ffbb878d7baa7bb4508a3a133d875",
+    "content/lectures/time-series/intervention/index.qmd": "55a6941bf13a5f04010b98efd8c22068b55880f6b1c609330d5b70549d79f6d2",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
