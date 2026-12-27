@@ -912,7 +912,7 @@ repeated events, judge a prognosis, and plan and report a study.
 | 20 | `curves` | The Last Step of the Curve | The curve drops at the very end, and the doctor takes fright | One curve we can read. There are two |
 | 30 | `logrank` | Two Curves, One Question | Two curves that lie apart, then cross | We can say that they differ. What does danger itself look like, day by day? |
 | 40 | `hazard` | The Shape of Danger | "The worst is behind you." Is it? | Danger has a shape, and every patient has their own. How do we compare people without knowing the shape? |
-| 50 | `cox` | The Baseline Nobody Needs | Fourteen people at risk, one dies. Which one was it likely to be? | The model answers whatever you ask it. Is it right? |
+| 50 | `cox` | The Baseline Nobody Needs | Thirteen people at risk, one dies. Which one was it likely to be? | The model answers whatever you ask it. Is it right? |
 | 60 | `checks` | What the Residuals Say | One patient alone moves the answer | One promise breaks most often: that the ratio stays the same |
 | 70 | `non-proportional` | When the Ratio Changes | "So it works." "In which year?" | A ratio of dangers is hard to feel. Can we speak in time instead? |
 | 80 | `aft` | Time That Stretches | "Do not tell me about hazards. How much longer?" | All of this was known on day one. What about things that happen on the way? |
@@ -950,7 +950,7 @@ What each one teaches, and with which data. All but `cohort` come from the R pac
   hand for a few patients; why the baseline drops out; ties; reading several hazard ratios
   (bilirubin on a log scale); strata; from ratios back to a curve for a person, and the
   adjusted curve for everybody (average the curves, not the patients). Treatment made no
-  visible difference (0.94, 0.66 to 1.34): say so. A first Cox model is elsewhere: link.
+  visible difference (drug against dummy pill 1.06, 0.75 to 1.50): say so. A first Cox model is elsewhere: link.
 - `checks` (`pbc`): expected against observed for each patient: martingale residuals and the
   shape of bilirubin; Schoenfeld residuals; influence of one patient (dfbeta); what to do for
   each finding; how many events a model can carry; overall fit in a sentence.
