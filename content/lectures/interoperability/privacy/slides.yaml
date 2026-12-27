@@ -1,0 +1,207 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A simulated district, and a neighbour in it
+
+slides:
+  - layout: statement
+    body: |
+      A researcher asks for a file with one row for each adult of a district.
+
+      "Send it," says the doctor. "There is not a single name in it."
+    notes: |
+      Ask who would send it, and why. Do not answer yet.
+      The district is simulated: a computer made up every person in it.
+
+  - layout: statement
+    heading: Nobody in this story exists
+    body: |
+      The district is **simulated**, so we may go looking for somebody.
+
+      Never try this on real data about real people.
+    notes: |
+      Say it plainly. Looking somebody up in research data is harm, even if
+      nobody is told.
+
+  - layout: content
+    heading: Three questions about the neighbour
+    chunk: neighbour
+    show: [code, output]
+    body: |
+      Village 11, a woman, 60 years old. One row. Simulated data.
+    notes: |
+      The row holds: poorest fifth of households, does not smoke, blood pressure
+      161/92, never told that it is high. The doctor now knows something that the
+      neighbour may not know herself.
+      Facts that point to one person together are quasi-identifiers.
+
+  - layout: statement
+    heading: Each new fact multiplies the pigeonholes
+    body: |
+      Village: **96**.
+
+      With sex and age: **13,440**.
+
+      With wealth and smoking: **134,400**, for 20,399 simulated adults.
+    notes: |
+      One hole for each possible combination. Alone in a hole means that you can
+      be picked out.
+
+  - layout: figure
+    heading: Few facts are enough
+    chunk: fig-alone
+    body: |
+      Simulated data. With five facts, two in three are alone.
+    notes: |
+      17% alone with village, sex and age. 58% with wealth, 66% with smoking.
+      Ask which of these facts a neighbour, a shopkeeper or an employer knows.
+
+  - layout: content
+    heading: A number instead of a name
+    chunk: pseudonym
+    show: [code, output]
+    body: |
+      Two files, joined by a number drawn by lot. Simulated data.
+    notes: |
+      The second file holds only wealth and smoking, ten kinds of row, the rarest
+      shared by 1,288 people. It looks harmless. But the number is the same in
+      both files: find her in the first, read her number, open the second.
+
+  - layout: statement
+    heading: A pseudonym is a mask
+    body: |
+      Whoever wears it is the same person every time.
+
+      **Pseudonymous** is not **anonymous**.
+    notes: |
+      Somebody usually holds the list that leads back to names. The same tie lets
+      us follow a patient over years, so it is worth having and must be guarded.
+      The law draws the line differently in different countries.
+
+  - layout: statement
+    heading: Hide in a crowd
+    body: |
+      **k-anonymity**: everybody shares their quasi-identifiers with at least
+      k − 1 others.
+
+      We take k = 5.
+    notes: |
+      The police line-up. Sweeney, 2002. The choice of k is ours, not a law of
+      nature.
+
+  - layout: content
+    heading: Blur until the crowd is big enough
+    chunk: blur
+    show: [output]
+    body: |
+      People left in groups under 5 (last column), by width of the age band in
+      years, and by place. Simulated data.
+    notes: |
+      16,394 at first. Twenty-year bands still leave 330, all aged 78 or older.
+      In this table only five-year bands with health centres reach zero. A file
+      like that is called 5-anonymous.
+
+  - layout: figure
+    heading: What the blur costs for age
+    chunk: fig-cost
+    body: |
+      Simulated data. Five-year bands lose little, twenty-year bands make steps.
+    notes: |
+      With twenty-year bands, ages 38 and 57 look alike, though their average
+      upper pressures differ by 9 mm Hg.
+
+  - layout: statement
+    heading: What it costs for place
+    body: |
+      High blood pressure, simulated district:
+
+      across villages **13% to 56%**
+
+      across health centres **29% to 38%**
+    notes: |
+      The health officer wanted to know which village to visit first. That
+      village has gone.
+
+  - layout: statement
+    heading: Deleting the rare rows is not free
+    body: |
+      330 rows removed, all aged 78 or older.
+
+      **86%** of them have high blood pressure, against 33% of all simulated
+      adults.
+    notes: |
+      A researcher who is not told studies a district without its very old.
+
+  - layout: content
+    heading: The whole crowd has the same secret
+    chunk: same
+    show: [code, output]
+    body: |
+      Five-year bands, health centres. Simulated data.
+    notes: |
+      Each column of the printout is a group: health centre, sex, and the number
+      of the age band (12 is 78 to 82, 13 is 83 to 87).
+      Every group has at least five. Yet 32 people are in three groups where all
+      have high blood pressure. Example: all 14 women aged 78 to 82 at health
+      centre 6. No row has to be found. The remedy is called l-diversity.
+
+  - layout: statement
+    heading: It has happened
+    body: |
+      A governor's medical records, found with a voter list.
+
+      Film ratings without names, traced to people.
+    notes: |
+      Sweeney, 2002: postal code, birth date and sex.
+      Narayanan and Shmatikov, 2008: eight ratings with rough dates single out a
+      record in 99% of cases.
+
+  - layout: statement
+    heading: Alone in a sample is not alone in town
+    body: |
+      One simulated adult in ten drawn: **1,686** look unique.
+
+      Only **328** of them are unique in the district.
+    notes: |
+      About one in five. But a model can estimate how likely a match is to be
+      right. Rocher and others, 2019, estimated that 99.98% of Americans would be
+      correctly re-identified in any dataset with 15 demographic facts. An
+      estimate from a model, not a count of people found.
+
+  - layout: content
+    heading: What to do on Monday
+    steps: true
+    body: |
+      - Send only what the question needs
+      - Let the question travel, and hide small counts
+      - Add noise on purpose: **differential privacy**
+      - Control the reader: named people, a purpose, a locked room
+      - Tell people, and ask about the rules where you work
+    notes: |
+      No single trick. Rules differ between countries: ask before you copy.
+
+  - layout: statement
+    heading: Where sensible people disagree
+    body: |
+      Nobody can be sure of a match in a partial file, so share it openly?
+
+      Or is removing names no longer enough to protect people?
+    notes: |
+      Open files let others check research. Rocher and colleagues argue against
+      removing names and forgetting about the file. Ask the room which risk they
+      would accept, and for whom.
+
+  - layout: statement
+    heading: Is a file without names anonymous?
+    body: |
+      Ours was not.
+
+      It depends on what is in the file, and on what others already know.
+    notes: |
+      No sender knows all that others know.
+
+  - layout: statement
+    heading: '"And what about the people inside?"'
+    body: |
+      Outsiders now see less. Inside the clinic, every name is on the screen.
+    notes: |
+      The next chapter: who may open a record, and how would we know that they
+      did?
