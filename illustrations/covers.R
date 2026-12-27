@@ -285,56 +285,83 @@ draw("time-series",
   dots(now[nrow(now), ], accent, dot * 2.2))
 
 # Survival -----------------------------------------------------------------
-# Waiting for a heart: patients of the Stanford transplant programme, one line
-# each for as long as they were watched. A dot is a death, a ring a patient
-# still alive. The one watched longest is picked out.
+# Kaplan-Meier curves of the German breast cancer study: how many are alive and
+# without a return of the cancer, with hormone treatment (accent) and without.
+# Thirty patients of each group drawn by lot, so that single steps show; the
+# draw has the hazard ratio of all 686, 0.69. An upright mark is a patient still
+# well when last seen.
 library(survival)
-waiting <- jasa[!is.na(jasa$futime) & jasa$futime > 60, ]
-set.seed(4)
-waiting <- waiting[sort(unique(c(which.max(waiting$futime),
-                                 sample(nrow(waiting), 12)))), ]
-waiting <- waiting[order(waiting$futime), ]
-lives <- nrow(waiting)
-lane <- to(seq_len(lives), c(1, lives), c(top - 6, bottom + 6))
-end <- to(sqrt(waiting$futime), c(0, sqrt(max(waiting$futime))),
-          c(left, right - dot * 1.5))
-life <- function(i) data.frame(x = as.vector(rbind(left, end[i])),
-                               y = rep(lane[i], each = 2),
-                               g = rep(i, each = 2))
-others <- seq_len(lives - 1)
-died <- others[waiting$fustat[others] == 1]
-alive <- setdiff(others, died)
-tips <- data.frame(x = end, y = lane)
+set.seed(275)
+drawn <- c(sample(which(gbsg$hormon == 1), 30),
+           sample(which(gbsg$hormon == 0), 30))
+curve_of <- function(hormone)
+  survfit(Surv(rfstime, status) ~ 1,
+          gbsg[intersect(drawn, which(gbsg$hormon == hormone)), ])
+treated <- curve_of(1)
+untreated <- curve_of(0)
+watched <- 2400 # days; few were watched for longer
+day <- function(t) to(t, c(0, watched), c(left, right))
+height_of <- function(p) to(p, c(0, 1), c(bottom, top - 6))
+steps <- function(f) {
+  t <- f$time[f$n.event > 0 & f$time < watched]
+  p <- f$surv[f$n.event > 0 & f$time < watched]
+  end <- min(watched, max(f$time))
+  data.frame(x = day(c(0, rep(t, each = 2), end)),
+             y = height_of(c(1, 1, rep(p, each = 2))[seq_len(2 * length(t) + 2)]))
+}
+marks <- function(f) {
+  at <- which(f$n.censor > 0 & f$time < watched)
+  # only marks that do not crowd the one before
+  at <- at[c(TRUE, diff(day(f$time[at])) > 7)]
+  data.frame(x = rep(day(f$time[at]), each = 2),
+             y = rep(height_of(f$surv[at]), each = 2) + c(-8, 8),
+             g = rep(at, each = 2))
+}
 draw("survival",
-  rule(left, bottom - 6, yend = top + 6),
-  strokes(life(others), grey, thick),
-  dots(tips[died, ], dark, dot * 1.8),
-  dots(tips[alive, ], "white", dot * 1.8),
-  rings(tips[alive, ], dark, dot * 1.8),
-  strokes(life(lives), accent, thick * 1.4),
-  dots(tips[lives, ], "white", dot * 2.4),
-  rings(tips[lives, ], accent, dot * 2.4))
+  rule(left, bottom - 4, yend = top),
+  rule(left, bottom - 4, right),
+  strokes(marks(untreated), muted, thin),
+  strokes(steps(untreated), muted, thick),
+  strokes(marks(treated), accent, thin),
+  strokes(steps(treated), accent, thick * 1.4))
 
 # Causal inference ---------------------------------------------------------
-# Packs of cigarettes sold per head in California (accent) and on average in
-# the other states, and the year before California raised its tax.
-tobacco <- read.csv(data_file("tobacco.csv"))
-tobacco <- tobacco[tobacco$year <= 2005, ]
-rest <- aggregate(packs ~ year, tobacco[tobacco$state != "California", ],
-                  mean)
-here <- tobacco[tobacco$state == "California", ]
-packs <- range(rest$packs, here$packs)
-sales <- function(d) data.frame(
-  x = to(d$year, range(tobacco$year), c(left + dot, right - dot * 1.5)),
-  y = to(d$packs, packs, c(bottom + 8, top - dot)))
-tax <- to(1988, range(tobacco$year), c(left + dot, right - dot * 1.5))
+# A causal diagram: the SIMULATED walking group of causal/diagrams, without the
+# home cuff and what leads to it. The final one is picked out: the extra visit,
+# to which both the walking and the blood pressure lead, and nothing follows.
+node <- 36 # diameter
+things <- data.frame(
+  row.names = c("distance", "age", "salt", "walk", "pressure", "weight",
+                "visit"),
+  x = c(52, 216, 380, 116, 316, 216, 216),
+  y = c(240, 240, 240, 164, 164, 114, 48))
+leads <- read.table(header = TRUE, text = "
+  from      to
+  distance  walk
+  age       walk
+  age       pressure
+  salt      pressure
+  walk      pressure
+  walk      weight
+  weight    pressure
+  walk      visit
+  pressure  visit")
+# Arrows stop a little short of the nodes.
+arrows <- function(from, onto, colour, gap = node / 2 + 5) {
+  far <- sqrt((onto$x - from$x)^2 + (onto$y - from$y)^2)
+  dx <- gap * (onto$x - from$x) / far
+  dy <- gap * (onto$y - from$y) / far
+  geom_segment(aes(x, y, xend = xend, yend = yend),
+    data.frame(x = from$x + dx, y = from$y + dy,
+               xend = onto$x - dx, yend = onto$y - dy),
+    colour = colour, linewidth = gg(thin * 1.3), lineend = "butt",
+    linejoin = "mitre",
+    arrow = arrow(angle = 26, length = unit(11, "pt"), type = "closed"))
+}
 draw("causal",
-  rule(left, bottom - 4, right),
-  rule(tax, bottom - 4, yend = top + 6),
-  strokes(sales(rest), muted, thick),
-  strokes(sales(here), accent, thick * 1.4),
-  dots(tail(sales(rest), 1), muted, dot * 2),
-  dots(tail(sales(here), 1), accent, dot * 2.4))
+  arrows(things[leads$from, ], things[leads$to, ], muted),
+  dots(things[rownames(things) != "visit", ], muted, node),
+  dots(things["visit", ], accent, node))
 
 # Bayesian statistics ------------------------------------------------------
 # What we believe about the share of patients with heart disease after 0, 5,

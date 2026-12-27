@@ -5,6 +5,7 @@ weight: 90
 params:
   kind: lecture
   subtitle: "Would it have happened anyway?"
+  coverNote: "The picture is drawn from an invented example."
   parts:
     - title: "Asking the question"
       chapters:

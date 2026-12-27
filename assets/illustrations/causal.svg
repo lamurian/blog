@@ -27,12 +27,31 @@
 </defs>
 <g clip-path='url(#cpMC4wMHw0MzIuMDB8MC4wMHwyODguMDA=)'>
 <rect x='0.00' y='0.00' width='432.00' height='288.00' style='stroke-width: 0.00; stroke: none;' />
-<polyline points='30.00,262.00 402.00,262.00 ' style='stroke-width: 2.40; stroke: #8D8F93;' />
-<polyline points='219.31,262.00 219.31,24.00 ' style='stroke-width: 2.40; stroke: #8D8F93;' />
-<polyline points='37.00,72.11 47.13,65.58 57.26,56.17 67.39,52.98 77.51,47.22 87.64,43.55 97.77,37.00 107.90,38.69 118.03,40.25 128.16,44.81 138.29,44.62 148.41,44.36 158.54,48.19 168.67,57.99 178.80,69.92 188.93,73.38 199.06,79.22 209.19,85.08 219.31,93.42 229.44,101.05 239.57,109.67 249.70,113.91 259.83,116.27 269.96,119.12 280.09,121.89 290.21,121.97 300.34,126.04 310.47,126.97 320.60,129.76 330.73,136.00 340.86,146.29 350.99,152.02 361.11,155.50 371.24,158.29 381.37,168.60 391.50,171.25 ' style='stroke-width: 5.00; stroke: #686C72;' />
-<polyline points='37.00,69.12 47.13,73.14 57.26,68.11 67.39,66.30 77.51,61.68 87.64,60.87 97.77,59.06 107.90,62.28 118.03,62.88 128.16,71.33 138.29,74.75 148.41,77.97 158.54,84.41 168.67,93.67 178.80,105.74 188.93,109.76 199.06,116.00 209.19,120.43 219.31,135.32 229.44,150.81 239.57,160.06 249.70,178.37 259.83,180.79 269.96,189.04 280.09,198.69 290.21,203.12 300.34,206.94 310.47,208.35 320.60,211.37 330.73,221.63 340.86,232.90 350.99,240.14 361.11,244.57 371.24,246.78 381.37,250.00 391.50,250.00 ' style='stroke-width: 7.00; stroke: #0ABDC3;' />
-<circle cx='391.50' cy='171.25' r='7.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
-<circle cx='391.50' cy='250.00' r='8.40' style='stroke-width: 0.00; stroke: none; fill: #0ABDC3;' />
+<line x1='66.82' y1='65.59' x2='101.18' y2='106.41' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='91.17,101.97 101.18,106.41 98.51,95.78 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='197.69' y1='61.92' x2='134.31' y2='110.08' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='139.25,100.30 134.31,110.08 145.06,107.95 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='234.31' y1='61.92' x2='297.69' y2='110.08' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='286.94,107.95 297.69,110.08 292.75,100.30 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='365.18' y1='65.59' x2='330.82' y2='106.41' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='333.49,95.78 330.82,106.41 340.83,101.97 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='139.00' y1='124.00' x2='293.00' y2='124.00' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='283.15,128.80 293.00,124.00 283.15,119.20 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='136.57' y1='134.29' x2='195.43' y2='163.71' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='184.47,163.61 195.43,163.71 188.77,155.01 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='236.57' y1='163.71' x2='295.43' y2='134.29' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='288.77,142.99 295.43,134.29 284.47,134.39 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='131.02' y1='141.42' x2='200.98' y2='222.58' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='190.91,218.26 200.98,222.58 198.19,211.98 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<line x1='300.98' y1='141.42' x2='231.02' y2='222.58' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='233.81,211.98 231.02,222.58 241.09,218.26 ' style='stroke-width: 3.12; stroke: #686C72; stroke-linecap: butt; stroke-linejoin: miter; fill: #686C72;' />
+<circle cx='52.00' cy='48.00' r='18.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='216.00' cy='48.00' r='18.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='380.00' cy='48.00' r='18.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='116.00' cy='124.00' r='18.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='316.00' cy='124.00' r='18.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='216.00' cy='174.00' r='18.00' style='stroke-width: 0.00; stroke: none; fill: #686C72;' />
+<circle cx='216.00' cy='240.00' r='18.00' style='stroke-width: 0.00; stroke: none; fill: #0ABDC3;' />
 </g>
 </g>
 </svg>
