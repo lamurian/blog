@@ -1,0 +1,196 @@
+{
+  "chunks": {
+    "again": {
+      "code": "set.seed(2)\nagain <- replicate(5000, median(sample(x, replace = TRUE)))\nsd(again)",
+      "output": "[1] 296.5465"
+    },
+    "byhand": {
+      "code": "library(boot)\nstat <- function(d, i) c(mean(d[i]), var(d[i]) / length(i))\nset.seed(4)\nb <- boot(x, stat, R = 9999)\nest <- mean(x)\nm <- b$t[, 1]        # redrawn averages\nse <- sqrt(b$t[, 2]) # and their standard errors\nq <- function(v, p) quantile(v, p, type = 6, names = FALSE)\ncut <- c(0.025, 0.975)\nz0 <- qnorm(mean(m < est))\nd <- x - est\na <- sum(d^3) / (6 * sum(d^2)^1.5)\nw <- z0 + qnorm(cut)\nhand <- rbind(\n  percentile = q(m, cut),\n  basic = 2 * est - q(m, rev(cut)),\n  bca = q(m, pnorm(z0 + w / (1 - a * w))),\n  boot_t = est - q((m - est) / se, rev(cut)) * sd(x) / sqrt(200))\nci <- boot.ci(b, type = c(\"perc\", \"basic\", \"bca\", \"stud\"))\npackage <- rbind(ci$percent[4:5], ci$basic[4:5],\n                 ci$bca[4:5], ci$student[4:5])\nround(cbind(hand, package))\nc(a = a, z0 = z0)",
+      "output": "           [,1] [,2] [,3] [,4]\npercentile 3536 5700 3536 5700\nbasic      3411 5575 3411 5575\nbca        3642 5830 3642 5830\nboot_t     3610 5882 3610 5882\n         a         z0 \n0.03706993 0.03849009 "
+    },
+    "check": {
+      "code": "set.seed(10)\nreal <- replicate(5000, median(sample(spend, 200)))\nsd(real)",
+      "output": "[1] 333.7063"
+    },
+    "coverage": {
+      "code": "truth <- mean(spend)\nstudy <- function(n) {\n  set.seed(1)\n  replicate(2000, {\n    y <- sample(spend, n)\n    c(ranges(y, 999), mean = mean(y), dearest = max(y))\n  })\n}\nsizes <- c(30, 100, 400)\nsims <- lapply(sizes, study)\n# rows 1 to 5 are the low ends, rows 6 to 10 the high ends\ncaught <- lapply(sims, function(s) {\n  hit <- s[1:5, ] <= truth & s[6:10, ] >= truth\n  rownames(hit) <- rownames(ours)\n  hit\n})\ncover <- sapply(caught, rowMeans) * 100\ndimnames(cover) <- list(rownames(ours), paste(\"n =\", sizes))\nround(cover, 1)\n# typical length of a range from 30 people, in US dollars\nlong <- apply(sims[[1]][6:10, ] - sims[[1]][1:5, ], 1, median)\nnames(long) <- rownames(ours)\nround(long)",
+      "output": "           n = 30 n = 100 n = 400\nusual        80.7    87.0    90.3\npercentile   80.9    87.7    90.8\nbasic        75.3    84.1    88.8\nbca          84.4    90.0    91.6\nboot_t       91.0    92.0    93.3\n     usual percentile      basic        bca     boot_t \n      9481       8793       8793       9964      14145 "
+    },
+    "fig-cover": {
+      "alt": "A dot chart of five kinds of range at three team sizes. All dots lie left of the dashed line at 95. With 30 people the basic interval is lowest at about 75 and the bootstrap t highest at about 91. With 400 people all lie between about 89 and 93.",
+      "caption": "How often a “95%” range catches the town’s average. Dashed: the promise.",
+      "code": "kinds <- c(\"Usual recipe\", \"Percentile\", \"Basic\", \"BCa\",\n           \"Bootstrap t\")\nteams <- paste(sizes, \"people\")\ndots <- data.frame(\n  kind = factor(rep(kinds, 3), levels = rev(kinds)),\n  size = factor(rep(teams, each = 5), levels = teams),\n  cover = as.vector(cover))\nggplot(dots, aes(cover, kind, shape = size, colour = size)) +\n  geom_vline(xintercept = 95, linetype = \"dashed\") +\n  geom_point(size = 3.2) +\n  scale_colour_manual(\n    values = c(\"#8a4b00\", \"#0f7981\", \"#161c26\")) +\n  scale_x_continuous(limits = c(74, 96),\n                     breaks = c(75, 80, 85, 90, 95)) +\n  labs(x = \"Ranges that catch the truth, in 100\", y = NULL,\n       shape = NULL, colour = NULL)",
+      "figure": "figures/fig-cover-1.svg",
+      "output": ""
+    },
+    "fig-ghana": {
+      "alt": "Two histograms one above the other, both centred near -3.0 mm Hg. The pile from redrawn patients is narrower and ends close to zero. The pile from redrawn centres is wider and reaches past zero.",
+      "caption": "Below zero: a larger fall with nurses. Solid: what the trial saw. Dashed: no difference.",
+      "code": "ways <- c(\"Patients redrawn\", \"Health centres redrawn\")\nways <- factor(ways, levels = ways)\ndrawn <- data.frame(gap = c(by_patient, by_centre),\n                    way = rep(ways, each = 10000))\nggplot(drawn, aes(gap)) +\n  geom_histogram(binwidth = 0.3) +\n  geom_vline(xintercept = gap, linewidth = 0.9) +\n  geom_vline(xintercept = 0, linetype = \"dashed\",\n             linewidth = 0.9) +\n  facet_wrap(~way, ncol = 1) +\n  labs(x = \"Difference in change (mm Hg)\", y = \"Redraws\")",
+      "figure": "figures/fig-ghana-1.svg",
+      "output": ""
+    },
+    "fig-hundred": {
+      "alt": "A hundred horizontal lines, one above the other, each a team's range. Low teams at the bottom have short ranges that end before the town's average of 7,780 dollars, and these are the misses. Higher up the ranges grow longer and cross the line.",
+      "caption": "100 teams of 30, one range each. 25 of these miss the town’s average (upright line). Of all 2,000, 19 in 100 did. Long ranges run off the edge.",
+      "code": "ggplot(first, aes(y = rank, colour = caught,\n                  linewidth = caught)) +\n  geom_segment(aes(x = low / 1000, xend = high / 1000,\n                   yend = rank)) +\n  geom_vline(xintercept = truth / 1000) +\n  scale_colour_manual(values = c(caught = \"#0f7981\",\n                                 missed = \"#8a4b00\")) +\n  scale_linewidth_manual(values = c(caught = 0.5, missed = 1.2)) +\n  coord_cartesian(xlim = c(0, 30)) +\n  labs(x = \"Average spending (thousand US dollars)\", y = NULL,\n       colour = NULL, linewidth = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-hundred-1.svg",
+      "output": ""
+    },
+    "fig-piles": {
+      "alt": "Three histograms of medians, one above the other. The first, of real teams, spreads widely around the town's median of 1,679 dollars. The second, redraws of our team, has a similar width and sits a little lower, around 1,536. The third, redraws of a low team, sits clearly lower, around 1,112.",
+      "caption": "Medians from teams of 200. Solid: the town’s median. Dashed: the redrawn team’s own.",
+      "code": "panels <- c(\"5,000 real teams\", \"Our team, redrawn\",\n            \"A low team, redrawn\")\npanels <- factor(panels, levels = panels)\npiles <- data.frame(value = c(real, again, again_low),\n                    panel = rep(panels, each = 5000))\nown <- data.frame(panel = panels[2:3],\n                  at = c(median(x), median(low)))\nggplot(piles, aes(value)) +\n  geom_histogram(binwidth = 100, boundary = 50) +\n  geom_vline(xintercept = median(spend), linewidth = 0.9) +\n  geom_vline(data = own, aes(xintercept = at),\n             linetype = \"dashed\", linewidth = 0.9) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_y_continuous(breaks = c(0, 500, 1000)) +\n  coord_cartesian(xlim = c(400, 3000)) +\n  labs(x = \"A median (US dollars)\", y = \"Teams or redraws\")",
+      "figure": "figures/fig-piles-1.svg",
+      "output": ""
+    },
+    "fig-team": {
+      "alt": "Histogram of what was spent on 200 people in a year. The bars are very tall near zero and fall away quickly to a few lone values as far as 48,525 dollars. The median line stands near 1,536 and the average line near 4,555.",
+      "caption": "Our 200. Most spent little, a few a great deal.",
+      "code": "library(ggplot2)\nggplot(data.frame(x), aes(x / 1000)) +\n  geom_histogram(binwidth = 2, boundary = 0) +\n  geom_vline(xintercept = median(x) / 1000, linewidth = 0.8) +\n  geom_vline(xintercept = mean(x) / 1000, linewidth = 0.8,\n             linetype = \"dashed\") +\n  annotate(\"text\", x = 9, y = 90, hjust = 0,\n           label = \"Solid: median\\nDashed: average\") +\n  labs(x = \"Spending in a year (thousand US dollars)\",\n       y = \"People\")",
+      "figure": "figures/fig-team-1.svg",
+      "output": ""
+    },
+    "ghana": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\")\nghana$change <- ghana$sbp_12 - ghana$sbp_0\ndone <- ghana[!is.na(ghana$change), ]\nc(enrolled = nrow(ghana), both_readings = nrow(done))",
+      "output": "     enrolled both_readings \n          757           641 "
+    },
+    "groups": {
+      "code": "ins <- done$change[done$arm == \"insurance\"]\nnur <- done$change[done$arm == \"nurses\"]\ngap <- mean(nur) - mean(ins)\nc(insurance = mean(ins), nurses = mean(nur), gap = gap)\n# one row for each centre: its sum, its patients, its kind of care\ntotal <- tapply(done$change, done$centre, sum)\nmany <- as.vector(table(done$centre))\narm <- tapply(done$arm, done$centre, function(a) a[1])\ntable(arm)",
+      "output": " insurance     nurses        gap \n-16.554717 -19.562539  -3.007822 \narm\ninsurance    nurses \n       16        16 "
+    },
+    "howmany": {
+      "code": "upper <- function(B) {\n  medians <- replicate(B, median(sample(x, replace = TRUE)))\n  quantile(medians, 0.975)\n}\nset.seed(8)\nB <- c(200, 1000, 5000)\nwobble <- sapply(B, function(b) sd(replicate(20, upper(b))))\ndata.frame(redraws = B, sd_of_upper_end = wobble)",
+      "output": "  redraws sd_of_upper_end\n1     200       61.173430\n2    1000       16.762874\n3    5000        8.635393"
+    },
+    "ideal": {
+      "code": "set.seed(7)\naverages <- replicate(10000, mean(sample(x, replace = TRUE)))\nc(ideal = sqrt(199 / 200) * sd(x) / sqrt(200),\n  redraws = sd(averages))",
+      "output": "   ideal  redraws \n549.6454 551.5801 "
+    },
+    "largest": {
+      "code": "set.seed(11)\ntops <- replicate(10000, max(sample(x, replace = TRUE)))\nc(same = mean(tops == max(x)), higher = mean(tops > max(x)))",
+      "output": "  same higher \n0.6402 0.0000 "
+    },
+    "logscale": {
+      "code": "t_log <- (log(m) - log(est)) / (se / m)\nlog_t <- exp(log(est) - q(t_log, rev(cut)) *\n               sd(x) / (est * sqrt(200)))\nlog_t",
+      "output": "[1] 3616.440 5884.456"
+    },
+    "low": {
+      "code": "set.seed(3)\nlow <- sample(spend, 200) # a team that happens to land low\nset.seed(4)\nagain_low <- replicate(5000, median(sample(low, replace = TRUE)))\nc(median = median(low), sd_of_redraws = sd(again_low))",
+      "output": "       median sd_of_redraws \n    1112.0000      373.7467 "
+    },
+    "missing": {
+      "code": "dear <- quantile(spend, 0.95) # the dearest 5 in 100 start here\ndear\nnone <- s30[\"dearest\", ] <= dear\nmean(none)                     # teams without any of them\ntapply(caught[[1]][\"percentile\", ], none, mean)",
+      "output": "    95% \n34375.9 \n[1] 0.217\n    FALSE      TRUE \n0.9623244 0.2557604 "
+    },
+    "ours": {
+      "code": "set.seed(5)\nours <- ranges(x, 9999)\nround(ours)",
+      "output": "            low high\nusual      3469 5642\npercentile 3548 5700\nbasic      3411 5563\nbca        3648 5859\nboot_t     3604 5890"
+    },
+    "parametric": {
+      "code": "zero <- mean(x == 0)\nlogs <- log(x[x > 0])\nmade <- function() {\n  ifelse(runif(200) < zero, 0,\n         rlnorm(200, mean(logs), sd(logs)))\n}\nset.seed(6)\nmodel <- replicate(5000, {\n  y <- made()\n  c(median = median(y), mean = mean(y))\n})\npar_ci <- apply(model, 1, quantile, c(0.025, 0.975))\nround(par_ci)\n# the same kind of model fitted to the whole town, its average\nall_logs <- log(spend[spend > 0])\nimplied <- mean(spend > 0) *\n  exp(mean(all_logs) + var(all_logs) / 2)\nimplied",
+      "output": "      median mean\n2.5%    1120 3713\n97.5%   2029 8397\n[1] 9504.798"
+    },
+    "percentile": {
+      "code": "sorted <- sort(again)\nsorted[c(126, 4875)]\nquantile(again, c(0.025, 0.975))",
+      "output": "[1] 1045.5 2371.0\n    2.5%    97.5% \n1045.500 2371.087 "
+    },
+    "ranges": {
+      "code": "ranges <- function(x, B) {\n  n <- length(x)\n  again <- matrix(x[sample.int(n, n * B, replace = TRUE)], n)\n  means <- colMeans(again) # B redrawn averages\n  ses <- sqrt((colSums(again^2) - n * means^2) / (n - 1) / n)\n  est <- mean(x)\n  se <- sd(x) / sqrt(n)\n  cut <- c(0.025, 0.975)\n  z0 <- qnorm(mean(means < est))                # BCa\n  a <- sum((x - est)^3) / (6 * sum((x - est)^2)^1.5)\n  w <- z0 + qnorm(cut)\n  out <- rbind(\n    usual = est + qt(cut, n - 1) * se,\n    percentile = quantile(means, cut),\n    basic = 2 * est - quantile(means, rev(cut)),\n    bca = quantile(means, pnorm(z0 + w / (1 - a * w))),\n    boot_t = est - quantile((means - est) / ses, rev(cut)) * se)\n  colnames(out) <- c(\"low\", \"high\")\n  out\n}",
+      "output": ""
+    },
+    "recipe": {
+      "code": "se_mean <- sd(x) / sqrt(200) # the standard error of an average\nse_mean\nmedian(x) + c(-1.96, 1.96) * se_mean",
+      "output": "[1] 551.0247\n[1]  455.9917 2616.0083"
+    },
+    "slope": {
+      "code": "fit <- lm(thalach ~ age, data = heart)\nslope <- function(i, y) lm.fit(cbind(1, heart$age[i]), y)$coef[2]\nn <- nrow(heart)\nset.seed(9)\nrows <- replicate(5000, {\n  i <- sample(n, replace = TRUE)\n  slope(i, heart$thalach[i])\n})\nres <- replicate(5000, slope(1:n,\n  fitted(fit) + sample(resid(fit), replace = TRUE)))\nround(c(formula = summary(fit)$coef[2, 2],\n        rows = sd(rows), residuals = sd(res)), 3)",
+      "output": "  formula      rows residuals \n    0.133     0.126     0.135 "
+    },
+    "team": {
+      "code": "set.seed(1)\nteam <- meps[sample(nrow(meps), 200), ]\nx <- team$spending # our team's 200 values\nc(median = median(x), mean = mean(x), max = max(x))",
+      "output": "  median     mean      max \n 1536.00  4555.45 48525.00 "
+    },
+    "ten": {
+      "code": "ten <- x[1:10] # the first ten people of our team\nset.seed(2)\nwho <- sample(10, replace = TRUE)\nwho\ntimes <- table(factor(who, levels = 1:10))\nc(median_ten = median(ten), median_redraw = median(ten[who]))",
+      "output": " [1] 5 6 6 8 1 1 9 2 1 3\n   median_ten median_redraw \n       4822.0        5481.5 "
+    },
+    "three": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\nset.seed(3)\ncors <- replicate(10000, {\n  i <- sample(nrow(heart), replace = TRUE)\n  cor(heart$age[i], heart$thalach[i])\n})\nwomen <- team$sex == 0\nratios <- replicate(10000, {\n  i <- sample(200, replace = TRUE)\n  mean(x[i][women[i]]) / mean(x[i][!women[i]])\n})\nr <- cor(heart$age, heart$thalach)\nratio <- mean(x[women]) / mean(x[!women])\nquantile(cors, c(0.025, 0.975))\nquantile(ratios, c(0.025, 0.975))",
+      "output": "      2.5%      97.5% \n-0.4873983 -0.2999855 \n     2.5%     97.5% \n0.8882275 2.3449631 "
+    },
+    "town": {
+      "code": "meps <- read.csv(\"../../data/meps.csv\")\nspend <- meps$spending # US dollars in 2022, one value a person\nlength(spend)\nc(mean = mean(spend), median = median(spend), max = max(spend))",
+      "output": "[1] 21747\n       mean      median         max \n   7780.255    1679.000 1338276.000 "
+    },
+    "two-ways": {
+      "code": "set.seed(1)\nby_patient <- replicate(10000,\n  mean(sample(nur, replace = TRUE)) -\n    mean(sample(ins, replace = TRUE)))\ncentres <- function(kind) {\n  i <- sample(which(arm == kind), replace = TRUE) # 16 centres\n  sum(total[i]) / sum(many[i])\n}\nby_centre <- replicate(10000,\n  centres(\"nurses\") - centres(\"insurance\"))\nrbind(patients = c(se = sd(by_patient),\n                   quantile(by_patient, c(0.025, 0.975))),\n      centres = c(sd(by_centre),\n                  quantile(by_centre, c(0.025, 0.975))))",
+      "output": "               se      2.5%      97.5%\npatients 1.472636 -5.964515 -0.1869218\ncentres  1.886470 -6.683932  0.7210083"
+    },
+    "weights": {
+      "code": "o <- order(meps$spending)\nshare <- cumsum(as.numeric(meps$weight[o]))\nweighted <- meps$spending[o][share >= max(share) / 2][1]\nc(unweighted = median(spend), weighted = weighted)",
+      "output": "unweighted   weighted \n      1679       1361 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/statistics/bootstrap/figures/fig-cover-1.svg": "55b0e487806da3ff4ed675608cf593b09212df73522235a85f24fd8591683460",
+    "content/lectures/statistics/bootstrap/figures/fig-ghana-1.svg": "57b0072b4ee677280a89b103bbb446806a00cee6a0afbb8b1d51a2a15e410bab",
+    "content/lectures/statistics/bootstrap/figures/fig-hundred-1.svg": "7ed43c6bee7ed665f08831759b48ee7cb64ee458e605b75c038f24561684483c",
+    "content/lectures/statistics/bootstrap/figures/fig-piles-1.svg": "e80326bd8df0d825ed672d3677131c4263c70fe2d9f56c7db0e226b12282cd41",
+    "content/lectures/statistics/bootstrap/figures/fig-team-1.svg": "ac0b55f46eb79f9d5e9a8583f4a313d21b0511c9a70a48da6faaea89126c87c8",
+    "content/lectures/statistics/bootstrap/index.md": "d351d5765b5d5cd702f6d5e49dfbeed9407ce5d3aaa0dc0bcecb54b287692d42",
+    "content/lectures/statistics/bootstrap/index.qmd": "01f53f504a4bfb0786133a0fae30d4cf4af7957371a040b2feed6629735a3941",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "0502984cf19e0c300faa54642d3e1ad24b3608486e9e1a961896f70e74875cfe"
+  }
+}

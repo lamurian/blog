@@ -1,0 +1,195 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "How can one sample speak for samples we never drew?"
+
+slides:
+  - layout: statement
+    body: |
+      What does a typical person spend on health care in a year?
+
+      "How sure are you?"
+
+      "Of a median? There is no formula on my sheet."
+    notes: |
+      A manager asks, the doctor answers with the middle value of 200 people, and
+      the statistician writes under it. Ask the room: how would you find out how
+      sure you are?
+
+  - layout: content
+    heading: A town of bills
+    chunk: town
+    show: [code, output]
+    body: |
+      US households, 2022. We **pretend** that they are one town.
+    notes: |
+      Medical Expenditure Panel Survey: what was spent on each person's care, in
+      US dollars. Real data. The survey has weights and clusters, which our
+      pretence ignores, so nothing here is a figure for the United States.
+
+  - layout: figure
+    heading: Our team of 200
+    chunk: fig-team
+    body: |
+      Median **1,536** dollars, average **4,555**.
+    notes: |
+      Drawn from the town by lot. Most spent little and a few a great deal. The
+      largest value in the team is 48,525 dollars.
+
+  - layout: content
+    heading: The recipe is for something else
+    chunk: recipe
+    show: [code, output]
+    body: |
+      It says **551**. Medians of 5,000 real teams stray by **334**.
+    notes: |
+      The sheet's recipe is the standard error of an average. A few large bills
+      throw averages about; the middle person hardly notices them. We can mark
+      the work only because the town is a pretence.
+
+  - layout: statement
+    heading: Let the sample play the town
+    body: |
+      Draw one. Note it. **Put it back.**
+
+      Until the new team is as large as the old.
+    notes: |
+      The 200 people are the best picture of the town that we have. Do it 5,000
+      times and note the median each time: the bootstrap (Efron, 1979). About 37
+      people in 100 stay out of each redraw.
+
+  - layout: content
+    heading: One redraw of ten
+    chunk: ten
+    show: [code, output]
+    body: |
+      Person 1 three times, person 6 twice. 4, 7 and 10 stay out.
+    notes: |
+      The first ten people of the team. Their median is 4,822 dollars, this
+      redraw's 5,482. Let the room do one with ten slips of paper.
+
+  - layout: figure
+    heading: It copies the scatter, not the truth
+    chunk: fig-piles
+    body: |
+      About the same width. A different centre.
+    notes: |
+      Widths: real teams 334 dollars, our redraws 297, the low team's 374. The low
+      team is one that we picked because it landed low. More redraws add no
+      people.
+
+  - layout: content
+    heading: Keep the middle
+    body: |
+      5,000 redrawn medians, in order. Cross out 125 at each end.
+
+      **1,046 to 2,371** dollars (a 95% confidence interval).
+    notes: |
+      The percentile interval. It leans as the pile leans. The town's median,
+      1,679, is inside, which only a pretence lets us know.
+
+  - layout: content
+    heading: Four ways from pile to range
+    body: |
+      - **Percentile:** keep the middle
+      - **Basic:** mirror the ends
+      - **BCa:** shift the cuts for bias and skew
+      - **Bootstrap t:** redraw the number divided by its error
+    notes: |
+      Percentile is simple and can be too narrow. Basic leans the wrong way on
+      skewed data. BCa is a common upgrade. The bootstrap t needs a standard
+      error for each redraw.
+
+  - layout: content
+    heading: Now ask for the average
+    chunk: ours
+    show: [code, output]
+    body: |
+      The town's average is **7,780**. All five ranges stop short.
+    notes: |
+      Our own team, with an average of 4,555 dollars. One miss could be bad luck.
+      To judge a recipe, give it to many teams and count.
+
+  - layout: figure
+    heading: 81 in 100, not 95
+    chunk: fig-hundred
+    body: |
+      Percentile and usual recipe, teams of 30.
+    notes: |
+      The figure shows 100 teams; 25 of these miss. Over all 2,000 teams, 19 in
+      100 miss. Low average and short range come together.
+
+  - layout: statement
+    heading: What is not in the sample
+    body: |
+      A team of 30 has none of the dearest 5 in 100 **22 times in 100**.
+
+      Then its range catches the truth **26 times in 100**.
+    notes: |
+      The dearest 5 in 100 each cost more than 34,376 dollars. Teams that have at
+      least one of them catch the average 96 times in 100. A redraw never invents
+      what the sample lacks.
+
+  - layout: figure
+    heading: More people help, slowly
+    chunk: fig-cover
+    body: |
+      With 400 people: **90** and **91** in 100.
+    notes: |
+      Usual recipe and percentile. The bootstrap t comes nearest, 91 with 30
+      people and 93 with 400, with much longer ranges. Each count is uncertain by
+      about a point.
+
+  - layout: content
+    heading: Draw the way the data were drawn
+    body: |
+      Ghana: 32 health centres, 641 patients.
+
+      Pressure fell **3.0 mm Hg** more with nurses.
+
+      | Redrawn | SE | 95% confidence interval |
+      |:--|:--|:--|
+      | Patients | 1.5 | -6.0 to -0.2 |
+      | Centres | 1.9 | -6.7 to 0.7 |
+    notes: |
+      Real patients. Chance chose whole centres, 16 for each kind of care, with
+      insurance in both and trained nurses in one. Below zero means a larger fall
+      with nurses.
+
+  - layout: figure
+    heading: Redraw what chance drew
+    chunk: fig-ghana
+    body: |
+      Centres give the wider pile.
+    notes: |
+      An interval that reaches zero does not show that the nurses added nothing.
+      The authors' own analysis, which allows for the centres, found 3.6 mm Hg
+      with an interval of 0.5 to 6.1.
+
+  - layout: content
+    heading: What no redraw can reach
+    chunk: largest
+    show: [code, output]
+    body: |
+      The town's largest bill: **1,338,276** dollars.
+    notes: |
+      Our team's largest is 48,525 dollars. In theory it comes back in 63 redraws
+      of 100 (this run: 64) and is never exceeded. Extreme values and very small
+      samples are beyond the bootstrap.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      A sample can stand in for the town.
+
+      It shows how far answers scatter, not where the truth is.
+    notes: |
+      The median: 1,536 dollars, plausible values 1,046 to 2,371. For the average
+      from a small group we trust no such range.
+
+  - layout: statement
+    heading: Next
+    body: |
+      We can say how sure we are after a study.
+
+      How sure could we be before it?
+    notes: |
+      The next chapter: Before the First Patient.
