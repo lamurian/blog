@@ -1162,7 +1162,7 @@ forecaster, by an amount that luck could still explain.
 
 None of this shows a cause. El Niño moves warmth and rain together. Immunity in
 the population, mosquito control and the way cases are reported are not in our
-file. [What Would Have Happened?](/lectures/causal/question/) is about what it takes
+file. [What If We Did?](/lectures/causal/question/) is about what it takes
 to say "because".
 
 A national sum also blends places that differ. A study of Indonesia's provinces
