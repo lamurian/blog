@@ -875,6 +875,19 @@ on the one and 21px on the other. So:
   scroll sideways on a phone.
 - A typed non-ASCII character in an R string, such as "²", comes out as
   `<U+00B2>` in figures and results. Write `"\u00b2"`.
+- Inside `kable()` even `"\u2212"` or `"\u00b1"` comes out as `<U+2212>`: use a
+  plain hyphen, or words.
+- Two dollar signs in one row or header of a table become math. Write "US
+  dollars", or escape them, and look at the table.
+- Cite each footnote once, since a second mark lists it twice. Put no mark inside a
+  `.result`, where it is printed as typed, and never two marks in a row: they
+  read as one number.
+- A display line of math that starts with "+", or a list item that starts with
+  "(a)", becomes a list of its own.
+- The theme draws `panel.grid.major`, so `panel.grid = element_blank()` leaves the
+  lines. Blank `panel.grid.major`.
+- A figure in a "Going deeper" box is numbered as well, so the numbers on the
+  folded page may skip one.
 - The render stops and names the chapter for an unknown class (a raw
   `<div class=...>` too), a missing title or value, a walkthrough without steps, a
   box never closed, a fence it cannot read, two chunks with one name, a named
