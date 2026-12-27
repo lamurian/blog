@@ -147,6 +147,11 @@ further reading only.
   <https://doi.org/10.1080/01621459.1995.10476572>
 - Schad, D. J., et al. (2023). Workflow techniques for the robust use of bayes factors.
   *Psychological Methods*, 28(6), 1404-1426. <https://doi.org/10.1037/met0000472>
+- Sivula, T., Magnusson, M., Matamoros, A. A., & Vehtari, A. (2025). Uncertainty in
+  Bayesian leave-one-out cross-validation based model comparison. *Bayesian Analysis*.
+  <https://doi.org/10.1214/25-BA1569>
+- Lindley, D. V. (1957). A statistical paradox. *Biometrika*, 44(1-2), 187-192.
+  <https://doi.org/10.1093/biomet/44.1-2.187>. Cited for the name of the paradox only.
 
 ## 10. `trials`
 
