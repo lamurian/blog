@@ -1,9 +1,90 @@
 {
-  "chunks": {},
+  "chunks": {
+    "chance": {
+      "code": "size <- range(villages$households) # smallest and biggest\nvillage_in <- 30 * size / sum(villages$households)\nhouse_in <- 12 / size\nvillage_in\nhouse_in\nvillage_in * house_in",
+      "output": "[1] 0.1656178 0.6492216\n[1] 0.24000000 0.06122449\n[1] 0.03974826 0.03974826"
+    },
+    "cover": {
+      "code": "caught <- function(s, truth, n) {\n  miss <- abs(s[\"p\", ] - truth)\n  c(villages_counted = mean(miss < qt(0.975, 29) * s[\"se\", ]),\n    villages_forgotten =\n      mean(miss < 1.96 * sqrt(s[\"p\", ] * (1 - s[\"p\", ]) / n)))\n}\nheld_child <- caught(child_30, mean(children$vaccinated),\n                     child_30[\"n\", ])\nheld_adult <- caught(adult_30, mean(district$high), 360)\nheld_child\nheld_adult",
+      "output": "  villages_counted villages_forgotten \n           0.97275            0.83675 \n  villages_counted villages_forgotten \n           0.95600            0.90925 "
+    },
+    "deff": {
+      "code": "se_child <- c(one_by_one = sd(child_1),\n              villages = sd(child_30[\"p\", ]))\ndeff <- c(vaccines = unname((se_child[2] / se_child[1])^2),\n          pressure = var(adult_30[\"p\", ]) / var(adult_1))\nse_child\ndeff\nn_child / deff[\"vaccines\"]",
+      "output": "one_by_one   villages \n0.02526626 0.03994817 \nvaccines pressure \n2.499838 1.382327 \nvaccines \n114.8074 "
+    },
+    "district": {
+      "code": "villages <- read.csv(\"../../data/villages.csv\") # simulated\ndistrict <- read.csv(\"../../data/district.csv\") # simulated\nchildren <- read.csv(\"../../data/children.csv\") # simulated\n\ndistrict$high <- with(district,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\n\nnrow(villages)\nnrow(district)\nmean(district$high)       # the truth, adults\nmean(children$vaccinated) # the truth, children",
+      "output": "[1] 96\n[1] 20399\n[1] 0.3283985\n[1] 0.6273006"
+    },
+    "draw": {
+      "code": "draw_villages <- function(listing = sample(96)) {\n  total <- sum(villages$households)\n  ends <- cumsum(villages$households[listing])\n  points <- (runif(1) + 0:29) * total / 30\n  listing[findInterval(points, c(0, ends))]\n}\nset.seed(2047)\nplan <- draw_villages(listing = 1:96) # in numbered order\nplan",
+      "output": " [1]  2  5  8 11 14 17 19 21 24 27 31 34 37 41 44 48 51 55 59 62 65 68 71 75 79\n[26] 83 86 88 92 95"
+    },
+    "fig-thousand": {
+      "alt": "Four histograms, one above the other, all centred on zero. Vaccine surveys of single children mostly stay within 5 points of the truth, while village surveys of vaccines spread much wider, to beyond 10 points on both sides. For blood pressure the two piles are both narrow, the village one a little wider.",
+      "caption": "How far 4,000 surveys of each kind landed from the truth (simulated district). Darker bars missed by more than 5 points.",
+      "code": "library(ggplot2)\nshots <- data.frame(\n  kind = factor(rep(names(miss), each = R), names(miss)),\n  miss = 100 * unlist(miss))\nshots$far <- ifelse(abs(shots$miss) < 5, \"near\", \"far\")\nggplot(shots, aes(miss, fill = far)) +\n  geom_histogram(binwidth = 5 / 3, boundary = 0, colour = \"white\",\n                 linewidth = 0.2) +\n  geom_vline(xintercept = c(-5, 5), linetype = \"dashed\") +\n  facet_wrap(~kind, ncol = 1) +\n  scale_fill_manual(values = c(near = \"#0f7981\", far = \"#8a4b00\"),\n                    guide = \"none\") +\n  labs(x = \"Survey minus truth (percentage points)\",\n       y = \"Surveys\")",
+      "figure": "figures/fig-thousand-1.svg",
+      "output": ""
+    },
+    "fig-villages": {
+      "alt": "Two strips of 96 dots on a scale from 0 to 100 per cent. The shares of adults with high blood pressure crowd between about 20 and 50 per cent. The shares of vaccinated children are spread over the whole scale.",
+      "caption": "Villages differ far more in vaccine coverage than in blood pressure (simulated district, one dot a village). Some of the vaccine scatter is chance: a village has only 5 to 30 children.",
+      "code": "what <- c(\"Children with all vaccines\",\n          \"Adults with high blood pressure\")\nshare <- data.frame(\n  what = factor(rep(what, each = 96), what),\n  share = 100 * c(\n    tapply(children$vaccinated, children$village, mean),\n    tapply(district$high, district$village, mean)))\noverall <- data.frame(what = factor(what, what),\n  share = 100 * c(mean(children$vaccinated), mean(district$high)))\nset.seed(1) # scatter the dots the same way every time\nggplot(share, aes(share, 0)) +\n  geom_jitter(height = 0.3, width = 0, alpha = 0.6, size = 2) +\n  geom_vline(data = overall, aes(xintercept = share)) +\n  facet_wrap(~what, ncol = 1) +\n  labs(x = \"Share in the village (%)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-villages-1.svg",
+      "output": ""
+    },
+    "icc": {
+      "code": "icc <- function(y, village) {\n  size <- tabulate(village)\n  n <- sum(size)\n  k <- length(size)\n  centre <- rowsum(+y, village)[, 1] / size\n  between <- sum(size * (centre - mean(y))^2) / (k - 1)\n  within <- sum((y - centre[village])^2) / (n - k)\n  m0 <- (n - sum(size^2) / n) / (k - 1)\n  (between - within) / (between + (m0 - 1) * within)\n}\nrho <- c(vaccines = icc(children$vaccinated, children$village),\n         pressure = icc(district$high, district$village))\nrho",
+      "output": "  vaccines   pressure \n0.18287716 0.02707185 "
+    },
+    "linear": {
+      "code": "bp$z <- bp$weight * (bp$high - us) / sum(bp$weight)\nunits <- aggregate(z ~ psu + stratum, data = bp, FUN = sum)\ntable(table(units$stratum)) # strata by number of units\nin_stratum <- tapply(units$z, units$stratum,\n  function(t) length(t) / (length(t) - 1) * sum((t - mean(t))^2))\nse_us <- sqrt(sum(in_stratum))\ndf <- nrow(units) - length(in_stratum)\nse_naive <- sqrt(us * (1 - us) / nrow(bp))\nc(se = se_us, naive = se_naive, df = df,\n  deff = (se_us / se_naive)^2)\nus + c(-1, 1) * qt(0.975, df) * se_us",
+      "output": "\n 2 \n15 \n          se        naive           df         deff \n 0.017380559  0.006752453 15.000000000  6.625282255 \n[1] 0.3568347 0.4309263"
+    },
+    "near": {
+      "code": "near <- villages$village[order(villages$distance)][1:30]\neasy_adults <- district[district$village %in% near, ]\neasy_children <- children[children$village %in% near, ]\nc(nrow(easy_adults), mean(easy_adults$high))\nc(nrow(easy_children), mean(easy_children$vaccinated))",
+      "output": "[1] 7191.0000000    0.3646224\n[1] 457.0000000   0.8052516"
+    },
+    "order": {
+      "code": "set.seed(7)\nfixed <- replicate(1000,\n  survey_children(draw_villages(listing = 1:96))[\"p\"])\nby_centre <- replicate(1000, survey_children(\n  draw_villages(order(villages$centre, runif(96))))[\"p\"])\nround(100 * c(numbered = sd(fixed),\n  centre_by_centre = sd(by_centre),\n  shuffled = sd(child_30[\"p\", ])), 1)",
+      "output": "        numbered centre_by_centre         shuffled \n             2.1              3.7              4.0 "
+    },
+    "repeats": {
+      "code": "R <- 4000\nset.seed(6)\nadult_30 <- replicate(R, survey_adults())\nchild_30 <- replicate(R, survey_children())\nn_child <- round(mean(child_30[\"n\", ]))\nadult_1 <- replicate(R, mean(sample(district$high, 360)))\nchild_1 <- replicate(R,\n  mean(sample(children$vaccinated, n_child)))\n\nmiss <- list(\n  \"Vaccines, children one by one\" =\n    child_1 - mean(children$vaccinated),\n  \"Vaccines, 30 villages\" =\n    child_30[\"p\", ] - mean(children$vaccinated),\n  \"Blood pressure, adults one by one\" =\n    adult_1 - mean(district$high),\n  \"Blood pressure, 30 villages\" =\n    adult_30[\"p\", ] - mean(district$high))\nwithin5 <- sapply(miss, function(m) mean(abs(m) < 0.05))\nwithin5",
+      "output": "    Vaccines, children one by one             Vaccines, 30 villages \n                          0.95600                           0.79300 \nBlood pressure, adults one by one       Blood pressure, 30 villages \n                          0.95425                           0.92000 "
+    },
+    "rule": {
+      "code": "w <- adults[unlist(doors)] # one weight a household\ncv2 <- mean((w - mean(w))^2) / mean(w)^2\nrule <- c(vaccines = 1 + (n_child / 30 - 1) * unname(rho[1]),\n          pressure = (1 + 11 * unname(rho[2])) * (1 + cv2))\nround(rbind(rule = rule, repeated_surveys = deff), 2)",
+      "output": "                 vaccines pressure\nrule                 2.57     1.48\nrepeated_surveys     2.50     1.38"
+    },
+    "scattered": {
+      "code": "set.seed(1)\nvisited <- replicate(200,\n  length(unique(sample(district$village, 360))))\nmedian(visited)",
+      "output": "[1] 93"
+    },
+    "size": {
+      "code": "alone <- 1.96^2 * 0.5 * 0.5 / 0.10^2\nplanned <- 1 + (10 - 1) * 0.18\nalone\nplanned\nalone * planned\nceiling(alone * planned / 10)",
+      "output": "[1] 96.04\n[1] 2.62\n[1] 251.6248\n[1] 26"
+    },
+    "surveys": {
+      "code": "survey_adults <- function(chosen = draw_villages()) {\n  house <- unlist(lapply(doors[chosen], sample, size = 12))\n  y <- rbinom(360, 1, highs[house] / adults[house]) # one adult\n  estimate(y, adults[house], rep(1:30, each = 12))\n}\nsurvey_children <- function(chosen = draw_villages()) {\n  found <- lapply(kids[chosen],\n    function(x) x[sample.int(length(x), min(10, length(x)))])\n  take <- lengths(found)\n  w <- lengths(kids[chosen]) / take / villages$households[chosen]\n  c(estimate(unlist(found), rep(w, take), rep(1:30, take)),\n    n = sum(take))\n}",
+      "output": ""
+    },
+    "tools": {
+      "code": "adults <- tabulate(district$household) # adults per household\nhighs <- rowsum(+district$high, district$household)[, 1]\ndoors <- split(seq_along(adults),\n  district$village[!duplicated(district$household)])\nkids <- split(children$vaccinated, children$village)\n\n# weighted share, and its standard error from the 30 villages\nestimate <- function(y, w, village) {\n  p <- sum(w * y) / sum(w)\n  z <- rowsum(w * (y - p), village)[, 1] / sum(w)\n  c(p = p, se = sqrt(30 / 29 * sum(z^2)))\n}",
+      "output": ""
+    },
+    "us": {
+      "code": "bp <- read.csv(\"../../data/bp.csv\")\nbp <- bp[!is.na(bp$sbp) & !is.na(bp$dbp), ] # with a reading\nbp$high <- with(bp, sbp >= 140 | dbp >= 90 |\n                      told %in% 1 | treated %in% 1)\nus <- weighted.mean(bp$high, bp$weight)\nc(n = nrow(bp), counted = mean(bp$high), weighted = us)\nc(mean(bp$age >= 60), weighted.mean(bp$age >= 60, bp$weight))",
+      "output": "           n      counted     weighted \n5236.0000000    0.4533995    0.3938805 \n[1] 0.3653552 0.2827449"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/survey/index.md": "f65b75ed9638e5696ce66eb6cb916e2c6c58682095e9ee5939ba020e3b50a771",
-    "content/lectures/comm-epid/survey/index.qmd": "e914e147911387f9bd7e133dd4f310ad69eed357014621f50c3fca22699d8c0b",
+    "content/lectures/comm-epid/survey/figures/fig-thousand-1.svg": "d283831704f2c5f1c53daae6b8580824872c283aaf67d99c8b7de4730ce7a1a4",
+    "content/lectures/comm-epid/survey/figures/fig-villages-1.svg": "757f71ee5b01c12a894b734605b9edba37ffe758cc893cd175798e2198de2f08",
+    "content/lectures/comm-epid/survey/index.md": "252197b05fec70a3cabd8ce48f9da31ba842a01dff5e9e78f5e372d25811909f",
+    "content/lectures/comm-epid/survey/index.qmd": "2ab7128a9bd60849763d385950b6c069a861fea706628163f73f6a2f4f148dfa",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
@@ -14,12 +95,12 @@
     "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
     "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
     "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
-    "content/lectures/data/district.R": "e2b8013b34be6caf7b22064b4c15f3ba311b5d697c22e960c9a161af0f6931e7",
-    "content/lectures/data/district.csv": "740c827d1cbef5e7870dc62ebf86b6699d20445c0f3ed0d0036fc306b1f3edaa",
+    "content/lectures/data/district.R": "e41706d7dbed47d46213a4fbdf292be80e0ae489605b81c3505d3690347e6d52",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
     "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
     "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
     "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
-    "content/lectures/data/forms.csv": "6a8acc6936c15d71b3430f50596a66c52e4cde1fadf6b4d5d9357ceeede91b29",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
     "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
     "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
     "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
