@@ -586,7 +586,7 @@ the rest.
 40
 <!--slot-->
 
-times higher, on average, were the private laboratory's cholesterol numbers in
+times as high, on average, were the private laboratory's cholesterol numbers in
 March than in its other months, under the same unit.
 
 {{% /lectures/keynumber %}}
