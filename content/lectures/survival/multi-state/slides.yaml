@@ -1,0 +1,183 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Following people through more than one state
+
+slides:
+  - layout: statement
+    body: |
+      "Will it turn into cancer?"
+
+      "Something else may come first."
+    notes: |
+      A blood test shows an unusual protein in somebody who feels well. Let the room
+      answer before going on. What would a useful answer look like?
+
+  - layout: content
+    heading: The people
+    body: |
+      **MGUS**: a protein from one family of plasma cells. Often harmless, sometimes
+      it becomes a cancer.
+
+      **1,384** people, Mayo Clinic, found 1960 to 1994, median age 72.
+    notes: |
+      Real people. The data set is mgus2 in the R package survival. "Undetermined
+      significance" means that at the start nobody can say for certain who will get
+      the cancer.
+
+  - layout: figure
+    heading: Draw the boxes first
+    chunk: fig-boxes
+    notes: |
+      States are boxes, transitions are arrows. Everybody is in exactly one box at
+      any moment. Two arrows out of one box with nothing beyond would be competing
+      risks. The question: what share is in each box after ten years?
+
+  - layout: figure
+    heading: Six real people
+    chunk: fig-six
+    notes: |
+      Months since the finding. A: cancer at 29, dies at 44. B and C die without it.
+      D's record stops at 72. E: cancer at 84. F alive. Ask where the six are at 120.
+
+  - layout: content
+    heading: Pour from box to box
+    steps: true
+    body: |
+      - Start: 12 twelfths without cancer
+      - Month 29: 1 of 6 gets it, pour 2 across
+      - Months 44, 48, 60: three deaths
+      - Month 84: 1 of 2 gets it, pour 3 across
+      - Ten years: **3** well, **3** with cancer, **6** dead, in twelfths
+    notes: |
+      At each move the arrow takes the share of those watched in the box who moved.
+      A record that stops pours nothing. This is the Aalen-Johansen estimate. With
+      one arrow it is Kaplan-Meier.
+
+  - layout: figure
+    heading: All 1,384
+    chunk: fig-states
+    notes: |
+      Ten years: 40 alive without the cancer, 1 alive with it, 5 dead after it, 53
+      dead without it. The two bottom bands are everybody who has had it.
+
+  - layout: statement
+    heading: Ten years after the finding
+    body: |
+      **6 in 100** had developed the cancer.
+
+      **53 in 100** had died without it.
+    notes: |
+      95% intervals: 5 to 8, and 51 to 56. At twenty years: 10 (8 to 12) and 72.
+      Only 1 in 100 is alive with the cancer at ten years. Two counts, two
+      questions.
+
+  - layout: figure
+    heading: One curve says too many
+    chunk: fig-km
+    notes: |
+      One minus Kaplan-Meier treats death without the cancer as a record that
+      stopped. It says 9.5 in 100 at ten years, against 6.4, and 21 at twenty,
+      against 10. It describes a world where nobody dies of anything else.
+
+  - layout: content
+    heading: Years spent in each box
+    body: |
+      Of the first 20 years after the finding, on average:
+
+      - **9.2 years** alive without the cancer
+      - **3 months** alive with it
+      - **10.5 years** dead
+    notes: |
+      The areas of the bands. These are averages over everybody, most of whom never
+      get the cancer. Three months is not how long a person with it lives.
+
+  - layout: content
+    heading: Each arrow has its own speed
+    body: |
+      | Arrow | Per 100 a year |
+      |---|---|
+      | No cancer to cancer | 1.1 |
+      | No cancer to dead | 8.0 |
+      | Cancer to dead | 39.6 |
+    notes: |
+      About 1 in 100 a year get the cancer. Why not 20 in 100 after twenty years?
+      Because the other arrow out of the box is more than seven times as fast.
+
+  - layout: figure
+    heading: A model for each arrow
+    chunk: fig-arrows
+    notes: |
+      The protein raises the hazard of the cancer and does little to death. Men die
+      sooner. Age raises all three, death most: per ten years, 1.18 for the cancer
+      and 1.9 for death without it.
+
+  - layout: content
+    heading: Older, riskier, and less likely to get it
+    body: |
+      | Two men | Aged 60 | Aged 80 |
+      |---|---|---|
+      | Hazard of the cancer | 1 | 1.4 |
+      | Had it by 20 years, per 100 | 10 | 6 |
+      | Died without it by then, per 100 | 55 | 91 |
+    notes: |
+      From the models, for a protein level of 1.2 g per tenth of a litre. The 80
+      year old has the higher hazard while alive and the lower chance, because death
+      comes first.
+
+  - layout: split
+    heading: Two kinds of ratio
+    chunk: finegray
+    show: [output]
+    body: |
+      Ten years of age:
+
+      cause-specific **1.18**
+
+      subdistribution **0.84**
+
+      (0.76 to 0.94)
+    notes: |
+      The cause-specific hazard is about those still alive in the box. Fine and
+      Gray's subdistribution hazard is tied to the share who get the cancer. For the
+      protein the two agree, 2.4.
+
+  - layout: statement
+    heading: Does the box remember?
+    body: |
+      Two people alive with the cancer ten years after the finding.
+
+      One learnt of it last month, one eight years ago.
+
+      A **Markov** model gives them the same forecast.
+    notes: |
+      The Markov assumption: only the box, and here the years since the finding,
+      matter. Ask whether that is believable.
+
+  - layout: figure
+    heading: Restart the clock
+    chunk: fig-after
+    notes: |
+      Counted from the day the cancer was found: half had died at 20 months, 45 in
+      100 alive at two years. In the first six months, a cut chosen after looking, the
+      danger was 2.2 times the later danger; without the 9 recorded only at death,
+      1.5 (0.9 to 2.6).
+
+  - layout: content
+    heading: What changes with the clock
+    chunk: restart
+    show: [output]
+    body: |
+      Share alive with the cancer, per 100, at 5, 10 and 20 years.
+    notes: |
+      The shares hardly move, since Aalen-Johansen shares stay right without the
+      Markov assumption, if records that stop are like the others. A forecast from
+      one box can change.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      A share for each box, not a yes or no.
+
+      And nothing here says what will happen to **one** person.
+    notes: |
+      People found 1960 to 1994, one clinic, the care of that time. Next: things
+      that happen again and again.
