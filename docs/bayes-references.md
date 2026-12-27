@@ -94,6 +94,14 @@ further reading only.
 - Bürkner, P., & Vuorre, M. (2019). Ordinal Regression Models in Psychology: A Tutorial.
   *Advances in Methods and Practices in Psychological Science*, 2(1), 77-101.
   <https://doi.org/10.1177/2515245918823199>
+- Albert, A., & Anderson, J. A. (1984). On the existence of maximum likelihood estimates
+  in logistic regression models. *Biometrika*, 71(1), 1-10.
+  <https://doi.org/10.1093/biomet/71.1.1>
+- Ghosh, J., Li, Y., & Mitra, R. (2018). On the Use of Cauchy Prior Distributions for
+  Bayesian Logistic Regression. *Bayesian Analysis*, 13(2), 359-383.
+  <https://doi.org/10.1214/17-BA1051>
+- Firth, D. (1993). Bias reduction of maximum likelihood estimates. *Biometrika*, 80(1),
+  27-38. <https://doi.org/10.1093/biomet/80.1.27>
 
 ## 7. `hierarchies`
 
