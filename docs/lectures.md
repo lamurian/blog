@@ -237,8 +237,8 @@ differ:
 - `error` (`cohort`; **the noise is added by us, say so**; `ghana` for repeat readings):
   noise in the outcome widens, noise in the cause weakens; the reliability ratio; the odds
   ratio of death for pressure, age and sex held equal, with noise of 10 mm Hg added:
-  the coefficient falls by about 30%, more than the 21% of the simple rule, because age
-  holds part of it; a noisy confounder leaves confounding behind; noise is not always
+  the coefficient falls by about a fifth over 200 draws (one draw varies as much as that,
+  so average many); a noisy confounder leaves confounding behind; noise is not always
   towards zero; repeat readings, regression calibration, SIMEX in base R.
 - `dependence` (`words`: 7,096 correct answers of 25 people; `ghana`): effective sample
   size: an intraclass correlation of 0.29 makes 7,096 answers worth about 86 for a mean; for
