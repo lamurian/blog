@@ -1,0 +1,203 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What gets lost when one code is turned into another?
+
+slides:
+  - layout: statement
+    body: |
+      The hospital in the other town now wants our records in **SNOMED CT**.
+    notes: |
+      The Systematized Nomenclature of Medicine Clinical Terms, a very large
+      list of medical ideas with numbers. The records officer tries it first on
+      their own desk: there and back. The patients are real, from Cleveland in
+      the 1980s; the request and the trial are our story.
+
+  - layout: content
+    heading: There, and not quite back
+    chunk: trip
+    show: [output]
+    notes: |
+      The second line of the folder. Pain that is not angina has no exact entry
+      on our short list, so it goes out as chest pain. On the way back three
+      entries of our code book are chest pain. Ask the room which one he had.
+
+  - layout: statement
+    heading: Rice
+    body: |
+      *Padi*, *beras*, *nasi*. All three are "rice".
+
+      Now translate "rice" back.
+    notes: |
+      The plant or unhusked grain, the raw grain, the cooked rice. Going into the
+      wider word nobody notices a loss. Coming back, the difference is gone.
+
+  - layout: statement
+    heading: Read the table backwards?
+    body: |
+      It works on our own lines, and invents an answer for anybody else's.
+    notes: |
+      We sent only one kind of pain as "chest pain", so turning the table round
+      brings all 303 home. But somebody who writes only "chest pain" about
+      typical angina would be told that it is not angina.
+
+  - layout: content
+    heading: Find the map, do not guess it
+    chunk: pairs
+    show: [code, output]
+    notes: |
+      The same patients in two files, paired on six facts that both write alike.
+      Read the cross table row by row: each row has one filled cell. 0 to 4, 1
+      to 2, 2 to 3, 3 to 1. We were lucky to have both files.
+
+  - layout: content
+    heading: A map has a direction
+    chunk: dx
+    show: [output]
+    body: |
+      Theirs to ours works. Ours to theirs does not.
+    notes: |
+      The original writes 0 for no disease and 1 to 4 for disease. A yes in our
+      file could be any of the four. The reversed label of our copy is repaired
+      first.
+
+  - layout: content
+    heading: A word for how well
+    body: |
+      | Word | The code we send to |
+      |---|---|
+      | equal | says the same |
+      | wider | covers more |
+      | narrower | covers less |
+      | related | only overlaps |
+      | none | is not there |
+    notes: |
+      Say which side the word describes. "Our code is narrower" and "the
+      standard is wider" are one fact.
+
+  - layout: content
+    heading: Six lines of the map
+    body: |
+      | We have | Goes out as | How well |
+      |---|---|---|
+      | Cholesterol | cholesterol | equal |
+      | Typical angina | typical angina | equal |
+      | Pain, not angina | chest pain | wider |
+      | Highest heart rate | heart rate | wider |
+      | No chest pain | asymptomatic | related |
+      | ST depression | no code | none |
+    notes: |
+      Measurements use LOINC, the Logical Observation Identifiers Names and
+      Codes. ST depression is a dip in the heart's tracing during exercise.
+      Asymptomatic means no symptom at all, more than we ever said.
+
+  - layout: statement
+    heading: The tempting code
+    body: |
+      "Non-cardiac chest pain" is **not** the same as pain that is not angina.
+    notes: |
+      Pain can come from the heart and not be angina. A wider code says less
+      than we know. A wrongly narrow one says something nobody found.
+
+  - layout: statement
+    heading: ConceptMap
+    body: |
+      FHIR R4: "wider" describes the code mapped **to**.
+
+      R5: "source is narrower than target".
+    notes: |
+      Fast Healthcare Interoperability Resources. Same relation, two spellings.
+      The specification also says that a map runs one way and that the reverse
+      cannot be taken for granted.
+
+  - layout: figure
+    heading: How much comes home
+    chunk: fig-home
+    notes: |
+      The strict rule: back as it left only if the line says equal. Blood
+      pressure passes although "at rest" stayed behind. Highest heart rate, ST
+      depression and diagnosis come back for nobody. Chest pain for 73.
+
+  - layout: statement
+    body: |
+      **87 of 303** left as pain that is not angina and arrived as "chest pain".
+    notes: |
+      And a disagreement to put to the room: does "asymptomatic" count as home?
+      If yes, chest pain returns on 216 lines instead of 73.
+
+  - layout: content
+    heading: Add, do not replace
+    chunk: kept
+    show: [output]
+    body: |
+      The standard code goes beside our own.
+    notes: |
+      A FHIR record can carry several codes for one value, and the words as
+      written. Then nobody has to translate backwards.
+
+  - layout: content
+    heading: Unmapped is not absent
+    chunk: fell
+    show: [code, output]
+    notes: |
+      Our copy writes 4 vessels on 5 lines and 0 for another heart test on 2.
+      The original is blank there. A join keeps only the rows with a partner:
+      303, then 301, then 296. With a line for "not recorded", 303 again.
+
+  - layout: content
+    heading: One map, one code list
+    chunk: others3
+    show: [output]
+    notes: |
+      The 617 patients of the three other hospitals use the original numbers.
+      Through our map, chest pain is wrong for all: 352 have a 4, which we do
+      not list, and 265 pass quietly with another kind of pain.
+
+  - layout: statement
+    heading: Two coders
+    body: |
+      Three companies, the same items: the same main concept from all three for
+      **33 in 100**.
+    notes: |
+      Andrews and colleagues, 2007. 319 items from research forms, SNOMED CT.
+      Two of three agreed for 44, none for 23. One study, on forms, on an older
+      SNOMED CT. A code is a judgement.
+
+  - layout: content
+    heading: Two map, a third decides
+    steps: true
+    body: |
+      - Two people map on their own
+      - A third settles the differences
+      - The reason is written down
+      - Versions, date, owner
+    notes: |
+      The US National Library of Medicine builds its map from SNOMED CT to
+      ICD-10-CM with two independent specialists and a third for differences.
+      Maps grow old as code lists change.
+
+  - layout: content
+    heading: A list for one question
+    chunk: sets
+    show: [code, output]
+    notes: |
+      A value set. Typical angina: 23. Any angina: 73. Any chest pain: 160. All
+      three are right. A count without its list means little.
+
+  - layout: content
+    heading: Monday
+    steps: true
+    body: |
+      - Test both code books
+      - A word for how well, and which way
+      - Keep the original beside the new
+      - Count in, count out
+      - Try there and back first
+    notes: |
+      And a second person for the hard lines, and an owner for the map.
+
+  - layout: statement
+    heading: The codes fit
+    body: |
+      Then why is the record wrong?
+    notes: |
+      A record says "heart attack" about a woman we invented. The code is real,
+      the map says equal, and she never had one. Next: Not Her, Her Mother.
