@@ -25,12 +25,8 @@
       "output": "  level   slope damping \n   0.94    0.27    0.80 \nlevel slope \n 0.99  0.24 \nours.alpha     theirs \n  56035.02   56035.02 "
     },
     "data": {
-      "code": "weekly <- read.csv(\"../../data/weekly-deaths.csv\")\nweekly <- subset(weekly, year <= 2019)\nweekly$ending <- as.Date(weekly$ending)\nknown <- subset(weekly, year <= 2018)  # to learn from\nhidden <- subset(weekly, year == 2019) # in the envelope\nc(known = nrow(known), hidden = nrow(hidden))\nround(tapply(weekly$cancer, weekly$year, mean))",
+      "code": "weekly <- read.csv(\"../../data/weekly-deaths.csv\")\nweekly <- subset(weekly, year <= 2019)\nweekly$ending <- as.Date(weekly$ending)\nknown <- subset(weekly, year <= 2018)  # to learn from\nhidden <- subset(weekly, year == 2019) # kept for the test\nc(known = nrow(known), hidden = nrow(hidden))\nround(tapply(weekly$cancer, weekly$year, mean))",
       "output": " known hidden \n   261     52 \n 2014  2015  2016  2017  2018  2019 \n11350 11422 11439 11489 11494 11502 "
-    },
-    "envelope": {
-      "code": "m <- nrow(known)\nlevel_one <- head(smooth(weekly$all, over), -1)\nslope_one <- with_slope(weekly$all, holt$alpha, holt$beta, 1)$one\ndamp_one <- with_slope(weekly$all, d[1], d[2], d[3])$one\nseason_one <- HoltWinters(ts(weekly$all, frequency = 52),\n  alpha = hw$alpha, beta = hw$beta, gamma = hw$gamma)$fitted\nweek_ahead <- list(\n  in_2019(c(NA, head(weekly$all, -1))),\n  weekly$all[m - 52 + 1:52],\n  in_2019(level_one), in_2019(slope_one), in_2019(damp_one),\n  in_2019(season_one[, \"xhat\"]))\ndamped <- with_slope(known$all, d[1], d[2], d[3])\nyear_ahead <- list(\n  rep(known$all[m], 52),\n  tail(known$all, 52),\n  rep(tail(smooth(known$all, over), 1), 52),\n  as.vector(predict(holt, 52)),\n  damped$level + cumsum(d[3]^(1:52)) * damped$slope,\n  as.vector(predict(hw, 52)))\nscore <- function(f) typical(hidden$all - f)\nresults <- data.frame(\n  recipe = c(\"Same again (last week)\", \"Same week last year\",\n             paste(\"Level only, weight\", round(over, 1)),\n             \"Level and slope\",\n             \"Level and fading slope\", \"Holt-Winters\"),\n  week = sapply(week_ahead, score),\n  year = sapply(year_ahead, score))\nprint(results, digits = 4)",
-      "output": "                  recipe   week year\n1 Same again (last week)  686.8 2890\n2    Same week last year 2412.4 2412\n3 Level only, weight 1.1  692.2 2868\n4        Level and slope  678.1 7353\n5 Level and fading slope  669.4 2933\n6           Holt-Winters  813.7 3618"
     },
     "fig-choose": {
       "alt": "A curve of typical miss against smoothing weight from 0 to 1. It falls steeply from 226 deaths, has a broad flat bottom between about 0.3 and 0.5 near 174, and rises to 208 at a weight of 1.",
@@ -66,6 +62,10 @@
       "code": "names3 <- c(\"Same week 2018\", \"Holt\\u2013Winters\",\n            \"Level and slope\")\nforecasts <- data.frame(ending = rep(hidden$ending, 3),\n  deaths = unlist(year_ahead[c(2, 6, 4)]),\n  recipe = factor(rep(names3, each = 52), levels = names3))\nggplot(forecasts, aes(ending, deaths / 1000)) +\n  geom_point(data = hidden, aes(y = all / 1000),\n             colour = \"#80868d\", size = 1.6) +\n  geom_line(aes(colour = recipe, linetype = recipe),\n            linewidth = 0.9) +\n  scale_colour_manual(NULL,\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"longdash\", \"solid\", \"11\")) +\n  scale_x_date(date_breaks = \"3 months\", date_labels = \"%b\") +\n  labs(x = \"2019\", y = \"Deaths a week (thousands)\") +\n  guides(colour = guide_legend(nrow = 2),\n         linetype = guide_legend(nrow = 2))",
       "figure": "figures/fig-year-1.svg",
       "output": ""
+    },
+    "hidden-year": {
+      "code": "m <- nrow(known)\nlevel_one <- head(smooth(weekly$all, over), -1)\nslope_one <- with_slope(weekly$all, holt$alpha, holt$beta, 1)$one\ndamp_one <- with_slope(weekly$all, d[1], d[2], d[3])$one\nseason_one <- HoltWinters(ts(weekly$all, frequency = 52),\n  alpha = hw$alpha, beta = hw$beta, gamma = hw$gamma)$fitted\nweek_ahead <- list(\n  in_2019(c(NA, head(weekly$all, -1))),\n  weekly$all[m - 52 + 1:52],\n  in_2019(level_one), in_2019(slope_one), in_2019(damp_one),\n  in_2019(season_one[, \"xhat\"]))\ndamped <- with_slope(known$all, d[1], d[2], d[3])\nyear_ahead <- list(\n  rep(known$all[m], 52),\n  tail(known$all, 52),\n  rep(tail(smooth(known$all, over), 1), 52),\n  as.vector(predict(holt, 52)),\n  damped$level + cumsum(d[3]^(1:52)) * damped$slope,\n  as.vector(predict(hw, 52)))\nscore <- function(f) typical(hidden$all - f)\nresults <- data.frame(\n  recipe = c(\"Same again (last week)\", \"Same week last year\",\n             paste(\"Level only, weight\", round(over, 1)),\n             \"Level and slope\",\n             \"Level and fading slope\", \"Holt-Winters\"),\n  week = sapply(week_ahead, score),\n  year = sapply(year_ahead, score))\nprint(results, digits = 4)",
+      "output": "                  recipe   week year\n1 Same again (last week)  686.8 2890\n2    Same week last year 2412.4 2412\n3 Level only, weight 1.1  692.2 2868\n4        Level and slope  678.1 7353\n5 Level and fading slope  669.4 2933\n6           Holt-Winters  813.7 3618"
     },
     "holt-winters": {
       "code": "yearly <- ts(known$all, frequency = 52) # a season of 52 weeks\nhw <- HoltWinters(yearly)\nround(c(level = hw$alpha[[1]], slope = hw$beta[[1]],\n        season = hw$gamma[[1]]), 2)\nround(hw$coefficients[c(\"a\", \"b\", \"s1\")])",
@@ -167,8 +167,8 @@
     "content/lectures/time-series/smoothing/figures/fig-stubborn-1.svg": "62f80ce155c8c7d4fe1dbffdd26e21a1a28805954d00ff13b749f8468a6f0ddb",
     "content/lectures/time-series/smoothing/figures/fig-weights-1.svg": "c2835f884f3c966571ca4cfc12972cf60453f376cba22323698eced1928ae8d0",
     "content/lectures/time-series/smoothing/figures/fig-year-1.svg": "39361e898fdc3f16145c19f61b8c4f50ef0b6b2738601fd555f59ae573b98727",
-    "content/lectures/time-series/smoothing/index.md": "e99ea04b67a13ae03f4480bfb85dc0f927778954ef0ac5aeb658cbeaf8b91f17",
-    "content/lectures/time-series/smoothing/index.qmd": "b7ee1772f2c2ef9a768c3538510bf86078ed9656d3bb8f5cddb81b0d467aebf9",
+    "content/lectures/time-series/smoothing/index.md": "cf7f3f25e219c240ccb59a4c26d80dea60d4e30ae60945bf21f739be988d42d8",
+    "content/lectures/time-series/smoothing/index.qmd": "d000d588b8f9905f49d9076e64803c0ced096674a9d9803e8d089b8087d20d38",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

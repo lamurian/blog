@@ -41,7 +41,7 @@ weekly <- read.csv("../../data/weekly-deaths.csv")
 weekly <- subset(weekly, year <= 2019)
 weekly$ending <- as.Date(weekly$ending)
 known <- subset(weekly, year <= 2018)  # to learn from
-hidden <- subset(weekly, year == 2019) # in the envelope
+hidden <- subset(weekly, year == 2019) # kept for the test
 c(known = nrow(known), hidden = nrow(hidden))
 round(tapply(weekly$cancer, weekly$year, mean))
 ```
@@ -619,7 +619,7 @@ recipe forecasts one week ahead all year, its weights frozen. In the second, it
 stands at the end of 2018 and forecasts the whole year at once.
 
 ```{r}
-#| chunk: envelope
+#| chunk: hidden-year
 m <- nrow(known)
 level_one <- head(smooth(weekly$all, over), -1)
 slope_one <- with_slope(weekly$all, holt$alpha, holt$beta, 1)$one

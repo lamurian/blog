@@ -42,7 +42,7 @@ weekly <- read.csv("../../data/weekly-deaths.csv")
 weekly <- subset(weekly, year <= 2019)
 weekly$ending <- as.Date(weekly$ending)
 known <- subset(weekly, year <= 2018)  # to learn from
-hidden <- subset(weekly, year == 2019) # in the envelope
+hidden <- subset(weekly, year == 2019) # kept for the test
 c(known = nrow(known), hidden = nrow(hidden))
 ```
 

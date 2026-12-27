@@ -156,8 +156,8 @@ slides:
       0.00, season 1.00. Last year's shape counts fully.
 
   - layout: content
-    heading: The envelope, all causes
-    chunk: envelope
+    heading: The hidden year, all causes
+    chunk: hidden-year
     show: [output]
     body: |
       Typical miss in 2019, one week ahead and a whole year ahead.
