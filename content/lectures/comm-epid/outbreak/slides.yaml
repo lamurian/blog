@@ -3,5 +3,210 @@ subtitle: "What made the guests ill?"
 
 slides:
   - layout: statement
-    body: This lecture is being written.
-    notes: To come.
+    body: |
+      Your phone rings early.
+
+      "A church supper last evening. Many of the guests have been ill all night.
+      **What do you do first?**"
+    notes: |
+      Collect answers before showing anything. Most will say "find out what
+      they ate". Keep that answer; we come back to it.
+
+  - layout: statement
+    heading: A drill with a real supper
+    body: |
+      18 April 1940, a village church in Oswego County, New York.
+
+      About 80 attended. **75** were questioned. **46** had been ill.
+    notes: |
+      Nausea, vomiting, diarrhoea, belly pain. No raised temperature reported.
+      All recovered within 24 to 30 hours.
+      These were real people. The source is the CDC case study 401-303, which
+      quotes the investigator's report.
+
+  - layout: content
+    heading: Ten steps, not always in order
+    body: |
+      1. Prepare
+      2. Confirm the diagnosis
+      3. Confirm the outbreak
+      4. Define and count cases
+      5. Time, place, person
+      6. Protect people now
+      7. Suspect and test
+      8. Study further
+      9. Control and check
+      10. Tell people
+    notes: |
+      The steps of the CDC Field Epidemiology Manual. Step 6 can jump the queue.
+      Here steps 2 and 3 are quick. No stool samples were collected, and family
+      members who stayed at home did not fall ill.
+
+  - layout: content
+    heading: Decide who counts
+    body: |
+      A **case**: a guest with nausea, vomiting, diarrhoea or belly pain,
+      starting on 18 or 19 April, after eating food made for the supper.
+
+      What, when, who. **No dish is named.**
+    notes: |
+      Ask why no dish may appear: the definition would decide the answer.
+      Our file records only ill or not ill, so the complaints cannot be checked
+      guest by guest.
+
+  - layout: content
+    heading: One row for each person
+    body: |
+      | Guest | Ate at | Ill from |
+      |---|---|---|
+      | No. 3 | 18:30 | 00:30 |
+      | No. 9 | 22:00 | 01:00 |
+      | No. 16 | not recorded | 10:30 |
+      | No. 52 | 11:00 | **15:00, 18 April** |
+      | No. 1 | not recorded | not ill |
+    notes: |
+      This is a line list. Ill from: 19 April unless said otherwise. Let them
+      find the odd row. The supper began at 18:00.
+
+  - layout: figure
+    heading: One night in one picture
+    chunk: fig-curve
+    notes: |
+      The epidemic curve. A steep rise and fall: many people took in the same
+      thing at about the same time. Spread from person to person tends to give
+      waves. And one case stands alone at 15:00.
+
+  - layout: statement
+    heading: Do not cross it out
+    body: |
+      The child ate at **11:00**. While watching the ice cream being frozen, he
+      was given a dish of the vanilla.
+    notes: |
+      A note in the CDC file. He counts, because the definition asks for food
+      made for the supper. Without him the vanilla ratio is 5.5 instead of 5.6.
+
+  - layout: figure
+    heading: How long after eating?
+    chunk: fig-times
+    notes: |
+      The incubation period, for the 22 of 46 cases with a recorded meal time.
+      Open circle: ate. Dot: fell ill. Median 4 hours, range 3 to 7.
+
+  - layout: statement
+    heading: Four hours
+    body: |
+      Too quick for a germ that must first multiply in the body.
+
+      It points to a poison already in the food, such as a germ's **toxin**.
+    notes: |
+      The timing fits a toxin. It cannot say which one, and it does not say
+      which food.
+
+  - layout: statement
+    heading: Guilty?
+    body: |
+      **29 of 46** who were ill had eaten baked ham.
+    notes: |
+      Back to the first answer: ask the sick what they ate. What is missing?
+      The people who ate ham and stayed well.
+
+  - layout: split
+    heading: Count the well too
+    chunk: attack
+    show: [code, output]
+    body: |
+      Attack rate: the share of those who ate a food and fell ill.
+    notes: |
+      In each table row 1 is "ate it" and column 1 is "ill". Ham eaters:
+      29 of 46. Ham avoiders: 17 of 29.
+
+  - layout: content
+    heading: Ham or vanilla ice cream?
+    body: |
+      | Dish | Ate it | Did not |
+      |---|---|---|
+      | Baked ham | 63% ill | 59% ill |
+      | Vanilla ice cream | 80% ill | 14% ill |
+
+      Risk ratio: **1.1** for ham, **5.6** for vanilla ice cream.
+    notes: |
+      43 of 54 against 3 of 21. Despite its name, the attack rate is a risk, not
+      a rate per unit of time.
+
+  - layout: figure
+    heading: Every dish on the table
+    chunk: fig-dishes
+    notes: |
+      Point: risk ratio. Line: 95% confidence interval. Vanilla 5.6, interval
+      1.9 to 16. All thirteen others include 1.
+
+  - layout: statement
+    heading: Fourteen dishes, fourteen tries
+    body: |
+      Chance had 14 goes at fooling us.
+
+      A split as lopsided as the vanilla one would turn up about once in
+      **4 million** suppers, if the dish made no difference.
+    notes: |
+      With 14 unrelated harmless dishes, at least one 95% interval would miss 1
+      about half the time. Vanilla is far beyond that. Still, the same guests
+      suggested the suspect and tested it.
+
+  - layout: content
+    heading: Did chocolate protect anyone?
+    body: |
+      | Who | Ate chocolate | Did not |
+      |---|---|---|
+      | All guests | 53% ill | 74% ill |
+      | Ate vanilla | 79% ill | 80% ill |
+      | No vanilla | 16% ill | 0% ill (of 2) |
+
+      Many who skipped vanilla took chocolate.
+    notes: |
+      Hold vanilla fixed and the protection goes. This is confounding, the topic
+      of a later chapter. The three ill without vanilla all ate chocolate (and
+      cake): the report suspected the shared scoop.
+
+  - layout: statement
+    heading: Act first, then finish proving
+    body: |
+      All the remaining ice cream was condemned.
+
+      Nobody is harmed by an uneaten dessert.
+    notes: |
+      Step 6. Acting on a good suspicion does not end the testing. The file
+      dates the condemning 19 May, a month after the supper: a slip for April,
+      or late.
+
+  - layout: content
+    heading: What the laboratory found
+    steps: true
+    body: |
+      - Large numbers of staphylococci in the **vanilla**, few in the chocolate
+      - Some strains leave toxins: illness in about 2 to 8 hours
+      - No toxin tested, no stool samples examined
+      - How the germs got in: not known
+    notes: |
+      The milk was boiled on 17 April; the mix stood overnight in the church
+      basement. Cultures from the two people who made it grew staphylococci, but
+      many healthy people carry them, and the report calls a link conjecture.
+      Toxin facts: Argudín and others, Toxins 2010.
+
+  - layout: content
+    heading: Tell the people (our draft)
+    body: |
+      > Our evidence points to the vanilla ice cream. We do not know how the germ
+      > got in, and we blame nobody. Wash hands, keep milk mixtures cold, and see
+      > a doctor if you are still unwell.
+    notes: |
+      A draft for the drill, not part of the 1940 file. Ask: what would you add,
+      and what would you leave out? No names of guests or cooks.
+
+  - layout: statement
+    heading: '"What if each sick person makes the next one ill?"'
+    body: |
+      This came from a tub and was over in a night.
+
+      Next: who gave it to whom?
+    notes: |
+      The next chapter: transmission, with measles in a village in 1861.

@@ -1,8 +1,9 @@
 ---
 title: "Something at the Supper"
 description: >-
-  A church supper in 1940, 75 guests, 46 of them ill by morning. We follow the
-  investigation step by step, from a list of names to one dish on the table.
+  A church supper in 1940: 46 of the 75 guests questioned were ill by the next
+  morning. We follow the investigation step by step, from a list of names to one
+  dish on the table.
 date: 2025-03-15
 weight: 110
 tags: ["epidemiology", "outbreak", "r"]
@@ -11,4 +12,599 @@ params:
   kind: lecture
 ---
 
-This lecture is being written. What made the guests ill?
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+pct <- function(part, whole) paste0(num(100 * part / whole), "%")
+hour <- function(x) format(x, "%H:%M")
+day <- function(x) paste(as.integer(format(x, "%d")), "April")
+```
+
+```{r}
+#| chunk: open
+supper <- read.csv("../../data/oswego.csv")
+nrow(supper)
+sum(supper$ill)
+```
+
+Your phone rings before it is light. It is the health officer.
+
+"A church supper last evening. Many of the guests have been ill all night. What
+do you do first?"
+
+Then the voice adds: "Relax. It is a drill. But the
+supper is real."
+
+[The Monday Report](/lectures/comm-epid/surveillance/) left an alarm ringing. The supper was held on 18 April 1940
+in the basement of a village church in Lycoming, Oswego County, New York. The
+next day the local health officer reported an outbreak of stomach illness, and a
+doctor training in epidemiology went to find the cause. The United States
+Centers for Disease Control and Prevention has long used that file to train
+investigators.[^case]
+
+About 80 people were known to have attended. The investigator questioned
+`r nrow(supper)` of them, and `r sum(supper$ill)` had been ill, mainly with
+nausea, vomiting, diarrhoea and belly pain. None of them reported a raised
+temperature, and all recovered within 24 to 30 hours. Nobody in this file is a
+name to us, but each was somebody's neighbour, and each had a wretched night.
+
+So: what made the guests ill?
+
+## Ten steps before you accuse a pudding
+
+"Easy," says the doctor. "Ask the sick what they ate." We will, and it will
+mislead us. An investigation has an order, which the same agency sets out in ten
+steps:[^steps]
+
+1. Prepare for the field work.
+2. Confirm the diagnosis.
+3. Make sure that there is an outbreak.
+4. Decide who counts, then find and count them.
+5. Describe them by time, place and person.
+6. Consider what can be done to protect people now.
+7. Form a suspicion, and test it.
+8. Plan further studies if needed.
+9. Put measures in place, and check that they work.
+10. Tell people what you found.
+
+The steps may overlap or change places. Here the second rests on the
+complaints, which point to something swallowed. The third is quick: a group does
+not usually spend one night vomiting together, and family members who stayed at
+home did not fall ill.
+
+## Decide who counts
+
+"Count everybody who felt unwell," says the doctor. Unwell how, and since when?
+We need a **case definition**: a written rule that says who is a case. Ours is a
+guest with nausea, vomiting, diarrhoea or belly pain that began on 18 or 19
+April, after eating food made for the supper. It names no dish, or it would
+decide the answer in advance. Our file records only "ill" or "not ill", so we
+take the investigator's word for the complaints.
+
+Each person then gets one row in a **line list**: who they are, what happened to
+them and when. Here are five of the `r nrow(supper)` rows.
+
+```{r}
+#| chunk: list
+minute <- "%Y-%m-%d %H:%M" # an empty cell becomes "not known"
+read_time <- function(x) {
+  as.POSIXct(x, format = minute, tz = "UTC")
+}
+supper$meal <- read_time(supper$meal)
+supper$onset <- read_time(supper$onset)
+cols <- c("person", "age", "meal", "onset", "vanilla_ice_cream")
+supper[match(c(3, 9, 16, 52, 1), supper$person), cols]
+```
+
+```{r}
+#| echo: false
+five <- supper[match(c(3, 9, 16, 52, 1), supper$person), ]
+knitr::kable(
+  data.frame(
+    paste0("No. ", five$person, ", aged ", five$age),
+    ifelse(is.na(five$meal), "not recorded", hour(five$meal)),
+    ifelse(five$ill == 0, "not ill",
+           paste0(hour(five$onset), ", ", day(five$onset))),
+    ifelse(five$vanilla_ice_cream == 1, "yes", "no")
+  ),
+  col.names = c("Guest", "Ate at", "Ill from",
+                "Vanilla ice cream"),
+  align = "llll",
+  caption = "Five guests, by their number in the file."
+)
+```
+
+Look at the fourth row. An `r supper$age[supper$person == 52]`-year-old was ill
+from 15:00 on 18 April. The supper did not begin until 18:00.
+
+## One night in one picture
+
+Stack the cases by the hour at which they fell ill,
+and you have an **epidemic curve**.
+
+```{r}
+#| chunk: odd
+cases <- supper[supper$ill == 1, ]
+cases$child <- cases$person == 52
+table(substr(format(cases$onset), 9, 13))
+```
+
+```{r}
+#| label: fig-curve
+#| fig-cap: "The cases by the hour in which they fell ill. They pile up in one night. One stands alone, before the supper."
+#| fig-alt: !expr 'sprintf("Bar chart of %d cases by hour of onset, 18 to 19 April 1940. A single case at 15:00, before the supper, which runs from 18:00 to 23:00. Then a steep hill from 21:00 to 02:00, with its top of %d cases in one hour after 01:00, and one last case at 10:00 the next morning.", nrow(cases), max(table(cases$hour)))'
+#| fig-height: 3.6
+library(ggplot2)
+cases$hour <- as.POSIXct(trunc(cases$onset, "hours"))
+at <- function(x) as.POSIXct(x, tz = "UTC")
+ggplot(cases) +
+  annotate("rect", xmin = at("1940-04-18 18:00"),
+           xmax = at("1940-04-18 23:00"), ymin = 0, ymax = Inf,
+           fill = "#8a4b00", alpha = 0.12) +
+  geom_bar(aes(hour + 1800, fill = child), width = 3300) +
+  annotate("text", x = at("1940-04-18 20:30"), y = 11,
+           label = "supper") +
+  annotate("text", x = at("1940-04-18 15:30"), y = 2.6,
+           label = "a child", colour = "#8a4b00") +
+  scale_fill_manual(values = c("#0f7981", "#8a4b00"),
+                    guide = "none") +
+  scale_x_datetime(
+    limits = at(c("1940-04-18 11:00", "1940-04-19 12:00")),
+    breaks = at(c("1940-04-18 12:00", "1940-04-18 18:00",
+                  "1940-04-19 00:00", "1940-04-19 06:00")),
+    labels = c("12:00\n18 April", "18:00", "00:00\n19 April",
+               "06:00")
+  ) +
+  labs(x = "Fell ill", y = "Cases")
+```
+
+@fig-curve rises steeply and falls within a few hours, the shape we expect when
+many people take in the same thing at about the same time. A disease that passes
+from person to person tends to come in waves, as we shall see in
+[the next chapter](/lectures/comm-epid/transmission/).
+
+Now the child. It is tempting to call an impossible time a slip of the pen and
+cross it out. Look it up instead. The row says that he ate at 11:00, and a note
+in the file explains it: while watching the ice cream being frozen, he was given
+a dish of the vanilla.
+
+So he counts: our rule asks for food made for the supper, not for a seat at it.
+Had it said "ill after 18:00", we would have thrown away a clue. The final
+answer, as we shall see, does not hang on him.
+
+## Four hours
+
+The time from taking something in to falling ill is the **incubation period**.
+We can work it out only where somebody wrote down when the guest ate: for
+`r sum(!is.na(cases$meal))` of the `r nrow(cases)` cases.
+
+```{r}
+#| chunk: incubation
+known <- cases[!is.na(cases$meal), ]
+known$hours <- as.numeric(
+  difftime(known$onset, known$meal, units = "hours"))
+summary(known$hours)
+```
+
+```{r}
+#| label: fig-times
+#| fig-cap: !expr 'sprintf("The %d cases with a recorded meal. Each line runs from eating (open circle) to falling ill (dot).", nrow(known))'
+#| fig-alt: !expr 'sprintf("One horizontal line for each of %d guests, from eating to the first symptoms, each %s to %s hours long. Most ate between 18:30 and 22:00. One line stands far to the left: the child, who ate at 11:00 and was ill at 15:00.", nrow(known), num(min(known$hours)), num(max(known$hours)))'
+#| fig-height: 4.6
+known <- known[order(known$meal, known$onset), ]
+known$row <- rev(seq_len(nrow(known)))
+ggplot(known, aes(y = row, colour = child)) +
+  geom_segment(aes(x = meal, xend = onset, yend = row),
+               linewidth = 0.8) +
+  geom_point(aes(meal), shape = 21, fill = "white", size = 2.5) +
+  geom_point(aes(onset), size = 2.8) +
+  annotate("text", x = at("1940-04-18 13:00"),
+           y = max(known$row) - 1.6,
+           label = "the child", colour = "#8a4b00") +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+                      guide = "none") +
+  scale_x_datetime(
+    limits = at(c("1940-04-18 10:30", "1940-04-19 03:30")),
+    breaks = at(c("1940-04-18 12:00", "1940-04-18 18:00",
+                  "1940-04-19 00:00")),
+    labels = c("12:00", "18:00", "00:00")
+  ) +
+  labs(x = NULL, y = "Guests") +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+In @fig-times the waits are far more alike than the meal times.
+
+::: {.keynumber value="`r num(median(known$hours))` hours"}
+was the typical wait between eating and falling ill: half of these cases waited
+no longer, and all of them between `r num(min(known$hours))` and
+`r num(max(known$hours))` hours.
+:::
+
+The child's wait was `r num(known$hours[known$child])` hours, well inside that range. A
+wait this short points away from a germ that first has to multiply inside the
+body, and towards a poison already sitting in the food. A poison made by a germ
+is called a **toxin**. The timing cannot say which one. And which food?
+
+## Do not ask only the sick
+
+Now for the doctor's plan. Of the `r nrow(cases)`
+cases, `r sum(cases$baked_ham)` had eaten baked ham. Guilty?
+
+Not yet. Plenty of people who stayed well ate ham too. We need, for each dish,
+the share of eaters who fell ill, beside the share among those who left it alone.
+In an outbreak this share is the **attack rate**: the
+[risk](/lectures/comm-epid/frequency/) of falling ill during this one episode.
+Despite its name, it is not a rate per unit of time.
+
+::: {.walkthrough title="Was it the ham, or the vanilla ice cream?"}
+```{r}
+#| chunk: attack
+with(supper, table(baked_ham, ill))
+with(supper, table(vanilla_ice_cream, ill))
+```
+
+```{r}
+#| chunk: ratios
+compare <- function(dish, data = supper) {
+  ate <- data[[dish]]
+  a <- sum(data$ill[which(ate == 1)]) # ill, ate it
+  m <- sum(ate == 1, na.rm = TRUE)    # all who ate it
+  b <- sum(data$ill[which(ate == 0)]) # ill, did not
+  n <- sum(ate == 0, na.rm = TRUE)    # all who did not
+  ratio <- (a / m) / (b / n)
+  se <- sqrt(1 / a - 1 / m + 1 / b - 1 / n) # of log(ratio)
+  data.frame(dish, a, m, b, n, ratio,
+             low = ratio * exp(-1.96 * se),
+             high = ratio * exp(1.96 * se))
+}
+dishes <- do.call(rbind, lapply(names(supper)[7:20], compare))
+dish <- function(name) dishes[dishes$dish == name, ]
+ham <- dish("baked_ham")
+van <- dish("vanilla_ice_cream")
+dishes[order(-dishes$ratio), -1]
+```
+
+1. Of those who ate ham, what share fell ill? And of those who did not? (That
+   `r ham$m` ate ham and `r sum(supper$ill)` were ill is a coincidence.)
+
+   ate it: `r ham$a` / `r ham$m` = `r pct(ham$a, ham$m)`
+
+   did not: `r ham$b` / `r ham$n` = `r pct(ham$b, ham$n)`
+
+2. Do the same for vanilla ice cream.
+
+   ate it: `r van$a` / `r van$m` = `r pct(van$a, van$m)`
+
+   did not: `r van$b` / `r van$n` = `r pct(van$b, van$n)`
+
+3. Divide the share among eaters by the share among the others.
+
+   Ham: `r num(ham$ratio, 1)`
+
+   Vanilla ice cream: `r num(van$ratio, 1)`
+
+::: {.result}
+Ham shows next to no difference. Those who ate vanilla ice cream fell ill
+`r num(van$ratio, 1)` times as often as those who did not.
+:::
+
+::: {.formula}
+$$\text{risk ratio} = \frac{a / m}{b / n}$$
+
+\(a\) of \(m\) people who ate the dish fell ill, and \(b\) of \(n\) people who
+did not.
+:::
+:::
+
+Step three gives a [risk ratio](/lectures/comm-epid/association/); 1 means
+that eaters and the others fared alike. Had we been unable to reach most guests,
+we could have compared the sick with a sample of the well, in a
+[case-control study](/lectures/comm-epid/case-control/). Now do the same for
+every dish on the table.
+
+```{r}
+#| label: fig-dishes
+#| fig-cap: !expr 'sprintf("All %d dishes. A point is the risk ratio, the line its 95%% confidence interval. Only vanilla ice cream stands clear of 1.", nrow(dishes))'
+#| fig-alt: !expr 'sprintf("Risk ratios of %d dishes with their intervals on a stretched scale. Vanilla ice cream is at %s, with an interval from %s to %s, wholly to the right of 1. The intervals of all other dishes include 1. Chocolate ice cream is lowest, at %s.", nrow(dishes), num(van$ratio, 1), num(van$low, 1), num(van$high), num(min(dishes$ratio), 2))'
+#| fig-height: 5.6
+dishes$label <- gsub("_", " ", dishes$dish)
+substr(dishes$label, 1, 1) <- toupper(substr(dishes$label, 1, 1))
+dishes$label <- reorder(dishes$label, dishes$ratio)
+dishes$main <- dishes$dish == "vanilla_ice_cream"
+ggplot(dishes, aes(ratio, label, colour = main)) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_segment(aes(x = low, xend = high, yend = label),
+               linewidth = 0.9) +
+  geom_point(aes(shape = main), size = 3) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+                      guide = "none") +
+  scale_shape_manual(values = c(16, 18), guide = "none") +
+  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8, 16)) +
+  labs(x = "Risk ratio (1 is no difference)", y = NULL)
+```
+
+Plausible values of the vanilla ratio run from `r num(van$low, 1)` to
+`r num(van$high)` (a 95% confidence interval). That is wide, because only
+`r van$n` people passed up the vanilla, but it stays well above 1. The interval
+takes for granted that one guest's illness did not cause another's, and that
+people remembered rightly what they ate.
+
+```{r}
+#| chunk: chance
+p_value <- sapply(names(supper)[7:20], function(d) {
+  fisher.test(table(supper[[d]], supper$ill))$p.value
+})
+signif(sort(p_value), 2)
+p_van <- p_value[["vanilla_ice_cream"]]
+```
+
+With `r nrow(dishes)` dishes, chance had `r nrow(dishes)` tries at fooling us.
+That hardly matters here: if vanilla ice cream had
+nothing to do with the illness, a split this lopsided would turn up about once in
+`r num(1 / p_van / 1e6)` million suppers.
+
+::: {.deeper title="Fourteen dishes, fourteen chances to be fooled"}
+A 95% interval is built to miss the truth about one time in 20. With
+`r nrow(dishes)` dishes that make no difference, and unrelated to one another,
+the chance that at least one interval misses 1 would be
+\(1 - 0.95^{14}\), or
+`r num(100 * (1 - 0.95^nrow(dishes)))`%. The dishes are related, so take that as
+a rough guide. A lone dish that only just clears 1 is weak evidence.
+
+The blunt remedy, Bonferroni's, asks each comparison to pass 0.05 divided by the
+number of comparisons, here `r num(0.05 / nrow(dishes), 4)`. The p-values below
+come from Fisher's exact test, which asks how often a split at least this
+lopsided would arise if the dish made no difference. Vanilla ice cream
+passes easily. The next smallest, chocolate ice cream at
+`r num(p_value[["chocolate_ice_cream"]], 2)`, does not even pass 0.05.
+
+Nobody had named vanilla ice cream beforehand: the same guests suggested the
+suspect and tested it. So evidence from outside the table, such as a laboratory
+result, carries real weight.
+:::
+
+::: {.takeaway}
+Do not stop at what the sick ate. Ask how often eaters fell ill, and how often
+the others did.
+:::
+
+## The ice cream that seemed to protect
+
+One dot in @fig-dishes leans the other way. Guests who took chocolate ice cream
+fell ill *less* often than the others. Is chocolate good for the stomach? Its
+interval includes 1, so it may be chance. It may also be something else.
+
+Many guests who skipped the vanilla took chocolate instead, so the chocolate
+eaters included many who had avoided the dangerous dish. To untangle the two,
+keep vanilla fixed.
+
+::: {.walkthrough title="Did chocolate ice cream protect anyone?"}
+```{r}
+#| chunk: chocolate
+with(supper, ftable(vanilla = vanilla_ice_cream,
+                    chocolate = chocolate_ice_cream, ill = ill))
+choc <- dish("chocolate_ice_cream")
+with_van <- compare("chocolate_ice_cream",
+                    subset(supper, vanilla_ice_cream == 1))
+no_van <- compare("chocolate_ice_cream",
+                  subset(supper, vanilla_ice_cream == 0))
+```
+
+1. All guests: the share ill, with chocolate and without. Chocolate looks
+   safer.
+
+   ate it: `r choc$a` / `r choc$m` = `r pct(choc$a, choc$m)`
+
+   did not: `r choc$b` / `r choc$n` = `r pct(choc$b, choc$n)`
+
+2. Only those who ate vanilla.
+
+   ate it: `r with_van$a` / `r with_van$m` =
+   `r pct(with_van$a, with_van$m)`
+
+   did not: `r with_van$b` / `r with_van$n` =
+   `r pct(with_van$b, with_van$n)`
+
+3. Only those who did not eat vanilla.
+
+   ate it: `r no_van$a` / `r no_van$m` = `r pct(no_van$a, no_van$m)`
+
+   did not: `r no_van$b` / `r no_van$n` = `r pct(no_van$b, no_van$n)`
+
+::: {.result}
+Among vanilla eaters, chocolate shows next to no difference. Its apparent protection came
+from the company it kept.
+:::
+:::
+
+Something that goes with the food in question, and itself changes the risk of
+illness, bends the comparison. It is a **confounder**, and it has
+[a chapter of its own](/lectures/comm-epid/confounding/).
+
+Step three of the box holds one more lesson: `r no_van$a` guests ate no vanilla
+and still fell ill. All had taken chocolate. The investigator noted that one scoop had served both kinds, and
+thought this the most plausible explanation. They had also all eaten cake, so
+the scoop is a likely story rather than a proven one.
+
+## Act first, then finish proving
+
+Step six asks what can protect people today. A health officer with a strong
+suspicion does not wait for the laboratory: nobody is harmed by an uneaten
+dessert. The file says that all the remaining ice cream was condemned, but
+dates this 19 May, a month after the supper. Either that is a
+slip of the pen, or it was late.
+
+::: {.takeaway}
+Act on a good suspicion at once, and go on testing it.
+:::
+
+In 1940 both ice creams also went to the state laboratory. It found large
+numbers of staphylococci, a family of round bacteria, in the vanilla, among them
+*Staphylococcus aureus*, and only a few in the chocolate.
+
+Some strains of *Staphylococcus aureus* leave toxins in food. The illness starts
+fast, about 2 to 8 hours after eating, with nausea, violent vomiting and cramps,
+with or without diarrhoea, and mostly passes within a day or two.[^toxin] Our
+guests fit well. Still, no toxin was tested for and no stool samples were
+examined. The table of dishes alone could never have named a germ.
+
+How did it get in? The milk was boiled on 17 April, and the mix stood overnight,
+covered, in the church basement before it was frozen. The report reasoned that
+the germs arrived between that evening and the next morning, and could not say
+how. A child ill from an 11:00 dish fits that. Staphylococci also grew from the
+noses or throats of the two people who had made the ice cream. Many healthy
+people carry them, and the report calls any link a matter of conjecture. Nothing
+here says that anybody was careless.
+
+::: {.deeper title="Does the answer hang on how we counted?"}
+A case definition is a choice, so try the other choices and see what moves.
+
+```{r}
+#| chunk: definitions
+late <- supper$onset > at("1940-04-19 03:00") & supper$ill == 1
+kids <- supper$person == 52
+trials <- list(
+  "All cases" = supper,
+  "No child" = supper[!kids, ],
+  "No child, no late case" = supper[!(kids | late), ]
+)
+tried <- do.call(rbind, lapply(trials, function(d) {
+  compare("vanilla_ice_cream", d)
+}))
+tried[, c("a", "m", "b", "n", "ratio")]
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(names(trials),
+             paste(tried$a, "of", tried$m),
+             paste(tried$b, "of", tried$n),
+             num(tried$ratio, 1)),
+  col.names = c("Counted", "Ate vanilla", "Did not", "Ratio"),
+  align = "lrrr",
+  caption = paste(
+    "How many were ill, with and without vanilla ice cream,",
+    "under three ways of counting."
+  )
+)
+```
+
+The "late case" is the one guest who fell ill at 10:30 the next morning. Her
+meal time was not recorded, so we cannot say why she was so late.
+
+The result also holds for women and men separately.
+
+```{r}
+#| chunk: sexes
+by_sex <- aggregate(ill ~ vanilla_ice_cream + sex,
+                    data = supper, FUN = mean)
+by_sex
+rate <- function(s, v) {
+  num(100 * by_sex$ill[by_sex$sex == s &
+                       by_sex$vanilla_ice_cream == v])
+}
+```
+
+Among women `r rate("female", 1)`% of vanilla eaters and `r rate("female", 0)`%
+of the others fell ill. Among men the figures are `r rate("male", 1)`% and
+`r rate("male", 0)`%. The groups are small, so read the direction and not the
+exact share.
+:::
+
+## Tell the people
+
+Step ten is to tell people. Here is our own draft for the drill. It is not part
+of the 1940 file.
+
+> **To everyone who came to the supper on 18 April**
+>
+> Many of you were ill that night, and we are sorry. Our evidence points to the
+> vanilla ice cream, which held large numbers of a germ, staphylococcus. We do
+> not know how it got in, and we blame nobody. If any ice cream is left, do not
+> eat it.
+>
+> Next time, wash hands before handling food, and keep milk mixtures cold until
+> they are served. Cooking again does not reliably destroy the toxin.
+>
+> If you are still unwell, please see a doctor.
+
+::: {.deeper title="The formal version: what to compute and how to report it"}
+This is a **retrospective cohort study**: the people at one event form the
+[cohort](/lectures/comm-epid/cohort/), and both what they ate and whether they
+fell ill are collected afterwards.
+
+With \(a\) ill among \(m\) who ate a food and \(b\) ill among \(n\) who did not,
+the attack rates are \(a/m\) and \(b/n\), and
+
+$$RR = \frac{a/m}{b/n}$$
+
+The interval is built on the logarithm, with standard error
+
+$$s = \sqrt{\tfrac{1}{a} - \tfrac{1}{m} + \tfrac{1}{b} - \tfrac{1}{n}}$$
+
+$$95\% \text{ interval} = RR \times e^{\pm 1.96 s}$$
+
+It assumes independent outcomes, the same risk for everyone within a group apart
+from chance, and counts large enough for a normal curve on the log scale. With
+only `r van$b` ill among those without vanilla, that last one is rough. It also
+takes exposure and illness to be recorded without error, and the guests who were
+not questioned to be much like those who were. The incubation figures rest on
+rough meal times from half the cases, who need not be typical of the rest.
+
+The **odds ratio** compares ill with well instead of ill with everybody.
+
+```{r}
+#| chunk: odds
+odds_ratio <- with(van, (a / (m - a)) / (b / (n - b)))
+odds_ratio
+exact <- fisher.test(table(supper$vanilla_ice_cream == 0,
+                           supper$ill == 0))
+exact$conf.int
+```
+
+Here it is `r num(odds_ratio, 1)`, far from the risk ratio of `r num(van$ratio, 1)`,
+because illness was common. It must not be read as "times as likely"
+([why](/lectures/comm-epid/association/)). An exact method for the odds ratio
+gives an interval from `r num(exact$conf.int[1], 1)` to
+`r num(exact$conf.int[2])`, also clear of 1.
+
+A sentence for a report: "Of `r nrow(supper)` persons interviewed,
+`r sum(supper$ill)` (`r pct(sum(supper$ill), nrow(supper))`) were ill. The attack
+rate was `r pct(van$a, van$m)` (`r van$a` of `r van$m`) among those who ate
+vanilla ice cream and `r pct(van$b, van$n)` (`r van$b` of `r van$n`) among those
+who did not (risk ratio `r num(van$ratio, 1)`, 95% CI `r num(van$low, 1)` to
+`r num(van$high, 1)`)." Add the case definition, how many were not interviewed
+and how many dishes were compared.
+:::
+
+So what made the guests ill? Most likely the vanilla ice cream, with
+staphylococci in it and probably their toxin. Nobody was handed a dessert by
+lot, so the dishes alone show only what went with illness. The laboratory and
+the child's early taste point the same way.
+
+The health officer is satisfied, and then less so. "This came from a tub, and it
+was over in a night. What if each sick person makes the next one ill?" Then we
+need to know who gave it to whom, and that is the next chapter,
+[Who Gave It to Whom?](/lectures/comm-epid/transmission/)
+
+[^case]: Centers for Disease Control and Prevention (2003). *Oswego: an outbreak
+    of gastrointestinal illness following a church supper*. Case Studies in
+    Applied Epidemiology 401-303, student's guide, which quotes the
+    investigator's report of 1940.
+    <https://www.cdc.gov/eis/downloads/xoswego-401-303-student.pdf>. The rows we
+    use come from the R package epitools.
+
+[^steps]: King, M. E., Bensyl, D. M., Goodman, R. A., & Rasmussen, S. A.
+    Conducting a field investigation. In *The CDC Field Epidemiology Manual*.
+    Centers for Disease Control and Prevention.
+    <https://www.cdc.gov/field-epi-manual/php/chapters/field-investigation.html>
+
+[^toxin]: Argudín, M. Á., Mendoza, M. C., & Rodicio, M. R. (2010). Food
+    poisoning and *Staphylococcus aureus* enterotoxins. *Toxins*, 2(7),
+    1751-1773. <https://doi.org/10.3390/toxins2071751>
