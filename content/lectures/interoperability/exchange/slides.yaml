@@ -1,0 +1,209 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do many hospitals share records without a wire between every two?
+
+slides:
+  - layout: statement
+    body: |
+      "Just connect everybody to everybody," says the doctor.
+
+      The records officer turns over an envelope and draws three dots.
+    notes: |
+      Ask the room whether the doctor is wrong. For three places the doctor is right.
+
+  - layout: content
+    heading: Pieces all over the district
+    chunk: district
+    show: [code, output]
+    body: |
+      Three registers of an invented district. The data are **simulated**.
+    notes: |
+      Nobody in these registers exists. 573 people, 400 of them in more than one
+      place, 133 in all three.
+
+  - layout: content
+    heading: Count the wires
+    chunk: wires
+    show: [code, output]
+    body: |
+      Each place to every other, each wire counted once.
+
+      $$\frac{n(n-1)}{2}$$
+    notes: |
+      Do four places by hand first: each needs three wires, 12 ends, 6 wires.
+      The output is for 3, 4, 10 and 100 places.
+
+  - layout: figure
+    heading: Or put one dot in the middle
+    chunk: fig-wires
+    body: |
+      The middle is a **hub**.
+    notes: |
+      A newcomer brings one wire. Without a hub, the hundred-and-first place brings
+      a hundred.
+
+  - layout: statement
+    heading: 4,950 or 100
+    body: |
+      Wires for a hundred places, joined two by two, or through a hub.
+    notes: |
+      The hub saves wires. Ask what it does not save.
+
+  - layout: content
+    heading: Every wire is also an interpreter
+    chunk: translators
+    show: [code, output]
+    body: |
+      A hub saves wires. An **agreed language** saves translators.
+    notes: |
+      Translators are counted one way at a time: into, and out of. Each place
+      needs two with an agreed language. For three places it is 6 either way.
+
+  - layout: content
+    heading: Three homes for a record
+    steps: true
+    body: |
+      - **One central store:** every place sends a copy
+      - **An index:** records stay where made (a **federated** design)
+      - **The patient** carries it
+    notes: |
+      A library, a card index, or everybody walking about with their own books.
+
+  - layout: content
+    heading: When things go wrong
+    body: |
+      | Trouble | Store | Index | Patient |
+      |---|---|---|---|
+      | Network down | cut off | own only | still opens |
+      | Place closes | copies stay | may vanish | has a copy |
+      | Thief | all records | one place | one person |
+      | Says no | one door | every door | not shown |
+      | Correction | source, then copy | at source | stays old |
+    notes: |
+      Tendencies, not laws. The index is not harmless: knowing that somebody
+      attends a clinic is already a secret.
+
+  - layout: statement
+    heading: "\"One store. Much more reliable.\""
+    body: |
+      Is it?
+
+      A **simulation**: every system answers 95 times in 100, each on its own.
+    notes: |
+      All numbers are invented, to see what rules imply. It measures no real system.
+      The patient has pieces in three places and turns up in another town.
+
+  - layout: content
+    heading: By chance
+    chunk: chance
+    show: [code, output]
+    body: |
+      Each system answers with chance \(p = 0.95\). Store: one thing must work.
+      Index: four things must work.
+    notes: |
+      Multiply chances only because we assumed that failures are independent.
+
+  - layout: content
+    heading: And by playing it out
+    chunk: simulate
+    show: [output]
+    body: |
+      100,000 invented visits. The store answered 95 times in 100. With the index,
+      out of 100: whole story, a part, nothing.
+    notes: |
+      With the index: whole story about 81 in 100, part of it about 14, nothing
+      about 5. A part that looks like the whole is the danger.
+
+  - layout: figure
+    heading: It depends who runs the store
+    chunk: fig-reach
+    body: |
+      Simulated, with invented numbers.
+    notes: |
+      A store that answers 80 in 100 loses to the index with three places. And a
+      store is only complete if the copies have arrived: 81 again.
+
+  - layout: content
+    heading: A letter sent, a question asked
+    body: |
+      - **Push:** the sender decides, as with a discharge letter
+      - **Pull:** the receiver asks, as in an emergency
+    notes: |
+      Push needs to know who will need it. Pull needs somewhere to ask. Most
+      districts want both.
+
+  - layout: content
+    heading: Lists that everybody has to share
+    body: |
+      **Registries** of patients, facilities, health workers, and terms.
+
+      Our simulated registers: 1,106 records, 573 people.
+    notes: |
+      The names are those of the OpenHIE architecture specification, version 5.2
+      (2024). It also has a hub and a central store for selected data.
+
+  - layout: figure
+    heading: The federated design, drawn
+    chunk: fig-federated
+    notes: |
+      IHE calls the pieces a repository, which keeps documents, and a registry,
+      which keeps their descriptions. The profile is Cross-Enterprise Document
+      Sharing, XDS.
+
+  - layout: statement
+    heading: What the standard leaves to you
+    body: |
+      How patients are identified, how they consent, who gets access.
+
+      The drawing takes an afternoon. The agreement takes longer.
+    notes: |
+      IHE calls the group that agrees these an affinity domain.
+
+  - layout: content
+    heading: Lessons from three waves
+    body: |
+      United States, from the early 1990s (Vest and Gamm, 2010):
+
+      - rivalry and distrust hurt exchange under every design
+      - grants did not keep systems alive
+      - a clear purpose is needed
+    notes: |
+      A history told by its authors, not a count of studies.
+
+  - layout: content
+    heading: Does it help?
+    chunk: review
+    show: [code]
+    body: |
+      24 studies, 63 results: 43 benefit, 5 harm, 15 no effect.
+    notes: |
+      Menachemi and others, 2018. Seven studies could say something about cause;
+      each found at least one benefit and none a harm.
+
+  - layout: content
+    heading: Before you tell the director
+    steps: true
+    body: |
+      - 48 of 63 results from the United States, 25 from New York State
+      - more mismatched medicine lists found, harms unchanged (one trial)
+      - less use of care: only 12 of 25 results
+    notes: |
+      And the review did not compare the three homes.
+
+  - layout: content
+    heading: On Monday
+    body: |
+      Ask who trusts whom. Begin with one use somebody is waiting for.
+
+      - Who runs the middle, and what if it stops?
+      - Does the screen say who did not answer?
+      - Who corrects a mistake?
+      - How does a patient say no?
+    notes: |
+      No design is best everywhere. Sensible people disagree.
+
+  - layout: statement
+    heading: We have a road
+    body: |
+      What does a parcel look like?
+    notes: |
+      The next chapter: A Place for Everything.

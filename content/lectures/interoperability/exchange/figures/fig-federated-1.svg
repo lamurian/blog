@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='316.80pt' viewBox='0 0 439.20 316.80'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwzMTYuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='316.80' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NS45OHwzMTAuODI='>
+    <rect x='5.98' y='5.98' width='415.29' height='304.84' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NS45OHwzMTAuODI=)'>
+<line x1='149.44' y1='87.64' x2='247.60' y2='226.21' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polygon points='240.36,222.88 247.60,226.21 246.86,218.27 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981;' />
+<line x1='149.44' y1='173.14' x2='247.60' y2='246.85' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polygon points='239.69,245.89 247.60,246.85 244.47,239.52 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981;' />
+<line x1='149.44' y1='261.59' x2='247.60' y2='267.48' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt;' />
+<polygon points='240.47,271.05 247.60,267.48 240.95,263.09 ' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981;' />
+<line x1='149.44' y1='58.16' x2='247.60' y2='58.16' style='stroke-width: 1.49; stroke-dasharray: 7.97,7.97; stroke-linecap: butt;' />
+<polygon points='240.70,62.15 247.60,58.16 240.70,54.18 ' style='stroke-width: 1.49; stroke-dasharray: 7.97,7.97; stroke-linecap: butt; fill: #000000;' />
+<line x1='319.33' y1='208.52' x2='319.33' y2='108.28' style='stroke-width: 1.92; stroke: #8A4B00; stroke-linecap: butt;' />
+<polygon points='315.35,201.62 319.33,208.52 323.32,201.62 ' style='stroke-width: 1.92; stroke: #8A4B00; stroke-linecap: butt; fill: #8A4B00;' />
+<polygon points='323.32,115.18 319.33,108.28 315.35,115.18 ' style='stroke-width: 1.92; stroke: #8A4B00; stroke-linecap: butt; fill: #8A4B00;' />
+<rect x='30.52' y='24.26' width='117.04' height='79.60' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='30.52' y='118.60' width='117.04' height='79.60' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='30.52' y='212.94' width='117.04' height='79.60' style='stroke-width: 1.92; stroke: #0F7981; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='260.81' y='24.26' width='117.04' height='79.60' style='stroke-width: 1.92; stroke: #8A4B00; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='260.81' y='212.94' width='117.04' height='79.60' style='stroke-width: 1.92; stroke: #161C26; stroke-linecap: butt; stroke-linejoin: miter;' />
+<text x='89.04' y='68.79' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='34.08px' lengthAdjust='spacingAndGlyphs'>Clinic</text>
+<text x='89.04' y='155.72' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='39.94px' lengthAdjust='spacingAndGlyphs'>Health</text>
+<text x='89.04' y='170.54' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='39.19px' lengthAdjust='spacingAndGlyphs'>centre</text>
+<text x='89.04' y='250.06' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='48.56px' lengthAdjust='spacingAndGlyphs'>Labora-</text>
+<text x='89.04' y='264.88' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='24.33px' lengthAdjust='spacingAndGlyphs'>tory</text>
+<text x='319.33' y='53.97' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='37.25px' lengthAdjust='spacingAndGlyphs'>Index:</text>
+<text x='319.33' y='68.79' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='51.62px' lengthAdjust='spacingAndGlyphs'>who has</text>
+<text x='319.33' y='83.61' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='29.88px' lengthAdjust='spacingAndGlyphs'>what</text>
+<text x='319.33' y='242.65' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='50.19px' lengthAdjust='spacingAndGlyphs'>Hospital</text>
+<text x='319.33' y='257.47' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='61.69px' lengthAdjust='spacingAndGlyphs'>in another</text>
+<text x='319.33' y='272.29' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>town</text>
+<text x='198.52' y='42.25' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='24.88px' lengthAdjust='spacingAndGlyphs'>tells</text>
+<text x='334.43' y='163.13' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='33.98px' lengthAdjust='spacingAndGlyphs'>1. ask</text>
+<text x='213.62' y='145.44' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='46.58px' lengthAdjust='spacingAndGlyphs'>2. fetch</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMTYuODA=)'>
+</g>
+</g>
+</svg>
