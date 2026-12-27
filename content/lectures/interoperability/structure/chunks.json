@@ -1,0 +1,170 @@
+{
+  "chunks": {
+    "ask": {
+      "code": "as.Date(\"03/04/50\", format = \"%d/%m/%y\")  # day first\nas.Date(\"03/04/50\", format = \"%m/%d/%y\")  # month first",
+      "output": "[1] \"2050-04-03\"\n[1] \"2050-03-04\""
+    },
+    "count": {
+      "code": "trees <- lapply(seq_len(nrow(heart)),\n                function(i) as_tree(heart[i, ]))\nmean(heart$chol)                                   # the table\nmean(sapply(trees, function(t) t$cholesterol$value)) # trees",
+      "output": "[1] 246.264\n[1] 246.264"
+    },
+    "days": {
+      "code": "table(year$kind)\nmean(year$kind == \"two readings\")",
+      "output": "\n    two readings  same either way only one reading \n             132               12              221 \n[1] 0.3616438"
+    },
+    "fig-key": {
+      "alt": "Two drawn tables. The patient table has one row each for patient 2, aged 37, male, and patient 7, aged 56, female. The visit table has three rows for each, at months 0, 3 and 6, with cholesterol and chest pain; at month 3 chest pain reads not asked. Rows of one patient share a tint in both tables.",
+      "caption": "Two simulated patients in two tables. Follow the patient number, the key, from one table to the other.",
+      "code": "cells <- function(d, top) {\n  body <- as.matrix(format(d, trim = TRUE))\n  data.frame(\n    x = rep(seq_len(ncol(d)), each = nrow(d) + 1),\n    y = top - rep(0:nrow(d), ncol(d)),\n    text = c(rbind(names(d), body)),\n    fill = rep(c(\"head\", paste(\"p\", d$Patient)), ncol(d)))\n}\nyes <- function(x) ifelse(is.na(x), \"not asked\",\n                          ifelse(x == 1, \"yes\", \"no\"))\ngrid <- rbind(\n  cells(data.frame(Patient = patient$patient,\n                   Age = patient$age_start, Sex = patient$sex,\n                   Sessions = patient$sessions), 10),\n  cells(data.frame(Patient = visit$patient, Month = visit$month,\n                   Cholesterol = visit$chol,\n                   \"Chest pain\" = yes(visit$pain),\n                   check.names = FALSE), 5))\nggplot(grid, aes(x, y)) +\n  geom_tile(aes(fill = fill), colour = \"white\", linewidth = 1) +\n  geom_text(aes(label = text,\n                fontface = ifelse(fill == \"head\", 2, 1))) +\n  annotate(\"text\", x = 0.5, y = c(11, 6), hjust = 0,\n           fontface = \"bold\",\n           label = c(\"Patient table: one row a person\",\n                     \"Visit table: one row a visit\")) +\n  scale_fill_manual(values = c(head = \"#dadbdb\",\n    \"p 2\" = \"#cfe6e8\", \"p 7\" = \"#f4e3cc\"), guide = \"none\") +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-key-1.svg",
+      "output": ""
+    },
+    "fig-nothing": {
+      "alt": "Two sets of three horizontal bars. Cholesterol: Budapest is mostly values with 23 left empty; Switzerland is all zeros, 123 patients; Long Beach has values, 49 zeros and a few empty. Vessels: nearly every patient in all three hospitals is left empty, 291 of 294 in Budapest.",
+      "caption": "What stands in two places of the record, in three hospitals. A count of 0 vessels is a real finding; a cholesterol of 0 is not.",
+      "code": "places <- c(budapest = \"Budapest\", switzerland = \"Switzerland\",\n            longbeach = \"Long Beach\")\nstates <- c(\"a value\", \"a zero\", \"left empty\")\nholds <- function(x, zero_is_nothing) {\n  ifelse(is.na(x), \"left empty\",\n         ifelse(x == 0 & zero_is_nothing, \"a zero\", \"a value\"))\n}\ninside <- rbind(\n  data.frame(item = \"Cholesterol\", at = other$hospital,\n             state = holds(other$chol, TRUE)),\n  data.frame(item = \"Narrowed vessels\", at = other$hospital,\n             state = holds(other$ca, FALSE)))\ncount <- as.data.frame(table(inside), responseName = \"n\")\ncount$state <- factor(count$state, levels = states)\ncount$at <- factor(places[as.character(count$at)],\n                   levels = rev(places))\nggplot(count, aes(n, at, fill = state)) +\n  geom_col(width = 0.7,\n           position = position_stack(reverse = TRUE)) +\n  geom_text(aes(label = ifelse(n >= 40, n, \"\"), colour = state),\n            position = position_stack(vjust = 0.5,\n                                      reverse = TRUE)) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\", \"#dadbdb\")) +\n  scale_colour_manual(values = c(\"white\", \"white\", \"#161c26\"),\n                      guide = \"none\", drop = FALSE) +\n  facet_wrap(~item, ncol = 1) +\n  labs(x = \"Patients\", y = NULL, fill = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-nothing-1.svg",
+      "output": ""
+    },
+    "fig-year": {
+      "alt": "A grid of 12 months by up to 31 days. The first twelve days of every month are dark brown, except one teal square in each month where day and month have the same number, forming a diagonal. All days from the 13th on are pale grey.",
+      "caption": "Every day of 2023. The dark brown days can be read as a different day.",
+      "code": "library(ggplot2)\ndays <- seq(as.Date(\"2023-01-01\"), as.Date(\"2023-12-31\"), \"day\")\nyear <- data.frame(day = as.integer(format(days, \"%d\")),\n                   month = as.integer(format(days, \"%m\")))\nyear$kind <- ifelse(year$day > 12, \"only one reading\",\n  ifelse(year$day == year$month, \"same either way\",\n         \"two readings\"))\nyear$kind <- factor(year$kind, levels = c(\n  \"two readings\", \"same either way\", \"only one reading\"))\nggplot(year, aes(day, factor(month.abb[month],\n                             levels = rev(month.abb)))) +\n  geom_tile(aes(fill = kind), colour = \"white\") +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\", \"#dadbdb\")) +\n  scale_x_continuous(breaks = c(1, 12, 31),\n                     expand = c(0, 0)) +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(x = \"Day of the month\", y = NULL, fill = NULL) +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-year-1.svg",
+      "output": ""
+    },
+    "json": {
+      "code": "",
+      "output": "{\n  \"age_years\": 63,\n  \"sex\": \"male\",\n  \"blood_pressure\": {\n    \"value\": 145,\n    \"unit\": \"mm[Hg]\"\n  },\n  \"cholesterol\": {\n    \"value\": 233,\n    \"unit\": \"mg/dL\"\n  }\n}"
+    },
+    "kinds": {
+      "code": "heart <- read.csv(\"../../data/heart.csv\")\nother <- read.csv(\"../../data/hospitals.csv\")\nmeasured <- other$chol[which(other$chol > 0)]\nmax(as.character(measured))     # highest, if read as text\nmax(measured)                   # highest, as numbers\nmean(heart$cp)                  # an average of codes\nid <- \"9912345678901235\"        # an invented identity number\nformat(as.numeric(id), scientific = FALSE)",
+      "output": "[1] \"85\"\n[1] 603\n[1] 0.9669967\n[1] \"9912345678901236\""
+    },
+    "one": {
+      "code": "who <- which(other$hospital == \"longbeach\" & other$chol == 0 &\n               !is.na(other$trestbps) & is.na(other$ca))[1]\none <- other[who, ]\none[, c(\"cp\", \"trestbps\", \"chol\", \"ca\")]\ncheck(one)",
+      "output": "    cp trestbps chol ca\n423  3      120    0 NA\n Chest pain is 1, 2, 3 or 4 Blood pressure is filled in \n                          0                           0 \nBlood pressure is 50 to 300    Cholesterol is filled in \n                          0                           0 \n   Cholesterol is 50 to 700   Vessel count is filled in \n                          1                           1 "
+    },
+    "promises": {
+      "code": "between <- function(x, low, high) {\n  is.na(x) | (x >= low & x <= high)\n}\npromises <- list(\n  \"Chest pain is 1, 2, 3 or 4\" = function(d) d$cp %in% 1:4,\n  \"Blood pressure is filled in\" = function(d) !is.na(d$trestbps),\n  \"Blood pressure is 50 to 300\" =\n    function(d) between(d$trestbps, 50, 300),\n  \"Cholesterol is filled in\" = function(d) !is.na(d$chol),\n  \"Cholesterol is 50 to 700\" =\n    function(d) between(d$chol, 50, 700),\n  \"Vessel count is filled in\" = function(d) !is.na(d$ca)\n)\ncheck <- function(d) sapply(promises, function(p) sum(!p(d)))\ncbind(broken = check(other))",
+      "output": "                            broken\nChest pain is 1, 2, 3 or 4       0\nBlood pressure is filled in     59\nBlood pressure is 50 to 300      1\nCholesterol is filled in        30\nCholesterol is 50 to 700       172\nVessel count is filled in      607"
+    },
+    "readings": {
+      "code": "parts <- c(3, 4, 50) # as written: 03/04/50\norders <- expand.grid(day = 1:3, month = 1:3, year = 1:3)\norders <- subset(orders, day != month & day != year &\n                   month != year)\ntries <- merge(orders, data.frame(century = c(1900, 2000)))\nwritten <- sprintf(\"%d-%02d-%02d\",\n                   tries$century + parts[tries$year],\n                   parts[tries$month], parts[tries$day])\ndates <- as.Date(written, format = \"%Y-%m-%d\")\nreadings <- sort(dates[!is.na(dates)])\nreadings",
+      "output": "[1] \"1950-03-04\" \"1950-04-03\" \"2050-03-04\" \"2050-04-03\""
+    },
+    "reason": {
+      "code": "why <- ifelse(is.na(other$chol), \"empty in the source\",\n              ifelse(other$chol == 0, \"zero in the source\", \"\"))\nclean <- other\nclean$chol[which(other$chol == 0)] <- NA # the value leaves\nclean$chol_why <- why                    # the reason stays\ntable(clean$hospital, why)",
+      "output": "             why\n                  empty in the source zero in the source\n  budapest    271                  23                  0\n  longbeach   144                   7                 49\n  switzerland   0                   0                123"
+    },
+    "repeat": {
+      "code": "patient <- data.frame(patient = two$patient, age_start = two$age,\n                      sex = c(\"female\", \"male\")[two$sex + 1],\n                      sessions = two$sessions)\nvisit <- do.call(rbind, lapply(c(0, 3, 6), function(m) {\n  pain <- if (m == 3) NA else two[[paste0(\"angina_\", m)]]\n  data.frame(patient = two$patient, month = m,\n             chol = two[[paste0(\"chol_\", m)]], pain = pain)\n}))\nvisit <- visit[order(visit$patient, visit$month), ]\nsheet <- merge(patient, visit, by = \"patient\") # one long sheet\nsheet$age_start[2] <- 38   # an invented correction, in one row\nunique(sheet[sheet$patient == 2, c(\"patient\", \"age_start\")])",
+      "output": "  patient age_start\n1       2        37\n2       2        38"
+    },
+    "sorting": {
+      "code": "sort(c(\"2023-03-11\", \"1950-04-03\", \"2001-12-31\"))\nsort(c(\"11/03/2023\", \"03/04/1950\", \"31/12/2001\"))",
+      "output": "[1] \"1950-04-03\" \"2001-12-31\" \"2023-03-11\"\n[1] \"03/04/1950\" \"11/03/2023\" \"31/12/2001\""
+    },
+    "swap": {
+      "code": "slip <- other\nrows <- which(other$chol > 0)[1:2]\nslip$chol[rows] <- other$chol[rev(rows)]  # an invented slip\nslip$chol[rows]\nidentical(check(slip), check(other))",
+      "output": "[1] 243 132\n[1] TRUE"
+    },
+    "to-xml": {
+      "code": "to_xml <- function(x, name, pad = \"\") {\n  if (!is.list(x)) {\n    x <- gsub(\"&\", \"&amp;\", x, fixed = TRUE) # & and < must be\n    x <- gsub(\"<\", \"&lt;\", x, fixed = TRUE)  # written this way\n    return(sprintf(\"%s<%s>%s</%s>\", pad, name, x, name))\n  }\n  inner <- Map(to_xml, x, names(x), paste0(pad, \"  \"))\n  c(sprintf(\"%s<%s>\", pad, name), unname(unlist(inner)),\n    sprintf(\"%s</%s>\", pad, name))\n}",
+      "output": ""
+    },
+    "tree": {
+      "code": "as_tree <- function(row) {\n  list(age_years = row$age,\n       sex = c(\"female\", \"male\")[row$sex + 1],\n       blood_pressure = list(value = row$trestbps,\n                             unit = \"mm[Hg]\"),\n       cholesterol = list(value = row$chol, unit = \"mg/dL\"))\n}\nfirst <- as_tree(heart[1, ])",
+      "output": ""
+    },
+    "wide": {
+      "code": "follow <- read.csv(\"../../data/followup.csv\") # SIMULATED\ntwo <- follow[follow$patient %in% c(2, 7), ]\ntwo[, c(\"patient\", \"age\", \"chol_0\", \"chol_3\", \"chol_6\")]",
+      "output": "  patient age chol_0 chol_3 chol_6\n1       2  37    250    241    285\n2       7  56    294    288    250"
+    },
+    "wrong-book": {
+      "code": "sum(!other$cp %in% 0:3)  # our own folder's codes\ntable(other$cp)",
+      "output": "[1] 352\n\n  1   2   3   4 \n 23 124 118 352 "
+    },
+    "xml": {
+      "code": "",
+      "output": "<patient>\n  <age_years>63</age_years>\n  <sex>male</sex>\n  <blood_pressure>\n    <value>145</value>\n    <unit>mm[Hg]</unit>\n  </blood_pressure>\n  <cholesterol>\n    <value>233</value>\n    <unit>mg/dL</unit>\n  </cholesterol>\n</patient>"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
+    "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
+    "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",
+    "content/lectures/interoperability/files/exchange.R": "25a0656aea4009a74c8a9dc9757d9557b2e5e83c69adc5f1aaeb47076e630c98",
+    "content/lectures/interoperability/files/registers.csv": "cf450f78009e3f0f91882842dc28c6269260f8f959d6560b5dd06aff42a7931f",
+    "content/lectures/interoperability/files/results.csv": "6f3a74446e5122d0b33f57f5a28a67bf0eb45aab63692d7d6dc56649eb847b5c",
+    "content/lectures/interoperability/files/standards.R": "61b4ea7bab3817ca9f7e7ece9e6fe6bceede54b4d6547ea87bd0edc8ddf19ff3",
+    "content/lectures/interoperability/files/terms.csv": "8e299c75ef57199de4e8b05d3c39e33bbb77032ff16e1ebde2b83499f994850e",
+    "content/lectures/interoperability/structure/figures/fig-key-1.svg": "bcffead1e09665a4b0cbebb835e0a2ec4ff87b6aa8e44194ca94c6dd7b6ff3ea",
+    "content/lectures/interoperability/structure/figures/fig-nothing-1.svg": "cac54a00d327afa3feb9e6b00e9b6db0b422c5550e3d032b96165cad319bce8c",
+    "content/lectures/interoperability/structure/figures/fig-year-1.svg": "cee12879d84e80b9fc8cc7fde64b50ee196c9e8be108176d4914d754e4609ce6",
+    "content/lectures/interoperability/structure/index.md": "26483bd0f7892567bc5ddcdd354376fb16b61bcc0a0fbf89fb1a7b7353a164a8",
+    "content/lectures/interoperability/structure/index.qmd": "ee18e1dc7e8a398e98d8b6b8f02d550ee15f0a903b0e270c4d0ee795dcea8072",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
