@@ -203,9 +203,23 @@ further reading only.
 - Lash, T. L., et al. (2014). Good practices for quantitative bias analysis.
   *International Journal of Epidemiology*, 43(6), 1969-1985.
   <https://doi.org/10.1093/ije/dyu149>
-- Lawlor, D. A., Tilling, K., & Davey Smith, G. (2017). Triangulation in aetiological
-  epidemiology. *International Journal of Epidemiology*, , dyw314.
+- Lawlor, D. A., Tilling, K., & Davey Smith, G. (2016). Triangulation in aetiological
+  epidemiology. *International Journal of Epidemiology*, 45(6), 1866-1886.
   <https://doi.org/10.1093/ije/dyw314>
 - VanderWeele, T. J., & Ding, P. (2017). Sensitivity Analysis in Observational Research:
   Introducing the E-Value. *Annals of Internal Medicine*, 167(4), 268-274.
   <https://doi.org/10.7326/M16-2607>
+- VanderWeele, T. J., & Arah, O. A. (2011). Bias formulas for sensitivity analysis of
+  unmeasured confounding for general outcomes, treatments, and confounders.
+  *Epidemiology*, 22(1), 42-52. <https://doi.org/10.1097/EDE.0b013e3181f74493>
+- Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity: extending omitted
+  variable bias. *Journal of the Royal Statistical Society Series B*, 82(1), 39-67.
+  <https://doi.org/10.1111/rssb.12348>
+- Patrick, D. L., et al. (1994). The validity of self-reported smoking: a review and
+  meta-analysis. *American Journal of Public Health*, 84(7), 1086-1093.
+  <https://doi.org/10.2105/AJPH.84.7.1086>
+- Aubin, H. J., et al. (2012). Weight gain in smokers after quitting cigarettes:
+  meta-analysis. *BMJ*, 345, e4439. <https://doi.org/10.1136/bmj.e4439>
+- Freathy, R. M., et al. (2011). Genetic variation at CHRNA5-CHRNA3-CHRNB4 interacts with
+  smoking status to influence body mass index. *International Journal of Epidemiology*,
+  40(6), 1617-1628. <https://doi.org/10.1093/ije/dyr077>
