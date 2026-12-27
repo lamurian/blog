@@ -256,7 +256,7 @@ differ:
 - `survival` (`cohort`): **censoring**, why neither dropping nor counting them as alive or
   dead works, **Kaplan-Meier** by hand on a few people, median survival that does not
   exist, the log-rank test in a sentence, hazard, **hazard ratio** and Cox (2.45; 1.40 for
-  equal age and sex); then **competing risks**: 387 heart deaths, 1,429 others; from 70 on
+  equal age and sex); then **competing risks**: 369 heart deaths, 1,343 others; from 70 on
   by 13 years 12.0% dead of the heart, while one minus Kaplan-Meier says 15.4%; and for both
   causes it adds up to more than all deaths; hazard for one cause, cumulative incidence.
   **Overview.** Leaves out: extrapolation, time-varying effects, multi-state models. Links
