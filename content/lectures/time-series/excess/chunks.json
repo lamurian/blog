@@ -1,0 +1,166 @@
+{
+  "chunks": {
+    "after": {
+      "code": "years <- 2020:2023\nafter <- sapply(years, excess)\ncolnames(after) <- years\nsds <- sapply(years, function(y) {\n  parts(setup(2015:2019, y), phi, sigma)[[\"both\"]]\n})\ncovid_y <- yearly$covid[match(years, yearly$year)]\nround(rbind(after, certificates = covid_y, range = 1.96 * sds))\ntotal <- rowSums(after)\ntotal_half <- 1.96 * parts(setup(2015:2019, years),\n                           phi, sigma)[[\"both\"]]\nround(c(total, certificates = sum(covid_y), range = total_half))",
+      "output": "               2020   2021   2022   2023\nlast         536391 611593 432359 108083\naverage      601074 674983 495749 133458\nper_head     555492 625862 430461  87919\ntrend        481298 518295 299889  15942\nhead_trend   489264 539089 321375  21927\ncertificates 358331 412879 185471  27479\nrange         88021 103018 118643  72801\n        last      average     per_head        trend   head_trend certificates \n     1688426      1905264      1699734      1315424      1371655       984160 \n       range \n      330755 "
+    },
+    "causes": {
+      "code": "causes <- c(\"covid\", \"heart\", \"stroke\", \"cancer\", \"influenza\")\nby_cause <- sapply(causes, function(x) {\n  excess(2020, cause = x)[[\"trend\"]]\n})\nby_cause[\"others\"] <- e2020[[\"trend\"]] - sum(by_cause)\nround(by_cause)\n# cancer in the quiet years\nround(sapply(2017:2019, function(y) {\n  excess(y, 2014:(y - 1), \"cancer\")[[\"trend\"]]\n}))",
+      "output": "    covid     heart    stroke    cancer influenza    others \n   358331     28954      7094        90       697     86133 \n[1]  -407 -2245 -2402"
+    },
+    "coverage": {
+      "code": "grid <- seq(0.5, 0.98, 0.01)\npieces <- sapply(grid, function(p) {\n  V <- s$M %*% lean(s$past, phi = p) %*% s$M\n  n <- nrow(V)\n  c(kept = sum(V[cbind(2:n, 1:(n - 1))]) / sum(diag(V)),\n    size = sum(diag(V)), k = parts(s, p, 1)[[\"both\"]])\n})\nres <- s$M %*% past_sim\nss <- colSums(res^2)\nrr <- colSums(res[-1, ] * res[-nrow(res), ]) / ss\np_hat <- approx(pieces[\"kept\", ], grid, rr, rule = 2)$y\nat_p <- function(row) approx(grid, pieces[row, ], p_hat)$y\nhalf_sim <- 1.96 * sqrt(ss / at_p(\"size\")) * at_p(\"k\")\n# separate weeks: ordinary regression, 53 fitted numbers\nv <- c(-colSums(s$W), rep(1, 53))\nfree <- length(s$past) - 53\nhalf_sep <- 1.96 * sqrt(ss / free) * sqrt(sum(v^2))\ncover <- 100 * c(\n  leaning = mean(abs(miss_drawn[53, ]) < half_sim),\n  separate = mean(abs(miss_drawn[53, ]) < half_sep))\nsep_2020 <- 1.96 * sqrt(sum(left^2) / free) * sqrt(sum(v^2))\nround(cover)\nround(sep_2020)",
+      "output": " leaning separate \n      93       43 \n[1] 25851"
+    },
+    "data": {
+      "code": "weeks <- read.csv(\"../../data/weekly-deaths.csv\")\nweeks$ending <- as.Date(weeks$ending)\n# the last weeks of the file, and then the cut\nlate <- tail(weeks[, c(\"ending\", \"all\")], 6)\nlate\nweeks <- subset(weeks, !(year == 2023 & week > 26))\n# people in the United States at mid-year, World Bank\npeople <- c(\"2014\" = 319257560, \"2015\" = 321815121,\n  \"2016\" = 324353340, \"2017\" = 326608609, \"2018\" = 328529577,\n  \"2019\" = 330226227, \"2020\" = 331578104, \"2021\" = 332100166,\n  \"2022\" = 333996304, \"2023\" = 336755052)\nweeks$people <- unname(people[as.character(weeks$year)])\n# per cent of them aged 65 and over, World Bank\nolder <- c(\"2015\" = 14.31, \"2020\" = 16.07)\nyearly <- aggregate(cbind(all, covid) ~ year, weeks, sum)\nyearly$weeks <- as.vector(table(weeks$year))\nyearly",
+      "output": "        ending   all\n502 2023-08-12 55306\n503 2023-08-19 54466\n504 2023-08-26 52892\n505 2023-09-02 50814\n506 2023-09-09 47232\n507 2023-09-16 37874\n   year     all  covid weeks\n1  2014 2675414      0    53\n2  2015 2701797      0    52\n3  2016 2728601      0    52\n4  2017 2804481      0    52\n5  2018 2832001      0    52\n6  2019 2845957      0    52\n7  2020 3440814 358331    53\n8  2021 3457550 412879    52\n9  2022 3278316 185471    52\n10 2023 1559797  27479    26"
+    },
+    "fig-futures": {
+      "alt": "Two panels of simulated data, each with 40 thin wavy lines that start near zero and spread out over 53 weeks. In the upper panel, with the true baseline known, 95 in 100 end within about 61,000 of zero. In the lower panel, with the baseline estimated from five years, the lines spread further, to about 89,000 either way.",
+      "caption": "Simulated. The running total of the miss in 40 years with no pandemic. Dashed lines hold 95 in 100 of all 4,000.",
+      "code": "panels <- c(\"Simulated: true baseline known\",\n            \"Simulated: baseline from 5 years\")\nspread <- function(m, k) {\n  data.frame(week = rep(1:53, 40),\n    total = as.vector(m[, 1:40]) / 1000,\n    run = rep(1:40, each = 53), panel = panels[k])\n}\nedge <- function(m, k) {\n  data.frame(week = 1:53, panel = panels[k],\n    half = 1.96 * apply(m, 1, sd) / 1000)\n}\npaths <- rbind(spread(miss_known, 1), spread(miss_drawn, 2))\nedges <- rbind(edge(miss_known, 1), edge(miss_drawn, 2))\npaths$panel <- factor(paths$panel, levels = panels)\nedges$panel <- factor(edges$panel, levels = panels)\nggplot(paths, aes(week)) +\n  geom_line(aes(y = total, group = run), colour = \"#80868d\",\n            linewidth = 0.3, alpha = 0.7) +\n  geom_line(data = edges, aes(y = half), linetype = \"dashed\",\n            colour = \"#8a4b00\", linewidth = 0.8) +\n  geom_line(data = edges, aes(y = -half), linetype = \"dashed\",\n            colour = \"#8a4b00\", linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 1) +\n  labs(x = \"Weeks added up\",\n       y = \"Miss, running total (thousands)\")",
+      "figure": "figures/fig-futures-1.svg",
+      "output": ""
+    },
+    "fig-gap": {
+      "alt": "Running totals over the 53 weeks of 2020. Excess deaths against the trend start slightly below zero, rise from week 12 and end near 481,000, inside a widening band. Excess against the five-year average runs higher and ends near 601,000. Deaths with COVID-19 on the certificate start at week 12 and end near 358,000, below the band.",
+      "caption": "Running totals through 2020. The band is the 95% range of the trend baseline.",
+      "code": "kinds <- c(\"Excess, trend\", \"Excess, average\",\n           \"COVID-19 certificates\")\nlong <- data.frame(week = rep(running$week, 3),\n  n = c(running$excess, running$flat, running$covid) / 1000,\n  what = factor(rep(kinds, each = 53), levels = kinds))\nggplot(long, aes(week, n)) +\n  geom_ribbon(data = running, aes(x = week,\n      ymin = (excess - half) / 1000,\n      ymax = (excess + half) / 1000),\n    inherit.aes = FALSE, fill = \"#0f7981\", alpha = 0.2) +\n  geom_line(aes(colour = what, linetype = what),\n            linewidth = 0.9) +\n  scale_colour_manual(NULL,\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"solid\", \"22\", \"longdash\")) +\n  guides(colour = guide_legend(ncol = 2)) +\n  labs(x = \"Week of 2020\", y = \"Deaths so far (thousands)\")",
+      "figure": "figures/fig-gap-1.svg",
+      "output": ""
+    },
+    "fig-quiet": {
+      "alt": "Dot plot with the five baselines as rows and excess deaths across. The average of earlier years finds 109,000 to 122,000 extra deaths in every year. The average rate finds 58,000 to 83,000. The two baselines with a trend lie on both sides of zero, between −51,000 and 11,000. The same week last year lies between 14,000 and 76,000.",
+      "caption": "Excess deaths found in three years without a pandemic. The right answer is near the vertical line at zero.",
+      "code": "short <- c(\"Same week\\nlast year\", \"Average of\\nyears\",\n  \"Average\\nrate\", \"Trend\", \"Trend of\\nthe rate\")\ndots <- data.frame(\n  way = factor(rep(short, each = 3), levels = rev(short)),\n  year = factor(rep(2017:2019, 5)),\n  excess = as.vector(quiet) / 1000)\nggplot(dots, aes(excess, way, colour = year, shape = year)) +\n  geom_vline(xintercept = 0, linewidth = 0.5) +\n  geom_point(size = 3) +\n  scale_colour_manual(NULL,\n    values = c(\"#80868d\", \"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(NULL, values = c(15, 17, 16)) +\n  labs(x = \"Excess found (thousands)\", y = NULL)",
+      "figure": "figures/fig-quiet-1.svg",
+      "output": ""
+    },
+    "fig-weeks": {
+      "alt": "Weekly deaths in the United States. Until early 2020 they swing with the seasons between about 48,000 and 68,000. In April 2020 they jump to 79,000, then rise to about 87,000 in the winter of 2020 to 2021, with further peaks in late 2021 and early 2022. From 2020 two baselines are drawn: a flat one that repeats the same year, and one that climbs a little each year. By 2023 the counts lie close to the climbing one.",
+      "caption": "Weekly deaths, 2015 to June 2023, with two baselines drawn from 2015 to 2019. The excess is the space between the counts and a baseline.",
+      "code": "# the expected number for each week of one year, five ways\nexpected <- function(year, history = 2015:2019, cause = \"all\") {\n  past <- weeks[weeks$year %in% history & weeks$week <= 52, ]\n  now <- weeks[weeks$year == year, ]\n  w <- pmin(now$week, 52) # week 53 borrows week 52\n  ahead <- year - mean(history)\n  # how much the average week grew from year to year\n  slope <- function(y) {\n    unname(coef(lm(tapply(y, past$year, mean) ~ history))[2])\n  }\n  usual <- function(y) as.vector(tapply(y, past$week, mean))[w]\n  count <- past[[cause]]\n  rate <- count / past$people # deaths per person\n  cbind(last = count[past$year == max(history)][w],\n    average = usual(count),\n    per_head = usual(rate) * now$people,\n    trend = usual(count) + ahead * slope(count),\n    head_trend = (usual(rate) + ahead * slope(rate)) *\n      now$people)\n}\nlater <- weeks[weeks$year >= 2020, ]\nbase <- do.call(rbind, lapply(2020:2023, expected))\nkinds <- c(\"Deaths seen\", \"Baseline: average\",\n           \"Baseline: trend\")\ndrawn <- weeks[weeks$year >= 2015, ]\nlines3 <- rbind(\n  data.frame(ending = drawn$ending, n = drawn$all,\n             what = kinds[1]),\n  data.frame(ending = later$ending, n = base[, \"average\"],\n             what = kinds[2]),\n  data.frame(ending = later$ending, n = base[, \"trend\"],\n             what = kinds[3]))\nlines3$what <- factor(lines3$what, levels = kinds)\nggplot(lines3, aes(ending, n / 1000, colour = what,\n                   linetype = what)) +\n  geom_line(linewidth = 0.7) +\n  scale_colour_manual(NULL,\n    values = c(\"#161c26\", \"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(NULL,\n    values = c(\"solid\", \"22\", \"solid\")) +\n  guides(colour = guide_legend(ncol = 2)) +\n  labs(x = NULL, y = \"Deaths a week (thousands)\")",
+      "figure": "figures/fig-weeks-1.svg",
+      "output": ""
+    },
+    "fig-years": {
+      "alt": "For 2020, 2021, 2022 and the first half of 2023, three marks each. Excess over the trend: 481,000, 518,000, 300,000 and 16,000, with ranges. Excess over the five-year average is higher every year: 601,000, 675,000, 496,000 and 133,000. COVID-19 certificates: 358,000, 413,000, 185,000 and 27,000.",
+      "caption": "Excess by year. The bars are 95% ranges of the trend baseline. Only the first half of 2023 is counted.",
+      "code": "kinds <- c(\"Excess, trend\", \"Excess, average\",\n           \"COVID-19 certificates\")\nlabels <- c(\"2020\", \"2021\", \"2022\", \"2023,\\nJan to June\")\nmarks <- data.frame(\n  year = factor(rep(labels, 3), levels = labels),\n  n = c(after[\"trend\", ], after[\"average\", ], covid_y) / 1000,\n  what = factor(rep(kinds, each = 4), levels = kinds))\nbars <- data.frame(year = factor(labels, levels = labels),\n  low = (after[\"trend\", ] - 1.96 * sds) / 1000,\n  high = (after[\"trend\", ] + 1.96 * sds) / 1000)\nggplot(marks, aes(year, n)) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_linerange(data = bars, aes(x = year, ymin = low,\n      ymax = high), inherit.aes = FALSE, colour = \"#0f7981\",\n    linewidth = 1.2, alpha = 0.5) +\n  geom_point(aes(colour = what, shape = what), size = 3.2) +\n  scale_colour_manual(NULL,\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  scale_shape_manual(NULL, values = c(16, 17, 4)) +\n  guides(colour = guide_legend(ncol = 2)) +\n  labs(x = NULL, y = \"Deaths (thousands)\")",
+      "figure": "figures/fig-years-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "excess <- function(year, history = 2015:2019, cause = \"all\") {\n  seen <- weeks[[cause]][weeks$year == year]\n  colSums(seen - expected(year, history, cause))\n}\ne2020 <- excess(2020)\ncovid2020 <- yearly$covid[yearly$year == 2020]\nround(rbind(excess = e2020, gap = e2020 - covid2020))",
+      "output": "         last average per_head  trend head_trend\nexcess 536391  601074   555492 481298     489264\ngap    178060  242743   197161 122967     130933"
+    },
+    "futures": {
+      "code": "# 4,000 simulated pasts and futures in which nothing happens\nset.seed(2020)\nB <- 4000\nwobble <- function(n) {\n  fresh <- matrix(rnorm(n * B, sd = sigma * sqrt(1 - phi^2)), n)\n  fresh[1, ] <- fresh[1, ] / sqrt(1 - phi^2)\n  apply(fresh, 2, stats::filter, phi, \"recursive\")\n}\nall_weeks <- wobble(max(s$now))\npast_sim <- all_weeks[s$past, ]\nfuture <- all_weeks[s$now, ]\nmiss_known <- apply(future, 2, cumsum) # true line known\nmiss_drawn <- apply(future - s$W %*% past_sim, 2, cumsum)\nround(c(known = sd(miss_known[53, ]),\n        estimated = sd(miss_drawn[53, ])))",
+      "output": "    known estimated \n    31016     45170 "
+    },
+    "gap": {
+      "code": "now <- subset(weeks, year == 2020)\ne_t <- now$all - expected(2020)[, \"trend\"]\nrunning <- data.frame(week = now$week,\n  excess = cumsum(e_t), covid = cumsum(now$covid),\n  flat = cumsum(now$all - expected(2020)[, \"average\"]))\n# 95% range of the running total, from the simulated misses\nrunning$half <- 1.96 * apply(miss_drawn, 1, sd)\ngap <- e2020[[\"trend\"]] - covid2020\nround(c(gap = gap, low = gap - half, high = gap + half))\nround(c(first_nine_weeks = sum(e_t[1:9])))",
+      "output": "   gap    low   high \n122967  34946 210988 \nfirst_nine_weeks \n          -12159 "
+    },
+    "lm-check": {
+      "code": "past <- subset(weeks, year %in% 2015:2019)\nfit <- lm(all ~ year + factor(week), data = past)\nnew <- data.frame(year = 2020, week = 15)\nc(model = predict(fit, new)[[1]], by_hand = five15[[\"trend\"]])",
+      "output": "   model  by_hand \n56652.52 56652.52 "
+    },
+    "naive": {
+      "code": "usual_year <- mean(yearly$all[yearly$year %in% 2015:2019])\nseen_2020 <- yearly$all[yearly$year == 2020]\nweek52 <- mean(weeks$all[weeks$year %in% 2015:2019 &\n                         weeks$week == 52])\nround(c(seen = seen_2020, usual = usual_year,\n        gap = seen_2020 - usual_year, one_week = week52,\n        right = seen_2020 - usual_year - week52))",
+      "output": "    seen    usual      gap one_week    right \n 3440814  2782567   658247    57172   601074 "
+    },
+    "noise": {
+      "code": "# the trend baseline of each new week is a weighted sum of the\n# past weeks: one row of weights for each new week\nsetup <- function(history, years) {\n  past <- which(weeks$year %in% history & weeks$week <= 52)\n  now <- which(weeks$year %in% years)\n  j <- weeks$year[past]\n  wk <- weeks$week[past]\n  mid <- mean(history)\n  W <- t(sapply(now, function(i) {\n    (wk == min(weeks$week[i], 52)) / length(history) +\n      (weeks$year[i] - mid) * (j - mid) /\n      sum((history - mid)^2) / 52\n  }))\n  X <- model.matrix(~ factor(wk) + j)\n  M <- diag(length(past)) - X %*% solve(crossprod(X), t(X))\n  list(past = past, now = now, W = W, M = M)\n}\ns <- setup(2015:2019, 2020)\nleft <- as.vector(s$M %*% weeks$all[s$past]) # week minus line\n# the wobble: each week keeps a share phi of the one before\nlean <- function(a, b = a, phi) phi^abs(outer(a, b, \"-\"))\nkept <- function(phi) {\n  V <- s$M %*% lean(s$past, phi = phi) %*% s$M\n  n <- nrow(V)\n  sum(V[cbind(2:n, 1:(n - 1))]) / sum(diag(V))\n}\nlag_one <- sum(left[-1] * left[-length(left)]) / sum(left^2)\nphi <- uniroot(function(p) kept(p) - lag_one, c(0.5, 0.98))$root\nV <- s$M %*% lean(s$past, phi = phi) %*% s$M\nsigma <- sqrt(sum(left^2) / sum(diag(V)))\nround(c(seen = lag_one, phi = phi, sigma = sigma), 3)\n# the weights give the same trend baseline as before\nc(weights = sum(s$W %*% weeks$all[s$past]),\n  before = sum(expected(2020)[, \"trend\"]))",
+      "output": "    seen      phi    sigma \n   0.842    0.855 1276.726 \nweights  before \n2959516 2959516 "
+    },
+    "others": {
+      "code": "angle <- 2 * pi / (365.25 / 7)\nweeks$t <- seq_len(nrow(weeks))\nwaves <- all ~ t + sin(angle * t) + cos(angle * t) +\n  sin(2 * angle * t) + cos(2 * angle * t) +\n  sin(3 * angle * t) + cos(3 * angle * t)\nsmooth_fit <- lm(waves, data = subset(weeks, year %in% 2015:2019))\nnow <- subset(weeks, year == 2020)\nsmooth_excess <- sum(now$all - predict(smooth_fit, now))\nby_years <- sapply(3:5, function(n) excess(2020, (2020 - n):2019))\ncolnames(by_years) <- paste(3:5, \"years\")\nround(by_years)\nround(smooth_excess)\n# 26 January to 3 October 2020 is weeks 5 to 40\nspring <- colSums((now$all - expected(2020))[5:40, ])\nround(spring)",
+      "output": "           3 years 4 years 5 years\nlast        536391  536391  536391\naverage     554805  579742  601074\nper_head    527375  543654  555492\ntrend       512531  483020  481298\nhead_trend  516718  488663  489264\n[1] 484395\n      last    average   per_head      trend head_trend \n    314680     364574     334163     283217     289178 "
+    },
+    "parts": {
+      "code": "# standard deviation of the miss: the weeks' wobble, the\n# baseline's doubt, and both together\nparts <- function(s, phi, sigma) {\n  v <- c(-colSums(s$W), rep(1, length(s$now)))\n  at <- c(s$past, s$now)\n  pick <- function(u, a) {\n    sqrt(drop(u %*% lean(a, phi = phi) %*% u))\n  }\n  sigma * c(weeks = pick(rep(1, length(s$now)), s$now),\n            baseline = pick(colSums(s$W), s$past),\n            both = pick(v, at))\n}\nyear_sd <- parts(s, phi, sigma)\none_week <- s\none_week$now <- s$now[15]\none_week$W <- s$W[15, , drop = FALSE]\nweek_sd <- parts(one_week, phi, sigma)\nround(rbind(one_week = week_sd, whole_year = year_sd))\nhalf <- 1.96 * year_sd[[\"both\"]]\nround(e2020[[\"trend\"]] + c(low = -half, high = half))",
+      "output": "           weeks baseline  both\none_week    1277      809  1503\nwhole_year 31142    34024 44909\n   low   high \n393277 569319 "
+    },
+    "quiet": {
+      "code": "quiet <- t(sapply(2017:2019, function(y) excess(y, 2014:(y - 1))))\nrownames(quiet) <- 2017:2019\nround(quiet)",
+      "output": "      last average per_head  trend head_trend\n2017 75880  122363    82546   9719      11163\n2018 27520  119292    73299 -28802     -24876\n2019 13956  109390    58273 -51042     -45143"
+    },
+    "week15": {
+      "code": "i <- which(weeks$year == 2020 & weeks$week == 15)\nseen15 <- weeks$all[i]\nw15 <- weeks[weeks$year %in% 2015:2019 & weeks$week == 15, ]\nrate15 <- w15$all / w15$people * 100000\nmeans <- tapply(weeks$all, weeks$year, mean)[\n  as.character(2015:2019)]\nrise <- sum((-2:2) * means) / 10 # slope of a line, by hand\nround(means)\nround(rise)\nfive15 <- expected(2020)[weeks$week[weeks$year == 2020] == 15, ]\nround(rbind(expected = five15, extra = seen15 - five15,\n            certificates = weeks$covid[i]))",
+      "output": " 2015  2016  2017  2018  2019 \n51958 52473 53932 54462 54730 \n[1] 753\n              last average per_head trend head_trend\nexpected     55496   54393    55267 56653      56516\nextra        23617   24720    23846 22460      22597\ncertificates 15528   15528    15528 15528      15528"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/excess/figures/fig-futures-1.svg": "975af5f64659ef90eda844099d8252c9292c276608045e24683481fbb66bc1fc",
+    "content/lectures/time-series/excess/figures/fig-gap-1.svg": "913d67c212266f27c73c03e6f3e966bc8dd04267b01a56d50c04bcf082b91769",
+    "content/lectures/time-series/excess/figures/fig-quiet-1.svg": "09cefd5074a7bf7c91b7a2c0ac4f5b7ef424cea6f286fecbf875e6d336a12cf5",
+    "content/lectures/time-series/excess/figures/fig-weeks-1.svg": "7838c42b007f83ed0ab84f4ca4e2e87a4a658705d9a9c63b0249a28011998591",
+    "content/lectures/time-series/excess/figures/fig-years-1.svg": "569db3af7fad6e440d89283f9f4d98eb922c4ed70aabfa568b45eac79647144e",
+    "content/lectures/time-series/excess/index.md": "6e106d0e569ac834e5439d504356ae06a26523439a75e25a2e5378c2924a29cc",
+    "content/lectures/time-series/excess/index.qmd": "7207de373c36ba74c76edf7440d59c9f2ea17738e84440ddd4beb9ed557908c5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
