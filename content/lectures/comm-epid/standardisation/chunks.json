@@ -1,9 +1,86 @@
 {
-  "chunks": {},
+  "chunks": {
+    "age-rates": {
+      "code": "ratio <- idn$rate / jpn$rate\nsum(idn$rate > jpn$rate)\nrange(ratio)\ndeaths$place <- ifelse(deaths$country == \"IDN\",\n                       \"Indonesia\", \"Japan\")",
+      "output": "[1] 17\n[1] 1.639218 8.718511"
+    },
+    "choice": {
+      "code": "mixes <- list(\"World (WHO)\" = idn$standard,\n              \"Indonesia's\" = idn$people,\n              \"Japan's\" = jpn$people)\nchoice <- data.frame(\n  ages = names(mixes),\n  Indonesia = sapply(mixes, standardised, x = idn),\n  Japan = sapply(mixes, standardised, x = jpn),\n  row.names = NULL)\nchoice$ratio <- choice$Indonesia / choice$Japan\nchoice",
+      "output": "         ages Indonesia     Japan    ratio\n1 World (WHO)  7.987175  3.231208 2.471885\n2 Indonesia's  6.736977  2.564528 2.626986\n3     Japan's 25.245176 12.422409 2.032229"
+    },
+    "crossing": {
+      "code": "towns <- data.frame(age = c(\"young\", \"old\"),\n                    A = c(2, 40), B = c(4, 30)) # invented\ntowns\nmostly_young <- c(0.9, 0.1)\nolder <- c(0.7, 0.3)\nrbind(mostly_young = sapply(towns[, -1], weighted.mean,\n                            w = mostly_young),\n      older = sapply(towns[, -1], weighted.mean, w = older))",
+      "output": "    age  A  B\n1 young  2  4\n2   old 40 30\n                A    B\nmostly_young  5.8  6.6\nolder        13.4 11.8"
+    },
+    "crude": {
+      "code": "crude <- function(x) 1000 * sum(x$people * x$rate) / sum(x$people)\nc(Indonesia = crude(idn), Japan = crude(jpn))",
+      "output": "Indonesia     Japan \n 6.736977 12.422409 "
+    },
+    "direct": {
+      "code": "standardised <- function(x, people) {\n  1000 * sum(x$rate * people) / sum(people)\n}\nc(Indonesia = standardised(idn, idn$standard),\n  Japan = standardised(jpn, jpn$standard))",
+      "output": "Indonesia     Japan \n 7.987175  3.231208 "
+    },
+    "fig-ages": {
+      "alt": "Death rates by age for Indonesia and Japan in 2019, on a scale that rises tenfold at each step. Both lines fall after early childhood and then climb steadily with age. The line for Indonesia lies above the line for Japan in every age group. On this scale the gap is widest in small children and narrowest at 80 and over.",
+      "caption": "In every age group the death rate is higher in Indonesia. Each step up the side is ten times the one below.",
+      "code": "library(ggplot2)\npair <- c(Indonesia = \"#0f7981\", Japan = \"#8a4b00\")\nggplot(deaths, aes(age, 1000 * rate, colour = place)) +\n  geom_line(aes(linetype = place), linewidth = 0.8) +\n  geom_point(aes(shape = place), size = 2.5) +\n  scale_colour_manual(values = pair) +\n  scale_x_continuous(breaks = seq(0, 80, 20)) +\n  scale_y_log10(breaks = c(0.1, 1, 10, 100),\n                labels = c(\"0.1\", \"1\", \"10\", \"100\")) +\n  labs(x = \"Age (start of each group)\",\n       y = \"Deaths per 1,000 a year\",\n       colour = NULL, linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-ages-1.svg",
+      "output": ""
+    },
+    "fig-order": {
+      "alt": "Dot chart of deaths per 1,000 people in 2019. With each country's own ages, Indonesia is at 6.7 and Japan at 12.4. With both on the World Health Organization standard population, Indonesia is at 8.0 and Japan at 3.2.",
+      "caption": "With its own ages, Japan has more deaths per 1,000. With the same ages, Indonesia has far more.",
+      "code": "views <- c(\"Own ages\\n(crude)\", \"Same ages\\n(standardised)\")\nflip <- data.frame(\n  view = factor(rep(views, each = 2), levels = rev(views)),\n  place = rep(c(\"Indonesia\", \"Japan\"), 2),\n  rate = c(crude(idn), crude(jpn),\n           standardised(idn, idn$standard),\n           standardised(jpn, jpn$standard)))\nggplot(flip, aes(rate, view, colour = place)) +\n  geom_line(aes(group = view), colour = \"grey60\") +\n  geom_point(aes(shape = place), size = 4) +\n  geom_text(aes(label = sprintf(\"%.1f\", rate)), vjust = -0.9,\n            show.legend = FALSE) +\n  scale_colour_manual(values = pair) +\n  scale_x_continuous(limits = c(0, 14)) +\n  scale_y_discrete(expand = expansion(add = c(0.4, 0.8))) +\n  labs(x = \"Deaths per 1,000 a year\", y = NULL,\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-order-1.svg",
+      "output": ""
+    },
+    "fig-people": {
+      "alt": "Two bar charts of the share of people in each age group, Indonesia above and Japan below. Indonesia's bars are tallest for children and young adults and shrink steadily towards old age. Japan's bars are low for children, high in the forties and around 70, and highest of all at 80 and over.",
+      "caption": "Indonesia is mostly young. In Japan a large share of the people are 65 or older, right of the dashed line.",
+      "code": "deaths$percent <- 100 * ave(deaths$people, deaths$country,\n                            FUN = prop.table)\nggplot(deaths, aes(age + 2.5, percent, fill = place)) +\n  geom_col(width = 4.4) +\n  geom_vline(xintercept = 65, linetype = \"dashed\") +\n  scale_fill_manual(values = pair, guide = \"none\") +\n  scale_x_continuous(breaks = c(0, 20, 40, 65, 80)) +\n  facet_wrap(~place, ncol = 1) +\n  labs(x = \"Age (years; the last bar is 80 and over)\",\n       y = \"Share of the people (%)\")",
+      "figure": "figures/fig-people-1.svg",
+      "output": ""
+    },
+    "interval": {
+      "code": "made_up <- poisson.test(30, T = 20) # invented counts\nmade_up$estimate\nmade_up$conf.int",
+      "output": "event rate \n       1.5 \n[1] 1.012044 2.141343\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "open": {
+      "code": "deaths <- read.csv(\"../../data/deaths.csv\")\nidn <- subset(deaths, country == \"IDN\")\njpn <- subset(deaths, country == \"JPN\")\nhead(idn[, c(\"age\", \"people\", \"rate\")])",
+      "output": "  age   people       rate\n1   0 23202326 0.00445420\n2   5 24458610 0.00057865\n3  10 23436868 0.00043176\n4  15 22108747 0.00084907\n5  20 22211785 0.00137080\n6  25 21286254 0.00168950"
+    },
+    "own-mix": {
+      "code": "deaths$band <- cut(deaths$age, c(0, 40, 65, Inf), right = FALSE,\n                   labels = c(\"under 40\", \"40 to 64\",\n                              \"65 and over\"))\ndeaths$dead <- deaths$people * deaths$rate\nbroad <- aggregate(cbind(people, dead, standard) ~ band + country,\n                   data = deaths, FUN = sum)\nbroad$rate <- round(1000 * broad$dead / broad$people, 2)\n# of 1,000 people of the country, how many are in each group\nbroad$of1000 <- round(1000 * ave(broad$people, broad$country,\n                                 FUN = prop.table))\nhere <- subset(broad, country == \"IDN\")\nthere <- subset(broad, country == \"JPN\")\ndata.frame(band = here$band,\n           rate_IDN = here$rate, rate_JPN = there$rate,\n           IDN = here$of1000, JPN = there$of1000)",
+      "output": "         band rate_IDN rate_JPN IDN JPN\n1    under 40     1.72     0.33 656 378\n2    40 to 64     7.17     2.61 279 336\n3 65 and over    55.62    39.89  65 286"
+    },
+    "same-mix": {
+      "code": "# the same 1,000 people for both countries\nlent <- round(1000 * here$standard / sum(here$standard))\nlent\nsum(lent * here$rate) / 1000   # Indonesia\nsum(lent * there$rate) / 1000  # Japan",
+      "output": "[1] 655 263  82\n[1] 7.57315\n[1] 4.17356"
+    },
+    "small": {
+      "code": "children <- 30000 * idn$people[2] / sum(idn$people)\nc(children = children, deaths = children * idn$rate[2])",
+      "output": "   children      deaths \n2692.795934    1.558186 "
+    },
+    "smr": {
+      "code": "millions <- round(here$people / 1e6, 1)\nyardstick <- round(there$rate, c(2, 2, 1))\nexpected <- round(millions * yardstick)  # thousands of deaths\nobserved <- round(sum(here$dead) / 1000)\nmillions\nexpected\nc(observed = observed, expected = sum(expected),\n  ratio = observed / sum(expected))",
+      "output": "[1] 178.8  76.0  17.7\n[1]  59 198 706\n   observed    expected       ratio \n1836.000000  963.000000    1.906542 "
+    },
+    "smr-all": {
+      "code": "expected_all <- sum(idn$people * jpn$rate)\nobserved_all <- sum(idn$people * idn$rate)\nc(observed_thousands = observed_all / 1000,\n  expected_thousands = expected_all / 1000,\n  SMR = observed_all / expected_all)",
+      "output": "observed_thousands expected_thousands                SMR \n       1835.754695         698.806555           2.626986 "
+    },
+    "two-smrs": {
+      "code": "smr <- function(rate, people) {\n  sum(people * rate) / sum(people * jpn$rate)\n}\nc(young_place = smr(idn$rate, idn$people),\n  old_place = smr(idn$rate, jpn$people))",
+      "output": "young_place   old_place \n   2.626986    2.032229 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
-    "content/lectures/comm-epid/standardisation/index.md": "5a74ab7c0328db04c37c06614a1bca9e4c53fa8721568cb94b4618aaa6bec5e0",
-    "content/lectures/comm-epid/standardisation/index.qmd": "d46af13d4a51357cf4256158bfe4a2c0e47b4308c54b1cce17f2e24a9ec13b71",
+    "content/lectures/comm-epid/standardisation/figures/fig-ages-1.svg": "b25b4880a5be744e050f36ab4c82f6c81c479f4e8eb82b7e9d084c6a1ffb4208",
+    "content/lectures/comm-epid/standardisation/figures/fig-order-1.svg": "73ea4366717b5c86b14a86df4aa441d269c45fbd4ca0a78bb01aaedc4a2acfd5",
+    "content/lectures/comm-epid/standardisation/figures/fig-people-1.svg": "618311665573eecab26cdcd2d09d594d46072022b998d765790e9537bcde5aef",
+    "content/lectures/comm-epid/standardisation/index.md": "af78fd20fcc27b9f2c36b6209ec43157bc89b4d6834e1504ead1184704a23389",
+    "content/lectures/comm-epid/standardisation/index.qmd": "ab9fe1ccd729413ac831aafc87e97822ebcbb11447f13c9f9d92da28cd2efd41",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
