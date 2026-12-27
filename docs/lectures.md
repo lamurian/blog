@@ -1047,8 +1047,9 @@ differ:
   regression table are not effects (the table 2 fallacy); a diagram comes from knowledge, and
   its missing arrows are the claims. First diagrams are in `confounding`: link.
 - `selection` (`cohort`; simulation, **say so**): being in the table as a collider; among the
-  792 with heart disease at the start the overweight and the obese died **less** (hazard ratios
-  0.76 and 0.82 against normal weight, for equal age and sex); illness that lowers weight,
+  752 with heart disease at the start the overweight and the obese died somewhat less (hazard
+  ratios 0.78, 0.57 to 1.06, and 0.83, 0.62 to 1.11, against normal weight, for equal age and
+  sex): a faint and uncertain paradox, told as such; illness that lowers weight,
   smoking, survivors; what can and cannot be concluded (never health advice); loss to
   follow-up and weights for it; a simulated example with a known truth. Berkson is in
   `population`: link.
