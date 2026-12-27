@@ -679,8 +679,8 @@ when one country spends more. A family that earns more may see the doctor more o
 lives in a drier house. So do countries: the big spenders are richer, with better
 food, cleaner water and more schooling.
 
-In our file, health spending and income per person move almost in step. Their
-**correlation**, where 1 means perfectly in step, is
+In our file, health spending and income per person move almost in step. Counted
+in multiples, not dollars, their **correlation**, where 1 means perfectly in step, is
 0.96,
 so a picture like ours can hardly tell the two apart. The arrow may also point the
 other way, since healthier people can work and earn more.

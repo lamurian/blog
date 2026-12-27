@@ -583,8 +583,8 @@ cor(log(latest$health_usd), log(latest$gdp_usd),
     use = "complete.obs")
 ```
 
-In our file, health spending and income per person move almost in step. Their
-**correlation**, where 1 means perfectly in step, is
+In our file, health spending and income per person move almost in step. Counted
+in multiples, not dollars, their **correlation**, where 1 means perfectly in step, is
 `r round(cor(log(latest$health_usd), log(latest$gdp_usd), use = "complete.obs"), 2)`,
 so a picture like ours can hardly tell the two apart. The arrow may also point the
 other way, since healthier people can work and earn more.

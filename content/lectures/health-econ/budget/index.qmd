@@ -18,8 +18,8 @@ n0 <- function(x) formatC(x, format = "f", digits = 0, big.mark = ",")
 ```
 
 [How Wrong Could We Be?](/lectures/health-econ/uncertainty/) ended on a careful yes:
-probably worth it. The director, who holds the budget, turns the page over in case
-there is more, and says: "Good value. And next January?"
+probably worth it. The director, who holds the budget, lets that sink in, and
+says: "Good value. And next January?"
 
 The doctor, who wants the programme for everybody, looks at you.
 
@@ -47,7 +47,7 @@ programme adds US$ `r n0(one[["cost"]])` (of 2022) and `r round(one[["qaly"]], 3
 are **discounted**, so what comes later counts a little less. Together they give US$
 `r n0(ratio)` per QALY.
 
-A **threshold** is the most we are prepared to pay for a QALY. The programme is below a
+A **threshold** is the most we are prepared to pay for a QALY. Our figure is below a
 threshold of one Indonesian GDP a head, the economy's yearly output for each person:
 US$ `r n0(idn$gdp_usd)` in 2022. It is near the top of another range, US$
 `r n0(0.14 * idn$gdp_usd)` to `r n0(0.51 * idn$gdp_usd)`, an estimate of what a health
@@ -411,13 +411,13 @@ saved. That is not the same as knowing that none are.
 use <- as.matrix(per_arm[, -1])
 knitr::kable(
   data.frame(
-    c("Supervised sessions", "Clinic visits", "Nights in hospital",
+    c("Sessions", "Clinic visits", "Nights in hospital",
       "Together"),
     c(sprintf("%.1f", use[1, 1]), sprintf("%.2f", use[1, 2:3]), ""),
     c(sprintf("%.0f", use[2, 1]), sprintf("%.2f", use[2, 2:3]), ""),
     c(sprintf("%.0f", extra), sprintf("%.1f", sum(extra)))),
   col.names = c("Per patient", "Programme", "Usual care",
-                "Extra cost (US$)"),
+                "Extra (US$)"),
   align = "lrrr",
   caption = paste(
     "Average use in the first year, patients with known costs, simulated",
@@ -787,7 +787,7 @@ money. District, uptake and other services are invented, the effect comes
 from a simulated trial, and
 we ignored what families spend or lose.
 
-The director reads this twice. "So you can say what it costs and what it buys," says the
+The director reads to the last line. "So you can say what it costs and what it buys," says the
 director, and pushes the page back across the table. "Now tell me why I should believe
 you."
 

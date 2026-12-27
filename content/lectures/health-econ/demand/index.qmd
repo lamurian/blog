@@ -423,7 +423,7 @@ knitr::kable(
     any = sprintf("%.1f%%", rand$any_pct),
     usd = format(rand$usd, big.mark = ",")
   ),
-  col.names = c("Plan", "Families", "Any spending", "Spent (US$)"),
+  col.names = c("Plan", "Families", "Any care", "Spent (US$)"),
   align = "lrrr", row.names = FALSE,
   caption = "Averages per person and year, US$ of 2011."
 )
@@ -486,8 +486,9 @@ is bought for a benefit that comes later, if at all, and that the buyer often
 cannot judge.
 
 Economists call the extra care that people use when it is cheap **moral hazard**.
-It sounds like an accusation, yet some of that care is worth having. Oregon's
-winners also had less medical debt than the losers.
+It sounds like an accusation, yet some of that care is worth having. In a
+lottery for insurance in Oregon, met further down, the winners also had less
+medical debt than the losers.
 :::
 
 A fee would be a fine filter if people gave up only the care that would not help

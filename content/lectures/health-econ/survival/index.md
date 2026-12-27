@@ -21,7 +21,7 @@ bad has happened yet. It stops at three years, far above zero. On the second, yo
 "did the other forty years come from?"
 
 [The model](/lectures/health-econ/model/) follows invented patients year by year
-from age 55. It took one number from the trial, a rate of
+from age 55. From the trial it took, among other things, a rate of
 0.100 heart attacks a year for each patient, and used it year after year.
 What can a trial tell us about time, and what takes over when it stops telling?
 
@@ -131,18 +131,18 @@ What share of the six gets through without a heart attack or death?
 
 1.  At month 0.6 six are watched, and one has an event.
 
-    5 of 6 get through
+    share through: 5/6
 
 2.  At month 10.2 five are watched, and one more has an event.
 
-    4 of 5 get through
+    share through: 4/5
 
 3.  At month 29.6 we stop seeing one patient, who was fine. The
     share stays put, but one patient fewer is there to be counted.
 
 4.  So at month 30.9 the event is one in three, not one in four.
 
-    2 of 3 get through
+    share through: 2/3
 
 5.  Multiply the shares.
 
@@ -448,7 +448,8 @@ To cross the empty part we need a curve that goes on. We pick
 the shape of its hazard, and the data set its size. Such curves are called
 **parametric**. From here we follow death alone, in usual care,
 because death is something we can compare with a whole population. We try five common shapes. The
-exponential keeps the hazard flat, and the other four let it rise or fall.
+exponential keeps the hazard flat, and the other four let it rise or fall. Their
+names matter less than where each one goes after year three.
 
 <figure id="fig-within">
 <img src="figures/fig-within-1.svg" alt="Five smooth curves that lie almost on top of each other, falling from 100 to about 86 percent over three years, close to the grey step curve of the data." loading="lazy">
@@ -618,8 +619,8 @@ round(rbind(years_lived = plain,
 
 ## Nobody outlives the life table
 
-How do we choose? A score of fit cannot tell, because it looks only where there
-are data.[^5] So we ask what each curve *claims*, and set its hazard beside a
+How do we choose? A score of how closely a curve follows the data cannot tell,
+because it looks only where there are data.[^5] So we ask what each curve *claims*, and set its hazard beside a
 country's **life table**: the death rate at each age in Indonesia in 2019, from
 the World Health Organization.
 
@@ -761,12 +762,12 @@ The model says 6.7%, below the interval. Its death
 rates were assumed, not taken from the trial, and they are kinder than these
 simulated patients turned out. That is a failed check, and we should say so.
 
-Survival curves can also do the model's work, a method called **partitioned
-survival**.
-
 {{% lectures/deeper %}}
 Partitioned survival: two curves make three states
 <!--slot-->
+
+Survival curves can also do the model's work, a method called **partitioned
+survival**.
 
 The model sorts patients into three states: no attack yet, alive after one, and
 dead. Survival curves can fill the same three with no rates of moving between

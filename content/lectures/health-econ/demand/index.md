@@ -513,14 +513,14 @@ The plans, and can we get the published numbers back?
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Plan                  | Families | Any spending | Spent (US\$) |
-|:----------------------|---------:|-------------:|-------------:|
-| Free care             |      626 |        93.1% |        2,170 |
-| 25% share             |      224 |        85.2% |        1,522 |
-| Mixed                 |      172 |        87.8% |        1,793 |
-| 50% share             |      130 |        83.1% |        1,635 |
-| Individual deductible |      451 |        80.7% |        1,697 |
-| 95% share             |      382 |        76.1% |        1,325 |
+| Plan                  | Families | Any care | Spent (US\$) |
+|:----------------------|---------:|---------:|-------------:|
+| Free care             |      626 |    93.1% |        2,170 |
+| 25% share             |      224 |    85.2% |        1,522 |
+| Mixed                 |      172 |    87.8% |        1,793 |
+| 50% share             |      130 |    83.1% |        1,635 |
+| Individual deductible |      451 |    80.7% |        1,697 |
+| 95% share             |      382 |    76.1% |        1,325 |
 
 </div>
 <!--slot-->
@@ -594,8 +594,9 @@ is bought for a benefit that comes later, if at all, and that the buyer often
 cannot judge.
 
 Economists call the extra care that people use when it is cheap **moral hazard**.
-It sounds like an accusation, yet some of that care is worth having. Oregon's
-winners also had less medical debt than the losers.
+It sounds like an accusation, yet some of that care is worth having. In a
+lottery for insurance in Oregon, met further down, the winners also had less
+medical debt than the losers.
 
 {{% /lectures/deeper %}}
 

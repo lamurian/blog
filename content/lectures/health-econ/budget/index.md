@@ -16,8 +16,8 @@ params:
 
 
 [How Wrong Could We Be?](/lectures/health-econ/uncertainty/) ended on a careful yes:
-probably worth it. The director, who holds the budget, turns the page over in case
-there is more, and says: "Good value. And next January?"
+probably worth it. The director, who holds the budget, lets that sink in, and
+says: "Good value. And next January?"
 
 The doctor, who wants the programme for everybody, looks at you.
 
@@ -30,7 +30,7 @@ programme adds US\$ 602 (of 2022) and 0.283
 are **discounted**, so what comes later counts a little less. Together they give US\$
 2,128 per QALY.
 
-A **threshold** is the most we are prepared to pay for a QALY. The programme is below a
+A **threshold** is the most we are prepared to pay for a QALY. Our figure is below a
 threshold of one Indonesian GDP a head, the economy's yearly output for each person:
 US\$ 4,731 in 2022. It is near the top of another range, US\$
 662 to 2,413, an estimate of what a health
@@ -437,12 +437,12 @@ Inside the US\$ 252, and how sure we are of the nights
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Per patient         | Programme | Usual care | Extra cost (US\$) |
-|:--------------------|----------:|-----------:|------------------:|
-| Supervised sessions |      69.6 |          0 |               278 |
-| Clinic visits       |      2.06 |       2.69 |                -9 |
-| Nights in hospital  |      2.01 |       2.28 |               -16 |
-| Together            |           |            |             252.5 |
+| Per patient        | Programme | Usual care | Extra (US\$) |
+|:-------------------|----------:|-----------:|-------------:|
+| Sessions           |      69.6 |          0 |          278 |
+| Clinic visits      |      2.06 |       2.69 |           -9 |
+| Nights in hospital |      2.01 |       2.28 |          -16 |
+| Together           |           |            |        252.5 |
 
 </div>
 <!--slot-->
@@ -931,7 +931,7 @@ money. District, uptake and other services are invented, the effect comes
 from a simulated trial, and
 we ignored what families spend or lose.
 
-The director reads this twice. "So you can say what it costs and what it buys," says the
+The director reads to the last line. "So you can say what it costs and what it buys," says the
 director, and pushes the page back across the table. "Now tell me why I should believe
 you."
 

@@ -15,7 +15,7 @@ params:
 ---
 
 
-The director has the napkin from [the last chapter](/lectures/health-econ/comparison/):
+The director has our answer from [the last chapter](/lectures/health-econ/comparison/):
 about US\$ 5,050 for each extra quality-adjusted life year,
 or QALY: a year of life in full health. "One trial, 302 people,"
 says the director. "How sure are you?"
@@ -373,7 +373,7 @@ How much health did the unequal start hide?
 
 ## Keep the pairs together
 
-Now the napkin's sum: 252.50 divided by
+Now the ratio itself: 252.50 divided by
 0.050, about
 US\$ 5,050 a QALY. The top and the bottom
 are not two separate facts, since one person supplies both.
@@ -449,7 +449,11 @@ thresholds there are hardly any, or none. At US\$ 4,731 it is
 44% of the dots: close to a coin toss. At
 US\$ 14,192 it is 97%.
 
-The ratio itself behaves like a price per kilogram. For a full bag it is modest;
+{{% lectures/deeper %}}
+The ratio, two equations and the curve
+<!--slot-->
+
+**When the ratio falls off the edge.** The ratio itself behaves like a price per kilogram. For a full bag it is modest;
 pay the same for a few grains and it is enormous. Here extra health is what is
 in the bag, and when there may be almost none, the ratio goes wild. The middle
 95% of our redrawn ratios runs from about
@@ -457,11 +461,7 @@ US\$ 2,200 to
 15,600 a QALY, wide and
 lopsided.
 
-{{% lectures/deeper %}}
-The ratio, two equations and the curve
-<!--slot-->
-
-**When the ratio falls off the edge.** The range above allows for the start.
+That range allows for the start.
 Forget the start and 7% of the
 draws show no health gain at all, and the range runs from about
 −53,000 to
@@ -1012,13 +1012,21 @@ One year, so nothing is discounted. Differences are computed before rounding.
 
 <div class="table-scroll">
 
-| Per patient, first year | Usual care | Programme | Difference (95% CI) |
-|:-----------------|-----------------:|-----------------:|-----------------:|
-| Patients randomised | 151 | 151 |  |
-| With a gap in cost or QALYs | 32 | 33 |  |
-| Mean cost, US dollars of 2022 | 182 | 433 | 250 (152 to 348) |
-| Mean QALYs | 0.780 | 0.815 | 0.048 (0.020 to 0.076), adjusted |
-| Cost per QALY |  |  | 5,230 |
+| Per patient, first year       | Usual care | Programme |
+|:------------------------------|-----------:|----------:|
+| Patients randomised           |        151 |       151 |
+| With a gap in cost or QALYs   |         32 |        33 |
+| Mean cost, US dollars of 2022 |        182 |       433 |
+| Mean QALYs                    |      0.780 |     0.815 |
+
+</div>
+<div class="table-scroll">
+
+| Programme minus usual care | Difference |   95% interval |
+|:---------------------------|-----------:|---------------:|
+| Cost, US dollars           |        250 |     152 to 348 |
+| QALYs, adjusted            |      0.048 | 0.020 to 0.076 |
+| Cost per QALY              |      5,230 |                |
 
 </div>
 
@@ -1077,11 +1085,11 @@ ggplot(curve, aes(lambda, share)) +
 {{% /lectures/deeper %}}
 
 We cannot say that exercise works, because nobody exercised. With a real trial we
-could not say why the gaps are there. We know nothing past month 12. And a good
+could not say why the gaps are there. We have counted nothing past month 12. And a good
 ratio would not tell the director whether the money is there.
 
 The director turns the table over, as if there might be more on the back. "A
-year. Your patients are about 56. What happens to them
+year. Your patients are about 54. What happens to them
 in month thirteen?"
 
 The patients will outlive the trial. To follow them we need a model, and that is

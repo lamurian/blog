@@ -51,7 +51,7 @@ f3 <- function(x) sprintf("%.3f", x)
 pc <- function(x) paste0(round(100 * x), "%")
 ```
 
-The director has the napkin from [the last chapter](/lectures/health-econ/comparison/):
+The director has our answer from [the last chapter](/lectures/health-econ/comparison/):
 about US$ `r usd(round(napkin, -1))` for each extra quality-adjusted life year,
 or QALY: a year of life in full health. "One trial, `r nrow(trial)` people,"
 says the director. "How sure are you?"
@@ -310,7 +310,7 @@ significant".[^manca]
 
 ## Keep the pairs together
 
-Now the napkin's sum: `r sprintf("%.2f", extra[[1]])` divided by
+Now the ratio itself: `r sprintf("%.2f", extra[[1]])` divided by
 `r f3(effect[[1]])`, about
 US$ `r usd(round(extra[[1]] / effect[[1]], -1))` a QALY. The top and the bottom
 are not two separate facts, since one person supplies both.
@@ -456,7 +456,9 @@ thresholds there are hardly any, or none. At US$ `r usd(threshold[3])` it is
 `r pc(chance(boot, threshold)[3])` of the dots: close to a coin toss. At
 US$ `r usd(threshold[4])` it is `r pc(chance(boot, threshold)[4])`.
 
-The ratio itself behaves like a price per kilogram. For a full bag it is modest;
+::: {.deeper title="The ratio, two equations and the curve"}
+
+**When the ratio falls off the edge.** The ratio itself behaves like a price per kilogram. For a full bag it is modest;
 pay the same for a few grains and it is enormous. Here extra health is what is
 in the bag, and when there may be almost none, the ratio goes wild. The middle
 95% of our redrawn ratios runs from about
@@ -464,9 +466,7 @@ US$ `r usd(round(middle(boot[, "cost"] / boot[, "qaly"])[[1]], -2))` to
 `r usd(round(middle(boot[, "cost"] / boot[, "qaly"])[[2]], -2))` a QALY, wide and
 lopsided.
 
-::: {.deeper title="The ratio, two equations and the curve"}
-
-**When the ratio falls off the edge.** The range above allows for the start.
+That range allows for the start.
 Forget the start and `r pc(mean(boot[, "raw"] <= 0))` of the
 draws show no health gain at all, and the range runs from about
 `r usd(round(middle(boot[, "cost"] / boot[, "raw"])[[1]], -3))` to
@@ -846,13 +846,18 @@ sessions, unplanned visits and hospital nights at **illustrative** (invented)
 unit costs, as seen by whoever pays for the care; paid work lost is not counted.
 One year, so nothing is discounted. Differences are computed before rounding.
 
-| Per patient, first year | Usual care | Programme | Difference (95% CI) |
-|:--|--:|--:|--:|
-| Patients randomised | `r sum(trial$arm == "usual")` | `r sum(trial$arm == "programme")` | |
-| With a gap in cost or QALYs | `r sum(trial$gap & trial$arm == "usual")` | `r sum(trial$gap & trial$arm == "programme")` | |
-| Mean cost, US dollars of 2022 | `r usd(mc[["usual"]])` | `r usd(mc[["programme"]])` | `r usd(dc[["estimate"]])` (`r usd(dc[["low"]])` to `r usd(dc[["high"]])`) |
-| Mean QALYs | `r f3(mq[["usual"]])` | `r f3(mq[["programme"]])` | `r f3(dq[["estimate"]])` (`r f3(dq[["low"]])` to `r f3(dq[["high"]])`), adjusted |
-| Cost per QALY | | | `r usd(round(icer, -1))` |
+| Per patient, first year | Usual care | Programme |
+|:--|--:|--:|
+| Patients randomised | `r sum(trial$arm == "usual")` | `r sum(trial$arm == "programme")` |
+| With a gap in cost or QALYs | `r sum(trial$gap & trial$arm == "usual")` | `r sum(trial$gap & trial$arm == "programme")` |
+| Mean cost, US dollars of 2022 | `r usd(mc[["usual"]])` | `r usd(mc[["programme"]])` |
+| Mean QALYs | `r f3(mq[["usual"]])` | `r f3(mq[["programme"]])` |
+
+| Programme minus usual care | Difference | 95% interval |
+|:--|--:|--:|
+| Cost, US dollars | `r usd(dc[["estimate"]])` | `r usd(dc[["low"]])` to `r usd(dc[["high"]])` |
+| QALYs, adjusted | `r f3(dq[["estimate"]])` | `r f3(dq[["low"]])` to `r f3(dq[["high"]])` |
+| Cost per QALY | `r usd(round(icer, -1))` | |
 
 The probabilities above are the share of the
 `r format(nrow(boot_mi), big.mark = ",")` pooled bootstrap draws with a positive
@@ -889,11 +894,11 @@ One sample cannot.
 :::
 
 We cannot say that exercise works, because nobody exercised. With a real trial we
-could not say why the gaps are there. We know nothing past month 12. And a good
+could not say why the gaps are there. We have counted nothing past month 12. And a good
 ratio would not tell the director whether the money is there.
 
 The director turns the table over, as if there might be more on the back. "A
-year. Your patients are about `r round(median(trial$age))`. What happens to them
+year. Your patients are about `r round(mean(trial$age))`. What happens to them
 in month thirteen?"
 
 The patients will outlive the trial. To follow them we need a model, and that is

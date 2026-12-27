@@ -537,8 +537,8 @@ head.
 It is just as important to know what the curve does *not* say.[^3]
 
 - It is not a [p-value](/lectures/biostatistics/hypothesis/), the chance of data
-  at least this extreme if there were no effect. It is the chance that the
-  programme is good value, given our data, model and ranges.
+  at least this extreme if there were no effect. The curve gives the chance that
+  the programme is good value, given our data, model and ranges.
 - It is not the size of a mistake. A 45% chance of
   being wrong could mean wrong by a few dollars or by thousands.
 - It does not choose for us. A decision due now should follow the net benefit

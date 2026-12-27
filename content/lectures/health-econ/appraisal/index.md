@@ -142,7 +142,7 @@ tell its reader.[^2] The last column gives the numbers of its items.
 |:-----------------------|:-----------------------|:-----------------------|
 | 1\. The choice | [Nothing Is Free](/lectures/health-econ/scarcity/) | 3, 7 |
 | 2\. Kept away | [What a Price Does to a Patient](/lectures/health-econ/demand/) | 5, 6 |
-| 3\. Whose costs | [Paying for Bad Luck](/lectures/health-econ/insurance/) | 8 |
+| 3\. Whose costs | [What Does It Cost?](/lectures/health-econ/costs/), [Paying for Bad Luck](/lectures/health-econ/insurance/) | 8 |
 | 4\. Who gains | [Who Pays?](/lectures/health-econ/equity/) | 19 |
 | 5\. Which costs | [What Does It Cost?](/lectures/health-econ/costs/), [Most Patients Cost Nothing](/lectures/health-econ/expenditure/) | 10, 14, 15 |
 | 6\. Better health | [How Much Is a Better Year?](/lectures/health-econ/outcomes/) | 11 to 13 |
@@ -490,7 +490,7 @@ lifetime, US\$ 602 more a patient and adds
 
 | What                                      |                Our figure |
 |:------------------------------------------|--------------------------:|
-| In the trial's first year alone           |            5,053 per QALY |
+| In the trial's first year alone           |            5,050 per QALY |
 | Heart attack or death, against usual care | 0.72 times (0.45 to 1.14) |
 | Model inputs that we assumed              |                   6 of 12 |
 | Prices of sessions, visits and nights     |                  invented |
@@ -927,7 +927,7 @@ The folder still holds 303 rows and 302 patients. We began by asking
 [what a typical one looks like](/lectures/biostatistics/intro/), then
 [whether a machine could tell them apart](/lectures/artificial-intelligence/introduction/),
 [how to draw them honestly](/lectures/dataviz/purpose/), and
-[who pays](/lectures/health-econ/scarcity/).
+[who goes without](/lectures/health-econ/scarcity/).
 
 "So do we fund it?" the doctor asks. The director signs for one year and a hundred
 places, and puts the date of the next meeting on the page.

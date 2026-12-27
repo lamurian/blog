@@ -44,7 +44,8 @@ letter to a millimetre of mercury, or say which is worth more.
 
 A unit for every ward needs the two things that all of them produce: time alive,
 and how good that time is. Time we can count. For "how good" we need a number,
-which economists call a **utility**. Full health is 1 and dead is 0. It says how
+which economists call a **utility**, as they do
+[the worth of money](/lectures/health-econ/insurance/). Full health is 1 and dead is 0. It says how
 much a state of health is preferred, not merely what it is like. Nobody has a
 meter for that. So we ask.
 
@@ -658,7 +659,7 @@ print(money, digits = 3)
 The programme costs about US\$ `r signif(diff(money$cost), 2)` more per patient in
 the first year, among patients whose costs are known, in US dollars of 2022 and
 at prices that we invented for sessions, visits and nights in hospital. So the
-director's napkin reads about
+director has two numbers, about
 US\$ `r signif(diff(money$cost), 2)` against
 `r f3(gain(adjusted)[1])` QALYs. Is that a good exchange? That is the question of
 [Is It Worth It?](/lectures/health-econ/comparison/)
