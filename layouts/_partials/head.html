@@ -7,6 +7,7 @@
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
 <meta name="description" content="{{ $description | default site.Title }}">
 <link rel="canonical" href="{{ .Permalink }}">
+{{- partial "icons.html" . }}
 {{- /* The CSS refers to the fonts by relative path, so publish them beside it. */ -}}
 {{- range resources.Match "fonts/*" }}{{ .Publish }}{{ end }}
 {{- $css := slice }}

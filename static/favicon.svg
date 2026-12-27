@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Braille asterisk, U+2814: dots 3 and 5. Colours from assets/css/tokens.css. -->
+  <rect width="16" height="16" rx="3" fill="#fafaf8"/>
+  <g fill="#484d54">
+    <circle cx="5" cy="3" r="2"/>
+    <circle cx="11" cy="3" r="2"/>
+    <circle cx="5" cy="8" r="2"/>
+    <circle cx="11" cy="13" r="2"/>
+  </g>
+  <g fill="#0abdc3">
+    <circle cx="11" cy="8" r="2"/>
+    <circle cx="5" cy="13" r="2"/>
+  </g>
+</svg>

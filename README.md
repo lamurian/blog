@@ -19,6 +19,7 @@ mise run build               # sync, then build into public/
 | `r-setup` | installs the R packages (once per clone, only to render) |
 | `render` | runs the R code of the lecture chapters (only after changing one) |
 | `covers` | draws the covers of the lecture courses (after `r-setup`) |
+| `favicon` | converts `static/favicon.svg` to the other icon files (only after changing it) |
 | `sync` | fetches external content and writes the generated files |
 | `dev` | runs `sync`, then the local server |
 | `build` | runs `sync`, then builds into `public/` |
@@ -111,6 +112,15 @@ typed in the text of a slide are not checked; compare them with the chapter.
 In a deck, S opens the speaker notes. For a PDF, add `?print-pdf` to the address
 and print from Chrome.
 
+## Favicon
+
+The icon is a braille cell, `⠔`: an asterisk in braille, and the shell's
+wildcard. Its six dots stand for statistics, data science, interoperability,
+architecture, psychology and philosophy.
+
+Edit only `static/favicon.svg`. Then run `mise run favicon` and commit the three
+icon files.
+
 ## Dependencies
 
 Renovate (`renovate.json`) updates the tools in `mise.toml`, the Go modules and
@@ -127,6 +137,7 @@ Renovate does not see these; update them by hand:
   and `LICENSE` from the npm package, and set `VERSION`.
 - Quarto and R, in the `render` and `r-setup` tasks of `mise.toml`. Keep R at the
   version in `renv.lock`.
+- ImageMagick and librsvg, in the `favicon` task of `mise.toml`.
 - The R packages: `renv::update()`, then `renv::snapshot()`.
 
 ## Deploy

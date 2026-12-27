@@ -36,6 +36,16 @@ description = "Draw the covers of the lecture courses"
 tools = { "conda:r-base" = "4.3.3" }
 run = "Rscript illustrations/covers.R"
 
+# Not run by CI: the results are committed. Each size is drawn from the vector:
+# the density is 6 times the width in pixels. librsvg reads the SVG for magick.
+[tasks.favicon]
+description = "Convert static/favicon.svg to the other icon files"
+tools = { "conda:imagemagick" = "7.1.2_31", "conda:librsvg" = "2.62.4" }
+run = [
+  "magick -background none -density 96 static/favicon.svg -density 192 static/favicon.svg -density 288 static/favicon.svg static/favicon.ico",
+  "magick -background '#fafaf8' -density 1080 static/favicon.svg -flatten -strip static/apple-touch-icon.png",
+]
+
 [tasks.build]
 description = "Build the site into public/"
 depends = ["sync"]
