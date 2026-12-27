@@ -183,6 +183,18 @@ further reading only.
   estimating heterogeneous treatment effects using machine learning. *Proceedings of the
   National Academy of Sciences*, 116(10), 4156-4165.
   <https://doi.org/10.1073/pnas.1804597116>
+- Kent, D. M., et al. (2020). The Predictive Approaches to Treatment effect Heterogeneity
+  (PATH) Statement. *Annals of Internal Medicine*, 172(1), 35-45.
+  <https://doi.org/10.7326/M18-3667>
+- Athey, S., & Imbens, G. (2016). Recursive partitioning for heterogeneous causal
+  effects. *Proceedings of the National Academy of Sciences*, 113(27), 7353-7360.
+  <https://doi.org/10.1073/pnas.1510489113>
+- Wallach, J. D., et al. (2017). Evaluation of Evidence of Statistical Support and
+  Corroboration of Subgroup Claims in Randomized Clinical Trials. *JAMA Internal
+  Medicine*, 177(4), 554-560. <https://doi.org/10.1001/jamainternmed.2016.9125>
+- Rothwell, P. M. (2005). Subgroup analysis in randomised controlled trials: importance,
+  indications, and interpretation. *The Lancet*, 365(9454), 176-186.
+  <https://doi.org/10.1016/S0140-6736(05)17709-5>
 
 ## 14. `sensitivity`
 
