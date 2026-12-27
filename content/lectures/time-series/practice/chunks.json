@@ -1,0 +1,158 @@
+{
+  "chunks": {
+    "agree": {
+      "code": "# quarter middles need not add to the year's middle\nparts <- function(sims) {\n  c(sapply(1:4, function(k) colSums(sims[quarter == k, ])) |>\n      apply(2, median), median(colSums(sims)))\n}\nmid <- parts(next_year)\ngap <- mid[5] - sum(mid[1:4])\n# typical squared miss of each, from the six past years\npast_miss <- sapply(seq_along(record), function(i) {\n  r <- record[[i]]\n  c(r$quarters[\"came\", ] - r$quarters[\"mid\", ],\n    came[i] - of_model[i, \"50%\"])\n})\nv <- unname(rowMeans(past_miss^2))\nagreed <- mid + gap * v / sum(v) * c(1, 1, 1, 1, -1)\nround(rbind(alone = mid, agreed))\nstopifnot(abs(agreed[5] - sum(agreed[1:4])) < 1e-6)",
+      "output": "        [,1]  [,2]  [,3]  [,4]   [,5]\nalone  72764 49048 28010 26833 182581\nagreed 73991 49685 28188 26994 178858"
+    },
+    "april": {
+      "code": "done <- sum(monthly[109:111]) # January to March 2024\nrest <- colSums(futures(fit_at(111), h = 9))\napril <- done + quantile(rest, c(0.15, 0.5, 0.85))\nc(done = done, rest = median(rest))\nround(april)",
+      "output": "    done     rest \n 88648.0 132661.8 \n   15%    50%    85% \n183974 221310 277554 "
+    },
+    "check-psi": {
+      "code": "mine <- sqrt(now$sigma2 * cumsum(weights_of(now)^2))\nround(rbind(predict = as.vector(p$se), weights = mine), 3)[,\n  c(1, 3, 6, 12)]",
+      "output": "         [,1]  [,2]  [,3]  [,4]\npredict 0.185 0.408 0.548 0.599\nweights 0.185 0.407 0.548 0.598"
+    },
+    "data": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nmonthly <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum))\ny <- log(monthly)\n# February 2016 and September 2020 are blank; these are the\n# estimates of \"The Level Nobody Sees\", not reports\nhistory <- monthly\nhistory[is.na(monthly)] <- c(27300, 2800)\nannual <- setNames(colSums(matrix(history, 12)), 2015:2024)\nround(annual)",
+      "output": "  2015   2016   2017   2018   2019   2020   2021   2022   2023   2024 \n129689 199355  68364  65591 138126 108360  73518 143266 114720 256948 "
+    },
+    "fig-horizon": {
+      "alt": "Two lines over 1 to 12 months ahead. The typical month is flat at about 3,700. The model starts far below, near 1,100 at one month, climbs steeply to about 2,300 at three months, then slowly to 3,300 at twelve, just under the flat line.",
+      "caption": "Average score of monthly forecasts, 2020 to 2024, by how far ahead. Lower is better.",
+      "code": "kinds <- c(\"Model\", \"Typical month\")\nfar <- data.frame(ahead = rep(1:12, 2),\n  score = c(score_h[\"model\", ], score_h[\"typical\", ]),\n  who = factor(rep(kinds, each = 12), levels = kinds))\nggplot(far, aes(ahead, score, colour = who, linetype = who)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 1.8) +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(NULL, values = c(\"solid\", \"42\")) +\n  scale_x_continuous(breaks = c(1, 3, 6, 9, 12)) +\n  scale_y_continuous(limits = c(0, 4000)) +\n  labs(x = \"Months ahead\", y = \"Score (cases)\") +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-horizon-1.svg",
+      "output": ""
+    },
+    "fig-page": {
+      "alt": "Twelve months, January to December. Dots for 2024 are high, about 11 to 32 thousand. The forecast for 2025 falls from about 28 thousand in January to 8 in September and rises slightly after, inside a band that widens quickly. The dashed typical month lies below the forecast for most of the year.",
+      "caption": "Month by month. Solid line and band: the middle and the seven-in-ten range for 2025. Dashed: a typical month. Dots: 2024.",
+      "code": "usual <- apply(matrix(history, 12), 1, median)\nshow <- data.frame(month = 1:12,\n  mid = exp(as.vector(p$pred)) / 1000,\n  low = exp(as.vector(p$pred + qnorm(0.15) * p$se)) / 1000,\n  high = exp(as.vector(p$pred + qnorm(0.85) * p$se)) / 1000,\n  usual = usual / 1000, last = monthly[109:120] / 1000)\nggplot(show, aes(month)) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.25) +\n  geom_line(aes(y = mid), colour = \"#0f7981\", linewidth = 1) +\n  geom_line(aes(y = usual), colour = \"#8a4b00\", linewidth = 0.9,\n            linetype = \"42\") +\n  geom_point(aes(y = last), size = 2, colour = \"#161c26\") +\n  annotate(\"text\", x = c(5.2, 12, 11.2), y = c(34, 2.2, 19),\n           label = c(\"2024\", \"typical\", \"2025\"),\n           hjust = c(0, 1, 1),\n           colour = c(\"#161c26\", \"#8a4b00\", \"#0f7981\")) +\n  scale_x_continuous(breaks = 1:12,\n    labels = c(\"J\", \"F\", \"M\", \"A\", \"M\", \"J\",\n               \"J\", \"A\", \"S\", \"O\", \"N\", \"D\")) +\n  scale_y_continuous(limits = c(0, 36)) +\n  labs(x = NULL, y = \"Cases (thousands)\")",
+      "figure": "figures/fig-page-1.svg",
+      "output": ""
+    },
+    "fig-record": {
+      "alt": "Six rows, 2019 to 2024, each with two horizontal ranges, one for the model and one for the typical year, and a cross for the reported total. The model range misses the cross in 2019, narrowly, and in 2024, widely, where the cross stands at 257 thousand, far right of both ranges.",
+      "caption": "Each year, forecast at the end of the year before: seven-in-ten ranges and their middles. Cross: what came.",
+      "code": "who <- c(\"Model\", \"Typical year\")\nsix <- data.frame(\n  year = factor(rep(years, 2), levels = rev(years)),\n  who = factor(rep(who, each = 6), levels = who),\n  rbind(of_model, of_typical) / 1000, check.names = FALSE)\ncrosses <- data.frame(year = factor(years, levels = rev(years)),\n                      came = came / 1000)\napart <- position_dodge(width = -0.6)\nggplot(six, aes(y = year)) +\n  geom_linerange(aes(xmin = `15%`, xmax = `85%`, colour = who),\n                 linewidth = 1.4, position = apart) +\n  geom_point(aes(x = `50%`, colour = who, shape = who),\n             size = 2.6, position = apart) +\n  geom_point(data = crosses, aes(x = came), shape = 4,\n             size = 3.6, stroke = 1.3, colour = \"#161c26\") +\n  scale_colour_manual(NULL, values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(NULL, values = c(16, 17)) +\n  labs(x = \"Reported cases in the year (thousands)\", y = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-record-1.svg",
+      "output": ""
+    },
+    "fig-update": {
+      "alt": "Twelve dots with bars, from no months of 2024 in hand to eleven. The first is near 144 thousand and far below the dashed line at 257 thousand. They climb quickly, reach the line after about five months, and their bars shrink to almost nothing.",
+      "caption": "The forecast of the 2024 total, renewed after each month’s reports, with its seven-in-ten range. Dashed: what the year came to.",
+      "code": "steps <- data.frame(months = 0:11, update / 1000,\n                    check.names = FALSE)\nggplot(steps, aes(months, `50%`)) +\n  geom_hline(yintercept = came[6] / 1000, linetype = \"22\") +\n  geom_pointrange(aes(ymin = `15%`, ymax = `85%`),\n                  colour = \"#0f7981\", linewidth = 0.9,\n                  size = 0.5) +\n  scale_x_continuous(breaks = c(0, 3, 6, 9, 11)) +\n  labs(x = \"Months of 2024 already reported\",\n       y = \"Year's total (thousands)\")",
+      "figure": "figures/fig-update-1.svg",
+      "output": ""
+    },
+    "horizons": {
+      "code": "targets <- which(!is.na(monthly) & seq_along(monthly) > 60)\ntruth <- monthly[targets]\n# the model's nine quantiles for each target, h months ahead\nmodel_month <- function(h) {\n  t(sapply(targets, function(at) {\n    f <- predict(fit_at(at - h), n.ahead = h)\n    setNames(exp(f$pred[h] + qnorm(probs) * f$se[h]),\n             names(year_q))\n  }))\n}\n# the same calendar month in all earlier years\ntypical_month <- function(h) {\n  t(sapply(targets, function(at) {\n    quantile(filled(at - h)[seq(at - 12, 1, -12)], probs)\n  }))\n}\nby_h <- lapply(1:12, function(h) {\n  list(model = model_month(h), typical = typical_month(h))\n})\ntable_of <- function(f) {\n  sapply(by_h, function(q) {\n    c(model = f(q$model), typical = f(q$typical))\n  })\n}\nscore_h <- table_of(function(q) mean(wis(q, truth)))\nheld_h <- table_of(function(q) mean(within(q, truth)))\nwidth_h <- table_of(function(q) median(q[, \"85%\"] / q[, \"15%\"]))\nlower <- 1 - score_h[\"model\", ] / score_h[\"typical\", ]\nround(rbind(score_h, lower)[, c(1, 3, 6, 12)], 2)",
+      "output": "           [,1]    [,2]    [,3]    [,4]\nmodel   1051.72 2274.56 2985.32 3305.28\ntypical 3687.39 3687.39 3687.39 3686.77\nlower      0.71    0.38    0.19    0.10"
+    },
+    "late": {
+      "code": "# an invented delay: December 2024 only 70% complete\nshort <- monthly\nshort[120] <- 0.7 * short[120]\nlate <- median(colSums(futures(model(log(short)))))\nc(full = median(total), late = late)",
+      "output": "    full     late \n182581.4 128220.5 "
+    },
+    "luck": {
+      "code": "# months hang together: draw blocks of 12 months, many times\nset.seed(1)\nblocks <- replicate(5000, {\n  first <- sample(length(truth) - 11, 5, replace = TRUE)\n  (rep(first, each = 12) + 0:11)[seq_along(truth)]\n})\nrange95 <- function(v) {\n  means <- apply(blocks, 2, function(i) mean(v[i]))\n  quantile(means, c(0.025, 0.975))\n}\ngain12 <- wis(by_h[[12]]$typical, truth) -\n  wis(by_h[[12]]$model, truth)\nc(gain = mean(gain12), range95(gain12))\nyear_held <- range95(within(by_h[[12]]$model, truth))\nyear_held",
+      "output": "     gain      2.5%     97.5% \n381.48743  39.60757 694.52344 \n     2.5%     97.5% \n0.3728814 0.7457627 "
+    },
+    "marks": {
+      "code": "# was the truth inside the range from one quantile to another?\nwithin <- function(q, truth, low = \"15%\", high = \"85%\") {\n  truth >= q[, low] & truth <= q[, high]\n}\n# weighted interval score, as in \"Seventy Per Cent Sure\"\nwis <- function(q, truth) {\n  loss <- sapply(seq_along(probs), function(j) {\n    pmax(probs[j] * (truth - q[, j]),\n         (1 - probs[j]) * (q[, j] - truth))\n  })\n  2 * rowMeans(loss)\n}\nhit <- within(of_model, came)\nhit90 <- within(of_model, came, \"5%\", \"95%\")\ns_model <- wis(of_model, came)\ns_typical <- wis(of_typical, came)\nlast_year <- annual[as.character(years - 1)]\nround(rbind(model = s_model, typical = s_typical))\nmiss <- c(model = mean(abs(of_model[, \"50%\"] - came)),\n  typical = mean(abs(of_typical[, \"50%\"] - came)),\n  last = mean(abs(last_year - came)))\nround(miss)",
+      "output": "         [,1]  [,2]  [,3]  [,4]  [,5]   [,6]\nmodel   20808  7377  6135 19567  9087  63668\ntypical 16044 12755 15825 15372 10037 117248\n  model typical    last \n  35862   47553   63411 "
+    },
+    "next-year": {
+      "code": "probs <- c(0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.85, 0.9, 0.95)\nnow <- model(y)\nnext_year <- futures(now) # January to December 2025\ntotal <- colSums(next_year)\nyear_q <- quantile(total, probs)\np <- predict(now, n.ahead = 12) # each month by itself\nround(year_q)",
+      "output": "    5%    10%    15%    25%    50%    75%    85%    90%    95% \n104939 118559 128282 144985 182581 232463 263457 289088 329749 "
+    },
+    "record": {
+      "code": "# a blank as it could be filled on the day, from known months\nfilled <- function(o) {\n  x <- monthly[1:o]\n  for (i in which(is.na(x))) {\n    x[i] <- if (i < o) mean(x[c(i - 1, i + 1)]) else x[i - 1]\n  }\n  x\n}\norigins <- 48:119 # the last month known\nfits <- lapply(origins, function(o) model(y[1:o]))\nfit_at <- function(o) fits[[o - 47]]\n# the typical year: quantiles of the earlier years, counting\n# only the calendar months that the target year recorded\ntypical_of <- function(o, months) {\n  x <- filled(o)\n  past <- sapply(seq(0, o - 12, 12),\n                 function(s) sum(x[s + months]))\n  quantile(past, probs)\n}\nquarter <- rep(1:4, each = 3)\nrecord <- lapply(seq(48, 108, 12), function(o) {\n  months <- which(!is.na(monthly[o + 1:12]))\n  sims <- futures(fit_at(o))\n  part <- lapply(1:4, function(k) months[quarter[months] == k])\n  list(year = 2015 + o / 12,\n    came = sum(monthly[o + months]),\n    model = quantile(colSums(sims[months, ]), probs),\n    typical = typical_of(o, months),\n    quarters = sapply(part, function(i) {\n      q <- quantile(colSums(sims[i, , drop = FALSE]),\n                    c(0.15, 0.5, 0.85))\n      c(low = q[[1]], mid = q[[2]], high = q[[3]],\n        came = sum(monthly[o + i]))\n    }))\n})\nyears <- sapply(record, `[[`, \"year\")\ncame <- sapply(record, `[[`, \"came\")\nof_model <- t(sapply(record, `[[`, \"model\"))\nof_typical <- t(sapply(record, `[[`, \"typical\"))\ndata.frame(year = years, came,\n  low = round(of_model[, \"15%\"]), mid = round(of_model[, \"50%\"]),\n  high = round(of_model[, \"85%\"]))",
+      "output": "  year   came    low    mid   high\n1 2019 138126  56602  85971 134309\n2 2020 105560  76784 102575 137966\n3 2021  73518  56104  76672 106090\n4 2022 143266 135071 183571 252577\n5 2023 114720  86932 118149 162256\n6 2024 256948 103763 143803 201801"
+    },
+    "tools": {
+      "code": "# the model of \"Two Kinds of Memory\", on logarithms; blanks can\n# lead the search astray, so it starts in three places\nmodel <- function(x) {\n  starts <- list(c(0, 0, 0), c(0.5, 0, -0.5), c(1, -0.3, -0.5))\n  fits <- lapply(starts, function(s) {\n    tryCatch(suppressWarnings(\n      arima(x, order = c(2, 0, 0), init = s,\n            seasonal = list(order = c(0, 1, 1), period = 12),\n            optim.control = list(maxit = 1000))),\n      error = function(e) NULL)\n  })\n  fits <- Filter(Negate(is.null), fits)\n  fits[[which.max(sapply(fits, function(f) f$loglik))]]\n}\n# the weight of a surprise 0, 1, ..., 11 months later\nweights_of <- function(fit) {\n  a <- coef(fit)[c(\"ar1\", \"ar2\")]\n  ar <- c(a, rep(0, 9), 1, -a) # with the year-before step\n  c(1, ARMAtoMA(ar = ar, lag.max = 11))\n}\n# possible futures, one in each column, h months in each\nfutures <- function(fit, h = 12, draws = 20000) {\n  set.seed(2025)\n  p <- predict(fit, n.ahead = h)\n  w <- weights_of(fit)\n  A <- outer(1:h, 1:h, function(i, j) {\n    ifelse(i >= j, w[pmax(i - j, 0) + 1], 0)\n  })\n  shocks <- matrix(rnorm(h * draws, sd = sqrt(fit$sigma2)), h)\n  exp(as.vector(p$pred) + A %*% shocks)\n}",
+      "output": ""
+    },
+    "typical": {
+      "code": "sorted <- sort(annual)\nround(sorted)\ntypical_year <- median(annual)\ntypical_year",
+      "output": "  2018   2017   2021   2020   2023   2015   2019   2022   2016   2024 \n 65591  68364  73518 108360 114720 129689 138126 143266 199355 256948 \n[1] 122204.5"
+    },
+    "update": {
+      "code": "update <- t(sapply(0:11, function(k) {\n  o <- 108 + k # the last month known\n  sims <- futures(fit_at(o), h = 12 - k)\n  sum(monthly[108 + seq_len(k)]) +\n    quantile(colSums(sims), c(0.15, 0.5, 0.85))\n}))\nrow.names(update) <- 0:11 # months of 2024 already in\nround(update)\nstopifnot(all.equal(update[4, ], april))",
+      "output": "      15%    50%    85%\n0  103763 143803 201801\n1  121762 157697 209368\n2  158590 198518 256526\n3  183974 221310 277554\n4  202676 235861 284955\n5  224201 255122 299993\n6  228641 250687 283835\n7  238916 257197 283950\n8  240862 253424 271511\n9  244196 252526 264145\n10 249338 254526 261235\n11 252529 254583 257022"
+    },
+    "windows": {
+      "code": "windows <- lapply(48:108, function(o) {\n  months <- which(!is.na(monthly[o + 1:12]))\n  sims <- futures(fit_at(o))\n  x <- filled(o)\n  past <- sapply(seq(o - 12, 0, -12),\n                 function(s) sum(x[s + months]))\n  list(came = sum(monthly[o + months]),\n    model = quantile(colSums(sims[months, ]), probs),\n    typical = quantile(past, probs))\n})\nw_came <- sapply(windows, `[[`, \"came\")\nw_model <- t(sapply(windows, `[[`, \"model\"))\nw_typical <- t(sapply(windows, `[[`, \"typical\"))\nmarks <- function(q) {\n  c(score = mean(wis(q, w_came)),\n    held = mean(within(q, w_came)),\n    miss = median(abs(q[, \"50%\"] / w_came - 1)))\n}\nboth <- rbind(model = marks(w_model), typical = marks(w_typical))\nround(both, 2)\nearly <- 48:108 <= 96 # the twelve months end in 2023 or before\n# zeros where a province usually reports 50 cases or more\nusually <- ave(dengue$cases, dengue$province,\n  FUN = function(x) median(x, na.rm = TRUE))\nlost <- which(dengue$cases == 0 & usually >= 50)\nq_held <- sapply(record, function(r) {\n  r$quarters[\"came\", ] >= r$quarters[\"low\", ] &\n    r$quarters[\"came\", ] <= r$quarters[\"high\", ]\n})",
+      "output": "           score held miss\nmodel   25008.77 0.59 0.29\ntypical 28344.91 0.64 0.23"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/practice/figures/fig-horizon-1.svg": "c5bbbfd9e68fdcfacf270d8d976614683c209d67e83cb4a38f0055e00025bc49",
+    "content/lectures/time-series/practice/figures/fig-page-1.svg": "de16dc192805bd213105bf5cdfa78474ab2a6686836c2e7e584a1a7e54c24351",
+    "content/lectures/time-series/practice/figures/fig-record-1.svg": "fd06b22ea404c791387bf87b99d97b8966cf40f1995d198943adaa7a35418cb0",
+    "content/lectures/time-series/practice/figures/fig-update-1.svg": "7d19e81f8d1a6e7601a5aa8ad6da1ce9b8d59110f9b757244ea03f0bf691405e",
+    "content/lectures/time-series/practice/index.md": "2988fae61786cd8e9d6895cdbd959f500cfe7d5fb5257fb82c843bfadba54c3e",
+    "content/lectures/time-series/practice/index.qmd": "1d0d64c1d2438409c30ff4940e8fdad096710ed78f4f87976b1dd8de74d48889",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

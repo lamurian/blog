@@ -1,0 +1,852 @@
+---
+title: "The Forecast on One Page"
+description: >-
+  The hospital wants next year's dengue number by four o'clock. We decide what
+  goes on one page, how often such ranges have held, when to refuse, and when
+  to write a new page.
+date: 2021-07-03
+weight: 140
+tags: ["time-series", "forecasting", "uncertainty", "dengue", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+library(ggplot2)
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+one <- function(x) num(x, 1)
+two <- function(x) num(x, 2)
+pct <- function(x) paste0(num(100 * x), "%")
+hundreds <- function(x) num(round(x, -2))
+thousands <- function(x) num(round(x, -3))
+tenk <- function(x) num(round(x, -4))
+```
+
+```{r}
+#| chunk: data
+dengue <- read.csv("../../data/dengue.csv")
+monthly <- as.vector(tapply(dengue$cases,
+  list(dengue$month, dengue$year), sum))
+y <- log(monthly)
+# February 2016 and September 2020 are blank; these are the
+# estimates of "The Level Nobody Sees", not reports
+history <- monthly
+history[is.na(monthly)] <- c(27300, 2800)
+annual <- setNames(colSums(matrix(history, 12)), 2015:2024)
+round(annual)
+```
+
+"The hospital wants next year's number by four o'clock," the officer says again.
+"One page."
+
+"Then give them one number," says the doctor. "They are busy."
+
+"Busy people remember a number and forget the doubt," says the statistician.
+
+We have more tools than one page can hold. **What goes on it, how sure may we
+sound, and when should we refuse?**
+
+The figures are real dengue reports from Indonesia, by month from 2015 to 2024, all provinces added up.[^data] February 2016 and
+September 2020 are blank. Where the page's history needs them we use the estimates of
+[The Level Nobody Sees](/lectures/time-series/state-space/), about
+`r hundreds(history[14])` and `r hundreds(history[69])` cases, and no forecast
+is scored against them. In our story it is 31 December 2024.
+
+## First ask what the number is for
+
+A forecast serves a decision: here, what to order and whom to roster for 2025,
+in a plan that can still change. So the **target**, the thing
+forecast, is the number of dengue cases reported in Indonesia in 2025, for the
+year and each quarter. The **horizon**, how far ahead we look, runs up to twelve
+months.
+
+This is the whole country's count, and a reported case is not an occupied bed.
+To get from one to the other the hospital needs two numbers of its own: what
+share of the country's cases it admits, and how long each patient stays.
+
+And use only what was known on the day. Our file is the final one. At the end
+of December the latest months would still have been
+[filling up](/lectures/comm-epid/surveillance/) with late reports.
+
+```{r}
+#| chunk: tools
+# the model of "Two Kinds of Memory", on logarithms; blanks can
+# lead the search astray, so it starts in three places
+model <- function(x) {
+  starts <- list(c(0, 0, 0), c(0.5, 0, -0.5), c(1, -0.3, -0.5))
+  fits <- lapply(starts, function(s) {
+    tryCatch(suppressWarnings(
+      arima(x, order = c(2, 0, 0), init = s,
+            seasonal = list(order = c(0, 1, 1), period = 12),
+            optim.control = list(maxit = 1000))),
+      error = function(e) NULL)
+  })
+  fits <- Filter(Negate(is.null), fits)
+  fits[[which.max(sapply(fits, function(f) f$loglik))]]
+}
+# the weight of a surprise 0, 1, ..., 11 months later
+weights_of <- function(fit) {
+  a <- coef(fit)[c("ar1", "ar2")]
+  ar <- c(a, rep(0, 9), 1, -a) # with the year-before step
+  c(1, ARMAtoMA(ar = ar, lag.max = 11))
+}
+# possible futures, one in each column, h months in each
+futures <- function(fit, h = 12, draws = 20000) {
+  set.seed(2025)
+  p <- predict(fit, n.ahead = h)
+  w <- weights_of(fit)
+  A <- outer(1:h, 1:h, function(i, j) {
+    ifelse(i >= j, w[pmax(i - j, 0) + 1], 0)
+  })
+  shocks <- matrix(rnorm(h * draws, sd = sqrt(fit$sigma2)), h)
+  exp(as.vector(p$pred) + A %*% shocks)
+}
+```
+
+```{r}
+#| chunk: next-year
+probs <- c(0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.85, 0.9, 0.95)
+now <- model(y)
+next_year <- futures(now) # January to December 2025
+total <- colSums(next_year)
+year_q <- quantile(total, probs)
+p <- predict(now, n.ahead = 12) # each month by itself
+round(year_q)
+```
+
+```{r}
+#| chunk: late
+# an invented delay: December 2024 only 70% complete
+short <- monthly
+short[120] <- 0.7 * short[120]
+late <- median(colSums(futures(model(log(short)))))
+c(full = median(total), late = late)
+```
+
+Suppose that December's count had been only 70% complete, a delay that we have
+made up. Our forecast for the whole of 2025 would then be
+`r pct(1 - late / median(total))` lower. One late month moves a whole year, so
+the page must say which month it rests on.
+
+## The bar to clear is a typical year
+
+Before any model, ask what somebody without one would say. "A year like the
+others."
+
+::: {.walkthrough title="How many cases does a typical year bring?"}
+```{r}
+#| chunk: typical
+sorted <- sort(annual)
+round(sorted)
+typical_year <- median(annual)
+typical_year
+```
+
+1. Add up the months of each year, with the estimate where a month is blank.
+   Then put the ten totals in order, here in thousands.
+
+   `r paste(num(sorted[1:5] / 1000), collapse = ", ")`,
+
+   `r paste(num(sorted[6:10] / 1000), collapse = ", ")`
+
+2. Take the two in the middle and go halfway between them.
+
+   (`r num(sorted[5])` + `r num(sorted[6])`) / 2 =
+   `r num(typical_year)`
+
+::: {.result}
+A typical year brings about `r thousands(typical_year)` reported cases. The ten
+years ran from `r thousands(min(annual))` to `r thousands(max(annual))`.
+:::
+:::
+
+This is our **baseline**, the forecast that anything cleverer must beat.
+
+## One model, named before the answer
+
+Try twenty models on past years, keep the winner, and part of its win is luck.
+So we name one first: the model of
+[Two Kinds of Memory](/lectures/time-series/arima/), which compares each month
+with the same month a year before and lets the latest months echo.
+
+The ends of twelve monthly ranges cannot be added up. So we let the model tell
+20,000 versions of 2025, month after month, and add up each one. The middle
+version holds `r thousands(median(total))` cases, and seven in ten hold between
+`r thousands(year_q[["15%"]])` and `r thousands(year_q[["85%"]])`.
+
+Three answers lie on the desk: a typical year,
+`r thousands(typical_year)`; the model, `r thousands(median(total))`; and "the
+same as last year", `r thousands(annual[["2024"]])`. Which should the hospital
+hear?
+
+::: {.deeper title="How the year was drawn"}
+On the logarithm, the month \(h\) steps ahead is the model's forecast \(m_h\)
+plus the surprises that are still to come:
+
+$$\log y_{n+h} = m_h + \sum_{j=0}^{h-1} \psi_j \, e_{n+h-j}$$
+
+Each surprise \(e\) is drawn from a bell curve with the spread that the model
+found, and \(\psi_j\) says how much of it is left \(j\) months later. A year's
+total is \(\sum_h \exp(\log y_{n+h})\), one number for each draw. The quantiles
+of those numbers are the range. They rest on the bell curve and on taking the
+model's coefficients as known, so they are, if anything, narrow.
+
+A check: the same weights give the spread of each single month, which `predict`
+reports by another route.
+
+```{r}
+#| chunk: check-psi
+mine <- sqrt(now$sigma2 * cumsum(weights_of(now)^2))
+round(rbind(predict = as.vector(p$se), weights = mine), 3)[,
+  c(1, 3, 6, 12)]
+```
+
+The two agree to within `r num(max(abs(mine - p$se)), 3)`. The weights start at
+`r two(weights_of(now)[1])`, `r two(weights_of(now)[2])` and
+`r two(weights_of(now)[3])`: a surprise grows before it fades. That is why one
+short December pulls down the whole year.
+
+The "same month a year before" also means that the model has no long-run level
+to return to. Far ahead it repeats the latest year, changed a little. A typical
+year does the opposite, and remembers every year equally.
+:::
+
+## Ask the past years
+
+Stand on 31 December 2018 with four years in hand, and forecast 2019. Move on a
+year, and again, up to 2024. Six times we can set what we would have said beside
+what came (@fig-record).
+
+```{r}
+#| chunk: record
+# a blank as it could be filled on the day, from known months
+filled <- function(o) {
+  x <- monthly[1:o]
+  for (i in which(is.na(x))) {
+    x[i] <- if (i < o) mean(x[c(i - 1, i + 1)]) else x[i - 1]
+  }
+  x
+}
+origins <- 48:119 # the last month known
+fits <- lapply(origins, function(o) model(y[1:o]))
+fit_at <- function(o) fits[[o - 47]]
+# the typical year: quantiles of the earlier years, counting
+# only the calendar months that the target year recorded
+typical_of <- function(o, months) {
+  x <- filled(o)
+  past <- sapply(seq(0, o - 12, 12),
+                 function(s) sum(x[s + months]))
+  quantile(past, probs)
+}
+quarter <- rep(1:4, each = 3)
+record <- lapply(seq(48, 108, 12), function(o) {
+  months <- which(!is.na(monthly[o + 1:12]))
+  sims <- futures(fit_at(o))
+  part <- lapply(1:4, function(k) months[quarter[months] == k])
+  list(year = 2015 + o / 12,
+    came = sum(monthly[o + months]),
+    model = quantile(colSums(sims[months, ]), probs),
+    typical = typical_of(o, months),
+    quarters = sapply(part, function(i) {
+      q <- quantile(colSums(sims[i, , drop = FALSE]),
+                    c(0.15, 0.5, 0.85))
+      c(low = q[[1]], mid = q[[2]], high = q[[3]],
+        came = sum(monthly[o + i]))
+    }))
+})
+years <- sapply(record, `[[`, "year")
+came <- sapply(record, `[[`, "came")
+of_model <- t(sapply(record, `[[`, "model"))
+of_typical <- t(sapply(record, `[[`, "typical"))
+data.frame(year = years, came,
+  low = round(of_model[, "15%"]), mid = round(of_model[, "50%"]),
+  high = round(of_model[, "85%"]))
+```
+
+```{r}
+#| chunk: marks
+# was the truth inside the range from one quantile to another?
+within <- function(q, truth, low = "15%", high = "85%") {
+  truth >= q[, low] & truth <= q[, high]
+}
+# weighted interval score, as in "Seventy Per Cent Sure"
+wis <- function(q, truth) {
+  loss <- sapply(seq_along(probs), function(j) {
+    pmax(probs[j] * (truth - q[, j]),
+         (1 - probs[j]) * (q[, j] - truth))
+  })
+  2 * rowMeans(loss)
+}
+hit <- within(of_model, came)
+hit90 <- within(of_model, came, "5%", "95%")
+s_model <- wis(of_model, came)
+s_typical <- wis(of_typical, came)
+last_year <- annual[as.character(years - 1)]
+round(rbind(model = s_model, typical = s_typical))
+miss <- c(model = mean(abs(of_model[, "50%"] - came)),
+  typical = mean(abs(of_typical[, "50%"] - came)),
+  last = mean(abs(last_year - came)))
+round(miss)
+```
+
+```{r}
+#| label: fig-record
+#| fig-cap: "Each year, forecast at the end of the year before: seven-in-ten ranges and their middles. Cross: what came."
+#| fig-alt: !expr 'sprintf("Six rows, 2019 to 2024, each with two horizontal ranges, one for the model and one for the typical year, and a cross for the reported total. The model range misses the cross in 2019, narrowly, and in 2024, widely, where the cross stands at %s thousand, far right of both ranges.", num(came[6] / 1000))'
+#| fig-height: 4.6
+who <- c("Model", "Typical year")
+six <- data.frame(
+  year = factor(rep(years, 2), levels = rev(years)),
+  who = factor(rep(who, each = 6), levels = who),
+  rbind(of_model, of_typical) / 1000, check.names = FALSE)
+crosses <- data.frame(year = factor(years, levels = rev(years)),
+                      came = came / 1000)
+apart <- position_dodge(width = -0.6)
+ggplot(six, aes(y = year)) +
+  geom_linerange(aes(xmin = `15%`, xmax = `85%`, colour = who),
+                 linewidth = 1.4, position = apart) +
+  geom_point(aes(x = `50%`, colour = who, shape = who),
+             size = 2.6, position = apart) +
+  geom_point(data = crosses, aes(x = came), shape = 4,
+             size = 3.6, stroke = 1.3, colour = "#161c26") +
+  scale_colour_manual(NULL, values = c("#0f7981", "#8a4b00")) +
+  scale_shape_manual(NULL, values = c(16, 17)) +
+  labs(x = "Reported cases in the year (thousands)", y = NULL) +
+  theme(legend.position = "top")
+```
+
+::: {.keynumber value="`r sum(hit)` of 6"}
+of the model's seven-in-ten ranges held the year that came.
+:::
+
+It missed 2019 narrowly and 2024 widely, when it said about
+`r thousands(of_model[6, "50%"])` and `r thousands(came[6])` came. Six tries are
+very few. A range that in truth holds only half the time would still manage 4 of
+6 about one time in `r num(1 / (1 - pbinom(3, 6, 0.5)))`.
+
+So we also mark each forecast with the weighted interval score of
+[Seventy Per Cent Sure](/lectures/time-series/scoring/): the miss in cases, with
+a charge for width. Lower is better. Over the six years the model averages
+`r hundreds(mean(s_model))` and the typical year
+`r hundreds(mean(s_typical))`. Most of that lead comes from 2024, when both
+failed and the typical year failed worse. Leave 2024 out and it is
+`r hundreds(mean(s_model[1:5]))` against `r hundreds(mean(s_typical[1:5]))`.
+
+## The further you look, the less you know
+
+Next January and next December are not equally knowable. Seen from the end of
+2024, the model's seven-in-ten range for January runs from
+`r hundreds(qlnorm(0.15, p$pred[1], p$se[1]))` to
+`r hundreds(qlnorm(0.85, p$pred[1], p$se[1]))`. For December it runs from
+`r hundreds(qlnorm(0.15, p$pred[12], p$se[12]))` to
+`r hundreds(qlnorm(0.85, p$pred[12], p$se[12]))`.
+
+How much is the model worth at each distance? We forecast every month of 2020 to
+2024 from one to twelve months before. Beside it we put a **typical month**: the
+middle of the same calendar month in the years before (@fig-horizon).
+
+```{r}
+#| chunk: horizons
+targets <- which(!is.na(monthly) & seq_along(monthly) > 60)
+truth <- monthly[targets]
+# the model's nine quantiles for each target, h months ahead
+model_month <- function(h) {
+  t(sapply(targets, function(at) {
+    f <- predict(fit_at(at - h), n.ahead = h)
+    setNames(exp(f$pred[h] + qnorm(probs) * f$se[h]),
+             names(year_q))
+  }))
+}
+# the same calendar month in all earlier years
+typical_month <- function(h) {
+  t(sapply(targets, function(at) {
+    quantile(filled(at - h)[seq(at - 12, 1, -12)], probs)
+  }))
+}
+by_h <- lapply(1:12, function(h) {
+  list(model = model_month(h), typical = typical_month(h))
+})
+table_of <- function(f) {
+  sapply(by_h, function(q) {
+    c(model = f(q$model), typical = f(q$typical))
+  })
+}
+score_h <- table_of(function(q) mean(wis(q, truth)))
+held_h <- table_of(function(q) mean(within(q, truth)))
+width_h <- table_of(function(q) median(q[, "85%"] / q[, "15%"]))
+lower <- 1 - score_h["model", ] / score_h["typical", ]
+round(rbind(score_h, lower)[, c(1, 3, 6, 12)], 2)
+```
+
+```{r}
+#| chunk: luck
+# months hang together: draw blocks of 12 months, many times
+set.seed(1)
+blocks <- replicate(5000, {
+  first <- sample(length(truth) - 11, 5, replace = TRUE)
+  (rep(first, each = 12) + 0:11)[seq_along(truth)]
+})
+range95 <- function(v) {
+  means <- apply(blocks, 2, function(i) mean(v[i]))
+  quantile(means, c(0.025, 0.975))
+}
+gain12 <- wis(by_h[[12]]$typical, truth) -
+  wis(by_h[[12]]$model, truth)
+c(gain = mean(gain12), range95(gain12))
+year_held <- range95(within(by_h[[12]]$model, truth))
+year_held
+```
+
+```{r}
+#| label: fig-horizon
+#| fig-cap: "Average score of monthly forecasts, 2020 to 2024, by how far ahead. Lower is better."
+#| fig-alt: !expr 'sprintf("Two lines over 1 to 12 months ahead. The typical month is flat at about %s. The model starts far below, near %s at one month, climbs steeply to about %s at three months, then slowly to %s at twelve, just under the flat line.", hundreds(score_h[2, 1]), hundreds(score_h[1, 1]), hundreds(score_h[1, 3]), hundreds(score_h[1, 12]))'
+#| fig-height: 3.2
+kinds <- c("Model", "Typical month")
+far <- data.frame(ahead = rep(1:12, 2),
+  score = c(score_h["model", ], score_h["typical", ]),
+  who = factor(rep(kinds, each = 12), levels = kinds))
+ggplot(far, aes(ahead, score, colour = who, linetype = who)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.8) +
+  scale_colour_manual(NULL, values = c("#0f7981", "#8a4b00")) +
+  scale_linetype_manual(NULL, values = c("solid", "42")) +
+  scale_x_continuous(breaks = c(1, 3, 6, 9, 12)) +
+  scale_y_continuous(limits = c(0, 4000)) +
+  labs(x = "Months ahead", y = "Score (cases)") +
+  theme(legend.position = "top")
+```
+
+One month ahead the model's score is `r pct(lower[1])` below the typical
+month's. Three months ahead it is `r pct(lower[3])` below, and a year ahead
+`r pct(lower[12])`. That last lead is barely more than luck could give (a rough
+95% interval for the gain in score: `r num(range95(gain12)[1])` to
+`r num(range95(gain12)[2])` cases). And its seven-in-ten ranges a year ahead
+held `r pct(held_h["model", 12])` of the months, short of the promise, though
+luck could explain that (plausibly `r pct(year_held[[1]])` to
+`r pct(year_held[[2]])`).
+
+::: {.takeaway}
+What the latest months know goes stale. A year ahead, the model beats a typical
+year by little, and its ranges have held less often than they promise.
+:::
+
+In an open contest, sixteen teams forecast
+dengue seasons in two cities. Skill was low early in a season, and generally
+lowest for seasons with many cases, when a forecast would matter most.[^johansson]
+
+::: {.deeper title="The record in full, and choices we did not make"}
+```{r}
+#| echo: false
+h <- c(1, 3, 6, 12)
+knitr::kable(
+  data.frame(h, num(score_h["model", h]), pct(held_h["model", h]),
+             one(width_h["model", h])),
+  col.names = c("Months ahead", "Score", "Held", "Width"),
+  align = "rrrr", row.names = FALSE,
+  caption = paste("The model by horizon. Held: share of 70%",
+    "ranges. Width: upper end over lower."))
+```
+
+The typical month scores `r num(score_h["typical", 1])` at every horizon. Its
+ranges are `r one(width_h["typical", 1])` times wide in a typical month and held
+`r pct(held_h["typical", 1])`, partly because five to nine past values give a
+poor picture of what can happen. A year ahead the model's share of ranges that held
+could plausibly be anything from `r pct(year_held[[1]])` to
+`r pct(year_held[[2]])`.
+
+**Blanks.** In the tests of past years, a blank in the history is filled from
+the months known at the time, not with the later estimates.
+
+**Every twelve months, not only calendar years.** We can also start the year
+after any month.
+
+```{r}
+#| chunk: windows
+windows <- lapply(48:108, function(o) {
+  months <- which(!is.na(monthly[o + 1:12]))
+  sims <- futures(fit_at(o))
+  x <- filled(o)
+  past <- sapply(seq(o - 12, 0, -12),
+                 function(s) sum(x[s + months]))
+  list(came = sum(monthly[o + months]),
+    model = quantile(colSums(sims[months, ]), probs),
+    typical = quantile(past, probs))
+})
+w_came <- sapply(windows, `[[`, "came")
+w_model <- t(sapply(windows, `[[`, "model"))
+w_typical <- t(sapply(windows, `[[`, "typical"))
+marks <- function(q) {
+  c(score = mean(wis(q, w_came)),
+    held = mean(within(q, w_came)),
+    miss = median(abs(q[, "50%"] / w_came - 1)))
+}
+both <- rbind(model = marks(w_model), typical = marks(w_typical))
+round(both, 2)
+early <- 48:108 <= 96 # the twelve months end in 2023 or before
+# zeros where a province usually reports 50 cases or more
+usually <- ave(dengue$cases, dengue$province,
+  FUN = function(x) median(x, na.rm = TRUE))
+lost <- which(dengue$cases == 0 & usually >= 50)
+q_held <- sapply(record, function(r) {
+  r$quarters["came", ] >= r$quarters["low", ] &
+    r$quarters["came", ] <= r$quarters["high", ]
+})
+```
+
+Over these `r length(w_came)` overlapping years the model again has the lower
+score, `r num(both["model", "score"])` against
+`r num(both["typical", "score"])`, and its ranges held
+`r pct(both["model", "held"])`. But its middle was *further* from the truth in a
+typical window: off by `r pct(both["model", "miss"])` against
+`r pct(both["typical", "miss"])`. In the `r sum(early)` windows that end before
+2024, the two average scores are `r hundreds(mean(wis(w_model, w_came)[early]))`
+for the model and `r hundreds(mean(wis(w_typical, w_came)[early]))` for the
+typical year.
+
+**Quarters.** Over the six calendar years, the seven-in-ten ranges of single
+quarters held `r sum(q_held)` times of `r length(q_held)`.
+
+**The same as last year.** As a single number it was off by
+`r thousands(miss[["last"]])` cases on average over the six years, against
+`r thousands(miss[["model"]])` for the model's middle and
+`r thousands(miss[["typical"]])` for the typical year.
+
+**A blend.** In [Seventy Per Cent Sure](/lectures/time-series/scoring/) an
+average of forecasters did well. Here the average of each quantile of the model
+and the typical year scores
+`r num(mean(wis((of_model + of_typical) / 2, came)))` over the six calendar
+years, against `r num(mean(s_model))` for the model alone. Choosing members or
+weights after seeing this would be choosing on the test.
+
+**Small leftovers.** The file has `r length(lost)` province-months with a zero where a
+province usually reports 50 cases or more, almost surely lost reports, as
+[Thirty-Three Provinces](/lectures/time-series/many/) found. They make some
+national counts slightly low, mostly in 2015 and 2016. We kept the reports as
+they are.
+:::
+
+## The page
+
+**Dengue in Indonesia, 2025.** Written on 31 December 2024 from monthly reports
+up to December.
+
+```{r}
+#| chunk: agree
+# quarter middles need not add to the year's middle
+parts <- function(sims) {
+  c(sapply(1:4, function(k) colSums(sims[quarter == k, ])) |>
+      apply(2, median), median(colSums(sims)))
+}
+mid <- parts(next_year)
+gap <- mid[5] - sum(mid[1:4])
+# typical squared miss of each, from the six past years
+past_miss <- sapply(seq_along(record), function(i) {
+  r <- record[[i]]
+  c(r$quarters["came", ] - r$quarters["mid", ],
+    came[i] - of_model[i, "50%"])
+})
+v <- unname(rowMeans(past_miss^2))
+agreed <- mid + gap * v / sum(v) * c(1, 1, 1, 1, -1)
+round(rbind(alone = mid, agreed))
+stopifnot(abs(agreed[5] - sum(agreed[1:4])) < 1e-6)
+```
+
+**About `r tenk(agreed[5])` reported cases in the year. The model gives seven
+chances in ten that it ends between `r tenk(year_q[["15%"]])` and
+`r tenk(year_q[["85%"]])`.**
+
+```{r}
+#| label: tbl-page
+#| tbl-cap: "Reported cases expected in 2025, in thousands. The quarters add up to the year."
+#| echo: false
+ends <- sapply(1:4, function(k) {
+  quantile(colSums(next_year[quarter == k, ]), c(0.15, 0.85)) *
+    agreed[k] / mid[k]
+})
+ends <- cbind(ends, year_q[c("15%", "85%")])
+k <- function(x) num(x / 1000)
+knitr::kable(
+  data.frame(c("Jan to Mar", "Apr to Jun", "Jul to Sep",
+               "Oct to Dec", "Whole year"),
+             k(agreed),
+             paste(k(ends[1, ]), "to", k(ends[2, ]))),
+  col.names = c("2025", "Middle", "Seven in ten"),
+  align = "lrr", row.names = FALSE)
+```
+
+```{r}
+#| label: fig-page
+#| fig-cap: "Month by month. Solid line and band: the middle and the seven-in-ten range for 2025. Dashed: a typical month. Dots: 2024."
+#| fig-alt: !expr sprintf("Twelve months, January to December. Dots for 2024 are high, about %s to %s thousand. The forecast for 2025 falls from about %s thousand in January to %s in September and rises slightly after, inside a band that widens quickly. The dashed typical month lies below the forecast for most of the year.", num(min(monthly[109:120]) / 1000), num(max(monthly[109:120]) / 1000), num(exp(p$pred[1]) / 1000), num(exp(p$pred[9]) / 1000))
+#| fig-height: 3.6
+usual <- apply(matrix(history, 12), 1, median)
+show <- data.frame(month = 1:12,
+  mid = exp(as.vector(p$pred)) / 1000,
+  low = exp(as.vector(p$pred + qnorm(0.15) * p$se)) / 1000,
+  high = exp(as.vector(p$pred + qnorm(0.85) * p$se)) / 1000,
+  usual = usual / 1000, last = monthly[109:120] / 1000)
+ggplot(show, aes(month)) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#0f7981",
+              alpha = 0.25) +
+  geom_line(aes(y = mid), colour = "#0f7981", linewidth = 1) +
+  geom_line(aes(y = usual), colour = "#8a4b00", linewidth = 0.9,
+            linetype = "42") +
+  geom_point(aes(y = last), size = 2, colour = "#161c26") +
+  annotate("text", x = c(5.2, 12, 11.2), y = c(34, 2.2, 19),
+           label = c("2024", "typical", "2025"),
+           hjust = c(0, 1, 1),
+           colour = c("#161c26", "#8a4b00", "#0f7981")) +
+  scale_x_continuous(breaks = 1:12,
+    labels = c("J", "F", "M", "A", "M", "J",
+               "J", "A", "S", "O", "N", "D")) +
+  scale_y_continuous(limits = c(0, 36)) +
+  labs(x = NULL, y = "Cases (thousands)")
+```
+
+**Beside other years.** A typical year brings `r thousands(typical_year)`; 2024
+brought `r thousands(annual[["2024"]])`.
+
+**How sure.** Ranges made this way held in `r sum(hit)` of the last 6 years, and
+those for single quarters `r sum(q_held)` times in `r length(q_held)`. One year
+came in at `r one(came[6] / of_model[6, "50%"])` times the middle.
+
+**What to do.** Plan for the middle, and know how you would cope at the top of
+the range.
+
+**It leans on** December's reports being complete, and on dengue being counted
+and fought as before.
+
+**It does not say** how many beds, which province, or why.
+
+**New page** at the end of March 2025.
+
+The quarters add up because we made them. Their own middles fall `r thousands(gap)` short of the year's, and we shared the gap by
+the size of past misses, as
+[Thirty-Three Provinces](/lectures/time-series/many/) does. And this page has
+not been marked: our file ends where it begins.
+
+::: {.takeaway}
+A number, a range, the record of such ranges, what it leans on, and the date it
+runs out.
+:::
+
+## When to say no
+
+A forecast says what we expect if things carry on much as before. A **scenario**
+says what would follow *if* something that we name came about. What if
+mosquitoes carrying a bacterium called *Wolbachia* were released all over a
+city? The past can no longer stand in for that future. In a trial in Yogyakarta,
+with areas chosen by lot, such releases cut fevers proven to be dengue by 77% in
+people aged 3 to 45 (95% confidence interval 65% to 85%).[^utarini]
+
+An answer to "what if" states its assumption first, and is judged only if the
+assumption came true. Assumptions age. In a United States
+effort on COVID-19, the scenarios stayed close to reality for 22 weeks on
+average before new variants broke them.[^howerton]
+
+Refuse, too, far past any horizon you have tested, say five years, or when the
+series is broken, such as a province whose last months are missing. If a high
+number and a low one would lead to the same actions, no page is needed. Refusing
+is not silence: show what past years looked like, and call it that.
+
+## A forecast that is heard
+
+Suppose the health office reads "a high year" and clears standing water in every
+district, and cases come in low. Was the page wrong, or did it work? A warning
+can also send more people to be tested, and raise the reports. That people react
+is one reason epidemics are harder to forecast than the weather.[^moran]
+
+So write things down while they are fresh: the date, the last month of data, the
+model and the baseline, the numbers, what was assumed, and what was done in
+answer. Later add what came, whether it fell inside, and both scores. Keep the
+misses with the hits.
+
+::: {.deeper title="The EPIFORGE items, in our words"}
+EPIFORGE is a guideline for reporting research that forecasts or predicts
+epidemics, agreed by a panel of modellers and users.[^epiforge] It says what a
+report must tell, not how to forecast. It has 19 items. Here they are, shortened
+and reworded.
+
+1. Call it a forecast or a prediction in the title or summary.
+2. State the purpose and the targets.
+3. Describe the methods in full.
+4. Say whether it was made ahead of time, in real time or looking back.
+5. Say where the data came from, with references.
+6. Share the data, or say why not.
+7. Describe how the data were processed.
+8. Name the type of model and its assumptions.
+9. Share the code, or say why not.
+10. Say how the model was tested, and why that way.
+11. Say how accuracy was marked, and why.
+12. Compare with a benchmark, where possible, and justify it.
+13. State the horizon and why it is that long.
+14. Show and explain the uncertainty.
+15. Summarise the result and its doubt without jargon.
+16. If results are published as data, urge a dated version number.
+17. State the weaknesses, of the data and of the method.
+18. For a real epidemic, say what it may mean for action.
+19. For a real epidemic, say how far it may carry over to other people.
+
+Our page looks back and is written as if in real time, and item 4 makes us say
+so. For items 6 and 9, the data are public and the code is on this page.
+:::
+
+## New month, new page
+
+A page is never edited. It is replaced on dates chosen beforehand, and the old
+one is kept. We try it on 2024, the year we missed.
+
+::: {.walkthrough title="What would the page of April 2024 have said?"}
+```{r}
+#| chunk: april
+done <- sum(monthly[109:111]) # January to March 2024
+rest <- colSums(futures(fit_at(111), h = 9))
+april <- done + quantile(rest, c(0.15, 0.5, 0.85))
+c(done = done, rest = median(rest))
+round(april)
+```
+
+1. Add the reports already in, January to March.
+
+   `r num(done)`
+
+2. Forecast the nine months left, with the same model, from the end of March.
+
+   `r num(median(rest))` in the middle
+
+3. Put the two together.
+
+   `r num(done)` + `r num(median(rest))` =
+   `r num(april[["50%"]])`
+
+::: {.result}
+The April page says about `r thousands(april[["50%"]])`, and seven in ten between
+`r thousands(april[["15%"]])` and `r thousands(april[["85%"]])`. The year ended
+at `r thousands(came[6])`, inside.
+:::
+:::
+
+@fig-update does this after every month of 2024.
+
+```{r}
+#| chunk: update
+update <- t(sapply(0:11, function(k) {
+  o <- 108 + k # the last month known
+  sims <- futures(fit_at(o), h = 12 - k)
+  sum(monthly[108 + seq_len(k)]) +
+    quantile(colSums(sims), c(0.15, 0.5, 0.85))
+}))
+row.names(update) <- 0:11 # months of 2024 already in
+round(update)
+stopifnot(all.equal(update[4, ], april))
+```
+
+```{r}
+#| label: fig-update
+#| fig-cap: "The forecast of the 2024 total, renewed after each month's reports, with its seven-in-ten range. Dashed: what the year came to."
+#| fig-alt: !expr 'sprintf("Twelve dots with bars, from no months of 2024 in hand to eleven. The first is near %s thousand and far below the dashed line at %s thousand. They climb quickly, reach the line after about five months, and their bars shrink to almost nothing.", num(update[1, 2] / 1000), num(came[6] / 1000))'
+#| fig-height: 3.2
+steps <- data.frame(months = 0:11, update / 1000,
+                    check.names = FALSE)
+ggplot(steps, aes(months, `50%`)) +
+  geom_hline(yintercept = came[6] / 1000, linetype = "22") +
+  geom_pointrange(aes(ymin = `15%`, ymax = `85%`),
+                  colour = "#0f7981", linewidth = 0.9,
+                  size = 0.5) +
+  scale_x_continuous(breaks = c(0, 3, 6, 9, 11)) +
+  labs(x = "Months of 2024 already reported",
+       y = "Year's total (thousands)")
+```
+
+By April the range held the truth, and by midyear the middle was within a few in
+a hundred. Partly this is bookkeeping, since more of the year has been counted.
+And in real time, late reports would keep the early pages low.
+
+Change the figures monthly, and the model rarely, on a set date.
+
+## Which chapter for which trouble
+
+Before any model: [Shuffle the Months](/lectures/time-series/order/) to see what
+order holds, [Three Things in One Line](/lectures/time-series/decomposition/) to
+part season from trend, and
+[The Drunkard's Walk](/lectures/time-series/stationarity/) when two lines rise
+together.
+
+For a series that remembers,
+[Two Kinds of Memory](/lectures/time-series/arima/) or
+[Forgetting Slowly](/lectures/time-series/smoothing/), and
+[Seventy Per Cent Sure](/lectures/time-series/scoring/) to judge the ranges.
+
+When warmth or rain moves first,
+[Rain Before Fever](/lectures/time-series/regression/). For a handful of cases,
+[Small Numbers Every Week](/lectures/time-series/counts/). For harm that comes
+days late,
+[The Heat and the Day After](/lectures/time-series/exposure/).
+
+When somebody changed a rule,
+[The Seat Belt Law](/lectures/time-series/intervention/). When a disaster struck,
+[Deaths Nobody Expected](/lectures/time-series/excess/).
+
+For missing months and drifting levels,
+[The Level Nobody Sees](/lectures/time-series/state-space/). For many places
+that must add up,
+[Thirty-Three Provinces](/lectures/time-series/many/).
+
+## The months, sorted once more
+
+It is five to four. The officer looks at the doctor. "And if you
+had shuffled my sheet first?"
+
+One line of the figure would survive: the dashed one, provided January stayed
+January. A typical month asks only which calendar month a count belongs to. The
+forecast needed the order. A month ahead, reading it lowers the score by
+`r pct(lower[1])`; a year ahead, by `r pct(lower[12])`. What
+[Shuffle the Months](/lectures/time-series/order/) found in the order also goes
+out of date.
+
+The page goes to the hospital. Then a nurse rings from the ward. "That is the year. The patient
+who came in this morning: how long until they go home?"
+
+No series answers that. It is one person and one wait, and some waits are still
+running when we look. How long until something happens to one person? That is
+the next course, on survival, and it starts by asking from when to count:
+[When Does the Clock Start?](/lectures/survival/time-zero/)
+
+[^data]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
+    Brady, O. J. (2024). A global dataset of publicly available dengue case
+    count data. *Scientific Data*, 11, 296.
+    <https://doi.org/10.1038/s41597-024-03120-7>. We use OpenDengue version 1.4,
+    <https://doi.org/10.6084/m9.figshare.24259573> (CC BY 4.0).
+
+[^johansson]: Johansson, M. A., Apfeldorf, K. M., Dobson, S., et al. (2019). An
+    open challenge to advance probabilistic forecasting for dengue epidemics.
+    *Proceedings of the National Academy of Sciences*, 116(48), 24268-24274.
+    <https://doi.org/10.1073/pnas.1909865116>. The cities were Iquitos, Peru,
+    and San Juan, Puerto Rico.
+
+[^utarini]: Utarini, A., Indriani, C., Ahmad, R. A., et al. (2021). Efficacy of
+    *Wolbachia*-infected mosquito deployments for the control of dengue. *New
+    England Journal of Medicine*, 384(23), 2177-2186.
+    <https://doi.org/10.1056/NEJMoa2030243>
+
+[^howerton]: Howerton, E., Contamin, L., Mullany, L. C., et al. (2023).
+    Evaluation of the US COVID-19 Scenario Modeling Hub for informing pandemic
+    response under uncertainty. *Nature Communications*, 14, 7260.
+    <https://doi.org/10.1038/s41467-023-42680-x>
+
+[^moran]: Moran, K. R., Fairchild, G., Generous, N., et al. (2016). Epidemic
+    forecasting is messier than weather forecasting: the role of human behavior
+    and internet data streams in epidemic forecast. *Journal of Infectious
+    Diseases*, 214(suppl 4), S404-S408. <https://doi.org/10.1093/infdis/jiw375>
+
+[^epiforge]: Pollett, S., Johansson, M. A., Reich, N. G., et al. (2021).
+    Recommended reporting items for epidemic forecasting and prediction
+    research: the EPIFORGE 2020 guidelines. *PLOS Medicine*, 18(10), e1003793.
+    <https://doi.org/10.1371/journal.pmed.1003793>
