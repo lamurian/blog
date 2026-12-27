@@ -1,0 +1,1061 @@
+---
+title: "One Model Underneath"
+description: >-
+  The t-test, the analysis of variance and the straight line are one model that
+  is given different columns. A column of 0 and 1 turns two averages into a
+  slope, and the same idea compares patients of equal age and shows when one gap
+  depends on something else.
+date: 2021-01-02
+weight: 100
+tags: ["regression", "hypothesis", "r"]
+math: true
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(round(x, d) < 0, "\u2212", ""), s)
+}
+signed <- function(x, d = 1) paste0(ifelse(x > 0, "+", ""), num(x, d))
+# Tables take an ordinary hyphen: a typed minus sign breaks there.
+plain <- function(x, d = 1, flag = "") {
+  formatC(x, format = "f", digits = d, big.mark = ",", flag = flag)
+}
+```
+
+On the doctor's office door hangs a sheet: questions about our heart
+patients, each with its test.
+
+| The doctor asks | The sheet says |
+|:--|:--|
+| Do the sick reach a lower heart rate? | t-test |
+| Did cholesterol change? | paired t-test |
+| Do four kinds of chest pain differ? | analysis of variance |
+| Does heart rate fall with age? | correlation, line |
+| Still a gap at equal age? | analysis of covariance |
+| Same gap at every age? | two-way analysis |
+
+: The doctor's sheet. {#tbl-sheet}
+
+The statistician takes a red pen to the right-hand column of @tbl-sheet and
+strikes out every entry but one: the line. "Keep that one. The rest are the
+same thing."
+
+"Prove it," says the doctor.
+
+## A line through yes and no
+
+The doctor starts with the top row. "A line needs something to run along, such
+as age. Sick or not sick is a yes or a no."
+
+"Then give it numbers," says the statistician. "No is 0. Yes is 1."
+
+```{r}
+#| chunk: open
+heart <- unique(read.csv("../../data/heart.csv")) # drop a copy
+# the label is reversed, see chapter 5 of Biostatistics
+heart$disease <- as.numeric(heart$target == 0)
+nrow(heart)
+aggregate(thalach ~ disease, data = heart, FUN = mean)
+# patients, average and spread of each group
+well <- heart$thalach[heart$disease == 0]
+sick <- heart$thalach[heart$disease == 1]
+n0 <- length(well)
+n1 <- length(sick)
+m0 <- mean(well)
+m1 <- mean(sick)
+s0 <- sd(well)
+s1 <- sd(sick)
+```
+
+```{r}
+#| include: false
+rows <- nrow(read.csv("../../data/heart.csv"))
+```
+
+Our file holds `r rows` real patients, examined at the Cleveland Clinic in the
+1980s. One row appears twice, so we keep `r nrow(heart)`. We compare the highest
+heart rate on an exercise test in the `r n1` with heart disease and the `r n0`
+without.
+
+```{r}
+#| label: fig-line
+#| fig-cap: "One dot, one patient. The best straight line runs from the average of one pile to the average of the other."
+#| fig-alt: !expr sprintf("Two upright columns of dots, patients without disease at 0 and patients with disease at 1. A straight line falls from the average of the first column, %.0f beats a minute, to the average of the second, %.0f.", m0, m1)
+library(ggplot2)
+two <- c("#0f7981", "#8a4b00") # one colour for each group
+means <- data.frame(disease = 0:1, thalach = c(m0, m1))
+set.seed(1) # scatter the dots the same way every time
+ggplot(heart, aes(disease, thalach)) +
+  geom_jitter(aes(colour = factor(disease)), width = 0.09,
+              height = 0, alpha = 0.4, show.legend = FALSE) +
+  geom_line(data = means, linewidth = 1) +
+  geom_point(data = means, size = 3.5) +
+  geom_label(data = means, aes(label = round(thalach, 1)),
+             nudge_x = c(0.24, -0.24)) +
+  scale_colour_manual(values = two) +
+  scale_x_continuous(breaks = 0:1,
+                     labels = c("0: no disease", "1: disease"),
+                     limits = c(-0.3, 1.3)) +
+  labs(x = NULL, y = "Highest heart rate")
+```
+
+Lay the best line through the dots of @fig-line, best as in
+[Drawing the Line](/lectures/biostatistics/cor/): the smallest total of squared
+misses. No number beats a column's average at that, so the line runs from one
+average to the other.
+
+Its **slope**, the rise for one step to the right, is here the step from "no
+disease" to "disease". So the slope *is* the difference of the averages,
+`r num(m1 - m0, 1)` beats a minute. A column of 0 and 1 works like a switch, off
+or on. Books call it an **indicator** or **dummy variable**.
+
+"And how sure are we?" asks the doctor.
+
+```{r}
+#| chunk: slope
+line <- lm(thalach ~ disease, data = heart)
+signif(coef(summary(line)), 3)
+confint(line)["disease", ]
+t.test(thalach ~ disease, data = heart, var.equal = TRUE)
+```
+
+::: {.walkthrough title="Does the slope have the same t as the t-test?"}
+```{r}
+#| chunk: byhand
+pooled <- sqrt(((n0 - 1) * s0^2 + (n1 - 1) * s1^2) /
+                 (n0 + n1 - 2))
+se <- pooled * sqrt(1 / n0 + 1 / n1)
+c(pooled = pooled, se = se, t = (m1 - m0) / se)
+```
+
+1. Pool the two standard deviations into the typical miss around the line.
+
+   `r num(s0, 1)` and `r num(s1, 1)` give `r num(pooled, 1)`
+
+2. Find the standard error of a gap between `r n0` and `r n1` patients.
+
+   `r num(pooled, 1)` &times; √(1/`r n0` + 1/`r n1`) = `r num(se, 2)`
+
+3. Count the standard errors from zero to the slope.
+
+   `r num(m1 - m0, 2)` / `r num(se, 2)` = `r num((m1 - m0) / se, 1)`
+
+::: {.result}
+The line's t is `r num(abs((m1 - m0) / se), 1)` in size, and so is the t-test's.
+With no true difference, a t at least that far from zero would turn up less than
+once in a billion times.
+:::
+
+::: {.formula}
+$$s_p^2 = \frac{(n_0-1)s_0^2 + (n_1-1)s_1^2}{n_0+n_1-2}$$
+
+$$t = \frac{\bar{y}_1 - \bar{y}_0}{s_p \sqrt{1/n_0 + 1/n_1}}$$
+
+\(\bar{y}\) is an average, \(s\) a standard deviation and \(n\) a number of
+patients; 0 and 1 name the groups.
+:::
+:::
+
+So patients with disease reach `r num(abs(m1 - m0), 1)` beats less, with plausible values from
+`r num(abs(confint(line)[2, 2]), 1)` to `r num(abs(confint(line)[2, 1]), 1)`
+(a 95% confidence interval). The line takes patients to be independent, misses
+to be roughly bell-shaped and both columns to scatter about equally. That is
+Student's t-test. For two groups, stay with Welch's, used in
+[Do the Sick Differ?](/lectures/biostatistics/par-meandiff/), which drops the
+last condition. Here they nearly agree.
+
+"My third row has four groups," says the doctor.
+
+## Four kinds of pain, three switches
+
+The file numbers the kinds of chest pain 0 to 3: none, atypical angina, pain
+that sounds as if it is not from the heart (non-anginal), and typical angina.
+One line along those numbers would claim that the four are even steps in a fixed
+order. Their average heart rates go up, down, then stay about level, so no
+straight line fits.
+
+So give the kinds switches. One kind is the **ground floor**, here no symptoms.
+Each of the other three gets a switch of its own.
+
+```{r}
+#| chunk: switches
+heart$pain <- factor(heart$cp, levels = 0:3,
+  labels = c("none", "atypical", "non-anginal", "typical"))
+X <- model.matrix(~ pain, data = heart)
+head(unname(X), 5) # ground floor, then the three switches
+```
+
+```{r}
+#| label: tbl-switches
+#| tbl-cap: "The switches of the first five patients in the file. 1 is on, 0 is off."
+#| echo: false
+five <- data.frame(as.character(head(heart$pain, 5)),
+                   head(X, 5)[, -1])
+five[, 1] <- sub("none", "no symptoms", five[, 1])
+knitr::kable(five, row.names = FALSE, align = "lrrr",
+  col.names = c("Chest pain", "Atypical", "Non-anginal",
+                "Typical"))
+```
+
+Such a table, with a row for every patient, is the **design matrix**. A column
+of ones, not shown, stands for the ground floor. The model's answer is the
+ground floor plus whatever is switched on. Least squares chooses all four
+numbers at once.
+
+```{r}
+#| chunk: pains
+pains <- lm(thalach ~ pain, data = heart)
+round(coef(pains), 1)
+table(heart$pain)
+floor4 <- coef(pains)[[1]] # the ground floor
+step <- coef(pains)[-1]    # what each switch adds
+means4 <- tapply(heart$thalach, heart$pain, mean)
+```
+
+```{r}
+#| label: fig-steps
+#| fig-cap: "Each switch is one step from the ground floor (dashed) to the average of its own patients (thick mark)."
+#| fig-alt: !expr sprintf("Four horizontal rows of dots, one for each kind of chest pain. A dashed line marks the average without symptoms, %.0f beats a minute. Arrows lead from it to the averages of the other three kinds, which lie %.0f, %.0f and %.0f beats higher.", floor4, step[1], step[2], step[3])
+#| fig-height: 4.2
+rows4 <- c("No symptoms", "Atypical\nangina",
+           "Non-anginal\npain", "Typical\nangina")
+dots <- data.frame(thalach = heart$thalach,
+                   row = 5 - as.integer(heart$pain))
+marks <- data.frame(row = 4:1, mean = as.numeric(means4))
+arrows <- marks[-1, ]
+set.seed(1)
+ggplot(dots, aes(thalach, row)) +
+  geom_jitter(height = 0.16, width = 0, alpha = 0.25) +
+  geom_vline(xintercept = floor4, linetype = "dashed") +
+  geom_segment(data = arrows, linewidth = 1.1, colour = two[1],
+    aes(x = floor4, xend = mean, y = row + 0.3,
+        yend = row + 0.3),
+    arrow = arrow(length = unit(2.2, "mm"))) +
+  geom_point(data = marks, aes(mean, row), shape = 124,
+             size = 9, colour = "#161c26") +
+  geom_label(data = arrows, linewidth = 0, fill = "white",
+    aes(x = mean + 4, y = row + 0.34,
+        label = sprintf("%+.1f", mean - floor4)), hjust = 0) +
+  scale_y_continuous(breaks = 4:1, labels = rows4) +
+  scale_x_continuous(limits = c(70, 205)) +
+  labs(x = "Highest heart rate (beats a minute)", y = NULL)
+```
+
+In @fig-steps the ground floor is `r num(floor4, 1)` beats, the average without
+symptoms, and the switches add `r num(step[1], 1)`, `r num(step[2], 1)` and
+`r num(step[3], 1)`.
+
+::: {.deeper title="Least squares is a shadow: the algebra under every row"}
+Write the \(n\) outcomes as a column \(y\), the design matrix as \(X\) with
+\(p\) columns, and the numbers we seek as \(b\). The model's answers are \(Xb\),
+and we want the \(b\) with the smallest sum of squared misses,
+\(\lVert y - Xb \rVert^2\).
+
+Take two patients, the first two in the file, and a model with the ground floor
+only. Their two heart rates are one point in a plane. The model can only answer
+both with the same number, so its answers fill one straight line. The closest
+answer is where a perpendicular from the point meets that line: the shadow of
+the point, lit from straight above the line.
+
+```{r}
+#| label: fig-shadow
+#| fig-cap: "Two patients, one point. The closest answer the model can give is the foot of the perpendicular: their average, twice."
+#| fig-alt: "A point at 150 across and 187 up, and a rising diagonal line on which both values are equal. A dashed segment leaves the point, meets the line at a right angle at 168.5 across and 168.5 up."
+#| fig-height: 3.8
+pair <- heart$thalach[1:2]
+foot <- rep(mean(pair), 2)
+ggplot() +
+  geom_abline(slope = 1, intercept = 0, linewidth = 0.8) +
+  annotate("segment", x = pair[1], y = pair[2], xend = foot[1],
+           yend = foot[2], linetype = "dashed") +
+  annotate("point", x = c(pair[1], foot[1]),
+           y = c(pair[2], foot[2]), size = 3) +
+  annotate("text", x = pair[1] + 2, y = pair[2],
+           label = "what we saw", hjust = 0) +
+  annotate("text", x = foot[1] + 2, y = foot[2] - 2,
+           label = "best answer", hjust = 0) +
+  coord_fixed(xlim = c(140, 200), ylim = c(140, 200)) +
+  labs(x = "Patient 1", y = "Patient 2")
+```
+
+With more patients and more columns the picture is the same. All answers \(Xb\)
+fill a flat space, and the best one, \(\hat{y} = X\hat{b}\), is the shadow of
+\(y\) on it. What is left over, \(y - \hat{y}\), stands at a right angle to
+every column:
+
+$$X^\top (y - X\hat{b}) = 0$$
+
+$$X^\top X \hat{b} = X^\top y$$
+
+These are the **normal equations**. That their solution is the best needs one
+line. For any other \(b\), the right angle kills the cross term, as in
+Pythagoras:
+
+$$\begin{aligned}
+\lVert y - Xb \rVert^2 &= \lVert y - X\hat{b} \rVert^2 \\
+&\quad + \lVert X(\hat{b} - b) \rVert^2
+\end{aligned}$$
+
+The last term cannot be negative. If no column can be made from the others, we
+may solve:
+
+$$\hat{b} = (X^\top X)^{-1} X^\top y$$
+
+The answers are then \(\hat{y} = Hy\), with the **hat matrix**
+
+$$H = X (X^\top X)^{-1} X^\top$$
+
+It puts the hat on \(y\). It is symmetric, \(HH = H\) (the shadow of a shadow is
+itself), and its diagonal adds to \(p\). Each diagonal entry says how strongly a
+patient pulls their own answer, their **leverage**, which
+[The Country That Bends the Line](/lectures/statistics/diagnostics/) puts to
+work.
+
+```{r}
+#| chunk: matrix
+y <- heart$thalach
+b <- solve(crossprod(X), crossprod(X, y))
+cbind(by_hand = drop(b), lm = coef(pains))
+H <- X %*% solve(crossprod(X)) %*% t(X)
+c(diagonal_sum = sum(diag(H)), twice = max(abs(H %*% H - H)))
+```
+
+**How sure?** Suppose \(y = X\beta + \varepsilon\), where the errors
+\(\varepsilon\) average zero, have one variance \(\sigma^2\) and are
+uncorrelated. Then \(\hat{b} = \beta + (X^\top X)^{-1}X^\top \varepsilon\). So
+\(\hat{b}\) is right on average, and
+
+$$\operatorname{Var}(\hat{b}) = \sigma^2 (X^\top X)^{-1}$$
+
+The leftovers are \((I - H)\varepsilon\), and their expected sum of squares is
+\(\sigma^2 (n - p)\). So \(s^2\), that sum divided by \(n - p\), estimates
+\(\sigma^2\) without bias.
+
+```{r}
+#| chunk: variance
+s2 <- sum((y - X %*% b)^2) / (nrow(X) - ncol(X))
+rbind(by_hand = sqrt(diag(s2 * solve(crossprod(X)))),
+      lm = coef(summary(pains))[, "Std. Error"])
+```
+
+**Gauss-Markov.** Under the same conditions (the model is right, no column is
+made from others, errors average zero, with equal variance and no correlation),
+least squares has the smallest variance of all estimators that are linear in
+\(y\) and unbiased. For let another one be
+\(\left[(X^\top X)^{-1}X^\top + D\right] y\). To be unbiased it needs
+\(DX = 0\). Its variance is then
+\(\sigma^2 \left[(X^\top X)^{-1} + DD^\top\right]\), and \(DD^\top\) can only
+add. No bell curve is needed for this. The t and F distributions are exact only
+with normal errors, and with many patients they are close anyway.
+
+**Checks, for the two groups.** The standard deviations are `r num(s0, 1)` and
+`r num(s1, 1)` beats, close enough. The misses are not quite bell-shaped (a
+Shapiro-Wilk test gives p =
+`r num(shapiro.test(residuals(line))$p.value, 3)`), which with
+`r nrow(heart)` patients matters little for averages.
+:::
+
+The sheet asks one question: do the kinds differ at all? That means, do the
+three switches *together* help?
+
+::: {.walkthrough title="Do the three switches together help?"}
+```{r}
+#| chunk: anova
+none <- lm(thalach ~ 1, data = heart) # ground floor only
+c(without = deviance(none), with = deviance(pains))
+anova(pains)
+```
+
+```{r}
+#| include: false
+r0 <- deviance(none)
+r1 <- deviance(pains)
+F4 <- ((r0 - r1) / 3) / (r1 / (nrow(heart) - 4))
+```
+
+1. Without switches everybody gets the overall average. Total squared miss:
+
+   `r num(r0)`
+
+2. With the switches the total is smaller.
+
+   `r num(r1)`, a gain of `r num(r0 - r1)`
+
+3. Share the gain among the 3 switches.
+
+   `r num(r0 - r1)` / 3 = `r num((r0 - r1) / 3)`
+
+4. Share what is left among the patients, less 4 for the numbers fitted.
+
+   `r num(r1)` / `r nrow(heart) - 4` = `r num(r1 / (nrow(heart) - 4))`
+
+5. Divide one share by the other.
+
+   `r num((r0 - r1) / 3)` / `r num(r1 / (nrow(heart) - 4))` = `r num(F4, 1)`
+
+::: {.result}
+F is `r num(F4, 1)`. If the four true averages were equal, F would typically be
+near 1, and one at least this large would turn up less than once in a billion
+times.
+:::
+
+::: {.formula}
+$$F = \frac{(R_0 - R_1) / (p_1 - p_0)}{R_1 / (n - p_1)}$$
+
+\(R\) is a sum of squared misses and \(p\) a number of columns, 0 for the small
+model and 1 for the large one. \(n\) is the number of patients.
+:::
+:::
+
+That is an **analysis of variance**, on the same conditions as before. (With the
+copied row kept, [Do the Sick Differ?](/lectures/biostatistics/par-meandiff/)
+got 17.8.) It does not say which steps matter.
+
+::: {.deeper title="Other codings, other questions"}
+The switches are one way to turn four kinds into three columns. Any three
+columns that, with the ones, can tell the four apart give the same fitted
+averages, the same
+misses and the same F. What changes is what each number *means*, and so which
+question its t-test asks. A set of such columns is a **coding**, and
+`contrasts()` sets it.
+
+```{r}
+#| chunk: codings
+coded <- function(coding) {
+  d <- heart
+  contrasts(d$pain) <- coding
+  lm(thalach ~ pain, data = d)
+}
+treat <- coded(contr.treatment(4))
+sums <- coded(contr.sum(4))
+helm <- coded(contr.helmert(4))
+# our own questions: one row for each number we want
+wanted <- rbind(
+  floor = c(1, 1, 1, 1) / 4,
+  any_pain = c(-3, 1, 1, 1) / 3,
+  atyp_vs_non = c(0, 1, -1, 0),
+  typ_vs_both = c(0, -1, -1, 2) / 2)
+own <- coded(solve(wanted)[, -1])
+fits <- list(treat, sums, helm, own)
+sapply(fits, function(f) anova(f)$`F value`[1])
+round(sapply(fits, coef), 2)
+```
+
+```{r}
+#| echo: false
+coding <- c("Treatment", "Sum", "Helmert", "Our own")
+values <- t(sapply(fits, function(f) coef(f)[-1]))
+knitr::kable(data.frame(coding, plain(values[, 1]),
+    plain(values[, 2]), plain(values[, 3])),
+  col.names = c("Coding", "1st", "2nd", "3rd"),
+  align = "lrrr", row.names = FALSE)
+```
+
+- **Treatment** (the switches, the usual choice in R): the ground floor is one
+  group, each number a step from it.
+- **Sum**: the floor is the plain average of the four group averages. The numbers
+  are how far the first three groups (none, atypical, non-anginal) lie from it.
+- **Helmert**: each group against the average of those before it. R's version
+  divides these differences by 2, 3 and 4.
+- **Our own**: any pain against none; atypical against non-anginal; typical
+  against the average of those two.
+
+For your own questions, write one row of weights for each number you want,
+including the floor, and invert the table. The columns of the inverse are the
+coding. Schad and colleagues walk through this with the matrices written
+out.[^schad]
+
+Choose the questions before you see the averages. We wrote ours after seeing
+them, so a p-value for one of these would flatter us. [Looking Too Often](/lectures/statistics/multiplicity/)
+says why that matters.
+:::
+
+## At the same age, `r num(abs(coef(lm(thalach ~ disease + age, data = heart))[[2]]))` beats
+
+Patients with disease are older, and older hearts reach less. How much of the
+gap is only age? The obvious repair is to compare patients of the same age, year
+by year.
+
+```{r}
+#| chunk: years
+cells <- table(heart$age, heart$disease)
+fewest <- apply(cells, 1, min) # the smaller group at each age
+c(ages = nrow(cells), none = sum(fewest == 0),
+  under_five = sum(fewest < 5))
+```
+
+```{r}
+#| include: false
+age0 <- mean(heart$age[heart$disease == 0])
+age1 <- mean(heart$age[heart$disease == 1])
+thin <- sum(apply(cells, 1, min) < 5)
+```
+
+But of `r nrow(cells)` ages, `r thin` have fewer than five patients with disease
+or fewer than five without. The model can do better, because a column need not
+be a switch. It may hold a measurement, and then its number is a slope. Give the
+model both, the disease switch and age.
+
+```{r}
+#| chunk: ancova
+both <- lm(thalach ~ disease + age, data = heart)
+signif(coef(summary(both)), 3)
+round(confint(both), 2)
+adj <- coef(both)[["disease"]] # the gap at equal age
+slope <- coef(both)[["age"]]   # beats for each year
+```
+
+```{r}
+#| include: false
+ci <- confint(both)
+```
+
+```{r}
+#| label: fig-parallel
+#| fig-cap: !expr sprintf("Two lines, one slope. At every age the model puts patients with disease %.0f beats lower.", abs(adj))
+#| fig-alt: !expr sprintf("Scatter plot of highest heart rate against age, with two falling parallel lines. The dashed line for patients with disease runs %.0f beats below the solid line for patients without.", abs(adj))
+grp <- factor(heart$disease,
+              labels = c("no disease", "disease"))
+lines2 <- data.frame(
+  grp = factor(levels(grp), levels = levels(grp)),
+  at0 = coef(both)[[1]] + c(0, adj), slope = slope)
+low <- coef(both)[[1]] + adj + slope * 72
+ggplot(heart, aes(age, thalach, colour = grp, shape = grp)) +
+  geom_point(alpha = 0.4) +
+  geom_abline(data = lines2, linewidth = 1.1,
+    aes(intercept = at0, slope = slope, colour = grp,
+        linetype = grp)) +
+  annotate("segment", x = 72, xend = 72, y = low,
+           yend = low - adj, linewidth = 0.8,
+           arrow = arrow(ends = "both",
+                         length = unit(1.6, "mm"))) +
+  annotate("label", x = 72, y = low - adj + 17, linewidth = 0,
+           label = sprintf("%.0f beats", abs(adj))) +
+  scale_colour_manual(values = two) +
+  labs(x = "Age (years)", y = "Highest heart rate",
+       colour = NULL, shape = NULL, linetype = NULL) +
+  theme(legend.position = "top")
+```
+
+The result in @fig-parallel is two parallel lines. Each year of age goes with
+`r num(abs(slope), 2)` beats less, and the switch moves the whole line down by
+`r num(abs(adj), 1)`. A switch and a measurement together are called
+**analysis of covariance**.
+
+::: {.walkthrough title="Where did `r num(abs(coef(line)[[2]] - adj))` of the `r num(abs(coef(line)[[2]]))` beats go?"}
+```{r}
+#| chunk: where
+older <- diff(tapply(heart$age, heart$disease, mean))[[1]]
+raw <- coef(line)[["disease"]]
+c(older = older, age_part = slope * older,
+  raw = raw, rest = raw - slope * older, model = adj)
+```
+
+1. Patients with disease are older on average, in years.
+
+   `r num(age1, 2)` &minus; `r num(age0, 2)` = `r num(older, 2)`
+
+2. The model takes `r num(abs(slope), 3)` beats off for each year.
+
+   `r num(older, 2)` &times; `r num(abs(slope), 3)` =
+   `r num(abs(slope * older), 2)`
+
+3. Take that out of the plain gap.
+
+   `r num(abs(raw), 2)` &minus; `r num(abs(slope * older), 2)` =
+   `r num(abs(raw) - abs(slope * older), 2)`
+
+::: {.result}
+About `r num(abs(slope * older))` of the `r num(abs(raw))` beats go with age.
+The other `r num(abs(adj))` remain between patients of the same age.
+:::
+
+::: {.formula}
+$$\hat{b}_d = (\bar{y}_1 - \bar{y}_0) - \hat{b}_a (\bar{a}_1 - \bar{a}_0)$$
+
+\(\hat{b}_d\) is the model's number for disease and \(\hat{b}_a\) for age,
+\(\bar{y}\) the average heart rate and \(\bar{a}\) the average age of a group,
+1 with disease and 0 without. It holds exactly in this model.
+:::
+:::
+
+Most of the gap stays.
+
+::: {.keynumber value="`r num(abs(adj))`"}
+beats a minute: how much lower the highest heart rate is with heart disease than
+without, at the same age. Plausible values run from `r num(abs(ci[2, 2]))` to
+`r num(abs(ci[2, 1]))` (a 95% confidence interval).
+:::
+
+"At the same age" needs care. The model reads it off its two lines. Nobody was
+made younger, and nothing shows that disease *causes* the gap. Only what has a
+column is held equal. Medicines that slow the heart are not in our
+file. [The Smokers Looked Fine](/lectures/comm-epid/confounding/) shows what can
+hide behind a gap.
+
+"You drew them parallel," says the doctor. "Who told you they were?"
+
+## One switch changes another
+
+We told the model to. To see what that can cost, we borrow a larger
+file: the systolic blood pressure (the upper number) of
+`r num(sum(!is.na(read.csv("../../data/bp.csv")$sbp)))` US adults of 18 and
+over, from a national health survey of 2017 and 2018. We use no survey weights,
+so the numbers speak for these people, not for the country.
+
+```{r}
+#| chunk: sexage
+bp <- read.csv("../../data/bp.csv")
+bp <- bp[!is.na(bp$sbp), ]
+bp$sex <- factor(bp$sex, levels = c("female", "male"))
+bp$group <- cut(bp$age, c(17, 39, 59, Inf),
+                labels = c("18 to 39", "40 to 59", "60 and up"))
+table(bp$sex, bp$group)
+cell <- tapply(bp$sbp, list(bp$sex, bp$group), mean)
+round(cell, 1)
+gap <- cell["male", ] - cell["female", ] # men minus women
+plain_model <- lm(sbp ~ sex + group, data = bp)
+full_model <- lm(sbp ~ sex * group, data = bp)
+same <- coef(plain_model)[["sexmale"]] # its one gap
+```
+
+```{r}
+#| include: false
+welch <- sapply(levels(bp$group), function(g) {
+  t.test(sbp ~ factor(sex, levels = c("male", "female")),
+         data = bp[bp$group == g, ])$conf.int
+})
+full <- coef(full_model)
+spread <- tapply(bp$sbp, list(bp$sex, bp$group), sd)
+```
+
+How far apart are men and women, at three ages? A model with a switch for "man"
+and two for the older age groups has a single number for being a man,
+`r num(same, 1)` mm Hg. It *must* report that gap at every age.
+
+```{r}
+#| label: fig-sexage
+#| fig-cap: "Numbers along the top: men minus women, in mm Hg. The plain model repeats one gap. The people themselves show three."
+#| fig-alt: !expr sprintf("Two panels of blood pressure rising over three age groups, one line for women and one for men. In the upper panel, the plain model, the lines are parallel, with men %.1f higher throughout. In the lower panel, the real averages, men start %.1f above women, meet them in middle age and end %.1f below.", same, gap[1], abs(gap[3]))
+#| fig-height: 5.6
+grid <- expand.grid(sex = levels(bp$sex),
+                    group = levels(bp$group))
+panels <- c("Plain model: parallel by order",
+            "The real averages")
+shown <- rbind(
+  data.frame(grid, sbp = predict(plain_model, grid),
+             panel = panels[1]),
+  data.frame(grid, sbp = predict(full_model, grid),
+             panel = panels[2]))
+shown$panel <- factor(shown$panel, levels = panels)
+tags <- data.frame(
+  group = rep(levels(bp$group), 2),
+  label = sub("-", "\u2212",
+              sprintf("%.1f", c(rep(same, 3), gap))),
+  panel = factor(rep(panels, each = 3), levels = panels))
+ggplot(shown, aes(group, sbp)) +
+  geom_line(aes(colour = sex, linetype = sex, group = sex),
+            linewidth = 1) +
+  geom_point(aes(colour = sex, shape = sex), size = 3) +
+  geom_text(data = tags, aes(y = 146, label = label)) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_colour_manual(values = two,
+                      labels = c("women", "men")) +
+  scale_linetype_discrete(labels = c("women", "men")) +
+  scale_shape_discrete(labels = c("women", "men")) +
+  scale_y_continuous(limits = c(108, 149)) +
+  labs(x = "Age (years)", y = "Systolic pressure (mm Hg)",
+       colour = NULL, linetype = NULL, shape = NULL) +
+  theme(legend.position = "top")
+```
+
+In the lower panel of @fig-sexage, men under 40 are
+`r num(gap[1], 1)` mm Hg above women (a 95% confidence interval of
+`r num(welch[1, 1], 1)` to `r num(welch[2, 1], 1)`). From 40 to 59 they are
+about level: `r num(gap[2], 1)` (`r num(welch[1, 2], 1)` to
+`r num(welch[2, 2], 1)`). From 60 on, men are `r num(abs(gap[3]), 1)` *below*
+(`r num(abs(welch[2, 3]), 1)` to `r num(abs(welch[1, 3]), 1)`).
+
+The repair is two more switches, each on only when two others are: "man and 40
+to 59", and "man and 60 or older".
+
+```{r}
+#| chunk: interaction
+signif(coef(summary(full_model)), 3)
+anova(plain_model, full_model)
+```
+
+```{r}
+#| label: tbl-six
+#| tbl-cap: "The six numbers of the model with the extra switches."
+#| echo: false
+what <- c("Ground floor: a woman of 18 to 39", "Man", "Aged 40 to 59",
+          "Aged 60 or older", "Man and 40 to 59",
+          "Man and 60 or older")
+knitr::kable(
+  data.frame(what, c(plain(full[1]),
+                     plain(full[-1], flag = "+"))),
+  col.names = c("Switch", "mm Hg"), align = "lr",
+  row.names = FALSE)
+```
+
+A man of 60 or older gets what is on in @tbl-six, `r num(full[1], 1)` +
+`r num(full[2], 1)` + `r num(full[4], 1)` &minus; `r num(abs(full[6]), 1)` =
+`r num(sum(full[c(1, 2, 4, 6)]), 1)`. Such switches are an
+**interaction**: the effect of one thing depends on another. Were the true gap
+the same at all ages, two such switches would gain at least this much less than
+once in a billion times.
+
+Now read the row "Man". A hurried report would call men's pressure
+`r num(full[2], 1)` mm Hg higher. That holds on the ground floor only, ages 18
+to 39.
+
+::: {.takeaway}
+With an interaction in the model, a switch's own number speaks for the ground
+floor only.
+:::
+
+These data cannot say why the gap turns over. The ages hold different people,
+and many older ones take medicine for their pressure. Nor is the scatter the
+same for everybody, as the model assumes, so each interval above comes from its
+own age group.
+
+Back to the heart, where each group can have its own slope.
+
+```{r}
+#| chunk: slopes
+crossed <- lm(thalach ~ disease * age, data = heart)
+signif(coef(summary(crossed)), 3)
+anova(both, crossed)
+# the gap between the two lines at ages 40 and 60
+at <- function(a) {
+  f <- lm(thalach ~ disease * I(age - a), data = heart)
+  c(gap = coef(f)[[2]], confint(f)[2, ])
+}
+rbind(at40 = at(40), at60 = at(60))
+```
+
+```{r}
+#| include: false
+g40 <- at(40)
+g60 <- at(60)
+p_cross <- anova(both, crossed)$`Pr(>F)`[2]
+```
+
+If the true lines were parallel, slopes at least this different would turn up in about
+`r num(100 * p_cross)` study in 100 (p = `r num(p_cross, 2)`). The disease switch
+now reads `r num(coef(crossed)[2], 1)` beats. That is the gap on the ground
+floor, at age 0, among newborns on a treadmill. At ages our patients have, it is
+about `r num(abs(g40[1]))` beats at 40 (95% interval `r num(abs(g40[3]))` to
+`r num(abs(g40[2]))`) and `r num(abs(g60[1]))` at 60 (`r num(abs(g60[3]))` to
+`r num(abs(g60[2]))`). The doctor's `r num(abs(adj))` is a middle value of a gap
+that seems to narrow with age.
+
+::: {.deeper title="Comparing two models: why t squared is F, and three kinds of sums of squares"}
+Let a small model with \(p_0\) columns be part of a large one with \(p\). Their
+sums of squared misses are \(R_0\) and \(R\), and
+
+$$F = \frac{(R_0 - R)/(p - p_0)}{R/(n-p)}$$
+
+If the extra columns truly add nothing, and the errors are independent, normal
+and equally spread, F follows the F distribution with \(p - p_0\) and \(n - p\)
+degrees of freedom. `anova(small, large)` does this.
+
+**Is age a straight line?** The same comparison answers it. Add the square of
+age to the model with parallel lines:
+
+```{r}
+#| chunk: straight
+curved <- lm(thalach ~ disease + age + I(age^2), data = heart)
+anova(both, curved)
+```
+
+```{r}
+#| include: false
+p_curve <- anova(both, curved)$`Pr(>F)`[2]
+```
+
+The bend adds next to nothing (p = `r num(p_curve, 2)`). That is no proof of a
+straight line, only no sign against one.
+[The Line That Saw Nothing](/lectures/statistics/curves/) has better ways to
+look.
+
+**When scatter is unequal**, as in the blood pressures (standard deviations from
+`r num(min(spread))` to `r num(max(spread))` mm Hg), this F is not exact. One
+check is to weigh each person by one over the variance of their sex and age
+group:
+
+```{r}
+#| chunk: weighted
+w <- 1 / ave(bp$sbp, bp$sex, bp$group, FUN = var)
+heavy <- anova(lm(sbp ~ sex + group, data = bp, weights = w),
+               lm(sbp ~ sex * group, data = bp, weights = w))
+heavy
+```
+
+F goes from `r num(anova(plain_model, full_model)$F[2])` to
+`r num(heavy$F[2])`, still far beyond chance. The interaction stands.
+
+**One extra column: \(F = t^2\).** Call the new column \(z\). Take from it
+whatever the old columns can already say, and keep the rest, \(\tilde{z}\). It is
+at a right angle to all old columns, so adding it leaves their part of the
+shadow alone. The new coefficient is the shadow of \(y\) on \(\tilde{z}\):
+
+$$\hat{b}_z = \frac{\tilde{z}^\top y}{\tilde{z}^\top \tilde{z}}$$
+
+By Pythagoras the misses drop by
+\(R_0 - R = \hat{b}_z^2\, \tilde{z}^\top\tilde{z}\). The variance of
+\(\hat{b}_z\) is \(\sigma^2 / \tilde{z}^\top\tilde{z}\), with \(\sigma^2\)
+estimated by \(s^2 = R/(n-p)\). So
+
+$$t^2 = \frac{\hat{b}_z^2\, \tilde{z}^\top\tilde{z}}{s^2} = \frac{R_0 - R}{s^2} = F$$
+
+```{r}
+#| chunk: tsquared
+c(t_squared = coef(summary(line))[2, 3]^2,
+  F = anova(line)$`F value`[1])
+c(t_squared = coef(summary(crossed))[4, 3]^2,
+  F = anova(both, crossed)$F[2])
+```
+
+**Types I, II and III.** With two factors the "gain from a term" depends on what
+is already in the model. Sex and disease in our patients are badly
+**unbalanced**: most of the women had no disease, most of the men did.
+
+```{r}
+#| chunk: types
+heart$female <- factor(heart$sex, labels = c("female", "male"))
+heart$ill <- factor(heart$disease, labels = c("no", "yes"))
+table(heart$female, heart$ill)
+M <- model.matrix(~ ill * female, data = heart,
+  contrasts.arg = list(ill = "contr.sum",
+                       female = "contr.sum"))
+rss <- function(cols) {
+  deviance(lm(heart$thalach ~ 0 + M[, cols]))
+}
+# columns: 1 floor, 2 disease, 3 sex, 4 their product
+one <- c(disease = rss(1) - rss(1:2),
+         sex = rss(1:2) - rss(1:3),
+         both = rss(1:3) - rss(1:4))
+two_ <- c(rss(c(1, 3)) - rss(1:3), rss(1:2) - rss(1:3),
+          one[[3]])
+three <- c(rss(c(1, 3, 4)) - rss(1:4),
+           rss(c(1, 2, 4)) - rss(1:4), one[[3]])
+round(cbind(I = one, II = two_, III = three))
+# the built-in check of type III
+summed <- lm(thalach ~ ill * female, data = heart,
+  contrasts = list(ill = "contr.sum", female = "contr.sum"))
+drop1(summed, . ~ ., test = "F")
+```
+
+```{r}
+#| echo: false
+term <- c("Disease", "Sex", "Disease by sex")
+knitr::kable(
+  data.frame(term, plain(one, 0), plain(two_, 0),
+             plain(three, 0)),
+  col.names = c("Term", "I", "II", "III"), align = "lrrr",
+  row.names = FALSE)
+```
+
+- **Type I** adds the terms in the order written, here disease first. Each gets
+  what the earlier ones left. This is what `anova()` of one model reports.
+- **Type II** adds each main effect after the other, without the interaction. It
+  asks about disease "for equal sex", and is at home when the interaction is
+  small.
+- **Type III** takes each term last of all. For disease, with sum coding, it
+  asks whether the plain average of the two gaps, women's and men's, is zero, however many
+  patients stand behind each. With switches instead of sum coding, the same
+  recipe would test disease in women only: the ground floor again.
+
+The last term is the same in all three. When every combination holds the same
+number of patients, all three agree throughout. There is no correct type, only
+the question you meant.
+:::
+
+One habit makes such numbers easier to read.
+
+::: {.deeper title="Centring, estimated means, and columns that say the same thing"}
+**Centring** subtracts a constant from a measured column, often its average. The
+lines, the misses and the test of the interaction stay as they were. The floor moves, and with it the
+question behind the disease switch: centred at the mean age,
+`r num(mean(heart$age), 1)` years, it is the gap at that age,
+`r num(at(mean(heart$age))[[1]], 1)` beats. Centred at 40 or
+60, it gave the two gaps and intervals in the text.
+
+```{r}
+#| chunk: centre
+heart$age_c <- heart$age - mean(heart$age)
+centred <- lm(thalach ~ disease * age_c, data = heart)
+rbind(raw = coef(crossed), centred = coef(centred))
+round(confint(centred)["disease", ], 1)
+```
+
+**Scaling.** A slope per year and a step between groups are not comparable.
+Gelman proposes to divide each measured column by two standard deviations, so
+that its number compares a high value with a low one, much as a switch
+does.[^gelman] Two standard deviations of age are
+`r num(2 * sd(heart$age))` years, which go with
+`r num(abs(slope) * 2 * sd(heart$age), 1)` beats, beside
+`r num(abs(adj), 1)` for disease. This helps reading. It does not say which
+matters more in the body.
+
+**Estimated means** are the model's answers for patients you describe. Ask it
+about both groups at the same age:
+
+```{r}
+#| chunk: emmeans
+same_age <- data.frame(disease = 0:1, age = mean(heart$age))
+means_at <- predict(both, same_age, interval = "confidence")
+round(cbind(same_age, means_at), 1)
+diff(means_at[, "fit"])
+```
+
+At `r num(mean(heart$age), 1)` years the model expects
+`r num(means_at[1, 1], 1)` beats without disease and
+`r num(means_at[2, 1], 1)` with, where the plain averages were
+`r num(m0, 1)` and `r num(m1, 1)`. Their difference is the adjusted gap. In a
+model with interactions, say at which values, or over which mixture of people,
+you average.
+
+**Collinearity** is columns that can nearly be made from one another. From the
+step above, the variance of one coefficient is \(\sigma^2/\tilde{z}^\top
+\tilde{z}\). If the other columns explain a share \(R_j^2\) of column \(j\),
+then \(\tilde{z}^\top\tilde{z} = (1 - R_j^2) \sum (x_{ij} - \bar{x}_j)^2\), so
+the variance is multiplied by the **variance inflation factor**
+
+$$\text{VIF}_j = \frac{1}{1 - R_j^2}$$
+
+```{r}
+#| chunk: vif
+vif <- function(model) {
+  X <- model.matrix(model)[, -1, drop = FALSE]
+  sapply(colnames(X), function(j) {
+    others <- X[, colnames(X) != j, drop = FALSE]
+    1 / (1 - summary(lm(X[, j] ~ others))$r.squared)
+  })
+}
+list(parallel = vif(both), raw = vif(crossed),
+     centred = vif(centred))
+```
+
+```{r}
+#| include: false
+v1 <- vif(both)
+v2 <- vif(crossed)
+v3 <- vif(centred)
+```
+
+Disease and age overlap little (VIF `r num(v1[1], 2)`). In the raw interaction
+model the disease switch and the product are almost one column (VIF
+`r num(v2[1])`), because age is never near zero. Centring brings it to
+`r num(v3[1], 2)`. That is no free gain in knowledge: the raw number had a wide
+interval because it described age 0, where we know nothing.
+:::
+
+The doctor turns the sheet over. "Then what was each row?"
+
+## Which test was which
+
+| On the sheet | Columns added | Question to the model |
+|:--|:--|:--|
+| One-sample or paired t-test | none | Is the floor at the claimed value? |
+| t-test | one switch | Is the step zero? |
+| Analysis of variance | several switches | Do they help? |
+| Correlation | one measurement | Is the slope zero? |
+| Analysis of covariance | switch, measurement | Is the step zero at equal value? |
+| Two-way analysis | switches, products | Do the products help? |
+
+: Six rows, one model. For paired data the outcome is each change. {#tbl-which}
+
+```{r}
+#| chunk: sheet
+p_of <- function(model, row = 2) coef(summary(model))[row, 4]
+# one sample: do the sick reach 150?
+sick <- heart$thalach[heart$disease == 1]
+c(test = t.test(sick, mu = 150)$p.value,
+  model = p_of(lm(I(sick - 150) ~ 1), 1))
+# paired: the SIMULATED follow-up, not real patients
+follow <- read.csv("../../data/followup.csv")
+c(test = t.test(follow$chol_6, follow$chol_0,
+                paired = TRUE)$p.value,
+  model = p_of(lm(I(chol_6 - chol_0) ~ 1, follow), 1))
+# correlation and slope
+c(test = cor.test(heart$age, heart$thalach)$p.value,
+  model = p_of(lm(thalach ~ age, heart)))
+# analysis of variance
+c(test = summary(aov(thalach ~ pain, heart))[[1]][1, 5],
+  model = anova(pains)[1, 5])
+```
+
+Run a row both ways and you get the same t or F, and the same p. The paired row
+we checked on the course's *simulated* follow-up, since our real patients were
+seen once.
+
+```{r}
+#| chunk: ranks
+set.seed(1)
+apart <- replicate(1000, {
+  i <- c(sample(which(heart$disease == 0), 20),
+         sample(which(heart$disease == 1), 20))
+  value <- heart$thalach[i]
+  group <- heart$disease[i]
+  rank_test <- wilcox.test(value ~ group, exact = FALSE)
+  rank_line <- lm(rank(value) ~ group)
+  abs(rank_test$p.value - p_of(rank_line))
+})
+max(apart)
+```
+
+The rank tests of
+[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/) are
+*nearly* the same models, fitted to ranks.[^conover] In 1,000 small studies of
+20 of our patients a group, the rank-sum p-value and that of a line
+through the ranks never differed by more than
+`r num(ceiling(100 * max(apart)) / 100, 2)`.
+
+Welch's test and exact tests lie outside. A yes or no, or a count, needs
+**generalized linear models**, a wider family with our line in it.[^nelder]
+[Predicting Yes or No](/lectures/biostatistics/glm/) has one. Repeated readings
+of one patient need [mixed models](/lectures/stats-in-psych/mixed/).
+
+## What we tell the doctor
+
+> They are largely one test. Write the outcome as a sum of columns: a switch
+> gives a difference, several an analysis of variance, a measurement a slope,
+> and products let one effect depend on another. Our patients with heart disease
+> reach a highest heart rate `r num(abs(raw))` beats lower, or `r num(abs(adj))` at equal age
+> (`r num(abs(ci[2, 2]))` to `r num(abs(ci[2, 1]))`), a gap that seems to narrow
+> with age.
+
+One model means one set of promises: independent patients, straight lines where
+we drew them, similar scatter, and a rough bell curve when patients are few.
+
+The statistician is already pinning up a new plot, one dot for each rich
+country, and one country is dragging the line down. We have one model for
+everything. When does it lie? That is
+[The Country That Bends the Line](/lectures/statistics/diagnostics/).
+
+[^schad]: Schad, D. J., Vasishth, S., Hohenstein, S., & Kliegl, R. (2020). How to
+    capitalize on a priori contrasts in linear (mixed) models: A tutorial.
+    *Journal of Memory and Language*, 110, 104038.
+    <https://doi.org/10.1016/j.jml.2019.104038>
+
+[^gelman]: Gelman, A. (2008). Scaling regression inputs by dividing by two
+    standard deviations. *Statistics in Medicine*, 27(15), 2865-2873.
+    <https://doi.org/10.1002/sim.3107>
+
+[^conover]: Conover, W. J., & Iman, R. L. (1981). Rank transformations as a
+    bridge between parametric and nonparametric statistics. *The American
+    Statistician*, 35(3), 124-129. Their abstract presents many rank tests as
+    the usual recipes applied to ranks.
+    <https://doi.org/10.1080/00031305.1981.10479327>
+
+[^nelder]: Nelder, J. A., & Wedderburn, R. W. M. (1972). Generalized linear
+    models. *Journal of the Royal Statistical Society, Series A*, 135(3),
+    370. <https://doi.org/10.2307/2344614>
