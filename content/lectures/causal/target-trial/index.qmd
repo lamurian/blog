@@ -706,7 +706,7 @@ ways of counting side by side.
 #| tbl-cap: !expr 'sprintf("Fewer heart attacks or strokes in 1,000 with the medicine; a negative number means more. Simulated data. The truth is %.0f over three years, %.0f over the two that the late starts cover.", 1000 * true_fewer, 1000 * true_late)'
 #| echo: false
 pick <- c("copy", "late", "already", "ever")
-cell <- function(x) sprintf("%.0f", 1000 * x)
+cell <- function(x) per1000(x)
 knitr::kable(
   data.frame(
     c("Copy of the trial", "Clock a year late",

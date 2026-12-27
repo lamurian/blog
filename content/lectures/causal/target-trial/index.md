@@ -765,9 +765,9 @@ ways of counting side by side.
 
 | Way of counting             | Our file (95% interval) | 200 clinics |
 |:----------------------------|------------------------:|------------:|
-| Copy of the trial           |          37 (-14 to 84) |          73 |
-| Clock a year late           |           9 (-39 to 55) |          58 |
-| Already on it, after a year |           22 (-3 to 50) |          25 |
+| Copy of the trial           | 37 (\<U+2212\>14 to 84) |          73 |
+| Clock a year late           |  9 (\<U+2212\>39 to 55) |          58 |
+| Already on it, after a year |  22 (\<U+2212\>3 to 50) |          25 |
 | Sorted by who ever took it  |        172 (133 to 211) |         205 |
 
 </div>
