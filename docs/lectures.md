@@ -959,6 +959,8 @@ What each one teaches, and with which data. All but `cohort` come from the R pac
   the length of follow-up; interaction with time, split time; difference at a milestone;
   **restricted mean survival time** (months alive within a horizon) as an answer in time;
   the built-in selection of hazard ratios over time (Hernan). Choose before looking.
+  In `gbsg` only 473 of the 720 patients recruited (686 are in the file) had their hormone
+  treatment drawn by chance, and the file does not say who: its comparison is not causal.
 - `aft` (`rotterdam`, 2,982 breast cancer patients): stretching time: log time as an outcome
   with censoring; the time ratio; Weibull is both; log-normal and log-logistic; choosing by
   AIC and by the picture; a flexible cumulative hazard with a spline (Royston and Parmar) by
