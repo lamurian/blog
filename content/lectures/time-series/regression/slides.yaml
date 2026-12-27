@@ -1,0 +1,201 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "It rained for weeks. Get the beds ready?"
+
+slides:
+  - layout: statement
+    body: |
+      "It rained for weeks," says the health officer.
+
+      "Get the beds ready."
+    notes: |
+      The last chapter ended on the doctor's complaint: our forecasts know only
+      their own past. Ask the room: does rain today mean dengue later?
+
+  - layout: content
+    heading: The question
+    body: |
+      Does rain, or El Niño, tell us about dengue before it comes?
+
+      By how much does that help a forecast?
+
+      Reported cases in Indonesia, by month, 2015 to 2024.
+    notes: |
+      Real reports (OpenDengue), all provinces added. Two months are blank.
+      Rain and warmth come from a weather model fed with observations, not from
+      gauges, at the largest city of each province, weighted by people. El Niño
+      is the Oceanic Niño Index of NOAA.
+
+  - layout: figure
+    heading: Both have a season
+    chunk: fig-season
+    notes: |
+      All months together, cases against the rain of the month before correlate
+      at 0.44. A calendar on the wall would predict dengue too. So compare March
+      with March.
+
+  - layout: content
+    heading: Was a wet March followed by a bad May?
+    body: |
+      | March | Rain, mm a day | May cases, against usual |
+      |---|---|---|
+      | Usual | 9.0 | 1.00 |
+      | 2021 | 11.4 | 0.53 |
+      | 2020 | 11.1 | 0.85 |
+      | 2024 | 9.7 | 2.55 |
+    notes: |
+      The two wettest Marches were followed by Mays below the usual. The worst
+      May came after a March only a little wet. Three years prove nothing either
+      way. We need all the months.
+
+  - layout: figure
+    heading: With the season taken out
+    chunk: fig-lead
+    notes: |
+      An anomaly is the distance from the usual value for that time of year.
+      Rain: near zero at 0 to 2 months, negative at 4 to 6. Warmth and El Niño:
+      positive, strongest 3 and 4 months later. But how much to trust this?
+
+  - layout: statement
+    heading: A warm year is not twelve witnesses
+    body: |
+      Two **simulated** series, unrelated, each with memory.
+
+      An ordinary line calls them linked in **49%** of pairs.
+    notes: |
+      500 simulated pairs of 120 months, each keeping nine tenths of the month
+      before. The test promises 5%. With a model that lets the leftovers echo it
+      is 7%.
+
+  - layout: content
+    heading: What are ten years worth?
+    body: |
+      $$n \, \frac{1 - r_x r_y}{1 + r_x r_y}$$
+
+      Dengue 0.93, warmth 0.81: about **17** separate months.
+
+      With El Niño: about **6**.
+    notes: |
+      r is the correlation of a series with itself one month before, after the
+      season is taken out. 118 months have a count. A rough rule that assumes a
+      simple echo in both.
+
+  - layout: content
+    heading: Let the leftovers remember
+    body: |
+      cases = season + weather + leftover
+
+      The leftover echoes for two months.
+
+      **Regression with ARIMA errors.**
+    notes: |
+      The cases are taken on the scale of ratios. The line and the memory are
+      fitted together.
+
+  - layout: content
+    heading: Six pairs of waves
+    body: |
+      | Pairs of waves | 1 | 2 | 3 | 4 | 5 | 6 |
+      |---|---|---|---|---|---|---|
+      | Points behind (AICc) | 80 | 77 | 71 | 60 | 38 | 0 |
+    notes: |
+      Fourier terms. A smooth season needs one or two pairs. Here January stands
+      far above the December before, all nine times, typically 1.9 times as high.
+      Smooth waves cannot draw a step, so all six pairs are needed.
+
+  - layout: figure
+    heading: One month at a time
+    chunk: fig-effects
+    notes: |
+      Orange triangles: ordinary line. Teal circles: with memory. Each is
+      measured by a typical swing from usual: 1.7 mm of rain a day, 0.44 degrees
+      of warmth, 0.90 degrees of El Niño.
+
+  - layout: content
+    heading: What stands
+    body: |
+      | Before the cases | More dengue | 95% interval |
+      |---|---|---|
+      | Rain, 2 months | 2.6% | -0.3 to 5.5 |
+      | Warmth, 3 months | 8% | 4 to 13 |
+      | El Niño, 4 months | 40% | 18 to 66 |
+    notes: |
+      The rain of March for the fever of May: nothing clear. No single month of
+      rain stands. We looked 21 times; warmth and El Niño are strong enough to
+      survive that, but are the best of many. Only two strong El Niño spells.
+
+  - layout: statement
+    heading: Three wet months together
+    body: |
+      **14%** more cases for a typical swing (7% to 22%).
+
+      Found only after trying several stretches of months.
+    notes: |
+      The same month and the two before, 1.4 mm a day. Rain three to eight months
+      before points the other way. A hint to test on new data.
+
+  - layout: statement
+    heading: The rain that has not fallen yet
+    body: |
+      A forecast of May made in February cannot know the rain of April.
+    notes: |
+      Guess the usual rain, use only weather already seen, or cheat with the true
+      future to see the most that rain could give.
+
+  - layout: content
+    heading: The same score as last chapter
+    body: |
+      | ARIMA with | 1 month | 3 months |
+      |---|---|---|
+      | Past cases only | 1,052 | 2,275 |
+      | Rain already fallen | 1,033 | 2,248 |
+      | Rain, rest guessed | 1,055 | 2,024 |
+      | Warmth, El Niño | 964 | 1,822 |
+      | True rain (cheating) | 993 | 1,955 |
+    notes: |
+      Weighted interval score in cases, lower is better, 59 months from 2020 to
+      2024, rolling origin. Rain is the three-month average. Only the last row
+      uses weather from the future. The guessed row puts the usual rain in the
+      months not yet seen.
+
+  - layout: statement
+    heading: Is the gain real?
+    body: |
+      Three months ahead: from a loss of **175** to a gain of **1,039**.
+
+      It may be nothing.
+    notes: |
+      A rough 95% interval for the gain from warmth and El Niño, redrawing blocks
+      of 12 months. And the lags were chosen after seeing all ten years, which
+      flatters them.
+
+  - layout: content
+    heading: Not a cause
+    body: |
+      El Niño moves warmth and rain together.
+
+      Immunity, mosquito control and reporting are not in the file.
+
+      A national sum blends provinces that differ.
+    notes: |
+      A study of Indonesia's provinces (Djaafara and others, 2026) found that one
+      national way of predicting will not do. In Mexico, adding climate to
+      seasonal models did not significantly improve dengue forecasts (Johansson
+      and others, 2016).
+
+  - layout: statement
+    heading: For the beds
+    body: |
+      Next month: the latest counts do most of the work.
+
+      A few months out: watch warm months and El Niño, and give a range.
+
+      Do not order beds on rain alone.
+    notes: |
+      Say that the evidence rests on a few years.
+
+  - layout: statement
+    heading: Seven patients a week
+    body: |
+      That works for a whole country. Can the same tools count that few?
+    notes: |
+      The next chapter: Small Numbers Every Week.

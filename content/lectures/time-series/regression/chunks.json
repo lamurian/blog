@@ -1,0 +1,170 @@
+{
+  "chunks": {
+    "anomalies": {
+      "code": "usual <- function(x) x - ave(x, m, FUN = function(z) {\n  mean(z, na.rm = TRUE)\n})\ndengue_off <- usual(y)\ndrivers <- list(Rain = rain, Warmth = warmth, \"El Nino\" = nino)\nlead <- sapply(drivers, function(x) {\n  sapply(0:8, function(k) {\n    cor(dengue_off, usual(before(x, k)), use = \"complete.obs\")\n  })\n})\nrownames(lead) <- 0:8\nround(lead, 2)\nnino_link <- c(\n  rain = cor(usual(before(nino, 0)), usual(before(rain, 0))),\n  warmth = cor(usual(before(nino, 0)), usual(before(warmth, 0))))\nround(nino_link, 2)",
+      "output": "   Rain Warmth El Nino\n0  0.14   0.42    0.33\n1  0.13   0.49    0.42\n2  0.05   0.58    0.50\n3 -0.11   0.64    0.55\n4 -0.22   0.63    0.57\n5 -0.34   0.56    0.56\n6 -0.40   0.49    0.53\n7 -0.44   0.39    0.48\n8 -0.43   0.28    0.41\n  rain warmth \n -0.45   0.62 "
+    },
+    "april": {
+      "code": "base <- remember(y, waves())\nco <- coef(base)\n# April is month 4 of the wave\napril <- waves(t = 4)\nparts <- co[colnames(april)] * april[1, ]\npair <- tapply(parts, as.integer(sub(\"[a-z]+\", \"\", names(parts))),\n               sum)\nround(april[1, 1:2], 3)\nround(co[c(\"sin1\", \"cos1\")], 3)\nround(pair, 3)\nround(c(sum = sum(pair), times = exp(sum(pair))), 3)\nround(exp(co[[\"intercept\"]] + sum(pair))) # April's cases",
+      "output": "  sin1   cos1 \n 0.866 -0.500 \n sin1  cos1 \n0.445 0.026 \n     1      2      3      4      5      6 \n 0.372 -0.099 -0.053  0.056  0.001 -0.042 \n  sum times \n0.235 1.265 \n[1] 11737"
+    },
+    "by-year": {
+      "code": "ahead3 <- made[made$h == 3 & made$model %in% c(\"past\", \"warm\"), ]\nby_year <- tapply(ahead3$score,\n  list(year[ahead3$t], factor(ahead3$model, c(\"past\", \"warm\"))),\n  mean)\nround(by_year)",
+      "output": "     past warm\n2020 1510  933\n2021 1828 1835\n2022 2883 3177\n2023 1299  944\n2024 3789 2147"
+    },
+    "data": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nclimate <- read.csv(\"../../data/climate.csv\")\n# cases of all provinces, 2015 to 2024; two months are blank\nmonthly <- as.vector(tapply(dengue$cases,\n  list(dengue$month, dengue$year), sum))\ny <- log(monthly)\nm <- rep(1:12, 10)   # calendar month\nyear <- rep(2015:2024, each = 12)\n# national climate: each province counts by its people\npeople <- tapply(dengue$population, dengue$province, mean)\nw <- as.vector(people[climate$province])\nnational <- function(x) {\n  when <- list(climate$month, climate$year)\n  as.vector(tapply(x * w, when, sum) / tapply(w, when, sum))\n}\nrain <- national(climate$rain)        # 2014 to 2024\nwarmth <- national(climate$temperature)\nnino <- national(climate$nino)\n# the value k months before each month of dengue\nbefore <- function(x, k) x[(13:132) - k]\nc(months = length(monthly), blank = sum(is.na(monthly)))",
+      "output": "months  blank \n   120      2 "
+    },
+    "doubt": {
+      "code": "# blocks of 12 months drawn again, as in \"Seventy Per Cent Sure\"\nn <- sum(made$h == 1 & made$model == \"past\")\nset.seed(1)\nblocks <- replicate(5000, {\n  first <- sample(n - 11, 5, replace = TRUE)\n  (rep(first, each = 12) + 0:11)[1:n]\n})\ngain <- function(h, model, what = \"score\") {\n  of <- function(m) made[[what]][made$h == h & made$model == m]\n  d <- of(\"past\") - of(model)\n  draws <- apply(blocks, 2, function(i) mean(d[i]))\n  c(gain = mean(d), quantile(draws, c(0.025, 0.975)))\n}\ngains <- rbind(gain(1, \"warm\"), gain(3, \"warm\"),\n               gain(1, \"guess\"), gain(3, \"guess\"))\nrownames(gains) <- c(\"warm 1\", \"warm 3\", \"guess 1\", \"guess 3\")\nround(gains)",
+      "output": "        gain 2.5% 97.5%\nwarm 1    88  -75   167\nwarm 3   452 -175  1039\nguess 1   -3 -126    71\nguess 3  251  -33   497"
+    },
+    "fig-effects": {
+      "alt": "Three panels for rain, warmth and El Nino, 0 to 6 months before. Triangles for the ordinary line often lie far from zero. Circles for the model with memory lie mostly near zero with intervals that cross it. Clear exceptions: warmth 3 months before, about 8%, and El Nino 2 to 5 months before, up to about 40%.",
+      "caption": "Percent more dengue for one typical swing above usual, some months before, with 95% confidence intervals. Each point is a separate model, with the season in it.",
+      "code": "effects$what <- factor(effects$what, levels = names(drivers),\n  labels = c(\"Rain\", \"Warmth\", \"El Ni\\u00f1o\"))\neffects$way <- factor(effects$way, levels = ways)\nggplot(effects, aes(months, est, colour = way, shape = way)) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_linerange(aes(ymin = low, ymax = high), linewidth = 0.7,\n                 position = position_dodge(width = 0.55)) +\n  geom_point(size = 2.4,\n             position = position_dodge(width = 0.55)) +\n  scale_colour_manual(NULL, values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(NULL, values = c(17, 16)) +\n  facet_wrap(~what, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = 0:6) +\n  scale_y_continuous(breaks = function(v) pretty(v, 3)) +\n  labs(x = \"Months before\", y = \"More cases (%)\")",
+      "figure": "figures/fig-effects-1.svg",
+      "output": ""
+    },
+    "fig-lead": {
+      "alt": "Three panels of bars for 0 to 8 months before. Rain: small bars near zero at 0 to 2 months, then bars below zero, down to −0.44. Warmth: bars above zero, highest at 3 months, 0.64. El Nino: bars above zero, highest at 4 months, 0.57.",
+      "caption": "Correlation of the dengue anomaly with the rain, warmth and El Niño of some months before. The season is taken out of all four.",
+      "code": "shown <- data.frame(months = rep(0:8, 3), r = c(lead),\n  what = factor(rep(names(drivers), each = 9),\n                levels = names(drivers),\n                labels = c(\"Rain\", \"Warmth\", \"El Ni\\u00f1o\")))\nggplot(shown, aes(months, r)) +\n  geom_col(width = 0.65, colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  facet_wrap(~what, ncol = 1) +\n  scale_x_continuous(breaks = 0:8) +\n  scale_y_continuous(breaks = c(-0.4, 0, 0.4)) +\n  labs(x = \"Months before\", y = \"Correlation\")",
+      "figure": "figures/fig-lead-1.svg",
+      "output": ""
+    },
+    "fig-season": {
+      "alt": "Two panels of twelve bars, January to December. Upper panel, dengue cases: high in January at about 17,800, falling to about 6,600 in October, rising slowly after. Lower panel, rain: high from December to March, lowest in August.",
+      "caption": "The average of each calendar month, 2015 to 2024.",
+      "code": "panels <- c(\"Dengue cases (thousands)\", \"Rain (mm a day)\")\nseason <- data.frame(month = rep(1:12, 2),\n  value = c(usual_cases / 1000, usual_rain),\n  panel = factor(rep(panels, each = 12), levels = panels))\nggplot(season, aes(month, value, fill = panel)) +\n  geom_col(width = 0.75, colour = NA) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                    guide = \"none\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = 1:12,\n    labels = c(\"J\", \"F\", \"M\", \"A\", \"M\", \"J\",\n               \"J\", \"A\", \"S\", \"O\", \"N\", \"D\")) +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-season-1.svg",
+      "output": ""
+    },
+    "fragile": {
+      "code": "three <- function(people_weight, keep = 1:120, differ = FALSE) {\n  w <<- people_weight # the weights used by national()\n  xs <- list(warm = before(national(climate$temperature), 3),\n             nino = before(national(climate$nino), 4),\n             rain = (before(national(climate$rain), 0) +\n                     before(national(climate$rain), 1) +\n                     before(national(climate$rain), 2)) / 3)\n  s <- c(swing[[\"Warmth\"]], swing[[\"El Nino\"]], s3)\n  sapply(1:3, function(i) {\n    X <- cbind(x = xs[[i]])\n    if (!differ) X <- cbind(waves(), X)\n    f <- remember(y[keep], X[keep, , drop = FALSE],\n                  seasonal = c(0, as.numeric(differ),\n                               as.numeric(differ)))\n    100 * (exp(coef(f)[[\"x\"]] * s[i]) - 1)\n  })\n}\nby_people <- w\ncases_of <- tapply(dengue$cases, dengue$province, sum,\n                   na.rm = TRUE)\nchecks <- rbind(\n  \"As above\" = three(by_people),\n  \"Provinces equal\" = three(rep(1, nrow(climate))),\n  \"By their cases\" = three(as.vector(cases_of[climate$province])),\n  \"2015 to 2019\" = three(by_people, keep = 1:60),\n  \"2020 to 2024\" = three(by_people, keep = 61:120),\n  \"Year before\" = three(by_people, differ = TRUE))\nw <- by_people\ncolnames(checks) <- c(\"warmth\", \"nino\", \"rain\")\nround(checks)",
+      "output": "                warmth nino rain\nAs above             8   40   14\nProvinces equal     12   40   13\nBy their cases       9   40   14\n2015 to 2019        10   37   15\n2020 to 2024         7   61   10\nYear before          8   41   14"
+    },
+    "how-many": {
+      "code": "aicc <- function(f) {\n  k <- length(coef(f)) + 1\n  AIC(f) + 2 * k * (k + 1) / (f$nobs - k - 1)\n}\nscore <- sapply(1:6, function(K) aicc(remember(y, waves(K))))\nround(score - min(score))\ntest <- Box.test(residuals(base), 24, \"Ljung-Box\", fitdf = 2)\nround(test$p.value, 2)",
+      "output": "[1] 80 77 71 60 38  0\n[1] 0.62"
+    },
+    "march": {
+      "code": "march <- setNames(before(rain, 0)[m == 3], 2015:2024)\nmay <- setNames(monthly[m == 5], 2015:2024)\nwettest <- names(sort(march, decreasing = TRUE))[1:2]\nround(march, 1)\nround(may / mean(may), 2)",
+      "output": "2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 \n 9.0  8.2  7.7  9.2  7.8 11.1 11.4  8.4  7.9  9.7 \n2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 \n0.94 1.52 0.43 0.44 1.00 0.85 0.53 0.99 0.75 2.55 "
+    },
+    "marks": {
+      "code": "# weighted interval score: twice the average pinball loss\nwis <- function(q, obs) {\n  loss <- sapply(seq_along(probs), function(j) {\n    pmax(probs[j] * (obs - q[, j]),\n         (1 - probs[j]) * (q[, j] - obs))\n  })\n  2 * rowMeans(loss)\n}\nq <- as.matrix(made[, as.character(probs)])\nobs <- monthly[made$t]\nmade$score <- wis(q, obs)\nmade$logs <- wis(log(q), log(obs)) # on the scale of ratios\nmade$held <- obs >= q[, \"0.15\"] & obs <= q[, \"0.85\"]\nmodels <- c(\"past\", \"old\", \"guess\", \"warm\", \"true\")\nmark <- function(what) {\n  tapply(made[[what]], list(factor(made$model, models), made$h),\n         mean)\n}\nscore <- mark(\"score\")\nround(score)",
+      "output": "         1    3\npast  1052 2275\nold   1033 2248\nguess 1055 2024\nwarm   964 1822\ntrue   993 1955"
+    },
+    "other-marks": {
+      "code": "logs <- mark(\"logs\")\nround(logs, 3)\nheld <- mark(\"held\")\nround(100 * held)\nsaved <- 100 * (1 - logs[\"warm\", ] / logs[\"past\", ])\non_logs <- rbind(\"1 month\" = gain(1, \"warm\", \"logs\"),\n  \"3 months\" = gain(3, \"warm\", \"logs\"))\nround(on_logs, 3)",
+      "output": "          1     3\npast  0.091 0.208\nold   0.091 0.209\nguess 0.095 0.200\nwarm  0.087 0.192\ntrue  0.089 0.196\n       1  3\npast  68 58\nold   66 61\nguess 61 69\nwarm  68 66\ntrue  68 58\n          gain   2.5% 97.5%\n1 month  0.004 -0.014 0.015\n3 months 0.016 -0.052 0.063"
+    },
+    "prewhiten": {
+      "code": "white <- sapply(drivers, function(x) {\n  xa <- usual(before(x, 0))\n  a <- ar(xa, order.max = 3)$ar\n  through <- function(z) {\n    as.vector(stats::filter(z, c(1, -a), sides = 1))\n  }\n  xw <- through(xa)\n  yw <- through(filled)\n  sapply(0:6, function(k) {\n    cor(head(xw, 120 - k), yw[(1 + k):120], use = \"complete.obs\")\n  })\n})\nrownames(white) <- 0:6\nround(white, 2)\nround(2 / sqrt(110), 2) # roughly, the line for chance",
+      "output": "   Rain Warmth El Nino\n0  0.11   0.13   -0.03\n1  0.15   0.05   -0.12\n2  0.10   0.20    0.11\n3 -0.07   0.41    0.17\n4 -0.15   0.30    0.21\n5 -0.21   0.17    0.00\n6 -0.23   0.14   -0.07\n[1] 0.19"
+    },
+    "race": {
+      "code": "probs <- c(0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.85, 0.9, 0.95)\nwarm3 <- before(warmth, 3)\nnino4 <- before(nino, 4)\nold_rain <- function(h) {\n  (before(rain, h) + before(rain, h + 1) +\n     before(rain, h + 2)) / 3\n}\n# the ARIMA of \"Seventy Per Cent Sure\", from the months up to o;\n# X holds the weather, if any\nfit_to <- function(o, X = NULL) {\n  from <- function(first) {\n    # NA: arima finds its own start for the weather part\n    init <- c(first, rep(NA, if (is.null(X)) 0 else ncol(X)))\n    tryCatch(suppressWarnings(do.call(arima, list(x = y[1:o],\n      order = c(2, 0, 0),\n      seasonal = list(order = c(0, 1, 1), period = 12),\n      xreg = if (!is.null(X)) X[1:o, , drop = FALSE], init = init,\n      method = \"ML\", optim.control = list(maxit = 1000)))),\n      error = function(e) NULL)\n  }\n  fits <- Filter(Negate(is.null),\n    list(from(c(0.5, 0, -0.5)), from(c(1, -0.3, -0.5))))\n  fits[[which.max(sapply(fits, function(f) f$loglik))]]\n}\n# nine quantiles of the forecast, h months after o\nquantiles <- function(f, o, h, X = NULL) {\n  p <- predict(f, n.ahead = h,\n    newxreg = if (!is.null(X)) X[o + 1:h, , drop = FALSE])\n  exp(p$pred[h] + qnorm(probs) * p$se[h])\n}\n# what a forecaster at month o would put for later rain\ncm <- rep(1:12, 11)\nguessed <- function(x, o) {\n  later <- (o + 13):132\n  usually <- tapply(x[1:(o + 12)], cm[1:(o + 12)], mean)\n  x[later] <- usually[cm[later]]\n  x\n}\nthree <- function(x) {\n  (before(x, 0) + before(x, 1) + before(x, 2)) / 3\n}\nX_rain <- cbind(rain = rain3)\nX_warm <- cbind(warm = warm3, nino = nino4)\nmade <- do.call(rbind, lapply(58:119, function(o) {\n  past <- fit_to(o)\n  wet <- fit_to(o, X_rain)\n  warm <- fit_to(o, X_warm)\n  r <- guessed(rain, o)\n  horizons <- Filter(function(h) o + h >= 61 && o + h <= 120,\n                     c(1, 3))\n  do.call(rbind, lapply(horizons, function(h) {\n    X_old <- cbind(rain = old_rain(h))\n    q <- rbind(\n      past = quantiles(past, o, h),\n      old = quantiles(fit_to(o, X_old), o, h, X_old),\n      guess = quantiles(wet, o, h, cbind(rain = three(r))),\n      warm = quantiles(warm, o, h, X_warm),\n      true = quantiles(wet, o, h, X_rain))\n    colnames(q) <- probs\n    data.frame(h = h, t = o + h, model = rownames(q), q,\n               check.names = FALSE, row.names = NULL)\n  }))\n}))\nmade <- made[!is.na(monthly[made$t]), ] # blank months: no mark",
+      "output": ""
+    },
+    "raw": {
+      "code": "# rain one month before against the cases, month by month\nraw <- cor(y, before(rain, 1), use = \"complete.obs\")\nraw\nusual_cases <- tapply(monthly, m, mean, na.rm = TRUE)\nusual_rain <- tapply(before(rain, 0), m, mean)\nround(rbind(cases = usual_cases, rain = usual_rain))",
+      "output": "[1] 0.4385382\n          1     2     3     4     5     6    7    8    9   10   11   12\ncases 17778 14911 15075 13105 12575 10210 8627 7352 6706 6604 7655 8346\nrain     10    12     9     8     5     5    3    3    4    6    9   10"
+    },
+    "screen": {
+      "code": "swing <- sapply(drivers, function(x) sd(usual(before(x, 0))))\n# percent more cases for one typical swing, with 95% interval\nas_percent <- function(b, se, s) {\n  100 * (exp((b + c(0, -1.96, 1.96) * se) * s) - 1)\n}\nplain_line <- function(x, s) {\n  co <- summary(lm(y ~ waves() + x))$coefficients[\"x\", ]\n  as_percent(co[1], co[2], s)\n}\nwith_memory <- function(x, s) {\n  f <- remember(y, cbind(waves(), x = x))\n  as_percent(coef(f)[[\"x\"]], sqrt(f$var.coef[\"x\", \"x\"]), s)\n}\nways <- c(\"Ordinary line\", \"With memory\")\neffects <- do.call(rbind, lapply(names(drivers), function(d) {\n  do.call(rbind, lapply(0:6, function(k) {\n    x <- before(drivers[[d]], k)\n    v <- rbind(plain_line(x, swing[[d]]),\n               with_memory(x, swing[[d]]))\n    data.frame(what = d, months = k, way = ways,\n               est = v[, 1], low = v[, 2], high = v[, 3])\n  }))\n}))\nkept <- effects[effects$way == \"With memory\", ]\nprint(cbind(kept[, 1:2], round(kept[, 4:6], 1)),\n      row.names = FALSE)\npick <- function(d, k) kept[kept$what == d & kept$months == k, ]",
+      "output": "    what months  est   low high\n    Rain      0  1.3  -1.5  4.1\n    Rain      1  1.3  -1.6  4.2\n    Rain      2  2.6  -0.3  5.5\n    Rain      3 -1.5  -4.4  1.4\n    Rain      4 -1.6  -4.5  1.4\n    Rain      5 -0.5  -3.3  2.5\n    Rain      6  0.3  -2.5  3.2\n  Warmth      0  2.8  -1.8  7.7\n  Warmth      1 -2.6  -7.1  2.1\n  Warmth      2 -0.9  -5.5  3.9\n  Warmth      3  8.4   3.7 13.4\n  Warmth      4  2.3  -2.3  7.2\n  Warmth      5 -1.4  -5.6  3.1\n  Warmth      6  0.1  -4.2  4.6\n El Nino      0  5.5 -14.2 29.7\n El Nino      1  8.2 -11.9 32.9\n El Nino      2 24.8   4.0 49.6\n El Nino      3 34.4  13.2 59.5\n El Nino      4 40.1  18.2 66.1\n El Nino      5 22.5   2.0 47.1\n El Nino      6 19.5  -1.0 44.3"
+    },
+    "strict": {
+      "code": "z_of <- function(x) {\n  f <- remember(y, cbind(waves(), x = x))\n  coef(f)[[\"x\"]] / sqrt(f$var.coef[\"x\", \"x\"])\n}\nz <- c(warmth = z_of(before(warmth, 3)),\n       nino = z_of(before(nino, 4)),\n       rain = z_of(before(rain, 2)))\nround(c(z, line = qnorm(1 - 0.025 / 21)), 2)",
+      "output": "warmth   nino   rain   line \n  3.52   3.89   1.78   3.04 "
+    },
+    "three-months": {
+      "code": "rain3 <- (before(rain, 0) + before(rain, 1) + before(rain, 2)) / 3\nolder <- rowMeans(sapply(3:8, function(k) before(rain, k)))\ns3 <- sd(usual(rain3))\ntogether <- with_memory(rain3, s3)\nlong_ago <- with_memory(older, sd(usual(older)))\nround(rbind(recent_three = together, three_to_eight = long_ago))",
+      "output": "               [,1] [,2] [,3]\nrecent_three     14    7   22\nthree_to_eight  -18  -25   -9"
+    },
+    "tools": {
+      "code": "# pairs of waves: one a year, two a year, and so on to six\nwaves <- function(pairs = 6, t = 1:120) {\n  z <- do.call(cbind, lapply(seq_len(pairs), function(k) {\n    z <- cbind(sin(2 * pi * k * t / 12), cos(2 * pi * k * t / 12))\n    colnames(z) <- paste0(c(\"sin\", \"cos\"), k)\n    z\n  }))\n  # the sine of six waves a year is always zero\n  z[, colnames(z) != \"sin6\", drop = FALSE]\n}\n# regression whose leftovers follow ARIMA; several starts,\n# keep the highest likelihood\nremember <- function(y, X, order = c(2, 0, 0),\n                     seasonal = c(0, 0, 0)) {\n  terms <- order[1] + order[3] + seasonal[1] + seasonal[3]\n  # NA: arima starts the regression part from an ordinary line\n  line <- rep(NA, ncol(X) + (order[2] + seasonal[2] == 0))\n  from <- function(first) {\n    init <- if (!is.null(first)) {\n      c(first, rep(0, terms - length(first)), line)\n    }\n    tryCatch(suppressWarnings(do.call(arima, list(x = y,\n      order = order,\n      seasonal = list(order = seasonal, period = 12),\n      xreg = X, init = init, method = \"ML\",\n      optim.control = list(maxit = 1000)))),\n      error = function(e) NULL)\n  }\n  fits <- list(from(NULL), from(0.5))\n  if (order[1] > 1) fits <- c(fits, list(from(c(1.3, -0.4))))\n  fits <- Filter(Negate(is.null), fits)\n  fits[[which.max(sapply(fits, function(f) f$loglik))]]\n}",
+      "output": ""
+    },
+    "two-strangers": {
+      "code": "set.seed(7)\necho <- function(n = 120) {\n  as.vector(arima.sim(list(ar = 0.9), n))\n}\ntries <- replicate(500, {\n  a <- echo()\n  b <- echo() # made apart from a\n  line <- summary(lm(a ~ b))$coefficients[\"b\", 4]\n  with_memory <- tryCatch({\n    f <- arima(a, order = c(1, 0, 0), xreg = b)\n    abs(coef(f)[[\"b\"]]) / sqrt(f$var.coef[\"b\", \"b\"]) > 1.96\n  }, error = function(e) NA)\n  c(line = line < 0.05, memory = with_memory)\n})\nalarms <- rowMeans(tries, na.rm = TRUE)\nalarms",
+      "output": "  line memory \n  0.49   0.07 "
+    },
+    "worth": {
+      "code": "filled <- dengue_off # blanks filled halfway, for this sum only\ngap <- which(is.na(filled))\nfilled[gap] <- (filled[gap - 1] + filled[gap + 1]) / 2\nnext_month <- function(x) acf(x, plot = FALSE)$acf[2]\nmemory <- c(dengue = next_month(filled),\n  warmth = next_month(usual(before(warmth, 0))),\n  nino = next_month(usual(before(nino, 0))),\n  rain = next_month(usual(before(rain, 0))))\nmemory <- round(memory, 2) # two decimals, as by hand\nmemory\nseen <- sum(!is.na(monthly))\nshrink <- (1 - memory[[\"dengue\"]] * memory[-1]) /\n  (1 + memory[[\"dengue\"]] * memory[-1])\nround(seen * shrink)",
+      "output": "dengue warmth   nino   rain \n  0.93   0.81   0.97   0.55 \nwarmth   nino   rain \n    17      6     38 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/time-series/regression/figures/fig-effects-1.svg": "5772b4efd129b0ee00e1dc090addc94e070708bbb3b6a67611a5704fe5ae9637",
+    "content/lectures/time-series/regression/figures/fig-lead-1.svg": "c378a1d161ae1704c8e429daa2bab30515995e7801701834ce6ffaf0c4574715",
+    "content/lectures/time-series/regression/figures/fig-season-1.svg": "f0fec016efbe4b2d4d3bce1e153da6855b14c760674a3734436ef52b8d5f6178",
+    "content/lectures/time-series/regression/index.md": "6ee0adc4b59749a94c84237799245478f8ecc660596acdd1119d08638776d197",
+    "content/lectures/time-series/regression/index.qmd": "7a7c33ce8e71da700c64d0f592e8fe7c8a217bb8d3f4eafb6a8f10c57bfbfa23",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}
