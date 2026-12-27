@@ -147,6 +147,14 @@ further reading only.
 - Kruschke, J. K. (2018). Rejecting or Accepting Parameter Values in Bayesian
   Estimation. *Advances in Methods and Practices in Psychological Science*, 1(2),
   270-280. <https://doi.org/10.1177/2515245918771304>
+- ISIS-2 Collaborative Group (1988). Randomised trial of intravenous streptokinase, oral
+  aspirin, both, or neither among 17,187 cases of suspected acute myocardial infarction:
+  ISIS-2. *The Lancet*, 332(8607), 349-360. <https://doi.org/10.1016/S0140-6736(88)92833-4>
+- Ryan, E. G., Brock, K., Gates, S., & Slade, D. (2020). Do we need to adjust for interim
+  analyses in a Bayesian adaptive trial design? *BMC Medical Research Methodology*, 20,
+  150. <https://doi.org/10.1186/s12874-020-01042-7>
+- Bassler, D., et al. (2010). Stopping randomized trials early for benefit and estimation
+  of treatment effects. *JAMA*, 303(12), 1180-1187. <https://doi.org/10.1001/jama.2010.310>
 
 ## 11. `evidence`
 
