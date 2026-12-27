@@ -193,7 +193,8 @@ differ:
   does nothing gives a false alarm about 5, 8, 14, 19 and 25 times in 100; Pocock,
   O'Brien-Fleming and spending alpha; one error in a family against the share of false
   finds (**false discovery rate**, Benjamini-Hochberg by hand); subgroups; when not to
-  adjust. Holm and Bonferroni are in `par-meandiff` and `appraisal`.
+  adjust. Holm and Bonferroni are in `nonpar-meandiff` and `appraisal`, Tukey in
+  `par-meandiff`.
 - `linear-model` (`heart`, `bp`): a column of 0 and 1 turns the t-test into a line (gap
   -19.3 beats, t = 8.0 both ways), three such columns are ANOVA (F = 17.6), a measured
   column is regression, together ANCOVA (gap -16.0 for equal age); the design matrix as a
