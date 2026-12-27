@@ -2,8 +2,8 @@
 title: How Far Is "Often" from "Always"?
 description: >-
   Answers such as "several days" come in an order, but nobody has measured the
-  steps between them. A proportional odds model uses the order alone, and shows
-  when an ordinary mean of the answers can be trusted and when it cannot.
+  steps between them. A model that uses nothing but the order shows when an
+  ordinary average of the answers can be trusted, and when it cannot.
 date: 2026-12-26T00:00:00.000Z
 weight: 50
 tags:
@@ -22,38 +22,42 @@ days' is 2. 'Nearly every day' is 3. Add them up. It is arithmetic."
 "Is it?" says the psychologist. "Is the step from 0 to 1 as long as the step
 from 2 to 3?"
 
-Think of a race. First, second and third place tell you the order of the
-runners. They do not tell you the seconds between them. The winner may be a
-hair ahead of the second runner, and the third may still be on the far bend.
-The average place of a running club is something you can compute. It is harder
-to say what it measures.
+Think of a race. First, second and third place give the order of the runners,
+not the seconds between them. You can compute the average place of a running
+club, but what would it measure? Answers on a questionnaire are such places:
+**ordinal**, in order, with steps of unknown length.
 
-Answers on a questionnaire are such places. They are **ordinal**: in order,
-with steps of unknown length. A new reader needs one more thing. The
-**PHQ-9** is a questionnaire of nine questions about symptoms of depression in
-the last two weeks. Each question has the four answers above, with "not at all"
-as 0, and the sum runs from 0 to 27. In
-[the last chapter](/lectures/stats-in-psych/regression/) we treated such sums
-as ordinary numbers. Today we take one question and ask what we were allowed to
-do.
+The form on the desk is the **PHQ-9**, nine questions about symptoms of
+depression in the last two weeks. Each answer counts from 0, "not at all", to 3,
+"nearly every day", so the sum runs from 0 to 27.
+[The previous chapter](/lectures/stats-in-psych/regression/) treated such sums as
+ordinary numbers. Were we allowed to?
 
 ## One question about being tired
 
-Our clinic did not ask its patients, so we borrow answers from adults in the
-United States, who took part in a national health survey between 2005 and 2023.
-An interviewer read them the questions.[^1] The file holds every adult of
-20 or older who had ever been told of coronary heart disease or a heart attack,
-and answered all nine questions, and as many others of the same sex and about
-the same age. This is called **matching**. It
-makes the two groups alike in sex and age, and it means that no share in this
-chapter is the share in any population. None of these people is our patient.
+Our clinic did not ask its patients, so we borrow answers that adults in the
+United States gave to an interviewer in a national health survey, 2005 to
+2023.[^1]
 
-We take question 4, "feeling tired or having little energy". (The ninth
-question of the PHQ-9 asks about thoughts of being better off dead or of
-self-harm. We do not use it here. In a real clinic, a person follows up any
-answer to it above "not at all" the same day.)
+We take everyone of 20 or older who had been told of coronary heart disease or a
+heart attack and answered all nine questions, 2,527
+people, and as many who had never been told so, of the same sex and about the
+same age. This **matching** makes the groups alike in sex and age, so no share
+here is the share in any population. None of these people is our patient.
 
-We have 5,054 people, half in each group.
+Our question is the fourth, "feeling tired or having little energy". (The ninth
+asks about thoughts of being better off dead or of self-harm. We do not use it.
+In a real clinic, a person follows up any answer to it above "not at all" the
+same day.)
+
+<figure id="fig-bars">
+<img src="figures/fig-bars-1.svg" alt="Horizontal bars in pairs, one pair for each of four answers. Without a heart condition, not at all is 59%, several days 27%, more than half the days 7% and nearly every day 8%. With one, the shares are 43%, 30%, 10% and 17%." loading="lazy">
+<figcaption>Figure 1: Tiredness in US adults with and without a heart condition, matched on sex and age. Each group adds up to 100%.</figcaption>
+</figure>
+
+With a heart condition, <a href="#fig-bars" class="quarto-xref">Figure 1</a> shows, "not at all" is rarer and every other
+answer more common. But how big is the difference as a whole, and how sure are
+we?
 
 {{% lectures/code %}}
 
@@ -83,61 +87,73 @@ round(shares, 3)
       no heart condition 0.588 0.270 0.066 0.076
       heart condition    0.433 0.298 0.101 0.167
 
-{{% /lectures/code %}}
-
-## Look before you compute
-
-<figure id="fig-bars">
-<img src="figures/fig-bars-1.svg" alt="Two horizontal stacked bars of four answers each. In the group without a heart condition, not at all fills well over half of the bar. In the heart condition group it fills less than half, and nearly every day takes a share more than twice as large." loading="lazy">
-<figcaption>Figure 1: Answers of US adults to “feeling tired or having little energy”, with and without a heart condition, matched on sex and age.</figcaption>
-</figure>
-
-<a href="#fig-bars" class="quarto-xref">Figure 1</a> says most of it. People with a heart condition answer "not at all"
-less often and every other answer more often. "Nearly every day" goes from
-8% to 17%. But how big
-is that, and how sure are we?
-
-{{% lectures/code %}}
-
 ``` r
 library(ggplot2)
 long <- as.data.frame(shares)
 names(long) <- c("group", "answer", "share")
 long$answer <- factor(long$answer, 0:3, answers)
 greys <- c("#d5dada", "#9fcbce", "#2b7f86", "#0b474d")
-ggplot(long, aes(share, group, fill = answer)) +
-  geom_col(position = position_stack(reverse = TRUE),
-           width = 0.65) +
-  geom_text(aes(label = sprintf("%.0f%%", 100 * share),
-                group = answer,
-                colour = answer %in% answers[3:4]),
-            position = position_stack(0.5, reverse = TRUE),
-            show.legend = FALSE) +
-  scale_fill_manual(values = greys) +
-  scale_colour_manual(values = c("#161c26", "white")) +
-  scale_y_discrete(limits = rev) +
-  guides(fill = guide_legend(nrow = 2)) +
-  labs(x = "Share of the group", y = NULL, fill = NULL)
+broken <- setNames(c("not at all", "several\ndays",
+  "more than half\nthe days", "nearly\nevery day"), answers)
+beside <- position_dodge2(reverse = TRUE, padding = 0.1)
+ggplot(long, aes(share, answer, fill = group)) +
+  geom_col(position = beside, width = 0.8) +
+  geom_text(aes(label = sprintf("%.0f%%", 100 * share)),
+            position = position_dodge2(0.8, reverse = TRUE),
+            hjust = -0.15) +
+  scale_fill_manual(values = c("#9fcbce", "#0b474d")) +
+  scale_x_continuous(limits = c(0, 0.72), breaks = NULL) +
+  scale_y_discrete(limits = rev, labels = broken) +
+  labs(x = NULL, y = NULL, fill = NULL) +
+  theme(panel.grid.major.y = element_blank())
 ```
 
 {{% /lectures/code %}}
 
 ## The doctor takes an average
 
-The doctor codes the answers 0 to 3 and compares the means with a
-[t-test](/lectures/biostatistics/par-meandiff/).
+The doctor averages the numbers of the answers.
 
-The means are 0.63 and
-1.00, a difference of
-0.37 (95% CI 0.32 to
-0.43). The p-value is tiny: if the two true means were
-equal, a difference this large would almost never turn up.
+{{% lectures/walkthrough id="1" %}}
+What is the doctor's average in each group?
+<!--slot-->
 
-The test assumes independent people. It does not need bell-shaped answers,
-because with thousands of people the *means* behave well. But it needs the codes
-to be numbers. A mean of 0.63 is somewhere
-between "not at all" and "several days", and
-0.37 of a step is a length only if the steps have lengths.
+1.  With a heart condition, count the people who gave answer 0, 1, 2 and 3.
+
+    1,095; 753; 256; 423
+
+2.  Add up the numbers of their answers, and share the total among them.
+
+    753 + 2 × 256 +
+    3 × 423 = 2,534
+
+    2,534 / 2,527 =
+    1.00
+
+3.  Do the same without a heart condition.
+
+    1,591 / 2,527 =
+    0.63
+
+{{% lectures/result %}}
+
+The averages are 1.00 with a
+heart condition and 0.63
+without.
+
+{{% /lectures/result %}}
+{{% /lectures/walkthrough %}}
+
+The usual test for two averages, the
+[t-test](/lectures/biostatistics/par-meandiff/), gives the difference of
+0.37 a range of plausible values, from 0.32 to
+0.43 (a 95% confidence interval). If the true averages were
+equal, such a gap would almost never turn up. The test takes for granted that
+people answer independently of one another.
+
+The catch is in step two, which counts "more than half the days" as worth
+exactly two of "several days". Nobody measured that. A difference of 0.37 of a
+step is a length only if the steps have lengths.
 
 {{% lectures/code %}}
 
@@ -161,18 +177,44 @@ naive
 
 ## Then the doctor takes sides
 
-"Fine. Tired or not tired." A yes or no needs no steps, and
-[logistic regression](/lectures/biostatistics/glm/) gives an odds ratio. But
-where is the line between yes and no? Four ordered answers can be cut in three
-places. We try all three, adjusting for age and sex.
+"Fine," says the doctor. "Tired or not tired." A yes or no needs no steps. Let
+any tiredness count as yes, and compare the groups by their **odds**: how many
+say yes for each one who says no.
 
-Count any tiredness as yes (cut 1), and people with a heart condition have
-1.89 times the odds. Count only "nearly every
-day" (cut 3), and it is 2.49 times. The three are
-on the same side of 1, but they are not the same: they climb. Each cut also
-throws away information. It treats "several days" and "nearly every day" as
-equal, or "not at all" and "several days". And whoever chooses the cut chooses
-the headline.
+{{% lectures/walkthrough id="2" %}}
+How much higher are the odds of being tired with a heart condition?
+<!--slot-->
+
+1.  Without a heart condition, divide the number with some tiredness by the
+    number with none.
+
+    1,041 / 1,486 = 0.70
+
+2.  Do the same with a heart condition.
+
+    1,432 / 1,095 = 1.31
+
+3.  Divide the second odds by the first.
+
+    1.31 / 0.70 = 1.87
+
+{{% lectures/result %}}
+
+The odds are 1.87 times as high with a heart condition:
+the **odds ratio**.
+
+{{% /lectures/result %}}
+{{% /lectures/walkthrough %}}
+
+An odds ratio of 1 would mean no difference. Comparing people of the same age and
+sex, with [logistic regression](/lectures/biostatistics/glm/), the usual model
+for a yes or no, gives
+1.89.
+
+But four ordered answers can be cut in three places. Draw the line higher and the
+odds ratio climbs: 2.25 for "more than half the days" or
+worse, 2.49 for "nearly every day" alone. Each cut throws
+information away, and whoever chooses the cut chooses the headline.
 
 {{% lectures/code %}}
 
@@ -196,24 +238,25 @@ round(cuts, 2)
 
 ## A tiredness we cannot see
 
-Imagine that each person carries an amount of tiredness, a smooth quantity with
-no gaps. The form cannot take it. So the person compares it with three fences in
-their head. Below the first fence the answer is "not at all", between the first
-and second "several days", and so on. The fences may stand at any distance from
-each other. That is the point: we no longer claim that the steps are equal.
+We want all four answers in their order, without saying how long the steps are.
+Imagine that each person carries some amount of tiredness, smooth, with no gaps,
+and compares it with three fences in their head. Below the first fence the answer
+is "not at all", between the first and the second "several days", and so on. The
+fences may stand at any distance from each other.
 
-Now suppose that people with a heart condition carry more tiredness, all by the
-same amount, while the fences stay where they are. We can try this with a bell-shaped
-curve called the logistic. We place the fences so that the group without a heart
-condition gets exactly its own shares. Then we push the curve to the right by
-0.7, a trial value.
+Now let everybody stand along a line, from fresh to exhausted. The crowd makes a
+hill, here bell-shaped. Suppose that a heart condition adds the same amount of
+tiredness to everyone, while the fences stay put. We place the fences so that the
+group without a heart condition gets exactly its own four shares. Then we push
+its hill to the right by 0.7, a trial value, and count again.
 
-One push changes all four shares at once, and they land near what the heart
-group answered. <a href="#fig-fences" class="quarto-xref">Figure 2</a> shows the idea.
+The pushed hill puts 41% of people at "not at all" and
+14% at "nearly every day". The heart group said
+43% and 17%: close, with a single push.
 
 <figure id="fig-fences">
-<img src="figures/fig-fences-1.svg" alt="Two bell curves, one above the other, crossed by the same three dashed vertical lines. The lower curve sits to the right of the upper one, so less of it lies left of the first line and more of it right of the last line." loading="lazy">
-<figcaption>Figure 2: A hidden tiredness cut into four answers by three fences. The fences come from US adults without a heart condition; the lower curve is the same curve pushed 0.7 to the right.</figcaption>
+<img src="figures/fig-fences-1.svg" alt="Two bell-shaped hills, one above the other, crossed by the same three dashed upright lines. The lower hill sits to the right of the upper one, so less of it lies left of the first line and more of it right of the last line." loading="lazy">
+<figcaption>Figure 2: The fences stay, the hill moves: below, it is pushed 0.7 to the right. US adults without a heart condition set the fences.</figcaption>
 </figure>
 {{% lectures/code %}}
 
@@ -242,53 +285,109 @@ ggplot(curve, aes(x, y)) +
   facet_wrap(~group, ncol = 1) +
   scale_fill_manual(values = greys) +
   guides(fill = guide_legend(nrow = 2)) +
-  labs(x = "Hidden tiredness (no unit of its own)",
-       y = "Density of people", fill = NULL)
+  labs(x = "Hidden tiredness, less to more", y = NULL,
+       fill = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
 ```
 
 {{% /lectures/code %}}
 
 ## Let the model place the fences
 
-The model that finds the push and the fences is **proportional odds
-regression**, also called the **cumulative logit** model. In `R` it is `polr()`
-from the `MASS` package. `ordered()` tells it that the answers have an order, and
-`Hess = TRUE` keeps what is needed for standard errors.
+**Proportional odds regression** finds the best push and the best fences from
+everybody at once, allowing for age and sex.
 
-The model assumes that people answer independently, and that age acts in a
-straight line on the log-odds scale. The survey sampled people in clusters and
-with unequal chances, which we ignore, so the true uncertainty is probably
-somewhat larger than shown.
+Its best push is 0.70, close to the 0.7 we tried. It turns
+into an odds ratio.
 
-**Coefficients** are pushes of the hidden tiredness, in log-odds.
-`heart` is 0.70, near our trial value.
-Positive means towards higher answers. `decades` is
--0.09: each ten years older goes with
-slightly less tiredness at the same sex and heart status. `sexmale` is
--0.58: men report less than women.
+{{% lectures/keynumber %}}
+2.01
+<!--slot-->
 
-**Intercepts** are the three fences. `0|1` is the fence between answers 0 and 1.
-They belong to the reference person, a woman of 65 without a heart condition.
-The formula behind them is
+times as high: the odds of answering above a fence, with a heart condition, at
+the same age and sex. Plausible values run from
+1.81 to 2.24 (a 95%
+confidence interval).
 
-$$\log \frac{P(Y \le k)}{P(Y > k)} = \zeta_k - (b_1\,\text{heart} +
-b_2\,\text{decades} + b_3\,\text{male})$$
+{{% /lectures/keynumber %}}
 
-where \(Y\) is the answer and \(\zeta_k\) is the fence above answer <span class="lc-nowrap">\(k\).</span> Note
-the **minus**. `polr` puts it there so that a positive coefficient means higher
-answers. Software that writes a plus gives the opposite sign, so check before
-you copy a number.
+The model assumes that this one number holds at all three fences: that is what
+"proportional odds" means.[^2] To a patient, chances are easier to say.
 
-**Std. Error** and **t value** are as usual, but no p-value is printed. A t
-value beyond about 2 either way means that the data fit badly with "no push".
-For the fences it asks whether a fence stands at zero, which nobody wants to
-know. The **deviance** and **AIC** at the bottom only
-serve to compare models fitted to
-[the same people](/lectures/biostatistics/glm/).
+{{% lectures/table %}}
+<div class="table-scroll">
 
-Better than a p-value is an interval. `confint()` gives one for each
-coefficient, and `exp()` turns both into odds ratios.
+| Answer                  | No heart condition | Heart condition |
+|:------------------------|-------------------:|----------------:|
+| not at all              |                 50 |              33 |
+| several days            |                 30 |              33 |
+| more than half the days |                  9 |              13 |
+| nearly every day        |                 12 |              21 |
 
+</div>
+<!--slot-->
+What the model expects of 100 women aged 65. Rounded, so a column may not add to 100.
+{{% /lectures/table %}}
+
+The **common misreading** is "heart patients are twice as likely to be tired".
+An odds ratio is not a ratio of chances. At least several days of tiredness is
+expected in about 50 of 100 such women without a heart
+condition and 67 with one: 1.3
+times the chance. The chance of "nearly every day" is 1.8 times as high.
+
+{{% lectures/deeper %}}
+The fitted model, line by line
+<!--slot-->
+
+The function is `polr()` from the `MASS` package. `ordered()` tells it that the
+answers have an order, and `Hess = TRUE` keeps what is needed for standard
+errors. It is also called the **cumulative logit** model. It assumes that people
+answer independently, and that age acts in a straight line on the log-odds scale.
+The bell-shaped hill is a curve called the **logistic**. The survey sampled
+people in clusters and with unequal chances, which we ignore.
+
+**Coefficients** are pushes of the hidden tiredness, in log-odds. `heart` is
+0.70; positive means towards higher answers. `decades`
+is −0.09: each ten years older goes with slightly less
+tiredness at the same sex and heart status. `sexmale` is
+−0.58: men report less than women.
+
+**Intercepts** are the three fences: −0.01,
+1.36 and 2.00. `0|1` is the fence between
+answers 0 and 1. They belong to the reference person, a woman of 65 without a
+heart condition. The formula behind them is
+
+$$\log \frac{P(Y \le k)}{P(Y > k)} = \zeta_k - \eta$$
+
+$$\eta = b_1 h + b_2 d + b_3 m$$
+
+where \(Y\) is the answer and \(\zeta_k\) is the fence above answer <span class="lc-nowrap">\(k\).</span> In the
+second line \(h\) is 1 with a heart condition, \(d\) is age in decades from 65,
+and \(m\) is 1 for a man. Note
+the **minus**. `polr()` puts it there so that a positive coefficient means higher
+answers. Software that writes a plus gives the opposite sign, so check before you
+copy a number.
+
+**Std. Error** and **t value** are as usual, but no p-value is printed. A t value
+beyond about 2 either way means that the data fit badly with "no push". For
+`heart` it is 12.9, about as large as the t-test's
+13.2: on this question the two agree. (The t-test
+does not need bell-shaped answers, because with thousands of people the *means*
+behave well, but it does need the codes to be numbers.) For the
+fences it asks whether a fence stands at zero, which nobody wants to know. The
+**deviance** and **AIC** only serve to compare models fitted to
+[the same people](/lectures/biostatistics/glm/). Better than a p-value is an
+interval: `confint()` gives one for each coefficient, and `exp()` turns both into
+odds ratios.
+
+The odds ratio belongs to the *fences*, not to single answers. The chance of
+answering exactly "several days" is only 1.1
+times as high, because tiredness moves people into that answer and out of it at
+the same time. Nor is it a fact about "nearly every day" alone, since the model
+claims it for every fence.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -326,39 +425,6 @@ round(ratios, 2)
     decades 0.92  0.88   0.96
     sexmale 0.56  0.50   0.63
 
-{{% /lectures/code %}}
-
-## From odds to something a doctor can say
-
-The odds ratio for `heart` is 2.01 (95% CI
-1.81 to
-2.24). In plain words: take any of the three
-fences. Among people of the same age and sex, the odds of answering above it are
-about 2 times as high with a heart condition. One
-number serves all three fences, and that is what "proportional odds"
-means.[^2]
-
-Odds are still [not risk](/lectures/biostatistics/glm/). A doctor can use the
-chance of each answer, which the model gives for any person.
-
-Of 100 women of 65 without a heart condition, the model expects about
-12 to feel tired nearly every day. Of 100 with one, it
-expects about 21. The model saw the survey's answers
-without its weights, so take these as a description of these people, and not of
-the nation.
-
-Do the model's chances match what people said? We average its predicted chances
-over the people of each group and lay them beside the observed shares.
-
-<figure id="fig-check">
-<img src="figures/fig-check-1.svg" alt="Two panels, one per group, with four answers in each. Filled circles for observed shares and crosses for predicted chances lie close together for every answer." loading="lazy">
-<figcaption>Figure 3: Observed shares of each answer and the average chances predicted by the proportional odds model, US adults.</figcaption>
-</figure>
-
-<a href="#fig-check" class="quarto-xref">Figure 3</a> looks good. A good picture is not yet a check of the main assumption.
-
-{{% lectures/code %}}
-
 ``` r
 who <- data.frame(heart = c(0, 1), decades = 0, sex = "female")
 probs <- predict(fit, who, type = "probs")
@@ -379,14 +445,109 @@ round(unname(diff(c(0, plogis(fit$zeta - coef(fit)["heart"]),
     [1] 0.329 0.329 0.128 0.214
 
 ``` r
-average <- rowsum(fitted(fit), nhanes$group) /
-  as.vector(table(nhanes$group))
-round(average, 3)
+at_least <- sapply(2:4, function(k)
+  rowSums(probs[, k:4, drop = FALSE]))
+times <- at_least[2, ] / at_least[1, ]
+round(times, 2)     # "at least" answers 1, 2 and 3
 ```
 
-                           0     1     2     3
-    no heart condition 0.594 0.255 0.065 0.086
-    heart condition    0.425 0.314 0.104 0.158
+    [1] 1.33 1.67 1.80
+
+``` r
+round(probs[2, ] / probs[1, ], 2) # each answer alone
+```
+
+       0    1    2    3 
+    0.66 1.10 1.49 1.80 
+
+{{% /lectures/code %}}
+
+## Does one number serve all three fences?
+
+Averaged over each group, the model's chances lie close to what people said. But
+does one odds ratio serve all three fences? We lay the three yes-or-no cuts
+beside it.
+
+<figure id="fig-cuts">
+<img src="figures/fig-cuts-1.svg" alt="Three dots with upright intervals rise from left to right, from about 1.9 to about 2.5. A dashed line in a shaded band near 2.0 runs across. The first dot lies just below it and the third well above it. A dotted line at 1, no difference, is far below all of them." loading="lazy">
+<figcaption>Figure 3: Odds ratio at each cut (dots, 95% intervals) and the single one (dashed line, band). US adults.</figcaption>
+</figure>
+
+They climb, and the last one sits above the band. A formal test, for the heart
+condition alone, says that this is more than chance: if one number were enough, a
+misfit this large would turn up in only about 6 samples in
+1,000. With 5,054 people a test notices small things, though, and
+that model misses no share by more than 1.6
+percentage points.
+
+The model also assumes the same push at every age. That assumption fits worse:
+the odds ratio is 3.0 under 55 and 1.7 from
+75. Our verdict is that the direction is clear at every fence, and
+2.0 is a fair summary. It understates the difference
+at the top answer and among younger people, and a report should say both.
+
+{{% lectures/deeper %}}
+How we checked, and what to report
+<!--slot-->
+
+For <a href="#fig-check" class="quarto-xref">Figure 4</a> we average the model's predicted chances over the people of each
+group and lay them beside the observed shares. A good picture is not yet a check
+of the main assumption.
+
+<figure id="fig-check">
+<img src="figures/fig-check-1.svg" alt="Two panels, one per group, with four answers in each. Filled circles for the observed shares and crosses for the model's chances lie close together for every answer." loading="lazy">
+<figcaption>Figure 4: The model’s chances lie close to the shares that people gave. US adults.</figcaption>
+</figure>
+
+The formal test compares a model with the heart condition alone against the
+eight observed shares themselves. It rejects (\(p\) =
+0.006). Part of the trouble is the shape of the hill. With a
+normal curve in place of the logistic (a **probit** model) the same test gives
+\(p\) = 0.19.
+
+For age, we fit the model within four age bands.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Age         | People | Odds ratio |
+|:------------|-------:|-----------:|
+| 20 to 54    |    676 |       3.00 |
+| 55 to 64    |  1,132 |       1.98 |
+| 65 to 74    |  1,588 |       2.07 |
+| 75 and over |  1,547 |       1.71 |
+
+</div>
+<!--slot-->
+Heart condition against none, adjusted for sex.
+{{% /lectures/table %}}
+
+Letting the odds ratio change with age improves the model (\(p\) =
+0.008). The file records every age of 80 or more as 80.
+
+Had the cuts differed widely, or pointed in opposite directions, we would report
+them one by one, or use a model that lets the odds ratio differ between fences
+(**partial** proportional odds). Other families of ordinal models exist
+too.[^3]
+
+Another job is to find out what a set of questions measures. For that, a
+simulation study advised methods made for ordered answers when there are fewer
+than five to choose from.[^4] Ours have four. We meet those methods in
+[Now Commit to It](/lectures/stats-in-psych/cfa/).
+
+A sentence for a paper:
+
+> Among 5,054 US adults, matched on sex and
+> age, those ever told of coronary heart disease or a heart attack reported
+> feeling tired or having little energy more often (proportional odds ratio
+> 2.01, 95% CI
+> 1.81 to
+> 2.24, adjusted for age and sex). The odds
+> ratio rose from 1.89 at the lowest cut to
+> 2.49 at the highest, and was larger in younger
+> people.
+
+{{% lectures/code %}}
 
 ``` r
 model <- as.data.frame(as.table(average))
@@ -399,65 +560,25 @@ ggplot(both, aes(share, answer, shape = what, colour = what)) +
   facet_wrap(~group) +
   scale_shape_manual(values = c(model = 4, observed = 16)) +
   scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
-  scale_y_discrete(limits = rev) +
+  scale_x_continuous(labels = function(x) paste0(100 * x, "%")) +
+  scale_y_discrete(limits = rev, labels = broken) +
   labs(x = "Share of the group", y = NULL,
        shape = NULL, colour = NULL)
 ```
 
 {{% /lectures/code %}}
-
-## Does one number serve all three fences?
-
-The model claims one odds ratio for every fence. We have already estimated the
-three separately, so we can lay them beside the single one.
-
-<figure id="fig-cuts">
-<img src="figures/fig-cuts-1.svg" alt="Three points with intervals that rise from left to right, from about 1.9 to about 2.5. A dashed line in a shaded band near 2.0 runs across. The first point lies just below it and the third well above it." loading="lazy">
-<figcaption>Figure 4: Odds ratios for a heart condition at each of the three cuts (points, 95% CI), and the single proportional odds ratio (dashed line, band). US adults.</figcaption>
-</figure>
-
-They do climb, and the last one sits above the band. A simple formal test, for
-`heart` alone, asks how much worse the model does than the eight observed shares
-themselves.
-
-The test rejects (\(p\) = 0.006). With
-5,054 people it can see small departures, so
-look at their size: that model misses no share by more than
-1.6 percentage points. Part of the trouble
-is the shape of the curve. With a normal curve in place of the logistic (a
-**probit** model) the same test gives
-\(p\) = 0.19.
-
-One number also assumes the same push at every age. Look.
-
-This departure is larger. The odds ratio is 3.0 under
-55 and 1.7 from 75, and letting it change with age
-improves the model (\(p\) = 0.008). (The file records every
-age of 80 or more as 80.)
-
-Our verdict: the direction is clear at every fence. As one summary,
-2.0 is fair. It understates the difference
-at the top answer and among younger people, and a report should say both. Had
-the cuts differed widely, or pointed in opposite directions, we would report
-them one by one, or use a model that lets the odds ratio differ between fences
-(**partial** proportional odds). Other families of ordinal models exist
-too.[^3]
-
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
-ggplot(as.data.frame(cuts), aes(cut, or)) +
-  annotate("rect", xmin = 0.6, xmax = 3.4, fill = "#0f7981",
-           ymin = ratios["heart", 2], ymax = ratios["heart", 3],
-           alpha = 0.2) +
-  geom_hline(yintercept = ratios["heart", 1],
-             linetype = "dashed") +
-  geom_pointrange(aes(ymin = `2.5 %`, ymax = `97.5 %`)) +
-  scale_x_continuous(breaks = 1:3, labels = c(
-    "several days\nor more", "more than half\nor more",
-    "nearly every\nday")) +
-  labs(x = "Answer counted as yes", y = "Odds ratio")
+average <- rowsum(fitted(fit), nhanes$group) /
+  as.vector(table(nhanes$group))
+round(average, 3)
 ```
+
+                           0     1     2     3
+    no heart condition 0.594 0.255 0.065 0.086
+    heart condition    0.425 0.314 0.104 0.158
 
 ``` r
 one <- MASS::polr(ordered(phq4) ~ heart, data = nhanes,
@@ -524,73 +645,81 @@ p_age
 
     [1] 0.008155264
 
+``` r
+ggplot(as.data.frame(cuts), aes(cut, or)) +
+  annotate("rect", xmin = 0.6, xmax = 3.4, fill = "#0f7981",
+           ymin = ratios["heart", 2], ymax = ratios["heart", 3],
+           alpha = 0.2) +
+  geom_hline(yintercept = ratios["heart", 1],
+             linetype = "dashed") +
+  geom_hline(yintercept = 1, linetype = "dotted") +
+  annotate("text", x = 0.6, y = 1.14, label = "1 = no difference",
+           hjust = 0) +
+  annotate("text", x = 3.4, y = 1.62, label = "single odds ratio",
+           hjust = 1, colour = "#0f7981") +
+  geom_pointrange(aes(ymin = `2.5 %`, ymax = `97.5 %`)) +
+  scale_y_continuous(limits = c(1, 3.05)) +
+  scale_x_continuous(breaks = 1:3, labels = c(
+    "several days\nor more", "more than half\nor more",
+    "nearly every\nday")) +
+  labs(x = "Answer counted as yes", y = "Odds ratio")
+```
+
+{{% lectures/then %}}
+How we checked, and what to report
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## When does the average mislead?
 
-On this question the t-test and the model agree: heart condition, higher
-answers, a ratio of estimate to standard error near
-13. So why bother? Two different things can go
-wrong with a mean.
+Here the doctor's average and the model agree. So why bother? Two things can go
+wrong with an average.
 
-**The step lengths.** With any scores <span class="lc-nowrap">\(s_0 < s_1 < s_2 < s_3\),</span> the difference
-between two means can be built from the three cuts:
+The first is the step lengths. We tried other numbers for the answers, keeping
+their order, such as guessed days out of 14. Measured against the spread of the
+answers, the gap between the groups hardly moved. That is not luck. At all three cuts the heart group has more people
+above the line, so no numbering that keeps the order can turn the result round.
+If the cuts pointed in different directions, the numbering could decide which
+group comes out higher.
 
-$$\text{difference} = (s_1 - s_0)\,d_1 + (s_2 - s_1)\,d_2 + (s_3 - s_2)\,d_3$$
+{{% lectures/deeper %}}
+Trying other numbers, and why the result cannot flip
+<!--slot-->
 
-Here \(d_k\) is the difference between the groups in the share at answer \(k\)
-or above.
+To compare the numberings, we measure each gap between the groups in
+[standard deviations](/lectures/stats-in-psych/effect/), a yardstick for how
+much the answers vary.
 
-All three are positive. So *no* choice of increasing scores can turn the result
-round. We can try some. The last row guesses how many of 14 days each answer
-means.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-The [gap in standard deviations](/lectures/stats-in-psych/effect/) stays near
-0.37. When the cuts point in different directions,
-some negative and some positive, the choice of scores *can* decide the sign.
+| Numbers for the four answers | Gap in standard deviations |
+|:-----------------------------|---------------------------:|
+| 0, 1, 2, 3                   |                       0.37 |
+| 0, 1, 2, 5: long last step   |                       0.36 |
+| 0, 3, 4, 5: long first step  |                       0.36 |
+| 0, 4, 9.5, 13: days          |                       0.37 |
 
-**The spread.** The second problem is nastier. Suppose two groups have the
-*same* average hidden tiredness, but one is more varied: more people very fresh,
-and more people exhausted. Most answers pile up at "not at all", the floor. Here
-we invent such people. They are simulated: not our patients, and not from the
-survey.
+</div>
+<!--slot-->
+Four numberings, much the same gap.
+{{% /lectures/table %}}
 
-<figure id="fig-spread">
-<img src="figures/fig-spread-1.svg" alt="A tall narrow bell curve, solid, and a low wide one, dashed, share the same centre at zero. Three dotted vertical lines stand to the right of the centre. Much more of the wide curve lies beyond the last line." loading="lazy">
-<figcaption>Figure 5: SIMULATED people. Two hidden curves with the same centre and different spreads, and the fences that turn them into answers 0 to 3.</figcaption>
-</figure>
+Take any scores \(s_0 < s_1 < s_2 < s_3\) for the four answers. The difference
+between two means can be built from the three cuts. Here \(d_k\) is the
+difference between the groups in the share at answer \(k\) or above.
 
-The hidden means are equal, yet the mean answers are
-0.61 and
-0.98, with a t value of
-12. The fences stand to the right of the centre,
-so the wide group's exhausted people are counted higher, while its very fresh
-people can only say "not at all". Treating ordered answers as numbers can
-produce differences that are not there, hide ones that are, and even reverse
-them.[^4]
+$$\begin{aligned}
+\Delta = {} & (s_1 - s_0)\,d_1 \\
+  & + (s_2 - s_1)\,d_2 \\
+  & + (s_3 - s_2)\,d_3
+\end{aligned}$$
 
-Proportional odds does not save us, because it gives both groups the same
-spread. But the three cuts give a warning.
+Every step \(s_k - s_{k-1}\) is positive. So if the three \(d_k\) are all
+positive, the difference \(\Delta\) is positive too.
 
-The model reports a push of
-0.43 that does not exist. The cuts run
-from 1.2 to 3.5, far
-apart.
-
-Our real cuts climb too, though much less. Could heart patients simply be more
-varied? A normal curve with its own spread for the second group can tell. This
-is an **ordered probit with unequal spreads**, and base `R` can fit it: we ask
-`optim()` for the fences, the second mean and the second spread that make the
-counts most probable.
-
-The mean and spread are those of the second group, in units of the first group's
-spread. For the simulated people it finds a mean of about 0 and twice the
-spread, which is how we made them. For the US adults it finds a spread of
-1.07, hardly wider, and a mean
-0.40 higher (95% CI
-0.34 to
-0.47). If tiredness is roughly bell-shaped
-underneath, the higher answers are not a trick of the spread.
+Here they are 0.155, 0.127, 0.092. With steps of 1 their sum,
+0.37, is the difference between the means.
 
 {{% lectures/code %}}
 
@@ -609,6 +738,10 @@ sum(d) # steps of 1: the difference between the means
 
     [1] 0.3731698
 
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
+
 ``` r
 codes <- list("0 1 2 3" = 0:3, "long last step" = c(0, 1, 2, 5),
   "long first step" = c(0, 3, 4, 5), "days" = c(0, 4, 9.5, 13))
@@ -626,6 +759,61 @@ round(recoded, 2)
     long last step       0.36 12.62
     long first step      0.36 12.79
     days                 0.37 13.12
+
+{{% lectures/then %}}
+Trying other numbers, and why the result cannot flip
+{{% /lectures/then %}}
+{{% /lectures/code %}}
+
+## The same level, a different spread
+
+The second trap is nastier. Suppose two groups have the *same* average hidden
+tiredness, but one is more varied. We invent such people. They are
+**simulated**: not our patients, and not from the survey.
+
+<figure id="fig-spread">
+<img src="figures/fig-spread-1.svg" alt="Two bell-shaped hills with the same centre, one above the other. The upper one is tall and narrow, the lower one low and wide. Three dashed upright lines stand right of the centre. Much more of the wide hill lies beyond the last line." loading="lazy">
+<figcaption>Figure 5: SIMULATED people: the same centre, different widths, the same fences.</figcaption>
+</figure>
+
+In <a href="#fig-spread" class="quarto-xref">Figure 5</a> the fences stand right of the centre, so most people answer "not
+at all", the lowest there is: the floor. The varied group's exhausted people
+climb over more fences, while its very fresh ones can only say "not at all". So the average answer is 0.61 in
+the less varied group and 0.98 in the more varied one.
+The gap in the answers is far too large for chance. Yet the average tiredness
+underneath is the same. Treating ordered answers as numbers
+can show differences that are not there, hide real ones, and even reverse
+them.[^5]
+
+Proportional odds is fooled too: it gives both groups the same spread, and
+reports a push that is not there. The three cuts give a warning, with odds
+ratios from 1.2 to 3.5, far apart.
+
+Our real cuts climb too, though much less. Are people with a heart condition
+simply more varied? We let the second group's hill have a width of its own.
+
+For the US adults that hill comes out 1.07 times as wide,
+hardly wider, and still sits higher, by 0.40 of the other
+group's spread (95% CI 0.34 to
+0.47). If tiredness is roughly bell-shaped underneath,
+the higher answers are not a trick of the spread.
+
+{{% lectures/deeper %}}
+Giving each group its own spread
+<!--slot-->
+
+The model is an **ordered probit with unequal spreads**: normal hills, the same
+fences for both groups, and for the second group its own mean and spread. Base R
+can fit it. We ask `optim()` for the fences, the second mean and the second
+spread that make the observed counts most probable. The first group's mean is set
+to 0 and its spread to 1, so the other numbers are measured in its units. For the simulated people, whom we built ourselves, it finds a mean of about 0 and twice the spread, as we
+made them, where proportional odds reports a push of
+0.43 that does not exist. Their t-test had a t
+value of 12. Liddell and Kruschke also report that
+averaging several questions does not cure this.
+
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
 ``` r
 set.seed(2020) # SIMULATED people
@@ -655,17 +843,23 @@ fooled
                   0.6108               0.9784 
 
 ``` r
-z <- seq(-6, 6, 0.02)
+z <- seq(-5, 5, 0.01)
+kinds <- c("SIMULATED: less varied", "SIMULATED: more varied")
 drawn <- data.frame(z, y = c(dnorm(z), dnorm(z, sd = 2)),
-  group = rep(c("narrow", "wide"), each = length(z)))
-ggplot(drawn, aes(z, y, colour = group, linetype = group)) +
-  geom_line(linewidth = 1) +
-  geom_vline(xintercept = c(0.2, 1.1, 1.4), linetype = "dotted") +
-  annotate("text", x = c(-1.2, 0.65, 1.25, 2.4), y = 0.43,
-           label = 0:3, size = 3.5) +
-  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
-  labs(x = "Hidden tiredness", y = "Density",
-       colour = NULL, linetype = NULL)
+  group = factor(rep(kinds, each = length(z)), kinds))
+drawn$answer <- factor(
+  answers[findInterval(drawn$z, c(0.2, 1.1, 1.4)) + 1], answers)
+ggplot(drawn, aes(z, y)) +
+  geom_area(aes(fill = answer), position = "identity") +
+  geom_line() +
+  geom_vline(xintercept = c(0.2, 1.1, 1.4), linetype = "dashed") +
+  facet_wrap(~group, ncol = 1) +
+  scale_fill_manual(values = greys) +
+  guides(fill = guide_legend(nrow = 2)) +
+  labs(x = "Hidden tiredness, less to more", y = NULL,
+       fill = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
 ```
 
 ``` r
@@ -712,27 +906,33 @@ round(found, 2)
 
 ## Nine questions are not one
 
-"And my sum of nine?" asks the doctor. Surely nine answers make a smooth number.
-We give each simulated person nine items, each with its own noise, and add them.
-The hidden means are still equal.
+"And my sum of nine?" asks the doctor. We give simulated people of the same two
+kinds nine questions each, every answer with its own bit of chance, and add them
+up. Both kinds still have the same average tiredness.
 
-With all fences on one side of the centre, which crowds people at the floor,
-the means of the sums are 7.6 and
-9.4. Nine items did not cure it: adding them adds
-the same tilt nine times, with less noise. Liddell and Kruschke report the same,
-that averaging several items does not solve the problem. When the
-fences sit evenly around the middle, the sums agree, here by symmetry.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-So when is a sum fine? When the groups differ mainly in level and have about the
-same spread, the group that is higher underneath also has the higher mean sum.
-The *size* in points is still squeezed near the floor, where a sum cannot go
-below 0. That floor is crowded: 33%
-of the people in this file score 0 on the whole PHQ-9. For comparing groups
-like these, a total score is a reasonable tool. Be more careful with a single
-item, a crowded floor, or groups with unequal spreads. For factor models, a
-simulation study advised methods made for ordered answers when items have fewer
-than five answer options.[^5] Ours have four. We meet those methods in
-[Now Commit to It](/lectures/stats-in-psych/cfa/).
+| The fences stand  | Less varied | More varied |
+|:------------------|------------:|------------:|
+| To one side       |         7.6 |         9.4 |
+| Around the centre |        13.7 |        13.6 |
+
+</div>
+<!--slot-->
+SIMULATED people: average sum of nine answers, 0 to 27.
+{{% /lectures/table %}}
+
+With the fences to one side, the sums still differ, because nine questions add
+the same tilt nine times, with less noise. Fences evenly around the
+centre give sums that agree, because the two sides balance out.
+
+So a sum is a reasonable tool for comparing groups that differ mainly in level
+and have about the same spread. The group higher underneath then has the higher
+average sum. The gap in points is still squeezed near the floor, and that
+floor is crowded: 33% of the people in this file score 0 on the
+whole PHQ-9. Be careful with a single question, a crowded
+floor, or unequal spreads.
 
 {{% lectures/code %}}
 
@@ -754,61 +954,25 @@ round(sums, 1)
 
 {{% /lectures/code %}}
 
-## The sentence for a paper
-
-> Among 5,054 US adults, matched on sex and
-> age, those ever told of coronary heart disease or a heart attack reported
-> feeling tired or having little energy more often (proportional odds ratio
-> 2.01, 95% CI
-> 1.81 to
-> 2.24, adjusted for age and sex). The odds
-> ratio rose from 1.89 at the lowest cut to
-> 2.49 at the highest, and was larger in younger
-> people.
-
-The **common misreading** is "heart patients are twice as likely to be tired".
-An odds ratio is not a ratio of chances. For our woman of 65:
-
-The chance of being tired on at least several days is
-1.3 times as high, and of being tired nearly every day
-1.8 times. The odds ratio also belongs to the *fences*,
-not to single answers: the chance of answering exactly "several days" is only
-1.1 times as high, because tiredness
-moves people into that answer and out of it at the same time. Nor is it a fact
-about "nearly every day" alone, since the model claims it for every fence.
-
-{{% lectures/code %}}
-
-``` r
-at_least <- sapply(2:4, function(k)
-  rowSums(probs[, k:4, drop = FALSE]))
-times <- at_least[2, ] / at_least[1, ]
-round(times, 2)     # "at least" answers 1, 2 and 3
-```
-
-    [1] 1.33 1.67 1.80
-
-``` r
-round(probs[2, ] / probs[1, ], 2) # each answer alone
-```
-
-       0    1    2    3 
-    0.66 1.10 1.49 1.80 
-
-{{% /lectures/code %}}
-
 ## What we tell the doctor
 
-In this survey, people who have been told of a heart condition report tiredness
-more often than others of their age and sex. One question is not a measure of depression, and a
-survey taken once cannot say what made anybody tired. Tiredness is also what a
-sick heart does, and that worry returns in
+In this survey, people told of a heart condition report tiredness more often than
+others of their sex and about their age. One question does not measure
+depression, and a survey that asks once cannot say what made anybody
+tired. We also ignored how the survey drew and weighted its people, so read this as
+a description of these people, not of the nation, with somewhat more uncertainty
+than shown.
+Tiredness is also what a sick heart does, and that worry returns in
 [Is a Tired Heart a Sad Heart?](/lectures/stats-in-psych/irt/)
 
-The arithmetic on words is not forbidden. It is an assumption, and now we know
-how to look at it.
+{{% lectures/takeaway %}}
 
-The answers are in order. The psychologist has the next doubt already. "Ask the
+Adding up words is not forbidden. It is an assumption, and now we know how to
+look at it.
+
+{{% /lectures/takeaway %}}
+
+The psychologist has the next doubt already. "Ask the
 same person next week. Would you get the same answer?" That is
 [Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
 
@@ -827,12 +991,12 @@ same person next week. Would you get the same answer?" That is
     psychology: a tutorial. *Advances in Methods and Practices in Psychological
     Science*, 2(1), 77-101. <https://doi.org/10.1177/2515245918823199>
 
-[^4]: Liddell, T. M., & Kruschke, J. K. (2018). Analyzing ordinal data
-    with metric models: what could possibly go wrong? *Journal of Experimental
-    Social Psychology*, 79, 328-348. <https://doi.org/10.1016/j.jesp.2018.08.009>
-
-[^5]: Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When
+[^4]: Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When
     can categorical variables be treated as continuous? A comparison of robust
     continuous and categorical SEM estimation methods under suboptimal
     conditions. *Psychological Methods*, 17(3), 354-373.
     <https://doi.org/10.1037/a0029315>
+
+[^5]: Liddell, T. M., & Kruschke, J. K. (2018). Analyzing ordinal data
+    with metric models: what could possibly go wrong? *Journal of Experimental
+    Social Psychology*, 79, 328-348. <https://doi.org/10.1016/j.jesp.2018.08.009>

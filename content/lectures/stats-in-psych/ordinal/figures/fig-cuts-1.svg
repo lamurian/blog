@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='244.80pt' viewBox='0 0 439.20 244.80'>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='273.60pt' viewBox='0 0 439.20 273.60'>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[
@@ -21,45 +21,52 @@
 </defs>
 <rect width='100%' height='100%' style='stroke: none; fill: none;'/>
 <defs>
-  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA='>
-    <rect x='0.00' y='0.00' width='439.20' height='244.80' />
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='273.60' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
 </g>
 <defs>
-  <clipPath id='cpNDguNTB8NDIxLjI3fDUuOTh8MTg5LjU0'>
-    <rect x='48.50' y='5.98' width='372.77' height='183.56' />
+  <clipPath id='cpNDguNTB8NDIxLjI3fDUuOTh8MjE4LjM0'>
+    <rect x='48.50' y='5.98' width='372.77' height='212.36' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNDguNTB8NDIxLjI3fDUuOTh8MTg5LjU0)'>
-<polyline points='48.50,141.14 421.27,141.14 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='48.50,76.60 421.27,76.60 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='48.50,12.06 421.27,12.06 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='113.86,189.54 113.86,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='234.88,189.54 234.88,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<polyline points='355.91,189.54 355.91,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
-<rect x='65.44' y='110.14' width='338.88' height='55.42' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981; fill-opacity: 0.20;' />
-<line x1='48.50' y1='139.37' x2='421.27' y2='139.37' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
-<line x1='113.86' y1='181.19' x2='113.86' y2='125.99' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<line x1='234.88' y1='147.38' x2='234.88' y2='63.63' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<line x1='355.91' y1='131.67' x2='355.91' y2='14.32' style='stroke-width: 1.36; stroke-linecap: butt;' />
-<circle cx='113.86' cy='155.15' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
-<circle cx='234.88' cy='108.51' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
-<circle cx='355.91' cy='78.31' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
+<g clip-path='url(#cpNDguNTB8NDIxLjI3fDUuOTh8MjE4LjM0)'>
+<polyline points='48.50,208.69 421.27,208.69 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='48.50,161.60 421.27,161.60 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='48.50,114.51 421.27,114.51 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='48.50,67.43 421.27,67.43 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='48.50,20.34 421.27,20.34 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='113.86,218.34 113.86,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='234.88,218.34 234.88,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='355.91,218.34 355.91,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<rect x='65.44' y='91.90' width='338.88' height='40.43' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981; fill-opacity: 0.20;' />
+<line x1='48.50' y1='113.22' x2='421.27' y2='113.22' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='48.50' y1='208.69' x2='421.27' y2='208.69' style='stroke-width: 1.36; stroke-dasharray: 1.81,5.43; stroke-linecap: butt;' />
+<text x='65.44' y='200.23' style='font-size: 13.00px; font-family: "Inter";' textLength='102.70px' lengthAdjust='spacingAndGlyphs'>1 = no difference</text>
+<text x='404.32' y='155.03' text-anchor='end' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='101.67px' lengthAdjust='spacingAndGlyphs'>single odds ratio</text>
+<line x1='113.86' y1='143.74' x2='113.86' y2='103.46' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='234.88' y1='119.07' x2='234.88' y2='57.97' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='355.91' y1='107.61' x2='355.91' y2='21.99' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<circle cx='113.86' cy='124.73' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
+<circle cx='234.88' cy='90.71' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
+<circle cx='355.91' cy='68.68' r='3.62' style='stroke-width: 1.80; fill: #000000;' />
 </g>
-<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNDQuODA=)'>
-<text x='42.22' y='145.87' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='19.55px' lengthAdjust='spacingAndGlyphs'>2.0</text>
-<text x='42.22' y='81.33' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='19.39px' lengthAdjust='spacingAndGlyphs'>2.5</text>
-<text x='42.22' y='16.79' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='19.36px' lengthAdjust='spacingAndGlyphs'>3.0</text>
-<text x='113.86' y='205.28' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='77.06px' lengthAdjust='spacingAndGlyphs'>several days</text>
-<text x='113.86' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='47.78px' lengthAdjust='spacingAndGlyphs'>or more</text>
-<text x='234.88' y='205.28' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='88.62px' lengthAdjust='spacingAndGlyphs'>more than half</text>
-<text x='234.88' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='47.78px' lengthAdjust='spacingAndGlyphs'>or more</text>
-<text x='355.91' y='205.28' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='76.34px' lengthAdjust='spacingAndGlyphs'>nearly every</text>
-<text x='355.91' y='219.32' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='22.38px' lengthAdjust='spacingAndGlyphs'>day</text>
-<text x='234.88' y='235.80' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='154.27px' lengthAdjust='spacingAndGlyphs'>Answer counted as yes</text>
-<text transform='translate(16.17,97.76) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='68.67px' lengthAdjust='spacingAndGlyphs'>Odds ratio</text>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyNzMuNjA=)'>
+<text x='42.22' y='213.42' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.91px' lengthAdjust='spacingAndGlyphs'>1.0</text>
+<text x='42.22' y='166.33' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.75px' lengthAdjust='spacingAndGlyphs'>1.5</text>
+<text x='42.22' y='119.24' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='19.55px' lengthAdjust='spacingAndGlyphs'>2.0</text>
+<text x='42.22' y='72.16' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='19.39px' lengthAdjust='spacingAndGlyphs'>2.5</text>
+<text x='42.22' y='25.07' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='19.36px' lengthAdjust='spacingAndGlyphs'>3.0</text>
+<text x='113.86' y='234.08' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='77.06px' lengthAdjust='spacingAndGlyphs'>several days</text>
+<text x='113.86' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='47.78px' lengthAdjust='spacingAndGlyphs'>or more</text>
+<text x='234.88' y='234.08' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='88.62px' lengthAdjust='spacingAndGlyphs'>more than half</text>
+<text x='234.88' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='47.78px' lengthAdjust='spacingAndGlyphs'>or more</text>
+<text x='355.91' y='234.08' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='76.34px' lengthAdjust='spacingAndGlyphs'>nearly every</text>
+<text x='355.91' y='248.12' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='22.38px' lengthAdjust='spacingAndGlyphs'>day</text>
+<text x='234.88' y='264.60' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='154.27px' lengthAdjust='spacingAndGlyphs'>Answer counted as yes</text>
+<text transform='translate(16.17,112.16) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='68.67px' lengthAdjust='spacingAndGlyphs'>Odds ratio</text>
 </g>
 </g>
 </svg>
