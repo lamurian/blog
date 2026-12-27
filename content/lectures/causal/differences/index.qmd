@@ -85,7 +85,7 @@ round(cells, 2)
 
 ```{r}
 #| label: tbl-cells
-#| tbl-cap: "Sign-ups per 100 people: averages of the three quarters before July 2011 and of the three from then on. Changes come before rounding."
+#| tbl-cap: "Sign-ups per 100 people: averages of the three quarters before July 2011 and of the three from then on. Changes use unrounded figures."
 #| echo: false
 change <- cells[, "after"] - cells[, "before"]
 knitr::kable(

@@ -50,7 +50,7 @@ will call them all states.
 </div>
 
 <!--slot-->
-Table 1: Sign-ups per 100 people: averages of the three quarters before July 2011 and of the three from then on. Changes come before rounding.
+Table 1: Sign-ups per 100 people: averages of the three quarters before July 2011 and of the three from then on. Changes use unrounded figures.
 {{% /lectures/table %}}
 
 Read across California's row in <a href="#tbl-cells" class="quarto-xref">Table 1</a>: sign-ups went from
