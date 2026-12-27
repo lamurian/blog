@@ -6,6 +6,7 @@ library(ggplot2)
 # The site's colours, from assets/css/tokens.css.
 dark <- "#161c26"   # charcoal-900
 mid <- "#484d54"    # charcoal-700
+muted <- "#686c72"  # charcoal-600
 grey <- "#8d8f93"   # charcoal-400
 accent <- "#0abdc3" # turquoise
 pale <- "#dadbdb"   # charcoal-200
@@ -78,14 +79,14 @@ draw("biostatistics",
   picked(alone))
 
 # Statistics ---------------------------------------------------------------
-# Samples of 25 patients, a 95% confidence interval for the average cholesterol
-# from each, and the average of all 303. Twenty samples, and one interval
-# misses, which is what 95% promises on average.
-set.seed(45)
-samples <- 20
+# Samples of 25 patients, a 90% confidence interval for the average cholesterol
+# from each, and the average of all 303. Ten samples, and one interval misses,
+# which is what 90% promises on average.
+set.seed(2379)
+samples <- 10
 drawn <- t(replicate(samples, {
   x <- sample(heart$chol, 25)
-  c(mean(x), t.test(x)$conf.int)
+  c(mean(x), t.test(x, conf.level = 0.9)$conf.int)
 }))
 truth <- mean(heart$chol)
 reach <- max(abs(drawn - truth)) * c(-1, 1) + truth
@@ -98,12 +99,13 @@ misses <- which(drawn[, 2] > truth | drawn[, 3] < truth)
 stopifnot(length(misses) == 1)
 catches <- setdiff(seq_len(samples), misses)
 draw("statistics",
-  rule(across(truth), bottom - 6, yend = top + 6),
-  strokes(interval(catches), grey, thin),
-  dots(data.frame(x = across(drawn[catches, 1]), y = level[catches]), mid),
-  strokes(interval(misses), accent, thick),
+  strokes(data.frame(x = across(truth), y = c(bottom - 6, top + 6)), muted, thin),
+  strokes(interval(catches), muted, thick),
+  dots(data.frame(x = across(drawn[catches, 1]), y = level[catches]), muted,
+       dot * 2),
+  strokes(interval(misses), accent, thick * 1.7),
   dots(data.frame(x = across(drawn[misses, 1]), y = level[misses]), accent,
-       dot * 1.7))
+       dot * 2.8))
 
 # Artificial intelligence --------------------------------------------------
 # Patients with disease (dots) and without (rings), by highest heart rate and
