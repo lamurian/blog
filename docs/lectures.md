@@ -233,7 +233,7 @@ differ:
   the simple repairs and what each breaks (one mean for all, last value carried forward);
   complete cases and when they do well; weighting; **multiple imputation** by hand with the
   rules for pooling; what if the missing are worse off (tipping point). In `ghana` 70 of 389
-  and 45 of 368 have no reading at 12 months; those who stayed: -2.2 (-5.0 to 0.6) mm Hg.
+  and 45 of 368 have no reading at 12 months; those who stayed: -2.2 (-6.2 to 1.8, by centre) mm Hg.
 - `error` (`cohort`; **the noise is added by us, say so**; `ghana` for repeat readings):
   noise in the outcome widens, noise in the cause weakens; the reliability ratio; the odds
   ratio of death for pressure, age and sex held equal, with noise of 10 mm Hg added:
