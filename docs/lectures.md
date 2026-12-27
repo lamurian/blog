@@ -249,7 +249,7 @@ differ:
 - `time` (`dengue`, 120 months, two of them missing everywhere): autocorrelation (0.87 after
   a month, 0.29 after four), trend, season and the rest; an honest forecast hides the
   future, from many starting points: a month ahead the ARIMA model is off by a factor of
-  1.2, "same as last month" 1.3, "same as last year" 1.8; a year ahead all are off by a
+  1.20, "same as last month" 1.23 (within luck), "same as last year" 1.82; a year ahead all are off by a
   factor near 1.9; one test year alone would have crowned the wrong one (2023); intervals
   that widen. **Overview.** Leaves out: state-space models, several series, interventions
   (link to `evaluation`), spatial models.
