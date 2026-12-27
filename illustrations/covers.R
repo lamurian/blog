@@ -5,6 +5,7 @@ library(ggplot2)
 
 # The site's colours, from assets/css/tokens.css.
 dark <- "#161c26"   # charcoal-900
+deep <- "#2f353d"   # charcoal-800: not in tokens.css, halfway from 900 to 700
 mid <- "#484d54"    # charcoal-700
 grey <- "#8d8f93"   # charcoal-400
 accent <- "#0abdc3" # turquoise
@@ -211,22 +212,24 @@ draw("stats-in-psych",
   dots(scores(counselling$week, counselling$phq), accent, dot * 1.5))
 
 # Community epidemiology ---------------------------------------------------
-# The 96 villages of the SIMULATED district, larger for more households, and
-# the thirty that a survey draws. One of those is picked out.
+# One square for each of the 96 villages of the SIMULATED district. The dark
+# ones are thirty drawn by lot, as for a survey. One of those, not at the edge,
+# is picked out.
 villages <- read.csv(data_file("villages.csv"))
 set.seed(6)
 across <- 12
-size <- 7 + 19 * sqrt(villages$households / max(villages$households))
-cells <- c((right - left) / across, (top - bottom) / 8)
-spot <- data.frame(
-  x = left + cells[1] * ((villages$village - 1) %% across + 0.5),
-  y = top - cells[2] * ((villages$village - 1) %/% across + 0.5))
-room <- pmax(0, (cells - max(size)) / 2)
-spot$x <- spot$x + runif(nrow(spot), -1, 1) * (room[1] + 1)
-spot$y <- spot$y + runif(nrow(spot), -1, 1) * (room[2] + 1)
-total <- cumsum(villages$households)
-drawn <- findInterval((runif(1) + 0:29) / 30 * max(total), c(0, total),
-                      left.open = TRUE)
+down <- nrow(villages) / across
+cell <- min((right - left) / across, (top - bottom) / down)
+column <- (villages$village - 1) %% across + 1
+row <- (villages$village - 1) %/% across + 1
+square <- data.frame(x = width / 2 + cell * (column - (across + 1) / 2),
+                     y = height / 2 - cell * (row - (down + 1) / 2))
+drawn <- sample(nrow(square), 30)
+inner <- column > 2 & column < across - 1 & row > 2 & row < down - 1
+one <- drawn[inner[drawn]][1]
+square$colour <- grey
+square$colour[drawn] <- deep
+square$colour[one] <- accent
 draw("comm-epid",
-  dots(spot[-drawn, ], pale, size[-drawn]),
-  dots(spot[drawn, ], accent, size[drawn]))
+  geom_tile(aes(x, y), square, fill = square$colour, colour = NA,
+            width = cell - 5, height = cell - 5))
