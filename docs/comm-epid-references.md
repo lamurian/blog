@@ -235,6 +235,10 @@ not be opened. Do not state its criteria.
 The CDC manual, above. The supper is a teaching case of the CDC (*Oswego: an outbreak of
   gastrointestinal illness following a church supper*); its line list comes from the R
   package epitools.
+- Argudín, Mendoza, Rodicio (2010). Food poisoning and *Staphylococcus aureus*
+  enterotoxins. *Toxins*, 2(7), 1751-1773.
+  <https://doi.org/10.3390/toxins2071751>
+  How fast the illness starts and passes. Abstract and introduction read.
 
 ## 12. `transmission`
 
@@ -312,6 +316,22 @@ The CDC manual, above. The supper is a teaching case of the CDC (*Oswego: an out
   the Royal Society of Medicine*, 58(5), 295-300.
   <https://doi.org/10.1177/003591576505800503>
   Nine viewpoints on when to call an association a cause, and not a checklist.
+- Greenland, Robins (1985). Estimation of a common effect parameter from sparse
+  follow-up data. *Biometrics*, 41(1), 55-68.
+  <https://doi.org/10.2307/2530643>
+  The variance of the Mantel-Haenszel risk ratio. Abstract read.
+- Prospective Studies Collaboration (2002). Age-specific relevance of usual blood
+  pressure to vascular mortality. *The Lancet*, 360(9349), 1903-1913.
+  <https://doi.org/10.1016/S0140-6736(02)11911-8>
+  A million adults: also used in `burden`. Abstract read.
+- Blood Pressure Lowering Treatment Trialists' Collaboration (2021).
+  Pharmacological blood pressure lowering. *The Lancet*, 397(10285), 1625-1636.
+  <https://doi.org/10.1016/S0140-6736(21)00590-0>
+  The trials. Abstract read.
+- VanderWeele, Ding (2017). Sensitivity analysis in observational research:
+  introducing the E-value. *Annals of Internal Medicine*, 167(4), 268-274.
+  <https://doi.org/10.7326/M16-2607>
+  Abstract read.
 
 ## 16. `burden`
 
@@ -376,6 +396,10 @@ The CDC manual, above. The supper is a teaching case of the CDC (*Oswego: an out
   rationale, design, analysis, and reporting. *BMJ*, 350(feb06 1), h391-h391.
   <https://doi.org/10.1136/bmj.h391>
   The stepped wedge.
+- Weijer, Grimshaw, Eccles et al. (2012). The Ottawa Statement on the ethical
+  design and conduct of cluster randomized trials. *PLoS Medicine*, 9(11), e1001346.
+  <https://doi.org/10.1371/journal.pmed.1001346>
+  *Guidance.* The recommendations read.
 
 ## 19. `evaluation`
 
