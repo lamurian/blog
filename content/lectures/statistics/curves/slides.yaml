@@ -1,0 +1,181 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "What if the truth is not a line?"
+
+slides:
+  - layout: statement
+    body: |
+      "Age has nothing to do with diastolic pressure."
+
+      The straight line explains **1 part in 1,000**.
+
+      "That tells me about the line."
+    notes: |
+      The doctor's finding and the statistician's answer. Diastolic is the lower
+      number, the pressure between heartbeats. 5,236 adults of 18 and over from
+      NHANES, a US health survey of 2017 and 2018. Not weighted, so this is about
+      these people, not the whole US.
+
+  - layout: content
+    heading: The line, in numbers
+    chunk: open
+    show: [code, output]
+    body: |
+      0.2 mm Hg per ten years. R squared 0.001.
+    notes: |
+      R squared: the share of the differences between people that goes with the
+      line. If there were no straight-line trend at all, a slope this steep would
+      turn up in about 2 samples in 100 (p = 0.02). More than luck would easily give, and tiny.
+      297 people had no diastolic reading and are left out.
+
+  - layout: figure
+    heading: A flat line through a hill
+    chunk: fig-flat
+    notes: |
+      Averages: about 64 at 18, 78 at 50, 66 at 80. Up for thirty years, down for
+      thirty: a line sees roughly neither.
+
+  - layout: statement
+    heading: One moment, many people
+    body: |
+      This is not one person growing older.
+    notes: |
+      Older people here were born in other decades, are the ones still alive, and
+      6 in 10 of those aged 70 and over take medicine for blood pressure.
+      Framingham, which followed untreated people, also saw diastolic pressure
+      rise and then fall (Franklin and others, 1997). Age 80 means 80 or older.
+
+  - layout: content
+    heading: '"Young and old. Cut at 60."'
+    body: |
+      | Age | Gets | People that age average |
+      |---:|---:|---:|
+      | 18 | 73.4 | 64.1 |
+      | 59 | 73.4 | 75.3 |
+      | 61 | 70.9 | 76.1 |
+    notes: |
+      All in mm Hg. 18 and 59 get the same number, 59 and 61 get different ones.
+      The two groups go with 1% of the differences between people, three groups
+      with 7%.
+
+  - layout: figure
+    heading: Steps cannot follow a hill
+    chunk: fig-groups
+    notes: |
+      A group gives everybody inside it one number and jumps at the border.
+
+  - layout: statement
+    heading: A cut costs even when the line is true
+    body: |
+      A real link, 100 patients:
+
+      found **81** times in 100 with the number,
+
+      **61** times with "low or high".
+    notes: |
+      Simulated. The two halves need about 157 patients to get level. Altman and
+      Royston: a split at the median costs as much as throwing away a third of the
+      data.
+
+  - layout: content
+    heading: Hunting for the best cut is worse
+    chunk: hunt
+    show: [code, output]
+    body: |
+      Simulated, nothing to find.
+    notes: |
+      Trying every cut and keeping the best gives p below 0.05 in 41 studies in
+      100. One cut fixed beforehand: 5 in 100. Many tests in a coat.
+
+  - layout: figure
+    heading: A polynomial bends everywhere at once
+    chunk: fig-bump
+    body: |
+      We **invented** 10 mm Hg more from 70 on.
+    notes: |
+      The change in each fitted curve. At 18, where nothing was touched: straight
+      line -2.5, age squared +1.8, spline -0.1.
+
+  - layout: content
+    heading: One hinge
+    chunk: hinge
+    show: [code, output]
+    body: |
+      30 and 70 both read **70.6**. At 50: 80.1.
+    notes: |
+      Up 0.478 a year before 50, down 0.474 after. R squared 0.138. We chose 50
+      after looking, and bodies do not turn a sharp corner.
+
+  - layout: figure
+    heading: 'The spline: a bent ruler with knots'
+    chunk: fig-spline
+    notes: |
+      Pieces of curve that join smoothly at knots, straight beyond the ends. Knots
+      at 34, 51 and 65, the quarters of the people, and at 18 and 80. R squared
+      0.141 against 0.001.
+
+  - layout: figure
+    heading: The price of a wiggle
+    chunk: fig-wiggle
+    notes: |
+      300 people drawn by lot. A penalty charges the curve for bending. Effective
+      degrees of freedom: stiff 1, loose 19, about right 3.4. With all 5,236 the
+      curve affords 6.1.
+
+  - layout: content
+    heading: Read the picture, not the coefficients
+    body: |
+      | Age | Average (mm Hg) | 95% interval |
+      |---:|---:|---:|
+      | 20 | 65.1 | 64.2 to 66.0 |
+      | 35 | 73.9 | 73.2 to 74.7 |
+      | 50 | 78.0 | 77.2 to 78.7 |
+      | 65 | 73.3 | 72.6 to 74.1 |
+      | 80 | 65.8 | 64.7 to 66.8 |
+    notes: |
+      The additive model's curve. Each interval is for the average at that age,
+      not for one person. 70 is lower than 50 by 7.4 mm Hg (6.3 to 8.4).
+
+  - layout: statement
+    heading: '"Body mass index and death: nothing there"'
+    body: |
+      A straight line: p = 0.10.
+    notes: |
+      Other real people: 9,109 US adults of 40 to 79, examined 2005 to 2010,
+      1,169 dead within nine years. 25 followed a little short of that count as
+      alive.
+
+  - layout: figure
+    heading: A curve finds a lopsided U
+    chunk: fig-bmi
+    notes: |
+      A man of 60: 30% at a BMI of 18, about 12% near 28, 22% at 45. Among those
+      who never smoked and had no heart disease: about 7% at 18 up to 12% at 45.
+      The thin end there rests on 92 people and 6 deaths.
+
+  - layout: statement
+    heading: Not advice
+    body: |
+      No curve here says what anybody should weigh.
+    notes: |
+      Illness can make people thin before it kills them, and smokers tend to be
+      thinner. A large pooled study of never-smokers without long-term illness who
+      had survived five years found death rates lowest at a BMI of 20 to 25, and
+      higher on both sides.
+      The shape depends on who is in the sample.
+
+  - layout: statement
+    heading: What we tell the doctor
+    body: |
+      Keep measurements as numbers. Let them bend. Show the curve with its band.
+    notes: |
+      The average goes from about 64 mm Hg at 18 to 78 around 50 and 66 at 80, in
+      these adults at one moment.
+
+  - layout: statement
+    heading: Next
+    body: |
+      Pressure is a measurement.
+
+      What about things that we **count**?
+    notes: |
+      One Child, Thirty Others.
