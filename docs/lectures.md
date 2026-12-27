@@ -223,7 +223,7 @@ differ:
   hurdle; zero-inflated in a sentence.
 - `selection` (`heart`, `cleveland`, `hospitals`): explaining against predicting, and what
   each lets you do with a column; stepwise on 20 columns of noise and 100 patients keeps
-  about 4 and "sees" (area 0.70); on resampled patients it seldom picks the same set twice;
+  about 4 and "sees" (area 0.69); on resampled patients it seldom picks the same set twice;
   shrinkage; optimism by bootstrap; **external validation**: age, sex, no pain,
   heart rate, exercise pain and ST depression give 0.89 at home, 0.89 in Budapest, 0.75 in
   Switzerland, 0.73 in Long Beach, with a calibration slope of 0.93, 0.63, 0.56; patients
