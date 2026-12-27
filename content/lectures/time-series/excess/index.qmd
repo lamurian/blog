@@ -46,9 +46,8 @@ yearly$weeks <- as.vector(table(weeks$year))
 yearly
 ```
 
-[The Seat Belt Law](/lectures/time-series/intervention/) ended on a question.
-"A law has a date and a purpose. What about a blow that nobody planned?" The
-doctor has one in mind. "The certificates say one number. The graves say
+[The seat belt law](/lectures/time-series/intervention/) had a date and a purpose.
+What about a blow that nobody planned? The doctor has one in mind. "The certificates say one number. The graves say
 another."
 
 In 2020 a new disease, COVID-19, reached the United States. When somebody dies,

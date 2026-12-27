@@ -19,9 +19,8 @@ params:
 ---
 
 
-[Deaths Nobody Expected](/lectures/time-series/excess/) ended on a worry. Every
-baseline there assumed a level that we never see: how many would die in a week,
-season and chance aside. We drew it as an average or a straight line, and had to
+Every baseline in [Deaths Nobody Expected](/lectures/time-series/excess/) assumed
+a level that we never see: how many would die in a week, season and chance aside. We drew it as an average or a straight line, and had to
 hope.
 
 The same trouble sits on the district health officer's desk. The officer scrolls
