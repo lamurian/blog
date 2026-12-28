@@ -1,7 +1,7 @@
 ---
 title: "Health Economics"
 date: 2024-07-06
-weight: 40
+weight: 60
 params:
   kind: lecture
   subtitle: "Is the exercise programme worth the money?"
@@ -49,6 +49,4 @@ params:
 
 The doctor wants the exercise programme for everybody, and the director, who
 holds the budget, asks what it costs, what it buys and who goes without.
-Fourteen chapters go from why nothing is free to a decision. You can start here
-without R or statistics; the R code behind every number is one click away, and
-every chapter has slides.
+Fourteen chapters go from why nothing is free to a decision.

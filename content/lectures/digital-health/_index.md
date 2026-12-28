@@ -1,7 +1,7 @@
 ---
 title: "Digital Health Systems and Infrastructure"
 date: 2024-01-06
-weight: 120
+weight: 130
 params:
   kind: lecture
   subtitle: "What must stand behind the screen?"
@@ -71,5 +71,4 @@ params:
 One record has reached another hospital, and now the ministry wants it for a whole
 province, every day. Twenty-four chapters go from what digital health is to the power,
 machines, rules, money and people that keep a screen alive, and to the European Health
-Data Space. You can start here without any knowledge of computers or R; the R code behind
-every number is one click away, and every chapter has slides.
+Data Space.

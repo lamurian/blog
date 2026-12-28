@@ -1,7 +1,7 @@
 ---
 title: "Causal Inference"
 date: 2022-04-30
-weight: 90
+weight: 100
 params:
   kind: lecture
   subtitle: "Would it have happened anyway?"
@@ -49,5 +49,3 @@ params:
 
 The director wants to act, and an act needs more than two things that go together. Fourteen
 chapters go from asking what would have happened otherwise to saying how wrong we might be.
-You can start here without R or statistics; the R code behind every number is one click away,
-and every chapter has slides.

@@ -1,5 +1,5 @@
 ---
-title: "Biostatistics Course"
+title: "Biostatistics"
 date: 2020-09-05
 weight: 10
 aliases:
@@ -41,5 +41,4 @@ params:
 
 You are new at a heart clinic, and the doctor keeps asking about the same 303
 patients. Ten chapters go from what a typical patient looks like to whether you
-would believe our own study. You need no R or statistics to follow; the R code
-behind every number is one click away, and every chapter has slides.
+would believe our own study.

@@ -1,7 +1,7 @@
 ---
 title: "Artificial Intelligence"
 date: 2022-03-05
-weight: 20
+weight: 40
 aliases:
   - /lectures/aidv-fkui/
   - /note/aidv-fkui/
@@ -37,6 +37,4 @@ params:
 
 The same clinic and the same 303 heart patients, and a new question: could a
 machine do part of the doctor's job? Eight chapters go from a first rule written
-by hand to who answers for a machine's mistakes. You can start here without R or
-statistics; the R code behind every number is one click away, and every chapter
-has slides.
+by hand to who answers for a machine's mistakes.

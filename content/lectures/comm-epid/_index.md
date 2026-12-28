@@ -1,7 +1,7 @@
 ---
 title: "Community Epidemiology"
 date: 2025-01-04
-weight: 60
+weight: 70
 params:
   kind: lecture
   subtitle: "What about the people who never came?"
@@ -64,6 +64,4 @@ params:
 The district health officer looks at the 303 heart patients and asks about
 everybody else: the people who never came. Twenty-one lectures leave the clinic
 for the villages of an Indonesian district, from counting the sick to the page
-on which a district decides what to do first. You can start here without R or
-statistics; the R code behind every number is one click away, and every chapter
-has slides.
+on which a district decides what to do first.

@@ -890,12 +890,12 @@ round(100 * as.vector(gap)) # pain minus no pain, in 100
 In the other courses:
 
 - Which test: [Biostatistics](/lectures/biostatistics/)
+- A questionnaire:
+  [Psychological Statistics](/lectures/stats-in-psych/)
 - A machine that predicts:
   [Artificial Intelligence](/lectures/artificial-intelligence/)
 - A figure: [Data Visualization](/lectures/dataviz/)
 - Worth the money: [Health Economics](/lectures/health-econ/)
-- A questionnaire:
-  [Statistics in Psychology](/lectures/stats-in-psych/)
 - A district or an outbreak:
   [Community Epidemiology](/lectures/comm-epid/)
 

@@ -87,7 +87,7 @@ Each section inside has the same beat, and one new idea:
 
 ### Statistics
 
-The same clinic, second in order though written last. The report of the first course went
+The same clinic, third in order though written last. The report of the first course went
 upstairs, and it came back with four words in the margin: "How do you know?" They are by
 **the statistician** ("the statistician": no name, no gender), who has an office upstairs
 and likes the doctor. The doctor wants an answer, the statistician wants to know what the
@@ -434,7 +434,7 @@ patients die in three years (6.7%) than the trial (13.5%): `model`, `survival` a
 `appraisal` say so, as an example of a failed check. Never
 write that the programme "is cost-effective" without the threshold.
 
-### Statistics in Psychology
+### Psychological Statistics
 
 The same clinic, one more colleague. The doctor, the director and "you" are joined by
 **the psychologist** ("the psychologist": no name, no gender). The doctor thinks in
@@ -1940,7 +1940,10 @@ deaths avoided (`microsimulation`, `brief`, `practice`: 59, 38, 4), and 1 to 10 
 - A new course also needs `subtitle` (and `coverNote` if its picture shows
   simulated data) in its `params`, and a cover: add it to `illustrations/covers.R`
   and run `mise run covers`. The introductions of `/lectures/` and of the course
-  state how many courses and chapters there are: keep them right.
+  state how many courses and chapters there are: keep them right. The page
+  `/lectures/` is the preface of all courses. It says how they are presented (the
+  clinic, the folder, real and simulated data, no R needed, code and slides), so
+  the introduction of a course does not say it again.
 - Renaming a directory? Change its `dir` in `params.parts`, add its old address to
   `aliases`, and that address with `slide/` behind it.
 - Prefer a link with the title of a chapter to "chapter 5". A number in the text is

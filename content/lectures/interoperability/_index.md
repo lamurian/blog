@@ -1,7 +1,7 @@
 ---
 title: "Health Informatics and Interoperability"
 date: 2023-01-14
-weight: 110
+weight: 120
 params:
   kind: lecture
   subtitle: "Can another hospital read our folder?"
@@ -69,6 +69,4 @@ params:
 
 One of the 303 heart patients falls ill in another town, and nobody there can read our
 folder. Twenty-four chapters go from what a bare number means to a record that another
-hospital can open, understand and trust. You can start here without any knowledge of
-computers or R; the R code behind every number is one click away, and every chapter has
-slides.
+hospital can open, understand and trust.

@@ -1,7 +1,7 @@
 ---
 title: "Bayesian Statistics"
 date: 2022-09-17
-weight: 100
+weight: 110
 params:
   kind: lecture
   subtitle: "How should a number change our mind?"
@@ -48,5 +48,3 @@ params:
 
 Everybody at the clinic already believes something before the first number arrives.
 Fourteen chapters go from changing one's mind by the right amount to deciding what to do.
-You can start here without R or statistics; the R code behind every number is one click away,
-and every chapter has slides.

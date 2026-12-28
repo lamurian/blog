@@ -1,7 +1,7 @@
 ---
 title: "Health Systems and Policy Analysis"
 date: 2024-05-04
-weight: 130
+weight: 140
 params:
   kind: lecture
   subtitle: "What should we do, and who will do it?"
@@ -65,5 +65,4 @@ params:
 
 The ministry has money for one thing, and high blood pressure is killing people. Twenty-two
 chapters go from what a health system is and how policy is made to weighing options, trying them
-on simulated people, and putting an answer on two pages. You can start here without R or
-statistics; the R code behind every number is one click away, and every chapter has slides.
+on simulated people, and putting an answer on two pages.

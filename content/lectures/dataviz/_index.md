@@ -1,7 +1,7 @@
 ---
 title: "Data Visualization"
 date: 2022-09-03
-weight: 30
+weight: 50
 params:
   kind: lecture
   subtitle: "Can a chart be clear and honest at once?"
@@ -32,6 +32,4 @@ params:
 
 The study of the heart patients is written up, and the journal sends the
 figures back. Eight chapters repair them until a reader sees the point at a
-glance and can check that it is true. You can start here without R or
-statistics; the R code behind every number is one click away, and every chapter
-has slides.
+glance and can check that it is true.

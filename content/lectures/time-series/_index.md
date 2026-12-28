@@ -1,7 +1,7 @@
 ---
 title: "Time Series"
 date: 2021-04-03
-weight: 70
+weight: 80
 params:
   kind: lecture
   subtitle: "What does yesterday know about tomorrow?"
@@ -48,5 +48,4 @@ params:
 
 The hospital wants to know how many beds to keep free, and the health officer has ten
 years of numbers in the order in which they came. Fourteen chapters go from what that order
-is worth to a forecast on one page. You can start here without R or statistics; the R code
-behind every number is one click away, and every chapter has slides.
+is worth to a forecast on one page.

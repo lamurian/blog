@@ -1,7 +1,7 @@
 ---
 title: "Survival Analysis"
 date: 2021-09-04
-weight: 80
+weight: 90
 params:
   kind: lecture
   subtitle: "How long, when nobody can wait to see?"
@@ -48,5 +48,4 @@ params:
 
 The doctor no longer asks whether, but when: until death, until the disease returns,
 until a new heart arrives. Fourteen chapters go from starting the clock to telling one
-patient what lies ahead. You can start here without R or statistics; the R code behind every
-number is one click away, and every chapter has slides.
+patient what lies ahead.

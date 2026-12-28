@@ -1,7 +1,7 @@
 ---
 title: "Statistics"
 date: 2020-10-31
-weight: 15
+weight: 30
 params:
   kind: lecture
   subtitle: "Why should anyone believe a number?"
@@ -66,6 +66,4 @@ params:
 
 The report on the 303 heart patients comes back with four words in the margin: "How
 do you know?" Twenty-two chapters answer them, from why two honest teams disagree to
-why ten honest analysts do, and show what to do when the usual recipe fails. You can
-start here without R or statistics; the R code behind every number is one click away,
-and every chapter has slides.
+why ten honest analysts do, and show what to do when the usual recipe fails.

@@ -1,7 +1,7 @@
 ---
-title: "Statistics in Psychology"
+title: "Psychological Statistics"
 date: 2023-07-01
-weight: 50
+weight: 20
 params:
   kind: lecture
   subtitle: "Can we measure how people feel?"
@@ -53,6 +53,4 @@ params:
 
 Of the 164 patients without heart disease, 125 still told the clinic about
 chest pain, so a psychologist joins the team. Sixteen chapters go from putting a
-number on a feeling to asking whether our result would happen again. You can
-start here without R or statistics; the R code behind every number is one click
-away, and every chapter has slides.
+number on a feeling to asking whether our result would happen again.
