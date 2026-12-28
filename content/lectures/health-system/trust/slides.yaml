@@ -1,4 +1,211 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Should a minister believe a model?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      "The model says," says the adviser.
+
+      "Which one?" asks the doctor.
+    notes: |
+      We have built several models in this course. The adviser wants to quote one
+      to the minister. The district behind it is simulated: nobody in it exists.
+      Its prices are invented. Let the room say what they would ask first.
+
+  - layout: content
+    heading: Two ways to be wrong
+    body: |
+      A map can have no printing errors and still be the wrong map.
+
+      - Built right? **Verification**
+      - Built for this question? **Validation**
+    notes: |
+      A road map is fine for a driver and poor for somebody on foot. The same
+      model can pass the first test and fail the second.
+
+  - layout: content
+    heading: Ask what you already know
+    body: |
+      *A simulated district.*
+
+      | Tell the model | It should say |
+      |---|---|
+      | No less salt at all | no deaths avoided |
+      | Twice the change | no run does worse |
+    notes: |
+      Ten runs each. Ours passes both: 0 deaths avoided in all ten, and ten of ten
+      do at least as well. Passing shows that two mistakes are absent, not all.
+
+  - layout: content
+    heading: Four tests against the world
+    body: |
+      | Ask | Name |
+      |---|---|
+      | Do locals believe its parts? | face |
+      | Do other models agree? | cross |
+      | Does it match what happened? | external |
+      | Did it say so beforehand? | predictive |
+    notes: |
+      Each is a kind of validity. From the ISPOR-SMDM task force, 2012, which
+      calls the last two the strongest. Our district does not exist, so we can
+      never run those two on it.
+
+  - layout: statement
+    heading: Turn the knobs
+    body: |
+      How easily does measles pass at home, in class, in the village?
+
+      Nobody measured it. So try values until the model fits. **Calibration.**
+    notes: |
+      Real data: Hagelloch, 1861, 188 children, twelve of whom died. The village
+      model of the last chapter is simulated, and its chances were chosen. Now we
+      fit them. Speak of the children with care.
+
+  - layout: figure
+    heading: Fit the chances
+    chunk: fig-fit
+    body: |
+      Bars: real, 1861. Lines: simulated.
+    notes: |
+      125 settings tried. The last chapter's choice misses by 18 children a week.
+      Twelve settings come within 2 of the best, which misses by 5. The three
+      shown put 12, 9 and 41 in 100 infections at home.
+
+  - layout: statement
+    heading: Close the classes?
+    body: |
+      With classes closed, the worst day is **5 to 27 in 100** lower.
+
+      Across settings that fit about equally well.
+
+      *Simulated.*
+    notes: |
+      The last chapter's chosen chances said nearly half. In every good fit closing
+      spares hardly any child. The curve also leaves open where they caught it: 9
+      to 41 in 100 at home.
+
+  - layout: statement
+    heading: Ask what it was not tuned to
+    body: |
+      First school class, fourth week.
+
+      Real: **26** children. The good settings: at most **9**.
+    notes: |
+      The settings were tuned to the village total, not to any class. All fail in
+      the same way, so look at the drawing, not only at the knobs.
+
+  - layout: content
+    heading: Scotland, a forecast with a date
+    body: |
+      - From May 2018: at least 50 pence a unit of alcohol
+      - Forecast 2012: 5.7% less drinking
+      - Forecast 2016: 3.5% less drinking
+    notes: |
+      Both from the University of Sheffield. "Which one?" again. A unit is 10
+      millilitres of alcohol. We test the forecast of 2016.
+
+  - layout: figure
+    heading: Forecast and observed
+    chunk: fig-forecast
+    body: |
+      Published figures.
+    notes: |
+      Drinking: near. Deaths: 156 a year observed, plausibly 69 to 243, against 58
+      forecast for year one and 93 for year five.
+
+  - layout: content
+    heading: They do not count the same
+    body: |
+      | | Forecast | Observed |
+      |---|---|---|
+      | Drinking | said | sold |
+      | Deaths | all linked | alcohol alone |
+      | Time | years 1 to 20 | 2018 to 2020 |
+      | Compared | computed | England |
+    notes: |
+      The observation also rests on assumptions, England above all. Ten of its
+      months are in the pandemic. Stopping before it gave much the same fall.
+
+  - layout: statement
+    heading: Why so far off on deaths?
+    body: |
+      Possible, not proven:
+
+      heavy drinkers cut more, deaths followed sooner, or the observed figure is
+      too high.
+    notes: |
+      The forecast counted more kinds of death, so counting does not explain it.
+      Say clearly that these are candidates.
+
+  - layout: figure
+    heading: The raw numbers
+    chunk: fig-raw
+    body: |
+      Real. Deaths rose.
+    notes: |
+      Office for National Statistics. By 2021 both rates were above 2017, and
+      England's had risen by more. From 2017 to 2020 Scotland ended about 10% below what
+      England's growth would give. A crude sum.
+
+  - layout: statement
+    heading: The critics' point
+    body: |
+      One study, not an experiment.
+
+      So large a fall, so soon?
+    notes: |
+      Opponents' view, as the Scottish Parliament's research briefing reports it,
+      and the doubt of an outside statistician who found the analysis "generally
+      okay". State it fairly.
+
+  - layout: figure
+    heading: Shake our own model
+    chunk: fig-shake
+    body: |
+      Simulated.
+    notes: |
+      One number at a time. Visits and salt overlap. Visits are flattered: the sum
+      charges nothing for finding people never told, which means measuring in
+      every house.
+
+  - layout: content
+    heading: A passport for a model
+    body: |
+      1. What question was it built for?
+      2. Who built it, who paid, can others read it?
+      3. What was left out?
+      4. How was it checked for mistakes?
+      5. Do locals believe its parts?
+    notes: |
+      Five now, five on the next slide. No mathematics needed to ask them.
+
+  - layout: content
+    heading: And five more
+    body: |
+      6. Which numbers were measured or guessed?
+      7. Which were tuned, and do others fit too?
+      8. Has it ever forecast anything?
+      9. Which assumption changes the answer?
+      10. Who will check it, and when?
+    notes: |
+      Ours fails number 8, and at 10 the answer is nobody. Let the room try them on a
+      model they have met.
+
+  - layout: statement
+    heading: Not a shield
+    body: |
+      Politicians must not be allowed to "offload accountability to models of
+      their choosing".
+    notes: |
+      Saltelli and others, Nature, 2020. The same sentence asks modellers not to
+      project more certainty than their models deserve.
+
+  - layout: statement
+    heading: Still unsigned
+    body: |
+      We know how far to trust the model.
+
+      The future will not sign anything.
+    notes: |
+      The director finds the honest letter longer. The doctor finds it truer.
+      Next: choosing something that holds in several futures.

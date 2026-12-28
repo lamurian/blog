@@ -1,5 +1,70 @@
 {
-  "chunks": {},
+  "chunks": {
+    "built-in": {
+      "code": "first_year <- sapply(1:10, function(k)\n  sum(follow(seed = k) == 1, na.rm = TRUE))\nrates <- table_of_life$m[findInterval(people$age, table_of_life$age)]\nc(model = mean(first_year), rates = sum(1 - exp(-rates)))",
+      "output": "   model    rates \n180.7000 180.3963 "
+    },
+    "close": {
+      "code": "# children ill on each day, one row a run\nill_by_day <- function(ill)\n  sapply(0:149, function(t)\n    colSums(t >= ill & t < ill + 6, na.rm = TRUE))\nclose_classes <- function(i) {\n  p <- grid[i, ]\n  open <- village_run(p$p_home, p$p_class, p$p_village, 150)$ill\n  shut <- village_run(p$p_home, p$p_class, p$p_village, 150,\n                      close_at = 5)$ill\n  worst <- function(ill) mean(apply(ill_by_day(ill), 1, max))\n  c(fewer = mean(colSums(!is.na(open)) - colSums(!is.na(shut))),\n    lower = 100 * (1 - worst(shut) / worst(open)))\n}\nclosing <- sapply(good, close_classes)\nround(t(apply(closing, 1, range)), 1)\nround(close_classes(chosen), 1)",
+      "output": "      [,1] [,2]\nfewer  0.1  2.2\nlower  4.8 27.2\nfewer lower \n 11.4  44.2 "
+    },
+    "crude": {
+      "code": "rate <- function(where, when)\n  scot$rate[scot$place == where & scot$year == when]\ngrown <- sapply(c(\"Scotland\", \"England\"), function(p)\n  rate(p, 2020) / rate(p, 2017))\nrelative <- grown[[\"Scotland\"]] / grown[[\"England\"]]\nc(grown, relative = relative)\n# the same sum from other starting years: % lower than England's path\nother <- sapply(2015:2017, function(y)\n  100 * (1 - (rate(\"Scotland\", 2020) / rate(\"Scotland\", y)) /\n             (rate(\"England\", 2020) / rate(\"England\", y))))\nround(setNames(other, 2015:2017))",
+      "output": " Scotland   England  relative \n1.0487805 1.1711712 0.8954972 \n2015 2016 2017 \n  13   18   10 "
+    },
+    "fig-fit": {
+      "alt": "Grey bars for the real cases by week: 2, 6, 6, 50, 74, 38, 11, 0. Three fitted lines rise late, roughly with the bars, and lie close together, though in them 12, 9 and 41 in 100 children caught measles at home. A fourth line, the chances of the last chapter, peaks two weeks before the bars do.",
+      "caption": "Children falling ill each week: the real record of 1861 as bars, our simulated village as lines, with the last chapter’s chances and with three that fit better. The key says how many in 100 caught measles at home.",
+      "code": "library(ggplot2)\npicked <- c(best, least, most, chosen)\ntags <- paste0(c(\"Closest: \", \"Least at home: \", \"Most at home: \",\n                 \"Last chapter's choice: \"),\n               grid$home[picked], \" in 100\")\nlines <- data.frame(\n  week = rep(1:8, 4),\n  ill = as.vector(t(curves[picked, ])),\n  setting = factor(rep(tags, each = 8), tags))\nggplot(lines, aes(week, ill)) +\n  geom_col(data = data.frame(week = 1:8, ill = real),\n           fill = \"#d5d8dc\") +\n  geom_line(aes(colour = setting, linetype = setting),\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\",\n                                 \"#7a3b8f\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\", \"dotdash\",\n                                   \"dotted\")) +\n  scale_x_continuous(breaks = 1:8) +\n  labs(x = \"Week, from 30 October 1861\", y = \"Children falling ill\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"bottom\",\n        legend.key.width = unit(2.6, \"lines\")) +\n  guides(colour = guide_legend(ncol = 1),\n         linetype = guide_legend(ncol = 1))",
+      "figure": "figures/fig-fit-1.svg",
+      "output": ""
+    },
+    "fig-forecast": {
+      "alt": "Two panels. Less alcohol: forecast 3.5 per cent, observed 3.0 per cent with a range from 1.8 to 4.2. Deaths avoided a year: forecast 58 in year 1, 93 in year 5 and 121 in year 20; observed 156 with a range from 69 to 243.",
+      "caption": "Real published figures: the 2016 forecast as circles, what was later estimated from observation as triangles with their plausible ranges. The two sides do not count the same deaths over the same time.",
+      "code": "drink <- \"Alcohol: % less\"\ndead <- \"Deaths avoided a year\"\nfacts <- data.frame(\n  panel = factor(rep(c(drink, dead), c(2, 4)), c(drink, dead)),\n  row = c(\"Forecast\", \"Observed\", \"Forecast, year 1\",\n          \"Forecast, year 5\", \"Forecast, year 20\", \"Observed\"),\n  value = c(3.5, 3.0, 58, 93, 121, 156),\n  low = c(NA, 1.8, NA, NA, NA, 69),\n  high = c(NA, 4.2, NA, NA, NA, 243))\nfacts$shown <- c(\"3.5\", \"3.0\", \"58\", \"93\", \"121\", \"156\")\nfacts$kind <- ifelse(is.na(facts$low), \"forecast\", \"observed\")\nfacts$row <- factor(facts$row, rev(unique(facts$row[c(3:6, 1)])))\nggplot(facts, aes(value, row, colour = kind, shape = kind)) +\n  geom_segment(aes(x = low, xend = high, yend = row),\n               data = subset(facts, !is.na(low)), linewidth = 1) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = shown), vjust = -1, show.legend = FALSE) +\n  facet_wrap(~panel, ncol = 1, scales = \"free\") +\n  scale_colour_manual(values = c(forecast = \"#0f7981\",\n                                 observed = \"#8a4b00\")) +\n  scale_x_continuous(limits = c(0, NA),\n                     expand = expansion(mult = c(0, 0.08))) +\n  scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +\n  labs(x = NULL, y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-forecast-1.svg",
+      "output": ""
+    },
+    "fig-raw": {
+      "alt": "Two lines from 2001 to 2021. Scotland is high, near 28 in the early years, falls to about 18 in 2012 and ends near 22. England is much lower, near 9 to 11, and jumps to about 14 in 2020 and 2021. After the dotted line in 2018 both rise by 2020 and 2021.",
+      "caption": "Real deaths caused only by alcohol, per 100,000 people, adjusted for age. The dotted line marks the start of the minimum price in Scotland.",
+      "code": "scot <- read.csv(\"../files/scotland.csv\")   # real\npair <- subset(scot, place != \"Wales\")\nggplot(pair, aes(year, rate, colour = place)) +\n  geom_vline(xintercept = 2018.33, linetype = \"dotted\",\n             colour = \"#484d54\") +\n  geom_line(linewidth = 1) +\n  geom_text(data = subset(pair, year == 2002),\n            aes(label = place), vjust = -1) +\n  annotate(\"text\", x = 2018, y = 30, label = \"price starts\",\n           hjust = 1, colour = \"#484d54\") +\n  scale_colour_manual(values = c(Scotland = \"#0f7981\",\n                                 England = \"#8a4b00\")) +\n  scale_y_continuous(limits = c(0, 31)) +\n  labs(x = \"Year\", y = \"Deaths per 100,000\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-raw-1.svg",
+      "output": ""
+    },
+    "fig-shake": {
+      "alt": "Three horizontal bars. Free tablets, 7 to 11 mm Hg: 4 to 5 deaths avoided. Visits, 3.2 to 7.1 mm Hg: 36 to 81, with 59 at the value used. Less salt, 0.3 to 2 grams a day: 11 to 76, with 38 at the value used. The bars for visits and salt overlap widely.",
+      "caption": "Deaths avoided in 20 years in the simulated district, one uncertain number moved from low to high. The point is the value we used. Means of 40 runs.",
+      "code": "tags <- c(\"Free tablets\\n7 to 11 mm Hg\",\n          \"Visits\\n3.2 to 7.1 mm Hg\",\n          \"Less salt\\n0.3 to 2 g a day\")\nsway <- data.frame(option = factor(tags, rev(tags)), bars)\nggplot(sway, aes(y = option)) +\n  geom_segment(aes(x = low, xend = high, yend = option),\n               linewidth = 7, colour = \"#0f7981\") +\n  geom_point(aes(x = used), size = 3, colour = \"#ffffff\") +\n  geom_text(aes(x = low - 2.5, label = round(low)), hjust = 1) +\n  geom_text(aes(x = high + 2.5, label = round(high)), hjust = 0) +\n  scale_x_continuous(limits = c(-8, 95), breaks = 0:3 * 25) +\n  labs(x = \"Deaths avoided in 20 years\", y = NULL)",
+      "figure": "figures/fig-shake-1.svg",
+      "output": ""
+    },
+    "grid": {
+      "code": "real <- weekly(day)\ngrid <- expand.grid(\n  p_home = c(0.05, 0.1, 0.25, 0.4, 0.6),\n  p_class = c(0.005, 0.01, 0.02, 0.05, 0.1),\n  p_village = c(0.0004, 0.0008, 0.0016, 0.003, 0.005))\ncurves <- matrix(0, nrow(grid), 8)\nfor (i in seq_len(nrow(grid))) {\n  r <- village_run(grid$p_home[i], grid$p_class[i],\n                   grid$p_village[i])\n  curves[i, ] <- round(weekly(r$ill) / runs)\n  grid$gap[i] <- mean(abs(curves[i, ] - real))\n  grid$home[i] <- round(100 * r$from[[\"home\"]])\n  # first class, ill in the fourth week\n  first <- r$ill[measles$class == \"first\", ]\n  grid$week4[i] <- sum(first >= 21 & first < 28, na.rm = TRUE) / runs\n}\ngood <- which(grid$gap <= min(grid$gap) + 2)\nbest <- which.min(grid$gap)\nleast <- good[which.min(grid$home[good])]\nmost <- good[which.max(grid$home[good])]\n# the chances the last chapter chose\nchosen <- which(grid$p_home == 0.25 & grid$p_class == 0.05 &\n                  grid$p_village == 0.0008)\ngrid[c(good, chosen), ]",
+      "output": "    p_home p_class p_village    gap home week4\n58    0.25   0.010    0.0016  7.250   36  4.60\n59    0.40   0.010    0.0016  6.125   40  5.05\n60    0.60   0.010    0.0016  5.875   41  5.25\n80    0.60   0.005    0.0030  6.750   36  5.20\n81    0.05   0.010    0.0030  5.250   12  5.55\n82    0.10   0.010    0.0030  5.250   19  5.95\n83    0.25   0.010    0.0030  5.750   28  7.25\n84    0.40   0.010    0.0030  6.125   31  7.70\n85    0.60   0.010    0.0030  6.750   33  8.30\n101   0.05   0.005    0.0050  5.750    9  7.15\n102   0.10   0.005    0.0050  6.125   15  7.55\n103   0.25   0.005    0.0050  7.000   23  8.45\n43    0.25   0.050    0.0008 18.375   39 14.55"
+    },
+    "load": {
+      "code": "# loads the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\nwith_setting <- function(name, value) {\n  s <- settings\n  s[[name]] <- value\n  s\n}\n# deaths avoided in ten runs, each with other luck\nten_runs <- function(option, s = settings)\n  sapply(1:10, function(k) try_option(option, s, k)$deaths)",
+      "output": ""
+    },
+    "shake": {
+      "code": "opt <- read.csv(\"../files/options.csv\")\nrange_of <- function(o) unlist(opt[opt$option == o, c(\"low\", \"high\")])\n# 40 runs for each bar, as in the chapter that built the model\nforty <- function(option, s = settings)\n  mean(sapply(1:40, function(k) try_option(option, s, k)$deaths))\nshake <- function(option, name, values)\n  sapply(values, function(v) forty(option, with_setting(name, v)))\ntablets <- shake(\"tablets\", \"tablet\",\n  c(range_of(\"tablets\")[1], 9, range_of(\"tablets\")[2]))\nvisits <- shake(\"visits\", \"visit\",\n  c(range_of(\"visits\")[1], 5.2, range_of(\"visits\")[2]))\nsalt <- shake(\"salt\", \"grams\", c(0.3, 1, 2))\nbars <- rbind(tablets, visits, salt)\ncolnames(bars) <- c(\"low\", \"used\", \"high\")\nround(bars, 1)",
+      "output": "         low used high\ntablets  3.6  4.3  5.1\nvisits  35.7 58.7 80.8\nsalt    10.9 38.0 76.2"
+    },
+    "ten": {
+      "code": "ten <- mean(ten_runs(\"visits\"))\nround(ten)",
+      "output": "[1] 61"
+    },
+    "tests": {
+      "code": "salt_none <- ten_runs(\"salt\", with_setting(\"grams\", 0))\nsalt_one <- ten_runs(\"salt\")\nsalt_two <- ten_runs(\"salt\", with_setting(\"grams\", 2))\nrbind(salt_none, salt_one, salt_two)",
+      "output": "          [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]\nsalt_none    0    0    0    0    0    0    0    0    0     0\nsalt_one    45   38   34   29   45   33   47   39   34    35\nsalt_two    88   80   67   66   89   72   88   70   71    76"
+    },
+    "village": {
+      "code": "measles <- read.csv(\"../../data/measles.csv\")   # real\nonset <- as.Date(measles$prodrome)\nday <- as.integer(onset - min(onset))           # 0 is 30 October\nn <- nrow(measles)\nhome <- as.integer(factor(measles$family))\nform <- as.integer(factor(measles$class))\nat_school <- measles$class != \"preschool\"\nfirst_ill <- which.min(day)\n\nruns <- 20\nset.seed(1861)\nluck <- array(runif(n * runs * 150), c(n, runs, 150))\n\n# The rules of the last chapter. Chances are per day, from one\n# ill child to one well child. A child is ill and catching for\n# six days, from the eighth day after infection.\nvillage_run <- function(p_home, p_class, p_village,\n                        days = 56, close_at = Inf) {\n  ill <- matrix(NA_real_, n, runs)   # day each child falls ill\n  ill[first_ill, ] <- 0\n  closed <- logical(runs)\n  from <- c(home = 0, class = 0, village = 0)\n  for (t in seq_len(days) - 1) {\n    sick <- !is.na(ill) & t >= ill & t < ill + 6\n    closed <- closed | colSums(sick) >= close_at\n    a <- -log(1 - p_home) * rowsum(sick + 0, home)[home, ]\n    b <- -log(1 - p_class) * rowsum(sick + 0, form)[form, ] *\n      (at_school & rep(!closed, each = n))\n    g <- -log(1 - p_village) * rep(colSums(sick), each = n)\n    push <- a + b + g\n    new <- is.na(ill) & luck[, , t + 1] < 1 - exp(-push)\n    ill[new] <- t + 8\n    from <- from + c(sum((a / push)[new]), sum((b / push)[new]),\n                     sum((g / push)[new]))\n  }\n  list(ill = ill, from = from / sum(from))\n}\nweekly <- function(x)\n  tabulate(x[!is.na(x) & x < 56] %/% 7 + 1, 8)",
+      "output": ""
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +127,19 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/trust/index.md": "cbc4c4956fb1370d631fa8122cd06bff3ac9ca230e61029fca4e6ef79611e303",
-    "content/lectures/health-system/trust/index.qmd": "89a386b8ee844b4dc69acbf1663d6c200388a98225836766407d3143951be5c4",
+    "content/lectures/health-system/trust/figures/fig-fit-1.svg": "55b3bbb49e2080ecbfb8a111e02a38e9e764404c5aaab9bf9baa3c2afbb10b1e",
+    "content/lectures/health-system/trust/figures/fig-forecast-1.svg": "8c509beed010858b7efa36f5d89efe7fbbd20548d8444dd81b07056b2f51fbeb",
+    "content/lectures/health-system/trust/figures/fig-raw-1.svg": "9c88ba2e26a33938aaa2b2faecc712fcd11143ef45ce5fac9cf4d6f2c5baa4ce",
+    "content/lectures/health-system/trust/figures/fig-shake-1.svg": "8f33c277e3f777e4757ae1d37a7d987bccc0f7ea3b792752639c179809215d51",
+    "content/lectures/health-system/trust/index.md": "17b74d337388ecda2cecb09d997fc2176b9edac04def235e9f83b6fd4efacd1f",
+    "content/lectures/health-system/trust/index.qmd": "151f22a91089a406a2bef8982febe3a0a54ef22f699b15f536acf095d42a704a",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
