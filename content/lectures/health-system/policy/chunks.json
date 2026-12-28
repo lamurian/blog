@@ -1,5 +1,50 @@
 {
-  "chunks": {},
+  "chunks": {
+    "fig-ladder": {
+      "alt": "Seven boxes stacked like a ladder. From the bottom: do nothing, only measure the salt in bread; inform, a label on the loaf; provide, cooking classes that use little salt; nudge, the usual loaf has less salt; pay, help bakers change recipes; tax, a tax on very salty food; forbid, a legal limit on salt in bread. Higher boxes leave people less free.",
+      "caption": "Seven things a government can do about salt, on a ladder by the freedom they leave. The examples are invented and their placing is ours. The ladder’s top rung, ending all choice, is left off.",
+      "code": "library(ggplot2)\nladder <- data.frame(\n  rung = 1:7,\n  tool = c(\"Do nothing\", \"Inform\", \"Provide\", \"Nudge\",\n           \"Pay\", \"Tax\", \"Forbid\"),\n  example = c(\"only measure the salt in bread\",\n              \"a label on every loaf\",\n              \"cooking classes with less salt\",\n              \"the usual loaf has less salt\",\n              \"help bakers to change recipes\",\n              \"a tax on very salty food\",\n              \"a legal limit on salt in bread\"))\nggplot(ladder, aes(0, rung)) +\n  geom_tile(width = 1, height = 0.86, fill = \"#0f7981\",\n            alpha = 0.12, colour = \"#0f7981\") +\n  geom_text(aes(x = -0.46, label = tool), hjust = 0,\n            fontface = \"bold\") +\n  geom_text(aes(x = -0.17, label = example), hjust = 0) +\n  scale_x_continuous(limits = c(-0.5, 0.5), expand = c(0, 0)) +\n  labs(x = NULL, y = \"Higher rung, less free\") +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-ladder-1.svg",
+      "output": ""
+    },
+    "fig-path": {
+      "alt": "A line joining nine numbered events across five levels: in court, getting attention, writing and deciding, carrying out, evaluating. It starts at attention, stays at writing and deciding for three events, drops to court, climbs to carrying out and evaluating, falls back to deciding, and ends at carrying out, which is still to come.",
+      "caption": "Scotland’s path through the four jobs of the policy cycle, plus one the drawing lacks. Where we put each event is our own reading.",
+      "code": "jobs <- c(\"in court\", \"attention\", \"writing and\\ndeciding\",\n          \"carrying\\nout\", \"evaluating\")\npath <- data.frame(step = 1:9,\n  job = c(2, 3, 3, 3, 1, 4, 5, 3, 4),\n  done = c(rep(TRUE, 8), FALSE))\nggplot(path, aes(step, job)) +\n  geom_hline(yintercept = 1.5, linetype = \"dashed\",\n             colour = \"#8a4b00\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  geom_point(size = 7) +\n  geom_point(data = subset(path, !done), size = 7, shape = 21,\n             fill = \"white\", colour = \"#0f7981\") +\n  geom_text(aes(label = step, colour = done),\n            fontface = \"bold\") +\n  annotate(\"text\", x = 9.3, y = 1.2, hjust = 1,\n           label = \"not in the circle\", colour = \"#8a4b00\") +\n  scale_colour_manual(values = c(\"TRUE\" = \"white\",\n                                 \"FALSE\" = \"#0f7981\")) +\n  scale_x_continuous(breaks = 1:9) +\n  scale_y_continuous(breaks = 1:5, labels = jobs,\n                     limits = c(0.8, 5.3)) +\n  labs(x = \"Event\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-path-1.svg",
+      "output": ""
+    },
+    "fig-time": {
+      "alt": "A time line running downwards from 2007 to 2024 with nine numbered events. 1, 2007, announced. 2, November 2009, first bill. 3, November 2010, passed without the price. 4, May 2012, passed with the price. 5, November 2017, last court says yes. 6, May 2018, in force at 50 pence. 7, June 2023, evaluation published. 8, April 2024, voted to keep it and raise it. 9, September 2024, 65 pence due, not yet in force. The years from 2012 to 2018 are shaded.",
+      "caption": "Scotland’s minimum price, to 15 June 2024. In the shaded years the law had passed and no bottle was priced by it. The open point is decided and still to come.",
+      "code": "when <- as.Date(c(\"2007-07-01\", \"2009-11-25\", \"2010-11-10\",\n                  \"2012-05-24\", \"2017-11-15\", \"2018-05-01\",\n                  \"2023-06-27\", \"2024-04-17\", \"2024-09-30\"))\nyear <- function(d) 1970 + as.numeric(d) / 365.25\nevents <- data.frame(\n  step = 1:9, at = year(when),\n  text = c(\"2007: announced\", \"Nov 2009: first bill\",\n           \"Nov 2010: passed without it\",\n           \"May 2012: passed with it\",\n           \"Nov 2017: last court says yes\",\n           \"May 2018: in force, 50p\",\n           \"Jun 2023: evaluation\",\n           \"Apr 2024: keep it, raise it\",\n           \"Sep 2024: 65p (not yet)\"),\n  # Labels pushed apart where events crowd.\n  lab = c(2007.3, 2009.1, 2010.8, 2012.5, 2016.5, 2018.3,\n          2022.1, 2023.8, 2025.5),\n  done = c(rep(TRUE, 8), FALSE))\nshelf <- year(as.Date(c(\"2012-05-24\", \"2018-05-01\")))\nggplot(events) +\n  annotate(\"rect\", xmin = 0, xmax = 1, ymin = shelf[1],\n           ymax = shelf[2], fill = \"#8a4b00\", alpha = 0.12) +\n  annotate(\"text\", x = 0.55, y = 2014.7, label = \"on the shelf\",\n           colour = \"#8a4b00\", fontface = \"bold\") +\n  annotate(\"segment\", x = 0.08, xend = 0.08, y = 2007.5,\n           yend = 2024.75, colour = \"#484d54\") +\n  geom_segment(aes(x = 0.08, y = at, xend = 0.17, yend = lab),\n               colour = \"#484d54\") +\n  geom_point(aes(0.08, at, shape = done), size = 3) +\n  geom_text(aes(0.19, lab, label = paste0(step, \".  \", text)),\n            hjust = 0) +\n  scale_shape_manual(values = c(\"TRUE\" = 16, \"FALSE\" = 1)) +\n  scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +\n  scale_y_reverse(breaks = seq(2008, 2024, 4)) +\n  labs(x = NULL, y = NULL) +\n  theme(legend.position = \"none\", axis.text.x = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-time-1.svg",
+      "output": ""
+    },
+    "fig-triangle": {
+      "alt": "A triangle. At the top corner, content: what it says. At the lower left, context: the setting. At the lower right, process: how it moved. In the middle, actors: who.",
+      "caption": "The policy triangle, after Walt and Gilson (1994). The people stand in the middle, because they act on all three corners.",
+      "code": "corner <- data.frame(x = c(0, -1, 1), y = c(1.5, 0, 0))\nwords <- data.frame(\n  x = c(0, -1, 1, 0), y = c(1.82, -0.3, -0.3, 0.55),\n  label = c(\"Content\\nwhat it says\", \"Context\\nthe setting\",\n            \"Process\\nhow it moved\", \"Actors\\nwho\"))\nggplot(words, aes(x, y)) +\n  geom_polygon(data = corner, fill = \"#0f7981\", alpha = 0.12,\n               colour = \"#0f7981\") +\n  geom_text(aes(label = label), lineheight = 0.95,\n            fontface = \"bold\") +\n  scale_x_continuous(limits = c(-1.5, 1.5)) +\n  scale_y_continuous(limits = c(-0.55, 2.05)) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-triangle-1.svg",
+      "output": ""
+    },
+    "plan": {
+      "code": "plan <- data.frame(   # invented, like the plan\n  promise = c(\"Tablets at every centre\", \"Measure every adult\",\n              \"Posters about salt\", \"Visits to people at home\",\n              \"Less salt, with food makers\", \"Yearly progress report\"),\n  paid = c(TRUE, FALSE, TRUE, FALSE, FALSE, FALSE),\n  done = c(\"yes\", \"in part\", \"no\", \"no\", \"no\", \"no\"))\nwritten <- nrow(plan)\npaid <- sum(plan$paid)\ndone <- sum(plan$done != \"no\")\nboth <- sum(plan$paid & plan$done == \"yes\")",
+      "output": ""
+    },
+    "price": {
+      "code": "units <- function(percent, litres) percent * litres\n# Round up: the price may not be below the sum.\nfloor_price <- function(u, per_unit)\n  ceiling(round(u * per_unit * 100, 6)) / 100\nwine <- units(12.5, 0.75)\ncider <- units(6, 2)\nspirits <- units(37.5, 0.7)\nfloor_price(c(wine, cider, spirits), 0.50)\nfloor_price(c(wine, cider, spirits), 0.65)",
+      "output": "[1]  4.69  6.00 13.13\n[1]  6.10  7.80 17.07"
+    },
+    "rates": {
+      "code": "deaths <- read.csv(\"../files/scotland.csv\")  # real\nrate07 <- function(p) deaths$rate[deaths$place == p &\n                                  deaths$year == 2007]\nscot <- rate07(\"Scotland\")\nengl <- rate07(\"England\")",
+      "output": ""
+    },
+    "wait": {
+      "code": "passed <- as.Date(\"2012-05-24\")    # second Act passed\ncourt <- as.Date(\"2017-11-15\")     # Supreme Court rules\nforce <- as.Date(\"2018-05-01\")     # first day at 50p\nshelf_days <- as.numeric(force - passed)\nafter_days <- as.numeric(force - court)\nc(days = shelf_days, years = round(shelf_days / 365.25, 1),\n  after_court = after_days)",
+      "output": "       days       years after_court \n     2168.0         5.9       167.0 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +107,19 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/policy/index.md": "70b19dcb4e26cc0fa68d6401cd98d4c3c1785dd1aa29fe849ff99dd6f628f416",
-    "content/lectures/health-system/policy/index.qmd": "54abfc0b9b958cabd3964eae1ba442f45b997c90ff7bae6efc9d75002978212b",
+    "content/lectures/health-system/policy/figures/fig-ladder-1.svg": "57fef0f5c307ab5955aa22795f0e10ecf1a38f11e73bbed53960e2a473ccafa6",
+    "content/lectures/health-system/policy/figures/fig-path-1.svg": "d8f34af5444cca678c3fa2fb5fbd37fbec51d5253e24fdea988f9c6d5198b129",
+    "content/lectures/health-system/policy/figures/fig-time-1.svg": "a92db8653e6cf323a01807cdeb5e4f86adcfd724f1cd4d74ce90d90c40edb198",
+    "content/lectures/health-system/policy/figures/fig-triangle-1.svg": "d995e2209fbe9a5c4bb6ab3a4db7dc04c9fdf413d7ed4d9e71258c1474d99cac",
+    "content/lectures/health-system/policy/index.md": "c0e282c79608eb7750fcb19e0ae88ee4408aa8cec40609c0ce7cc42685fcda25",
+    "content/lectures/health-system/policy/index.qmd": "877c36e34e3fba4618bbdbed3fb40c48107140835b5c425803a620c18e786151",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
