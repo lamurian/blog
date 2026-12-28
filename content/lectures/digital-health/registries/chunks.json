@@ -1,5 +1,64 @@
 {
-  "chunks": {},
+  "chunks": {
+    "clean": {
+      "code": "# Capitals do not count, short forms are written out, II is 2.\nclean <- function(name) {\n  name <- toupper(name)\n  name <- sub(\"^(PKM|PUSK\\\\.)\", \"PUSKESMAS\", name)\n  sub(\" II$\", \" 2\", name)\n}\nlength(unique(rows$name))\nlength(unique(clean(rows$name)))",
+      "output": "[1] 6\n[1] 4"
+    },
+    "count": {
+      "code": "open <- lists$facility < 900  # 901 and up: a place that closed\nsecond <- duplicated(lists[c(\"list\", \"facility\")])\nheld <- cbind(\n  open = tapply(open & !second, lists$list, sum),\n  twice = tapply(open & second, lists$list, sum),\n  closed = tapply(!open, lists$list, sum))[names(offices), ]\nheld\nlength(unique(lists$facility[open]))\nprovince <- read.csv(\"../files/facilities.csv\")\nnrow(province)\nlost <- province[!province$facility %in% lists$facility, ]\nlost[, c(\"kind\", \"district\")]",
+      "output": "         open twice closed\nministry  115     4      6\ninsurer    97     0      4\nvaccines   80     0      0\n[1] 119\n[1] 120\n     kind district\n88 clinic        7"
+    },
+    "exact": {
+      "code": "ministry <- lists[lists$list == \"ministry\", ]\nothers <- lists[lists$list != \"ministry\", ]\nsame_name <- others$name %in% ministry$name\nround(100 * tapply(same_name, others$list, mean))",
+      "output": " insurer vaccines \n      57       28 "
+    },
+    "fig-checked": {
+      "alt": "Three panels of bars by year from 2016 to 2023. Most rows of the insurer and the vaccine office were checked in 2022 or 2023. The ministry's rows are spread back to 2016, and only 37% were checked in 2022 or 2023.",
+      "caption": "When each row of the simulated lists was last checked. The ministry’s list is mostly old.",
+      "code": "seen <- as.data.frame(table(list = lists$list, year = lists$checked))\nseen$year <- as.integer(as.character(seen$year))\nseen$office <- factor(offices[as.character(seen$list)], offices)\nseen$age <- ifelse(seen$year >= 2022, \"2022 or 2023\", \"earlier\")\nggplot(seen, aes(year, Freq, fill = age)) +\n  geom_col() +\n  facet_wrap(~office, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = 2016:2023) +\n  scale_y_continuous(breaks = c(0, 20, 40)) +\n  labs(x = \"Year last checked\", y = \"Rows\", fill = \"Checked\")",
+      "figure": "figures/fig-checked-1.svg",
+      "output": ""
+    },
+    "fig-three": {
+      "alt": "Three horizontal bars. The ministry's has 125 rows and the insurer's 101, each with health centres, clinics and hospitals. The vaccine office's has 80 rows and no clinics.",
+      "caption": "The rows of the three simulated lists, by kind of place. The vaccine office lists no clinic.",
+      "code": "library(ggplot2)\nby_kind <- as.data.frame(table(list = lists$list, kind = lists$kind))\nby_kind$office <- factor(offices[as.character(by_kind$list)],\n                         rev(offices))\nby_kind$Kind <- factor(kinds[as.character(by_kind$kind)], kinds)\nggplot(by_kind[by_kind$Freq > 0, ], aes(Freq, office, fill = Kind)) +\n  geom_col(width = 0.7, position = position_stack(reverse = TRUE)) +\n  geom_text(aes(label = Freq), colour = \"white\",\n            position = position_stack(vjust = 0.5, reverse = TRUE)) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\", \"#4d5560\")) +\n  labs(x = \"Rows in the list\", y = NULL, fill = NULL)",
+      "figure": "figures/fig-three-1.svg",
+      "output": ""
+    },
+    "forgiving": {
+      "code": "forgiving <- function(i) {\n  near <- which(ministry$district == others$district[i] &\n                  ministry$kind == others$kind[i])\n  apart <- adist(clean(others$name[i]),\n                 clean(ministry$name[near]))\n  if (min(apart) > 2) NA else near[which.min(apart)]\n}\npartner2 <- sapply(seq_len(nrow(others)), forgiving)\nsum(!is.na(partner2))",
+      "output": "[1] 172"
+    },
+    "lists": {
+      "code": "lists <- read.csv(\"../files/lists.csv\",\n                  colClasses = c(code = \"character\"))\ntable(lists$list)",
+      "output": "\n insurer ministry vaccines \n     101      125       80 "
+    },
+    "marks": {
+      "code": "inside <- others$facility %in% ministry$facility  # the truth\nmark <- function(partner) {\n  joined <- !is.na(partner)\n  same <- ministry$facility[partner] == others$facility\n  c(rightly = sum(joined & same, na.rm = TRUE),\n    wrongly = sum(joined & !same, na.rm = TRUE),\n    missed = sum(!joined & inside))\n}\nmarks <- rbind(exact = mark(match(others$name, ministry$name)),\n               rule = mark(partner), forgiving = mark(partner2))\nmarks",
+      "output": "          rightly wrongly missed\nexact          80       0     95\nrule          145       0     30\nforgiving     170       2      3"
+    },
+    "recent": {
+      "code": "recent <- lists$checked >= 2022  # two years up to the end of 2023\ntapply(recent, lists$list, sum)[names(offices)]",
+      "output": "ministry  insurer vaccines \n      46       83       67 "
+    },
+    "rows": {
+      "code": "codes <- c(\"M1030\", \"225944\", \"V-006\", \"M1439\", \"V-055\",\n           \"M1010\", \"V-003\")\nrows <- lists[match(codes, lists$code),\n              c(\"list\", \"name\", \"district\")]\nprint(rows, row.names = FALSE)\nknitr::kable(\n  data.frame(offices[rows$list], rows$name, rows$district),\n  col.names = c(\"List\", \"Name\", \"District\"), row.names = FALSE,\n  align = \"llr\")",
+      "output": "     list                    name district\n ministry     Puskesmas Bougenvil        1\n  insurer         Pusk. Bougenvil        1\n vaccines         Pusk. Bougenvil        2\n ministry  Puskesmas Bougenvil II        2\n vaccines      Pusk. Bougenvil II        2\n ministry Puskesmas Teratai Barat        1\n vaccines       PKM Tertaai Barat        1"
+    },
+    "rule": {
+      "code": "key <- function(d) paste(clean(d$name), d$district, d$kind)\npartner <- match(key(others), key(ministry))  # NA: none found\nsum(!is.na(partner))",
+      "output": "[1] 145"
+    },
+    "variants": {
+      "code": "by_clean <- match(clean(others$name), clean(ministry$name))\nmark(by_clean)\nsum(duplicated(key(ministry)))  # found within one list",
+      "output": "rightly wrongly  missed \n    149       0      26 \n[1] 3"
+    },
+    "work": {
+      "code": "a_month <- nrow(province) / 12\na_month / length(unique(province$district))\nold_rows <- sum(lists$list == \"ministry\" & !recent)\nold_rows / a_month",
+      "output": "[1] 1\n[1] 7.9"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +131,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/registries/index.md": "3ed6798bdf94f8420885b2470b921cad1381380ac3409f6ce6e573ec59d88cc7",
-    "content/lectures/digital-health/registries/index.qmd": "0e66c3ac5119cfdb8e283bf6e8b7a7c72ad58e5f5ca0af8d89f39ab8feae02a0",
+    "content/lectures/digital-health/registries/figures/fig-checked-1.svg": "f4929289aaebfd5104a803f3028ef54215f99fcb30c49b5f5fa922d0ee342581",
+    "content/lectures/digital-health/registries/figures/fig-three-1.svg": "5131178113a72aacff4712729b6946adcb991d15edebcc133b67176f38dcafe9",
+    "content/lectures/digital-health/registries/index.md": "cd004f52e53e5a9a01595be78a36c902afdb8a00f8077b86efc916cc046982cd",
+    "content/lectures/digital-health/registries/index.qmd": "e5343a4cce4ec1285262815b4050346e9be60d004e4121bcf10e93981cb55953",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
