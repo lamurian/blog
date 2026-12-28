@@ -1,12 +1,521 @@
 ---
 title: "Three Lists of the Same Clinics"
 description: >-
-  How many places of care are there, and who says so?
+  Three offices count the places of care in an invented province and get three
+  numbers. We match their simulated lists by hand and by rule, and see what it
+  takes to keep one list true.
 date: 2024-02-03
 weight: 50
-tags: ["digital-health", "r"]
+tags: ["digital-health", "data-quality", "record-linkage", "r"]
 params:
   kind: lecture
 ---
 
-This chapter is being written.
+```{r}
+#| include: false
+pct <- function(x) paste0(sprintf("%.0f", 100 * x), "%")
+offices <- c(ministry = "Ministry", insurer = "Insurer",
+             vaccines = "Vaccine office")
+kinds <- c("health centre" = "Health centre", clinic = "Clinic",
+           hospital = "Hospital")
+```
+
+```{r}
+#| chunk: lists
+lists <- read.csv("../files/lists.csv",
+                  colClasses = c(code = "character"))
+table(lists$list)
+```
+
+```{r}
+#| include: false
+size <- table(lists$list)
+```
+
+The ministry wants records from every place of care in the province, every day.
+The doctor starts with what looks like the easy part: "How many places of care
+are there?"
+
+The ministry's list has `r size[["ministry"]]` rows. The insurer's has
+`r size[["insurer"]]`. The vaccine office's has `r size[["vaccines"]]`.
+
+"Add them up," says the doctor, hears the sum of `r nrow(lists)`, and withdraws
+the idea.
+
+[The last chapter](/lectures/digital-health/architecture/) ended on one shared
+list. We start with the simplest, a list of the places themselves.
+
+The province is invented, and its three lists are **simulated**: we made them,
+faults included. The place names are invented too. *Puskesmas* is Indonesian for
+a health centre, *Klinik* is a clinic, and *RS* is short for *rumah sakit*, a
+hospital. Ours appear as *RSUD*, a regional public hospital. A **row**, one line
+of a list, gives the office's own code for a place, a name, a kind, a district
+and the year in which somebody last checked it.
+
+## Three offices, three answers
+
+The relative who sends wedding invitations and the one who collects debts keep
+different address books. So do offices.
+
+```{r}
+#| label: fig-three
+#| fig-cap: "The rows of the three simulated lists, by kind of place. The vaccine office lists no clinic."
+#| fig-alt: !expr sprintf("Three horizontal bars. The ministry's has %d rows and the insurer's %d, each with health centres, clinics and hospitals. The vaccine office's has %d rows and no clinics.", size[["ministry"]], size[["insurer"]], size[["vaccines"]])
+#| fig-height: 2.8
+library(ggplot2)
+by_kind <- as.data.frame(table(list = lists$list, kind = lists$kind))
+by_kind$office <- factor(offices[as.character(by_kind$list)],
+                         rev(offices))
+by_kind$Kind <- factor(kinds[as.character(by_kind$kind)], kinds)
+ggplot(by_kind[by_kind$Freq > 0, ], aes(Freq, office, fill = Kind)) +
+  geom_col(width = 0.7, position = position_stack(reverse = TRUE)) +
+  geom_text(aes(label = Freq), colour = "white",
+            position = position_stack(vjust = 0.5, reverse = TRUE)) +
+  scale_fill_manual(values = c("#0f7981", "#8a4b00", "#4d5560")) +
+  labs(x = "Rows in the list", y = NULL, fill = NULL)
+```
+
+The insurer lists places it has a contract with. The vaccine office lists where
+it delivers, which in our province means health centres and hospitals
+(@fig-three). So part of the gap is nobody's fault.
+
+For the rest we must know which rows stand for the same place. A first idea is
+to let a computer look up each name of the other two offices in the ministry's
+list, spelled exactly the same.
+
+```{r}
+#| chunk: exact
+ministry <- lists[lists$list == "ministry", ]
+others <- lists[lists$list != "ministry", ]
+same_name <- others$name %in% ministry$name
+round(100 * tapply(same_name, others$list, mean))
+```
+
+```{r}
+#| include: false
+exact_share <- tapply(same_name, others$list, mean)
+```
+
+::: {.keynumber value="`r pct(exact_share[['vaccines']])`"}
+of the vaccine office's rows find their name in the ministry's list, if the
+spelling must be identical. For the insurer it is
+`r pct(exact_share[["insurer"]])`.
+:::
+
+Surely the ministry has heard of more of them than that. To a computer,
+*PKM Dahlia 2* and *Puskesmas Dahlia II* are two different things.
+
+## Seven rows and a pencil
+
+"Give me a pencil," says the records officer, and copies out seven rows, all of
+them health centres. *PKM* and *Pusk.* are short for Puskesmas. *Barat* means
+west, and *II* is the second of that name.
+
+```{r}
+#| chunk: rows
+#| label: tbl-seven
+#| tbl-cap: "Seven rows of the simulated lists, as typed."
+codes <- c("M1030", "225944", "V-006", "M1439", "V-055",
+           "M1010", "V-003")
+rows <- lists[match(codes, lists$code),
+              c("list", "name", "district")]
+print(rows, row.names = FALSE)
+knitr::kable(
+  data.frame(offices[rows$list], rows$name, rows$district),
+  col.names = c("List", "Name", "District"), row.names = FALSE,
+  align = "llr")
+```
+
+::: {.walkthrough title="How many places are in these seven rows?"}
+```{r}
+#| chunk: clean
+# Capitals do not count, short forms are written out, II is 2.
+clean <- function(name) {
+  name <- toupper(name)
+  name <- sub("^(PKM|PUSK\\.)", "PUSKESMAS", name)
+  sub(" II$", " 2", name)
+}
+length(unique(rows$name))
+length(unique(clean(rows$name)))
+```
+
+1. As typed, there are `r length(unique(rows$name))` different names.
+
+2. Write the short forms out. `r length(unique(clean(rows$name)))` names are
+   left.
+
+   Bougenvil, Bougenvil II, Teratai Barat, Tertaai Barat
+
+3. *Tertaai* is *Teratai* with two letters swapped, and everything else agrees.
+   We take it for a slip of the finger.
+
+4. One *Bougenvil* sits in district 2, the home of *Bougenvil II*. A forgotten
+   *II*? The same office has *II* on a row of its own, so the district is the
+   likelier mistake. Somebody should telephone.
+
+::: {.result}
+Seven rows, three places. Two of the steps needed a person to make up their
+mind.
+:::
+:::
+
+That was seven rows of `r nrow(lists)`.
+
+## A rule for the other rows
+
+Now the pencil's work as a rule: clean the spelling, then call two rows the same
+place if name, district and kind all agree. This is **record matching**.
+Matching patients, with points for each clue, has
+[its own chapter](/lectures/interoperability/identity/).
+
+```{r}
+#| chunk: rule
+key <- function(d) paste(clean(d$name), d$district, d$kind)
+partner <- match(key(others), key(ministry))  # NA: none found
+sum(!is.na(partner))
+```
+
+We also try a forgiving rule. It still wants the same district and kind, but
+lets the cleaned names differ by up to two letters.
+
+```{r}
+#| chunk: forgiving
+forgiving <- function(i) {
+  near <- which(ministry$district == others$district[i] &
+                  ministry$kind == others$kind[i])
+  apart <- adist(clean(others$name[i]),
+                 clean(ministry$name[near]))
+  if (min(apart) > 2) NA else near[which.min(apart)]
+}
+partner2 <- sapply(seq_len(nrow(others)), forgiving)
+sum(!is.na(partner2))
+```
+
+Our simulated lists also carry a column that no real list has: the place each
+row truly stands for. We open it only to mark the answers.
+
+```{r}
+#| chunk: marks
+inside <- others$facility %in% ministry$facility  # the truth
+mark <- function(partner) {
+  joined <- !is.na(partner)
+  same <- ministry$facility[partner] == others$facility
+  c(rightly = sum(joined & same, na.rm = TRUE),
+    wrongly = sum(joined & !same, na.rm = TRUE),
+    missed = sum(!joined & inside))
+}
+marks <- rbind(exact = mark(match(others$name, ministry$name)),
+               rule = mark(partner), forgiving = mark(partner2))
+marks
+```
+
+```{r}
+#| label: tbl-marks
+#| echo: false
+#| tbl-cap: !expr sprintf("Marking three rules on the %d simulated rows that have a partner in the ministry's list.", sum(inside))
+knitr::kable(
+  data.frame(c("Same spelling", "Our rule", "Forgiving rule"), marks),
+  col.names = c("Rule", "Joined rightly", "Joined wrongly", "Missed"),
+  row.names = FALSE, align = "lrrr")
+```
+
+@tbl-marks makes the forgiving rule look like a bargain, until we read its
+`r marks["forgiving", "wrongly"]` mistakes. Both times the row had the wrong
+district, and the rule joined it to a namesake with *II* at the end. To a
+computer *II* is just two letters.
+
+A missed row stays on a pile where somebody can see it. A wrong join disappears:
+two health centres share one line, perhaps one delivery of vaccine, and nothing
+looks odd.
+
+::: {.takeaway}
+Let a rule join what agrees and suggest what nearly agrees. A person settles the
+rest.
+:::
+
+A score of no wrong joins flatters our rule, since in our invented province no
+two places of one kind share a name. A team that assembled lists of health
+facilities across Africa reports that real place names repeat within a country
+and are spelled differently by different writers.[^maina] There the district
+check earns its keep.
+
+::: {.deeper title="What the district check costs here"}
+```{r}
+#| chunk: variants
+by_clean <- match(clean(others$name), clean(ministry$name))
+mark(by_clean)
+sum(duplicated(key(ministry)))  # found within one list
+```
+
+Cleaned names alone, without district or kind, find
+`r mark(by_clean)[["rightly"]]` rows rightly, against
+`r marks["rule", "rightly"]` for our rule. The check on the district throws away
+`r mark(by_clean)[["rightly"]] - marks["rule", "rightly"]` true pairs, rows
+typed with a wrong district, and prevents no wrong one. Where names repeat, it
+is what keeps two places apart.
+
+The forgiving rule counts the fewest single letters to add, drop or change that
+turn one name into the other, so two swapped letters count as two. Run on the
+ministry's list alone, our rule finds `r sum(duplicated(key(ministry)))` of the
+`r sum(duplicated(ministry$facility))` places entered twice.
+
+Our invented closed places all have *Lama*, "old", in their names. No real list
+is so obliging, and no rule here uses it.
+:::
+
+## So how many?
+
+Poured into one by our rule, the `r nrow(lists)` rows become
+`r length(unique(key(lists)))` entries, a fourth number. Some places are still
+there twice, and the rule cannot know which have closed. The column of truth
+can.
+
+```{r}
+#| chunk: count
+open <- lists$facility < 900  # 901 and up: a place that closed
+second <- duplicated(lists[c("list", "facility")])
+held <- cbind(
+  open = tapply(open & !second, lists$list, sum),
+  twice = tapply(open & second, lists$list, sum),
+  closed = tapply(!open, lists$list, sum))[names(offices), ]
+held
+length(unique(lists$facility[open]))
+province <- read.csv("../files/facilities.csv")
+nrow(province)
+lost <- province[!province$facility %in% lists$facility, ]
+lost[, c("kind", "district")]
+```
+
+```{r}
+#| include: false
+on_any <- length(unique(lists$facility[open]))
+vaccinates <- province$facility[province$kind != "clinic"]
+no_vaccine <- sum(!vaccinates %in%
+                    lists$facility[lists$list == "vaccines"])
+```
+
+```{r}
+#| label: tbl-held
+#| echo: false
+#| tbl-cap: "What the rows of each simulated list really are."
+knitr::kable(
+  data.frame(offices, held),
+  col.names = c("List", "Open places", "Second entries",
+                "Closed places"),
+  row.names = FALSE, align = "lrrr")
+```
+
+Together the lists hold `r on_any` different open places. The province, also
+simulated, has `r nrow(province)`. One `r lost$kind` in district
+`r lost$district` is on no list at all, and no matching finds a place that nobody
+wrote down. Somebody has to go and look.
+
+Money follows lists: the insurer's still has `r held["insurer", "closed"]`
+closed places. Vaccine follows them too: if deliveries go by the vaccine
+office's list, `r no_vaccine` open health centres or hospitals get none.
+
+Then there is the **denominator**, the number under the line in a share. Suppose
+all `r held["ministry", "open"]` open places on the ministry's list send their
+monthly report. The ministry reads `r held["ministry", "open"]` of
+`r size[["ministry"]]`, or
+`r pct(held["ministry", "open"] / size[["ministry"]])`, and chases
+`r size[["ministry"]] - held["ministry", "open"]` rows that cannot answer.
+
+## What is one place?
+
+"A clinic opens a second door across town," says the engineer. "One place or
+two?"
+
+"Depends who is asking," says the doctor, who has just described how we got three
+lists.
+
+The World Health Organization (WHO) and its partners have a guide to such
+lists. It advises settling first what counts as a facility and which kinds go
+in.[^package] The rest needs settling too. @tbl-life is our suggestion. Another
+province may answer differently, provided it writes the answer down.
+
+| What happens | Its number | In the list |
+|:--|:--|:--|
+| A place opens | A new one | Added as open |
+| It moves | The same | New address, old one kept |
+| New name or owner | The same | New value, old one kept |
+| A branch with its own staff opens | Its own | A second entry |
+| It closes | The same, for ever | Marked closed, kept |
+| It was entered twice | One survives | The other points to it |
+
+: Our suggestion for the life of an entry. {#tbl-life}
+
+## One list, one owner, one number
+
+What we are building is called a **master facility list**. The guide's words are
+"the complete, up-to-date, authoritative listing of the health facilities in a
+particular country", and ours is for a province. *Authoritative* means that when
+two lists disagree, this one holds until it is corrected. The program that stores
+and shares it is a **facility registry**.
+
+It needs an owner. The guide asks for a home that is accountable and able to keep
+it up for years, often a part of the ministry of health. We would add one person's
+name on the door. Copying should run one way only, says the guide: other offices
+take names and numbers from this list into theirs.
+
+It needs a number. Today our first Bougenvil is M1030 to the ministry, 225944 to
+the insurer and V-006 to the vaccine office. The guide wants a number that says
+nothing about the place, since names and borders change, and that stays once
+given. We would add that it is never given out again, even after a closure,
+because old reports still point at it.
+
+And it needs few columns. The guide's minimum is roughly number, official name,
+kind, owner, address and district, contact, a point on the map, whether it is
+open, and the date of the information. Every further column is one more thing to
+keep true.
+
+::: {.deeper title="Why the number should mean nothing"}
+A code such as "district 3, health centre 7" reads nicely until district 3 is cut
+in two. The guide reports that the Philippines tried codes built from
+administrative units and found them too hard to maintain, because the units
+changed often. It also advises against codes that begin with a zero, which some
+programs silently drop, and against numbers made up by hand. Our
+codes are read as text for the same reason: V-006 is a label, and nobody will
+ever add two of them.
+:::
+
+## Who may change what
+
+The first to know that a centre has moved works there or nearby. The keeper of
+the list is far away. So many may **propose** a change, and few may **approve**
+it.
+
+In our province the head of a place could propose a new telephone number, and
+the district office an opening or a closure, after seeing it. The list's office
+approves. A log keeps old value, new value, date, proposer and approver.
+
+The guide's log also says which of two things happened. A **correction** means
+the old value was never true, like our vaccine office's wrong district. A **real
+change** means it was true until last Tuesday. Whoever recounts last year needs to
+know which.
+
+Nothing is deleted. A closed centre saw patients, and their records still name
+it.
+
+## How it stays true next year
+
+A list starts ageing on the day it is finished. The guide's test for a list that
+works includes entries verified within the past two years.
+
+```{r}
+#| chunk: recent
+recent <- lists$checked >= 2022  # two years up to the end of 2023
+tapply(recent, lists$list, sum)[names(offices)]
+```
+
+```{r}
+#| include: false
+fresh <- tapply(recent, lists$list, mean)
+```
+
+```{r}
+#| label: fig-checked
+#| fig-cap: "When each row of the simulated lists was last checked. The ministry's list is mostly old."
+#| fig-alt: !expr sprintf("Three panels of bars by year from 2016 to 2023. Most rows of the insurer and the vaccine office were checked in 2022 or 2023. The ministry's rows are spread back to 2016, and only %s were checked in 2022 or 2023.", pct(fresh[["ministry"]]))
+#| fig-height: 4.8
+seen <- as.data.frame(table(list = lists$list, year = lists$checked))
+seen$year <- as.integer(as.character(seen$year))
+seen$office <- factor(offices[as.character(seen$list)], offices)
+seen$age <- ifelse(seen$year >= 2022, "2022 or 2023", "earlier")
+ggplot(seen, aes(year, Freq, fill = age)) +
+  geom_col() +
+  facet_wrap(~office, ncol = 1) +
+  scale_fill_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_x_continuous(breaks = 2016:2023) +
+  scale_y_continuous(breaks = c(0, 20, 40)) +
+  labs(x = "Year last checked", y = "Rows", fill = "Checked")
+```
+
+In the ministry's list `r pct(fresh[["ministry"]])` of the rows pass
+(@fig-checked). Proposals alone will not fix this, because a place that sends no
+news may have nothing to report, or may be shut. Somebody must also go and ask,
+all year round.
+
+::: {.walkthrough title="How much checking does a year need?"}
+```{r}
+#| chunk: work
+a_month <- nrow(province) / 12
+a_month / length(unique(province$district))
+old_rows <- sum(lists$list == "ministry" & !recent)
+old_rows / a_month
+```
+
+1. We check every open place once a year.
+
+   `r nrow(province)` / 12 = `r a_month` places a month
+
+2. Share them among the districts.
+
+   `r a_month` / `r length(unique(province$district))` = `r a_month / length(unique(province$district))` per district a month, on average
+
+3. The ministry also has `r old_rows` rows last checked before 2022. At the same
+   pace they take
+
+   `r old_rows` / `r a_month` = `r round(old_rows / a_month)` months
+
+::: {.result}
+Ten checks a month, about one in each district, keep a yearly round going, if
+checking is somebody's job.
+:::
+:::
+
+A supervision round that already happens can carry the check. The guide warns that such rounds may happen less often than the rules say, and
+may skip private places altogether.
+
+::: {.takeaway}
+A list is true on the day it is checked. Give the checking a name, a date and
+money.
+:::
+
+## People have numbers too
+
+The ministry's next question will be how many health workers there are. The same
+idea applies. WHO has proposed a minimum set of data for a **health workforce
+registry**, a single authoritative source that counts those who work or have
+worked, in public and private service. It records each licence, the permission to
+practise, with the date it was issued and the date it runs out.[^workforce]
+
+The same rules serve: one number for life, a lapsed licence marked rather than
+removed, and licences confirmed by the body that grants them. One thing differs.
+A list of nurses is about people, so who
+[may read it](/lectures/interoperability/access/) has to be decided first.
+
+## Others have been here
+
+The team that remarked on repeated names gathered 98,745 public health facilities
+in 50 countries and islands of sub-Saharan Africa, from government and other
+sources. Every source database had duplicates. Another team later looked for
+official national lists that anybody could download and analyse, and found them
+for seven of 52 African countries. They may have missed some, as they say
+themselves. Their verdict is that such lists are unlikely ever to be entirely
+complete or accurate, and that opening them to others helps to update them.[^south]
+
+So how many places of care are there? In our invented province
+`r nrow(province)`, and no office had that number. On Monday, ask for the lists,
+who owns each, who may add a row, and when a row was last checked.
+
+"Fine," says the engineer. "The list is right today. Which computer does it live
+on?" That is the next chapter,
+[Somebody Else's Computer](/lectures/digital-health/hosting/).
+
+[^maina]: Maina J, Ouma PO, Macharia PM, et al. (2019). A spatial database of
+    health facilities managed by the public health sector in sub Saharan Africa.
+    *Scientific Data*. <https://doi.org/10.1038/s41597-019-0142-2>
+
+[^package]: World Health Organization (2018). *Master Facility List Resource
+    Package: guidance for countries wanting to strengthen their Master Facility
+    List*. <https://www.who.int/publications/i/item/-9789241513302>
+
+[^workforce]: World Health Organization (2015). *Human resources for health
+    information system: minimum data set for health workforce registry*.
+    <https://www.who.int/publications/i/item/9789241549226>
+
+[^south]: South A, Dicko A, Herringer M, et al. (2021). A reproducible picture of
+    open access health facility data in Africa and R tools to support
+    improvement. *Wellcome Open Research*.
+    <https://doi.org/10.12688/wellcomeopenres.16075.2>
