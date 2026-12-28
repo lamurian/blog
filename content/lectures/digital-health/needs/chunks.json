@@ -1,5 +1,52 @@
 {
-  "chunks": {},
+  "chunks": {
+    "chances": {
+      "code": "# Chance of passing: at least \"need\" successes in \"tries\"\npasses <- function(rate, tries, need) {\n  1 - pbinom(need - 1, tries, rate)\n}\nc(poor_10 = passes(0.7, 10, 9), good_10 = passes(0.9, 10, 9),\n  poor_50 = passes(0.7, 50, 45), good_50 = passes(0.9, 50, 45))",
+      "output": "     poor_10      good_10      poor_50      good_50 \n0.1493083459 0.7360989291 0.0007228617 0.6161230077 "
+    },
+    "fig-morning": {
+      "alt": "Twelve numbered boxes joined by a line, in three columns headed with the patient, on paper and on the screen. The line zigzags between the columns. Most boxes are in the paper column. The longest step is finding the card, 3 minutes. Finding the card, searching the list, copying to the card and ticking the tally carry a diamond for an interruption.",
+      "caption": "One invented visit, from top to bottom, with the minutes of each step. The work crosses between patient, paper and screen. A diamond marks an interrupted step. Everything here is made up.",
+      "code": "library(ggplot2)\nnotes$lane <- match(notes$tool, c(\"patient\", \"paper\", \"screen\"))\nnotes$nr <- 1:12\nggplot(notes, aes(lane, nr)) +\n  geom_path(colour = \"#6b7178\", linewidth = 0.8) +\n  geom_tile(aes(fill = tool), width = 0.94, height = 0.78,\n            colour = \"#161c26\", show.legend = FALSE) +\n  geom_text(aes(label = paste0(step, \", \", minutes))) +\n  geom_point(data = notes[notes$interrupted, ],\n             aes(lane + 0.47, nr - 0.4),\n             shape = 23, size = 4, colour = \"#161c26\",\n             fill = \"#d9822b\") +\n  scale_fill_manual(values = c(patient = \"#ffffff\",\n                               paper = \"#f4e3c8\",\n                               screen = \"#d3e9ea\")) +\n  scale_x_continuous(breaks = 1:3, position = \"top\",\n                     limits = c(0.5, 3.52),\n                     labels = c(\"With the\\npatient\", \"On paper\",\n                                \"On the\\nscreen\")) +\n  scale_y_reverse() +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major = element_blank(),\n        axis.text.y = element_blank())",
+      "figure": "figures/fig-morning-1.svg",
+      "output": ""
+    },
+    "fig-testers": {
+      "alt": "Three rising curves of the chance to see a fault against the number of testers from 1 to 20. A fault that 1 tester in 2 meets is near certain by 7 testers. One that 31 in 100 meet passes 80 percent at 5 testers. One that 1 in 10 meets is at 41 percent with 5 testers and reaches 80 percent only at 16.",
+      "caption": "The rarer the stumble, the more testers it takes. A calculation, not data: each tester is assumed to meet the fault with the same chance, independently.",
+      "code": "curves <- expand.grid(n = 1:20, p = c(0.5, 0.31, 0.1))\ncurves$seen <- seen(curves$p, curves$n)\nggplot(curves, aes(n, seen, group = p)) +\n  geom_vline(xintercept = 5, colour = \"#6b7178\", linetype = \"dotted\") +\n  geom_line(aes(linetype = factor(p)), colour = \"#0f7981\",\n            linewidth = 1, show.legend = FALSE) +\n  annotate(\"text\", x = c(10.8, 9.5, 13), y = c(1.06, 0.87, 0.6),\n           label = c(\"1 tester in 2 meets it\", \"about 1 in 3\",\n                     \"1 in 10\")) +\n  scale_x_continuous(breaks = c(1, 5, 10, 15, 20)) +\n  scale_y_continuous(limits = c(0, 1.1), breaks = 0:4 / 4,\n                     labels = paste0(25 * 0:4, \"%\")) +\n  labs(x = \"Number of testers\", y = \"Chance to see the fault\")",
+      "figure": "figures/fig-testers-1.svg",
+      "output": ""
+    },
+    "finds": {
+      "code": "# INVENTED: seconds to find a returning patient, ten tries\nseconds <- c(9, 11, 12, 8, 14, 10, 13, 41, 9, 38)\nc(average = mean(seconds), within_20 = sum(seconds <= 20))",
+      "output": "  average within_20 \n     16.5       8.0 "
+    },
+    "minutes": {
+      "code": "total <- sum(notes$minutes)\nlooking <- sum(notes$minutes[notes$looking])\nagain <- sum(notes$minutes[notes$again])\npatient <- sum(notes$minutes[notes$tool == \"patient\"])\nc(total = total, looking = looking, again = again,\n  patient = patient, rest = total - looking - again - patient)",
+      "output": "  total looking   again patient    rest \n   11.5     4.8     2.6     2.5     1.6 "
+    },
+    "mixed": {
+      "code": "# Half of the faults are easy to meet, half hard; mean p is 0.31\np <- c(easy = 0.52, hard = 0.10)\nc(each = seen(p, 5), together = mean(seen(p, 5)),\n  if_all_alike = seen(mean(p), 5))",
+      "output": "   each.easy    each.hard     together if_all_alike \n   0.9745196    0.4095100    0.6920148    0.8435969 "
+    },
+    "needed": {
+      "code": "# How many testers for an 80% chance to see the fault at least once?\nneeded <- function(p) ceiling(log(0.2) / log(1 - p))\nround(c(half = needed(0.5), third = needed(0.31),\n        tenth = needed(0.1)))",
+      "output": " half third tenth \n    3     5    16 "
+    },
+    "notes": {
+      "code": "# INVENTED: our notes on one returning patient at the desk\nnotes <- data.frame(\n  step = c(\"Ask name\", \"Find card\", \"Name in book\",\n           \"Type name\", \"Search list\", \"Take pressure\",\n           \"On a scrap\", \"Copy to card\", \"Type pressure\",\n           \"Read old note\", \"Next date\", \"Tick tally\"),\n  tool = c(\"patient\", \"paper\", \"paper\", \"screen\", \"screen\",\n           \"patient\", \"paper\", \"paper\", \"screen\", \"paper\",\n           \"paper\", \"paper\"),\n  minutes = c(0.5, 3.0, 0.8, 1.0, 1.2, 2.0,\n              0.3, 0.5, 0.7, 0.6, 0.5, 0.4),\n  looking = 1:12 %in% c(2, 5, 10),        # hunting for something\n  again = 1:12 %in% c(4, 8, 9, 12),       # written once already\n  interrupted = 1:12 %in% c(2, 5, 8, 12)\n)\nnotes",
+      "output": "            step    tool minutes looking again interrupted\n1       Ask name patient     0.5   FALSE FALSE       FALSE\n2      Find card   paper     3.0    TRUE FALSE        TRUE\n3   Name in book   paper     0.8   FALSE FALSE       FALSE\n4      Type name  screen     1.0   FALSE  TRUE       FALSE\n5    Search list  screen     1.2    TRUE FALSE        TRUE\n6  Take pressure patient     2.0   FALSE FALSE       FALSE\n7     On a scrap   paper     0.3   FALSE FALSE       FALSE\n8   Copy to card   paper     0.5   FALSE  TRUE        TRUE\n9  Type pressure  screen     0.7   FALSE  TRUE       FALSE\n10 Read old note   paper     0.6    TRUE FALSE       FALSE\n11     Next date   paper     0.5   FALSE FALSE       FALSE\n12    Tick tally   paper     0.4   FALSE  TRUE        TRUE"
+    },
+    "remind": {
+      "code": "# INVENTED rule, for practice only: no clinical advice\ntoday <- as.Date(\"2025-06-21\")\nlast <- as.Date(c(\"2025-01-10\", \"2022-03-05\", \"2023-06-21\", NA))\nfirst_try <- today - last > 731     # over two years\nremind <- is.na(last) | first_try   # ... or never measured\ndata.frame(last, first_try, remind)",
+      "output": "        last first_try remind\n1 2025-01-10     FALSE  FALSE\n2 2022-03-05      TRUE   TRUE\n3 2023-06-21     FALSE  FALSE\n4       <NA>        NA   TRUE"
+    },
+    "testers": {
+      "code": "# Chance that at least one of n testers runs into a fault that\n# each of them meets with chance p\nseen <- function(p, n) 1 - (1 - p)^n\nround(c(common = seen(0.31, 5), rare = seen(0.10, 5)), 3)",
+      "output": "common   rare \n 0.844  0.410 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +119,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/needs/index.md": "17c08cfa9b46edde363608368ca6c81f49d92b83ef48b8894de3102e21b72255",
-    "content/lectures/digital-health/needs/index.qmd": "833d59caf7a410744107322b79a29ce6ee712f5679ed631508878dec524b9871",
+    "content/lectures/digital-health/needs/figures/fig-morning-1.svg": "1097fe4e74f2e1da6aae681a763695543657a32492eab45fd7432dd1e38f71c9",
+    "content/lectures/digital-health/needs/figures/fig-testers-1.svg": "c7dce5f1a4182af715780bb325e93be50a89d742c08fed3cafff00382930803d",
+    "content/lectures/digital-health/needs/index.md": "c6c3a5fb9025050004604f8f814c6a7713377c5e2b0dfba050444cc148300eb9",
+    "content/lectures/digital-health/needs/index.qmd": "3915d8320d9931dde946ac2bdec8dc6a6ade923960edb0b6b8d109ba530d458f",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
