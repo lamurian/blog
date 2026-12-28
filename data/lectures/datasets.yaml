@@ -47,6 +47,12 @@ meps:
 kenya:
   name: Kenyan households that sought care, 2013
   kind: real
+rand-hie:
+  name: the plan averages of the RAND Health Insurance Experiment, United States, 1974 to 1981
+  kind: real
+daly-weights:
+  name: the disability weights of the Global Burden of Disease study, 2013
+  kind: real
 statin-model:
   name: the inputs of a published Indonesian study of statins
   kind: real
@@ -61,6 +67,9 @@ nhanes:
   kind: real
 insomnia:
   name: published trials of therapy for insomnia
+  kind: real
+phq-change:
+  name: published studies of the change in a depression score that patients notice
   kind: real
 beatblues:
   name: 100 patients of a trial of a computer program against depression, 2003
@@ -133,6 +142,9 @@ donors:
   kind: real
 jobs:
   name: a trial of job training in the United States in the 1970s, and a survey to compare it with
+  kind: real
+smoking-weight:
+  name: published trials of help to stop smoking, and a published study of a gene that makes smokers smoke more
   kind: real
 vitamin-a:
   name: a trial of vitamin A in 450 villages of Aceh, Indonesia

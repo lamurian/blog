@@ -673,7 +673,7 @@ maintenance.[^7]
 
 | What must be true here | In the Ghana trial |
 |:-----------------------------------|:-----------------------------------|
-| **Reach.** Those who need it are found, and come. | 757 joined: aged 40 or more, newly found, moderately raised, no diabetes or heart disease. |
+| **Reach.** Those who need it are found, and come. | 757 joined: aged 40 or more, pressure uncontrolled, moderately raised, no diabetes or heart disease. |
 | **Effectiveness.** It adds to what we do now. | "Now" meant insurance and a nurse check every three months. |
 | **Adoption.** Centres take it on; nurses may prescribe. | The authors name the lack of a policy for nurse prescribing as a major barrier, even in Ghana. |
 | **Implementation.** Staff, time and drugs are there. | Centres had 76 nurses on average. In that half, drugs were free for a year. |

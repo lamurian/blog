@@ -17,7 +17,7 @@ params:
           invented: "the clinic's budget, with its prices, hours and health gains"
         - dir: demand
           question: "Would a small fee keep away the patients who need care most?"
-          data: [unit-costs, meps]
+          data: [unit-costs, meps, rand-hie]
           invented: "a small clinic and how many would pay each fee"
         - dir: insurance
           question: "Who pays when one bad night costs more than a year's wages?"
@@ -39,7 +39,7 @@ params:
           invented: "three bills"
         - dir: outcomes
           question: "Patients say they feel better. Can we say how much better?"
-          data: [trial, eq5d]
+          data: [trial, eq5d, daly-weights]
           invented: "a man with angina whose lost years are counted"
     - title: "Weighing one against the other"
       chapters:

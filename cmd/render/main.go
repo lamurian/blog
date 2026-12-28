@@ -59,6 +59,8 @@ func render(chapter string) error {
 	}
 	cmd := exec.Command("quarto", "render", filepath.Join(dir, lectures.Source))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	// R writes a minus sign as <U+2212> in a locale that cannot show it.
+	cmd.Env = append(os.Environ(), "LC_ALL=C.UTF-8", "LANG=C.UTF-8")
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("quarto: %w", err)
 	}

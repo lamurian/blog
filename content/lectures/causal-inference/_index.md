@@ -73,7 +73,7 @@ params:
           invented: "two risks of stroke, to show what a ratio does"
         - dir: sensitivity
           question: "How wrong would we have to be?"
-          data: [nhefs, jobs, cohort]
+          data: [nhefs, jobs, cohort, smoking-weight]
           simulated: "a clinic of 100,000 older people with a tonic that does nothing, and smokers with a hidden health scare or a false claim to have stopped"
 ---
 

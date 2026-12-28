@@ -174,6 +174,7 @@ ggplot(counts, aes(made, seen)) +
              colour = "#8a4b00", size = 3.2) +
   scale_fill_manual(values = "#0f7981", name = NULL) +
   scale_shape_manual(values = 16, name = NULL) +
+  guides(fill = guide_legend(order = 1), shape = guide_legend(order = 2)) +
   labs(x = "Others one child infected", y = "Children")
 ```
 
@@ -419,6 +420,7 @@ ggplot(counts, aes(made, seen)) +
              colour = "#8a4b00", size = 3.2) +
   scale_fill_manual(values = "#0f7981", name = NULL) +
   scale_shape_manual(values = 17, name = NULL) +
+  guides(fill = guide_legend(order = 1), shape = guide_legend(order = 2)) +
   labs(x = "Others one child infected", y = "Children")
 ```
 

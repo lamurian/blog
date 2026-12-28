@@ -705,7 +705,7 @@ so its price is the yardstick. Serving all
 What does the district give up to serve all 2,800?
 <!--slot-->
 
-1.  Find the money.
+1.  Find the money, with the price rounded to a whole dollar.
 
     2,800 × 602 =
     1,685,600

@@ -27,9 +27,9 @@ a subdistrict.
 "Measure everybody," says the health officer. "Every adult's blood pressure, and
 every small child's vaccines."
 
-"With six people and twenty working days?" The district has
+"With six people and thirty working days?" The district has
 20,399 adults, so each of your six people would have to measure
-170 a day. "Then visit thirty villages," says the
+113 a day. "Then visit thirty villages," says the
 officer, and wants to know whether thirty can speak for all 96.
 
 Because the district was made by computer, we can find out, since we also hold

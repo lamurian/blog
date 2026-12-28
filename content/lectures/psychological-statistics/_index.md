@@ -16,7 +16,7 @@ params:
           data: [heart, mind, therapy]
         - dir: effect
           question: "Three points better on a depression score. Is that a lot?"
-          data: [therapy, nhanes]
+          data: [therapy, nhanes, phq-change]
         - dir: anova
           question: "Both groups felt better. Did counselling do more than phone calls?"
           data: [therapy]

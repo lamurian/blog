@@ -64,8 +64,8 @@ beside each new place for its first three months and then moved on.
 Each month the province counted a place's visits, the visits **sent** (their
 record reached the platform) and the calls for help. A place that is on the
 platform is **connected**. Before it was, the count of visits sent is left empty.
-An empty count differs from a zero, which would mean a connected place that sent
-nothing. The patients were seen either way. The remaining
+A zero would mean a connected place that sent nothing. The patients were seen either way. Places that keep
+paper records type each visit into the platform's form. The remaining
 5 places have no network at all and never
 joined.
 

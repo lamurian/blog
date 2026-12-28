@@ -626,7 +626,7 @@ so its price is the yardstick. Serving all
 `r n0(patients[["all"]])` reaches further down the list.
 
 ::: {.walkthrough title="What does the district give up to serve all 2,800?"}
-1. Find the money.
+1. Find the money, with the price rounded to a whole dollar.
 
    `r n0(patients[["all"]])` × `r n0(one[["cost"]])` =
    `r n0(patients[["all"]] * round(one[["cost"]]))`
