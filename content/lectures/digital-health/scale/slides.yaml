@@ -1,4 +1,221 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Five places worked beautifully. Then came the other 115
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      It worked beautifully in five places.
+
+      **86%** of their visits reached the platform.
+
+      *The province is invented, its data simulated.*
+    notes: |
+      Say it first: everything about this province is made by computer. The
+      platform means the computers and services that all the programs share.
+
+  - layout: statement
+    heading: '"Now the same"'
+    body: |
+      "In the other 115."
+    notes: |
+      The engineer asks who answers the telephone. The doctor asks whether the
+      patient at the hundredth place gets what the patient at the first one got.
+      Let the room guess what share will reach the platform at the end.
+
+  - layout: content
+    heading: The plan
+    body: |
+      - Five places first: the **pilot**
+      - Then five **waves** of 23, every three months
+      - A team stays three months at each place
+      - Five places never join: no network
+    notes: |
+      January 2022 to December 2023. By July 2023, 115 places are connected.
+      Empty means not connected yet. It is not zero.
+
+  - layout: figure
+    heading: Two counts and a telephone
+    chunk: fig-calendar
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Solid line: of visits in connected places. Dashed: of all visits.
+      At the end of 2022 they read 76% and 34%. Bars: calls jump with each wave.
+
+  - layout: content
+    heading: Divided by what?
+    chunk: december
+    show: [code]
+    notes: |
+      Simulated, December 2023. 62% of visits in connected places, 60% of all
+      visits. Close now, far apart a year earlier. Always say which.
+
+  - layout: statement
+    heading: December 2023
+    body: |
+      **60%** of all visits reached the platform.
+
+      The pilot had said 86%.
+
+      *Simulated.*
+    notes: |
+      The two numbers are not divided in the same way, nor counted over the same
+      months. The next slides take the comparison apart.
+
+  - layout: content
+    heading: The first five were chosen well
+    body: |
+      | Of each wave | Pilot | Last wave |
+      |---|--:|--:|
+      | Places | 5 | 23 |
+      | Fixed line | 5 | 12 |
+      | 20+ hours of power | 5 | 2 |
+      | Staff trained | 52% | 31% |
+
+      *Simulated.*
+    notes: |
+      A pilot is put where it can work, to find faults in the program. Sensible,
+      and a poor forecast.
+
+  - layout: statement
+    heading: One place is not another
+    body: |
+      What works smoothly in one setting "will operate awkwardly (or not at all)"
+      in another.
+    notes: |
+      Greenhalgh and Papoutsi, BMJ, 2019, from a rapid review of research on
+      spread and scale-up.
+
+  - layout: statement
+    heading: Line them up by joining day
+    body: |
+      Children's heights are compared at the same age, not on the same date.
+    notes: |
+      The pilot has had 24 months, the last wave six. Count each place's months
+      from the day it joined.
+
+  - layout: figure
+    heading: The team leaves, the share drops
+    chunk: fig-since
+    body: |
+      Simulated.
+    notes: |
+      Simulated. 84% with the team, 68% in the fourth month, then a slow sinking.
+      Each line stops where the calendar ran out.
+
+  - layout: statement
+    heading: A trap at month 19
+    body: |
+      All places together: **66%** in month 18, **82%** in month 19.
+
+      Only the pilot has been in that long.
+
+      *Simulated.*
+    notes: |
+      The average of whoever is left. Compare only months that every group has
+      had.
+
+  - layout: content
+    heading: Wave 6, compared alike
+    body: |
+      | Months 4 to 6 | Wave 2 | Wave 6 |
+      |---|--:|--:|
+      | All places | 71% | 54% |
+      | Well supplied | 75% | 82% |
+      | The rest | 59% | 53% |
+
+      *Simulated.*
+    notes: |
+      Well supplied: a fixed line and 20 or more hours of power. Wave 6 has only
+      two such places, so praise nobody. Most of the gap was which places it held.
+
+  - layout: figure
+    heading: Every wave, alike
+    chunk: fig-alike
+    body: |
+      Simulated. The numbers count places.
+    notes: |
+      Simulated. The waves differ mostly in their mix. The pilot still stands 13
+      points above well supplied places of wave 2, and the counts cannot say why.
+
+  - layout: statement
+    heading: The telephone sets the speed
+    body: |
+      One wave: about **207** calls in its first month.
+
+      All at once: about **1,035**.
+
+      The busiest month we had: 312.
+
+      *Simulated.*
+    notes: |
+      About 9 calls a new place in its first month. The size of a wave is set by
+      what the help desk and the team can carry. Staffing is in the chapter on the
+      team. A quiet telephone later is not proof that all is well.
+
+  - layout: statement
+    heading: Pilotitis
+    body: |
+      One small project after another shows that it works.
+
+      None becomes part of the service.
+    notes: |
+      The word is older than Huang, Blaschke and Lucas, 2017, who record the
+      frustration and Uganda's halt on new projects in 2012.
+
+  - layout: statement
+    heading: Installed, or used?
+    body: |
+      Uganda's mTrac: in **every** government facility by March 2013.
+
+      One weekly form: about **50%** reporting in early 2015, **68%** by December.
+    notes: |
+      Huang and others, 2017. Ask of any success story what was counted.
+
+  - layout: content
+    heading: Ready for a wave?
+    body: |
+      - Power and line measured on site
+      - Staff trained shortly before
+      - Somebody to ring, enough for the whole wave
+      - Paper forms for the day it stops
+      - Money for year five
+    notes: |
+      Every place in the wave, one by one. Paper forms are in the chapter on
+      reliability, year five in the one on ownership.
+
+  - layout: statement
+    heading: A stop rule, written first
+    body: |
+      No next wave unless the last one sends **70 in 100** visits in its first
+      month without the team.
+
+      *Invented.*
+    notes: |
+      Wave 3 sent 66% in that month, so wave 4 would have waited. But the
+      timetable left no month alone to look at. We chose 70 after seeing the
+      figures, which a real rule must not.
+
+  - layout: content
+    heading: Three numbers to watch
+    body: |
+      | Number | Divided by |
+      |---|---|
+      | Places connected | all places |
+      | Visits sent | visits in connected places |
+      | Complete | visits sent |
+    notes: |
+      For each wave, weekly. December 2023, simulated: 96%, 62%, 74%. Complete
+      means every field of a sent visit is filled in.
+
+  - layout: statement
+    heading: Why not in 120?
+    body: |
+      Better ground at the start.
+
+      A share that sank when the team left.
+
+      Waves faster than anyone could learn from them.
+    notes: |
+      And the pilot had something more that the counts cannot name. Next: others
+      have done this for whole countries. What did they learn?
