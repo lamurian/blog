@@ -1,5 +1,63 @@
 {
-  "chunks": {},
+  "chunks": {
+    "between": {
+      "code": "n <- nrow(stops)\nrepair <- mean(stops$minutes)                  # minutes down a stop\nbetween <- (year * 60 - sum(stops$minutes)) / n  # minutes up a stop\nc(repair = repair, between = between,\n  availability = 100 * between / (between + repair))",
+      "output": "      repair      between availability \n   100.50000  11844.95455     99.15868 "
+    },
+    "budget": {
+      "code": "c(allowed = allowed, spent = round(down, 1),\n  percent_spent = round(100 * down / allowed))",
+      "output": "      allowed         spent percent_spent \n         87.6          73.7          84.0 "
+    },
+    "fig-cause": {
+      "alt": "For six causes, two shares of the total. Updates have the most stopped minutes, about 34 per cent, but 18 per cent of the requests. Too many requests has only 7 per cent of the minutes and 41 per cent of the requests, the most of any cause. The expired certificate has 14 per cent of the minutes and under 1 per cent of the requests. Network, server and power lie between.",
+      "caption": "Simulated. Each cause’s share of the stopped minutes, and its share of the requests that met a stopped platform.",
+      "code": "total <- rowsum(stops[, c(\"minutes\", \"requests\")], stops$cause)\nshare <- 100 * prop.table(as.matrix(total), 2)\ncauses <- data.frame(cause = rownames(share), share)\ncauses$cause <- factor(causes$cause,\n                       causes$cause[order(causes$requests)])\nlong <- data.frame(\n  cause = rep(causes$cause, 2),\n  share = c(causes$minutes, causes$requests),\n  what = rep(c(\"stopped minutes\", \"requests that met a stop\"),\n             each = 6))\nggplot(long, aes(share, cause)) +\n  geom_segment(data = causes, aes(x = minutes, xend = requests,\n               yend = cause), colour = \"#dadbdb\", linewidth = 1.5) +\n  geom_point(aes(colour = what, shape = what), size = 3.5) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_y_discrete(labels = function(x) sub(\" (cert|req)\",\n                                            \"\\n\\\\1\", x)) +\n  scale_x_continuous(limits = c(0, NA)) +\n  labs(x = \"Share of the year's total (%)\", y = NULL,\n       colour = NULL, shape = NULL) +\n  guides(colour = guide_legend(nrow = 2),\n         shape = guide_legend(nrow = 2))",
+      "figure": "figures/fig-cause-1.svg",
+      "output": ""
+    },
+    "fig-recover": {
+      "alt": "A time line of one day. A copy is made at one in the night. From then until the stop at eleven, ten hours of typed work are not in the copy. From the stop at eleven until the platform is back at three in the afternoon, four hours pass without a record.",
+      "caption": "An invented day. The last copy sets how much is lost, and the repair sets how long the desk goes without.",
+      "code": "ggplot() +\n  annotate(\"segment\", x = 0, xend = 18, y = 0, yend = 0) +\n  annotate(\"rect\", xmin = 1, xmax = 11, ymin = 0, ymax = 0.35,\n           fill = \"#8a4b00\", alpha = 0.25) +\n  annotate(\"rect\", xmin = 11, xmax = 15, ymin = 0, ymax = 0.35,\n           fill = \"#0f7981\", alpha = 0.45) +\n  annotate(\"segment\", x = c(1, 11, 15), xend = c(1, 11, 15),\n           y = 0, yend = 0.55) +\n  annotate(\"text\", x = c(1, 11, 15), y = 0.72,\n           label = c(\"copy\", \"stop\", \"back\")) +\n  annotate(\"text\", x = c(6, 13), y = -0.4, lineheight = 0.9,\n           label = c(\"How much\\nis lost?\", \"How long\\nwithout?\")) +\n  scale_x_continuous(breaks = c(1, 6, 11, 15),\n                     labels = c(\"01:00\", \"06:00\", \"11:00\", \"15:00\"),\n                     limits = c(0, 18)) +\n  scale_y_continuous(limits = c(-0.75, 0.9)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-recover-1.svg",
+      "output": ""
+    },
+    "fig-year": {
+      "alt": "A scatter of 44 marks, one for each stop, with the date along the bottom and the hour of the day up the side. Marks lie all over the year, more of them between eight in the morning and five in the afternoon. The largest is at eight in the evening in April, an expired certificate. Three triangles near nine and ten in the morning, in August, October and December, are stops from too many requests.",
+      "caption": "Every stop of the simulated year, by date and by the hour it began. Larger marks are longer stops, and the shaded hours are from eight to five.",
+      "code": "library(ggplot2)\nstops$day <- as.Date(stops$date)\nstops$full <- ifelse(stops$cause == \"too many requests\",\n                     \"too many requests\", \"any other cause\")\nggplot(stops, aes(day, hour)) +\n  annotate(\"rect\", xmin = as.Date(\"2023-01-01\"),\n           xmax = as.Date(\"2023-12-31\"), ymin = 8, ymax = 17,\n           fill = \"#161c26\", alpha = 0.07) +\n  geom_point(aes(size = minutes, colour = full, shape = full),\n             alpha = 0.85) +\n  annotate(\"text\", x = as.Date(\"2023-01-01\"), y = 24.6, hjust = 0,\n           label = \"expired certificate\") +\n  annotate(\"segment\", x = as.Date(\"2023-04-01\"), y = 23.4,\n           xend = as.Date(\"2023-04-15\"), yend = 21) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_size_area(max_size = 9, breaks = c(10, 100, 600)) +\n  scale_x_date(breaks = as.Date(paste0(\"2023-\", c(\"01\", \"04\",\n               \"07\", \"10\"), \"-01\")), date_labels = \"%b\") +\n  scale_y_continuous(breaks = 0:4 * 6, limits = c(0, 25),\n                     labels = paste0(0:4 * 6, \":00\")) +\n  labs(x = NULL, y = \"Hour the stop began\", colour = NULL,\n       shape = NULL, size = \"Minutes\") +\n  guides(colour = guide_legend(order = 1),\n         shape = guide_legend(order = 1)) +\n  theme(legend.box = \"vertical\", legend.margin = margin(0, 0, 0, 0))",
+      "figure": "figures/fig-year-1.svg",
+      "output": ""
+    },
+    "lengths": {
+      "code": "longest <- sort(stops$minutes, decreasing = TRUE)\nc(median = median(stops$minutes), longest = longest[1],\n  share_of_ten = round(100 * sum(longest[1:10]) / sum(longest)))",
+      "output": "      median      longest share_of_ten \n        65.5        640.0         58.0 "
+    },
+    "months": {
+      "code": "month <- factor(substr(stops$date, 6, 7), sprintf(\"%02d\", 1:12))\nlost <- tapply(stops$minutes, month, sum, default = 0)\ndays <- c(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)\nby_month <- setNames(100 * (1 - lost / (days * 1440)), month.name)\nround(by_month, 1)",
+      "output": "  January  February     March     April       May      June      July    August \n     99.6      99.3      98.4      97.3      99.4     100.0      99.1      98.6 \nSeptember   October  November  December \n     99.6      99.4      99.5      99.5 "
+    },
+    "nines": {
+      "code": "promise <- c(99, 99.9, 99.99)\nhours_year <- year * (100 - promise) / 100\nround(rbind(year = hours_year, month = hours_year * 30 / 365), 2)",
+      "output": "      [,1] [,2] [,3]\nyear  87.6 8.76 0.88\nmonth  7.2 0.72 0.07"
+    },
+    "notice": {
+      "code": "told <- table(stops$told_by)\ntold\nknown <- sum(stops$noticed)\nc(until_known = known, median = median(stops$noticed),\n  share = round(100 * known / sum(stops$minutes)))\ntapply(stops$noticed, stops$told_by, median)  # minutes, typical",
+      "output": "\na caller an alarm \n      26       18 \nuntil_known      median       share \n       1491          19          34 \na caller an alarm \n    20.0     18.5 "
+    },
+    "stops": {
+      "code": "stops <- read.csv(\"../files/outages.csv\")\nyear <- 365 * 24                      # hours\nallowed <- year * (100 - 99) / 100    # hours a promise of 99% allows\ndown <- sum(stops$minutes) / 60       # hours the platform was down\nup <- 100 * (1 - down / year)         # % of the year it was up\nround(c(allowed = allowed, down = down, up = up), 2)",
+      "output": "allowed    down      up \n  87.60   73.70   99.16 "
+    },
+    "two-stops": {
+      "code": "night <- stops[stops$cause == \"expired certificate\", ]\nmorning <- stops[stops$date == \"2023-10-02\", ]\nrbind(night, morning)[, c(\"date\", \"hour\", \"minutes\", \"requests\")]\n# The hours of requests that each stop touched\nat <- function(stop) which(load$from == stop$from)\nevening <- load$requests[at(night) + 0:10]\nrush <- load$requests[at(morning) + 0:1]\nevening\nrush",
+      "output": "         date hour minutes   requests\n17 2023-04-19   20     640   749.3333\n33 2023-10-02    9     115 25159.6667\n [1] 142 192  58  40  35  37  30  24  50  40 152\n[1] 15047 11032"
+    },
+    "weigh": {
+      "code": "load <- read.csv(\"../files/load.csv\")\nload$from <- 60 * (seq_len(nrow(load)) - 1) # minutes into 2023\nday <- as.integer(as.Date(stops$date) - as.Date(\"2023-01-01\"))\nstops$from <- 1440 * day + 60 * stops$hour\n\n# Requests that would have come while the platform was stopped\nmet <- function(from, minutes) {\n  inside <- pmin(load$from + 60, from + minutes) -\n    pmax(load$from, from)\n  sum(load$requests * pmax(inside, 0) / 60)\n}\nstops$requests <- mapply(met, stops$from, stops$minutes)\nserved <- 100 * (1 - sum(stops$requests) / sum(load$requests))\nround(served, 2)",
+      "output": "[1] 98.61"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +130,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/reliability/index.md": "440a1df804136b00e626eedac6d80af81a0cf3547200d44b28b508ecb9f383ab",
-    "content/lectures/digital-health/reliability/index.qmd": "5523ff258fe34bfbb6c05e5a78d13341e77a832369f4ee398e82db8158e3dada",
+    "content/lectures/digital-health/reliability/figures/fig-cause-1.svg": "ba89e22ac7c76485da74d5528b608b19f1347d51280c032c1e9355ad33c0708e",
+    "content/lectures/digital-health/reliability/figures/fig-recover-1.svg": "9f205e6f4796ee8526755e3804d5e80e0ca1b0811ce5e41e78c006e5ce8ca0df",
+    "content/lectures/digital-health/reliability/figures/fig-year-1.svg": "2d475ffc6ae9dc5cdf722b418f4fc8c9097bbb4658d90ebf3d0ce6b4d2e84c82",
+    "content/lectures/digital-health/reliability/index.md": "67df1732575cd5c4f1dc03dcadec750f681e88578af6e9684b1ba007874f8cc1",
+    "content/lectures/digital-health/reliability/index.qmd": "e6cae3c760d98ebd7e2f81ace590ec9346f5a566da32a3b3d330c838e32e7640",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

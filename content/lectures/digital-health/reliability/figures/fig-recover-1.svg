@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='201.60pt' viewBox='0 0 439.20 201.60'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyMDEuNjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='201.60' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMDEuNjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NS45OHwxNzcuMDg='>
+    <rect x='5.98' y='5.98' width='415.29' height='171.10' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NS45OHwxNzcuMDg=)'>
+<line x1='24.85' y1='98.60' x2='402.39' y2='98.60' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<rect x='45.83' y='65.60' width='209.74' height='32.99' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8A4B00; fill-opacity: 0.25;' />
+<rect x='255.57' y='65.60' width='83.90' height='32.99' style='stroke-width: 1.36; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981; fill-opacity: 0.45;' />
+<line x1='45.83' y1='98.60' x2='45.83' y2='46.75' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='255.57' y1='98.60' x2='255.57' y2='46.75' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<line x1='339.47' y1='98.60' x2='339.47' y2='46.75' style='stroke-width: 1.36; stroke-linecap: butt;' />
+<text x='45.83' y='35.45' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='30.23px' lengthAdjust='spacingAndGlyphs'>copy</text>
+<text x='255.57' y='35.45' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='26.73px' lengthAdjust='spacingAndGlyphs'>stop</text>
+<text x='339.47' y='35.45' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='29.94px' lengthAdjust='spacingAndGlyphs'>back</text>
+<text x='150.70' y='134.02' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='65.70px' lengthAdjust='spacingAndGlyphs'>How much</text>
+<text x='150.70' y='148.06' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='42.38px' lengthAdjust='spacingAndGlyphs'>is lost?</text>
+<text x='297.52' y='134.02' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='58.12px' lengthAdjust='spacingAndGlyphs'>How long</text>
+<text x='297.52' y='148.06' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='52.11px' lengthAdjust='spacingAndGlyphs'>without?</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMDEuNjA=)'>
+<text x='45.83' y='192.81' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='33.64px' lengthAdjust='spacingAndGlyphs'>01:00</text>
+<text x='150.70' y='192.81' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='36.42px' lengthAdjust='spacingAndGlyphs'>06:00</text>
+<text x='255.57' y='192.81' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='30.72px' lengthAdjust='spacingAndGlyphs'>11:00</text>
+<text x='339.47' y='192.81' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='33.34px' lengthAdjust='spacingAndGlyphs'>15:00</text>
+</g>
+</g>
+</svg>
