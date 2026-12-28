@@ -175,8 +175,7 @@ Six questions, in the order of our brief. The advice itself goes on top.
 A short paper built to answer such questions is a **policy brief**. Lavis and
 colleagues describe one that gives a pressing problem, the options, what is
 known and not known about each, and what it would take to carry them
-out.[^1] A reader can stop after one page and still have the message. In
-2009 nobody had yet studied what such a layout does to people who decide. One
+out.[^1] A reader can stop after one page and still have the message. One
 series of briefs, at McMaster University, deliberately recommends nothing. Ours
 recommends, because we were asked to.
 
@@ -326,7 +325,8 @@ of 10.
 82 villages, to reach 4,211 people with high
 blood pressure. **One large cost is missing from the price:** finding those
 people. Most were never told, so somebody must measure in every house, among up
-to 16,809 adults.
+to 16,809 adults. [If that adds more than about US\$ 5 a
+year](/lectures/health-system/robust/) for each person visited, less salt becomes the safer choice.
 
 **Who will object.** The 14 richest villages, all within
 5 km of a health centre, get no visits:
@@ -342,17 +342,20 @@ own time or harm from treatment.
 
 **We change our advice if**, a year after the first visit:
 
+- finding and visiting one person costs more than about US\$ 19 a year (we
+  counted US\$ 14, with nothing for finding);
 - visitors reach fewer than half of those with high blood pressure in their
   villages (we assumed 8 in 10; at 4 in 10, visits and salt draw level);
 - blood pressure falls by less than about 3 mm Hg more among the visited than
   in villages still waiting;
 - food makers agree to a cut, and measurement shows that people eat more than
-  about 1.5 g less salt a day.
+  about 1.6 g less salt a day.
 
-In the first two cases we look again. In the third we move the money to salt.
+In the first case we stop widening and plan the next money for salt. In the next
+two we look again. In the last we move the money to salt.
 
 **On Monday.** The provincial health office lists the villages, poorest first,
-and asks who can visit. We write the three rules above into the decision. Visits
+and asks who can visit. We write the four rules above into the decision. Visits
 start in waves; before the first, pressure is measured in a sample of villages,
 including some that must wait. Somebody tells the
 14 villages why. Somebody telephones the food makers.
