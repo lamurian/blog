@@ -299,3 +299,8 @@ the book, the publisher's description.
 ## 22. `practice`
 
 - All of the above. Nothing new is needed; cite again what the summary rests on.
+
+**Read by the writer.** In part: the parliament's briefing. Page summary only: the CDC framework. Contents only: Bardach and
+Patashnik, 7th ed. (2023). Abstracts only: Jafar; Smith and others (2005) on general equilibrium,
+<https://doi.org/10.1016/j.jhealeco.2005.02.003>; Cornwall and Jewkes (1995) on participatory research,
+<https://doi.org/10.1016/0277-9536(95)00127-s>.

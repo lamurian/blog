@@ -610,7 +610,7 @@ that branch, such a plan is called an **adaptive pathway**.
 | Watch | Trigger | Then do |
 |:-----------------------|:-----------------------|:-----------------------|
 | Cost of finding and visiting one person for a year | Over US\$ 19 | Stop widening. Plan next year's money for salt |
-| Share reached, of those with high pressure in villages served | 4 in 10 or fewer | Find out why nurses are missing. Mend it, or review |
+| Share reached, of those with high pressure in villages served | Under half | Find out why nurses are missing. Mend it, or review |
 | Fall in pressure, villages visited against villages still waiting | 3.2 mm Hg or less | Review. If the share reached is low too, switch to salt |
 | What the makers sign, and the salt measured in their food | Enough for 1.6 g less a day | Move the money to salt |
 
@@ -658,10 +658,10 @@ models very many times, looks for the futures in which a plan fails, and works
 through them with the people who have a stake.[^5] We did five, one knob at a
 time.
 
-The director drafts one page for the minister: visits, for a year, with the
-table of triggers stapled behind. "So we have a choice that holds."
+The adviser drafts a page for the minister: visits, for a year, with the table of
+triggers stapled behind. "So we have a choice that holds," says the doctor.
 
-"While we keep looking," says the adviser.
+"While we keep looking," says the adviser. The director does not look happy.
 
 The health officer is reading the first line. "And who knocks on the first
 door?" A rule on paper has yet to meet a nurse with a queue. That is
