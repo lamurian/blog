@@ -38,19 +38,15 @@ params:
     konsulin:
       kicker: "case study"
       title: "Konsulin"
-      text: "Standardising health data at the point of collection, with FHIR."
+      text: "Health data, standardised at collection with FHIR."
+    opendraft:
+      kicker: "case study"
+      title: "OpenDraft"
+      text: "Academic writing as plain text, offline, kept in Git."
     research:
       kicker: "research"
-      # Used only when no research line has been generated.
-      title: "Research lines"
-      text: "Research questions and their manuscripts."
-    notes:
-      kicker: "notes"
-      title: "Working notes"
-      # {total} becomes the number of published notes.
-      text: "Published notes: {total}"
-      # Used only when the notes have not been generated.
-      text_without_total: "Published notes."
+      title: "Citizen science"
+      text: "What separates success from failure in mental health?"
 
   environment:
     label: "ENVIRONMENT"
@@ -66,25 +62,28 @@ params:
 
   compatibility:
     label: "COMPATIBILITY"
-    lists:
-      - title: "For employers"
-        items:
-          - "Role: digital health infrastructure engineer."
-          - "Stack: Go, TypeScript and R, with FHIR and SNOMED CT."
-          - "Working style: coding agents do delegated work, which I verify and approve."
-          - "Based in Groningen, NL. Work arrangement: remote."
-      - title: "For collaborators"
-        items:
-          - "Research: each manuscript is shown with its status. Drafts appear by title only."
-          - "Open source: code is on GitHub, linked under SEE ALSO."
-          - "Shared ground: health data standards, starting with FHIR."
-          - "How to get in touch: a message on LinkedIn."
+    cards:
+      - title: "Hiring"
+        text: "Remote digital health infrastructure roles."
+        link: "read the CV"
+        page: "cv/"
+      - title: "Collaborating"
+        text: "Health data standards and research, starting with FHIR."
+        link: "message me on LinkedIn"
+        # The name of a link in hugo.toml (params.social).
+        social: "linkedin"
 
   quirks:
     label: "QUIRKS"
-    lines:
-      - "This page is dressed as a Unix manual page. The flags above are not real, so please do not pipe patient data into it."
-      - "The site works with JavaScript turned off, apart from the lecture slides."
+    flags:
+      - flag: "--psychology"
+        text: "Reads a data problem as a problem about people, too."
+      - flag: "--philosophy"
+        text: "Asks what a field means before asking how to store it."
+      - flag: "--linux"
+        text: "Runs GNU/Linux."
+      - flag: "--plain-text"
+        text: "Keeps work in text files and Git."
 
   see_also:
     label: "SEE ALSO"

@@ -1,6 +1,7 @@
 {{- /* Home. Every word comes from content/_index.md and params.social in hugo.toml. */ -}}
 {{ define "main" }}
   {{- $p := .Params }}
+  <div class="home">
   {{- partial "section.html" (dict "label" $p.name.label "id" "name" "level" 0 "content" (partial "home/name.html" $p.name)) }}
   {{- partial "section.html" (dict "label" $p.synopsis.label "id" "synopsis" "content" (partial "home/synopsis.html" $p.synopsis)) }}
   {{- partial "section.html" (dict "label" $p.intro.label "id" "description" "content" (partial "home/intro.html" .)) }}
@@ -10,6 +11,7 @@
   {{- partial "section.html" (dict "label" $p.compatibility.label "id" "compatibility" "content" (partial "home/compatibility.html" $p.compatibility)) }}
   {{- partial "section.html" (dict "label" $p.quirks.label "id" "quirks" "content" (partial "home/quirks.html" $p.quirks)) }}
   {{- partial "section.html" (dict "label" $p.see_also.label "id" "see-also" "content" (partial "home/see-also.html" .)) }}
+  </div>
 {{ end }}
 
 {{- define "_partials/home/name.html" }}
@@ -34,34 +36,80 @@
 {{- end }}
 
 {{- define "_partials/home/history.html" }}
-  <div class="prose">
-    {{- range .beats }}
-    <h3>{{ .title }}</h3>
-    <p>{{ .text }}</p>
+  <ol class="path__list">
+    {{- range $i, $beat := .beats }}
+    <li class="path__step">
+      <span class="path__num" aria-hidden="true">{{ add $i 1 }}</span>
+      <h3 class="home-beat">{{ $beat.title }}</h3>
+      <p>{{ $beat.text }}</p>
+    </li>
     {{- end }}
-  </div>
+  </ol>
 {{- end }}
 
 {{- define "_partials/home/examples.html" }}
   {{- /* data/generated/ is missing until cmd/sync has run. */}}
   {{- $data := index hugo.Data "generated" | default dict }}
 
-  {{- $research := dict "kicker" .research.kicker "title" .research.title "text" .research.text "url" (relURL "research/") }}
+  {{- $research := merge .research (dict "cover" "research" "url" (relURL "research/")) }}
   {{- with index ($data.studies | default slice) 0 }}
-    {{- $research = merge $research (dict "title" .title "text" .question "url" (relURL (strings.TrimPrefix "/" .url))) }}
-  {{- end }}
-
-  {{- $notes := dict "kicker" .notes.kicker "title" .notes.title "text" .notes.text_without_total "url" (relURL "notes/") }}
-  {{- $text := .notes.text }}
-  {{- with $data.notes }}
-    {{- $notes = merge $notes (dict "text" (replace $text "{total}" (string .total))) }}
+    {{- $research = merge $research (dict "url" (relURL (strings.TrimPrefix "/" .url))) }}
   {{- end }}
 
   <div class="cards">
-    {{- partial "card.html" (merge .konsulin (dict "url" (relURL "work/konsulin/"))) }}
-    {{- partial "card.html" $research }}
-    {{- partial "card.html" $notes }}
+    {{- partial "home/card.html" (merge .konsulin (dict "cover" "konsulin" "url" (relURL "work/konsulin/"))) }}
+    {{- partial "home/card.html" (merge .opendraft (dict "cover" "opendraft" "url" (relURL "work/opendraft/"))) }}
+    {{- partial "home/card.html" $research }}
   </div>
+{{- end }}
+
+{{- /* One example: its cover, then words; the title link covers the whole card. */ -}}
+{{- define "_partials/home/card.html" }}
+  <article class="card home-card">
+    {{- partial "home/cover.html" .cover }}
+    <p class="card__kicker">{{ .kicker }}</p>
+    <h3 class="card__title"><a class="card-link" href="{{ .url }}">{{ .title }}</a></h3>
+    <p class="card__text">{{ .text }}</p>
+  </article>
+{{- end }}
+
+{{- /* The covers are ASCII drawings of at most 24 columns and 8 lines. Braces
+     mark the one accented part. CSS reveals the lines one by one. */ -}}
+{{- define "_partials/home/cover.html" }}
+  {{- $art := dict
+    "konsulin" `
+ [form]   [app]   [lab]
+     \      |      /
+      '-----+-----'
+            |
+            v
+      {+-----------+}
+      {|  FHIR R4  |}
+      {+-----------+}`
+    "opendraft" `
+ meta.yml   --.
+ intro.md   --+   .------.
+ method.md  --+-> | {====} |
+ results.md --+   | ---- |
+ refs.bib   --'   | ---- |
+                  | ---- |
+                  '------'
+`
+    "research" `
+   o  x  o  o  x  o  x
+    \  \  |  |  |  /  /
+     \   '-+--+-'   /
+  .--------. .--------.
+  | {worked} | | failed |
+  | o o o  | | x x x  |
+  | o o    | | x      |
+  '--------' '--------'`
+  }}
+  <pre class="ascii" aria-hidden="true">
+    {{- range $i, $line := split (strings.TrimPrefix "\n" (index $art .)) "\n" -}}
+      <span style="--i: {{ $i }}">{{ $line | htmlEscape | replaceRE `\{(.*?)\}` "<b>$1</b>" | safeHTML }}{{ "\n" }}</span>
+    {{- end -}}
+  </pre>
 {{- end }}
 
 {{- define "_partials/home/environment.html" }}
@@ -74,26 +122,27 @@
 {{- end }}
 
 {{- define "_partials/home/compatibility.html" }}
-  <div class="home-compat prose">
-    {{- range .lists }}
-    <div>
-      <h3>{{ .title }}</h3>
-      <ul>
-        {{- range .items }}
-        <li>{{ . }}</li>
-        {{- end }}
-      </ul>
+  <div class="cards">
+    {{- range .cards }}
+    {{- $url := "" }}
+    {{- with .page }}{{ $url = relURL . }}{{ end }}
+    {{- with .social }}{{ range where site.Params.social "name" . }}{{ $url = .url }}{{ end }}{{ end }}
+    <div class="card">
+      <h3 class="card__title">{{ .title }}</h3>
+      <p class="card__text">{{ .text }}</p>
+      <p class="home-card__link"><a href="{{ $url }}">{{ .link }}</a></p>
     </div>
     {{- end }}
   </div>
 {{- end }}
 
 {{- define "_partials/home/quirks.html" }}
-  <div class="prose">
-    {{- range .lines }}
-    <p>{{ . }}</p>
+  <dl class="rows">
+    {{- range .flags }}
+    <dt><code>{{ .flag }}</code></dt>
+    <dd>{{ .text }}</dd>
     {{- end }}
-  </div>
+  </dl>
 {{- end }}
 
 {{- define "_partials/home/see-also.html" }}
