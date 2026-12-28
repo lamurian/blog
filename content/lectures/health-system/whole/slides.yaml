@@ -1,4 +1,233 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One patient, one week, and nobody in charge of all of it
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      "We have money for one thing, and high blood pressure is killing people.
+
+      What do we do?"
+    notes: |
+      The ministry rings. With the call comes the adviser, who has to put an
+      answer on a desk upstairs. You do the analysis. This is the first chapter
+      of the course, and you can start here.
+
+  - layout: content
+    heading: One decision for the whole course
+    body: |
+      US$ 60,000 a year, and one of four
+
+      - Carry on as now
+      - Free tablets
+      - Nurses and volunteers who visit
+      - Less salt in food
+
+      *Invented.*
+    notes: |
+      The sum, the options and their prices are invented. They are tried in a
+      simulated district of 96 villages, 8 health centres and 20,399 adults, for
+      a province with 120 places of care. One real policy runs beside it:
+      Scotland's minimum price for alcohol.
+
+  - layout: statement
+    heading: '"Who runs it?"'
+    body: |
+      The director points at the ministry.
+
+      The doctor points at the director.
+
+      The health officer points at the villages.
+    notes: |
+      Ask the room to point too. The adviser means the health system: somebody
+      will have to do what we choose.
+
+  - layout: content
+    heading: The first try is a chart
+    body: |
+      Minister, province, district, hospitals and health centres.
+
+      "Where on it is the corner shop?"
+    notes: |
+      A chart of who gives orders to whom is a fair picture of one employer. We
+      want to know who affects the blood pressure of one person, and the doctor's
+      patients buy tablets at a shop.
+
+  - layout: content
+    heading: One invented week
+    steps: true
+    body: |
+      - **Mon** no tablets left; a shop sells five
+      - **Tue** a neighbour's advice
+      - **Wed** a village volunteer
+      - **Thu** health centre, empty shelf, private pharmacy
+      - **Fri** salty lunch
+      - **Sat** a private doctor, a second prescription
+    notes: |
+      The patient and the week are invented. Ask who did something strange. Nobody
+      did. On Sunday two kinds of tablets lie on the table.
+
+  - layout: figure
+    heading: Count who touches the case
+    chunk: fig-week
+    body: |
+      Invented week.
+    notes: |
+      Twelve met the patient and four never did: the district store officer, the
+      insurer's officer, the ministry planner and the distributor. The line
+      crosses from family to private to public and back.
+
+  - layout: statement
+    heading: A health system
+    body: |
+      "all organizations, people and actions whose primary intent is to promote,
+      restore or maintain health"
+
+      World Health Organization, 2007
+    notes: |
+      Primary intent means the main reason for doing it. The same text names a
+      mother caring for a sick child at home, and private providers. So the
+      system is far more than public buildings.
+
+  - layout: content
+    heading: Seven, fourteen or sixteen
+    body: |
+      | Edge drawn round | People |
+      |---|--:|
+      | public staff only | 7 |
+      | all who acted for health | 14 |
+      | all who changed the week | 16 |
+
+      *Invented week.*
+    notes: |
+      The edge, or boundary, is a choice. The driver and the cook were doing
+      something else. The shopkeeper is the hard case. Whoever is left out is not
+      counted and need not answer for anything.
+
+  - layout: content
+    heading: Salt makes it awkward
+    body: |
+      The cook is outside the system.
+
+      A programme that asks food makers to use less salt is inside it.
+    notes: |
+      By primary intent. The programme works on people who do not work for the
+      health system, which is why one of our four options is harder to steer than
+      it looks.
+
+  - layout: statement
+    heading: 9 of 16
+    body: |
+      are on no public payroll.
+
+      No minister can order them as their employer.
+
+      *Invented week.*
+    notes: |
+      Family and neighbours, the shop, the driver, the pharmacy, the cook, the
+      private doctor, the distributor. The state can inform, pay, tax, license or
+      forbid. Each is slower than an order.
+
+  - layout: content
+    heading: Money from many purses
+    body: |
+      Paid by households straight from their pockets, 2022
+
+      - in the middle country, **28** of every 100 spent on health
+      - in **31** of 191 countries, more than half
+
+      *Real data: World Bank.*
+    notes: |
+      Out of pocket means that the household pays at the counter, as our patient
+      did at the private pharmacy. No minister decides how it is spent.
+
+  - layout: content
+    heading: Two quick answers, both wrong
+    body: |
+      "The minister runs it."
+
+      "Nobody runs it, so nobody is responsible."
+    notes: |
+      WHO puts responsibility with government: to oversee and guide the whole
+      system, private as well as public. To guide is not to give orders.
+
+  - layout: content
+    heading: Four jobs, the functions
+    body: |
+      | Function | In our week |
+      |---|---|
+      | Governance | who checks the shop? |
+      | Financing | the fee and the cash |
+      | Resource generation | the empty shelf |
+      | Service delivery | nurse and doctor |
+    notes: |
+      From the World Health Report 2000, used again in the framework of 2022.
+      Resource generation means training people and supplying things such as
+      tablets and buildings.
+
+  - layout: content
+    heading: What the jobs are for, the goals
+    steps: true
+    body: |
+      - Health
+      - Fairness
+      - Protection from the bill
+      - Being treated as a person
+      - And getting most from the money
+    notes: |
+      The book says health improvement, equity, financial protection,
+      people-centredness and efficiency. One empty shelf hurts health and purse
+      together.
+
+  - layout: content
+    heading: Six building blocks
+    body: |
+      - Service delivery
+      - Health workforce
+      - Information
+      - Medical products
+      - Financing
+      - Leadership and governance
+    notes: |
+      WHO, 2007. A list of parts, cut out of the functions. It gives everybody
+      the same words.
+
+  - layout: statement
+    heading: A list has no arrows
+    body: |
+      "The building blocks alone do not constitute a system, any more than a pile
+      of bricks constitutes a functioning building."
+    notes: |
+      De Savigny and Adam, published by WHO, 2009. The two kinds of tablet came
+      from what happened between the boxes. Loops of arrows come in a later
+      chapter.
+
+  - layout: figure
+    heading: The province's places
+    chunk: fig-places
+    body: |
+      Simulated.
+    notes: |
+      120 places and 4,132 staff. The ten hospitals hold 47 per cent of the staff
+      and take a third of the daily visits. That is no verdict. The list has no
+      shop and no family in it.
+
+  - layout: content
+    heading: What we can and cannot say
+    body: |
+      | We can say | We cannot say |
+      |---|---|
+      | Nobody commands all of it | how real weeks go |
+      | Government must steer it | how well ours does |
+      | We chose its edge | which option to take |
+    notes: |
+      The week was made up to show who can turn up. To know a real one, follow
+      real people, with their consent.
+
+  - layout: statement
+    heading: '"Is ours any good?"'
+    body: |
+      We know what it is for.
+
+      The director has a newspaper that ranks countries.
+    notes: |
+      The next chapter: Good, Compared to What?
