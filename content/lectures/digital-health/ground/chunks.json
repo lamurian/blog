@@ -1,5 +1,44 @@
 {
-  "chunks": {},
+  "chunks": {
+    "battery": {
+      "code": "watts <- c(tablet_and_router = 20, desktop_and_router = 160)\nhours <- 4    # the longest cut we plan for\nused <- 0.5   # the part of the battery that we allow ourselves\nwatts * hours / used",
+      "output": " tablet_and_router desktop_and_router \n               160               1280 "
+    },
+    "checks": {
+      "code": "places <- read.csv(\"../files/facilities.csv\")   # simulated\n# TRUE where a place passes a check. The bars are our choice.\nchecks <- function(d, hours = 20, line = 50, devices = 2,\n                   share = 1 / 3, repair = TRUE) {\n  data.frame(\n    power = d$power >= hours | d$backup != \"none\",\n    network = d$online >= line,\n    devices = d$working >= devices,\n    people = d$trained >= share * d$staff,\n    repair = d$technician == 1 | !repair)\n}\npassed <- checks(places)\nready <- rowSums(passed) == 5",
+      "output": ""
+    },
+    "country": {
+      "code": "connect <- read.csv(\"../files/connect.csv\")   # real, World Bank\nindonesia <- connect[connect$code == \"IDN\" &\n                       connect$year %in% c(2015, 2022),\n                     c(\"year\", \"electricity\", \"internet\", \"mobile\")]\nindonesia",
+      "output": "    year electricity internet mobile\n609 2015        97.5     22.1  129.5\n616 2022       100.0     66.5  122.9"
+    },
+    "day": {
+      "code": "set.seed(30)\nat <- function(h, m = 0) (h - 8) * 60 + m   # minutes after eight\ntyped <- rbinom(at(16), 1, 1 / 8)     # 1 when a visit is typed\ndown <- c(at(9, 10):at(9, 35), at(12):at(13, 30),\n          at(14, 40):at(14, 55))      # minutes without a line\nline <- !(seq_along(typed) %in% down)\nqueue <- numeric(length(typed))\nwaiting <- 0\nfor (t in seq_along(typed)) {\n  waiting <- waiting + typed[t]\n  # With a line, one record leaves every second minute.\n  if (line[t] && t %% 2 == 0) waiting <- max(waiting - 1, 0)\n  queue[t] <- waiting\n}\nc(typed = sum(typed), without_line = sum(typed[!line]),\n  longest_queue = max(queue), left_at_four = waiting)",
+      "output": "        typed  without_line longest_queue  left_at_four \n           67            24            16             0 "
+    },
+    "fig-checks": {
+      "alt": "Horizontal bars of the number of places, of 120, that pass each check. Power 93, network 110, devices 87, people 73, repair 18. A last bar, for passing all five, reaches only 12.",
+      "caption": "Each check alone is passed by more places than all five together. Simulated places, our own bars.",
+      "code": "library(ggplot2)\ncounts <- data.frame(\n  check = c(\"Power\", \"Network\", \"Devices\", \"People\", \"Repair\",\n            \"All five\"),\n  places = c(colSums(passed), sum(ready)))\ncounts$check <- factor(counts$check, rev(counts$check))\nggplot(counts, aes(places, check)) +\n  geom_col(aes(fill = check == \"All five\"), width = 0.7) +\n  geom_text(aes(label = places), hjust = -0.3) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 128), breaks = 0:3 * 40) +\n  labs(x = \"Places that pass, of 120\", y = NULL)",
+      "figure": "figures/fig-checks-1.svg",
+      "output": ""
+    },
+    "fig-queue": {
+      "alt": "A stepped line of the number of records waiting, from eight to four. It stays near zero, rises a little during a short drop after nine, climbs steadily to 16 during the power cut from noon to half past one, and falls back to zero soon after two.",
+      "caption": "Records waiting to be sent on one simulated day. Shaded times have no line.",
+      "code": "cuts <- data.frame(from = c(at(9, 10), at(12), at(14, 40)),\n                   to = c(at(9, 35), at(13, 30), at(14, 55)))\nggplot() +\n  geom_rect(data = cuts, fill = \"#f0d6b0\",\n            aes(xmin = from, xmax = to, ymin = 0, ymax = Inf)) +\n  geom_step(aes(seq_along(queue), queue), colour = \"#0f7981\",\n            linewidth = 0.9) +\n  annotate(\"text\", x = at(12, 45), y = max(queue) + 2,\n           label = \"power cut\") +\n  annotate(\"text\", x = at(9, 22), y = 8, label = \"line\\ndrops\",\n           lineheight = 1) +\n  scale_x_continuous(breaks = at(4:8 * 2),\n                     labels = paste0(4:8 * 2, \":00\")) +\n  scale_y_continuous(limits = c(0, max(queue) + 3)) +\n  labs(x = \"Time of day\", y = \"Records waiting\")",
+      "figure": "figures/fig-queue-1.svg",
+      "output": ""
+    },
+    "moved": {
+      "code": "count <- function(...) sum(rowSums(checks(places, ...)) == 5)\nmoved <- c(\n  \"As above\" = count(),\n  \"18 hours of mains\" = count(hours = 18),\n  \"A line three quarters of the time\" = count(line = 75),\n  \"One working computer\" = count(devices = 1),\n  \"Three working computers\" = count(devices = 3),\n  \"A quarter of staff trained\" = count(share = 0.25),\n  \"Half of staff trained\" = count(share = 0.5),\n  \"No technician asked\" = count(repair = FALSE))\ncbind(ready = moved)",
+      "output": "                                  ready\nAs above                             12\n18 hours of mains                    12\nA line three quarters of the time    11\nOne working computer                 12\nThree working computers              11\nA quarter of staff trained           15\nHalf of staff trained                 3\nNo technician asked                  46"
+    },
+    "one": {
+      "code": "one <- places[61, ]\none[c(\"district\", \"km\", \"power\", \"backup\", \"online\", \"working\",\n      \"staff\", \"trained\", \"technician\", \"visits\")]\npassed[61, ]",
+      "output": "   district  km power backup online working staff trained technician visits\n61       10 136    10   none     66       4    28      12          0    101\n   power network devices people repair\n61 FALSE    TRUE    TRUE   TRUE  FALSE"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +111,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/ground/index.md": "d59be866ab01af932ddff01c686d045881720f06afbbf5c8a7405565be1cbb5f",
-    "content/lectures/digital-health/ground/index.qmd": "caa662c7f615d37b00bd5368ab50b88b5a4e65cbcf2196e5cff06cbc0e51df65",
+    "content/lectures/digital-health/ground/figures/fig-checks-1.svg": "f201481f03a7a84a1c22f157a8ed445ce6e82280269f099c0c47cbf4ffaf8c6e",
+    "content/lectures/digital-health/ground/figures/fig-queue-1.svg": "6aa1124e1fb5fee21b3fc4ceda8a345a65692491f3791678b6dddade6e74f801",
+    "content/lectures/digital-health/ground/index.md": "78c06393f588883408419bacd92b2a2f00f922a71e2dfb94a808319542a59904",
+    "content/lectures/digital-health/ground/index.qmd": "bab3943ba181b079487b0191d9bcec17fc1ca85f44b3e51c1756e28368564f9b",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
