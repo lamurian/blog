@@ -1,5 +1,48 @@
 {
-  "chunks": {},
+  "chunks": {
+    "fig-calls": {
+      "alt": "Bars of calls for help for each of 24 months from January 2022 to December 2023. The first six months have very few calls. Later the bars jump every three months and then fall. Several peaks rise above the line for one person, and only July 2023 rises above the line for two people.",
+      "caption": "Simulated calls for help in an invented province. The dashed lines show how many calls one and two people could take in a month, at our invented times.",
+      "code": "library(ggplot2)\nmonth$date <- as.Date(month$month)\none <- hours * 60 / per_call   # calls that one person can take\nggplot(month, aes(date, calls)) +\n  geom_col() +\n  geom_hline(yintercept = c(one, 2 * one), linetype = \"dashed\",\n             colour = \"#8a4b00\", linewidth = 0.8) +\n  annotate(\"text\", x = as.Date(\"2021-12-15\"),\n           y = c(one, 2 * one) + 14, hjust = 0, colour = \"#8a4b00\",\n           label = c(\"1 person\", \"2 people\")) +\n  scale_x_date(breaks = as.Date(c(\"2022-01-01\", \"2022-07-01\",\n                                  \"2023-01-01\", \"2023-07-01\")),\n               labels = c(\"Jan\\n2022\", \"Jul\\n2022\",\n                          \"Jan\\n2023\", \"Jul\\n2023\")) +\n  labs(x = NULL, y = \"Calls in the month\")",
+      "figure": "figures/fig-calls-1.svg",
+      "output": ""
+    },
+    "fig-leak": {
+      "alt": "Four lines over ten years, all starting near 41 percent. With no more training the line falls below 10 percent. With a yearly round alone it rises a little and levels off under 50 percent. With newcomers trained it climbs steadily towards 90 percent. With both it reaches 100 percent in the fifth year.",
+      "caption": "Share of staff trained in a simulated province, if 15 in 100 leave each year and a yearly round has 300 seats. All invented.",
+      "code": "ggplot(plans, aes(year)) +\n  geom_line(aes(y = 100 * both), colour = \"#0f7981\", linewidth = 1.2) +\n  geom_line(aes(y = 100 * newcomers), colour = \"#0f7981\",\n            linewidth = 1.2, linetype = \"22\") +\n  geom_line(aes(y = 100 * round), colour = \"#8a4b00\", linewidth = 1.2) +\n  geom_line(aes(y = 100 * nothing), colour = \"#8a4b00\",\n            linewidth = 1.2, linetype = \"22\") +\n  annotate(\"text\", x = 10, y = c(94, 74, 53, 17), hjust = 1,\n           colour = rep(c(\"#0f7981\", \"#8a4b00\"), each = 2),\n           label = c(\"both\", \"newcomers only\", \"yearly round only\",\n                     \"no more training\")) +\n  scale_x_continuous(breaks = 0:5 * 2) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Years from now\", y = \"Staff trained (%)\")",
+      "figure": "figures/fig-leak-1.svg",
+      "output": ""
+    },
+    "holes": {
+      "code": "q <- c(0.05, 0.15, 0.25)\nholes <- data.frame(q,\n  nothing = sapply(q, function(x) share(FALSE, 0, x)[6]),\n  level = pmin(300 / q / staff, 1),\n  hold = q * trained)\nround(holes, 2)",
+      "output": "     q nothing level   hold\n1 0.05    0.31  1.00  83.75\n2 0.15    0.18  0.48 251.25\n3 0.25    0.10  0.29 418.75"
+    },
+    "leak": {
+      "code": "# Share trained, year by year. Newcomers: all who arrive are taught.\n# Seats: places on a yearly course for those not yet taught.\nshare <- function(newcomers, seats, q = leave) {\n  t <- trained\n  for (y in 1:10) {\n    now <- (1 - q) * t[y] + if (newcomers) q * staff else 0\n    t[y + 1] <- min(now + seats, staff)\n  }\n  t / staff\n}\nplans <- data.frame(year = 0:10,\n  nothing = share(FALSE, 0), round = share(FALSE, 300),\n  newcomers = share(TRUE, 0), both = share(TRUE, 300))\nround(100 * plans[c(2, 6, 11), -1])",
+      "output": "   nothing round newcomers both\n2       34    42        49   57\n6       18    45        74  100\n11       8    47        88  100"
+    },
+    "load": {
+      "code": "rollout <- read.csv(\"../files/rollout.csv\")    # simulated\nplaces <- read.csv(\"../files/facilities.csv\")  # simulated\n# Calls for help in each month, from the places then connected.\nmonth <- aggregate(calls ~ month, data = rollout, FUN = sum)\nsum(month$calls)\nrange(month$calls)",
+      "output": "[1] 3041\n[1]   3 312"
+    },
+    "longer": {
+      "code": "m <- c(20, per_call, 60)\nround(rbind(average = people(usual, m), fullest = people(full, m)), 1)",
+      "output": "        [,1] [,2] [,3]\naverage  0.4  0.8  1.3\nfullest  1.0  2.1  3.1"
+    },
+    "minutes": {
+      "code": "kinds <- data.frame(\n  kind = c(\"by telephone\", \"repair from afar\", \"visit\"),\n  share = c(0.7, 0.2, 0.1), minutes = c(10, 45, 240))\nper_call <- sum(kinds$share * kinds$minutes)\nhours <- 100   # a month that one person has free for calls\npeople <- function(calls, m = per_call) calls * m / 60 / hours\nusual <- round(mean(month$calls))\nfull <- max(month$calls)\nround(c(average = people(usual), fullest = people(full)), 2)",
+      "output": "average fullest \n   0.85    2.08 "
+    },
+    "oneyear": {
+      "code": "staff <- sum(places$staff)\ntrained <- sum(places$trained)\nleave <- 0.15                      # invented share leaving a year\ngone <- round(leave * trained)\nleft <- trained - gone\nagain <- round((1 - leave) * left)\nround(100 * c(trained, left, again) / staff)",
+      "output": "[1] 41 34 29"
+    },
+    "small": {
+      "code": "set.seed(210)\nempty <- replicate(2000, sum(rbinom(nrow(places), places$trained,\n                                    (1 - leave)^3) == 0))\nsum(places$trained == 0)          # places with nobody trained now\nmean(empty)                       # after three years, on average\nquantile(empty, c(0.05, 0.95))",
+      "output": "[1] 2\n[1] 6.1915\n 5% 95% \n  3   9 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +115,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/team/index.md": "a6e1fa3e33a759d6e0b1c8e354776c4bad682f869422756d124823263401043f",
-    "content/lectures/digital-health/team/index.qmd": "91b7f941cd1eeddeaed2abcbde208b42250c50e6de0269d9d65f9ea8b79dc357",
+    "content/lectures/digital-health/team/figures/fig-calls-1.svg": "24e9ce4615b1cefed9de1d6834a25e655074cfa9329d878816099c7239cf2b67",
+    "content/lectures/digital-health/team/figures/fig-leak-1.svg": "defcd9193cb3140f0b99473ef118504f2711b015d8f926fb9ee12c58e56c15cd",
+    "content/lectures/digital-health/team/index.md": "abdd80136fbef0325869b7fee6d1d054de7856a41c8a9fa9a1b807a12f9d13e0",
+    "content/lectures/digital-health/team/index.qmd": "63319a56abab476edac4c68eb45f74cfbfca0dfaab5d2bbfa07d3797cb1461f3",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

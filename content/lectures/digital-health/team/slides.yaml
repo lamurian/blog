@@ -1,4 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Who fixes it when the engineer is away?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      A note on the engineer's door:
+
+      **"Back on the 15th."**
+
+      The screens did not read it.
+    notes: |
+      A health centre stops sending, a new nurse needs an account, and somebody
+      asks whether last night's copy was made. The cupboard contains cables.
+      Ask: who in your place gets the call when your engineer is away?
+
+  - layout: statement
+    heading: An invented province
+    body: |
+      120 places of care, one shared platform.
+
+      The numbers about them are **simulated**, and the times we add are
+      invented.
+    notes: |
+      Say it before the first number. Nothing here describes a real country,
+      clinic or product.
+
+  - layout: content
+    heading: What stopped
+    body: |
+      | The job | Who else could do it |
+      |---|---|
+      | Restart after a power cut | Nobody |
+      | A new nurse's account | Nobody |
+      | Last night's copy | Nobody, we think |
+      | Ring the network company | Anyone with the number |
+    notes: |
+      The list is invented. The joke in the last line: nobody has the number.
+
+  - layout: statement
+    heading: The bus factor
+    body: |
+      How many people would have to be away before a job stops?
+
+      Ours is **one**.
+    notes: |
+      It takes no bus. A fortnight's leave will do. The engineer has done nothing
+      wrong; holidays are in the contract.
+
+  - layout: figure
+    heading: 3,041 calls, very unevenly
+    chunk: fig-calls
+    body: |
+      Simulated. From 3 calls in the quietest month to 312 in July 2023.
+    notes: |
+      Places join in groups, and a new place rings most: about 9 times in its
+      first month, less than once a month after half a year. Read the dashed
+      lines after the next slides.
+
+  - layout: content
+    heading: Turn calls into minutes
+    body: |
+      | Of every 10 calls | Minutes each |
+      |---|--:|
+      | 7 by telephone | 10 |
+      | 2 repaired from afar | 45 |
+      | 1 visit | 240 |
+      | **Average** | **40** |
+    notes: |
+      All invented. The one visit is 24 of the 40 minutes, so 60% of the work
+      sits in 10% of the calls. Time your own calls before using any of this.
+
+  - layout: content
+    heading: One sum, two months
+    chunk: minutes
+    show: [code, output]
+    notes: |
+      100 hours a month free for calls, per person, invented. The average month
+      asks for 0.85 of a person, the fullest for 2.08. Let them guess first.
+
+  - layout: statement
+    heading: Staff for which month?
+    body: |
+      Average month: **0.85** of a person.
+
+      Fullest month: **2.1** people, so three.
+    notes: |
+      Even in an average month, somebody busy 85% of the time leaves callers
+      waiting. The queue itself is in the course on interoperability, on the
+      chapter about adoption.
+
+  - layout: statement
+    heading: Borrow for the waves
+    body: |
+      We choose when places join.
+
+      And never fewer than **two** heads that know the job.
+    notes: |
+      December 2023: 80 calls, half a person. A holiday takes all of that person
+      away, so the second head is needed even when the sum says one.
+
+  - layout: content
+    heading: Levels of help
+    steps: true
+    body: |
+      - **First**: the help desk, by telephone
+      - **Second**: a technician, who opens or visits
+      - **Third**: the builder or supplier, for faults in the program
+      - Each writes down what it did before passing on
+    notes: |
+      18 of the 120 simulated places have a technician, among them all 10
+      hospitals. The other 102 can each name one person who checks cable and
+      power and then rings. Give that person time, and a sheet of paper.
+
+  - layout: statement
+    heading: A log book
+    body: |
+      When. What was seen. What was done. How to undo it.
+
+      No patient names. No passwords.
+    notes: |
+      Invented entry: Health centre 14 has sent nothing since Friday; the sending
+      program had not started after a power cut. Passwords go in a password safe
+      that at least two people can open.
+
+  - layout: statement
+    heading: Handover
+    body: |
+      The second person does the job.
+
+      The first one watches, and says nothing.
+    notes: |
+      Try it with bringing back a copy and with the paper forms, while the
+      engineer is still in the building. What cannot be done this way has not
+      been handed over.
+
+  - layout: content
+    heading: A name on every line
+    body: |
+      | Role | Name | Stand-in |
+      |---|---|---|
+      | Owner | Director | Health officer |
+      | Clinical lead | Doctor | Senior nurse |
+      | Builder | Engineer | Supplier |
+      | Keeper | Engineer | Technician 1 |
+      | Trainer | Records officer | A nurse |
+      | Help desk | Technician 2 | Technician 1 |
+      | Security | Technician 1 | Engineer |
+    notes: |
+      An invented page. One person may hold several roles. Two names with no
+      first one means that each assumes the other made the copy.
+
+  - layout: statement
+    heading: Training drains away
+    body: |
+      **1,675** of 4,132 staff trained.
+
+      Invented: 15 in 100 leave each year.
+
+      After one year: **34%**. After two: **29%**.
+    notes: |
+      Staff numbers are simulated. Newcomers fill every post and have not had the
+      course. Trained means they sat through it, which is not the same as able.
+
+  - layout: figure
+    heading: Two jugs for one bucket
+    chunk: fig-leak
+    body: |
+      Simulated staff. The leaving and the seats are invented.
+    notes: |
+      A yearly round of 300 seats settles at 2,000 trained people, 48%.
+      Training newcomers reaches 74% after five years. Both together reach
+      everybody, in a model where nobody forgets.
+
+  - layout: statement
+    heading: Near the desk
+    body: |
+      About **620 newcomers a year**, and a middling place gets **3**.
+
+      Too few for a classroom.
+    notes: |
+      A colleague who has been shown how to teach does it at the desk. Budget
+      for it every year.
+
+  - layout: content
+    heading: What has been studied
+    body: |
+      - Workforce: research was scarce in 2010
+      - Training is often named as a help, mostly in weak reviews
+      - Nurses and electronic records: practice and nearby colleagues seemed
+        to help
+    notes: |
+      Hersh 2010. Borges do Nascimento and others 2023: 108 reviews, 99 rated
+      very low quality, and the count is of mentions, not of effect. Nguyen and
+      others 2024: 30 studies, none assigned nurses to a course by lot.
+
+  - layout: statement
+    heading: A job, not a favour
+    body: |
+      A title, hours, a step upwards, and pay that keeps the person.
+    notes: |
+      The help desk is often a nurse who is good with computers, during lunch.
+      It works until the nurse wants lunch.
+
+  - layout: statement
+    heading: On Monday
+    body: |
+      Pick one job that only one person can do.
+
+      Let a second person do it while the first one watches.
+    notes: |
+      Then count two numbers: calls in the fullest month, and newcomers who have
+      not been taught.
+
+  - layout: statement
+    heading: The data come in every night
+    body: |
+      The team is there.
+
+      For what?
+    notes: |
+      The next chapter: what changed because of the data?
