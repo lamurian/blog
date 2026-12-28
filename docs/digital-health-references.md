@@ -401,7 +401,7 @@ the case detail; WHO MAPS, summary, axes and scoring.
   <https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng>. Articles 3 to 15, 23, 25 to 49, 105.
 
 **Read by the writer.** Regulation (EU) 2025/327, Articles 1 to 33, 36 to 43 in part and 105,
-Annexes I and II, recitals to them; Directive 2011/24/EU, Article 11; Jogi, Bruthans and
+Annexes I and II, recitals to them; Directive 2011/24/EU, Article 11; Jõgi, Bruthans and
 Marelli, main text.
 
 ## 19. `reuse`
@@ -433,7 +433,7 @@ Marelli, main text.
 - Findata: <https://findata.fi/en/>
 
 **Read by the writer.** Regulation (EU) 2025/327, Articles 50 to 75 and 105, recitals to them;
-Bruck and Carter in full; de Man, abstract, results and limits; Green and Ritchie, the
+Brück and Carter in full; de Man, abstract, results and limits; Green and Ritchie, the
 framework. Added: the first Finnish survey of applicants (Reito and others), the original
 article.
 
@@ -541,3 +541,9 @@ and postpones the duties for high-risk systems,
 - Regulation (EU) 2025/327, Article 105, and implementing regulations (EU) 2026/2083, 2026/2098
   and 2026/2099: <https://eur-lex.europa.eu/eli/reg_impl/2026/2083/oj/eng> and so on. Read them.
 - WHO (2025). *Global strategy on digital health 2020-2027*. <https://www.who.int/publications/i/item/9789240116870>
+
+**Read by the writer.** Read in part: WHO's investment guide, steps, budget and phases; Kaplan
+and Harris-Salamone; Kolukısa Tarhan, abstract, results and conclusion; Woods, introduction;
+Regulation (EU) 2025/327, Article 105. Added: Implementing Regulations (EU) 2026/2083, 2026/2098
+and 2026/2099, Article 1 and the dates of application,
+<https://eur-lex.europa.eu/eli/reg_impl/2026/2083/oj/eng>.
