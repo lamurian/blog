@@ -6,7 +6,7 @@ slides:
     body: |
       The label is repaired.
 
-      "Do the sick patients reach a **lower heart rate** than the others?"
+      "The sick reach a **lower heart rate**. Could a coin do that?"
     notes: |
       The column is thalach: the highest heart rate reached in an exercise test.
       The first measured variable we compare between groups.
@@ -16,10 +16,11 @@ slides:
     chunk: open
     show: [code, output]
     body: |
-      The naive answer: yes, obviously.
+      A gap of 19 beats a minute. Could luck have made it?
     notes: |
       165 patients without disease, 138 with. Ask: is this enough to answer the
-      doctor? Target is reversed, so disease is target equal to 0.
+      doctor, who now asks the doubting question first? Target is reversed, so
+      disease is target equal to 0.
 
   - layout: split
     heading: Two means always differ
@@ -111,18 +112,19 @@ slides:
       this does not prove disease alone made the difference.
 
   - layout: figure
-    heading: The same people, twice
+    heading: Each patient against themselves
     chunk: fig-paired
     body: |
-      **Simulated** follow-up of 60 patients. These visits never happened.
+      The rehearsal (simulated): 60 patients, before and after.
     notes: |
-      Each patient gives one number, the change. The paired test is the one-sample
+      How will next year's exercise programme be judged? We practise on the
+      rehearsal. Each patient gives one number, the change. The paired test is the one-sample
       test on those changes. Changes look normal (Shapiro p = 0.68).
 
   - layout: content
     heading: What pairing buys
     body: |
-      Cholesterol change at month 6, **simulated** data:
+      Cholesterol change at month 6 in the rehearsal (simulated):
 
       | Test | Mean change | 95% interval |
       |---|---|---|
@@ -131,7 +133,8 @@ slides:
     notes: |
       Same numbers, much wider interval when we ignore who is who. The two visits
       correlate at 0.85, and subtracting a patient from themselves removes that
-      noise. It does not buy a cause: there is no comparison group.
+      noise. This is about the method: with no comparison group, a before and
+      after cannot show that a programme works.
 
   - layout: figure
     heading: Four kinds of chest pain
@@ -192,24 +195,26 @@ slides:
       terms changes the main-effect rows.
 
   - layout: content
-    heading: Three visits, simulated
+    heading: Three visits
     chunk: repeated-fit
     show: [output]
     body: |
-      **Simulated** cholesterol, mean at months 0, 3 and 6: 285, 275, 264.
+      The rehearsal (simulated), mean cholesterol at months 0, 3 and 6: 285,
+      275, 264.
 
       Repeated measures ANOVA, `month` row: \(F = 21.4\), 2 and 118 degrees of
       freedom.
     notes: |
-      These follow-up data are SIMULATED. Error(patient) puts differences between
+      The rehearsal is simulated, so this shows the method and nothing about
+      exercise. Error(patient) puts differences between
       patients in their own layer. Sphericity fails (Mauchly), and the
       Greenhouse-Geisser p-value is still tiny.
 
   - layout: figure
-    heading: '"Now do the same with this one"'
+    heading: The next column
     chunk: fig-oldpeak
     body: |
-      Every test today leaned on a bell curve.
+      Every test today leaned on averages and bell curves.
     notes: |
-      A third of the patients sit at zero, with a long tail. Next chapter: when
-      the bell curve breaks.
+      ST depression. A third of the patients sit at exactly zero, with a long
+      tail. Leave it open.

@@ -186,9 +186,8 @@ Most patients in @fig-centre stand together, but a thin tail reaches to the
 right, all the way to one woman of `r heart$age[which.max(heart$chol)]` with a
 cholesterol of `r max(heart$chol)`. The mean leans towards that tail, so that more than half of the patients are below the mean.
 
-Nothing is wrong with the mean as a sum. It is everybody's equal share, and for a
-question about the total it is the right number. It misleads when we take it for
-the patient in the middle.
+The mean is the right number for a question about the total. It misleads when
+we take it for the patient in the middle.
 
 ::: {.takeaway}
 The mean is everybody's equal share, and more than half of our patients are below
@@ -216,9 +215,6 @@ Suppose the highest of the five had `r num(10 * max(five))` instead of
 would stay at `r median(five)`, because it looks at the order and ignores the
 distance.
 
-With an even number of patients nobody stands exactly in the middle, and the
-median is halfway between the two who are closest.
-
 ```{r}
 #| chunk: centre
 mean(heart$chol)
@@ -232,8 +228,7 @@ them are below it and about half above.
 
 The mean is `r round(mean(heart$chol))`. When the two sides of the data mirror
 each other, mean and median agree. Where they part, the mean has usually moved
-towards the longer tail, so the gap between the two says something about the
-shape before anything is drawn.
+towards the longer tail.
 
 ::: {.deeper title="The median with an odd and an even number"}
 Sort the values first and number them from the lowest. The brackets in

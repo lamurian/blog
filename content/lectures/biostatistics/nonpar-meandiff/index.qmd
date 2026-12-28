@@ -31,14 +31,21 @@ pv <- function(p) {
 pct <- function(x, d = 0) sprintf("%.*f%%", d, 100 * x)
 ```
 
-The column the doctor slid across the desk comes from the exercise test. "An
-electrocardiogram traces the heart's electricity," the doctor explains. "The
-stretch after its tall spike can sink lower than it sits at rest. We call that
-**ST depression**, and it can mean the heart muscle is short of blood. Do the
-sick patients have more of it?"
+The doctor draws a heartbeat on the back of your printout, as an electrocardiogram
+traces it, a tall thin spike with a flat stretch after it.
 
-It is measured in millimetres. Answering means [comparing two
-groups](/lectures/biostatistics/par-meandiff/) again.
+"In an exercise test we watch that flat stretch," the doctor says. "When the heart
+muscle is short of blood it can sink below where it lies at rest, and we measure
+by how many millimetres. That is **ST depression**."
+
+You look after the clinic's numbers, and the doctor means
+[the folder](/lectures/biostatistics/intro/), a much-copied file of 303 patients
+examined at the Cleveland Clinic in the 1980s. Since its diagnosis column
+[proved reversed](/lectures/biostatistics/independence/) and was repaired, the
+doctor begins with the doubt. "The sick ought to have more of it. But many of these values
+will be a flat zero, and you compared the
+[heart rates](/lectures/biostatistics/par-meandiff/) by their averages. Does an
+average mean anything here?"
 
 ```{r}
 #| chunk: load
@@ -50,9 +57,7 @@ sick <- heart$oldpeak[heart$disease]
 well <- heart$oldpeak[!heart$disease]
 ```
 
-## The average describes nobody
-
-Before any test, we look.
+## A third at zero
 
 ```{r}
 #| chunk: summary
@@ -63,7 +68,7 @@ sum(heart$oldpeak == 0)
 
 ```{r}
 #| label: fig-oldpeak
-#| fig-cap: !expr 'sprintf("All %d patients. The solid line is the mean, the dashed line the median, the value in the middle.", nrow(heart))'
+#| fig-cap: !expr 'sprintf("All %d patients, with their mean (solid line) and their median (dashed line).", nrow(heart))'
 #| fig-alt: "Bar chart of ST depression. A very tall bar at zero holds 99 patients. The rest are low bars that thin out to the right as far as 6.2 mm. The mean line, at 1.04 mm, stands to the right of the median line, at 0.8 mm."
 library(ggplot2)
 ggplot(heart, aes(oldpeak)) +
@@ -80,25 +85,23 @@ ggplot(heart, aes(oldpeak)) +
   labs(x = "ST depression (mm)", y = "Patients")
 ```
 
-@fig-oldpeak is no bell. `r sum(heart$oldpeak == 0)` patients, about a third,
-sit at exactly zero, and a long thin tail runs to the right, out to
-`r max(heart$oldpeak)` mm. The **mean**, the usual average, is
-`r round(mean(heart$oldpeak), 2)` mm, yet
-`r pct(mean(heart$oldpeak < mean(heart$oldpeak)))` of the patients are below it.
-It describes hardly anyone. The **median**, the value in the middle when the
-patients stand in order, is `r median(heart$oldpeak)` mm. Can we trust a test
-that is built on averages?
+The doctor is right about the zeros. In @fig-oldpeak,
+`r sum(heart$oldpeak == 0)` patients, about a third, sit at exactly zero, and a
+long thin tail runs to the right, out to `r max(heart$oldpeak)` mm. It is no bell.
 
-## Would the t-test really break?
+The **mean**, the usual average, is `r round(mean(heart$oldpeak), 2)` mm, and
+`r pct(mean(heart$oldpeak < mean(heart$oldpeak)))` of the patients are below it,
+so it describes hardly anyone. The **median**, the value in the middle when the
+patients stand in order, is `r median(heart$oldpeak)` mm. The tests that compared
+the heart rates were built on means.
 
-The [t-test](/lectures/biostatistics/par-meandiff/) compares averages. It needs
-no bell shape in the patients, only, roughly, in the averages that sample after
-sample would give. [Those lean towards a
-bell](/lectures/biostatistics/data/) as samples grow, so with well over a
-hundred patients in each group the test is fairly sturdy.
+## Where the t-test gives way
 
-With small groups, trouble starts. We draw ten patients at random and compute a
-**95% confidence interval**, a range of plausible values for the average.
+The [t-test](/lectures/biostatistics/par-meandiff/) compares averages. It needs a
+bell shape in the averages that sample after sample would give, and can do without
+one in the patients. [Averages lean towards a
+bell](/lectures/biostatistics/data/) as samples grow, so with well over a hundred
+patients in each group the test is fairly sturdy.
 
 ```{r}
 #| chunk: ten-draw
@@ -113,14 +116,16 @@ t.test(few)$conf.int
 ten_ci <- t.test(few)$conf.int
 ```
 
-The range runs from `r sprintf("\u2212%.2f", -ten_ci[1])` to `r round(ten_ci[2], 2)` mm. It
-starts below zero, which cannot exist, and lies wholly below the folder's
-average of `r round(mean(heart$oldpeak), 2)`. We picked this draw to make the
-point, so it proves nothing.
+Small groups are another matter. Ten patients drawn at random gave a **95%
+confidence interval**, the range of averages that fit them reasonably well, from
+`r sprintf("\u2212%.2f", -ten_ci[1])` to `r round(ten_ci[2], 2)` mm. It starts
+below zero and stops short of the folder's average of
+`r round(mean(heart$oldpeak), 2)`, but one draw, picked to make the point, proves
+nothing.
 
-Think of the interval as a ring thrown at a peg, the folder's average. The maker
-promises only 5 misses in 100, short as often as long. We throw ten thousand
-times with samples of ten, and again with samples as large as the folder.
+Think of the interval as a ring thrown at a peg, the folder's average. It is built
+to miss 5 times in 100, as often too low as too high. We throw ten thousand times
+with samples of ten, and again with samples as large as the folder.
 
 ```{r}
 #| chunk: misses
@@ -159,17 +164,18 @@ knitr::kable(
 )
 ```
 
-With ten patients it misses `r pct(sum(small), 1)` of the time, almost always
-too low. With `r nrow(heart)` it misses `r pct(sum(large), 1)`, close to the
-promise. So the t-test did not collapse. The average broke first, and then the
-promises made for small groups.
+With ten patients the ring misses in `r pct(sum(small), 1)` of the throws,
+nearly always too low. With `r nrow(heart)` it misses in `r pct(sum(large), 1)`,
+close to the promise. So the t-test holds for groups as large as ours. The mean
+gave way first, and then the promise made to small groups.
 
 ## Keep the order, drop the distance
 
-A race result says who came first and second, not by how many seconds. Line the
-patients up from lowest to highest and number them, 1 for the smallest. That
-number is a **rank**, and patients who tie share the average of their places.
-We try it on five patients with disease and five without, drawn at random.
+A race result lists who came first and who second, and leaves out the seconds
+between them. Line the patients up the same way, from the lowest ST depression to
+the highest, and number them. That number is a **rank**, and patients with equal
+values share the average of their places. We try it on five patients with disease
+and five without, drawn at random.
 
 ```{r}
 #| chunk: ranks
@@ -206,26 +212,26 @@ ggplot(line, aes(oldpeak, row, colour = who, shape = who)) +
   theme(panel.grid.major.y = element_blank())
 ```
 
-In @fig-ranks, two patients at 0.8 mm wanted places 4 and 5, so each got 4.5.
-The patient at 3 mm would still be rank 10 at 30 mm.
+In @fig-ranks, two patients at 0.8 mm take up places 4 and 5, so each gets rank
+4.5. The patient at 3 mm would still have rank 10 at 30 mm.
 
 ::: {.takeaway}
-Ranks keep who is above whom, and forget by how much.
+A rank keeps which patient has more ST depression than which, and forgets by how
+many millimetres.
 :::
 
-Such methods are called **non-parametric**: they assume no particular curve,
-though they still assume some things.
+Methods built on ranks are called **non-parametric**, because they assume no
+particular curve. They still take some things for granted.
 
-## One group: the sign test
+## Past one millimetre
 
-"One millimetre," says the doctor, "is a common line for calling an exercise
-test positive. Are my sick patients typically past it?"
+"One millimetre is a common line for calling an exercise test positive," says the
+doctor. "Are the sick patients typically past it?"
 
-The bluntest way notes only which side of the line each patient is on.
-Suppose patients like these showed no leaning, as likely above 1 mm as below.
-Then each one off the line would be like a toss of a fair coin. This is the
-**sign test**: the [binomial](/lectures/biostatistics/data/) test for
-coin tosses under another name.
+The bluntest answer notes only on which side of the line each patient is. If
+patients like these leaned to neither side, each one off the line would be the
+toss of a fair coin. This is the **sign test**, the
+[binomial test](/lectures/biostatistics/data/) under another name.
 
 ::: {.walkthrough title="Are patients with disease typically past 1 mm?"}
 ```{r}
@@ -241,9 +247,9 @@ sign_test$p.value
 
    `r length(sick)` − `r sum(sick == 1)` = `r above + below`
 
-2. Count each side.
+2. Count each side of the line.
 
-   above 1 mm: `r above`; below: `r below`
+   `r above` above 1 mm, `r below` below
 
 3. With no leaning, expect half on each side.
 
@@ -254,7 +260,8 @@ sign_test$p.value
    `r above` / `r above + below` = `r round(above / (above + below), 2)`
 
 ::: {.result}
-Yes. With no leaning, a split this lopsided would turn up about
+Yes. If these patients leaned to neither side, a count at least as uneven as
+`r above` to `r below` would come about only about
 `r round(1000 * sign_test$p.value)` times in 1,000
 (*p* `r pv(sign_test$p.value)`).
 :::
@@ -271,8 +278,9 @@ binomial distribution.
 :::
 :::
 
-That chance is the **p-value**. It does not say how big the lean is, so we add
-ranges.
+Those `r round(1000 * sign_test$p.value)` in 1,000 are the
+[p-value](/lectures/biostatistics/hypothesis/), which says nothing about how far
+the patients lean.
 
 ```{r}
 #| chunk: sign-ci
@@ -286,19 +294,22 @@ k <- qbinom(0.025, length(s), 0.5)
 c(median = median(s), low = s[k], high = s[length(s) + 1 - k])
 ```
 
-Plausible values for the share above 1 mm run from
-`r pct(sign_test$conf.int[1])` to `r pct(sign_test$conf.int[2])`. The median of
-the sick is `r median(sick)` mm, with plausible values from
-`r s[k]` to `r s[length(s) + 1 - k]` mm (both 95% confidence intervals). The
-test only needs a fair sample of patients who do not affect one another.
+Of the patients off the line, `r pct(above / (above + below))` are above it, and
+shares from `r pct(sign_test$conf.int[1])` to `r pct(sign_test$conf.int[2])` fit
+the data (a 95% confidence interval). The same kind of range for the median of
+the sick, `r median(sick)` mm, reaches from `r s[k]` to `r s[length(s) + 1 - k]`
+mm. The sign
+test takes for granted only a fair sample of patients who do not affect one
+another.
 
-A sharper tool, the **Wilcoxon signed-rank test**, also listens to how far each
-patient is from 1 mm. It asks that values be **symmetric** around their middle,
-and ours are not, so we report the sign test. The box below shows why.
+The **Wilcoxon signed-rank test** also uses how far each patient is from the line,
+but it asks that the values be **symmetric** around their middle. Ours reach
+`r median(sick) - min(sick)` mm below the median and
+`r max(sick) - median(sick)` mm above it, so we report the sign test.
 
 ::: {.deeper title="The signed-rank test, and why we pass it over"}
 The sign test counts a patient at 1.1 mm and one at 6 mm alike. The signed-rank
-test listens a little more: it ranks each patient's distance from 1 mm, and adds
+test listens a little more. It ranks each patient's distance from 1 mm and adds
 up the ranks on each side. Take the five sick patients among our ten.
 
 ```{r}
@@ -321,9 +332,10 @@ knitr::kable(
 ```
 
 Patients exactly on the line are left out. The two below 1 mm are only just
-below, so they get the lowest ranks: the ranks below add up to
-`r sum(rank(abs(d))[d < 0])`, the ranks above to `r sum(rank(abs(d))[d > 0])`.
-The more uneven the two sums, the smaller the p-value.
+below, so they get the lowest ranks. The ranks below add up to
+`r sum(rank(abs(d))[d < 0])` and the ranks above to
+`r sum(rank(abs(d))[d > 0])`. The more uneven the two sums, the smaller the
+p-value.
 
 ```{r}
 #| chunk: signed-all
@@ -338,15 +350,15 @@ quantile(sick)
 ```
 
 On all the sick patients its p-value is far smaller than the sign test's, which
-looks like stronger evidence. But it asks that the values be **symmetric**: 2 mm below the middle about
-as likely as 2 mm above. Ours are not. From the median you can go
-`r median(sick) - min(sick)` mm down and `r max(sick) - median(sick)` mm up. A
-sharper tool is no use when its assumption is false, so we report the sign test.
+looks like stronger evidence. But it asks that the values be **symmetric**, with
+2 mm below the middle about as likely as 2 mm above. Ours are not. From the median
+you can go `r median(sick) - min(sick)` mm down and
+`r max(sick) - median(sick)` mm up.
 
 Under the null hypothesis of no shift, and with symmetric values, each rank is
 as likely to fall above as below. On all the sick patients the test is very
 clear (*p* `r pv(signed$p.value)`). The estimate that comes with it,
-`r round(1 + unname(signed$estimate), 2)` mm, is a **pseudomedian**: the median
+`r round(1 + unname(signed$estimate), 2)` mm, is a **pseudomedian**, the median
 of the averages of all pairs of values, a patient paired with themselves
 included. When the values are symmetric it equals the median. Here the upper
 quartile is further from the median than the lower one, so a small p-value can
@@ -355,7 +367,7 @@ come from the lopsided shape as well as from where the middle is. More
 no use when the assumption that buys it is false.
 :::
 
-## Two groups: the rank-sum test
+## The tournament
 
 ```{r}
 #| label: fig-two
@@ -372,10 +384,11 @@ ggplot(heart, aes(oldpeak, fill = group)) +
   labs(x = "ST depression (mm)", y = "Patients")
 ```
 
-@fig-two shows two shapes. To compare them, stage a tournament: each patient
-with disease plays a match against each patient without, and the higher value
-wins. A tie counts half. The **Wilcoxon rank-sum test**, or **Mann-Whitney U
-test**, counts these wins, and ranks give a shortcut.
+@fig-two shows the two groups of the doctor's first question. We stage a
+tournament. Each patient with disease plays a match against each patient
+without, the higher ST depression wins, and a tie counts half. The **Wilcoxon
+rank-sum test**, or **Mann-Whitney U test**, counts these wins, and ranks give a
+shortcut.
 
 ```{r}
 #| include: false
@@ -387,7 +400,7 @@ wins <- sapply(ill_value, function(v) {
 })
 ```
 
-::: {.walkthrough title="How often does a sick patient beat a healthy one?"}
+::: {.walkthrough title="How often does a sick patient beat a well one?"}
 We use the ten patients of @fig-ranks.
 
 1. Add up the ranks of the five with disease.
@@ -399,7 +412,7 @@ We use the ten patients of @fig-ranks.
    `r sum(ill)` − (`r paste(seq_along(ill), collapse = " + ")`) =
    `r sum(ill) - sum(seq_along(ill))`
 
-3. Check by playing: count the healthy patients that each sick one beats.
+3. Check by playing. Count the well patients that each sick one beats.
 
    `r paste(wins[order(ill_value)], collapse = " + ")` = `r sum(wins)`
 
@@ -423,7 +436,8 @@ $$\hat{P} = \frac{U}{n_1 n_2}$$
 :::
 :::
 
-Ten patients are too few, so we play all `r format(length(sick) * length(well), big.mark = ",")` matches.
+Ten patients say little, so we play all
+`r format(length(sick) * length(well), big.mark = ",")` matches.
 
 ```{r}
 #| chunk: beats
@@ -447,16 +461,15 @@ two
 ```
 
 ::: {.keynumber value="`r pct(p_hat)`"}
-of the time, a random patient with disease has more ST depression than a random
-one without, a tie counting half. Plausible values run from `r pct(ci[1])` to
-`r pct(ci[2])` (a 95% confidence interval).
+of the matches go to the patient with disease, a tie counting half. Shares from
+`r pct(ci[1])` to `r pct(ci[2])` fit the data (a 95% confidence interval).
 :::
 
-An even contest would be 50%. If there were no difference at all, such a lead
-would almost never turn up (*p* `r pv(two$p.value)`). Still, the groups overlap:
-the healthy patient wins `r pct(mean(outer(sick, well, "<")))` of the matches
-outright, and `r pct(mean(outer(sick, well, "==")))` are ties. So ST depression
-alone does not settle whether someone is sick.
+Groups with nothing between them would share the matches evenly, and a lead like
+ours would then come about less than once in 1,000 tournaments
+(*p* `r pv(two$p.value)`). Still, the well patient wins
+`r pct(mean(outer(sick, well, "<")))` of the matches outright and ties another
+`r pct(mean(outer(sick, well, "==")))`, so the groups overlap.
 
 ::: {.deeper title="The fine print of the rank-sum test"}
 With \(X\) a value from the first group and \(Y\) one from the second, the share
@@ -464,11 +477,12 @@ of wins, \(\hat{P}\), estimates this probability:
 
 $$P(X > Y) + \tfrac{1}{2} P(X = Y)$$
 
-The interval comes from a [**bootstrap**](/lectures/statistics/bootstrap/): we draw new patients from our own, with
-the same patient allowed twice, count the wins again, and repeat 2,000 times.
-The middle 95% of those counts is the interval.
+The interval comes from a [**bootstrap**](/lectures/statistics/bootstrap/). We
+draw new patients from our own, with the same patient allowed twice, count the
+wins again, and repeat 2,000 times. The middle 95% of those counts is the
+interval.
 
-`R` calls its statistic `W`; it is our \(U\). For groups this large it gets the
+`R` calls its statistic `W`, which is our \(U\). For groups this large it gets the
 p-value from a bell curve, corrected for ties. If the two distributions are the
 same, \(U\) has a mean of \(n_1 n_2 / 2\). Its spread shrinks when values are
 tied, because tied patients carry less information. With \(N = n_1 + n_2\), and
@@ -495,14 +509,12 @@ curve does not. The result is the same p-value as the one from the test
 function.
 :::
 
-But what exactly did that test test?
+## Two sets with one median
 
-## What the rank-sum test does not test
-
-It is often called a test of medians. It notices something else: whether values
-from one group tend to be larger. Here are two sets of invented numbers, not
-patients. Set A is 40 zeros, 21 ones and 40 values
-of 1.2. Set B is 40 values of 0.8, 21 ones and 40 threes.
+The rank-sum test is often called a test of medians. What it notices is whether
+the values of one group tend to be larger. To show it we
+make up two sets of numbers. Set A is 40 zeros, 21 ones and 40 values of 1.2. Set
+B is 40 values of 0.8, 21 ones and 40 threes.
 
 ```{r}
 #| chunk: same-median
@@ -513,71 +525,25 @@ beats(b, a)
 wilcox.test(b, a)$p.value
 ```
 
-Both have a median of `r median(a)`. Yet B beats A in
-`r pct(beats(b, a))` of matches, and if both came from one spread of values this
-would rarely happen (*p* `r pv(wilcox.test(b, a)$p.value)`). You may read the
-test as a difference in medians only if both groups have the same shape and one
-is shifted along. Our patients' groups do not (@fig-two), so we report the share
-of wins, with the medians (`r median(sick)` mm with disease, `r median(well)`
-without) as description. The test also needs independent patients, but no bell.
+Both have a median of `r median(a)`. Yet B wins `r pct(beats(b, a))` of the
+matches against A, which two sets from one spread of values would rarely do
+(*p* `r pv(wilcox.test(b, a)$p.value)`). The test reads as a difference in medians
+only if both groups have the same shape and one is shifted along. Our two groups
+do not
+(@fig-two). So we report the share of wins, with the medians as description,
+`r median(sick)` mm with disease and `r median(well)` mm without. The test needs
+patients who do not affect one another, and no bell.
 
-## The same people twice
+## Four teams in one race
 
-"And the exercise programme?" asks the doctor. "Are they less short of breath?"
+"Then the kind of chest pain," says the doctor. "The folder has typical angina,
+atypical angina, pain that is not angina, and no symptoms. Does the depression
+differ between them?" [Angina](/lectures/biostatistics/intro/) is the pain of a
+heart short of blood.
 
-Our follow-up of 60 patients **is simulated**: these visits never happened. Breathlessness runs from 0 (none) to 4 (severe), at month 0, 3 and 6.
-Such scores have an order, but their steps need not be equal (**ordinal** data).
-We take each patient's change from month 0 to 6.
-
-```{r}
-#| chunk: paired
-follow <- read.csv("../../data/followup.csv")
-change <- follow$breath_6 - follow$breath_0
-table(change)
-```
-
-```{r}
-#| chunk: paired-sign
-better <- sum(change < 0)
-worse <- sum(change > 0)
-paired_sign <- binom.test(better, better + worse)
-paired_sign$p.value
-paired_sign$conf.int
-```
-
-```{r}
-#| chunk: paired-signed
-paired <- wilcox.test(follow$breath_6, follow$breath_0,
-                      paired = TRUE, exact = FALSE)
-paired$p.value
-```
-
-In these simulated patients, `r better` got better, `r worse` got worse and
-`r sum(change == 0)` did not change. The sign test drops those who did not
-change. Of the rest, `r pct(better / (better + worse))` improved (95% confidence
-interval `r pct(paired_sign$conf.int[1])` to `r pct(paired_sign$conf.int[2])`).
-If better and worse were equally likely, such a split would almost never happen
-(*p* `r pv(paired_sign$p.value)`).
-
-The signed-rank test agrees (*p* `r pv(paired$p.value)`). It takes two more
-things for granted: that changes up and down would look alike if nothing were
-going on, and that their sizes can be compared, a mild stretch for such a score.
-Neither test can say that the *programme* did it: there is no comparison group.
-
-The follow-up has a month 3 too. For all three visits at once there is the
-**Friedman test**, which ranks each patient's own three scores. In these invented
-patients breathlessness falls from visit to visit, more than chance would usually
-give; a box further down has the numbers.
-
-## Several groups: Kruskal-Wallis
-
-"Chest pain," says the doctor. "We record typical angina, atypical angina, pain
-that is not angina, and no symptoms. Does the depression differ between them?"
-[Angina](/lectures/biostatistics/intro/) is the pain of a heart short of blood.
-
-Six pairs could mean six tests, each another chance of a false alarm. The
-**Kruskal-Wallis test** asks one question first. It is one race with four teams:
-rank everyone together and compare the teams' average ranks.
+Four groups make six pairs, and six tests are six chances of a false alarm. The
+**Kruskal-Wallis test** asks one question first. It ranks everybody together, as
+in one race with four teams, and compares the teams' average ranks.
 
 ```{r}
 #| chunk: pain
@@ -643,23 +609,71 @@ count_word <- c("one", "two", "three", "four", "five", "six")
 ```
 
 If all four groups shared one spread of values, average ranks this far apart
-would almost never turn up (*p* `r pv(kw$p.value)`). But that says only that
-*something* differs. So we compare the pairs, with stricter p-values because
+would almost never come about (*p* `r pv(kw$p.value)`). That says only that
+*something* differs. So we compare the pairs, asking more of each p-value because
 there are six (the **Holm correction**).
-`r tools::toTitleCase(count_word[sum(holm < 0.05, na.rm = TRUE)])` of them are
-still beyond what chance would usually give.
+`r tools::toTitleCase(count_word[sum(holm < 0.05, na.rm = TRUE)])` still
+differ by more than chance would usually give.
 
-In @fig-pain, atypical angina sits low: against it, a patient with no symptoms
-has the higher value in `r pct(beats(none, atyp))` of matches. The one pair not
-told apart is no symptoms against typical angina, close to even at `r pct(beats(none, typ))`
-(95% confidence interval `r pct(none_typ[1])` to `r pct(none_typ[2])`, wide
-because only `r length(typ)` had typical angina). That is not proof they are
-alike. Most
-patients with no symptoms turned out to have disease, as we saw in
-[The Label That Lied](/lectures/biostatistics/independence/). The kind of pain goes with
-ST depression; nothing here shows that it causes it.
+In @fig-pain, atypical angina sits lowest, and a patient with no symptoms has the
+higher value in `r pct(beats(none, atyp))` of matches against it. The one pair not
+told apart, no symptoms against typical angina, is close to even at
+`r pct(beats(none, typ))` (95% confidence interval `r pct(none_typ[1])` to
+`r pct(none_typ[2])`, wide because only `r length(typ)` had typical angina). That
+is no proof that they are alike.
 
-::: {.deeper title="Three visits (Friedman), and Kruskal-Wallis and Holm in numbers"}
+"No symptoms" is not the well group, the doctor warns.
+`r sum(heart$disease[heart$pain == "no symptoms"])` of its
+`r sum(heart$pain == "no symptoms")` patients
+[have heart disease](/lectures/biostatistics/independence/). The kind of pain goes
+with ST depression, and nothing here shows that it causes it.
+
+## Short of breath, asked again
+
+All these comparisons were between different patients. The exercise programme
+that the clinic starts next year will ask each patient how short of breath they
+are, from 0 (not at all) to 4 (severely), at the start and after three and six
+months.
+
+Such scores have an order, but their steps need not be equal, so an average means
+little. They are **ordinal** data, and ranks suit them. Having no patients yet, we
+practise on [the rehearsal](/lectures/biostatistics/independence/#a-rehearsal), a
+made-up year of such a programme for 60 of the folder's patients. The same patient
+answers twice, so we take each one's change from the start to month 6.
+
+```{r}
+#| chunk: paired
+follow <- read.csv("../../data/followup.csv")
+change <- follow$breath_6 - follow$breath_0
+table(change)
+```
+
+```{r}
+#| chunk: paired-sign
+better <- sum(change < 0)
+worse <- sum(change > 0)
+paired_sign <- binom.test(better, better + worse)
+paired_sign$p.value
+paired_sign$conf.int
+```
+
+In the rehearsal, `r better` patients scored lower after six months, `r worse`
+higher and `r sum(change == 0)` the same. The sign test leaves out those who did
+not change. Of the other `r better + worse`, `r pct(better / (better + worse))`
+improved (95% confidence interval `r pct(paired_sign$conf.int[1])` to
+`r pct(paired_sign$conf.int[2])`), and a fair coin would almost never split
+`r better + worse` tosses as unevenly (*p* `r pv(paired_sign$p.value)`).
+
+For all three visits at once there is the **Friedman test**, which ranks each
+patient's own three answers and also finds the scores falling by more than chance
+would usually give.
+
+"And if ours come out like this, did the programme work?" the doctor asks. We
+could not tell. The rehearsal shows how such answers are compared, and nothing
+about exercise. Everybody in it takes part, so nobody is left to compare them
+with, and people asked again after six months may feel better for other reasons.
+
+::: {.deeper title="Kruskal-Wallis, Holm and Friedman in numbers"}
 Kruskal-Wallis gives a statistic \(H\) = `r round(unname(kw$statistic), 1)` on 3
 degrees of freedom. A related number, often called epsilon squared,
 \(H / (N - 1)\), says that the kind of chest pain explains about
@@ -701,9 +715,9 @@ knitr::kable(
 )
 ```
 
-**Three visits.** The **Friedman test** ranks *within each patient*: rank 1
-for your least breathless visit, 3 for your worst. The first patient scored 2, 2
-and 1, so the ranks are 2.5, 2.5 and 1.
+**Three visits.** The **Friedman test** ranks *within each patient*, with rank 1
+for a patient's least breathless visit and 3 for the worst. The first patient of
+the rehearsal scored 2, 2 and 1, so the ranks are 2.5, 2.5 and 1.
 
 ```{r}
 #| chunk: within
@@ -717,7 +731,7 @@ colMeans(ranks)
 
 ```{r}
 #| label: fig-breath
-#| fig-cap: "Breathlessness at three visits of 60 patients in the simulated follow-up."
+#| fig-cap: "Rehearsal (simulated). Breathlessness of 60 patients at the three visits."
 #| fig-alt: "Three bar charts of scores 0 to 4, one for each visit. From month 0 to month 6 the bars move towards the low scores: fewer patients score 3 or 4 and more score 0 or 1."
 #| fig-height: 3
 long <- data.frame(
@@ -759,13 +773,25 @@ The average rank falls from `r round(colMeans(ranks)[1], 2)` to
 any order, this would almost never happen (*p* `r pv(fr$p.value)`). Every pair of
 visits shows more improving than worsening, more than chance would usually
 give.
-These patients are invented.
 
 Friedman's statistic is \(Q\) = `r round(unname(fr$statistic), 1)` on 2 degrees
 of freedom. **Kendall's W**, \(W = Q / (n (k - 1))\) for \(n\) patients and \(k\)
 visits, runs from 0 (patients disagree about which visit was worst) to 1 (they
 all order the visits alike). Here it is `r round(kendall, 2)`. The test takes
-patients to be independent of each other; the visits of one patient need not be.
+patients to be independent of each other, while the visits of one patient need
+not be.
+
+```{r}
+#| chunk: paired-signed
+paired <- wilcox.test(follow$breath_6, follow$breath_0,
+                      paired = TRUE, exact = FALSE)
+paired$p.value
+```
+
+For the start against month 6 alone, the signed-rank test agrees with the sign
+test (*p* `r pv(paired$p.value)`). It takes for granted that changes up and down
+would look alike if nothing were going on and that their sizes can be compared, a
+mild stretch for such a score. The table has all three pairs of visits.
 
 ```{r}
 #| echo: false
@@ -774,7 +800,7 @@ knitr::kable(
              result$worse, ifelse(result$p < 0.001, "below 0.001", result$p)),
   col.names = c("Months", "Better", "Worse", "Adjusted p"),
   align = "lrrr",
-  caption = "Simulated follow-up, signed-rank tests with Holm."
+  caption = "Rehearsal (simulated). Signed-rank tests, with Holm."
 )
 ```
 
@@ -799,7 +825,8 @@ hypothesis. Both functions correct for ties.
 
 ## The price of ranks
 
-Ignoring distance has a price. Make the worst value among the sick ten times larger.
+Forgetting distances has a price. Make the largest value among the sick ten times
+larger.
 
 ```{r}
 #| chunk: price
@@ -811,25 +838,21 @@ wilcox.test(sick, well)$statistic
 wilcox.test(far, well)$statistic
 ```
 
-The sick's average moves from `r round(mean(sick), 2)` to
-`r round(mean(far), 2)` mm; the median and the rank test do not budge. Good if it
-is a typing error. But if this patient's heart is in real trouble, ranks cannot
-tell that from merely being highest.
-
-Nor do ranks readily answer in millimetres, unless the two shapes match. The
-t-test still can.
+Their average moves from `r round(mean(sick), 2)` to `r round(mean(far), 2)` mm,
+while the median and the rank-sum test stay where they were. That is welcome if
+the value is a typing error. If it is a heart in real trouble, ranks cannot tell
+it from one that is merely the highest.
 
 ```{r}
 #| chunk: welch
 round(t.test(sick, well)$conf.int, 2)
 ```
 
-Plausible values for how much more the sick have on average run from
-`r round(t.test(sick, well)$conf.int[1], 2)` to
-`r round(t.test(sick, well)$conf.int[2], 2)` mm (a 95% confidence interval).
-
-So choose the test by the question and the design, before you see the results:
-what do you want to know, and were the same people measured twice?
+Ranks also give no ready answer in millimetres, unless the two shapes match. The
+t-test does, and puts the sick between
+`r round(t.test(sick, well)$conf.int[1], 2)` and
+`r round(t.test(sick, well)$conf.int[2], 2)` mm higher on average (a 95%
+confidence interval).
 
 ::: {.deeper title="Which test for which question"}
 Methods that assume a bell or another curve are called **parametric**. Each
@@ -847,8 +870,8 @@ question has one of those and a rank method beside it.
 
 If the data really are bell-shaped, ranks waste a little. In large samples the
 rank-sum test then needs about 5% more patients than the t-test for the same
-power; the sign test needs over half as many again. With heavy tails, where far
-values are common, it can be the other way round.
+power, and the sign test needs over half as many again. With heavy tails, where
+far values are common, it can be the other way round.
 
 Testing first whether the data look bell-shaped, and letting that pick the
 method, is a poor rule. It flags harmless departures in large samples, misses
@@ -856,13 +879,15 @@ serious ones in small samples, and the final p-value no longer means quite what
 it says.
 :::
 
-This is the note for the doctor:
+## More of it, and no diagnosis
 
-> ST depression is lopsided, with a third of patients at zero. Pair a patient
-> with disease and one without, and the sick one has more of it about
-> `r pct(p_hat)` of the time, a tie counting half. The medians are
-> `r median(sick)` and `r median(well)` mm. The groups overlap, so this alone is
-> no diagnosis.
+So the doctor gets an answer without an average. Pair a patient with disease and
+one without, and the sick one has more ST depression in about
+`r round(100 * p_hat)` pairs of 100, a tie counting half. The medians are
+`r median(sick)` and `r median(well)` mm. The test was chosen by the
+question and the design, two groups of different patients measured once, before
+any result was in.
 
-We can tell groups apart. But age is not a group. How does the highest heart rate
-change with age? That is for [Drawing the Line](/lectures/biostatistics/cor/).
+The doctor turns it round. "So in one pair of four the well patient has more."
+Counting a tie as half, yes. The groups overlap that much, and ST depression alone
+is no diagnosis. "It never was," the doctor says, and takes the drawing along.

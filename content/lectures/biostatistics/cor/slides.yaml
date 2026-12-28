@@ -6,9 +6,10 @@ slides:
     body: |
       A patient of 70 reaches a heart rate of 130 on the treadmill.
 
-      "Is that low? A thirty-year-old would do better. **How much better?**"
+      "Is that low? My rule says 220 minus age: **150**. I never checked it."
     notes: |
-      Age is not a group. We can no longer compare two piles of patients.
+      Each of the folder's 303 patients did such an exercise test. Age is not a
+      group. We can no longer compare two piles of patients.
 
   - layout: figure
     heading: The cloud leans
@@ -98,13 +99,14 @@ slides:
       patients. Intercept 204: the value at age 0, where we have nobody.
 
   - layout: figure
-    heading: '"Just use 220 minus age"'
+    heading: 220 minus age meets the folder
     chunk: fig-rule
     body: |
       Nearly the same slope, but patients average **16 beats** short of the rule.
     notes: |
       Only 21% exceed it. Patients without disease fall 9 short. This does not show
-      the rule is wrong; it is a poor expectation for this clinic.
+      the rule is wrong: all came with a suspected heart problem, and some may have
+      had to stop early. It is a poor rule for patients like these.
 
   - layout: statement
     heading: How much does age explain?
@@ -165,10 +167,14 @@ slides:
       heart might deepen the dip and also end the test early.
 
   - layout: statement
-    heading: '"Yes or no?"'
+    heading: Back at the treadmill
     body: |
-      "I do not treat heart rates. Does **this** patient have the disease?"
+      At 70 the line expects **134**. One patient: **92 to 176**.
 
-      A line predicts a number. Yes or no needs a different curve.
+      130 is common among patients sent to such a clinic. That does not make the
+      heart healthy.
     notes: |
-      The next chapter: Predicting Yes or No.
+      About one beat lower per year of age (95% interval 0.7 to 1.3), 0.8 among
+      patients alike in sex, disease and chest pain during exercise. For 30% the
+      line is off by more than 20 beats. The folder holds people sent to a clinic
+      with a suspected heart problem, so common there is not healthy.

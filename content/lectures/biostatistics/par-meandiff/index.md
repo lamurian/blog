@@ -25,15 +25,23 @@ params:
 ---
 
 
-The label is repaired, and the doctor has stopped frowning at it. "Now we know who
-is sick," the doctor says. "Do the sick patients reach a lower heart rate in the
-exercise test?"
+On the morning after the repair the doctor comes in with one sheet of numbers
+and no title. The folder on your desk holds the records of 303 patients examined at the
+Cleveland Clinic in the 1980s, in a [copy](/lectures/biostatistics/intro/) that has
+passed through many hands. Yesterday its diagnosis column
+[proved reversed](/lectures/biostatistics/independence/) in every row, which cost
+the doctor a finding, and was set right against the original records.
 
-The highest heart rate each patient reached is a measurement, not a category, so we compare averages. The 165 patients without heart disease averaged
-158 beats a minute, and the
-138 with disease
-139. The naive answer is "yes,
-obviously".
+"A new one," the doctor says. "Highest heart rate in the exercise test. The
+165 patients without heart disease averaged
+158 beats a minute, the
+138 with it
+139. A gap of
+19."
+Then, before you can ask, "Could luck have made it? Could a coin do that?"
+
+Until yesterday that question was yours. Heart rate is a measurement, so this time
+we compare two averages.
 
 {{% lectures/code %}}
 
@@ -54,15 +62,14 @@ aggregate(thalach ~ group, data = heart, FUN = mean)
 
 ## A coin splits patients too
 
-Yet almost any split of the folder gives two different averages. Split the
-patients by something that cannot matter, a coin toss.
+The doubt is sound. Almost any split of the folder gives two different averages,
+even a split by a coin toss for each patient.
 
-Heads averaged 147.7 beats a minute,
-tails 151.5. Coins do not change
-hearts. The question is whether our gap is larger than *what a coin would
-manage*.
+Heads averaged 147.7 beats a minute
+and tails 151.5. No coin changes a
+heart, so the question is whether our gap is larger than a coin would manage.
 
-So write each patient's heart rate on a card, shuffle, and deal two piles as
+Now write each patient's heart rate on a card, shuffle, and deal two piles as
 large as our two groups, 5,000 times over.
 
 <figure id="fig-shuffle">
@@ -70,23 +77,18 @@ large as our two groups, 5,000 times over.
 <figcaption>Figure 1: Shuffling alone never comes near our gap.</figcaption>
 </figure>
 
-In <a href="#fig-shuffle" class="quarto-xref">Figure 1</a>, a meaningless gap is typically about 2.7
-beats, and none is wider than 8.8. Ours is
-19.4.
+In <a href="#fig-shuffle" class="quarto-xref">Figure 1</a>, a gap that means nothing is typically about
+2.7 beats wide, and none of the 5,000 exceeds
+8.8. Ours is 19.4.
 
-{{% lectures/takeaway %}}
-
-The question is not whether two averages differ, but whether they differ by more
-than luck would make them.
-
-{{% /lectures/takeaway %}}
 <figure id="fig-groups">
 <img src="figures/fig-groups-1.svg" alt="Two histograms, one above the other. Patients without heart disease cluster around 160 beats a minute with a tail towards low values. Patients with disease spread more widely and centre near 140." loading="lazy">
 <figcaption>Figure 2: The groups overlap, but their averages (upright lines) differ.</figcaption>
 </figure>
 
-Yet <a href="#fig-groups" class="quarto-xref">Figure 2</a> shows plenty of sick patients above healthy ones. The claim is
-about averages, not every person.
+In <a href="#fig-groups" class="quarto-xref">Figure 2</a> the groups still overlap, and plenty of sick patients reached a
+higher rate than plenty of the others. The 19 beats separate two averages and say
+little about any one patient.
 
 {{% lectures/code %}}
 
@@ -146,21 +148,21 @@ ggplot(heart, aes(thalach, fill = group)) +
 
 ## A gap needs a ruler
 
-Is 19 beats a lot? A kitchen scale that jitters by one gram can show a
-difference of 19 grams; one that jitters by 50 cannot. A gap is large or small
-compared with how much it wobbles anyway.
+Shuffling has a shortcut. A kitchen scale that jitters by one gram can show a difference of 19 grams, and
+one that jitters by 50 cannot. So 19 beats are a lot or a little beside how much
+averages wobble anyway.
 
-That wobble is the **standard error**: how far an average moves from one sample
-of patients to the next. It is the standard deviation, the typical distance of a
-patient from the average, divided by the square root of the number of patients
-([What Counts as Unusual?](/lectures/biostatistics/data/)). Every test here is a
-difference divided by its standard error.
+That wobble is the **standard error**, which says how far an average moves from
+one sample of patients to the next. It is the
+[standard deviation](/lectures/biostatistics/data/), the typical distance of a
+patient from the average, divided by the square root of the number of patients.
+Every test here is a difference divided by its standard error.
 
-Start small. "A patient who gives the test a fair go reaches 150," says the
-doctor: a round number, not a law of physiology. Do the sick fall short of it on
-average? Suppose we have time for only ten of them, drawn at random, and that the
-laboratory knows their standard deviation is 23 beats. We assume at first that
-their true average is 150: the **null hypothesis**.
+"A patient who gives the test a fair go reaches 150,"
+says the doctor, "though that is a round number and no law." Say we have time for
+only ten of the sick, drawn at random, and the laboratory knows their standard
+deviation to be 23 beats. We suppose at first that their true average is 150, our
+[**null hypothesis**](/lectures/biostatistics/hypothesis/).
 
 {{% lectures/walkthrough id="1" %}}
 Do ten sick patients fall short of 150?
@@ -180,10 +182,9 @@ Do ten sick patients fall short of 150?
 
 {{% lectures/result %}}
 
-Only a quarter of a standard error below 150. If the true average were 150, a
-result at least this far off, on either side, would turn up about
-79 times in 100
-(p = 0.79).
+The ten average only a quarter of a standard error below 150. Were the true
+average 150, about 79 samples in 100 would land at
+least this far from it, on either side (p = 0.79).
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -218,29 +219,27 @@ c(z = z, p = 2 * pnorm(-abs(z)))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That share, the **p-value**, is large, so we cannot reject the null
-hypothesis, nor have we shown that the average *is* 150: ten patients are a blunt
-instrument. The test assumes patients who do not influence one another, an average
-that behaves like a bell curve, and a known 23.
+That share, the **p-value**, is large, so we cannot reject the null hypothesis.
+We have not shown that the average is 150 either, since ten patients are a blunt
+instrument. The sum takes for granted that patients do not influence one another,
+that their average behaves like a bell curve, and that the 23 is known.
 
 ## Guessing the spread has a price
 
-In real life nobody hands you the 23. The obvious fix is to use your own sample's standard
-deviation instead. By habit, a result counts as real
-beyond 1.96 standard errors, a line that luck crosses 5 times in 100 on a bell
-curve. Crossing it when nothing is going on is a
-[false alarm](/lectures/biostatistics/power/).
+In real life nobody hands you the 23, and the obvious repair is your own sample's
+standard deviation. By habit, a result counts as real beyond 1.96 standard errors,
+a line that luck crosses 5 times in 100 on a bell curve. Crossing it when nothing
+is going on is a [false alarm](/lectures/biostatistics/power/).
 
-So let the computer make up 10,000 little studies of five values each, with
-nothing going on. The line at 1.96 raises 12 false alarms in 100,
-not 5. Five values give a rough idea of the spread. Sometimes it comes out far
-too small, and a small number at the bottom of a fraction makes a huge
-result.
+So we let the computer make up 10,000 little studies of five values each, with
+nothing going on. With each study's own standard deviation, the line at 1.96
+raises 12 false alarms in 100 where 5 were
+promised. Five values give only a rough idea of the spread. Sometimes it comes out
+far too small, and a small number at the bottom of a fraction makes a huge result.
 
-So a gap divided by a *guessed* standard error, now called **t**, follows
-**Student's t-distribution**, in which extreme results are more common. Move the
-line out to 2.78 standard errors, and false alarms drop back
-to about 5 in 100.
+A gap divided by a guessed standard error is called **t**. It follows **Student's t-distribution**, in which extreme results are more
+common. With the line moved out to 2.78 standard errors, false
+alarms drop back to about 5 in 100.
 
 <figure id="fig-t">
 <img src="figures/fig-t-1.svg" alt="Three bell-shaped curves centred at zero. The curve for 5 values is lowest in the middle and highest in the tails. The curve for 20 values almost lies on the bell curve." loading="lazy">
@@ -249,17 +248,17 @@ to about 5 in 100.
 
 The more patients, the closer the curve in <a href="#fig-t" class="quarto-xref">Figure 3</a> comes to the bell curve. Judging
 a gap this way is the **t-test**. All 138 sick patients average
-139.1, with plausible values from
-135.3 to
-142.9 (a 95% confidence interval): they
-do fall short of 150.
+139.1 beats a minute, and their true average plausibly lies
+between 135.3 and
+142.9 (a 95% confidence interval), so
+they do fall short of 150.
 
 {{% lectures/deeper %}}
 The t-test written out, and the curve behind it
 <!--slot-->
 
 With our ten patients and their own spread, the p-value is
-0.67: still no case. With all of them, a
+0.67, which is still no case. With all of them, a
 sample this far from 150 would turn up less than once in a million times if the
 true average were 150. The test asks for independent patients and values close to
 a bell curve, which the sick group has.
@@ -342,8 +341,8 @@ t.test(sick, mu = 150)
 
 ## Two averages, two wobbles
 
-Two groups mean two wobbling averages, and the ruler for the gap must combine
-both.
+The doctor's question is about two groups, so two averages wobble, and the ruler
+for the gap must combine both.
 
 {{% lectures/walkthrough id="2" %}}
 How many standard errors wide is the gap?
@@ -353,18 +352,19 @@ How many standard errors wide is the gap?
 
     158.5 − 139.1 = 19.4
 
-2.  Find each average's wobble: standard deviation over the square root of the
-    number of patients.
+2.  Find the wobble of the average without disease, as before.
 
-    Without: 19.2 / √165 = 1.49
+    19.2 / √165 = 1.49
 
-    With: 22.6 / √138 = 1.92
+3.  Find the wobble of the average with disease.
 
-3.  Combine them: square each, add, take the square root.
+    22.6 / √138 = 1.92
+
+4.  Combine them. Square each, add, take the square root.
 
     √(1.49² + 1.92²) = 2.43
 
-4.  Divide the gap by this ruler.
+5.  Divide the gap by this ruler.
 
     19.4 / 2.43 = 8.0
 
@@ -400,36 +400,35 @@ c(gap = gap, se = se, ratio = gap / se)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-An older version, **Student's t-test**, can mislead badly when the two groups are
-spread differently, so we use Welch's.
-
 ## How big is the gap?
 
-With no real difference, a gap this wide would turn up less than once in a
-billion times, so we reject "no difference". The test assumes independent
-patients and averages that behave like bell curves; the box below checks. A tiny
-p-value only says that luck is a poor explanation, not that the gap matters.
+If the two groups truly had the same average, a gap 8 standard
+errors wide would come up less than once in a billion times, so we reject "no
+difference". A coin could not do that. The test takes for granted independent
+patients and averages that behave like bell curves, and both hold well enough. So
+small a p-value says only that luck is a poor explanation, and whether the gap
+matters depends on its size.
 
 {{% lectures/keynumber %}}
 19
 <!--slot-->
 
-beats a minute: how far the average highest heart rate of patients with disease
-lies below that of patients without. Plausible values run from
-15 to 24 (95% confidence
+fewer beats a minute is what patients with heart disease reached on average,
+against those without. The true gap plausibly lies between
+15 and 24 (a 95% confidence
 interval).
 
 {{% /lectures/keynumber %}}
 
 Counted against how much patients differ, that is
 0.93
-standard deviations: **Cohen's d**, large by his rough guide (0.2 small, 0.5
-medium, 0.8 large).
+standard deviations, called **Cohen's d** and large by his rough guide.
 
-One warning for the doctor. The sick patients are also older,
+"What else differs in the sick ones?" asks the doctor, reaching for no title this
+time. "An older heart is slower." They are older,
 56.6 years on average against
-52.5, and heart rate falls with age. The
-groups differ, but that does not prove that the disease alone made them differ.
+52.5. The groups differ, and that does not
+prove that the disease alone made them differ.
 
 {{% lectures/deeper %}}
 Checking the two-group test
@@ -446,19 +445,21 @@ lie on the line.
 
 <figure id="fig-qq">
 <img src="figures/fig-qq-1.svg" alt="Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a bell curve has." loading="lazy">
-<figcaption>Figure 4: The sick group follows a bell curve closely; the other does not.</figcaption>
+<figcaption>Figure 4: The sick group follows a bell curve closely, and the other does not.</figcaption>
 </figure>
 
 The Shapiro-Wilk test asks how surprising such a sample would be from a normal
 population. For the disease group there is no sign of trouble
 (p = 0.43). The group without disease is
-clearly *not* normal (p = 0.0004): a few
-healthy patients reach surprisingly low rates, as <a href="#fig-qq" class="quarto-xref">Figure 4</a> shows. With
+clearly not normal (p = 0.0004), because a few
+of its patients reach surprisingly low rates, as <a href="#fig-qq" class="quarto-xref">Figure 4</a> shows. With
 165 patients in that group, the central limit theorem makes its
 *average* close to normal all the same, and resampling our own patients, below,
 needs no bell curve.
 
-**Welch or Student.** When spreads are equal, Welch's test loses very little.
+**Welch or Student.** An older recipe, **Student's t-test**, can mislead badly
+when the two groups are spread differently, so we use Welch's. When spreads are
+equal, Welch's test loses very little.
 Student's test pools the two variances into one, <span class="lc-nowrap">\(s_p^2\),</span>
 and uses \(n_1 + n_2 - 2\) degrees of freedom:
 
@@ -472,16 +473,17 @@ alarm. A group of 20 has a standard deviation of
 Student's raises 28 false alarms in 100, Welch's
 5. Put the wide spread in the large group and
 Student errs the other way, far too timid. With two groups of equal size it would
-stay near 5: the harm comes from unequal spreads and unequal sizes together. There
+stay near 5, so the harm comes from unequal spreads and unequal sizes together. There
 is no need to test the variances first and choose afterwards.
 
-**Cohen's d and the bootstrap.** The pooled standard deviation \(s_p\) is the
-yardstick:
+**Cohen's d and the bootstrap.** Cohen's rough guide calls a d of 0.2 small, 0.5
+medium and 0.8 large. The pooled standard deviation \(s_p\) is the yardstick:
 
 $$d = \frac{\bar{x}_1 - \bar{x}_2}{s_p}$$
 
-Its confidence interval comes from the **bootstrap**: draw new groups from our
-own patients, with replacement, 5,000 times, and see how much the answers move.
+Its confidence interval comes from the **bootstrap**, which draws new groups
+from our own patients, with replacement, 5,000 times, and sees how much the
+answers move.
 The interval for d runs from 0.69 to
 1.19. The bootstrap interval for the gap
 itself, 14.6 to
@@ -585,24 +587,23 @@ Checking the two-group test
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## The same people, twice
+## Each patient against themselves
 
-"We had a programme," the doctor says. "Did cholesterol go down?"
-
-The folder has one visit per patient, so the course adds a **simulated** follow-up
-of 60 patients with high cholesterol. These visits never happened. They are for practice and prove
-nothing about any programme. The trick is to compare every patient with themselves, as you weigh yourself before and after
-a holiday, not against a stranger.
+The clinic starts an exercise programme next year, and the doctor wants to know
+now how its effect on cholesterol will be judged. We practise on
+[the rehearsal](/lectures/biostatistics/independence/#a-rehearsal), a made-up year
+of such a programme for 60 of our patients, and compare every patient with
+themselves, as you weigh yourself before and after a holiday.
 
 <figure id="fig-paired">
 <img src="figures/fig-paired-1.svg" alt="Sixty lines joining each patient's cholesterol at month 0 and month 6. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards. The few that rise are dashed." loading="lazy">
-<figcaption>Figure 5: SIMULATED follow-up, one line a patient. Most fall.</figcaption>
+<figcaption>Figure 5: Rehearsal (simulated), one line a patient. Most fall.</figcaption>
 </figure>
 
-Each patient in <a href="#fig-paired" class="quarto-xref">Figure 5</a> gives one number, the change. Cholesterol fell by
-21.3 mg/dL on average. Testing those changes against zero is
-the **paired t-test**. It assumes independent patients and roughly bell-shaped changes. Now do it
-wrong, as if month 0 and month 6 were 120
+Each patient in <a href="#fig-paired" class="quarto-xref">Figure 5</a> gives one number, the change. In the rehearsal it is a
+fall of 21.3 mg/dL on average. Testing those changes against
+zero is the **paired t-test**, which takes for granted independent patients and
+roughly bell-shaped changes. Now do it wrong, as if month 0 and month 6 were 120
 different people.
 
 {{% lectures/table %}}
@@ -615,15 +616,16 @@ different people.
 
 </div>
 <!--slot-->
-Simulated data, fall in mg/dL. Forgetting who is who widens the interval.
+Rehearsal (simulated), fall in mg/dL. Forgetting who is who widens the interval.
 {{% /lectures/table %}}
 
 A patient who starts high tends to stay high. A two-group test counts such
 differences between people as noise, and pairing subtracts them away.
 
-It does not buy a cause. With no comparison group, such a fall in real patients
-could also come from diet, medicine, time, or from having picked people because
-their cholesterol was high.
+That is how a before and after is read, and the rehearsal can show no more. With
+no comparison group, such a fall in real patients could also come from diet,
+medicine, time, or from having picked people for their high cholesterol, so it
+cannot show that a programme works.
 
 {{% lectures/code %}}
 
@@ -692,8 +694,9 @@ cor(follow$chol_0, follow$chol_6)
 
 ## Four kinds of chest pain
 
-"And chest pain? Do the four kinds differ?" *Angina* is the pain of a heart that gets too little blood. It can be *typical*, or *atypical* and only partly like that. Other pain is *non-anginal*, not
-from the heart by the sound of it, and some patients report no symptoms at all.
+The doctor wants the four kinds of chest pain compared as well. *Angina*
+is the pain of a heart that gets too little blood, and *atypical* angina is only
+partly like it. *Non-anginal* pain does not sound as if it came from the heart.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -711,11 +714,10 @@ Highest heart rate, in beats a minute.
 {{% /lectures/table %}}
 
 The obvious move is a t-test for every pair, 6 in all. But picture
-six smoke alarms in a house, each going off by mistake 5 nights in 100. How often
-does at least one wake you? Shuffle the chest-pain labels, so that nothing *is*
-there.
-At least one of the six then claims a difference about
-20 times in 100, not 5.
+six smoke alarms in a house, each going off by mistake 5 nights in 100. One or
+other will wake you far more often. Shuffle the chest-pain labels, so that no true
+difference is left, and at least one of the six tests still claims one about
+20 times in 100.
 
 {{% lectures/code %}}
 
@@ -750,9 +752,9 @@ mean(any_alarm)
 
 ## One question instead of six
 
-So ask one question: are all four true averages the same? If they were, the group
-averages would scatter no more than the differences between patients would
-make them.
+So we ask one question, whether all four true averages are the same. If they
+were, the group averages would scatter no more than the differences between
+patients would make them.
 
 <figure id="fig-pain">
 <img src="figures/fig-pain-1.svg" alt="Four rows of dots, one row for each kind of chest pain. The bar for patients without symptoms stands left of the dashed overall line, near 140 beats a minute. The other three bars stand to its right, between 155 and 163, and their dots overlap heavily." loading="lazy">
@@ -761,14 +763,15 @@ make them.
 
 **Analysis of variance**, or **ANOVA**, divides the spread *between* the group
 averages by the spread *within* the groups, and calls the result **F**. When
-nothing is going on, F is typically about 1. Ours is 17.8. Were all four true averages equal,
-differences this large would turn up less than once in a billion times. So they
-are not all equal.
+nothing is going on, F is typically about 1. Ours is
+17.8. Were all four true averages equal, differences this
+large would come up less than once in a billion times, so we reject that they are
+all equal.
 
-ANOVA assumes independent patients, similar spreads in the groups, and
-bell-shaped leftovers after each group's average is taken away. The leftovers are
-a little lopsided, but two methods that need less agree. The differences are
-clear but modest: kind of pain accounts for about
+ANOVA takes for granted independent patients, similar spreads in the groups, and
+bell-shaped leftovers once each group's average is taken away. The leftovers are a
+little lopsided, and two methods that need less agree. The differences are clear
+and modest, since the kind of pain accounts for about
 15% of the
 variation in heart rate.
 
@@ -927,11 +930,11 @@ The arithmetic of ANOVA, its checks, and how much it explains
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Which ones, then?
+## The group that stands apart
 
-"Not all equal" is a dull thing to report. **Tukey's honestly significant
-difference** compares every pair and keeps the chance of *any* false alarm among
-them at 5 in 100 or a little under. It assumes what ANOVA does.
+"Not all equal" does not say which kinds differ. **Tukey's honestly significant
+difference** compares every pair and keeps the chance of any false alarm among
+them at 5 in 100 or a little under. It takes for granted what ANOVA does.
 
 <figure id="fig-tukey">
 <img src="figures/fig-tukey-1.svg" alt="Six horizontal intervals for the differences between pairs of chest-pain groups. The three comparisons with the group without symptoms lie entirely to the right of zero. The other three cross zero." loading="lazy">
@@ -940,15 +943,11 @@ them at 5 in 100 or a little under. It assumes what ANOVA does.
 
 In <a href="#fig-tukey" class="quarto-xref">Figure 8</a>, patients without symptoms reach a lower average than each other
 group, by about 15 to
-22 beats. The other three we cannot tell apart.
-Oddly, if you expect disease to hurt, 104
-of the 143 patients without symptoms have heart disease.
+22 beats. The other three we cannot tell apart, which is
+weaker than showing them to be equal. Oddly, if you expect disease to hurt,
+104 of the 143 patients
+without symptoms have heart disease.
 
-{{% lectures/takeaway %}}
-
-A difference that was not shown is not a difference that was ruled out.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -965,24 +964,26 @@ ggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +
 
 {{% /lectures/code %}}
 
-## Is the gap the same in women and men?
+## A lead about women and men
 
-"And is it the same in women and men?" The gap looks wider in men, but only
-24 of the patients are sick women, so take that as a lead to follow and not as
-a finding. The fine print further down shows how one tests it.
+After [the last finding about women](/lectures/biostatistics/independence/), the
+doctor asks with care whether the gap is the same in women and men. It looks wider
+in men, but only 24 of the patients are sick
+women, so we take that as a lead and announce nothing.
 
 ## Three visits
 
-The simulated follow-up has a month 3 too. Comparing three visits at once is
-the job of **repeated measures ANOVA**. The fine print shows it at work on these
-invented patients.
+The rehearsal has a visit at month 3 too. Comparing three visits of the same
+patients is the job of **repeated measures ANOVA**, which sets each patient's own
+level aside as the paired test does. Like that test, it cannot say what caused a
+change.
 
 {{% lectures/deeper %}}
 Fine print: three visits, and women and men
 <!--slot-->
 
-**Women and men.** The doctor's question is about **interaction**: does the
-effect of disease depend on sex?
+**Women and men.** The doctor's question is about **interaction**, which asks
+whether the gap between patients with and without disease depends on sex.
 
 <figure id="fig-interaction">
 <img src="figures/fig-interaction-1.svg" alt="Two lines falling from no heart disease to heart disease. The line for men starts higher and ends lower than the line for women, so it is steeper." loading="lazy">
@@ -995,15 +996,15 @@ women and 23.5 in men, so it is
 difference run from 0.8 to 23.0, almost
 down to zero. Were the two gaps truly equal, such a difference would turn up
 about 4 times in 100 (p = 0.036). With only
-24 sick women, this is a lead to follow, not
-a finding to announce. The same assumptions as ANOVA apply.
-
-The two-way analysis takes for granted what one-way ANOVA does.
+24 sick women, we follow this as a lead and
+announce no finding. The two-way analysis takes for granted what one-way ANOVA
+does.
 
 **The six pairs.** With groups of unequal size, the software uses the
 Tukey-Kramer adjustment of Tukey's method. The three groups with some chest pain
-have intervals wide enough to hold differences that would matter, so this is "not
-shown", not "the same".
+have intervals wide enough to hold differences that would matter, so a
+difference was not shown, and that is weaker than showing that the groups are the
+same.
 
 **The order of the terms.** The four combinations of sex and disease have very
 unequal numbers: 72 healthy women,
@@ -1043,10 +1044,10 @@ normal. A check of their shape finds nothing against the second
 (p = 0.68). The two visits have a correlation
 of 0.85, where 1 would be perfect.
 
-**Three visits.** **Repeated measures ANOVA** is the paired test grown up: it
-sets each patient's own level aside before comparing months 0, 3 and 6.
+**Three visits.** Repeated measures ANOVA is the paired test grown up. It sets
+each patient's own level aside before comparing months 0, 3 and 6.
 
-In the simulated patients, cholesterol averaged
+In the rehearsal, cholesterol averaged
 285, 275 and
 264 mg/dL at months 0, 3 and 6. Equal true averages
 would give such differences less than once in a million times. The test also
@@ -1194,29 +1195,35 @@ ss_month[1] / sum(ss_month)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## What we tell the doctor
+## What the 19 beats carry
 
-> Patients with heart disease reached on average
-> 19 beats a minute less than those without
-> (95% interval 15 to 24), a
-> large gap, though they were also older. Of the four kinds of chest pain, the
-> patients without symptoms stand apart. The gap may be wider in men; we are not
-> sure. In the *simulated* follow-up, cholesterol fell, which says nothing about
-> any real programme.
+By evening the doctor's question has its answer.
 
-The doctor, pleased, slides another column across the desk. "Good. Now
-do the same with this one." It is how far a line on the heart tracing sinks during
-exercise, called ST depression.
+{{% lectures/takeaway %}}
+
+Patients with heart disease reached on average
+19 beats a minute less than those without (95%
+confidence interval 15 to 24), a
+large gap. They were also
+4 years
+older, so the gap is not yet about the disease alone.
+
+{{% /lectures/takeaway %}}
+
+Among the four kinds of chest pain, the patients without symptoms stand apart, and
+the gap may be wider in men. The rehearsal showed how a before and after is read,
+and nothing about exercise.
+
+The doctor turns to the next column, ST depression, which is how far a line on the
+heart tracing sinks during exercise.
 
 <figure id="fig-oldpeak">
 <img src="figures/fig-oldpeak-1.svg" alt="A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm." loading="lazy">
-<figcaption>Figure 10: ST depression in all 303 patients: a crowd at zero and a long tail.</figcaption>
+<figcaption>Figure 10: ST depression in all 303 patients, with a crowd at zero and a long tail.</figcaption>
 </figure>
 
-Every test here leaned on a bell curve, and <a href="#fig-oldpeak" class="quarto-xref">Figure 10</a> is not one.
-99 patients, about a third, sit at exactly zero, and an average
-describes that poorly. What we do then is the subject of
-[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
+Every test today leaned on averages and bell curves. In <a href="#fig-oldpeak" class="quarto-xref">Figure 10</a>,
+99 patients, about a third, sit at exactly zero.
 
 {{% lectures/code %}}
 

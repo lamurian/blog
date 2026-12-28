@@ -202,9 +202,8 @@ Most patients in <a href="#fig-centre" class="quarto-xref">Figure 1</a> stand t
 right, all the way to one woman of 67 with a
 cholesterol of 564. The mean leans towards that tail, so that more than half of the patients are below the mean.
 
-Nothing is wrong with the mean as a sum. It is everybody's equal share, and for a
-question about the total it is the right number. It misleads when we take it for
-the patient in the middle.
+The mean is the right number for a question about the total. It misleads when
+we take it for the patient in the middle.
 
 {{% lectures/takeaway %}}
 
@@ -247,9 +246,6 @@ Suppose the highest of the five had 3,540 instead of
 would stay at 236, because it looks at the order and ignores the
 distance.
 
-With an even number of patients nobody stands exactly in the middle, and the
-median is halfway between the two who are closest.
-
 {{% lectures/keynumber %}}
 240
 <!--slot-->
@@ -261,8 +257,7 @@ them are below it and about half above.
 
 The mean is 246. When the two sides of the data mirror
 each other, mean and median agree. Where they part, the mean has usually moved
-towards the longer tail, so the gap between the two says something about the
-shape before anything is drawn.
+towards the longer tail.
 
 {{% lectures/deeper %}}
 The median with an odd and an even number

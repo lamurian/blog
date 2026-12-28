@@ -90,7 +90,7 @@ slides:
       A **simulated** town. Share with pain, without (`FALSE`) and with (`TRUE`)
       high cholesterol.
     notes: |
-      A simulated town, not data. Cholesterol and pain are unrelated there. Among
+      A made-up town, where we set the rules. Cholesterol and pain are unrelated there. Among
       those sent to the clinic, pain looks far less common with high cholesterol.
       This is selection bias. Our 303 were all sent for a heart examination.
 
@@ -191,8 +191,9 @@ slides:
   - layout: statement
     heading: '"Then design me a study."'
     body: |
-      We have a fair question and a design.
+      No paper in the folder's 7 mg/dL.
 
-      How sure must we be, and how many patients do we need?
+      "Then we do it properly, with our own patients, from next year."
     notes: |
-      The next chapter: how sure, how many.
+      The clinic records its own patients from next year. The plan for that study
+      is the doctor's next request.

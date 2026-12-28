@@ -18,7 +18,7 @@
     },
     "fig-binom": {
       "alt": "Bar chart over 0 to 10 patients. The tallest bar is at 3, about 26 percent, with 2 and 4 next. The bars from 6 to 10 are brown and small, together about 7 percent.",
-      "caption": "The chance of each possible number of patients with chest pain on exercise among ten. Six or more (brown) is uncommon but far from impossible.",
+      "caption": "The chance of each possible number of patients with chest pain in exercise among ten. Six or more (brown) is uncommon but far from impossible.",
       "code": "p <- mean(heart$exang)\nten <- data.frame(patients = 0:10,\n                  probability = dbinom(0:10, 10, p))\nten$group <- ifelse(ten$patients >= 6, \"six or more\", \"fewer\")\nggplot(ten, aes(patients, probability, fill = group)) +\n  geom_col() +\n  annotate(\"text\", x = 8, y = 0.09, colour = \"#8a4b00\",\n           label = sprintf(\"six or more:\\n%.0f in 100\",\n                           100 * sum(dbinom(6:10, 10, p)))) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = 0:10) +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Patients with pain, out of ten\", y = \"Chance\")",
       "figure": "figures/fig-binom-1.svg",
       "output": ""
@@ -46,7 +46,7 @@
     },
     "fig-running": {
       "alt": "A line that swings widely between 0 and 100 percent over the first few dozen draws, then settles closer and closer to a dashed horizontal line near 33 percent as thousands of patients are drawn.",
-      "caption": "The share with chest pain on exercise swings widely at first and then settles near the share in the folder (dashed line). Along the bottom, each mark is ten times the one before.",
+      "caption": "The share with chest pain in exercise swings widely at first and then settles near the share in the folder (dashed line). Along the bottom, each mark is ten times the one before.",
       "code": "library(ggplot2)\nset.seed(3)\npicked <- sample(heart$exang, 3000, replace = TRUE)\nrunning <- data.frame(draws = 1:3000,\n                      share = cumsum(picked) / 1:3000)\nggplot(running, aes(draws, share)) +\n  geom_line() +\n  geom_hline(yintercept = mean(heart$exang),\n             linetype = \"dashed\") +\n  scale_x_log10() +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Patients drawn\", y = \"Share with pain\")",
       "figure": "figures/fig-running-1.svg",
       "output": ""
@@ -135,8 +135,8 @@
     "content/lectures/biostatistics/data/figures/fig-qq-1.svg": "e1d3627f261b21f9378e269ac5b17e9eac7edb161b17d0f876a61a93fbeb3951",
     "content/lectures/biostatistics/data/figures/fig-running-1.svg": "f929bab056303f652c3db5b3c11e0a5f8cc3dd0a187637849c8b955436aed633",
     "content/lectures/biostatistics/data/figures/fig-wait-1.svg": "64e461896cff68bf547d227328bbe108e69642dbd3cb1dec83a474b76928a5dc",
-    "content/lectures/biostatistics/data/index.md": "0e91f189b1b58859de932c947e2c49905e6902546e55896f67f133e8140a65e1",
-    "content/lectures/biostatistics/data/index.qmd": "9d7ebf41d4ee6ade64df9251d65f2812a848afa9abd841cf8c0c480fe235544e",
+    "content/lectures/biostatistics/data/index.md": "1fc08874e72e4976d7e0ad58957a451f68cbaaad76371d5649a4a5c15d1b149b",
+    "content/lectures/biostatistics/data/index.qmd": "c667e99c3f27d40994ddc45ef97b933e1cd40dc54b3f57cfc25c4b095e4506dd",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

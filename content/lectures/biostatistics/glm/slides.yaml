@@ -172,22 +172,24 @@ slides:
     chunk: visits
     show: [code, output]
     body: |
-      A **simulated** follow-up. Patients with 0 to 4 unplanned visits in a year,
+      The rehearsal (simulated). Patients with 0 to 4 unplanned visits in a year,
       then the mean by sessions a week.
     notes: |
-      Say clearly that these visits never happened. A count has a floor at zero
-      and no ceiling, so neither the line nor the logistic curve fits it.
+      Next year's programme will offer one, two or three sessions a week, and
+      we practise on the rehearsal, which a program made up. A count has a floor
+      at zero and no ceiling, so neither the line nor the logistic curve fits it.
 
   - layout: content
     heading: Poisson, with a log link
     chunk: poisson
     show: [code, output]
     body: |
-      Simulated data. One more session a week: **0.78** times the visits, CI
-      **0.60 to 1.02**.
+      The rehearsal (simulated). One more session a week: **0.78** times the
+      visits, CI **0.60 to 1.02**.
     notes: |
       Rate ratios. The interval includes 1, just: we fail to reject, we have not
-      shown there is no effect. The script that simulated the data used 0.70.
+      shown there is no effect. The script that made the rehearsal used 0.70:
+      a lesson about numbers of patients, and nothing about exercise.
       The dispersion, Pearson chi-square over its degrees of freedom, is 0.73:
       no sign of extra spread. Do not switch to quasi-Poisson to cross the line.
 
@@ -206,11 +208,14 @@ slides:
       transformed. With family = gaussian, glm gives the same coefficients as lm.
 
   - layout: statement
-    heading: '"I want to publish."'
+    heading: A risk, and a sheet of paper
     body: |
-      One clinic, decades ago. A label that was backwards. A model tested on
-      itself.
+      For the patient in the chair, a risk. For a yes or a no, a threshold
+      that somebody has to choose and say why.
 
-      **Would you believe this study?**
+      Men, older patients, those with chest pain in exercise and those with a
+      lower highest heart rate are **more often sick**.
     notes: |
-      Let them list their doubts. The next chapter is the review.
+      A man of 50 with no pain who reached 150 beats gets a risk of 39%: no
+      from a threshold of 50%, yes from 20%. "More often sick, and nothing
+      about why," says the doctor, and starts to write the paper.

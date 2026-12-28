@@ -1,9 +1,9 @@
 ---
 title: The Label That Lied
 description: >-
-  You compare the sick and the healthy, find a gap far too large to be luck, and
-  it makes no medical sense. To find out why, we count patients in small tables,
-  ask what luck alone would do, and go back to the original file.
+  The doctor has a finding for the paper, with a gap far too large to be luck,
+  and it makes no medical sense. To find out why, we count patients in small
+  tables, ask what luck alone would do, and go back to the original file.
 date: 2020-10-09T00:00:00.000Z
 weight: 50
 tags:
@@ -20,28 +20,30 @@ params:
 ---
 
 
-The planning is over. The doctor slides the folder over and taps one
-column, headed "target". "That is the diagnosis. One means heart disease. Tell me
-who the sick ones are. Men or women? The ones with chest pain on exercise, or
-without?"
+The doctor is at your desk before you are, with a sheet of paper. On it is a
+title, underlined twice. *Heart disease is commoner in women.*
 
-A fair request. We have a yes or no for every patient, and have just spent
-[a chapter](/lectures/biostatistics/power/) on how sure to be before we believe a
-difference. What could go wrong?
+"The folder has a column headed 'target'," the doctor says. "It is the diagnosis,
+and a one means heart disease. Three women in four are sick, and fewer than half
+of the men. And the patients who get chest pain in an exercise test are the
+healthier ones. It goes against everything I was taught, which is why it is a
+paper. Show me that it is not luck."
+
+[The folder](/lectures/biostatistics/intro/) holds 303
+patients examined at the Cleveland Clinic in the 1980s, and it has been copied
+many times on its way to us.
 
 ## Two shares, side by side
 
-The folder also notes whose chest began to hurt during an exercise test. For now we take the column at its word, and work out in each group
-the **proportion** marked sick, as on
-[our first morning](/lectures/biostatistics/intro/).
+In each group we work out the **proportion** marked sick, and for now we take
+the column at its word.
 
-As told, 75% of the women are sick and
-45% of the men. Without chest pain on
-exercise it is 70%, and *with* it only
+The doctor counted correctly. As told, 75%
+of the women are sick and 45% of the men.
+Without chest pain in the exercise test it is
+70%, and *with* it only
 23%, although such pain is a classic
 warning sign.
-
-Hold that thought. We will run a test, to learn it, but not write it up yet.
 
 {{% lectures/code %}}
 
@@ -66,15 +68,15 @@ aggregate(target ~ exang, data = heart, FUN = mean)
 
 ## Count both ways at once
 
-A share hides how many patients stand behind it. So picture four pigeonholes,
-and each patient's card dropping into exactly one. Such a grid of counts is a
+A share hides how many patients stand behind it. Picture four pigeonholes, and
+each patient's card dropping into exactly one. Such a grid of counts is a
 **contingency table**.
 
 {{% lectures/table id="tbl-pain" %}}
 
 <div class="table-scroll">
 
-| Chest pain on exercise | Marked healthy | Marked sick | All |
+| Chest pain in exercise | Marked healthy | Marked sick | All |
 |:-----------------------|---------------:|------------:|----:|
 | No                     |             62 |         142 | 204 |
 | Yes                    |             76 |          23 |  99 |
@@ -86,8 +88,7 @@ and each patient's card dropping into exactly one. Such a grid of counts is a
 Table 1: Every patient sits in exactly one cell.
 {{% /lectures/table %}}
 
-The totals at the edges are the **margins**. The rows of <a href="#tbl-pain" class="quarto-xref">Table 1</a> look very
-different. Could luck alone have dealt them that way?
+The totals at the edges of <a href="#tbl-pain" class="quarto-xref">Table 1</a> are the **margins**.
 
 {{% lectures/code %}}
 
@@ -104,13 +105,13 @@ addmargins(pain)
 
 {{% /lectures/code %}}
 
-## What would no relation look like?
+## If the pain made no difference
 
 Suppose chest pain had nothing to do with that column. Then the
 99 patients with pain would be like any 99 cards
 pulled from the folder, with about the usual share marked sick. That supposition
-is our [**null hypothesis**](/lectures/biostatistics/hypothesis/), the claim we
-try to knock down.
+is our [**null hypothesis**](/lectures/biostatistics/hypothesis/), the claim that
+a test tries to knock down.
 
 {{% lectures/walkthrough id="1" %}}
 How many would be marked sick if pain made no difference?
@@ -164,11 +165,12 @@ Each dot in <a href="#fig-expected" class="quarto-xref">Figure 1</a> is a patie
 
 ## One number for the whole table
 
-We want one number for how far the grid we see is from the grid we expected. As with [the spread of cholesterol](/lectures/biostatistics/intro/), we
-square each gap, so that nothing cancels. Then we weigh it against the count expected there: 30
-patients off is a lot where you expected 50, and little where you expected 5,000.
-Add the four up, and you have Pearson's **chi-squared** statistic (said
-"kye-squared").
+We want one number for how far the grid we see is from the grid we expected. As
+with [the spread of cholesterol](/lectures/biostatistics/intro/), we square each
+gap, so that nothing cancels. Then we weigh it against the count expected in that
+cell, because 30 patients off is a lot where you expected 50 and little where you
+expected 5,000. The four results added up are Pearson's **chi-squared** statistic
+(said "kye-squared").
 
 {{% lectures/walkthrough id="2" %}}
 How far is our table from one with no relation?
@@ -227,29 +229,32 @@ pchisq(x2, df = 1, lower.tail = FALSE)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So if the two were unrelated, a number this large or larger would turn up less
-than once in a trillion tries. That is the **p-value**. It is not the chance that
-they are unrelated.
+If pain and the column were unrelated, fewer than one folder in a trillion would
+give a statistic this large or larger. That is the **p-value**, the chance of
+such a table when nothing is going on. It is not the chance that nothing is going
+on.
 
-The test assumes one row per patient and no tiny expected counts. The same sum for men
-against women gives a p-value of about
+The test needs each patient in one row only and no very small expected counts.
+Men against women gives about
 2
-in a million. Neither odd result looks like luck. That is no reason yet to
-believe them.
+in a million.
+
+"So it is not luck," says the doctor, rightly, and underlines the title a third
+time. Whether the column means what we were told is a question the
+test was never asked.
 
 ## When the numbers are small
 
-"And the young ones?" asks the doctor. "Under forty." As told,
-12 of 13 without chest pain are sick, and none of
-the 3 with it. With only 16 patients, three of the
-four expected counts are below 5, too few to trust the chi-squared test. With so
-few we can instead count every possibility.
+"And the young ones?" asks the doctor, who wants a second table for the paper.
+"Under forty." As told, 12 of 13 without chest
+pain are sick, and none of the 3 with it. Three of the four
+expected counts are below 5, too few for the chi-squared test, so we count every
+possibility instead.
 
 Picture 16 names in a hat, 4 marked healthy
 and 12 sick. Draw 3 without
-putting any back: those are the patients with chest pain. If pain makes no
-difference, that is all that happened. All three came out healthy. How often does
-a hat do that?
+putting any back, and let those be the patients with chest pain. If pain makes no
+difference, that is all that happened, and all three came out healthy.
 
 {{% lectures/walkthrough id="3" %}}
 How surprising is it that all three are marked healthy?
@@ -304,11 +309,11 @@ round(setNames(chance, 0:3), 4)
 </figure>
 
 **Fisher's exact test** adds up the chances of every result no more likely than
-ours. In <a href="#fig-hyper" class="quarto-xref">Figure 2</a> only ours is that rare, so its p-value is
+ours. In <a href="#fig-hyper" class="quarto-xref">Figure 2</a> ours is the only one that rare, so the p-value is
 0.0071. The chi-squared test would have claimed
 0.0009, about
 8
-times too small. When expected counts are small, use Fisher.
+times too small.
 
 {{% lectures/deeper %}}
 The small print of the two tests
@@ -429,15 +434,14 @@ The small print of the two tests
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## How big is the difference?
+## The size of the difference
 
-A p-value says how surprising, not how big: a small difference in a huge crowd
-can have a tiny one. So we compare the
-groups directly, in three common ways. One share minus the other is the **difference**.
-One share divided by the other is the **risk ratio**. The **odds ratio** divides
-odds instead: sick against healthy, as at the racetrack,
-23 to 76 with pain and
-142 to 62 without.
+A p-value says how surprising a difference is and nothing about its size. So we
+compare the groups directly, in three common ways. One share minus the other is
+the **difference**. One share divided by the other is the **risk ratio**. The
+**odds ratio** divides odds, sick against healthy as at the racetrack, here
+23 to 76 with pain and 142 to 62
+without.
 
 {{% lectures/table id="tbl-size" %}}
 
@@ -455,10 +459,10 @@ odds instead: sick against healthy, as at the racetrack,
 Table 2: Chest pain against none, with the column read as told.
 {{% /lectures/table %}}
 
-Each comes with a **95% confidence interval**, the plausible values. "No
-difference" would be 0 in the first row of <a href="#tbl-size" class="quarto-xref">Table 2</a> and 1 in the others, and all
-three stay far from it. The two ratios are far apart: an odds ratio is not a risk
-ratio when the thing counted is common.
+Each comes with a **95% confidence interval**, the range of values that the data
+leave plausible. No difference would be 0 in the first row of <a href="#tbl-size" class="quarto-xref">Table 2</a> and 1 in
+the other two, and all three intervals stay far from it. The two ratios differ
+widely, as they do whenever the thing counted is common.
 
 {{% lectures/deeper %}}
 The three measures, step by step
@@ -520,20 +524,29 @@ effect(pain)
 
 {{% /lectures/code %}}
 
-## Something is wrong
+## Everything points the wrong way
 
-Read as told, our data make strange claims. Chest pain on exercise goes with
-*less* disease. Women are much sicker than men, although at these ages coronary
-disease is more common in men. And the heart tracing, which can dip during exercise as another warning sign,
-dips less in the "sick": 0.58 mm
-against 1.59 on average. They are
-younger, too.
+The doctor takes the table for the paper and asks what else sets the sick
+apart.
 
-You could invent a story for each. When they all point the same way, the simplest
-explanation is that the column is the wrong way round.
+The answers are all of one kind. The heart tracing can dip during exercise,
+another warning sign, and as told it dips *less* in the sick,
+0.58 mm against
+1.59 on average. The sick are
+younger, and most of them are women, although at these ages coronary disease is
+commoner in men.
 
-That is a suspicion, not a proof. Changing data because we dislike the result is
-how bad research is made. We need evidence from outside the file.
+A story can be invented for each finding. When four of them contradict the
+textbook, the simpler explanation is that the column is the wrong way round.
+
+Something else fits. When we
+[planned the clinic's own study](/lectures/biostatistics/power/), the top of the
+pile had too few patients with chest pain to be a chance selection. The folder
+turns out to be sorted by this column, all 165 ones before
+the 138 zeros, so somebody has worked on it before us.
+
+A suspicion is no proof, and nobody may turn a column round because a result
+looks wrong. The evidence has to come from outside the file.
 
 {{% lectures/code %}}
 
@@ -549,14 +562,15 @@ aggregate(cbind(oldpeak, age) ~ target, data = heart, FUN = mean)
 
 ## Back to the source
 
-Our file is a copy. The original, saved here as
-[cleveland.csv](/lectures/data/cleveland.csv), records the diagnosis in five
-grades, from no disease upward. We match the two files on six facts that together
+The records that the Cleveland doctors published
+are still available, saved here as
+[cleveland.csv](/lectures/data/cleveland.csv), and grade the diagnosis in five
+steps from no disease upward. We match the two files on six facts that together
 identify a person.
 
-All 303 rows found their original, and the record of chest pain
-agrees in every one. The diagnosis does not. Everyone our copy calls sick has **no** disease, and
-everyone it calls healthy has it. Not some rows: all of them.
+All 303 rows find their original, and the record of chest pain
+agrees in every one. The diagnosis agrees in none. Everybody our copy calls sick
+has **no** disease in the original, and everybody it calls healthy has it.
 
 {{% lectures/keynumber %}}
 303
@@ -567,8 +581,10 @@ round.
 
 {{% /lectures/keynumber %}}
 
-The label lied. We do not know who turned it round, or when. Anybody can repeat
-the match.
+We do not know who turned the column round, or when.
+
+The doctor reads the small table twice, draws a line through the title and drops
+the sheet into the bin.
 
 {{% lectures/code %}}
 
@@ -607,37 +623,29 @@ table(target = matched$target, disease = matched$num > 0)
 
 ## Repairing the label
 
-The repair is to read 0 as disease and 1 as no disease. Every later chapter
-starts this way.
+The repair is to read 0 as disease and 1 as no disease, as every later chapter
+does.
 
-The test gives the very same statistic and p-value as before. Yet now 77% of
-patients with chest pain on exercise have disease, against
-30% without.
+Now 77% of the patients with chest
+pain in the exercise test have disease, against
+30% of those without. The test
+returns what it returned before.
 
 <figure id="fig-flip">
 <img src="figures/fig-flip-1.svg" alt="Two panels of horizontal bars. With the file read as told, women (75 percent) and patients without exercise chest pain (70 percent) look sickest. After the repair, women are at 25 percent and men at 55, and patients with exercise chest pain are at 77 percent against 30 without." loading="lazy">
 <figcaption>Figure 3: The same patients under the two readings of the column. The repair turns every comparison round.</figcaption>
 </figure>
 
-<a href="#fig-flip" class="quarto-xref">Figure 3</a> is the whole lesson. Swapping two columns only moves numbers to other
-cells, so the sum is the same. A tiny p-value said that the two
-things are related. It never said what either of them means.
+<a href="#fig-flip" class="quarto-xref">Figure 3</a> shows why. Swapping two columns moves the
+counts to other cells and leaves the sum as it was. The tiny p-value said that
+pain and the column are related, and could not know what either means.
 
 {{% lectures/takeaway %}}
 
-A p-value cannot see a wrong label.
+The test gave the same p-value with the label the wrong way round as with the
+label repaired.
 
 {{% /lectures/takeaway %}}
-
-With chest pain on exercise, the share with disease is higher by
-46 points (plausible values
-36 to
-57). In men it is higher than
-in women by
-30 points
-(19 to
-41).
-
 {{% lectures/code %}}
 
 ``` r
@@ -707,12 +715,13 @@ effect(table(sex = heart$sex, disease = heart$disease))
 
 ## What else the original shows
 
-There are smaller faults too. Where the original has a blank, for a count of
-heart vessels or for another heart test, our copy wrote a number. Average the vessel count without knowing, and a
-missing value turns into a fourth blood vessel. One man also appears twice, and a
-woman with disease is missing: 303 rows, but
-302 patients, not one row each. Leaving the
-repeat out changes nothing we conclude.
+"What else in this copy have we not checked?" asks the doctor.
+
+There are smaller faults. Where the original has a blank, our copy wrote a
+number, so a missing value can pass for a fourth blood vessel. One man appears twice and a woman with
+disease is missing, which leaves 303 rows for
+302 patients. Leaving the repeated row out changes no
+conclusion.
 
 {{% lectures/deeper %}}
 How the two files were matched
@@ -723,7 +732,7 @@ rate in the test and the dip in the tracing. No two patients in the original
 share all six, so each of our rows can find one partner at most. All
 303 found one.
 
-The column for chest pain on exercise agrees in every matched pair. The diagnosis
+The column for chest pain in exercise agrees in every matched pair. The diagnosis
 was then crossed between the files: `target` in ours against `num` in the
 original, where 0 is no disease and 1 to 4 are disease.
 
@@ -737,6 +746,69 @@ row of the original whose six facts appear nowhere in ours: a woman of
 60 with disease. In all, 5 rows have a
 vessel count of 4 and 2 a test code of 0.
 
+{{% /lectures/deeper %}}
+
+One row came through untouched. The
+[woman of 67 with a cholesterol of 564](/lectures/biostatistics/data/),
+has the same value in the original, which adds that
+she had no heart disease.
+
+{{% lectures/deeper %}}
+A bigger table: four kinds of chest pain
+<!--slot-->
+
+Chest pain is more than a yes or a no, and the records say what kind it was.
+*Angina* is the pain of a heart that is short of blood, and atypical angina is
+only partly like it. The same test takes a table of any size.
+
+{{% lectures/table id="tbl-kinds" %}}
+
+<div class="table-scroll">
+
+| Kind of pain reported   | Patients | With disease |
+|:------------------------|---------:|-------------:|
+| No symptoms             |      143 |          73% |
+| Atypical angina         |       50 |          18% |
+| Pain that is not angina |       87 |          21% |
+| Typical angina          |       23 |          30% |
+
+</div>
+
+<!--slot-->
+Table 3: Disease is most common among those who reported no symptoms.
+{{% /lectures/table %}}
+
+Luck alone would deal a table as uneven as <a href="#tbl-kinds" class="quarto-xref">Table 3</a> less than once in a
+trillion times. That is evidence that the four groups do not share one proportion
+of disease, and it leaves open which of them differ.
+
+The first row is advice to nobody. Everyone in the folder was sent for
+investigation, so the patients without symptoms were sent for some other reason.
+
+{{% lectures/code %}}
+
+``` r
+kinds <- table(cp = heart$cp, disease = heart$disease)
+kinds
+```
+
+       disease
+    cp  FALSE TRUE
+      0    39  104
+      1    41    9
+      2    69   18
+      3    16    7
+
+``` r
+chisq.test(kinds)
+```
+
+        Pearson's Chi-squared test
+
+    data:  kinds
+    X-squared = 81.686, df = 3, p-value < 2.2e-16
+
+{{% /lectures/code %}}
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
 
@@ -789,93 +861,44 @@ chisq.test(table(one$exang, one$disease))$p.value
 
     [1] 9.556466e-14
 
+{{% lectures/then %}}
+A bigger table: four kinds of chest pain
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## A bigger table
+## A rehearsal
 
-"Chest pain is more than a yes or no," says the doctor. "We noted what kind,
-too." *Angina* is the pain of a heart short of blood; atypical angina is only
-partly like it.
+The doctor has had enough of other people's records. "Next year we
+start an exercise programme for our own patients. Show me now how we will tell
+whether fewer of them get chest pain in exercise afterwards."
 
-{{% lectures/table id="tbl-kinds" %}}
+There is nobody to follow yet. So a program has made up a year of such a
+programme for 60 of the folder's patients with high cholesterol, with visits at
+the start, after three months and after six. None of it happened. We call it the rehearsal, and what we practise on it is
+the method.
 
-<div class="table-scroll">
+In the rehearsal, 20 patients had the pain at the start
+and 9 after six months. A chi-squared test on the two
+visits would treat 120 answers as 120
+people. They are 60 people asked twice, and a second answer leans
+on the first.
 
-| Kind of pain reported   | Patients | With disease |
-|:------------------------|---------:|-------------:|
-| No symptoms             |      143 |          73% |
-| Atypical angina         |       50 |          18% |
-| Pain that is not angina |       87 |          21% |
-| Typical angina          |       23 |          30% |
-
-</div>
-
-<!--slot-->
-Table 3: Disease is most common among those who reported no symptoms.
-{{% /lectures/table %}}
-
-Again, luck alone would give a table this uneven less than once in a trillion
-tries. That is evidence that the four groups do not share one
-proportion of disease. It does not say which of them differ.
-
-Do not read the first row of <a href="#tbl-kinds" class="quarto-xref">Table 3</a> as advice: everyone here was sent for investigation, so those without symptoms
-were sent for some other reason.
-
-{{% lectures/code %}}
-
-``` r
-kinds <- table(cp = heart$cp, disease = heart$disease)
-kinds
-```
-
-       disease
-    cp  FALSE TRUE
-      0    39  104
-      1    41    9
-      2    69   18
-      3    16    7
-
-``` r
-chisq.test(kinds)
-```
-
-        Pearson's Chi-squared test
-
-    data:  kinds
-    X-squared = 81.686, df = 3, p-value < 2.2e-16
-
-{{% /lectures/code %}}
-
-## The same people, twice
-
-"Some of them went through an exercise programme," the doctor says. "Fewer get
-chest pain in exercise now, surely?"
-
-For this we use a follow-up of 60 of these patients, and it is **simulated**: a
-script made it up, and these visits never happened.
-
-In this simulation, 20 had pain at the start and
-9 after six months. Running the chi-squared test on the
-two visits would treat 120 answers as
-120 people. They are 60 people asked twice, and
-the second answer leans on the first.
-
-**McNemar's test** looks only at who switched.
-45 gave the same answer both times and say
+**McNemar's test** looks only at those who switched. The
+45 who gave the same answer twice say
 nothing about change. Of the other 15, 13 lost their pain and
 2 gained it.
 
-If the share with pain had not really changed, each switch would be a fair coin,
-as likely one way as the other. A fair coin tossed 15 times lands
-13 or more times on one side, either side, about
+If the share with pain had not really changed, each switch would be a fair coin. A fair coin tossed 15 times lands
+13 or more times on the same side, whichever side, about
 7 times in 1,000
 (p = 0.0074).
 
-The share with pain fell by 18 points, plausible values about
-7 to 30. Did the
-programme do that? We cannot say: there is no comparison group. Medicines or
-time could explain it. The test says that the share moved, not
-why. And these numbers are invented.
+The share with pain fell by 18 points (95% interval about
+7 to 30). The
+test can tell that the share moved. It cannot tell that the programme moved it,
+because everybody in the rehearsal took part, and medicines or time alone would
+leave the same numbers. Next year's plan will need patients who do not take
+part.
 
 {{% lectures/deeper %}}
 McNemar in full, and the function for each test
@@ -964,21 +987,22 @@ round(c(fall = fall, low = fall - 1.96 * se,
 
 {{% /lectures/code %}}
 
-## What we can tell the doctor
+## In place of the title
+
+What can be said in place of the title is longer and duller.
 
 > Our copy had the diagnosis reversed in all 303 rows. Repaired,
 > disease is found in 77% of patients
-> with chest pain on exercise and
-> 30% without, and in
+> with chest pain in an exercise test and in
+> 30% of those without, a difference
+> of 46 points (95% interval
+> 36 to
+> 57). It is found in
 > 55% of men and
-> 25% of women. These are patients sent
-> for investigation, and an association is not a cause.
+> 25% of women.
+> These are patients who were sent for investigation, and an association among
+> them is not a cause.
 
-Next time, small counts call for Fisher's test, and repeat answers for
-McNemar's. Whatever you use, report the size of the difference with its interval, and first
-check that the columns mean what they claim.
-
-The doctor is quiet for a while, then turns a page. "Right. So do the sick differ
-in how fast their hearts can go?" The label is repaired. Now we compare something
-measured, not counted: heart rate, in
-[Do the Sick Differ?](/lectures/biostatistics/par-meandiff/).
+The doctor reads it, remarks that the clinic would have been a long time living
+the other version down, and asks you to match every column
+of the folder against the original before anybody writes another title.

@@ -26,15 +26,17 @@ num <- function(x, d = 0) {
 pct <- function(x) paste0(round(100 * x), "%")
 ```
 
-We left the last chapter with [a fair question and a
-design](/lectures/biostatistics/hypothesis/), and two things still open. How
-sure must we be, and how many patients do we need?
+The doctor has asked for a study of the clinic's own patients, who will be
+recorded from next year, and wants the plan on one page.
+[The folder](/lectures/biostatistics/intro/) of 303 patients from the Cleveland
+Clinic cannot be that study, but we can practise on it. Two things are missing. How sure must we be before we claim anything, and how many
+patients does that take?
 
-The doctor answers with a question. "Think of a court. We take the accused to be
-innocent until the evidence is too strong for that. What can go wrong?"
+"Think of a court," says the doctor. "The accused is taken to be innocent until
+the evidence is too strong for that. In what ways can the court be wrong?"
 
-In statistics, "innocent" is the
-claim that nothing is going on: the **null hypothesis**.
+In statistics the claim that nothing is going on plays the part of "innocent". It
+is called the **null hypothesis**.
 
 | Verdict | Truly innocent | Truly guilty |
 |:--|:--|:--|
@@ -43,21 +45,23 @@ claim that nothing is going on: the **null hypothesis**.
 
 : Two ways for a court, or a study, to be wrong.
 
-A court says "not guilty", which is not "innocent". Likewise, we may fail to
-reject the null hypothesis, but we never prove it.
+A court says "not guilty" and stops short of "innocent". Likewise we may
+fail to reject the null hypothesis, and we never prove it.
 
-A court that convicts nobody never jails an innocent, but frees every culprit.
+A court that convicts nobody never jails an innocent person and frees every
+culprit.
 
 ::: {.takeaway}
-Fewer false alarms cost more misses. Only better evidence lowers both.
+Fewer false alarms cost more misses, and only better evidence lowers both.
 :::
 
 In a clinic, better evidence mostly means more patients.
 
 ## Six men out of ten
 
-"I have the impression that we see more men than women here," says the doctor.
-"Is that so?" You are in a hurry, so you draw ten records at random.
+"Your note said that two thirds of the folder are men," says the doctor. "Suppose
+you had not counted them all. Draw ten records at random and tell me what you
+would have concluded."
 
 ```{r}
 #| chunk: ten
@@ -68,27 +72,28 @@ ten
 sum(ten)
 ```
 
-"You are right," you say. "I found `r sum(ten)` men in ten. That is
-`r pct(sum(ten) / 10)`."
+You find `r sum(ten)` men in ten and say that
+men seem to be in the majority.
 
-The doctor is not impressed. "If men and women came in equal numbers, could ten
-records still show six men?" Six heads in ten
-tosses of a fair coin would amaze nobody.
+"If men and women came in equal numbers, could ten records still show six men?"
+asks the doctor. They could. Six heads in ten tosses of a fair coin would amaze
+nobody.
 
-## How surprising is six?
+## What a fair coin would do
 
-Assume nothing is going on: each record is a coin toss, man or woman with equal
-chances. We take it that no record depends on the others, which is nearly true of
-ten drawn at random from `r nrow(heart)`.
+Assume that nothing is going on, so that each record is a coin toss with equal
+chances for a man and a woman. We also take it that no record depends on the
+others, which is nearly true of ten drawn at random from `r nrow(heart)`.
 
 ```{r}
 #| chunk: six
 dbinom(6, 10, 0.5)
 ```
 
-Exactly six men turns up about one time in five (`r pct(dbinom(6, 10, 0.5))`).
-But with many patients *every* exact count is rare. So we ask how often chance
-lands at least as far from five as we did: six or more, or four or fewer.
+Exactly six men turn up about one time in five (`r pct(dbinom(6, 10, 0.5))`).
+With many patients, though, *every* exact count is rare. So we ask how often
+chance lands at least as far from five as we did, which means six or more, or
+four or fewer.
 
 ::: {.walkthrough title="How surprising are six men in ten?"}
 ```{r}
@@ -136,7 +141,7 @@ $$\Pr(X = k) = \binom{n}{k} P^k (1 - P)^{n - k}$$
 :::
 :::
 
-That share, `r num(sum(dbinom(at_least_as_far, 10, 0.5)), 2)`, is a **p-value**: the chance of data at least this extreme *if the null
+That share, `r num(sum(dbinom(at_least_as_far, 10, 0.5)), 2)`, is a **p-value**, the chance of data at least this extreme *if the null
 hypothesis is true* (@fig-ten).
 
 ```{r}
@@ -159,16 +164,15 @@ ggplot(world, aes(men, prob, fill = extreme)) +
   labs(x = "Men among 10 patients", y = "Chance")
 ```
 
-Plausible values for the share of
-men run from `r pct(binom.test(6, 10)$conf.int[1])` to
-`r pct(binom.test(6, 10)$conf.int[2])` (a 95% confidence interval). We cannot
-reject the null hypothesis. Nor have we shown the shares equal, since four men in
-five would also fit.
+The ten records leave any share of men from `r pct(binom.test(6, 10)$conf.int[1])`
+to `r pct(binom.test(6, 10)$conf.int[2])` plausible (a 95% confidence interval). We
+cannot reject the null hypothesis. Nor have we shown the shares equal, since four
+men in five would also fit.
 
 ## The same share, a different surprise
 
-"And if you had read a hundred records," asks the doctor, "and found sixty men?"
-A supposed result, not from the folder.
+"And if you had read a hundred records and found sixty men?" asks the doctor.
+Nobody drew those hundred, and the sixty is only supposed.
 
 ```{r}
 #| chunk: pvalue-hundred
@@ -202,11 +206,10 @@ far better than a share of ten, so the same 60% now sits out in the tail
 binom.test(sum(heart$sex), nrow(heart))$p.value
 ```
 
-And the whole folder? It holds `r sum(heart$sex == 1)` men among `r nrow(heart)`
-patients (`r pct(mean(heart$sex))`), and the p-value is below one in a billion.
-The doctor's impression was sound. Ten records were too few: a guilty party walked free.
-
-Where does surprise begin?
+The whole folder holds `r sum(heart$sex == 1)` men among `r nrow(heart)` patients
+(`r pct(mean(heart$sex))`), and its p-value is below one in a billion. The
+majority of men was there all along, and with ten records it walked free, which
+the table calls a miss.
 
 ## Where to draw the line
 
@@ -237,7 +240,7 @@ It is tempting to read the p-value of
 `r num(binom.test(60, 100)$p.value, 3)` as the chance that men and women come in
 equal numbers. **It is not the chance that the null hypothesis is true.** We
 computed it by *assuming* the hypothesis. The chance of this evidence if the
-accused is innocent is one thing; the chance that the accused is innocent, given
+accused is innocent is one thing. The chance that the accused is innocent, given
 the evidence, is another.
 
 Invented numbers show the gap. Say researchers test 1,000 claims at the 0.05
@@ -267,12 +270,12 @@ false_alarms / (false_alarms + found)
 
 ::: {.result}
 `r pct(false_alarms / (false_alarms + found))` of the "significant" results are
-false alarms, not 5%.
+false alarms, many more than 5 in 100.
 :::
 :::
 
 The answer depends on how many of the claims were true to begin with, and no
-p-value knows that. Nor does a p-value say how large an effect is.
+p-value knows that.
 
 ## Two ways to be wrong, on one picture
 
@@ -332,10 +335,10 @@ of the top one are false alarms. In the bottom one, the part between the lines i
 a miss. The chance of finding an
 effect that is really there is the [**power**](/lectures/statistics/power/) of a study.
 
-Here it is `r num(100 * (1 - beta))` in 100. A real and sizeable effect, and we
-would find it about one time in two: a coin toss with a budget. With our ten
-records, only `r pct(sum(dbinom(c(0:1, 9:10), 10, 0.68)))`. To shrink both
-mistakes, the curves must overlap less.
+Here it is `r num(100 * (1 - beta))` in 100. The effect is real and sizeable,
+and thirty records would find it about one time in two. Our ten records had a
+power of only `r pct(sum(dbinom(c(0:1, 9:10), 10, 0.68)))`. Both mistakes shrink
+only when the two curves overlap less.
 
 ::: {.deeper title="The Greek letters, and where the numbers come from"}
 The significance level is written \(\alpha\), alpha. The null hypothesis is
@@ -358,14 +361,12 @@ counting, with no bell curve, gives a power of
 `r pct(sum(dbinom(c(0:9, 21:30), 30, 0.68)))` for 30 records.
 :::
 
-So what would pull the two curves apart?
-
 ## What moves the power
 
 Think of catching a friend's voice in a noisy room. It helps if the friend speaks
 louder, the room is quieter, you guess on a fainter sound, or you listen longer.
-A study has the same four dials: the size of the effect, the noise, the line, and
-the number of patients.
+A study has the same four dials, which are the size of the effect, the noise, the
+line and the number of patients.
 
 Take the highest heart rate in two groups of 50. Say the true difference is 10
 beats a minute, and the **standard deviation**, a patient's typical distance from
@@ -424,8 +425,7 @@ ggplot(grid, aes(n, power)) +
 ```
 
 In @fig-power, halving the difference from 10 beats to 5 costs about four times
-the patients. At 200 a group, a difference of 5 is found only
-`r pct(power(n = 200, delta = 5))` of the time.
+the patients.
 
 The difference divided by the standard deviation is the **effect size**. Plan for
 one from published studies or a pilot, or best of all for the smallest difference
@@ -443,11 +443,12 @@ those only when you have nothing better.
 :::
 
 
-## Rehearse the study before running it
+## Try the study before running it
 
-"Try it on something real," says the doctor. "Next year I want to know whether
-exercise brings on chest pain more often in our men than in our women." The
-folder records that pain, so it can serve as a trial run, a **pilot**.
+"Now the page," says the doctor. "Next year I want to know whether exercise
+brings on chest pain more often in our men than in our women." The folder records
+that pain for its own patients, so it can serve as a **pilot**, a small first
+run.
 
 ```{r}
 #| chunk: pilot
@@ -472,16 +473,15 @@ knitr::kable(
 
 Men are ahead by `r num(-100 * pilot$conf.int[2])` to
 `r num(-100 * pilot$conf.int[1])` percentage points (a 95% confidence interval).
-If there were no difference at all, a gap this large would turn up in about
-`r num(100 * pilot$p.value)` study in 100 (p = `r num(pilot$p.value, 3)`). The
-test takes for granted independent patients, and enough with and without pain in
-each group: the rarest, women with pain, number
-`r min(table(heart$sex, heart$exang))`. One record appears twice, too little to
-matter. A difference is not proof of a cause.
+If there were no difference at all, a gap this large would come up in about
+`r num(1000 * pilot$p.value)` studies in 1,000 (p = `r num(pilot$p.value, 3)`). The
+test takes for granted independent patients, and enough of them with and without
+pain in each group. The rarest kind, women with pain, number
+`r min(table(heart$sex, heart$exang))`.
 
 Now pretend that `r pct(has_pain[1] / patients[1])` and
-`r pct(has_pain[2] / patients[2])` are the truth, and rehearse the new study on the
-computer thousands of times.
+`r pct(has_pain[2] / patients[2])` are the truth, and let the computer run the
+new study thousands of times.
 
 ```{r}
 #| chunk: simulate
@@ -494,12 +494,12 @@ rehearsal <- replicate(5000, study(100, 0.23, 0.37))
 mean(rehearsal)
 ```
 
-With 100 patients of each sex, the rehearsal finds the difference
-`r pct(mean(rehearsal))` of the time, and misses it about four times in ten.
+With 100 patients of each sex, these runs find the difference
+`r pct(mean(rehearsal))` of the time and miss it about four times in ten.
 
 ## How many patients, then?
 
-By custom we ask for 80% power, another habit, and sometimes 90%. The computer
+By custom we ask for 80% power, sometimes 90%. The computer
 can run the sum backwards, from power to group size.
 
 ```{r}
@@ -513,7 +513,7 @@ mean(replicate(5000, study(ceiling(need$n), 0.23, 0.37)))
 patients of *each sex* are needed to find a gap of 14 points 80 times in 100.
 :::
 
-The rehearsal agrees. But a surer study, or a smaller gap, costs more.
+The computer's runs agree. A surer study, or a smaller gap, costs more.
 
 ```{r}
 #| echo: false
@@ -532,10 +532,8 @@ knitr::kable(
 )
 ```
 
-The pilot's range easily allows a true gap of 10 points. And plan for losses: if
-one record in ten may be unusable, recruit
-`r ceiling(ceiling(need$n) / 0.9)` of each, not `r ceiling(need$n)`. Change the
-design or the test, and the calculation must be redone.
+The pilot's interval easily allows a true gap of 10 points. And if one record in ten may be unusable, recruit
+`r ceiling(ceiling(need$n) / 0.9)` of each sex.
 
 ::: {.deeper title="Sample size formulas"}
 The calculation above is for the test without a **continuity correction**, a small
@@ -659,13 +657,10 @@ controls. If each case is matched to one control, use the paired formulas. The
 same two-group formulas serve a randomised trial.
 :::
 
-One tempting sum comes too late, and tells us nothing.
-
 ## The power you cannot find afterwards
 
 Imagine a finished study with a result that is not significant. Somebody asks,
-"What was our power?" and feeds the *observed* difference into the formula. For a
-simple two-sided test, this is what comes out.
+"What was our power?" and feeds the *observed* difference into the formula.
 
 ```{r}
 #| chunk: observed
@@ -685,21 +680,17 @@ knitr::kable(
 )
 ```
 
-This "observed power" is the p-value written in another way: at exactly 0.05 it
-is always about 50%, and a larger p-value always gives less. "Not significant, and
-the power was low" says one thing twice.[^abuse]
+This "observed power" is the p-value written in another way. At exactly 0.05 it
+is always about 50%, and a larger p-value always gives less, so "not significant,
+and the power was low" says one thing twice.[^abuse] Power belongs to the plan.
+Once a study is finished, its confidence interval says what the data leave
+open.
 
-::: {.takeaway}
-Compute power before the study. Afterwards, report the confidence interval.
-:::
+## Who gets into the study
 
-Number is only half of a plan. Who the patients are matters too.
-
-## Which patients?
-
-All the arithmetic above assumes that chance picked the patients. Pretend the
-folder is the whole population, where `r pct(mean(heart$exang))` have chest pain
-in exercise. The easiest sample is the top of the pile.
+All this arithmetic assumes that chance picked the patients. Pretend that the folder is the whole population, in which
+`r pct(mean(heart$exang))` have chest pain in exercise. The easiest sample is
+the top of the pile.
 
 ```{r}
 #| chunk: top
@@ -707,8 +698,8 @@ mean(heart$exang)
 mean(heart$exang[1:100])
 ```
 
-Only `r pct(mean(heart$exang[1:100]))` of the first 100 have it. Bad luck? Draw
-10,000 samples of 100 at random and see where luck can take us.
+Only `r pct(mean(heart$exang[1:100]))` of the first 100 have the pain. To see
+whether bad luck could do that, we draw 10,000 samples of 100 at random.
 
 ```{r}
 #| label: fig-sampling
@@ -732,11 +723,12 @@ ggplot(data.frame(shares), aes(shares)) +
 ```
 
 The lowest of the 10,000 is `r pct(min(shares))` (@fig-sampling). Whatever put
-the folder in this order, it was not chance. It is like tasting soup from the top
-of an unstirred pot: a bigger ladle does not help, stirring does.
+the folder in this order, it was not chance. Taking the top of the pile is like
+tasting soup from an unstirred pot, where a bigger ladle is no help and stirring
+is.
 
 A **probability sample** lets chance choose, with known odds for everybody. It can
-still miss, but it leans to neither side, and we can calculate how far it
+still miss, but it leans to neither side, and we can work out how far it
 typically misses.
 
 ::: {.deeper title="Ways to draw a sample"}
@@ -789,22 +781,19 @@ who is at hand. A *quota* sample does the same until set numbers of, say, men an
 women are filled. It looks right on the quotas and may be wrong elsewhere.
 :::
 
-And our folder? Patients who turned up at one hospital and had these tests: a
-**convenience sample**, whoever was at hand. Whether its lessons hold for your
-patients is a matter for judgement that no formula settles.
+The folder itself is a **convenience sample**, the patients who happened to be
+sent to one hospital and had these tests. Whether its lessons hold for the
+clinic's own patients is a matter of judgement that no formula settles.
 
-## Enough planning
+## One page
 
-You hand the doctor one page: the question, a false alarm risk of 5%, power of
-80%, a gap of 14 points, `r ceiling(need$n)` men and `r ceiling(need$n)` women,
-chosen by chance.
+The page for the doctor has the question, a false alarm risk of 5%, a power of
+80%, a gap of 14 points, and `r ceiling(need$n)` men and `r ceiling(need$n)`
+women, to be chosen by lot.
 
-"Good," says the doctor. "Enough planning. We have `r nrow(heart)` patients
-already. The folder has a column called `target`: the diagnosis. Do the sick and
-the healthy differ?"
-
-That is the next chapter, [The Label That
-Lied](/lectures/biostatistics/independence/).
+"`r 2 * ceiling(need$n)`," says the doctor. "That is more than this whole
+folder." The page goes into the top drawer of the doctor's desk until the clinic
+has patients of its own.
 
 [^abuse]: Hoenig, J. M., & Heisey, D. M. (2001). The abuse of power: the pervasive
     fallacy of power calculations for data analysis. *The American

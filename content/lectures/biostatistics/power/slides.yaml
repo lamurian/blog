@@ -9,8 +9,8 @@ slides:
       "We take them to be innocent until the evidence is too strong for that.
       Tell me what can go wrong."
     notes: |
-      The last chapter left two questions: how sure must we be, and how many
-      patients do we need? Let them name both mistakes before showing the table.
+      The doctor wants the plan for the clinic's own study on one page. Two things
+      are missing from it: how sure must we be, and how many patients do we need? Let them name both mistakes before showing the table.
 
   - layout: content
     heading: Two ways to be wrong
@@ -31,7 +31,8 @@ slides:
     chunk: ten
     show: [code, output]
     body: |
-      "Do we see more men than women here?"
+      "Your note said two thirds are men. Draw ten records. What would you have
+      concluded?"
     notes: |
       Ten records drawn at random from the folder. Ask: may we say 60% are men?
       If men and women came in equal numbers, could ten records still show six?
@@ -143,7 +144,7 @@ slides:
       A difference, not proof of a cause.
 
   - layout: content
-    heading: Rehearse the study first
+    heading: Try the study first
     chunk: simulate
     show: [code, output]
     body: |
@@ -159,7 +160,7 @@ slides:
     show: [code, output]
     body: |
       Leave `n` out, and `R` solves for it: patients of each sex. Then the share of
-      rehearsals that size which find the difference.
+      runs of that size which find the difference.
     notes: |
       168 of each sex for 80% power; 224 for 90%. If the true gap is 10 points, we
       need 316 per group. With one record in ten unusable, recruit 187. This is for
@@ -219,10 +220,11 @@ slides:
       approximations give a patient or two less than R's t-based functions.
 
   - layout: statement
-    heading: Enough planning
+    heading: One page
     body: |
-      The folder has a column called `target`: the diagnosis.
+      The question. False alarm risk 5%, power 80%, a gap of 14 points.
 
-      Do the sick and the healthy differ?
+      **168** men and **168** women, chosen by lot.
     notes: |
-      The next chapter. We have 303 patients already.
+      336 patients, more than the whole folder. The page goes into the doctor's
+      drawer until the clinic has patients of its own.

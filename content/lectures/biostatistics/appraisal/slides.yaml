@@ -4,27 +4,26 @@ subtitle: We review our own study as a stranger would
 slides:
   - layout: statement
     body: |
-      "We are going to publish. Read it first."
+      "The draft. Read it as if a stranger had sent it."
 
-      **Chest pain in exercise means far higher odds of heart disease, and our
-      exercise programme lowers cholesterol.**
+      Page 1: **Chest pain in exercise means far higher odds of heart disease.**
 
-      The follow-up behind the second claim is **simulated**.
+      Page 2: next year's exercise programme, judged by before and after.
     notes: |
       The doctor's draft. Ask who would accept it as it stands, and why.
-      The first claim uses the 303 rows of the folder. The second uses a follow-up
-      of 60 of those patients that is SIMULATED, made for this course. Those six
-      months never happened.
+      The first page uses the 303 rows of the folder. The second is a plan, and
+      leans on the rehearsal (simulated): a made-up year of such a programme for
+      60 of the folder's patients.
 
   - layout: content
     heading: The quick read says yes
     chunk: naive
     show: [code, output]
     body: |
-      Out come the odds ratio and its p-value. In the **simulated** follow-up, a
+      Out come the odds ratio and its p-value. In the rehearsal (**simulated**), a
       fall of 21 mg/dL, also with a tiny p.
     notes: |
-      The arithmetic checks out. The follow-up gives p below 0.000001 too.
+      The arithmetic checks out. The rehearsal gives p below 0.000001 too.
       A small p-value says the data would be surprising with no difference. It says
       nothing about who, how measured, how often we tried, or what else could
       explain it.
@@ -163,8 +162,8 @@ slides:
   - layout: statement
     heading: Would they have fallen anyway?
     body: |
-      60 patients chosen for **high** cholesterol. No comparison group.
-      The follow-up is **simulated**.
+      The plan: patients chosen for **high** cholesterol, measured before and
+      after. No comparison group.
 
       Choose people because they read high, and on average they read lower next
       time.
@@ -191,7 +190,7 @@ slides:
       | 303 patients | 302 people sent for examination |
       | Label taken on trust | Reversed label corrected |
       | Odds ratio 7.6 | Same age, sex, kind of pain: 3.4 (1.8 to 6.7) |
-      | Programme works | No comparison group, simulated data |
+      | A fall shows the programme works | Judged against a comparison group, by lot |
 
       Exploratory. To be tested in new patients.
     notes: |
@@ -229,14 +228,15 @@ slides:
       people are, the copy, the holes, the upside-down diagnosis.
 
   - layout: statement
-    heading: '"Could a machine do that?"'
+    heading: The folder goes on the shelf
     body: |
-      "When I see a new patient, I think of the earlier one most like them."
+      The duller title is signed. The plan for the clinic's own study comes out of
+      the drawer.
 
-      The end of this course. Next: Could a Machine Do That?
+      The woman at **564**: copied correctly, and no heart disease.
     notes: |
-      The end of this course. The course on artificial intelligence starts from
-      here. The course on statistics explains why these tests work. The slides after this one are for revision.
+      The end of this course. Next year's records will be the clinic's own. The
+      slides after this one are for revision.
 
   - layout: content
     heading: 'For revision: two students leave'

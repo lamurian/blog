@@ -176,12 +176,15 @@ paid in the chapter named.
 | The exercise programme and **the rehearsal** | `independence` | `par-meandiff`, `nonpar-meandiff`, `glm`; `appraisal`: the plan for the programme gets a comparison group chosen by lot |
 
 **The rehearsal** is `followup.csv`. The clinic starts an exercise programme next
-year and has nobody to follow yet. So a program makes up six months of visits for
-60 of the folder's patients with high cholesterol, and we practise on them how such
-a programme would be judged. `independence` tells this once. The later chapters
-call it "the rehearsal" and do not explain it again. A caption says "Rehearsal
-(simulated)", and a conclusion from it is always about the method and never about
-exercise. The doctor never says that the clinic "had" a programme.
+year and has nobody to follow yet. So a program makes up a year of such a
+programme for 60 of the folder's patients with high cholesterol: one, two or three
+sessions a week, visits at the start and after three and six months, and the
+unplanned visits of the year. On these we practise how the real programme will be
+judged. `independence` tells this once. The later chapters call it "the rehearsal",
+link to that section (`/lectures/biostatistics/independence/#a-rehearsal`) and do
+not explain it again. A caption says "Rehearsal (simulated)", and a conclusion
+from it is always about the method and never about exercise. The doctor never says
+that the clinic "had" a programme.
 
 | Weight | Directory | Title | Shape | What happens | Ends on |
 |---|---|---|---|---|---|
@@ -189,7 +192,7 @@ exercise. The doctor never says that the clinic "had" a programme.
 | 20 | `data` | What Counts as Unusual? | Something odd to explain | After the talk somebody asked whether 564 is a typing error. How surprised should we be? | She is rare, of the kind of rare that happens. She cannot be measured again, but the original records can be asked. Averages can be predicted where patients cannot |
 | 30 | `hypothesis` | Asking a Fair Question | A claim comes out smaller | The doctor's theory, and the hoped-for paper: high cholesterol is why these patients get chest pain in exercise | A gap of 7 mg/dL that luck makes one time in four. "Then we do it properly, with our own patients. Design me a study" |
 | 40 | `power` | How Sure, How Many? | A job: plan a study | The plan for the clinic's own study has to fit on one page. Here the doctor is right twice: the court, and the share of men | The page goes into the doctor's drawer for next year |
-| 50 | `independence` | The Label That Lied | A fault found, proved, repaired | The doctor reads the diagnosis column as told and has the paper: women are the sick ones. Everything points the wrong way, the pile turns out to be sorted by that column, and the original settles it | The repaired sentence. The doctor strikes the title out and asks what else in the copy nobody checked |
+| 50 | `independence` | The Label That Lied | A fault found, proved, repaired | The doctor has read the diagnosis column as told and arrives with a title: heart disease is commoner in women. The test confirms that it is not luck. Then everything points the wrong way, the pile turns out to be sorted by that column, and the original settles it. The title goes into the bin, and the doctor asks what else in the copy nobody checked | The repaired sentence in place of the title, and the doctor asking for every column to be matched with the original before anybody writes another |
 | 60 | `par-meandiff` | Do the Sick Differ? | A result, and what it leaves out | The doctor now asks first whether luck could have made the gap in heart rate | 19 beats, and the older age of the sick. Then a column in which a third of the patients sit at zero |
 | 70 | `nonpar-meandiff` | When the Bell Curve Breaks | Something odd to handle | ST depression, which the doctor explains: here the doctor is the one who knows | A sick patient has more of it than a well one in 74 pairs of 100, and that is no diagnosis |
 | 80 | `cor` | Drawing the Line | A claim comes out smaller | A patient of 70 on the treadmill reaches 130. The doctor's rule, 220 minus age, meets the folder, and it is the doctor who says why these patients fall short | The 130 is common among patients sent here, which does not make the heart healthy |
@@ -2523,8 +2526,9 @@ a plain cure.
   definition or a second half of a thought: write two sentences, or join them with
   the word that says how they connect (because, so, but, which). At most 4 colons
   for each 1,000 words of the main path. Count them with the command under "Two
-  layers", ending in `sed -E 's/(Figure|Table) [0-9]+://g' | grep -oE ':( |$)' |
-  wc -l` in place of the last line.
+  layers", ending in `sed -E 's/(Figure|Table)[^0-9:]+[0-9]+://g' | grep -oE ':( |$)' |
+  wc -l` in place of the last line. The labels "Figure 1:" and "Table 1:" do not
+  count.
 - **"X, not Y".** "The claim is about averages, not every person." Say what the
   thing is. Deny something only where a reader would really assume it, as with the
   p-value, and then in a sentence of its own. The same holds for "not X but Y" and
@@ -2560,12 +2564,15 @@ a plain cure.
 
 - A p-value is the probability of data at least this extreme *if the null
   hypothesis is true*. It is never the probability that a hypothesis is true.
-  Never give one bare: "if there were no difference at all, a gap this large
-  would turn up in about 3 studies in 100 (p = 0.03)".
+  Never give one bare. Say what it counts, as in "if there were no difference at
+  all, a gap this large would turn up in about 3 studies in 100 (p = 0.03)".
 - We fail to reject a null hypothesis; we never accept or prove it.
-- Report an effect with its confidence interval, not a p-value alone, and say
-  what the interval is: "plausible values run from A to B (a 95% confidence
-  interval)".
+- Report an effect with its confidence interval, not a p-value alone. Where a
+  chapter first gives an interval, say what it is: the values that the data leave
+  plausible, as in "plausible values run from A to B (a 95% confidence interval)".
+  After that "(95% interval A to B)" is enough.
+- These two rules fix what is said. The quoted sentences are examples and are not
+  to be repeated word for word from chapter to chapter.
 - Not significant is not "no difference". A significant association is not a cause.
 - State what a test assumes, and check it, before using it. On the main path, one
   sentence says what the test takes for granted; the check goes into "Going

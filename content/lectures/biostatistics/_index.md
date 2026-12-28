@@ -26,7 +26,7 @@ params:
         - dir: power
           question: "How many patients does it take before we can believe a difference?"
           data: [heart]
-          simulated: "thousands of rehearsals of a new study"
+          simulated: "thousands of runs of a new study on the computer"
     - title: "Comparing groups"
       chapters:
         - dir: independence
@@ -39,6 +39,7 @@ params:
         - dir: nonpar-meandiff
           question: "How do you compare groups when the average describes nobody?"
           data: [heart, followup]
+          invented: "two sets of numbers with one median"
     - title: "Predicting and judging"
       chapters:
         - dir: cor
@@ -53,6 +54,6 @@ params:
           simulated: "20 columns of random numbers, and a crowd of 100,000 people"
 ---
 
-You are new at a heart clinic, and the doctor keeps asking about the same 303
-patients. Ten chapters go from what a typical patient looks like to whether you
-would believe our own study.
+You are new at a heart clinic. The doctor has a folder of 303 patients, copied
+many times, and hopes that there is a paper in it. Ten chapters go from what a
+typical patient looks like to whether a stranger would believe that paper.
