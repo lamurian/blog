@@ -1883,7 +1883,7 @@ What each one teaches, and with which data. The numbers are ours, to notice when
 - `simulation` (small examples, ours): a flight simulator for a policy; what a **model** is for: predict, explain, compare, talk; draw it before you program it (**conceptual model**, with those who work there);
   ask three questions: do people differ, do they affect each other, does waiting matter? They lead to a **decision tree or cohort model, microsimulation, system dynamics, discrete-event simulation, agent-based model**; the
   same tiny problem done three ways (100 people, one risk): average, by lot, by lot with contact; when **not** to model; what data it takes;
-  steps from question to report; combine models; checklists (ISPOR-SMDM 2012, SIMULATE 2015). The cohort model is in `health-econ/model`: link.
+  steps from question to report; combine models; good practice (ISPOR-SMDM 2012); SIMULATE (2015) helps to see whether a dynamic model is needed. The cohort model is in `health-econ/model`: link.
 - `stocks` (`staff`, simulated): a bath with a tap and a drain; **stock, flow, delay**; **system dynamics**: nurses in training, in post, gone; start from the province (498 in post, 41 left and 35 were hired in 2023);
   a school that takes four years to give its first nurse; double the students or halve the leaving: which helps sooner, which more; add the vicious circle
   of `feedback`; small steps of time and what goes wrong when they are too large; people read stocks badly (Sterman); check: does it stay still when it should?

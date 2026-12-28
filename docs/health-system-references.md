@@ -71,6 +71,10 @@ abstract says. What the writers read is noted under each chapter.
 - Agustina, Dartanto, Sitompul et al. (2019). Universal health coverage in Indonesia: concept, progress, and
   challenges. *Lancet*. <https://doi.org/10.1016/S0140-6736(18)31647-7>
 
+**Read by the writer.** WHO 2007, Papanicolas and others, de Savigny and Adam, Mounier-Jack and
+others, Sheikh and others: the parts cited. Added: Sudhinaraset and others (2013) on informal
+providers; Sacks and others (2018), beyond the building blocks.
+
 ## 2. `performance`
 
 - Murray, Frenk (2000). A framework for assessing the performance of health systems. *Bulletin of the WHO*, 78(6). Check the record.
@@ -78,6 +82,11 @@ abstract says. What the writers read is noted under each chapter.
   <https://doi.org/10.1016/S0140-6736(03)13702-6>
 - WHO (2000). *The World Health Report 2000*. Look for a published critique and cite one you read.
 - Papanicolas and others (2022).
+
+**Read by the writer.** McKee (2010), in full; parts of the World Health Report 2000, the OECD
+handbook on composite indicators (2008) and Schütte and others (2018). Added besides these:
+Donabedian (1988); the Commission on Social Determinants (2008); WHO and World Bank, *Tracking
+universal health coverage* (2023).
 
 ## 3. `coverage`
 
@@ -90,6 +99,9 @@ abstract says. What the writers read is noted under each chapter.
   Journal for Equity in Health*. <https://doi.org/10.1186/s12939-019-0967-5>
 - Luo, Wang (2003). Measures of Spatial Accessibility to Health Care. <https://doi.org/10.1068/b29120>
 
+**Read by the writer.** Tanahashi, and Kruk and others (*Lancet*), in full; the others as abstracts.
+Added: Levesque, Harris, Russell on access; Ng and others on effective coverage.
+
 ## 4. `workforce`
 
 - WHO. *Workload Indicators of Staffing Need (WISN): User's manual*. Check the record and edition.
@@ -97,20 +109,31 @@ abstract says. What the writers read is noted under each chapter.
   <https://doi.org/10.1371/journal.pgph.0004727> Later than the chapter's date: background only.
 - WHO (2021). *Guideline on health workforce development, attraction, recruitment and retention in rural and remote areas*. Check the record.
 
+**Read by the writer.** Parts of the WISN manual (2nd ed., 2023), of WHO's guideline (2021) and of
+its global strategy (2016). Added: Grobler and others (2015); Anand and others (2019) on task
+sharing.
+
 ## 5. `money`
 
 - Papanicolas and others (2022), the chapter on financing.
 - Kutzin (2013). Health financing for universal coverage and health system performance. *Bulletin of the WHO*. Check the record.
 - Agustina and others (2019), above.
 
+**Read by the writer.** World Health Report 2000, chapter 5; Cashin and others (2017); Mathauer and
+others (2020); World Bank (2021): the parts cited. Added: Radinmanesh and others; Smith (2008);
+Klasa and others (2018).
+
 ## 6. `feedback`
 
 - Sterman (2006). Learning from Evidence in a Complex World. *American Journal of Public Health*. <https://doi.org/10.2105/AJPH.2005.066043>
-- Paina, Peters (2011). Understanding pathways for scaling up health services through the lens of complex adaptive
+- Paina, Peters (2012, online 2011). Understanding pathways for scaling up health services through the lens of complex adaptive
   systems. *Health Policy and Planning*. <https://doi.org/10.1093/heapol/czr054>
 - Bishai, Paina, Li et al. (2014). Why cure crowds out prevention. *Health Research Policy and Systems*. <https://doi.org/10.1186/1478-4505-12-28>
 - de Savigny, Adam (Eds.) (2009). *Systems Thinking for Health Systems Strengthening*. WHO. Check the record.
 - Greenhalgh, Papoutsi (2018). Studying complexity in health services research. *BMC Medicine*. <https://doi.org/10.1186/s12916-018-1089-4>
+
+**Read by the writer.** Sterman (2006), Greenhalgh and Papoutsi, Brindley and others (2023): the
+parts cited; Aiken and others (2002), abstract.
 
 ## 7. `policy`
 
@@ -120,17 +143,32 @@ abstract says. What the writers read is noted under each chapter.
 - O'Brien, Sparrow, Morales et al. (2020). Health policy triangle framework: Narrative review. *Health Policy OPEN*. <https://doi.org/10.1016/j.hpopen.2020.100016>
 - Gilson, Raphaely (2008). The terrain of health policy analysis in low and middle income countries. <https://doi.org/10.1093/heapol/czn019>
 
+**Read by the writer.** The parliament's briefing, the Acts of 2010 and 2012, the Supreme Court's
+judgment [2017] UKSC 76, the final report of Public Health Scotland, the Sheffield report, the
+Nuffield Council's ladder (2007), Walt and others (2008), Gilson and Raphaely: the parts cited. The
+bill was first passed on 10 November 2010; the briefing misprints 2009.
+
 ## 8. `agenda`
 
 - Shiffman, Smith (2007). Generation of political priority for global health initiatives. *Lancet*. <https://doi.org/10.1016/S0140-6736(07)61579-7>
 - Greer (2016). John W. Kingdon, Agendas, Alternatives, and Public Policies. *Oxford Handbook of Classics in Public Policy*. <https://doi.org/10.1093/oxfordhb/9780199646135.013.18>
 - Fischer, Strandberg-Larsen (2016). Power and Agenda-Setting in Tanzanian Health Policy. <https://doi.org/10.15171/ijhpm.2016.09>
 
+**Read by the writer.** Hoefer (2022) on the streams; Katikireddi and others (2014); Shiffman and
+Smith in the open copy of the Center for Global Development; Nugent and Feigl (2010). Not opened:
+Kingdon's book and Greer.
+
 ## 9. `actors`
 
 - Varvasovszky, Brugha (2000). A stakeholder analysis. *Health Policy and Planning*, 15(3). <https://doi.org/10.1093/heapol/15.3.338>
 - Brugha, Varvasovszky (2000). Stakeholder analysis: a review. <https://doi.org/10.1093/heapol/15.3.239>
 - Campos, Reich (2019). Political Analysis for Health Policy Implementation. *Health Systems & Reform*. <https://doi.org/10.1080/23288604.2019.1625251>
+
+**Read by the writer.** Reich and Campos, *A Guide to Applied Political Analysis for Health Reform*
+(Harvard, 2020), read; the passage on three faces of power in Topp and others (2021),
+<https://doi.org/10.1136/bmjgh-2021-007268>. Abstracts only: both papers of 2000; Gilson and others
+(2012), <https://doi.org/10.1093/heapol/czs007>; Institute of Medicine (2009) on conflict of
+interest. Not opened: Lukes's book.
 
 ## 10. `documents`
 
@@ -139,17 +177,29 @@ abstract says. What the writers read is noted under each chapter.
 - Gilson (2012), the reader: parts on case studies and rigour.
 - Braun, Clarke (2006). Using thematic analysis in psychology. Check the record.
 
+**Read by the writer.** Dalglish and others, in full. In part: Mays and Pope (2000); O'Connor and
+Joffe (2020); Saunders and others (2018) on saturation; Crowe and others (2011) on case studies;
+Saunders and others (2015) on anonymising. Abstracts only: COREQ and SRQR. Not cited: Braun and
+Clarke.
+
 ## 11. `problem`
 
 - Bardach; Roberts and others (2008); CDC framework, above.
 - Walt and others (2008), above.
 
+**Read by the writer.** Hsiao (2003) on control knobs, read; of Bardach's book the contents only;
+Card on the "5 whys", a summary.
+
 ## 12. `tradeoffs`
 
-- Alonso-Coello, Schünemann, Moberg et al. (2016). GRADE Evidence to Decision frameworks. 1: Introduction. *BMJ*, i2016 (check the record); 2: <https://doi.org/10.1136/bmj.i2089>
+- Alonso-Coello, Schünemann, Moberg et al. (2016). GRADE Evidence to Decision frameworks. 1: Introduction. *BMJ*, <https://doi.org/10.1136/bmj.i2016>; 2: <https://doi.org/10.1136/bmj.i2089>
 - Thokala, Devlin, Marsh et al. (2016). Multiple Criteria Decision Analysis, report 1. *Value in Health*. <https://doi.org/10.1016/j.jval.2015.12.003>
 - Marsh, IJzerman, Thokala et al. (2016). Report 2. <https://doi.org/10.1016/j.jval.2015.12.016>
 - Baltussen, Youngkong, Paolucci, Niessen (2010). Multi-criteria decision analysis to prioritize health interventions. <https://doi.org/10.1016/j.healthpol.2010.01.009>
+
+**Read by the writer.** GRADE introduction, read in an open copy; Dodgson and others (2009),
+*Multi-criteria analysis: a manual*, <https://researchonline.lse.ac.uk/id/eprint/12761/>, the
+sections cited. Abstract only: Thokala. Not cited: Marsh, Baltussen.
 
 ## 13. `simulation`
 
@@ -159,21 +209,36 @@ abstract says. What the writers read is noted under each chapter.
 - Marshall and others (2015), two ISPOR reports: <https://doi.org/10.1016/j.jval.2014.12.001>, <https://doi.org/10.1016/j.jval.2015.01.006>
 - Squires, Chilcott, Akehurst et al. (2016). Structure of public health economic models. <https://doi.org/10.1016/j.jval.2016.02.011>
 
+**Read by the writer.** Caro and others (2012) and Marshall and others (2015, report 1), read;
+Roberts and others, passages; Brennan and others, abstract. SIMULATE is a guide to whether a problem
+needs a dynamic model, not a list for a report.
+
 ## 14. `stocks`
 
 - Homer, Hirsch (2006). System Dynamics Modeling for Public Health. <https://doi.org/10.2105/AJPH.2005.062059>
 - Sterman (2006), above. Forrester (1971). Counterintuitive Behavior of Social Systems. <https://doi.org/10.1177/003754977101600202>
 
+**Read by the writer.** Forrester; Booth Sweeney and Sterman, *Bathtub dynamics*; Sterman; Homer and
+Hirsch; WHO's guideline of 2021: the parts cited.
+
 ## 15. `queues`
 
 - Karnon, Stahl, Brennan et al. (2012). Modeling using Discrete Event Simulation. <https://doi.org/10.1016/j.jval.2012.04.013>
-- Monks, Currie, Onggo et al. (2018). STRESS guidelines. <https://doi.org/10.1080/17477778.2018.1442155>
+- Monks, Currie, Onggo et al. (2019, online 2018). STRESS guidelines. <https://doi.org/10.1080/17477778.2018.1442155>
+
+**Read by the writer.** Karnon, read. In part: Steenland and others (2019), appointments in
+Mozambique, <https://doi.org/10.1136/bmjgh-2019-001788>; Taylor and others (2018), applying STRESS,
+<https://doi.org/10.1109/WSC.2018.8632405>. Abstract only: Monks.
 
 ## 16. `microsimulation`
 
 - Krijkamp, Alarid-Escudero, Enns et al. (2018). Microsimulation Modeling for Health Decision Sciences Using R. <https://doi.org/10.1177/0272989X18754513>
-- Rutter, Zaslavsky, Feuer (2010). Dynamic Microsimulation Models for Health Outcomes: A Review. <https://doi.org/10.1177/0272989X10369005>
+- Rutter, Zaslavsky, Feuer (2011, online 2010). Dynamic Microsimulation Models for Health Outcomes: A Review. <https://doi.org/10.1177/0272989X10369005>
 - Spielauer, Dupriez (2018). A Portable Dynamic Microsimulation Model for Developing Countries. <https://doi.org/10.34196/ijm.00205>
+
+**Read by the writer.** Krijkamp and Rutter, the parts cited. Abstract and opening: Sutherland and
+Figari (2013) on EUROMOD, <https://microsimulation.pub/articles/00075/>; Li and O'Donoghue (2013),
+<https://microsimulation.pub/articles/00082/>. Not cited: Spielauer.
 
 ## 17. `agents`
 
@@ -197,6 +262,10 @@ abstract says. What the writers read is noted under each chapter.
 - Lempert (2019). Robust Decision Making. In *Decision Making under Deep Uncertainty* (open access). <https://doi.org/10.1007/978-3-030-05252-2_2>
 - Haasnoot and others on adaptive pathways, the same book. Check the record.
 
+**Read by the writer.** In part: Lempert; the introduction of the same book,
+<https://doi.org/10.1007/978-3-030-05252-2_1>; Haasnoot and others (2013),
+<https://doi.org/10.1016/j.gloenvcha.2012.12.006>.
+
 ## 20. `implementation`
 
 - Walker, Gilson (2004). 'We are bitter but we are satisfied'. <https://doi.org/10.1016/j.socscimed.2003.12.020>
@@ -206,11 +275,22 @@ abstract says. What the writers read is noted under each chapter.
 - Bossert (1998). Decision space. <https://doi.org/10.1016/S0277-9536(98)00234-2>
 - Ogedegbe and others (2018), the trial in Ghana: see [comm-epid-references.md](comm-epid-references.md).
 
+**Read by the writer.** In part: Gilson (2015) on Lipsky,
+<https://researchonline.lshtm.ac.uk/id/eprint/2305355>; Skivington; Moore and others (2015) on
+process evaluation, <https://doi.org/10.1136/bmj.h1258>; Ogedegbe; Damschroder and others (2022),
+the updated CFIR, <https://doi.org/10.1186/s13012-022-01245-0>. Abstracts only: Walker and Gilson;
+Bossert. Not opened: Lipsky's book.
+
 ## 21. `brief`
 
 - Lavis, Permanand, Oxman et al. (2009). SUPPORT Tools 13: Preparing and using policy briefs; 14: policy dialogues. *Health Research
   Policy and Systems*, 7(S1), S13 and S14. DOIs 10.1186/1478-4505-7-S1-S13 and -S14 (check them).
 - Cairney, Oliver (2017). Evidence-based policymaking is not like evidence-based medicine. <https://doi.org/10.1186/s12961-017-0192-x>
+
+**Read by the writer.** Both papers of Lavis and others, and Cairney and Oliver, in full. Abstracts
+only: Akl and others (2011), <https://doi.org/10.1002/14651858.CD006776.pub2>; Petkovic and others
+(2016), <https://doi.org/10.1186/s13012-016-0530-3>. Pielke on the honest broker: a text of 2005; of
+the book, the publisher's description.
 
 ## 22. `practice`
 
