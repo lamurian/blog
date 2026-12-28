@@ -8,9 +8,13 @@ slides:
 
       A folder with **303 patients** lands on your desk.
 
-      "Tell me what a typical one looks like. I present at noon."
+      "There is a paper in it. But first: I present at noon. Tell me what a
+      typical one looks like."
     notes: |
       Let them imagine the folder. Ask: what would you do first?
+      The patients are not the clinic's own: Cleveland Clinic, 1980s, published
+      for research. The folder is a copy of a copy, and the clinic records its own
+      patients from next year.
 
   - layout: content
     heading: Reading the folder does not help
@@ -23,7 +27,7 @@ slides:
       Columns: age, sex (1 is male), resting blood pressure, cholesterol, highest
       heart rate in an exercise test.
       The data are real: Cleveland Clinic, 1980s, UCI Machine Learning Repository,
-      CC BY 4.0. Hint that copies of data can go wrong; it pays off in a later chapter.
+      CC BY 4.0.
 
   - layout: statement
     heading: What we need
@@ -169,8 +173,8 @@ slides:
   - layout: statement
     heading: '"Is that unusual?"'
     body: |
-      We know she is far from the centre. We do not know how surprised to be.
+      We know she is far from the centre. How surprised should anybody be?
 
-      For that we need to know what chance alone can do.
+      Nobody has put that question to the folder yet.
     notes: |
-      The next chapter: data, probability and distributions.
+      The doctor takes the note to the meeting. End here.
