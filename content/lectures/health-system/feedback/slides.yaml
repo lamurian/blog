@@ -1,4 +1,199 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: An evening clinic shortened the queue. Then the queue came back
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      January: a health centre opens evening clinics.
+
+      **800** people are waiting.
+
+      May: more than 800.
+
+      *The centre is invented, every queue here is simulated.*
+    notes: |
+      Say it first: the health centre, its people and its numbers are invented,
+      and the queues are worked out by computer. Ask the room what they would
+      do. Somebody will say a fourth evening.
+
+  - layout: figure
+    heading: The plan was a straight line
+    chunk: fig-line
+    body: |
+      200 seen a week, 40 more in the evenings. Gone in 20 weeks.
+    notes: |
+      A plus: both move the same way. A minus: they move opposite ways. A plus is
+      not praise. The sum is right. The line just stops at the queue.
+
+  - layout: statement
+    heading: And then?
+    body: |
+      The wait is shorter, and somebody hears of it.
+    notes: |
+      People who need a visit and stayed away: an appointment a month off was no
+      use to them. They are not cheating. They now book.
+
+  - layout: figure
+    heading: The arrow comes back
+    chunk: fig-loop
+    body: |
+      A **causal loop diagram**. The two strokes are a delay.
+    notes: |
+      Queue up, wait up, bookings down, queue down. The evenings sit outside the
+      ring and push on the queue.
+
+  - layout: statement
+    heading: Count the minuses
+    body: |
+      An **odd** number: the loop balances.
+
+      An **even** number, or none: it reinforces.
+    notes: |
+      Check it by pushing one box and walking round. This loop has one minus. It
+      seeks a level, like a thermostat: here the wait people will put up with.
+
+  - layout: figure
+    heading: In May the queue is back
+    chunk: fig-return
+    body: |
+      Simulated.
+    notes: |
+      Simulated, invented numbers: 80 more bookings a week for each week less of
+      waiting, news spreading over about six weeks. Down to 693 in February, up
+      to 907 early in May, settling near 840.
+
+  - layout: statement
+    heading: Did the clinic fail?
+    body: |
+      **40 more** people seen every week.
+
+      Wait **3.5** weeks, not 4.
+
+      *Simulated.*
+    notes: |
+      The queue is a little longer and the wait a little shorter. A queue's length
+      does not measure the care given. About 2,000 more visits in a year.
+
+  - layout: statement
+    heading: Policy resistance
+    body: |
+      "The tendency for interventions to be defeated by the system's response to
+      the intervention itself."
+    notes: |
+      John Sterman, 2006. How strong the response is must be measured: for planned
+      hospital care in England, studies suggest it is weak. Our strong pull is our
+      own choice.
+
+  - layout: statement
+    heading: The tap that is still cold
+    body: |
+      Turn, wait, turn further, jump.
+    notes: |
+      A balancing loop with a delay swings. Now the roster: 400 come in a month,
+      400 are seen, 100 wait. Sessions are booked a month ahead. A bad week leaves
+      160.
+
+  - layout: content
+    heading: Book whatever is over 100
+    body: |
+      | End of | Seen | Waiting |
+      |---|--:|--:|
+      | January | | 160 |
+      | February | 400 | 160 |
+      | March | 460 | 100 |
+      | April | 460 | 40 |
+
+      *Simulated.*
+    notes: |
+      February was booked before the bad week. March and April were each booked
+      with 60 extra, on a queue of 160. The second 60 solve a problem already
+      being solved.
+
+  - layout: figure
+    heading: One bad week, three rules
+    chunk: fig-swing
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Booking the whole gap once a month swings without end. Half the
+      gap calms it. Subtract what is already booked and it is over in March.
+
+  - layout: statement
+    heading: Count what is on the way
+    body: |
+      Before you correct again, ask what your last correction has not yet done.
+    notes: |
+      Sterman's point: people go on correcting after enough has been done, and get
+      overshoot and swinging.
+
+  - layout: figure
+    heading: When the loop feeds itself
+    chunk: fig-nurses
+    body: |
+      Outside: two minuses. Inside: one.
+    notes: |
+      Fewer nurses, more work each, more leave: reinforcing. Fewer nurses, fewer
+      who can leave: balancing. Both run at once. A survey found more burnout
+      where nurses had more patients. The sizes are invented.
+
+  - layout: figure
+    heading: One nurse, two futures
+    chunk: fig-tipping
+    body: |
+      Simulated.
+    notes: |
+      Simulated: 20 posts, 0.6 of a nurse hired a month. Teams of 16 and 15
+      recover. Teams of 14 and 13 sink to 10. Ask what a manager would see on the
+      day the team passes 14.3. Nothing.
+
+  - layout: statement
+    heading: Tipping point
+    body: |
+      On one side the system repairs itself.
+
+      On the other it runs away from repair.
+    notes: |
+      Climbing back from 10 takes a push past the line: borrowed staff for a
+      while, or less work each. The nurses who left did nothing wrong.
+
+  - layout: statement
+    heading: Why best practice does not travel
+    body: |
+      The practice moves.
+
+      The loops it worked in stay at home.
+    notes: |
+      A complex adaptive system: many people reacting to one another and learning.
+      In our story the next district's queue vanished with the same evenings.
+      Perhaps few were staying away there.
+
+  - layout: content
+    heading: Draw it with the people in it
+    body: |
+      - Things that can go up or down
+      - For each arrow, who does what
+      - A sign, and a mark for delay
+      - Count the minuses
+      - Show it to those inside the boxes
+    notes: |
+      The nurse and the people who queue or have given up will find a missing
+      arrow. Do it as an exercise on a problem from the room.
+
+  - layout: content
+    heading: Where to push
+    body: |
+      - Count those outside the queue
+      - Count what is already booked
+      - Ease work before the tipping point
+      - Do not leave those who cannot wait at the back
+    notes: |
+      A loop diagram has no sizes, so it cannot say which loop wins. Numbers over
+      years are in the chapter on stocks and flows.
+
+  - layout: statement
+    heading: Who decides to push it?
+    body: |
+      We know how the system moves.
+    notes: |
+      A plan for blood pressure is said to exist somewhere in the building. Next:
+      The Law on the Shelf.

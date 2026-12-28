@@ -1,5 +1,76 @@
 {
-  "chunks": {},
+  "chunks": {
+    "daily": {
+      "code": "fine <- evening(dt = 1 / 7)\nround(c(low = min(fine$queue), high = max(fine$queue),\n        end = tail(fine$queue, 1)))",
+      "output": " low high  end \n 709  882  842 "
+    },
+    "evening": {
+      "code": "# SIMULATED, week by week, with invented numbers\nevening <- function(pull = 80, spread = 6, dt = 1, weeks = 52) {\n  n <- weeks / dt\n  queue <- heard <- numeric(n + 1)\n  queue[1] <- 800   # people waiting on 1 January\n  heard[1] <- 4     # weeks of wait that people believe in\n  for (i in 1:n) {\n    book <- 200 + pull * (4 - heard[i])      # bookings a week\n    seen <- 240                              # was 200\n    queue[i + 1] <- max(0, queue[i] + (book - seen) * dt)\n    wait <- queue[i] / 240\n    heard[i + 1] <- heard[i] + (wait - heard[i]) * dt / spread\n  }\n  data.frame(week = 0:n * dt, queue = queue, wait = queue / 240)\n}\nhappened <- evening()\nplanned <- evening(pull = 0)   # nobody new books\nlow <- happened[which.min(happened$queue), ]\nhigh <- happened[which.max(happened$queue), ]\nlast <- happened[nrow(happened), ]\ngone <- planned$week[which(planned$queue == 0)[1]]",
+      "output": ""
+    },
+    "fig-line": {
+      "alt": "Three boxes in a row. Evening clinics points to People seen with a plus sign. People seen points to Queue with a minus sign.",
+      "caption": "The invented centre’s plan: two arrows, and the story ends at the queue.",
+      "code": "plan <- data.frame(x = c(1.4, 5, 8.8), y = 1,\n  text = c(\"Evening\\nclinics\", \"People\\nseen\", \"Queue\"))\ndraw(plan,\n     list(bend(c(2.6, 1), c(4, 1)), bend(c(6, 1), c(7.9, 1))),\n     data.frame(x = c(3.2, 6.9), y = 1.55, sign = c(\"+\", \"\\u2212\")),\n     ylim = c(0.2, 2))",
+      "figure": "figures/fig-line-1.svg",
+      "output": ""
+    },
+    "fig-loop": {
+      "alt": "A loop of three boxes. Queue points to Weeks of wait with a plus sign. Weeks of wait points to People who book with a minus sign, crossed by two short strokes for delay. People who book points back to Queue with a plus sign. Evening clinics points into Queue with a minus sign. In the middle are the words balancing loop.",
+      "caption": "The invented queue with the arrow followed round. The two strokes mark a delay: news of a shorter wait takes weeks to travel.",
+      "code": "queue_boxes <- data.frame(\n  x = c(5.4, 8.2, 2.1, 1.3), y = c(5.6, 1.4, 1.4, 5.6),\n  text = c(\"Queue\", \"Weeks\\nof wait\", \"People\\nwho book\",\n           \"Evening\\nclinics\"))\nqueue_arrows <- list(\n  bend(c(6.4, 5.55), c(8.4, 2.2), c(8.7, 4.9)),\n  bend(c(7.2, 1.1), c(3.3, 1.1), c(5.2, 0.2)),\n  bend(c(2, 2.2), c(4.4, 5.2), c(2.2, 4.3)),\n  bend(c(2.45, 5.6), c(4.5, 5.6)))\nqueue_signs <- data.frame(x = c(8.9, 3.7, 3.9, 3.9),\n  y = c(3, 1.35, 4.05, 6.1), sign = c(\"+\", \"\\u2212\", \"+\", \"\\u2212\"))\ndraw(queue_boxes, queue_arrows, queue_signs, delay = 2,\n     words = data.frame(x = 5.5, y = 3, text = \"balancing\\nloop\"))",
+      "figure": "figures/fig-loop-1.svg",
+      "output": ""
+    },
+    "fig-nurses": {
+      "alt": "Three boxes. Nurses in post points to Work for each nurse with a minus sign. Work for each points to Nurses leaving with a plus sign. Nurses leaving points back to Nurses in post with a minus sign. These three are labelled reinforcing. A second, inner arrow goes from Nurses in post to Nurses leaving with a plus sign, labelled balancing.",
+      "caption": "An invented centre. Two loops share these boxes. Around the outside there are two minuses: the change feeds itself. The inner arrow closes a smaller loop with one minus, which holds it back.",
+      "code": "nurse_boxes <- data.frame(x = c(5, 8.2, 1.9), y = c(5.7, 1.3, 1.3),\n  text = c(\"Nurses\\nin post\", \"Work for\\neach nurse\",\n           \"Nurses\\nleaving\"))\nnurse_arrows <- list(\n  bend(c(6.2, 5.6), c(8.4, 2.1), c(8.9, 5)),\n  bend(c(6.8, 1), c(3.2, 1), c(5, 0.2)),\n  bend(c(1.1, 2.1), c(3.8, 6), c(0.2, 5.6)),\n  bend(c(4.6, 5), c(2.9, 1.9), c(4.7, 2.8)))\nnurse_signs <- data.frame(x = c(8.8, 3.6, 3.1, 3),\n  y = c(3, 0.4, 6.3, 2.6), sign = c(\"\\u2212\", \"+\", \"\\u2212\", \"+\"))\ndraw(nurse_boxes, nurse_arrows, nurse_signs,\n     words = data.frame(x = c(6.2, 2.7), y = c(3.1, 4),\n                        text = c(\"reinforcing\", \"balancing\")),\n     ylim = c(0, 6.8))",
+      "figure": "figures/fig-nurses-1.svg",
+      "output": ""
+    },
+    "fig-return": {
+      "alt": "People waiting over 52 weeks, both lines starting at 800. The dashed planned line falls straight to zero at week 20. The solid line dips to about 700 around week 5, climbs past 800 to about 900 around week 18, and settles near 840, a little above the starting level.",
+      "caption": "Simulated. The queue after the evening clinics open: as planned if nobody new books, and as it goes when the news of a shorter wait travels.",
+      "code": "both <- rbind(cbind(happened, line = \"happened\"),\n              cbind(planned, line = \"planned\"))\nggplot(both, aes(week, queue, colour = line, linetype = line)) +\n  geom_hline(yintercept = 800, linetype = \"dotted\",\n             colour = \"#484d54\") +\n  geom_line(linewidth = 1.1) +\n  annotate(\"text\", x = 29, y = 980, label = \"what happened\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 19, y = 230, hjust = 0,\n           label = \"the plan\", colour = \"#8a4b00\") +\n  scale_colour_manual(values = c(happened = \"#0f7981\",\n                                 planned = \"#8a4b00\")) +\n  scale_linetype_manual(values = c(happened = \"solid\",\n                                   planned = \"longdash\")) +\n  scale_x_continuous(breaks = c(0, 13, 26, 39, 52)) +\n  scale_y_continuous(limits = c(0, 1020)) +\n  labs(x = \"Weeks since 1 January\", y = \"People waiting\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-return-1.svg",
+      "output": ""
+    },
+    "fig-swing": {
+      "alt": "Three panels of the queue over 24 months. Booking the whole gap each month, the queue swings between 160 and 40 again and again. Booking half the gap, it dips once to 85 and settles at 100. Booking the whole gap minus what is already booked, it drops from 160 to 100 in March and stays.",
+      "caption": "Simulated. One bad week, three rules for booking. The dotted line is the usual queue of 100.",
+      "code": "rules <- c(\"Book the whole gap\", \"Book half the gap\",\n           \"Whole gap, less what is booked\")\nswing <- data.frame(month = rep(1:25, 3),\n  queue = c(whole, half, counted),\n  rule = factor(rep(rules, each = 25), rules))\nggplot(swing, aes(month, queue)) +\n  geom_hline(yintercept = 100, linetype = \"dotted\",\n             colour = \"#484d54\") +\n  geom_line(linewidth = 1, colour = \"#0f7981\") +\n  facet_wrap(~rule, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 7, 13, 19, 25),\n    labels = c(\"Jan\", \"Jul\", \"Jan\", \"Jul\", \"Jan\")) +\n  scale_y_continuous(limits = c(30, 170),\n                     breaks = c(40, 100, 160)) +\n  labs(x = \"End of month\", y = \"People waiting\")",
+      "figure": "figures/fig-swing-1.svg",
+      "output": ""
+    },
+    "fig-tipping": {
+      "alt": "Four lines over 60 months. The two starting above the dotted line near 14 nurses, at 16 and 15, climb back to 20. The two starting below it, at 14 and 13, sink and level off at 10.",
+      "caption": "Simulated. Teams of 16, 15, 14 and 13 nurses over five years, with the same hiring. The dotted line is at 14.3 nurses.",
+      "code": "starts <- c(16, 15, 14, 13)\nteams <- do.call(rbind, lapply(starts, function(s)\n  data.frame(month = 0:60, staff = nurses(s), start = s)))\nteams$way <- ifelse(teams$start > tip, \"recovers\", \"collapses\")\nggplot(teams, aes(month, staff, group = start, colour = way,\n                  linetype = way)) +\n  geom_hline(yintercept = tip, linetype = \"dotted\",\n             colour = \"#161c26\", linewidth = 0.8) +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 40, y = c(18.9, 9.4),\n           label = c(\"back to 20\", \"down to 10\"),\n           colour = c(\"#0f7981\", \"#8a4b00\")) +\n  annotate(\"text\", x = 60, y = tip + 0.6, hjust = 1,\n           label = \"tipping point\") +\n  scale_colour_manual(values = c(recovers = \"#0f7981\",\n                                 collapses = \"#8a4b00\")) +\n  scale_linetype_manual(values = c(recovers = \"solid\",\n                                   collapses = \"longdash\")) +\n  scale_x_continuous(breaks = 0:5 * 12) +\n  scale_y_continuous(limits = c(9, 20.5), breaks = c(10, 14, 20)) +\n  labs(x = \"Months\", y = \"Nurses in post\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-tipping-1.svg",
+      "output": ""
+    },
+    "mild": {
+      "code": "sapply(c(16, 13, 10), function(s)\n  round(tail(nurses(s, harm = 0.005, months = 600), 1), 1))\nfine <- sapply(starts, function(s)\n  tail(nurses(s, dt = 1 / 30), 1))\nround(fine, 1)",
+      "output": "[1] 20 20 20\n[1] 20.0 20.0 10.3 10.1"
+    },
+    "nurses": {
+      "code": "# SIMULATED, month by month: 20 posts, invented rates\nnurses <- function(start, harm = 0.08, months = 60, dt = 1) {\n  n <- months / dt\n  staff <- numeric(n + 1)\n  staff[1] <- start\n  for (i in 1:n) {\n    work <- 20 / staff[i]          # 1 when every post is filled\n    risk <- min(0.06, 0.01 + harm * max(0, work - 1))\n    change <- 0.6 - staff[i] * risk        # hired minus left\n    staff[i + 1] <- min(20, staff[i] + change * dt)\n  }\n  staff\n}\nleave <- function(s) s * min(0.06, 0.01 + 0.08 * (20 / s - 1))\ntip <- (0.08 * 20 - 0.6) / (0.08 - 0.01)",
+      "output": ""
+    },
+    "pulls": {
+      "code": "ends <- sapply(c(none = 0, mild = 20, strong = 80), function(p)\n  tail(evening(pull = p, weeks = 156), 1)$queue)\nround(ends)",
+      "output": "  none   mild strong \n     0    480    840 "
+    },
+    "roster": {
+      "code": "# SIMULATED, month by month: 400 come, 400 plus extra are seen\nroster <- function(part = 1, count = FALSE, months = 24) {\n  queue <- c(160, 160, numeric(months - 1))  # January, February\n  extra <- numeric(months)    # extra places seen, by month\n  for (m in 2:months) {\n    gap <- queue[m - 1] - 100          # seen a month ago\n    onway <- if (count) extra[m - 1] else 0\n    extra[m] <- part * gap - onway     # booked for next month\n    queue[m + 1] <- queue[m] - extra[m]\n  }\n  queue\n}\nwhole <- roster()\nhalf <- roster(part = 0.5)\ncounted <- roster(count = TRUE)\nwhole[1:7]",
+      "output": "[1] 160 160 100  40  40 100 160"
+    },
+    "weekly": {
+      "code": "over <- c(0, 0, 0, 0, 60)          # queue above 100, by week\nfor (w in 5:104) over[w + 1] <- over[w] - over[w - 4] / 4\nyears <- split(over[5:104], rep(1:2, each = 50))\nsapply(years, function(x) round(max(abs(x[-(1:10)]))))",
+      "output": " 1  2 \n38  3 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -58,13 +129,19 @@
     "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-system/feedback/index.md": "629ac34e6361d92be0cdb27314ea36a1957a75468471d86c3443c0c396811532",
-    "content/lectures/health-system/feedback/index.qmd": "c8ce8ffa5a02f710bc0acf65c245b98185c8d0a04e8b5db6f40e70121adcded7",
+    "content/lectures/health-system/feedback/figures/fig-line-1.svg": "7707e46291a3d03cb07d18b537b342756fc8b8ced700d695bc8eeb7382d6e3fa",
+    "content/lectures/health-system/feedback/figures/fig-loop-1.svg": "15ee2661f3ba1ff4caaf58bca05113c938b9adb6854327d894c1e3e0fc697364",
+    "content/lectures/health-system/feedback/figures/fig-nurses-1.svg": "b06991626b9fae06533e8ecd46a1021955278aecd3b01a0a203ad7a299b9754e",
+    "content/lectures/health-system/feedback/figures/fig-return-1.svg": "849969b54bc34bd8a68623b11f600fad90df70cdbfcafe254632d0791ce2adfd",
+    "content/lectures/health-system/feedback/figures/fig-swing-1.svg": "b7047c0ef04ff8dc5bf272c58d7d8c685c2885b2fcefbcf3080d4cd37c4e8ed9",
+    "content/lectures/health-system/feedback/figures/fig-tipping-1.svg": "fbfb313c52ccbf4ea9f14eca0ae7607b498f1d33abd4fe09c203732e2cc1adde",
+    "content/lectures/health-system/feedback/index.md": "9264034ad88dce386eac11687bfba2de00aeacea608e3c18e4521b6fb75bffdb",
+    "content/lectures/health-system/feedback/index.qmd": "7cebffc604411cca4b52ed0d1ea8ed40d7f4528e204b528d0fe7205fb98548e0",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
