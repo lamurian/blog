@@ -1,5 +1,36 @@
 {
-  "chunks": {},
+  "chunks": {
+    "carry": {
+      "code": "died <- follow(0) # nobody's pressure is changed\ndeaths <- sum(!is.na(died))\nlate <- sum(people$age + died - 1 >= 70, na.rm = TRUE)\nruns <- sapply(1:40, function(s) sum(!is.na(follow(0, seed = s))))",
+      "output": ""
+    },
+    "fig-causes": {
+      "alt": "Five boxes in a column, each joined to the next by an arrow marked why. Only 9 in 100 are under control. 73 in 100 were never told. Nobody measured their pressure, our guess. The nurses rarely get out, said in an interview. No money is set aside for visits, the budget law. Below: here somebody can act, whoever writes the budget.",
+      "caption": "One chain of causes, from the top down. Only the two top boxes are counted, in the simulated district. The third is our guess, and the last two come from invented interviews and documents.",
+      "code": "library(ggplot2)\nleft <- of100(share)\nchain <- data.frame(y = 5:1, what = c(\n  sprintf(\"Only %d in 100 are under control\", left[[\"controlled\"]]),\n  sprintf(\"%d in 100 were never told\", 100 - left[[\"told\"]]),\n  \"Nobody measured their pressure\",\n  \"The nurses rarely get out\",\n  \"No money is set aside for visits\"), how = c(\n  \"counted\",\n  sprintf(\"counted; %d more are lost later\",\n          left[[\"told\"]] - left[[\"controlled\"]]),\n  \"our guess: we counted only who was told\",\n  \"a nurse: the queue wins\",\n  \"the budget law\"),\n  kind = c(\"counted\", \"counted\", \"guess\", \"said\", \"said\"))\nggplot(chain) +\n  geom_rect(aes(xmin = 0, xmax = 10, ymin = y - 0.34,\n                ymax = y + 0.34, fill = kind, linetype = kind),\n            colour = \"#484d54\") +\n  geom_text(aes(5, y + 0.12, label = what), fontface = \"bold\") +\n  geom_text(aes(5, y - 0.16, label = how), colour = \"#484d54\") +\n  annotate(\"segment\", x = 5, xend = 5, y = 5:2 - 0.36,\n           yend = 5:2 - 0.64, colour = \"#484d54\",\n           arrow = arrow(length = unit(6, \"pt\"))) +\n  annotate(\"text\", x = 5.3, y = 5:2 - 0.5, hjust = 0,\n           label = \"why?\") +\n  annotate(\"text\", x = 5, y = 0.35, fontface = \"bold\",\n           colour = \"#0f7981\",\n           label = \"Somebody can act: whoever writes the budget\") +\n  scale_fill_manual(values = c(counted = \"#d6ecee\", guess = \"white\",\n                               said = \"#f6ead9\")) +\n  scale_linetype_manual(values = c(counted = \"solid\",\n                                   guess = \"dashed\", said = \"solid\")) +\n  scale_y_continuous(limits = c(0.2, 5.4)) +\n  theme_void(base_size = 14) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-causes-1.svg",
+      "output": ""
+    },
+    "fig-reach": {
+      "alt": "Four points and a dashed line at the budget of 60,000 US dollars a year. Carry on as now: nobody, no cost. Free tablets: 179 people, 38,352 dollars. Visits: 4,211 people, 58,954 dollars, just inside the budget. Less salt: 20,399 people, 20,399 dollars, far the highest point.",
+      "caption": "People each option would reach, against its cost in a year. The district is simulated, the prices and the budget are invented.",
+      "code": "dots <- data.frame(\n  cost = c(0, cost) / 1000, helped = c(0, helped),\n  name = c(\"Carry on\", \"Free tablets\", \"Visits\", \"Less salt\"),\n  side = c(0, 0.5, 1.1, -0.1), up = c(-0.4, -0.4, -0.3, 0.5))\ndots$label <- paste0(dots$name, \"\\n\", num(dots$helped))\nggplot(dots, aes(cost, helped)) +\n  geom_vline(xintercept = settings$budget / 1000,\n             linetype = \"dashed\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = settings$budget / 1000 + 1.5, y = 21000,\n           hjust = 0, vjust = 1, label = \"budget\",\n           colour = \"#8a4b00\") +\n  geom_point(size = 4) +\n  geom_text(aes(label = label, hjust = side, vjust = up),\n            lineheight = 0.9) +\n  scale_x_continuous(limits = c(0, 74), breaks = 0:3 * 20) +\n  scale_y_continuous(limits = c(0, 23000),\n                     labels = function(x) num(x)) +\n  labs(x = \"Cost in a year (US$ thousand)\", y = \"People reached\")",
+      "figure": "figures/fig-reach-1.svg",
+      "output": ""
+    },
+    "load": {
+      "code": "# loads the simulated district, the invented options and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\nill <- people[people$high, ]\nill$controlled <- ill$treated == 1 & ill$sbp < 140 & ill$dbp < 90\nn <- c(adults = nrow(people), high = nrow(ill), told = sum(ill$told),\n       treated = sum(ill$treated), controlled = sum(ill$controlled))\nshare <- n[c(\"told\", \"treated\", \"controlled\")] / n[[\"high\"]]\ntold_fifth <- tapply(ill$told, ill$wealth, mean)\ncontrolled_fifth <- tapply(ill$controlled, ill$wealth, mean)",
+      "output": ""
+    },
+    "options": {
+      "code": "o <- options_file\nrownames(o) <- o$option",
+      "output": ""
+    },
+    "reach": {
+      "code": "tablets <- reach_of(\"tablets\")\nvisits <- reach_of(\"visits\")\nsalt <- reach_of(\"salt\")\nhelped <- c(sum(tablets$helped), sum(visits$helped), sum(salt$helped))\ncost <- c(tablets$cost, visits$cost, salt$cost)\nvillages_seen <- length(unique(people$village[visits$helped]))\nuntold_seen <- sum(visits$helped & people$told == 0)",
+      "output": ""
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +93,17 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/problem/index.md": "75d49d16d8ac761cd558bab6f905ca357ca31ed81e4ddc64eaa559527a85288a",
-    "content/lectures/health-system/problem/index.qmd": "b231d2ced855ab63cfd81a99d18ba413ee8a825a558928927de79a131b4b8398",
+    "content/lectures/health-system/problem/figures/fig-causes-1.svg": "8aef115ca6bf714681f5b4b37b605f338a690cb9cf957aaaa7470c8255f3b8f2",
+    "content/lectures/health-system/problem/figures/fig-reach-1.svg": "476934fe633b49c74cf0ffb591538fd891d91d8568d7e5af9156133e169424be",
+    "content/lectures/health-system/problem/index.md": "2e48d3e37c1f900d9b7aefd69fb5218a671f3c85e83eae8caa9372828f564c5c",
+    "content/lectures/health-system/problem/index.qmd": "fbbb342e43d27ef95cf582d2737b9773a6fe2ff5fb64fe67de2d9d3d12dc9d91",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
