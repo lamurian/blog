@@ -1,0 +1,152 @@
+{
+  "chunks": {
+    "age": {
+      "code": "age <- function(code)\n  round(c(younger = share(code, \"25 to 54\"),\n          older = share(code, \"65 to 74\")), 1)\nage(\"FI\")\nage(\"RO\")",
+      "output": "younger   older \n   81.4    69.4 \nyounger   older \n   10.9     3.6 "
+    },
+    "connect": {
+      "code": "connect <- read.csv(\"../files/connect.csv\")\nconnect[connect$year == 2022 & connect$code %in% c(\"FIN\", \"ROU\"),\n        c(\"country\", \"internet\")]",
+      "output": "     country internet\n456  Finland     93.0\n1168 Romania     85.5"
+    },
+    "education": {
+      "code": "places <- c(FI = \"Finland\", EU = \"European Union\", RO = \"Romania\")\nedu <- data.frame(\n  place = unname(places),\n  high = sapply(names(places), share, group = \"high education\"),\n  low = sapply(names(places), share, group = \"low education\"))\nedu$difference <- edu$high - edu$low\nedu$ratio <- edu$high / edu$low\nprint(edu, row.names = FALSE, digits = 3)",
+      "output": "          place high   low difference ratio\n        Finland 85.3 67.71       17.6  1.26\n European Union 35.9 14.69       21.2  2.45\n        Romania 23.2  1.34       21.9 17.32"
+    },
+    "fig-contrast": {
+      "alt": "Three lines reading Your visit is on Tuesday, in light, middle and dark grey. Their contrast ratios against white are 2.4 to 1, which fails, then 4.5 to 1 and 8.5 to 1, which pass.",
+      "caption": "The same sentence in three greys on white. Only the lower two pass for ordinary text.",
+      "code": "luminance <- function(colour) {\n  v <- col2rgb(colour)[, 1] / 255\n  v <- ifelse(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055)^2.4)\n  sum(c(0.2126, 0.7152, 0.0722) * v)\n}\ncontrast <- function(colour)\n  (luminance(\"white\") + 0.05) / (luminance(colour) + 0.05)\ngrey <- c(\"#a6a6a6\", \"#767676\", \"#4d4d4d\")\nratios <- sprintf(\"%.1f\", sapply(grey, contrast))\nlines <- data.frame(y = 3:1, grey,\n  verdict = paste0(ratios, \" to 1: \",\n                   c(\"fails\", \"passes\", \"passes\")))\nggplot(lines, aes(y = y)) +\n  geom_text(aes(x = 0, colour = grey,\n                label = \"Your visit is on Tuesday.\"),\n            hjust = 0, size = 6) +\n  geom_text(aes(x = 0, label = verdict), hjust = 0,\n            position = position_nudge(y = -0.4)) +\n  scale_colour_identity() +\n  scale_x_continuous(limits = c(0, 1)) +\n  scale_y_continuous(limits = c(0.4, 3.3)) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        axis.ticks = element_blank(),\n        panel.grid.major = element_blank(),\n        panel.grid.minor = element_blank(),\n        plot.background = element_rect(fill = \"white\", colour = NA))",
+      "figure": "figures/fig-contrast-1.svg",
+      "output": ""
+    },
+    "fig-countries": {
+      "alt": "A scatter of countries by the difference and the ratio between those with high and low education who read their record online. The points do not lie on a rising line. Greece is furthest to the right, Ireland highest, and Germany and Serbia sit at the far left with middling ratios.",
+      "caption": "Each point is a country, or the Union, in 2022. Further right is a wider difference, higher up a larger ratio, and the two rankings disagree.",
+      "code": "wide <- merge(\n  now[now$group == \"high education\", c(\"code\", \"record\")],\n  now[now$group == \"low education\", c(\"code\", \"record\")],\n  by = \"code\", suffixes = c(\"_high\", \"_low\"))\nwide <- wide[complete.cases(wide), ]\nwide$difference <- wide$record_high - wide$record_low\nwide$ratio <- wide$record_high / wide$record_low\nnamed <- c(\"DE\", \"DK\", \"EL\", \"FI\", \"IE\", \"RO\", \"RS\")\ntag <- wide[wide$code %in% named, ]\ntag$name <- c(\"Germany\", \"Denmark\", \"Greece\", \"Finland\",\n              \"Ireland\", \"Romania\", \"Serbia\")[match(tag$code, named)]\neu <- wide[wide$code == \"EU\", ]\n# where each name sits beside its point\ntag$h <- ifelse(tag$code %in% c(\"DK\", \"EL\"), 0.5, -0.15)\ntag$v <- ifelse(tag$code %in% c(\"DK\", \"EL\", \"RS\"), -0.9, 0.4)\ntag$v[tag$code == \"DE\"] <- 1.2\nggplot(wide, aes(difference, ratio)) +\n  geom_point(size = 2.5, colour = \"#0f7981\") +\n  geom_text(data = tag, aes(label = name, hjust = h, vjust = v)) +\n  annotate(\"segment\", x = eu$difference, y = eu$ratio,\n           xend = 25, yend = 5) +\n  annotate(\"text\", x = 25.5, y = 5.5, label = \"EU\") +\n  scale_x_continuous(limits = c(0, 55)) +\n  scale_y_log10(limits = c(0.9, 45), breaks = c(1, 3, 10, 30)) +\n  labs(x = \"Difference (points)\", y = \"Ratio (times)\")",
+      "figure": "figures/fig-countries-1.svg",
+      "output": ""
+    },
+    "fig-education": {
+      "alt": "Two panels of four lines, for Finland, Denmark, the European Union and Romania, each from the share with low education to the share with high education, in 2022. In the upper panel, with an ordinary axis, the lines differ little in length and Denmark has the longest. In the lower panel, where the axis multiplies, Romania has by far the longest line, from 1.3 to 23 per cent, and Finland the shortest.",
+      "caption": "The same shares drawn twice. Above, the length of a line is the difference. Below, where each step along the axis multiplies, the length is the ratio.",
+      "code": "library(ggplot2)\nfour <- c(FI = \"Finland\", DK = \"Denmark\", EU = \"EU\", RO = \"Romania\")\nends <- data.frame(place = factor(four, rev(four)),\n  low = sapply(names(four), share, group = \"low education\"),\n  high = sapply(names(four), share, group = \"high education\"))\ndumbbell <- ggplot(ends, aes(y = place)) +\n  geom_segment(aes(x = low, xend = high, yend = place),\n               linewidth = 1.2, colour = \"grey60\") +\n  geom_point(aes(x = low), colour = \"#8a4b00\", size = 4,\n             shape = 15) +\n  geom_point(aes(x = high), colour = \"#0f7981\", size = 4) +\n  labs(x = NULL, y = NULL)\nadds <- dumbbell + scale_x_continuous(limits = c(0, 100)) +\n  labs(title = \"Square: low. Circle: high (%)\")\ntimes <- dumbbell +\n  scale_x_log10(limits = c(1, 100), breaks = c(1, 3, 10, 30, 100)) +\n  labs(title = \"Each step multiplies (%)\")\ngrid::grid.newpage()\nprint(adds, vp = grid::viewport(y = 0.75, height = 0.5))\nprint(times, vp = grid::viewport(y = 0.25, height = 0.5))",
+      "figure": "figures/fig-education-1.svg",
+      "output": ""
+    },
+    "fig-ladder": {
+      "alt": "Two falling lines over seven stages, from all adults to past a page that fits. The line for the richest fifth falls gently to 73 in 100. The line for the poorest fifth falls steeply to 24 in 100.",
+      "caption": "Small losses at each rung multiply. Simulated district, invented shares.",
+      "code": "stage <- c(\"All adults\", rungs$rung)\nleft <- data.frame(\n  stage = factor(rep(stage, 2), rev(stage)),\n  fifth = rep(c(\"Poorest fifth\", \"Richest fifth\"), each = 7),\n  still = 100 * c(cumprod(c(1, rungs$poorest)),\n                  cumprod(c(1, rungs$richest))))\nggplot(left, aes(still, stage, group = fifth, colour = fifth,\n                 shape = fifth, linetype = fifth)) +\n  geom_path(linewidth = 1) +\n  geom_point(size = 3.5) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(15, 16)) +\n  scale_linetype_manual(values = c(\"solid\", \"42\")) +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(x = \"Still on the ladder, of every 100\", y = NULL,\n       colour = NULL, shape = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-ladder-1.svg",
+      "output": ""
+    },
+    "ladder": {
+      "code": "# SIMULATED adults; the shares on the ladder are INVENTED\ndistrict <- read.csv(\"../../data/district.csv\")\nadults <- c(poorest = sum(district$wealth == 1),\n            richest = sum(district$wealth == 5))\nrungs <- data.frame(\n  rung = c(\"A line\", \"A device\", \"Skills\", \"Trust\",\n           \"A language\", \"A page that fits\"),\n  poorest = c(0.80, 0.75, 0.65, 0.80, 0.85, 0.90),\n  richest = c(0.98, 0.97, 0.90, 0.90, 0.98, 0.97))\ntop <- c(poorest = prod(rungs$poorest),\n         richest = prod(rungs$richest))\nadults\nround(top, 3)",
+      "output": "poorest richest \n   4117    4056 \npoorest richest \n  0.239   0.732 "
+    },
+    "load": {
+      "code": "online <- read.csv(\"../files/online.csv\")\nnow <- online[online$year == 2022, ]\nshare <- function(code, group)\n  now$record[now$code == code & now$group == group]\nshare(\"EU\", \"high education\")\nshare(\"EU\", \"low education\")",
+      "output": "[1] 35.94\n[1] 14.69"
+    },
+    "mend": {
+      "code": "mended <- top[[\"poorest\"]] * rungs$richest / rungs$poorest\ndata.frame(rung = rungs$rung, at_top = round(100 * mended))",
+      "output": "              rung at_top\n1           A line     29\n2         A device     31\n3           Skills     33\n4            Trust     27\n5       A language     28\n6 A page that fits     26"
+    },
+    "new-app": {
+      "code": "# INVENTED: what a new app might change\napp <- rungs\napp$richest[3:4] <- c(0.97, 0.95)\napp$poorest[3] <- 0.68\nnew_top <- c(poorest = prod(app$poorest),\n             richest = prod(app$richest))\nround(100 * rbind(before = top, after = new_top))",
+      "output": "       poorest richest\nbefore      24      73\nafter       25      83"
+    },
+    "not-reading": {
+      "code": "not_read <- 100 - edu[, c(\"low\", \"high\")]\ndata.frame(place = edu$place,\n           ratio_readers = round(edu$high / edu$low, 1),\n           ratio_others = round(not_read$low / not_read$high, 1))",
+      "output": "           place ratio_readers ratio_others\n1        Finland           1.3          2.2\n2 European Union           2.4          1.3\n3        Romania          17.3          1.3"
+    },
+    "users": {
+      "code": "through <- adults * top\nstopped <- adults - through\nround(rbind(adults, through, stopped))",
+      "output": "        poorest richest\nadults     4117    4056\nthrough     983    2969\nstopped    3134    1087"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/digital-health/divide/figures/fig-contrast-1.svg": "82192f53ec1765a3bb24e1e284f33ca7858dc499068d8a9b27cee9c8a9c70f9a",
+    "content/lectures/digital-health/divide/figures/fig-countries-1.svg": "9ed42afb2cae8306d229847ef0c8c27e9b5ac2c64c12b76d7385df1304fc70d6",
+    "content/lectures/digital-health/divide/figures/fig-education-1.svg": "3214390fd1903ea1e50a49141c5dba650ad34db7649cfe00b2b23f5d438e9e5d",
+    "content/lectures/digital-health/divide/figures/fig-ladder-1.svg": "0b78d8ca3e25cb064a076139d9717e21204231bdfd4d9395a873b00edf2ca86b",
+    "content/lectures/digital-health/divide/index.md": "a9f83d1aa9dd92ca8526858489d4a4f70120255faa74c35e8d4c9268134709d1",
+    "content/lectures/digital-health/divide/index.qmd": "a49a9d761058c4133fd783b13dc8baa3af483577cfe49e8a2682f31aa4152e29",
+    "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
+    "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
+    "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
+    "content/lectures/digital-health/files/costs.csv": "04ab44a333de5ad07abfcad271b73d8c59d63bffabfe93083230b82bb0d7716e",
+    "content/lectures/digital-health/files/facilities.csv": "713f1563667c055a6c96a4c78f724db7914ebe234c37a51db7b6dcf9653748fc",
+    "content/lectures/digital-health/files/lists.csv": "72f9cf1dcd05aa6a6a7ebcbc5fa4edc5300ed24500b1a4022d136455704491e8",
+    "content/lectures/digital-health/files/load.csv": "d296d45198661e744b58e102eee7dbdc034c9fa386ea50f703f9ad18ab5663b8",
+    "content/lectures/digital-health/files/online.csv": "37953d2059f0e3da8380c17ddb8c2325b0f84e13a9466b6de1de606dd225af6e",
+    "content/lectures/digital-health/files/outages.csv": "aebcafde00f6ee4ef6cdc7f567a3e25ccadd1f6003af1e783fa5470fc2d17f09",
+    "content/lectures/digital-health/files/permits.csv": "7488255f13c0cfb4c8c83768d18f5d3bb9e016eb15623e64070f2761729146fa",
+    "content/lectures/digital-health/files/province.R": "d1c05bcb8156b7179fde705c52154ad0755b5503a67235fd6c46450c211a862f",
+    "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
+    "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
+    "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

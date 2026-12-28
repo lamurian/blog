@@ -1155,7 +1155,7 @@ groups, compare models, monitor a trial, pool evidence, and turn a belief into a
 | 110 | `evidence` | The Magnesium Affair | 1993: cheap, safe, and it halves deaths. 1995: it does nothing | All those tables were complete. Ours never is |
 | 120 | `unknowns` | Everything Unknown Is a Parameter | A hospital where nobody's cholesterol was measured | A blank borrows from its own row. Can a place borrow from next door? |
 | 130 | `maps` | Neighbours Know Something | The reddest province on the map was below the typical one a year before | We know what to believe. What do we do? |
-| 140 | `decisions` | From Belief to Action | "Is it more likely than not? Then why do you hesitate?" | The end of the course and of all courses: the 303 patients, the four words in the margin, and what we would do on Monday |
+| 140 | `decisions` | From Belief to Action | "Is it more likely than not? Then why do you hesitate?" | The end of the course: the 303 patients, the four words in the margin, and what we would do on Monday |
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours
 differ:
@@ -1223,7 +1223,7 @@ differ:
   data (link to `uncertainty`); the workflow on one page; reporting (Kruschke's BARG); when
   not to bother. It closes this course: back to the 303 patients and to the four words "How
   do you know?", without inventing new results. Then the telephone rings, which opens the
-  last course, `interoperability`.
+  next course, `interoperability`.
 
 **Engine.** `brms` with `rstan`, four chains, `cores = 1`, a fixed `seed`, `refresh = 0`,
 `silent = 2`, at most 2,000 iterations unless needed; no more than four compiled models in a
@@ -1468,7 +1468,7 @@ differ:
   who keeps it alive; national platforms, with Indonesia's circular of May 2023 as an example
   (below); a checklist; what was left out (genomics, imaging in depth, telemedicine, language models that code text); a
   map of the course: which chapter for which problem. The author's own project, Konsulin (`/work/konsulin/`), may be
-  named once, as such. This closes the course and all courses:
+  named once, as such. It closes this course, and the ministry's call opens `digital-health`:
   the other courses asked what the numbers say, this one whether they still say it elsewhere.
 
 **The map that chapters share.** `resources`, `profiles`, `mapping`, `common-model` and
@@ -1515,6 +1515,241 @@ Ministry of Health (4 May 2023) says: electronic records in every facility by 31
 able to exchange with the SATUSEHAT platform; HL7 FHIR as the protocol; ICD-10, ICD-9-CM, SNOMED
 CT, LOINC and the national dictionary of medicines and devices (KFA) as standards. We did not
 get to read the regulation behind it, Permenkes 24/2022: name it, do not describe it.
+
+### Digital Health Systems and Infrastructure
+
+The folder has arrived in the other town, and somebody could read it. The telephone rings
+again. This time it is the ministry: "Good. Now do it for a whole province, every day."
+Somebody new gets off the bus with a laptop and a torch: **the engineer** ("the engineer":
+no name, no gender). The doctor asks what the patient gets, the engineer what happens when
+it breaks; each is sometimes right. The records officer, the director, the health officer and
+the statistician look in. "You" go along. A reader may start here.
+
+**The course before asks whether a record keeps its meaning. This one asks what must stand
+behind the screen so that the record is there at all**: power, machines, owners, money, law,
+people. No statistics beyond a share, a sum, a median or a simple simulation, unless the
+outline asks for it. The problem comes first, then the idea, then its name. No lists of
+abbreviations; each is written out at first use in every chapter. The aim is a reader who can
+ask the right question at a meeting, not one who can configure a server.
+
+**The place** is an invented province of ten districts with 120 places of care; district 1 is
+the invented district of the epidemiology course. The shared programs run on one **platform**:
+the shared computers and services that all of them use. It has no name and is not on any real
+map. Never draw a conclusion about a real country from it.
+
+By the end you can sort the tools by what they are for, name the layers under a screen, check
+whether a place is ready, read a national blueprint, keep a list of facilities true, decide
+where machines stand, turn a percentage into hours, prepare for an attack, release a change
+safely, choose which visits go online, open the record to patients, see who is left out, ask an
+app for evidence, say who decides, price ten years, grow beyond a pilot, compare countries,
+explain the European Health Data Space, find out what users need, build the team, learn from the data
+and judge a model. The papers are in [digital-health-references.md](digital-health-references.md).
+
+| Weight | Directory | Title | Date | Opens with | Ends with |
+|---|---|---|---|---|---|
+| 10 | `landscape` | An App for Everything | 2024-01-06 | The ministry's call. A list of forty programs is in the envelope, and somebody wants a forty-first | We know what they are for. What do they all stand on? |
+| 20 | `system` | Under the Screen | 2024-01-13 | One visit is typed in. It took four seconds. "What had to work for that?" | Everything rests on something. What is at the very bottom? |
+| 30 | `ground` | No Power, No Record | 2024-01-20 | A health centre at noon, the fan stops, and so does the record | We know what each place can carry. Who has a plan for the whole? |
+| 40 | `architecture` | A City Without a Plan | 2024-01-27 | One nurse, seven programs, the same name typed seven times | One shared list, then. Of what, and whose? Start with something simple: the clinics themselves |
+| 50 | `registries` | Three Lists of the Same Clinics | 2024-02-03 | "How many places of care are there?" Three offices, three numbers | The list is right today. On which computer does it live? |
+| 60 | `hosting` | Somebody Else's Computer | 2024-02-10 | A humming box under a desk, next to the kettle | It has a home. How often is it at home? |
+| 70 | `reliability` | Ninety-Nine Per Cent | 2024-02-17 | The contract promises 99%. The director is pleased. The engineer reaches for a calculator | These stops were accidents. What if somebody wants it to stop? |
+| 80 | `security` | The Day the Screens Went Black | 2024-02-24 | A Friday in May 2017, hospitals in England | We can keep strangers out. No cause cost more minutes than our own changes |
+| 90 | `safety` | A Small Update on Tuesday | 2024-03-02 | One line changed, and a list of allergies looks empty | The machine is safe enough. Now, whom does it reach? |
+| 100 | `telehealth` | The Doctor on the Telephone | 2024-03-09 | A patient travels four hours for four minutes | He can hear us from home. Can he also see what we wrote? |
+| 110 | `portal` | My Own Folder | 2024-03-16 | "May I see that?" The patient turns the screen round | Eight in ten in one country look. And the other two? |
+| 120 | `divide` | Who Is Left Outside? | 2024-03-23 | The desk closes, booking is online now, and the queue is gone. So are some patients | We can open the door wider. Is it worth going through? |
+| 130 | `evidence` | Does the App Work? | 2024-03-30 | "Forty-eight thousand downloads!" | We can tell good from popular. Who decides what the province gets? |
+| 140 | `governance` | Who Decides? | 2024-04-06 | Everybody at the table wants a standard. Each has brought one | It is decided. And who pays? |
+| 150 | `ownership` | Who Pays for Year Five? | 2024-04-13 | "The software is free," says the director | We can pay for five places. We have 120 |
+| 160 | `scale` | The Pilot That Never Grew Up | 2024-04-20 | It worked beautifully in five places | Others have done this for whole countries. What did they learn? |
+| 170 | `countries` | Six Roads to One Record | 2024-04-27 | The engineer unrolls a map with six pins | Each country can read its own records now. What if the patient crosses a border? |
+| 180 | `borders` | A Prescription Abroad | 2025-06-07 | A year later. A patient is on holiday, the tablets are at home | His data may cross for his own care. May they also be used for somebody else's? |
+| 190 | `reuse` | May We Ask Your Data? | 2025-06-14 | A letter from a university: "We would like your records" | There is a law and there is a permit. We have still not asked what the nurse needs |
+| 200 | `needs` | Ask the Nurse First | 2025-06-21 | A beautiful drawing of a screen, made by nobody who had seen the desk | We know what to build. Who builds it, and who is there when it breaks? |
+| 210 | `team` | The Engineer Goes on Holiday | 2025-06-28 | A note on the door: "Back on the 15th" | The team is there, and the data come in every night. For what? |
+| 220 | `learning` | What Changed Because of It? | 2025-07-05 | A report nobody opened, for the thirtieth month | People can learn from it. "Could a machine?" asks the director, holding a brochure |
+| 230 | `models` | Can We Plug In an AI? | 2025-07-12 | The brochure promises 95% | We have every piece. The ministry calls again: "So, on Monday?" |
+| 240 | `practice` | The Plan on One Page | 2026-12-28 | "One page," says the ministry | The end of the course, and of all the courses |
+
+**Dates.** The European Health Data Space became law in 2025, so `borders` and what follows it
+come after that, and `practice` last. A chapter speaks from its own date: "in 2023" or "since" only
+where true of that day, and nothing later is called known. `borders` and `reuse` say once, in the
+text, that the regulation was read as published in March 2025. Only `practice` may say what came after.
+
+What each one teaches, and with which data. The numbers are ours, to notice when yours differ.
+All data but `online`, `connect`, `breaches` and those named real are **simulated**:
+
+- `landscape` (`apps`, invented): **digital health** as information and communication technology used
+  for health; what older words (eHealth, mHealth, telehealth) stress; WHO's **classification** of 2023
+  by who uses a tool: people (11 of our 40), health workers (15), managers (8), data services (6);
+  the difference between a function, a program and a service; **start from the health problem**: 3 of
+  the 40 name none; 24 keep a patient list of their own; 12 can be downloaded: 713,100
+  downloads, 61,990 active users; 17 whose money ends by 2024; WHO's guideline of 2019 and global strategy in a
+  sentence each, for what they say, not as a list. One walkthrough: sort five tools. Do not teach
+  evidence (`evidence`) or shared services (`architecture`).
+- `system` (`facilities`; one visit followed by us): a **health system** and the **information
+  system** inside it, which existed on paper; Winter's three layers (what people do; the programs, paper and
+  forms that do it; the machines and folders they run on), with our own small drawing; one visit
+  traced down through about ten things that must all work; what each layer can break in the one above;
+  **infrastructure** in the sense of Star and Ruhleder: it is used without being seen, and seen when it
+  fails; paper is one too; kinds of system (record, laboratory, pharmacy, pictures, administration) as
+  parts, not products. Our places: 69 of 120 on paper, 51 on a program.
+- `ground` (`facilities`; `connect`, real): is a place ready? Power, network, devices, trained
+  people, somebody who can repair: the weakest decides. 27 of 120 have fewer than 20 hours of mains and no
+  backup; 5 have no network; 10 are online for less than half of the opening hours; 1,025 of 1,316
+  computers work; 1,675 of 4,132 staff are trained. **Offline first**: work without the line, send
+  later; a small simulation of a queue of records that waits for the network; two people who change one record offline
+  (conflict), in a sentence with a link to `requests`; coverage of a country against the line in one
+  building; solar and spare parts. What surveys found about power in health facilities (Adair-Rohani).
+- `architecture` (`apps`, `facilities`): the 120 places answer 1 to 9 separate programs each; **silo**,
+  **monolith**, **platform**; count what is built twice: 24 patient lists; **building blocks**: who is
+  who, where, what words mean, permission, exchange, sign-in; shared services used by many programs; a **national blueprint** as a city
+  plan: roads and pipes, not houses; OpenHIE and the WHO and ITU platform handbook; X-Road as a road with rules,
+  not a store; open interfaces so that parts can be changed; digital public infrastructure in a
+  paragraph; how to get from a mess to a plan (in steps, never all at once). A drawing made by our code.
+  Wires, hubs and one store or many are in `exchange`: link.
+- `registries` (`lists`): ministry 125 rows, insurer 101, vaccines 80, of 119 different open places and 10
+  rows of closed ones; 4 entered twice; exact names find 57% of the insurer's and 28% of the vaccine
+  list's in the ministry's; put together by hand and by rule (clean the name, then district and kind); what is one
+  place? (a branch, a new building, a new owner); the **master facility list**: one owner, one number that never
+  is used again, a life cycle (opens, moves, changes, closes), who may propose, who approves, when
+  it was last checked; health workers and their licences in the same way; what depends on it (money, vaccine,
+  denominators); real efforts (Maina, South). Linking patients is in `identity`: link.
+- `hosting` (`load`): a year of requests by the hour: 1,004 an hour on average, 15,179 in the fullest hour
+  (4 December, 10 o'clock), because reports are due and it is Monday; growth through the year;
+  **sizing** for the peak, not the mean; own room, data centre, **cloud**, mixed: compare by who does the
+  work, who pays when, how far away, which law; "the cloud is somebody else's computer", and still often better
+  kept than ours; shared responsibility; a **backup** is not a spare, and a copy in the same room is neither;
+  where data may lie (residency) differs by country: ask; leave with your data; energy and carbon in a
+  paragraph.
+- `reliability` (`outages`): 44 stops in 2023, 4,422 minutes, 99.16% up, and still 2,441 of the minutes in stops that began in
+  working hours (8 to 16); 99% is 3.7 days a year; the same percentage as one long stop (the expired certificate, 640 minutes) or many short ones; time
+  to notice, to repair; a caller told us 26 times, an alarm 18; causes: 13 updates make 1,495 minutes;
+  three things in a row multiply (one sentence, link to `exchange`); **recovery time** and **recovery
+  point** as two questions (how long without, how much lost); service agreements: what counts as down, for
+  whom, who measures; the drawer with paper forms and a practised drill; Larsen on what goes wrong in
+  downtime; outbreaks and disasters: when the need is greatest the load is too.
+- `security` (`breaches`, real, US): WannaCry (12 May 2017) and the attack on the Irish health service (14 May 2021)
+  told only from the reports; availability as a matter of patients; the US list: 199 reports in 2010, 8 by
+  hacking, 745 in 2023, 607 by hacking; from laptops and paper to servers and email; half of all reports concern
+  3,700 people or fewer, one 78.8 million; reported, not all; layers of defence as locks: updates,
+  second factor, least rights, separate networks, training without blame; **a restore that was
+  tried**; a **risk register** of five lines; suppliers; who to call. No instructions for an attacker.
+  Readers inside the house are in `access`: link.
+- `safety` (`releases`, `outages`): 60 changes, 13 failed; tried on a copy first 5 of 40, not tried 8 of 20;
+  larger changes fail more: compare like with like, urgent ones are seldom tried, so not a proof; a **hazard log** for one feature
+  (allergies that fail to load look like none); kinds of faults found in studies (Magrabi, Kim); small changes, one at a time, a way
+  back (**rollback**), a few places first; incident review that asks how, not who; clinical safety officer; when
+  software counts as a **medical device** (its purpose decides; Regulation (EU) 2017/745, in
+  a paragraph); tests cannot show that there are no faults. A model as software: `models`.
+- `telehealth` (`facilities`, `clinic`, both simulated; the papers): live, stored and
+  forwarded, watched from home; which visits need hands: sort ten; kilometres and hours saved, with invented
+  speeds; effect on workload: a small model after Salisbury 2020 (some calls end in a visit as well), and where it
+  turns from saving to costing; what reviews found and how sure (Flodgren 2015); safety: what remote care missed (Payne 2023);
+  the telephone is telehealth; privacy at home; licence and payment differ by country; a **safety net**: what to do
+  if it gets worse. No clinical advice.
+- `portal` (`online`, real): share of people who looked at their record online, 2022: Finland 79%, Denmark 66%,
+  EU 24%, Romania 8%, Germany 2%; what it depends on is not shown by a map; what
+  happened when patients read the notes (Delbanco 2012) and what they found wrong (Bell 2020); review (Neves 2020);
+  bad news on a screen at night; proxies: a parent, a teenager, a carer; corrections; who looked;
+  data from home: devices and apps; a portal per hospital against one door. Rights in law are in `borders`.
+- `divide` (`online`, `connect`, real; `district`, simulated): reading one's record online in the EU in 2022: 36%
+  of those with high education, 15% with low; Finland 85% and 68%, Romania 23% and 1%: gap as
+  difference and as ratio, and why they disagree; age 65 to 74 against 25 to 54; a ladder: a line, a device, skills,
+  trust, a design that fits (accessible: WCAG), a language; multiply the steps (invented shares, say so) for the
+  poorest and richest fifth of the district; informatics that widens a gap (Veinot); what helps; **keep another door open**; count
+  those who did not come. eHealth literacy (Neter). Measures of inequality are in `inequality`: link.
+- `evidence` (`beatblues`, real; `apps`, invented): downloads, users, use, benefit: four different things;
+  tablets reminder: 48,000 downloads, 1,900 active; **attrition**: in the trial 48 of 100 have no score at eight
+  months, in both arms alike (25 of 52, 23 of 48); what the trial says at two months, with its interval; those who stay
+  differ; evidence in proportion to risk (NICE's framework; Germany's list of apps on prescription, DiGA); four
+  stages: does it work as made, do people use it, does it help, does it help here; **monitoring** against
+  **evaluation**; a product that changes every month; an app store is not a regulator. Before and after,
+  trials: link to `comm-epid/evaluation`, `comm-epid/trial`, `stats-in-psych/replication`.
+- `governance` (`rollout`, `apps`; the papers): who decides what: a table of decisions with one name each;
+  strategy, money, law, standards, workforce, infrastructure, services: seven parts of the WHO and ITU toolkit (2012); a standard as
+  something with an owner, a version and a way to change it; testing and **certification**; **stewardship** of data;
+  top-down, bottom-up, **middle-out** (Coiera 2009), with England's programme as the best studied example
+  (Sheikh 2011, Greenhalgh 2010); who sits at the table: nurse and patient; money that ends in 2024: 17 of the 40 tools by then; saying
+  no; publishing decisions. Countries one by one are in `countries`.
+- `ownership` (`costs`, invented, US dollars of 2023): the licence costs 0; the start US$ 1.06 million; every year
+  US$ 608,200; after ten years about US$ 7.1 million, 85% of it after the start (ten full years, nothing for
+  inflation or discounting: say so, link to `health-econ`); per place and per visit; **total cost of ownership**; build, buy, share
+  (open source: free as in free speech, still to be fed); **lock-in** and what leaving costs; what to
+  write into a contract (data out in a standard form, the code kept by a third party, service, price of changes, end); digital public goods; donors who
+  pay for the start only. Value for money is in `health-econ`: link.
+- `scale` (`rollout`, `facilities`): five pilots, then five waves of 23, 115 of 120 joined by July 2023, five never (no network);
+  visits sent while connected: 86% in the pilot over two years, 65% to 74% in the other waves; in December 2023 60% of all visits; the
+  pilot places were better off: all with fixed lines, 20 or more hours of power: compare like with like; calls
+  for help jump with every wave (34 in the first month, 312 in July 2023) and fall; what is sent sinks after the team leaves;
+  sizing the help desk; pilotitis (Huang 2017), best practice (Labrique 2018); waves, readiness, a stop rule,
+  what to watch every week (connected, sent, complete). One desk is in `adoption`: link.
+- `countries` (`online`, real; the papers): six countries, the same six questions (who
+  began, where records lie, how a person is known, may one say no, what patients see, what went wrong), a
+  part per country, short: **Estonia** (exchange layer X-Road, record since 2008), **Finland** (Kanta), **England** (national programme ended,
+  summary record), **Australia** (My Health Record: opt-in, then opt-out, 9.9% opted out by early 2019),
+  **India** (Ayushman Bharat Digital Mission: identifiers and consent, federated), **Indonesia** (SATUSEHAT:
+  only the circular below). Read a source for each claim; a gap is written as a gap. No ranking. What the six share. We found no
+  peer-reviewed evaluation of SATUSEHAT: say so.
+- `borders` (the regulation; timeline drawn by us): **primary use** in the European Health Data Space, Regulation (EU) 2025/327:
+  the problem (a prescription abroad), what existed (MyHealth@EU, first prescriptions from Finland to Estonia in January 2019;
+  Jõgi 2023), rights (see at once and free, add, correct, restrict, know who looked, carry), six **priority categories** in
+  two waves (26 March 2029: summaries, prescriptions, dispensations; 26 March 2031: images, results,
+  discharge reports), national contact points, record systems that must pass (European interoperability and
+  logging parts), opting out of access if a country allows it (Article 10), what it does not do (no one European store; treatment
+  stays national); critics (Marelli 2023). Compare the right to restrict with the doctor who does not know. Cite articles.
+- `reuse` (`permits`, invented; `district`, simulated; the regulation; Brück 2024): **secondary use**: who holds, who asks, who
+  decides (**health data access body**), allowed purposes (Article 53) and forbidden ones (54), **data permit** (68), secure
+  room (73), fees (62), opting out (71) and its exceptions; the Five Safes; our invented office: 240 requests, 193
+  granted, half of the granted that were opened by the end of 2024 waited 185 days or more, and only 50 of the days were the decision; those still waiting are left out of
+  that figure: say so; Finland since 2019: permits in 2023 about 47% below what was predicted, observational, with a pandemic
+  between; **opting out**: an invented rule by wealth and age on the district, and how a share moves when the
+  poor leave more often (label it as invented; no measured bias was found); trust: care.data (Carter 2015), a **social licence**. Say
+  "may", not "will", for what applies from 2029. k-anonymity is in `privacy`: link.
+- `needs` (a morning at a desk, invented): sit beside the desk; what people say, do and need; **workflow** drawn
+  as it is, with paper; a requirement as a sentence that can be tested ("the nurse finds a returning patient within 20 seconds, 9 times in
+  10"); persons, not averages; paper sketches with five nurses and what they find (five is a habit,
+  not a law); must, should, could, not now; from a care guideline to rules a computer can follow, in five layers (WHO
+  SMART guidelines, Mehl 2021), with one invented harmless rule; accessible from the start; the principles for
+  digital development. Notes on the screen afterwards are in `adoption`: link.
+- `team` (`rollout`, `facilities`): 3,041 calls for help in 2022 and 2023, by month and
+  by place: how many people answer them, by a small sum of minutes with invented times; when one person knows everything ("bus
+  factor"); roles, in plain words: owner, clinical lead, builder, keeper, trainer, help desk, security; 18 of 120 places have a technician; 1,675 of 4,132
+  staff trained, and people leave (an invented share a year): how fast training leaks away; levels of help; **handover** and a log book;
+  training near the desk; careers and pay; what studies say of the workforce.
+- `learning` (`rollout`; `cases`, `reports`, simulated): **learning health system**: practice makes data, data make knowledge, knowledge changes practice;
+  time each step of one round (invented but for the first): 104 days, of which 60 wait for a date, so a monthly meeting saves more than instant computers; a dashboard that names who does what on
+  Monday; **audit and feedback** after the Cochrane review of 2025 (292 studies, on average 6 in 100 more, 4 to 8; giving it again and again went with *smaller* effects, unlike in the edition of 2012);
+  chance: with every visit counted the worst five places stay the worst (39% and 40%), but in a spot check of 20 records they seem to recover (35% to 44%) with nobody
+  visiting: regression to the mean; targets bend the record (link); routine data in poorer countries (Hoxha); ethics: care or
+  research; feed something back to who typed.
+- `models` (`heart`, real; its split as in the AI course; the papers): what must stand around a model: data in, version, log, who sees it, fallback;
+  **local check** before use: a model bought elsewhere (Wong 2021: a sepsis model in use at hundreds of hospitals, area 0.63 in one
+  external check); **drift**: change our own patients' input a little (we do it, say so) and watch the alarms move; silent
+  trial (runs, nobody sees), then a few places, then a stop rule; large language models: fluent and wrong, what is sent where, a person who checks; law: Regulation (EU) 2024/1689, as amended by 2026/1744, in
+  a paragraph with its dates; WHO's guidance on large multi-modal models; a one-page passport for a model. How models work and who answers for them
+  is in the AI course (`evaluation`, `practice`); external validation in `statistics/selection`: link.
+- `practice` (`costs`, `facilities`, `rollout`; the implementation guide of WHO, 2020): one page: the
+  problem, the people, what we do, on what we build, what it costs (from `costs`), who decides, in which order, what we watch,
+  when we stop; the steps of the guide; a plan for the province worked out with our numbers; **maturity**
+  as a ladder, and its limits; the ten mistakes of this course; twelve questions for Monday; the European law as it stands today: general
+  application from 26 March 2027, and three implementing acts of September 2026 (2026/2083, 2026/2098, 2026/2099: read each before naming what it says);
+  what we left out; a map of the course (which chapter for which trouble); the author's own project, Konsulin (`/work/konsulin/`), may be named
+  once, as such. **This closes the course and all courses**: the others asked what numbers say and whether they still say it elsewhere, this one
+  whether anybody can read them on a Monday morning when the power is out. The last scene returns to the folder and the 303 patients, and to
+  `/lectures/`.
+
+**Do not repeat, link to it** (all in `/lectures/interoperability/` unless named): kinds of record and copies in `records`; levels of
+interoperability in `levels`; wires, hub, one store or index, chance that a store answers in `exchange`; messages, FHIR, profiles in
+`messages`, `resources`, `requests`, `profiles`; codes in `terminology`; linking people in `identity`; many hospitals, one
+question in `common-model`; reports from records in `aggregate`; names removed, k-anonymity in `privacy`; roles, logs, consent to read in `access`; alerts in
+`decision-support`; one front desk, workarounds, NASSS in `adoption`. Costs, thresholds and budgets in `health-econ`; surveys, before and after,
+inequality in `comm-epid`. **`practice` is also a chapter of other courses, `evaluation` of two, `equity` of `health-econ`**: always link with the
+course. Inside this course each idea in bold above belongs to its chapter; elsewhere a sentence and a link.
+
+**Real events and laws.** State what a source that you opened says, with its date, and name the article of a law. Hospitals and countries are not
+characters: no blame, no invented detail. For Indonesia use only the circular HK.02.02/D/7093/2023, in the words of the course on interoperability.
 
 ### Names and order
 
@@ -1839,6 +2074,29 @@ does. The truth is written in `exchange.R`; a chapter may open that script at it
 | `access.csv` | **simulated**, 3,903 openings of records at the clinic in 90 days: `entry`, `time`, `user`, `role`, `record`, `treating` (1 in the care team), `reason` (often empty). Record 77 is the well-known patient, `u20` the curious nurse, `u45` the shared account |
 | `terms.csv` | **real**, 85 codes: `system` (`snomed`, `loinc`, `icd10`, `ucum`), `code`, `display`, `version`, `parent` (SNOMED CT: the nearest wider concepts on this list, separated by a space; **our selection, steps between are left out**), and the parts of a LOINC name. Read `code` as text. From tx.fhir.org, December 2026: SNOMED CT International 2026-07-01, LOINC 2.83, ICD-10 2019, UCUM 2.2. The licences are in [interoperability-references.md](interoperability-references.md) |
 | `bundle.json` | one **synthetic** patient as FHIR R4 resources, cut from the Synthea sample of 18 December 2026: Patient, 5 Encounters, 2 Conditions, 5 Observations, a MedicationRequest. Apache License 2.0, <https://doi.org/10.1093/jamia/ocx079>. Nobody real |
+
+### Data of the course on digital health
+
+Its own files are in `content/lectures/digital-health/files/`, read as `../files/<file>`; the shared ones as
+`../../data/<file>`, with the rules written above. `province.R` makes the simulated files, `sources.R` the real ones.
+
+**Say that the simulated files are simulated at their first use in every chapter, in the text and on a slide, and in the caption of every figure
+drawn from them.** The province does not exist. The truth is written in `province.R`; a chapter may open that script at its end.
+
+| File | Is |
+|---|---|
+| `apps.csv` | **invented by hand**, 40 programs: `app`, `what`, `user` (people, health workers, managers, data services), `problem` (empty: none named), `own_list` (1 keeps a patient list of its own), `until` (year its money ends, empty: none named), `downloads`, `active` (people who used it last month) |
+| `facilities.csv` | **simulated**, 120 places at the end of 2023: `facility`, `kind` (health centre 72, clinic 38, hospital 10), `district` (1 to 10), `urban`, `km` (to the capital), `power` (hours of mains a day), `backup` (none, generator, solar), `network` (none, mobile, fixed), `online` (% of opening hours with a line), `staff`, `trained`, `technician` (1 on site), `computers`, `working`, `visits` (a day), `record` (paper, program), `reports` (separate programs that want numbers). Rows 1 to 8 are the health centres of the epidemiology course |
+| `lists.csv` | **simulated**, 306 rows: `list` (`ministry`, `insurer`, `vaccines`), `code`, `name`, `kind`, `district`, `checked` (year), `facility` (**the truth**; from 901 on a place that has closed; no real list has it). Read `code` as text. Faults: other spellings, capitals, four entered twice, five in a wrong district, closed ones, places missing |
+| `load.csv` | **simulated**, requests to the platform for each hour of 2023: `date`, `hour` (0 to 23), `requests` |
+| `releases.csv` | **simulated**, 60 changes in 2023: `release`, `date`, `size`, `urgent`, `tried` (on a copy first), `failed`, `undone` (taken back) |
+| `outages.csv` | **simulated**, 44 stops in 2023: `outage`, `date`, `hour`, `cause`, `minutes`, `noticed` (minutes until the team knew), `told_by`, `release` (if an update did it) |
+| `rollout.csv` | **simulated**, 120 places by 24 months from January 2022: `facility`, `month`, `wave` (1 is the pilot), `connected`, `visits`, `sent` (visits that reached the platform), `complete` (of those, with every field), `calls` for help. Empty while not connected, which is not zero. Five places never join |
+| `costs.csv` | **invented**, US$ of 2023: `item`, `when` (start, year), `per` (platform, facility), `amount`. Take 120 places |
+| `permits.csv` | **simulated**, 240 requests to an invented data office, 2023 and 2024: `request`, `received`, `applicant`, `purpose`, `sources` (number of registers), `complete`, `decided`, `decision`, `opened` (first day of use; empty if not granted **or still waiting at the end of 2024**), `fee` (euros) |
+| `online.csv` | **real**, 37 European countries and the European Union (`EU`), 2020 and 2022: `code`, `country`, `year`, `group` (everybody, three levels of education, four of age), and the % of people aged 16 to 74 who in the last three months looked at their health `record` online, looked for health `information`, used another health `service` online instead of going there. Some are empty. Eurostat, table isoc_ci_ac_i, CC BY 4.0, <https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/>. Answers to a survey; some jumps between the years are too large to be true change (Albania 2% to 30%) |
+| `connect.csv` | **real**, countries by year, 2015 to 2022: `code`, `country`, `year`, `internet` (% of people who use it), `electricity` (% with access), `mobile` (subscriptions per 100 people). World Bank, World Development Indicators, CC BY 4.0. Joins `spending.csv` (region, income) by `code` |
+| `breaches.csv` | **real**, 5,884 breaches of health records of 500 or more people reported in the United States, 2010 to 2023: `year` (of the report), `kind` (hacking, theft or loss, wrong eyes, other), `place`, `holder` (care provider, insurer, supplier, other), `people`. Office for Civil Rights, US Department of Health and Human Services, US government data, through <https://datahub.io/core/us-health-data-breaches>. **We left out the names of organisations: do not look them up from the numbers.** Our groups: "wrong eyes" is unauthorised access or disclosure |
 
 ### Data of the courses on time series, survival, causal inference and Bayesian statistics
 

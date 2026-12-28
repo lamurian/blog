@@ -1,0 +1,210 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What must stand around a model before we switch it on?
+
+slides:
+  - layout: statement
+    heading: '"Right 95 times in 100"'
+    body: |
+      The director has a brochure.
+
+      The engineer asks: where will it get the cholesterol from?
+    notes: |
+      How to judge a model, and what "95 in 100" hides, is in the machine learning
+      course. Here we look at everything around the model.
+
+  - layout: figure
+    heading: A small box in a long pipe
+    chunk: fig-around
+    body: |
+      Our own drawing.
+    notes: |
+      A model is a rule that turns measurements into an answer. Walk down the
+      boxes: input, check, version, a person, watching, a log, and a way to work
+      without it.
+
+  - layout: content
+    heading: A model to practise on
+    body: |
+      - 303 real patients, one American hospital, 1980s
+      - One row appears twice: 302
+      - 212 to learn from, 90 set aside
+      - Logistic regression, alarm from a risk of 50%
+      - **Not for care**
+    notes: |
+      The same split as in the machine learning course. Small, old, one hospital:
+      enough to show how a pipe leaks, not to say anything clinical.
+
+  - layout: statement
+    heading: We change what comes in
+    body: |
+      The patients stay the same. The model stays the same.
+
+      **We** make the changes, to show what a fault does.
+    notes: |
+      A new analyser reading 10% high. A field that arrives empty after an update
+      and is filled with zero.
+
+  - layout: content
+    heading: Alarms among 90 test patients
+    body: |
+      | What arrives | Alarms | New | Lost |
+      |---|--:|--:|--:|
+      | As it was | 38 | 0 | 0 |
+      | Cholesterol 10% higher | 40 | 2 | 0 |
+      | No cholesterol, filled with 0 | 19 | 0 | 19 |
+      | No exercise pain, filled with 0 | 27 | 0 | 11 |
+      | No top heart rate, filled with 0 | 89 | 51 | 0 |
+    notes: |
+      All changes are ours. Ask which fault somebody would ring about, and which
+      would pass as a quiet week.
+
+  - layout: figure
+    heading: Who moved
+    chunk: fig-changes
+    body: |
+      Each mark is a patient. Lower right: alarm lost.
+    notes: |
+      The diagonal means nothing changed. The 10% change hugs it here, because
+      this model gives cholesterol little weight.
+
+  - layout: statement
+    heading: 19 of 38
+    body: |
+      Alarms that vanish when cholesterol arrives empty and is filled with zero.
+
+      No error message.
+    notes: |
+      The ill who are missed rise from 8 to 19 of 36. These are our changes to
+      real patients, not a clinical result.
+
+  - layout: content
+    heading: A check at the door
+    body: |
+      | Fault | Stopped |
+      |---|--:|
+      | Cholesterol empty, as 0 | 90 of 90 |
+      | Heart rate empty, as 0 | 90 of 90 |
+      | Exercise pain empty, as 0 | 0 |
+      | Cholesterol 10% high | 0 |
+    notes: |
+      Limits we chose for the example. Zero is also "no" for exercise pain. The
+      door stops what is impossible, not what is merely wrong.
+
+  - layout: statement
+    heading: An empty box stays empty
+    body: |
+      "No score: exercise pain not recorded."
+    notes: |
+      Our model, handed a truly empty value, gives no risk at all. The harm came
+      from the step that filled the gap.
+
+  - layout: content
+    heading: One line of the log
+    body: |
+      - When
+      - Which version of the model
+      - What arrived, gaps included
+      - What it answered
+      - Who saw it
+      - What they did
+    notes: |
+      So that somebody can tell, months later, what happened. A changed weight,
+      threshold or gap rule makes a new version.
+
+  - layout: content
+    heading: Bought elsewhere, check here
+    body: |
+      A sepsis model, one external check:
+
+      - 38,455 hospital stays
+      - Area under the curve **0.63** (the developer: 0.76 to 0.83)
+      - No alert for **1,709 of 2,552** stays with sepsis
+    notes: |
+      Wong and others, 2021. A coin scores 0.5. Counting scores up to three hours
+      after sepsis began raised the area to 0.80: time the check like real use.
+
+  - layout: content
+    heading: Here first, and unseen
+    steps: true
+    body: |
+      1. Local check on your own patients
+      2. Silent trial: it runs, nobody sees
+      3. A few places, named people
+      4. A stop rule, written before
+    notes: |
+      DECIDE-AI lists what to report about the early, small stage: version,
+      missing data, errors, disagreement. Use it as a list for the log.
+
+  - layout: figure
+    heading: Watch what goes in
+    chunk: fig-watch
+    body: |
+      Simulated months. We raise cholesterol from month 13.
+    notes: |
+      The months are simulated, drawn with repeats from the test patients. The
+      upper chart stays inside its lines, the lower one does not.
+
+  - layout: statement
+    heading: Alarms or inputs?
+    body: |
+      Of 100 months with the new analyser, the alarms give it away in **6**.
+
+      The median cholesterol does in **100**.
+    notes: |
+      2,000 simulated months of 100 patients. An unchanged month falls outside the
+      range about 5 times in 100 anyway.
+
+  - layout: statement
+    heading: Somebody can say stop
+    body: |
+      April 2020: a university switched the sepsis model off. The patients had
+      changed with the pandemic.
+    notes: |
+      Finlayson and others, 2021. Name who may switch ours off. Then the screen
+      says "model off", and the clinic works the old way.
+
+  - layout: content
+    heading: A model that writes sentences
+    body: |
+      - **Fluent and wrong**
+      - **Sent where?** To somebody else's computer
+      - **Who checks?** A person with the record and time
+    notes: |
+      WHO guidance, 2024. False statements look like true ones, what is typed in
+      may be kept or disclosed, and people trust a machine that is usually right.
+
+  - layout: content
+    heading: EU AI Act, as amended in July 2026
+    body: |
+      - High-risk: Article 6
+      - A person can disregard and stop it: Article 14
+      - The user watches, logs, suspends: Article 26
+      - From December 2027 for the list, August 2028 for products: Article 113
+
+      Our province is invented.
+    notes: |
+      Regulation (EU) 2024/1689, with the later dates of Regulation (EU)
+      2026/1744. It binds the European Union, not our invented
+      province. Whether a given program counts is a legal question.
+
+  - layout: content
+    heading: The passport
+    body: |
+      | Question | Our model |
+      |---|---|
+      | For what? | Practice, not care |
+      | Data | 212 patients, one hospital |
+      | Version | 1, no gap filled |
+      | Checked | Same hospital only |
+      | Alarm from | 50% |
+      | Watches | A named person |
+      | Off when | Inputs leave their usual range, or a clinician says so |
+    notes: |
+      One page. The honest answers show why this model stays in the drawer.
+
+  - layout: statement
+    heading: '"So, on Monday?"'
+    body: |
+      We have every piece. The ministry is on the telephone.
+    notes: |
+      The last chapter puts the plan on one page.

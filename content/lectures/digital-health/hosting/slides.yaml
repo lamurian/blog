@@ -1,0 +1,197 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A humming box under a desk, next to the kettle
+
+slides:
+  - layout: statement
+    body: |
+      A box hums under a desk, next to the kettle.
+
+      The province's platform runs on it.
+    notes: |
+      The platform: the computers and services that all the health programs
+      share. A server is a computer whose job is to answer other computers.
+      The province is invented.
+
+  - layout: statement
+    heading: Two questions
+    body: |
+      Where should the machines stand?
+
+      How big should they be?
+    notes: |
+      The director wants to sign for a bigger box. Ask the room how they would
+      decide how much bigger.
+
+  - layout: content
+    heading: Count the work first
+    body: |
+      - One **request**: one thing a screen asks of the platform
+      - Every hour of 2023
+      - **Simulated**: the province does not exist
+    notes: |
+      Say it clearly: the file is simulated. It shows how to work something out
+      and is evidence about no real system.
+
+  - layout: figure
+    heading: A week has a shape
+    chunk: fig-week
+    body: |
+      Simulated. One week in November.
+    notes: |
+      Simulated. Humps on working days, Monday highest, almost nothing at night
+      and little at the weekend. Half of all hours had 223 requests or fewer.
+
+  - layout: figure
+    heading: A month and a year have one too
+    chunk: fig-year
+    body: |
+      Simulated. Triangles: reports due.
+    notes: |
+      Simulated. Reports are due on the first two working days: about 2 times
+      the requests of other working days. The average hour grew from 633 in
+      January to 1,325 in December.
+
+  - layout: statement
+    heading: The fullest hour
+    body: |
+      **15,179** requests
+
+      Monday 4 December, 10 o'clock. *Simulated.*
+    notes: |
+      A Monday, reports due, and late in a year of growth. The average hour had
+      1,004.
+
+  - layout: statement
+    heading: Buy for the average?
+    body: |
+      At least **57%** of the year's requests could not be served in the hour
+      they came.
+
+      *Simulated.*
+    notes: |
+      The machine is too small in only 30% of hours, but those hours carry 87%
+      of the requests: they are when people work. Size for the peak, then add
+      room.
+
+  - layout: statement
+    heading: Or move the work
+    body: |
+      Fullest hour without reports due: **7,847**
+
+      With them: **15,179**
+
+      *Simulated.*
+    notes: |
+      Before buying bigger, ask whether districts could report on different
+      days. It costs a meeting. The reports then add to other days, so work it
+      out again.
+
+  - layout: content
+    heading: How much is used?
+    chunk: sizes
+    show: [code]
+    notes: |
+      Simulated. All requests, shared over 8,760 hours, against the fullest
+      hour: 1,004 out of 15,179, about 7%. We pretend all requests are equal
+      work.
+
+  - layout: figure
+    heading: 93% goes unused
+    chunk: fig-sorted
+    body: |
+      Simulated. Hours from fullest to emptiest.
+    notes: |
+      Simulated. This is for a machine that only just manages the fullest hour.
+      Idle is the price of being ready. An ambulance stands still too.
+
+  - layout: statement
+    heading: Next December is a guess
+    body: |
+      About **23,000** to **32,000** requests in the fullest hour, *if* growth
+      goes on. *Simulated.*
+    notes: |
+      Lower: the same number added again. Higher: the same number of times
+      again. The truth can fall outside. Write the guess down with its date and
+      watch the peak.
+
+  - layout: content
+    heading: Data centre and cloud
+    body: |
+      - **Data centre**: a building made to keep servers running
+      - **Cloud**: a shared pool of computers, reached over the network, more or
+        less at short notice
+    notes: |
+      The definition is from NIST, Special Publication 800-145. A large provider
+      may guard and copy data better than a health office can. It may also
+      change prices or refuse inspection.
+
+  - layout: content
+    heading: Four homes
+    body: |
+      | Home | Ask |
+      |---|---|
+      | Own room | Who comes at night? |
+      | Space in a data centre | Who can get there? |
+      | Cloud | Where is it, and can we leave? |
+      | A mix | Who minds the join? |
+    notes: |
+      Compare by who does the work, how we pay, how far away, and which law. A
+      far server adds delay and needs a working line.
+
+  - layout: figure
+    heading: Who does what
+    chunk: fig-layers
+    body: |
+      A simplified picture. The contract decides.
+    notes: |
+      Shared responsibility. The organisation that rents stays accountable for
+      security and privacy. Who closes the account of a nurse who left?
+
+  - layout: content
+    heading: Where may the records lie?
+    body: |
+      1. In which countries, backups included?
+      2. Whose authorities can demand them?
+      3. May they be moved without asking us?
+      4. How do we get everything out?
+      5. What is deleted afterwards?
+    notes: |
+      Laws differ and change. Do not guess: put the questions to someone who
+      knows, and the answers into the contract.
+
+  - layout: statement
+    heading: A spare is not a backup
+    body: |
+      A spare copies a wrong deletion in the same second.
+
+      A copy beside the box shares the fire.
+    notes: |
+      The spare is for a broken machine. The backup is for lost or damaged data,
+      including our own mistakes.
+
+  - layout: statement
+    heading: Backup
+    body: |
+      A copy from an earlier moment, kept apart, that has been **restored** at
+      least once.
+    notes: |
+      Ask: when did we last restore, how long did it take, who did it? How long
+      and how much are in the next chapter.
+
+  - layout: content
+    heading: On Monday, ask
+    steps: true
+    body: |
+      - What was the busiest hour, and how full was the machine?
+      - Who is telephoned when it stops at night?
+      - When did somebody last restore a backup?
+    notes: |
+      Three questions for a meeting. A missing answer is worth knowing too.
+
+  - layout: statement
+    heading: It has a home
+    body: |
+      How often is it at home?
+    notes: |
+      Not beside the kettle. Rented or owned depends on law, money and who can
+      do the work. Next: Ninety-Nine Per Cent.

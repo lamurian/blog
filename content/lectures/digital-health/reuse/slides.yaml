@@ -1,0 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Records used for research, statistics and policy
+
+slides:
+  - layout: statement
+    body: |
+      "We would like your records."
+
+      A letter from a university to the ministry.
+    notes: |
+      Ask the room: whose records? Let somebody say "the ministry's". The patient
+      is the other answer.
+
+  - layout: content
+    heading: Two uses of one record
+    body: |
+      - **Primary use:** care for the person it describes
+      - **Secondary use:** another purpose than the one it was written for
+      - Regulation (EU) 2025/327 covers both
+      - Its chapter on secondary use will apply from 26 March 2029, parts of it
+        earlier or later
+      - Our province and its data office are invented
+    notes: |
+      The regulation was read as published in March 2025. This is teaching, not
+      legal advice.
+
+  - layout: content
+    heading: Three roles
+    body: |
+      | Role | Does |
+      |---|---|
+      | Health data holder | Has the records |
+      | Health data access body | Decides, gathers, lets in |
+      | Health data user | Asks, then works |
+    notes: |
+      Articles 55, 57 and 60. Think of a library: owner, librarian, reader.
+      Very small businesses and single persons are excused as holders, unless
+      their country says otherwise (Article 50).
+
+  - layout: figure
+    heading: The road of a request
+    chunk: fig-road
+    notes: |
+      Our own drawing. Walk down it once; the rest of the talk visits each box.
+
+  - layout: content
+    heading: Purposes that may get a permit
+    body: |
+      - Public health
+      - Policy and rules
+      - Official statistics
+      - Teaching
+      - Scientific research on health or care
+      - Improving care
+    notes: |
+      Article 53. The use must be necessary for one of these. The first three are
+      for public bodies and those working for them. Research has conditions of
+      its own.
+
+  - layout: content
+    heading: Never
+    body: |
+      - Decisions that harm a person or a group
+      - Job offers, insurance premiums, credit
+      - Advertising and marketing
+      - Harmful products, such as tobacco or weapons
+      - What breaks a country's ethical rules
+    notes: |
+      Article 54. Ask: an insurer wants to know who should pay more. No. A company
+      wants to send drink adverts to people with high pressure. No.
+
+  - layout: statement
+    heading: The data stay in the room
+    body: |
+      A **data permit** lets named people into a closed computer room.
+
+      Only results without personal data come out.
+    notes: |
+      Articles 68 and 73. Logins, a log of every visit. Inside, anonymous data
+      where that will do, otherwise names swapped for codes (Article 66).
+
+  - layout: content
+    heading: The Five Safes
+    body: |
+      | Safe | Question | Articles |
+      |---|---|---|
+      | Projects | A proper use? | 53, 54 |
+      | People | Trusted users? | 68, 73 |
+      | Settings | Handled where? | 73 |
+      | Data | Too much detail? | 66 |
+      | Outputs | Anyone exposed? | 61, 73 |
+    notes: |
+      From Green and Ritchie (2023). The framework began at the British
+      statistics office. The law does not name it; the matching to articles is
+      ours.
+
+  - layout: content
+    heading: How long did they wait?
+    chunk: waits
+    show: [output]
+    body: |
+      Median days at a **simulated** office: the whole wait, then three stages.
+    notes: |
+      Simulated office, 240 requests in 2023 and 2024. Medians of the days, only
+      for requests that reached their data. The decision is 49 of 184.5.
+
+  - layout: figure
+    heading: More registers, longer wait
+    chunk: fig-wait
+    body: |
+      Simulated office; averages, which add up.
+    notes: |
+      Simulated. Getting the data grows with the number of registers. Only those
+      with data by the end of 2024 are here.
+
+  - layout: statement
+    heading: The ones still waiting
+    body: |
+      **15** permits had no data by the end of 2024.
+
+      Each had already waited longer than half of the others.
+
+      *Simulated.*
+    notes: |
+      Leaving them out makes the office look faster. Counting the days so far,
+      the median of all 193 is at least 189. For waits that have not ended, see
+      the course on survival analysis.
+
+  - layout: statement
+    heading: Finland, 2023
+    body: |
+      About **47% fewer** permits for registry research than the old trend
+      promised.
+    notes: |
+      Brück and others, 2024. Expected 586.8, counted about 311.5. Finland's own
+      law, in force since 2019, with a permit office called Findata.
+
+  - layout: content
+    heading: Read it with care
+    steps: true
+    body: |
+      - Observational, with a pandemic in the same years
+      - The expected number is a line drawn forward
+      - Permits are not studies
+      - Authors who do such research, and ran an earlier survey
+    notes: |
+      A survey of May 2021 had 430 answers: 64% said costs rose. It was an open
+      link, so those who were annoyed may have answered more. A second, for the
+      ministry, had 260 answers.
+
+  - layout: content
+    heading: A patient may say no
+    body: |
+      - At any time, without a reason, and may change their mind
+      - Covers permits approved **after** it
+      - A country **may** make exceptions for public interest
+    notes: |
+      Article 71. The exception is for public bodies and those working for them,
+      for named purposes, when the data cannot be had another way. The law must
+      carry safeguards.
+
+  - layout: statement
+    heading: A rule we invented
+    body: |
+      Under 30: three times as likely to opt out.
+
+      Poorest fifth: three times as likely as the richest.
+
+      *Simulated district.*
+    notes: |
+      We found no measured bias for the European Health Data Space. The district
+      does not exist, so we know the truth about everybody in it.
+
+  - layout: content
+    heading: Two shares, from those left
+    chunk: left
+    show: [output]
+    body: |
+      **Simulated** district, percent, by how many opt out: high blood pressure
+      and smoking.
+    notes: |
+      Simulated. Columns: how many opt out. First row high blood pressure, second
+      smoking.
+
+  - layout: figure
+    heading: How far from the truth?
+    chunk: fig-optout
+    body: |
+      Simulated district, invented rule.
+    notes: |
+      Young adults seldom have high pressure, so the rest look sicker. Smoking
+      moves the other way, slightly. At random, both would stay put.
+
+  - layout: statement
+    heading: What has been measured
+    body: |
+      Two studies with opt-out: fewer than **5 in 100** refused.
+
+      In one, the refusers were older.
+    notes: |
+      De Man and others, 2023. Most studies in the review asked people to opt in,
+      and there the differences were larger.
+
+  - layout: statement
+    heading: Lawful, and still unwelcome
+    body: |
+      England, 2014: care.data was put on hold for six months.
+
+      A **social licence** can ask more than the law.
+    notes: |
+      Carter and others, 2015. A leaflet to households, no opt-out form, the
+      risks not explained. Something given back, no exploitation, public good.
+
+  - layout: content
+    heading: On Monday, ask
+    body: |
+      - Which of our records does the law cover?
+      - How will a patient hear of the right to say no?
+      - Will our country use the exception?
+      - How many opted out, and what do we know of them?
+    notes: |
+      Then the next chapter: what the nurse at the desk needs from any of this.

@@ -1,0 +1,209 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What had to work for four seconds?
+
+slides:
+  - layout: statement
+    body: |
+      A nurse types one visit and presses save.
+
+      Four seconds later: **saved**.
+
+      *The nurse, the patient and the province are invented.*
+    notes: |
+      A health centre in a province that does not exist. All its numbers are
+      simulated. The director is pleased with the four seconds.
+
+  - layout: statement
+    heading: '"What had to work for that?"'
+    body: |
+      Guess a number before the next slide.
+    notes: |
+      The doctor asks. Let the audience call out things and write them down.
+      Most lists stop at power and the internet.
+
+  - layout: figure
+    heading: Ten things
+    chunk: fig-ten
+    body: |
+      One invented visit.
+    notes: |
+      Downwards: what the visit needs. Upwards: what a fault takes with it.
+      The far computer belongs to the platform, the shared computers and
+      services of the province.
+
+  - layout: statement
+    heading: All ten, at once
+    body: |
+      Each thing fails now and then.
+
+      The chance that **all** work is lower than the chance for any one of them.
+    notes: |
+      If they fail independently, their chances multiply. The sum itself is in
+      the course on interoperability, for a related question.
+
+  - layout: content
+    heading: Sending a letter
+    body: |
+      - The job: tell somebody something
+      - The way: an address, a stamp, rules for sorting
+      - The things: paper, a van, a sorting hall
+    notes: |
+      The picture first, then the names. The same three levels on the next slide.
+
+  - layout: content
+    heading: Three layers
+    body: |
+      | Layer | Holds |
+      |---|---|
+      | **Domain** | what has to be done, and about what |
+      | **Logical tool** | programs, and rules for paper |
+      | **Physical tool** | computers, cables, paper, people who carry |
+    notes: |
+      Winter and others, 2023. The top layer says nothing about tools. A blank
+      form is a thing at the bottom; the agreement on how to use it is a tool in
+      the middle.
+
+  - layout: figure
+    heading: Paper has layers too
+    chunk: fig-paper
+    body: |
+      Two invented places, one job.
+    notes: |
+      The top is the same. A new nurse finds the book in a minute. The rules are
+      often only spoken.
+
+  - layout: content
+    heading: A fault climbs
+    body: |
+      | What fails | What stops |
+      |---|---|
+      | The line out of town | Reaching the store |
+      | An update with a fault | Saving |
+      | The cabinet key goes home | The filing |
+      | Nobody agreed who takes blood pressure | Nothing, and the box stays empty |
+    notes: |
+      All four are invented. The first three start low and are felt high up. The
+      last starts at the top, where every tool works.
+
+  - layout: statement
+    heading: A second way
+    body: |
+      If another tool can do the same job, the job can go on.
+
+      A drawer of blank forms, and rules for using them.
+    notes: |
+      The book calls this functional redundancy. The forms alone are not enough:
+      somebody has to know how to use them.
+
+  - layout: content
+    heading: '"The system is down"'
+    steps: true
+    body: |
+      - Is there light? Does the computer start?
+      - Can it reach anything outside?
+      - Can a colleague save a visit?
+      - What differs between the two desks?
+    notes: |
+      Invented call. Yes, yes, yes, and the difference is the person signing in:
+      the nurse's account ran out yesterday.
+
+  - layout: statement
+    heading: One thing in ten
+    body: |
+      A fault shows at the top and may start in any layer under it.
+    notes: |
+      "The system is down" says a job cannot be done. It does not say where.
+      Ask what still works, and go up or down from there.
+
+  - layout: statement
+    heading: Before the computer
+    body: |
+      A place of care has an information system from its first day.
+
+      The register at the door is part of it.
+    notes: |
+      The health system is everything whose primary intent is health (WHO, 2007).
+      The information system is inside it: all processing of data, and the people
+      who do it. The question is how to make it work better.
+
+  - layout: content
+    heading: Count places, then visits
+    chunk: places
+    show: [code, output]
+    notes: |
+      Simulated list of 120 places at the end of 2023. It says where the record
+      of a visit is kept: paper or a program.
+
+  - layout: figure
+    heading: Two different answers
+    chunk: fig-places
+    body: |
+      Simulated province.
+    notes: |
+      69 of 120 places are on paper, 58%. They see 38% of the visits. All ten
+      hospitals use a program, because we made them so when inventing the
+      province.
+
+  - layout: statement
+    heading: '"On paper" is where the visit is written'
+    body: |
+      **62 of the 69** paper places have a working computer.
+
+      **One** place "on a program" has none.
+
+      *Simulated.*
+    notes: |
+      Simulated list. For the one place, the middle layer says program and the
+      bottom layer says nothing to run it on. Somebody should telephone.
+
+  - layout: content
+    heading: Parts, not products
+    body: |
+      | Part | On paper |
+      |---|---|
+      | Patient administration | register |
+      | Record | folder |
+      | Laboratory | request slips |
+      | Pharmacy | stock card |
+      | Pictures | film |
+    notes: |
+      Jobs for tools, not names on a box. All parts must agree on who the patient
+      is. Ask a seller which parts are covered and which jobs stay on paper.
+
+  - layout: statement
+    heading: Infrastructure
+    body: |
+      What work rests on without anybody having to think about it.
+
+      Noticed when it breaks.
+    notes: |
+      After Star and Ruhleder, 1996. They studied a computer system for
+      geneticists: satisfied users, and many still had trouble signing on.
+      For the nurse the line is infrastructure; for the engineer it is work.
+
+  - layout: statement
+    heading: Paper too
+    body: |
+      The numbering of folders, the habit of filing before lunch.
+
+      Seen in the week when the one who knows them is away.
+    notes: |
+      Ask which habit at their own place would be missed first.
+
+  - layout: content
+    heading: On Monday
+    body: |
+      - Take one visit where you work
+      - List what had to work, from the job to the plug
+      - Who notices when it fails?
+      - What is done meanwhile?
+    notes: |
+      A blank in either column goes to the next meeting. Repair and money are
+      around the drawing; later chapters take them up.
+
+  - layout: statement
+    heading: What is at the very bottom?
+    body: |
+      A health centre at noon. The fan stops.
+    notes: |
+      The next chapter: no power, no record.

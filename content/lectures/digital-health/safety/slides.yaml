@@ -1,0 +1,261 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One changed line, and an empty box where the allergies were
+
+slides:
+  - layout: statement
+    heading: Tuesday, nine o'clock
+    body: |
+      *Allergies:* a blank box.
+
+      The patient mentions that penicillin once put them in hospital.
+
+      *An invented morning.*
+    notes: |
+      The update changed one line, so that records open faster. It did. Morning
+      and patient are made up. Ask who has trusted an empty box.
+
+  - layout: statement
+    heading: Two patients, one box
+    body: |
+      No allergies.
+
+      A list that never arrived.
+
+      The screen drew both the same way.
+    notes: |
+      Another program keeps the list. The new line tells the screen not to wait
+      long for it. How can a small update harm somebody?
+
+  - layout: statement
+    heading: Try it on a copy
+    body: |
+      A second set of the programs, with made-up patients.
+
+      A change can go wrong there without hurting anybody.
+    notes: |
+      The rehearsal before the play. An update is also called a change or a
+      release. How much does the rehearsal help?
+
+  - layout: content
+    heading: A year of changes
+    body: |
+      | 60 changes, 2023 | Failed |
+      |---|--:|
+      | Tried on a copy | 5 of 40 |
+      | Not tried | 8 of 20 |
+
+      **Simulated**, in an invented province.
+    notes: |
+      To fail means to stop the platform. The data are simulated: no real
+      system, no real country. 12% against 40%.
+
+  - layout: statement
+    heading: Few changes, much luck
+    body: |
+      A gap of **28** points.
+
+      Plausibly **5 to 50**.
+
+      *Simulated.*
+    notes: |
+      A 95% confidence interval. It takes one failure to tell nothing about the
+      next. It says nothing about why some changes were tried and others not.
+
+  - layout: content
+    heading: What else differs?
+    body: |
+      - No lots were drawn
+      - Urgent changes: 3 of 12 tried, against 37 of 48
+      - Large changes fail more: 4 of 11, against 9 of 49
+    notes: |
+      The untried pile holds more hurried work. Size might matter too. Compare
+      like with like. All simulated.
+
+  - layout: content
+    heading: Like with like
+    body: |
+      | Failed | Tried | Not tried |
+      |---|--:|--:|
+      | Small | 3 of 21 | 2 of 5 |
+      | Medium | 1 of 12 | 3 of 11 |
+      | Large | 1 of 7 | 3 of 4 |
+      | Not urgent | 5 of 37 | 4 of 11 |
+      | Urgent | 0 of 3 | 4 of 9 |
+
+      *Simulated.*
+    notes: |
+      Every row points the same way, on very few changes. Move one large change
+      and a share moves by 14 to 25 points. Not a proof. Try them all anyway.
+
+  - layout: figure
+    heading: How long until it is back?
+    chunk: fig-back
+    body: |
+      Simulated stops caused by updates.
+    notes: |
+      13 of 44 stops, 1,495 of 4,422 minutes. Taken back: 34 minutes in the
+      middle case. Mended as it stood: about 210. The faults taken back may have
+      been the simpler ones.
+
+  - layout: content
+    heading: A way back
+    steps: true
+    body: |
+      - Build the way back before you need it
+      - Small changes, one at a time
+      - A few places first, then the rest
+      - Watch, and put the old one back
+    notes: |
+      A rollback is putting the old version back. Google's operations engineers
+      report that roughly 70% of outages come from changes to a running system.
+      A change to how records are stored may not go back without loss.
+
+  - layout: statement
+    heading: Some faults stop nothing
+    body: |
+      The platform stayed up.
+
+      No change "failed".
+
+      We had counted only the loud faults.
+    notes: |
+      The Tuesday fault is in neither of our two lists.
+
+  - layout: content
+    heading: What reports show
+    body: |
+      | Study | Events | Linked to harm |
+      |---|--:|--:|
+      | Reports to the US regulator | 436 | 46 |
+      | England, national programme | 850 | 22 |
+
+      A review of 34 studies: harm, actual or possible, in 18.
+    notes: |
+      Magrabi 2012 and 2015, Kim 2017. In one US report, allergy information
+      was overwritten during an automatic update and the patient had a
+      reaction. Reports show kinds of fault, not how often. Do not compare the
+      two rows.
+
+  - layout: statement
+    heading: Test the failure too
+    body: |
+      Switch the allergy list off on the copy.
+
+      Look at the screen.
+    notes: |
+      On the copy the other program always answers. Testing can show that faults
+      are there, never that they are absent (Dijkstra).
+
+  - layout: content
+    heading: A hazard log
+    body: |
+      A **hazard**: a possible source of harm to a patient.
+
+      - What can go wrong, and what follows
+      - How bad, how likely
+      - What we do, and who
+      - Who signs
+    notes: |
+      In England a standard asks for it, with a clinical safety officer, and it
+      applies to every update. Elsewhere the rules differ.
+
+  - layout: content
+    heading: The blank box, part 1
+    body: |
+      | | |
+      |---|---|
+      | Goes wrong | No list, shown as no allergies |
+      | Follows | A medicine they are allergic to |
+      | How bad | Major |
+      | How likely | Medium |
+      | Risk | 3 of 5 |
+    notes: |
+      The scale is the example in the English guidance. The ratings are our
+      judgement. 3 means undesirable.
+
+  - layout: content
+    heading: The blank box, part 2
+    body: |
+      | | |
+      |---|---|
+      | Screen | "Not loaded. Ask the patient" |
+      | Test | List switched off, every change |
+      | Staff | Told what it means |
+      | Owner | The engineer, with a date |
+      | Risk now | 2 of 5 |
+      | Signs | Safety officer, director |
+    notes: |
+      The safety officer approves the log. The director accepts the risk that
+      remains.
+
+  - layout: figure
+    heading: It moves sideways
+    chunk: fig-matrix
+    notes: |
+      A message cannot make a reaction milder. Had we only told staff to be
+      careful, "low" would still give 3.
+
+  - layout: content
+    heading: One line is not a log
+    body: |
+      | Also possible | Risk |
+      |---|--:|
+      | Part of the list looks complete | 3 |
+      | Yesterday's list shown as today's | 3 |
+      | Another patient's list | 2 |
+    notes: |
+      All three major. A remedy can feed another line: yesterday's copy needs a
+      date on it.
+
+  - layout: statement
+    heading: Ask how, not who
+    body: |
+      "Who changed the line?" gets one name.
+
+      "How did it reach every screen?" gets work to do.
+    notes: |
+      An incident review that looks for causes and accuses nobody is called
+      blameless. Write what people could see, what changes, who and by when.
+
+  - layout: content
+    heading: A medical device?
+    body: |
+      Its **purpose** decides. In the EU, software counts when it is
+
+      > intended by the manufacturer to be used
+
+      for people for a medical purpose.
+    notes: |
+      Regulation (EU) 2017/745, Article 2(1). An electronic record that simply
+      replaces the paper file is not one, says MDCG 2019-11, which is not
+      binding. Other countries have other rules.
+
+  - layout: content
+    heading: Rule 11
+    body: |
+      | A decision could cause | Class |
+      |---|---|
+      | Death, or lasting decline | III |
+      | Serious decline, or surgery | IIb |
+      | Less than that | IIa |
+
+      *Software that informs diagnosis or treatment.*
+    notes: |
+      Annex VIII. Monitoring software has its own clause; all other software is
+      class I. Somebody who knows the law must place your own product.
+
+  - layout: statement
+    heading: For Monday
+    body: |
+      Pick a screen that a decision leans on.
+
+      What does it show when nothing answers?
+    notes: |
+      Then stop the feed on the copy, and look.
+
+  - layout: statement
+    heading: Safe enough. For whom?
+    body: |
+      A patient travels four hours for a visit of four minutes.
+    notes: |
+      Next: the doctor on the telephone.

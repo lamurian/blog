@@ -1,0 +1,213 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A morning beside the desk, and five sentences a screen can fail
+
+slides:
+  - layout: statement
+    body: |
+      A drawing of the new screen: twelve boxes, three colours, round corners.
+
+      Its author has never seen the front desk.
+    notes: |
+      The engineer asks what happens when the telephone rings half way through.
+      The question for today: what does the clinic need, and who asked the nurse?
+      The province, the desk, the nurse and every number at it are invented.
+
+  - layout: statement
+    heading: '"A faster computer"'
+    body: |
+      What the nurse answers in a meeting.
+
+      The queue would still be there on Monday.
+    notes: |
+      A friend giving the way to their house leaves out the gate that sticks.
+      A desk has many such gates, and the hand knows them better than the tongue.
+
+  - layout: content
+    heading: Say, do, need
+    body: |
+      | Says | Does | Needs |
+      |---|---|---|
+      | Faster computer | Walks for a card | Last visit, at the desk |
+      | Fewer boxes | Scrap first | Type where measured |
+      | It loses things | Starts again | A form that waits |
+    notes: |
+      Three invented examples. A meeting gives the first column, watching gives
+      the second, and the third we work out and check with the nurse.
+
+  - layout: content
+    heading: Sit beside the desk
+    body: |
+      - Ask first; the nurse may stop us
+      - Tell the patients why we are there
+      - No names, nothing about health
+      - Study the work, never grade the worker
+      - Note step, tool, minutes, interruption
+    notes: |
+      The permission comes before the watch. Ask the room what a nurse would do
+      differently if they thought they were being marked.
+
+  - layout: figure
+    heading: The visit as it went
+    chunk: fig-morning
+    body: |
+      Invented notes on one returning patient.
+    notes: |
+      Every step and minute is made up; the number is minutes. The line crosses between
+      patient, paper and screen. Diamonds are interruptions, four of them.
+      Count the places where the blood pressure is written: scrap, card, screen.
+
+  - layout: statement
+    heading: Where 11.5 minutes go
+    body: |
+      **4.8** looking for things.
+
+      **2.6** writing them a second time.
+
+      **2.5** with the patient. *Invented.*
+    notes: |
+      About 64% of this invented visit is looking and writing again, 22% is the
+      patient. One visit, one morning: go again on a bad day.
+
+  - layout: statement
+    heading: '"User-friendly"'
+    body: |
+      No test can show it to be false.
+
+      A requirement says who does what, when and how well.
+    notes: |
+      A requirement is a sentence that a test can say no to.
+
+  - layout: statement
+    heading: A sentence that can fail
+    body: |
+      "The nurse finds a returning patient within 20 seconds, 9 times in 10."
+    notes: |
+      To test it: a working trial version, invented patients, a nurse, a watch.
+
+  - layout: content
+    heading: The average passes, the screen fails
+    chunk: finds
+    show: [code, output]
+    notes: |
+      Invented times. Average 16.5 seconds, under 20. But only 8 of 10 tries were
+      in time, and the sentence asked for 9. The slow tries are the queue.
+      Ten tries prove little: a screen that succeeds 7 times in 10 still passes
+      about 15 times in 100.
+
+  - layout: content
+    heading: Five from one morning
+    body: |
+      | Requirement | Rank |
+      |---|---|
+      | Patient found in 20 s, 9 of 10 | Must |
+      | No number written twice | Must |
+      | Form survives a phone call | Must |
+      | No mouse or colour needed | Must |
+      | Tally comes from typing | Should |
+    notes: |
+      Must: we do not switch on without it. Should: a way round for a while.
+      Could: the next date printed on the slip. Not now: messages to telephones,
+      written down so the quarrel is not held again.
+
+  - layout: content
+    heading: There is no average nurse
+    body: |
+      | The old hand | The newcomer |
+      |---|---|
+      | Twenty years here | Covers Saturdays |
+      | Knows every family | Knows no faces |
+      | Reads with glasses | Types fast |
+    notes: |
+      Both invented. Blend them and you get somebody who never comes to work. A
+      made-up person who stands for a group is a persona. Build it from watching.
+
+  - layout: content
+    heading: Accessible from the start
+    body: |
+      - Colour is never the only sign
+      - Everything works from the keyboard
+      - Text contrast at least 4.5 to 1
+    notes: |
+      Web Content Accessibility Guidelines 2.2. Written for web pages, a fair list
+      for any screen. Added later, these cost a rebuild.
+
+  - layout: statement
+    heading: Try it on paper
+    body: |
+      The nurse taps the sheet. One of us plays the computer.
+
+      The old card's number has no place. We draw it in at lunch.
+    notes: |
+      Paper is cheap, and people feel free to scribble on it. The scene is
+      invented.
+
+  - layout: content
+    heading: How many testers?
+    chunk: testers
+    show: [code, output]
+    notes: |
+      Each tester meets the fault with chance p, independently. At least one of n
+      meets it with chance 1 minus (1 minus p) to the power n. Do 0.31 by hand:
+      0.69 five times is about 0.16, so 0.84.
+
+  - layout: figure
+    heading: Rare faults need more people
+    chunk: fig-testers
+    body: |
+      A calculation, not data.
+    notes: |
+      80% takes 3 testers for a fault half of them meet, 5 for about 1 in 3, and
+      16 for 1 in 10. Five testers see the last one with chance 41%.
+
+  - layout: statement
+    heading: Five is a habit
+    body: |
+      Sensible for faults that trip many.
+
+      It never means that five find nearly everything.
+    notes: |
+      Faulkner drew groups of five from 60 users: some found 99% of the problems,
+      others 55%. Test with a few, mend, test again with others.
+
+  - layout: content
+    heading: From a guideline to a rule
+    body: |
+      | Layer | Our invented reminder |
+      |---|---|
+      | Narrative guideline | "From time to time" |
+      | Digital adaptation kit | Over two years, one line |
+      | Machine-readable | Code and test cases |
+      | Reference software | The line appears |
+      | Precision health model | How often followed? |
+    notes: |
+      The five layers of the SMART guidelines of the World Health Organization.
+      The sentence about height is invented and is no clinical advice. The second
+      layer is where a person decides what the words mean.
+
+  - layout: content
+    heading: The patient the rule forgot
+    chunk: remind
+    show: [code, output]
+    notes: |
+      Invented rule, invented dates. With no height at all, the first rule gives
+      no answer. The sentence never said. Test cases find such holes.
+
+  - layout: content
+    heading: One morning next week
+    steps: true
+    body: |
+      1. Ask the nurse, tell the patients
+      2. Sit, and write down each step
+      3. Draw it, and show the drawing
+      4. Five sentences a test could fail
+      5. Paper, a few people, mend, again
+    notes: |
+      A small version of all of it, with a pencil. Cheaper to meet the notes on
+      the screen now, on paper.
+
+  - layout: statement
+    heading: We know what to build
+    body: |
+      Who builds it, and who is there when it breaks?
+    notes: |
+      The next chapter: the engineer goes on holiday.

@@ -1,0 +1,45 @@
+outage,date,hour,cause,minutes,noticed,told_by,release
+1,2023-01-05,9,network,115,53,an alarm,
+2,2023-01-29,13,power,68,19,an alarm,
+3,2023-02-01,14,power,100,34,an alarm,
+4,2023-02-03,9,server,109,17,an alarm,
+5,2023-02-10,13,network,42,13,an alarm,
+6,2023-02-13,16,update,16,6,a caller,10
+7,2023-03-01,13,update,208,62,an alarm,13
+8,2023-03-04,10,update,140,36,a caller,14
+9,2023-03-29,22,update,243,83,an alarm,17
+10,2023-03-31,10,network,127,48,a caller,
+11,2023-04-05,8,network,9,2,a caller,
+12,2023-04-08,16,update,30,12,a caller,20
+13,2023-04-16,13,update,259,108,a caller,23
+14,2023-04-17,6,network,22,9,an alarm,
+15,2023-04-17,20,power,57,27,a caller,
+16,2023-04-19,16,update,63,18,an alarm,24
+17,2023-04-19,20,expired certificate,640,240,an alarm,
+18,2023-04-25,15,network,55,6,a caller,
+19,2023-04-27,10,update,34,9,a caller,25
+20,2023-05-14,17,power,202,85,a caller,
+21,2023-05-15,10,power,19,8,a caller,
+22,2023-05-23,0,network,34,11,a caller,
+23,2023-07-02,18,network,24,10,an alarm,
+24,2023-07-03,22,update,28,5,a caller,36
+25,2023-07-06,15,update,211,44,a caller,37
+26,2023-07-28,11,network,84,19,a caller,
+27,2023-07-31,11,network,34,15,an alarm,
+28,2023-08-01,9,too many requests,127,32,a caller,
+29,2023-08-03,23,power,112,38,a caller,
+30,2023-08-08,6,server,352,120,an alarm,
+31,2023-08-17,14,network,20,7,a caller,
+32,2023-09-10,11,server,164,61,a caller,
+33,2023-10-02,9,too many requests,115,37,a caller,
+34,2023-10-06,12,update,55,21,a caller,48
+35,2023-10-07,3,network,68,32,an alarm,
+36,2023-10-19,15,network,16,8,an alarm,
+37,2023-10-19,16,network,11,1,an alarm,
+38,2023-11-05,20,update,98,43,a caller,51
+39,2023-11-19,13,update,110,35,a caller,53
+40,2023-12-01,10,too many requests,46,15,a caller,
+41,2023-12-09,10,network,8,3,a caller,
+42,2023-12-10,20,server,91,26,an alarm,
+43,2023-12-24,10,network,46,9,a caller,
+44,2023-12-27,20,network,10,4,an alarm,

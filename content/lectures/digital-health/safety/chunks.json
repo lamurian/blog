@@ -1,0 +1,140 @@
+{
+  "chunks": {
+    "changes": {
+      "code": "releases <- read.csv(\"../files/releases.csv\")\nwith(releases, table(tried, failed))",
+      "output": "     failed\ntried  0  1\n    0 12  8\n    1 35  5"
+    },
+    "else": {
+      "code": "urgent <- releases$urgent == 1\nlarge <- releases$size == \"large\"\ntable(urgent, tried = releases$tried)\ntable(size = releases$size, tried = releases$tried)\ntapply(releases$failed, releases$urgent, mean)\ntapply(releases$failed, large, mean)\n# among the changes that were not urgent, by tried\ncalm <- tapply(releases$failed[!urgent],\n               releases$tried[!urgent], mean)\ncalm",
+      "output": "       tried\nurgent   0  1\n  FALSE 11 37\n  TRUE   9  3\n        tried\nsize      0  1\n  large   4  7\n  medium 11 12\n  small   5 21\n        0         1 \n0.1875000 0.3333333 \n    FALSE      TRUE \n0.1836735 0.3636364 \n        0         1 \n0.3636364 0.1351351 "
+    },
+    "fig-back": {
+      "alt": "Two panels of horizontal bars, one bar for each stop. The seven stops ended by taking the update back are mostly under an hour, the longest 110 minutes. The six mended with the update in place run from about 100 to 260 minutes.",
+      "caption": "Simulated: every stop that an update caused in 2023. The dashed line is the median of each group.",
+      "code": "library(ggplot2)\nstops <- stops[order(stops$minutes), ]\nways <- c(\"Old version put back\", \"Mended with the new one in\")\nstops$way <- factor(ways[2 - stops$undone], ways)\n# place of each stop within its group, shortest first\nstops$rank <- ave(stops$minutes, stops$way, FUN = seq_along)\nmid <- aggregate(minutes ~ way, data = stops, FUN = median)\nggplot(stops, aes(minutes, rank)) +\n  geom_segment(aes(x = 0, xend = minutes, yend = rank),\n               colour = \"#0f7981\", linewidth = 3.5) +\n  geom_vline(aes(xintercept = minutes), data = mid,\n             linetype = \"dashed\", colour = \"#161c26\") +\n  facet_wrap(~way, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = 0:4 * 60) +\n  labs(x = \"Minutes until the platform was back\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-back-1.svg",
+      "output": ""
+    },
+    "fig-matrix": {
+      "alt": "A grid of five likelihoods across and five severities up, each square holding a risk from 1 to 5. In the row for major harm, an arrow runs from the square for medium likelihood, risk 3, left to the square for very low likelihood, risk 2.",
+      "caption": "The guidance’s example table, with our judgement of the blank box before and after the remedy.",
+      "code": "cells <- as.data.frame(as.table(risk))\nnames(cells) <- c(\"likely\", \"bad\", \"risk\")\nmarked <- cells$bad == \"Major\" &\n  cells$likely %in% c(\"Very low\", \"Medium\")\nggplot(cells, aes(likely, bad)) +\n  geom_tile(aes(fill = risk), colour = \"white\", linewidth = 1) +\n  geom_tile(data = cells[marked, ], fill = NA,\n            colour = \"#161c26\", linewidth = 1.2) +\n  geom_text(aes(label = risk)) +\n  annotate(\"segment\", x = 2.75, xend = 1.3, y = 4.28, yend = 4.28,\n           linewidth = 0.9,\n           arrow = arrow(length = unit(7, \"pt\"),\n                         type = \"closed\")) +\n  annotate(\"text\", x = c(3, 1), y = 3.74,\n           label = c(\"now\", \"after\")) +\n  scale_fill_gradient(low = \"#eef4f4\", high = \"#d9a066\",\n                      guide = \"none\") +\n  scale_x_discrete(labels = function(x) sub(\" \", \"\\n\", x)) +\n  labs(x = \"How likely\", y = NULL, subtitle = \"How bad\") +\n  theme(panel.grid.major = element_blank(),\n        plot.title.position = \"plot\")",
+      "figure": "figures/fig-matrix-1.svg",
+      "output": ""
+    },
+    "interval": {
+      "code": "n <- tapply(releases$failed, releases$tried, length)  # 0, then 1\nk <- tapply(releases$failed, releases$tried, sum)\np <- k / n                        # share that failed\ngap <- unname(p[\"0\"] - p[\"1\"])    # not tried minus tried\n\n# Newcombe's interval: join the Wilson intervals of the two shares\nwilson <- function(k, n, z = 1.96) {\n  mid <- (k + z^2 / 2) / (n + z^2)\n  half <- z * sqrt(k * (n - k) / n + z^2 / 4) / (n + z^2)\n  c(low = mid - half, high = mid + half)\n}\na <- wilson(k[[\"0\"]], n[[\"0\"]])\nb <- wilson(k[[\"1\"]], n[[\"1\"]])\nci <- unname(c(\n  gap - sqrt((p[\"0\"] - a[\"low\"])^2 + (b[\"high\"] - p[\"1\"])^2),\n  gap + sqrt((a[\"high\"] - p[\"0\"])^2 + (p[\"1\"] - b[\"low\"])^2)))\nround(100 * c(gap = gap, low = ci[1], high = ci[2]))",
+      "output": " gap  low high \n  28    5   50 "
+    },
+    "like": {
+      "code": "count <- function(rows, tried) {\n  f <- releases$failed[rows & releases$tried == tried]\n  paste(sum(f), \"of\", length(f))\n}\ngroups <- list(Small = releases$size == \"small\",\n               Medium = releases$size == \"medium\",\n               Large = large, `Not urgent` = !urgent,\n               Urgent = urgent)\nlike <- data.frame(\n  changes = names(groups),\n  tried = sapply(groups, count, tried = 1),\n  untried = sapply(groups, count, tried = 0))\nlike",
+      "output": "              changes   tried untried\nSmall           Small 3 of 21  2 of 5\nMedium         Medium 1 of 12 3 of 11\nLarge           Large  1 of 7  3 of 4\nNot urgent Not urgent 5 of 37 4 of 11\nUrgent         Urgent  0 of 3  4 of 9"
+    },
+    "matrix": {
+      "code": "severity <- c(\"Minor\", \"Significant\", \"Considerable\", \"Major\",\n              \"Catastrophic\")\nlikelihood <- c(\"Very low\", \"Low\", \"Medium\", \"High\", \"Very high\")\nrisk <- matrix(c(1, 1, 2, 2, 3,\n                 1, 2, 2, 3, 4,\n                 2, 2, 3, 3, 4,\n                 2, 3, 3, 4, 5,\n                 3, 4, 4, 5, 5), nrow = 5, byrow = TRUE,\n               dimnames = list(likelihood, severity))\nrisk\nnow <- risk[\"Medium\", \"Major\"]\nafter <- risk[\"Very low\", \"Major\"]",
+      "output": "          Minor Significant Considerable Major Catastrophic\nVery low      1           1            2     2            3\nLow           1           2            2     3            4\nMedium        2           2            3     3            4\nHigh          2           3            3     4            5\nVery high     3           4            4     5            5"
+    },
+    "more": {
+      "code": "more <- data.frame(\n  hazard = c(\"Part of the list looks like all of it\",\n             \"Yesterday's list is shown as today's\",\n             \"Another patient's list is shown\"),\n  likely = c(\"Low\", \"Low\", \"Very low\"))\nmore$risk <- risk[cbind(more$likely, \"Major\")]\nmore",
+      "output": "                                 hazard   likely risk\n1 Part of the list looks like all of it      Low    3\n2  Yesterday's list is shown as today's      Low    3\n3       Another patient's list is shown Very low    2"
+    },
+    "rare": {
+      "code": "openings <- c(10, 100, 600)\nmissed <- (1 - 1 / 200)^openings\nround(100 * missed)",
+      "output": "[1] 95 61  5"
+    },
+    "stops": {
+      "code": "outages <- read.csv(\"../files/outages.csv\")\nstops <- merge(outages, releases[c(\"release\", \"undone\")],\n               by = \"release\")   # the stops an update caused\nc(stops = nrow(stops), minutes = sum(stops$minutes),\n  of = sum(outages$minutes))\ntapply(outages$minutes, outages$cause, sum)\ntaken <- table(stops$undone)    # 1: taken back\nmiddle <- tapply(stops$minutes, stops$undone, median)\nrbind(stops = taken, median = middle)",
+      "output": "  stops minutes      of \n     13    1495    4422 \nexpired certificate             network               power              server \n                640                 725                 558                 716 \n  too many requests              update \n                288                1495 \n           0  1\nstops    6.0  7\nmedian 209.5 34"
+    },
+    "test": {
+      "code": "test <- fisher.test(with(releases, table(tried, failed)))\ntest$p.value",
+      "output": "[1] 0.02172186"
+    },
+    "years": {
+      "code": "set.seed(90)\nbase <- c(small = 0.10, medium = 0.26, large = 0.52)\nchance <- base[releases$size] *\n  ifelse(releases$tried == 1, 0.5, 1.25)\nworse <- replicate(10000, {\n  failed <- runif(nrow(releases)) < chance\n  mean(failed[releases$tried == 0]) >\n    mean(failed[releases$tried == 1])\n})\nmean(worse)",
+      "output": "[1] 0.9819"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
+    "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
+    "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
+    "content/lectures/digital-health/files/costs.csv": "04ab44a333de5ad07abfcad271b73d8c59d63bffabfe93083230b82bb0d7716e",
+    "content/lectures/digital-health/files/facilities.csv": "713f1563667c055a6c96a4c78f724db7914ebe234c37a51db7b6dcf9653748fc",
+    "content/lectures/digital-health/files/lists.csv": "72f9cf1dcd05aa6a6a7ebcbc5fa4edc5300ed24500b1a4022d136455704491e8",
+    "content/lectures/digital-health/files/load.csv": "d296d45198661e744b58e102eee7dbdc034c9fa386ea50f703f9ad18ab5663b8",
+    "content/lectures/digital-health/files/online.csv": "37953d2059f0e3da8380c17ddb8c2325b0f84e13a9466b6de1de606dd225af6e",
+    "content/lectures/digital-health/files/outages.csv": "aebcafde00f6ee4ef6cdc7f567a3e25ccadd1f6003af1e783fa5470fc2d17f09",
+    "content/lectures/digital-health/files/permits.csv": "7488255f13c0cfb4c8c83768d18f5d3bb9e016eb15623e64070f2761729146fa",
+    "content/lectures/digital-health/files/province.R": "d1c05bcb8156b7179fde705c52154ad0755b5503a67235fd6c46450c211a862f",
+    "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
+    "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
+    "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
+    "content/lectures/digital-health/safety/figures/fig-back-1.svg": "504b6389bb2f161719036335f3138ef4f50b838473c9c23429be792245e28664",
+    "content/lectures/digital-health/safety/figures/fig-matrix-1.svg": "6c8bd668c34e77129f7dd2bda060cb84dbdc77d0c928abac323344a54db4b867",
+    "content/lectures/digital-health/safety/index.md": "5b4363ce009d0b8ce4d09c8e9a0d6fc85ef45bcdd2cfb127502cd4529ba92860",
+    "content/lectures/digital-health/safety/index.qmd": "c92f92eb9b05316350d1afc9a31350814e1d09a07ac7cd4374649e87eef159e6",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

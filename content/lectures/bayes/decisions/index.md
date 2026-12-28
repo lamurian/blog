@@ -925,7 +925,7 @@ end, takes a pen, writes in the margin and turns the page towards you.
 The statistician, in the doorway, pulls up a chair.
 
 Then the telephone rings. A doctor in another town has one of our patients, and
-asks what the folder says. Will our numbers mean the same there? The last course
+asks what the folder says. Will our numbers mean the same there? The next course
 begins with that call:
 [What the Folder Does Not Say](/lectures/interoperability/information/).
 

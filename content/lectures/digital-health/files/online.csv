@@ -1,0 +1,558 @@
+code,country,year,group,record,information,service
+AL,Albania,2020,everybody,1.74,41.39,1.36
+AL,Albania,2020,low education,0.79,26.62,0.42
+AL,Albania,2020,middle education,1.19,45.43,1.21
+AL,Albania,2020,high education,5.57,68.87,4.14
+AL,Albania,2020,16 to 24,1.88,45.94,1.63
+AL,Albania,2020,25 to 54,2.05,51.04,1.3
+AL,Albania,2020,55 to 64,1.29,25.6,1.6
+AL,Albania,2020,65 to 74,0.82,16.13,0.88
+AL,Albania,2022,everybody,30.42,41.59,12.96
+AL,Albania,2022,low education,19.93,26.39,5.69
+AL,Albania,2022,middle education,31,46.23,12.7
+AL,Albania,2022,high education,55.75,70.43,31.92
+AL,Albania,2022,16 to 24,33.66,52.47,17.46
+AL,Albania,2022,25 to 54,37.39,49.11,15.88
+AL,Albania,2022,55 to 64,18.73,25.97,7.01
+AL,Albania,2022,65 to 74,12.01,15.41,2.21
+AT,Austria,2020,everybody,6.43,56.26,8.57
+AT,Austria,2020,low education,3.95,43.28,7.28
+AT,Austria,2020,middle education,4.75,55.01,6.59
+AT,Austria,2020,high education,10.32,64.6,12.35
+AT,Austria,2020,16 to 24,3.94,63.3,6.25
+AT,Austria,2020,25 to 54,8.45,63.68,9.81
+AT,Austria,2020,55 to 64,5.16,46.27,8.12
+AT,Austria,2020,65 to 74,1.92,31.63,6.12
+AT,Austria,2022,everybody,30.8,62.82,6.39
+AT,Austria,2022,low education,20.11,52.81,8.25
+AT,Austria,2022,middle education,28.54,60.56,4.68
+AT,Austria,2022,high education,40.29,71.96,8.06
+AT,Austria,2022,16 to 24,28.76,62.8,4.94
+AT,Austria,2022,25 to 54,34.22,68.66,8.56
+AT,Austria,2022,55 to 64,28.03,58.35,2.82
+AT,Austria,2022,65 to 74,22.66,45.43,4.07
+BA,Bosnia and Herzegovina,2020,everybody,1.46,30.62,1.13
+BA,Bosnia and Herzegovina,2020,low education,0.71,17.39,0.99
+BA,Bosnia and Herzegovina,2020,middle education,1.19,33.36,0.77
+BA,Bosnia and Herzegovina,2020,high education,4.54,44.45,3.41
+BA,Bosnia and Herzegovina,2020,16 to 24,5.57,35.63,5.03
+BA,Bosnia and Herzegovina,2020,25 to 54,1.59,41.48,1.29
+BA,Bosnia and Herzegovina,2020,55 to 64,0.47,23.31,0.2
+BA,Bosnia and Herzegovina,2020,65 to 74,0.46,9.66,0.1
+BE,Belgium,2020,everybody,11.72,51.04,13.54
+BE,Belgium,2020,low education,6.56,32.97,7.29
+BE,Belgium,2020,middle education,10.99,51.77,14.61
+BE,Belgium,2020,high education,16.39,63.78,17.07
+BE,Belgium,2020,16 to 24,11.14,49.34,9.42
+BE,Belgium,2020,25 to 54,12.7,57.41,15.81
+BE,Belgium,2020,55 to 64,10.65,44.44,12.67
+BE,Belgium,2020,65 to 74,9.94,36.69,10.01
+BE,Belgium,2022,everybody,30.99,52.58,21.96
+BE,Belgium,2022,low education,18.33,35.41,14.27
+BE,Belgium,2022,middle education,28.87,49.71,20.6
+BE,Belgium,2022,high education,40.5,65.48,27.8
+BE,Belgium,2022,16 to 24,20.73,54.73,14.24
+BE,Belgium,2022,25 to 54,35.97,57.47,25.65
+BE,Belgium,2022,55 to 64,32.6,47.63,22.65
+BE,Belgium,2022,65 to 74,20.25,38.26,14.77
+BG,Bulgaria,2020,everybody,10.28,28.81,2.47
+BG,Bulgaria,2020,low education,1.06,6.3,0
+BG,Bulgaria,2020,middle education,6.67,26.23,1.37
+BG,Bulgaria,2020,high education,27.48,55.62,7.42
+BG,Bulgaria,2020,16 to 24,6.54,19.38,2.05
+BG,Bulgaria,2020,25 to 54,14.47,36.41,3.38
+BG,Bulgaria,2020,55 to 64,7.5,26.41,1.88
+BG,Bulgaria,2020,65 to 74,1.9,12.44,0.4
+BG,Bulgaria,2022,everybody,16.05,39.09,3.29
+BG,Bulgaria,2022,low education,2.34,15.28,0.29
+BG,Bulgaria,2022,middle education,13.24,38.53,2.02
+BG,Bulgaria,2022,high education,35.69,62.9,9.15
+BG,Bulgaria,2022,16 to 24,9.43,30.5,2.82
+BG,Bulgaria,2022,25 to 54,20.69,45.45,4.13
+BG,Bulgaria,2022,55 to 64,14.7,39.53,2.93
+BG,Bulgaria,2022,65 to 74,6.53,23.29,1.22
+CY,Cyprus,2020,everybody,17.9,60.84,0.14
+CY,Cyprus,2020,low education,2.23,26.97,0
+CY,Cyprus,2020,middle education,12.35,61.44,0.06
+CY,Cyprus,2020,high education,34,79.14,0.32
+CY,Cyprus,2020,16 to 24,12.43,56.48,0
+CY,Cyprus,2020,25 to 54,22.93,68.04,0.15
+CY,Cyprus,2020,55 to 64,12.47,56.09,0.33
+CY,Cyprus,2020,65 to 74,6.37,36.26,0
+CY,Cyprus,2022,everybody,39.09,72.88,9.77
+CY,Cyprus,2022,low education,10.52,44.16,1.29
+CY,Cyprus,2022,middle education,30.88,70.85,5.13
+CY,Cyprus,2022,high education,58.91,86.39,17.93
+CY,Cyprus,2022,16 to 24,26.99,68.51,4.24
+CY,Cyprus,2022,25 to 54,49.58,83.42,12.73
+CY,Cyprus,2022,55 to 64,30.57,67.55,9.98
+CY,Cyprus,2022,65 to 74,12.97,34.26,1.28
+CZ,Czechia,2020,everybody,1.66,62.1,19.57
+CZ,Czechia,2020,low education,0.46,35.15,7.53
+CZ,Czechia,2020,middle education,1.5,61,20.16
+CZ,Czechia,2020,high education,2.87,80.73,24.33
+CZ,Czechia,2020,16 to 24,0.89,45.21,6.99
+CZ,Czechia,2020,25 to 54,2.18,72.01,22.69
+CZ,Czechia,2020,55 to 64,1.05,59.16,21.7
+CZ,Czechia,2020,65 to 74,0.98,41.14,14.71
+CZ,Czechia,2022,everybody,,62.44,22.36
+CZ,Czechia,2022,low education,,34.21,7.96
+CZ,Czechia,2022,middle education,,61.71,22.69
+CZ,Czechia,2022,high education,,78.31,28.34
+CZ,Czechia,2022,16 to 24,,40.73,8.6
+CZ,Czechia,2022,25 to 54,,70.69,25.01
+CZ,Czechia,2022,55 to 64,,64.64,25.57
+CZ,Czechia,2022,65 to 74,,46.74,19.47
+DE,Germany,2020,everybody,2.66,70.13,5.76
+DE,Germany,2020,low education,1.75,51.8,3.52
+DE,Germany,2020,middle education,2.64,71.96,5.81
+DE,Germany,2020,high education,3.45,80.24,7.43
+DE,Germany,2020,16 to 24,1.87,57.85,3.47
+DE,Germany,2020,25 to 54,3.32,77.73,7.14
+DE,Germany,2020,55 to 64,2.34,67.48,5.06
+DE,Germany,2020,65 to 74,1.23,54.96,3.38
+DE,Germany,2022,everybody,2.06,36.56,3.98
+DE,Germany,2022,low education,1.53,20.75,2.33
+DE,Germany,2022,middle education,1.7,36.16,3.84
+DE,Germany,2022,high education,3.1,48.8,5.45
+DE,Germany,2022,16 to 24,2.13,30.47,4.37
+DE,Germany,2022,25 to 54,2.57,40.79,4.68
+DE,Germany,2022,55 to 64,1.46,34.21,2.91
+DE,Germany,2022,65 to 74,1.1,30.24,2.8
+DK,Denmark,2020,everybody,33.93,72.05,35.43
+DK,Denmark,2020,low education,22.98,60.16,25.92
+DK,Denmark,2020,middle education,34.59,71.27,36.35
+DK,Denmark,2020,high education,42.59,81.95,42.86
+DK,Denmark,2020,16 to 24,26.46,74.62,27.17
+DK,Denmark,2020,25 to 54,36.59,77.68,37.28
+DK,Denmark,2020,55 to 64,33.98,66.33,36.68
+DK,Denmark,2020,65 to 74,32.15,56.32,35.89
+DK,Denmark,2022,everybody,65.51,70.81,44.08
+DK,Denmark,2022,low education,50.77,60.82,33.89
+DK,Denmark,2022,middle education,65,68.32,44.89
+DK,Denmark,2022,high education,77.48,81.18,50.7
+DK,Denmark,2022,16 to 24,58.53,77.02,37.78
+DK,Denmark,2022,25 to 54,71.3,75.56,45.92
+DK,Denmark,2022,55 to 64,62.44,62.87,44.44
+DK,Denmark,2022,65 to 74,55.77,57.37,43.44
+EE,Estonia,2020,everybody,38.52,58.23,13.92
+EE,Estonia,2020,low education,27.46,50.52,10.96
+EE,Estonia,2020,middle education,34.94,53.12,10.91
+EE,Estonia,2020,high education,46.31,66.71,18.49
+EE,Estonia,2020,16 to 24,41.72,67.82,14.71
+EE,Estonia,2020,25 to 54,45.11,66.57,16.16
+EE,Estonia,2020,55 to 64,30.32,46.84,11.55
+EE,Estonia,2020,65 to 74,20.33,31.97,7.5
+EE,Estonia,2022,everybody,63.88,59.48,23.59
+EE,Estonia,2022,low education,55.56,52.57,15.43
+EE,Estonia,2022,middle education,58.37,55.46,20.87
+EE,Estonia,2022,high education,74.27,66.85,30.28
+EE,Estonia,2022,16 to 24,70.72,73.28,22.81
+EE,Estonia,2022,25 to 54,73.85,67.18,28.18
+EE,Estonia,2022,55 to 64,52.77,46.75,17.69
+EE,Estonia,2022,65 to 74,34.43,34.91,13.99
+EL,Greece,2020,everybody,5.86,52.02,5.23
+EL,Greece,2020,low education,0.65,21.59,0.99
+EL,Greece,2020,middle education,3.79,53.28,3.61
+EL,Greece,2020,high education,13.89,80.33,11.67
+EL,Greece,2020,16 to 24,3.61,61.78,2.56
+EL,Greece,2020,25 to 54,7.88,60.73,6.88
+EL,Greece,2020,55 to 64,4.24,45.85,4.54
+EL,Greece,2020,65 to 74,2.31,20.48,2.23
+EL,Greece,2022,everybody,38.14,56.6,17.75
+EL,Greece,2022,low education,11.62,27.05,4.56
+EL,Greece,2022,middle education,38.23,55.54,16.39
+EL,Greece,2022,high education,60.66,83.42,31.07
+EL,Greece,2022,16 to 24,42.08,54.37,11.28
+EL,Greece,2022,25 to 54,46.26,66.61,22.53
+EL,Greece,2022,55 to 64,29.08,50.5,17.86
+EL,Greece,2022,65 to 74,12.68,29.03,8.44
+ES,Spain,2020,everybody,17.59,67.08,20.49
+ES,Spain,2020,low education,9.29,50.35,12.81
+ES,Spain,2020,middle education,19.44,72.6,22.14
+ES,Spain,2020,high education,24.97,80.85,27.35
+ES,Spain,2020,16 to 24,14.25,67.85,17.91
+ES,Spain,2020,25 to 54,21.18,76.52,23.99
+ES,Spain,2020,55 to 64,15.04,55.52,17.97
+ES,Spain,2020,65 to 74,8.7,41.5,11.2
+ES,Spain,2022,everybody,40.13,64.85,34.89
+ES,Spain,2022,low education,25.14,48.75,22.68
+ES,Spain,2022,middle education,40.87,70.56,36.59
+ES,Spain,2022,high education,53.96,76.54,45.31
+ES,Spain,2022,16 to 24,33.64,66.58,28.46
+ES,Spain,2022,25 to 54,47.3,72.64,42.05
+ES,Spain,2022,55 to 64,35.19,58.67,28.62
+ES,Spain,2022,65 to 74,23.62,39.94,20.27
+EU,European Union,2020,everybody,10.29,56.24,12.74
+EU,European Union,2020,low education,5.87,37.4,7.63
+EU,European Union,2020,middle education,8.59,56.94,11.55
+EU,European Union,2020,high education,17.37,72.36,19.59
+EU,European Union,2020,16 to 24,7.6,53.53,8.92
+EU,European Union,2020,25 to 54,12.13,63.4,14.71
+EU,European Union,2020,55 to 64,9.26,51.43,12.21
+EU,European Union,2020,65 to 74,6.94,37.89,9.21
+EU,European Union,2022,everybody,24.35,51.93,17.86
+EU,European Union,2022,low education,14.69,35.14,11.9
+EU,European Union,2022,middle education,21.92,50.64,15.83
+EU,European Union,2022,high education,35.94,67.7,25.79
+EU,European Union,2022,16 to 24,21.32,50.5,13.45
+EU,European Union,2022,25 to 54,28.86,58.23,21.11
+EU,European Union,2022,55 to 64,21.08,47.75,16.3
+EU,European Union,2022,65 to 74,15.04,36.08,12.05
+FI,Finland,2020,everybody,61.21,77.15,40.79
+FI,Finland,2020,low education,44.28,63.39,28.15
+FI,Finland,2020,middle education,62.7,75.98,41.9
+FI,Finland,2020,high education,70.48,87.79,47.72
+FI,Finland,2020,16 to 24,44.89,79.6,24.59
+FI,Finland,2020,25 to 54,63.71,83.79,41.6
+FI,Finland,2020,55 to 64,68.14,73.51,47.54
+FI,Finland,2020,65 to 74,58.9,60.02,43.38
+FI,Finland,2022,everybody,78.68,80.5,53
+FI,Finland,2022,low education,67.71,71.7,42.71
+FI,Finland,2022,middle education,78.94,77.55,52.24
+FI,Finland,2022,high education,85.29,89.77,60.49
+FI,Finland,2022,16 to 24,74.72,83.64,41.33
+FI,Finland,2022,25 to 54,81.45,86.62,53.71
+FI,Finland,2022,55 to 64,82.68,75.68,60
+FI,Finland,2022,65 to 74,69.37,64.57,53.22
+FR,France,2022,everybody,19.56,50.26,10.9
+FR,France,2022,low education,10.7,34.19,6.43
+FR,France,2022,middle education,18.31,48.76,9.34
+FR,France,2022,high education,27.18,63.18,15.85
+FR,France,2022,16 to 24,21.37,60.13,9.82
+FR,France,2022,25 to 54,22.52,54.42,14.11
+FR,France,2022,55 to 64,15.71,42.97,8.09
+FR,France,2022,65 to 74,12.65,36.01,4.63
+HR,Croatia,2020,everybody,8.25,58.04,15.01
+HR,Croatia,2020,low education,1.89,27.87,5.12
+HR,Croatia,2020,middle education,8.47,64.88,16.77
+HR,Croatia,2020,high education,16.6,79.21,23.48
+HR,Croatia,2020,16 to 24,4.5,66.61,8.77
+HR,Croatia,2020,25 to 54,12.25,72.42,19.61
+HR,Croatia,2020,55 to 64,6.06,50.35,15.89
+HR,Croatia,2020,65 to 74,2.09,17.96,6.32
+HR,Croatia,2022,everybody,27.79,59,0.32
+HR,Croatia,2022,low education,3.47,28.7,0.39
+HR,Croatia,2022,middle education,31.11,65.48,0.33
+HR,Croatia,2022,high education,50.98,80.44,0.2
+HR,Croatia,2022,16 to 24,24.93,57.31,0.8
+HR,Croatia,2022,25 to 54,39.98,74.67,0.36
+HR,Croatia,2022,55 to 64,18.55,52.12,0.18
+HR,Croatia,2022,65 to 74,7.43,26.46,0
+HU,Hungary,2020,everybody,16.64,63,17.55
+HU,Hungary,2020,low education,4.38,35.51,5.57
+HU,Hungary,2020,middle education,12.09,59.92,14.01
+HU,Hungary,2020,high education,32.04,83.42,30.83
+HU,Hungary,2020,16 to 24,13.55,62.72,12.65
+HU,Hungary,2020,25 to 54,20.53,71.37,20.75
+HU,Hungary,2020,55 to 64,13.24,54.17,15.83
+HU,Hungary,2020,65 to 74,8.49,42.01,11.64
+HU,Hungary,2022,everybody,35.65,68.1,25.31
+HU,Hungary,2022,low education,12.15,41.74,9.45
+HU,Hungary,2022,middle education,29.96,66.89,21.02
+HU,Hungary,2022,high education,60.91,86.71,43.2
+HU,Hungary,2022,16 to 24,26.5,63.27,18.1
+HU,Hungary,2022,25 to 54,43.35,75.46,29.51
+HU,Hungary,2022,55 to 64,31.67,64.7,23.45
+HU,Hungary,2022,65 to 74,19.56,49.33,17.91
+IE,Ireland,2020,everybody,3.82,59.9,7.59
+IE,Ireland,2020,low education,1.14,34.51,2.51
+IE,Ireland,2020,middle education,3.63,59.93,10.7
+IE,Ireland,2020,high education,5.19,71.62,7.79
+IE,Ireland,2020,25 to 54,5.17,71.13,7.49
+IE,Ireland,2020,55 to 64,0.93,48.54,8.41
+IE,Ireland,2020,65 to 74,2.87,39.91,7.01
+IE,Ireland,2022,everybody,16.63,50.32,19.07
+IE,Ireland,2022,low education,0.65,14.3,3.2
+IE,Ireland,2022,middle education,15.86,38.51,14.23
+IE,Ireland,2022,high education,20.3,63.48,24.67
+IE,Ireland,2022,25 to 54,18.94,59.44,21.86
+IE,Ireland,2022,55 to 64,7.43,46.66,14.65
+IE,Ireland,2022,65 to 74,5.7,24.43,6.65
+IS,Iceland,2020,everybody,34.64,68.58,40.19
+IS,Iceland,2020,low education,28.58,63.78,34.3
+IS,Iceland,2020,middle education,33.25,64.91,37.35
+IS,Iceland,2020,high education,41.1,76.51,48.11
+IS,Iceland,2020,16 to 24,31.26,75.28,33.77
+IS,Iceland,2020,25 to 54,36.34,72.51,40.82
+IS,Iceland,2020,55 to 64,35.11,56.82,44.14
+IS,Iceland,2020,65 to 74,29.99,56.07,40.44
+IT,Italy,2020,everybody,8.01,46.21,11.22
+IT,Italy,2020,low education,4,29.68,5.29
+IT,Italy,2020,middle education,9.55,53.61,13.35
+IT,Italy,2020,high education,13.87,67.89,20.21
+IT,Italy,2020,16 to 24,3.66,43.85,5.44
+IT,Italy,2020,25 to 54,9.52,52.25,13.23
+IT,Italy,2020,55 to 64,8.79,46.26,12
+IT,Italy,2020,65 to 74,5.07,27.23,7.59
+IT,Italy,2022,everybody,27.6,52.23,26.31
+IT,Italy,2022,low education,14.82,35.28,14.64
+IT,Italy,2022,middle education,31.99,58.6,30.12
+IT,Italy,2022,high education,43.38,71.93,41.14
+IT,Italy,2022,16 to 24,20.37,46.41,16.67
+IT,Italy,2022,25 to 54,32.88,58.33,30.61
+IT,Italy,2022,55 to 64,27.07,53.42,27.79
+IT,Italy,2022,65 to 74,16.39,34.96,17.56
+LT,Lithuania,2020,everybody,12.08,57.1,9.33
+LT,Lithuania,2020,low education,4.55,34.34,4.07
+LT,Lithuania,2020,middle education,5.76,45.16,5.86
+LT,Lithuania,2020,high education,20.67,75.14,14.28
+LT,Lithuania,2020,16 to 24,9.59,59.79,7.16
+LT,Lithuania,2020,25 to 54,17.26,66.06,11.82
+LT,Lithuania,2020,55 to 64,5.99,50.07,7.47
+LT,Lithuania,2020,65 to 74,3.09,31.09,4.44
+LT,Lithuania,2022,everybody,48.18,61.89,19.83
+LT,Lithuania,2022,low education,24.07,39.28,7.29
+LT,Lithuania,2022,middle education,33.76,50.47,11.37
+LT,Lithuania,2022,high education,69.87,79.8,32.2
+LT,Lithuania,2022,16 to 24,54.63,63.95,17.29
+LT,Lithuania,2022,25 to 54,61.95,72.08,25.47
+LT,Lithuania,2022,55 to 64,32.76,52.23,15.15
+LT,Lithuania,2022,65 to 74,13.87,36.28,7.62
+LU,Luxembourg,2020,everybody,8.55,53.02,10.61
+LU,Luxembourg,2020,low education,4.62,42.32,6.95
+LU,Luxembourg,2020,middle education,7.56,53.78,10.16
+LU,Luxembourg,2020,high education,14.49,66.11,15.72
+LU,Luxembourg,2020,16 to 24,5.08,54.58,7.31
+LU,Luxembourg,2020,25 to 54,9.79,55.39,11.9
+LU,Luxembourg,2020,55 to 64,8.19,47.53,9.16
+LU,Luxembourg,2020,65 to 74,6.52,45.74,9.69
+LU,Luxembourg,2022,everybody,16.89,46.35,10.73
+LU,Luxembourg,2022,low education,7.73,27.36,4.47
+LU,Luxembourg,2022,middle education,16.13,46.02,9.85
+LU,Luxembourg,2022,high education,23.12,58.3,15.28
+LU,Luxembourg,2022,16 to 24,13.42,44.93,5.07
+LU,Luxembourg,2022,25 to 54,19.07,47.82,14.01
+LU,Luxembourg,2022,55 to 64,16.06,45.58,7.8
+LU,Luxembourg,2022,65 to 74,10.31,41.14,4.02
+LV,Latvia,2020,everybody,21.77,49.24,9.07
+LV,Latvia,2020,low education,6.14,30.61,3.33
+LV,Latvia,2020,middle education,16.33,43.62,6.6
+LV,Latvia,2020,high education,33.65,62.15,14.14
+LV,Latvia,2020,16 to 24,15.97,49.08,7.32
+LV,Latvia,2020,25 to 54,27.64,56.83,11.39
+LV,Latvia,2020,55 to 64,16.49,43.12,5.66
+LV,Latvia,2020,65 to 74,10.79,28.44,6.16
+LV,Latvia,2022,everybody,38.3,42.61,14.4
+LV,Latvia,2022,low education,19.07,24.59,6.73
+LV,Latvia,2022,middle education,30.33,36.04,11.31
+LV,Latvia,2022,high education,57.36,58.92,21.83
+LV,Latvia,2022,16 to 24,37.82,38.43,9.37
+LV,Latvia,2022,25 to 54,47.48,50,17.95
+LV,Latvia,2022,55 to 64,29.8,36.35,12.66
+LV,Latvia,2022,65 to 74,17.12,27.46,7.72
+ME,Montenegro,2020,everybody,7.16,36.87,6.47
+ME,Montenegro,2020,low education,0,13.02,0
+ME,Montenegro,2020,middle education,5.42,33.38,5.06
+ME,Montenegro,2020,high education,14.8,56.48,12.94
+ME,Montenegro,2020,16 to 24,5.14,48,5.98
+ME,Montenegro,2020,25 to 54,9.11,44.51,8.15
+ME,Montenegro,2020,55 to 64,4.56,26.4,4.74
+ME,Montenegro,2020,65 to 74,5.81,17.34,3.74
+ME,Montenegro,2022,everybody,31.36,50.72,20.07
+ME,Montenegro,2022,low education,15.72,40.14,3.41
+ME,Montenegro,2022,middle education,33.06,50.53,21.49
+ME,Montenegro,2022,high education,34.08,57.3,24.36
+ME,Montenegro,2022,16 to 24,20.83,43.49,11.85
+ME,Montenegro,2022,25 to 54,36.35,55,20.63
+ME,Montenegro,2022,55 to 64,37.51,58.97,29.14
+ME,Montenegro,2022,65 to 74,18,34.77,13.99
+MK,North Macedonia,2020,everybody,4.76,40.88,3.11
+MK,North Macedonia,2020,low education,1.93,21.56,0.85
+MK,North Macedonia,2020,middle education,5.18,43.76,2.21
+MK,North Macedonia,2020,high education,8.7,67.54,10.07
+MK,North Macedonia,2020,16 to 24,6.88,45.32,2.54
+MK,North Macedonia,2020,25 to 54,5.24,46.05,3.8
+MK,North Macedonia,2020,55 to 64,3.5,33.45,3.2
+MK,North Macedonia,2020,65 to 74,1.56,20.76,0.41
+MT,Malta,2020,everybody,16.68,64.47,7.92
+MT,Malta,2020,low education,11.28,55.06,6.7
+MT,Malta,2020,middle education,14.23,61.92,6.99
+MT,Malta,2020,high education,29.23,84.33,11.18
+MT,Malta,2020,16 to 24,13.52,83.1,8.61
+MT,Malta,2020,25 to 54,21.48,70.77,9.99
+MT,Malta,2020,55 to 64,14.15,53.22,5.05
+MT,Malta,2020,65 to 74,2.48,34.38,1.92
+MT,Malta,2022,everybody,24.63,65.76,11.87
+MT,Malta,2022,low education,14.79,48.19,7.84
+MT,Malta,2022,middle education,25.45,71.31,10.97
+MT,Malta,2022,high education,38.33,85.03,19.05
+MT,Malta,2022,16 to 24,25.27,86.29,11.79
+MT,Malta,2022,25 to 54,30.38,73.18,15.02
+MT,Malta,2022,55 to 64,17.89,49.52,7.4
+MT,Malta,2022,65 to 74,6.75,34.6,3.24
+NL,Netherlands,2020,everybody,19.15,76.21,27.78
+NL,Netherlands,2020,low education,13.88,63.51,22.67
+NL,Netherlands,2020,middle education,21.06,78.45,29.97
+NL,Netherlands,2020,high education,20.93,85.28,29.46
+NL,Netherlands,2020,16 to 24,12.12,74.73,21.31
+NL,Netherlands,2020,25 to 54,19.24,80.66,26.9
+NL,Netherlands,2020,55 to 64,20.26,72.51,30.65
+NL,Netherlands,2020,65 to 74,24.53,66.71,33.8
+NL,Netherlands,2022,everybody,39.33,78.01,36.4
+NL,Netherlands,2022,low education,33.35,65.28,31.78
+NL,Netherlands,2022,middle education,39.98,77.51,37.03
+NL,Netherlands,2022,high education,42.64,87.08,38.82
+NL,Netherlands,2022,16 to 24,29.76,76.86,25.18
+NL,Netherlands,2022,25 to 54,41.59,82.01,37.25
+NL,Netherlands,2022,55 to 64,40.89,76.53,39.13
+NL,Netherlands,2022,65 to 74,39.17,67.1,41.35
+NO,Norway,2020,everybody,41.82,73.54,28.72
+NO,Norway,2020,low education,35.2,63.8,28.05
+NO,Norway,2020,middle education,42.63,69.47,27.13
+NO,Norway,2020,high education,45.38,81.16,31.58
+NO,Norway,2020,16 to 24,33.47,78.18,19.12
+NO,Norway,2020,25 to 54,46.06,79.91,31.52
+NO,Norway,2020,55 to 64,39.74,65.17,32.58
+NO,Norway,2020,65 to 74,36.17,52.19,23.32
+NO,Norway,2022,everybody,77.71,75.98,44.28
+NO,Norway,2022,low education,73.94,70.14,39.72
+NO,Norway,2022,middle education,76.46,70.33,42.9
+NO,Norway,2022,high education,81.56,82.41,47.65
+NO,Norway,2022,16 to 24,71.87,77.53,35.31
+NO,Norway,2022,25 to 54,81.78,81.26,47.23
+NO,Norway,2022,55 to 64,74.75,69.56,44.37
+NO,Norway,2022,65 to 74,71.08,60.52,41.87
+PL,Poland,2020,everybody,5.83,42.81,9.78
+PL,Poland,2020,low education,1,15.98,1.25
+PL,Poland,2020,middle education,3.32,39.2,7.25
+PL,Poland,2020,high education,12.8,59.91,18.09
+PL,Poland,2020,16 to 24,3.53,32.84,5.94
+PL,Poland,2020,25 to 54,7.49,50.58,12.19
+PL,Poland,2020,55 to 64,4.92,39.2,8.18
+PL,Poland,2020,65 to 74,2.27,24.65,5.3
+PL,Poland,2022,everybody,24.17,52.02,13.91
+PL,Poland,2022,low education,4.19,25.38,3.02
+PL,Poland,2022,middle education,17.83,46.87,9.67
+PL,Poland,2022,high education,44.04,71.7,26.36
+PL,Poland,2022,16 to 24,13.54,38.91,6.54
+PL,Poland,2022,25 to 54,31.15,61.17,17.62
+PL,Poland,2022,55 to 64,18.95,47.3,11.41
+PL,Poland,2022,65 to 74,11.87,33.02,8.3
+PT,Portugal,2020,everybody,16.75,48.98,19.57
+PT,Portugal,2020,low education,7.02,27.55,9.14
+PT,Portugal,2020,middle education,21.56,61.81,25.57
+PT,Portugal,2020,high education,28.99,73.78,31.86
+PT,Portugal,2020,16 to 24,15.91,65.33,16.63
+PT,Portugal,2020,25 to 54,21.6,59.37,23.36
+PT,Portugal,2020,55 to 64,13.36,33.85,19.65
+PT,Portugal,2020,65 to 74,5.6,19.09,9.91
+PT,Portugal,2022,everybody,38.23,49.46,25.11
+PT,Portugal,2022,low education,19.05,27.07,11.27
+PT,Portugal,2022,middle education,47.14,61.35,31.67
+PT,Portugal,2022,high education,57.17,70.05,38.65
+PT,Portugal,2022,16 to 24,37.98,61.03,22.13
+PT,Portugal,2022,25 to 54,48.85,60.64,30.85
+PT,Portugal,2022,55 to 64,27.91,34.7,20.79
+PT,Portugal,2022,65 to 74,16.41,21.56,14.18
+RO,Romania,2020,everybody,5.03,28.12,2.95
+RO,Romania,2020,low education,0.95,11.34,0.42
+RO,Romania,2020,middle education,3.66,28.11,2.05
+RO,Romania,2020,high education,17.47,54.5,10.9
+RO,Romania,2020,16 to 24,3.09,21.52,1.64
+RO,Romania,2020,25 to 54,6.46,33.18,3.88
+RO,Romania,2020,55 to 64,3.85,26.01,1.89
+RO,Romania,2020,65 to 74,2.62,17.01,1.77
+RO,Romania,2022,everybody,8.37,28.92,3.43
+RO,Romania,2022,low education,1.34,10.57,0.55
+RO,Romania,2022,middle education,6.72,28.99,2.53
+RO,Romania,2022,high education,23.21,52.18,10.33
+RO,Romania,2022,16 to 24,6.03,23.06,2.48
+RO,Romania,2022,25 to 54,10.93,33.51,4.7
+RO,Romania,2022,55 to 64,5.74,26.58,1.82
+RO,Romania,2022,65 to 74,3.57,19.5,1.17
+RS,Serbia,2020,everybody,3.27,46.42,2.36
+RS,Serbia,2020,low education,1.34,26.73,0.66
+RS,Serbia,2020,middle education,3.76,51.01,2.63
+RS,Serbia,2020,high education,5.28,67.79,4.56
+RS,Serbia,2020,16 to 24,3.75,39.99,1.69
+RS,Serbia,2020,25 to 54,4.33,58.57,3.28
+RS,Serbia,2020,55 to 64,2.44,42.68,1.69
+RS,Serbia,2020,65 to 74,0.45,16.19,0.62
+RS,Serbia,2022,everybody,1.19,55.94,1.44
+RS,Serbia,2022,low education,0.68,32.97,0.98
+RS,Serbia,2022,middle education,1.26,63.55,1.25
+RS,Serbia,2022,high education,1.86,72.69,2.82
+RS,Serbia,2022,16 to 24,1.1,45.35,0.88
+RS,Serbia,2022,25 to 54,1.43,73.33,1.78
+RS,Serbia,2022,55 to 64,0.89,46.03,1.69
+RS,Serbia,2022,65 to 74,0.81,20.21,0.56
+SE,Sweden,2020,everybody,25.89,67.35,23.32
+SE,Sweden,2020,low education,19.07,50.07,16.66
+SE,Sweden,2020,middle education,27.04,66.49,24.93
+SE,Sweden,2020,high education,30,80.65,27.85
+SE,Sweden,2020,16 to 24,17.49,66.13,13.98
+SE,Sweden,2020,25 to 54,28.39,76.09,27.16
+SE,Sweden,2020,55 to 64,25.96,59.67,23.95
+SE,Sweden,2020,65 to 74,24.45,44.34,17.21
+SE,Sweden,2022,everybody,41.6,66.67,29.64
+SE,Sweden,2022,low education,26.84,48.99,16.53
+SE,Sweden,2022,middle education,44.74,64.2,32.17
+SE,Sweden,2022,high education,45.08,79.42,32.65
+SE,Sweden,2022,16 to 24,30.92,63.58,19.43
+SE,Sweden,2022,25 to 54,43.64,72.4,32.81
+SE,Sweden,2022,55 to 64,44.6,60.05,32.55
+SE,Sweden,2022,65 to 74,40.85,55.05,24.13
+SI,Slovenia,2020,everybody,6.24,57.91,10.31
+SI,Slovenia,2020,low education,1.8,39.39,6.76
+SI,Slovenia,2020,middle education,5.68,56.15,10.69
+SI,Slovenia,2020,high education,10.62,75,12.11
+SI,Slovenia,2020,16 to 24,2.77,66.49,7.45
+SI,Slovenia,2020,25 to 54,8.09,66.64,11.07
+SI,Slovenia,2020,55 to 64,4.82,48.74,13.69
+SI,Slovenia,2020,65 to 74,3.75,30.08,5.33
+SI,Slovenia,2022,everybody,31.06,50.22,15.84
+SI,Slovenia,2022,low education,14.04,35.83,7.36
+SI,Slovenia,2022,middle education,26.13,47.15,14.12
+SI,Slovenia,2022,high education,52.7,66.29,25.12
+SI,Slovenia,2022,16 to 24,27.99,54.66,8.47
+SI,Slovenia,2022,25 to 54,38.03,56.66,17.07
+SI,Slovenia,2022,55 to 64,27.91,44.29,19.89
+SI,Slovenia,2022,65 to 74,13.21,32.13,12.06
+SK,Slovakia,2020,everybody,7.96,56.01,13.22
+SK,Slovakia,2020,low education,2.78,31.82,7.37
+SK,Slovakia,2020,middle education,6.56,54.51,11.6
+SK,Slovakia,2020,high education,13.65,67.39,19.74
+SK,Slovakia,2020,16 to 24,5.72,45.46,9.92
+SK,Slovakia,2020,25 to 54,9.67,61.87,14.97
+SK,Slovakia,2020,55 to 64,7.41,56.79,14.43
+SK,Slovakia,2020,65 to 74,3.3,39.33,7.08
+SK,Slovakia,2022,everybody,13.71,42.97,13.02
+SK,Slovakia,2022,low education,5.61,32.27,7.84
+SK,Slovakia,2022,middle education,11.6,40.86,11.48
+SK,Slovakia,2022,high education,22.72,53.03,19.32
+SK,Slovakia,2022,16 to 24,13.96,42.93,14.68
+SK,Slovakia,2022,25 to 54,16.81,48.57,14.83
+SK,Slovakia,2022,55 to 64,9.76,39.4,10.01
+SK,Slovakia,2022,65 to 74,5.83,24.98,8.01
+TR,Turkiye,2020,everybody,19.5,50.76,
+TR,Turkiye,2020,low education,8.26,33.1,
+TR,Turkiye,2020,middle education,27.84,70.87,
+TR,Turkiye,2020,high education,45.41,83.79,
+TR,Turkiye,2020,16 to 24,20.34,61.65,
+TR,Turkiye,2020,25 to 54,24.14,58.97,
+TR,Turkiye,2020,55 to 64,7.74,24.63,
+TR,Turkiye,2020,65 to 74,3.47,10.85,
+TR,Turkiye,2022,everybody,57.9,53.82,10.53
+TR,Turkiye,2022,low education,39.21,35.9,6.18
+TR,Turkiye,2022,middle education,75.9,71.39,13.87
+TR,Turkiye,2022,high education,87.9,82.25,18.49
+TR,Turkiye,2022,16 to 24,65.46,64.07,11
+TR,Turkiye,2022,25 to 54,67.46,62.33,12.62
+TR,Turkiye,2022,55 to 64,33.84,29.2,6.28
+TR,Turkiye,2022,65 to 74,16.33,14.7,2.33
+UK,United Kingdom,2020,everybody,9.11,63.29,15.48
+UK,United Kingdom,2020,middle education,9.42,57.08,14.51
+UK,United Kingdom,2020,high education,9.39,74.28,17.3
+UK,United Kingdom,2020,16 to 24,12.24,60.68,14.99
+UK,United Kingdom,2020,25 to 54,8.66,70.6,13.53
+UK,United Kingdom,2020,55 to 64,6.53,56.84,18.84
+UK,United Kingdom,2020,65 to 74,10.98,44.9,19.5
+XK,Kosovo,2020,everybody,11.55,50.15,13.64
+XK,Kosovo,2020,low education,12.04,36.52,10.92
+XK,Kosovo,2020,middle education,9.15,51.57,12.61
+XK,Kosovo,2020,high education,17.7,75.38,22.62
+XK,Kosovo,2020,16 to 24,13.35,63.66,16.56
+XK,Kosovo,2020,25 to 54,13.03,52.66,15.2
+XK,Kosovo,2020,55 to 64,8.84,39.52,10.31
+XK,Kosovo,2020,65 to 74,4.91,30.62,5.63

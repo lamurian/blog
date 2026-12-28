@@ -1,0 +1,136 @@
+{
+  "chunks": {
+    "district": {
+      "code": "district <- read.csv(\"../../data/district.csv\")   # simulated\ndistrict$high <- with(district,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\n# our rule: how much more likely some are to opt out\nweight <- c(3, 2.5, 2, 1.5, 1)[district$wealth] *\n  ifelse(district$age < 30, 3, 1)",
+      "output": ""
+    },
+    "fig-optout": {
+      "alt": "Two lines starting at zero when nobody opts out. The line for high blood pressure rises to about 0.4 points too high at 5% opting out, 0.8 at 10% and 1.7 at 20%. The line for smoking falls slightly below zero, by about a quarter of a point at 20%.",
+      "caption": "Simulated district, invented rule: how far the share among those who stay is from the truth.",
+      "code": "bias <- data.frame(out = 100 * rates,\n  error = 100 * c(high - high[1], smoke - smoke[1]),\n  what = rep(c(\"High blood pressure\", \"Smoking\"), each = 4))\nggplot(bias, aes(out, error, colour = what, shape = what)) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 13, y = 1.55, colour = \"#8a4b00\",\n           label = \"High blood pressure\") +\n  annotate(\"text\", x = 16, y = -0.45, colour = \"#0f7981\",\n           label = \"Smoking\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_x_continuous(breaks = rates * 100,\n                     labels = paste0(rates * 100, \"%\")) +\n  scale_y_continuous(limits = c(-0.6, 1.8)) +\n  labs(x = \"Adults who opt out\",\n       y = \"Error of the share (points)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-optout-1.svg",
+      "output": ""
+    },
+    "fig-road": {
+      "alt": "Five boxes from top to bottom, joined by arrows. One, the user applies to the access body. Two, the body checks and issues a permit. Three, holders hand over the data. Four, the user works in a closed computer room. Five, only results without personal data come out.",
+      "caption": "The road of a request under the European law. Our drawing.",
+      "code": "library(ggplot2)\nroad <- data.frame(step = 1:5, label = c(\n  \"1. The user applies\\nto the access body\",\n  \"2. The body checks\\nand issues a permit\",\n  \"3. Holders hand over\\nthe data\",\n  \"4. The user works in a\\nclosed computer room\",\n  \"5. Only results without\\npersonal data come out\"))\nggplot(road, aes(y = step)) +\n  geom_rect(aes(xmin = 0, xmax = 1, ymin = step - 0.36,\n                ymax = step + 0.36),\n            fill = \"#e4f0f1\", colour = \"#0f7981\") +\n  geom_text(aes(x = 0.5, label = label), lineheight = 0.95) +\n  annotate(\"segment\", x = 0.5, xend = 0.5, y = 1:4 + 0.38,\n           yend = 1:4 + 0.62, colour = \"#161c26\",\n           arrow = arrow(length = unit(5, \"pt\"),\n                         type = \"closed\")) +\n  scale_y_reverse() +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-road-1.svg",
+      "output": ""
+    },
+    "fig-wait": {
+      "alt": "Four horizontal bars, for requests that needed one, two, three, and four or more registers. Each is split into completing the application, deciding and getting the data. The bars grow from about 140 days for one register to about 270 for four or more. Getting the data grows most.",
+      "caption": "Simulated office: average days by stage, for requests that reached their data.",
+      "code": "stages <- c(\"completing\", \"deciding\", \"fetching\")\ngot$group <- factor(pmin(got$sources, 4), 1:4,\n                    c(\"1\", \"2\", \"3\", \"4+\"))\nmeans <- aggregate(got[stages], list(group = got$group), mean)\nlong <- data.frame(group = means$group,\n  stage = factor(rep(stages, each = 4), stages,\n                 c(\"Completing\", \"Deciding\", \"Getting data\")),\n  days = unlist(means[stages]))\nggplot(long, aes(days, group, fill = stage)) +\n  geom_col(position = position_stack(reverse = TRUE),\n           colour = \"white\", width = 0.7) +\n  geom_text(aes(label = round(days)), colour = \"white\",\n            position = position_stack(vjust = 0.5,\n                                      reverse = TRUE)) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#161c26\", \"#0f7981\")) +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"Average days\", y = \"Registers needed\", fill = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-wait-1.svg",
+      "output": ""
+    },
+    "finland": {
+      "code": "expected <- 586.8        # permits, had the old trend gone on\nhospitals <- 234         # approved by four university hospitals\nnational <- 99 * 0.783   # Findata's, the share of those four\nshort <- expected - hospitals - national\nc(short = short, share = short / expected)",
+      "output": "      short       share \n275.2830000   0.4691258 "
+    },
+    "left": {
+      "code": "# share of y among those who stay, on average\nstayers <- function(y, rate, w = weight) {\n  p <- rate * w / mean(weight)        # chance to opt out\n  sum((1 - p) * y) / sum(1 - p)\n}\nrates <- c(0, 0.05, 0.1, 0.2)\nhigh <- sapply(rates, stayers, y = district$high)\nsmoke <- sapply(rates, stayers, y = district$smoker)\nshares <- rbind(high, smoke)\ncolnames(shares) <- paste0(100 * rates, \"%\")\nround(100 * shares, 1)",
+      "output": "        0%   5%  10%  20%\nhigh  32.8 33.2 33.6 34.5\nsmoke 35.2 35.1 35.1 34.9"
+    },
+    "permits": {
+      "code": "permits <- read.csv(\"../files/permits.csv\", na.strings = \"\")\nfor (v in c(\"received\", \"complete\", \"decided\", \"opened\"))\n  permits[[v]] <- as.Date(permits[[v]])\ntable(permits$decision)",
+      "output": "\n  granted   refused withdrawn \n      193        29        18 "
+    },
+    "repair": {
+      "code": "young <- district$age < 30\nreweighted <- function(y, rate) {\n  mean(young) * stayers(y[young], rate, weight[young]) +\n    mean(!young) * stayers(y[!young], rate, weight[!young])\n}\n# (within a group the rule still depends on wealth)\nround(100 * c(high = reweighted(district$high, 0.2),\n              smoke = reweighted(district$smoker, 0.2)), 1)",
+      "output": " high smoke \n 32.8  35.0 "
+    },
+    "waiting": {
+      "code": "waiting <- subset(granted, is.na(opened))  # still no data\nwaited <- as.numeric(as.Date(\"2024-12-31\") - waiting$received)\nrange(waited)\nmedian(c(got$total, waited))               # at least this",
+      "output": "[1] 187 537\n[1] 189"
+    },
+    "waits": {
+      "code": "granted <- subset(permits, decision == \"granted\")\ngot <- subset(granted, !is.na(opened))     # data in hand\ngot$total <- as.numeric(got$opened - got$received)\ngot$completing <- as.numeric(got$complete - got$received)\ngot$deciding <- as.numeric(got$decided - got$complete)\ngot$fetching <- as.numeric(got$opened - got$decided)\nsapply(got[c(\"total\", \"completing\", \"deciding\", \"fetching\")],\n       median)",
+      "output": "     total completing   deciding   fetching \n     184.5       45.0       49.0       76.0 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
+    "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
+    "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
+    "content/lectures/digital-health/files/costs.csv": "04ab44a333de5ad07abfcad271b73d8c59d63bffabfe93083230b82bb0d7716e",
+    "content/lectures/digital-health/files/facilities.csv": "713f1563667c055a6c96a4c78f724db7914ebe234c37a51db7b6dcf9653748fc",
+    "content/lectures/digital-health/files/lists.csv": "72f9cf1dcd05aa6a6a7ebcbc5fa4edc5300ed24500b1a4022d136455704491e8",
+    "content/lectures/digital-health/files/load.csv": "d296d45198661e744b58e102eee7dbdc034c9fa386ea50f703f9ad18ab5663b8",
+    "content/lectures/digital-health/files/online.csv": "37953d2059f0e3da8380c17ddb8c2325b0f84e13a9466b6de1de606dd225af6e",
+    "content/lectures/digital-health/files/outages.csv": "aebcafde00f6ee4ef6cdc7f567a3e25ccadd1f6003af1e783fa5470fc2d17f09",
+    "content/lectures/digital-health/files/permits.csv": "7488255f13c0cfb4c8c83768d18f5d3bb9e016eb15623e64070f2761729146fa",
+    "content/lectures/digital-health/files/province.R": "d1c05bcb8156b7179fde705c52154ad0755b5503a67235fd6c46450c211a862f",
+    "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
+    "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
+    "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
+    "content/lectures/digital-health/reuse/figures/fig-optout-1.svg": "d1acfc27669fbe2c3854e9dfb3ece177aeff631e9d99067ffa9c116078d3c943",
+    "content/lectures/digital-health/reuse/figures/fig-road-1.svg": "6aa848ae481d9688991ab853aad0bb8ba075a6aeaf94cff7ac7c56c35a1c976e",
+    "content/lectures/digital-health/reuse/figures/fig-wait-1.svg": "6f21c4090fae74eec7c1f65d469372119c9936d04085fb100ec0d90e0e402c73",
+    "content/lectures/digital-health/reuse/index.md": "8d10a59febb6ea482a4bfd76edb7ed622206d821eaeacfaa8ecc16a3e81146df",
+    "content/lectures/digital-health/reuse/index.qmd": "8d873f603e29f456053ea93ab131d73fe8ff889e0acea9398504cd9d920f1d07",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

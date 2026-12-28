@@ -1,0 +1,211 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One prescription, two countries, and what the patient may hide
+
+slides:
+  - layout: statement
+    body: |
+      An invented man on holiday. His tablets are on the kitchen table, at home.
+
+      "My doctor puts it in the computer."
+    notes: |
+      The man, the pharmacy and the tablets are invented. Ask: what could the
+      pharmacist do with this today, where you work?
+
+  - layout: statement
+    heading: Read in June 2025
+    body: |
+      Regulation (EU) 2025/327, as published in March 2025.
+
+      Much of it is a plan with dates. Teaching, not legal advice.
+    notes: |
+      Say this once and clearly. Nothing later than June 2025 is known here.
+
+  - layout: statement
+    heading: A photograph of the box
+    body: |
+      A brand name that country B does not sell.
+
+      It proves that he once owned a box.
+    notes: |
+      A paper prescription can be honoured abroad, on conditions, under a
+      directive of 2011. An electronic one sits in a system the pharmacist
+      cannot open.
+
+  - layout: content
+    heading: Gateways
+    body: |
+      - Each country: one **national contact point**
+      - The contact points talk to each other
+      - The arrangement: **MyHealth@EU**
+      - 27 countries still make 351 pairs
+    notes: |
+      A gateway saves every pharmacy from learning 27 systems. In the early
+      service each new contact point was set up and tested with the others one
+      by one.
+
+  - layout: statement
+    heading: January 2019
+    body: |
+      Pharmacies in Estonia dispense the first Finnish electronic prescriptions.
+
+      By mid-2022: **4 of 27** countries exchanging prescriptions.
+    notes: |
+      Estonian prescriptions became usable in Finland in June 2020. Four
+      countries: Croatia, Estonia, Finland, Portugal, from Bruthans and
+      Jiráková.
+
+  - layout: figure
+    heading: What the pharmacists met
+    chunk: fig-survey
+    body: |
+      A survey in 2021.
+    notes: |
+      84 pharmacists in Estonia, 154 in Finland. Most said access had improved.
+      Shortages and muddles were mostly rare. Answers, not counted failures.
+
+  - layout: figure
+    heading: The route
+    chunk: fig-route
+    body: |
+      One goes down, one comes back.
+    notes: |
+      The man is invented. Country A keeps the prescription. Country B's
+      pharmacy asks through the two contact points.
+
+  - layout: content
+    heading: At the counter
+    steps: true
+    body: |
+      - Identity, as **his** country requires
+      - His consent, then the question travels
+      - The prescription arrives, partly translated
+      - The pharmacist checks
+      - He pays, and claims later
+      - The dispensing is reported home
+    notes: |
+      The dosing instruction arrived untranslated in 2021. The pharmacy may
+      refuse on justified doubt. The medicine must be authorised in country B.
+
+  - layout: content
+    heading: Six kinds of record
+    body: |
+      | From March 2029 | From March 2031 |
+      |---|---|
+      | Patient summaries | Medical images |
+      | Prescriptions | Test results |
+      | Dispensings | Discharge reports |
+    notes: |
+      The priority categories, Article 14(1). A country may add more. Primary
+      use means care for the person the record is about.
+
+  - layout: figure
+    heading: The law arrives in waves
+    chunk: fig-time
+    body: |
+      What comes after June 2025 is due, not done.
+    notes: |
+      Article 105. In force 25 March 2025, general application 26 March 2027,
+      the two waves in 2029 and 2031.
+
+  - layout: statement
+    heading: One shared shape
+    body: |
+      A European exchange format, with datasets, codes and profiles.
+
+      Due from the Commission by March 2027.
+    notes: |
+      Article 15(1). Record systems that handle the six categories must carry an
+      interoperability part and a logging part, self-declared by the maker.
+
+  - layout: content
+    heading: What the patient may do
+    body: |
+      | You may | Article |
+      |---|---|
+      | See and download, free | 3 |
+      | Add, and ask for corrections | 5, 6 |
+      | Send to another provider | 7 |
+      | Restrict | 8 |
+      | Know who looked | 9 |
+      | Opt out, if your country allows | 10 |
+    notes: |
+      Each has a limit. A country may delay some news; you cannot rewrite what a
+      professional wrote.
+
+  - layout: statement
+    heading: "\"So the screen will tell me\""
+    body: |
+      A patient restricts one medicine.
+
+      The doctor expects a note that something is hidden.
+    notes: |
+      Ask the room what they would expect to see. Invented patient.
+
+  - layout: statement
+    heading: Article 8
+    body: |
+      "The fact that a natural person has restricted access under the first
+      paragraph shall not be visible to healthcare providers."
+    notes: |
+      No grey bar, no padlock. The list looks like a list. Recital 17 admits the
+      risk can be to life, and asks that patients be warned before choosing.
+
+  - layout: statement
+    heading: The emergency door
+    body: |
+      Where vital interests require it, access **may** be granted.
+
+      It is logged, and the patient can see it.
+    notes: |
+      Article 11(5). The engineer's proposal: the button looks the same on every
+      record, or it gives the secret away. Each country writes the safeguards.
+
+  - layout: statement
+    heading: Read it as what you were shown
+    body: |
+      The data are hidden. So is the hiding.
+
+      Still ask.
+    notes: |
+      Patients always left things out. What is new is a screen that looks
+      finished. A country may also offer a full opt-out, Article 10.
+
+  - layout: content
+    heading: What stays at home
+    body: |
+      - No European store of records for care
+      - Each country answers for its own side
+      - Who treats whom, and at whose cost, stays national
+      - A law does not fill a pharmacy shelf
+    notes: |
+      Article 23 links contact points. Recitals 28 and 34.
+
+  - layout: statement
+    heading: Too big to succeed?
+    body: |
+      Critics of the draft of 2022: work for professionals, unclear
+      responsibility, cost, wider digital gaps.
+    notes: |
+      Marelli and others, 2023. They wrote about the proposal, not the final
+      text. Their advice was to start small.
+
+  - layout: content
+    heading: For our invented province
+    body: |
+      - Which records travel first?
+      - Can a patient see who looked?
+      - What does "hide" hide?
+      - Can we take our data with us?
+      - Who is told what was handed over?
+    notes: |
+      The province is invented and lies in no country; the law does not bind
+      it. The questions still apply.
+
+  - layout: statement
+    heading: And for somebody else?
+    body: |
+      His data may one day cross a border for his own care.
+
+      May they also be used for another purpose?
+    notes: |
+      That is secondary use, the next chapter.

@@ -1,0 +1,136 @@
+{
+  "chunks": {
+    "days": {
+      "code": "opened <- as.Date(\"2021-03-18\")\nlocked <- as.Date(\"2021-05-14\")\nas.numeric(locked - opened)",
+      "output": "[1] 57"
+    },
+    "fig-eight": {
+      "alt": "A time line with nine dated steps. In March a deceptive email arrives, an attached file is opened, and the antivirus program sees attack tools but only watches. In May the intruder reaches the servers, one hospital sees warnings, more warnings reach the head office, and on 14 May the files are locked. A key to unlock them is published on 20 May, and by 21 September nearly all programs are back.",
+      "caption": "Ireland, 2021: warnings came before the lock. Drawn by us from the review.",
+      "code": "library(ggplot2)\nsteps <- data.frame(\n  date = c(\"16 Mar\", \"18 Mar\", \"31 Mar\", \"7 May\", \"10 May\",\n           \"13 May\", \"14 May\", \"20 May\", \"21 Sep\"),\n  what = c(\"A deceptive email arrives\",\n           \"A file attached to it is opened\",\n           \"Antivirus sees it, only watches\",\n           \"The intruder reaches the servers\",\n           \"One hospital sees warnings\",\n           \"More warnings reach head office\",\n           \"Files locked, about 1 a.m.\",\n           \"The attacker publishes a key\",\n           \"Nearly all programs are back\"),\n  sort = c(\"attack\", \"attack\", \"warning\", \"attack\", \"warning\",\n           \"warning\", \"attack\", \"recovery\", \"recovery\"))\nkinds_of_step <- c(\"attack\", \"warning\", \"recovery\")\nsteps$sort <- factor(steps$sort, kinds_of_step)\nsteps$row <- rev(seq_len(nrow(steps)))\nggplot(steps, aes(y = row)) +\n  geom_point(aes(x = 0, colour = sort, shape = sort),\n             size = 3.5) +\n  geom_text(aes(x = 0.05, label = what), hjust = 0) +\n  scale_y_continuous(breaks = steps$row, labels = steps$date) +\n  scale_x_continuous(limits = c(-0.02, 1)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#484d54\")) +\n  scale_shape_manual(values = c(16, 17, 15)) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +\n  theme(axis.text.x = element_blank(),\n        panel.grid.major.x = element_blank())",
+      "figure": "figures/fig-eight-1.svg",
+      "output": ""
+    },
+    "fig-kinds": {
+      "alt": "Three lines of the number of reports each year from 2010 to 2023. Theft or loss starts highest, near 150, and falls to under 20. Reports of information seen or shared without right rise to about 140 and stay there. Hacking starts near 10 and climbs steeply to about 600.",
+      "caption": "Real United States reports. A few of other kinds are not drawn.",
+      "code": "kinds <- subset(breaches, kind != \"other\")\nyearly <- as.data.frame(table(year = kinds$year,\n                              kind = kinds$kind))\nyearly$year <- as.integer(as.character(yearly$year))\nggplot(yearly, aes(year, Freq, colour = kind, linetype = kind)) +\n  geom_line(linewidth = 1.1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#484d54\",\n                                 \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dotted\", \"dashed\")) +\n  annotate(\"text\", x = 2018.6, y = 470, hjust = 1,\n           label = \"hacking\", colour = \"#0f7981\") +\n  annotate(\"text\", x = 2010, y = 205, hjust = 0,\n           label = \"theft or loss\", colour = \"#484d54\") +\n  annotate(\"text\", x = 2023, y = 205, hjust = 1,\n           label = \"seen or shared\\nwithout right\",\n           colour = \"#8a4b00\", lineheight = 0.95) +\n  scale_x_continuous(breaks = c(2010, 2014, 2018, 2023)) +\n  labs(x = \"Year of the report\", y = \"Reports\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-kinds-1.svg",
+      "output": ""
+    },
+    "fig-size": {
+      "alt": "A histogram of the number of people in each reported breach, on a log scale from 500 to nearly 100 million. The bars are tallest at the left, between 500 and a few thousand, and shrink to single reports far to the right. A dashed line marks the middle report, near 3,700 people.",
+      "caption": "All 5,884 real reports, on a log scale. Half are left of the dashed line.",
+      "code": "middle <- median(breaches$people)\nggplot(breaches, aes(people)) +\n  geom_histogram(boundary = log10(500), binwidth = 0.25,\n                 fill = \"#0f7981\", colour = \"white\") +\n  geom_vline(xintercept = middle, linetype = \"dashed\",\n             linewidth = 0.8) +\n  annotate(\"text\", x = middle * 1.4, y = Inf, vjust = 1.5,\n           hjust = 0,\n           label = paste(\"middle:\", num(round(middle, -2)))) +\n  scale_x_log10(breaks = 10^(3:7),\n                labels = c(\"1,000\", \"10,000\", \"100,000\",\n                           \"1 million\", \"10 million\")) +\n  scale_y_continuous(labels = num) +\n  labs(x = \"People in one reported breach\", y = \"Reports\")",
+      "figure": "figures/fig-size-1.svg",
+      "output": ""
+    },
+    "minutes": {
+      "code": "lost <- tapply(stops$minutes, stops$cause, sum)\nsort(lost, decreasing = TRUE)",
+      "output": "             update             network              server expired certificate \n               1495                 725                 716                 640 \n              power   too many requests \n                558                 288 "
+    },
+    "paper": {
+      "code": "minutes_each <- 3           # invented: typing one form in\nforms <- 5 * day_visits\nhours <- forms * minutes_each / 60\nhours\nhours / nrow(program)",
+      "output": "[1] 1440.5\n[1] 28.2451"
+    },
+    "places": {
+      "code": "ends <- breaches[breaches$year %in% c(2010, 2023), ]\nplace <- table(ends$place, ends$year)\nplace",
+      "output": "                    \n                     2010 2023\n  computer or device  105   15\n  email                 5  137\n  other                20   21\n  paper                48   39\n  server               21  533"
+    },
+    "restore": {
+      "code": "# An invented drill: hours taken by each step.\ndrill <- c(fetch = 3, computers = 8, copy = 6, check = 4,\n           nurse = 1)\nsum(drill)\nprogram <- subset(facilities, record == \"program\")\nday_visits <- sum(program$visits)\nc(places = nrow(program), visits_a_day = day_visits)",
+      "output": "[1] 22\n      places visits_a_day \n          51         5762 "
+    },
+    "rise": {
+      "code": "per_year <- table(breaches$year)\nhacked <- table(breaches$year[breaches$kind == \"hacking\"])\nall10 <- per_year[[\"2010\"]]\nall23 <- per_year[[\"2023\"]]\nhack10 <- hacked[[\"2010\"]]\nhack23 <- hacked[[\"2023\"]]\ndata.frame(year = c(2010, 2023), all = c(all10, all23),\n           hacking = c(hack10, hack23))",
+      "output": "  year all hacking\n1 2010 199       8\n2 2023 745     607"
+    },
+    "size": {
+      "code": "mean(breaches$people)\nmedian(breaches$people)\ntop <- head(sort(breaches$people, decreasing = TRUE), 10)\nsum(top) / sum(breaches$people)\ntapply(breaches$people, breaches$year, median)[c(\"2010\", \"2023\")]",
+      "output": "[1] 99802.24\n[1] 3694.5\n[1] 0.2964271\n2010 2023 \n2027 7664 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
+    "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
+    "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
+    "content/lectures/digital-health/files/costs.csv": "04ab44a333de5ad07abfcad271b73d8c59d63bffabfe93083230b82bb0d7716e",
+    "content/lectures/digital-health/files/facilities.csv": "713f1563667c055a6c96a4c78f724db7914ebe234c37a51db7b6dcf9653748fc",
+    "content/lectures/digital-health/files/lists.csv": "72f9cf1dcd05aa6a6a7ebcbc5fa4edc5300ed24500b1a4022d136455704491e8",
+    "content/lectures/digital-health/files/load.csv": "d296d45198661e744b58e102eee7dbdc034c9fa386ea50f703f9ad18ab5663b8",
+    "content/lectures/digital-health/files/online.csv": "37953d2059f0e3da8380c17ddb8c2325b0f84e13a9466b6de1de606dd225af6e",
+    "content/lectures/digital-health/files/outages.csv": "aebcafde00f6ee4ef6cdc7f567a3e25ccadd1f6003af1e783fa5470fc2d17f09",
+    "content/lectures/digital-health/files/permits.csv": "7488255f13c0cfb4c8c83768d18f5d3bb9e016eb15623e64070f2761729146fa",
+    "content/lectures/digital-health/files/province.R": "d1c05bcb8156b7179fde705c52154ad0755b5503a67235fd6c46450c211a862f",
+    "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
+    "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
+    "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
+    "content/lectures/digital-health/security/figures/fig-eight-1.svg": "52fcc72dd95c9beb2d5413a81fca5e7e5357971de2979f230005a878788f76a9",
+    "content/lectures/digital-health/security/figures/fig-kinds-1.svg": "28a7bc5f473e6240cdb24824c2cfb594397483570f6c1fe2e47b609c1aa08811",
+    "content/lectures/digital-health/security/figures/fig-size-1.svg": "980266ebf7f3729d1ad9e8b1036658859dab94e6e5071510a4f2f91ac290c9e8",
+    "content/lectures/digital-health/security/index.md": "221cbfae198d61fbe250ab25324c87d6c3c6011ebea1635bd07fc0f833cb2ec6",
+    "content/lectures/digital-health/security/index.qmd": "03bd637cd24c903a41f460cfb52aa8bcfd6a8c548be5f66399771b4b8ae72911",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

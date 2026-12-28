@@ -1,0 +1,16 @@
+item,when,per,amount
+Licence of the software,start,platform,0
+Setting it up and adapting it,start,platform,240000
+Moving the old records,start,facility,900
+Computers and tablets,start,facility,2600
+Network connection,start,facility,700
+Backup power,start,facility,1500
+First training,start,facility,1100
+Machines or cloud,year,platform,65000
+Team that keeps it running,year,platform,210000
+Security and outside checks,year,platform,38000
+Changes and new rules,year,platform,54000
+Internet subscription,year,facility,420
+Repairs and replacements,year,facility,780
+Training of new staff,year,facility,450
+Help desk,year,facility,360

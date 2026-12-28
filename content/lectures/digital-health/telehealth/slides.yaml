@@ -1,0 +1,205 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Which visits can happen from home?
+
+slides:
+  - layout: statement
+    body: |
+      A man travels four hours.
+
+      He spends four minutes with the doctor. His test result is fine.
+    notes: |
+      An invented patient, 60 km from the capital. The engineer says a telephone
+      could have done it. The doctor asks what a telephone would have missed.
+
+  - layout: content
+    heading: Care at a distance
+    body: |
+      | Kind | What happens |
+      |---|---|
+      | Live | Both there at once: telephone, video |
+      | Store and forward | Sent now, read later |
+      | Remote monitoring | Readings from home |
+    notes: |
+      All of it is telehealth, and an ordinary telephone call counts. Remote
+      monitoring needs somebody who watches.
+
+  - layout: statement
+    heading: One question
+    body: |
+      What has to reach the doctor?
+
+      Words, hands, a picture or a number.
+    notes: |
+      Give the room ten reasons for a visit and let them sort, before showing the
+      invented doctor's answer.
+
+  - layout: content
+    heading: Ten invented visits
+    body: |
+      | Sorted | Visits |
+      |---|---|
+      | From home | Result, smoking talk, letter |
+      | In person | Vaccination, blood test, heart |
+      | Depends | Rash, wound, pressure, sugar |
+    notes: |
+      One invented doctor, one invented list. No rule for any clinic. It sorts by
+      what has to travel, and says nothing about how ill somebody is.
+
+  - layout: statement
+    heading: What the road costs
+    body: |
+      An invented province, 120 **simulated** places.
+
+      An invented speed: 30 km an hour, door to door.
+    notes: |
+      The man from the village: 60 km each way, 4 hours there and back.
+
+  - layout: figure
+    heading: A stroll, or a day
+    chunk: fig-road
+    body: |
+      Simulated places, invented speed.
+    notes: |
+      Each dot is a place of care. Dashed line: the man's four hours. Half of the
+      places are 3.7 hours or more there and back.
+
+  - layout: statement
+    heading: Every day, in the whole province
+    body: |
+      About **56** calls, **5,700** km and **190** hours of travel saved.
+
+      *Simulated places, invented shares.*
+    notes: |
+      2 of 100 visits lead to the capital, 3 in 10 of those could be calls, and
+      2 calls in 10 end in a journey anyway. All invented.
+
+  - layout: statement
+    heading: Who makes the calls?
+    body: |
+      A call that ends with "you had better come in" serves the patient twice.
+    notes: |
+      Now change sides: from the patient's hours to the doctor's minutes.
+
+  - layout: content
+    heading: Ten people, by hand
+    body: |
+      | Invented | Minutes |
+      |---|--:|
+      | All come in, 10 each | 100 |
+      | Calls of 6, 2 come in | 80 |
+      | Calls of 6, 4 come in | 100 |
+      | Calls of 6, 6 come in | 120 |
+    notes: |
+      The level is at 4 in 10. In general: one minus the length of a call divided
+      by the length of a visit.
+
+  - layout: statement
+    heading: Two ledgers
+    body: |
+      With 6 in 10 coming in, the doctor **loses 20 minutes**.
+
+      The other 4 patients are **spared 16 hours** on the road.
+    notes: |
+      Invented minutes, and everybody as far away as our man. Loss and gain land
+      on different people.
+
+  - layout: figure
+    heading: Then new people call
+    chunk: fig-workload
+    body: |
+      Invented minutes.
+    notes: |
+      Two new calls for every ten old visits. The level share falls from 40% to
+      23%.
+
+  - layout: content
+    heading: A model from general practice
+    body: |
+      Salisbury and colleagues, 2020, United Kingdom:
+
+      - Telephone first: **3% more** work
+      - Video first: **31% more**
+      - Less work by telephone if at least 55% need no visit, with no new demand
+    notes: |
+      Calls of 5 minutes, visits of 9, 52% finished by telephone. Little solid
+      evidence on new demand. Justify by benefit to patients.
+
+  - layout: content
+    heading: What trials found
+    body: |
+      Cochrane review, 93 trials, to 2013. **Telephone alone left out.**
+
+      - Heart failure: no clear difference in deaths
+      - Diabetes: blood sugar measure 0.31 points lower
+      - Cost: unclear
+    notes: |
+      Flodgren and others, 2015. Heart failure: risk ratio 0.89, 95% interval
+      0.76 to 1.03, moderate to high certainty. Diabetes: high certainty, 0.24 to
+      0.37. A third of the trials added telemedicine to usual care.
+
+  - layout: statement
+    heading: Video, watched closely
+    body: |
+      Appeared safe and popular with some, where conditions were met.
+
+      Used for **2% to 22%** of the consultations of those taking part.
+    notes: |
+      Greenhalgh and others, 2018, three clinics of a London hospital trust. No
+      trial. It worked better when the two knew each other.
+
+  - layout: content
+    heading: What the telephone missed
+    body: |
+      95 safety incidents, United Kingdom:
+
+      - The wrong kind of contact
+      - Too little asked, nothing examined
+      - No advice on what to do next
+      - No follow-up
+    notes: |
+      Payne and others, 2023. Deaths and serious harm were extremely rare.
+      Incidents cannot say how often. Treat a decision made at a distance as
+      provisional.
+
+  - layout: content
+    heading: The safety net
+    body: |
+      | Say | For example |
+      |---|---|
+      | What next | "I ring on Friday, two to four" |
+      | If worse | "Do not wait: come in" |
+      | No call | "Ring us by five" |
+      | Check | "What will you do?" |
+    notes: |
+      Invented words. Write it in the record, and send it by text where that
+      helps.
+
+  - layout: content
+    heading: At the clinic's end
+    body: |
+      - A call-back list: name, time
+      - A rule for no answer
+      - Somebody reads it before going home
+      - Can the patient talk? Who can hear?
+      - Who may treat, who pays?
+    notes: |
+      The WHO recommends telemedicine to add to face to face care, not replace
+      it. Who cannot use it at all has a chapter of its own.
+
+  - layout: statement
+    heading: Monday
+    body: |
+      Sort ten real visits.
+
+      Count the calls that end in a visit anyway, and the new callers.
+    notes: |
+      Sort them with the people who do the visits.
+
+  - layout: statement
+    heading: '"Can I see what you wrote?"'
+    body: |
+      He can hear the doctor from home.
+
+      Next: may he read his record?
+    notes: |
+      The next chapter, My Own Folder.

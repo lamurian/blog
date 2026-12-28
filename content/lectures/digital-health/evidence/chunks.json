@@ -1,0 +1,128 @@
+{
+  "chunks": {
+    "adjusted": {
+      "code": "level <- lm(bdi_2 ~ bdi_0 + treatment, data = two)\nfull <- lm(bdi_2 ~ bdi_0 + treatment + drug + episode,\n           data = two)\ngain <- function(m) {  # points better with the program\n  -c(coef(m)[[\"treatmentprogram\"]],\n     rev(confint(m)[\"treatmentprogram\", ]))\n}\nways <- rbind(simple = c(-diff(simple$estimate),\n                         simple$conf.int),\n              level = gain(level), full = gain(full))\ncolnames(ways) <- c(\"gain\", \"low\", \"high\")\nround(ways, 1)",
+      "output": "       gain  low high\nsimple  3.4 -0.4  7.2\nlevel   4.0  0.6  7.3\nfull    3.0 -0.6  6.6"
+    },
+    "apps": {
+      "code": "apps <- read.csv(\"../files/apps.csv\")  # invented by hand\ndownloadable <- apps[apps$downloads > 0, ]\ndownloadable$per100 <- 100 * downloadable$active /\n  downloadable$downloads\ntablets <- apps[apps$app == 2, ]       # reminders to take tablets\ntexts <- apps[apps$app == 1, ]         # vaccination reminders\ncolSums(downloadable[c(\"downloads\", \"active\")])",
+      "output": "downloads    active \n   713100     61990 "
+    },
+    "blues": {
+      "code": "blues <- read.csv(\"../../data/beatblues.csv\")  # real patients\nblues$treatment <- factor(blues$treatment, c(\"usual\", \"program\"))\nmonths <- c(0, 2, 3, 5, 8)\nanswered <- sapply(months, function(m) {\n  has <- !is.na(blues[[paste0(\"bdi_\", m)]])\n  tapply(has, blues$treatment, sum)\n})\ncolnames(answered) <- paste(\"month\", months)\nn <- table(blues$treatment)            # patients in each group\ngone <- n - answered[, \"month 8\"]      # no score at month 8\nanswered",
+      "output": "        month 0 month 2 month 3 month 5 month 8\nusual        48      45      36      29      25\nprogram      52      52      37      29      27"
+    },
+    "deltas": {
+      "code": "delta <- c(-behind, 0, behind / 2, behind)\nlead <- stay_gap - delta * gone[[\"program\"]] / n[[\"program\"]]\nround(data.frame(delta, lead), 1)",
+      "output": "  delta lead\n1  -6.9  5.9\n2   0.0  2.6\n3   3.5  1.0\n4   6.9 -0.7"
+    },
+    "fig-apps": {
+      "alt": "Horizontal bars, one for each downloadable app, showing people who used it last month for every 100 downloads. Looking at laboratory results and booking a visit lead with about 30. Most apps are below 10, the tablet reminder about 4, and video visits under 1.",
+      "caption": "Invented figures for the 12 downloadable apps of our list. Downloads count since the start, users only last month.",
+      "code": "library(ggplot2)\nshort <- c(\"tablet reminders\", \"pregnancy weekly\",\n  \"counting steps\", \"pressure diary\", \"booking a visit\",\n  \"chat with a nurse\", \"nearest clinic\", \"missing medicine\",\n  \"breathing exercises\", \"laboratory results\", \"video visits\",\n  \"dose calculator\")\nd <- downloadable\nd$label <- paste0(short, \"\\n\",\n  format(d$active, big.mark = \",\", trim = TRUE), \" of \",\n  format(d$downloads, big.mark = \",\", trim = TRUE))\nd$label <- factor(d$label, d$label[order(d$per100)])\nggplot(d, aes(per100, label)) +\n  geom_col(aes(fill = app == 2), width = 0.7) +\n  geom_text(aes(label = round(per100)), hjust = -0.25) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 38)) +\n  labs(x = \"Users last month per 100 downloads\", y = NULL)",
+      "figure": "figures/fig-apps-1.svg",
+      "output": ""
+    },
+    "fig-who": {
+      "alt": "Two panels of mean depression score over months. With the program, those who stayed fall steeply from about 22 to 11 at month two and 9 at month eight, while those who left fall only from 23 to 19. With usual care the two lines from start to month two lie close together, and those who stayed drift down to about 14.",
+      "caption": "Real trial. In the program group, those with no score at eight months had improved far less by month two.",
+      "code": "path <- do.call(rbind, lapply(c(TRUE, FALSE), function(s) {\n  use <- if (s) months else c(0, 2)\n  do.call(rbind, lapply(use, function(m) {\n    mean_score <- tapply(blues[[paste0(\"bdi_\", m)]][blues$stayed == s],\n      blues$treatment[blues$stayed == s], mean, na.rm = TRUE)\n    data.frame(month = m, score = as.numeric(mean_score),\n               treatment = names(mean_score), stayed = s)\n  }))\n}))\npath$arm <- factor(path$treatment, c(\"program\", \"usual\"),\n                   c(\"Program\", \"Usual care\"))\npath$who <- factor(path$stayed, c(TRUE, FALSE),\n                   c(\"score at month 8\", \"none at month 8\"))\nat2 <- path[path$month == 2, ]   # label the scores at month 2\nat2$above <- at2$score == ave(at2$score, at2$arm, FUN = max)\nggplot(path, aes(month, score, colour = who, linetype = who,\n                 shape = who)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  geom_text(data = at2, aes(label = round(score),\n    vjust = ifelse(above, -0.8, 1.8)), show.legend = FALSE) +\n  facet_wrap(~arm, ncol = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(breaks = months) +\n  scale_y_continuous(limits = c(0, 28)) +\n  labs(x = \"Months since the start\", y = \"Average score\",\n       colour = NULL, linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-who-1.svg",
+      "output": ""
+    },
+    "left": {
+      "code": "blues$stayed <- !is.na(blues$bdi_8)\nblues$early <- blues$bdi_0 - blues$bdi_2   # fall by month 2\nearly <- with(blues, tapply(early, list(treatment, stayed),\n                            mean, na.rm = TRUE))\ncolnames(early) <- c(\"left\", \"stayed\")\nround(early, 1)",
+      "output": "        left stayed\nusual    4.8    4.0\nprogram  4.2   11.1"
+    },
+    "twomonths": {
+      "code": "two <- blues[!is.na(blues$bdi_2), ]\ntwo$fall <- two$bdi_0 - two$bdi_2      # positive: better\nstart <- tapply(two$bdi_0, two$treatment, mean)\nafter <- tapply(two$bdi_2, two$treatment, mean)\nfall <- tapply(two$fall, two$treatment, mean)\nsimple <- t.test(two$fall[two$treatment == \"program\"],\n                 two$fall[two$treatment == \"usual\"])\nround(rbind(start, after, fall), 1)\nround(simple$conf.int, 1)",
+      "output": "      usual program\nstart  23.9    22.5\nafter  19.5    14.7\nfall    4.4     7.8\n[1] -0.4  7.2\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "whatif": {
+      "code": "blues$late <- blues$bdi_0 - blues$bdi_8    # fall by month 8\nlate <- with(blues, tapply(late, treatment, mean, na.rm = TRUE))\nstay_gap <- late[[\"program\"]] - late[[\"usual\"]]\nbehind <- early[\"program\", \"stayed\"] - early[\"program\", \"left\"]\neverybody <- (answered[\"program\", \"month 8\"] * late[[\"program\"]] +\n  gone[[\"program\"]] * (late[[\"program\"]] - behind)) /\n  n[[\"program\"]]\nround(c(stayers = stay_gap,\n        behind = behind,\n        what_if = everybody - late[[\"usual\"]]), 1)",
+      "output": "stayers  behind what_if \n    2.6     6.9    -0.7 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/digital-health/evidence/figures/fig-apps-1.svg": "ba1a32c6d6da6c08931bf873f0facd5284099509a09dafcb54caf2974ada762d",
+    "content/lectures/digital-health/evidence/figures/fig-who-1.svg": "ea441eac5143837a147360cab638c9cdbe08b1c4fc7866c36e4f1c510b8f81d9",
+    "content/lectures/digital-health/evidence/index.md": "013a7445adb354524af0331bfa5532e3e75545a88616ccc47eaa45b814973e8a",
+    "content/lectures/digital-health/evidence/index.qmd": "e3613527270cf3eaa0e47e0f39bb48fe79629ab42032caf3218678ffe94f83ae",
+    "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
+    "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
+    "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
+    "content/lectures/digital-health/files/costs.csv": "04ab44a333de5ad07abfcad271b73d8c59d63bffabfe93083230b82bb0d7716e",
+    "content/lectures/digital-health/files/facilities.csv": "713f1563667c055a6c96a4c78f724db7914ebe234c37a51db7b6dcf9653748fc",
+    "content/lectures/digital-health/files/lists.csv": "72f9cf1dcd05aa6a6a7ebcbc5fa4edc5300ed24500b1a4022d136455704491e8",
+    "content/lectures/digital-health/files/load.csv": "d296d45198661e744b58e102eee7dbdc034c9fa386ea50f703f9ad18ab5663b8",
+    "content/lectures/digital-health/files/online.csv": "37953d2059f0e3da8380c17ddb8c2325b0f84e13a9466b6de1de606dd225af6e",
+    "content/lectures/digital-health/files/outages.csv": "aebcafde00f6ee4ef6cdc7f567a3e25ccadd1f6003af1e783fa5470fc2d17f09",
+    "content/lectures/digital-health/files/permits.csv": "7488255f13c0cfb4c8c83768d18f5d3bb9e016eb15623e64070f2761729146fa",
+    "content/lectures/digital-health/files/province.R": "d1c05bcb8156b7179fde705c52154ad0755b5503a67235fd6c46450c211a862f",
+    "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
+    "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
+    "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

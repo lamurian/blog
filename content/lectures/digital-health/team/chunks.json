@@ -1,0 +1,128 @@
+{
+  "chunks": {
+    "fig-calls": {
+      "alt": "Bars of calls for help for each of 24 months from January 2022 to December 2023. The first six months have very few calls. Later the bars jump every three months and then fall. Several peaks rise above the line for one person, and only July 2023 rises above the line for two people.",
+      "caption": "Simulated calls for help in an invented province. The dashed lines show how many calls one and two people could take in a month, at our invented times.",
+      "code": "library(ggplot2)\nmonth$date <- as.Date(month$month)\none <- hours * 60 / per_call   # calls that one person can take\nggplot(month, aes(date, calls)) +\n  geom_col() +\n  geom_hline(yintercept = c(one, 2 * one), linetype = \"dashed\",\n             colour = \"#8a4b00\", linewidth = 0.8) +\n  annotate(\"text\", x = as.Date(\"2021-12-15\"),\n           y = c(one, 2 * one) + 14, hjust = 0, colour = \"#8a4b00\",\n           label = c(\"1 person\", \"2 people\")) +\n  scale_x_date(breaks = as.Date(c(\"2022-01-01\", \"2022-07-01\",\n                                  \"2023-01-01\", \"2023-07-01\")),\n               labels = c(\"Jan\\n2022\", \"Jul\\n2022\",\n                          \"Jan\\n2023\", \"Jul\\n2023\")) +\n  labs(x = NULL, y = \"Calls in the month\")",
+      "figure": "figures/fig-calls-1.svg",
+      "output": ""
+    },
+    "fig-leak": {
+      "alt": "Four lines over ten years, all starting near 41 percent. With no more training the line falls below 10 percent. With a yearly round alone it rises a little and levels off under 50 percent. With newcomers trained it climbs steadily towards 90 percent. With both it reaches 100 percent in the fifth year.",
+      "caption": "Share of staff trained in a simulated province, if 15 in 100 leave each year and a yearly round has 300 seats. All invented.",
+      "code": "ggplot(plans, aes(year)) +\n  geom_line(aes(y = 100 * both), colour = \"#0f7981\", linewidth = 1.2) +\n  geom_line(aes(y = 100 * newcomers), colour = \"#0f7981\",\n            linewidth = 1.2, linetype = \"22\") +\n  geom_line(aes(y = 100 * round), colour = \"#8a4b00\", linewidth = 1.2) +\n  geom_line(aes(y = 100 * nothing), colour = \"#8a4b00\",\n            linewidth = 1.2, linetype = \"22\") +\n  annotate(\"text\", x = 10, y = c(94, 74, 53, 17), hjust = 1,\n           colour = rep(c(\"#0f7981\", \"#8a4b00\"), each = 2),\n           label = c(\"both\", \"newcomers only\", \"yearly round only\",\n                     \"no more training\")) +\n  scale_x_continuous(breaks = 0:5 * 2) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Years from now\", y = \"Staff trained (%)\")",
+      "figure": "figures/fig-leak-1.svg",
+      "output": ""
+    },
+    "holes": {
+      "code": "q <- c(0.05, 0.15, 0.25)\nholes <- data.frame(q,\n  nothing = sapply(q, function(x) share(FALSE, 0, x)[6]),\n  level = pmin(300 / q / staff, 1),\n  hold = q * trained)\nround(holes, 2)",
+      "output": "     q nothing level   hold\n1 0.05    0.31  1.00  83.75\n2 0.15    0.18  0.48 251.25\n3 0.25    0.10  0.29 418.75"
+    },
+    "leak": {
+      "code": "# Share trained, year by year. Newcomers: all who arrive are taught.\n# Seats: places on a yearly course for those not yet taught.\nshare <- function(newcomers, seats, q = leave) {\n  t <- trained\n  for (y in 1:10) {\n    now <- (1 - q) * t[y] + if (newcomers) q * staff else 0\n    t[y + 1] <- min(now + seats, staff)\n  }\n  t / staff\n}\nplans <- data.frame(year = 0:10,\n  nothing = share(FALSE, 0), round = share(FALSE, 300),\n  newcomers = share(TRUE, 0), both = share(TRUE, 300))\nround(100 * plans[c(2, 6, 11), -1])",
+      "output": "   nothing round newcomers both\n2       34    42        49   57\n6       18    45        74  100\n11       8    47        88  100"
+    },
+    "load": {
+      "code": "rollout <- read.csv(\"../files/rollout.csv\")    # simulated\nplaces <- read.csv(\"../files/facilities.csv\")  # simulated\n# Calls for help in each month, from the places then connected.\nmonth <- aggregate(calls ~ month, data = rollout, FUN = sum)\nsum(month$calls)\nrange(month$calls)",
+      "output": "[1] 3041\n[1]   3 312"
+    },
+    "longer": {
+      "code": "m <- c(20, per_call, 60)\nround(rbind(average = people(usual, m), fullest = people(full, m)), 1)",
+      "output": "        [,1] [,2] [,3]\naverage  0.4  0.8  1.3\nfullest  1.0  2.1  3.1"
+    },
+    "minutes": {
+      "code": "kinds <- data.frame(\n  kind = c(\"by telephone\", \"repair from afar\", \"visit\"),\n  share = c(0.7, 0.2, 0.1), minutes = c(10, 45, 240))\nper_call <- sum(kinds$share * kinds$minutes)\nhours <- 100   # a month that one person has free for calls\npeople <- function(calls, m = per_call) calls * m / 60 / hours\nusual <- round(mean(month$calls))\nfull <- max(month$calls)\nround(c(average = people(usual), fullest = people(full)), 2)",
+      "output": "average fullest \n   0.85    2.08 "
+    },
+    "oneyear": {
+      "code": "staff <- sum(places$staff)\ntrained <- sum(places$trained)\nleave <- 0.15                      # invented share leaving a year\ngone <- round(leave * trained)\nleft <- trained - gone\nagain <- round((1 - leave) * left)\nround(100 * c(trained, left, again) / staff)",
+      "output": "[1] 41 34 29"
+    },
+    "small": {
+      "code": "set.seed(210)\nempty <- replicate(2000, sum(rbinom(nrow(places), places$trained,\n                                    (1 - leave)^3) == 0))\nsum(places$trained == 0)          # places with nobody trained now\nmean(empty)                       # after three years, on average\nquantile(empty, c(0.05, 0.95))",
+      "output": "[1] 2\n[1] 6.1915\n 5% 95% \n  3   9 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
+    "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
+    "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
+    "content/lectures/digital-health/files/costs.csv": "04ab44a333de5ad07abfcad271b73d8c59d63bffabfe93083230b82bb0d7716e",
+    "content/lectures/digital-health/files/facilities.csv": "713f1563667c055a6c96a4c78f724db7914ebe234c37a51db7b6dcf9653748fc",
+    "content/lectures/digital-health/files/lists.csv": "72f9cf1dcd05aa6a6a7ebcbc5fa4edc5300ed24500b1a4022d136455704491e8",
+    "content/lectures/digital-health/files/load.csv": "d296d45198661e744b58e102eee7dbdc034c9fa386ea50f703f9ad18ab5663b8",
+    "content/lectures/digital-health/files/online.csv": "37953d2059f0e3da8380c17ddb8c2325b0f84e13a9466b6de1de606dd225af6e",
+    "content/lectures/digital-health/files/outages.csv": "aebcafde00f6ee4ef6cdc7f567a3e25ccadd1f6003af1e783fa5470fc2d17f09",
+    "content/lectures/digital-health/files/permits.csv": "7488255f13c0cfb4c8c83768d18f5d3bb9e016eb15623e64070f2761729146fa",
+    "content/lectures/digital-health/files/province.R": "d1c05bcb8156b7179fde705c52154ad0755b5503a67235fd6c46450c211a862f",
+    "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
+    "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
+    "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
+    "content/lectures/digital-health/team/figures/fig-calls-1.svg": "24e9ce4615b1cefed9de1d6834a25e655074cfa9329d878816099c7239cf2b67",
+    "content/lectures/digital-health/team/figures/fig-leak-1.svg": "defcd9193cb3140f0b99473ef118504f2711b015d8f926fb9ee12c58e56c15cd",
+    "content/lectures/digital-health/team/index.md": "abdd80136fbef0325869b7fee6d1d054de7856a41c8a9fa9a1b807a12f9d13e0",
+    "content/lectures/digital-health/team/index.qmd": "63319a56abab476edac4c68eb45f74cfbfca0dfaab5d2bbfa07d3797cb1461f3",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -1,0 +1,227 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The queue is gone. So are some patients
+
+slides:
+  - layout: statement
+    body: |
+      The booking desk closes. Booking is online.
+
+      By Friday the queue is gone.
+    notes: |
+      The director photographs the empty bench. Ask the room: success or not?
+
+  - layout: statement
+    heading: '"Where did they go?"'
+    body: |
+      The system was up all week. Every booking that was started went through.
+
+      A booking nobody could begin leaves no trace.
+    notes: |
+      The health officer answers for everybody in the district, not only for the
+      people in the records.
+
+  - layout: content
+    heading: A close neighbour of booking
+    body: |
+      European Union, 2022, read their own health record online:
+
+      - high education: **36 in 100**
+      - low education: **15 in 100**
+
+      Nobody over 74 was asked.
+    notes: |
+      Eurostat survey, ages 16 to 74, last three months. We have no figures on
+      booking; reading a record needs much the same things.
+
+  - layout: content
+    heading: Two ways to measure a gap
+    body: |
+      | 2022 | High, low | Points | Times |
+      |---|--:|--:|--:|
+      | Finland | 85, 68 | 18 | 1.3 |
+      | EU | 36, 15 | 21 | 2.4 |
+      | Romania | 23, 1.3 | 22 | 17 |
+    notes: |
+      Difference: subtract. Ratio: divide. By difference the three are close. By
+      ratio Romania is far from the others.
+
+  - layout: figure
+    heading: Drawn twice
+    chunk: fig-education
+    body: |
+      Denmark is widest above, Romania below.
+    notes: |
+      Upper panel: an ordinary axis, length is the difference. Lower: each step
+      multiplies, length is the ratio. Same numbers.
+
+  - layout: content
+    heading: Age, by hand
+    body: |
+      | Read their record | Finland | Romania |
+      |---|--:|--:|
+      | 25 to 54 | 81.4 | 10.9 |
+      | 65 to 74 | 69.4 | 3.6 |
+      | Difference | 12.0 | 7.3 |
+      | Ratio | 1.2 | 3.0 |
+    notes: |
+      Ask which country has the wider gap, the one with 12 points or the one
+      with 3 times. Both answers are right.
+
+  - layout: statement
+    heading: Say all four numbers
+    body: |
+      The two shares, the difference and the ratio.
+
+      One alone can be chosen to suit the speaker.
+    notes: |
+      And neither gap says how many are out altogether: 31 in 100 of older Finns,
+      96 in 100 of older Romanians.
+
+  - layout: content
+    heading: A ladder, not a door
+    steps: true
+    body: |
+      - A line
+      - A device
+      - Skills
+      - Trust
+      - A language
+      - A page that fits
+    notes: |
+      Internet use in 2022: Finland 93, Romania 86 in 100. Reading a record: 79
+      and 8. A line is only the first rung.
+
+  - layout: statement
+    heading: eHealth literacy
+    body: |
+      Israel, 2008: people who rated their own skill high were younger and a
+      little better educated.
+
+      People with a chronic illness rated it lower.
+    notes: |
+      Neter and Brainin, a telephone survey of people who used the internet for
+      health. It is what they thought they could do; nobody watched them do it.
+
+  - layout: content
+    heading: Six shares we invented
+    body: |
+      | Of those who reach it, pass | Poorest fifth | Richest fifth |
+      |---|--:|--:|
+      | A line | 80% | 98% |
+      | A device | 75% | 97% |
+      | Skills | 65% | 90% |
+      | Trust | 80% | 90% |
+      | A language | 85% | 98% |
+      | A page that fits | 90% | 97% |
+    notes: |
+      Say it: the district is invented, its adults are simulated, and these
+      shares are made up for the sum. No row looks like a scandal.
+
+  - layout: figure
+    heading: Small losses multiply
+    chunk: fig-ladder
+    body: |
+      Simulated district, invented shares.
+    notes: |
+      24 of the poorer hundred arrive, 73 of the richer. Mending skills alone
+      lifts 24 to 33.
+
+  - layout: statement
+    heading: A new app
+    body: |
+      Poorest: 24 to **25**. Richest: 73 to **83**.
+
+      Use is up. So is the gap: 49 points to **58**.
+
+      *Invented.*
+    notes: |
+      Intervention-generated inequality: it helps, and helps the better off more.
+      The report "use is up" is true.
+
+  - layout: content
+    heading: Where it starts
+    body: |
+      - Who can get it
+      - Who takes it up
+      - Who stays with it
+      - For whom it works
+    notes: |
+      Veinot, Mitchell and Ancker, 2018. Precautions: libraries and community
+      groups, text messages, offer to all, plain words, paid training and help,
+      test with those likely to struggle.
+
+  - layout: content
+    heading: Keep another door open
+    body: |
+      - A desk or a telephone, with the same appointments
+      - No extra fee, no sigh
+      - A **paid** helper, under rules on who may see what
+      - Still there in year two
+    notes: |
+      A grandchild who helps also sees the record. The person decides what a
+      helper may open.
+
+  - layout: statement
+    heading: Who is in your records?
+    body: |
+      Of those who book, **25 in 100** are from the poorest fifth.
+
+      Of those left out, **74 in 100**.
+
+      *Simulated district, invented shares.*
+    notes: |
+      The two fifths are about equally large. A survey inside the app questions
+      only the people who got in.
+
+  - layout: content
+    heading: Count those who did not come
+    body: |
+      - A list the app did not make
+      - Who came last year and not since, by village and age
+      - Telephone or visit some, and ask where they stopped
+      - Count bookings begun and not finished
+      - Say what would reopen the desk
+    notes: |
+      Keep only what the counting needs.
+
+  - layout: figure
+    heading: Pale grey
+    chunk: fig-contrast
+    body: |
+      WCAG 2.2, level AA: at least 4.5 to 1.
+    notes: |
+      Large text, 18 point or 14 point bold, may have 3 to 1. Logos and
+      greyed-out buttons are excused.
+
+  - layout: content
+    heading: Five things to change on a page
+    body: |
+      1. Contrast at least 4.5 to 1
+      2. Text grows to 200 per cent
+      3. Targets at least 24 by 24 CSS pixels
+      4. No memory test without another way or help
+      5. Do not ask twice
+    notes: |
+      WCAG 2.2: the first four are level AA, the fifth level A. Each has
+      exceptions. Then watch five people try it.
+
+  - layout: statement
+    heading: Three questions for Monday
+    body: |
+      How else can a person get in?
+
+      Who has stopped coming?
+
+      Which rung did they stop at?
+    notes: |
+      There is nothing wrong with the people. The door has six steps and no
+      handrail.
+
+  - layout: statement
+    heading: And does it help?
+    body: |
+      We can open the door wider. Is it worth going through?
+
+      The director is ready: 48,000 downloads.
+    notes: |
+      The next chapter: Does the App Work?

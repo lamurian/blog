@@ -1,0 +1,241 @@
+request,received,applicant,purpose,sources,complete,decided,decision,opened,fee
+1,2023-01-02,university,research,2,2023-01-10,2023-03-28,granted,2023-05-24,2560
+2,2023-01-02,university,research,1,2023-02-08,2023-05-01,refused,,
+3,2023-01-03,company,insurance prices,4,2023-06-18,2023-07-29,refused,,
+4,2023-01-04,university,research,1,2023-02-19,2023-05-16,granted,2023-07-12,2050
+5,2023-01-08,university,research,4,2023-02-09,2023-03-31,granted,2024-01-21,3500
+6,2023-01-12,company,advertising,2,2023-02-24,2023-04-17,refused,,
+7,2023-01-19,company,new product,3,2023-04-08,2023-06-06,granted,2024-02-08,4580
+8,2023-01-22,company,research,2,2023-03-30,2023-05-18,granted,2023-08-14,2670
+9,2023-01-25,public body,statistics,2,,,withdrawn,,
+10,2023-01-25,company,research,1,2023-02-28,2023-04-16,granted,2023-06-05,2280
+11,2023-01-31,university,research,1,2023-02-24,2023-03-19,granted,2023-04-14,2000
+12,2023-01-31,company,research,2,2023-02-20,2023-03-22,granted,2023-08-04,2520
+13,2023-02-01,public body,statistics,1,2023-02-11,2023-03-10,granted,2023-05-22,1280
+14,2023-02-03,university,research,3,2023-03-06,2023-04-12,granted,2023-08-10,3540
+15,2023-02-04,university,research,3,2023-03-15,2023-05-26,granted,2023-08-24,3490
+16,2023-02-12,university,research,1,2023-03-11,2023-04-06,granted,2023-05-13,1260
+17,2023-02-13,university,research,1,2023-05-15,2023-06-28,granted,2023-08-09,2510
+18,2023-02-17,university,research,1,2023-03-12,2023-04-20,granted,2023-05-23,2210
+19,2023-02-21,university,research,3,2023-05-01,2023-06-04,granted,2023-09-29,4980
+20,2023-03-02,university,research,4,2023-09-24,2023-11-24,refused,,
+21,2023-03-07,university,research,3,2023-05-14,2023-06-30,granted,2024-03-16,2790
+22,2023-03-08,public body,planning,3,2023-04-23,2023-06-15,granted,2024-01-05,2940
+23,2023-03-09,university,research,3,2023-04-23,2023-05-30,granted,2023-10-12,3980
+24,2023-03-09,university,research,1,2023-04-08,2023-05-22,granted,2023-07-09,1910
+25,2023-03-09,public body,statistics,3,2023-06-17,2023-08-16,granted,2023-12-17,3400
+26,2023-03-11,public body,statistics,2,2023-04-24,2023-06-23,granted,2023-09-23,2590
+27,2023-03-13,university,research,2,,,withdrawn,,
+28,2023-03-13,university,research,2,2023-04-30,2023-06-17,granted,2023-10-27,3340
+29,2023-03-19,university,research,1,,,withdrawn,,
+30,2023-03-20,university,research,1,,,withdrawn,,
+31,2023-03-26,public body,statistics,1,2023-04-27,2023-05-26,granted,2023-08-11,2460
+32,2023-03-26,company,new product,3,2023-04-12,2023-05-17,granted,2023-10-24,3820
+33,2023-03-27,university,research,5,2023-05-10,2023-06-30,refused,,
+34,2023-03-28,public body,planning,3,2023-05-19,2023-08-03,granted,2023-10-18,3870
+35,2023-03-28,university,research,1,2023-08-04,2023-09-08,granted,2023-10-26,1770
+36,2023-03-29,university,research,2,2023-05-18,2023-07-08,granted,2023-10-10,2610
+37,2023-04-04,public body,planning,1,2023-05-23,2023-07-07,granted,2023-09-15,2070
+38,2023-04-04,company,new product,2,2023-05-07,2023-07-01,granted,2023-09-30,2260
+39,2023-04-06,university,research,1,2023-05-02,2023-07-12,granted,2023-08-22,1690
+40,2023-04-07,university,research,4,2023-05-19,2023-08-02,granted,2023-11-06,2900
+41,2023-04-08,public body,statistics,2,2023-06-29,2023-07-31,granted,2023-09-26,2060
+42,2023-04-09,public body,statistics,1,2023-04-23,2023-06-19,refused,,
+43,2023-04-14,university,research,1,2023-05-17,2023-07-15,granted,2023-09-21,1410
+44,2023-04-15,university,research,5,2023-06-02,2023-08-21,granted,2023-11-04,4860
+45,2023-04-17,public body,statistics,3,2023-05-09,2023-07-02,granted,2023-12-21,4370
+46,2023-04-17,university,research,3,2023-06-12,2023-07-31,granted,2023-10-26,3950
+47,2023-04-20,university,research,2,2023-05-20,2023-07-07,granted,2023-08-23,3350
+48,2023-04-21,university,research,3,2023-06-07,2023-08-09,granted,2024-01-12,3470
+49,2023-04-22,public body,planning,3,,,withdrawn,,
+50,2023-04-23,university,research,2,2023-05-30,2023-07-03,granted,2023-09-10,2780
+51,2023-04-25,public body,statistics,3,2023-07-08,2023-09-16,granted,2024-01-22,2020
+52,2023-04-27,university,research,3,2023-07-04,2023-08-01,granted,2023-11-20,2750
+53,2023-04-28,company,new product,5,2023-07-07,2023-08-24,refused,,
+54,2023-04-28,university,research,1,,,withdrawn,,
+55,2023-05-02,public body,statistics,2,2023-06-27,2023-08-14,granted,2023-10-11,2910
+56,2023-05-03,university,research,1,2023-05-17,2023-06-15,granted,2023-08-17,1600
+57,2023-05-05,university,research,4,2023-06-19,2023-07-27,granted,2024-05-14,4560
+58,2023-05-06,university,research,2,2023-07-09,2023-08-19,granted,2023-09-26,3760
+59,2023-05-09,university,research,4,2023-10-01,2023-12-03,granted,2024-04-18,5350
+60,2023-05-09,university,research,3,2023-07-14,2023-08-21,granted,2023-12-21,6700
+61,2023-05-10,public body,planning,2,2023-07-13,2023-09-20,refused,,
+62,2023-05-11,university,research,3,2023-06-16,2023-09-05,granted,2024-08-06,2760
+63,2023-05-14,university,research,3,2023-05-28,2023-08-22,granted,2024-02-11,3070
+64,2023-05-16,university,research,1,2023-06-30,2023-08-21,granted,2023-09-16,1320
+65,2023-05-17,public body,statistics,3,2023-06-21,2023-08-25,granted,2024-02-12,3310
+66,2023-05-18,university,research,2,2023-07-25,2023-09-03,granted,2023-11-20,2530
+67,2023-05-21,company,new product,3,2023-07-09,2023-08-16,granted,2023-11-19,2140
+68,2023-05-25,university,research,2,2023-06-24,2023-08-17,granted,2023-11-22,2250
+69,2023-05-26,public body,planning,4,,,withdrawn,,
+70,2023-05-30,university,research,2,2023-07-12,2023-09-06,granted,2023-10-21,2560
+71,2023-05-30,university,research,2,2023-06-16,2023-08-26,refused,,
+72,2023-05-30,university,research,4,2023-07-29,2023-10-11,granted,2024-07-02,3580
+73,2023-05-31,university,research,2,2023-08-30,2023-10-21,granted,2023-11-07,1750
+74,2023-06-01,university,research,2,2023-07-21,2023-08-26,granted,2024-01-02,2420
+75,2023-06-04,company,new product,4,2023-06-30,2023-09-12,granted,2023-11-16,4240
+76,2023-06-04,university,research,1,2023-07-03,2023-07-29,granted,2023-08-27,920
+77,2023-06-05,university,research,3,2023-07-15,2023-08-23,granted,2024-01-28,3040
+78,2023-06-22,university,research,3,2023-09-28,2023-12-04,granted,2024-04-11,2530
+79,2023-06-26,public body,planning,2,2023-07-28,2023-09-16,granted,2023-11-01,3420
+80,2023-06-30,university,research,1,2023-08-16,2023-09-22,granted,2023-10-21,1230
+81,2023-07-02,university,research,1,2023-08-11,2023-09-30,granted,2023-10-26,1790
+82,2023-07-07,university,research,2,2023-08-11,2023-11-08,granted,2023-12-30,2390
+83,2023-07-07,company,new product,5,2023-10-03,2023-12-29,granted,2024-03-17,6800
+84,2023-07-09,public body,statistics,3,2023-08-15,2023-09-27,granted,2024-03-26,3740
+85,2023-07-10,university,research,4,,,withdrawn,,
+86,2023-07-13,company,research,4,2023-11-28,2024-01-16,granted,,4150
+87,2023-07-19,university,research,6,2023-09-19,2023-11-12,granted,2024-05-21,5950
+88,2023-07-21,company,new product,2,2023-09-13,2023-11-20,granted,2024-01-17,3340
+89,2023-07-22,public body,statistics,4,2023-11-20,2024-03-14,granted,2024-07-06,4400
+90,2023-07-22,public body,planning,1,2023-08-05,2023-09-12,granted,2023-11-04,2510
+91,2023-08-01,university,research,2,2023-09-09,2023-10-30,granted,2024-03-02,2560
+92,2023-08-01,university,research,1,2023-09-23,2023-10-26,granted,2023-11-16,3200
+93,2023-08-02,company,new product,2,2023-08-30,2023-10-09,granted,2024-01-19,1380
+94,2023-08-03,university,research,3,2023-08-27,2023-10-29,refused,,
+95,2023-08-05,university,research,3,2023-11-10,2023-12-11,refused,,
+96,2023-08-09,public body,statistics,2,2023-09-16,2023-11-13,granted,2024-02-29,3790
+97,2023-08-10,public body,statistics,2,2023-10-29,2023-12-16,refused,,
+98,2023-08-11,public body,statistics,3,2023-11-18,2024-01-04,granted,2024-03-02,3650
+99,2023-08-14,public body,planning,2,2023-09-13,2023-11-17,granted,2024-01-03,2820
+100,2023-08-15,public body,planning,4,2023-11-03,2023-11-24,refused,,
+101,2023-08-18,company,advertising,2,2023-09-08,2023-10-08,refused,,
+102,2023-08-19,university,research,1,2023-09-16,2023-10-06,granted,2023-11-19,1450
+103,2023-08-25,university,research,1,2023-10-28,2023-12-23,granted,2024-02-06,2160
+104,2023-08-26,university,research,2,2023-09-25,2023-10-27,granted,2023-12-28,3690
+105,2023-08-26,company,research,2,2023-10-10,2023-12-11,granted,2024-04-01,2380
+106,2023-08-26,university,research,4,2023-11-02,2024-01-25,granted,2024-05-07,4250
+107,2023-08-28,university,research,2,2023-11-28,2024-02-07,granted,2024-06-03,3460
+108,2023-08-28,public body,planning,3,2023-10-17,2023-11-28,granted,2024-02-13,4220
+109,2023-09-01,public body,planning,3,2023-11-06,2024-01-09,granted,2024-03-09,4180
+110,2023-09-02,university,research,1,2023-09-28,2023-11-13,granted,2023-12-10,2780
+111,2023-09-03,university,research,3,2023-11-17,2024-03-09,refused,,
+112,2023-09-03,company,advertising,4,2023-09-28,2023-11-24,refused,,
+113,2023-09-04,university,research,1,,,withdrawn,,
+114,2023-09-04,university,research,3,2023-10-27,2023-12-15,granted,2024-04-08,4030
+115,2023-09-10,public body,planning,3,2023-11-05,2024-01-10,granted,2024-05-14,3590
+116,2023-09-13,university,research,1,2023-11-04,2023-11-27,granted,2024-01-22,1720
+117,2023-09-14,university,research,3,2024-02-23,2024-05-13,granted,2024-07-04,2620
+118,2023-09-14,public body,statistics,3,2023-10-19,2023-11-26,granted,2024-03-23,3200
+119,2023-09-16,company,research,3,2023-11-28,2024-02-16,granted,2024-06-23,3900
+120,2023-09-17,university,research,4,2023-11-10,2024-01-10,granted,2024-05-03,3460
+121,2023-09-19,public body,planning,2,2023-10-18,2023-11-28,granted,2024-03-13,2190
+122,2023-09-20,company,new product,2,2023-10-13,2023-12-07,granted,2024-02-13,3450
+123,2023-09-23,university,research,2,2023-10-08,2023-11-25,granted,2024-02-21,2040
+124,2023-09-28,company,advertising,2,2024-01-07,2024-03-01,refused,,
+125,2023-09-28,public body,planning,3,2023-11-20,2024-01-29,granted,2024-06-12,3760
+126,2023-10-03,public body,statistics,3,2023-10-26,2023-12-14,refused,,
+127,2023-10-03,public body,planning,1,2023-12-10,2024-01-28,granted,2024-04-04,1390
+128,2023-10-04,company,new product,2,2023-10-30,2023-12-11,granted,2024-04-19,3100
+129,2023-10-06,university,research,2,2023-11-09,2023-12-11,granted,2024-01-25,2800
+130,2023-10-08,university,research,2,2023-12-04,2024-01-28,granted,2024-07-01,2890
+131,2023-10-08,public body,planning,3,2023-10-26,2024-01-25,granted,2024-03-12,2360
+132,2023-10-10,public body,planning,2,2023-11-28,2024-01-09,granted,2024-04-06,2000
+133,2023-10-12,university,research,1,2023-11-28,2024-01-30,granted,2024-02-26,2060
+134,2023-10-20,university,research,2,2024-01-09,2024-02-19,granted,2024-05-30,1920
+135,2023-10-21,university,research,1,2023-11-13,2023-12-29,refused,,
+136,2023-10-22,university,research,2,2023-12-17,2024-01-28,granted,2024-05-29,4080
+137,2023-10-25,university,research,1,2023-11-29,2024-01-05,granted,2024-02-23,1250
+138,2023-10-27,university,research,2,2023-11-17,2024-02-01,granted,2024-03-20,1860
+139,2023-10-28,public body,statistics,2,,,withdrawn,,
+140,2023-10-29,public body,statistics,1,2023-12-31,2024-01-20,granted,2024-03-30,2070
+141,2023-10-30,university,research,2,2023-11-27,2024-02-16,granted,2024-07-11,1850
+142,2023-10-30,company,new product,2,2024-02-01,2024-02-28,granted,2024-03-25,2620
+143,2023-11-04,public body,planning,1,,,withdrawn,,
+144,2023-11-04,university,research,2,2024-01-08,2024-02-29,granted,2024-05-25,2800
+145,2023-11-08,public body,statistics,2,2023-11-23,2023-12-26,granted,2024-03-17,2170
+146,2023-11-09,university,research,3,2023-12-03,2024-01-25,granted,2024-07-10,3630
+147,2023-11-12,public body,statistics,5,,,withdrawn,,
+148,2023-11-17,university,research,2,2024-01-15,2024-03-27,granted,2024-04-30,2160
+149,2023-11-21,university,research,3,2024-01-05,2024-03-15,granted,2024-05-13,2480
+150,2023-11-21,company,advertising,1,2024-01-23,2024-02-24,refused,,
+151,2023-11-24,university,research,4,2024-03-06,2024-05-04,granted,2024-08-13,5890
+152,2023-11-25,university,research,3,2024-02-19,2024-05-18,granted,2024-08-20,3260
+153,2023-11-26,university,research,2,2024-04-10,2024-06-04,refused,,
+154,2023-11-29,university,research,2,2024-02-09,2024-04-05,granted,2024-07-12,2620
+155,2023-12-04,university,research,2,2024-01-26,2024-04-01,granted,2024-05-14,2730
+156,2023-12-06,university,research,3,2024-04-14,2024-05-30,granted,2024-08-05,3500
+157,2023-12-08,university,research,1,2024-02-16,2024-04-01,granted,2024-04-28,1840
+158,2023-12-10,company,new product,1,2024-01-02,2024-03-01,granted,2024-06-12,2220
+159,2023-12-12,university,research,5,2024-01-20,2024-05-04,granted,2024-08-09,6430
+160,2023-12-15,university,research,2,2024-01-31,2024-04-03,granted,2024-06-01,1980
+161,2023-12-15,company,new product,2,2024-03-07,2024-04-14,granted,2024-08-07,2110
+162,2023-12-23,university,research,1,2024-02-22,2024-03-27,granted,2024-07-05,1350
+163,2024-01-04,university,research,1,2024-01-22,2024-03-21,granted,2024-07-29,1740
+164,2024-01-13,university,research,1,2024-04-06,2024-05-12,granted,2024-06-03,1650
+165,2024-01-14,university,research,1,2024-02-20,2024-04-02,granted,2024-06-04,2020
+166,2024-01-14,university,research,3,2024-03-13,2024-06-02,granted,2024-10-29,3800
+167,2024-01-17,university,research,5,2024-03-13,2024-05-26,refused,,
+168,2024-01-18,company,insurance prices,2,2024-02-05,2024-04-05,refused,,
+169,2024-01-19,company,new product,3,2024-01-29,2024-04-08,granted,2024-06-15,3650
+170,2024-01-20,public body,statistics,1,2024-02-05,2024-03-10,granted,2024-05-16,1350
+171,2024-01-22,public body,planning,3,,,withdrawn,,
+172,2024-01-24,university,research,3,2024-04-17,2024-06-22,granted,2024-09-03,3290
+173,2024-01-29,public body,statistics,3,2024-05-18,2024-06-20,granted,2024-08-31,3530
+174,2024-01-31,public body,statistics,2,2024-03-12,2024-04-10,granted,2024-06-04,2950
+175,2024-02-03,university,research,1,2024-04-03,2024-06-06,granted,2024-08-15,1620
+176,2024-02-07,university,research,1,2024-03-14,2024-05-22,granted,2024-07-27,3280
+177,2024-02-14,public body,planning,2,,,withdrawn,,
+178,2024-02-17,university,research,3,2024-05-20,2024-07-08,granted,2024-10-23,3260
+179,2024-02-17,public body,statistics,2,2024-04-21,2024-06-08,granted,2024-08-15,2690
+180,2024-02-21,university,research,3,2024-05-04,2024-06-05,granted,2024-09-07,3330
+181,2024-02-22,university,research,4,,,withdrawn,,
+182,2024-02-23,university,research,7,2024-05-13,2024-09-18,granted,,4410
+183,2024-02-23,university,research,2,2024-03-16,2024-04-30,granted,2024-06-12,3160
+184,2024-02-26,company,new product,1,2024-04-28,2024-05-25,granted,2024-06-29,1170
+185,2024-03-05,university,research,1,2024-04-13,2024-05-05,granted,2024-07-09,1620
+186,2024-03-05,public body,statistics,2,2024-04-10,2024-05-21,granted,2024-08-08,2540
+187,2024-03-13,university,research,2,2024-04-09,2024-05-09,granted,2024-07-01,2800
+188,2024-03-18,public body,planning,3,2024-08-26,2024-10-16,refused,,
+189,2024-03-18,university,research,2,2024-04-30,2024-06-17,refused,,
+190,2024-03-20,university,research,1,2024-04-05,2024-05-14,granted,2024-06-23,1840
+191,2024-03-21,university,research,3,2024-05-01,2024-06-13,granted,2024-08-23,3290
+192,2024-03-22,university,research,5,2024-05-30,2024-08-02,refused,,
+193,2024-03-25,university,research,4,2024-07-15,2024-08-31,granted,2024-12-09,4390
+194,2024-03-27,university,research,2,2024-06-26,2024-08-18,granted,2024-10-24,2840
+195,2024-03-28,public body,statistics,2,2024-05-12,2024-07-01,granted,2024-08-07,3200
+196,2024-03-28,university,research,2,2024-04-30,2024-06-02,granted,2024-08-07,2360
+197,2024-04-02,university,research,4,2024-05-07,2024-07-12,granted,2024-11-30,5680
+198,2024-04-08,public body,planning,3,2024-06-09,2024-08-12,granted,2024-10-28,2170
+199,2024-04-10,public body,statistics,1,2024-04-28,2024-07-09,refused,,
+200,2024-04-12,university,research,2,2024-06-18,2024-07-22,granted,2024-10-25,3000
+201,2024-04-13,university,research,3,2024-07-12,2024-10-13,granted,,4410
+202,2024-04-15,university,research,1,2024-05-18,2024-06-30,granted,2024-09-30,1180
+203,2024-04-16,university,research,2,2024-05-30,2024-07-02,granted,2024-09-05,2760
+204,2024-04-16,university,research,2,2024-05-15,2024-07-05,granted,2024-08-29,2260
+205,2024-04-20,public body,planning,1,2024-08-02,2024-09-25,granted,2024-11-22,2300
+206,2024-04-22,public body,statistics,1,2024-05-10,2024-06-11,granted,2024-07-14,2010
+207,2024-04-28,public body,statistics,4,2024-05-31,2024-07-30,granted,2024-11-09,4870
+208,2024-05-04,university,research,2,2024-07-31,2024-10-09,granted,2024-12-18,2630
+209,2024-05-06,company,new product,3,2024-07-25,2024-09-20,granted,,2100
+210,2024-05-10,company,research,2,2024-07-13,2024-08-16,granted,,3570
+211,2024-05-12,university,research,2,,,withdrawn,,
+212,2024-05-13,university,research,2,2024-07-19,2024-09-22,granted,,2860
+213,2024-05-14,university,research,1,2024-06-09,2024-07-10,granted,2024-09-27,1820
+214,2024-05-14,university,research,3,2024-06-26,2024-10-16,refused,,
+215,2024-05-18,university,research,1,2024-06-27,2024-08-14,granted,2024-09-17,1670
+216,2024-05-20,university,research,1,2024-07-24,2024-09-06,granted,2024-11-09,1360
+217,2024-05-21,university,research,3,2024-08-23,2024-10-26,granted,,3350
+218,2024-05-22,company,research,5,2024-07-29,2024-09-18,granted,,5830
+219,2024-05-26,university,research,1,2024-06-30,2024-08-30,refused,,
+220,2024-05-28,university,research,2,2024-06-11,2024-07-29,granted,2024-10-02,2960
+221,2024-05-29,university,research,2,2024-06-23,2024-08-14,granted,2024-12-10,2650
+222,2024-05-30,company,research,2,2024-07-15,2024-08-24,granted,2024-12-21,2770
+223,2024-05-31,university,research,2,2024-07-04,2024-10-07,granted,2024-11-30,3510
+224,2024-06-01,university,research,2,2024-07-13,2024-08-19,granted,,2120
+225,2024-06-03,public body,statistics,5,2024-12-12,2025-01-13,granted,,6950
+226,2024-06-04,public body,statistics,2,2024-07-16,2024-09-01,granted,2024-11-20,2660
+227,2024-06-05,public body,statistics,6,2024-08-19,2024-10-26,granted,2024-12-13,5720
+228,2024-06-05,university,research,4,2024-09-28,2024-12-25,granted,,4200
+229,2024-06-06,university,research,2,,,withdrawn,,
+230,2024-06-06,university,research,3,2024-07-09,2024-08-31,granted,2024-11-20,2650
+231,2024-06-06,university,research,1,,,withdrawn,,
+232,2024-06-07,university,research,3,2024-07-30,2024-09-22,granted,,3080
+233,2024-06-11,public body,statistics,2,2024-08-28,2024-10-02,granted,2024-12-02,1730
+234,2024-06-11,public body,statistics,2,2024-07-13,2024-08-12,granted,2024-12-23,1690
+235,2024-06-16,public body,planning,1,2024-07-19,2024-08-30,granted,2024-10-06,2030
+236,2024-06-20,public body,planning,2,2024-08-17,2024-10-07,granted,2024-12-22,2820
+237,2024-06-23,university,research,3,2024-08-09,2024-10-30,granted,,3810
+238,2024-06-23,company,new product,2,2024-08-11,2024-09-15,granted,2024-11-13,1850
+239,2024-06-26,company,new product,1,2024-10-20,2024-12-01,granted,,1600
+240,2024-06-27,public body,statistics,1,2024-10-07,2024-11-22,granted,,2140

@@ -1,0 +1,132 @@
+{
+  "chunks": {
+    "changes": {
+      "code": "changed <- list(\n  \"As it was\" = test,\n  \"Cholesterol 10% higher\" = transform(test, chol = 1.1 * chol),\n  \"No cholesterol, filled with 0\" = transform(test, chol = 0),\n  \"No exercise pain, filled with 0\" = transform(test, exang = 0),\n  \"No top heart rate, filled with 0\" =\n    transform(test, thalach = 0))\nbefore <- alarm(test)\ncount <- function(patients) {\n  after <- alarm(patients)\n  c(alarms = sum(after), new = sum(after & !before),\n    lost = sum(before & !after), missed = sum(!after & ill))\n}\ncounts <- t(sapply(changed, count))\ncounts",
+      "output": "                                 alarms new lost missed\nAs it was                            38   0    0      8\nCholesterol 10% higher               40   2    0      8\nNo cholesterol, filled with 0        19   0   19     19\nNo exercise pain, filled with 0      27   0   11     16\nNo top heart rate, filled with 0     89  51    0      0"
+    },
+    "door": {
+      "code": "# limits we chose for the example, not clinical advice\nlimits <- list(trestbps = c(60, 260), chol = c(80, 700),\n               thalach = c(40, 230), exang = c(0, 1))\nstopped <- function(patients) {\n  bad <- mapply(function(x, lim) x < lim[1] | x > lim[2],\n                patients[names(limits)], limits)\n  sum(rowSums(bad) > 0)\n}\ndoor <- sapply(changed, stopped)\ndoor",
+      "output": "                       As it was           Cholesterol 10% higher \n                               0                                0 \n   No cholesterol, filled with 0  No exercise pain, filled with 0 \n                              90                                0 \nNo top heart rate, filled with 0 \n                              90 "
+    },
+    "fig-around": {
+      "alt": "A flow from top to bottom: values arrive from the record, a check at the door, the model with its version, a person who sees the answer and decides, and watching afterwards. Beside the check is a box saying no score and why. Beside the person is a box saying switched off, work the old way. Under everything lies the log.",
+      "caption": "Our drawing: the model is one box. The others are what a service has to add.",
+      "code": "",
+      "figure": "figures/fig-around-1.svg",
+      "output": ""
+    },
+    "fig-changes": {
+      "alt": "Four panels plotting each patient's risk after a change against the risk before, with dashed lines at 50 percent. With cholesterol 10 percent higher the marks hug the diagonal. With no cholesterol or no exercise pain answer many marks fall below it, some crossing into the lower right. With no heart rate nearly all marks jump to the top.",
+      "caption": "Each mark is a test patient; the changes are ours. Marks in the lower right lost their alarm, marks in the upper left gained one.",
+      "code": "library(ggplot2)\nrisk <- function(d) predict(model, d, type = \"response\")\nshort <- c(\"Cholesterol +10%\", \"No cholesterol\",\n           \"No exercise pain\", \"No heart rate\")\nmoved <- do.call(rbind, lapply(1:4, function(i) {\n  data.frame(change = short[i], before = risk(test),\n             after = risk(changed[[i + 1]]))\n}))\nmoved$change <- factor(moved$change, short)\nmoved$alarm <- with(moved, ifelse(before < 0.5 & after >= 0.5,\n  \"gained\", ifelse(before >= 0.5 & after < 0.5, \"lost\", \"same\")))\nhalf <- function(x) paste0(100 * x, \"%\")\nggplot(moved, aes(before, after, colour = alarm, shape = alarm)) +\n  geom_hline(yintercept = 0.5, linetype = \"dashed\") +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  geom_point(size = 1.8) +\n  facet_wrap(~change, ncol = 2) +\n  scale_colour_manual(values = c(gained = \"#8a4b00\",\n    lost = \"#161c26\", same = \"#0f7981\")) +\n  scale_shape_manual(values = c(gained = 17, lost = 4, same = 1)) +\n  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = half) +\n  scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = half) +\n  labs(x = \"Risk before\", y = \"Risk after\", colour = \"Alarm\",\n       shape = \"Alarm\") +\n  theme(panel.spacing.x = unit(1.6, \"lines\"))",
+      "figure": "figures/fig-changes-1.svg",
+      "output": ""
+    },
+    "fig-watch": {
+      "alt": "Two panels over 24 months. In the upper panel the share of patients with an alarm scatters between its two dashed lines before and after month 13, with one later month just above. In the lower panel the median cholesterol stays inside its lines for twelve months and then lies clearly above them every month.",
+      "caption": "Simulated months: from month 13 (upright line) we raise cholesterol by 10%. Dashed lines hold the middle 95 of 100 unchanged months.",
+      "code": "set.seed(232)\nmonths <- sapply(1:24, function(m) {\n  one_month(if (m > 12) 1.1 else 1)\n})\nwhat <- c(\"Patients with an alarm (%)\", \"Median cholesterol\")\nshown <- function(m) {\n  data.frame(month = rep(seq_len(ncol(m)), each = 2),\n             what = factor(what, what),\n             value = c(rbind(100 * m[1, ], m[2, ])))\n}\nlines_at <- shown(t(band))\nggplot(shown(months), aes(month, value)) +\n  geom_hline(data = lines_at, aes(yintercept = value),\n             linetype = \"dashed\") +\n  geom_vline(xintercept = 12.5, colour = \"grey60\") +\n  geom_point(size = 2, colour = \"#0f7981\") +\n  facet_wrap(~what, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +\n  labs(x = \"Month (simulated)\", y = NULL)",
+      "figure": "figures/fig-watch-1.svg",
+      "output": ""
+    },
+    "more": {
+      "code": "others <- list(\n  \"Blood pressure 10 higher\" =\n    transform(test, trestbps = trestbps + 10),\n  \"Cholesterol in mmol/L\" = transform(test, chol = chol / 38.67),\n  \"Men and women swapped\" = transform(test, sex = 1 - sex))\nmore <- t(sapply(others, count))\nmore",
+      "output": "                         alarms new lost missed\nBlood pressure 10 higher     43   5    0      7\nCholesterol in mmol/L        20   0   18     18\nMen and women swapped        29  10   19     19"
+    },
+    "split": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the biostatistics course\nheart$disease <- factor(heart$target == 0,\n                        labels = c(\"no\", \"yes\"))\nheart <- heart[, c(\"disease\", \"age\", \"sex\", \"trestbps\", \"chol\",\n                   \"thalach\", \"exang\", \"oldpeak\")]\nset.seed(2020)\ntest_rows <- sample(nrow(heart), 90)\ntrain <- heart[-test_rows, ]\ntest <- heart[test_rows, ]\n\nmodel <- glm(disease ~ ., binomial, train)\nill <- test$disease == \"yes\"\nalarm <- function(patients) {\n  predict(model, patients, type = \"response\") >= 0.5\n}",
+      "output": ""
+    },
+    "watch": {
+      "code": "one_month <- function(extra = 1) {\n  d <- test[sample(nrow(test), 100, replace = TRUE), ]\n  d$chol <- extra * d$chol\n  c(alarms = mean(alarm(d)), chol = median(d$chol))\n}\nset.seed(230)\nusual <- replicate(2000, one_month())\nband <- apply(usual, 1, quantile, c(0.025, 0.975))\nlater <- replicate(2000, one_month(extra = 1.1))\noutside <- rowMeans(later < band[1, ] | later > band[2, ])\nband\nround(outside, 2)",
+      "output": "      alarms chol\n2.5%    0.32  233\n97.5%   0.52  249\nalarms   chol \n  0.06   1.00 "
+    },
+    "weights": {
+      "code": "round(coef(model), 4)",
+      "output": "(Intercept)         age         sex    trestbps        chol     thalach \n    -5.1887      0.0285      1.5157      0.0267      0.0057     -0.0236 \n      exang     oldpeak \n     1.3174      0.6552 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
+    "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
+    "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
+    "content/lectures/digital-health/files/costs.csv": "04ab44a333de5ad07abfcad271b73d8c59d63bffabfe93083230b82bb0d7716e",
+    "content/lectures/digital-health/files/facilities.csv": "713f1563667c055a6c96a4c78f724db7914ebe234c37a51db7b6dcf9653748fc",
+    "content/lectures/digital-health/files/lists.csv": "72f9cf1dcd05aa6a6a7ebcbc5fa4edc5300ed24500b1a4022d136455704491e8",
+    "content/lectures/digital-health/files/load.csv": "d296d45198661e744b58e102eee7dbdc034c9fa386ea50f703f9ad18ab5663b8",
+    "content/lectures/digital-health/files/online.csv": "37953d2059f0e3da8380c17ddb8c2325b0f84e13a9466b6de1de606dd225af6e",
+    "content/lectures/digital-health/files/outages.csv": "aebcafde00f6ee4ef6cdc7f567a3e25ccadd1f6003af1e783fa5470fc2d17f09",
+    "content/lectures/digital-health/files/permits.csv": "7488255f13c0cfb4c8c83768d18f5d3bb9e016eb15623e64070f2761729146fa",
+    "content/lectures/digital-health/files/province.R": "d1c05bcb8156b7179fde705c52154ad0755b5503a67235fd6c46450c211a862f",
+    "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
+    "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
+    "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
+    "content/lectures/digital-health/models/figures/fig-around-1.svg": "5a17a53cfc678d4d10d09ed19e897ed754fc31f20fd7d59f0a8e65849bb60c18",
+    "content/lectures/digital-health/models/figures/fig-changes-1.svg": "da38a2d6d285582472fbf3eacee543de9e14e268dfd228418887904c019eb8dc",
+    "content/lectures/digital-health/models/figures/fig-watch-1.svg": "19ba156d271b842403a4d0e289c6c772cf9a479ca016c267b04889b7e0f34de8",
+    "content/lectures/digital-health/models/index.md": "a54d68a7d8665c3f60b6588bb74f03c1e8e2ed90455b3322b362b39ca1c2ed38",
+    "content/lectures/digital-health/models/index.qmd": "8b57ba6a99609d6ba68380036ce078d3a8430dd80b5d8750201f695f3cc351e0",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

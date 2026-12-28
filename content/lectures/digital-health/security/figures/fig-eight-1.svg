@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='331.20pt' viewBox='0 0 439.20 331.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='331.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpNTguMjF8NDIxLjI3fDUyLjU5fDMyNS4yMg=='>
+    <rect x='58.21' y='52.59' width='363.06' height='272.63' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNTguMjF8NDIxLjI3fDUyLjU5fDMyNS4yMg==)'>
+<polyline points='58.21,64.99 421.27,64.99 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,95.97 421.27,95.97 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,126.95 421.27,126.95 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,157.93 421.27,157.93 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,188.91 421.27,188.91 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,219.89 421.27,219.89 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,250.87 421.27,250.87 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,281.85 421.27,281.85 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='58.21,312.83 421.27,312.83 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<circle cx='81.18' cy='64.99' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<circle cx='81.18' cy='95.97' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='81.18,120.44 86.82,130.20 75.54,130.20 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='81.18' cy='157.93' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='81.18,182.40 86.82,192.16 75.54,192.16 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='81.18,213.38 86.82,223.14 75.54,223.14 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<circle cx='81.18' cy='250.87' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='77.00,286.03 85.37,286.03 85.37,277.66 77.00,277.66 ' style='stroke-width: 0.90; stroke: none; fill: #484D54;' />
+<polygon points='77.00,317.02 85.37,317.02 85.37,308.64 77.00,308.64 ' style='stroke-width: 0.90; stroke: none; fill: #484D54;' />
+<text x='97.36' y='69.72' style='font-size: 13.00px; font-family: "Inter";' textLength='155.19px' lengthAdjust='spacingAndGlyphs'>A deceptive email arrives</text>
+<text x='97.36' y='100.70' style='font-size: 13.00px; font-family: "Inter";' textLength='178.98px' lengthAdjust='spacingAndGlyphs'>A file attached to it is opened</text>
+<text x='97.36' y='131.68' style='font-size: 13.00px; font-family: "Inter";' textLength='186.25px' lengthAdjust='spacingAndGlyphs'>Antivirus sees it, only watches</text>
+<text x='97.36' y='162.66' style='font-size: 13.00px; font-family: "Inter";' textLength='201.03px' lengthAdjust='spacingAndGlyphs'>The intruder reaches the servers</text>
+<text x='97.36' y='193.64' style='font-size: 13.00px; font-family: "Inter";' textLength='169.66px' lengthAdjust='spacingAndGlyphs'>One hospital sees warnings</text>
+<text x='97.36' y='224.62' style='font-size: 13.00px; font-family: "Inter";' textLength='203.31px' lengthAdjust='spacingAndGlyphs'>More warnings reach head office</text>
+<text x='97.36' y='255.60' style='font-size: 13.00px; font-family: "Inter";' textLength='154.00px' lengthAdjust='spacingAndGlyphs'>Files locked, about 1 a.m.</text>
+<text x='97.36' y='286.58' style='font-size: 13.00px; font-family: "Inter";' textLength='175.53px' lengthAdjust='spacingAndGlyphs'>The attacker publishes a key</text>
+<text x='97.36' y='317.56' style='font-size: 13.00px; font-family: "Inter";' textLength='176.97px' lengthAdjust='spacingAndGlyphs'>Nearly all programs are back</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+<text x='51.93' y='69.72' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='40.94px' lengthAdjust='spacingAndGlyphs'>16 Mar</text>
+<text x='51.93' y='100.70' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='40.92px' lengthAdjust='spacingAndGlyphs'>18 Mar</text>
+<text x='51.93' y='131.68' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='40.91px' lengthAdjust='spacingAndGlyphs'>31 Mar</text>
+<text x='51.93' y='162.66' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='37.19px' lengthAdjust='spacingAndGlyphs'>7 May</text>
+<text x='51.93' y='193.64' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='43.31px' lengthAdjust='spacingAndGlyphs'>10 May</text>
+<text x='51.93' y='224.62' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='43.14px' lengthAdjust='spacingAndGlyphs'>13 May</text>
+<text x='51.93' y='255.60' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='43.50px' lengthAdjust='spacingAndGlyphs'>14 May</text>
+<text x='51.93' y='286.58' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='45.95px' lengthAdjust='spacingAndGlyphs'>20 May</text>
+<text x='51.93' y='317.56' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='40.73px' lengthAdjust='spacingAndGlyphs'>21 Sep</text>
+<circle cx='132.98' cy='22.31' r='4.19' style='stroke-width: 0.90; stroke: none; fill: #0F7981;' />
+<polygon points='203.05,15.80 208.69,25.57 197.42,25.57 ' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<polygon points='281.07,26.50 289.44,26.50 289.44,18.13 281.07,18.13 ' style='stroke-width: 0.90; stroke: none; fill: #484D54;' />
+<text x='149.31' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='37.41px' lengthAdjust='spacingAndGlyphs'>attack</text>
+<text x='219.39' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='49.53px' lengthAdjust='spacingAndGlyphs'>warning</text>
+<text x='301.59' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='54.27px' lengthAdjust='spacingAndGlyphs'>recovery</text>
+</g>
+</g>
+</svg>

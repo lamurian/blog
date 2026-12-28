@@ -1,0 +1,213 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One nurse, seven programs, one name typed seven times
+
+slides:
+  - layout: statement
+    body: |
+      Ten o'clock at a health centre.
+
+      One woman, one name, **typed seven times**.
+    notes: |
+      Record, booking, pregnancy follow-up, laboratory, vaccinations, referral,
+      insurer's claim. Ask who has typed one name more than twice in a morning.
+
+  - layout: content
+    heading: An invented province
+    body: |
+      - **40 programs**, a list we invented by hand
+      - **120 places of care**, simulated
+      - No real country, clinic or product
+    notes: |
+      Say it clearly: the province does not exist. The programs are invented and
+      the places are simulated. They show how to count, and prove nothing about
+      any country.
+
+  - layout: content
+    heading: One place, many masters
+    body: |
+      | Programmes wanting numbers from one place | |
+      |---|--:|
+      | Fewest | 1 |
+      | The middle place | 5 |
+      | Most | 9 |
+      | Places with seven or more | 21 |
+
+      *Simulated.*
+    notes: |
+      Vaccination, tuberculosis, the insurer and so on, each with its own report
+      and deadline. 591 pairs of a place and a programme in all. Simulated.
+
+  - layout: statement
+    heading: Silo
+    body: |
+      A program that keeps its own data and its own machinery, and shares
+      neither.
+    notes: |
+      The WHO and ITU handbook of 2020: projects run independently, often paid to
+      solve one problem in one health area. Each made sense to somebody.
+
+  - layout: content
+    heading: Count what is built twice
+    chunk: lists
+    show: [code, output]
+    notes: |
+      24 of the 40 invented programs keep a patient list of their own. 12 of those
+      are used by health workers. A correction in one list does not reach the
+      others.
+
+  - layout: figure
+    heading: The mess
+    chunk: fig-mess
+    body: |
+      Invented. Dashed parts are our assumption.
+    notes: |
+      Seven programs at one desk. Only the patient list is recorded on our list of
+      programs; the other four columns we assume. Thirty-five boxes.
+
+  - layout: statement
+    heading: One program for everything?
+    body: |
+      A **monolith**: one patient list and one password.
+
+      And no way to change one piece.
+    notes: |
+      The doctor's cure. It can suit one hospital with one owner. In a province,
+      one size has to fit most, and leaving means replacing everything at once.
+
+  - layout: statement
+    heading: A city plan
+    body: |
+      Roads and pipes, not the colour of your kitchen.
+
+      In software: a **digital health platform**, common parts that many programs
+      use.
+    notes: |
+      The handbook compares it to the staff behind the stage of a theatre. The
+      user works with a program and does not see the platform.
+
+  - layout: content
+    heading: Building blocks
+    body: |
+      | The question | The shared service |
+      |---|---|
+      | Who is this? | Lists of people |
+      | Which place? | A list of places |
+      | What does it mean? | Agreed codes |
+      | May it be sent? | Permission |
+      | Who is typing? | One sign-in |
+      | How does it travel? | Exchange |
+    notes: |
+      A shared list holds only what is needed to tell one person or place from
+      another. It must not give away why somebody is on it.
+
+  - layout: content
+    heading: Build once, or leave it?
+    body: |
+      | Three programs, invented | Parts |
+      |---|--:|
+      | As silos, 3 × 5 | 15 |
+      | Shared by more than one | 4 |
+      | Left with its owner | 3 |
+      | Built with sharing | 7 |
+    notes: |
+      All three need patients, clinics, codes and sign-in. One has a pregnancy
+      chart, one tracks samples, one has a price list. The handbook's test: a part
+      only one program uses stays where it is.
+
+  - layout: figure
+    heading: The plan
+    chunk: fig-plan
+    body: |
+      Invented desk. Programs differ, services are built once.
+    notes: |
+      The dashed box is the next program: it brings only what is its own. A shared
+      service that stops can stop everything above it, so it needs an owner.
+
+  - layout: statement
+    heading: National blueprint
+    body: |
+      Which parts are shared, who owns each, how programs connect.
+
+      **OpenHIE** publishes one to adapt.
+    notes: |
+      OpenHIE, open health information exchange, specification version 5.2:
+      programs at the edge, a layer in the middle, registries and other services
+      behind it. Parts are meant to be swappable.
+
+  - layout: content
+    heading: X-Road, a road with rules
+    body: |
+      | It does | It does not |
+      |---|---|
+      | Check who joins | Keep a central copy |
+      | Encrypt, sign, log | Sit in the middle |
+      | Let the holder decide access | Convert the data |
+      | Check the organisation | Check the person typing |
+    notes: |
+      From the project's own pages and design goals. Two programs can be joined
+      and still understand nothing of each other: they need agreed codes.
+
+  - layout: statement
+    heading: Parts you can change
+    body: |
+      An **open interface** is a published way for one program to ask another.
+
+      Like the shape of a plug.
+    notes: |
+      The team of Mandl and Kohane wrote of substitutable apps: install one,
+      dislike it, put in another, keep the data. A high bar, since each app must
+      understand the data in the same way.
+
+  - layout: statement
+    heading: Digital public infrastructure
+    body: |
+      Shared digital systems, used by public and private bodies.
+
+      Borrow what exists. Still treat the person with no identity number.
+    notes: |
+      The G20 leaders in 2023 described it as an evolving concept, which can be
+      built on open standards and open software.
+
+  - layout: content
+    heading: From here to there
+    steps: true
+    body: |
+      1. List what runs
+      2. Sort: keep, change, retire
+      3. Pick one shared service
+      4. Connect one program, old beside new
+      5. Change the buying rules
+    notes: |
+      Never all at once: every day has patients. Then repeat in rounds small
+      enough to undo. A list of places is often the first to be standardised.
+
+  - layout: statement
+    heading: Something urgent
+    body: |
+      **8 of the 24** private patient lists belong to programs whose money ends in
+      2024 or has ended.
+
+      *Invented.*
+    notes: |
+      One of them is the pregnancy follow-up at our desk. Get the list out in a
+      form that another program can read.
+
+  - layout: content
+    heading: Ask on Monday
+    body: |
+      - What are we building for the second time?
+      - Who owns each shared service?
+      - Can we get our data out?
+      - What is the first useful step, and how would we undo it?
+    notes: |
+      A plan can leave the houses to their owners. It has to choose the roads and
+      pipes, and say who keeps them.
+
+  - layout: statement
+    heading: Of what, and whose?
+    body: |
+      One shared list comes first.
+
+      Start with the clinics themselves.
+    notes: |
+      Next chapter: three offices, three numbers of places of care.

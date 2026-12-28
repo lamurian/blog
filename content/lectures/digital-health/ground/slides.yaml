@@ -1,0 +1,210 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Five checks, and a tray of unsent records
+
+slides:
+  - layout: statement
+    body: |
+      Noon. The fan stops.
+
+      So does the screen. The nurse reaches for a pencil.
+    notes: |
+      A scene, invented like the whole province. Ask who has worked through a
+      power cut, and what they did with the next patient.
+
+  - layout: statement
+    heading: Can a health centre be digital?
+    body: |
+      When the power goes off at noon.
+    notes: |
+      The chapter before followed one visit down to the socket. Now we ask what
+      each place can carry.
+
+  - layout: statement
+    heading: The torch
+    body: |
+      New batteries, a fine bulb, a broken switch.
+
+      You do not get two thirds of the light.
+    notes: |
+      The same holds for a record system. Plenty of one need does not make up
+      for none of another.
+
+  - layout: content
+    heading: Five checks, our bars
+    body: |
+      | Need | A place passes with |
+      |---|---|
+      | Power | 20 hours of mains, or backup |
+      | Network | a line half the time |
+      | Devices | 2 working computers |
+      | People | a third of staff trained |
+      | Repair | a technician on site |
+
+      Invented province, 120 **simulated** places.
+    notes: |
+      Say both things aloud: the places are simulated, and the bars are our own
+      choice. No standard fixes them.
+
+  - layout: content
+    heading: One health centre
+    body: |
+      | Check | It has | |
+      |---|---|---|
+      | Power | 10 hours, no backup | fails |
+      | Network | 66% of the time | passes |
+      | Devices | 4 working | passes |
+      | People | 12 of 28 | passes |
+      | Repair | nobody | fails |
+
+      *Simulated.*
+    notes: |
+      A score sheet would say 60% ready. It is not ready: the computers cannot
+      stay on all day. It already runs a record program.
+
+  - layout: figure
+    heading: All 120 places
+    chunk: fig-checks
+    body: |
+      Simulated places, our bars.
+    notes: |
+      Read the bars one by one, then the last. Ask which bar they would attack
+      first.
+
+  - layout: statement
+    heading: Ready on all five
+    body: |
+      **12 of 120** places.
+
+      9 of 10 hospitals, 2 of 72 health centres, 1 of 38 clinics.
+
+      *Simulated.*
+    notes: |
+      A place is as ready as its weakest part. None of this says anything about
+      a real country.
+
+  - layout: content
+    heading: The bar that bites
+    body: |
+      | The bar | Places ready |
+      |---|--:|
+      | As above | 12 |
+      | Half of staff trained | 3 |
+      | A quarter trained | 15 |
+      | No technician asked | 46 |
+
+      *Simulated.*
+    notes: |
+      Show a count like this next to any readiness figure, so that the argument
+      about the bar happens in the open.
+
+  - layout: statement
+    heading: Offline first
+    body: |
+      Save on the device first. Send when there is a line.
+
+      **Store and forward**: letters in a tray, waiting for the van.
+    notes: |
+      It deals with the line. It makes no electricity, so the device needs its
+      own battery.
+
+  - layout: content
+    heading: One invented day
+    chunk: day
+    show: [code]
+    notes: |
+      A simulation. A visit about every 8 minutes, a record sent every 2 minutes
+      when there is a line. Two short drops and a power cut from 12:00 to 13:30.
+      The tablet is supposed to last on its battery.
+
+  - layout: figure
+    heading: The tray fills and empties
+    chunk: fig-queue
+    body: |
+      Simulated day. Shaded: no line.
+    notes: |
+      67 records, 24 typed with no line, longest queue 16, longest wait 93
+      minutes. Nothing left at four.
+
+  - layout: content
+    heading: When is it empty again?
+    steps: true
+    body: |
+      - 16 waiting at half past one
+      - In 8 minutes, 4 leave and 1 arrives
+      - 16 / 3 spells of 8 minutes: about 43 minutes
+    notes: |
+      The simulated tray was empty at 14:14. If records leave no faster than
+      they are typed, it never empties.
+
+  - layout: statement
+    heading: Not a safe
+    body: |
+      Until it is sent, the only copy may be on that tablet.
+    notes: |
+      A dropped tablet takes the morning with it, and the hospital cannot see
+      the record yet. Two people editing offline make two versions; the program
+      must notice.
+
+  - layout: content
+    heading: What surveys found
+    body: |
+      11 countries in sub-Saharan Africa, surveys of 2001 to 2012
+
+      - **26%** of facilities with no electricity, on average
+      - **28 in 100** with electricity had a reliable supply (8 countries)
+    notes: |
+      Adair-Rohani and others, 2013. Reliable: power in all service hours, no
+      cut over 2 hours in the week before. Old surveys, real facilities.
+
+  - layout: statement
+    heading: Still a large problem
+    body: |
+      Close to **1 billion** people are served by facilities with unreliable
+      electricity or none.
+    notes: |
+      WHO and partners, January 2023, low and lower-middle income countries.
+
+  - layout: content
+    heading: A covered country
+    body: |
+      | Indonesia, 2022 | Share of people |
+      |---|--:|
+      | Have access to electricity | 100% |
+      | Use the internet | 66.5% |
+
+      World Bank. No building is in these numbers.
+    notes: |
+      Real country figures. Access says nothing about hours. Internet use means
+      any use, anywhere, in three months.
+
+  - layout: content
+    heading: A panel, a spare, a number
+    body: |
+      - Backup power: fuel, or a battery to replace
+      - A spare charger in the cupboard
+      - A name and a telephone number on the wall
+      - Paper forms in the drawer
+    notes: |
+      Liberia, public clinics, 2012: power on the day of the survey in 81% of
+      mainly solar ones and 52% of generator ones. A hint, not a trial.
+
+  - layout: content
+    heading: Before Monday
+    body: |
+      - Write down the power cuts for a week
+      - Count what switches on
+      - Ask how long the last repair took
+      - Try the program with the line out
+      - Find the records on one device only
+    notes: |
+      One real place, one sheet of paper. Ask permission before pulling any
+      cable.
+
+  - layout: statement
+    heading: Each place, and then?
+    body: |
+      We know what one place can carry.
+
+      Who has a plan for the whole?
+    notes: |
+      Next: a nurse, seven programs, one name typed seven times.

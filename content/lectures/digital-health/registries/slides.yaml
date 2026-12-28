@@ -1,0 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How many places of care are there, and who says so?
+
+slides:
+  - layout: statement
+    heading: How many places of care are there?
+    body: |
+      The ministry: **125**. The insurer: **101**. The vaccine office: **80**.
+
+      *An invented province, simulated lists.*
+    notes: |
+      Ask the room which number they would report upwards, and why. Say clearly:
+      the province does not exist and we made the three lists ourselves, faults
+      included. They say nothing about any real country.
+
+  - layout: content
+    heading: Three lists
+    body: |
+      - *Puskesmas*: health centre
+      - *Klinik*: clinic
+      - *RSUD*: a regional public hospital
+      - One **row** is one line of a list
+    notes: |
+      The words are Indonesian, the names invented. RS is short for rumah sakit,
+      hospital. Each row has the office's own code, a name, a kind, a district
+      and the year somebody last checked it. The lists are simulated.
+
+  - layout: figure
+    heading: Each office lists what it needs
+    chunk: fig-three
+    body: |
+      Simulated lists. No clinic in the vaccine list.
+    notes: |
+      The insurer lists places with a contract. The vaccine office lists where it
+      delivers: in this invented province, health centres and hospitals. Part of
+      the gap is no fault of anybody's.
+
+  - layout: content
+    heading: First try, the same spelling
+    chunk: exact
+    show: [code, output]
+    body: |
+      In the ministry's list: 57 in 100 of the insurer's rows, 28 of the vaccine
+      office's.
+
+      *Simulated.*
+    notes: |
+      57 in 100 of the insurer's rows and 28 in 100 of the vaccine office's find
+      exactly their name. To a computer, PKM Dahlia 2 and Puskesmas Dahlia II
+      are two different things.
+
+  - layout: content
+    heading: Seven rows and a pencil
+    chunk: rows
+    show: [output]
+    body: |
+      How many places? *Simulated.*
+    notes: |
+      Give the room two minutes with a pencil. PKM and Pusk. are short for
+      Puskesmas, Barat means west, II is the second of the name.
+
+  - layout: content
+    heading: What the pencil did
+    steps: true
+    body: |
+      - As typed: 6 names
+      - Short forms written out: 4
+      - *Tertaai* is *Teratai* with two letters swapped: 3
+      - One *Bougenvil* has the wrong district: telephone
+    notes: |
+      Three places. The last two steps were judgements. The vaccine office has
+      Bougenvil II on a row of its own, so the row in district 2 is not a
+      forgotten II.
+
+  - layout: content
+    heading: A rule for 306 rows
+    chunk: rule
+    show: [code]
+    body: |
+      Clean the spelling. Then name, district and kind must agree.
+    notes: |
+      Cleaning: capitals do not count, PKM and Pusk. are written out, II is 2.
+      This is record matching. Points and thresholds for patients are in the
+      interoperability course.
+
+  - layout: content
+    heading: A forgiving rule
+    chunk: forgiving
+    show: [code]
+    body: |
+      Same district, same kind, up to two letters different.
+    notes: |
+      The distance counts letters to add, drop or change, so two swapped letters
+      count as two.
+
+  - layout: content
+    heading: Marking the answers
+    chunk: marks
+    show: [output]
+    body: |
+      Of 175 rows with a partner. *The truth column exists only because the data
+      are simulated.*
+    notes: |
+      Same spelling: 80 right, 95 missed. Our rule: 145 right, 30 missed. The
+      forgiving one: 170 right, 2 wrong, 3 missed. No real list has a column that
+      says which place a row stands for.
+
+  - layout: statement
+    heading: Two wrong joins
+    body: |
+      Each time a wrong district, and a namesake with **II** at the end.
+
+      A missed row can be seen. A wrong join disappears.
+    notes: |
+      Let the strict rule join, let the forgiving one suggest, and let a person
+      ring the place. Our rule's score of no wrong join is flattering: no two
+      invented places of one kind share a name. Real place names repeat.
+
+  - layout: content
+    heading: So how many?
+    body: |
+      | List | Open | Twice | Closed |
+      |---|--:|--:|--:|
+      | Ministry | 115 | 4 | 6 |
+      | Insurer | 97 | 0 | 4 |
+      | Vaccine office | 80 | 0 | 0 |
+
+      *Simulated truth.*
+    notes: |
+      The rule alone would give 153 entries, a fourth number. Together the lists
+      hold 119 different open places.
+
+  - layout: statement
+    heading: "120"
+    body: |
+      One clinic is on none of the three lists.
+
+      *Invented province.*
+    notes: |
+      No matching finds a place that nobody wrote down. Somebody has to go and
+      look. A share uses the list as its denominator: 115 open places reporting
+      out of 125 rows reads as 92 in 100.
+
+  - layout: content
+    heading: What is one place?
+    body: |
+      | What happens | Its number |
+      |---|---|
+      | Opens | A new one |
+      | Moves, new name or owner | The same |
+      | Opens a branch with own staff | Branch gets its own |
+      | Closes | Kept, marked closed |
+      | Entered twice | One survives |
+    notes: |
+      This is our suggestion, not a standard. Another province may answer
+      differently, as long as it writes the answer down. Old values are kept.
+
+  - layout: content
+    heading: The master facility list
+    body: |
+      - Complete, up to date, authoritative
+      - One **owner**
+      - One **number** that means nothing and stays
+      - Few columns
+      - Others copy from it, never into it
+    notes: |
+      From the guide of WHO and partners, 2018. That a number is never used again
+      is our addition. The software that holds and shares the list is a facility
+      registry.
+
+  - layout: content
+    heading: Who may change what
+    body: |
+      - Many may **propose**
+      - Few may **approve**
+      - Every change goes in a log
+      - **Correction** or **real change**?
+      - Nothing is deleted
+    notes: |
+      A correction: the old value was never true. A real change: it was true
+      until it changed. Whoever recounts last year needs to know which.
+
+  - layout: figure
+    heading: When was it last checked?
+    chunk: fig-checked
+    body: |
+      Simulated lists.
+    notes: |
+      The guide's test includes entries verified within two years. In the
+      ministry's list 37 in 100 pass, at the insurer 82, at the vaccine office
+      84.
+
+  - layout: statement
+    heading: One check a month
+    body: |
+      120 places in a year is 10 a month: about **1 in each district**.
+
+      *Invented province.*
+    notes: |
+      The ministry also has 79 rows last checked before 2022, about eight months
+      of checking at that pace. A supervision round can carry it, if it really
+      happens.
+
+  - layout: content
+    heading: People have numbers too
+    body: |
+      - A **health workforce registry**
+      - One number for life
+      - Each licence with its dates
+      - About people, so decide who may read it
+    notes: |
+      WHO proposed a minimum set of data in 2015. A lapsed licence is marked, not
+      removed.
+
+  - layout: statement
+    heading: On Monday
+    body: |
+      Ask for the lists. Who owns each? Who may add a row? When was a row last
+      checked?
+    notes: |
+      The list is right today. On which computer does it live? That is the next
+      chapter, on hosting.
