@@ -1,5 +1,31 @@
 {
-  "chunks": {},
+  "chunks": {
+    "fig-paper": {
+      "alt": "One box across the top says record today's visit. Below it are two columns. On paper: rules for the register and folders, resting on book, pen, cabinet and a person who carries. On a program: a record program, resting on computer, power, line and a far computer. Arrows point upwards from each box to the one it supports.",
+      "caption": "The same job at two invented places. The top layer does not change; the two below it do.",
+      "code": "box <- data.frame(\n  xmin = c(0, 0, 5.2, 0, 5.2), xmax = c(10, 4.8, 10, 4.8, 10),\n  ymin = c(8, 4.5, 4.5, 0, 0), ymax = c(9.4, 6.4, 6.4, 1.9, 1.9),\n  layer = c(\"job\", \"tool\", \"tool\", \"thing\", \"thing\"),\n  text = c(\"Record today's visit\",\n           \"Rules for the\\nregister and folders\",\n           \"A record\\nprogram\",\n           \"Book, pen, cabinet,\\na person who carries\",\n           \"Computer, power,\\nline, far computer\"))\nheading <- data.frame(\n  y = c(10, 7, 2.5),\n  text = c(\"What has to be done\", \"Tools and their rules\",\n           \"Things you can touch\"))\nside <- data.frame(x = c(2.4, 7.6), y = 11.1,\n                   text = c(\"On paper\", \"On a program\"))\nup <- data.frame(x = c(2.4, 7.6, 2.4, 7.6),\n                 y = c(2.1, 2.1, 6.6, 6.6),\n                 yend = c(4.3, 4.3, 7.8, 7.8))\nggplot(box) +\n  geom_rect(aes(xmin = xmin, xmax = xmax, ymin = ymin,\n                ymax = ymax, fill = layer)) +\n  geom_text(aes(x = (xmin + xmax) / 2, y = (ymin + ymax) / 2,\n                label = text), lineheight = 1) +\n  geom_text(data = heading, aes(x = 5, y = y, label = text),\n            fontface = \"bold\") +\n  geom_text(data = side, aes(x, y, label = text),\n            fontface = \"bold\", colour = c(\"#8a4b00\", \"#0f7981\")) +\n  geom_segment(data = up, aes(x = x, xend = x, y = y, yend = yend),\n               arrow = arrow(length = unit(2.5, \"mm\"))) +\n  scale_fill_manual(values = c(job = \"#f4e7da\", tool = \"#d9ecee\",\n                               thing = \"#e6e7e9\"), guide = \"none\") +\n  scale_x_continuous(limits = c(0, 10), expand = c(0, 0)) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-paper-1.svg",
+      "output": ""
+    },
+    "fig-places": {
+      "alt": "Two horizontal bars split into paper and program. Of the places, 58% are on paper. Of the daily visits, 38% are on paper.",
+      "caption": "Simulated province: more than half of the places are on paper, but fewer than half of the visits.",
+      "code": "split <- data.frame(\n  what = rep(c(\"Places\", \"Visits\\nin a day\"), each = 2),\n  record = c(\"paper\", \"program\"),\n  n = c(places[c(\"paper\", \"program\")], visits[c(\"paper\", \"program\")]))\nsplit$share <- 100 * split$n / ave(split$n, split$what, FUN = sum)\nsplit$label <- sprintf(\"%s\\n%.0f%%\", split$record, split$share)\nggplot(split, aes(share, what, fill = record)) +\n  geom_col(width = 0.75, position = position_stack(reverse = TRUE)) +\n  geom_text(aes(label = label), colour = \"white\", lineheight = 1,\n            position = position_stack(vjust = 0.5, reverse = TRUE)) +\n  scale_fill_manual(values = c(paper = \"#8a4b00\", program = \"#0f7981\"),\n                    guide = \"none\") +\n  scale_y_discrete(limits = rev) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text.x = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-places-1.svg",
+      "output": ""
+    },
+    "fig-ten": {
+      "alt": "Ten numbered bars stacked in three groups. What people do: a nurse who knows what to ask, the right person identified, agreement on what to write. Tools and their rules: a record program without a fault, a sign-in that still works, a patient list to search. Machines and lines: a computer at the desk, electricity, a line out of the building, a far computer with room.",
+      "caption": "Ten things behind one invented visit. Read downwards to see what the visit needs, and upwards to see what a fault can take with it.",
+      "code": "library(ggplot2)\nlayers <- c(\"What people do\", \"Tools and their rules\",\n            \"Machines and lines\")\nten <- data.frame(\n  layer = factor(rep(layers, c(3, 3, 4)), layers),\n  thing = c(\"A nurse who knows what to ask\",\n            \"The right person identified\",\n            \"Agreement on what to write\",\n            \"A record program without a fault\",\n            \"A sign-in that still works\",\n            \"A patient list to search\",\n            \"A computer at the desk\",\n            \"Electricity\",\n            \"A line out of the building\",\n            \"A far computer with room\"))\n# one row for each thing, and one for each layer's name\nten$row <- 1:10 + as.integer(ten$layer)\nnames_at <- data.frame(layer = layers, row = c(1, 5, 9))\nggplot(ten, aes(y = row)) +\n  geom_rect(aes(xmin = 0, xmax = 10, ymin = row - 0.43,\n                ymax = row + 0.43, fill = layer)) +\n  geom_text(aes(x = 0.5, label = 1:10)) +\n  geom_text(aes(x = 1.2, label = thing), hjust = 0) +\n  geom_text(data = names_at, aes(x = 0, label = layer),\n            hjust = 0, fontface = \"bold\") +\n  scale_fill_manual(values = c(\"#f4e7da\", \"#d9ecee\", \"#e6e7e9\"),\n                    breaks = layers, guide = \"none\") +\n  scale_x_continuous(limits = c(0, 10), expand = c(0, 0)) +\n  scale_y_reverse(expand = c(0.01, 0)) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-ten-1.svg",
+      "output": ""
+    },
+    "places": {
+      "code": "province <- read.csv(\"../files/facilities.csv\")\nplaces <- table(province$record)\nvisits <- tapply(province$visits, province$record, sum)\nplaces\nvisits",
+      "output": "\n  paper program \n     69      51 \n  paper program \n   3587    5762 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +98,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/system/index.md": "9f6c99598e2c0b723f65510632171e1c96114fdcbb599294806041a5c3174557",
-    "content/lectures/digital-health/system/index.qmd": "c629941a949d00fccb3c3273d27b1e46bd8ff3a016d2f15d3454e972a1361c5a",
+    "content/lectures/digital-health/system/figures/fig-paper-1.svg": "7a12d383d2f4916354a7a76900e4bce26b93e6f7d100b7669ef32f08fbc418c1",
+    "content/lectures/digital-health/system/figures/fig-places-1.svg": "25159a6a457a3e9c4da4360d798ca14dbc1edb9c37d8902235c58f2a857cd0d1",
+    "content/lectures/digital-health/system/figures/fig-ten-1.svg": "7fa8c789b7bd5e263052b70891329cc593da517c81a5a86f7797fcaebb167076",
+    "content/lectures/digital-health/system/index.md": "ec82eeaac6d24e31528a4c869bdb653bf24ca05f8254ea4a15d9cad84cda7c94",
+    "content/lectures/digital-health/system/index.qmd": "82ded8920258c1222009de2312fee23d1926b60307db25596d50cd7adeca9839",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
