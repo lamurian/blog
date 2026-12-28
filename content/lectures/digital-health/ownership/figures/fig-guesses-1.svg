@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='331.20pt' viewBox='0 0 439.20 331.20'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA='>
+    <rect x='0.00' y='0.00' width='439.20' height='331.20' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+</g>
+<defs>
+  <clipPath id='cpMTQyLjA3fDQyMS4yN3w1Ljk4fDI4OS45OA=='>
+    <rect x='142.07' y='5.98' width='279.20' height='284.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTQyLjA3fDQyMS4yN3w1Ljk4fDI4OS45OA==)'>
+<polyline points='142.07,266.31 421.27,266.31 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='142.07,226.87 421.27,226.87 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='142.07,187.42 421.27,187.42 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='142.07,147.98 421.27,147.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='142.07,108.53 421.27,108.53 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='142.07,69.09 421.27,69.09 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='142.07,29.64 421.27,29.64 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='202.35,289.98 202.35,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='281.67,289.98 281.67,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<polyline points='360.99,289.98 360.99,5.98 ' style='stroke-width: 0.64; stroke: #DADBDB; stroke-linecap: butt;' />
+<line x1='326.80' y1='289.98' x2='326.80' y2='5.98' style='stroke-width: 1.36; stroke-dasharray: 7.24,7.24; stroke-linecap: butt;' />
+<line x1='326.80' y1='29.64' x2='326.80' y2='29.64' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='334.89' y1='69.09' x2='326.80' y2='69.09' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='350.59' y1='108.53' x2='326.80' y2='108.53' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='350.71' y1='147.98' x2='326.80' y2='147.98' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='363.19' y1='187.42' x2='326.80' y2='187.42' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='262.79' y1='226.87' x2='326.80' y2='226.87' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='206.20' y1='266.31' x2='326.80' y2='266.31' style='stroke-width: 2.13; stroke: #0F7981; stroke-linecap: butt;' />
+<circle cx='326.80' cy='29.64' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='334.89' cy='69.09' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='350.59' cy='108.53' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='350.71' cy='147.98' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='363.19' cy='187.42' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='262.79' cy='226.87' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<circle cx='206.20' cy='266.31' r='3.65' style='stroke-width: 0.90; stroke: #0F7981; fill: #0F7981;' />
+<text x='332.26' y='34.37' style='font-size: 13.00px; font-family: "Inter";' textLength='13.64px' lengthAdjust='spacingAndGlyphs'>7.1</text>
+<text x='341.76' y='73.82' style='font-size: 13.00px; font-family: "Inter";' textLength='17.17px' lengthAdjust='spacingAndGlyphs'>7.3</text>
+<text x='357.26' y='113.26' style='font-size: 13.00px; font-family: "Inter";' textLength='16.66px' lengthAdjust='spacingAndGlyphs'>7.7</text>
+<text x='357.38' y='152.71' style='font-size: 13.00px; font-family: "Inter";' textLength='16.66px' lengthAdjust='spacingAndGlyphs'>7.7</text>
+<text x='369.45' y='192.15' style='font-size: 13.00px; font-family: "Inter";' textLength='15.66px' lengthAdjust='spacingAndGlyphs'>8.1</text>
+<text x='255.18' y='231.60' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='19.03px' lengthAdjust='spacingAndGlyphs'>5.5</text>
+<text x='199.85' y='271.04' text-anchor='end' style='font-size: 13.00px; font-family: "Inter";' textLength='15.86px' lengthAdjust='spacingAndGlyphs'>4.1</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMzEuMjA=)'>
+<text x='135.79' y='264.02' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='104.41px' lengthAdjust='spacingAndGlyphs'>Count five years,</text>
+<text x='135.79' y='278.06' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='42.78px' lengthAdjust='spacingAndGlyphs'>not ten</text>
+<text x='135.79' y='231.60' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='92.00px' lengthAdjust='spacingAndGlyphs'>Only 60 places</text>
+<text x='135.79' y='185.13' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='84.88px' lengthAdjust='spacingAndGlyphs'>Shared yearly</text>
+<text x='135.79' y='199.17' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='100.41px' lengthAdjust='spacingAndGlyphs'>costs 25% more</text>
+<text x='135.79' y='145.69' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='119.19px' lengthAdjust='spacingAndGlyphs'>Each place's yearly</text>
+<text x='135.79' y='159.73' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='100.41px' lengthAdjust='spacingAndGlyphs'>costs 25% more</text>
+<text x='135.79' y='106.24' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='129.81px' lengthAdjust='spacingAndGlyphs'>A licence at US$ 500</text>
+<text x='135.79' y='120.28' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='85.92px' lengthAdjust='spacingAndGlyphs'>a place a year</text>
+<text x='135.79' y='66.80' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='105.25px' lengthAdjust='spacingAndGlyphs'>Equipping places</text>
+<text x='135.79' y='80.84' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='100.41px' lengthAdjust='spacingAndGlyphs'>costs 25% more</text>
+<text x='135.79' y='34.37' text-anchor='end' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='68.80px' lengthAdjust='spacingAndGlyphs'>As planned</text>
+<text x='202.35' y='305.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.39px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='281.67' y='305.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.06px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='360.99' y='305.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='8.05px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='281.67' y='322.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='175.27px' lengthAdjust='spacingAndGlyphs'>Ten-year total, million US$</text>
+</g>
+</g>
+</svg>

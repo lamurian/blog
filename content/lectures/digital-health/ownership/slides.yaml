@@ -1,4 +1,190 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The software is free. What does it cost?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    heading: '"The software is free"'
+    body: |
+      Says the director, who has stopped reading the sheet.
+    notes: |
+      Ask the room what they would expect to pay for in a system whose licence
+      costs nothing. Write the list down and compare it later.
+
+  - layout: content
+    heading: Before any number
+    body: |
+      - The province is invented
+      - Every price is made up by us, in US dollars of 2023
+      - The list of 120 places is simulated
+    notes: |
+      Say it clearly. Nothing here describes a real country, product or budget.
+      It shows how to count.
+
+  - layout: statement
+    heading: Free, like a puppy
+    body: |
+      No price to take it home.
+
+      Then food, a lead, the animal doctor, a shoe.
+    notes: |
+      The licence costs nothing. Setting up, equipment, a team and repairs do
+      not.
+
+  - layout: content
+    heading: Two questions sort the bill
+    body: |
+      | Invented, US dollars | Once | Every year |
+      |---|--:|--:|
+      | Shared by all | 240,000 | 367,000 |
+      | Each place | 6,800 | 2,010 |
+    notes: |
+      Once or every year? Shared, or again at each place? The shared part is the
+      platform: the machines and the team behind every place.
+
+  - layout: content
+    heading: Five places, three years
+    chunk: five
+    show: [code, output]
+    notes: |
+      By hand: 274,000 at the start, 377,050 a year, 1,405,150 after three years.
+      About four fifths comes after the start. Invented prices.
+
+  - layout: figure
+    heading: Ten years, 120 places
+    chunk: fig-years
+    body: |
+      Invented prices, simulated places.
+    notes: |
+      The first bar is the start, about 1.1 million. Each year adds 608,200. By
+      year five 4.1 million, by year ten 7.1 million. No inflation and no
+      discounting; the health economics course explains both.
+
+  - layout: statement
+    heading: After the start
+    body: |
+      **85%** of the ten-year bill.
+
+      *Invented budget.*
+    notes: |
+      This is the total cost of ownership. The World Health
+      Organization's guide of 2020 says full costs
+      are often underestimated, because budgets look at the first rollout.
+
+  - layout: statement
+    heading: One real bill
+    body: |
+      North Texas, published 2011: **US$ 162,000** to put a record into an average
+      five-doctor practice, and **US$ 85,500** of upkeep in year one.
+    notes: |
+      Fleming and others, 26 primary care practices in one network. Also 134
+      hours per doctor of preparation by the staff who would use it. Our invented
+      sheet has no line for those hours.
+
+  - layout: statement
+    heading: The donor goes home
+    body: |
+      Gift: about 1.1 million.
+
+      Left behind: about 6.1 million over ten years.
+
+      *Invented.*
+    notes: |
+      Almost six times the gift. Year five costs the same as year one. Ask: from
+      which budget line?
+
+  - layout: statement
+    heading: What a visit carries
+    body: |
+      About **25 US cents**.
+
+      *Invented prices, simulated visits, 300 open days a year.*
+    notes: |
+      7,138,000 divided by 28 million visits. A cost is not a verdict: whether it
+      is worth it needs to know what patients get. And a small price per visit
+      does not find the money in a given year.
+
+  - layout: figure
+    heading: Change one guess
+    chunk: fig-guesses
+    body: |
+      Invented prices, simulated places.
+    notes: |
+      The longest lines: how many years we count, and how many places. Among the
+      prices, what returns every year matters most. Half the places saves less
+      than a quarter.
+
+  - layout: content
+    heading: Build, buy or share
+    body: |
+      | Way | Who does the work | Leaving is hard when |
+      |---|---|---|
+      | Build | Our programmers | One person understands it |
+      | Buy | A supplier | Records sit in its product |
+      | Share | A community and hired help | Nobody can read the code |
+    notes: |
+      The director has a nephew. Compare by who does the work and who can leave,
+      not by the price of the licence.
+
+  - layout: statement
+    heading: Open source
+    body: |
+      Free as in free speech, not as in free beer.
+
+      It still has to be fed.
+    notes: |
+      The phrase is from the Free Software Foundation. Digital public goods are a
+      label for open products that pass a standard. The label says nothing about
+      your bill, or your patient records.
+
+  - layout: statement
+    heading: The door out
+    body: |
+      About **US$ 784,100** to change in year five.
+
+      A saving of 50,000 a year repays it in **16 years**.
+
+      *Invented.*
+    notes: |
+      Set up again, move records, train, run both for six months. This assumes
+      the records come out whole. This is lock-in: price the leaving first.
+
+  - layout: content
+    heading: Six things in writing
+    body: |
+      1. Data out, in a standard form
+      2. Code held by a third party
+      3. What counts as down
+      4. Price of changes
+      5. How it ends
+      6. Who owns what
+    notes: |
+      We are not lawyers; take the list to one. Ask to see the data taken out
+      with a sample before signing.
+
+  - layout: statement
+    heading: Who is to blame?
+    body: |
+      **Hold harmless**: the supplier is not liable when its system's failure
+      harms a patient.
+    notes: |
+      Koppel and Kreda, 2009, wrote about such clauses. A task force of the
+      American Medical Informatics Association, 2011, advised that neither side
+      be excused from its own faults, and that users stay free to report
+      hazards. United States.
+
+  - layout: content
+    heading: Ask on Monday
+    body: |
+      - Who pays year five?
+      - Could we get our records out today?
+      - Who mends it, and what do they charge?
+    notes: |
+      None of these needs a computer. Each needs a name or a number.
+
+  - layout: statement
+    heading: "\"We can pay for five places\""
+    body: |
+      We have 120.
+    notes: |
+      Five places must carry the same shared team, so they are dear per place.
+      Next: the pilot that never grew up.
