@@ -1,5 +1,55 @@
 {
-  "chunks": {},
+  "chunks": {
+    "days": {
+      "code": "opened <- as.Date(\"2021-03-18\")\nlocked <- as.Date(\"2021-05-14\")\nas.numeric(locked - opened)",
+      "output": "[1] 57"
+    },
+    "fig-eight": {
+      "alt": "A time line with nine dated steps. In March a deceptive email arrives, an attached file is opened, and the antivirus program sees attack tools but only watches. In May the intruder reaches the servers, one hospital sees warnings, more warnings reach the head office, and on 14 May the files are locked. A key to unlock them is published on 20 May, and by 21 September nearly all programs are back.",
+      "caption": "Ireland, 2021: warnings came before the lock. Drawn by us from the review.",
+      "code": "library(ggplot2)\nsteps <- data.frame(\n  date = c(\"16 Mar\", \"18 Mar\", \"31 Mar\", \"7 May\", \"10 May\",\n           \"13 May\", \"14 May\", \"20 May\", \"21 Sep\"),\n  what = c(\"A deceptive email arrives\",\n           \"A file attached to it is opened\",\n           \"Antivirus sees it, only watches\",\n           \"The intruder reaches the servers\",\n           \"One hospital sees warnings\",\n           \"More warnings reach head office\",\n           \"Files locked, about 1 a.m.\",\n           \"The attacker publishes a key\",\n           \"Nearly all programs are back\"),\n  sort = c(\"attack\", \"attack\", \"warning\", \"attack\", \"warning\",\n           \"warning\", \"attack\", \"recovery\", \"recovery\"))\nkinds_of_step <- c(\"attack\", \"warning\", \"recovery\")\nsteps$sort <- factor(steps$sort, kinds_of_step)\nsteps$row <- rev(seq_len(nrow(steps)))\nggplot(steps, aes(y = row)) +\n  geom_point(aes(x = 0, colour = sort, shape = sort),\n             size = 3.5) +\n  geom_text(aes(x = 0.05, label = what), hjust = 0) +\n  scale_y_continuous(breaks = steps$row, labels = steps$date) +\n  scale_x_continuous(limits = c(-0.02, 1)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#484d54\")) +\n  scale_shape_manual(values = c(16, 17, 15)) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +\n  theme(axis.text.x = element_blank(),\n        panel.grid.major.x = element_blank())",
+      "figure": "figures/fig-eight-1.svg",
+      "output": ""
+    },
+    "fig-kinds": {
+      "alt": "Three lines of the number of reports each year from 2010 to 2023. Theft or loss starts highest, near 150, and falls to under 20. Reports of information seen or shared without right rise to about 140 and stay there. Hacking starts near 10 and climbs steeply to about 600.",
+      "caption": "Real United States reports. A few of other kinds are not drawn.",
+      "code": "kinds <- subset(breaches, kind != \"other\")\nyearly <- as.data.frame(table(year = kinds$year,\n                              kind = kinds$kind))\nyearly$year <- as.integer(as.character(yearly$year))\nggplot(yearly, aes(year, Freq, colour = kind, linetype = kind)) +\n  geom_line(linewidth = 1.1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#484d54\",\n                                 \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dotted\", \"dashed\")) +\n  annotate(\"text\", x = 2018.6, y = 470, hjust = 1,\n           label = \"hacking\", colour = \"#0f7981\") +\n  annotate(\"text\", x = 2010, y = 205, hjust = 0,\n           label = \"theft or loss\", colour = \"#484d54\") +\n  annotate(\"text\", x = 2023, y = 205, hjust = 1,\n           label = \"seen or shared\\nwithout right\",\n           colour = \"#8a4b00\", lineheight = 0.95) +\n  scale_x_continuous(breaks = c(2010, 2014, 2018, 2023)) +\n  labs(x = \"Year of the report\", y = \"Reports\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-kinds-1.svg",
+      "output": ""
+    },
+    "fig-size": {
+      "alt": "A histogram of the number of people in each reported breach, on a log scale from 500 to nearly 100 million. The bars are tallest at the left, between 500 and a few thousand, and shrink to single reports far to the right. A dashed line marks the middle report, near 3,700 people.",
+      "caption": "All 5,884 real reports, on a log scale. Half are left of the dashed line.",
+      "code": "middle <- median(breaches$people)\nggplot(breaches, aes(people)) +\n  geom_histogram(boundary = log10(500), binwidth = 0.25,\n                 fill = \"#0f7981\", colour = \"white\") +\n  geom_vline(xintercept = middle, linetype = \"dashed\",\n             linewidth = 0.8) +\n  annotate(\"text\", x = middle * 1.4, y = Inf, vjust = 1.5,\n           hjust = 0,\n           label = paste(\"middle:\", num(round(middle, -2)))) +\n  scale_x_log10(breaks = 10^(3:7),\n                labels = c(\"1,000\", \"10,000\", \"100,000\",\n                           \"1 million\", \"10 million\")) +\n  scale_y_continuous(labels = num) +\n  labs(x = \"People in one reported breach\", y = \"Reports\")",
+      "figure": "figures/fig-size-1.svg",
+      "output": ""
+    },
+    "minutes": {
+      "code": "lost <- tapply(stops$minutes, stops$cause, sum)\nsort(lost, decreasing = TRUE)",
+      "output": "             update             network              server expired certificate \n               1495                 725                 716                 640 \n              power   too many requests \n                558                 288 "
+    },
+    "paper": {
+      "code": "minutes_each <- 3           # invented: typing one form in\nforms <- 5 * day_visits\nhours <- forms * minutes_each / 60\nhours\nhours / nrow(program)",
+      "output": "[1] 1440.5\n[1] 28.2451"
+    },
+    "places": {
+      "code": "ends <- breaches[breaches$year %in% c(2010, 2023), ]\nplace <- table(ends$place, ends$year)\nplace",
+      "output": "                    \n                     2010 2023\n  computer or device  105   15\n  email                 5  137\n  other                20   21\n  paper                48   39\n  server               21  533"
+    },
+    "restore": {
+      "code": "# An invented drill: hours taken by each step.\ndrill <- c(fetch = 3, computers = 8, copy = 6, check = 4,\n           nurse = 1)\nsum(drill)\nprogram <- subset(facilities, record == \"program\")\nday_visits <- sum(program$visits)\nc(places = nrow(program), visits_a_day = day_visits)",
+      "output": "[1] 22\n      places visits_a_day \n          51         5762 "
+    },
+    "rise": {
+      "code": "per_year <- table(breaches$year)\nhacked <- table(breaches$year[breaches$kind == \"hacking\"])\nall10 <- per_year[[\"2010\"]]\nall23 <- per_year[[\"2023\"]]\nhack10 <- hacked[[\"2010\"]]\nhack23 <- hacked[[\"2023\"]]\ndata.frame(year = c(2010, 2023), all = c(all10, all23),\n           hacking = c(hack10, hack23))",
+      "output": "  year all hacking\n1 2010 199       8\n2 2023 745     607"
+    },
+    "size": {
+      "code": "mean(breaches$people)\nmedian(breaches$people)\ntop <- head(sort(breaches$people, decreasing = TRUE), 10)\nsum(top) / sum(breaches$people)\ntapply(breaches$people, breaches$year, median)[c(\"2010\", \"2023\")]",
+      "output": "[1] 99802.24\n[1] 3694.5\n[1] 0.2964271\n2010 2023 \n2027 7664 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +122,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/security/index.md": "1cbfc23930f1288a3eb5bbb60999b41fea9cc1d6db85f4658502ec3d17b67380",
-    "content/lectures/digital-health/security/index.qmd": "c8758f0329d0f8be647b498a2b6493b0da485b8229f506f59df68f7d189c1fea",
+    "content/lectures/digital-health/security/figures/fig-eight-1.svg": "52fcc72dd95c9beb2d5413a81fca5e7e5357971de2979f230005a878788f76a9",
+    "content/lectures/digital-health/security/figures/fig-kinds-1.svg": "28a7bc5f473e6240cdb24824c2cfb594397483570f6c1fe2e47b609c1aa08811",
+    "content/lectures/digital-health/security/figures/fig-size-1.svg": "980266ebf7f3729d1ad9e8b1036658859dab94e6e5071510a4f2f91ac290c9e8",
+    "content/lectures/digital-health/security/index.md": "221cbfae198d61fbe250ab25324c87d6c3c6011ebea1635bd07fc0f833cb2ec6",
+    "content/lectures/digital-health/security/index.qmd": "03bd637cd24c903a41f460cfb52aa8bcfd6a8c548be5f66399771b4b8ae72911",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

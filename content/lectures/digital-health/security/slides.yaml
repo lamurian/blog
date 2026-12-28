@@ -1,4 +1,246 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What an attack on a hospital does to patients, and how to prepare
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    heading: '"What if somebody wants it to stop?"'
+    body: |
+      Last week's stops were all accidents.
+
+      *Our province and its list of stops are invented and simulated.*
+    notes: |
+      The engineer's question. This lecture is about defence: what patients lose,
+      and how to prepare. No attack methods. The events in England, Ireland and
+      the United States are real; the province is not.
+
+  - layout: statement
+    heading: A Friday in May 2017
+    body: |
+      A program locks the files and asks for money to open them.
+
+      It is called **ransomware**.
+    notes: |
+      WannaCry, 12 May 2017. England's health service was not the particular
+      target. National Audit Office, investigation of the attack.
+
+  - layout: content
+    heading: English hospitals
+    body: |
+      - At least **80** of 236 trusts disrupted
+      - **34** had computers locked
+      - Scanners and laboratory machines out of use
+      - Five trusts sent ambulances elsewhere
+      - Staff went back to paper
+    notes: |
+      A trust is an organisation that runs hospitals or other services. The
+      other 46 of the 80 had trouble without being infected, some because they
+      switched things off to be safe.
+
+  - layout: statement
+    heading: Why these computers?
+    body: |
+      Windows that had not been patched, or was too old to be repaired.
+
+      The repair for most had been out since March.
+    notes: |
+      A patch is a repair sent out by the maker. A better managed firewall, the
+      gatekeeper to the internet, would also have kept the program out.
+
+  - layout: statement
+    heading: What the patients lost
+    body: |
+      **6,912** cancelled appointments counted.
+
+      More than **19,000** estimated.
+    notes: |
+      The count was incomplete. At least 139 patients had an urgent referral for
+      possible cancer cancelled. No harm was reported, which is a statement about
+      reports.
+
+  - layout: content
+    heading: A later look at the hospital records
+    body: |
+      - Infected hospitals: about 6% fewer admissions a day
+      - Lost activity worth about £5.9 million
+      - No rise in deaths in emergency departments
+    notes: |
+      Ghafur and others, 2019. Their own limits: deaths are a crude measure,
+      family doctors were not covered, and staff without computers may not record
+      what goes wrong. It cannot show that nobody was harmed.
+
+  - layout: statement
+    heading: The record exists, and you cannot reach it
+    body: |
+      Being there when needed is **availability**.
+    notes: |
+      Three promises: only those with a reason read it, only those with the right
+      change it, and it is there when needed. In a scanner queue the last one
+      hurts first.
+
+  - layout: figure
+    heading: 'Ireland, 2021: eight weeks'
+    chunk: fig-eight
+    body: |
+      From an independent review.
+    notes: |
+      Phishing: a message dressed up to make somebody open something. The review
+      says opportunities to stop the attack were missed. Do not look for a
+      person to blame: ask who reads the warnings.
+
+  - layout: statement
+    heading: A warning can be acted on
+    body: |
+      The Department of Health was warned on 13 May, acted that day, and largely
+      blocked the locking.
+    notes: |
+      Ireland's Department of Health is a separate body from the health service.
+      It put new watching software on most of its computers the same day.
+
+  - layout: content
+    heading: The morning after, in Ireland
+    body: |
+      - Everything switched off
+      - 31 of 54 acute hospitals cancelled some services
+      - Laboratory requests on handwritten forms
+      - Radiation treatment for cancer stopped at five centres
+      - Email and networked telephones gone
+    notes: |
+      Recovery took more than four months, even with a key that the attacker
+      published on 20 May. The government said it would not pay.
+
+  - layout: content
+    heading: Stolen is not the same as locked
+    body: |
+      A **data breach**: information reaches people who have no right to it.
+
+      United States, reports of 500 people or more, 2010 to 2023:
+
+      | | 2010 | 2023 |
+      |---|--:|--:|
+      | All reports | 199 | 745 |
+      | By hacking | 8 | 607 |
+    notes: |
+      Real data from the public list, names left out. Reported breaches, not all.
+      A breach may leave every screen working.
+
+  - layout: figure
+    heading: From lost laptops to hacking
+    chunk: fig-kinds
+    body: |
+      Real reports, United States.
+    notes: |
+      The records moved too: in 2010 mostly on computers and portable devices,
+      in 2023 mostly on servers, with email second. More reports may also mean
+      better noticing and reporting.
+
+  - layout: figure
+    heading: Most are small, a few are huge
+    chunk: fig-size
+    body: |
+      Each step right is ten times more people.
+    notes: |
+      A log scale. Half of the reports concern 3,700 people or fewer, the largest
+      78.8 million. Do not add them up: one person can be in two.
+
+  - layout: content
+    heading: Locks one behind another
+    steps: true
+    body: |
+      - Repairs put in (updates)
+      - A second proof at sign-in
+      - Accounts that open only what the job needs
+      - Separate networks
+      - Somebody reading the alarms
+      - Reporting without blame
+    notes: |
+      Defence in layers. None is perfect. The Irish review found a largely flat
+      network and no proper watch over alarms. Suppliers: how do they get in, is
+      the door shut when unused, how soon will they tell you?
+
+  - layout: content
+    heading: A restore that was tried
+    body: |
+      | Step (invented drill) | Hours |
+      |---|--:|
+      | Fetch the copy | 3 |
+      | Clean computers | 8 |
+      | Copy the data back | 6 |
+      | Check it | 4 |
+      | A nurse finds a patient | 1 |
+      | **Total, against a promise of 8** | **22** |
+    notes: |
+      Invented. The nightly copy was on the same network, so we suppose it is
+      locked too. With Sunday's copy and an attack on Thursday, about 17,000
+      visits of the simulated province are missing.
+
+  - layout: statement
+    heading: One week on paper
+    body: |
+      **28,810** forms to type in afterwards.
+
+      About 28 hours at each of 51 places.
+
+      *Simulated places, invented 3 minutes a form.*
+    notes: |
+      Five working days. Number the forms, give temporary patient numbers, and
+      decide what is typed in first: allergies and medicines.
+
+  - layout: content
+    heading: Print this list
+    body: |
+      - The platform's person on duty
+      - The director
+      - The cyber security centre and the police
+      - The data protection authority
+      - Each supplier
+    notes: |
+      Names and numbers on a wall, because the screen may be dark. In the
+      European Union the authority must hear of a personal data breach, where
+      feasible within 72 hours, unless it is unlikely to put people at risk.
+      Other laws differ.
+
+  - layout: content
+    heading: Five lines on one page
+    body: |
+      | Risk | Score | Next step |
+      |---|--:|---|
+      | Platform locked | 15 | Unplugged copy, restore drill |
+      | Password stolen | 12 | Second factor |
+      | Supplier's door | 10 | Shut when unused |
+      | Old computer | 9 | Wall it off |
+      | Lost laptop | 8 | Encrypt it |
+    notes: |
+      Invented. Likelihood times harm, each 1 to 5: judgements that give a rough
+      order. Each line also needs an owner and a date.
+
+  - layout: statement
+    heading: Being on the list is not enough
+    body: |
+      Ireland's register scored cyber security **16**.
+
+      The actions done had not materially changed the risk.
+    notes: |
+      4 for likely times 4 for major. Ask of every line: what has been done since
+      last time?
+
+  - layout: content
+    heading: Ask on Monday
+    body: |
+      1. When did we last restore from a backup, and how long did it take?
+      2. Who reads the alarms at night?
+      3. Who do we call, and where is that written?
+    notes: |
+      Three questions that need no technical training. Anybody at the keyboard:
+      report something odd at once, even if you think you caused it.
+
+  - layout: statement
+    heading: And our own hand?
+    body: |
+      Our own updates cost **1,495** of the 4,422 minutes lost in 2023, more
+      than any other cause.
+
+      *Simulated.*
+    notes: |
+      The network stopped us more often, 17 times against 13, but for less time.
+      We can try to keep strangers out; this trouble we make ourselves. Next
+      lecture: how can a small update harm somebody?
