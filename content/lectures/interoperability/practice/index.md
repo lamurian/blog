@@ -3,8 +3,7 @@ title: The Folder Travels
 description: >-
   The other hospital asks again what 233 means, and this time we send the answer
   in the record itself. One record goes from end to end, then goes again with
-  one step missing at a time. The last chapter of the course, and of all the
-  courses.
+  one step missing at a time. The last chapter of the course.
 date: 2023-12-02T00:00:00.000Z
 weight: 240
 tags:
@@ -676,7 +675,8 @@ On Monday, ask these about any record that leaves your building.
 ## What we left out
 
 Genomics, the study of a person's genes. Imaging, beyond a paragraph.
-Telemedicine, care at a distance. Language models that turn free text into
+Telemedicine, care at a distance, which has a chapter in
+[the next course](/lectures/digital-health/telehealth/). Language models that turn free text into
 codes. Security engineering: encryption, keys, networks. For further reading,
 there are two thick textbooks.[^7]
 
@@ -760,8 +760,12 @@ whether they still say it somewhere else.
 The doctor picks up the folder, hesitates, and hands it to the records officer,
 who writes a date on the cover.
 
-That is the end of this course, and of the others. Any of them is a good place to
-[begin again](/lectures/).
+Then the telephone rings once more. This time it is the ministry. "Good. Now do it
+for a whole province, every day."
+
+That is the end of this course. What must stand behind the screen, so that the
+record is there at all, is the business of the next one:
+[Digital Health Systems and Infrastructure](/lectures/digital-health/).
 
 [^1]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart Disease*
     &#91;Dataset&#93;. UCI Machine Learning Repository.

@@ -1155,7 +1155,7 @@ groups, compare models, monitor a trial, pool evidence, and turn a belief into a
 | 110 | `evidence` | The Magnesium Affair | 1993: cheap, safe, and it halves deaths. 1995: it does nothing | All those tables were complete. Ours never is |
 | 120 | `unknowns` | Everything Unknown Is a Parameter | A hospital where nobody's cholesterol was measured | A blank borrows from its own row. Can a place borrow from next door? |
 | 130 | `maps` | Neighbours Know Something | The reddest province on the map was below the typical one a year before | We know what to believe. What do we do? |
-| 140 | `decisions` | From Belief to Action | "Is it more likely than not? Then why do you hesitate?" | The end of the course and of all courses: the 303 patients, the four words in the margin, and what we would do on Monday |
+| 140 | `decisions` | From Belief to Action | "Is it more likely than not? Then why do you hesitate?" | The end of the course: the 303 patients, the four words in the margin, and what we would do on Monday |
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours
 differ:
@@ -1223,7 +1223,7 @@ differ:
   data (link to `uncertainty`); the workflow on one page; reporting (Kruschke's BARG); when
   not to bother. It closes this course: back to the 303 patients and to the four words "How
   do you know?", without inventing new results. Then the telephone rings, which opens the
-  last course, `interoperability`.
+  next course, `interoperability`.
 
 **Engine.** `brms` with `rstan`, four chains, `cores = 1`, a fixed `seed`, `refresh = 0`,
 `silent = 2`, at most 2,000 iterations unless needed; no more than four compiled models in a
@@ -1468,7 +1468,7 @@ differ:
   who keeps it alive; national platforms, with Indonesia's circular of May 2023 as an example
   (below); a checklist; what was left out (genomics, imaging in depth, telemedicine, language models that code text); a
   map of the course: which chapter for which problem. The author's own project, Konsulin (`/work/konsulin/`), may be
-  named once, as such. This closes the course and all courses:
+  named once, as such. It closes this course, and the ministry's call opens `digital-health`:
   the other courses asked what the numbers say, this one whether they still say it elsewhere.
 
 **The map that chapters share.** `resources`, `profiles`, `mapping`, `common-model` and
