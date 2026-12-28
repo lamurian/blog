@@ -1,5 +1,58 @@
 {
-  "chunks": {},
+  "chunks": {
+    "average": {
+      "code": "full <- traffic$requests > mean(traffic$requests)\nmean(full)                          # share of hours too full\nsum(traffic$requests[full]) / sum(traffic$requests)\nleft_over <- pmax(traffic$requests - mean(traffic$requests), 0)\nsum(left_over) / sum(traffic$requests)\ndue <- traffic$date %in% days$date[days$due]  # reports due\nmax(traffic$requests[!due])    # fullest hour of the other days",
+      "output": "[1] 0.2989726\n[1] 0.8687957\n[1] 0.5698231\n[1] 7847"
+    },
+    "fig-layers": {
+      "alt": "A grid of five tasks against four arrangements: own room, rented space, rented machines and rented program. Cells marked us or them. In the own room all five are us. In rented space the building is them. With rented machines the building and machines are them. With a rented program the building, machines, system software and program are them. Data and accounts are us in all four.",
+      "caption": "Who looks after what, in a simplified picture. Renting moves work to the provider from the bottom up, and the data stay ours to answer for.",
+      "code": "tasks <- c(\"Building,\\npower\", \"Machines\", \"System\\nsoftware\",\n           \"The\\nprogram\", \"Data and\\naccounts\")\nhomes <- c(\"Own\\nroom\", \"Rented\\nspace\", \"Rented\\nmachines\",\n           \"Rented\\nprogram\")\ngrid <- expand.grid(task = 1:5, home = 1:4)\ntheirs <- c(0, 1, 2, 4)[grid$home]    # how many tasks, from below\ngrid$who <- ifelse(grid$task <= theirs, \"them\", \"us\")\nggplot(grid, aes(home, task, fill = who)) +\n  geom_tile(colour = \"white\", linewidth = 1.5) +\n  geom_text(aes(label = who), colour = \"white\") +\n  scale_fill_manual(values = c(them = \"#8a4b00\", us = \"#0f7981\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = 1:4, labels = homes,\n                     position = \"top\") +\n  scale_y_continuous(breaks = 1:5, labels = tasks) +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-layers-1.svg",
+      "output": ""
+    },
+    "fig-sorted": {
+      "alt": "A curve of requests per hour with the hours sorted from fullest to emptiest. It starts near 15,000, drops very steeply and then runs close to zero for most of the year. A line at the top marks the fullest hour, and a dashed line near the bottom marks the average. The area between the curve and the top line is nearly all of the picture.",
+      "caption": "All the hours of 2023, simulated, from fullest to emptiest. The white space under the top line is capacity paid for and not used.",
+      "code": "ranked <- data.frame(rank = seq_len(nrow(traffic)),\n  requests = sort(traffic$requests, decreasing = TRUE))\nggplot(ranked, aes(rank, requests)) +\n  geom_area(fill = \"#0f7981\") +\n  geom_hline(yintercept = max(traffic$requests)) +\n  geom_hline(yintercept = mean(traffic$requests),\n             colour = \"#8a4b00\", linetype = \"dashed\") +\n  annotate(\"text\", x = 4400, y = 14200, label = \"fullest hour\") +\n  annotate(\"text\", x = 4400, y = 8500, label = \"not used\") +\n  annotate(\"text\", x = 6000, y = 2100, label = \"average hour\",\n           colour = \"#8a4b00\") +\n  scale_x_continuous(labels = \\(x) format(x, big.mark = \",\")) +\n  scale_y_continuous(labels = \\(x) format(x, big.mark = \",\")) +\n  labs(x = \"Hours of the year, fullest first\",\n       y = \"Requests in the hour\")",
+      "figure": "figures/fig-sorted-1.svg",
+      "output": ""
+    },
+    "fig-week": {
+      "alt": "A line of requests per hour from Monday to Sunday. Five humps on the working days, the highest on Monday morning, a much lower one on Saturday, hardly any on Sunday and nearly nothing at night. A dashed line marks the average hour of the year, far below the tops of the working days.",
+      "caption": "One ordinary week in November, hour by hour, simulated. Work comes in a hump each working day and almost stops at night.",
+      "code": "library(ggplot2)\nweek <- traffic[traffic$date %in% (as.Date(\"2023-11-13\") + 0:6), ]\nweek$time <- as.numeric(week$date - week$date[1]) + week$hour / 24\nggplot(week, aes(time, requests)) +\n  geom_hline(yintercept = mean(traffic$requests),\n             colour = \"#8a4b00\", linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  annotate(\"text\", x = 6.3, y = 2900, colour = \"#8a4b00\",\n           label = \"average\\nof the year\", lineheight = 0.9) +\n  scale_x_continuous(breaks = 0:6 + 0.5,\n    labels = c(\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\")) +\n  scale_y_continuous(labels = \\(x) format(x, big.mark = \",\")) +\n  labs(x = NULL, y = \"Requests in the hour\")",
+      "figure": "figures/fig-week-1.svg",
+      "output": ""
+    },
+    "fig-year": {
+      "alt": "A scatter of requests per day over the year. Saturdays and Sundays form two low bands, ordinary working days a middle band and the two days a month with reports due, drawn as brown triangles, stand well above them. All of them rise from January to December.",
+      "caption": "Every day of 2023, simulated. The days with reports due stand above the rest, and the whole scatter climbs.",
+      "code": "days$kind <- ifelse(days$due, \"Reports due\", \"Other days\")\nggplot(days, aes(date, requests / 1000,\n                 colour = kind, shape = kind)) +\n  geom_point(size = 2) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_date(date_labels = \"%b\", date_breaks = \"3 months\") +\n  labs(x = NULL, y = \"Requests a day (thousands)\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-year-1.svg",
+      "output": ""
+    },
+    "guess": {
+      "code": "month_mean <- tapply(traffic$requests,\n                     format(traffic$date, \"%m\"), mean)\nfirst <- month_mean[[\"01\"]]\nlast <- month_mean[[\"12\"]]\nc(times = last / first, added = last - first)\nmax(traffic$requests) * c(last / first,\n                          (last + last - first) / last)",
+      "output": "     times      added \n  2.094176 692.547043 \n[1] 31787.49 23109.80"
+    },
+    "load": {
+      "code": "traffic <- read.csv(\"../files/load.csv\")\ntraffic$date <- as.Date(traffic$date)\nhead(traffic[traffic$hour == 9, ], 3)\nmean(traffic$requests)\ntraffic[which.max(traffic$requests), ]",
+      "output": "         date hour requests\n10 2023-01-01    9      173\n34 2023-01-02    9     6942\n58 2023-01-03    9     5298\n[1] 1004.402\n           date hour requests\n8099 2023-12-04   10    15179"
+    },
+    "rent": {
+      "code": "one <- 2000              # requests an hour, invented\nown <- ceiling(max(traffic$requests) / one)\nneed <- pmax(ceiling(traffic$requests / one), 1)\n# machine-hours in the year\nc(own = own * nrow(traffic), rent = sum(need))\nown * nrow(traffic) / sum(need)",
+      "output": "  own  rent \n70080 11220 \n[1] 6.245989"
+    },
+    "sizes": {
+      "code": "total <- sum(traffic$requests)\nhours <- nrow(traffic)\nc(total = total, hours = hours, average = total / hours)\n(total / hours) / max(traffic$requests)   # share used",
+      "output": "      total       hours     average \n8798564.000    8760.000    1004.402 \n[1] 0.06617052"
+    },
+    "year": {
+      "code": "days <- aggregate(requests ~ date, data = traffic, FUN = sum)\ndays$working <- !format(days$date, \"%u\") %in% c(\"6\", \"7\")\ndays$nth <- ave(days$working, format(days$date, \"%m\"),\n                FUN = cumsum)  # which working day of the month\ndays$due <- days$working & days$nth <= 2\ntapply(days$requests[days$working], days$due[days$working], mean)",
+      "output": "   FALSE     TRUE \n28878.17 56529.21 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +125,12 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/hosting/index.md": "c6d69d5354803c3126cedc2836eb465d3cbf0e0dba7709730d5c2c8673b563ba",
-    "content/lectures/digital-health/hosting/index.qmd": "66716fcee01f45e909802dc4c335d1a8a4000335c7489b481354db4780449581",
+    "content/lectures/digital-health/hosting/figures/fig-layers-1.svg": "6dc767101411a35c7a15b8b037ea39c763dbb8c6978156cdacb88356d351d4c0",
+    "content/lectures/digital-health/hosting/figures/fig-sorted-1.svg": "29d5c5ed332579d8dd31c439282fbe63a35dfea50e7e76d9e383de8b15683347",
+    "content/lectures/digital-health/hosting/figures/fig-week-1.svg": "bddde1ea25a5f6dfd1f3ca33545d769a479c4bc91d2e27358d668584a3dc97bb",
+    "content/lectures/digital-health/hosting/figures/fig-year-1.svg": "a3227f6baf72e5f91947bcb60e2c9a501e8cb3cad4be36ee0599d5f4de82ed9a",
+    "content/lectures/digital-health/hosting/index.md": "9e745625fabd7052f0974a9124b1f93fe40e69bdda291ec52f421ce2fe36b072",
+    "content/lectures/digital-health/hosting/index.qmd": "56f1ddff4ee89dd361d755675269264bb3dce4c3705192ade0cb3422d8329b6d",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
