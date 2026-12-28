@@ -485,7 +485,7 @@ pictures.[^who] Keep three things.
 ## What the law says
 
 Our province is invented. The European Union has Regulation (EU)
-2024/1689, the AI Act; we give it as published in July 2024.[^act] An AI system
+2024/1689, the AI Act, given here as amended in July 2026.[^act] An AI system
 is **high-risk** if it is, or is a safety part of, a product such as a medical
 device that must be assessed by an outside body (Article 6(1)), or if its use is
 on a list, which includes sorting emergency patients (Article 6(2)).
@@ -494,8 +494,8 @@ For such a system, people must be able to disregard its answer and to stop it
 (Article 14). Whoever uses it must put people with the training and authority in
 charge of that, feed it relevant input where they control the input, watch it, suspend
 it when it may present a risk, and keep its logs for at least six months
-(Article 26). Most of the Act applies from 2 August 2026, and the duties under
-Article 6(1) from 2 August 2027 (Article 113). Whether your program counts is a question for a lawyer, asked early.
+(Article 26). The amendment postponed these duties: they apply from 2 December
+2027 for the list and 2 August 2028 for the products (Article 113). Whether your program counts is a question for a lawyer.
 
 ::: {.deeper title="A little further into the Act"}
 The **provider** develops a system or puts it on the market under its own name;
@@ -505,10 +505,10 @@ and uses it may well be both.
 Article 6(3) lets some systems on the list count as not high-risk, for instance
 when they only do a narrow procedural task. Article 26(11) asks deployers of
 listed systems to tell people that such a system is used in decisions about them.
-Article 4, on staff knowing enough about the AI they use, has applied since
-2 February 2025. Article 111(2) treats high-risk systems already in service
-before 2 August 2026 differently: the Act reaches them once their design changes
-significantly, with a separate deadline for those meant for public authorities.
+Article 4 asks providers and deployers to help their staff learn enough about the
+AI they use. Article 111(2) treats high-risk systems already in service when the
+duties begin differently: the Act reaches them once their design changes
+significantly, and those meant for public authorities by 2 August 2030.
 
 The rules for [medical devices](/lectures/digital-health/safety/) apply
 alongside.
@@ -568,5 +568,7 @@ on Monday?" The answer is the last chapter,
     <https://www.who.int/publications/i/item/9789240084759>
 
 [^act]: Regulation (EU) 2024/1689 (Artificial Intelligence Act), Articles 3, 4,
-    6, 14, 26, 111 and 113.
-    <https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng>
+    6, 14, 26, 111 and 113, <https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng>,
+    as amended by Regulation (EU) 2026/1744,
+    <https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng>. Checked in December
+    2026. The first text had set 2 August 2026 and 2 August 2027.

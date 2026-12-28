@@ -174,16 +174,17 @@ slides:
       may be kept or disclosed, and people trust a machine that is usually right.
 
   - layout: content
-    heading: EU AI Act, as published in July 2024
+    heading: EU AI Act, as amended in July 2026
     body: |
       - High-risk: Article 6
       - A person can disregard and stop it: Article 14
       - The user watches, logs, suspends: Article 26
-      - Applies from August 2026; Article 6(1) from August 2027: Article 113
+      - From December 2027 for the list, August 2028 for products: Article 113
 
       Our province is invented.
     notes: |
-      Regulation (EU) 2024/1689. It binds the European Union, not our invented
+      Regulation (EU) 2024/1689, with the later dates of Regulation (EU)
+      2026/1744. It binds the European Union, not our invented
       province. Whether a given program counts is a legal question.
 
   - layout: content
