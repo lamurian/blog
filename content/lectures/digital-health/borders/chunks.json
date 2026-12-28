@@ -10,7 +10,7 @@
     },
     "fig-route": {
       "alt": "Four boxes from top to bottom: the prescription system of country A, the contact point of country A, the contact point of country B, and a pharmacy in country B. A dashed border runs between the two contact points, which are linked through MyHealth@EU. One arrow carries the prescription down and another carries what was handed over back up.",
-      "caption": "The prescription goes down to the pharmacy, and news of what was handed over goes back. A sketch; the man is invented.",
+      "caption": "The prescription goes down to the pharmacy, and news of what was handed over goes back. A sketch with an invented traveller.",
       "code": "stops <- data.frame(\n  y = c(4, 3, 1.6, 0.6),\n  text = c(\"Country A: where the\\nprescription is kept\",\n           \"Country A: national\\ncontact point\",\n           \"Country B: national\\ncontact point\",\n           \"Country B: the pharmacy\"))\nggplot(stops) +\n  geom_rect(aes(xmin = 1.6, xmax = 8.4, ymin = y - 0.33,\n                ymax = y + 0.33),\n            fill = NA, colour = \"#161c26\") +\n  geom_text(aes(5, y, label = text), lineheight = 0.95) +\n  annotate(\"segment\", x = 0.7, xend = 0.7, y = 4.2, yend = 0.45,\n           colour = \"#0f7981\", linewidth = 1.2,\n           arrow = arrow(length = unit(0.12, \"inches\"))) +\n  annotate(\"segment\", x = 9.3, xend = 9.3, y = 0.45, yend = 4.2,\n           colour = \"#8a4b00\", linewidth = 1.2, linetype = \"dashed\",\n           arrow = arrow(length = unit(0.12, \"inches\"))) +\n  annotate(\"text\", x = 0.1, y = 2.3, angle = 90,\n           label = \"the prescription\", colour = \"#0f7981\") +\n  annotate(\"text\", x = 9.9, y = 2.3, angle = 270,\n           label = \"what was handed over\", colour = \"#8a4b00\") +\n  annotate(\"segment\", x = 1.3, xend = 8.7, y = 2.3, yend = 2.3,\n           linetype = \"dotted\") +\n  annotate(\"label\", x = 5, y = 2.3, label = \"border, MyHealth@EU\",\n           linewidth = 0) +\n  scale_x_continuous(limits = c(-0.3, 10.3)) +\n  scale_y_continuous(limits = c(0.2, 4.4)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(), axis.ticks = element_blank(),\n        axis.line = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-route-1.svg",
       "output": ""
@@ -95,8 +95,8 @@
     "content/lectures/digital-health/borders/figures/fig-route-1.svg": "7374cbc3acf83bb1878d217bcb4d5c7ebffa4d7a5dca8f6461c7fcd30c4e5583",
     "content/lectures/digital-health/borders/figures/fig-survey-1.svg": "7619161af0a80bbf5214065a463b1cd20fc172ab4f56e3d1c563832e659ad359",
     "content/lectures/digital-health/borders/figures/fig-time-1.svg": "9a261d65e1663dcef0582ed2b179f17de1d191d47dd2bc45871b2632161ba770",
-    "content/lectures/digital-health/borders/index.md": "7a3e13c9917aed401682613b33acddb7416ca36e40b034250536429501a809c0",
-    "content/lectures/digital-health/borders/index.qmd": "123500bdd9d4c357c55854299db913e7264d1587b08ceee14f2df1d6060c9674",
+    "content/lectures/digital-health/borders/index.md": "f23a989e6ce04d930dfe201f7f719aec74258b84a73c11832caa5e7b078b93aa",
+    "content/lectures/digital-health/borders/index.qmd": "ca9a76d8012c3789ccd89f3de5c74b9b975fbb1d96ad10fe825767f5708e57ea",
     "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
     "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
     "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",

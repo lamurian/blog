@@ -17,41 +17,48 @@ params:
 ---
 
 
-"One page," says the ministry. The
-[last chapter](/lectures/digital-health/models/) ended with "So, on Monday?",
-and nobody upstairs reads a second page.
+A woman is at the desk of a health centre with a small child who is due a second
+dose of a vaccine. While the child was still expected, a nurse typed the woman's
+name seven times and spelt it two ways. Today one program holds the list for
+vaccination reminders, another holds the list of doses given, and the nurse cannot
+tell whether the two mean the same child.
 
-The engineer drafts forty pages, mostly about servers. The director drafts one line:
-digital records everywhere by June. The doctor asks what a patient gets from
-that, and the engineer asks with what electricity. What must a page say for
-somebody to act on it, and to tell later whether it worked?
+"One page," says the ministry, asking what will be done about it and about the
+rest. The page is yours to write, since you look after the numbers at a heart clinic
+and know the 120 places of [this invented province](/lectures/digital-health/landscape/)
+from their data. The engineer drafts
+forty pages, mostly about servers. The director drafts one line, promising digital
+records everywhere by June. The doctor asks what a patient gets from that, and the
+engineer asks with what electricity. A page that somebody can act on also has to
+let them tell later whether it worked.
 
-The province is our invention, 120 places of care in ten districts. Its places,
-and two years of their joining a shared computer system, are **simulated**
-data. Its programs and prices are **invented**. The page
-pretends that nothing has joined yet, and rehearses on those years.
+The places, and the two years in which they joined the platform (the computers
+and services that all the programs share), are **simulated** data. The programs
+and prices are **invented**. That joining is over. For the page we set it aside
+and plan as though nothing had joined, so that those two years can serve as a
+rehearsal.
 
 ## A child who does not come back
 
-The page starts with a health problem small enough to count: a child has had
-the first dose of a vaccine, does not come for the second, and nobody notices.
-Nobody knows how often, so first count it from the paper books.
+The page starts with a health problem small enough to count. A child has had the
+first dose of a vaccine, does not come for the second, and nobody notices. Nobody
+knows how often that happens, so we first count it from the paper books.
 
 The World Health Organization (WHO) has a long form of this page, the Digital
-Implementation Investment Guide of 2020.[^1] Its steps are: form the team and
-establish goals; identify health system challenges and needs; determine
-appropriate digital health interventions; plan the implementation; link it to the
-enterprise architecture (the shared parts that other programs use); develop a
-budget; monitor the implementation and use data effectively; and state the value
-proposition and next steps.
+Implementation Investment Guide of 2020.[^1] It has eight steps, which run
+from forming the team and finding the health system's problems, through the
+enterprise architecture (the shared parts that other programs use) and a budget,
+to monitoring and a statement of what the whole is worth.
 
 On Monday, then, the nurse gets a list of children who are due and have not
 come, somebody rings or visits, and the health officer sees the count.
 
 We build on what is there. Of our forty invented programs, one sends vaccination
-reminders and one records the doses, each with its own patient list. One was paid for until 2024, the other until
-2026, and today is 28 December. So the page asks for one list of
-patients and one of places, and no forty-first program.
+reminders and one records the doses, each with its own patient list. The list in
+the envelope paid for one until 2024, a date long gone, and for the other until
+2026, which ends this week. It does not say whether anybody renewed them. So the
+page asks for one list of patients and one of places, and adds no forty-first
+program.
 
 {{% lectures/deeper %}}
 Where each of the Guide's steps lands on our page
@@ -97,8 +104,8 @@ apps[apps$problem == "missed vaccinations",
 
 ## A province of three places
 
-A place joins when it passes two tests. **Power**: mains for 20 hours a day or
-more, or a generator or solar panels. **Line**: connected at least half its
+A place joins when it passes two tests. **Power** means mains for 20 hours a day or
+more, or a generator or solar panels. **Line** means connected for at least half its
 opening hours. Try three places in far district 10.
 
 {{% lectures/walkthrough id="1" %}}
@@ -109,9 +116,9 @@ Which of three places joins first, and what does it cost?
     hours of mains and solar panels. The second has 11 hours and
     no backup.
 
-    pass, fail, pass
+    So the first and third pass on power, and the second fails.
 
-2.  Line. The share of opening hours connected:
+2.  Line. The share of opening hours connected is
 
     99%, 39%, 0%
 
@@ -164,7 +171,8 @@ c(shared = shared, place = each, three = shared + 3 * each)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So plan for the province, and try it in a few places.
+Because the shared parts cost the same, we plan for the province and try the plan
+in a few places.
 
 ## Thirty places are not ready
 
@@ -178,15 +186,17 @@ places in our simulated province fail at least one of the two tests.
 
 {{% /lectures/keynumber %}}
 
-Ours sorts them by readiness into **waves**, groups that join together.
+The page sorts them by readiness into **waves**, groups that join together (<a href="#fig-waves" class="quarto-xref">Figure 1</a>).
 
-- **Wave 1**: 10 ready health centres, one a district, each middling there for time connected. A pilot in the best places proves
-  little.
-- **Waves 2 to 4**: the other 80 ready places,
+- **Wave 1** takes 10 ready health centres, one a district, each
+  middling there for time connected, because a pilot in the best places would tell
+  us little about the rest.
+- **Waves 2 to 4** take the other 80 ready places,
   near districts first. The far ones wait, and whoever signs should know it.
-- **Wave 5**: 25 that fail a test but have a network. They are
-  repaired, then join.
-- **On paper**: 5 with no network, counted from the first month.
+- **Wave 5** takes 25 places that fail a test but have a network.
+  They are repaired and then join.
+- **On paper** stay 5 places with no network, counted from the first
+  month.
 
 <figure id="fig-waves">
 <img src="figures/fig-waves-1.svg" alt="Ten rows, one for each district, each a line of small squares, one square for each place. Every district has one square marked 1. Districts 1 to 3 are mostly 2, districts 4 to 6 mostly 3, districts 7 to 10 mostly 4. Squares marked R, to be repaired first, and P, paper, gather in the far districts 7, 8 and 10." loading="lazy">
@@ -210,9 +220,10 @@ What the invented price list makes of the waves.
 {{% /lectures/table %}}
 
 The Guide asks for a budget over the investment's expected life, typically
-about five years: for us, 4.0 million dollars. Somebody must find the last row
-[every year](/lectures/digital-health/ownership/). Not in it: messages, the
-nurse's time, double writing at first, and rising prices.
+about five years. For all 120 places over five years ours comes to
+4.0 million dollars. Somebody must find the last row
+[every year](/lectures/digital-health/ownership/). The sum leaves out messages,
+the nurse's time, double writing at first and rising prices.
 
 {{% lectures/deeper %}}
 What is in the sum, and ten years of it
@@ -340,12 +351,12 @@ What is in the sum, and ten years of it
 
 ## Who can say stop
 
-Each decision gets [one name](/lectures/digital-health/governance/): the health
-officer for the aim and for pausing, the director for money, the records officer
-for the lists, the engineer for the system. A nurse and a parent sit at the same
-table.
+Each decision gets [one name](/lectures/digital-health/governance/). The health
+officer answers for the aim and for pausing, the director for money, the records
+officer for the lists and the engineer for the system. The nurse from the desk
+sits at the same table, and so does a parent.
 
-Then three numbers every month:
+Every month we count three things.
 
 1.  How many of the children due have had the second dose, in all 120 places,
     joined or not?
@@ -361,24 +372,27 @@ In the rehearsal each wave had helpers for its first three months
 <figcaption>Figure 2: Simulated rehearsal: fewer visits arrive once the helpers leave. Dashed: the pilot.</figcaption>
 </figure>
 
-So our rule waits for them to leave. **No new wave starts
+So our rule waits until they have left. **No new wave starts
 until the one before has had a month on its own and still sends at least three
 visits in four.**
 
 The second wave sent 87% of its visits
 with helpers and 72% in its first month without. The
 rule would have held back the third wave. We chose it after seeing this, and the
-simulated data were built to sag, so they cannot prove it right.
+simulated data were built to sag, so they cannot prove it right. The director, who
+once framed the pilot's chart, puts a name to the rule.
 
-Stopping needs its own sentence: if, a year after wave 1, joined places do no better for children than waiting
-ones, the health officer
-and the director change the plan or drop it. That comparison is
-[no trial](/lectures/community-epidemiology/evaluation/), but it beats a feeling.
+Stopping needs a sentence of its own. If, a year after wave 1, joined places do
+no better for children than waiting ones, the health officer and the director
+change the plan or drop it. That comparison is
+[no trial](/lectures/community-epidemiology/evaluation/), but it is still better
+than a feeling.
 
 {{% lectures/takeaway %}}
 
-Write down when you will pause and when you will stop, before anybody has
-something to defend.
+On our simulated places 30 of 120 are not ready, and the
+first year costs 1,153,220 invented US dollars. No new wave starts until the
+one before has sent three visits in four on its own.
 
 {{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
@@ -395,7 +409,8 @@ tests are a floor, chosen because somebody can check them on a visit in an hour.
 Our line for a pause, three visits in four, is stricter than the example of 70 in
 100 in [The Pilot That Never Grew Up](/lectures/digital-health/scale/). That one
 would have let the third wave start and held back the fourth. Neither number comes
-from evidence. What matters is that it is written down first.
+from evidence, and each has to be written down before the figures it judges are
+seen.
 
 {{% lectures/code %}}
 
@@ -502,7 +517,9 @@ What the rehearsal says about readiness
 Table 1: The plan on one page, for an invented province.
 {{% /lectures/table %}}
 
-The doctor reads <a href="#tbl-page" class="quarto-xref">Table 1</a> from the top, the engineer from the bottom.
+The doctor reads <a href="#tbl-page" class="quarto-xref">Table 1</a> from the top, the engineer from the bottom. Neither
+finds anything on purchasing, pharmacies, laboratories, medical pictures, worn
+devices or most of the world's law, which the page leaves out.
 
 {{% lectures/code %}}
 
@@ -550,8 +567,8 @@ Others add that many measure the technology rather than what it
 achieves.[^4]
 
 In our province 12 places with records on a computer fail a test, and
-51 on paper pass both. A rung does not say what a place needs on
-Monday.
+51 on paper pass both. So a place's rung does not tell the nurse there
+what to do on Monday.
 
 {{% lectures/code %}}
 
@@ -574,36 +591,14 @@ from 26 March 2027, with large parts following in 2029 and 2031 (Article
 [further use of records](/lectures/digital-health/reuse/). In September 2026 the
 Commission added three implementing regulations:
 
-- 2026/2083, on MyHealth@EU, the network between countries: security,
-  interoperability, running and compliance checks (Article 1), from 26 March
+- 2026/2083 covers security, interoperability, running and compliance checks for
+  MyHealth@EU, the network between countries (Article 1), from 26 March
   2027.[^6]
-- 2026/2098: the least that a holder of data must say to describe a data set for
-  further use (Article 1), from 26 March 2029.[^7]
-- 2026/2099: identifying patients, professionals and providers across borders
-  (Article 1), from 26 March 2027, the digital wallet parts from 2029 (Article
-  9).[^8]
-
-## Ten mistakes
-
-The engineer earned these one scar at a time.
-
-1.  Buying the [app before naming the problem](/lectures/digital-health/landscape/).
-2.  Letting each program keep its
-    [own list of patients](/lectures/digital-health/architecture/).
-3.  Calling a copy in the same room a
-    [backup](/lectures/digital-health/hosting/).
-4.  Hearing "99%" without
-    [turning it into hours](/lectures/digital-health/reliability/).
-5.  Moving online a
-    [visit that needs hands](/lectures/digital-health/telehealth/).
-6.  Opening the record to patients with no thought for
-    [bad news at night](/lectures/digital-health/portal/).
-7.  Counting [downloads as benefit](/lectures/digital-health/evidence/).
-8.  Piloting only where [it cannot fail](/lectures/digital-health/scale/).
-9.  Sending a [report that names nobody](/lectures/digital-health/learning/) to
-    act on it.
-10. Switching on a model without a
-    [check on our own patients](/lectures/digital-health/models/).
+- 2026/2098 sets the least that a holder of data must say to describe a data set
+  for further use (Article 1), from 26 March 2029.[^7]
+- 2026/2099 is about identifying patients, professionals and providers across
+  borders (Article 1), from 26 March 2027, with the digital wallet parts from 2029
+  (Article 9).[^8]
 
 ## Twelve questions for Monday
 
@@ -626,17 +621,37 @@ The doctor wants them on the back of the page.
 12. Who may use the records
     [besides for care](/lectures/digital-health/reuse/)?
 
-## What the page leaves out
+The engineer also has a list of ten mistakes, and the records officer has one of
+where to find each chapter.
 
-Purchasing, pharmacies, laboratories, medical pictures, worn devices and most of
-the world's law.
+{{% lectures/deeper %}}
+Ten mistakes, and where to find each chapter
+<!--slot-->
 
-## When the telephone rings
+**Ten mistakes.** The engineer earned these one scar at a time.
 
-The records officer pins this inside the cupboard door, sorted by what people
+1.  Buying the [app before naming the problem](/lectures/digital-health/landscape/).
+2.  Letting each program keep its
+    [own list of patients](/lectures/digital-health/architecture/).
+3.  Calling a copy in the same room a
+    [backup](/lectures/digital-health/hosting/).
+4.  Hearing "99%" without
+    [turning it into hours](/lectures/digital-health/reliability/).
+5.  Moving online a
+    [visit that needs hands](/lectures/digital-health/telehealth/).
+6.  Opening the record to patients with no thought for
+    [bad news at night](/lectures/digital-health/portal/).
+7.  Counting [downloads as benefit](/lectures/digital-health/evidence/).
+8.  Piloting only where [it cannot fail](/lectures/digital-health/scale/).
+9.  Sending a [report that names nobody](/lectures/digital-health/learning/) to
+    act on it.
+10. Switching on a model without a
+    [check on our own patients](/lectures/digital-health/models/).
+
+**When the telephone rings.** The records officer pins this inside the cupboard door, sorted by what people
 shout down the line.
 
-What is it all?
+**What is it all?**
 
 - "Forty apps?" [An App for Everything](/lectures/digital-health/landscape/)
 - "Only four seconds?"
@@ -644,9 +659,9 @@ What is it all?
 - "The fan stopped."
   [No Power, No Record](/lectures/digital-health/ground/)
 
-Building it:
+**Building it**
 
-- "Her name, seven times."
+- "The same name, seven times."
   [A City Without a Plan](/lectures/digital-health/architecture/)
 - "How many clinics?"
   [Three Lists of the Same Clinics](/lectures/digital-health/registries/)
@@ -659,7 +674,7 @@ Building it:
 - "The allergies vanished."
   [A Small Update on Tuesday](/lectures/digital-health/safety/)
 
-Reaching people:
+**Reaching people**
 
 - "Four hours by bus."
   [The Doctor on the Telephone](/lectures/digital-health/telehealth/)
@@ -669,7 +684,7 @@ Reaching people:
 - "Everyone downloaded it."
   [Does the App Work?](/lectures/digital-health/evidence/)
 
-Running it:
+**Running it**
 
 - "Whose standard?" [Who Decides?](/lectures/digital-health/governance/)
 - "It was free."
@@ -683,7 +698,7 @@ Running it:
 - "We want your records."
   [May We Ask Your Data?](/lectures/digital-health/reuse/)
 
-Making it work:
+**Making it work**
 
 - "Who drew this screen?"
   [Ask the Nurse First](/lectures/digital-health/needs/)
@@ -694,32 +709,30 @@ Making it work:
 - "It promises 95%."
   [Can We Plug In an AI?](/lectures/digital-health/models/)
 
+{{% /lectures/deeper %}}
+
 ## Monday, and the power is out
 
 On Monday at eight the doctor arrives with the page. The fan is still, the screen
-black, and the engineer already under the table with the torch.
+black, and the engineer is already under the table with the torch.
 
-The folder lies where it always has, with its 303 patients.[^9]
-The first is a man of 63. Paper needs no socket.
+The folder of 303 patients[^9] lies on the desk, and the blank paper forms
+are in the drawer. The first patient in the folder is a man of
+63. Neither the folder nor the forms need a socket.
 
 "So much for your system," says the doctor.
 
 "Ask it something," says the engineer, and opens a laptop charged on Friday, with
-this week's list on it and a printout in case the laptop sulks too.
+this week's list of children who are due on it and a printout in case the laptop
+fails too.
 
-The statistician, down from upstairs for once, asks how anybody knows the list
-is complete. The records officer starts counting it against the book.
+The statistician, down from upstairs for once, asks how anybody knows that the
+list is complete. The records officer takes out a pencil and starts counting it
+against the book, while the nurse rings the first name.
 
-The other courses asked what the numbers say, and whether they still say it
-somewhere else. This one asked whether anybody can read them on a Monday morning
-when the power is out.
-
-Today somebody can.
-
-That is the end of this course. One question has stood behind every page of it
-and never had a chapter: who decides what a health system does, and how would we
-know that they chose well? That is the last course,
-[Health Systems and Policy Analysis](/lectures/health-systems/).
+The ministry wanted to know how the records would arrive every day. There was also
+the question of whether anybody can read them on a Monday morning when the power
+is out. Today somebody can.
 
 {{% lectures/code %}}
 

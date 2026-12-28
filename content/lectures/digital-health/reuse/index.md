@@ -15,20 +15,23 @@ params:
 ---
 
 
-A university writes to the ministry. "We would like your records, for a study of
-high blood pressure." The doctor asks what the patients get, and the engineer
-where the file goes next.
+A university has written to the ministry, and the ministry has sent the letter
+on to the heart clinic where you
+[look after the numbers](/lectures/digital-health/landscape/). "We would like
+your records, for a study of high blood pressure." The doctor asks what the
+patients get from it, and the engineer asks where the file goes next.
 
-Last week one patient's data followed him
-[abroad](/lectures/digital-health/borders/), for his own care, which is
-**primary use**. This letter wants the records of many people for another purpose
-than the one they were written down for. That is **secondary use**.
+When a pharmacist abroad asks for one
+[traveller's prescription](/lectures/digital-health/borders/), the record is used
+for that person's own care, which is **primary use**. This letter wants many
+people's records for another purpose, which is **secondary use**.
 
 A European law on both, Regulation (EU) 2025/327, set up the **European Health
 Data Space**.[^1] Its chapter on secondary use will apply from 26 March 2029,
 with some parts earlier and some later. We read it as published in March 2025,
-and this is teaching, not legal advice. Our province is invented. To have
-something to count, we also invent its data office.
+and this is teaching, not legal advice. Our province is invented and lies in no
+country, so the law does not bind it, but we answer the letter as if we followed
+it. We also invent its data office, to have something to count.
 
 {{% lectures/code %}}
 
@@ -74,18 +77,18 @@ median(c(got$total, waited))               # at least this
 
 ## The letter goes to the wrong desk
 
-Picture a library with a rare manuscript: an owner, a reader, and between them a
-librarian who checks the reader's reason and watches the reading room. The law
-has the same three. A **health data holder** has the records: a hospital,
-an insurer, a register, a maker of health apps. A **health data user** wants to
-work with them, and until a yes arrives is only an applicant. In the middle
-stands the **health data access body**, an office that each country must set up
-or name (Article 55). It decides, gets the data from holders and runs the reading
-room (Article 57). Holders must hand over what an approved request needs
-(Article 60).
+Think of a library with a rare manuscript. It has an owner and a reader, and
+between them a librarian who checks why the reader has come and watches the
+reading room. The law has the same three. A **health data holder** has the
+records, and may be a hospital, an insurer, a register or a maker of health apps.
+A **health data user** wants to work with them, and is only an applicant until
+the yes arrives. In the middle stands the **health data access body**, an office
+that each country must set up or name (Article 55). It decides, gets the data
+from holders and runs the reading room (Article 57). Holders must hand over what
+an approved request needs (Article 60).
 
-So the university's letter belongs on another desk, and from there it goes down
-a road.
+So the letter belongs with the access body, and from there it travels like
+this (<a href="#fig-road" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-road">
 <img src="figures/fig-road-1.svg" alt="Five boxes from top to bottom, joined by arrows. One, the user applies to the access body. Two, the body checks and issues a permit. Three, holders hand over the data. Four, the user works in a closed computer room. Five, only results without personal data come out." loading="lazy">
@@ -119,18 +122,18 @@ ggplot(road, aes(y = step)) +
 
 ## Some letters get a no
 
-The use must be **necessary** for one of six purposes (Article 53): public
-health; policy and rules; official statistics; teaching; scientific research that
-serves public health, the assessment of treatments and technologies, or safety
-and quality, and aims to benefit people; and improving care. Research includes
-developing products and training programs. The first three purposes are kept for
-public bodies and those working for them.
+The use must be **necessary** for one of six purposes (Article 53). Three are
+public health, policy and rules, and official statistics, and these are kept for
+public bodies and those working for them. The others are teaching, improving care
+and scientific research that aims to benefit people and serves public health, the
+assessment of treatments and technologies, or safety and quality. Research
+includes developing products and training programs.
 
-Some uses are banned outright (Article 54): decisions that harm a person or a
-group, decisions on job offers, worse terms for insurance, credit or other
-services, advertising
-and marketing, harmful products such as tobacco or weapons, and anything that
-breaks a country's ethical rules. Five invented letters would fare like this.
+Article 54 bans some uses outright. Nobody may use the data for decisions that
+harm a person or a group, for decisions on job offers, or to give somebody worse
+terms for insurance, credit or other services. Advertising, marketing, harmful
+products such as tobacco or weapons and anything that breaks a country's ethical
+rules are banned too. Five invented letters would fare like this.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -160,8 +163,9 @@ people named in the permit get in, every visit is logged, and only results
 without personal data come out.
 
 Inside, the data are **anonymous**, with nobody traceable, where that serves the
-purpose. Otherwise they are **pseudonymised**: names are swapped for codes, and
-the user never gets the key (Article 66). A code is a thin disguise, as
+purpose. Otherwise they are **pseudonymised**, which means that names are swapped
+for codes and the user never gets the key (Article 66). Swapping a name for a
+code hides less than it seems to, as
 [Nobody's Name Is in It](/lectures/interoperability/privacy/) shows.
 
 A common checklist is the **Five Safes**, which began as four at the British
@@ -183,13 +187,8 @@ ours.
 <!--slot-->
 Five questions for any request.
 {{% /lectures/table %}}
-{{% lectures/takeaway %}}
-
-The safer design sends the researcher to the data, and lets only the answers out.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
-Who is excused, which data, and what users owe
+Who is excused, which data, what users owe, and the exception
 <!--slot-->
 
 The data to be made available run from health records and insurance claims to
@@ -206,9 +205,16 @@ entering the room (Article 69). Trying to identify people can bring a fine of up
 to 20 million euros, or for a business 4% of worldwide yearly turnover if that
 is more (Article 64).
 
+A country **may** also, by its own law, let the records of people who opted out be used after all.
+The asker must be a public body with a public health task, or
+another body given such tasks or working for a public authority. The purpose must
+be public health, policy, statistics, or research for important reasons of public
+interest, with no other timely and effective way to get the data, and the law
+must carry safeguards (Article 71).
+
 {{% /lectures/deeper %}}
 
-## A yes takes half a year
+## How long a yes takes
 
 Our **simulated** office granted 193 of the 240
 requests it received in 2023 and 2024. By the end of 2024, 15 of
@@ -219,7 +225,7 @@ Where did the days go?
 <!--slot-->
 
 For the 178 requests that reached their data we take the **median** of
-each stage: half took longer and half took less.
+each stage, the number of days that half took longer than and half less.
 
 1.  Completing the application.
 
@@ -239,12 +245,12 @@ each stage: half took longer and half took less.
 
 {{% lectures/result %}}
 
-The decision, the part everybody watches, is about a quarter of the wait.
+Deciding, the part that everybody watches, is about a quarter of the wait.
 
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-That last number comes with a warning.
+The last number is smaller than the truth.
 
 {{% lectures/keynumber %}}
 185 days
@@ -256,7 +262,7 @@ which deciding took about 49.
 {{% /lectures/keynumber %}}
 
 It leaves out the 15 still waiting, and so it leaves out slow ones.
-All of them have already waited longer than that. Count them in, with only the
+All have already waited longer than that. Count them in, with only the
 days so far, and the median of all 193 is at least
 189 days. The course on
 [survival analysis](/lectures/survival-analysis/) has better tools for waits that have not
@@ -267,10 +273,10 @@ ended.
 <figcaption>Figure 2: Simulated office: average days by stage, for requests that reached their data.</figcaption>
 </figure>
 
-In <a href="#fig-wait" class="quarto-xref">Figure 2</a>, more registers meant a longer wait. The law sets clocks:
-from 2029, three months to decide on a complete application, three for holders to
-deliver and two for the body to open the data, some of them extendable (Articles
-60 and 68).
+In <a href="#fig-wait" class="quarto-xref">Figure 2</a>, more registers meant a longer wait. From 2029 the law allows three
+months to decide on a complete application, three for holders to deliver and two
+for the body to open the data, and some of these can be extended (Articles 60 and
+68).
 
 {{% lectures/deeper %}}
 More clocks, and fees
@@ -324,11 +330,11 @@ ggplot(long, aes(days, group, fill = stage)) +
 
 {{% /lectures/code %}}
 
-## Finland tried it first
+## What happened in Finland
 
 Finland has had a law of this kind since 2019, with a national permit office,
-Findata. Brück and colleagues counted the permits approved for research on
-registers.[^3]
+Findata, so it is the nearest thing to a trial run. Brück and colleagues counted
+the permits approved for research on registers.[^3]
 
 {{% lectures/walkthrough id="2" %}}
 How far short of the old trend was 2023?
@@ -371,21 +377,23 @@ c(short = short, share = short / expected)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
+The count is **observational**, since nobody can run Finland twice, and a
+pandemic fell in the same years. Finland's law is also a different law from the
+European one.
+
+{{% lectures/deeper %}}
+The Finnish count, a little closer
+<!--slot-->
+
 Researchers complained early. An open link sent round in May 2021 drew 430
 answers from clinicians doing research: 64% said costs had risen, and 55% that
 their timetables had slowed.[^4] In a second survey, for the ministry, 260
 answered that the law had made neither applying nor combining registers simpler,
 as Brück and colleagues report.
 
-The count is **observational**: nobody can run Finland twice, and a pandemic fell
-in the same years. The expected number is a line drawn forward. Permits are not
-studies, and people may have asked for fewer, larger ones. Five of the seven
-authors also ran the first survey, and some declare fees from drug companies. And
-Finland's law is not the European one.
-
-{{% lectures/deeper %}}
-The Finnish count, a little closer
-<!--slot-->
+The expected number is a line drawn forward. Permits are not studies, and people
+may have asked for fewer, larger ones. Five of the seven authors also ran the
+first survey, and some declare fees from drug companies.
 
 From 2020 to 2023, the university hospitals by themselves approved a median of
 5.5% fewer permits each year. Findata's own approvals fell from 141 to 99 in 2023, which
@@ -397,38 +405,30 @@ cannot prove it.
 
 {{% /lectures/deeper %}}
 
-## A patient may say no
+## Patients may say no
 
-A person may **opt out** of secondary use at any time, without giving a reason,
+Anybody may **opt out** of secondary use at any time, without giving a reason,
 and may change their mind (Article 71). Each country must offer an easy way to do
-it. So the law does not wait for a yes, and its explanatory part says that
-countries should not add a demand for consent, apart from the stricter safeguards
-allowed for sensitive data such as genetic data (recital 52).
+it. The law therefore does not wait for people to agree, and its explanatory part
+says that countries should not add a demand for consent, apart from the stricter
+safeguards allowed for sensitive data such as genetic data (recital 52).
 
-The no has limits. It covers permits and requests approved after it; those
-approved before carry on. And it works where the person's records can be picked
-out of the data.
+The opt-out has limits. It covers permits and requests approved after it, so
+those approved before carry on, and it works only where the person's records can
+be picked out of the data.
 
-There is also an exception. A country **may**, by its own law, let those records
-be used after all. The asker must be a public body with a public health task, or
-another body given such tasks or working for a public authority. The purpose must
-be public health, policy, statistics, or research for important reasons of public
-interest, with no other timely and effective way to get the data, and the law
-must carry safeguards (Article 71).
-
-This differs from last week's no, which, where a country offers it, limits who
-sees a record through the services used for care (Article 10).
+A country may also, by its own law, set the opt-out aside for some requests
+made for public purposes. The opt-out for care is a different thing. Where a country offers it, it limits
+who sees a record through the services used for care (Article 10).
 
 ## Those who leave move the numbers
 
 Suppose some adults opt out, and a researcher then estimates from those left how
 common high blood pressure is: 140/90 or higher, ever told so, or on treatment.
 The **simulated** district of 20,399 adults helps, because we
-know the truth about all of them.
-
-The rule for who leaves is ours. A person is three times as likely to go if
-under 30, and three times as likely in the poorest fifth as in the richest, with
-steps between. We found no measured bias for the European Health Data Space.
+know the truth about all of them. We chose the rule for who leaves. A person is
+three times as likely to go if under 30, and three times as likely in the poorest
+fifth as in the richest, with steps between. We found no measurement of this bias for the European Health Data Space.
 
 {{% lectures/walkthrough id="3" %}}
 What does the researcher find if one adult in five opts out?
@@ -466,15 +466,11 @@ rich have high pressure about equally often here. They do not smoke equally
 often, so the same people leaving pull the share of smokers slightly the other
 way. A bigger district would not help.
 
-{{% lectures/takeaway %}}
-
 Opting out bends a number only as far as those who left differ in that number.
-
-{{% /lectures/takeaway %}}
 
 A review by de Man and colleagues found only two studies that asked people to opt
 out.[^5] Fewer than 5 in 100 refused. One saw no clear difference by
-education or income; the other found the refusers older, against our rule. More
+education or income, and the other found the refusers older, against our rule. More
 is known about asking people to opt **in**: where studies found differences,
 those who said yes were more often men, better educated and better off. More on
 the missing is in [The Missing Rows](/lectures/causal-inference/selection/).
@@ -572,7 +568,7 @@ Repairing the number, or at least fencing it in
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Lawful, and still unwelcome
+## What a law cannot settle
 
 In early 2014 England was about to start copying records from family doctors into
 a central store, for planning and research, under the name care.data. Patients
@@ -585,25 +581,33 @@ will accept from those who handle their records, which can ask more than the law
 Its conditions include something given back, starting with talk in both
 directions; no exploitation; and service of the public good.
 
-The European law helps: the public can see who got which data and why (Article
-58), and refusals are published too (Article 57). A web page is still not a
-conversation.
+The European law helps, since the public can see who got which data and why
+(Article 58), and refusals are published too (Article 57). A published page is still less than talking with people.
 
-## Back to the letter
+## The reply we draft
 
-So, may they ask? From 2029, yes. They apply to the access body for a listed
-purpose, take no more than they need, work in the closed room and publish. Those
-who said no stay out, unless national law makes the exception. On Monday we ask:
+So may they ask? You and the doctor draft a reply for the director to sign.
 
-- Which records do we hold that the law covers?
-- How will a patient hear of the right to say no, in words they read?
-- Will our country use the exception?
-- When a result arrives, how many had opted out, and what do we know of them?
+> Yes, from 26 March 2029, through the access body. You would apply for one of
+> the listed purposes, ask for no more than you need, work in the closed room and
+> publish what you find. People who have said no will be left out unless national
+> law makes the exception. Before any of this, we will write a notice that
+> patients can read, saying what may be asked of their records and how to say no.
 
-The director files the letter under "probably". We have a law and a permit, and
-have still not asked what the nurse, who types most of these records, needs. That
-is the next chapter,
-[Ask the Nurse First](/lectures/digital-health/needs/).
+We still have to find out which of our records the law covers, whether the
+country will use the exception and, when a result arrives, who had opted out.
+
+{{% lectures/takeaway %}}
+
+A university can ask from 2029, through an access body and a closed room. At our
+simulated office half the successful requests waited 185
+days or more, and when 1 adult in 5 left by our rule, high blood pressure looked
+1.7 points more common than it is.
+
+{{% /lectures/takeaway %}}
+
+The director adds one line under the draft, that the notice goes out before the
+reply is sent.
 
 [^1]: Regulation (EU) 2025/327 of the European Parliament and of the Council
     of 11 February 2025 on the European Health Data Space, *Official Journal*,

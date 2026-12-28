@@ -15,11 +15,14 @@ params:
 ---
 
 
-The simulated list of stops in our invented province, from
-[last week](/lectures/digital-health/reliability/), holds only accidents. "And
-if somebody wants it to stop?" asks the engineer, who has in mind a Friday in
-May 2017, when hospitals in England found their screens locked. So what happens
-to patients when a hospital is attacked, and what can be prepared?
+The engineer wants to know what would happen if somebody stopped the platform on
+purpose, and the doctor asks what that would cost a patient.
+
+The **platform** of [our invented province](/lectures/digital-health/landscape/),
+the computers and services that all its programs share, has
+[stopped many times](/lectures/digital-health/reliability/) in our simulated 2023,
+always by accident. The heart clinic where you look after the numbers depends on
+it.
 
 ## A Friday in May
 
@@ -69,27 +72,22 @@ value of the lost activity the interval ran from £3.6 million to £8.2 million.
 Taking all trusts together, total activity showed no clear change. A loss that
 is plain in one group of hospitals can vanish in a national total.
 
-The sum counts hospital work not done, priced at the usual rates. It leaves out
-the hours spent repairing computers.
-
-{{% /lectures/deeper %}}
-
 Whether attacks cost lives is not settled. In November 2023 three
 American researchers reported, in a working paper not yet through a journal's
 review, that of hospital patients in a public insurance scheme, mostly older
 people, about 4 in 100 died in hospital during a ransomware attack, against 3 in
 100 in normal times.[^3]
 
-{{% lectures/takeaway %}}
+The sum counts hospital work not done, priced at the usual rates. It leaves out
+the hours spent repairing computers.
 
-"No rise in deaths found" reports what was measured. It cannot show that nobody
-was harmed.
+{{% /lectures/deeper %}}
 
-{{% /lectures/takeaway %}}
+Whether attacks cost lives is not settled, and a study that finds no rise in
+deaths cannot show that nobody was harmed.
 
-Having records there when needed is called **availability**, one of the three
-promises in
-[Who Looked?](/lectures/interoperability/access/).
+Having records there when needed is called **availability**, one of the
+[three promises a system makes about records](/lectures/interoperability/access/).
 
 ## Eight weeks before the screens went dark
 
@@ -173,7 +171,7 @@ as.numeric(locked - opened)
 
 {{% /lectures/code %}}
 
-## The list that grows
+## From lost laptops to hacking
 
 A **data breach** is information reaching people who have no right to it, and
 it may leave every screen working. Of 374 ransomware attacks on American health care organisations
@@ -364,8 +362,9 @@ Groups, averages and a few giants
 
 ## Locks one behind another
 
-A house has a door, a locked cupboard and a watchful neighbour. Each may catch
-what slipped past the one before. This is **defence in layers**.
+A house is better guarded by a locked door and a watchful neighbour than by
+either alone, since each may catch what slips past the other. Security works the
+same way and is called **defence in layers**.
 
 <div class="table-scroll">
 
@@ -382,18 +381,19 @@ what slipped past the one before. This is **defence in layers**.
 
 With a **second factor**, a stolen password alone opens nothing. A working
 group on hospital security advises it, along with plans for an attack that are
-rehearsed and stored offline.[^7] For roles, logs and misuse by staff, see
-[Who Looked?](/lectures/interoperability/access/).
+rehearsed and stored offline.[^7]
 
-The Irish review found the network largely "flat", one open floor: easy for
-staff, and easy for an intruder. It also found no proper watch over security
-alarms, poor patching and nobody solely responsible for cyber security.
+The Irish review found the network largely "flat", like one open floor that is
+easy for staff to cross and just as easy for an intruder. It also found no proper
+watch over security alarms, poor patching and nobody solely responsible for cyber
+security.
 
-Training will not catch every deceptive message, so speed of reporting matters. A clinic that punishes the click will be the last to hear of it.
+Training will not catch every deceptive message, so speed of reporting matters. A
+clinic that punishes the click will be the last to hear of it.
 
-Suppliers count: 172
-of the 745 reports of 2023 came from firms that handle records for others.
-Ask each supplier how it gets into your systems, whether that door is shut when
+Suppliers matter too, because
+172 of the 745
+reports of 2023 came from firms that handle records for others. Ask each supplier how it gets into your systems, whether that door is shut when
 unused, and how soon it will tell you of trouble.
 
 {{% lectures/deeper %}}
@@ -412,11 +412,10 @@ that stops there has nothing to say about the morning after.
 ## The engineer tries the restore
 
 A **backup** is a copy kept so that things can be put back. An attack adds a
-condition to those in
-[Somebody Else's Computer](/lectures/digital-health/hosting/): the attacker must
-not be able to reach it. Our director has a promise on paper that the platform,
-the shared computers all the programs use, will be back within 8 hours. The
-engineer asks to try it.
+condition to the [copy that has been brought back](/lectures/digital-health/hosting/),
+which is that the attacker must not be able to reach it. The director's draft
+agreement promises that the platform will be back within 8 hours, and nobody has
+brought back the copy. The engineer asks to try it.
 
 {{% lectures/walkthrough id="2" %}}
 How long does a restore really take?
@@ -465,25 +464,27 @@ c(places = nrow(program), visits_a_day = day_visits)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Last week called these the **recovery time**, how long you are without, and the
-**recovery point**, how much you lose.
+The 22 hours are the **recovery time**, how long you are without the
+platform. The three missing days are the **recovery point**, how far back you
+fall. Until somebody has restored from a copy, timed it and written down what was
+missing, nobody knows what the backup is worth.
+
+{{% lectures/deeper %}}
+What went wrong with Ireland's copies
+<!--slot-->
 
 In Ireland, online backups were encrypted (scrambled, so that only a key opens them) in places,
 copies to tape were made only now and then, and the system was built to restore
 one program at a time. Nor was there a list, made in advance, of which clinical
 systems to bring back first.
 
-{{% lectures/takeaway %}}
-
-A backup is a hope until somebody has restored from it, timed it and written
-down what was missing.
-
-{{% /lectures/takeaway %}}
+{{% /lectures/deeper %}}
 
 ## A week on paper
 
-Last week's forms and drills must now stretch further: Ireland's plans had not
-imagined losing all computers for weeks. In our simulated province, one week of
+The forms in the drawer and the drill must now stretch much further, since
+Ireland's plans had not imagined losing all computers for weeks. In our simulated
+province, one week of
 five working days makes
 28,810 paper forms. At an invented 3 minutes each, typing
 them in afterwards takes about 28 hours at each of
@@ -512,28 +513,6 @@ hours / nrow(program)
 
 {{% /lectures/code %}}
 
-## Who to call
-
-Print the list, because the screen that holds it may be dark.
-
-<div class="table-scroll">
-
-| Call | For |
-|:-----------------------------------|:-----------------------------------|
-| The platform's person on duty | Deciding what to switch off |
-| The director | Running the emergency, telling staff and public |
-| The national cyber security centre and the police | Help, and the evidence |
-| The data protection authority | The report the law asks for |
-| Each supplier | Their part, and what they see |
-
-</div>
-
-In the European Union, the authority must hear of a breach of personal data
-without undue delay, where feasible within 72 hours, unless it is unlikely to
-put people at risk.[^9]
-England's health service paid no ransom, and Ireland's government said it would
-not pay. If something looks wrong at your keyboard, tell the person on duty at once, even if you think you caused it.
-
 ## Five lines on one page
 
 A **risk register** is a list of what could go wrong, how likely and how bad it
@@ -557,15 +536,13 @@ our judgement, and multiplying them only gives a rough order.
 
 </div>
 <!--slot-->
-Invented. A line without an owner and a next step is only a worry.
+Invented. Each line has an owner and a next step.
 {{% /lectures/table %}}
 
-"So now we can keep strangers out," says the director. We can make their work
-harder, and get back sooner. The engineer goes back to last week's simulated
-stops. Of the 4,422 minutes lost last year,
-1,495 came from our own updates, more than from any other
-cause. How can a small update harm somebody? That is
-[A Small Update on Tuesday](/lectures/digital-health/safety/).
+Much trouble does not come from strangers at all. Of the 4,422 minutes lost in our
+simulated 2023, 1,495 came from
+[our own updates](/lectures/digital-health/safety/), more than from any other
+cause.
 
 {{% lectures/code %}}
 
@@ -580,6 +557,40 @@ sort(lost, decreasing = TRUE)
                     558                 288 
 
 {{% /lectures/code %}}
+
+## The list on the wall
+
+The engineer prints whom to call, because the screen that holds the list may be
+dark.
+
+<div class="table-scroll">
+
+| Call | For |
+|:-----------------------------------|:-----------------------------------|
+| The platform's person on duty | Deciding what to switch off |
+| The director | Running the emergency, telling staff and public |
+| The national cyber security centre and the police | Help, and the evidence |
+| The data protection authority | The report the law asks for |
+| Each supplier | Their part, and what they see |
+
+</div>
+
+In the European Union, the authority must hear of a breach of personal data
+without undue delay, where feasible within 72 hours, unless it is unlikely to
+put people at risk.[^9] England's health service paid no ransom, and Ireland's
+government said it would not pay. If something looks wrong at your keyboard, tell
+the person on duty at once, even if you think you caused it.
+
+{{% lectures/takeaway %}}
+
+In our drill the restore took 22 hours against a promise of 8, and an
+attack on a Thursday would have left about
+17,000 visits missing from the records.
+
+{{% /lectures/takeaway %}}
+
+The page goes up on the wall beside the kettle, with a name and a telephone
+number on every line.
 
 [^1]: National Audit Office (2017, reprinted 2018). *Investigation: WannaCry
     cyber attack and the NHS*.

@@ -16,18 +16,17 @@ params:
 ---
 
 
-A note hangs on the engineer's door: "Back on the 15th."
+A note on the engineer's door says "Back on the 15th."
 
 On the 2nd a health centre stops sending its visits. On the 3rd a new nurse
-needs an account. On the 4th the records officer opens the engineer's cupboard,
-looking for last night's copy of the records. It contains cables. Only now do we
-learn what was in the engineer's head.
+needs an account. On the 4th the records officer looks in the engineer's
+cupboard for last night's copy of the records. It holds cables. Only the engineer
+knows where the copy is.
 
-Last time we [asked the nurse first](/lectures/digital-health/needs/). Now
-somebody has to look after what gets built. Our province and its platform, the
-shared computers and services behind all its programs, are invented, and the
-numbers about its places are **simulated**: made by a computer from rules that we
-chose.
+You look after the numbers at a heart clinic, and the engineer looks after the
+platform, the computers and services that all the programs of
+[an invented province](/lectures/digital-health/landscape/) share. The places and their
+numbers are **simulated**, made by a computer from rules that we chose.
 
 {{% lectures/code %}}
 
@@ -49,11 +48,11 @@ range(month$calls)
 
 {{% /lectures/code %}}
 
-## One head is not a team
+## Jobs that only the engineer could do
 
-The director has a page headed "Computer matters". It has one line, and the line
-says "the engineer". So we list what stopped. The list is invented, like
-everybody on it.
+The director's page headed "Computer matters" has one line, which says "the
+engineer". So we list what stopped and who else could do it. The list is
+invented.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -67,21 +66,21 @@ everybody on it.
 
 </div>
 <!--slot-->
-The last line is less comforting than it looks: nobody has the number.
+Nobody has written down that contract number.
 {{% /lectures/table %}}
 
-Some teams call this the **bus factor**: how many people a bus would have to hit
-before a job stops. Ours is one, and it takes no bus. A fortnight's leave will
-do. The engineer has done nothing wrong, since holidays are in the contract. The
-cure starts with knowing how much work there is.
+Some teams call this the **bus factor**, the number of people a bus would have to
+hit before a job stops. Ours is one, and a fortnight's leave has the same effect
+as the bus. The engineer has done nothing wrong, since holidays are in the
+contract.
 
 ## Count the calls before the people
 
 "How many people does it take to answer the telephone?" asks the director.
 
-In 2022 and 2023 the platform logged 3,041 calls for help
-(simulated). They came very unevenly:
-3 in June 2022, the quietest month, and
+In 2022 and 2023, while the places were joining, the platform logged
+3,041 calls for help (simulated). They came very unevenly,
+with 3 in June 2022, the quietest month, and
 312 in July 2023. A newly joined place rang about
 9 times in its first month. After half a year it rang less
 than once a month. Places joined in groups, so calls came
@@ -164,35 +163,26 @@ One call in ten, the visit, takes
 </figure>
 
 In <a href="#fig-calls" class="quarto-xref">Figure 1</a> one person would have coped, on paper, in
-15 of the 24 months. Hiring for the average is the
-trap. Even in an average month, a
+15 of the 24 months. Hiring for the average month would
+leave the others short. Even in an average month, a
 person busy 85% of the time leaves callers waiting,
-because [calls do not queue politely](/lectures/interoperability/adoption/).
+because [calls do not arrive evenly](/lectures/interoperability/adoption/).
 
 {{% lectures/keynumber %}}
 2.1 people
 <!--slot-->
 
 is what the calls of the fullest month ask for, against
-0.85 of a person in an average one. Same invented
-platform, same invented minutes.
+0.85 of a person in an average one, with the same invented minutes.
 
 {{% /lectures/keynumber %}}
 
-We choose when places join, so borrow help for the first weeks of each wave
-instead of employing the peak for ever. In
-December 2023, with every wave behind us, 80 calls asked for
-0.5 of a person. A holiday takes all of that
-person away.
-
-{{% lectures/takeaway %}}
-
-Plan the hands for the full month, not the average one, and never have fewer
-than two heads that know the job.
-
-{{% /lectures/takeaway %}}
-
-The invented minutes carry the whole answer, so change them before you believe it.
+The province chose the dates of the waves, so a new wave or program can borrow
+help for its first weeks instead of employing the peak all year. In December 2023, with every wave behind us,
+80 calls asked for
+0.5 of a person. Half a person's work still
+needs two people who know it, because a holiday takes one of them away
+completely.
 
 {{% lectures/deeper %}}
 What if a call takes longer?
@@ -213,8 +203,9 @@ People needed for the calls, with invented times.
 
 The need grows in step with the minutes and shrinks as the free hours grow. If a
 call really takes half as long as we invented, half the hands will do. Before
-using such a sum, time a few weeks of real calls. A month also hides its busy Mondays: the sum says how much
-work there is, not how long a caller waits.
+using such a sum, time a few weeks of real calls. A month also hides its busy
+Mondays. The sum says how much work there is and leaves open how long a caller
+waits.
 
 {{% lectures/code %}}
 
@@ -254,10 +245,10 @@ What if a call takes longer?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Not every call needs the engineer
+## Who answers first
 
-A clinic does not send every cough to a surgeon. Help works the same way, in
-**levels**.
+A clinic does not send every cough to a surgeon, and calls for help can be sorted
+in a similar way, into **levels**.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -273,8 +264,8 @@ A clinic does not send every cough to a surgeon. Help works the same way, in
 Each level writes down what it did before passing a call on.
 {{% /lectures/table %}}
 
-The first level needs a list of common troubles and the right to say "I do not
-know" to somebody who does.
+The first level needs a list of common troubles, and permission to say "I do not
+know" and pass the call on.
 
 In our simulated province 18 of the 120
 places have a technician of their own, among them all
@@ -283,25 +274,28 @@ places have a technician of their own, among them all
 cable and the power and then rings. That person needs time for it, and a sheet of
 paper, since the screen may be the thing that is broken.
 
-A helper may see patients' records on the screen. Decide beforehand what the help
-desk may open, and [keep a log](/lectures/interoperability/access/).
+A helper may see patients' records on the screen, so decide beforehand what the
+help desk may open, and [keep a log](/lectures/interoperability/access/).
 
 ## Write it down before you pack
 
 A **log book** is a dated list of what happened to the system and what somebody did
-about it, in a shared file or a bound notebook. An invented entry:
+about it, kept in a shared file or a bound notebook. An invented entry reads like
+this.
 
 > 3 May. Health centre 14 has sent nothing since Friday. The sending program had
 > not started after a power cut. Started it, and the waiting visits went by
-> themselves. To undo: stop it again. Next time the second person does this.
+> themselves. To undo, stop the program again. Next time the second person does
+> this.
 
 It says when, what was seen, what was done and how to undo it. It holds no
-patient names and no passwords. Those live in a password safe, a program or a
-sealed envelope, that at least two people can open.
+patient names and no passwords. Passwords live in a password safe (a program or a
+sealed envelope) that at least two people can open.
 
-A **handover** passes a job from one person to another, on purpose. Before a
-holiday it is one sheet: what is half finished, what falls due, whom to ring.
-Then comes the test. The second person does each job while the first watches and
+A **handover** passes a job from one person to another on purpose. Before a
+holiday it is one sheet that says what is half finished, what falls due and whom
+to ring.
+The second person does each job while the first watches and
 says nothing, which is harder than it sounds. Try it with
 [bringing back a copy](/lectures/digital-health/security/) and the
 [paper forms for when the system stops](/lectures/digital-health/reliability/),
@@ -336,9 +330,8 @@ lead** can say that a change is unsafe for patients, and be heard. The
 **builder** changes the programs and the **keeper** keeps them running, copies
 included. The **trainer** sees that staff can use them, the **help desk** answers,
 and **security** keeps strangers out. A supplier may build, but somebody of our
-own still [answers for it](/lectures/digital-health/governance/). And a line
-shared by two names with no first one is a trap: each assumes the other made the
-copy.
+own still [answers for it](/lectures/digital-health/governance/). With two
+names and no first one, each is likely to assume that the other made the copy.
 
 ## Training drains away
 
@@ -406,31 +399,27 @@ round(100 * c(trained, left, again) / staff)
 {{% /lectures/walkthrough %}}
 
 There are two obvious jugs. A **yearly round** is a course once a year for
-people who have not had it; we invent 300 seats. **Training newcomers** means
-teaching everyone who arrives, when they arrive. <a href="#fig-leak" class="quarto-xref">Figure 2</a> follows both.
+people who have not had it, and we give it an invented 300 seats. **Training
+newcomers** means teaching everyone who arrives, when they arrive. <a href="#fig-leak" class="quarto-xref">Figure 2</a>
+follows both.
 
 <figure id="fig-leak">
 <img src="figures/fig-leak-1.svg" alt="Four lines over ten years, all starting near 41 percent. With no more training the line falls below 10 percent. With a yearly round alone it rises a little and levels off under 50 percent. With newcomers trained it climbs steadily towards 90 percent. With both it reaches 100 percent in the fifth year." loading="lazy">
 <figcaption>Figure 2: Share of staff trained in a simulated province, if 15 in 100 leave each year and a yearly round has 300 seats. All invented.</figcaption>
 </figure>
 
-The round alone disappoints. It settles where as much leaks out as is poured in:
-300 seats a year against 15 in 100 leaving can never lift the number past
-2,000, or 48% of the staff. Training
+The yearly round alone stops rising once as many trained people leave each year
+as are taught. With 300 seats against 15 in 100 leaving, the number trained can
+never pass 2,000, or 48% of the staff. Training
 newcomers reaches 74% after five years, as untrained
 old hands leave and trained people take their posts. Only the two together reach
 everybody within these ten years.
 
 The model is generous, since nobody forgets. Newcomers are also the bigger job, about 620 a year. Yet a place of
 middling size gets only 3, too few for a
-classroom. Teaching them has to happen near the desk, by a colleague who has been shown how to teach.
+classroom. So they have to be taught near the desk, by a colleague who has been
+shown how to teach.
 
-{{% lectures/takeaway %}}
-
-Training is a bucket with a hole in it. Budget for the jug every year, and teach
-newcomers when they arrive.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Other holes, other jugs
 <!--slot-->
@@ -476,8 +465,8 @@ round(holes, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The province's average hides the small places, where one farewell party can
-remove all the training there is.
+The province's average hides the small places, where one person leaving can take
+all the training with them.
 
 {{% lectures/deeper %}}
 Where does the last trained person work?
@@ -518,6 +507,15 @@ quantile(empty, c(0.05, 0.95))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+{{% lectures/takeaway %}}
+
+On our invented minutes, the calls of an average month fill
+0.85 of a person and those of the fullest
+2.1. With 15 in 100 staff leaving each
+year and no course, the share trained falls from 41% to
+29% in two years.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -569,46 +567,46 @@ Where does the last trained person work?
 
 ## What has been studied
 
-Less than one would hope. A 2010 review of the health information technology
-workforce found research still scarce.[^1] It reported
+The research is thin. A 2010 review of the health information technology
+workforce called it scarce.[^1] It reported
 estimates for England and Australia of about one information technology worker to
 every 50 other workers, counting, in England, health records staff too. At our
 4,132 staff that would be some 80 people, so the
-help desk is a small corner of the work. It is no target for us: those were
-large, rich systems.
+help desk is a small corner of the work. It is no target for us, because those
+were large, rich systems.
 
 On training, an overview of 108 reviews found it among the most often named helps
 for health workers taking up digital tools.[^2] The authors rated that
 finding high in confidence. They also rated 99 of the reviews underneath very low
-in quality. And they counted how often a thing was mentioned, which is not how
-much it helps.
+in quality. Their count shows how often a thing was mentioned and says nothing
+about how much it helps.
 
 A second review mapped 30 studies of how nurses on hospital wards were taught
 electronic records.[^3] Practice after the course, teaching close to the
 start and skilled colleagues on hand seemed to help. Most studies came from the
 United States, none assigned nurses to a course by lot, and the authors asked for
-work on retraining. So our two jugs are arithmetic, not evidence.
+work on retraining. So our two jugs are a sum on invented numbers, which these
+studies do not test.
 
-## A job, not a favour
+## The help desk is a job
 
-The cheapest help desk is a nurse who is good with computers, during lunch. It works
-until the nurse wants lunch. Write the job down with its hours, take those hours
-out of the old work, and give it a step upwards. A later paper on making digital
-health grow in poorer countries, built on case studies and experts, says that
-skilled technical staff are often in short supply and that roles must be
-clear.[^4] Pay enough that training somebody is not a way of losing them.
-
-## The 15th
-
-The engineer comes back to a log book in three handwritings, and calls it the
-best thing on the desk.
+The cheapest help desk is a nurse who is good with computers and answers during
+lunch, until the nurse tires of giving up lunch. Write the job down with its
+hours, take those hours out of the old work, and give it a step upwards. A later
+paper on making digital health grow in poorer countries, built on case studies
+and experts, says that skilled technical staff are often in short supply and that
+roles must be clear.[^4] Pay enough that training somebody is not a way of
+losing them.
 
 On Monday, pick one job that only one person can do, and let a second person do
 it while the first one watches. Then count the calls in your fullest month and
 the newcomers who have not been taught.
 
-The team is there, and the data come in every night. For what? That is the next
-chapter, [What Changed Because of It?](/lectures/digital-health/learning/)
+## The 15th
+
+The engineer comes back on the 15th and finds a log book in three handwritings.
+The engineer reads every entry, borrows a pen and starts to write down the jobs
+that are still only in the engineer's own head.
 
 [^1]: Hersh W (2010). The health information technology workforce:
     estimations of demands and a framework for requirements. *Applied Clinical

@@ -11,8 +11,8 @@ slides:
 
       An invented province. You have a chair and no vote.
     notes: |
-      We can tell a good program from a popular one. Now somebody has to decide
-      which ones the province gets. Province and meeting are invented.
+      Somebody has to decide which programs the province gets. Province and
+      meeting are invented.
 
   - layout: statement
     heading: '"What we need is a standard"'
@@ -172,7 +172,7 @@ slides:
       clinicians, from never to 84%.
 
   - layout: figure
-    heading: The money runs out
+    heading: Programs that cannot wait
     chunk: fig-money
     body: |
       40 invented programs.
@@ -217,8 +217,9 @@ slides:
       question.
 
   - layout: statement
-    heading: '"It is decided"'
+    heading: The sheet is signed
     body: |
-      "And who pays for it in year five?"
+      Two chairs are still to be filled.
     notes: |
-      The next chapter.
+      One for a nurse, who will type the card, and one for a patient, whom it is
+      about.

@@ -21,31 +21,30 @@ clock <- function(minute) {
 comma <- function(x) format(x, big.mark = ",")
 ```
 
-At noon the fan over the desk slows and stops. The screen goes with it. The
+At noon the fan over the desk slows and stops, and the screen goes with it. The
 nurse, who has seen this before, pushes the keyboard aside and reaches for a
 pencil.
 
-The engineer, who got off the bus with a laptop and a torch, asks how often this
-happens. "Most weeks," says the nurse. The doctor wants to know about the woman next in
-the queue, and whether anybody can still see which medicine once made her ill.
-
-[Last time](/lectures/digital-health/system/) we followed one typed visit down
-through everything it rests on. Near the bottom sat a socket. So here is a blunt
-question. Can a health centre be digital when the power goes off at noon?
+You are watching from the other side of the desk, on a visit from the capital, where you look after a heart clinic's numbers. The province is invented,
+and its ministry wants [a record from every place of care](/lectures/digital-health/landscape/),
+every day.
+The engineer, who carries a laptop and a torch everywhere, asks how often this
+happens. "Most weeks," says the nurse. The doctor wants to know whether anybody
+can still see which medicine once made the next patient in the queue ill. So we
+ask whether a health centre can be digital when the power goes off at noon.
 
 ## The weakest part decides
 
-Take the engineer's torch. Give it new batteries, a fine bulb and a broken
-switch. You do not get two thirds of the light.
+Give the engineer's torch new batteries, a fine bulb and a broken switch, and it
+gives no light at all. A record system on a desk is like that. It needs power, a
+line to the outside, a device that works, people who know how to use it, and
+somebody who can mend it when it stops. Plenty of one of these does not make up
+for having none of another.
 
-A record system on a desk is like that. It needs power, a line to the outside, a
-device that works, people who know how to use it, and somebody who can mend it
-when it stops. Plenty of one does not make up for none of another.
-
-To try this on many places at once we use a province. It is invented, and its
-ten districts and 120 places of care are **simulated**: every figure about them
-was made by a computer. For each of the five needs we set a bar. The bars are
-ours. No law or standard fixes them, and a ministry could argue for others.
+To try this on many places at once we use the province, with its ten districts
+and 120 places of care, all **simulated**. For each of the five
+needs we set a bar. The bars are our own. No law or standard fixes them, and a
+ministry could argue for others.
 
 | Need | A place passes if it has |
 |:--|:--|
@@ -179,12 +178,8 @@ Nor does a failed check mean that a program never runs. Of the
 `r sum(places$record == "program" & !ready)` fail at least one check. It means
 that something can stop it, and that the place is not prepared for that.
 
-::: {.takeaway}
-A place is as ready as its weakest part, so look for the part before the
-average.
-:::
-
-It is fair to push our bars.
+A place is as ready as its weakest part, so we look for that part before we
+average anything. The bars themselves are open to argument.
 
 ::: {.deeper title="What if we had drawn the bars elsewhere?"}
 Each row moves one bar and leaves the other four as they were.
@@ -220,14 +215,15 @@ about the bar in the open.
 
 ## Work first, send later
 
-Some needs cannot be met by Monday. A better line to a far district is one of
-them. What we can change is how much the program cares.
+Some needs, such as a better line to a far district, cannot be met by Monday.
+What we can change sooner is how much the program depends on them.
 
 Many programs keep the records on a distant computer and need the line at every
 step. Another design keeps what the nurse needs on the device in front of them,
 saves there first, and sends copies on whenever there is a line. This is called
-**offline first**. The sending has its own name, **store and forward**: hold each
-record, pass it on when you can, as letters wait in a tray for the post van.
+**offline first**. The sending has its own name, **store and forward**, which
+means holding each record and passing it on when you can, as letters wait in a
+tray for the post van.
 
 A study of cases from low and middle income countries names unreliable networks
 and power for charging devices among the main limits on growth, and advises
@@ -333,12 +329,12 @@ $$T = \frac{Q}{s - a}$$
 :::
 :::
 
-It is tempting to think that offline first makes records safe. It does not. Until
-a record has been sent, the only copy may be the one on that tablet. Drop the
-tablet in a bucket and the morning goes with it. The hospital down the road
-cannot see the record either, and a patient sent there may arrive before it does.
-So show on the screen how many are waiting, lock the device, and say who acts
-when the tray is still full at closing time.
+Offline first does not make a record safe. Until a record has been sent, the only
+copy may be the one on that tablet, and a tablet dropped in a bucket takes the
+morning with it. The hospital down the road cannot see the record either, and a
+patient sent there may arrive before it does. So the screen should show how many
+records are waiting, the device should be locked, and somebody should be named to
+act when the tray is still full at closing time.
 
 There is one more trap. If two people change one record while both are offline,
 there are now two versions, and the program must not let the later one erase the
@@ -346,8 +342,10 @@ earlier without a word. How that happens is shown where
 [two people save one record](/lectures/interoperability/requests/).
 
 ::: {.takeaway}
-Offline first lets the nurse carry on, but a record that has not been sent is
-still in one place.
+Only `r sum(ready)` of our 120 invented places pass all five checks, and on the
+simulated day offline working let the nurse finish all `r sum(typed)` records,
+`r sum(typed[!line])` of them typed with no line, although each one existed on a
+single device until it was sent.
 :::
 
 Sending later is harder to build than it sounds.
@@ -394,7 +392,7 @@ billion.[^who]
 ## A covered country, a dark room
 
 A director in a hurry may prefer to look up the country. Here are the World
-Bank's figures for a real one, Indonesia.[^wdi]
+Bank's figures for Indonesia, a real one.[^wdi]
 
 ```{r}
 #| chunk: country
@@ -419,15 +417,16 @@ knitr::kable(
   caption = "Real figures for a whole country, from the World Bank.")
 ```
 
-The right-hand column seems to solve the power problem. Look at what is
-counted. These are shares of people, and no building is in them. Access
-to electricity says nothing about how many hours it lasts. Using the internet
+The right-hand column seems to solve the power problem, but these are shares of
+people and no building is counted in them. Access to electricity says nothing
+about how many hours it lasts. Using the internet
 means having used it, from anywhere, in the last three months. A nurse who reads
 the news on a bus counts. The health centre's desk does not come into it.
 
 The same file has `r now$mobile` mobile subscriptions for every 100 people,
-which is no comfort to a desk behind a high hill. National figures tell a
-ministry where to look. Only somebody in the room can say what the room has.
+which is no comfort to a desk behind a high hill. The national figures can tell a
+ministry where to look first, and somebody then has to go into the room and see
+what is there.
 
 ## A panel, a spare and a phone number
 
@@ -442,9 +441,8 @@ could differ between the two groups.
 Things on the desk need the same care. In our simulated province
 `r sum(places$working == 0)` places have not one computer that works. A spare
 charger in the cupboard is cheap next to a week of paper. So is a name and a
-telephone number taped to the wall, with an agreed number of days for a repair.
-Who that person should be comes [later](/lectures/digital-health/team/) in the
-course.
+telephone number taped to the wall, with an agreed number of days for a repair,
+and choosing [who that is](/lectures/digital-health/team/) takes some care.
 
 ::: {.deeper title="How big a battery does a desk need?"}
 The energy needed is the power drawn times the hours without mains. If we plan to
@@ -473,14 +471,9 @@ with its screen and router about `r comma(size[2])`. The choice of device is als
 a choice of battery. Read the real wattage off the labels before buying.
 :::
 
-## Before Monday
+## Until half past one
 
-Can a health centre be digital when the power goes off at noon? For an afternoon,
-yes, if the device has its own power and the program works without the line. For
-a year it also needs trained people and somebody who can mend things. In our
-invented province most places are short of at least one of these.
-
-Take these to one real place:
+Anybody can take these to one real place.
 
 - Write down every power cut for a week.
 - Count the computers that switch on, and the people who can use them.
@@ -490,9 +483,13 @@ Take these to one real place:
 - Ask which records exist on one device only.
 - Keep [paper forms](/lectures/digital-health/reliability/) in the drawer anyway.
 
-The fan starts again at half past one. The engineer has a list of what each
-place can carry, and the doctor asks who has a plan for the whole. Next door, one nurse is typing the same name
-for the seventh time, in [A City Without a Plan](/lectures/digital-health/architecture/).
+At half past one the fan over our desk starts again. On our simulated day the
+power comes back at the same hour, and the queue on the tablet is empty at
+`r clock(empty)`. So a health centre can stay digital through an afternoon
+without power, if the device has a battery of its own and the program works
+without the line. To stay digital for a year it also needs trained people and
+somebody who can mend things, and most places in our invented province are short
+of at least one of the five.
 
 [^labrique]: Labrique AB, Wadhwani C, Williams KA, et al. (2018). Best practices
     in scaling digital health in low and middle income countries. *Globalization

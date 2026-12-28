@@ -4,9 +4,9 @@ subtitle: Which visits can happen from home?
 slides:
   - layout: statement
     body: |
-      A man travels four hours.
+      A patient travels four hours.
 
-      He spends four minutes with the doctor. His test result is fine.
+      Four minutes with the doctor. The test result is fine.
     notes: |
       An invented patient, 60 km from the capital. The engineer says a telephone
       could have done it. The doctor asks what a telephone would have missed.
@@ -52,7 +52,7 @@ slides:
 
       An invented speed: 30 km an hour, door to door.
     notes: |
-      The man from the village: 60 km each way, 4 hours there and back.
+      The patient from the village: 60 km each way, 4 hours there and back.
 
   - layout: figure
     heading: A stroll, or a day
@@ -60,7 +60,7 @@ slides:
     body: |
       Simulated places, invented speed.
     notes: |
-      Each dot is a place of care. Dashed line: the man's four hours. Half of the
+      Each dot is a place of care. Dashed line: the four hours of our patient. Half of the
       places are 3.7 hours or more there and back.
 
   - layout: statement
@@ -100,7 +100,7 @@ slides:
 
       The other 4 patients are **spared 16 hours** on the road.
     notes: |
-      Invented minutes, and everybody as far away as our man. Loss and gain land
+      Invented minutes, and everybody as far away as our patient. Loss and gain land
       on different people.
 
   - layout: figure
@@ -196,10 +196,11 @@ slides:
       Sort them with the people who do the visits.
 
   - layout: statement
-    heading: '"Can I see what you wrote?"'
+    heading: Next time, a call
     body: |
-      He can hear the doctor from home.
+      Friday, between two and four.
 
-      Next: may he read his record?
+      A number to ring if nobody does.
     notes: |
-      The next chapter, My Own Folder.
+      The patient agrees. The engineer was right about this journey, the doctor
+      about the patient who looks grey.

@@ -87,8 +87,8 @@ slides:
       | Exercise pain empty, as 0 | 0 |
       | Cholesterol 10% high | 0 |
     notes: |
-      Limits we chose for the example. Zero is also "no" for exercise pain. The
-      door stops what is impossible, not what is merely wrong.
+      Limits we chose for the example. Zero is also "no" for exercise pain. A
+      value that is possible and wrong gets through.
 
   - layout: statement
     heading: An empty box stays empty
@@ -174,7 +174,7 @@ slides:
       may be kept or disclosed, and people trust a machine that is usually right.
 
   - layout: content
-    heading: EU AI Act, as amended in July 2026
+    heading: EU AI Act, as amended
     body: |
       - High-risk: Article 6
       - A person can disregard and stop it: Article 14
@@ -203,8 +203,9 @@ slides:
       One page. The honest answers show why this model stays in the drawer.
 
   - layout: statement
-    heading: '"So, on Monday?"'
+    heading: In the drawer
     body: |
-      We have every piece. The ministry is on the telephone.
+      "Then our model stays in here," says the director.
     notes: |
-      The last chapter puts the plan on one page.
+      Practice only, checked nowhere but in the hospital it learnt from. The
+      brochure goes into the drawer too.

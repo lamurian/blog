@@ -1,9 +1,9 @@
 ---
 title: A Prescription Abroad
 description: >-
-  A man on holiday has left his tablets at home, and we follow one prescription
-  across a border. Then we read what the European Health Data Space will let
-  patients see, restrict and check, and from which dates.
+  A traveller on holiday has left the tablets at home, and we follow one
+  prescription across a border. Then we read what the European Health Data Space
+  will let patients see, restrict and check, and from which dates.
 date: 2025-06-07T00:00:00.000Z
 weight: 180
 tags:
@@ -16,18 +16,19 @@ params:
 ---
 
 
-A year later. On a coast in country B, a man on holiday unpacks swimming
-trunks, two novels and no tablets. He takes one each morning for his blood
-pressure, and the box is on his kitchen table at home, in country A.
+A traveller on holiday, on a coast in country B, unpacks swimming trunks, two
+novels and no tablets. The traveller takes one each morning for high blood
+pressure, and the box is on the kitchen table at home, in country A. At the
+pharmacy the explanation is that "my doctor puts it in the computer". The
+pharmacist believes it, but the pharmacy's computer and that doctor's computer
+have never met.
 
-At the pharmacy he explains. "My doctor puts it in the computer." The
-pharmacist believes him. The pharmacy's computer and his doctor's have never
-met.
-
-The man, the pharmacy and the tablets are invented. The problem is real.
-[Six countries](/lectures/digital-health/countries/) each took its own road
-to a record, and he has walked past the edge of his. Can a pharmacy in
-another country read my prescription?
+The doctor at our heart clinic puts this case to you, who
+[look after the numbers](/lectures/digital-health/landscape/), and asks what the
+pharmacist can do. The traveller, the pharmacy and the tablets are invented. The
+problem is real. [Six countries](/lectures/digital-health/countries/) have each
+taken their own road to a record, and the traveller has walked past the edge of
+one.
 
 The European Union's answer is Regulation (EU) 2025/327, which we read as
 published in March 2025.[^1] It is now June 2025, so much of what follows is
@@ -51,24 +52,25 @@ round(wait, 1)
 
 ## A photograph of the box
 
-His own doctor, telephoned at lunch, suggests a photograph of the box. The man has
-one, behind a picture of a cat. It shows a brand name that country B
-does not sell, and it proves that he once owned a box.
+The traveller's own doctor, telephoned at lunch, suggests a photograph of the
+box. The traveller has one, behind a picture of a cat. It shows a brand name
+that country B does not sell, and it proves only that there once was a box.
 
-On paper he might have managed. A European directive of 2011 already requires
-member countries to let their pharmacies dispense a prescription from another
-one, on conditions.[^2] But an **electronic prescription** lives in a computer
-system, and without a link a pharmacist abroad has no way in.[^3]
+With a paper prescription the traveller might have managed. A European directive
+of 2011 already requires member countries to let their pharmacies dispense a
+prescription from another one, on conditions.[^2] An **electronic
+prescription** lives in a computer system, however, and without a link a
+pharmacist abroad has no way in.[^3]
 
-"Then let the computers talk," says the engineer. Which computers? Every
-pharmacy could be wired to every other country's system, and the engineer would
-never take a holiday again. So each country gets one gateway, a **national
-contact point**, and the gateways talk to each other. The name for the whole
-arrangement is **MyHealth@EU**.
+"Then let the computers talk," says the engineer. Wiring every pharmacy to every
+other country's system would keep the engineer from ever taking a holiday again.
+So each country gets one gateway, its **national contact point**, and the
+gateways talk to each other. The whole arrangement is called **MyHealth@EU**.
 
-Gateways are still a lot of [cable](/lectures/interoperability/exchange/). With 27 countries there are
-27 × 26 / 2 = 351 pairs, and in the early service each new contact point had to be
-set up and tested with the others one by one.[^4]
+That is still a lot of [cable](/lectures/interoperability/exchange/). With
+27 countries there are 27 × 26 / 2 =
+351 pairs, and in the early service each new contact point
+had to be set up and tested with the others one by one.[^4]
 
 {{% lectures/code %}}
 
@@ -99,12 +101,6 @@ of 2022.
 
 {{% /lectures/keynumber %}}
 
-Messages of all kinds through the service grew from
-237 in the last quarter of 2019 to
-35,309 in the second quarter of 2022, most of them
-from Estonia and Finland, two neighbours whose people travel back and forth.
-Some may have been only tests.[^6]
-
 In April and May 2021 researchers asked pharmacists in both countries how it
 was going. Most said it had improved patients' access to medicines:
 74 of 84 in Estonia and 126 of 154 in
@@ -116,8 +112,8 @@ as <a href="#fig-survey" class="quarto-xref">Figure 1</a> shows.
 <figcaption>Figure 1: Share of answering pharmacists who had met each trouble when dispensing a prescription from the other country. A survey of 2021, 84 in Estonia and 154 in Finland.</figcaption>
 </figure>
 
-Most who had met a shortage or a muddle had met it rarely. A computer fault bit
-harder: of the pharmacists who reported one, 42 of 48
+Most who had met a shortage or a muddle had met it rarely. A computer fault did
+more harm. Of the pharmacists who reported one, 42 of 48
 in Estonia and 51 of 62 in Finland had at least once
 been unable to hand over the medicine.
 
@@ -128,9 +124,15 @@ How far to trust these numbers
 The survey was for community pharmacies that had dispensed such a prescription
 in 2020. Only fully completed answers were analysed, and those who answer
 surveys may not be typical. A share of pharmacists who have ever met a fault is
-also a different thing from a share of prescriptions that failed.[^7]
+also a different thing from a share of prescriptions that failed.[^6]
 By October 2022, the same authors say, the service was available in six
 countries, a count made on another date and in other words than our four.
+
+Messages of all kinds through the service grew from
+237 in the last quarter of 2019 to
+35,309 in the second quarter of 2022, most of them
+from Estonia and Finland, two neighbours whose people travel back and forth.
+Some may have been only tests.[^7]
 
 The counts of messages come from the service's own indicators. The authors warn
 that test messages were not always marked as such, and that they had no second
@@ -181,27 +183,27 @@ ggplot(survey, aes(share, trouble, colour = country,
 
 ## One prescription, from A to B
 
-Back to the man. <a href="#fig-route" class="quarto-xref">Figure 2</a> is the route the early service used, and the one the
-law builds on.
+Suppose both countries are connected. <a href="#fig-route" class="quarto-xref">Figure 2</a> shows the route that the early
+service used, and the law builds on it.
 
 <figure id="fig-route">
 <img src="figures/fig-route-1.svg" alt="Four boxes from top to bottom: the prescription system of country A, the contact point of country A, the contact point of country B, and a pharmacy in country B. A dashed border runs between the two contact points, which are linked through MyHealth@EU. One arrow carries the prescription down and another carries what was handed over back up." loading="lazy">
-<figcaption>Figure 2: The prescription goes down to the pharmacy, and news of what was handed over goes back. A sketch; the man is invented.</figcaption>
+<figcaption>Figure 2: The prescription goes down to the pharmacy, and news of what was handed over goes back. A sketch with an invented traveller.</figcaption>
 </figure>
 {{% lectures/walkthrough id="1" %}}
 What happens at the counter in country B?
 <!--slot-->
 
-1.  The man shows an identity document. His own country decides which details are
-    needed to be sure that
+1.  The traveller shows an identity document. The traveller's own country
+    decides which details are needed to be sure that
     [it is the same person](/lectures/interoperability/identity/).[^9]
 
-2.  He agrees to the request. The pharmacy asks its contact point, which asks the
-    one in country A.[^10]
+2.  The traveller agrees to the request. The pharmacy asks its contact point,
+    which asks the one in country A.[^10]
 
 3.  Country A sends the prescription. What is coded is mapped to shared codes
     and shown in country B's language.[^11]
-    The dosing instruction may not be: in 2021 it arrived untranslated, in the
+    The dosing instruction may not be. In 2021 it arrived untranslated, in the
     patient's language.[^12]
 
 4.  The pharmacist checks. The medicine must be authorised in country B. A
@@ -209,8 +211,8 @@ What happens at the counter in country B?
     or what it means. Medicines needing a special kind of prescription fall
     outside the rule. Swapping brands follows country B's rules.[^13]
 
-5.  The man pays the full price and keeps the receipt. What he gets back depends
-    on his insurer at home.[^14]
+5.  The traveller pays the full price and keeps the receipt. How much comes back
+    depends on the insurer at home.[^14]
 
 6.  The pharmacy reports what it handed over, and the news goes back to country
     A, so that the prescription there shows it has been used. The law will make
@@ -219,7 +221,7 @@ What happens at the counter in country B?
 {{% lectures/result %}}
 
 A prescription went one way and a note of what was dispensed came back. The
-system that holds his record did not move.
+system that holds the record did not move.
 
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
@@ -269,9 +271,10 @@ ggplot(stops) +
 ## The law arrives in waves
 
 The early service depended on each country choosing to join. The regulation
-sets up the **European Health Data Space**, and takes the choice away. Using records to care for the person they describe is what it calls
-**primary use** (Article 2(2)(d)). Other uses, such as research, are
-[the next chapter](/lectures/digital-health/reuse/).
+sets up the **European Health Data Space** and takes the choice away. It calls
+the use of records to care for the person they describe **primary use** (Article
+2(2)(d)). [Research and other uses](/lectures/digital-health/reuse/) have rules
+of their own.
 
 It starts with six kinds of record, its **priority categories** (Article 14(1)):
 patient summaries, electronic prescriptions, records of dispensing, medical
@@ -286,19 +289,15 @@ Article 105, the last one, sets the dates in <a href="#fig-time" class="quarto-x
 has been in force since 25 March 2025, and applies in general from
 26 March 2027.[^15] The rights of patients and the duty to exchange wait
 longer: summaries, prescriptions and dispensing from 26 March 2029, the
-other three from 26 March 2031. For our man, help is due in
-about 4 years.
+other three from 26 March 2031. For our traveller, help is due
+in about 4 years.
 
-By then, care providers who work electronically are due to enter these records
-into a record system (Article 13(1)). Countries are to connect all providers to
-their contact points, and pharmacies are to dispense prescriptions from other
-members, on the directive's conditions (Article 23(5) and (6)).
-
-Exchange needs a shared shape. The Commission is to specify a **European
+Records can only be exchanged if they have the same shape. The Commission is to
+specify a **European
 electronic health record exchange format** by March 2027, with datasets, coding
 systems and profiles (Article 15(1)). A profile says which boxes must be filled
 and how, as in [Optional Means
-Missing](/lectures/interoperability/profiles/). Record systems will have to pass
+Missing](/lectures/interoperability/profiles/). Record systems will have to pass tests
 too, with one European part for exchange and one for logging (Articles 25 and
 26).
 
@@ -306,9 +305,9 @@ too, with one European part for exchange and one for logging (Articles 25 and
 Record systems that must pass
 <!--slot-->
 
-A country can connect only what can speak. Record systems that handle the
-priority categories will have to contain two parts: one that gives and receives data in
-the European format, and one that logs who had access (Articles 25 and 26).
+Record systems that handle the priority categories will have to contain two
+parts. One gives and receives data in the European format, and the other logs
+who had access (Articles 25 and 26).
 
 The maker tests both in a digital testing environment, keeps technical
 documentation, declares that the requirements are met and adds the CE marking
@@ -317,7 +316,12 @@ afterwards by market surveillance authorities (Article 43). The parts may not be
 built to block authorised sharing, or export when a buyer changes system (Annex
 II, 2.5 and 2.6).
 
-The duty follows the same two waves. Systems that a hospital makes for itself,
+By then, care providers who work electronically are due to enter these records
+into a record system (Article 13(1)). Countries are to connect all providers to
+their contact points, and pharmacies are to dispense prescriptions from other
+members, on the directive's conditions (Article 23(5) and (6)).
+
+The duty for record systems follows the same two waves. Systems that a hospital makes for itself,
 or takes as a service, fall under this chapter of the law from
 26 March 2031 (Article 105).
 
@@ -375,12 +379,12 @@ six kinds of record, from the dates above.
 
 </div>
 <!--slot-->
-Six rights, each with its catch.
+Six rights and their limits.
 {{% /lectures/table %}}
 
-As in [My Own Folder](/lectures/digital-health/portal/), seeing should be
-immediate, "while respecting the need for technological practicability", a phrase that will keep
-lawyers in work. For
+Seeing should be immediate, as we wanted for
+[our own portal](/lectures/digital-health/portal/), "while respecting the need
+for technological practicability", a phrase that will keep lawyers in work. For
 each look through the professionals' access service, the patient can learn who,
 when and which data, for at least three years (Article 9). A patient may name
 somebody else to act for them, and the services must be easy to use for people
@@ -406,21 +410,20 @@ provider or other party may charge a patient for access or sharing
 
 ## The line that does not show
 
-Another invented patient, at home in
-country A, takes a medicine that he would rather not explain to every
-professional he meets. From 26 March 2029, he is due to be able to
-restrict it.
+Another invented patient, at home in country A, takes a medicine and would
+rather not explain it to every professional. From 26 March 2029, patients
+are due to be able to restrict such a thing.
 
-"Suppose I am the one treating him," says the doctor. "The screen will tell
+"Suppose I am treating that patient," says the doctor. "The screen will tell
 me that something is hidden, and I will ask."
 
 The engineer reads out Article 8: "The fact that a natural person has restricted
 access under the first paragraph shall not be visible to healthcare providers."
 No grey bar, no padlock, no "one item withheld". The list will look like a list.
 
-The doctor objects. A doctor who knows that something is hidden can be careful.
-One who does not know may prescribe against it. The law's own explanation admits
-that the risk can be to life, asks that patients be warned before they choose,
+The doctor objects, because a doctor who knows that something is hidden can be
+careful, and one who does not know may prescribe against it. The law's own
+explanation admits that the risk can be to life, asks that patients be warned before they choose,
 and says they should then bear responsibility for what the provider could not
 take into account.[^17] It also gives examples of what a patient may wish
 to keep close: mental or sexual health, an abortion, a telling medicine. A label saying "something hidden here" would start the very
@@ -432,21 +435,14 @@ and the patient can see it (Article 11(5)).
 
 "Which button do I press," asks the doctor, "if I cannot tell there is anything
 behind it?" The engineer has thought about this. A button that appears only on
-records with a secret gives the secret away. So, in the engineer's design, an
-emergency button looks the same on every record, and usually opens nothing new.
+records with a secret gives the secret away, so in the engineer's design the
+emergency button looks the same on every record and usually opens nothing new.
 The law leaves such safeguards to each country (Article 8), so the engineer's
 button is a proposal.
 
 A country's law may go further and let people opt out of access through these
 services altogether, reversibly (Article 10). It may then keep an emergency
 door for vital interests, or have none at all.[^18]
-
-{{% lectures/takeaway %}}
-
-Under this law a restriction hides the data, and hides that anything is hidden.
-Read a list as what you were shown, and still ask.
-
-{{% /lectures/takeaway %}}
 
 The engineer remarks that patients have left things out since medicine began.
 "They did not come with a screen that looks finished," says the doctor.
@@ -456,8 +452,12 @@ The engineer remarks that patients have left things out since medicine began.
 The regulation builds no European store of patients' records for care. Article 23
 links national contact points through a central platform, and each country stays
 responsible for the data and services on its own side.[^19] Who treats
-whom, with what and at whose cost remains national business.[^20] Nor will
-a law put the right box on a pharmacy shelf.
+whom, with what and at whose cost remains national business.[^20] The law also cannot
+make sure that a pharmacy has the right box on its shelf.
+
+{{% lectures/deeper %}}
+Too big to succeed?
+<!--slot-->
 
 A group of scholars asked whether the
 Commission's proposal of 2022, the draft before the law, was too big to succeed.
@@ -465,13 +465,15 @@ For care,
 they feared more work for professionals, unclear responsibility for data
 arriving from elsewhere or added by patients, a costly and intricate system, and
 wider gaps between people who can use it and people who cannot.[^21] Their
-advice was to start small. Six kinds of record in 27 countries, in two waves,
-is one reading of small.
+advice was to start small. The law starts with six kinds of record in 27
+countries at once, and people will differ on whether that is small.
 
-## What our province can take home
+{{% /lectures/deeper %}}
 
-Our invented province lies in no country, and this law binds nothing in it. Its
-questions travel well, though. Before buying anything, we could ask:
+## Questions for our own province
+
+Our invented province lies in no country, and this law binds nothing in it. We
+can still ask its questions before buying anything.
 
 - Which few records must travel first, and between whom?
 - Can a patient see who looked, and does our system
@@ -482,10 +484,25 @@ questions travel well, though. Before buying anything, we could ask:
   we [change supplier](/lectures/digital-health/ownership/)?
 - Who is told, back home, that the medicine was handed over?
 
-The man gets a few days of tablets the old way, from a local doctor, and a
-lecture about packing. His data may one day cross a border for his own care. May
-they also be used for somebody else's? Next:
-[May We Ask Your Data?](/lectures/digital-health/reuse/)
+## Back at the counter
+
+So can a pharmacy in another country read your prescription? By the middle of
+2022 the answer was yes between a few countries, and the law makes it due in all
+member countries from 26 March 2029.
+
+{{% lectures/takeaway %}}
+
+By mid-2022, 4 of 27 countries were exchanging electronic
+prescriptions, and the law makes the exchange due from 26 March 2029. A
+patient will be able to restrict data without the screen showing it, so read a
+list as what you were shown, and still ask.
+
+{{% /lectures/takeaway %}}
+
+Today the traveller gets a few days of tablets the old way, from a local doctor,
+along with a lecture about packing. The doctor at our clinic says that a list
+from abroad will be read as what was shown, and that the patient will still be
+asked what else there is.
 
 [^1]: Regulation (EU) 2025/327 of the European Parliament and of the Council
     of 11 February 2025 on the European Health Data Space. *Official Journal*,
@@ -507,11 +524,11 @@ they also be used for somebody else's? Next:
     electronic dispensing service: cross-sectional survey. *Journal of Medical
     Internet Research*, 25, e42453. <https://doi.org/10.2196/42453>
 
-[^6]: Bruthans and Jiráková, counts to the second quarter of 2022,
-    including the four countries exchanging prescriptions.
-
-[^7]: The same survey's account of its methods. It was open from
+[^6]: The same survey's account of its methods. It was open from
     12 April to 3 May 2021.
+
+[^7]: Bruthans and Jiráková, counts to the second quarter of 2022,
+    including the four countries exchanging prescriptions.
 
 [^8]: The limits that Bruthans and Jiráková list, and their
     findings on patient summaries, with data to the second quarter of 2022.

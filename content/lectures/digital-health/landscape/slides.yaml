@@ -5,13 +5,12 @@ slides:
   - layout: statement
     heading: The telephone rings
     body: |
-      This time it is the ministry.
+      It is the ministry.
 
-      "Now do it for a whole province, every day."
+      "A record from every place of care, every day."
     notes: |
-      One record has reached another hospital and could be read there. The
-      course now asks what must stand behind a screen so that the record is
-      there at all.
+      You look after the numbers at a heart clinic in the capital of an invented
+      province. The ministry also wants to hear, on one page, how.
 
   - layout: content
     heading: Two questions
@@ -21,8 +20,8 @@ slides:
       | The doctor | What does the patient get? |
       | The engineer | What happens when it breaks? |
     notes: |
-      The engineer has just got off the bus with a laptop and a torch. Each of
-      them is sometimes right. Ask the room which one they are.
+      The engineer arrived this week with a laptop and a torch. Each of them is
+      sometimes right. Ask the room which one they are.
 
   - layout: statement
     heading: The envelope
@@ -187,12 +186,13 @@ slides:
       4. Its own patient list?
       5. Used last month? Paid next year?
     notes: |
-      These are the questions for Monday. The director writes "everything"
-      beside the first one, and crosses it out.
+      These are the questions for Monday, for any program on the list and any
+      new one.
 
   - layout: statement
-    heading: What do they all stand on?
+    heading: '"Everything"'
     body: |
-      Each of the forty needs something switched on, charged and working.
+      The director writes it beside "which problem", and crosses it out.
     notes: |
-      Next: "Under the Screen". One visit is typed in, and we follow it down.
+      An app that does everything has not yet said which problem comes first,
+      or for whom.

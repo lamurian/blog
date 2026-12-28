@@ -26,47 +26,40 @@ users <- table(factor(apps$user, levels = c("people",
 users
 ```
 
-The telephone rings. It has rung before: a hospital in another town wanted one
-patient's record, and in the end
-[got one it could read](/lectures/interoperability/practice/). This time it is
-the ministry.
+The ministry telephones the clinic on a morning in January. "We want a record
+from every place of care in the province, every day," says the voice, "and we
+want to hear on one page how you would do it."
 
-"Good," says the voice. "Now do it for a whole province, every day."
+You look after the numbers at this heart clinic, in the capital of an invented
+province of ten districts with 120 places of care. Most of your time goes on a
+folder of 303 patients examined at the Cleveland Clinic in the 1980s, which a
+senior doctor keeps asking about. The folder has nothing to say about a
+province. A letter follows the call, and with it an envelope that holds a list
+of the health programs already in use there.
 
-If you are new here: you work at a
-heart clinic, beside a senior doctor with a folder on 303 patients, and
-[the course before this one](/lectures/interoperability/) was about getting a
-record from that folder to somebody else without it losing its meaning.
+The director of the clinic thinks the job is nearly done. The province already
+has a **platform**, the computers and services that all its programs share. A
+pilot in a few places went well, and its chart hangs framed on the director's
+wall. "Nearly every place is on it by now," says the director, pointing at the
+frame. "What we need is one app that does everything."
 
-The next morning somebody new gets off the bus, carrying a laptop and a torch.
-This is the engineer. The doctor's first question about anything is what the
-patient gets. The engineer's is what happens when it breaks. Each is sometimes
-right.
-
-This course asks what has to stand behind a screen so that the record is there at
-all: power, machines, owners, money, law and people. We start in front of the
-screen, with what is already on it.
-
-The province is invented: ten districts with 120 places of care. In the envelope
-with the ministry's letter is a list of the health programs already in use there.
-A program on a telephone is often called an app. The list is invented too, by us,
-and it has `r nrow(apps)` lines. The director of the clinic, back from a
-conference, would like one more. "A single app," says the director, "that does
-everything."
-
-Forty programs in one province. What are they all for?
+The doctor wants to know what a patient would get from that. The engineer, who
+arrived this week with a laptop and a torch, wants to know what happens when it
+breaks. Before anybody adds to the list we want to know what is on it. It is
+invented, like the province, and it has `r nrow(apps)` lines. A program that
+runs on a telephone is often called an app.
 
 ## Several words for nearly one thing
 
 A parent gets a text message about a child's vaccination. A nurse sends a
-photograph of a rash to a specialist in the city. A manager reads the temperature
-of a vaccine fridge from a desk. Little joins these except health and a machine
-that handles information.
+photograph of a rash to a specialist in the city. A manager at a desk reads the
+temperature of a vaccine fridge far away. These have little in common beyond
+health and a machine that handles information.
 
-Together they are called **digital health**: information and communication
-technology used for health. That long middle phrase covers computers,
+All of them count as **digital health**, which means information and
+communication technology used for health. That long phrase covers computers,
 telephones, networks and what runs on them. You will also meet older words, each
-leaning on something different.
+stressing something different.
 
 | Word | What it stresses |
 |:--|:--|
@@ -78,12 +71,11 @@ leaning on something different.
 : Older words, and the one that now covers them.
 
 The World Health Organization (WHO) uses digital health as the umbrella word. It
-takes in eHealth, which in turn takes in mHealth.[^guideline] There is no need to
-spend a meeting on the borders. A review that went looking for definitions of
-eHealth found 51 different ones. Health and technology ran through them, and
-there was no clear agreement on what the word meant.[^oh]
-
-When somebody offers a "digital health solution", ask what it does, and for
+takes in eHealth, which in turn takes in mHealth.[^guideline] A meeting can
+spend an hour on the borders and get nowhere. A review that went looking for
+definitions of eHealth found 51 different ones. Health and technology ran
+through them, and there was no clear agreement on what the word meant.[^oh] So
+when somebody offers us a "digital health solution", we ask what it does and for
 whom.
 
 ::: {.deeper title="Where 51 definitions came from"}
@@ -104,12 +96,12 @@ or one health worker to another.
 
 ## Sort by who holds it
 
-A drawer of forty keys can be sorted by size or by colour. The sorting that helps
-is by the door that each one opens. For a program, a good first question is who
+A ring of forty keys can be sorted by size or by colour, but the useful way is
+by the door that each one opens. For a program, a good first question is who
 uses it.
 
-An agreed set of labelled shelves, so that two people put the same thing in the
-same place, is called a **classification**. WHO published a second edition of its
+To sort things so that two people put the same one in the same place, we need an
+agreed set of labelled shelves, called a **classification**. WHO published a second edition of its
 classification for digital health in 2023.[^cdisah] It groups what technology can
 do by the main user.
 
@@ -172,8 +164,8 @@ whatever the subject.
 :::
 :::
 
-The shelves are our own reading, and a colleague might argue about one. All
-`r nrow(apps)` sorted the same way make @fig-forty.
+We chose the shelves ourselves, and a colleague might argue about one. @fig-forty
+shows all `r nrow(apps)` sorted the same way.
 
 ```{r}
 #| label: fig-forty
@@ -260,10 +252,8 @@ such as sending a reminder. WHO calls it a digital health intervention, and it i
 what the numbered shelves hold. A **program** is the software that somebody opens,
 and it may do one function or a dozen. A **service**, as we use the word, is the
 program together with the people and the routine behind it, so that somebody ends
-up helped.
-
-Take number 7, asking a nurse by chat. Remove the nurse and the program still
-opens. What the patient came for has gone.
+up helped. In number 7 of our list, asking a nurse by chat, the program would
+still open without the nurse, but the patient would get no answer.
 
 ```{r}
 #| chunk: problems
@@ -273,47 +263,41 @@ length(unique(named))
 table(named)[table(named) > 1]
 ```
 
-The list counts programs. `r length(named)` of them name a problem, but between
-them they name only `r length(unique(named))` different ones. Three are there
-because paper records get lost: the electronic record of the hospital, of the
-health centre and of the private clinic. That is one job in three programs.
-Whether they should share any parts is the business of
-[A City Without a Plan](/lectures/digital-health/architecture/).
+The list counts programs, and `r length(named)` of them name a problem. Between
+them they name only `r length(unique(named))` different ones. The electronic
+records of the hospital, the health centre and the private clinic, for instance,
+all exist because paper records get lost. That is one job in three programs, and
+they might well share parts.
 
 ## Start from the problem
 
-A doctor who writes the prescription before hearing the complaint is soon found
-out. A program can get away with it for years.
+A doctor hears the complaint before writing a prescription. A program can run
+for years without anybody asking what complaint it answers.
 
-WHO's classification calls the complaint a **health system challenge**: a need or
-gap that gets in the way of health services. One of its examples is "loss to
-follow-up", which at a desk sounds like "the person did not come back for their
-appointment". We will say **health problem**.
+WHO's classification calls the complaint a **health system challenge**, meaning
+a need or gap that gets in the way of health services. One of its examples is
+"loss to follow-up", which at a desk sounds like "the person did not come back
+for their appointment". We will say **health problem**.
 
-In our list `r sum(apps$problem == "")` of the `r nrow(apps)` name none: counting
-steps, breathing exercises for stress, and a dashboard for the governor, which is
-a screen of summary numbers. They have the thick frames in @fig-forty. None of
-the three is therefore useless, since walking does people good. But until a
-problem is written down, nobody can say what success would look like, or what
-would be lost if the program stopped.
+In our list `r sum(apps$problem == "")` of the `r nrow(apps)` programs name none.
+They count steps, teach breathing exercises for stress and put summary numbers on
+a screen for the governor, known as a dashboard. They have the thick frames in
+@fig-forty. That does not make them useless, since walking does people good. But
+until a problem is written down, nobody can say what success would look like or
+what would be lost if the program stopped.
 
-"What do we lose if it goes?" asks the engineer, of the dashboard. "What does a
-patient get from it?" says the doctor. Neither gets an answer.
+"What do we lose if it goes?" asks the engineer, about the dashboard. "What does
+a patient get from it?" asks the doctor. Neither gets an answer.
 
-::: {.takeaway}
-Name the health problem first, then the job that would ease it, and only then the
-program.
-:::
-
-Put that to the director. An app that does everything has yet to say
-which problem comes first, and for whom. Ask also which of the
-`r nrow(apps)` it would replace. If the answer is none, the province gets one
-more thing to look after.
+The director's one app faces the same test. Somebody has to say which problem it
+would ease first, and for whom. It should also say which of the `r nrow(apps)` it
+would replace, because if it replaces none, the province has one more thing to
+look after.
 
 ## Twenty-four lists of patients
 
-Grandmother's number is saved in six telephones. She changes it, and tells one
-grandchild.
+A family's new telephone number is often saved in six places and corrected in
+only one.
 
 ```{r}
 #| chunk: lists
@@ -340,17 +324,17 @@ of the `r users[["managers"]]` for managers and `r own[["data services"]]` of th
 
 For a patient, this could mean being typed in to book a visit, again to be
 followed through a pregnancy and again for the child's growth, perhaps spelt
-differently each time. Our list cannot say how often that happens. Telling that
-two entries are [one person](/lectures/interoperability/identity/) is a craft of
-its own. Each list is also one more place from which names and illnesses can
-leak, and one more for somebody to guard.
+differently each time. Our list cannot say how often that happens, and telling
+that two entries are [one person](/lectures/interoperability/identity/) is a
+craft of its own. Each list is also one more place from which names and illnesses
+can leak, and one more for somebody to guard.
 
 ## Downloaded, and then
 
-A gym has a long list of members and a shorter line of people at the door.
-Programs have two numbers like that. One counts **downloads**, the times a program
-was fetched on to a telephone. The other counts **active users**, here the people
-who used it last month.
+A gym has many names on its list of members and fewer people coming through the
+door. Programs have two numbers like that. One counts **downloads**, the times a
+program was fetched on to a telephone. The other counts **active users**, here
+the people who used it last month.
 
 ```{r}
 #| chunk: downloads
@@ -393,16 +377,15 @@ ggplot(dl, aes(y = name)) +
 
 A download is counted once and stays counted, and
 somebody who read about pregnancy week by week is meant to stop after the birth.
-So a short bar in @fig-used is a reason to ask why. Using a program is also a different thing from
-being helped by it, which is the subject of
-[Does the App Work?](/lectures/digital-health/evidence/).
-
-When somebody quotes downloads at you, ask how many used it last month.
+So a short bar in @fig-used is a reason to ask why. When somebody quotes
+downloads, the number to ask for is how many used the program last month. Even
+that says nothing about whether anybody was
+[helped by it](/lectures/digital-health/evidence/).
 
 ## Money with a date on it
 
-A program needs money every year, and some have it only until a set date. The
-list notes the year in which each program's money ends, where one is known.
+A program needs money every year, and some have it only until a set date. Where
+that year is known, the list notes it.
 
 ```{r}
 #| chunk: money
@@ -424,12 +407,12 @@ knitr::kable(
 
 For `r sum(by_2024)` of the `r nrow(apps)`, the money ends in 2024 or has ended
 already. Number 17, the follow-up of pregnancies, had money only until 2023, yet
-`r apps$active[17]` people used it last month. Pregnancies carry on whatever
-the budget does. A line with no end named is also no promise of money for ever.
-Who pays after the start is the question of
-[Who Pays for Year Five?](/lectures/digital-health/ownership/).
+`r apps$active[17]` people used it last month, and the women it follows are still
+pregnant in January. A program with no end year named may also run out of money
+one day. [Who pays after the start](/lectures/digital-health/ownership/) is a
+large question of its own.
 
-## Others have been here
+## What WHO had already said
 
 In 2019 WHO issued a
 guideline on a handful of things that a mobile telephone can do for a health
@@ -462,14 +445,22 @@ what is there.
 The list covers chosen uses only. Silence about something else is not a no.
 :::
 
-## What they are for
+## Five questions for Monday
 
-So the ministry can have an answer. Of the forty, `r users[["people"]]` are
-mainly for people, `r users[["health workers"]]` for health workers,
-`r users[["managers"]]` for managers and `r users[["data services"]]` work on the
-data behind them. Most name a problem. Whether they ease it, we do not yet know.
+We can now tell the ministry what the envelope holds. Of the forty,
+`r users[["people"]]` are mainly for people, `r users[["health workers"]]` for
+health workers, `r users[["managers"]]` for managers and
+`r users[["data services"]]` work on the data behind them. Most name a problem,
+though we cannot yet tell whether they ease it.
 
-Before any program joins them, or stays, these are our questions for Monday.
+::: {.takeaway}
+The `r nrow(apps)` programs name `r length(unique(named))` different health
+problems and `r sum(apps$problem == "")` name none, `r sum(apps$own_list)` keep a
+patient list of their own, and for `r sum(by_2024)` the money ends in 2024 or has
+ended.
+:::
+
+Before any program joins them or stays, we want five answers.
 
 1. Which health problem is it for, and whose?
 2. Who is the main user, and which function does that user need?
@@ -479,11 +470,6 @@ Before any program joins them, or stays, these are our questions for Monday.
 
 The director writes "everything" beside the first question, looks at it, and
 crosses it out.
-
-The engineer has been listening. Every one of these programs, the step counter
-included, needs something switched on, charged and working before it does
-anything at all. We know what they are for. What do they all stand on? That is
-[Under the Screen](/lectures/digital-health/system/).
 
 [^guideline]: World Health Organization (2019). *WHO guideline: recommendations on
     digital interventions for health system strengthening*. Executive summary:

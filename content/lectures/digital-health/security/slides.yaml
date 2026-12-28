@@ -5,7 +5,7 @@ slides:
   - layout: statement
     heading: '"What if somebody wants it to stop?"'
     body: |
-      Last week's stops were all accidents.
+      The stops in our list were all accidents.
 
       *Our province and its list of stops are invented and simulated.*
     notes: |
@@ -186,20 +186,6 @@ slides:
       decide what is typed in first: allergies and medicines.
 
   - layout: content
-    heading: Print this list
-    body: |
-      - The platform's person on duty
-      - The director
-      - The cyber security centre and the police
-      - The data protection authority
-      - Each supplier
-    notes: |
-      Names and numbers on a wall, because the screen may be dark. In the
-      European Union the authority must hear of a personal data breach, where
-      feasible within 72 hours, unless it is unlikely to put people at risk.
-      Other laws differ.
-
-  - layout: content
     heading: Five lines on one page
     body: |
       | Risk | Score | Next step |
@@ -223,6 +209,18 @@ slides:
       4 for likely times 4 for major. Ask of every line: what has been done since
       last time?
 
+  - layout: statement
+    heading: And our own hand?
+    body: |
+      Our own updates cost **1,495** of the 4,422 minutes lost in 2023, more
+      than any other cause.
+
+      *Simulated.*
+    notes: |
+      The network stopped us more often, 17 times against 13, but for less time.
+      We can try to keep strangers out, and this
+      trouble we make ourselves.
+
   - layout: content
     heading: Ask on Monday
     body: |
@@ -233,14 +231,17 @@ slides:
       Three questions that need no technical training. Anybody at the keyboard:
       report something odd at once, even if you think you caused it.
 
-  - layout: statement
-    heading: And our own hand?
+  - layout: content
+    heading: Print this list
     body: |
-      Our own updates cost **1,495** of the 4,422 minutes lost in 2023, more
-      than any other cause.
-
-      *Simulated.*
+      - The platform's person on duty
+      - The director
+      - The cyber security centre and the police
+      - The data protection authority
+      - Each supplier
     notes: |
-      The network stopped us more often, 17 times against 13, but for less time.
-      We can try to keep strangers out; this trouble we make ourselves. Next
-      lecture: how can a small update harm somebody?
+      Invented drill: 22 hours against a promise of 8, about 17,000 visits
+      missing. Names and numbers on a wall, because the screen may be dark. In the
+      European Union the authority must hear of a personal data breach, where
+      feasible within 72 hours, unless it is unlikely to put people at risk.
+      Other laws differ.

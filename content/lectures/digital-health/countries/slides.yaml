@@ -7,10 +7,10 @@ slides:
       Our province is invented. On its table, a map with six pins: Estonia,
       Finland, England, Australia, India, Indonesia.
 
-      "Which one do we copy?"
+      "Before you tell me what they built, tell me what arrived."
     notes: |
-      These six countries are real. The director wants a winner; we will not
-      give one.
+      These six countries are real. The platform saw 60 of every 100 visits in
+      December 2023, so the director asks about what arrived.
 
   - layout: statement
     heading: Looked at their record online, 2022
@@ -184,20 +184,24 @@ slides:
     notes: |
       No country to copy. Questions to take to our own province.
 
-  - layout: statement
-    heading: On Monday
+  - layout: content
+    heading: Our own province
     body: |
-      Six questions about our own province.
-
-      "We do not know" is an answer.
+      - Who began? Five places joined first. Who decided, we do not know
+      - Where do records lie? Platform, programs' lists, paper
+      - May one say no? We do not know
+      - What do patients see? We do not know
+      - What went wrong? 60 of every 100 visits arrived
     notes: |
-      Fill in only what somebody can show. Give the sheet to whoever asks which
-      country to copy.
+      Fill in only what somebody can show. "We do not know" is an answer. The
+      sixth question, how a person is known: each program keeps its own list.
 
   - layout: statement
-    heading: The pin at the border
+    heading: What we found
     body: |
-      A patient on holiday, the tablets at home.
+      A law can order a record. What arrives in it has to be counted.
     notes: |
-      Estonia and Finland first exchanged electronic prescription data in January
-      2019. Next chapter: A Prescription Abroad.
+      In Estonia at most 4 in 100 specialist providers had sent more than a
+      quarter of the data for 2012, although the law required all of it since
+      2008. Estonia and Finland first exchanged electronic prescription data
+      across a border in January 2019.

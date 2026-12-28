@@ -175,8 +175,8 @@ slides:
       A copy from an earlier moment, kept apart, that has been **restored** at
       least once.
     notes: |
-      Ask: when did we last restore, how long did it take, who did it? How long
-      and how much are in the next chapter.
+      Ask: when did we last restore, how long did it take, who did it? A contract
+      should say how long we can be without the data and how much we can lose.
 
   - layout: content
     heading: On Monday, ask
@@ -189,9 +189,11 @@ slides:
       Three questions for a meeting. A missing answer is worth knowing too.
 
   - layout: statement
-    heading: It has a home
+    heading: No order yet
     body: |
-      How often is it at home?
+      A home with backed-up power and a person on duty.
+
+      Chosen after five questions on law and exit.
     notes: |
-      Not beside the kettle. Rented or owned depends on law, money and who can
-      do the work. Next: Ninety-Nine Per Cent.
+      Not beside the kettle. Rented or owned depends on what the law allows,
+      what can be paid every year and who can do the work.

@@ -20,24 +20,23 @@ num <- function(x, d = 0)
 pc <- function(x) num(100 * x)
 ```
 
-On Monday the booking desk closes. Booking is online now. By
-Friday the queue is gone, and the director photographs the empty bench for the
-annual report.
+On Monday the booking desk at the health centre in district 1 closes, because
+booking is online now. By Friday the queue is gone, and the director photographs
+the empty bench for the annual report.
 
-The health officer, who answers for everybody in the district, asks: "Where did
-they go?"
+The health officer, who wants everybody reached, asks where the
+people on the bench have gone. You look after the numbers at a heart clinic in the capital, and the director has
+brought you the question. The district is one of ten in an invented province with
+120 places of care
+([An App for Everything](/lectures/digital-health/landscape/)).
 
-The engineer checks. The system was up all week, and every booking that
-reached it went through. That answers a different question. A booking that nobody
-could begin leaves no trace in any machine.
-
-So who is left outside?
+The engineer checks. The system was up all week, and every booking that reached
+it went through. A booking that nobody could begin, though, leaves no trace in any machine.
 
 ## Thirty-six and fifteen
 
-We have no figures on who books online, so we borrow a close neighbour: reading
-one's own health record online, from
-[the last chapter](/lectures/digital-health/portal/).
+We have no figures on who books online, so we use the nearest thing that has been
+counted, [reading one's own health record online](/lectures/digital-health/portal/).
 
 ```{r}
 #| chunk: load
@@ -57,8 +56,8 @@ education (college or university) said yes. Among those with a low level
 `r num(share("EU", "low education"))`. The survey stops at age 74, so
 anybody older is outside before we begin.
 
-How big is that gap? Take one share from the other, and you have the
-**difference**, in percentage points. Divide one by the other, and you have the
+We can measure that gap in two ways. Taking one share from the other gives the
+**difference**, in percentage points. Dividing one by the other gives the
 **ratio**. Here are both, for three places.
 
 ```{r}
@@ -88,8 +87,8 @@ knitr::kable(
 )
 ```
 
-By difference the three are close neighbours. By ratio Romania is in another
-world. Now add Denmark, where the difference is
+By difference the three are close together. By ratio Romania stands far apart
+from the other two. Now add Denmark, where the difference is
 `r num(share("DK", "high education") - share("DK", "low education"))`
 points, wider than Romania's, and the ratio only
 `r num(share("DK", "high education") / share("DK", "low education"), 1)`. Which
@@ -157,7 +156,7 @@ ggplot(wide, aes(difference, ratio)) +
   labs(x = "Difference (points)", y = "Ratio (times)")
 ```
 
-`r nrow(wide) - 1` countries and the Union have both figures. Greece has the
+`r nrow(wide) - 1` countries and the Union have both figures. In @fig-countries Greece has the
 widest difference, `r num(max(wide$difference))` points, and Ireland the largest
 ratio, about `r num(max(wide$ratio))`, because its lower share is under 1 in 100.
 A few answers more or less would move such a ratio a long way. Germany and
@@ -168,8 +167,6 @@ These are answers to a survey, from samples, with no intervals in this file.
 Education and age are tangled too, since many older people left school earlier,
 and a share by education does not take age out.
 :::
-
-Age plays the same trick, and worse.
 
 ::: {.walkthrough title="Is the age gap wider in Finland or in Romania?"}
 ```{r}
@@ -224,10 +221,8 @@ loses. The ratio says how lopsided the chances are. Neither says how many
 are outside altogether: `r num(100 - fi[2])` in 100 of the older Finns did not
 read their record, against `r num(100 - ro[2])` of the older Romanians.
 
-::: {.takeaway}
-Give the difference, the ratio and the two shares they came from. One of them
-alone can be chosen to suit the speaker.
-:::
+Anybody who reports a gap should give the difference, the ratio and the two
+shares they came from, since one of them alone can be chosen to suit the speaker.
 
 ::: {.deeper title="Count those who do not read, and the ratio turns round"}
 ```{r}
@@ -253,16 +248,12 @@ index and the concentration index. They are taught in
 [The Average Village](/lectures/community-epidemiology/inequality/).
 :::
 
-A gap has been measured. It does not say what stopped anybody.
+## A ladder to the booking page
 
-## A ladder, not a door
-
-Think of the booking page as the top of a ladder. A person needs a line, then a
+Measuring the gap does not tell us what stopped anybody. Think of the booking page as the top of a ladder. A person needs a line, then a
 device that opens the page, then the skill to find the right button and the trust
 to type a name into it. The words must be in a language the person reads. And the
 page must fit, so that someone who sees poorly or whose hand shakes can use it.
-
-A line is only the first rung.
 
 ```{r}
 #| chunk: connect
@@ -283,7 +274,7 @@ In 2022, `r num(net("FIN"))` in 100 people in Finland used the internet, and
 `r num(share("RO", "everybody"))`. Skill, trust and whether there was a record to
 read may all lie in between; these figures cannot tell them apart.
 
-The skill rung has been studied. **eHealth literacy** is the ability to find,
+**eHealth literacy** is the ability to find,
 understand and judge health information from electronic sources, and to use it
 on a health problem. A telephone survey in Israel in 2008 asked people who used
 the internet for health. Those who rated their own eHealth literacy high were
@@ -291,14 +282,14 @@ younger and a little better educated than those who rated it low. People with a 
 a little lower than others did.[^neter] Nobody was watched at a screen; these are
 opinions of one's own skill.
 
-Now to district 1 of our province. The province is **invented**, and the
-district's adults are **simulated**, the same ones as in
-[community epidemiology](/lectures/community-epidemiology/population/). Line the households up
+Back to district 1, whose adults we take from
+[community epidemiology](/lectures/community-epidemiology/population/), where a
+program made them up. Line the households up
 from poorest to richest, cut the line into five equal parts, and take the adults
 of the two ends, the poorest and the richest **fifth**.
 
-The file knows nothing about phones. So we **invent** a share for each rung: of
-those who have got this far, how many get past the next?
+The file knows nothing about phones, so we have to invent a share for each rung.
+It says how many of those who have got this far get past the next one.
 
 ```{r}
 #| chunk: ladder
@@ -324,16 +315,16 @@ knitr::kable(
              paste0(pc(rungs$richest), "%")),
   col.names = c("Rung", "Poorest fifth", "Richest fifth"),
   align = "lrr",
-  caption = paste("Invented shares: of those who reach a rung,",
-                  "how many get past it.")
+  caption = paste("Invented shares of those reaching a rung",
+                  "who get past it.")
 )
 ```
 
-No row looks like a scandal. Even the worst says that two in three of the poorer
-adults with a line and a device can find their way.
+Even at the worst rung, skills, about two in three of the poorer adults who
+reach it get past.
 
 ::: {.walkthrough title="How many of each fifth reach the top?"}
-1. Start with 100 adults of the poorest fifth. After the line and the device:
+1. Start with 100 adults of the poorest fifth. The line and the device leave
 
    100 × `r rungs$poorest[1]` × `r rungs$poorest[2]` = `r pc(prod(rungs$poorest[1:2]))`
 
@@ -350,7 +341,7 @@ adults with a line and a device can find their way.
    100 × `r paste(rungs$richest, collapse = " \u00d7 ")` = `r pc(top[2])`
 
 ::: {.result}
-`r pc(top[2])` of the richer hundred arrive and `r pc(top[1])` of the poorer: a
+`r pc(top[2])` of the richer hundred arrive and `r pc(top[1])` of the poorer. That is a
 difference of `r num(100 * top[2] - 100 * top[1])` points and a ratio of
 `r num(top[2] / top[1], 1)`.
 :::
@@ -397,8 +388,8 @@ reach it.
 
 The engineer would mend the worst rung. Give the poorer adults the
 richer adults' skills, and `r pc(top[1])` becomes
-`r pc(top[1] * rungs$richest[3] / rungs$poorest[3])`. Worth doing, and still far
-from `r pc(top[2])`.
+`r pc(top[1] * rungs$richest[3] / rungs$poorest[3])`. That is worth doing, and it
+still leaves them far from `r pc(top[2])`.
 
 ::: {.deeper title="Which rung would pay most?"}
 ```{r}
@@ -449,30 +440,31 @@ is up, and the report says so truthfully. The difference has grown from
 `r num(100 * top[2] - 100 * top[1])` points to
 `r num(100 * new_top[2] - 100 * new_top[1])`.
 
-The name for this is **intervention-generated inequality**: something helps, and
-helps the better off more. Veinot and colleagues argue that health
-informatics is especially prone to it, and name four places where it starts:
+The name for this is **intervention-generated inequality**, meaning something that helps, and helps the better off more. Veinot and colleagues argue that health
+informatics is especially prone to it, and name four places where it starts. They are
 who can get the thing, who takes it up, who stays with it, and for whom it
 works.[^veinot]
 
 Their precautions are practical. Offer access in libraries and community
 groups. Keep a version for text messages or a slow line. Offer everybody an
-account instead of waiting to be asked. Use plain words. Pay for training and
-help, and test with people likely to struggle.
+account instead of waiting to be asked. Use plain words. Pay for training and help, and test with people likely to
+struggle. Ask of every improvement whom it helps most.
 
 ::: {.takeaway}
-Ask of every improvement who it helps most. A rise in use does not answer that.
+In our invented district `r pc(top[1])` of 100 adults of the poorest fifth reach
+the top of the ladder and `r pc(top[2])` of the richest, and the new app widens
+that gap from `r num(100 * top[2] - 100 * top[1])` points to
+`r num(100 * new_top[2] - 100 * new_top[1])`.
 :::
 
 ## Keep another door open
 
-The records officer would reopen the desk.
+The records officer would reopen the booking desk. Neither that desk nor a
+telephone line has to work as before, but it has to be a real way in. That means the same
+appointments as online, without an extra fee or a sigh from whoever answers. It
+also has to stay open in the second year, when somebody proposes a saving.
 
-The desk or the telephone need not be what it was, but it must be a real way in:
-the same appointments, not the leftovers after the online rush, with no extra fee
-and no sigh. And it stays in the second year, when somebody proposes a saving.
-
-Many people get through with help. A grandchild who does it for them also sees
+Many people get through with help. A grandchild who books for them also sees
 what is on the screen. A **paid helper** at the desk or in the library is there
 on the day and works under the clinic's
 [rules on who may see what](/lectures/interoperability/access/). The person
@@ -507,17 +499,17 @@ Telephone or visit some of them and ask where they stopped. Count the bookings
 begun and never finished. Keep only what the counting needs, and say beforehand
 what result would reopen the desk.
 
-Crawford and Serhal put it shortly: without data on health equity, its outcomes
-cannot be watched. They also ask that people from groups at a disadvantage help
+Crawford and Serhal write that without data on health equity, its outcomes cannot
+be watched. They also ask that people from groups at a disadvantage help
 to design these services.[^crawford]
 
 ## Five things to change on a page
 
-The last rung is in the hands of whoever builds the page. The yardstick is the
+The last rung belongs to whoever builds the page. The yardstick is the
 Web Content Accessibility Guidelines, **WCAG**. Version 2.2 sorts its tests into
 three levels, and we would write the middle one, AA, into the contract.[^wcag]
 
-First, darker letters. Text needs a **contrast ratio** of at least 4.5 to 1
+First, text needs a **contrast ratio** of at least 4.5 to 1
 against its background, a measure that runs from 1 (invisible) to 21 (black on
 white). Large text, at least 18 point, or 14 point bold, may have 3 to 1. Logos
 and greyed-out buttons are excused. @fig-contrast tries a designer's pale
@@ -556,25 +548,25 @@ ggplot(lines, aes(y = y)) +
         plot.background = element_rect(fill = "white", colour = NA))
 ```
 
-Second, letters that grow. Text must be able to grow to 200 per cent, with no
+Second, text must be able to grow to 200 per cent, with no
 special software, without losing anything on the page or anything it does;
 captions and pictures of text are excepted. WCAG sets no smallest letter size.
 
-Third, buttons you can hit. A target for a finger or a mouse should be at least
+Third, a target for a finger or a mouse should be at least
 24 by 24 CSS pixels, the unit in which web pages are measured. Smaller ones can
 pass if there is enough room around them, and there are a few other exceptions.
 
-Fourth, no memory test at the door. Signing in must not require remembering a
+Fourth, signing in must not require remembering a
 password or solving a puzzle, unless there is another way or some help, such as
 being allowed to paste. Recognising objects, or pictures you once uploaded, is
 let through at this level.
 
-Fifth, ask once. What a person has typed already in the same process is filled in
+Fifth, what a person has typed already in the same process is filled in
 or offered for choosing. There are exceptions, for security among others. This
 one is in the lowest level, A.
 
-A page can pass all five and still be useless. WCAG asks it to tell software
-which language it is in, not to be in yours. Watch five people try it, with their
+A page can pass all five and still be useless, since WCAG only asks it to tell
+software which language it is in. Watch five people try it, with their
 own glasses and phones.
 
 ::: {.deeper title="Where the contrast ratio comes from"}
@@ -592,22 +584,19 @@ The stricter level, AAA, asks 7 to 1 for ordinary text and targets of 44 by 44
 pixels. It is a good aim where many patients are old.
 :::
 
-## Wider, and then?
+## The booking desk opens again
 
-Who is left outside? In the European figures, more often people who are older or
-had less schooling, by a margin that depends on whether you subtract or divide.
-In our invented district, mostly poorer adults, stopped at one rung or another and
-missing from the system's own counts. There is nothing wrong with them. The door
-has six steps and no handrail.
+The director asks who was outside. In our invented district it is mostly poorer
+adults, who stopped at one rung or another and are missing from the system's own
+counts. Nothing is wrong with them. The booking page asked six things of them, and
+the booking desk had asked only that they
+come.
 
-On Monday, ask how else a person can get in, who has stopped coming, and at which
-rung.
-
-"We can open the door wider," says the engineer, already writing.
-
-"And once they are in," says the doctor, "does it do them any good?" The
-director is ready: "Forty-eight thousand downloads." That is the next chapter,
-[Does the App Work?](/lectures/digital-health/evidence/)
+On the next Monday the booking desk in district 1 opens
+again, with the same appointments
+as the page. The health officer has last year's list of patients and a pencil,
+and begins to count, village by village, those who came then and have not come
+since.
 
 [^eurostat]: Eurostat. Individuals, internet activities (isoc_ci_ac_i),
     indicator "accessing personal health records online", 2022. CC BY 4.0.

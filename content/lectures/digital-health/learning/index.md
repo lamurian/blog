@@ -17,43 +17,44 @@ params:
 ---
 
 
-The thirtieth monthly report lands in the shared folder: forty pages, on time,
+The thirtieth monthly report lands in the shared folder on time, forty pages
 with a coloured table for every district. The twenty-ninth is still marked
 unread. So is the twenty-eighth.
 
-The [team is in place](/lectures/digital-health/team/) and the records come in
-every night. The province is invented and its numbers are simulated, made by a
-program that we wrote.
+Records from all 120 places of care in
+[our invented province](/lectures/digital-health/landscape/) arrive every night on the
+platform that its programs share, and the numbers are your job, at the heart
+clinic. They are simulated, made by a program that we wrote.
 
 "We have never had so much data," says the director.
 
 "And what changed because of them?" asks the doctor.
 
-The engineer checks the night's transfer. It worked perfectly.
+The engineer checks the night's transfer, which worked perfectly.
 
 ## Round and round
 
 A cook tastes the soup, adds salt and tastes again. A second cook writes "needs
-salt" in a book every evening, neatly, and files the book. Both collect data.
-Only one of them has better soup.
+salt" in a book every evening, neatly, and files the book. Both collect data,
+and only the first one's soup gets better.
 
 A health system that works like the first cook is called a **learning health
 system**. Care produces data. Somebody turns the data into knowledge, something
-we did not know before. The knowledge changes the care, which produces new data,
-and round it goes. Foley and Vale name the three stretches practice to data, data
+we did not know before. The knowledge changes the care, which produces new data. Foley and Vale name the three stretches practice to data, data
 to knowledge and knowledge to practice, and warn that such a system "is not a
 technical project".[^1]
 
 They report that the Institute of Medicine of the United States brought the idea
-into health care in 2007. Its later definition wants new knowledge captured as a by-product of
-looking after patients. Our province has the by-product. The forty pages are
-where the circle breaks.
+into health care in 2007. Its later definition wants new knowledge captured as a
+by-product of looking after patients. Our province collects that by-product, and
+the circle breaks at the
+unread report.
 
 ## How long is once round?
 
-Suppose we mend it. Somebody will read the report at the quarterly meeting, and
-the meeting will decide something. How long from a visit at a desk until the
-change that it prompted arrives back at that desk?
+Suppose we mend it, so that somebody reads the report at the quarterly meeting
+and the meeting decides something. We want to know how long it takes from a visit
+at a desk until the change that it prompted arrives back at that desk.
 
 We can time it like a journey with changes of train. For the first leg we have
 dates. The epidemiology course keeps a simulated list of patients with diarrhoea
@@ -80,8 +81,8 @@ How many days does one round take?
 
     74 + 30 = 104
 
-4.  Now make every computer instant, and the report too: steps one and three lose
-    their 14 days.
+4.  Now make every computer and the report instant. Steps one and three lose their
+    14 days.
 
     104 - 14 = 90
 
@@ -151,19 +152,14 @@ In <a href="#fig-loop" class="quarto-xref">Figure 1</a> the largest block is wa
 <figcaption>Figure 1: One round of learning, in days. The first leg comes from a simulated case list, the others are invented.</figcaption>
 </figure>
 
-A faster server is easier to buy than a monthly meeting is to hold. Steps add up,
-so shortening a small one buys little.
+A faster server is easier to buy than a monthly meeting is to hold, so we time
+the whole loop before anybody speeds up a part of it. The slowest step here is a
+date in somebody's diary.
 
 Not every round has to go through the province. A nurse who sees at closing time
 that three visits have not been sent can put that right the same afternoon. Keep
-the long loop for what only a meeting can change: forms, money, staff.
+the long loop for what only a meeting can change, such as forms, money and staff.
 
-{{% lectures/takeaway %}}
-
-Time the whole loop before speeding up a part. The slowest step is often a date
-in somebody's diary.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -208,7 +204,7 @@ dashboard easily, for instance as a screen saver, its use went with better care
 and better results for patients. The authors called this some evidence and asked
 for better studies.[^2]
 
-So we ask of each line: if it turns red on Monday, who does what? Here are three
+So for each line we ask who does what if it turns red on Monday. Here are three
 lines for our province, from its simulated records.
 
 {{% lectures/table %}}
@@ -230,25 +226,24 @@ works better than forty pages of table.
 
 ## Show people how they did
 
-The next cure is old. Measure what people did over a while, and show them. It is
+An older cure is to measure what people did over a while and show them. It is
 called **audit and feedback**, and it has been tried in trials, where chance
 decides who is shown their figures.
 
 A Cochrane review, a careful summary of the trials on one question, gathered 292
 of them in 2025.[^3] The measure was how often the wanted thing was done,
-such as the right prescription or test. From 100
-chances to do it, how many more were taken with feedback than without?
+such as the right prescription or test.
 
 {{% lectures/keynumber %}}
 6 in 100
 <!--slot-->
 
-more, on average. Plausible values run from 4 to 8 (a 95% confidence interval),
+is how many more of those chances were taken, on average. Plausible values run from 4 to 8 (a 95% confidence interval),
 and the authors rate this as moderately certain.
 
 {{% /lectures/keynumber %}}
 
-The average hides a spread. Half of the measured results gained fewer than 3 in
+Half of the measured results gained fewer than 3 in
 100, and a quarter gained nothing or lost. Most of those studied were doctors,
 and few of the trials came from poorer countries, so a nurse at one of our health
 centres is some way from the evidence.
@@ -262,7 +257,7 @@ Larger effects went with feedback that
 - came with a plan that said what to do differently.
 
 These come mostly from comparing different trials with one another, so treat
-them as good hints rather than proof. One hint surprised the authors: feedback
+them as good hints rather than proof. One hint surprised the authors. Feedback
 given again and again went with *smaller* effects than feedback given once.
 
 {{% lectures/deeper %}}
@@ -284,19 +279,21 @@ Knowledge changes too, and advice from an old edition can outlive it.
 
 {{% /lectures/deeper %}}
 
-The director has a shorter way in mind.
-
 ## The worst five
 
 "Each month we send a supervisor to the five worst places," says the director,
-"and next month we show how they improved." Before we pay for the fuel, a
-question: what would they look like next month if nobody went?
+"and next month we show how they improved."
+
+The statistician, who has an office upstairs and wants like compared with like,
+has one thing to ask before anybody pays for fuel. "What would those five look
+like next month if nobody went?"
 
 Pick the people who did worst on one day, and many of them were unusually unlucky
 that day. The next day is ordinary again and they seem to recover. This is
-[**regression to the mean**](/lectures/statistics/error/). Does it happen here?
+[**regression to the mean**](/lectures/statistics/error/), and we check whether
+it happens here.
 
-Places joined the platform, the province's shared computers, [in groups called
+Places joined the platform [in groups called
 waves](/lectures/digital-health/scale/). We take the third, and the share of each
 place's visits that reached the platform. In the simulation no supervisor visits
 anybody, so whatever changes, changes by itself.
@@ -360,8 +357,8 @@ round(both, 3)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-In our full monthly count, then, a visit to these five would bring no free
-recovery. A month holds hundreds or thousands of visits at each place, too
+In our full monthly count, then, the statistician's answer is that these five
+would look much the same without a visit. A month holds hundreds or thousands of visits at each place, too
 many for luck to move the share far. The places differ for lasting reasons, such
 as their power, their line and their trained staff.
 
@@ -380,18 +377,12 @@ spot check beside the full count.
 <img src="figures/fig-five-1.svg" alt="Two panels, each with five places and an arrow from the March value to the April value. With every visit counted the arrows are short and the places stay far to the left of the average. With 20 records drawn, the arrows mostly point right, towards the average, and several are long." loading="lazy">
 <figcaption>Figure 2: The five lowest in March and where they stood in April, with nobody visiting. Simulated places; the spot check is one draw of many.</figcaption>
 </figure>
-{{% lectures/takeaway %}}
-
-The fewer the records behind a ranking, the more of its bottom is bad luck, and
-the more a visit will seem to have done.
-
-{{% /lectures/takeaway %}}
 
 Time plays a trick too. In every wave the share sent drops in the fourth month,
-when the project team moves on, so a visit just before would seem to do harm. Take
-the ten lowest places and draw lots for which five get the supervisor. Then see
-how the two fives differ. One round proves little; several begin to say
-something. [Before and After the Rule](/lectures/community-epidemiology/evaluation/) has more
+when the project team moves on, so a visit just before would seem to do harm. A
+fairer plan takes the ten lowest places, draws lots for which five get the
+supervisor, and then compares the two fives. One round proves little, and several
+begin to say something. [Before and After the Rule](/lectures/community-epidemiology/evaluation/) has more
 on such comparisons.
 
 {{% lectures/deeper %}}
@@ -441,9 +432,13 @@ round(cor(march$share, april$share), 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+{{% lectures/takeaway %}}
 
-The fall in the fourth month can be seen wave by wave.
+In our sum a change takes 104 days to come back to the desk. In a spot check
+of 20 visits, about 8 of the 28 points between the worst five places
+and the rest were luck.
 
+{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The fourth month, wave by wave
 <!--slot-->
@@ -451,6 +446,9 @@ The fourth month, wave by wave
 <img src="figures/fig-fourth-1.svg" alt="Six falling lines. Five solid lines are flat for three months between 75 and 85 per cent, drop sharply in the fourth month to between 54 and 68, and then sink slowly. A dashed line for the pilot starts near 95 per cent, drops far less and stays above 80." loading="lazy">
 <figcaption>Figure 3: Average share sent by months since joining. Solid: waves 2 to 6. Dashed: the five pilot places. All simulated.</figcaption>
 </figure>
+
+In <a href="#fig-fourth" class="quarto-xref">Figure 3</a> the step down comes in the same month for every wave.
+
 {{% lectures/code %}}
 
 ``` r
@@ -535,7 +533,7 @@ The fourth month, wave by wave
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## A number can be bent, or just wrong
+## Numbers that are bent or wrong
 
 Make the share sent a target, and a place can raise it by writing fewer visits
 into the book it is counted against. [A number that people are judged
@@ -554,19 +552,18 @@ The loop starts with somebody typing, who is usually the last to hear. In the
 simulated weekly reports of district 1, seven health centres sent theirs in at
 least 145 of 156 weeks. Centre 7 managed 114.
 
-A scolding would get more reports, perhaps with invented numbers in them. Try
-giving back instead: the centre's own curve with its gaps shown as gaps, one line
-on what was done because of what it sent, and something it can use tomorrow. Then
-ask what gets in the way. Feedback on named people can teach or shame, so agree
-with the staff who sees whose figures.
+A scolding would get more reports, perhaps with invented numbers in them. We
+give something back instead. The centre gets its own curve with the gaps shown
+as gaps, one line on what was done because of what it sent, and something it can
+use tomorrow. Then we ask what gets in the way. Feedback on named people can
+teach or shame, so we agree with the staff who sees whose figures.
 
-Is this care or research, and who should be asked? Looking at your own figures
-to mend your own service is commonly treated as part of running it. Trying two
-ways by lot and publishing the result looks like research, with an ethics
-committee and perhaps consent. Countries draw the line differently, so ask before
-the lots are drawn. Staff and patients should know what is done with what they
-give. Other uses of the records have their own rules, the subject of
-[May We Ask Your Data?](/lectures/digital-health/reuse/)
+Looking at your own figures to mend your own service is commonly treated as part
+of running it. Trying two ways by lot and publishing the result looks like
+research, which needs an ethics committee and perhaps consent. Countries draw the
+line differently, so ask before the lots are drawn. Staff and patients should
+know what is done with what they give. Other uses of the records have their own
+rules, which belong to [May We Ask Your Data?](/lectures/digital-health/reuse/)
 
 {{% lectures/code %}}
 
@@ -580,17 +577,14 @@ table(reports$centre[reports$sent == 1])
 
 {{% /lectures/code %}}
 
-## Could a machine do it?
+## One number for Monday
 
-What changes because of the data? By themselves, nothing. A number changes care
-when somebody sees it in time, knows what to do, is able to do it, and looks
-again. On Monday, take one report that your workplace sends and ask what was done
-differently because of the last one. Then pick one number in it and write beside
-it a name, an action and a day.
-
-The director has been waiting with a brochure. "People can learn from all this.
-Could a machine?" That is the next question: [Can We Plug In an
-AI?](/lectures/digital-health/models/)
+A number changes care when somebody sees it in time, knows what to do, is able to
+do it, and looks again. So we take one line from the dashboard, place 108 and its
+21%, and write beside it the district officer, a telephone call and Monday. We
+send place 108 its own curve, month by month, with a line saying what we did
+about it. You can do the same with a report from your own workplace, after asking what was
+done differently because of the last one.
 
 [^1]: Foley T, Vale L (2023). A framework for understanding, designing,
     developing and evaluating learning health systems. *Learning Health

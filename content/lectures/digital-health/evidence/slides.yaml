@@ -63,7 +63,7 @@ slides:
 
       People stop answering the researchers.
     notes: |
-      Eysenbach, 2005. Attrition means wearing away. Trials chase their people,
+      Eysenbach, 2005. Attrition means wearing away. Trial staff follow people up,
       so a trial usually keeps more of them than ordinary life does.
 
   - layout: content
@@ -108,7 +108,7 @@ slides:
       two do not. Report all three, or decide beforehand which counts.
 
   - layout: figure
-    heading: Who stayed is not who started
+    heading: Who was still answering
     chunk: fig-who
     body: |
       Real trial.
@@ -130,9 +130,9 @@ slides:
       choose.
 
   - layout: statement
-    heading: Ask who is missing
+    heading: Who is missing?
     body: |
-      Before you believe an average, ask who is missing from it.
+      At eight months, **48 in 100** patients have no score.
     notes: |
       The same number lost in two groups does not mean the same kind of people
       lost.
@@ -203,4 +203,4 @@ slides:
       That is different from knowing that it does not.
     notes: |
       Try it in a few clinics, with a comparison and a date to decide, both chosen
-      beforehand. Next chapter: who decides.
+      beforehand. No order for the whole province on Monday.

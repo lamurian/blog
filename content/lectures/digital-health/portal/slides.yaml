@@ -143,7 +143,7 @@ slides:
       What a clinic may hold back differs by country. Ask before you decide.
 
   - layout: statement
-    heading: A mother, a son
+    heading: Logins in the family
     body: |
       At three children's hospitals, an estimated **64% to 76%** of teenagers'
       accounts that had sent a message had been used by a parent or guardian.
@@ -152,14 +152,14 @@ slides:
       the parent got in.
 
   - layout: statement
-    heading: A daughter, a father
+    heading: A carer's own login
     body: |
-      A login of her own, not his password.
+      A login for the carer, not a borrowed password.
 
-      He says what she sees, and until when.
+      The patient says what the carer sees, and until when.
     notes: |
       Proxy access. With a shared password the clinic believes it is talking to
-      him. The log of who looked can show her name.
+      the patient. The log of who looked can show the carer's name.
 
   - layout: content
     heading: 200 patients and a cuff
@@ -214,10 +214,10 @@ slides:
       lists of medicines that disagree.
 
   - layout: statement
-    heading: And the others?
+    heading: Beside the old line
     body: |
-      In Finland eight in ten had looked.
+      "I stopped smoking six years ago."
 
-      And the other two?
+      The patient's sentence, dated. The old line stays.
     notes: |
-      Next chapter: who is left outside.
+      Delete the old line and nobody can tell what a decision rested on.

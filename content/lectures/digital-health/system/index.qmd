@@ -11,30 +11,29 @@ params:
   kind: lecture
 ---
 
-The health centre has one desk. The nurse listens to a patient, examines, types
-a few lines and presses save. Four seconds later the screen says "saved". Nurse and patient
-are invented, and so is the province they live in. All its numbers are
-simulated.
+The director stands beside the one desk at a health centre with a watch. The
+nurse listens to a patient, examines, types a few lines and presses save, and
+four seconds later the screen says "saved". "Four seconds," says the director,
+who likes a short number. "Easy."
 
-"Four seconds," says the director, who likes a short number. "Easy."
-
-"What had to work for that?" asks the doctor.
-
-The engineer, who arrived lately with a laptop and a torch, sits down and starts
-counting on fingers. We need all of them.
-
-In [An App for Everything](/lectures/digital-health/landscape/) we sorted a list
-of programs by who uses them. Now we take one visit and look underneath.
+You have come from the heart clinic in the capital, where you look after the
+numbers, because [the ministry has telephoned](/lectures/digital-health/landscape/).
+It wants a record from every place of care in this invented province, every day. The doctor,
+who came to see what a patient gets from all this, asks what had to work for
+those four seconds. The engineer, who arrived lately with a laptop and a torch,
+sits down and starts counting on fingers, and needs all ten.
 
 ## Four seconds, ten things
 
-Turn a tap and water comes. Behind the handle are pipes, a pump, a treatment
-works and somebody who reads meters. A save button is that sort of handle.
+Turn a tap and water comes, because behind the handle are pipes, a pump, a
+treatment works and somebody who reads meters. A save button is a handle of that
+kind.
 
-Start where the nurse starts, above the screen. A nurse has to know what to ask and
-what to look for. The person in the chair has to be the one on the screen, and
-not a namesake. And the clinic must have agreed what goes into a visit, so that
-"BP" and the box for blood pressure mean one thing to everybody who reads them.
+The count starts above the screen, where the nurse starts. A nurse has to know
+what to ask and what to look for. The person in the chair has to be the one on
+the screen and not a namesake. The clinic must also have agreed what goes into a
+visit, so that "BP" and the box for blood pressure mean one thing to everybody
+who reads them.
 
 Go down to the tools. The record program has to be running, and today's version
 of it has to be free of the kind of fault that stops a save. It has to let the nurse
@@ -44,8 +43,8 @@ that it can search.
 Go down again to things you can touch. The computer at the desk has to start.
 There has to be electricity. A line has to carry the visit across the room and
 out of town. At the far end a computer has to be running, with room to store one
-more visit. In our province that far computer belongs to the **platform**, the
-shared computers and services that all the programs use.
+more visit. That far computer belongs to the **platform**, the computers and services that all
+the province's programs share (@fig-ten).
 
 ```{r}
 #| label: fig-ten
@@ -92,28 +91,28 @@ a related question.
 
 ## Three layers
 
-Can we draw any visit this way?
-
-Think of sending a letter. There is the job: tell somebody something. There is
-the way it is done: an address, a stamp, rules for sorting. And there are the
-things it is done with: paper, a van, a sorting hall.
+Sending a letter has three parts too. There is the job of telling somebody
+something, then the way it is done, with an address, a stamp and rules for
+sorting, and then the things it is done with, such as paper, a van and a sorting
+hall.
 
 A textbook on health information systems by Winter and colleagues splits an
 information system in the same way, into three **layers**.[^winter] The top one,
-the **domain layer**, says what has to be done and what gets written about: admit
-a patient, record a visit, the patient, the result. It says nothing about tools.
+the **domain layer**, says what has to be done and what gets written about, such
+as admitting a patient or recording a visit. It says nothing about tools.
 
 In the middle, the **logical tool layer** holds the tools seen as sets of rules.
 A program that has been installed and set up for this clinic is one. So is the
 agreed way of filling and filing a paper register. You cannot drop either on your
 foot.
 
-At the bottom, the **physical tool layer** holds what can receive, keep, pass on or
-change data: computers and cables, but also paper, cabinets, telephones, and a person
-who walks an envelope to the laboratory.
+At the bottom, the **physical tool layer** holds whatever can receive, keep, pass
+on or change data. Computers and cables belong there, and so do paper, cabinets,
+telephones and a person who walks an envelope to the laboratory.
 
-So paper has layers too. The blank form is a thing at the bottom. The agreement
-about who fills it, when, and where it goes afterwards is a tool in the middle.
+Paper therefore has layers as well. The blank form is a thing at the bottom, and
+the agreement about who fills it, when, and where it goes afterwards is a tool in
+the middle.
 
 ```{r}
 #| label: fig-paper
@@ -157,14 +156,11 @@ ggplot(box) +
 ```
 
 A new nurse finds the book in a minute. The rules for it, one layer up in
-@fig-paper, take longer, since they are often only spoken, or simply assumed.
-
-::: {.takeaway}
-The job sits at the top. Paper and programs are two ways of doing it, and both
+@fig-paper, take longer to learn, since they are often only spoken or simply
+assumed. Paper and programs are two ways of doing the job at the top, and both
 rest on things you can touch.
-:::
 
-The book has a word for everything in these layers.
+The textbook gives a name to everything in these layers.
 
 ::: {.deeper title="The book's own words"}
 Its model is called the three-layer graph-based metamodel. A metamodel is a set
@@ -189,8 +185,8 @@ drawing of our own.
 
 ## A fault climbs
 
-What happens to the layers above when one below gives way? Picture a shelf
-bracket: whatever stood on it comes down too.
+When a shelf bracket gives way, whatever stood on the shelf comes down too.
+Layers behave in the same manner.
 
 | What fails | What stops above it | At the desk |
 |:--|:--|:--|
@@ -199,24 +195,22 @@ bracket: whatever stood on it comes down too.
 | The cabinet key goes home (bottom, paper) | The filing rules cannot be followed | A new sheet with no history |
 | No agreement on who takes blood pressure (top) | Nothing: all tools work | An empty box |
 
-: Four invented faults. A good machine cannot make up for a missing agreement.
+: Four invented faults, and what each one stops.
 
-A fault at the top needs no help from below:
-the screen glows, the line is fast, and the box stays empty because each of two
-people thought the other one filled it.
+The last needs no help from below. The screen glows and the line is fast, yet the
+box stays empty because each of two people thought the other one filled it.
 
-There is one way out. If the job can also be done with a second tool, a fault in
-the first need not stop it. The book calls this **functional redundancy**. A
-drawer of blank paper forms is the cheap version, provided somebody knows the
-rules for using them. [Ninety-Nine Per Cent](/lectures/digital-health/reliability/)
-returns to the drawer.
+A second tool gets round a fault in the first. When the job can also be done
+another way, the textbook calls that **functional redundancy**. A drawer of blank
+paper forms is the cheap version, provided somebody knows the rules for using
+them.
 
-So when the telephone rings and a voice says "the system is down", we have been
-told that a job cannot be done. We have not been told where the fault is.
+So when the telephone rings and a voice says "the system is down", we have only
+been told that a job cannot be done. The fault could be in any layer.
 
 ::: {.walkthrough title="\"The system is down.\" Where is the fault?"}
-An invented call from the nurse. We start at the bottom and work up, and each
-answer rules something out.
+The call here is invented. We start at the bottom and work up, and each answer
+rules something out.
 
 1. Is there light, and does the computer start? Yes. So there is power, and the
    computer at the desk works.
@@ -233,32 +227,28 @@ nurse could not get in.
 :::
 :::
 
-Ask what still works, and go up or down from there.
-
-::: {.takeaway}
-A fault shows at the top and may start in any layer under it.
-:::
+The quickest way in is to find what still works and go up or down from there.
 
 ## There was a system before the computer
 
-The director has a question. "So our places without a program have no information
-system?"
+"So our places without a program have no information system?" asks the director.
 
-First the larger thing. The World Health Organization calls a **health system**
-all the organisations, people and actions whose primary intent is to promote,
-restore or maintain health.[^who] A mother nursing a sick child at home is in it.
+The answer starts with a larger thing. The World Health Organization calls a
+**health system** all the organisations, people and actions whose primary intent
+is to promote, restore or maintain health.[^who] A mother nursing a sick child at
+home is in it.
 
-Inside it, and inside every clinic, is the **information system**: all the
-processing of data and information there, together with the people who do it.
-Winter and colleagues add what follows. A place of care has a health
-information system from the first day it exists. The question is never whether to
-give it one, only how to make it work better.
+Inside it, and inside every clinic, is the **information system**, which is all
+the processing of data and information there together with the people who do it.
+Winter and colleagues add that a place of care has a health information system
+from the first day it exists. The only choice anybody has is how to make it work
+better.
 
 Offices also use "health information system" for the reporting that counts
 diseases. We take the book's wider meaning, register at the door included.
 
-Our simulated list of the province's places, made at the end of 2023, says for
-each one whether visits are recorded on paper or on a program.
+Our simulated list of the province's places of care, made at the end of 2023,
+says for each one whether visits are recorded on paper or on a program.
 
 ```{r}
 #| chunk: places
@@ -293,8 +283,8 @@ Every one of those `r paper` has an information system with three layers. It may
 also be a good one. A tidy register and a nurse who knows the shelves can beat a
 program that loses its line twice a day.
 
-It is tempting to say next that most patients here are recorded on paper. Count
-before saying it.
+Paper in most places does not have to mean paper for most visits, so we count
+both.
 
 ::: {.walkthrough title="How much of the province's work is on paper?"}
 1. Count the places. On paper:
@@ -347,14 +337,14 @@ ggplot(split, aes(share, what, fill = record)) +
 "On paper" says where the visit is written. There may well be a computer in the
 room, since `r computers` of the `r paper` paper places have at least one
 that works. And `r in_words[bare]` place is listed as using a program while the
-same list shows no working computer there. The middle layer says program, the bottom layer
-says nothing to run it on. Somebody should telephone.
+same list shows no working computer there. Its middle layer says program and its
+bottom layer has nothing to run one on, and the list cannot say which of the two
+entries is wrong.
 
-## Parts, not products
+## Sort the tools by what they look after
 
-A hospital's middle layer has many tools, and it
-helps to sort them by what they look after. The book lists many, and five will
-do here.
+A hospital's middle layer has many tools, and it helps to sort them by what they
+look after. The book lists many, and five will do here.
 
 | Part | Looks after | On paper |
 |:--|:--|:--|
@@ -368,11 +358,10 @@ do here.
 
 Each row is a job for a tool, whatever the box is called. A seller's product may
 cover two rows, or half of one, and a hospital may own two products for the same
-row. All
-of them have to agree on who the patient is, which is harder than it sounds, as
-[Is This the Same Person?](/lectures/interoperability/identity/) shows. If somebody
-offers you a "complete system", ask which parts it covers and which jobs
-stay on paper.
+row. All of them have to agree on
+[who the patient is](/lectures/interoperability/identity/), which is harder than
+it sounds. If somebody offers us a "complete system", we ask which parts it
+covers and which jobs stay on paper.
 
 ## Seen when it fails
 
@@ -384,14 +373,14 @@ system and its screen, yet many had trouble signing on and using it.[^star]
 
 The authors write about **infrastructure**, in a sense wider than roads and
 cables. It is whatever a piece of work rests on without anybody having to think
-about it: built into other arrangements, learnt by joining the group, set on top
-of what was already there, and noticed when it breaks.[^wentzer] It depends on
-where you stand.[^harris] For our nurse the line is infrastructure. For the
-engineer it is the morning's work.
+about it. It is built into other arrangements, learnt by joining the group, set
+on top of what was already there and noticed when it breaks.[^wentzer] What
+counts depends on where you stand.[^harris] For our nurse the line is
+infrastructure, while for the engineer it is the morning's work.
 
-Paper is infrastructure as well. The numbering of the folders and the habit of
-filing before lunch are invisible while they hold. They show themselves in the
-week when the one person who knows them is on leave.
+Paper is infrastructure as well. Nobody notices the numbering of the folders or
+the habit of filing before lunch until the week when the one person who knows
+them is on leave.
 
 ::: {.deeper title="The longer list, and a narrower meaning"}
 As later writers report them, Star and Ruhleder gave eight marks of an
@@ -408,19 +397,24 @@ Ask which meaning a speaker has in mind, especially if money for
 "infrastructure" is being discussed.
 :::
 
-## The bottom row
+## What had to work
 
-What had to work for four seconds? People who knew what to do, tools that let
-them, and machines under the tools. Around all of them somebody has to repair and
-somebody has to pay, and later chapters take those up.
+The director's four seconds needed people who knew what to do, tools that let
+them, and machines under the tools. Around all of these somebody has to repair and
+somebody has to pay.
 
-On Monday, take one visit where you work. List what had to work, from the job
-down to the plug. Beside each thing write who notices when it fails, and what is
-done meanwhile. A blank in either column is worth raising at the next meeting.
+::: {.takeaway}
+One typed visit needed ten things in three layers, and in our invented province
+`r paper` of `r n_places` places of care, with `r whole(visit_share)`% of the
+visits, still write on paper.
+:::
 
-Everything in the drawing rests on something. A health centre at noon is about to
-show us, when the fan stops. What is at the very bottom? That is
-[No Power, No Record](/lectures/digital-health/ground/).
+On Monday you can take one visit where you work and list what had to work, from
+the job down to the plug. Beside each thing, write who notices when it fails and
+what is done meanwhile. A blank in either column is worth raising at the next
+meeting. At our desk the second tool for a visit is a drawer of blank forms, and
+it will work only if the nurse knows who fills one in and where it goes
+afterwards.
 
 [^winter]: Winter A, Ammenwerth E, Haux R, Marschollek M, Steiner B, Jahn F
     (2023). *Health Information Systems: Technological and Management

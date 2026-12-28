@@ -16,25 +16,24 @@ params:
 ---
 
 
-The ministry wants records from every place of care in the province, every day.
-The doctor starts with what looks like the easy part: "How many places of care
-are there?"
+Three printouts lie on your desk at the heart clinic. The ministry's list of
+places of care has 125 rows, the insurer's has
+101 and the vaccine office's has 80. The
+doctor suggests adding them up, hears the sum of 306 and withdraws
+the idea. The director would like one number to send upstairs.
 
-The ministry's list has 125 rows. The insurer's has
-101. The vaccine office's has 80.
+[The ministry's call](/lectures/digital-health/landscape/) has made these lists your
+business, since you look after the numbers here and this invented province of ten
+districts now owes a record from every place of care, every day. Each record must say
+which place it came from, so somebody has to know which places there are.
 
-"Add them up," says the doctor, hears the sum of 306, and withdraws
-the idea.
-
-[The last chapter](/lectures/digital-health/architecture/) ended on one shared
-list. We start with the simplest, a list of the places themselves.
-
-The province is invented, and its three lists are **simulated**: we made them,
-faults included. The place names are invented too. *Puskesmas* is Indonesian for
-a health centre, *Klinik* is a clinic, and *RS* is short for *rumah sakit*, a
-hospital. Ours appear as *RSUD*, a regional public hospital. A **row**, one line
-of a list, gives the office's own code for a place, a name, a kind, a district
-and the year in which somebody last checked it.
+The three lists are **simulated**, which means that we made them, faults
+included. Their place names are made up from Indonesian words, although the
+province is on no map. *Puskesmas* means a health centre, *Klinik* a clinic, and
+*RS*, short for *rumah sakit*, a hospital. Ours appear as *RSUD*, a regional
+public hospital. A **row** is one line of a list. It gives the office's own code
+for a place, a name, a kind, a district and the year in which somebody last
+checked it.
 
 {{% lectures/code %}}
 
@@ -51,9 +50,6 @@ table(lists$list)
 
 ## Three offices, three answers
 
-The relative who sends wedding invitations and the one who collects debts keep
-different address books. So do offices.
-
 <figure id="fig-three">
 <img src="figures/fig-three-1.svg" alt="Three horizontal bars. The ministry's has 125 rows and the insurer's 101, each with health centres, clinics and hospitals. The vaccine office's has 80 rows and no clinics." loading="lazy">
 <figcaption>Figure 1: The rows of the three simulated lists, by kind of place. The vaccine office lists no clinic.</figcaption>
@@ -61,11 +57,12 @@ different address books. So do offices.
 
 The insurer lists places it has a contract with. The vaccine office lists where
 it delivers, which in our province means health centres and hospitals
-(<a href="#fig-three" class="quarto-xref">Figure 1</a>). So part of the gap is nobody's fault.
+(<a href="#fig-three" class="quarto-xref">Figure 1</a>). Part of the gap between the three counts is therefore nobody's
+fault.
 
-For the rest we must know which rows stand for the same place. A first idea is
-to let a computer look up each name of the other two offices in the ministry's
-list, spelled exactly the same.
+For the rest we must know which rows stand for the same place. The quickest try
+is to have a computer look for each name from the other two offices in the
+ministry's list, spelled exactly the same.
 
 {{% lectures/keynumber %}}
 28%
@@ -77,7 +74,7 @@ spelling must be identical. For the insurer it is
 
 {{% /lectures/keynumber %}}
 
-Surely the ministry has heard of more of them than that. To a computer,
+To a computer,
 *PKM Dahlia 2* and *Puskesmas Dahlia II* are two different things.
 
 {{% lectures/code %}}
@@ -110,8 +107,8 @@ round(100 * tapply(same_name, others$list, mean))
 
 ## Seven rows and a pencil
 
-"Give me a pencil," says the records officer, and copies out seven rows, all of
-them health centres. *PKM* and *Pusk.* are short for Puskesmas. *Barat* means
+"Give me a pencil," says the records officer, who is paid to keep records true,
+and copies out seven rows, all of them health centres. *PKM* and *Pusk.* are short for Puskesmas. *Barat* means
 west, and *II* is the second of that name.
 
 {{% lectures/table id="tbl-seven" %}}
@@ -145,9 +142,10 @@ How many places are in these seven rows?
 3.  *Tertaai* is *Teratai* with two letters swapped, and everything else agrees.
     We take it for a slip of the finger.
 
-4.  One *Bougenvil* sits in district 2, the home of *Bougenvil II*. A forgotten
-    *II*? The same office has *II* on a row of its own, so the district is the
-    likelier mistake. Somebody should telephone.
+4.  One *Bougenvil* sits in district 2, the home of *Bougenvil II*. Either the
+    row has lost its *II* or its district is wrong. The same office already has
+    *II* on a row of its own, so we take the district to be the mistake, although
+    the lists alone cannot prove it.
 
 {{% lectures/result %}}
 
@@ -213,16 +211,17 @@ How many places are in these seven rows?
 
 ## A rule for the other rows
 
-Now the pencil's work as a rule: clean the spelling, then call two rows the same
-place if name, district and kind all agree. This is **record matching**.
-Matching patients, with points for each clue, has
-[its own chapter](/lectures/interoperability/identity/).
+The records officer's steps can be written as a rule that a computer follows.
+It cleans the spelling and then calls two rows the same place if name, district
+and kind all agree. This is **record matching**. Patients are matched with points
+for each clue, which
+[the interoperability course explains](/lectures/interoperability/identity/).
 
-We also try a forgiving rule. It still wants the same district and kind, but
+We also try a forgiving rule. It still wants the same district and kind, but it
 lets the cleaned names differ by up to two letters.
 
 Our simulated lists also carry a column that no real list has: the place each
-row truly stands for. We open it only to mark the answers.
+row truly stands for. We open it only for marking.
 
 {{% lectures/table id="tbl-marks" %}}
 
@@ -245,16 +244,11 @@ Table 2: Marking three rules on the 175 simulated rows that have a partner in t
 district, and the rule joined it to a namesake with *II* at the end. To a
 computer *II* is just two letters.
 
-A missed row stays on a pile where somebody can see it. A wrong join disappears:
-two health centres share one line, perhaps one delivery of vaccine, and nothing
-looks odd.
-
-{{% lectures/takeaway %}}
-
-Let a rule join what agrees and suggest what nearly agrees. A person settles the
-rest.
-
-{{% /lectures/takeaway %}}
+A missed row stays on a pile where somebody can see it. A wrong join disappears
+from view, because two health centres now share one line, and perhaps one
+delivery of vaccine, while nothing looks odd. So we would let a rule join only
+what agrees, let it suggest what nearly agrees, and leave the suggestions to a
+person.
 
 A score of no wrong joins flatters our rule, since in our invented province no
 two places of one kind share a name. A team that assembled lists of health
@@ -347,12 +341,12 @@ What the district check costs here
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## So how many?
+## Counting the open places
 
 Poured into one by our rule, the 306 rows become
-153 entries, a fourth number. Some places are still
-there twice, and the rule cannot know which have closed. The column of truth
-can.
+153 entries, which is a fourth number. Some places are
+still there twice, and the rule cannot know which have closed. The column of
+truth can tell.
 
 {{% lectures/table id="tbl-held" %}}
 
@@ -375,11 +369,12 @@ simulated, has 120. One clinic in district
 7 is on no list at all, and no matching finds a place that nobody
 wrote down. Somebody has to go and look.
 
-Money follows lists: the insurer's still has 4
-closed places. Vaccine follows them too: if deliveries go by the vaccine
-office's list, 2 open health centres or hospitals get none.
+Money and vaccine go where a list points. The insurer's list of contracts still
+has 4 closed places on it. If deliveries follow the
+vaccine office's list, 2 open health centres or hospitals get none.
 
-Then there is the **denominator**, the number under the line in a share. Suppose
+The list also supplies the **denominator**, the number under the line in a share.
+Suppose
 all 115 open places on the ministry's list send their
 monthly report. The ministry reads 115 of
 125, or
@@ -426,10 +421,10 @@ lost[, c("kind", "district")]
 
 {{% /lectures/code %}}
 
-## What is one place?
+## What counts as one place
 
-"A clinic opens a second door across town," says the engineer. "One place or
-two?"
+"A clinic opens a second door across town," says the engineer. "Is that one
+place or two?"
 
 "Depends who is asking," says the doctor, who has just described how we got three
 lists.
@@ -458,7 +453,7 @@ Table 4: Our suggestion for the life of an entry.
 
 ## One list, one owner, one number
 
-What we are building is called a **master facility list**. The guide's words are
+Such a list is called a **master facility list**. The guide's words are
 "the complete, up-to-date, authoritative listing of the health facilities in a
 particular country", and ours is for a province. *Authoritative* means that when
 two lists disagree, this one holds until it is corrected. The program that stores
@@ -496,9 +491,9 @@ ever add two of them.
 
 ## Who may change what
 
-The first to know that a centre has moved works there or nearby. The keeper of
-the list is far away. So many may **propose** a change, and few may **approve**
-it.
+Somebody who works at a centre, or near it, hears first that it has moved, long
+before the keeper of the list does. So many people may **propose** a change, and
+few may **approve** it.
 
 In our province the head of a place could propose a new telephone number, and
 the district office an opening or a closure, after seeing it. The list's office
@@ -514,8 +509,8 @@ it.
 
 ## How it stays true next year
 
-A list starts ageing on the day it is finished. The guide's test for a list that
-works includes entries verified within the past two years.
+Entries go out of date from the day they are typed. One of the guide's tests of
+a list that works is that its entries were verified within the past two years.
 
 <figure id="fig-checked">
 <img src="figures/fig-checked-1.svg" alt="Three panels of bars by year from 2016 to 2023. Most rows of the insurer and the vaccine office were checked in 2022 or 2023. The ministry's rows are spread back to 2016, and only 37% were checked in 2022 or 2023." loading="lazy">
@@ -572,12 +567,6 @@ old_rows / a_month
 A supervision round that already happens can carry the check. The guide warns that such rounds may happen less often than the rules say, and
 may skip private places altogether.
 
-{{% lectures/takeaway %}}
-
-A list is true on the day it is checked. Give the checking a name, a date and
-money.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -620,7 +609,9 @@ removed, and licences confirmed by the body that grants them. One thing differs.
 A list of nurses is about people, so who
 [may read it](/lectures/interoperability/access/) has to be decided first.
 
-## Others have been here
+{{% lectures/deeper %}}
+What larger lists have shown
+<!--slot-->
 
 The team that remarked on repeated names gathered 98,745 public health facilities
 in 50 countries and islands of sub-Saharan Africa, from government and other
@@ -630,13 +621,25 @@ for seven of 52 African countries. They may have missed some, as they say
 themselves. Their verdict is that such lists are unlikely ever to be entirely
 complete or accurate, and that opening them to others helps to update them.[^4]
 
-So how many places of care are there? In our invented province
-120, and no office had that number. On Monday, ask for the lists,
-who owns each, who may add a row, and when a row was last checked.
+{{% /lectures/deeper %}}
 
-"Fine," says the engineer. "The list is right today. Which computer does it live
-on?" That is the next chapter,
-[Somebody Else's Computer](/lectures/digital-health/hosting/).
+## The number for the director
+
+Now the director can have a number.
+
+{{% lectures/takeaway %}}
+
+The province has 120 places of care. Between them, its three lists, of
+125, 101 and 80 rows,
+hold 119 of those places, and no office had the right number.
+
+{{% /lectures/takeaway %}}
+
+We can give 120 only because the province and its column of truth
+are simulated. A real office would have to go and look for the missing clinic.
+We propose a master list at the ministry with one named keeper and
+10 checks a month, and until those checks have begun the director's
+number should carry the date on which it was counted.
 
 [^1]: Maina J, Ouma PO, Macharia PM, et al. (2019). A spatial database of
     health facilities managed by the public health sector in sub Saharan Africa.

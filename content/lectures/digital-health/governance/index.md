@@ -16,13 +16,11 @@ params:
 ---
 
 
-We can now [tell a good program from a popular
-one](/lectures/digital-health/evidence/). Somebody still has to decide which
-ones the province gets.
-
-So six people sit down at one table: the doctor, the engineer, the records
-officer, the director, the health officer and the statistician. Province and meeting
-are invented. You have a chair and no vote.
+Six people have sat down at one table to settle which programs the province gets.
+It is an invented province of ten districts with 120 places of care, and on the
+table lies [the list of 40 programs](/lectures/digital-health/landscape/),
+invented too. You look after the numbers at a heart clinic in the capital, and at
+this meeting you have a chair and no vote.
 
 The health officer opens. "What we need is a standard." Everybody agrees at
 once. It is the last time for a while.
@@ -30,8 +28,8 @@ once. It is the last time for a while.
 Each has brought one. The doctor unfolds the referral letter that the hospital
 has used for years. The records officer puts down the patient register. The
 health officer has the ministry's monthly form, and the statistician a list of
-codes for diseases. The director holds up a brochure: the system bought last
-spring "is already a standard". The engineer has brought an international one,
+codes for diseases. The director holds up a brochure and says that the
+system bought last spring "is already a standard". The engineer has brought an international one,
 and adds that most of its boxes may be left empty.
 
 "So which is the standard?" asks the engineer. "And who would tell us if it
@@ -39,7 +37,7 @@ changed?"
 
 ## Six good answers to six questions
 
-None of the six is bad, and each answers its owner's question. The letter
+None of the six is bad, because each answers its owner's question. The letter
 helps the next doctor to treat. The register finds a patient who comes back. The
 monthly form counts, and the codes make two counts comparable. The new system
 serves the hospital that bought it.
@@ -51,12 +49,12 @@ Interoperability Resources), for passing health records between programs.
 wide form is narrowed to a list of promises, and how a program is tested against
 it.
 
-The province first needs something small: a list of what must travel with a
+The province first needs something small, a list of what must travel with a
 patient from one program to another. Name, date of birth, a number, allergies,
 medicines taken now. We shall call it the **patient card**, though it need never
 be printed.
 
-Why choose one at all? In our invented list of 40 programs, 24 keep a
+One card saves a great many agreements. In our invented list of 40 programs, 24 keep a
 patient list of their own. If every two of them agreed their own way of handing a
 patient over, there would be 24 × 23 / 2 = 276
 agreements to keep alive. With one card each program agrees once, which makes
@@ -77,9 +75,10 @@ c(programs = own, pairwise = choose(own, 2), with_one_card = own)
 
 ## One name on each line
 
-A meeting can agree on everything and decide nothing, when each person leaves
-believing that somebody else has it. The remedy fits on one sheet: each decision,
-and beside it one name. We call the sheet a **decision table**. It is the
+A meeting can end in full agreement with nothing decided, because each person
+leaves believing that somebody else is doing it. The remedy fits on one sheet
+that lists each decision with one name beside it. We call the sheet a **decision
+table**. It is the
 plainest part of **governance**, which settles who may decide what, who must be
 asked first, and how everybody else finds out.
 
@@ -89,7 +88,7 @@ agency for telecommunications, published a toolkit for national plans. It names
 seven parts: leadership and governance; strategy and investment; services and
 applications; infrastructure; standards and interoperability (one program can
 pass information on and another can use it); legislation, policy and compliance;
-and workforce.[^1] That makes seven lines to fill.
+and workforce.[^1]
 
 {{% lectures/walkthrough id="1" %}}
 Who decides what, among six people?
@@ -108,7 +107,7 @@ Who decides what, among six people?
 
     14 claims on 7 decisions
 
-4.  Where there are several, keep one: the person who will live with the result
+4.  Where there are several, keep one, the person who will live with the result
     and can be found on Monday. The others become people to ask. The card, claimed
     by all 6, goes to the records officer, who meets every patient
     it gets wrong.
@@ -174,18 +173,14 @@ data.frame(decision, claims)
 The decision table of an invented province.
 {{% /lectures/table %}}
 
-One line each is luck. A person may hold three lines, but no line may hold two
-people, since two owners wait for each other. A line with no owner gets decided
+It is luck that the seven lines went to seven different names. A person may hold
+three lines, but no line may hold two people, since two owners wait for each
+other. A line with no owner gets decided
 all the same, by whoever happens to be at the keyboard. The law itself is made
 elsewhere: the statistician only checks that a program keeps it.
 
-{{% lectures/takeaway %}}
-
-Give each decision one name, and write beside it who is asked first.
-
-{{% /lectures/takeaway %}}
-
-Two chairs were missing. A nurse types what the card asks for, so one box more is
+The table also records who is asked before each name decides, and here two chairs
+were missing. A nurse types what the card asks for, so one box more is
 some seconds more at every visit. A patient may know that the address on the card
 is three years old. Both are asked before the decision, since telling them
 afterwards is called training. One cannot speak for all, so each is given time to
@@ -246,7 +241,8 @@ sheet[, c("part", "name")]
 
 ## A standard needs a keeper
 
-The records officer finds that choosing the card's boxes was the short part. The insurer will want a new box in autumn. So a standard has an
+The records officer finds that choosing the card's boxes was the short part,
+because the insurer will want a new box in autumn. So a standard has an
 owner, a **version** (a numbered, dated edition), a way to change it, a check,
 and an answer for those who do not follow.
 
@@ -267,9 +263,9 @@ and an answer for those who do not follow.
 Invented rules for an invented card.
 {{% /lectures/table %}}
 
-Versions matter because "we follow the standard" is half a sentence. Which
-edition? And people who cannot ask for a rule to be changed learn to walk round
-it.
+A program that says it follows the standard has to say which version. A way to
+ask for changes matters too, or people who dislike a rule will quietly work
+round it.
 
 For the check, each program receives the same made-up patients and passes them
 on, and the statistician looks at what arrives. A program that passes may say so,
@@ -297,7 +293,7 @@ nobody's favourite is at stake. Ours gets a date, some help, and after the date 
 new money. It is never switched off in the middle of somebody's care, and when it
 goes, its records stay with the province.
 
-Then there is what the cards carry. Somebody has to keep it right, say who may
+The cards carry data, and somebody has to keep it right, say who may
 use it, and answer a patient who asks. This is the **stewardship** of data: the
 steward looks after records on behalf of the people they describe, and does not
 own them. Here it is the records officer again, within the rules on [who may read
@@ -305,7 +301,7 @@ what](/lectures/interoperability/access/).
 
 ## From the top, the bottom or the middle
 
-Our table is small. A country has thousands of clinics, and in 2009 Enrico
+A country has thousands of clinics, and in 2009 Enrico
 Coiera described three ways to build for all of them.[^2]
 
 In the **top-down** way a government sets the standards, procures (buys) the
@@ -314,15 +310,14 @@ replaced. In the **bottom-up** way clinics and regions join up what they already
 have, and following standards is largely voluntary. **Middle-out** puts a shared
 set of technical goals and standards between the two. The government helps to pay
 for writing the standards and does not demand that everybody meets them at once.
-Old systems are connected as they are.
+Old systems are connected as they are (<a href="#fig-ways" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-ways">
 <img src="figures/fig-ways-1.svg" alt="A grid of three ways by three decisions. Top-down: the centre chooses the programs, the shared rules and the date. Middle-out: each clinic chooses its programs, the shared rules are agreed together, and they are met step by step. Bottom-up: each clinic chooses its programs, the shared rules are kept by whoever joins, and there is no date." loading="lazy">
 <figcaption>Figure 1: What is decided where, in three ways of building a national system. Our own simplification of Coiera (2009).</figcaption>
 </figure>
 
-In the middle column of <a href="#fig-ways" class="quarto-xref">Figure 1</a> the work is split: clinics choose programs, and
-the rules they share are agreed together. Coiera's advice to
+Coiera's advice to
 governments was that they "should avoid doing what it is not good at, like
 designing, buying, or running IT".
 
@@ -333,20 +328,18 @@ A team followed 12 early sites for two and a half years. It found that hospitals
 lacked control of the budget, were limited by contract in how they could adapt
 the software, and had no effective direct line to the firms that wrote it. The
 authors concluded that the top-down design had brought needed leadership and
-support, and had also left organisations and users out of decisions.[^3] A
-hospital was the customer in name.
+support, and had also left organisations and users out of decisions.[^3]
 
 A second study looked at the programme's summary record, a short central extract
 of each patient's record. At the out-of-hours and walk-in centres studied, a
 record that was there to open was opened in 21% of visits. Some clinicians never
 opened one.[^4]
 
-Does that prove the middle right? A later comparison of England, the United
+None of this proves that the middle way is right. A later comparison of England, the United
 States and Australia suggested that middle-out may be the best way to begin,
 while accepting that the evidence is still lacking.[^5] The English team, for
 its part, warned that leaving decisions to each place has a price, such as
-programs that cannot talk to each other. [Six Roads to One
-Record](/lectures/digital-health/countries/) visits six countries.
+programs that cannot talk to each other.
 
 {{% lectures/deeper %}}
 What the English study can and cannot tell us
@@ -365,6 +358,12 @@ For our province the middle way means that the table settles the card and the
 conditions for accepting a program, and each clinic chooses among those accepted.
 The director's brochure now has a test to pass.
 
+{{% lectures/takeaway %}}
+
+Seven decisions drew 14 claims and now have one name each, and neither
+a nurse nor a patient had a chair.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -395,17 +394,15 @@ ggplot(ways, aes(way, decides)) +
 
 {{% /lectures/code %}}
 
-## The money runs out before the argument does
+## Programs that cannot wait
 
-It is April 2024. Some programs will not wait for the table to finish.
+It is April 2024, and the dates on their money (<a href="#fig-money" class="quarto-xref">Figure 2</a>) show that some
+programs cannot wait for the table to finish.
 
 <figure id="fig-money">
 <img src="figures/fig-money-1.svg" alt="Stacks of squares, one square for each program, by the year its money ends: 6 in 2023, 11 in 2024, 7 in 2025, 3 in 2026 and 13 with no end named. Filled squares mark programs with a patient list of their own, and there are several in every stack." loading="lazy">
 <figcaption>Figure 2: The year in which the money of each program ends, in the invented list of 40.</figcaption>
 </figure>
-
-<a href="#fig-money" class="quarto-xref">Figure 2</a> counts them.
-
 {{% lectures/keynumber %}}
 17 of 40
 <!--slot-->
@@ -416,8 +413,8 @@ invented programs have money named only to the end of 2024 or earlier.
 
 Among them is the follow-up of tuberculosis, and the follow-up of pregnancies was
 named only to 2023. In all, 8 of the
-17 keep a patient list of their own. Who gets those lists, and in what
-form? That is work for the steward, and it cannot wait for Version 2.
+17 keep a patient list of their own. The steward has to settle who
+gets those lists and in what form, and cannot wait for Version 2 to do it.
 
 {{% lectures/code %}}
 
@@ -475,14 +472,11 @@ Then publish the decision where clinics can read it. One of ours, invented:
 The seller knows what to repair, and next year's table can change the decision
 for a reason.
 
-On Monday, take one matter that has been discussed three times. Write it as a
-question, then ask for one name, who is asked first and when we look again.
+On Monday, try it with one matter discussed three times. Write it as a question
+with one name, who is asked first and a date to look again.
 
-The director reads the sheet to the end and folds it. "Good," says the director.
-"It is decided."
-
-"And who pays for it in year five?" asks the engineer. That is the next chapter,
-[Who Pays for Year Five?](/lectures/digital-health/ownership/)
+The director reads our sheet to the end and signs it. Two chairs at the table are
+still to be filled, one for a nurse and one for a patient.
 
 [^1]: World Health Organization, International Telecommunication Union
     (2012). *National eHealth Strategy Toolkit*. Geneva.

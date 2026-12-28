@@ -168,7 +168,7 @@ slides:
 
       *Simulated district.*
     notes: |
-      We found no measured bias for the European Health Data Space. The district
+      We found no measurement of this bias for the European Health Data Space. The district
       does not exist, so we know the truth about everybody in it.
 
   - layout: content
@@ -212,11 +212,12 @@ slides:
       risks not explained. Something given back, no exploitation, public good.
 
   - layout: content
-    heading: On Monday, ask
+    heading: The reply we draft
     body: |
-      - Which of our records does the law cover?
-      - How will a patient hear of the right to say no?
-      - Will our country use the exception?
-      - How many opted out, and what do we know of them?
+      - Yes, from 26 March 2029, through the access body
+      - A listed purpose, the closed room, publication
+      - Those who said no stay out, unless national law says otherwise
+      - First, a notice that patients can read
     notes: |
-      Then the next chapter: what the nurse at the desk needs from any of this.
+      Still to find out: which records the law covers, whether the country uses
+      the exception, and how many opted out.
