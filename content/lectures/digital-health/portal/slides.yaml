@@ -1,4 +1,223 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What happens when patients read their own record
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    heading: '"May I see that?"'
+    body: |
+      The patient turns the screen round.
+    notes: |
+      The doctor's first wish is to turn it back. Ask the room who has read
+      their own record, and where.
+
+  - layout: statement
+    heading: A patient portal
+    body: |
+      A website or an app where patients read parts of their own record.
+
+      Results, medicines, appointments, sometimes the notes.
+    notes: |
+      The engineer can build one. The question is what happens then.
+
+  - layout: content
+    heading: Some countries look, others hardly do
+    body: |
+      | Looked at their record, 2022 | In 100 |
+      |---|--:|
+      | Finland | 79 |
+      | Denmark | 66 |
+      | European Union | 24 |
+      | Romania | 8 |
+      | Germany | 2 |
+    notes: |
+      Real survey answers from Eurostat, people aged 16 to 74: did you look at
+      your health record online in the last three months? The chapter has all 31
+      countries with a figure.
+
+  - layout: statement
+    heading: Who could have looked?
+    body: |
+      No visit: little to look at.
+
+      Nothing online: nothing to look at.
+    notes: |
+      The count is of a look in three months. It does not say who was offered a
+      way in.
+
+  - layout: figure
+    heading: More than a taste for the internet
+    chunk: fig-information
+    body: |
+      Real survey answers, 2022.
+    notes: |
+      The Netherlands and Norway look things up about equally often, 78 and 76 in
+      100. For the record it is 39 and 78. These numbers do not say why.
+
+  - layout: statement
+    heading: OpenNotes
+    body: |
+      **105** doctors volunteered to let patients read their notes.
+
+      **13,564** patients had a note to read.
+    notes: |
+      Delbanco and others, 2012, three places in the United States, about a
+      year. Ask what the doctors were afraid of.
+
+  - layout: content
+    heading: The doctors feared a flood
+    body: |
+      | Doctors saying yes | Expected | Reported |
+      |---|--:|--:|
+      | Longer visits | 21 to 32% | 0 to 5% |
+      | More questions | 34 to 49% | 0 to 8% |
+      | More time writing | 34 to 46% | 0 to 21% |
+    notes: |
+      The same volunteers before and after, lowest and highest of the three
+      places. No doctor chose to stop.
+
+  - layout: content
+    heading: The small print
+    body: |
+      - The doctors were volunteers
+      - Most patients already used portals
+      - 41% of patients answered afterwards
+      - "Feeling in control" is a report, not a measurement
+    notes: |
+      The authors print these limits themselves. Among those who answered, 77%
+      to 87% felt more in control and 1% to 8% were confused, worried or
+      offended.
+
+  - layout: statement
+    heading: Then they found mistakes
+    body: |
+      About **1 reader in 5** reported a mistake.
+
+      About **1 in 11** one they thought serious.
+    notes: |
+      Bell and others, 2020. Reports by patients, not checked against the record.
+      22% of those invited answered. Not an error rate for records.
+
+  - layout: content
+    heading: '"It says I smoke"'
+    body: |
+      - A button: "I think this is wrong"
+      - One named person, and a date
+      - A correction keeps the old line
+      - A disagreement is written beside it
+      - Wrong person: urgent
+    notes: |
+      Delete the line and nobody can tell what was decided on it. In OpenNotes,
+      most doctors did not want patients to approve the notes.
+
+  - layout: statement
+    heading: Friday, eleven at night
+    body: |
+      A new result, with a warning flag.
+
+      The doctor will see it on Monday.
+    notes: |
+      Ask for a show of hands: show it now, or hold it?
+
+  - layout: content
+    heading: Three rules, three prices
+    body: |
+      | Release | The price |
+      |---|---|
+      | At once | Bad news may arrive alone |
+      | After a doctor looks | Unread results stay hidden |
+      | After a set delay | The delay may end at night |
+    notes: |
+      Four US centres, 2022: 96% of those answering wanted results at once. Only
+      19% answered. About one in six with a result they took to be abnormal said
+      they were more worried after seeing it.
+
+  - layout: content
+    heading: What software cannot do
+    body: |
+      - Say when the result may appear
+      - Say what a flag means
+      - Say when you will ring
+      - Give a number for the night
+      - Name the results you ring about first
+    notes: |
+      What a clinic may hold back differs by country. Ask before you decide.
+
+  - layout: statement
+    heading: A mother, a son
+    body: |
+      At three children's hospitals, an estimated **64% to 76%** of teenagers'
+      accounts that had sent a message had been used by a parent or guardian.
+    notes: |
+      Ip and others, 2021. Read by computer from the messages. It cannot say how
+      the parent got in.
+
+  - layout: statement
+    heading: A daughter, a father
+    body: |
+      A login of her own, not his password.
+
+      He says what she sees, and until when.
+    notes: |
+      Proxy access. With a shared password the clinic believes it is talking to
+      him. The log of who looked can show her name.
+
+  - layout: content
+    heading: 200 patients and a cuff
+    body: |
+      | Invented clinic, a day | Minutes |
+      |---|--:|
+      | Look at all 400 readings | 200 |
+      | Ring about 20 flagged ones | 120 |
+    notes: |
+      All numbers invented. Half a minute a look, 6 minutes a call. A clinician
+      owns the rule that picks the 20. Sundays count.
+
+  - layout: statement
+    heading: Somebody has to read it
+    body: |
+      Blood pressure under control after a year:
+
+      usual care **31%**, home device and website **36%**, with a pharmacist who
+      followed up **56%**.
+    notes: |
+      Green and others, 2008, Washington State. 36% against 31% could be chance.
+      The pharmacist group also got more attention.
+
+  - layout: statement
+    heading: Before the first number
+    body: |
+      Who reads it, by when, and what happens if nobody does.
+    notes: |
+      Tell the patient on the screen that nobody reads it at night, and what to
+      do then.
+
+  - layout: statement
+    heading: Is anybody better for it?
+    body: |
+      20 trials. Blood sugar tests a little better in diabetes.
+
+      Access always came with something else.
+    notes: |
+      Neves and others, 2020. HbA1c 0.3 points, 0.1 to 0.5. Half the trials at
+      low risk of bias. Fairness was not measured.
+
+  - layout: content
+    heading: One page before the door opens
+    body: |
+      - What appears, and when
+      - Who answers "this is wrong"
+      - Who may act for whom
+      - Who reads numbers from home
+      - How to get the record with no telephone
+    notes: |
+      And one door or one portal for each hospital: several doors mean several
+      lists of medicines that disagree.
+
+  - layout: statement
+    heading: And the others?
+    body: |
+      In Finland eight in ten had looked.
+
+      And the other two?
+    notes: |
+      Next chapter: who is left outside.
