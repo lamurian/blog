@@ -1,4 +1,214 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: When is a model worth building, and which kind?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      "Try it on somebody else first," says the doctor.
+
+      There is nobody else.
+
+      *The district is invented, its people simulated.*
+    notes: |
+      Say it first: district, people, prices and budget are made up. The effects
+      are partly from trials, partly assumed. One sum of money, one decision.
+
+  - layout: content
+    heading: Two options look alike
+    chunk: envelope
+    show: [code, output]
+    notes: |
+      Simulated district. People reached, mm Hg each, and the two multiplied:
+      21,897 for visits, 19,719 for salt. The sum does not say who gains, when, or
+      whether anybody lives longer. For visits it charges nothing for finding the
+      people never told: measuring in every house.
+
+  - layout: statement
+    heading: A flight simulator
+    body: |
+      A **model** is a set of assumptions that a computer follows to the end.
+
+      It does not know whether they are true.
+    notes: |
+      A pilot practises the engine fire in a box. The pilot's box can be held
+      against aircraft that fly. Ours holds only what we put in it.
+
+  - layout: content
+    heading: Four jobs
+    body: |
+      - **Predict**: how many nurses in five years?
+      - **Explain**: why did the queue come back?
+      - **Compare**: what if we visit, what if we cut salt?
+      - **Talk**: two who disagree point at one arrow
+    notes: |
+      Ours is mostly the third: the same made-up world twice, one thing changed.
+      The ISPOR-SMDM overview, 2012, calls models essentially communication tools.
+
+  - layout: figure
+    heading: Draw it with a nurse first
+    chunk: fig-draw
+    body: |
+      An invented conversation.
+    notes: |
+      The conceptual model: what is in, what is out, what pushes what, before any
+      code. Ask those who work there. Let the decision, not the data at hand,
+      settle what goes in. Each sentence of the nurse is put in or written down as
+      left out.
+
+  - layout: content
+    heading: Three questions
+    body: |
+      1. Do people **differ** in ways that matter?
+      2. Do they **affect** each other?
+      3. Does **waiting** matter, or does something **feed back** over years?
+    notes: |
+      Everybody differs. The point is whether it changes what happens or who
+      gains. Ask the questions of the drawing, not of the software you own.
+
+  - layout: figure
+    heading: A rough guide
+    chunk: fig-guide
+    body: |
+      The first yes names a kind.
+    notes: |
+      A guide, not a law. It asks the questions from the last to the first,
+      because queue and contact models can keep people different too. Two yeses
+      may mean two models, or a mixed one.
+
+  - layout: content
+    heading: Each in one sentence
+    body: |
+      | Kind | Follows |
+      |---|---|
+      | Tree, cohort | a group, all alike |
+      | Microsimulation | persons who never meet |
+      | System dynamics | amounts that fill and drain |
+      | Discrete events | persons who wait |
+      | Agent-based | persons who act on each other |
+    notes: |
+      The tree and the cohort model are in the course on health economics. The
+      other four each have a chapter here, starting with the bath next week.
+
+  - layout: statement
+    heading: One tiny problem
+    body: |
+      100 people start free tablets.
+
+      Each quarter, each has **1 chance in 6** of stopping.
+
+      *Invented. No real tablet.*
+    notes: |
+      Then three ways: an average, each person by lot, and by lot where a stopped
+      neighbour raises the chance. Living round a circle, two neighbours each.
+
+  - layout: content
+    heading: Ten people, by hand
+    body: |
+      | Still taking | after a year |
+      |---|--:|
+      | Average | 4.8 |
+      | One die | 4 |
+      | Die, and neighbours | 2 |
+
+      *Invented rolls.*
+    notes: |
+      The same rolls in the second and third. With neighbours, one stopped
+      neighbour makes 5 lose as well as 6; two make 4 lose too. Let somebody roll.
+
+  - layout: figure
+    heading: A hundred, three ways
+    chunk: fig-who
+    body: |
+      Simulated, one run.
+    notes: |
+      Invented chances. A filled square still takes tablets. The average has no
+      persons in it: everybody is 48% still taking. By lot, whole people stop.
+      With copying, the empty squares come in longer runs.
+
+  - layout: content
+    heading: A thousand runs
+    body: |
+      | Way | Still taking | 95 runs of 100 |
+      |---|--:|--:|
+      | Average | 48 | none |
+      | By lot | 48 | 39 to 58 |
+      | With contact | 33 | 21 to 45 |
+
+      *Simulated.*
+    notes: |
+      After one year, of 100. The average has no spread. When all are alike and
+      nobody meets, the lots scatter around the average.
+
+  - layout: content
+    heading: Can and cannot
+    body: |
+      | Way | Cannot show |
+      |---|---|
+      | Average | luck, or who |
+      | By lot | what neighbours do |
+      | With contact | whether the contact is real |
+    notes: |
+      Nothing in the die said that neighbours matter. We wrote it in. A contact
+      model shows what would follow if they did.
+
+  - layout: content
+    heading: The same what-if
+    body: |
+      A call each quarter halves every chance of stopping.
+
+      | Of 100 | No calls | Calls |
+      |---|--:|--:|
+      | Average | 48 | 71 |
+      | By lot | 48 | 71 |
+      | With contact | 33 | 65 |
+
+      *Invented, simulated.*
+    notes: |
+      Gained: 23, 23 and 32. With contact each person kept also no longer pulls
+      the neighbours away. Whether people copy decides which answer is right, and
+      the computer cannot say.
+
+  - layout: statement
+    heading: The common mistake
+    body: |
+      Choosing the most detailed kind because it looks real.
+    notes: |
+      Each detail needs a number: who lives beside whom, how much a neighbour
+      sways. Nobody has measured them here. Caro and others, 2012: the art of
+      building models rests on parsimony. Too simple is no bargain either.
+
+  - layout: content
+    heading: Sometimes, none
+    body: |
+      - The answer is known already
+      - No decision hangs on it
+      - All turns on a number nobody trusts
+      - A trial run is cheap, quick and can be undone
+    notes: |
+      For the third, a model can still say what to measure. For the fourth, no
+      pilot waits 20 years to count the dead. Our question passes on all four.
+
+  - layout: content
+    heading: The report owes
+    body: |
+      - Kind of model, and its use
+      - Who paid, who built
+      - How it is built
+      - Where each number is from
+      - How it was checked
+      - What it cannot do
+    notes: |
+      ISPOR-SMDM, recommendation VII-1, at the least, in plain words and open to
+      anyone. Also the written question and options, and the uncertainty. The
+      SIMULATE checklist, 2015, is another thing: whether a dynamic model is
+      needed at all.
+
+  - layout: statement
+    heading: Which first?
+    body: |
+      "The simplest thing that moves."
+
+      A bath.
+    notes: |
+      The province has 498 nurses in post, simulated. The school says more are
+      coming. When? Next: stocks and flows.
