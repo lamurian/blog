@@ -1,5 +1,36 @@
 {
-  "chunks": {},
+  "chunks": {
+    "claims": {
+      "code": "decision <- c(\"Who settles a quarrel\",\n  \"What gets money next year\", \"Which programs clinics may use\",\n  \"Where the shared computers stand\",\n  \"What goes on the patient card\",\n  \"Whether a program passes the rules\",\n  \"Who is trained, and when\")\nclaimed <- list(\n  c(\"director\", \"health officer\"),\n  c(\"director\", \"health officer\"),\n  c(\"director\", \"doctor\", \"health officer\"),\n  \"engineer\",\n  c(\"doctor\", \"engineer\", \"records officer\", \"director\",\n    \"health officer\", \"statistician\"),\n  character(0),\n  character(0))\nclaims <- lengths(claimed)\ndata.frame(decision, claims)",
+      "output": "                            decision claims\n1              Who settles a quarrel      2\n2          What gets money next year      2\n3     Which programs clinics may use      3\n4   Where the shared computers stand      1\n5      What goes on the patient card      6\n6 Whether a program passes the rules      0\n7           Who is trained, and when      0"
+    },
+    "fig-money": {
+      "alt": "Stacks of squares, one square for each program, by the year its money ends: 6 in 2023, 11 in 2024, 7 in 2025, 3 in 2026 and 13 with no end named. Filled squares mark programs with a patient list of their own, and there are several in every stack.",
+      "caption": "The year in which the money of each program ends, in the invented list of 40.",
+      "code": "dots <- apps[order(-apps$own_list), ]  # lists at the bottom\ndots$year <- factor(ifelse(is.na(dots$until), \"none\\nnamed\",\n                           dots$until))\ndots$place <- ave(dots$own_list, dots$year, FUN = seq_along)\ndots$list <- ifelse(dots$own_list == 1, \"own patient list\",\n                    \"no list\")\nggplot(dots, aes(year, place, shape = list, colour = list)) +\n  geom_point(size = 4.5) +\n  geom_vline(xintercept = 2.5, linetype = \"dashed\") +\n  annotate(\"text\", x = 1.5, y = 13, label = \"by 2024\") +\n  scale_shape_manual(\n    values = c(\"own patient list\" = 15, \"no list\" = 0)) +\n  scale_colour_manual(\n    values = c(\"own patient list\" = \"#8a4b00\",\n               \"no list\" = \"#0f7981\")) +\n  scale_y_continuous(breaks = c(1, 5, 10, 13)) +\n  labs(x = \"Money ends\", y = \"Programs\", shape = NULL,\n       colour = NULL)",
+      "figure": "figures/fig-money-1.svg",
+      "output": ""
+    },
+    "fig-ways": {
+      "alt": "A grid of three ways by three decisions. Top-down: the centre chooses the programs, the shared rules and the date. Middle-out: each clinic chooses its programs, the shared rules are agreed together, and they are met step by step. Bottom-up: each clinic chooses its programs, the shared rules are kept by whoever joins, and there is no date.",
+      "caption": "What is decided where, in three ways of building a national system. Our own simplification of Coiera (2009).",
+      "code": "library(ggplot2)\nways <- data.frame(\n  way = rep(c(\"Top-down\", \"Middle-out\", \"Bottom-up\"), each = 3),\n  decides = rep(c(\"Which\\nprogram\", \"Shared\\nrules\", \"By when\"), 3),\n  who = c(\"the\\ncentre\", \"the\\ncentre\", \"the\\ncentre\",\n          \"each\\nclinic\", \"agreed\\ntogether\", \"step by\\nstep\",\n          \"each\\nclinic\", \"whoever\\njoins\", \"no\\ndate\"),\n  where = c(\"centre\", \"centre\", \"centre\",\n            \"local\", \"shared\", \"shared\",\n            \"local\", \"local\", \"local\"))\nways$way <- factor(ways$way, unique(ways$way))\nways$decides <- factor(ways$decides, rev(unique(ways$decides)))\nggplot(ways, aes(way, decides)) +\n  geom_tile(aes(fill = where), colour = \"white\", linewidth = 2) +\n  geom_text(aes(label = who, colour = where == \"shared\"),\n            lineheight = 0.9) +\n  scale_fill_manual(values = c(centre = \"#0f7981\",\n    shared = \"#f0e2c8\", local = \"#8a4b00\"), guide = \"none\") +\n  scale_colour_manual(values = c(\"white\", \"#161c26\"),\n                      guide = \"none\") +\n  scale_x_discrete(position = \"top\", expand = c(0, 0)) +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-ways-1.svg",
+      "output": ""
+    },
+    "money": {
+      "code": "gone <- !is.na(apps$until) & apps$until <= 2024\nlisted <- sum(gone & apps$own_list == 1)\nc(by_2024 = sum(gone), with_list = listed,\n  no_end = sum(is.na(apps$until)))",
+      "output": "  by_2024 with_list    no_end \n       17         8        13 "
+    },
+    "names": {
+      "code": "name <- c(\"Health officer\", \"Director\", \"Doctor\", \"Engineer\",\n  \"Records officer\", \"Statistician\", \"A nurse\")\npart <- c(\"Leadership\", \"Money\", \"Programs\", \"Machines\",\n  \"Standards\", \"Law and checks\", \"People\")\nsheet <- data.frame(part, decision, name)\nsheet[, c(\"part\", \"name\")]",
+      "output": "            part            name\n1     Leadership  Health officer\n2          Money        Director\n3       Programs          Doctor\n4       Machines        Engineer\n5      Standards Records officer\n6 Law and checks    Statistician\n7         People         A nurse"
+    },
+    "pairs": {
+      "code": "apps <- read.csv(\"../files/apps.csv\")  # invented: 40 programs\nown <- sum(apps$own_list)  # keep a patient list of their own\nc(programs = own, pairwise = choose(own, 2), with_one_card = own)",
+      "output": "     programs      pairwise with_one_card \n           24           276            24 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +103,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/governance/index.md": "000ece150c768e7ebd4e6e0f8c83a75e52bfb100b09c9072106479e5169dbc09",
-    "content/lectures/digital-health/governance/index.qmd": "03a2579a7c543740a4ac6bec50ec6d59b1f6abd7a5d83a4ed90cd004cb07d6e2",
+    "content/lectures/digital-health/governance/figures/fig-money-1.svg": "fa34d67900df3d32a40c8ecd46324fd812af05c9b8ef4e881146c18a862eb7a3",
+    "content/lectures/digital-health/governance/figures/fig-ways-1.svg": "6a0f54c618f48ac9da52bf9f1d6688fb2beb057fc8c6ed07bca0d91ff0eed903",
+    "content/lectures/digital-health/governance/index.md": "39b3c5a72353d4f1604788502c3986147842bc2ade1da8053ecc47fdb5099c3c",
+    "content/lectures/digital-health/governance/index.qmd": "f63881665f92566b9785fac0f7b82383d28228adeb4aca2b02dd3bdd594512ee",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

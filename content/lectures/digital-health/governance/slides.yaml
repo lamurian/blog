@@ -1,4 +1,224 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Everybody wants a standard. Whose?
+
 slides:
+  - layout: content
+    heading: One table, six people
+    body: |
+      - The doctor and the engineer
+      - The records officer and the director
+      - The health officer and the statistician
+
+      An invented province. You have a chair and no vote.
+    notes: |
+      We can tell a good program from a popular one. Now somebody has to decide
+      which ones the province gets. Province and meeting are invented.
+
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    heading: '"What we need is a standard"'
+    body: |
+      Everybody agrees.
+
+      Each has brought one.
+    notes: |
+      A referral letter, a patient register, a monthly form, a list of disease
+      codes, a brochure, an international standard with most boxes optional.
+
+  - layout: statement
+    heading: Six good answers
+    body: |
+      Each paper answers its owner's question.
+
+      A **standard**: an agreed way of writing, readable by somebody who never
+      met the writer.
+    notes: |
+      None of the six is bad. The international one is FHIR; how it is narrowed
+      to a profile and tested is in the course on interoperability.
+
+  - layout: statement
+    heading: The patient card
+    body: |
+      What must travel with a patient from one program to another.
+    notes: |
+      Name, date of birth, a number, allergies, medicines taken now. It need
+      never be printed.
+
+  - layout: content
+    heading: Why one at all?
+    body: |
+      | 24 programs keep their own patient list | Agreements |
+      |---|--:|
+      | Every two agree their own way | 276 |
+      | Each agrees with one card | 24 |
+
+      *Invented list of 40 programs.*
+    notes: |
+      24 times 23, divided by 2. Each agreement has two sets of people keeping it
+      alive.
+
+  - layout: content
+    heading: Seven parts
+    body: |
+      1. Leadership and governance
+      2. Strategy and investment
+      3. Services and applications
+      4. Infrastructure
+      5. Standards and interoperability
+      6. Legislation, policy and compliance
+      7. Workforce
+    notes: |
+      The names of the WHO and ITU National eHealth Strategy Toolkit, 2012. We
+      use them as a checklist, so that no line is forgotten.
+
+  - layout: content
+    heading: Who says "that is mine"?
+    chunk: claims
+    show: [output]
+    notes: |
+      Invented. Count the claims line by line: 14 claims on 7 decisions. Four
+      lines have several names, two have none.
+
+  - layout: content
+    heading: One name on each line
+    chunk: names
+    show: [output]
+    notes: |
+      Keep the person who will live with the result and can be found on Monday.
+      The others are people to ask. A nurse takes the line on training. All
+      invented.
+
+  - layout: statement
+    heading: No line holds two people
+    body: |
+      Two owners wait for each other.
+
+      No owner: whoever is at the keyboard decides.
+    notes: |
+      One person may hold several lines. That ours came out one each is luck.
+
+  - layout: statement
+    heading: Two empty chairs
+    body: |
+      A **nurse**, who will type it.
+
+      A **patient**, whom it is about.
+    notes: |
+      Ask before, not after. Pay their time, meet when they can come, and ask
+      them to talk to others first.
+
+  - layout: content
+    heading: A standard needs a keeper
+    body: |
+      | The card needs | Our rule |
+      |---|---|
+      | An owner | Records officer |
+      | A version | 1, July 2024 |
+      | A way to change | In writing |
+      | Warning | Six months |
+      | A check | 20 made-up patients |
+      | Failure | Repair by a date |
+    notes: |
+      All invented. A program passes a version, not "the standard". After the
+      date, no new money, but never a switch-off in the middle of care.
+
+  - layout: statement
+    heading: Certification
+    body: |
+      A test on one day, of one version of a program, against one version of a
+      standard.
+    notes: |
+      It says nothing about what was not listed, or about the next update. Test
+      again when either changes.
+
+  - layout: statement
+    heading: Stewardship
+    body: |
+      Look after the data for the people they describe.
+
+      Do not own them.
+    notes: |
+      The steward keeps them right, says who may use them, and answers a patient
+      who asks.
+
+  - layout: figure
+    heading: Top, bottom, middle
+    chunk: fig-ways
+    body: |
+      After Coiera (2009), simplified by us.
+    notes: |
+      Top-down: the government sets standards, buys and installs. Bottom-up:
+      join what exists, standards largely voluntary. Middle-out: agree the shared
+      goals and standards, connect old systems as they are.
+
+  - layout: statement
+    heading: England, from the top
+    body: |
+      By December 2010, **78 of 377** sites had begun.
+
+      All should have finished.
+    notes: |
+      Sheikh and others, 2011: 12 early sites. No control of the budget, limits
+      in the contracts. Needed leadership, and users left out of decisions. No
+      comparison group.
+
+  - layout: statement
+    heading: A record is there. Is it opened?
+    body: |
+      Where a shared summary record could be opened,
+
+      it was, in **21%** of visits.
+    notes: |
+      Greenhalgh and others, 2010, out-of-hours and walk-in centres. Between
+      clinicians, from never to 84%.
+
+  - layout: figure
+    heading: The money runs out
+    chunk: fig-money
+    body: |
+      40 invented programs.
+    notes: |
+      17 have money named only to the end of 2024 or earlier. 8 of those keep a
+      patient list of their own. Who gets the list?
+
+  - layout: content
+    heading: What a yes needs
+    steps: true
+    body: |
+      - A health problem, named
+      - The patient card, tested
+      - A plan to pay after the first grant
+      - A way to get the records out
+    notes: |
+      Agree this before anybody is selling anything. 3 of the 40 invented
+      programs name no health problem.
+
+  - layout: statement
+    heading: Decision 7
+    body: |
+      A second booking program: **no**.
+
+      Why, who decided, who was asked, when we look again.
+
+      *Invented.*
+    notes: |
+      Publish it where clinics can read it. Next year's table can change it for
+      a reason.
+
+  - layout: statement
+    heading: On Monday
+    body: |
+      Whose name?
+
+      Who is asked first?
+
+      How shall we know? When do we look again?
+    notes: |
+      Take one matter that has been discussed three times and write it as a
+      question.
+
+  - layout: statement
+    heading: '"It is decided"'
+    body: |
+      "And who pays for it in year five?"
+    notes: |
+      The next chapter.
