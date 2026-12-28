@@ -18,34 +18,35 @@ params:
 ---
 
 
-The next figure the journal sent back is easy to read. It has one question, two
-bars and a clear answer. The doctor has read it in one look, and is still not satisfied.
+"This one I can explain," says the doctor, and lays the next figure of the article on
+your desk. It is about an exercise test, during which an ECG records the heart's
+electrical signal, and the doctor reads such traces every week. "Watch this stretch of
+each beat, the **ST segment**. If it sags below where it lay at rest, we worry that
+part of the heart muscle is short of blood."
 
-The bars come from an exercise test, during which an ECG records the heart's
-electrical signal. One stretch of each beat on that trace, the **ST segment**, may
-sink below where it lay at rest. How far it sank, in millimetres, is the
-**ST depression**. A 0 means it did not sink. A deeper drop is a classic warning that
-part of the heart muscle is short of blood.
+How far it sank, in millimetres, is the **ST depression**, and 0 means that it did not
+sink. The figure has one question, two bars and a clear answer, and you read it in one
+look. The figure is one of those that the journal
+[sent back](/lectures/data-visualization/purpose/). Behind it are 302 people who came
+to the Cleveland Clinic in the 1980s with a suspected heart problem.
 
 ## Two bars give two numbers
 
-We read the same folder as before: heart patients at the Cleveland Clinic, in the
-1980s.[^1] You can [download the file](/lectures/data/heart.csv). We drop the row
-that appears twice, and put right the
-[heart disease label that was turned around](/lectures/biostatistics/independence/).
+You can [download the file](/lectures/data/heart.csv).[^1] We have dropped its
+repeated row and put right the
+[reversed diagnosis](/lectures/biostatistics/independence/).
 
 Each bar shows the **mean** of its group, the total shared out equally.
 
 <figure id="fig-bar">
 <img src="figures/fig-bar-1.svg" alt="Two bars. The bar for patients without heart disease reaches about 0.6 mm, the bar for patients with disease about 1.6 mm. There is nothing else in the picture." loading="lazy">
-<figcaption>Figure 1: The figure as it came back: two means, and none of the 302 patients.</figcaption>
+<figcaption>Figure 1: The figure as it came back, with two means and none of the 302 patients.</figcaption>
 </figure>
 
-Nothing in <a href="#fig-bar" class="quarto-xref">Figure 1</a> is wrong. The mean is 0.59 mm
-without heart disease and 1.59 mm with it, the axis
-starts at zero, and the
-[trick with the cut off bar](/lectures/artificial-intelligence/visualization/#the-bar-that-towers)
-is nowhere in sight.
+Both bars are correct. The mean is 0.59 mm without
+heart disease and 1.59 mm with it, and the axis
+starts at zero, so
+[no cut axis stretches the gap](/lectures/artificial-intelligence/visualization/#the-bar-that-towers).
 
 The doctor taps the bars. "And where are the patients?"
 
@@ -83,21 +84,21 @@ ggplot(means, aes(group, oldpeak)) +
 
 ## The bar says less, and suggests more
 
-A bar of means keeps one number for each group. It does not say how many patients
-there were, how far apart they lay or what shape they made. Very different sets of
-values can give the same two bars.
+A bar of means keeps one number for each group. It does not say how many patients there
+were, how far apart they lay or what shape they made, and very different sets of values
+can give the same two bars.
 
 A bar also adds something that is not in the data. It looks like a glass filled up to
 the mean, and what is in a glass seems to belong there. In experiments, people tended
 to think a value inside the bar likelier than one just as far beyond its end.[^2]
 Not everybody did, and those asked were not cardiologists.
 
-And the bar paints the wrong stretch of the axis, as a primer written after a review of
-blood vessel journals points out.[^3] It covers everything from zero up to the
-mean, whether anybody is there or not.
+The bar also paints the wrong stretch of the axis, as a primer written after a review
+of blood vessel journals points out.[^3] It covers everything from zero up to
+the mean, whether anybody is there or not.
 
 Of our patients, 85 lie higher than the taller bar, one at
-6.2 mm. The picture does not reach them.
+6.2 mm, where the picture does not reach.
 
 All this concerns bars that stand for a middle. A bar for a **count** or a **share** is
 fine, because the bar is the number.
@@ -150,21 +151,21 @@ max(heart$oldpeak)
 
 ## The quick repair goes below zero
 
-The doctor wants to see the spread. You know a fix: a line from the
-top of each bar, one standard deviation up and one down. The **standard deviation** is
-a kind of typical distance between a patient and the mean
+The doctor wants to see the spread. The usual fix is a line from the top of each bar,
+one standard deviation up and one down. The **standard deviation** is a kind of typical
+distance between a patient and the mean
 ([Meet the Patients](/lectures/biostatistics/intro/) builds it by hand).
 
 <figure id="fig-spread">
 <img src="figures/fig-spread-1.svg" alt="The same two bars with a vertical line on each. The line on the bar for patients without disease reaches below zero, to about minus 0.2 mm. A dashed line marks zero." loading="lazy">
-<figcaption>Figure 2: The quick repair: without disease, the line runs below zero (dashed).</figcaption>
+<figcaption>Figure 2: With the quick repair, the line for patients without disease runs below zero (dashed).</figcaption>
 </figure>
 
 In <a href="#fig-spread" class="quarto-xref">Figure 2</a> the line for patients without disease runs below zero. The mean is
 0.59 mm and the standard deviation
 0.78 mm, so one standard deviation down lands at about
-−0.2 mm. The records hold no value
-under zero, and cannot. The arithmetic is right and the picture is nonsense.
+−0.2 mm. The records hold no value under
+zero, and cannot. The arithmetic is right and the picture makes no sense.
 
 The reason shows in the **median**, the value of the patient in the middle once
 everybody is lined up from smallest to largest. Without disease it is only
@@ -179,9 +180,9 @@ trace did not sink at all.
 
 {{% /lectures/keynumber %}}
 
-A mean and a standard deviation describe a symmetrical heap well. This is a pile
-against a wall, and no line will rescue the figure. We have to stop summing up and
-show.
+A mean and a standard deviation describe a symmetrical heap well. These values are piled
+against a wall at zero, and no line on top of a bar will show that. We have to show the
+patients themselves.
 
 {{% lectures/code %}}
 
@@ -211,8 +212,8 @@ ggplot(stats, aes(group, mean)) +
 ## A dot for every patient
 
 The simplest honest figure draws each patient once. Equal values would print on top of
-each other, so we **jitter** the dots: we scatter them a little up and down. Never
-sideways, because left to right is the measurement itself.
+each other, so we **jitter** the dots, which means scattering them a little up and down.
+We never move them sideways, because left to right is the measurement itself.
 
 <figure id="fig-dots">
 <img src="figures/fig-dots-1.svg" alt="Two horizontal bands of dots. Without disease most dots crowd at the far left, at zero and just above, and a few reach 4 mm. With disease the dots spread from zero to about 6 mm, again with a dense clump at zero." loading="lazy">
@@ -220,9 +221,9 @@ sideways, because left to right is the measurement itself.
 </figure>
 
 <a href="#fig-dots" class="quarto-xref">Figure 3</a> shows everybody, down to the two who go furthest. It misleads where it is
-crowded. At zero, 73 patients without disease share one narrow column.
-You can see that there are many, but not whether there are 40 or 80. See-through dots
-help a little. Printing the count helps more.
+crowded. At zero, 73 patients without disease share one narrow column,
+and although you can see that there are many, you cannot tell whether there are 40 or
+80. See-through dots help a little, and printing the count helps more.
 
 {{% lectures/code %}}
 
@@ -241,9 +242,9 @@ dots + geom_jitter(width = 0, height = 0.25, alpha = 0.5)
 ## Bins decide what a histogram shows
 
 A **histogram** sorts the patients into trays by their value, then draws a bar as tall
-as each tray is full. But you choose how wide a tray, or **bin**, should be, and the choice is not
-innocent. Here are bins of 1 mm and of 0.1 mm, the step in which the values were
-written down.
+as each tray is full. You choose how wide a tray, or **bin**, should be, and the choice
+changes what you see. Here are bins of 1 mm and of 0.1 mm, the step in which the values
+were written down.
 
 <figure id="fig-hist">
 <img src="figures/fig-hist-1.svg" alt="Four histograms. With bins of 1 mm, both groups fall off step by step from a tall first bar, gently among patients with disease. With bins of 0.1 mm, both show a tall spike at exactly zero, and patients with disease show a second heap around 1 to 1.4 mm. The narrow bars have a comb shape, with even tenths taller than odd ones." loading="lazy">
@@ -251,7 +252,7 @@ written down.
 </figure>
 
 In the top row of <a href="#fig-hist" class="quarto-xref">Figure 4</a> the patients with disease look like a gentle slope
-downhill. In the bottom row there are two heaps: 25 patients at zero,
+downhill. In the bottom row there are two heaps, 25 patients at zero,
 then few, then many around 1 to 1.4 mm. The wide bins tipped the zeros in with their
 neighbours and poured the two heaps into one.
 
@@ -325,8 +326,8 @@ middle half of those with disease lies further out, and that the groups overlap.
 It cannot show the pile. A box starts at zero, with no left whisker, as soon as a
 quarter of its group sits there. Without disease
 45 in 100 do, and the picture cannot tell you.
-With disease, 25 zeros vanish into an ordinary whisker. This is not bad
-luck with our folder: two researchers built six quite different sets of numbers with
+With disease, 25 zeros vanish into an ordinary whisker. Other data can
+hide just as much, since two researchers built six quite different sets of numbers with
 exactly the same box plot.[^6]
 
 {{% lectures/code %}}
@@ -341,22 +342,22 @@ dots + geom_boxplot(width = 0.5)
 
 A **violin plot** replaces the box with a curve. Picture a small mound of sand poured
 onto the value of each patient. The outline of all the sand together is the
-[**density**](/lectures/statistics/distributions/), and the violin is that outline with its mirror image. Where it is fat,
-patients are frequent.
+[**density**](/lectures/statistics/distributions/), and the violin is that outline with
+its mirror image. Where it is fat, patients are frequent.
 
 <figure id="fig-violin">
 <img src="figures/fig-violin-1.svg" alt="Two violin shapes of equal greatest width. The one for patients without disease has a large bulge at zero and a small one near 1.4 mm. The one for patients with disease is broad, with a slight bulge at zero and the widest part near 1.2 mm. Both reach left of the zero line, where no value can be." loading="lazy">
 <figcaption>Figure 6: The curves, not cut off, run past zero (dashed), where nobody is.</figcaption>
 </figure>
 
-<a href="#fig-violin" class="quarto-xref">Figure 6</a> brings back some shape that the box hid: with disease, the curve swells
-near zero and again near 1.2 mm, gently. But a mound under a patient at zero spills
-both ways. About 25% of the curve for patients without
+<a href="#fig-violin" class="quarto-xref">Figure 6</a> brings back some shape that the box hid. With disease, the curve swells
+gently near zero and again near 1.2 mm. But a mound under a patient at zero spills both
+ways. About 25% of the curve for patients without
 disease lies left of the dashed line, below zero, where nobody can be.
 
-The width of the mounds is a choice, like the width of a bin. Wider mounds would melt
-the two heaps together. And a smooth outline looks equally sure of itself whether it
-rests on a thousand patients or on ten.
+The width of the mounds is a choice, like the width of a bin, and wider mounds would
+melt the two heaps together. A smooth outline also looks equally sure of itself whether
+it rests on a thousand patients or on ten.
 
 {{% lectures/deeper %}}
 Drawing software can push patients below zero
@@ -401,8 +402,8 @@ sapply(split(heart$oldpeak, heart$group), spill)
 
 Each plot so far has a blind spot that another one covers. A **raincloud plot** puts
 three views together: half a violin (the cloud), every patient as a dot (the rain) and
-a slim box.[^7] Our cloud is folded at zero: sand that would spill below is tipped
-back above.
+a slim box.[^7] Our cloud is folded at zero, so that sand which would spill below is
+tipped back above.
 
 {{% lectures/deeper %}}
 How the raincloud is built
@@ -439,12 +440,9 @@ clouds <- rbind(cloud("No disease"), cloud("Disease"))
 </figure>
 
 In <a href="#fig-rain" class="quarto-xref">Figure 7</a> the shape comes from the cloud, the median from the box, and the pile and
-the strays from the rain.
-
-It is still not the whole truth: the cloud smooths, the rain overlaps, and three layers
-need a caption that names them. And the
-tutorial we took the idea from did not test whether readers understand rainclouds
-better.
+the strays from the rain. Some faults remain, since the cloud smooths, the rain
+overlaps and three layers need a caption that names them. The tutorial we took the idea
+from did not test whether readers understand rainclouds better.
 
 {{% lectures/code %}}
 
@@ -468,23 +466,23 @@ rain + geom_point(aes(y = -0.33), size = 1.2, alpha = 0.5,
 
 ## Eight patients cannot fill a violin
 
-Many studies have far fewer patients than we do. Deal
-four hands from one deck of cards, and the hands differ although the deck does not. So
-we draw eight patients at random from each group, four times over.
+Many studies have far fewer patients than we do. Deal four hands from one deck of
+cards, and the hands differ although the deck does not. So we draw eight patients at
+random from each group, four times over.
 
 <figure id="fig-eight">
 <img src="figures/fig-eight-1.svg" alt="Four panels, each with two groups of eight dots behind a violin and a box. The shapes differ from panel to panel: bulges, waists and box widths change, and the gap between the groups looks large in some draws and smaller in others." loading="lazy">
-<figcaption>Figure 8: Eight patients per group, four times over: the shapes change each time.</figcaption>
+<figcaption>Figure 8: Eight patients per group drawn four times over, and the shapes change each time.</figcaption>
 </figure>
 
-Every panel of <a href="#fig-eight" class="quarto-xref">Figure 8</a> comes from the same folder, and each tells its own story in
-smooth, confident outlines. The bulges are not features of heart patients. They are
-features of which eight we happened to get.
+Every panel of <a href="#fig-eight" class="quarto-xref">Figure 8</a> comes from the same folder, and each shows smooth, confident
+outlines of its own. The bulges come from which eight patients we happened to draw and
+tell us nothing about heart patients.
 
-How far can the middle of eight wander? In a thousand draws, the median of eight patients without disease ran from
-0 to 1.55 mm, and with disease from 0 to
-3.4 mm. A box drawn around such a median pretends to know too much, and a
-violin pretends to know more.
+The median of eight moves a long way too. In a thousand draws, it ran from
+0 to 1.55 mm without disease and from 0 to
+3.4 mm with it. A box drawn around such a median pretends to know too much,
+and a violin pretends to know more.
 
 {{% lectures/code %}}
 
@@ -520,7 +518,8 @@ sapply(split(heart$oldpeak, heart$group), function(x)
 
 ## Choose by how many and by what you ask
 
-So there is no best plot. Ask two questions first. How many patients are in each group?
+No plot is best for everything. The first thing that decides is how many patients are
+in each group.
 
 <div class="table-scroll">
 
@@ -532,7 +531,7 @@ So there is no best plot. Ask two questions first. How many patients are in each
 
 </div>
 
-And what does the reader want to know?
+The second is what the reader wants to know.
 
 <div class="table-scroll">
 
@@ -547,25 +546,19 @@ And what does the reader want to know?
 The borders in the first table are our own rules of thumb. No experiment that we have
 read fixes them, and the primer on blood vessel journals says there is no clear rule.
 
-{{% lectures/takeaway %}}
+## Where the patients are
 
-Choose a plot by how many patients you have and by what your reader asks.
-
-{{% /lectures/takeaway %}}
-
-## The figure that goes back
-
-The reader asks whether the groups differ, and the zeros matter. A raincloud fits, with one change. Jitter hid how many
-dots sit at zero, so we stack equal values instead, 25 to a column, and the size of
-a stack shows how many patients share a value.
+The article's reader asks whether the groups differ, and the zeros matter. A raincloud
+fits, with one change. Jitter hid how many dots sit at zero, so we stack equal values
+instead, 25 to a column, and the size of a stack shows how many patients share a value.
 
 <figure id="fig-final">
 <img src="figures/fig-final-1.svg" alt="Under the title, two rainclouds. Without heart disease, a tall, three column block of dots at zero, short stacks up to about 2 mm, a sharp cloud peak at zero and a box from 0 to about 1 mm. With heart disease, one column at zero, stacks spread as far as 4 mm, a box from 0.6 to 2.5 mm and single dots out to about 6 mm. The two groups overlap over most of the scale." loading="lazy">
-<figcaption>Figure 9: ST depression in 302 patients examined at the Cleveland Clinic. Cloud: density, folded at zero. Box: median and middle half. One dot a patient, 25 to a column.</figcaption>
+<figcaption>Figure 9: ST depression in 302 patients examined at the Cleveland Clinic. The cloud shows the density, folded at zero, and the box the median and middle half. One dot a patient, 25 to a column.</figcaption>
 </figure>
 
-Two bars could have shown only the first half of its title. Now read the figure as the
-doctor would.
+The title of <a href="#fig-final" class="quarto-xref">Figure 9</a> says two things, and two bars could have shown only the first.
+The doctor wants to know where the patients are, and now each of them can be found.
 
 {{% lectures/walkthrough id="1" %}}
 Did the trace sink further with heart disease?
@@ -587,21 +580,17 @@ Did the trace sink further with heart disease?
 
 {{% lectures/result %}}
 
-Typically yes: the middle patient with disease sank further. But the groups overlap,
-so one value alone does not say who is sick.
+Typically it did, by the two medians, and yet the two groups still overlap.
 
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-The doctor studies the new figure for longer than the old one. "So the sick sink
-further. They also overlap. There is about a millimetre between the means. How sure
-are you of that millimetre? If we had examined another three hundred people, would it
-still be there?"
-
-The dots cannot answer that. They show how patients differ, not how much a mean or a
-difference might change. That calls for a different kind of line, and several of them
-look alike. The next chapter is
-[Which Error Bar?](/lectures/data-visualization/uncertainty/).
+The doctor runs a finger along the stack at zero and then along the dots further out.
+With heart disease the trace typically sank
+further, with a median of 1.4 mm against 0.2 mm. But
+25 of the 164 patients without
+disease went deeper than the middle patient with it, so one value from one trace does
+not say who is sick.
 
 {{% lectures/code %}}
 

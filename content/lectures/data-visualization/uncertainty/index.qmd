@@ -15,15 +15,17 @@ params:
   kind: lecture
 ---
 
-The patients are on the page at last, and the doctor's question is still open. On
-the heart tracing the two means are a millimetre apart. How sure are we of that?
+"What are these?" The editor has written the three words in the margin of a figure and
+drawn a circle round two short lines, one through each of two dots. You sent the figure,
+and you cannot say what the lines are, because you never chose them.
 
-The editor has a similar question about another gap. The next figure in the returned pile
-compares the highest heart rate that patients reached in an exercise test, without
-and with heart disease. It shows two averages, each a dot with a little line
-through it. Such a line is an **error bar**, or whisker (not the whisker of a box plot, which
-reaches out to patients). The editor has circled
-them and written three words: "What are these?"
+The figure belongs to the article that the doctor at your heart clinic wants to print,
+and it is one of those [the journal returned](/lectures/data-visualization/purpose/).
+It compares the highest heart rate reached in an exercise test by patients without and
+with heart disease. They are the 302 people in the folder, examined at the Cleveland
+Clinic in the 1980s for a suspected heart problem. A line through a dot of this kind
+is an **error bar**, or whisker (not the whisker of a box plot, which reaches out to
+patients).
 
 ## Two dots and some whiskers
 
@@ -37,11 +39,10 @@ heart$group <- factor(heart$disease,
 table(heart$group)
 ```
 
-The patients are real, examined at the Cleveland Clinic in the 1980s.[^source] We
-drop the row that appears twice and put right the
-[label that was turned around](/lectures/biostatistics/independence/). That
-leaves `r sum(!heart$disease)` patients without heart disease and
-`r sum(heart$disease)` with it. This is the figure we sent.
+The records are real.[^source] With the repeated row gone and the
+[diagnosis turned the right way round](/lectures/biostatistics/independence/), they
+give `r sum(!heart$disease)` patients without heart disease and `r sum(heart$disease)`
+with it. This is the figure we sent.
 
 ```{r}
 #| label: fig-sent
@@ -54,22 +55,20 @@ ggplot(heart, aes(group, thalach)) +
   labs(x = NULL, y = "Highest heart rate")
 ```
 
-Each dot is the **mean**, the average of its group. The caption of @fig-sent does
-not say what the line through it is. We had not chosen it either. Told nothing,
-the software drew one **standard error** on each side, a quantity we will meet in
-a moment. The software decided, and we signed.
+Each dot is the **mean**, the average of its group. The caption of @fig-sent does not
+say what the line through it is. Told nothing, the drawing software chose one
+**standard error** on each side, a quantity explained below, and we signed.
 
 Geoff Cumming, Fiona Fidler and David Vaux wrote eight rules for error
-bars.[^cumming] The first is the plainest: say in the figure legend what the bars
-are. The second is to say how many patients stand behind each one. Our figure
-breaks both.
+bars.[^cumming] The first is to say in the figure legend what the bars are, and the
+second is to say how many patients stand behind each one. Our figure breaks both.
 
 ## Two questions, four whiskers
 
-Think of your way to work. "How long will it take tomorrow?" and "How long does it
-take on average?" are different questions. A year of notes pins the average down
-closely, and tomorrow is still anybody's guess. Whiskers split the same way. Some
-show how much single patients differ, and some how sure we are of their average.
+Think of your way to work. "How long will it take tomorrow?" and "How long does it take
+on average?" are different questions. A year of notes pins the average down closely,
+and tomorrow is still anybody's guess. Whiskers split the same way, since some show how
+much single patients differ and others how sure we are of their average.
 
 ```{r}
 #| chunk: spread
@@ -87,7 +86,7 @@ round(rate, 1)
 
 ```{r}
 #| label: tbl-lengths
-#| tbl-cap: "Four whiskers from the same patients: the length of one side, in beats a minute."
+#| tbl-cap: "Four whiskers from the same patients, showing the length of one side in beats a minute."
 #| echo: false
 lengths <- c("SD", "PI", "SE", "CI")
 knitr::kable(
@@ -100,16 +99,17 @@ knitr::kable(
   digits = 1, row.names = FALSE)
 ```
 
-The first two rows of @tbl-lengths are about patients. The **standard deviation** (SD) says how far a typical patient lies from the mean
-of the group, as in [Meet the Patients](/lectures/biostatistics/intro/). The
-**95% prediction interval** (PI) is a range in which the next patient of the same
-kind should fall, 95 times in 100, if the values are roughly bell-shaped.
+The first two rows of @tbl-lengths are about patients. The **standard deviation** (SD)
+says how far a typical patient lies from the mean of the group, as in
+[Meet the Patients](/lectures/biostatistics/intro/). The
+**95% prediction interval** (PI) is a range in which the next patient of the same kind
+should fall, 95 times in 100, if the values are roughly bell-shaped.
 
-The other two are about the mean. The **standard error** (SE) says how much the
-mean would typically move if we repeated the study with new patients of the same
-kind. The **95% confidence interval** (CI) is a range for the **true mean**, the
-average of all patients of that kind. It is made by a method that catches the true
-mean in 95 studies out of 100 when its assumptions hold.
+The other two are about the mean. The **standard error** (SE) says how much the mean
+would typically move if we repeated the study with new patients of the same kind. The
+**95% confidence interval** (CI) is a range for the **true mean**, the average of all
+patients of that kind. It is made by a method that catches the true mean in 95 studies
+out of 100 when its assumptions hold.
 
 All four are built from how much the patients differ and how many there are.
 
@@ -181,9 +181,7 @@ falls towards about twice that.
 
 ## One gap, four stories
 
-[Draw It Honestly](/lectures/artificial-intelligence/visualization/#show-the-patients)
-named three of these and told you to say which one you drew. Here are all four
-side by side, on one axis.
+Here are all four side by side, on one axis.
 
 ```{r}
 #| chunk: four
@@ -218,48 +216,41 @@ ggplot(four, aes(group, mean, colour = group, shape = group)) +
   labs(x = NULL, y = "Highest heart rate (beats a minute)")
 ```
 
-The dots for the means in @fig-four never move. They stand at `r round(rate["mean", 1])` and
-`r round(rate["mean", 2])` in every panel,
-`r round(rate["mean", 1] - rate["mean", 2])` beats a minute apart. What moves is
-the story a reader takes away.
+The dots for the means in @fig-four never move. They stand at
+`r round(rate["mean", 1])` and `r round(rate["mean", 2])` in every panel,
+`r round(rate["mean", 1] - rate["mean", 2])` beats a minute apart. What a reader takes
+away changes all the same.
 
-With the **standard error** we see two sharp and separate things. It is easy to
+With the **standard error** we see two sharp and separate things, and it is easy to
 believe that a patient's heart rate all but settles the diagnosis. With the
-**confidence interval** the whiskers are twice as long and the story is much the
-same: these two *averages* are well apart. With the **standard deviation** the
-whiskers overlap, and the groups look like neighbours. With the **prediction
-interval** they overlap for most of their length, and a reader may wonder whether
-there is any gap at all.
+**confidence interval** the whiskers are twice as long, and the two *averages* still
+stand well apart. With the **standard deviation** the whiskers overlap and the groups
+look like neighbours. With the **prediction interval** they overlap for most of their
+length, and a reader may wonder whether there is any gap at all.
 
-::: {.takeaway}
-All four whiskers are correct. A whisker does not say which question it answers,
-so the caption must.
-:::
+All four whiskers are correct, and none says which question it answers, so the caption
+must. A large enough study can make the whiskers on a mean as short as you like,
+because four times as many patients halve the standard error. It cannot make patients
+more alike, and the standard deviation stays where it is.
 
-More patients shorten the whiskers on the mean: four times as many halve the
-standard error. The standard deviation stays where it is, and the prediction
-interval settles near twice that. A large enough study can make the whiskers on a
-mean as short as you like. It cannot make patients more alike.
-
-A name under the figure may still not be enough, because researchers themselves
-misread whiskers. So we had better know what ours promises.
+A name under the figure may still not be enough, because researchers themselves misread
+whiskers. We had better know what ours promises.
 
 ## What 95% promises
 
-Our paper will use confidence intervals. The tempting reading is this: "there is a
-95% chance that the true mean lies between these two numbers". It is wrong.
+Our article will use confidence intervals. The tempting reading says that there is a
+95% chance that the true mean lies between these two numbers, and it is wrong.
 
-Think of ring toss. A good thrower lands the ring over the peg 95 times in 100.
-The peg stays put, the ring flies, and once a ring is down it is either around the
-peg or it is not. The 95 describes the thrower. In the same way, one computed
-interval either contains the true mean or does not. The 95% belongs to the
-*method*: of very many studies, each with its own interval, about 95 in 100 catch
-the truth, provided the assumptions hold.[^greenland] And in research the peg is
-invisible.
+Think of ring toss. A good thrower lands the ring over the peg 95 times in 100. The peg
+stays put, the ring flies, and once a ring is down it is either around the peg or it is
+not. The 95 describes the thrower. In the same way, one computed interval either
+contains the true mean or does not. The 95% belongs to the *method*. Of very many
+studies, each with its own interval, about 95 in 100 catch the truth, provided the
+assumptions hold.[^greenland] In research the peg is invisible.
 
-We can make it visible. Let the `r rate["n", "Disease"]` patients with disease play
-the whole population, so that we know the true mean, and run 2,000 pretend studies
-of 30 patients drawn from them.
+We can make it visible. Let the `r rate["n", "Disease"]` patients with disease play the
+whole population, so that we know the true mean, and run 2,000 pretend studies of 30
+patients drawn from them.
 
 ```{r}
 #| chunk: coverage
@@ -272,15 +263,15 @@ caught <- replicate(2000, {
 mean(caught)
 ```
 
-The interval caught the true mean in `r round(100 * mean(caught))`% of the studies,
-as its label says. A real study has one interval and no way of knowing whether it
-is a miss. The method takes for granted that patients do not depend on one
-another, one reason we dropped the repeated row, and that an average varies
-roughly like a bell curve, which groups of this size
+The interval caught the true mean in `r round(100 * mean(caught))`% of the studies, as
+its label says. A real study has one interval and no way of knowing whether it is a
+miss. The method takes for granted that patients do not depend on one another, which is
+one reason we dropped the repeated row, and that an average varies roughly like a bell
+curve, which groups of this size
 [usually deliver](/lectures/biostatistics/data/#averages-behave).
 
-One more misreading is common: a confidence interval does not hold 95% of the
-patients. That is the job of a prediction interval.
+A confidence interval also does not hold 95% of the patients, which is the job of a
+prediction interval.
 
 ::: {.deeper title="How readers see whiskers, and softer shapes"}
 In one study, authors of articles in psychology, behavioural neuroscience and
@@ -306,7 +297,7 @@ but it describes the mean, not the patients.
 
 ```{r}
 #| label: fig-shapes
-#| fig-cap: "Uncertainty about each mean highest heart rate. Left: solid within the 95% confidence interval, fading outside. Right: width follows the t-distribution around the mean. Neither shows the spread of patients."
+#| fig-cap: "Uncertainty about each mean highest heart rate. The left panel is solid within the 95% confidence interval and fades outside it. In the right panel the width follows the t-distribution around the mean. Neither shows the spread of patients."
 #| fig-alt: "Two panels with the same two groups. In the left panel each mean is a solid block, about 155 to 161 without disease and 135 to 143 with, with soft ends. In the right panel each is a spindle shape, widest at 158 and 139, tapering away. The two groups do not touch."
 #| fig-height: 3.8
 y <- seq(120, 180, 0.25)
@@ -344,13 +335,13 @@ did not test the plain dot with whiskers that we have been drawing. Treat these
 shapes as a good option, not a duty.
 :::
 
-## Overlap is not a test
+## When the whiskers overlap
 
-The doctor has found a shortcut. "So if the two whiskers do not touch, the
-difference is real, and if they do, it is not."
+The doctor has found a shortcut. "So if the two whiskers do not touch, the difference
+is real, and if they do, it is not."
 
-For heart rate the whiskers are so far apart that the shortcut does no harm. Try it
-on blood pressure at rest in the same patients, counted in millimetres of mercury
+For heart rate the whiskers are so far apart that the shortcut does no harm. Try it on
+blood pressure at rest in the same patients, counted in millimetres of mercury
 (mm Hg).
 
 ```{r}
@@ -373,7 +364,7 @@ signif(test$p.value, 2)
 
 ```{r}
 #| label: fig-overlap
-#| fig-cap: "Resting blood pressure in 164 patients without and 138 with heart disease. Left: the mean of each group with its 95% confidence interval. Right: the difference of the two means with its 95% confidence interval; the dashed line marks no difference."
+#| fig-cap: "Resting blood pressure in 164 patients without and 138 with heart disease. The left panel shows the mean of each group with its 95% confidence interval, and the right panel the difference of the two means with its 95% confidence interval; the dashed line marks no difference."
 #| fig-alt: "Left panel: two means, about 129 and 134 mm Hg, whose confidence intervals overlap a little, near 131. Right panel: the difference, about 5 mm Hg, with an interval from about 1 to 9 that stays above the dashed line at zero."
 #| fig-height: 3.6
 panels <- c("Each group", "Disease minus no disease")
@@ -393,8 +384,8 @@ ggplot(points, aes(what, y)) +
   labs(x = NULL, y = "Resting blood pressure (mm Hg)")
 ```
 
-On the left of @fig-overlap the two 95% confidence intervals share some ground. On
-the right is the difference itself.
+On the left of @fig-overlap the two 95% confidence intervals share some ground. On the
+right is the difference itself.
 
 ::: {.walkthrough title="Do two overlapping intervals mean no difference?"}
 1. Read the two mean blood pressures, with disease and without, each with half
@@ -442,43 +433,39 @@ rule would have us expect.
 :::
 :::
 
-If there were no difference at all, a gap this large or larger, either way, would
-turn up in about `r round(1000 * test$p.value)` studies in 1,000
-(p = `r signif(test$p.value, 2)`).
+If there were no difference at all, a gap this large or larger, either way, would turn
+up in about `r round(1000 * test$p.value)` studies in 1,000
+(p = `r signif(test$p.value, 2)`). When the question is about a difference, we draw the
+difference with its interval.
 
-::: {.takeaway}
-If the question is about a difference, draw the difference with its interval.
-:::
+## A mean says little about one patient
 
-## The mean is not the patient
-
-Suppose we now do everything properly. A reader could still leave with the wrong
-idea.
+Suppose we now do all of this properly. A reader could still leave with the wrong idea.
 
 Jake Hofman, Daniel Goldstein and Jessica Hullman asked people recruited online to
-imagine a game in which a better piece of equipment might help them win.[^hofman]
-In truth it would win in 57 games of 100. One half saw average results with 95%
-prediction intervals, and guessed 67 on average. The other half saw the same data
-with 95% confidence intervals.
+imagine a game in which a better piece of equipment might help them win.[^hofman] In
+truth it would win in 57 games of 100. One half saw average results with 95% prediction
+intervals, and guessed 67 on average. The other half saw the same data with 95%
+confidence intervals.
 
 ::: {.keynumber value="86"}
 wins in 100 games was the average guess of those readers, against a truth of 57.
 They were also willing to pay more for the equipment.
 :::
 
-Short whiskers on a mean looked like a big effect on a person. In a second
-experiment, the same confidence intervals on a taller axis, with room for the
-spread of outcomes, helped only in part.
+Short whiskers on a mean looked like a big effect on a person. In a second experiment,
+the same confidence intervals on a taller axis, with room for the spread of outcomes,
+helped only in part.
 
-These were members of the public playing an invented game, not clinicians reading
-a trial. Whether experts are misled in the same way is open, though the authors
-suspect so. For comparing groups, Cumming and colleagues advise whiskers about the
-mean, not the standard deviation.
+These were members of the public playing an invented game, and whether clinicians
+reading a trial are misled in the same way is open, though the authors suspect so. For
+comparing groups, Cumming and colleagues advise whiskers that describe the mean rather
+than the standard deviation.
 
-That need not clash with what the game showed, if we show both things: how sure we
-are of the means, and how patients spread around them. A prediction interval shows
-that spread well only if single patients follow a bell curve, and ours do not
-quite. With this many patients, we can simply show them.
+That need not clash with what the game showed, if we show both how sure we are of the
+means and how patients spread around them. A prediction interval shows that spread well
+only if single patients follow a bell curve, and ours do not quite. With this many
+patients, we can simply show them.
 
 ::: {.deeper title="Does a bell curve fit these heart rates?"}
 ```{r}
@@ -511,11 +498,10 @@ upper end is generous: `r round(rate["mean", 2] + rate["PI", 2])` against
 `r round(quantile(heart$thalach[heart$disease], 0.975))`.
 :::
 
-Can a reader count patients instead of reading whiskers? Yes, and the box below
-shows two ways.
+
 
 ::: {.deeper title="Patients you can count"}
-Intervals are a language. Counting is something everybody already does. So take
+Reading an interval takes practice, while everybody can count. So take
 one patient without disease and one with, and ask who reached the higher heart
 rate. Over every possible pair of our patients, the one with disease is higher in
 only `r round(100 * mean(outer(heart$thalach[heart$disease], heart$thalach[!heart$disease], ">")))`
@@ -595,7 +581,7 @@ table(dots$group, dots$rate >= 150)
 
 ```{r}
 #| label: fig-dots
-#| fig-cap: "Highest heart rate as quantile dotplots: in each panel, one dot is one patient in twenty, placed in steps of 5 beats. The dashed line marks 150 beats a minute."
+#| fig-cap: "Highest heart rate as quantile dotplots, where one dot in a panel is one patient in twenty, placed in steps of 5 beats. The dashed line marks 150 beats a minute."
 #| fig-alt: "Two panels of twenty stacked dots. Without disease, 15 dots lie at or above the dashed line at 150 and 5 below. With disease, 7 lie at or above it and 13 below."
 #| fig-height: 3.8
 dots$group <- factor(dots$group, levels = levels(heart$group))
@@ -622,10 +608,10 @@ than those from a smooth curve. A plot of 100 dots did not, presumably because
 nobody counts that far. They studied bus riders, not patients.
 :::
 
-## The figure we send back
+## What these are
 
-Now we can give the editor the patients, the means with a named interval, and the
-difference with its own.
+The editor gets the patients, the means with a named interval and the difference with
+its own. The caption says what every mark is and how many patients stand behind it.
 
 ```{r}
 #| chunk: repaired
@@ -648,7 +634,7 @@ marks <- data.frame(
 
 ```{r}
 #| label: fig-repaired
-#| fig-cap: !expr 'sprintf("Highest heart rate in an exercise test: %d patients without heart disease and %d with it, all examined for a suspected heart problem at the Cleveland Clinic. Above: one dot a patient, in steps of 4 beats, and each mean with its 95%% confidence interval. Below: the difference of the means with its 95%% confidence interval. The dashed line marks no difference.", length(well), length(sick))'
+#| fig-cap: !expr 'sprintf("Highest heart rate in an exercise test for %d patients without heart disease and %d with it, all examined for a suspected heart problem at the Cleveland Clinic. The upper part has one dot a patient, in steps of 4 beats, and each mean with its 95%% confidence interval. The lower part shows the difference of the means with its 95%% confidence interval. The dashed line marks no difference.", length(well), length(sick))'
 #| fig-alt: "Under the title, two stacks of dots on one heart rate axis. The patients without disease centre near 158, those with disease near 139, and the two shapes overlap widely. A short black line marks each mean. A second panel shows the difference, about 19 beats, with an interval from about 14 to 24, well away from a dashed line at zero."
 #| fig-height: 6.4
 rows <- data.frame(panel = factor(panels[1], levels = panels),
@@ -670,38 +656,32 @@ ggplot(marks, aes(x, y)) +
        x = "Beats a minute", y = NULL)
 ```
 
-Read @fig-repaired from the top. The two shapes overlap, so a single heart rate
-does not sort a patient into sick or well. Take one patient from each group: the
-one without disease has the higher rate in
+Read @fig-repaired from the top. The two shapes overlap, so a single heart rate does
+not sort a patient into sick or well. Take one patient from each group, and the one
+without disease has the higher rate in
 `r round(100 * (mean(outer(well, sick, ">")) + mean(outer(well, sick, "==")) / 2))`
-pairs of 100, not in all of them (ties count as half). The black whiskers do not come near each
-other, so the means differ by more than chance would easily produce. Below is the
-size of that difference: `r round(-diff(gap$estimate))` beats a minute, with a 95%
-confidence interval from `r round(gap$conf.int[1])` to
-`r round(gap$conf.int[2])`.
+pairs of 100 (ties count as half). The black whiskers do not come near each other, so
+the means differ by more than chance would easily produce. Below is the size of that
+difference, `r round(-diff(gap$estimate))` beats a minute, with a 95% confidence
+interval from `r round(gap$conf.int[1])` to `r round(gap$conf.int[2])`.
 
-And what we may not say. The figure does not show that disease lowered anybody's
-heart rate. The patients with disease are also older, and heart rate
+The figure does not show that disease lowered anybody's heart rate. The patients with
+disease are also older, and heart rate
 [falls with age](/lectures/biostatistics/par-meandiff/#how-big-is-the-gap). The
-interval covers the luck of which patients came in. It does not cover how they
-were chosen, or how each test was run and when it was stopped.
+interval covers the luck of which patients came in. It does not cover how they were
+chosen, or how each test was run and when it was stopped.
 
-Beside the old figure goes a short list, for every figure with error bars:
+::: {.takeaway}
+The patients with heart disease reached a highest heart rate
+`r round(-diff(gap$estimate))` beats a minute lower on average (95% confidence interval
+`r round(gap$conf.int[1])` to `r round(gap$conf.int[2])`), and the two groups still
+overlap widely.
+:::
 
-1. Say what the whiskers are, and how many patients stand behind each.
-2. If the point is a difference, draw the difference with its interval.
-3. Show the patients, or their spread, as well as the mean.
-4. Check what your interval assumes.
-
-## Next morning
-
-The doctor reads the caption twice, which from the doctor is applause. "Good. But
-that was one morning, one test each. Do our patients get *better* over time?"
-
-Our whiskers cannot help there. They compare different people. When the same
-patients are measured twice, whiskers on the two means say nothing about how much
-each one changed, and Cumming and colleagues give that a rule of its own. What
-happens when the average falls, and some patients do not, is the subject of [The Average Went Down](/lectures/data-visualization/change/).
+Under the editor's three words you write your answer. The old lines were one standard
+error on each side of the mean. The new ones are 95% confidence intervals, and the
+difference has a line of its own. The doctor reads the new caption twice, which from
+the doctor is applause.
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

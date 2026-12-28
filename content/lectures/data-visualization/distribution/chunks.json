@@ -14,7 +14,7 @@
     },
     "fig-bar": {
       "alt": "Two bars. The bar for patients without heart disease reaches about 0.6 mm, the bar for patients with disease about 1.6 mm. There is nothing else in the picture.",
-      "caption": "The figure as it came back: two means, and none of the 302 patients.",
+      "caption": "The figure as it came back, with two means and none of the 302 patients.",
       "code": "library(ggplot2)\nggplot(means, aes(group, oldpeak)) +\n  geom_col(width = 0.6) +\n  labs(x = NULL, y = \"Mean ST depression (mm)\")",
       "figure": "figures/fig-bar-1.svg",
       "output": ""
@@ -35,14 +35,14 @@
     },
     "fig-eight": {
       "alt": "Four panels, each with two groups of eight dots behind a violin and a box. The shapes differ from panel to panel: bulges, waists and box widths change, and the gap between the groups looks large in some draws and smaller in others.",
-      "caption": "Eight patients per group, four times over: the shapes change each time.",
+      "caption": "Eight patients per group drawn four times over, and the shapes change each time.",
       "code": "set.seed(5)\ndraws <- do.call(rbind, lapply(1:4, function(i) {\n  rows <- sapply(split(seq_len(nrow(heart)), heart$group),\n                 sample, size = 8)\n  data.frame(heart[rows, c(\"oldpeak\", \"group\")],\n             draw = paste(\"Draw\", i))\n}))\nggplot(draws, aes(oldpeak, group, colour = group)) +\n  geom_violin(fill = \"grey90\") +\n  geom_boxplot(width = 0.2, outlier.shape = NA) +\n  geom_point(size = 1.8) +\n  facet_wrap(~draw) +\n  scale_colour_manual(values = two, guide = \"none\") +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"ST depression (mm)\", y = NULL)",
       "figure": "figures/fig-eight-1.svg",
       "output": ""
     },
     "fig-final": {
       "alt": "Under the title, two rainclouds. Without heart disease, a tall, three column block of dots at zero, short stacks up to about 2 mm, a sharp cloud peak at zero and a box from 0 to about 1 mm. With heart disease, one column at zero, stacks spread as far as 4 mm, a box from 0.6 to 2.5 mm and single dots out to about 6 mm. The two groups overlap over most of the scale.",
-      "caption": "ST depression in 302 patients examined at the Cleveland Clinic. Cloud: density, folded at zero. Box: median and middle half. One dot a patient, 25 to a column.",
+      "caption": "ST depression in 302 patients examined at the Cleveland Clinic. The cloud shows the density, folded at zero, and the box the median and middle half. One dot a patient, 25 to a column.",
       "code": "rain +\n  geom_point(data = heart, aes(x_dot, y_dot), size = 0.7, shape = 16) +\n  facet_wrap(~group, ncol = 1,\n             labeller = as_labeller(heads)) +\n  labs(title = paste(\"The trace sank further with heart\",\n                     \"disease,\\nbut the groups overlap\"))",
       "figure": "figures/fig-final-1.svg",
       "output": ""
@@ -63,7 +63,7 @@
     },
     "fig-spread": {
       "alt": "The same two bars with a vertical line on each. The line on the bar for patients without disease reaches below zero, to about minus 0.2 mm. A dashed line marks zero.",
-      "caption": "The quick repair: without disease, the line runs below zero (dashed).",
+      "caption": "With the quick repair, the line for patients without disease runs below zero (dashed).",
       "code": "stats$group <- factor(rownames(stats), levels(heart$group))\nggplot(stats, aes(group, mean)) +\n  geom_col(width = 0.6) +\n  geom_linerange(aes(ymin = mean - sd, ymax = mean + sd),\n                 linewidth = 0.8) +\n  geom_hline(yintercept = 0, linetype = 2) +\n  labs(x = NULL, y = \"ST depression (mm)\")",
       "figure": "figures/fig-spread-1.svg",
       "output": ""
@@ -115,8 +115,8 @@
     "content/lectures/data-visualization/distribution/figures/fig-rain-1.svg": "38788d5f5b424957080551fa991db2590201827ee5496c5f7341f25e1ee39f7a",
     "content/lectures/data-visualization/distribution/figures/fig-spread-1.svg": "b46849b5acf9b018f1481304b165adb4212af4755055622c9e3cd8d4d920aef1",
     "content/lectures/data-visualization/distribution/figures/fig-violin-1.svg": "ba342fe3bf434f74e165026b852e69f52a6ad102a1ceaea492adc0600fef04ef",
-    "content/lectures/data-visualization/distribution/index.md": "e0cc59ac235599b9e8253831a49be29ad940294d84ecc0e34bd7744dfbb1d6e9",
-    "content/lectures/data-visualization/distribution/index.qmd": "96dcc1b89f21db2de0fcd92ad0d5439c6e6dab9455b246a66cd627aacb1864fb",
+    "content/lectures/data-visualization/distribution/index.md": "8dc6603a5dc99d5781ce099bce3969f902956af365e6365706bd1804eba058e8",
+    "content/lectures/data-visualization/distribution/index.qmd": "f9401b640cc5c7f8fb740100621cf814ac445fbff0655adc781ac12e31fe1e71",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

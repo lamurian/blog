@@ -4,10 +4,10 @@ subtitle: Every number is right, and the figure still misleads
 slides:
   - layout: statement
     body: |
-      "Every number is right. So why do I not believe it?"
+      "Who says 280 is high?"
     notes: |
-      The doctor, holding one of our own figures. The editor had not complained about
-      it. Ask: how can both sentences be true?
+      The doctor, holding the one figure the editor sent back without a remark. We
+      drew it, and every number on it is right. Ask what there could be to doubt.
 
   - layout: figure
     heading: What is wrong with it?
@@ -18,7 +18,7 @@ slides:
       points. Take answers before going on.
 
   - layout: content
-    heading: Who chose 280?
+    heading: Where 280 came from
     chunk: neighbours
     show: [output]
     notes: |
@@ -156,8 +156,15 @@ slides:
       McNutt, Kindlmann and Correll 2020 call these mirages. They can start at any step,
       from collecting the values to reading the picture.
 
+  - layout: figure
+    heading: A figure without a cut-off
+    chunk: fig-honest
+    notes: |
+      Every patient, no cut-off. The curve goes from 42% at 200 to 50% at 300, and a
+      flat line fits inside the band. It can only rise or fall, which is a choice too.
+
   - layout: content
-    heading: Ask of any figure
+    heading: On the back of the slip
     body: |
       1. Who chose the cuts and limits, and when?
       2. Do other choices tell the same story?
@@ -169,18 +176,3 @@ slides:
     notes: |
       Most misleading figures are made by honest people: a default, a fit to the slide,
       the best of twenty. Intent does not change what the reader takes away.
-
-  - layout: figure
-    heading: What goes back
-    chunk: fig-honest
-    notes: |
-      Every patient, no cut-off. The curve goes from 42% at 200 to 50% at 300, and a
-      flat line fits inside the band. It can only rise or fall, which is a choice too.
-
-  - layout: statement
-    heading: A patient at the desk
-    body: |
-      "So what is **my** risk?"
-    notes: |
-      Honest for a colleague is not the same as useful to the person it is about. Next:
-      A Figure for the Patient.

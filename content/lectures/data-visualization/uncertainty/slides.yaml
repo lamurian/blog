@@ -7,8 +7,8 @@ slides:
     body: |
       "What are these?"
     notes: |
-      The doctor asked how sure we are of a gap between two means. Here the gap is in
-      highest heart rate. The editor wants to know what we drew.
+      A note in the margin, round two lines on a figure of highest heart rate. The
+      editor wants to know what we drew, and we had not chosen it.
 
   - layout: figure
     heading: The figure we sent
@@ -48,8 +48,7 @@ slides:
       - **95% CI:** a range for the **true mean**
       - **95% PI:** a range for the **next patient**
     notes: |
-      SD and PI describe patients. SE and CI describe the mean. Draw It Honestly, in
-      the AI course, named three of them.
+      SD and PI describe patients. SE and CI describe the mean.
 
   - layout: figure
     heading: One gap, four stories
@@ -176,21 +175,14 @@ slides:
       14 to 24. It does not show cause: the patients with disease are also older.
 
   - layout: content
-    heading: Before you draw an error bar
+    heading: What these are
     steps: true
     body: |
-      1. **Name** the whisker and give **n**
-      2. For a difference, draw the **difference**
-      3. Show the **patients** too
-      4. Check what the interval **assumes**
+      - **Name** the whisker and give **n**
+      - For a difference, draw the **difference**
+      - Show the **patients** too
+      - Check what the interval **assumes**
     notes: |
-      Exercise: find a figure with error bars in an article you like, and try the
-      four points on it.
-
-  - layout: statement
-    heading: '"Do our patients get better over time?"'
-    body: |
-      These whiskers compare **different** people.
-    notes: |
-      Whiskers on two means say nothing about change within the same patient. Next: The
-      Average Went Down.
+      The old lines were one standard error. The new figure names its intervals and
+      gives the difference, 19 beats, 14 to 24. Exercise: find a figure with error
+      bars in an article you like, and try the four points on it.

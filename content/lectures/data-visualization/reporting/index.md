@@ -18,23 +18,24 @@ params:
 ---
 
 
-The stranger in the waiting room is not the only one who wants to check. The editor writes again, and
-this time the letter starts kindly. "The figures are
-clear now. Could you send us the data and the code, and tell us where the missing
-patients are? The article says 303 in one place and 302 in another."
+The editor's second letter starts kindly. "The figures are clear now. Could you
+send us the data and the code, and tell us where the missing patients are? The
+article says 303 in one place and 302 in another." The doctor wants the reply in
+today's post.
 
-The doctor reads it twice. "Nobody is missing. I counted them." Then, after a
-moment: "Which number did I count?"
+The doctor reads the letter and starts again at the top. "Nobody is missing. I counted
+them." After a moment comes another question. "Which number did I count?"
 
-A clear figure asks to be believed. This chapter is about the other half, letting a
-reader check it.
+The article is still the doctor's, on heart disease among people examined at the
+Cleveland Clinic in the 1980s. You drew its new figures after the editor
+[could not tell what the first ones said](/lectures/data-visualization/purpose/). Now
+a reader has to be able to check them.
 
-## Which is it, 303 or 302?
+## Rows and patients
 
 The quick repair is to type 302 over every 303. The numbers would agree until
-somebody typed the next one by hand, and we still could not say why there were two.
-So we go back to the file of heart patients from the Cleveland Clinic, collected in
-the 1980s.[^1]
+somebody typed the next one by hand, and we still could not say why there were
+two. So we go back to the file.[^1]
 
 A guest list with one name written twice has more lines than guests. Our file has
 303 rows, and one man of 38 fills two of them, the same in every column.
@@ -48,8 +49,8 @@ patients stand behind the 303 rows of the file.
 
 {{% /lectures/keynumber %}}
 
-So the article should say 302 patients, and call 303 what it
-is: rows.
+So the article should say 302 patients and keep 303 for
+rows.
 
 {{% lectures/code %}}
 
@@ -88,26 +89,19 @@ vessels go with more disease?"
 
 <a href="#fig-four" class="quarto-xref">Figure 1</a> tells a fine story: the share with disease climbs from
 26% to 85%, and then four
-vessels protect you. You could write a paragraph about that.
-
-Please do not. Where no result was recorded, the original file leaves the
-cell empty, and this copy filled it with a 4. It is as if a clerk wrote 99 for an age
-that nobody asked, and a computer took it for a very old patient. A second column,
-the result of a heart scan, hides the same trap: there a 0 means "not recorded".
+vessels protect you. That would make a paragraph of the article, and it would be
+false. Where no result was recorded, the original file leaves the cell empty, and
+this copy filled it with a 4. It is as if a clerk wrote 99 for an age that nobody
+asked, and a computer took it for a very old patient. A second column, the result
+of a heart scan, hides the same trap, since there a 0 means "not recorded".
 
 So first we say what is missing: the vessel count for 4
-patients and the scan result for 2.
-
-{{% lectures/takeaway %}}
-
-A code for "missing" looks like any other number, until somebody says what it means.
-
-{{% /lectures/takeaway %}}
+patients and the scan result for 2. Nothing in the copy
+says that its 4 is a code, so the article has to.
 
 Now the figure again, with those 4 set apart rather than
-dropped. Each line is a **95% confidence interval**, the range of true shares that fit
-the data reasonably well
-([more about intervals](/lectures/biostatistics/data/)).
+dropped. The lines are **95% confidence intervals**, which show how far the data leave
+each share open ([more about intervals](/lectures/biostatistics/data/)).
 
 <figure id="fig-vessels">
 <img src="figures/fig-vessels-1.svg" alt="Dots with horizontal intervals. The share rises from 26 percent with 0 vessels, 45 of 175 patients, to 68, 82 and 85 percent with 1, 2 and 3. Below a dashed line, the 4 patients with no number recorded, 1 of them with disease, have an interval from about 1 to 78 percent." loading="lazy">
@@ -207,8 +201,9 @@ ggplot(shown, aes(percent, label)) +
 
 ## Draw where the patients went
 
-The editor's question is about movement: how many came in, who left, and why. A
-**flow chart** shows that with boxes and arrows, and is rarer than it should be. An
+The editor's question is about movement, meaning how many came in, who left and
+why. A **flow chart** shows that with boxes and arrows, and is rarer than it should
+be. An
 automated screen of 227,998 open-access biology and medical papers found flow charts
 in fewer than 25% of them.[^2]
 
@@ -219,9 +214,14 @@ in fewer than 25% of them.[^2]
 
 The second box of <a href="#fig-flow" class="quarto-xref">Figure 3</a> matters most. Chest pain in exercise and the diagnosis
 are recorded for all 302, so our main figure loses nobody. Only work that
-needs the vessel count and the scan is down to 296. One number for the
-whole article would hide that.
+needs the vessel count and the scan is down to 296.
 
+{{% lectures/takeaway %}}
+
+The file has 303 rows for 302 patients. The main figure uses
+all of them, and 6 lack a vessel count or a scan result.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -258,16 +258,15 @@ ggplot(boxes, aes(x, y)) +
 
 ## Say how the label was repaired
 
-The editor did not ask about the label, which is why we have to tell. This copy calls
-the sick healthy and the healthy sick. A repair should be declared, and checked as you
-check any copy, against the original.
-[The Label That Lied](/lectures/biostatistics/independence/) did so with the
-[original file](/lectures/data/cleveland.csv).
+The editor did not ask about the diagnosis, and so we have to tell. This copy calls
+the sick healthy and the healthy sick. A repair should be declared, and checked as
+you check any copy, against the original. We matched ours with the
+[original file](/lectures/data/cleveland.csv) on six columns.
 
 All 302 patients are there, and after the repair the diagnosis agrees
 for 302 of them. The original also holds a
-woman of 60 with disease, and no pain in the exercise test, whom our copy lacks: the repeated row sits
-in her place. Would she matter?
+woman of 60 with disease, and no pain in the exercise test, whom our copy lacks
+because the repeated row sits in her place.
 
 {{% lectures/walkthrough id="1" %}}
 Would the missing patient change the answer?
@@ -333,12 +332,12 @@ Would the missing patient change the answer?
 Figures travel to slides and meetings without their article. So cut out the figure and
 its caption, and hand them to someone who has nothing else.
 
-A guide to better figures says that captions are not optional: a caption explains how
-to read the figure, adds what cannot be drawn, and thinks ahead to the questions that
-people would ask.[^3] That is advice from experience, not a tested finding. "Chest
+A guide to better figures says that captions are not optional, since a caption
+explains how to read the figure, adds what cannot be drawn and thinks ahead to the
+questions that people would ask.[^3] That is advice from experience, not a tested finding. "Chest
 pain and heart disease" names a topic and nothing else. A reader wants to know what the
 marks and lines are, who was counted and where, who was left out, and what not to
-conclude. A long caption is cheaper than a reader who guesses.
+conclude. We would rather the caption ran long than leave a reader guessing.
 
 {{% lectures/deeper %}}
 The caption, built one question at a time
@@ -367,10 +366,11 @@ or an article comes to say 303 on one page and 302 on another.
 
 {{% /lectures/deeper %}}
 
-## Say what you looked at and did not show
+## What we looked at
 
-The [first chapter](/lectures/data-visualization/purpose/) dropped things from a figure, and said
-that this is not hiding if the text says what else we looked at. Now we pay that debt.
+When we [first cut the figure down](/lectures/data-visualization/purpose/), we said
+that dropping things is not hiding if the text says what else we looked at. This
+is where the article says it.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -380,17 +380,17 @@ that this is not hiding if the text says what else we looked at. Now we pay that
 | Pain in exercise and disease | the main figure |
 | The same, women and men apart | a second figure |
 | Kind of pain, heart rate, cholesterol, ST depression (a dip in the heart tracing) | redrawn |
-| Other cut-offs and groupings | in the supplement |
-| The simulated follow-up | every patient, labelled |
-| Age with heart rate; vessels and scan | named; missing counted |
+| All 121 cholesterol cut-offs, 280 among them | in a supplement |
+| The rehearsal (simulated) | every patient, labelled |
+| Age with heart rate, blood pressure, vessels, scan | named, missing counted |
 
 </div>
 <!--slot-->
 The list that goes into the article.
 {{% /lectures/table %}}
 
-The follow-up in that list is not real: we simulated later visits for 60 patients. One
-more sentence has to go in, the least comfortable. We chose the main comparison after
+[The rehearsal](/lectures/data-visualization/change/) stays in the article's last pages, as
+the plan for next year. One more sentence has to go in, the least comfortable. We chose the main comparison after
 looking at the data, so it describes these patients and tests no idea we had
 beforehand. A reader who knows what we tried can judge how
 much to
@@ -398,8 +398,8 @@ much to
 
 ## Show what went badly
 
-Our article has no harms to report: nobody in the folder was treated, and the
-simulated follow-up records nothing that went wrong. We will not invent side effects
+Our article has no harms to report. Nobody in the folder was treated, and the
+rehearsal records nothing that went wrong. We will not invent side effects
 in order to draw them. Your next study may have some, and they deserve figures as
 much as the good news does.
 
@@ -424,26 +424,27 @@ patient. They deserve the same openness, and all of them go into the article.
 
 {{% /lectures/deeper %}}
 
-## Send the script, not the picture
+## A script in place of a picture
 
-"The data and the code," says the editor. A finished picture is like a photograph of a
-cake: it does not tell anybody how to bake it. The recipe is the **script**, a file of instructions that the computer follows
-from the raw data to the finished figure.
+The editor asked for the code too. A finished picture is like a photograph of a
+cake, which tells nobody how to bake it. The recipe is the **script**, a file of
+instructions that the computer follows from the raw data to the finished figure.
 
-Researchers have written down ten rules for work that others can repeat.[^5]
-They are advice, not a study: record how every result was made, do not edit data by
-hand, note program versions and random seeds, and share the scripts. For a figure, that means no value copied into a
-spreadsheet and no label nudged into place by hand in a drawing program.
+Researchers have written down ten rules for work that others can repeat, from
+experience and without a study.[^5] Among them are to record how every result
+was made, to leave data unedited by hand, to note program versions and random seeds
+and to share the scripts. For a figure, that means no value copied into a
+spreadsheet and no label nudged into place in a drawing program.
 
-Does our script give the same picture twice? Do not assume it. We had it draw twice
-and compared the files. We did the same with a plot that scatters its dots at random,
+We did not assume that our script gives the same picture twice. We had it draw
+twice and compared the files. We did the same with a plot that scatters its dots at random,
 to stop patients from hiding behind each other.
 
 Our figure, whose dots are placed by rule, gave the same file both times. The
 scattered one did not, until it was given a **seed**, a starting number that makes the
-random draws repeat. This shows that a script repeats itself on one computer, not that
-the figure is right. What it rules out is a picture that nobody, not even its author,
-can make again.
+random draws repeat. This shows only that a script repeats itself on one computer,
+and says nothing about whether the figure is right. It does rule out a picture that
+even its author cannot make again.
 
 {{% lectures/deeper %}}
 Fingerprints, versions and more than a picture
@@ -462,8 +463,8 @@ This chapter was built with R version 4.3.3 (2024-02-29) and ggplot2
 
 Readers can also be given more than a picture. One group built a free web tool for
 interactive line graphs in small studies, where readers can look at individual
-patterns of change.[^6] It is a tool and an argument for it, not a test of
-whether readers understand more.
+patterns of change.[^6] The paper offers the tool and argues for it, and
+does not test whether readers understand more.
 
 {{% lectures/code %}}
 
@@ -576,9 +577,9 @@ nobody, and may still point to one person. Six ordinary facts, such as age, sex 
 cholesterol, were enough to find every one of our patients in the original file. That
 was useful for us, and it is also a warning.
 
-## The whole course on one page
+## One page for the wall
 
-The doctor wants one sheet to pin beside the slip of paper on the wall.
+The doctor wants both sides of the slip on one page, with what we have learnt since.
 
 <div class="table-scroll">
 
@@ -588,14 +589,14 @@ The doctor wants one sheet to pin beside the slip of paper on the wall.
 | [What the Eye Does First](/lectures/data-visualization/perception/) | Common scale, sorted, labelled directly. |
 | [Nobody Lives in the Bar](/lectures/data-visualization/distribution/) | Show the patients, not only their mean. |
 | [Which Error Bar?](/lectures/data-visualization/uncertainty/) | Name the interval. Draw the difference. |
-| [The Average Went Down](/lectures/data-visualization/change/) | Pairs as pairs. A change without a comparison is not an effect. |
-| [True Numbers, False Picture](/lectures/data-visualization/distortion/) | Justify cut-offs and axes. Not the best of many tries. |
+| [The Average Went Down](/lectures/data-visualization/change/) | Pairs as pairs. Without a comparison, a change shows no effect. |
+| [True Numbers, False Picture](/lectures/data-visualization/distortion/) | Justify cut-offs and axes. Say how many you tried. |
 | [A Figure for the Patient](/lectures/data-visualization/audience/) | Readable without colour, or by ear. Says whom it is about. |
 | [Show Your Work](/lectures/data-visualization/reporting/) | Caption stands alone. Who is left out. A script. |
 
 </div>
 
-## The first figure, once more
+## The first figure and the last
 
 This is what we sent the first time, still speaking in the short codes of the file.
 
@@ -611,10 +612,16 @@ And this is what goes now.
 <figcaption>Figure 5: Heart disease by chest pain in the exercise test, in 302 patients examined for a suspected heart problem at the Cleveland Clinic in the 1980s (UCI Heart Disease). Small dots are patients, filled if disease was found; large points are percentages, the diamond is the gap between them, and lines are 95% confidence intervals. One repeated row of 303 was removed; nobody is left out for a missing value. This copy of the data lacks one patient of the original file, and its reversed diagnosis was repaired and checked against that file. The comparison was chosen after looking at the data. Pain and disease going together in patients does not show that one causes the other, and these shares are not anybody’s risk in the street.</figcaption>
 </figure>
 
-The message of <a href="#fig-final" class="quarto-xref">Figure 5</a> is the one from the
-[first chapter](/lectures/data-visualization/purpose/). New since then: every patient is a dot,
-filled or open, so it reads without colour. The gap between the two percentages has
-its own row and interval, and the subtitle says who these people were.
+The message of <a href="#fig-final" class="quarto-xref">Figure 5</a> is the one we started with,
+77% against
+31%. Every patient is now a
+dot, filled or open, so it reads without colour. The gap has its own row,
+46 points with an
+interval from about
+35
+to
+57,
+and the subtitle says who these people were.
 
 {{% lectures/code %}}
 
@@ -649,26 +656,22 @@ now()
 
 {{% /lectures/code %}}
 
-## The letter goes out
+## In time for the post
 
 You write the reply.
 
 > Dear editor. The data and the code are attached. The file has 303 rows and
 > 302 patients, because one is listed twice. For 6 of them
 > we lack the vessel count or the scan result, which the main figure does not use. One
-> patient of the original is not in our copy. The diagnosis column was reversed; we
-> repaired and checked it. All figures are redrawn.
+> patient of the original is not in our copy. The diagnosis column was reversed, and we
+> repaired and checked it. All figures are redrawn, and a supplement shows the
+> cholesterol cut-offs.
 
 The doctor reads it, changes nothing, which is new, and signs. What the editor will
 say, we do not know.
 
-It started on [a first morning](/lectures/biostatistics/intro/), with a question about
-what a typical patient looks like. Since then you have described these people,
-compared them, caught a fault in their records, taught
-[a machine](/lectures/artificial-intelligence/introduction/) to guess about them, and
-learnt to show what you found so that somebody else can check it. The letter is in
-the post. The folder is on your desk. All the chapters are on the
-[lectures page](/lectures/).
+When you get back from the post, the doctor has printed our first figure, with its
+overlapping dots and its short codes, and is pinning it to the wall beside the slip.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

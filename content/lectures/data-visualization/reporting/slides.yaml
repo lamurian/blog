@@ -7,11 +7,11 @@ slides:
       "The article says **303** in one place and **302** in another."
     notes: |
       The editor writes again: the figures are clear now, send the data and the code,
-      and say where the missing patients are. The doctor: "Nobody is missing. I counted
+      and say where the missing patients are. The reply has to go today. The doctor: "Nobody is missing. I counted
       them."
 
   - layout: content
-    heading: Which is it, 303 or 302?
+    heading: Rows and patients
     chunk: read
     show: [code, output]
     notes: |
@@ -84,7 +84,7 @@ slides:
     heading: Say what you did not show
     steps: true
     body: |
-      - The cholesterol **cut-offs** and bins we tried
+      - The cholesterol **cut-offs**, in a supplement
       - Age against highest heart rate
       - Vessel count and scan result, and how many are missing
       - And: we **chose after looking**
@@ -105,7 +105,7 @@ slides:
       dot plot for many yes-or-no events, Kaplan-Meier with numbers at risk.
 
   - layout: content
-    heading: Send the script, not the picture
+    heading: A script in place of a picture
     steps: true
     body: |
       - From the **raw file** to the figure
@@ -174,9 +174,9 @@ slides:
       were. Read the caption aloud.
 
   - layout: statement
-    heading: The letter goes out
+    heading: In time for the post
     body: |
-      The folder is on your desk.
+      What the editor will say, we **do not know**.
     notes: |
       303 rows, 302 patients, 6 without a vessel count or scan result, the label repaired and checked, data
-      and code attached. What the editor will say, we do not know. End of the course.
+      and code attached. The doctor pins the first figure to the wall beside the slip.

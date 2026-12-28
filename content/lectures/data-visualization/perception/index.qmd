@@ -14,14 +14,18 @@ params:
   kind: lecture
 ---
 
-The doctor is holding the next figure from the editor's pile. "This one has a
-sentence. It has one question. And I still have to look at it three times before I
-see it."
+Your finger is on a bar chart, and you are trying to check its title. "Most patients
+with heart disease had no symptoms," it says. The finger goes to the legend, back to
+the bar and down one coloured piece of it. You get to the answer after two subtractions
+and two divisions.
 
-This is annoying, because it has passed
-[the slip on the wall](/lectures/data-visualization/purpose/): we know the reader, the question
-and the answer. What we have not asked is what the reader's eyes must do to get from
-the picture to that answer.
+The chart belongs to an article by the doctor, a senior doctor at the heart clinic
+where you are new. The article is about 302 patients examined for a suspected heart
+problem at the Cleveland Clinic in the 1980s, you drew its figures, and the journal
+[sent them back](/lectures/data-visualization/purpose/) because its editor could not
+tell what they said. This one has since been through the slip on the wall. We know who
+reads it, what they ask and what the answer is. We have not yet asked what a reader's
+eyes must do to get from the picture to that answer.
 
 ## It passes the slip and still fails
 
@@ -32,10 +36,9 @@ heart <- unique(read.csv("../../data/heart.csv"))
 heart$disease <- heart$target == 0
 ```
 
-The figure is about the kind of chest pain recorded for each patient. The folder
-holds the records of heart patients examined at the Cleveland Clinic in the
-1980s.[^source] As before, we drop a row that appears twice and put right a label
-that had been [turned around](/lectures/biostatistics/independence/).
+The figure is about the kind of chest pain recorded for each patient.[^source] As
+before, we drop a row that appears twice and put right a diagnosis that was
+[the wrong way round](/lectures/biostatistics/independence/) in this copy.
 
 ```{r}
 #| chunk: kinds
@@ -53,8 +56,8 @@ into *typical* angina and *atypical* angina, which is only partly like the typic
 kind. They keep a class for pain that is not angina, and one for patients with no
 chest pain symptoms at all, the *asymptomatic*.
 
-The editor got a **stacked bar** chart: one bar for each group of patients, cut into
-coloured pieces, one for each kind of chest pain.
+The editor got a **stacked bar** chart, with one bar for each group of patients, cut
+into coloured pieces for the kinds of chest pain.
 
 ```{r}
 #| label: fig-sent
@@ -70,14 +73,14 @@ ggplot(heart, aes(group, fill = kind)) +
   labs(title = heading, x = NULL, y = "Patients", fill = NULL)
 ```
 
-Nothing in @fig-sent is wrong. It answers one question, the title says the answer,
-the labels are words and every patient is counted once. The title is even a
-surprise, which should help. Now try to check it against the picture.
+Nothing in @fig-sent is wrong. It answers one question, the title says the answer, the
+labels are words and every patient is counted once. The title is even a surprise, which
+should help.
 
 ## The eyes have errands to run
 
-"Most patients with heart disease had no symptoms." The word "most" needs something
-to compare with, so you want two pieces, one from each bar. Then the chase begins.
+The word "most" needs something to compare with, so you want two pieces, one from each
+bar. Then the chase begins.
 
 ::: {.walkthrough title="What does it take to check the title against the picture?"}
 ```{r}
@@ -111,15 +114,14 @@ trip to the legend, two subtractions and two divisions.
 :::
 :::
 
-Steps 2, 3 and 4 are the doctor's three looks. The two pieces start at very different
-heights, so you cannot lay one against the other. And the last step is arithmetic
-that nobody at a journal will do for us.
+The two pieces start at very different heights, so you cannot lay one against the
+other. And the last step is arithmetic that nobody at a journal will do for us.
 
-Some things did come at once: the bar on the right is shorter, there are four
-colours, and one block is large. A review of the research on visual communication
-puts it this way: we take in the overall look of many values fast, but compare one
-group of them with another slowly.[^franconeri] Our title is such a comparison. We
-asked the reader for the slow thing and hid it behind a legend.
+Some things did come at once. The bar on the right is shorter, there are four colours
+and one block is large. A review of the research on visual communication says that we
+take in the overall look of many values fast, but compare one group of them with
+another slowly.[^franconeri] Our title is such a comparison. We asked the reader for
+the slow thing and hid it behind a legend.
 
 ::: {.deeper title="How slow is slow?"}
 Most models of how we compare allow only a few comparisons at a time, and some only
@@ -134,13 +136,12 @@ first.
 ## Some comparisons are better than others
 
 Even a patient reader can compare badly. Picture two children standing on different
-steps of a staircase. How much taller is one than the other? You have to guess the
-height of the steps and allow for it. Stand them on the same floor and you simply
-see it.
+steps of a staircase. To say how much taller one is, you have to guess the height of
+the steps and allow for it. Stand them on the same floor and you simply see it.
 
 Charts work in much the same way. In 1984 William Cleveland and Robert McGill proposed
-that the basic tasks of reading a graph can be put in order of accuracy.[^cleveland]
-A quarter of a century later Jeffrey Heer and Michael Bostock ran the test again, with
+that the basic tasks of reading a graph can be put in order of accuracy.[^cleveland] A
+quarter of a century later Jeffrey Heer and Michael Bostock ran the test again, with
 people recruited on the web, and the order came out much as before.[^heer]
 
 | The eye compares | As in | Accuracy in their test |
@@ -150,11 +151,9 @@ people recruited on the web, and the order came out much as before.[^heer]
 | angle | slices of a pie | about like length |
 | area | bubbles, boxes within boxes | worst |
 
-We met a short version of this list in
-[Draw It Honestly](/lectures/artificial-intelligence/visualization/#the-eye-is-better-at-some-things).
-Our two pieces are in the second row: they have lengths, and no common floor. The
-order comes from comparing two values, which is what our title does. For other tasks
-it can change.
+Our two pieces are in the second row, since they have lengths and no common floor. The
+order comes from comparing two values, which is what our title does. For other tasks it
+can change.
 
 ::: {.deeper title="Where the order comes from, and where it stops"}
 Cleveland and McGill tested parts of their order, and advised drawing with tasks as
@@ -175,7 +174,7 @@ reverse, with shades of colour doing better.
 ## You can test your own eyes
 
 Here are three pairs of shapes. For each, write down what percentage the smaller is of
-the larger. Look once, answer, move on. In panel 1 compare the areas of the circles,
+the larger. Look once, answer and move on. In panel 1 compare the areas of the circles,
 in panel 2 the lengths of the bars, and in panel 3 the heights of the dots above the
 line. The answers may or may not be alike, so judge each pair by itself.
 
@@ -212,20 +211,20 @@ ggplot() +
 ```
 
 All three pairs in @fig-eyes show the same two numbers, `r pair[[1]]` and
-`r pair[[2]]`: the patients without disease who had no symptoms, and those who had
-pain that is not angina. The smaller is `r round(100 * ratio)`% of the larger, every
-time.
+`r pair[[2]]`. They count the patients without disease who had no symptoms and those
+who had pain that is not angina. The smaller is `r round(100 * ratio)`% of the larger
+every time.
 
-How far apart were your three answers? Perhaps not far. One reader and one try prove
-nothing, and the order in the table comes from many people judging many charts. But
-notice which panel you answered without hesitating.
+Compare your three answers. They may not be far apart, and one reader with one try
+proves nothing, since the order in the table comes from many people judging many
+charts. Still, notice which panel you answered without hesitating.
 
 ## Put the two numbers on one floor
 
 Now the repair. The two numbers of the sentence should be positions on one scale, and
-shares of their own group, as in step 4, so that unequal groups no longer matter.
-This time the figure does the arithmetic. And instead of stacking the pieces, we
-stand them side by side.
+shares of their own group, as in step 4, so that unequal groups no longer matter. This
+time the figure does the arithmetic. We also stand the pieces side by side instead of
+stacking them.
 
 ```{r}
 #| label: fig-baseline
@@ -243,32 +242,29 @@ ggplot(rows, aes(kind, percent, fill = group)) +
 ```
 
 @fig-baseline is a large step. The two bars for no symptoms stand next to each other,
-and one is about three times the other. You see it without subtracting anything.
+one about three times as tall as the other, and you see it without subtracting
+anything.
 
-::: {.takeaway}
-Put the two numbers that your sentence compares on the same floor.
-:::
-
-You still have to work a little. The legend is up there and the bars are down here.
-The four kinds come in the order of their codes, which means something to the file
-and nothing to you.
+You still have to work a little, because the legend is up there and the bars are down
+here. The four kinds also come in the order of their codes, which means something to
+the file and nothing to you.
 
 ## Sort, pair and name
 
-Three changes, none of which touches a number.
+Three changes follow, none of which touches a number.
 
 **Sort by value.** The codes have no meaning, so we order the kinds by their share
-among the patients with disease. The order now says something by itself.
+among the patients with disease. The order now tells the reader something.
 
 **Keep together what belongs together.** Each kind of pain gets one row, with one dot
-for each group, and a line connects the two dots. This is a **dot chart**. Common
-advice for guiding a reader's comparisons is exactly this: place the values close,
-connect them, or give them a common colour. The advice rests on how vision groups
-things. Steven Franconeri, reviewing this research, notes that almost no work has
-tested it on real charts, so take it as sensible rather than proven.
+for each group and a line between the two. This is a **dot chart**. Common advice for
+guiding a reader's comparisons is to place the values close, connect them or give them
+a common colour, and it rests on how vision groups things. Steven Franconeri, reviewing
+this research, notes that almost no work has tested it on real charts, so take it as
+sensible rather than proven.
 
 **Write the names on the data.** A legend makes the reader carry a colour across the
-page and back. A name beside the dot removes the journey.
+page and back, and a name beside the dot removes the journey.
 
 ```{r}
 #| label: fig-rows
@@ -291,25 +287,25 @@ ggplot(rows, aes(percent, kind)) +
   theme(legend.position = "none")
 ```
 
-The shapes in @fig-rows differ as well as the colours, so the two groups stay apart
-on a black and white printer. The top row is the longest, and in the other three
-the two groups change places. That is the overall pattern, which the eye takes in
-fast, and it now agrees with what we want to say.
+The shapes in @fig-rows differ as well as the colours, so the two groups stay apart on
+a black and white printer. The top row is the longest, and in the other three the two
+groups change places. The eye takes in that overall pattern fast, and it now agrees with
+what we want to say.
 
 ## Clear away, then point
 
-The faint gridlines and the axis are there to let the reader estimate values. If we
-write the values beside the dots, they can go. Do not
-drop gridlines and leave nothing in their place: in another of Heer and Bostock's
-experiments, people compared values more accurately with gridlines than
-without.
+The faint gridlines and the axis let the reader estimate values. If we write the values
+beside the dots, they can go. Gridlines should not be dropped with nothing in their
+place. In another of Heer and Bostock's experiments, people compared values more
+accurately with gridlines than without.
 
 Then we point. Only one row is the story, so it keeps its strong colours and gets the
-counts. The other rows turn pale, and stay. Last, the title says the whole sentence.
+counts, while the other rows turn pale and stay. Last, the title says the whole
+sentence.
 
 ```{r}
 #| label: fig-focus
-#| fig-cap: "Kind of chest pain as a share of 164 patients without and 138 patients with heart disease, Cleveland Clinic. Circles: without disease. Triangles: with disease."
+#| fig-cap: "Kind of chest pain as a share of 164 patients without and 138 patients with heart disease, Cleveland Clinic. Circles are patients without disease and triangles patients with it."
 #| fig-alt: "Dot chart under the title: No symptoms of chest pain: three in four patients with heart disease, one in four without. The top row is in strong colour: 24 percent, 39 of 164, without disease, and 75 percent, 104 of 138, with disease. Three pale rows follow: non-anginal pain 41 and 13 percent, atypical angina 25 and 7, typical angina 10 and 5, the smaller value being the group with disease."
 #| fig-height: 4
 rows$main <- rows$kind == "No symptoms"
@@ -339,20 +335,21 @@ ggplot(rows, aes(percent, kind, colour = group, alpha = main)) +
         plot.title.position = "plot")
 ```
 
-Hold @fig-focus beside @fig-sent. The same `r nrow(heart)` patients, the same two
-facts about each. The reader needed the legend, two subtractions and a correction for
-unequal bars. Now the reader needs to look.
+Hold @fig-focus beside @fig-sent. Both show the same `r nrow(heart)` patients and the
+same two facts about each. With the old one a reader needed the legend, two
+subtractions and a correction for unequal bars, and with the new one the reader needs
+to look.
 
-Highlighting is choosing for the reader. That is why the other three rows are pale and
-not gone. A reader who doubts our story can check what we passed over, and will find
-three kinds of pain that were all more common *without* disease.
+Highlighting chooses for the reader, so the other three rows are pale and still there.
+A reader who doubts our story can check what we passed over, and will find three kinds
+of pain that were all more common *without* disease.
 
-Has this clearing and pointing been tested? In one experiment 24 young people saw charts for ten seconds
-each, then redrew them from memory and wrote down what they showed. A chart with one
-highlighted pattern and a sentence about it made them recall that pattern more often
-than a cluttered or a merely tidied chart did.[^ajani] It is a small study of memory,
-not of how fast a chart is understood, and some readers found the highlighted charts
-pushy.
+This clearing and pointing has been tested a little. In one experiment 24 young people
+saw charts for ten seconds each, then redrew them from memory and wrote down what they
+showed. A chart with one highlighted pattern and a sentence about it made them recall
+that pattern more often than a cluttered or a merely tidied chart did.[^ajani] It is a
+small study of memory, which says little about how fast a chart is understood, and some
+readers found the highlighted charts pushy.
 
 ::: {.deeper title="What the experiment on clutter and focus showed, and did not"}
 Six charts were each drawn three ways: cluttered, **decluttered** (tidied, with
@@ -376,44 +373,30 @@ focused charts pushy, as if they had an agenda. One author writes books that giv
 this very advice, and for that reason stayed out of the analysis of the data.
 :::
 
-## What we can now say
+## What the nurse saw
 
-You take the new figure to the nurse at the front desk again, for ten seconds. "Most of
-the sick ones had no symptoms. Most of the others had some." That is the sentence, from
+For the next figure you can ask the same things in the same order. Find the two numbers
+that your sentence compares and put them on one scale, in the same units. Sort, keep
+what belongs together close or connected, and write names on the marks. Then clear
+away, but leave enough that a reader can check what you did not highlight.
+
+The nurse at the front desk gets the new figure for ten seconds. "Most of the sick
+ones had no symptoms. Most of the others had some." That is the title's sentence, from
 somebody who was not told it.
 
+::: {.takeaway}
+Of the patients with heart disease, `r round(percent[1, 2])`% had no chest pain
+symptoms, against `r round(percent[1, 1])`% of those without, and the redrawn figure
+shows it without a legend or a sum.
+:::
+
 It is a sentence about these patients. "No symptoms" describes what was recorded about
-their chest pain, not what happened on the treadmill: of the
+their chest pain and says nothing of what happened on the treadmill. Of the
 `r sum(heart$kind == "No symptoms")` patients in that class,
 `r sum(heart$kind == "No symptoms" & heart$exang == 1)` had chest pain in the exercise
 test. All of these patients had also been sent for a heart examination. The folder does
 not say why somebody without chest pain was sent, and the figure is no reason to tell a
 person in the street that feeling nothing is a bad sign.
-
-The repair, for the slip on the wall:
-
-1. Which two numbers does the sentence compare?
-2. Are they positions on one scale, in the same units?
-3. Are things sorted, and is what belongs together close or connected?
-4. Can every mark be named without a trip to a legend?
-5. After clearing away, can the reader still check what you did not highlight?
-
-## The doctor asks where the patients are
-
-The doctor looks at the figure once, nods, and takes the next one from the pile. It is
-about the heart tracing, or ECG: how far one stretch of it sags during exercise, in
-millimetres. Two bars show the average. One reaches
-`r round(mean(heart$oldpeak[!heart$disease]), 2)` mm for the patients without disease,
-the other `r round(mean(heart$oldpeak[heart$disease]), 2)` mm for those with it.
-
-By everything in this chapter it is a fine figure: two bars on a common floor, clearly
-named, one plainly taller. You read it in one look.
-
-"Very clear," says the doctor. "Where are the patients?"
-
-There are `r nrow(heart)` of them, and two bar tops. A figure can be read at a glance
-and still not show what was measured. That is the next repair:
-[Nobody Lives in the Bar](/lectures/data-visualization/distribution/).
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

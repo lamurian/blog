@@ -67,8 +67,7 @@ slides:
     chunk: fig-spread
     notes: |
       One standard deviation each way. Without disease it reaches -0.20 mm, and
-      this column cannot be negative. The arithmetic is right. Which lines to draw
-      is the next chapter.
+      this column cannot be negative. The arithmetic is right.
 
   - layout: content
     heading: Why it fails
@@ -163,18 +162,12 @@ slides:
       column. The title says what we see, and the headings say how many.
 
   - layout: content
-    heading: What we can now say
+    heading: Where the patients are
     steps: true
     body: |
       - Without disease: median **0.2 mm**, **73** of 164 at zero
       - With disease: median **1.4 mm**, **25** of 138 at zero
       - **25** without disease went deeper than 1.4 mm
     notes: |
-      The groups differ and overlap. Two bars showed only the first.
-
-  - layout: statement
-    heading: '"How sure are you of that millimetre?"'
-    body: |
-      Dots show how **patients** differ, not how much a **mean** might change.
-    notes: |
-      The next chapter: Which Error Bar?
+      The groups differ and overlap, and two bars showed only the first. So one value
+      from one trace does not say who is sick.

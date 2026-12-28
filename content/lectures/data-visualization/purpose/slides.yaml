@@ -6,8 +6,8 @@ slides:
     body: |
       "We could not tell what your figures say. Please send new ones."
     notes: |
-      The article is written and signed. The editor has no quarrel with the
-      statistics. The doctor: "What is there to tell? Everything is in them."
+      Three weeks after the doctor signed. The editor accepts the statistics and
+      asks for new figures. The doctor: "What is there to tell? Everything is in them."
 
   - layout: figure
     heading: What does it show?
@@ -29,7 +29,7 @@ slides:
       A dozen comparisons are possible. The picture does not say which one matters.
 
   - layout: statement
-    heading: So why did we send it?
+    heading: We knew what it meant
     body: |
       We **knew** what we meant.
     notes: |
@@ -72,7 +72,7 @@ slides:
       | Which pain goes with disease? | kind of pain, disease |
     notes: |
       Each needs two things. We put them together to save space and lost all three.
-      Dropping the others is not hiding, as long as the text says what we looked at.
+      If the text says what else we looked at, leaving the others out hides nothing.
 
   - layout: content
     heading: Count the answer
@@ -117,11 +117,12 @@ slides:
       - Patients **sent to a heart clinic**, not everybody
       - Two percentages, not only "2.5 times"
     notes: |
-      Readers believe titles, so test yours. 31% is not the risk of a healthy person.
+      Readers believe titles, so test yours. 31% is not the risk of a healthy
+      person. These patients were sent to a heart clinic.
       A ratio alone hides where it started.
 
   - layout: content
-    heading: '"Is that so for the women too?"'
+    heading: '"And for the women?"'
     chunk: by-sex
     show: [output]
     notes: |
@@ -169,12 +170,3 @@ slides:
       5. What did someone say who had not been told?
     notes: |
       Most of the repair was not drawing.
-
-  - layout: statement
-    heading: '"I still have to look at it three times"'
-    body: |
-      One sentence, one question, and still hard to read.
-
-      What can the eye do **by itself**?
-    notes: |
-      The next chapter: What the Eye Does First.

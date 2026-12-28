@@ -7,19 +7,19 @@ slides:
       "Please show the patients, not only their average. And how do you know what
       lowered it?"
     notes: |
-      The figure that went to the journal had one line in it. The doctor thinks
-      the average of the patients is the patients.
+      The figure that went to the journal had one line in it, under the doctor's
+      headline. The doctor thinks the average of the patients is the patients.
 
   - layout: figure
     heading: What went to the journal (simulated data)
     chunk: fig-sent
     notes: |
-      A simulated follow-up of 60 patients. Their starting values are real records,
-      the six months after are invented. Ask what the title claims, and what in the
-      figure supports it.
+      The clinic's programme starts next year, so six months of it were made up by
+      it for 60 patients. Their starting values are real records. Ask what the
+      title claims, and what in the figure supports it.
 
   - layout: content
-    heading: The title goes first
+    heading: The headline goes first
     steps: true
     body: |
       - **Simulated** follow-up, 60 patients
@@ -155,17 +155,8 @@ slides:
       in 44, the same in 11, worse in 5. Simulated data.
 
   - layout: figure
-    heading: What goes back to the editor
+    heading: A new headline
     chunk: fig-repaired
     notes: |
       Every patient, the eight who went up, the change with its uncertainty, and no
       credit to the programme. What lowered it? We cannot say. Simulated data.
-
-  - layout: statement
-    heading: '"So why do I not believe it?"'
-    body: |
-      Every number is right.
-
-      Can the picture still lie?
-    notes: |
-      The next chapter: True Numbers, False Picture.

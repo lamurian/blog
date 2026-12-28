@@ -47,21 +47,21 @@
     },
     "fig-lineup-age": {
       "alt": "Twenty small scatter plots of the same kind, numbered 1 to 20. In one of them the cloud of dots slopes downwards; the others look shapeless.",
-      "caption": "A line-up: highest heart rate against age. In nineteen panels the heart rates are shuffled.",
+      "caption": "A line-up of highest heart rate against age. In nineteen panels the heart rates are shuffled.",
       "code": "ggplot(rate$data, aes(age, thalach)) +\n  geom_point(size = 0.5) +\n  facet_wrap(~panel, ncol = 5) +\n  labs(x = \"Age\", y = \"Highest heart rate\") +\n  theme(axis.text = element_blank())",
       "figure": "figures/fig-lineup-age-1.svg",
       "output": ""
     },
     "fig-lineup-chol": {
       "alt": "Twenty small panels, numbered 1 to 20, each with two columns of dots and a short bar at each average. All look much alike; in some the bars differ a little in height.",
-      "caption": "A line-up: cholesterol without and with disease, a bar at each average. Nineteen panels are shuffled.",
+      "caption": "A line-up of cholesterol without and with disease, with a bar at each average. Nineteen panels are shuffled.",
       "code": "set.seed(13) # scatter the dots the same way every time\nggplot(chol$data, aes(disease, chol)) +\n  geom_jitter(width = 0.2, height = 0, size = 0.3,\n              colour = \"grey60\") +\n  stat_summary(fun = mean, geom = \"crossbar\", width = 0.7,\n               colour = \"#8a4b00\") +\n  facet_wrap(~panel, ncol = 5) +\n  scale_x_discrete(labels = c(\"no\", \"yes\")) +\n  scale_y_continuous(breaks = c(200, 400)) +\n  labs(x = \"Heart disease\", y = \"Cholesterol (mg/dL)\")",
       "figure": "figures/fig-lineup-chol-1.svg",
       "output": ""
     },
     "fig-noise": {
       "alt": "Twenty small scatter plots with fitted lines. Most lines are nearly flat. A few slope clearly up or down, although every panel is random numbers.",
-      "caption": "Artificial data: twenty plots of 25 pairs of unrelated random numbers, each with a fitted line.",
+      "caption": "Twenty plots of 25 pairs of unrelated random numbers, each with a fitted line. Artificial data.",
       "code": "ggplot(noise, aes(x, y)) +\n  geom_point(size = 1) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\", linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 5) +\n  labs(x = \"Random number\", y = \"Another one\") +\n  theme(axis.text = element_blank())",
       "figure": "figures/fig-noise-1.svg",
       "output": ""
@@ -135,8 +135,8 @@
     "content/lectures/data-visualization/distortion/figures/fig-range-1.svg": "ace1fdcfb0bf727d08d72c128d9b1154be4bed7909d3187d85fb6632f5d7c765",
     "content/lectures/data-visualization/distortion/figures/fig-tall-1.svg": "d2b944d4b6c1c017be9dfeabdb7f13aab502a44273dacf71e72c784cf393c384",
     "content/lectures/data-visualization/distortion/figures/fig-wide-1.svg": "fdc2d3393d09fa9c8ae712a7370c51c5f5cefd8a31133c72d83e755c3f3018c1",
-    "content/lectures/data-visualization/distortion/index.md": "0d1ee4d482fb1940768f12c95064bef97d9069b137e554203e3281adf49c05ec",
-    "content/lectures/data-visualization/distortion/index.qmd": "df9fe8bb4eed8e1f3f63608f4b40fb5ca6191a379485f72b47f1554d6165b4bb",
+    "content/lectures/data-visualization/distortion/index.md": "64bbc3a96e86bc98182a2d1caba30e737a4bdf0b34fdbe2dec90e1a34500198e",
+    "content/lectures/data-visualization/distortion/index.qmd": "5cdcf769b100b7077ed45cdf2aee1ca5910d59c0c640438ced3d845f9c6214ab",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

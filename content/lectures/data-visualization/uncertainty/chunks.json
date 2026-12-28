@@ -18,7 +18,7 @@
     },
     "fig-dots": {
       "alt": "Two panels of twenty stacked dots. Without disease, 15 dots lie at or above the dashed line at 150 and 5 below. With disease, 7 lie at or above it and 13 below.",
-      "caption": "Highest heart rate as quantile dotplots: in each panel, one dot is one patient in twenty, placed in steps of 5 beats. The dashed line marks 150 beats a minute.",
+      "caption": "Highest heart rate as quantile dotplots, where one dot in a panel is one patient in twenty, placed in steps of 5 beats. The dashed line marks 150 beats a minute.",
       "code": "dots$group <- factor(dots$group, levels = levels(heart$group))\nggplot(dots, aes(bin, stack, colour = group)) +\n  geom_vline(xintercept = 150, linetype = \"dashed\") +\n  geom_point(size = 4) +\n  facet_wrap(~group, ncol = 1) +\n  scale_colour_manual(values = two) +\n  scale_y_continuous(limits = c(0.5, 6), breaks = NULL) +\n  guides(colour = \"none\") +\n  labs(x = \"Highest heart rate (beats a minute)\", y = NULL)",
       "figure": "figures/fig-dots-1.svg",
       "output": ""
@@ -39,14 +39,14 @@
     },
     "fig-overlap": {
       "alt": "Left panel: two means, about 129 and 134 mm Hg, whose confidence intervals overlap a little, near 131. Right panel: the difference, about 5 mm Hg, with an interval from about 1 to 9 that stays above the dashed line at zero.",
-      "caption": "Resting blood pressure in 164 patients without and 138 with heart disease. Left: the mean of each group with its 95% confidence interval. Right: the difference of the two means with its 95% confidence interval; the dashed line marks no difference.",
+      "caption": "Resting blood pressure in 164 patients without and 138 with heart disease. The left panel shows the mean of each group with its 95% confidence interval, and the right panel the difference of the two means with its 95% confidence interval; the dashed line marks no difference.",
       "code": "panels <- c(\"Each group\", \"Disease minus no disease\")\npoints <- data.frame(\n  panel = factor(panels[c(1, 1, 2)], levels = panels),\n  what = factor(c(\"No disease\", \"Disease\", \"Difference\"),\n                c(\"No disease\", \"Disease\", \"Difference\")),\n  y = c(bp[\"mean\", ], mean(ill) - mean(well)),\n  low = c(bp[\"mean\", ] - bp[\"CI\", ], test$conf.int[1]),\n  high = c(bp[\"mean\", ] + bp[\"CI\", ], test$conf.int[2]))\nzero <- data.frame(panel = factor(panels[2], levels = panels))\nggplot(points, aes(what, y)) +\n  geom_hline(aes(yintercept = 0), zero, linetype = \"dashed\") +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  linewidth = 1, size = 0.7) +\n  facet_wrap(~panel, scales = \"free\") +\n  labs(x = NULL, y = \"Resting blood pressure (mm Hg)\")",
       "figure": "figures/fig-overlap-1.svg",
       "output": ""
     },
     "fig-repaired": {
       "alt": "Under the title, two stacks of dots on one heart rate axis. The patients without disease centre near 158, those with disease near 139, and the two shapes overlap widely. A short black line marks each mean. A second panel shows the difference, about 19 beats, with an interval from about 14 to 24, well away from a dashed line at zero.",
-      "caption": "Highest heart rate in an exercise test: 164 patients without heart disease and 138 with it, all examined for a suspected heart problem at the Cleveland Clinic. Above: one dot a patient, in steps of 4 beats, and each mean with its 95% confidence interval. Below: the difference of the means with its 95% confidence interval. The dashed line marks no difference.",
+      "caption": "Highest heart rate in an exercise test for 164 patients without heart disease and 138 with it, all examined for a suspected heart problem at the Cleveland Clinic. The upper part has one dot a patient, in steps of 4 beats, and each mean with its 95% confidence interval. The lower part shows the difference of the means with its 95% confidence interval. The dashed line marks no difference.",
       "code": "rows <- data.frame(panel = factor(panels[1], levels = panels),\n                   y = base + 0.62, label = names(base))\nnone <- data.frame(panel = factor(panels[2], levels = panels))\nggplot(marks, aes(x, y)) +\n  geom_point(aes(bin, y, colour = group), heart, size = 1) +\n  geom_vline(aes(xintercept = 0), none, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = low, xmax = high),\n                  linewidth = 1, size = 0.6) +\n  geom_text(aes(70, y, label = label), rows, hjust = 0) +\n  facet_wrap(~panel, ncol = 1, scales = \"free\") +\n  scale_colour_manual(values = two) +\n  scale_y_continuous(breaks = NULL,\n                     expand = expansion(add = 0.15)) +\n  guides(colour = \"none\") +\n  labs(title = paste(\"Highest heart rate is lower with disease\",\n                     \"on average,\\nyet many patients overlap\"),\n       x = \"Beats a minute\", y = NULL)",
       "figure": "figures/fig-repaired-1.svg",
       "output": ""
@@ -60,7 +60,7 @@
     },
     "fig-shapes": {
       "alt": "Two panels with the same two groups. In the left panel each mean is a solid block, about 155 to 161 without disease and 135 to 143 with, with soft ends. In the right panel each is a spindle shape, widest at 158 and 139, tapering away. The two groups do not touch.",
-      "caption": "Uncertainty about each mean highest heart rate. Left: solid within the 95% confidence interval, fading outside. Right: width follows the t-distribution around the mean. Neither shows the spread of patients.",
+      "caption": "Uncertainty about each mean highest heart rate. The left panel is solid within the 95% confidence interval and fades outside it. In the right panel the width follows the t-distribution around the mean. Neither shows the spread of patients.",
       "code": "y <- seq(120, 180, 0.25)\ncloud <- do.call(rbind, lapply(1:2, function(i) {\n  t <- (y - rate[\"mean\", i]) / rate[\"SE\", i]\n  df <- rate[\"n\", i] - 1\n  data.frame(x = i, y = y, group = levels(heart$group)[i],\n             solid = pmin(1, 2 * pt(-abs(t), df) / 0.05),\n             width = 0.4 * dt(t, df) / dt(0, df))\n}))\ncloud$group <- factor(cloud$group, levels(heart$group))\nacross <- data.frame(off = seq(-0.25, 0.25, 0.01))\ngradient <- merge(transform(cloud, kind = \"Gradient\"), across)\nviolin <- transform(cloud[cloud$width > 0.002, ], kind = \"Violin\")\nggplot(mapping = aes(y = y, fill = group)) +\n  geom_raster(aes(x = x + off, alpha = solid), gradient) +\n  geom_ribbon(aes(xmin = x - width, xmax = x + width), violin) +\n  facet_wrap(~kind) +\n  scale_fill_manual(values = two) +\n  scale_alpha_identity() +\n  scale_x_continuous(breaks = 1:2, limits = c(0.4, 2.6),\n                     labels = levels(heart$group)) +\n  guides(fill = \"none\") +\n  labs(x = NULL, y = \"Highest heart rate (beats a minute)\")",
       "figure": "figures/fig-shapes-1.svg",
       "output": ""
@@ -107,8 +107,8 @@
     "content/lectures/data-visualization/uncertainty/figures/fig-repaired-1.svg": "bf8dd18e666ffd482d639e0ad0dfabdcfb7f96a33c146c482f0e9e2c046692dd",
     "content/lectures/data-visualization/uncertainty/figures/fig-sent-1.svg": "4b50b25d958b11a445056edc6befd46d5aaa05fcc4ba0d16494e493172ccce40",
     "content/lectures/data-visualization/uncertainty/figures/fig-shapes-1.svg": "79ed980d65d4bfbbdbd75c8c16e941db94eb1bcdca41fbb7fc8fff465593bb89",
-    "content/lectures/data-visualization/uncertainty/index.md": "5ab43ef512a90b7f2cacd7bbcb6d7884e9c663be8d9d5ec7e3fd2e555ae87818",
-    "content/lectures/data-visualization/uncertainty/index.qmd": "cff2d19e6a60b40776f1c4e8c8851401b5c5eb774a74eb8b228bf65b6a216f0e",
+    "content/lectures/data-visualization/uncertainty/index.md": "608b782993ca40fe6c7a0edece92c4ca3513bc80f4fedf891c253a3672397497",
+    "content/lectures/data-visualization/uncertainty/index.qmd": "2e0c412876620c3df2b7f623092bb11175ee9976a5e60600b8872b270d294d92",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

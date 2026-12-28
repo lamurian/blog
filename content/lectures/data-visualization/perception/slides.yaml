@@ -4,10 +4,12 @@ subtitle: One question, one sentence, three looks
 slides:
   - layout: statement
     body: |
-      "I still have to look at it **three times** before I see it."
+      "Most patients with heart disease had **no symptoms**."
+
+      How long does it take you to check that?
     notes: |
-      The doctor, holding the next figure from the editor's pile. It has already
-      passed the slip on the wall: reader, question, answer.
+      The next figure from the article. It has already been through the slip on the
+      wall, so we know the reader, the question and the answer.
 
   - layout: figure
     heading: What does the eye have to do?
@@ -166,6 +168,17 @@ slides:
       author writes books giving this advice, and was kept out of the analysis.
 
   - layout: content
+    heading: The repair
+    body: |
+      - Which two numbers does the sentence compare?
+      - One scale, same units?
+      - Sorted, near, connected?
+      - Named without a legend?
+      - Can readers check what you did not highlight?
+    notes: |
+      Exercise: take a stacked bar from your own work and run it down this list.
+
+  - layout: content
     heading: What the figure does not say
     steps: true
     body: |
@@ -175,24 +188,3 @@ slides:
     notes: |
       The folder does not say why somebody without chest pain was sent. Do not let
       anybody leave thinking that feeling nothing is a bad sign.
-
-  - layout: content
-    heading: The repair
-    body: |
-      1. Which two numbers does the sentence compare?
-      2. One scale, same units?
-      3. Sorted, near, connected?
-      4. Named without a legend?
-      5. Can readers check what you did not highlight?
-    notes: |
-      Exercise: take a stacked bar from your own work and run it down this list.
-
-  - layout: statement
-    heading: '"Where are the patients?"'
-    body: |
-      Two bars, mean ST depression: **0.59** and **1.59** mm.
-
-      Read in one look. **302** patients missing.
-    notes: |
-      The next figure in the pile. By this chapter it is a good one. The next chapter:
-      Nobody Lives in the Bar.

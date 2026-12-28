@@ -14,14 +14,14 @@ params:
   kind: lecture
 ---
 
-The patient at the front desk has given up on the cholesterol figure. The nurse has
-pinned another of ours to the wall, the main one, as it went to the journal. The
-patient looks at it for a long time, and then at you.
+The nurse has pinned the main figure of the doctor's article to the wall by the
+front desk, in the version that went to the journal. A patient waiting there reads
+it for a long time and then looks at you. "So what is my risk?"
 
-"So what is my risk?"
-
-It is a fair question. You take the figure down, hand it over, and hope that it will do
-the answering.
+Neither of the two numbers on the figure is the answer. You drew it for an editor
+who [could not tell what our figures said](/lectures/data-visualization/purpose/),
+and it has never been tried on a patient. You take it down, hand it over and hope
+that it will do the answering.
 
 ## The figure for the editor fails at the desk
 
@@ -46,11 +46,11 @@ pain <- data.frame(
   low = 100 * ci[1, ], high = 100 * ci[2, ])
 ```
 
-The figure comes from [What Is This Figure For?](/lectures/data-visualization/purpose/). Behind
-it are `r nrow(heart)` heart patients examined at the Cleveland Clinic in the
-1980s.[^source] It compares those with and without chest pain brought on by an
-exercise test. We first dropped a row listed twice and repaired a
-[reversed diagnosis](/lectures/biostatistics/independence/).
+The figure counts `r nrow(heart)` patients of the Cleveland Clinic, seen in the 1980s
+with a suspected heart problem.[^source] It compares those with and without chest pain
+brought on by an exercise test. As everywhere in the article, a patient listed twice
+is counted once and a [reversed diagnosis](/lectures/biostatistics/independence/) has
+been put right.
 
 ```{r}
 #| label: fig-journal
@@ -86,18 +86,17 @@ adults, or about that, had both low graph literacy and low **numeracy**, which i
 with numbers.
 :::
 
-It may well be the person at your desk.
+The patient at your desk may well be one of them.
 
 ## Neither number is your risk
 
 We owe the patient an honest answer, and it is not
 `r round(pain$percent[2])` or `r round(pain$percent[1])`.
 
-Ask a garage how often cars have faults, and you learn about cars that worried
-somebody, not about those parked in your street. Our patients had been sent to a heart
-clinic because somebody was worried about their hearts. Even without the pain,
-`r round(pain$percent[1])`% had heart disease, and nobody should take that for the
-share in the street.
+A garage that counts faults is counting the cars that worried their owners, which says
+little about the cars parked in your street. Our patients were at a heart clinic for a
+reason. Even among those without the pain, `r round(pain$percent[1])`% had heart
+disease, and that is no guide to the people outside.
 
 And a risk is usually the chance of something that has not happened yet. What we have is disease that was there at the visit. Nobody waited to see who would fall ill later.
 
@@ -109,7 +108,10 @@ over with the doctor."
 That is not medical advice. The reply belongs on the figure too, since the sheet may go home without you.
 
 ::: {.takeaway}
-A share counted in a heart clinic's folder is not the risk of the person at your desk.
+Heart disease was found in `r round(pain$percent[2])` of 100 patients with chest
+pain in the exercise test and in `r round(pain$percent[1])` of 100 without it,
+among people sent to a heart clinic, and neither number is the risk of the patient
+at the desk.
 :::
 
 ## A hundred people, counted
@@ -183,11 +185,11 @@ icons(both)
 ```
 
 Try counting the left side of @fig-scattered. On the right it is three rows and one.
-Nothing we read tests this; it is a matter of what can be counted.
+We found no test of this, but anybody can try to count both.
 
-We follow three rules of our own, none of them proven. Each group gets **a hundred
-people**, to compare like with like. Both are filled **the same way**. And the **real
-counts** stay in the caption.
+How we fill the grids is our own choice, and nothing we read proves it. Each group
+gets **a hundred people**, so that like is compared with like, both are filled
+**the same way**, and the **real counts** stay in the caption.
 
 ::: {.walkthrough title="How many of each hundred do we fill in?"}
 1. Count, in each group, the patients with heart disease.
@@ -234,9 +236,10 @@ comparison, without a percentage, an axis or a stick.
 ## Numbers first, ratios later
 
 A newspaper would say that heart disease was
-`r round(pain$percent[2] / pain$percent[1], 1)` times as common with the pain. True, but that is like "half price" with no price:
-`r round(pain$percent[2] / pain$percent[1], 1)` times could mean `r per100[2]` against
-`r per100[1]` in a hundred, or 5 against 2 in a thousand.
+`r round(pain$percent[2] / pain$percent[1], 1)` times as common with the pain. That
+is true, and it is like a sign that says "half price" and gives no price, since
+`r round(pain$percent[2] / pain$percent[1], 1)` times could mean `r per100[2]`
+against `r per100[1]` in a hundred, or 5 against 2 in a thousand.
 
 So give the **absolute** difference first, `r per100[2] - per100[1]` more in every
 hundred. The **relative** one, "times as common", can follow. The same review found
@@ -254,18 +257,22 @@ understanding worse. The comparison that stayed inconclusive was between frequen
 
 ## The picture changes how big it feels
 
-An icon array is not a neutral window. In two experiments, icon arrays made readers more accurate about how much a risk was reduced,
-yet the same risks felt **less serious** than when given in numbers. With 1,000 icons instead of 100, they felt more serious.[^galesic]
+Drawing the people changes how a risk feels. In two experiments, icon arrays made
+readers more accurate about how much a risk was reduced, yet the same risks felt
+**less serious** than when given in numbers. With 1,000 icons instead of 100, they
+felt more serious.[^galesic]
 
-So the size of our crowd is a decision. We keep a hundred, which can be counted by
-rows. Choosing one to frighten or soothe would not be honest.
+So the size of our crowd is a choice, and the caption will state it. We keep a
+hundred, which can be counted by rows. Picking a size to frighten or soothe would
+not be honest.
 
-## The sticks are gone, the doubt is not
+## How exact the counts are
 
-The little people have no sticks, but the numbers still are not exact. With the pain,
-plausible values run from `r round(pain$low[2])` to `r round(pain$high[2])` in a
-hundred, without it from `r round(pain$low[1])` to `r round(pain$high[1])` (95%
-confidence intervals). How best to show that to the public is not settled.[^spiegelhalter]
+The little people have no sticks, but the numbers still are not exact. With the
+pain the data leave plausible anything from `r round(pain$low[2])` to
+`r round(pain$high[2])` in a hundred, and without it from `r round(pain$low[1])` to
+`r round(pain$high[1])` (95% confidence intervals). How best to show that to the
+public is not settled.[^spiegelhalter]
 
 An interval also covers only the luck of which patients were counted. Whether patients
 from the 1980s resemble you is the larger doubt. We decide, without proof, to say so in
@@ -274,10 +281,10 @@ who asks.
 
 ## A rainbow loses the order
 
-Some readers do not see colour as we do.
-[Draw It Honestly](/lectures/artificial-intelligence/visualization/#colour-has-to-mean-something)
-says how many there are, and that a rainbow fails for amounts. The reason is easy to try. Line up red, green and blue from least to most: there is no
-right answer. With pale, middle and dark grey it is easy.
+Some readers do not see colour as we do, and a rainbow
+[fails as a scale for amounts](/lectures/artificial-intelligence/visualization/#colour-has-to-mean-something)
+even for those who do. Try to line up red, green and blue from least to most. No
+order is the right one, while pale, middle and dark grey line themselves up.
 
 The doctor wants a ward sheet of our patients by age and highest heart rate. We count
 them in boxes, colour the boxes with a rainbow and with an even, pale-to-dark scale,
@@ -353,8 +360,8 @@ and over, heart rate 180 and over). In grey all three look the same, and the dar
 more.
 
 A paper on the misuse of colour in science recommends scales whose lightness changes
-evenly.[^crameri] That rests on measuring colours, not on testing readers. Our test is
-cheaper still: print it in grey and look.
+evenly.[^crameri] Its grounds are measurements of colour, and it tested no readers.
+Our own test is cheaper still. We print the figure in grey and look.
 
 ::: {.deeper title="How light is each colour?"}
 The two scales have 101 colours each, both from base R. The function `convertColor`
@@ -439,7 +446,7 @@ a screen reader cannot read words drawn inside a picture.
 Like a headline, the title may be all that is remembered. Researchers showed people
 political charts whose titles stressed a different point from the chart's, or one the chart did not show. Many remembered only the topic. But more repeated the title's message than the
 chart's, and most still called the information neutral.[^kong] There was no matching
-title to compare with, and these were not patients. It is still a warning.
+title to compare with, and these were not patients, but we take it as a warning.
 
 | Title for our sheet | What is wrong |
 |:--|:--|
@@ -453,7 +460,9 @@ know.
 
 ## The sheet we hand over
 
-Now the parts go together.
+On the sheet each group has its hundred people, filled the same way, with the real
+counts underneath and no ratio. Its words say who was counted and what the numbers
+are not.
 
 ```{r}
 #| label: fig-patient
@@ -481,34 +490,21 @@ icons(arrays) +
         plot.margin = margin(6, 6, 6, 6))
 ```
 
-The sheet's alt text is the better one from above. One test is left, from [the first chapter](/lectures/data-visualization/purpose/). Give the sheet
-to somebody who has not been told, take it back, and ask what it said. Then ask: "And
-what does it say about you?" If the answer is "I have a `r per100[2]` per cent
-chance", the sheet has failed. Change it and try a fresh reader. One or two readers
-are not a study, but they can catch a fault that you cannot.
+You give it the better alt text from above, check it in grey and apply the test
+[we used on the first figure](/lectures/data-visualization/purpose/). Somebody who
+has not been told reads the sheet, gives it back and says what it said. Then comes
+a second question, "And what does it say about you?" If the answer is "I have a
+`r per100[2]` per cent chance", the sheet has failed, and we change it and try a
+fresh reader. One or two readers are not a study, but they can catch a fault that
+you cannot.
 
-The patient at the desk reads it through once. "Most of the ones with the pain had it,
-and about three in ten of the others. These were people at a heart clinic a long time
-ago. So it is not about me." They fold the sheet, ask where to sit, and take it with
-them.
+The patient at the desk reads it through once and gives it back. "Most of the ones
+with the pain had it," the patient says, "and about three in ten of the others."
 
-## What we can now say
+You ask what it says about the patient.
 
-- A figure for a journal is not one for a patient.
-- Draw **a hundred people** per group, sorted and filled alike, with real counts.
-- Give **absolute numbers** before ratios.
-- Say **who was counted**, and what the number is not.
-- Use colour in **even steps**, and look at it in grey.
-- Put the numbers in the **alt text**, for the one who hears it.
-- Let the **title** claim no more than the data carry.
-
-While the patient was folding the sheet, a stranger in the waiting room had been
-reading it over their shoulder. "Seventy-seven," says the stranger. "Says who? How
-would anyone check that?"
-
-A title cannot answer that. It takes the counts, the people left out, the repaired
-label and the code, set out so that somebody else can run them. That is the next
-chapter, [Show Your Work](/lectures/data-visualization/reporting/).
+"These were people at a heart clinic a long time ago. So it is not about me." The
+patient folds the sheet, asks where to sit and takes it along.
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

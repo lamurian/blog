@@ -19,38 +19,37 @@ params:
 ---
 
 
-The patients are on the page at last, and the doctor's question is still open. On
-the heart tracing the two means are a millimetre apart. How sure are we of that?
+"What are these?" The editor has written the three words in the margin of a figure and
+drawn a circle round two short lines, one through each of two dots. You sent the figure,
+and you cannot say what the lines are, because you never chose them.
 
-The editor has a similar question about another gap. The next figure in the returned pile
-compares the highest heart rate that patients reached in an exercise test, without
-and with heart disease. It shows two averages, each a dot with a little line
-through it. Such a line is an **error bar**, or whisker (not the whisker of a box plot, which
-reaches out to patients). The editor has circled
-them and written three words: "What are these?"
+The figure belongs to the article that the doctor at your heart clinic wants to print,
+and it is one of those [the journal returned](/lectures/data-visualization/purpose/).
+It compares the highest heart rate reached in an exercise test by patients without and
+with heart disease. They are the 302 people in the folder, examined at the Cleveland
+Clinic in the 1980s for a suspected heart problem. A line through a dot of this kind
+is an **error bar**, or whisker (not the whisker of a box plot, which reaches out to
+patients).
 
 ## Two dots and some whiskers
 
-The patients are real, examined at the Cleveland Clinic in the 1980s.[^1] We
-drop the row that appears twice and put right the
-[label that was turned around](/lectures/biostatistics/independence/). That
-leaves 164 patients without heart disease and
-138 with it. This is the figure we sent.
+The records are real.[^1] With the repeated row gone and the
+[diagnosis turned the right way round](/lectures/biostatistics/independence/), they
+give 164 patients without heart disease and 138
+with it. This is the figure we sent.
 
 <figure id="fig-sent">
 <img src="figures/fig-sent-1.svg" alt="Two dots with short vertical whiskers and no patients. Without disease the dot is near 158, with disease near 139. The whiskers are very short compared with the distance between the dots. Nothing says what the whiskers show." loading="lazy">
 <figcaption>Figure 1: The figure as we sent it. Highest heart rate in patients without and with heart disease.</figcaption>
 </figure>
 
-Each dot is the **mean**, the average of its group. The caption of <a href="#fig-sent" class="quarto-xref">Figure 1</a> does
-not say what the line through it is. We had not chosen it either. Told nothing,
-the software drew one **standard error** on each side, a quantity we will meet in
-a moment. The software decided, and we signed.
+Each dot is the **mean**, the average of its group. The caption of <a href="#fig-sent" class="quarto-xref">Figure 1</a> does not
+say what the line through it is. Told nothing, the drawing software chose one
+**standard error** on each side, a quantity explained below, and we signed.
 
 Geoff Cumming, Fiona Fidler and David Vaux wrote eight rules for error
-bars.[^2] The first is the plainest: say in the figure legend what the bars
-are. The second is to say how many patients stand behind each one. Our figure
-breaks both.
+bars.[^2] The first is to say in the figure legend what the bars are, and the
+second is to say how many patients stand behind each one. Our figure breaks both.
 
 {{% lectures/code %}}
 
@@ -77,10 +76,10 @@ ggplot(heart, aes(group, thalach)) +
 
 ## Two questions, four whiskers
 
-Think of your way to work. "How long will it take tomorrow?" and "How long does it
-take on average?" are different questions. A year of notes pins the average down
-closely, and tomorrow is still anybody's guess. Whiskers split the same way. Some
-show how much single patients differ, and some how sure we are of their average.
+Think of your way to work. "How long will it take tomorrow?" and "How long does it take
+on average?" are different questions. A year of notes pins the average down closely,
+and tomorrow is still anybody's guess. Whiskers split the same way, since some show how
+much single patients differ and others how sure we are of their average.
 
 {{% lectures/table id="tbl-lengths" %}}
 
@@ -96,19 +95,20 @@ show how much single patients differ, and some how sure we are of their average.
 </div>
 
 <!--slot-->
-Table 1: Four whiskers from the same patients: the length of one side, in beats a minute.
+Table 1: Four whiskers from the same patients, showing the length of one side in beats a minute.
 {{% /lectures/table %}}
 
-The first two rows of <a href="#tbl-lengths" class="quarto-xref">Table 1</a> are about patients. The **standard deviation** (SD) says how far a typical patient lies from the mean
-of the group, as in [Meet the Patients](/lectures/biostatistics/intro/). The
-**95% prediction interval** (PI) is a range in which the next patient of the same
-kind should fall, 95 times in 100, if the values are roughly bell-shaped.
+The first two rows of <a href="#tbl-lengths" class="quarto-xref">Table 1</a> are about patients. The **standard deviation** (SD)
+says how far a typical patient lies from the mean of the group, as in
+[Meet the Patients](/lectures/biostatistics/intro/). The
+**95% prediction interval** (PI) is a range in which the next patient of the same kind
+should fall, 95 times in 100, if the values are roughly bell-shaped.
 
-The other two are about the mean. The **standard error** (SE) says how much the
-mean would typically move if we repeated the study with new patients of the same
-kind. The **95% confidence interval** (CI) is a range for the **true mean**, the
-average of all patients of that kind. It is made by a method that catches the true
-mean in 95 studies out of 100 when its assumptions hold.
+The other two are about the mean. The **standard error** (SE) says how much the mean
+would typically move if we repeated the study with new patients of the same kind. The
+**95% confidence interval** (CI) is a range for the **true mean**, the average of all
+patients of that kind. It is made by a method that catches the true mean in 95 studies
+out of 100 when its assumptions hold.
 
 All four are built from how much the patients differ and how many there are.
 
@@ -225,42 +225,32 @@ The sums behind the four whiskers
 
 ## One gap, four stories
 
-[Draw It Honestly](/lectures/artificial-intelligence/visualization/#show-the-patients)
-named three of these and told you to say which one you drew. Here are all four
-side by side, on one axis.
+Here are all four side by side, on one axis.
 
 <figure id="fig-four">
 <img src="figures/fig-four-1.svg" alt="Four panels on one vertical axis, each with the same two means, 158 without disease and 139 with. With standard deviations, about 19 and 23, the whiskers overlap. With prediction intervals, about 38 and 45, they overlap for most of their length. With standard errors, about 1.5 and 1.9, and with confidence intervals, about 3 and 4, the whiskers are short and far apart." loading="lazy">
 <figcaption>Figure 2: Mean highest heart rate, with four kinds of whisker, one kind in each panel. 164 patients without heart disease and 138 with it. The number beside each mean is the length of one whisker, in beats.</figcaption>
 </figure>
 
-The dots for the means in <a href="#fig-four" class="quarto-xref">Figure 2</a> never move. They stand at 158 and
-139 in every panel,
-19 beats a minute apart. What moves is
-the story a reader takes away.
+The dots for the means in <a href="#fig-four" class="quarto-xref">Figure 2</a> never move. They stand at
+158 and 139 in every panel,
+19 beats a minute apart. What a reader takes
+away changes all the same.
 
-With the **standard error** we see two sharp and separate things. It is easy to
+With the **standard error** we see two sharp and separate things, and it is easy to
 believe that a patient's heart rate all but settles the diagnosis. With the
-**confidence interval** the whiskers are twice as long and the story is much the
-same: these two *averages* are well apart. With the **standard deviation** the
-whiskers overlap, and the groups look like neighbours. With the **prediction
-interval** they overlap for most of their length, and a reader may wonder whether
-there is any gap at all.
+**confidence interval** the whiskers are twice as long, and the two *averages* still
+stand well apart. With the **standard deviation** the whiskers overlap and the groups
+look like neighbours. With the **prediction interval** they overlap for most of their
+length, and a reader may wonder whether there is any gap at all.
 
-{{% lectures/takeaway %}}
+All four whiskers are correct, and none says which question it answers, so the caption
+must. A large enough study can make the whiskers on a mean as short as you like,
+because four times as many patients halve the standard error. It cannot make patients
+more alike, and the standard deviation stays where it is.
 
-All four whiskers are correct. A whisker does not say which question it answers,
-so the caption must.
-
-{{% /lectures/takeaway %}}
-
-More patients shorten the whiskers on the mean: four times as many halve the
-standard error. The standard deviation stays where it is, and the prediction
-interval settles near twice that. A large enough study can make the whiskers on a
-mean as short as you like. It cannot make patients more alike.
-
-A name under the figure may still not be enough, because researchers themselves
-misread whiskers. So we had better know what ours promises.
+A name under the figure may still not be enough, because researchers themselves misread
+whiskers. We had better know what ours promises.
 
 {{% lectures/code %}}
 
@@ -296,30 +286,29 @@ ggplot(four, aes(group, mean, colour = group, shape = group)) +
 
 ## What 95% promises
 
-Our paper will use confidence intervals. The tempting reading is this: "there is a
-95% chance that the true mean lies between these two numbers". It is wrong.
+Our article will use confidence intervals. The tempting reading says that there is a
+95% chance that the true mean lies between these two numbers, and it is wrong.
 
-Think of ring toss. A good thrower lands the ring over the peg 95 times in 100.
-The peg stays put, the ring flies, and once a ring is down it is either around the
-peg or it is not. The 95 describes the thrower. In the same way, one computed
-interval either contains the true mean or does not. The 95% belongs to the
-*method*: of very many studies, each with its own interval, about 95 in 100 catch
-the truth, provided the assumptions hold.[^3] And in research the peg is
-invisible.
+Think of ring toss. A good thrower lands the ring over the peg 95 times in 100. The peg
+stays put, the ring flies, and once a ring is down it is either around the peg or it is
+not. The 95 describes the thrower. In the same way, one computed interval either
+contains the true mean or does not. The 95% belongs to the *method*. Of very many
+studies, each with its own interval, about 95 in 100 catch the truth, provided the
+assumptions hold.[^3] In research the peg is invisible.
 
-We can make it visible. Let the 138 patients with disease play
-the whole population, so that we know the true mean, and run 2,000 pretend studies
-of 30 patients drawn from them.
+We can make it visible. Let the 138 patients with disease play the
+whole population, so that we know the true mean, and run 2,000 pretend studies of 30
+patients drawn from them.
 
-The interval caught the true mean in 95% of the studies,
-as its label says. A real study has one interval and no way of knowing whether it
-is a miss. The method takes for granted that patients do not depend on one
-another, one reason we dropped the repeated row, and that an average varies
-roughly like a bell curve, which groups of this size
+The interval caught the true mean in 95% of the studies, as
+its label says. A real study has one interval and no way of knowing whether it is a
+miss. The method takes for granted that patients do not depend on one another, which is
+one reason we dropped the repeated row, and that an average varies roughly like a bell
+curve, which groups of this size
 [usually deliver](/lectures/biostatistics/data/#averages-behave).
 
-One more misreading is common: a confidence interval does not hold 95% of the
-patients. That is the job of a prediction interval.
+A confidence interval also does not hold 95% of the patients, which is the job of a
+prediction interval.
 
 {{% lectures/deeper %}}
 How readers see whiskers, and softer shapes
@@ -348,7 +337,7 @@ but it describes the mean, not the patients.
 
 <figure id="fig-shapes">
 <img src="figures/fig-shapes-1.svg" alt="Two panels with the same two groups. In the left panel each mean is a solid block, about 155 to 161 without disease and 135 to 143 with, with soft ends. In the right panel each is a spindle shape, widest at 158 and 139, tapering away. The two groups do not touch." loading="lazy">
-<figcaption>Figure 3: Uncertainty about each mean highest heart rate. Left: solid within the 95% confidence interval, fading outside. Right: width follows the t-distribution around the mean. Neither shows the spread of patients.</figcaption>
+<figcaption>Figure 3: Uncertainty about each mean highest heart rate. The left panel is solid within the 95% confidence interval and fades outside it. In the right panel the width follows the t-distribution around the mean. Neither shows the spread of patients.</figcaption>
 </figure>
 
 In crowdsourced experiments on a general audience, with questions about polls,
@@ -409,22 +398,22 @@ How readers see whiskers, and softer shapes
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Overlap is not a test
+## When the whiskers overlap
 
-The doctor has found a shortcut. "So if the two whiskers do not touch, the
-difference is real, and if they do, it is not."
+The doctor has found a shortcut. "So if the two whiskers do not touch, the difference
+is real, and if they do, it is not."
 
-For heart rate the whiskers are so far apart that the shortcut does no harm. Try it
-on blood pressure at rest in the same patients, counted in millimetres of mercury
+For heart rate the whiskers are so far apart that the shortcut does no harm. Try it on
+blood pressure at rest in the same patients, counted in millimetres of mercury
 (mm Hg).
 
 <figure id="fig-overlap">
 <img src="figures/fig-overlap-1.svg" alt="Left panel: two means, about 129 and 134 mm Hg, whose confidence intervals overlap a little, near 131. Right panel: the difference, about 5 mm Hg, with an interval from about 1 to 9 that stays above the dashed line at zero." loading="lazy">
-<figcaption>Figure 4: Resting blood pressure in 164 patients without and 138 with heart disease. Left: the mean of each group with its 95% confidence interval. Right: the difference of the two means with its 95% confidence interval; the dashed line marks no difference.</figcaption>
+<figcaption>Figure 4: Resting blood pressure in 164 patients without and 138 with heart disease. The left panel shows the mean of each group with its 95% confidence interval, and the right panel the difference of the two means with its 95% confidence interval; the dashed line marks no difference.</figcaption>
 </figure>
 
-On the left of <a href="#fig-overlap" class="quarto-xref">Figure 4</a> the two 95% confidence intervals share some ground. On
-the right is the difference itself.
+On the left of <a href="#fig-overlap" class="quarto-xref">Figure 4</a> the two 95% confidence intervals share some ground. On the
+right is the difference itself.
 
 {{% lectures/walkthrough id="1" %}}
 Do two overlapping intervals mean no difference?
@@ -478,15 +467,11 @@ rule would have us expect.
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-If there were no difference at all, a gap this large or larger, either way, would
-turn up in about 12 studies in 1,000
-(p = 0.012).
+If there were no difference at all, a gap this large or larger, either way, would turn
+up in about 12 studies in 1,000
+(p = 0.012). When the question is about a difference, we draw the
+difference with its interval.
 
-{{% lectures/takeaway %}}
-
-If the question is about a difference, draw the difference with its interval.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -538,16 +523,15 @@ ggplot(points, aes(what, y)) +
 
 {{% /lectures/code %}}
 
-## The mean is not the patient
+## A mean says little about one patient
 
-Suppose we now do everything properly. A reader could still leave with the wrong
-idea.
+Suppose we now do all of this properly. A reader could still leave with the wrong idea.
 
 Jake Hofman, Daniel Goldstein and Jessica Hullman asked people recruited online to
-imagine a game in which a better piece of equipment might help them win.[^7]
-In truth it would win in 57 games of 100. One half saw average results with 95%
-prediction intervals, and guessed 67 on average. The other half saw the same data
-with 95% confidence intervals.
+imagine a game in which a better piece of equipment might help them win.[^7] In
+truth it would win in 57 games of 100. One half saw average results with 95% prediction
+intervals, and guessed 67 on average. The other half saw the same data with 95%
+confidence intervals.
 
 {{% lectures/keynumber %}}
 86
@@ -558,19 +542,19 @@ They were also willing to pay more for the equipment.
 
 {{% /lectures/keynumber %}}
 
-Short whiskers on a mean looked like a big effect on a person. In a second
-experiment, the same confidence intervals on a taller axis, with room for the
-spread of outcomes, helped only in part.
+Short whiskers on a mean looked like a big effect on a person. In a second experiment,
+the same confidence intervals on a taller axis, with room for the spread of outcomes,
+helped only in part.
 
-These were members of the public playing an invented game, not clinicians reading
-a trial. Whether experts are misled in the same way is open, though the authors
-suspect so. For comparing groups, Cumming and colleagues advise whiskers about the
-mean, not the standard deviation.
+These were members of the public playing an invented game, and whether clinicians
+reading a trial are misled in the same way is open, though the authors suspect so. For
+comparing groups, Cumming and colleagues advise whiskers that describe the mean rather
+than the standard deviation.
 
-That need not clash with what the game showed, if we show both things: how sure we
-are of the means, and how patients spread around them. A prediction interval shows
-that spread well only if single patients follow a bell curve, and ours do not
-quite. With this many patients, we can simply show them.
+That need not clash with what the game showed, if we show both how sure we are of the
+means and how patients spread around them. A prediction interval shows that spread well
+only if single patients follow a bell curve, and ours do not quite. With this many
+patients, we can simply show them.
 
 {{% lectures/deeper %}}
 Does a bell curve fit these heart rates?
@@ -614,15 +598,11 @@ sapply(split(heart$thalach, heart$group), function(x) {
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Can a reader count patients instead of reading whiskers? Yes, and the box below
-shows two ways.
-
 {{% lectures/deeper %}}
 Patients you can count
 <!--slot-->
 
-Intervals are a language. Counting is something everybody already does. So take
+Reading an interval takes practice, while everybody can count. So take
 one patient without disease and one with, and ask who reached the higher heart
 rate. Over every possible pair of our patients, the one with disease is higher in
 only 25
@@ -654,7 +634,7 @@ twenty. This is a **quantile dotplot**.
 
 <figure id="fig-dots">
 <img src="figures/fig-dots-1.svg" alt="Two panels of twenty stacked dots. Without disease, 15 dots lie at or above the dashed line at 150 and 5 below. With disease, 7 lie at or above it and 13 below." loading="lazy">
-<figcaption>Figure 6: Highest heart rate as quantile dotplots: in each panel, one dot is one patient in twenty, placed in steps of 5 beats. The dashed line marks 150 beats a minute.</figcaption>
+<figcaption>Figure 6: Highest heart rate as quantile dotplots, where one dot in a panel is one patient in twenty, placed in steps of 5 beats. The dashed line marks 150 beats a minute.</figcaption>
 </figure>
 
 The doctor likes 150 beats a minute as the mark of a patient who gave the test a
@@ -746,38 +726,44 @@ ggplot(dots, aes(bin, stack, colour = group)) +
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## The figure we send back
+## What these are
 
-Now we can give the editor the patients, the means with a named interval, and the
-difference with its own.
+The editor gets the patients, the means with a named interval and the difference with
+its own. The caption says what every mark is and how many patients stand behind it.
 
 <figure id="fig-repaired">
 <img src="figures/fig-repaired-1.svg" alt="Under the title, two stacks of dots on one heart rate axis. The patients without disease centre near 158, those with disease near 139, and the two shapes overlap widely. A short black line marks each mean. A second panel shows the difference, about 19 beats, with an interval from about 14 to 24, well away from a dashed line at zero." loading="lazy">
-<figcaption>Figure 7: Highest heart rate in an exercise test: 164 patients without heart disease and 138 with it, all examined for a suspected heart problem at the Cleveland Clinic. Above: one dot a patient, in steps of 4 beats, and each mean with its 95% confidence interval. Below: the difference of the means with its 95% confidence interval. The dashed line marks no difference.</figcaption>
+<figcaption>Figure 7: Highest heart rate in an exercise test for 164 patients without heart disease and 138 with it, all examined for a suspected heart problem at the Cleveland Clinic. The upper part has one dot a patient, in steps of 4 beats, and each mean with its 95% confidence interval. The lower part shows the difference of the means with its 95% confidence interval. The dashed line marks no difference.</figcaption>
 </figure>
 
-Read <a href="#fig-repaired" class="quarto-xref">Figure 7</a> from the top. The two shapes overlap, so a single heart rate
-does not sort a patient into sick or well. Take one patient from each group: the
-one without disease has the higher rate in
+Read <a href="#fig-repaired" class="quarto-xref">Figure 7</a> from the top. The two shapes overlap, so a single heart rate does
+not sort a patient into sick or well. Take one patient from each group, and the one
+without disease has the higher rate in
 75
-pairs of 100, not in all of them (ties count as half). The black whiskers do not come near each
-other, so the means differ by more than chance would easily produce. Below is the
-size of that difference: 19 beats a minute, with a 95%
-confidence interval from 14 to
-24.
+pairs of 100 (ties count as half). The black whiskers do not come near each other, so
+the means differ by more than chance would easily produce. Below is the size of that
+difference, 19 beats a minute, with a 95% confidence
+interval from 14 to 24.
 
-And what we may not say. The figure does not show that disease lowered anybody's
-heart rate. The patients with disease are also older, and heart rate
+The figure does not show that disease lowered anybody's heart rate. The patients with
+disease are also older, and heart rate
 [falls with age](/lectures/biostatistics/par-meandiff/#how-big-is-the-gap). The
-interval covers the luck of which patients came in. It does not cover how they
-were chosen, or how each test was run and when it was stopped.
+interval covers the luck of which patients came in. It does not cover how they were
+chosen, or how each test was run and when it was stopped.
 
-Beside the old figure goes a short list, for every figure with error bars:
+{{% lectures/takeaway %}}
 
-1.  Say what the whiskers are, and how many patients stand behind each.
-2.  If the point is a difference, draw the difference with its interval.
-3.  Show the patients, or their spread, as well as the mean.
-4.  Check what your interval assumes.
+The patients with heart disease reached a highest heart rate
+19 beats a minute lower on average (95% confidence interval
+14 to 24), and the two groups still
+overlap widely.
+
+{{% /lectures/takeaway %}}
+
+Under the editor's three words you write your answer. The old lines were one standard
+error on each side of the mean. The new ones are 95% confidence intervals, and the
+difference has a line of its own. The doctor reads the new caption twice, which from
+the doctor is applause.
 
 {{% lectures/code %}}
 
@@ -820,16 +806,6 @@ ggplot(marks, aes(x, y)) +
 ```
 
 {{% /lectures/code %}}
-
-## Next morning
-
-The doctor reads the caption twice, which from the doctor is applause. "Good. But
-that was one morning, one test each. Do our patients get *better* over time?"
-
-Our whiskers cannot help there. They compare different people. When the same
-patients are measured twice, whiskers on the two means say nothing about how much
-each one changed, and Cumming and colleagues give that a rule of its own. What
-happens when the average falls, and some patients do not, is the subject of [The Average Went Down](/lectures/data-visualization/change/).
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

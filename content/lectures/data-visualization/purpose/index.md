@@ -18,26 +18,33 @@ params:
 ---
 
 
-The study is written, the doctor has signed it, and three weeks later there is a
-letter from the journal. The editor is polite about the statistics. Then comes the
-last paragraph: "We could not tell what your figures say. Please send new ones."
+Three weeks after the doctor signed the article, the journal's answer is on your desk.
+The editor accepts the statistics. Then comes the last paragraph. "We could not tell
+what your figures say. Please send new ones."
 
-The doctor puts the letter on your desk, on top of the folder. "What is there to
-tell? Everything is in them."
+You are new at a heart clinic, where you look after the numbers. The doctor, a senior
+one who sees the patients, has written an article about heart disease in the patients
+of a folder, and you drew its figures. The doctor wants it in print. Every page of
+figures has come back with a note in the margin except one. You are rather pleased with
+that one, two bars and cholesterol, since it took you an afternoon, and the doctor puts
+it on the finished pile.
 
-That turns out to be the problem, and the subject of this course: how to report data
-so that a reader gets it at a glance, and can check that it is true.
+The doctor drops the rest on top of the folder. "Three hundred and three patients, and
+the editor cannot tell what we found? What is there to tell? Everything is in them."
+
+The doctor thinks the figures only need to make the point harder to miss. This course
+asks whether a chart can be clear and honest at once.
 
 ## Everything is in it
 
-The folder holds the records of heart patients examined at the Cleveland Clinic in
-the 1980s.[^1] You can
+The patients in the folder were examined for a suspected heart problem at the Cleveland
+Clinic in the 1980s.[^1] You can
 [meet them](/lectures/biostatistics/intro/) or
-[download the file](/lectures/data/heart.csv). We drop a row that appears twice, and
-put right a diagnosis that the file had
-[turned around](/lectures/biostatistics/independence/). That leaves 302
-patients, 138 of them with heart disease. And this is the figure we
-sent.
+[download the file](/lectures/data/heart.csv). The doctor's number counts rows. One man
+of 38 is in the file twice, so we drop the repeat. We also put right a diagnosis that
+this copy had [the wrong way round](/lectures/biostatistics/independence/). That leaves
+302 patients, 138 of them with heart disease. This is the
+first figure we sent.
 
 <figure id="fig-sent">
 <img src="figures/fig-sent-1.svg" alt="Two panels of overlapping dots, for patients without and with heart disease. Position shows age and highest heart rate, four colours show the kind of chest pain, and circles or triangles show chest pain in exercise. Heart rate falls with age, one colour is more frequent among patients with disease, and so are the triangles; nothing says which of these is the point." loading="lazy">
@@ -46,13 +53,12 @@ sent.
 
 Look at <a href="#fig-sent" class="quarto-xref">Figure 1</a> for ten seconds and say what it shows.
 
-There is nothing false in it. Each mark is a patient. Left to right is age, and
-bottom to top is the highest heart rate reached in an exercise test. Colour is the
-kind of chest pain the patient came with, and a triangle means chest pain during the
-test. The right-hand panel, headed TRUE, holds the patients with heart disease.
+Nothing in it is false. Each mark is a patient, with age from left to right and the
+highest heart rate reached in an exercise test from bottom to top. Colour is the kind
+of chest pain the patient came with, and a triangle means chest pain during the test.
+The right-hand panel, headed TRUE, holds the patients with heart disease.
 
-No axis has been bent. You could find the 58-year-old with the highest heart rate, if
-you had an afternoon. What you cannot do is name the figure's point. A dozen things
+No axis has been bent. What you cannot do is name the figure's point. A dozen things
 can be compared, and the picture does not say which of them matters.
 
 {{% lectures/code %}}
@@ -83,24 +89,25 @@ ggplot(heart, aes(age, thalach, colour = factor(cp),
 
 {{% /lectures/code %}}
 
-## We knew the answer
+## We knew what it meant
 
-So why did three people look at this figure, nod, and send it?
+You and the doctor both looked at this figure, nodded and sent it, and neither of you
+is careless.
 
-Tap the rhythm of a song you know on a table. In your head the whole tune plays
-along. The person across the table hears knocks.
+Tap the rhythm of a song you know on a table. In your head the whole tune plays along,
+while the person across the table hears knocks.
 
-We were tapping. We had spent weeks on one result: patients who get chest pain in the
-exercise test have heart disease more often. So our eyes go to the triangles, see that
-most of them stand on the right, and report that all is well. The editor does not know
-that the triangles are the story. To the editor they are triangles.
+We were tapping. We had spent weeks on one result, that patients who get chest pain in
+the exercise test have heart disease more often. So our eyes go to the triangles, see
+that most of them are on the right, and report that all is well. The editor has no
+reason to think that the triangles matter more than the colours.
 
-This is the **curse of knowledge**: once we know something, it is hard to picture not
+This is the **curse of knowledge**. Once we know something, it is hard to picture not
 knowing it. It has been tested on charts. Students read a short story about some data,
 saw a graph of it, and were asked what somebody who had *not* read the story would
-notice first. Most of them named the pattern from their own story.[^2] They were
-looking at graphs that others had made. The authors expect the effect to be stronger
-for one's own graphs, but they did not test that.
+notice first. Most of them named the pattern from their own story.[^2] Those
+students were looking at graphs that others had made. The authors expect the effect to
+be stronger for one's own graphs, but they did not test that.
 
 {{% lectures/deeper %}}
 The experiments behind the curse of knowledge
@@ -117,38 +124,26 @@ else to look, and say that these have not been tested.
 
 {{% /lectures/deeper %}}
 
-It is still a good reason to be suspicious of your own nodding.
-
-{{% lectures/takeaway %}}
-
-The person least able to judge whether a figure is clear is the one who drew it.
-
-{{% /lectures/takeaway %}}
-
-Looking harder does not help, then. We need something to hold the figure against.
+So looking harder would not have helped. We need something outside our heads to hold
+the figure against.
 
 ## Write the sentence first
 
 Before you draw, write down one sentence. To write it you must answer three questions.
 
-- **Who reads it?** Readers of a medical journal. They know what angina is, pain from
-  a heart short of blood. They have not seen our folder, and will not learn our codes.
-- **What do they ask?** One question, not five.
-- **What is the answer?** In plain words, with a number in it.
+- **Who reads it?** Readers of a medical journal. They know what angina is (pain from a
+  heart short of blood), but they have never seen our folder or its codes.
+- **What do they ask?** Choose one question.
+- **What is the answer?** Put it in plain words, with a number.
 
 Some charts are made to find the sentence. That is **exploring**, like emptying a
-drawer onto the floor to see what is there. Others pass the sentence on. That is
-**explaining**: handing somebody the one thing they need. Exploring is honest work,
-but its charts are
+drawer onto the floor to see what is there. Others are made to pass the sentence on to
+somebody who needs it, which is **explaining**. Exploring is honest work, but its charts
+are
 [for you and not for the reader](/lectures/artificial-intelligence/visualization/#draw-for-yourself-then-for-others).
 
-{{% lectures/takeaway %}}
-
-If you cannot write the answer in a sentence, you are not ready to draw it.
-
-{{% /lectures/takeaway %}}
-
-<a href="#fig-sent" class="quarto-xref">Figure 1</a> fails here at once, because it tries to answer at least three questions.
+If you cannot yet write the answer as a sentence, you are still exploring. <a href="#fig-sent" class="quarto-xref">Figure 1</a>
+fails at this first step, because it tries to answer at least three questions.
 
 <div class="table-scroll">
 
@@ -160,12 +155,10 @@ If you cannot write the answer in a sentence, you are not ready to draw it.
 
 </div>
 
-Each is fair, and each needs only two things from the folder. We put them all into one
-picture to save space, and lost all three. So we choose the first, which the article is
-about.
-
-Dropping the rest is not hiding, as long as the text says what else you looked at. A
-figure is a claim with its evidence, not the storeroom.
+Each is fair, and each needs only two things from the folder. By putting them into
+one picture we lost all three. So we choose the first, which the article
+is about. If the text says what else we looked at, leaving the rest out of the picture
+hides nothing.
 
 ## One question, one figure
 
@@ -223,8 +216,8 @@ rbind(total, ill, percent = round(100 * ill / total))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That is our sentence, and the figure has only to show it. Another 99
-such patients would probably not give exactly 77%
+That is our sentence, and the figure has only to show it. Another 99 such
+patients would probably not give exactly 77%
 again. So each share gets a **95% confidence interval**, the range of true shares that
 fit our data reasonably well
 ([more about intervals](/lectures/biostatistics/data/)).
@@ -270,17 +263,17 @@ In the new figure a dot marks each share, and the line through it is its interva
 <figcaption>Figure 2: Share of patients in whom heart disease was found, with 95% confidence intervals. 302 patients examined for a suspected heart problem at the Cleveland Clinic.</figcaption>
 </figure>
 
-Compare <a href="#fig-answer" class="quarto-xref">Figure 2</a> with what the editor got. All four changes followed from the
+Compare <a href="#fig-answer" class="quarto-xref">Figure 2</a> with what the editor got. All four changes follow from the
 sentence.
 
-- The **title** says the answer. The old figure had none.
+- The **title** says the answer, where the old figure had no title at all.
 - The **labels** are words. Short codes, TRUE and FALSE are names for a computer.
 - The **counts** show that the 77% rests on
   99 patients.
-- What did not serve the sentence is **gone**: age, heart rate, the four colours.
+- Age, heart rate and the four colours did not serve the sentence, so they are **gone**.
 
-The caption says what the dots and lines are, and who the patients were. Captions are
-not optional: a figure cannot explain how to read itself.[^3]
+The caption says what the marks are and who the patients were, because a figure
+cannot explain how to read itself.[^3]
 
 {{% lectures/code %}}
 
@@ -303,27 +296,25 @@ ggplot(pain, aes(percent, group)) +
 A title that states the answer can state too much, and readers will believe it. So we
 test the sentence once more.
 
-It says "more common in", not "caused by". Two things that turn up together are
-**associated**, which does not show that one brings about the other. The patients with
-pain also differ from the rest in other ways, as
-[the last chapter of the biostatistics course](/lectures/biostatistics/appraisal/#something-walks-in-with-the-pain)
-shows.
+It says "more common in" and stops short of "caused by". Two things that turn up
+together are **associated**, which does not show that one brings about the other. The
+patients with pain may also differ from the rest in age or sex, and
+[comparing like with like](/lectures/biostatistics/appraisal/#something-walks-in-with-the-pain)
+is work that this figure does not do.
 
 It says "patients". These people had been sent to a heart clinic because somebody was
 worried. Even those without the pain had the disease in 31% of
 cases. That is not the risk of a healthy person who gets through an exercise test in
 comfort, which is why the caption says who they were.
 
-And it does not say "2.5 times as common",
-although that is true and sounds more exciting. A ratio alone hides where it started,
-so we print both percentages.
+We also leave out "2.5 times as common",
+although it is true and sounds more exciting. A ratio alone hides where it started, so
+we print both percentages.
 
 ## Graph or table?
 
-The doctor has read the new figure and has a question, which is a good sign. "Is that
-so for the women too?"
-
-We can answer with a table or with a graph. Here is the table.
+The doctor has read the new figure and has a question, which is a good sign. "And for
+the women?"
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -340,9 +331,9 @@ We can answer with a table or with a graph. Here is the table.
 Heart disease by sex and by chest pain in exercise. The interval is in percent.
 {{% /lectures/table %}}
 
-Every number is there, to be looked up and copied. Now answer the doctor from it. You
-have to find two rows, subtract, remember the result, find two more, and subtract
-again. The table holds the answer, and leaves the work to you.
+Every number is there, to be looked up and copied. To answer the doctor from it you
+have to find two rows, subtract, remember the result, find two more and subtract again.
+The table leaves the work to you.
 
 <figure id="fig-sexes">
 <img src="figures/fig-sexes-1.svg" alt="Two panels, women and men. In each, a line rises from patients without pain to patients with pain: among women from 14 to 64 percent, among men from 40 to 81 percent. The interval for women with pain is wide, from about 41 to 82 percent, and rests on 22 patients." loading="lazy">
@@ -350,27 +341,26 @@ again. The table holds the answer, and leaves the work to you.
 </figure>
 
 In <a href="#fig-sexes" class="quarto-xref">Figure 3</a> the answer is a slope, and you see it twice before you have read a
-number. Yes, for the women too. They start lower than the men, and the line goes up in
-both panels.
+number. It is yes for the women too. They start lower than the men, and the line goes
+up in both panels.
 
-It is tempting to go on. The line of the women climbs by
-50 percentage points (the plain difference between
-two percentages), that of the men by 40. Is the pain
-a stronger sign in women? The interval for the women with pain rests on
-22 patients and runs from 41% to
-82%. The figure cannot settle that. Nor does it show that the
-two climbs are equal: with so few women with pain there is no telling, and the long
-upright line lets you see it.
+The line of the women climbs by
+50 percentage points (the plain difference between two
+percentages) and that of the men by 40. Is the pain a
+stronger sign in women? The share for the women with pain rests on 22
+patients, and its interval runs from 41% to
+82%. We cannot tell, either way. With so few women with pain, the
+two climbs may be equal or far apart.
 
 So which should we send? Three statisticians once went through the tables in an issue
-of a journal of their own field. Nearly all, they concluded, were there for comparing,
-and graphs do that better.[^4]
+of a journal of their own field and concluded that nearly all were there for
+comparing, a job that graphs do better.[^4]
 
 {{% lectures/deeper %}}
 Sixty tables of numbers
 <!--slot-->
 
-They counted 60 tables of numbers in that one issue and redrew seven of them as
+The three statisticians counted 60 tables of numbers in that one issue and redrew seven of them as
 graphs, in about the same space. A table still wins when the reader wants the exact
 number, for instance to use it in a calculation.
 
@@ -392,8 +382,7 @@ So choose by what the reader wants to do.
 
 </div>
 
-Our two percentages would also fit in a sentence. They earn a figure because the whole
-article rests on them.
+Our two percentages get a figure because the whole article rests on them.
 
 {{% lectures/code %}}
 
@@ -431,48 +420,46 @@ ggplot(sexes, aes(exang, percent, group = panel)) +
 
 {{% /lectures/code %}}
 
-## Ask somebody who does not know
+## Ten seconds at the front desk
 
-We wrote the sentence and drew the figure from it. We are now exactly as cursed as
-before, only with a better figure. There is one test left, and we cannot take it
-ourselves.
+We are still as cursed as before, only with a better figure, so the last test needs
+somebody else.
 
-Find someone who has not read the article: a colleague from another ward, or whoever is
-at the coffee machine. Show them the figure and its caption for ten seconds. Take it
-away, and ask: "What did it say?" Then be quiet. If you explain, you are testing your
-explanation.
+Find someone who has not read the article, such as a colleague from another ward. Show
+them the figure and its caption for ten seconds, take it away and ask what it said.
+Then be quiet, because if you explain, you are testing your explanation.
 
-If the answer matches your sentence, send the figure. If not, the figure is wrong, not
-the colleague. Ask two or three people, because one may be lucky. The authors of the
-experiments suggest much the same, and say that nobody has tested yet how well it
-works. It costs ten seconds.
+If the answer matches your sentence, send the figure. If not, the fault is in the
+figure and not in the colleague. Ask two or three people, because one may be lucky. The
+authors of the experiments suggest much the same, and say that nobody has yet tested
+how well it works.
 
 You take both figures to the nurse at the front desk, first the one we sent. The nurse
-looks at it politely. "Is it about age?" Then the new one. "More of the ones with
-pain are ill."
+looks at it politely. "Is it about age?" Then you show the new one. "More of the ones
+with pain are ill."
 
-That is the sentence.
+## A slip for the wall
 
-## What goes back to the editor
+{{% lectures/takeaway %}}
 
-So why could nobody say what the first figure showed, when every number in it was
-right? It offered several questions at once and answered none out loud, and we knew the
-answer too well to notice. The repair was mostly not drawing. For every other figure in
-the article, the same slip of paper goes on the wall:
+The nurse could not tell what our first figure showed, and read our finding from the
+second in ten seconds. Of the patients with chest pain in exercise,
+77% had heart disease, against 31% of those without.
+
+{{% /lectures/takeaway %}}
+
+Every value in the first figure was right. It asked several questions at once without
+answering any of them in words, and we knew the answer too well to notice. Most of the
+repair happened before we drew anything.
+
+The other figures in the article will need the same treatment, so you write five
+questions on a slip of paper and pin it to the wall above your desk.
 
 1.  Who reads this?
 2.  What one question does it answer?
 3.  What is the answer, in a sentence, with a number?
 4.  Does the sentence claim more than the data can carry?
 5.  What did someone say who had not been told?
-
-The doctor pins it up, picks the next figure from the pile, and frowns. "This one has a
-sentence. It has one question. And I still have to look at it three times before I
-see it."
-
-So a clear purpose is not enough. Some pictures make us work even when they know what
-they want, because of what the eye can and cannot do by itself. That is the next
-chapter: [What the Eye Does First](/lectures/data-visualization/perception/).
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

@@ -18,50 +18,54 @@ params:
 ---
 
 
-"Do our patients get *better* over time?" the doctor asked. The next figure in
-the editor's pile seems to say yes. It has one line in it, stepping down from
-the first visit to the last, under a headline you may remember from
-[your review of the study](/lectures/biostatistics/appraisal/): "Our exercise
-programme lowers cholesterol."
+"Our exercise programme lowers cholesterol." The doctor typed that headline and
+is fond of it. It sits over a single line that steps down from the first visit to
+the last, and under the line the editor has written, "Please show the patients,
+not only their average. And how do you know what lowered it?"
 
-The editor has written underneath: "Please show the patients, not only their
-average. And how do you know what lowered it?"
+This is one of the figures you drew for the doctor's article about the heart patients,
+which the journal has [sent back](/lectures/data-visualization/purpose/). The folder
+holds the records of 302 people whose hearts were examined at the Cleveland Clinic in
+the 1980s. The clinic's exercise programme starts next year, so six months of it have
+been made up by computer, to practise how it will be judged. This rehearsal takes 60
+of the folder's patients with a cholesterol of 240 mg/dL or more, keeps their real
+starting values[^1] and invents their readings at month 3 and month 6. Nobody in
+this rehearsal goes without the programme. The article shows it on its last pages as
+the plan. The doctor typed over the practice figure what the clinic hopes to print in
+a year, and the editor has read it as a result.
 
-The doctor is puzzled. "It is the same data. The average of the
-patients is the patients."
+"It is the same data," says the doctor, who is puzzled by the first half of the
+note. "The average of the patients is the patients."
 
 ## One line, going down
 
-The follow-up in this chapter is **simulated**. It has 60
-patients whose starting values are real records from the clinic's
-folder,[^1] but the six months that follow never happened. Their cholesterol, a fatty substance in the blood
-counted in milligrams per tenth of a litre (mg/dL), was "measured" at month 0,
-month 3 and month 6.
+Cholesterol is a fatty substance in the blood, counted in milligrams per tenth of
+a litre (mg/dL).
 
 The average (also called the mean) was 285 mg/dL at the start,
-275 at three months and 264 at six.
-Here is the figure as it went to the journal.
+275 at three months and 264 at six. Here is
+what went to the journal.
 
 <figure id="fig-sent">
 <img src="figures/fig-sent-1.svg" alt="A single line with three dots under the title: Our exercise programme lowers cholesterol. Average cholesterol falls from about 285 at month 0 to 275 at month 3 and 264 at month 6. The vertical axis starts just below the lowest average." loading="lazy">
-<figcaption>Figure 1: The figure as we sent it: average cholesterol at three visits. Its title claims what these data cannot show. Simulated data.</figcaption>
+<figcaption>Figure 1: The figure as we sent it, with average cholesterol at three visits. Its title claims what these data cannot show. Simulated data.</figcaption>
 </figure>
 
-The title has to go first. These patients were chosen
-*because* their cholesterol was 240 or more, and there is nobody without the
-programme to compare them with. Part of a high reading is often a passing high:
-a heavy week, an unlucky day. So people picked for a high reading tend to read
-lower the next time, whatever happens in between. This is **regression to the
-mean**, and the biostatistics course
+The headline has to go first, even as a hope for next year, because this design
+could not deliver it. These patients were chosen *because* their cholesterol was
+240 or more, and there is nobody without the programme to compare them with. A
+high reading is often partly a passing high, from a heavy week or an unlucky day.
+So people picked for a high reading tend to read lower the next time, whatever
+happens in between. This is **regression to the mean**, and the biostatistics
+course
 [shows it at work](/lectures/biostatistics/appraisal/#would-they-have-fallen-anyway)
 on invented people who are given nothing at all.
 
-No redrawing repairs a missing comparison group. A figure can say what was
-measured, and no more.
-
-That leaves the line. It is made of three averages. Whether every patient came
-down a little, or some came down a lot while others went up, it would look the
-same. "Cholesterol came down." In whom?
+Redrawing the figure cannot supply the missing comparison group, so the new one
+will have to say only what was measured. Even the plain statement that
+cholesterol came down leaves open in whom it did. The line is made of three
+averages, and it would look the same if every patient had come down a little or
+if some had come down a lot while others went up.
 
 {{% lectures/code %}}
 
@@ -101,9 +105,9 @@ ggplot(means, aes(month, chol)) +
 
 ## Give every patient a line
 
-A class can do better on average while some pupils do worse. Can our average
-fall while some patients rise? Take the first five in the file, few enough to
-check by hand.
+A class can do better on average while some of its pupils do worse, and a group
+of patients can too. We take the first five in the file, few enough to check by
+hand.
 
 {{% lectures/walkthrough id="1" %}}
 Can the average fall while some patients go up?
@@ -123,7 +127,7 @@ Can the average fall while some patients go up?
     +35 −44 −18 −19 +26 = −20  
     −20 / 5 = −4
 
-3.  Now do it the doctor's way: average each visit first, then subtract.
+3.  Now do it the doctor's way and average each visit first, then subtract.
 
     Month 0: 1,440 / 5 = 288  
     Month 6: 1,420 / 5 = 284  
@@ -168,8 +172,7 @@ mean(few$change)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So the doctor is right about the average and wrong about the patients. To see all
-of them, we draw one line each.
+The doctor's arithmetic is sound, and it still hides the two who went up. To see all sixty we draw one line each.
 
 <figure id="fig-all">
 <img src="figures/fig-all-1.svg" alt="Sixty crossing lines in sixty colours between about 170 and 440 mg/dL. Most slope gently downwards, but they zigzag and cross so much that hardly any single patient can be followed." loading="lazy">
@@ -180,7 +183,7 @@ The editor has patients now, in <a href="#fig-all" class="quarto-xref">Figure 2
 plot**, and the name is not a compliment. The sixty colours mean nothing, and a
 legend for them would be taller than the plot.
 
-Still, lines go both ways, which the average did not tell us. So we count.
+Still, lines go both ways. So we count.
 
 {{% lectures/keynumber %}}
 8 of 60
@@ -256,16 +259,14 @@ average on top.
 
 <figure id="fig-grey">
 <img src="figures/fig-grey-1.svg" alt="Many thin grey lines with eight dashed orange ones among them, which end higher than they began. A thick dark line for the average falls gently from 285 to 264, far less than the spread between patients." loading="lazy">
-<figcaption>Figure 3: Grey for most. Dashed orange: higher at month 6 than at the start. Thick: the average. Simulated data.</figcaption>
+<figcaption>Figure 3: Grey for most. Dashed orange lines ended higher at month 6 than they began. The thick line is the average. Simulated data.</figcaption>
 </figure>
 
 Now the 8 can be found, and the average is a gentle
 slope through a wide crowd. "Higher at month 6 than at month 0" is a rule. It
-applies to everybody, and it is written on the figure.
-Picking three patients who illustrate your point nicely is not highlighting. It
-is casting.
-
-The box below has three other ways to show every patient.
+applies to everybody, and it is written on the figure. Had we coloured three
+patients who happen to suit our sentence, the page would look much the same, and
+the reader could not know how they were chosen.
 
 {{% lectures/deeper %}}
 Small charts, sorted bars, before against after
@@ -399,11 +400,12 @@ Small charts, sorted bars, before against after
 
 ## Two readings of one person belong together
 
-"Sixty lines, sixty bars," says the doctor. "Journals print averages with error
-bars. Do that."
+"Sixty lines," says the doctor. "Journals print averages with error bars. Do
+that."
 
-We can. Each visit gets its average and a **95% confidence interval**: a range of
-plausible values for the average of patients like these at that visit.
+We can. Each visit gets its average and a **95% confidence interval**, which is
+the range of values that the data leave plausible for the average of patients like
+these at that visit.
 
 <figure id="fig-bars">
 <img src="figures/fig-bars-1.svg" alt="Three dots falling from 285 to 264, each with a long vertical error bar of about 11 mg/dL either way. The interval of month 0 and that of month 6 overlap very slightly, near 275." loading="lazy">
@@ -416,7 +418,7 @@ tempting to conclude that there is barely a difference.
 
 That reads the bars wrongly. They say how well we know the average at one visit,
 among people who differ a great deal from each other. They say nothing about how
-much each person changed. To see that, we do something outrageous and give our
+much each person changed. To see that, we give our
 five patients each other's month 6 readings.
 
 {{% lectures/walkthrough id="2" %}}
@@ -476,16 +478,12 @@ interval for the average fall, which ran from
 36. The figure cannot tell our patients from a
 shuffled deck, so neither can its reader.
 
-The reason is that a patient who starts high tends to stay high. A
-guide to error bars in experimental biology makes this a rule: when the same
-subjects are measured again and again, bars drawn at each time are irrelevant to
-comparisons over time.[^5]
+The reason is that a patient who starts high tends to stay high. A guide to error
+bars in experimental biology makes a rule of it. When the same subjects are
+measured again and again, bars drawn at each time are irrelevant to comparisons
+over time.[^5] Two readings of one person have to be drawn as a pair or as
+their difference.
 
-{{% lectures/takeaway %}}
-
-Draw two readings of one person as a pair, or as their difference.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -534,24 +532,23 @@ round(rbind(own = about(followup$change),
 So we take each patient's change first, and then the average and interval of
 those 60 numbers.
 
-The average change is a fall of 21 mg/dL.
-Plausible values for it run from
-15 to
-27 (the 95% confidence interval).
-This takes for granted that one patient's change tells nothing about another's.
+The average change is a fall of 21 mg/dL, with
+a 95% confidence interval from 15
+to 27. The interval takes for granted
+that one patient's change tells nothing about another's.
 
 <figure id="fig-estimate">
 <img src="figures/fig-estimate-1.svg" alt="Two panels. On the left, sixty thin lines at months 0, 3 and 6 and a thick average that falls gently. On the right, sixty dots for the changes, mostly below a zero line, eight orange triangles above it, and to their right the average change near minus 21 with a short interval that stays well below zero." loading="lazy">
-<figcaption>Figure 8: Left: every patient, and the average (thick). Right: each change, with the average change and its 95% confidence interval. Orange dashes and triangles: higher at month 6. Simulated data.</figcaption>
+<figcaption>Figure 8: Every patient and the average (thick) on the left, and on the right each change with the average change and its 95% confidence interval. Orange dashes and triangles mark patients higher at month 6. Simulated data.</figcaption>
 </figure>
 
 The right panel of <a href="#fig-estimate" class="quarto-xref">Figure 8</a> shows two different kinds of spread. The dots say
 how much patients differ, from 79 down to
 35 up. The short bar says how well we know their average.
-It is not a forecast for the next one, and it is not the
-effect of the programme.
+It is no forecast for the next patient, and nothing in either panel measures what
+a programme would do.
 
-A layout like this is called an **estimation graphic**: the data, and beside them
+A layout like this is called an **estimation graphic**, with the data and beside them
 the difference with its interval.
 
 {{% lectures/deeper %}}
@@ -663,7 +660,7 @@ The numbers behind the pairs
 
 ## Two axes, any story you like
 
-"Breathlessness got better too," says the doctor. "Put both on one plot.
+"Breathlessness got better in the practice run too," says the doctor. "Put both on one plot.
 Cholesterol on the left axis, breathlessness on the right. When two lines cross,
 people sit up."
 
@@ -688,17 +685,17 @@ early on. Now we slide and stretch the right axis, and touch nothing else.
 
 In <a href="#fig-late" class="quarto-xref">Figure 10</a> it is cholesterol that falls faster and ends underneath. Both figures
 are labelled and use the same six numbers. The second right axis even covers the
-whole score, which looks like a virtue. The crossing is entirely our choice.
+whole score. The crossing is entirely our choice.
 
-Does this fool people? In an experiment, 68 undergraduates answered questions
-about line charts with two series and two axes.[^8] Each chart came in two
-versions with the same data: in one the axes covered the same range, in the other
+Readers can be fooled by this. In an experiment, 68 undergraduates answered
+questions about line charts with two series and two axes.[^8] Each chart came in two
+versions with the same data. In one the axes covered the same range, in the other
 they did not. Right answers fell from 81 in 100 to 16. It is a small study:
 students, only four such charts, and series of the same kind, such as the tanks of
 two imaginary countries. With cholesterol and breathlessness there is not even a
 "same range" to choose.
 
-So we draw two panels, with months that line up.
+So we draw two panels with matching months.
 
 <figure id="fig-panels">
 <img src="figures/fig-panels-1.svg" alt="Two panels sharing the month axis. Above, breathlessness on a scale from 0 to 4 falls from 2.3 to 1.5. Below, cholesterol falls from 285 to 264." loading="lazy">
@@ -785,31 +782,32 @@ c(better = sum(moved < 0), same = sum(moved == 0),
 
 {{% /lectures/code %}}
 
-## What goes back to the editor
+## A new headline
 
-The repaired figure is the estimation graphic. It lacks only a title that says
-what was measured.
+For the figure that goes back we keep the estimation graphic and give it a title
+that says what was measured.
 
 <figure id="fig-repaired">
 <img src="figures/fig-repaired-1.svg" alt="Title: after six months cholesterol was lower on average, and higher in 8 of 60. Subtitle: simulated data, patients chosen for a high first reading, no comparison group. Below, the same two panels as before: patients' lines with the average, and their changes with the average change and its interval below zero." loading="lazy">
-<figcaption>Figure 12: 60 patients offered an exercise programme, chosen for a cholesterol of 240 mg/dL or more, with no comparison group. Left: each patient. Right: each change, their average and its 95% confidence interval. Orange: higher at month 6. Simulated data.</figcaption>
+<figcaption>Figure 12: A rehearsal of an exercise programme with 60 patients chosen for a cholesterol of 240 mg/dL or more, and no comparison group. Each patient is on the left, and each change on the right with their average and its 95% confidence interval. Orange marks patients higher at month 6. Simulated data.</figcaption>
 </figure>
 
-Set <a href="#fig-repaired" class="quarto-xref">Figure 12</a> beside <a href="#fig-sent" class="quarto-xref">Figure 1</a>. Every patient is in it now, and the change
-has its uncertainty. The title gives the programme no credit, and the line under
+Set <a href="#fig-repaired" class="quarto-xref">Figure 12</a> beside <a href="#fig-sent" class="quarto-xref">Figure 1</a>. Every patient is in it now. The title gives the programme no credit, and the line under
 it says why.
 
-So, if the average goes down, has everyone
-improved? Not necessarily, and here they have not. And the editor's second
-question, what lowered it, is answered too: with these data we cannot say. That is
-an answer, and it fits in a subtitle.
+{{% lectures/takeaway %}}
 
-The doctor mourns the old headline briefly, and signs. Then they
-take the next figure from the pile and hold it at arm's length. "Every number in
-this one is right. I have checked them myself. So why do I not believe it?"
+In the rehearsal, average cholesterol fell by
+21 mg/dL (95% interval
+15 to
+27) while
+8 of 60 patients ended higher. With
+nobody outside the programme, nothing here says what lowered it.
 
-Can a picture still lie when all its numbers are true? That is the question of
-[True Numbers, False Picture](/lectures/data-visualization/distortion/).
+{{% /lectures/takeaway %}}
+
+The doctor reads the new title, says that the old headline was a good one, and
+signs.
 
 {{% lectures/code %}}
 

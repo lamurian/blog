@@ -14,10 +14,15 @@ params:
   kind: lecture
 ---
 
-The editor did not complain about the next figure. The doctor does. They hold it at arm's length, as if it might go off. "Every number in this one is right. I
-have checked them myself. So why do I not believe it?"
+The doctor takes a page off the finished pile to show a colleague. It is the one
+figure the editor sent back without a remark, the one you were so pleased with after
+an afternoon's work. The doctor holds it at arm's length, reads the title and stops.
+"Who says 280 is high?"
 
-You know the figure. You drew it.
+You know who says so, because it was you. The page belongs to the doctor's article.
+The other figures in it were all
+[sent back for repair](/lectures/data-visualization/purpose/). This one passed. It
+shows the same 302 patients, from the Cleveland Clinic in the 1980s.
 
 ## Every number is right
 
@@ -45,14 +50,11 @@ at280 <- compare(280)
 round(at280)
 ```
 
-The figure comes from the same folder of real heart patients, examined at the
-Cleveland Clinic in the 1980s.[^source] As before, we drop the row that appears
-twice and repair the [diagnosis that had been turned
-around](/lectures/biostatistics/independence/), which leaves `r nrow(heart)`
-patients.
-
-It splits them by **cholesterol**, a fat in the blood, at 280 mg/dL (milligrams
-per tenth of a litre). Such a dividing line is a **cut-off**.
+The figure splits the patients by **cholesterol**, a fat in the blood, at 280
+mg/dL (milligrams per tenth of a litre). Such a dividing line is a **cut-off**.
+We had dropped the row that appears twice in the folder[^source] and turned the
+[diagnosis column, recorded the wrong way round](/lectures/biostatistics/independence/),
+back again.
 
 ```{r}
 #| label: fig-picked
@@ -75,22 +77,20 @@ ggplot(sides, aes(group, share)) +
        x = "Cholesterol (mg/dL)", y = "With heart disease (%)")
 ```
 
-@fig-picked keeps the rules of
-[What Is This Figure For?](/lectures/data-visualization/purpose/): bars from zero, counts
-printed, the answer in the title. The gap between the bars is
+@fig-picked keeps every rule that
+[we have followed](/lectures/data-visualization/purpose/). The bars start at zero,
+the counts are printed and the title gives the answer. The gap between the bars is
 `r round(at280$high - at280$low)` **percentage points**, one percentage minus the
-other. Plausible values for it run from `r round(at280$lower)` to
-`r round(at280$upper)` points (a **95% confidence interval**), all above zero, the
-value that means no gap. So what is there not to believe?
+other. The data leave plausible a gap anywhere from `r round(at280$lower)` to
+`r round(at280$upper)` points (a **95% confidence interval**), all of it above
+zero, which would mean no gap.
 
-## Who chose 280?
+## Where 280 came from
 
-"Who says 280 is high?" asks the doctor.
-
-Nobody does. A widely used American guideline of 2001 called total cholesterol
-high from 240, and desirable below 200.[^atp] No guideline gave us 280. You did.
-You tried 240, then 260, then 280, and stopped when the two bars stopped looking
-alike. It did not feel like cheating. It felt like looking.
+A widely used American guideline of 2001 called total cholesterol high from 240,
+and desirable below 200.[^atp] No guideline gave us 280. You tried 240, then 260,
+then 280, and stopped when the two bars stopped looking alike. At the time it felt
+like looking.
 
 ```{r}
 #| chunk: neighbours
@@ -124,7 +124,7 @@ sides
 
    below: `r sides["low300", 1]` of `r sides["low300", 2]` = `r round(at300$low)`%
 
-3. See who changed sides: the patients from 280 to 299.
+3. See who changed sides, the patients from 280 to 299.
 
    `r sides["moved", 2]` patients, `r sides["moved", 1]` of them with disease
 
@@ -134,13 +134,14 @@ Which side we put `r sides["moved", 2]` patients on decided what our figure said
 :::
 
 The guideline's 240 gives `r round(compare(240)$high)`% against
-`r round(compare(240)$low)`%, with plausible values for the gap that reach below
-zero. At 300 the plausible values are wide, so this is no proof that the gap there
-is nil. But cholesterol that matters at 280 and not at 300 would be an odd piece of biology.
+`r round(compare(240)$low)`%, with an interval for the gap that reaches below
+zero. At 300 the interval is wide, so this is no proof that the gap there is nil.
+"Cholesterol that matters at 280 and stops mattering at 300 would be an odd piece
+of biology," says the doctor.
 
 ## All the cut-offs at once
 
-Three cut-offs are still a choice of three. We can draw every one that leaves at
+We can draw every cut-off that leaves at
 least 30 patients on each side, a rule that is itself a choice.
 
 ```{r}
@@ -177,8 +178,9 @@ Each point of the line in @fig-cuts is a possible figure. The gap runs
 from `r abs(round(min(every$gap)))` points the other way (less disease above the
 cut-off) to `r round(max(every$gap))` points. The band lies wholly above zero at only
 `r sum(every$lower > 0)` of the `r nrow(every)` cut-offs. Our 280 sits close to
-the highest point of the line, at `r every$cut[which.max(every$gap)]` mg/dL. We did not invent a number. We
-picked one that flattered the story.
+the highest point of the line, at `r every$cut[which.max(every$gap)]` mg/dL. No
+number on our page was invented, and we picked the cut-off that flattered the
+story.
 
 ```{r}
 #| chunk: search
@@ -208,13 +210,13 @@ every$cut[which.max(every$z)]
 mean(shuffled >= every$z[every$cut == 280])
 ```
 
-Worse, the interval at 280 does not know that we searched. How often does such a
-search find something where there is nothing? We **shuffle** the diagnoses among
-the patients, so that cholesterol has nothing to do with
-them. Then we try every cut-off, and do all this a thousand times.
+Worse, the interval at 280 takes no account of our search. To see how often a
+search finds something where there is nothing, we **shuffle** the diagnoses among
+the patients, so that cholesterol has nothing to do with them. Then we try every
+cut-off, and we do all this a thousand times.
 
 ::: {.keynumber value="`r round(100 * mean(shuffled > 1.96))`%"}
-of the shuffled folders had a cut-off with a "significant" gap: one that a single
+of the shuffled folders had a cut-off with a "significant" gap, one that a single
 test, planned in advance, would not put down to chance.
 :::
 
@@ -223,11 +225,14 @@ shuffled folder in `r round(1 / mean(shuffled >= every$z[every$cut == 280]))` ha
 a cut-off at least as convincing as our 280.
 
 ::: {.takeaway}
-The interval around a cut-off does not know how many others you tried.
+Our gap of `r round(at280$high - at280$low)` points came from a cut-off chosen
+after looking.
 :::
 
-The cure is dull. Fix the cut-off before you look, take it from somewhere else,
-and say where. Or [do not cut at all](/lectures/statistics/curves/), which is where we will end up.
+Until this page the trouble was a reader who could not see our point. Here the
+reader sees it at once, and there is hardly a point to see. The cure is dull. Fix
+the cut-off before you look, take it from somewhere else and say where. Or
+[do not cut at all](/lectures/statistics/curves/).
 
 ::: {.deeper title="How we counted what the search is worth"}
 In each shuffled folder we compare the two shares at all `r nrow(every)` cut-offs.
@@ -241,10 +246,10 @@ In the real folder the most convincing cut-off by this measure is
 Of the shuffled folders, `r round(100 * mean(shuffled >= best(heart$disease)))`%
 matched or beat it. That is the chance to quote for the search as a whole.
 
-At the guideline's 240, plausible values run from
+At the guideline's 240, the interval reaches from
 `r abs(round(compare(240)$lower))` point below zero to
 `r round(compare(240)$upper)` above. At 300, with only `r at300$n_high` patients
-above the line, they run from `r abs(round(at300$lower))` below to
+above the line, it reaches from `r abs(round(at300$lower))` below to
 `r round(at300$upper)` above.
 
 The intervals come from `prop.test`, which makes them a little wider than the
@@ -257,8 +262,8 @@ interval speaks for its own cut-off and knows nothing of the search.
 A **histogram** cuts too, many times over, sorting patients into **bins** of
 cholesterol. Somebody, often a program, chooses how wide the bins are and where
 the first one starts. The same patients can then look like noise, a spike or a
-staircase. Try several. A story that appears in only one of them belongs to the
-bins.
+staircase. We try several, and distrust a story that appears in only one of
+them.
 
 ::: {.deeper title="The same patients in four sets of bins"}
 ```{r}
@@ -296,12 +301,10 @@ deserve little trust: a bin with one patient can only say 0% or 100%.
 
 ## Where the axis starts
 
-The doctor remembers the towering bar from
-[Draw It Honestly](/lectures/artificial-intelligence/visualization/#the-bar-that-towers).
-"Bars start at zero. I know that one." A bar is read by its length. A dot on a line
-is read by its position, so its axis need not start there. That does not make the
-choice harmless. Here is the highest heart rate that patients reached in the
-exercise test, averaged for each age group.
+"Bars start at zero. I know that one," says the doctor. A bar is read by its length. A
+dot on a line is read by its position, so its axis need not start there. That does not
+make the choice harmless. Here is the average highest heart rate in the exercise test,
+by age group.
 
 ```{r}
 #| chunk: by-age
@@ -335,14 +338,14 @@ ggplot(merge(ages, limits), aes(group, thalach, group = 1)) +
 
 The youngest and oldest groups differ by `r round(diff(range(ages$thalach)))`
 beats a minute. The first panel of @fig-range calls that a detail, the second a
-collapse. In experiments, readers follow the picture: a cut axis made differences
+collapse. In experiments, readers follow the picture. A cut axis made differences
 look larger, in bar charts[^yang] and in line charts.[^correll] Yet the authors of
 the second study refuse the rule that every axis should start at zero. Sometimes a
 small difference matters, and an axis from zero hides it.
 
-So ask what difference would make the doctor act. For heart rate we have no rule,
-so we choose the third panel, where a gap looks large if it is large next to how
-patients differ. The caption says so, and others may disagree.
+The choice depends on what difference would make the doctor act. For heart rate we
+have no rule, so we take the third panel, where a gap looks large if it is large
+next to how patients differ. The caption says so, and others may disagree.
 
 ## Wide or tall
 
@@ -376,12 +379,12 @@ shape, so pick one you would still defend if the trend went the other way.
 ## The old tricks work
 
 In an online experiment, people judged charts with the numbers printed on them.
-A cut axis, or a line chart of another shape, made a difference look much bigger. With the axis
-upside down, only 7 of 38 could say whether things had got better or worse, against
-39 of 40 with the plain chart.[^pandey] They were paid website workers judging
-made-up scenes, not doctors. Still, the printed numbers did not save them. And in
-a collection of complaints about real charts, a
-cut axis was the most common fault.[^lo]
+A cut axis, or a line chart of another shape, made a difference look much bigger.
+With the axis upside down, only 7 of 38 could say whether things had got better or
+worse, against 39 of 40 with the plain chart.[^pandey] These were paid website
+workers judging made-up scenes, but the printed numbers did not save them. In a
+collection of complaints about real charts, a cut axis was the most common
+fault.[^lo]
 
 ::: {.deeper title="The experiments and the complaints, in numbers"}
 The people in the experiment answered from 1 for a slight difference or change to
@@ -410,8 +413,9 @@ mislead, and were beaten by awkward data.
 
 ## Twenty pictures of nothing
 
-One choice leaves no trace in the figure: which figure. Here are twenty, all
-**artificial**: 25 pairs of random numbers with nothing to do with each other.
+One choice leaves no trace in a figure, the choice of which figure to show. Here
+are twenty, all **artificial**, each with 25 pairs of random numbers that have
+nothing to do with each other.
 
 ```{r}
 #| chunk: noise
@@ -426,7 +430,7 @@ p <- sapply(tests, function(t) t$p.value)
 
 ```{r}
 #| label: fig-noise
-#| fig-cap: "Artificial data: twenty plots of 25 pairs of unrelated random numbers, each with a fitted line."
+#| fig-cap: "Twenty plots of 25 pairs of unrelated random numbers, each with a fitted line. Artificial data."
 #| fig-alt: "Twenty small scatter plots with fitted lines. Most lines are nearly flat. A few slope clearly up or down, although every panel is random numbers."
 #| fig-height: 5.2
 ggplot(noise, aes(x, y)) +
@@ -471,17 +475,17 @@ set.seed(14)
 chol <- lineup(heart, "disease")
 ```
 
-Is what you see more than your eye at work? One test needs no formula and runs
-like a police line-up.[^wickham] Hide the real plot among plots of the same data
-with one column shuffled, so that any relation in them is chance. Then ask somebody
-who has not seen the data to find the odd one.
+A test that needs no formula tells us whether what we see is more than the eye at
+work. It runs like a police line-up.[^wickham] We hide the real plot among plots
+of the same data with one column shuffled, so that any relation in them is chance.
+Then somebody who has not seen the data tries to find the odd one.
 
 First, age against highest heart rate. Write down the number of the panel that
 does not belong.
 
 ```{r}
 #| label: fig-lineup-age
-#| fig-cap: "A line-up: highest heart rate against age. In nineteen panels the heart rates are shuffled."
+#| fig-cap: "A line-up of highest heart rate against age. In nineteen panels the heart rates are shuffled."
 #| fig-alt: "Twenty small scatter plots of the same kind, numbered 1 to 20. In one of them the cloud of dots slopes downwards; the others look shapeless."
 #| fig-height: 5.6
 ggplot(rate$data, aes(age, thalach)) +
@@ -491,11 +495,11 @@ ggplot(rate$data, aes(age, thalach)) +
   theme(axis.text = element_blank())
 ```
 
-Now cholesterol, which is why we are here. Pick again.
+Now cholesterol. Pick again.
 
 ```{r}
 #| label: fig-lineup-chol
-#| fig-cap: "A line-up: cholesterol without and with disease, a bar at each average. Nineteen panels are shuffled."
+#| fig-cap: "A line-up of cholesterol without and with disease, with a bar at each average. Nineteen panels are shuffled."
 #| fig-alt: "Twenty small panels, numbered 1 to 20, each with two columns of dots and a short bar at each average. All look much alike; in some the bars differ a little in height."
 #| fig-height: 5.6
 set.seed(13) # scatter the dots the same way every time
@@ -511,7 +515,8 @@ ggplot(chol$data, aes(disease, chol)) +
 ```
 
 If you have seen age plotted against heart rate before, you are no longer a clean
-witness for the first line-up. Ask a colleague who has not.
+witness for the first line-up. The colleague the doctor meant to show your page to
+has been told nothing, and can try both.
 
 ## Now you may know
 
@@ -526,7 +531,7 @@ sum(gaps >= gaps[chol$real])   # panels with a gap this large
 In the first line-up the real heart rates are in panel `r rate$real`. In the second,
 the real cholesterol is in panel `r chol$real`.
 
-If you found the first, that counts: a blind guess hits it one time in twenty,
+If you found the first, that counts, since a blind guess hits it one time in twenty,
 the same odds as the usual 0.05. The second is harder. The real gap between
 the averages is `r round(gaps[[chol$real]], 1)` mg/dL, and shuffling alone did as
 well or better in `r sum(gaps >= gaps[chol$real]) - 1` of the other nineteen
@@ -538,28 +543,20 @@ A line-up judges only the plot you give it. It would not have caught
 
 ## A true picture of wrong data
 
-All this took the folder to be right. Yet our file arrived with the diagnosis
-[reversed](/lectures/biostatistics/independence/). A chart drawn from it could follow every rule and still
-call the sick healthy. Researchers call such a chart a **mirage**: it reads as
-plausible, and a closer look at the chart, the data or the analysis casts serious
-doubt on it.[^mcnutt] No rule about axes catches that.
+All this took the folder to be right. Yet our copy arrived with the diagnosis the
+wrong way round, and a chart drawn from it could follow every rule and still call
+the sick healthy. Researchers call such a chart a **mirage**. It reads as
+plausible, while a closer look at the chart, the data or the analysis casts
+serious doubt on it.[^mcnutt] No rule about axes catches that.
 
 ## Nobody meant any harm
 
-Some figures are built to mislead. Most faults here need no such plan: a search
-for a signal, a program's default or the best of twenty charts is enough. Intent matters for what we think of
-the author. It changes nothing for the reader, who is misled either way. So ask
-these of every figure, your own first.
+Some figures are built to mislead. Most faults here need no such plan, because a
+search for a signal, a program's default or the best of twenty charts is enough.
+Intent matters for what we think of the author. It changes nothing for the reader,
+who is misled either way.
 
-1. Who chose the cut-offs, bins and limits, before or after seeing the data?
-2. Do other reasonable choices tell the same story?
-3. Can I see the data uncut?
-4. What difference would matter, and is it drawn at that size?
-5. How many charts were looked at before this one?
-6. Could somebody new pick it out of a line-up?
-7. Has anyone checked where the data came from?
-
-## What goes back to the editor
+## A figure without a cut-off
 
 ```{r}
 #| chunk: curve
@@ -574,7 +571,7 @@ at <- predict(fit, data.frame(chol = c(200, 300)),
 round(100 * at)
 ```
 
-The honest figure needs no cut-off. Every patient gets a dot, at the top with
+Every patient gets a dot, at the top with
 disease and at the bottom without. Through them runs a
 smooth curve for the share with disease at each level of cholesterol.
 
@@ -600,7 +597,7 @@ The curve in @fig-honest rises from `r round(100 * at[1])`% at 200 to
 these data cannot tell a gentle rise from none. That is no proof that cholesterol
 does not matter, and no curve from this folder could show what causes what.
 
-The curve is a choice too: it can only rise or fall, so it would smooth over a
+The curve is a choice too, since it can only rise or fall and would smooth over a
 real step.
 
 ::: {.deeper title="What the curve is, and what it assumes"}
@@ -626,12 +623,19 @@ The doctor looks at the two rows of dots for a long time. "Less exciting."
 
 "I believe it."
 
-The figure is honest, for a colleague. A patient waiting at the desk has been
-looking at it upside down, and then the right way up. "My cholesterol is on there
-somewhere," the patient says. "So what is my risk?"
+The doctor takes the slip with our five questions down from the wall, turns it
+over and writes seven more on the back, to be asked of every figure, our own
+first.
 
-Reading it off the curve would be a mistake: everybody on it had been sent for a
-heart examination. What this person needs is the subject of [A Figure for the Patient](/lectures/data-visualization/audience/).
+1. Who chose the cut-offs, bins and limits, before or after seeing the data?
+2. Do other reasonable choices tell the same story?
+3. Can I see the data uncut?
+4. What difference would matter, and is it drawn at that size?
+5. How many charts were looked at before this one?
+6. Could somebody new pick it out of a line-up?
+7. Has anyone checked where the data came from?
+
+Then the slip goes back up, new side out.
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.
