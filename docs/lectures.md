@@ -1554,7 +1554,7 @@ and judge a model. The papers are in [digital-health-references.md](digital-heal
 | 50 | `registries` | Three Lists of the Same Clinics | 2024-02-03 | "How many places of care are there?" Three offices, three numbers | The list is right today. On which computer does it live? |
 | 60 | `hosting` | Somebody Else's Computer | 2024-02-10 | A humming box under a desk, next to the kettle | It has a home. How often is it at home? |
 | 70 | `reliability` | Ninety-Nine Per Cent | 2024-02-17 | The contract promises 99%. The director is pleased. The engineer reaches for a calculator | These stops were accidents. What if somebody wants it to stop? |
-| 80 | `security` | The Day the Screens Went Black | 2024-02-24 | A Friday in May 2017, hospitals in England | We can keep strangers out. Most of our own stops were our own changes |
+| 80 | `security` | The Day the Screens Went Black | 2024-02-24 | A Friday in May 2017, hospitals in England | We can keep strangers out. No cause cost more minutes than our own changes |
 | 90 | `safety` | A Small Update on Tuesday | 2024-03-02 | One line changed, and a list of allergies looks empty | The machine is safe enough. Now, whom does it reach? |
 | 100 | `telehealth` | The Doctor on the Telephone | 2024-03-09 | A patient travels four hours for four minutes | He can hear us from home. Can he also see what we wrote? |
 | 110 | `portal` | My Own Folder | 2024-03-16 | "May I see that?" The patient turns the screen round | Seven in ten in one country look. And the other three? |
