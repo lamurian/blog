@@ -1,5 +1,55 @@
 {
-  "chunks": {},
+  "chunks": {
+    "district": {
+      "code": "district <- read.csv(\"../../data/district.csv\")   # simulated\ndistrict$high <- with(district,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\n# our rule: how much more likely some are to opt out\nweight <- c(3, 2.5, 2, 1.5, 1)[district$wealth] *\n  ifelse(district$age < 30, 3, 1)",
+      "output": ""
+    },
+    "fig-optout": {
+      "alt": "Two lines starting at zero when nobody opts out. The line for high blood pressure rises to about 0.4 points too high at 5% opting out, 0.8 at 10% and 1.7 at 20%. The line for smoking falls slightly below zero, by about a quarter of a point at 20%.",
+      "caption": "Simulated district, invented rule: how far the share among those who stay is from the truth.",
+      "code": "bias <- data.frame(out = 100 * rates,\n  error = 100 * c(high - high[1], smoke - smoke[1]),\n  what = rep(c(\"High blood pressure\", \"Smoking\"), each = 4))\nggplot(bias, aes(out, error, colour = what, shape = what)) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 13, y = 1.55, colour = \"#8a4b00\",\n           label = \"High blood pressure\") +\n  annotate(\"text\", x = 16, y = -0.45, colour = \"#0f7981\",\n           label = \"Smoking\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_x_continuous(breaks = rates * 100,\n                     labels = paste0(rates * 100, \"%\")) +\n  scale_y_continuous(limits = c(-0.6, 1.8)) +\n  labs(x = \"Adults who opt out\",\n       y = \"Error of the share (points)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-optout-1.svg",
+      "output": ""
+    },
+    "fig-road": {
+      "alt": "Five boxes from top to bottom, joined by arrows. One, the user applies to the access body. Two, the body checks and issues a permit. Three, holders hand over the data. Four, the user works in a closed computer room. Five, only results without personal data come out.",
+      "caption": "The road of a request under the European law. Our drawing.",
+      "code": "library(ggplot2)\nroad <- data.frame(step = 1:5, label = c(\n  \"1. The user applies\\nto the access body\",\n  \"2. The body checks\\nand issues a permit\",\n  \"3. Holders hand over\\nthe data\",\n  \"4. The user works in a\\nclosed computer room\",\n  \"5. Only results without\\npersonal data come out\"))\nggplot(road, aes(y = step)) +\n  geom_rect(aes(xmin = 0, xmax = 1, ymin = step - 0.36,\n                ymax = step + 0.36),\n            fill = \"#e4f0f1\", colour = \"#0f7981\") +\n  geom_text(aes(x = 0.5, label = label), lineheight = 0.95) +\n  annotate(\"segment\", x = 0.5, xend = 0.5, y = 1:4 + 0.38,\n           yend = 1:4 + 0.62, colour = \"#161c26\",\n           arrow = arrow(length = unit(5, \"pt\"),\n                         type = \"closed\")) +\n  scale_y_reverse() +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-road-1.svg",
+      "output": ""
+    },
+    "fig-wait": {
+      "alt": "Four horizontal bars, for requests that needed one, two, three, and four or more registers. Each is split into completing the application, deciding and getting the data. The bars grow from about 140 days for one register to about 270 for four or more. Getting the data grows most.",
+      "caption": "Simulated office: average days by stage, for requests that reached their data.",
+      "code": "stages <- c(\"completing\", \"deciding\", \"fetching\")\ngot$group <- factor(pmin(got$sources, 4), 1:4,\n                    c(\"1\", \"2\", \"3\", \"4+\"))\nmeans <- aggregate(got[stages], list(group = got$group), mean)\nlong <- data.frame(group = means$group,\n  stage = factor(rep(stages, each = 4), stages,\n                 c(\"Completing\", \"Deciding\", \"Getting data\")),\n  days = unlist(means[stages]))\nggplot(long, aes(days, group, fill = stage)) +\n  geom_col(position = position_stack(reverse = TRUE),\n           colour = \"white\", width = 0.7) +\n  geom_text(aes(label = round(days)), colour = \"white\",\n            position = position_stack(vjust = 0.5,\n                                      reverse = TRUE)) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#161c26\", \"#0f7981\")) +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"Average days\", y = \"Registers needed\", fill = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-wait-1.svg",
+      "output": ""
+    },
+    "finland": {
+      "code": "expected <- 586.8        # permits, had the old trend gone on\nhospitals <- 234         # approved by four university hospitals\nnational <- 99 * 0.783   # Findata's, the share of those four\nshort <- expected - hospitals - national\nc(short = short, share = short / expected)",
+      "output": "      short       share \n275.2830000   0.4691258 "
+    },
+    "left": {
+      "code": "# share of y among those who stay, on average\nstayers <- function(y, rate, w = weight) {\n  p <- rate * w / mean(weight)        # chance to opt out\n  sum((1 - p) * y) / sum(1 - p)\n}\nrates <- c(0, 0.05, 0.1, 0.2)\nhigh <- sapply(rates, stayers, y = district$high)\nsmoke <- sapply(rates, stayers, y = district$smoker)\nshares <- rbind(high, smoke)\ncolnames(shares) <- paste0(100 * rates, \"%\")\nround(100 * shares, 1)",
+      "output": "        0%   5%  10%  20%\nhigh  32.8 33.2 33.6 34.5\nsmoke 35.2 35.1 35.1 34.9"
+    },
+    "permits": {
+      "code": "permits <- read.csv(\"../files/permits.csv\", na.strings = \"\")\nfor (v in c(\"received\", \"complete\", \"decided\", \"opened\"))\n  permits[[v]] <- as.Date(permits[[v]])\ntable(permits$decision)",
+      "output": "\n  granted   refused withdrawn \n      193        29        18 "
+    },
+    "repair": {
+      "code": "young <- district$age < 30\nreweighted <- function(y, rate) {\n  mean(young) * stayers(y[young], rate, weight[young]) +\n    mean(!young) * stayers(y[!young], rate, weight[!young])\n}\n# (within a group the rule still depends on wealth)\nround(100 * c(high = reweighted(district$high, 0.2),\n              smoke = reweighted(district$smoker, 0.2)), 1)",
+      "output": " high smoke \n 32.8  35.0 "
+    },
+    "waiting": {
+      "code": "waiting <- subset(granted, is.na(opened))  # still no data\nwaited <- as.numeric(as.Date(\"2024-12-31\") - waiting$received)\nrange(waited)\nmedian(c(got$total, waited))               # at least this",
+      "output": "[1] 187 537\n[1] 189"
+    },
+    "waits": {
+      "code": "granted <- subset(permits, decision == \"granted\")\ngot <- subset(granted, !is.na(opened))     # data in hand\ngot$total <- as.numeric(got$opened - got$received)\ngot$completing <- as.numeric(got$complete - got$received)\ngot$deciding <- as.numeric(got$decided - got$complete)\ngot$fetching <- as.numeric(got$opened - got$decided)\nsapply(got[c(\"total\", \"completing\", \"deciding\", \"fetching\")],\n       median)",
+      "output": "     total completing   deciding   fetching \n     184.5       45.0       49.0       76.0 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +122,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/reuse/index.md": "c421903c7e226b6c6c7a6920ad04aea070a366276c44b059210461afd01cf6ac",
-    "content/lectures/digital-health/reuse/index.qmd": "014dc661fc648a7ba792b8f7c9de3d2615bcaefc0cbd2f2e09859214ad14c41f",
+    "content/lectures/digital-health/reuse/figures/fig-optout-1.svg": "d1acfc27669fbe2c3854e9dfb3ece177aeff631e9d99067ffa9c116078d3c943",
+    "content/lectures/digital-health/reuse/figures/fig-road-1.svg": "6aa848ae481d9688991ab853aad0bb8ba075a6aeaf94cff7ac7c56c35a1c976e",
+    "content/lectures/digital-health/reuse/figures/fig-wait-1.svg": "6f21c4090fae74eec7c1f65d469372119c9936d04085fb100ec0d90e0e402c73",
+    "content/lectures/digital-health/reuse/index.md": "8d10a59febb6ea482a4bfd76edb7ed622206d821eaeacfaa8ecc16a3e81146df",
+    "content/lectures/digital-health/reuse/index.qmd": "8d873f603e29f456053ea93ab131d73fe8ff889e0acea9398504cd9d920f1d07",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
