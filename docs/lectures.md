@@ -1893,7 +1893,7 @@ What each one teaches, and with which data. The numbers are ours, to notice when
   their own day; people who go home; compare with the **formula for a simple queue** where it holds; what the shorter wait does to who comes (link `feedback`).
 - `microsimulation` (`district`, simulated; `lifetable`, real): build `policy.R` step by step: people, a yearly lot, a policy, the difference; **static**
   (who would get it today) against **dynamic** (what becomes of them); one life by hand; **synthetic population**; the **same luck** in both worlds, and what happens without
-  it (the noise is twelve times larger); in 40 runs over 20 years visits avoid 59 deaths (runs vary by about 9), salt 38, free tablets 4; years of life 720, 394, 59; who gains: the poorest fifth gets 25%, 22% and 17% of
+  it (the scatter is about nine times wider for visits); in 40 runs over 20 years visits avoid 59 deaths (runs vary by about 9), salt 38, free tablets 4; years of life 720, 394, 59; who gains: the poorest fifth gets 25%, 22% and 14% of (add the years of all runs first, then divide: the mean of `try_option()`'s single shares gives tablets 17%)
   the years; visit the nearest villages first instead of the poorest and their share falls from 25% to 15% at the same number of deaths: **the average cannot see this**; the chance
   error of a model against the doubt about its inputs; compare with a cohort calculation in which everybody is average; what it leaves out. A death avoided here is a death put off beyond the 20 years: say it.
 - `agents` (`measles`, real, Hagelloch 1861): first the **compartment model** (susceptible, infected, recovered) in ten lines and its even mixing; then children with a house and a class who meet:

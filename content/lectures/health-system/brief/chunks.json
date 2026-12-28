@@ -5,7 +5,7 @@
       "output": "       deaths_per_1000_dollars dollars_per_year_of_life\nvisits                     1.0                   1637.9\nsalt                       1.9                   1034.8"
     },
     "doubt": {
-      "code": "strong <- run(\"visits\", change(visit = 7.1))\nsalt_strong <- run(\"salt\", change(per_gram = 1.53))\nnearest <- run(\"visits\", change(first = \"nearest\"))\nserved <- unique(people$village[visits$who])\nadults <- sum(people$village %in% served)\nleft_out <- sum(people$high & !people$village %in% served)\nunserved <- places[!places$village %in% served, ]\nchance <- quantile(visits$each, c(0.1, 0.9))\nper1000 <- round(1000 * visits$mean[c(\"without\", \"with\")] /\n                 visits$helped)\nshare <- function(x) round(100 * x$mean[[\"poorest\"]])",
+      "code": "strong <- run(\"visits\", change(visit = 7.1))\nsalt_strong <- run(\"salt\", change(per_gram = 1.53))\nnearest <- run(\"visits\", change(first = \"nearest\"))\nserved <- unique(people$village[visits$who])\nadults <- sum(people$village %in% served)\nleft_out <- sum(people$high & !people$village %in% served)\nunserved <- places[!places$village %in% served, ]\nchance <- quantile(visits$each, c(0.1, 0.9))\nper1000 <- round(1000 * visits$mean[c(\"without\", \"with\")] /\n                 visits$helped)\n# all years of all runs together: single runs of tablets jump about\nshare <- function(x)\n  round(100 * x$mean[[\"poorest\"]] / x$mean[[\"years\"]])",
       "output": ""
     },
     "fig-bad": {
@@ -39,7 +39,7 @@
       "output": "Free tablets       Visits    Less salt \n          72           17           48 "
     },
     "runs": {
-      "code": "# As try_option() does it, for seeds 1 to 40, but the run without\n# a policy is made only once for each seed.\nseeds <- 1:40\nnow <- lapply(seeds, function(k) follow(0, seed = k))\ndead <- function(d, who = TRUE, by = 20) sum(d[who] <= by, na.rm = TRUE)\nrun <- function(option, s = settings) {\n  r <- reach_of(option, s)\n  each <- sapply(seeds, function(k) {\n    new <- follow(r$drop, s, seed = k)\n    gain <- years_lived(new) - years_lived(now[[k]])\n    c(deaths = dead(now[[k]]) - dead(new),\n      early = dead(now[[k]], by = 10) - dead(new, by = 10),\n      years = sum(gain),\n      poorest = sum(gain[people$wealth == 1]) / sum(gain),\n      without = dead(now[[k]], r$helped),\n      with = dead(new, r$helped))\n  })\n  list(cost = r$cost, who = r$helped, helped = sum(r$helped),\n       mean = rowMeans(each), each = each[\"deaths\", ])\n}",
+      "code": "# As try_option() does it, for seeds 1 to 40, but the run without\n# a policy is made only once for each seed.\nseeds <- 1:40\nnow <- lapply(seeds, function(k) follow(0, seed = k))\ndead <- function(d, who = TRUE, by = 20) sum(d[who] <= by, na.rm = TRUE)\nrun <- function(option, s = settings) {\n  r <- reach_of(option, s)\n  each <- sapply(seeds, function(k) {\n    new <- follow(r$drop, s, seed = k)\n    gain <- years_lived(new) - years_lived(now[[k]])\n    c(deaths = dead(now[[k]]) - dead(new),\n      early = dead(now[[k]], by = 10) - dead(new, by = 10),\n      years = sum(gain),\n      poorest = sum(gain[people$wealth == 1]),\n      without = dead(now[[k]], r$helped),\n      with = dead(new, r$helped))\n  })\n  list(cost = r$cost, who = r$helped, helped = sum(r$helped),\n       mean = rowMeans(each), each = each[\"deaths\", ])\n}",
       "output": ""
     }
   },
@@ -103,8 +103,8 @@
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/health-system/brief/figures/fig-bad-1.svg": "5a94bc8366e24a7760507047ea7f8a6ed03c1b895a62190732911b2e14e1590e",
     "content/lectures/health-system/brief/figures/fig-futures-1.svg": "558ce66fb5db43e0ce761262c1d16adaa621d104a38cbf458130f72f4f033a6b",
-    "content/lectures/health-system/brief/index.md": "42446b4779716dadfdeefc5b91f4d7ee2b30fe61610562ff4fda9e25e7c50a23",
-    "content/lectures/health-system/brief/index.qmd": "1b69ccc4abb97b9dadc5ee9ad12dd759bf3e7127b44817a221aa67e26d703050",
+    "content/lectures/health-system/brief/index.md": "a94b0c61e734e0f72c37f5ee57e913d7c03af1e6cf33c935a5cb9489eef7c109",
+    "content/lectures/health-system/brief/index.qmd": "43f7965e077b0155e51a0ad5d38b2cee2e74a58ac512c3749f03a4c25a3df95c",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-system/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",

@@ -49,7 +49,7 @@ run <- function(option, s = settings) {
     c(deaths = dead(now[[k]]) - dead(new),
       early = dead(now[[k]], by = 10) - dead(new, by = 10),
       years = sum(gain),
-      poorest = sum(gain[people$wealth == 1]) / sum(gain),
+      poorest = sum(gain[people$wealth == 1]),
       without = dead(now[[k]], r$helped),
       with = dead(new, r$helped))
   })
@@ -106,7 +106,9 @@ unserved <- places[!places$village %in% served, ]
 chance <- quantile(visits$each, c(0.1, 0.9))
 per1000 <- round(1000 * visits$mean[c("without", "with")] /
                  visits$helped)
-share <- function(x) round(100 * x$mean[["poorest"]])
+# all years of all runs together: single runs of tablets jump about
+share <- function(x)
+  round(100 * x$mean[["poorest"]] / x$mean[["years"]])
 ```
 
 {{% /lectures/code %}}
@@ -303,7 +305,7 @@ it leaves most of the money unspent, and how far it goes depends on the food
 makers. We advise visits because they held up best in the futures we tried, and
 because they reach the poor. The poorest fifth gets 25 of every
 100 years of life gained by visits, 22 by less salt and
-17 by free tablets. Visit the nearest villages first instead,
+14 by free tablets. Visit the nearest villages first instead,
 and it gets 15.
 
 <figure id="fig-futures">
