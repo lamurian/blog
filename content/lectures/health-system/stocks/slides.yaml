@@ -1,4 +1,204 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A school, four years, and nothing to show
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      A ribbon, a school, a speech.
+
+      A year later there are **fewer** nurses.
+
+      *A province that does not exist: simulated.*
+    notes: |
+      Say it first: the province and its staff file are made by computer. Ask the
+      room whether the school caused the fall. It did not. It had not yet done
+      anything.
+
+  - layout: content
+    heading: What we know
+    body: |
+      At 72 health centres, end of 2023:
+
+      - **498** nurses in post
+      - **41** left during the year
+      - **35** were hired
+
+      *Simulated.*
+    notes: |
+      By the sum of work in the chapter on the workforce, the centres need about
+      465. The director concludes that there are 33 to spare. A year earlier the
+      count was 504.
+
+  - layout: statement
+    heading: A bath
+    body: |
+      The level changes only by what flows **in** and **out**.
+
+      Looking at the level tells you nothing about either.
+    notes: |
+      Stock: a number at one moment, nurses in post. Flow: a number a year, hired
+      and leaving. Ask for two more examples of each before going on.
+
+  - layout: figure
+    heading: The model, drawn
+    chunk: fig-bath
+    body: |
+      Simulated counts. The school is ours.
+    notes: |
+      Two stocks, students in training and nurses in post. Four flows. A school
+      is a second bath higher up that empties into ours after four years.
+
+  - layout: content
+    heading: One in five
+    body: |
+      MIT business students drew the level from the two flows.
+
+      On the easier task, **one in five** did not show it rising and falling as
+      the flows said.
+    notes: |
+      Booth Sweeney and Sterman, conference version of 2000. So do not be shy if
+      the room gets it wrong. The mistake is to copy the shape of the inflow onto
+      the level, or to forget the drain.
+
+  - layout: content
+    heading: Three years by hand
+    chunk: three
+    show: [code, output]
+    notes: |
+      Simulated. 498 plus 35 minus 41 is 492. Then 486.5 and 481.4. A decimal of
+      a nurse is an average. Fewer in post, so slightly fewer leave.
+
+  - layout: statement
+    heading: Where it drifts
+    body: |
+      It stops falling when 35 come and 35 go: about **425** nurses.
+
+      The need is about **465**.
+
+      *Simulated.*
+    notes: |
+      35 divided by the share who leave, 41 in 498. The line of need is crossed
+      in year 7. All of this assumes that the schools there are and the share who
+      leave stay as they were in one year.
+
+  - layout: content
+    heading: System dynamics
+    body: |
+      Stocks, flows, loops and delays, run step by step.
+
+      Jay Forrester, from the mid-1950s. Later John Sterman and many others.
+
+      **Checks:** stands still, loses nobody, survives smaller steps.
+    notes: |
+      With 41 coming and 41 going it stays at 498 for twenty years. Start plus in
+      minus out gives the end. Monthly instead of yearly steps moves year 20 by
+      about one nurse if nothing changes, and by at most eight under the plans.
+
+  - layout: figure
+    heading: Nothing for four years
+    chunk: fig-school
+    body: |
+      Simulated. The school's size is ours.
+    notes: |
+      35 more students a year, all finish and all take a post: generous. The
+      first start work in year 5. The inflow doubles overnight. The level only
+      bends.
+
+  - layout: statement
+    heading: The director's sum
+    body: |
+      "498 and 35 more a year: **1,058** by year 20."
+
+      The model says **756**.
+
+      *Simulated.*
+    notes: |
+      The director added a flow as if nobody ever left. A fuller bath drains
+      faster: the same share of more people is more people.
+
+  - layout: figure
+    heading: Or plug the drain
+    chunk: fig-four
+    body: |
+      Simulated.
+    notes: |
+      Halving the leaving starts at once, which flatters it: nobody sells a
+      halving. Up to year 9 halving is ahead of the school, from year 10 the
+      school. Over twenty years the nurse-years are nearly the same.
+
+  - layout: content
+    heading: Where does each come to rest?
+    chunk: rest
+    show: [code, output]
+    notes: |
+      Simulated. Level at rest is inflow times the years each one stays. Twice
+      the students and half the leaving give the same resting place, 850. The
+      school gets there twice as fast once it starts.
+
+  - layout: statement
+    heading: More work, more leaving
+    body: |
+      A tenth more work for each nurse, a tenth more leaving.
+
+      *The strength of this rule is ours.*
+    notes: |
+      The vicious circle of the chapter on feedback, a reinforcing loop. With
+      less work than today we leave the leaving as it is.
+
+  - layout: figure
+    heading: The fall has no floor
+    chunk: fig-circle
+    body: |
+      Simulated, carry on as now.
+    notes: |
+      With our rule 41 leave every year however few remain, so the line is
+      straight: 378 in year 20. Twice as strong, and it runs away. The school
+      changes little, because it arrives before the circle has a firm grip.
+
+  - layout: content
+    heading: What the minister sees
+    body: |
+      | Nurses in year 4 | |
+      |---|--:|
+      | Carry on | 477 |
+      | New school | 477 |
+      | Halve the leaving | 553 |
+      | Half as many students | 477 |
+
+      *Simulated.*
+    notes: |
+      The school and the cut look the same as doing nothing. By year 10 they are
+      far apart: 627 with the school, 370 with the cut, 456 carrying on.
+
+  - layout: statement
+    heading: Delay fools us twice
+    body: |
+      A good decision looks like a failure.
+
+      A bad one looks like a success.
+    notes: |
+      Forrester, 1971: policies that bring long-run improvement may first depress
+      a system. So count the flows the decision changed, students entered and
+      finished, and say beforehand when the level should turn.
+
+  - layout: content
+    heading: What a bath cannot see
+    body: |
+      - **Who** the nurses are, and where
+      - **Chance**, and one year's counts
+      - Posts and money
+    notes: |
+      Had 37 left instead of 41, the level would never fall below the need. A
+      school of 4 students a year, not 35, would hold the total at the need. There
+      are 580 posts, and with the school the model passes that in year 8. Models
+      that follow persons one at a time see who.
+
+  - layout: statement
+    heading: That was years
+    body: |
+      Now a single morning.
+
+      Thirty people, a closed door, and rain.
+    notes: |
+      The next chapter follows patients one by one through one morning at a
+      health centre.
