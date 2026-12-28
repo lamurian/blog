@@ -20,6 +20,7 @@ params:
         - dir: anova
           question: "Both groups felt better. Did counselling do more than phone calls?"
           data: [therapy]
+          simulated: "two made-up examples of 2,000 people in two groups"
         - dir: regression
           question: "Does stress weigh the same on everyone?"
           data: [mind]
@@ -33,7 +34,7 @@ params:
         - dir: reliability
           question: "If your score changes in a week, have you really changed?"
           data: [therapy, mind, diagnoses]
-          simulated: "1,000 people with two unrelated traits"
+          simulated: "1,000 people with two unrelated traits, and noise added to the students' scores"
         - dir: efa
           question: "Do 23 questions on mood, worry and sleep ask about one thing?"
           data: [mind]
@@ -45,9 +46,11 @@ params:
         - dir: invariance
           question: "Does a question mean the same to somebody with heart trouble?"
           data: [nhanes]
+          invented: "lines for two groups that show how a ruler can differ"
         - dir: irt
           question: "Are heart patients sadder, or simply more tired?"
           data: [nhanes]
+          invented: "two patients' answers"
     - title: "Visits, reasons and causes"
       chapters:
         - dir: mixed
@@ -59,9 +62,11 @@ params:
         - dir: path
           question: "If counselling helps, how does it do it?"
           data: [therapy]
+          simulated: "100,000 patients"
         - dir: sem
           question: "Does poor sleep bring low mood, or is it the other way round?"
           data: [mind, therapy]
+          simulated: "noise added to the students' stress scores"
     - title: "Beyond one study"
       chapters:
         - dir: meta
@@ -70,9 +75,10 @@ params:
         - dir: replication
           question: "Is our own finding solid enough to tell patients about?"
           data: [therapy, beatblues, heart]
-          simulated: "1,000 studies of two groups of 40"
+          simulated: "1,000 studies of two groups of 40, 10,000 small trials and the next trial tried out on the computer"
 ---
 
-Of the 164 patients without heart disease, 125 still told the clinic about
-chest pain, so a psychologist joins the team. Sixteen chapters go from putting a
-number on a feeling to asking whether our result would happen again.
+Of 164 patients in a folder who had no heart disease, 125 reported chest pain
+to their examiners, and nothing records how any of them felt. A psychologist
+joins the clinic where you look after the numbers. Sixteen chapters go from
+putting a number on a feeling to asking whether a result would happen again.

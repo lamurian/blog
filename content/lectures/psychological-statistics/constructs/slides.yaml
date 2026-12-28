@@ -4,7 +4,7 @@ subtitle: Pain without disease, and a way to ask
 slides:
   - layout: statement
     body: |
-      **125** of **164** heart patients without heart disease still reported
+      **125** of **164** patients in the folder without heart disease reported
       chest pain.
 
       "What else could it be?"
@@ -52,10 +52,10 @@ slides:
       | 2 | More than half the days |
       | 3 | Nearly every day |
 
-      Item 9 asks about thoughts of being better off dead or of self-harm.
+      Item 9 asks about thoughts of being better off dead or of hurting oneself.
     notes: |
-      A short ordered ladder of answers is a Likert answer. In a real clinic,
-      any answer above 0 on item 9 is followed up by a person the same day.
+      A short ordered ladder of answers is a Likert answer. In a real clinic a
+      person follows up any answer above "not at all" on item 9 the same day.
 
   - layout: content
     heading: Same total, different people
@@ -108,7 +108,7 @@ slides:
       The link with depression drops from **0.50** to **0.14**.
     notes: |
       These are the students' answers, all 4,000 records. Ask: what could be
-      wrong? Remind them of the reversed label.
+      wrong?
 
   - layout: content
     heading: One student, 0.51 seconds a question
@@ -183,7 +183,8 @@ slides:
     body: |
       **3,188** students of a medical university in China, online, 2021.
 
-      Not our patients. We borrow the method, not the numbers.
+      Far from our patients. They teach how to score, and their scores say
+      nothing about heart patients.
     notes: |
       On average 21 years old, two in three women, Chinese versions of the
       scales, during the pandemic.
@@ -206,18 +207,20 @@ slides:
       or more, once, on a form they filled in themselves.
 
   - layout: content
-    heading: The trial (SIMULATED)
+    heading: The practice trial (simulated)
     chunk: trial
     show: [code, output]
     body: |
-      Made-up answers. No patient was counselled.
+      A program made up the answers: counselling or friendly phone calls.
     notes: |
-      Week 12: counselling about 2.5 points lower than calls, nearer three when
-      the start is allowed for. It says nothing about whether counselling works.
+      Week 12 alone: counselling about 2.5 points lower than calls, 2.75 between
+      patients who started at the same score. It says nothing about whether
+      counselling works.
 
   - layout: statement
-    heading: '"Three points. Is that a lot?"'
+    heading: '"About three points better"'
     body: |
-      We can build a score. We cannot yet say how big a point is.
+      A number for a feeling, on the director's desk. Nobody can yet say
+      whether it is much.
     notes: |
-      The next chapter: How Big Is a Point?
+      The sum forgets which items it came from and is no diagnosis.

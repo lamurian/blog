@@ -26,28 +26,28 @@ num <- function(x, d = 0) {
 pct <- function(x) paste0(round(100 * x), "%")
 ```
 
-The doctor has a form and a pencil. "'Several days' is 1. 'More than half the
-days' is 2. 'Nearly every day' is 3. Add them up. It is arithmetic."
+The doctor has a questionnaire and a pencil, and is adding up the ticked boxes.
+"'Several days' is 1. 'More than half the days' is 2. 'Nearly every day' is 3.
+It is arithmetic."
 
 "Is it?" says the psychologist. "Is the step from 0 to 1 as long as the step
 from 2 to 3?"
 
-Think of a race. First, second and third place give the order of the runners,
-not the seconds between them. You can compute the average place of a running
-club, but what would it measure? Answers on a questionnaire are such places:
-**ordinal**, in order, with steps of unknown length.
+Both work at a [heart clinic](/lectures/psychological-statistics/constructs/)
+where the numbers are your job. Think of a race,
+says the psychologist. First, second and third place give the order of the
+runners and say nothing about the seconds between them. Answers on a
+questionnaire are places of this kind. They are **ordinal**, in order, with steps
+of unknown length.
 
 The form on the desk is the **PHQ-9**, nine questions about symptoms of
 depression in the last two weeks. Each answer counts from 0, "not at all", to 3,
 "nearly every day", so the sum runs from 0 to 27.
-[The previous chapter](/lectures/psychological-statistics/regression/) treated such sums as
-ordinary numbers. Were we allowed to?
 
 ## One question about being tired
 
-Our clinic did not ask its patients, so we borrow answers that adults in the
-United States gave to an interviewer in a national health survey, 2005 to
-2023.[^source]
+Our clinic has not asked its own patients, so we use the answers of US adults
+interviewed for a national health survey between 2005 and 2023.[^source]
 
 ```{r}
 #| chunk: open
@@ -67,12 +67,12 @@ We take everyone of 20 or older who had been told of coronary heart disease or a
 heart attack and answered all nine questions, `r num(sum(nhanes$heart == 1))`
 people, and as many who had never been told so, of the same sex and about the
 same age. This **matching** makes the groups alike in sex and age, so no share
-here is the share in any population. None of these people is our patient.
+here is the share in any population.
 
-Our question is the fourth, "feeling tired or having little energy". (The ninth
-asks about thoughts of being better off dead or of self-harm. We do not use it.
-In a real clinic, a person follows up any answer to it above "not at all" the
-same day.)
+Our question is the fourth, "feeling tired or having little energy". The ninth,
+about thoughts of being better off dead or of hurting oneself, we leave out
+here. In a real clinic a person follows up any answer to it above "not at all"
+the same day.
 
 ```{r}
 #| label: fig-bars
@@ -100,8 +100,8 @@ ggplot(long, aes(share, answer, fill = group)) +
 ```
 
 With a heart condition, @fig-bars shows, "not at all" is rarer and every other
-answer more common. But how big is the difference as a whole, and how sure are
-we?
+answer more common. Four pairs of bars do not yet tell us how big the difference
+is as a whole.
 
 ## The doctor takes an average
 
@@ -126,7 +126,7 @@ The doctor averages the numbers of the answers.
    `r num(sum(counts[1, ] * 0:3) / sum(counts[1, ]), 2)`
 
 ::: {.result}
-The averages are `r num(sum(counts[2, ] * 0:3) / sum(counts[2, ]), 2)` with a
+They are `r num(sum(counts[2, ] * 0:3) / sum(counts[2, ]), 2)` with a
 heart condition and `r num(sum(counts[1, ] * 0:3) / sum(counts[1, ]), 2)`
 without.
 :::
@@ -152,14 +152,14 @@ equal, such a gap would almost never turn up. The test takes for granted that
 people answer independently of one another.
 
 The catch is in step two, which counts "more than half the days" as worth
-exactly two of "several days". Nobody measured that. A difference of `r num(gap, 2)` of a
-step is a length only if the steps have lengths.
+exactly two of "several days". Nobody has measured that. The difference of
+`r num(gap, 2)` is counted in steps of unknown length.
 
 ## Then the doctor takes sides
 
-"Fine," says the doctor. "Tired or not tired." A yes or no needs no steps. Let
-any tiredness count as yes, and compare the groups by their **odds**: how many
-say yes for each one who says no.
+"Fine," says the doctor. "Tired or not tired." A yes or no needs no steps. We
+let any tiredness count as yes and compare the groups by their **odds**, the
+number who say yes for each one who says no.
 
 ```{r}
 #| include: false
@@ -207,12 +207,12 @@ for a yes or no, gives
 But four ordered answers can be cut in three places. Draw the line higher and the
 odds ratio climbs: `r num(cuts[2, "or"], 2)` for "more than half the days" or
 worse, `r num(cuts[3, "or"], 2)` for "nearly every day" alone. Each cut throws
-information away, and whoever chooses the cut chooses the headline.
+information away, and the doctor would get a different headline from each.
 
 ## A tiredness we cannot see
 
-We want all four answers in their order, without saying how long the steps are.
-Imagine that each person carries some amount of tiredness, smooth, with no gaps,
+To use all four answers in order without saying how long the steps are,
+imagine that each person carries some amount of tiredness, smooth, with no gaps,
 and compares it with three fences in their head. Below the first fence the answer
 is "not at all", between the first and the second "several days", and so on. The
 fences may stand at any distance from each other.
@@ -233,11 +233,12 @@ round(rbind("pushed curve" = unname(pushed),
 
 The pushed hill puts `r pct(pushed[1])` of people at "not at all" and
 `r pct(pushed[4])` at "nearly every day". The heart group said
-`r pct(shares[2, 1])` and `r pct(shares[2, 4])`: close, with a single push.
+`r pct(shares[2, 1])` and `r pct(shares[2, 4])`, which is close for a single
+push.
 
 ```{r}
 #| label: fig-fences
-#| fig-cap: "The fences stay, the hill moves: below, it is pushed 0.7 to the right. US adults without a heart condition set the fences."
+#| fig-cap: "The fences stay and the hill moves. Below, it is pushed 0.7 to the right. US adults without a heart condition set the fences."
 #| fig-alt: "Two bell-shaped hills, one above the other, crossed by the same three dashed upright lines. The lower hill sits to the right of the upper one, so less of it lies left of the first line and more of it right of the last line."
 #| fig-height: 4.6
 x <- seq(-5, 7, 0.01)
@@ -282,14 +283,15 @@ Its best push is `r num(coef(fit)["heart"], 2)`, close to the 0.7 we tried. It t
 into an odds ratio.
 
 ::: {.keynumber value="`r num(ratios['heart', 1], 2)`"}
-times as high: the odds of answering above a fence, with a heart condition, at
-the same age and sex. Plausible values run from
+times as high are the odds of answering above a fence with a heart condition,
+at the same age and sex. Plausible values run from
 `r num(ratios["heart", 2], 2)` to `r num(ratios["heart", 3], 2)` (a 95%
 confidence interval).
 :::
 
-The model assumes that this one number holds at all three fences: that is what
-"proportional odds" means.[^gambarota] To a patient, chances are easier to say.
+The model assumes that this one number holds at all three fences, and
+"proportional odds" is the name for that assumption.[^gambarota] A patient will
+follow chances more easily than odds.
 
 ```{r}
 #| chunk: probs
@@ -425,9 +427,9 @@ p_age <- pchisq(deviance(fit) - deviance(varies), 1,
 p_age
 ```
 
-Averaged over each group, the model's chances lie close to what people said. But
-does one odds ratio serve all three fences? We lay the three yes-or-no cuts
-beside it.
+Averaged over each group, the model's chances lie close to what people said.
+That says little about whether one odds ratio is right for every fence, so we
+lay the three yes-or-no cuts beside it.
 
 ```{r}
 #| label: fig-cuts
@@ -453,13 +455,13 @@ ggplot(as.data.frame(cuts), aes(cut, or)) +
 ```
 
 They climb, and the last one sits above the band. A formal test, for the heart
-condition alone, says that this is more than chance: if one number were enough, a
+condition alone, says that this is more than chance. If one number were enough, a
 misfit this large would turn up in only about `r round(1000 * p_one)` samples in
 1,000. With `r num(nrow(nhanes))` people a test notices small things, though, and
 that model misses no share by more than `r num(max(abs(100 * off)), 1)`
 percentage points.
 
-The model also assumes the same push at every age. That assumption fits worse:
+The model also assumes the same push at every age, and that fits worse, since
 the odds ratio is `r num(by_age[1], 1)` under 55 and `r num(by_age[4], 1)` from
 75. Our verdict is that the direction is clear at every fence, and
 `r num(ratios["heart", 1], 1)` is a fair summary. It understates the difference
@@ -536,10 +538,10 @@ A sentence for a paper:
 > people.
 :::
 
-## When does the average mislead?
+## When the average misleads
 
-Here the doctor's average and the model agree. So why bother? Two things can go
-wrong with an average.
+"So my average and your model say the same," says the doctor. On this question
+they do. An average of answers can still go wrong in two ways.
 
 ```{r}
 #| chunk: scores
@@ -608,9 +610,9 @@ Here they are `r paste(num(d, 3), collapse = ", ")`. With steps of 1 their sum,
 
 ## The same level, a different spread
 
-The second trap is nastier. Suppose two groups have the *same* average hidden
-tiredness, but one is more varied. We invent such people. They are
-**simulated**: not our patients, and not from the survey.
+The second way concerns the spread. To see it we need to know the truth, so we
+let the computer make two groups of people with the same average hidden
+tiredness, one more varied than the other.
 
 ```{r}
 #| chunk: simulate
@@ -625,7 +627,7 @@ fooled
 
 ```{r}
 #| label: fig-spread
-#| fig-cap: "SIMULATED people: the same centre, different widths, the same fences."
+#| fig-cap: "Simulated people with the same centre and the same fences, and different widths."
 #| fig-alt: "Two bell-shaped hills with the same centre, one above the other. The upper one is tall and narrow, the lower one low and wide. Three dashed upright lines stand right of the centre. Much more of the wide hill lies beyond the last line."
 #| fig-height: 4.6
 z <- seq(-5, 5, 0.01)
@@ -648,7 +650,7 @@ ggplot(drawn, aes(z, y)) +
 ```
 
 In @fig-spread the fences stand right of the centre, so most people answer "not
-at all", the lowest there is: the floor. The varied group's exhausted people
+at all", the lowest answer there is, called the floor. The varied group's exhausted people
 climb over more fences, while its very fresh ones can only say "not at all". So the average answer is `r num(fooled$estimate[1], 2)` in
 the less varied group and `r num(fooled$estimate[2], 2)` in the more varied one.
 The gap in the answers is far too large for chance. Yet the average tiredness
@@ -665,7 +667,7 @@ sim_cuts <- sapply(1:3, function(k)
 round(sim_cuts, 2)
 ```
 
-Proportional odds is fooled too: it gives both groups the same spread, and
+Proportional odds is fooled too. It gives both groups the same spread and
 reports a push that is not there. The three cuts give a warning, with odds
 ratios from `r num(sim_cuts[1], 1)` to `r num(sim_cuts[3], 1)`, far apart.
 
@@ -711,7 +713,7 @@ value of `r num(abs(fooled$statistic))`. Liddell and Kruschke also report that
 averaging several questions does not cure this.
 :::
 
-## Nine questions are not one
+## Adding all nine
 
 "And my sum of nine?" asks the doctor. We give simulated people of the same two
 kinds nine questions each, every answer with its own bit of chance, and add them
@@ -737,7 +739,7 @@ knitr::kable(
              num(sums[, "narrow"], 1), num(sums[, "wide"], 1)),
   col.names = c("The fences stand", "Less varied", "More varied"),
   row.names = FALSE, align = "lrr",
-  caption = paste("SIMULATED people: average sum of nine",
+  caption = paste("Simulated people. Average sum of nine",
                   "answers, 0 to 27.")
 )
 ```
@@ -747,31 +749,26 @@ the same tilt nine times, with less noise. Fences evenly around the
 centre give sums that agree, because the two sides balance out.
 
 So a sum is a reasonable tool for comparing groups that differ mainly in level
-and have about the same spread. The group higher underneath then has the higher
-average sum. The gap in points is still squeezed near the floor, and that
-floor is crowded: `r pct(mean(rowSums(nhanes[paste0("phq", 1:9)]) == 0))` of the people in this file score 0 on the
-whole PHQ-9. Be careful with a single question, a crowded
-floor, or unequal spreads.
+and have about the same spread. The gap in points is still squeezed near the
+floor, and `r pct(mean(rowSums(nhanes[paste0("phq", 1:9)]) == 0))` of the people
+in this file score 0 on the whole PHQ-9. Be careful with a single question, a
+crowded floor or unequal spreads.
 
-## What we tell the doctor
+## What the doctor may add up
 
-In this survey, people told of a heart condition report tiredness more often than
-others of their sex and about their age. One question does not measure
-depression, and a survey that asks once cannot say what made anybody
-tired. We also ignored how the survey drew and weighted its people, so read this as
-a description of these people, not of the nation, with somewhat more uncertainty
-than shown.
-Tiredness is also what a sick heart does, and that worry returns in
-[Is a Tired Heart a Sad Heart?](/lectures/psychological-statistics/irt/)
+The pencil can stay for comparing groups whose spreads are about alike. Why
+heart patients report more tiredness, these answers cannot say, since a failing
+heart tires people and so does much else. One question does not measure
+depression. We also ignored how the survey chose and weighted its people, so
+there is somewhat more uncertainty than we have shown.
 
 ::: {.takeaway}
-Adding up words is not forbidden. It is an assumption, and now we know how to
-look at it.
+US adults with a heart condition reported being tired more often (proportional
+odds ratio `r num(ratios["heart", 1], 2)`, 95% interval
+`r num(ratios["heart", 2], 2)` to `r num(ratios["heart", 3], 2)`), for reasons
+these answers cannot show, and a sum of nine answers can compare groups whose
+spreads are about alike.
 :::
-
-The psychologist has the next doubt already. "Ask the
-same person next week. Would you get the same answer?" That is
-[Ask Again Tomorrow](/lectures/psychological-statistics/reliability/).
 
 [^source]: National Center for Health Statistics. *National Health and
     Nutrition Examination Survey*, 2005 to 2018 and 2021 to 2023.

@@ -19,39 +19,39 @@ params:
 ---
 
 
-The doctor has a form and a pencil. "'Several days' is 1. 'More than half the
-days' is 2. 'Nearly every day' is 3. Add them up. It is arithmetic."
+The doctor has a questionnaire and a pencil, and is adding up the ticked boxes.
+"'Several days' is 1. 'More than half the days' is 2. 'Nearly every day' is 3.
+It is arithmetic."
 
 "Is it?" says the psychologist. "Is the step from 0 to 1 as long as the step
 from 2 to 3?"
 
-Think of a race. First, second and third place give the order of the runners,
-not the seconds between them. You can compute the average place of a running
-club, but what would it measure? Answers on a questionnaire are such places:
-**ordinal**, in order, with steps of unknown length.
+Both work at a [heart clinic](/lectures/psychological-statistics/constructs/)
+where the numbers are your job. Think of a race,
+says the psychologist. First, second and third place give the order of the
+runners and say nothing about the seconds between them. Answers on a
+questionnaire are places of this kind. They are **ordinal**, in order, with steps
+of unknown length.
 
 The form on the desk is the **PHQ-9**, nine questions about symptoms of
 depression in the last two weeks. Each answer counts from 0, "not at all", to 3,
 "nearly every day", so the sum runs from 0 to 27.
-[The previous chapter](/lectures/psychological-statistics/regression/) treated such sums as
-ordinary numbers. Were we allowed to?
 
 ## One question about being tired
 
-Our clinic did not ask its patients, so we borrow answers that adults in the
-United States gave to an interviewer in a national health survey, 2005 to
-2023.[^1]
+Our clinic has not asked its own patients, so we use the answers of US adults
+interviewed for a national health survey between 2005 and 2023.[^1]
 
 We take everyone of 20 or older who had been told of coronary heart disease or a
 heart attack and answered all nine questions, 2,527
 people, and as many who had never been told so, of the same sex and about the
 same age. This **matching** makes the groups alike in sex and age, so no share
-here is the share in any population. None of these people is our patient.
+here is the share in any population.
 
-Our question is the fourth, "feeling tired or having little energy". (The ninth
-asks about thoughts of being better off dead or of self-harm. We do not use it.
-In a real clinic, a person follows up any answer to it above "not at all" the
-same day.)
+Our question is the fourth, "feeling tired or having little energy". The ninth,
+about thoughts of being better off dead or of hurting oneself, we leave out
+here. In a real clinic a person follows up any answer to it above "not at all"
+the same day.
 
 <figure id="fig-bars">
 <img src="figures/fig-bars-1.svg" alt="Horizontal bars in pairs, one pair for each of four answers. Without a heart condition, not at all is 59%, several days 27%, more than half the days 7% and nearly every day 8%. With one, the shares are 43%, 30%, 10% and 17%." loading="lazy">
@@ -59,8 +59,8 @@ same day.)
 </figure>
 
 With a heart condition, <a href="#fig-bars" class="quarto-xref">Figure 1</a> shows, "not at all" is rarer and every other
-answer more common. But how big is the difference as a whole, and how sure are
-we?
+answer more common. Four pairs of bars do not yet tell us how big the difference
+is as a whole.
 
 {{% lectures/code %}}
 
@@ -140,7 +140,7 @@ What is the doctor's average in each group?
 
 {{% lectures/result %}}
 
-The averages are 1.00 with a
+They are 1.00 with a
 heart condition and 0.63
 without.
 
@@ -155,8 +155,8 @@ equal, such a gap would almost never turn up. The test takes for granted that
 people answer independently of one another.
 
 The catch is in step two, which counts "more than half the days" as worth
-exactly two of "several days". Nobody measured that. A difference of 0.37 of a
-step is a length only if the steps have lengths.
+exactly two of "several days". Nobody has measured that. The difference of
+0.37 is counted in steps of unknown length.
 
 {{% lectures/code %}}
 
@@ -180,9 +180,9 @@ naive
 
 ## Then the doctor takes sides
 
-"Fine," says the doctor. "Tired or not tired." A yes or no needs no steps. Let
-any tiredness count as yes, and compare the groups by their **odds**: how many
-say yes for each one who says no.
+"Fine," says the doctor. "Tired or not tired." A yes or no needs no steps. We
+let any tiredness count as yes and compare the groups by their **odds**, the
+number who say yes for each one who says no.
 
 {{% lectures/walkthrough id="2" %}}
 How much higher are the odds of being tired with a heart condition?
@@ -217,7 +217,7 @@ for a yes or no, gives
 But four ordered answers can be cut in three places. Draw the line higher and the
 odds ratio climbs: 2.25 for "more than half the days" or
 worse, 2.49 for "nearly every day" alone. Each cut throws
-information away, and whoever chooses the cut chooses the headline.
+information away, and the doctor would get a different headline from each.
 
 {{% lectures/code %}}
 
@@ -241,8 +241,8 @@ round(cuts, 2)
 
 ## A tiredness we cannot see
 
-We want all four answers in their order, without saying how long the steps are.
-Imagine that each person carries some amount of tiredness, smooth, with no gaps,
+To use all four answers in order without saying how long the steps are,
+imagine that each person carries some amount of tiredness, smooth, with no gaps,
 and compares it with three fences in their head. Below the first fence the answer
 is "not at all", between the first and the second "several days", and so on. The
 fences may stand at any distance from each other.
@@ -255,11 +255,12 @@ its hill to the right by 0.7, a trial value, and count again.
 
 The pushed hill puts 41% of people at "not at all" and
 14% at "nearly every day". The heart group said
-43% and 17%: close, with a single push.
+43% and 17%, which is close for a single
+push.
 
 <figure id="fig-fences">
 <img src="figures/fig-fences-1.svg" alt="Two bell-shaped hills, one above the other, crossed by the same three dashed upright lines. The lower hill sits to the right of the upper one, so less of it lies left of the first line and more of it right of the last line." loading="lazy">
-<figcaption>Figure 2: The fences stay, the hill moves: below, it is pushed 0.7 to the right. US adults without a heart condition set the fences.</figcaption>
+<figcaption>Figure 2: The fences stay and the hill moves. Below, it is pushed 0.7 to the right. US adults without a heart condition set the fences.</figcaption>
 </figure>
 {{% lectures/code %}}
 
@@ -308,15 +309,16 @@ into an odds ratio.
 2.01
 <!--slot-->
 
-times as high: the odds of answering above a fence, with a heart condition, at
-the same age and sex. Plausible values run from
+times as high are the odds of answering above a fence with a heart condition,
+at the same age and sex. Plausible values run from
 1.81 to 2.24 (a 95%
 confidence interval).
 
 {{% /lectures/keynumber %}}
 
-The model assumes that this one number holds at all three fences: that is what
-"proportional odds" means.[^2] To a patient, chances are easier to say.
+The model assumes that this one number holds at all three fences, and
+"proportional odds" is the name for that assumption.[^2] A patient will
+follow chances more easily than odds.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -467,9 +469,9 @@ round(probs[2, ] / probs[1, ], 2) # each answer alone
 
 ## Does one number serve all three fences?
 
-Averaged over each group, the model's chances lie close to what people said. But
-does one odds ratio serve all three fences? We lay the three yes-or-no cuts
-beside it.
+Averaged over each group, the model's chances lie close to what people said.
+That says little about whether one odds ratio is right for every fence, so we
+lay the three yes-or-no cuts beside it.
 
 <figure id="fig-cuts">
 <img src="figures/fig-cuts-1.svg" alt="Three dots with upright intervals rise from left to right, from about 1.9 to about 2.5. A dashed line in a shaded band near 2.0 runs across. The first dot lies just below it and the third well above it. A dotted line at 1, no difference, is far below all of them." loading="lazy">
@@ -477,13 +479,13 @@ beside it.
 </figure>
 
 They climb, and the last one sits above the band. A formal test, for the heart
-condition alone, says that this is more than chance: if one number were enough, a
+condition alone, says that this is more than chance. If one number were enough, a
 misfit this large would turn up in only about 6 samples in
 1,000. With 5,054 people a test notices small things, though, and
 that model misses no share by more than 1.6
 percentage points.
 
-The model also assumes the same push at every age. That assumption fits worse:
+The model also assumes the same push at every age, and that fits worse, since
 the odds ratio is 3.0 under 55 and 1.7 from
 75. Our verdict is that the direction is clear at every fence, and
 2.0 is a fair summary. It understates the difference
@@ -673,10 +675,10 @@ How we checked, and what to report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## When does the average mislead?
+## When the average misleads
 
-Here the doctor's average and the model agree. So why bother? Two things can go
-wrong with an average.
+"So my average and your model say the same," says the doctor. On this question
+they do. An average of answers can still go wrong in two ways.
 
 The first is the step lengths. We tried other numbers for the answers, keeping
 their order, such as guessed days out of 14. Measured against the spread of the
@@ -770,17 +772,17 @@ Trying other numbers, and why the result cannot flip
 
 ## The same level, a different spread
 
-The second trap is nastier. Suppose two groups have the *same* average hidden
-tiredness, but one is more varied. We invent such people. They are
-**simulated**: not our patients, and not from the survey.
+The second way concerns the spread. To see it we need to know the truth, so we
+let the computer make two groups of people with the same average hidden
+tiredness, one more varied than the other.
 
 <figure id="fig-spread">
 <img src="figures/fig-spread-1.svg" alt="Two bell-shaped hills with the same centre, one above the other. The upper one is tall and narrow, the lower one low and wide. Three dashed upright lines stand right of the centre. Much more of the wide hill lies beyond the last line." loading="lazy">
-<figcaption>Figure 5: SIMULATED people: the same centre, different widths, the same fences.</figcaption>
+<figcaption>Figure 5: Simulated people with the same centre and the same fences, and different widths.</figcaption>
 </figure>
 
 In <a href="#fig-spread" class="quarto-xref">Figure 5</a> the fences stand right of the centre, so most people answer "not
-at all", the lowest there is: the floor. The varied group's exhausted people
+at all", the lowest answer there is, called the floor. The varied group's exhausted people
 climb over more fences, while its very fresh ones can only say "not at all". So the average answer is 0.61 in
 the less varied group and 0.98 in the more varied one.
 The gap in the answers is far too large for chance. Yet the average tiredness
@@ -788,7 +790,7 @@ underneath is the same. Treating ordered answers as numbers
 can show differences that are not there, hide real ones, and even reverse
 them.[^5]
 
-Proportional odds is fooled too: it gives both groups the same spread, and
+Proportional odds is fooled too. It gives both groups the same spread and
 reports a push that is not there. The three cuts give a warning, with odds
 ratios from 1.2 to 3.5, far apart.
 
@@ -907,7 +909,7 @@ round(found, 2)
 
 {{% /lectures/code %}}
 
-## Nine questions are not one
+## Adding all nine
 
 "And my sum of nine?" asks the doctor. We give simulated people of the same two
 kinds nine questions each, every answer with its own bit of chance, and add them
@@ -923,7 +925,7 @@ up. Both kinds still have the same average tiredness.
 
 </div>
 <!--slot-->
-SIMULATED people: average sum of nine answers, 0 to 27.
+Simulated people. Average sum of nine answers, 0 to 27.
 {{% /lectures/table %}}
 
 With the fences to one side, the sums still differ, because nine questions add
@@ -931,11 +933,10 @@ the same tilt nine times, with less noise. Fences evenly around the
 centre give sums that agree, because the two sides balance out.
 
 So a sum is a reasonable tool for comparing groups that differ mainly in level
-and have about the same spread. The group higher underneath then has the higher
-average sum. The gap in points is still squeezed near the floor, and that
-floor is crowded: 33% of the people in this file score 0 on the
-whole PHQ-9. Be careful with a single question, a crowded
-floor, or unequal spreads.
+and have about the same spread. The gap in points is still squeezed near the
+floor, and 33% of the people
+in this file score 0 on the whole PHQ-9. Be careful with a single question, a
+crowded floor or unequal spreads.
 
 {{% lectures/code %}}
 
@@ -957,27 +958,23 @@ round(sums, 1)
 
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What the doctor may add up
 
-In this survey, people told of a heart condition report tiredness more often than
-others of their sex and about their age. One question does not measure
-depression, and a survey that asks once cannot say what made anybody
-tired. We also ignored how the survey drew and weighted its people, so read this as
-a description of these people, not of the nation, with somewhat more uncertainty
-than shown.
-Tiredness is also what a sick heart does, and that worry returns in
-[Is a Tired Heart a Sad Heart?](/lectures/psychological-statistics/irt/)
+The pencil can stay for comparing groups whose spreads are about alike. Why
+heart patients report more tiredness, these answers cannot say, since a failing
+heart tires people and so does much else. One question does not measure
+depression. We also ignored how the survey chose and weighted its people, so
+there is somewhat more uncertainty than we have shown.
 
 {{% lectures/takeaway %}}
 
-Adding up words is not forbidden. It is an assumption, and now we know how to
-look at it.
+US adults with a heart condition reported being tired more often (proportional
+odds ratio 2.01, 95% interval
+1.81 to 2.24), for reasons
+these answers cannot show, and a sum of nine answers can compare groups whose
+spreads are about alike.
 
 {{% /lectures/takeaway %}}
-
-The psychologist has the next doubt already. "Ask the
-same person next week. Would you get the same answer?" That is
-[Ask Again Tomorrow](/lectures/psychological-statistics/reliability/).
 
 [^1]: National Center for Health Statistics. *National Health and
     Nutrition Examination Survey*, 2005 to 2018 and 2021 to 2023.

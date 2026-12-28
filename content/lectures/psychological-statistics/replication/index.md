@@ -3,7 +3,8 @@ title: Would It Happen Again?
 description: >-
   Before the team publishes, the psychologist asks it to attack its own result.
   We run every defensible analysis of the simulated trial, rehearse the next one
-  on the computer, and say what may now be told to 125 patients.
+  on the computer, and write what the clinic may say to a patient with chest
+  pain and no heart disease found.
 date: 2023-10-14T00:00:00.000Z
 weight: 160
 tags:
@@ -20,13 +21,17 @@ params:
 ---
 
 
-The doctor has a draft. The counselled patients ended the trial lower on the
-PHQ-9, a depression score from 0 to 27 where higher is worse. "Publish it," says
-the doctor, "and offer counselling to everybody." The director asks what that
-costs. The psychologist asks, "Would it happen again?"
+The doctor has written a draft and wants it sent. It reports that in the
+[practice trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot),
+counselling against friendly phone calls,[^1] the counselled patients ended
+with a lower depression score (PHQ-9, 0 to 27), and it proposes counselling for
+everybody. The director, holding the budget, asks what that would cost. The
+psychologist reads to the end and asks, "Would it happen again?"
 
-The trial is **simulated**, made up by a computer for teaching.[^1] It says
-nothing about whether counselling works.
+The job of attacking the draft falls to you, who look after the numbers at this
+heart clinic (see the
+[first chapter](/lectures/psychological-statistics/constructs/)). Nothing that
+survives can show that counselling works.
 
 ## A small p-value is not a promise
 
@@ -39,8 +44,8 @@ Suppose, generously, that its gap is the true one, and run it again at the same
 size. Chance pushes the new result up or down. The truth sits on the line, so the
 repeat falls on either side of it, like a tossed coin.
 
-So a repeat is "significant" half the time, not 95 times in 100. After p = 0.01
-it is 73 times in 100, and after
+So a repeat is "significant" half the time, far short of the 95 times in 100
+that the doctor had in mind. After p = 0.01 it is 73 times in 100, and after
 p = 0.001 it is 91, if the next study is
 alike and the first estimate was not lucky. This chance of finding an effect that
 is really there is called [**power**](/lectures/statistics/power/).[^2]
@@ -60,9 +65,8 @@ setNames(round(pnorm(z - qnorm(0.975)), 2), p)
 
 ## A hundred studies, done again
 
-The Open Science Collaboration repeated 100 studies from
-three psychology journals, with high power and, where it could, the original
-materials.[^3]
+The Open Science Collaboration repeated 100 studies from three psychology
+journals, with high power.[^3]
 
 {{% lectures/keynumber %}}
 36%
@@ -72,20 +76,20 @@ of the repeats had a "significant" result. Of the original studies, 97% had one.
 
 {{% /lectures/keynumber %}}
 
-Their effects were on average half as large. A repeat can fail by chance: even
-with 80% power, one repeat in five misses a real effect. The first estimate may have
+Their effects were on average half as large. A repeat can fail by chance, since
+even with 80% power one repeat in five misses a real effect. The first estimate may have
 been too large, or the people may differ. One of the studies may be weak,
 mistaken or, rarely, made up. One failed **replication** cannot tell these apart.
 "It did not replicate, so it was fraud" is as wrong as the doctor's promise.
 
-## Try enough, and nothing becomes something
+## Try enough and something turns up
 
-Another reason needs no bad intention. Another archer, a worse one, shoots at a
-barn wall and then paints the target around the arrow. An analyst does it in
-sensible steps: try another outcome, allow for sex, drop those who missed
-sessions. Each can be defended. The trouble is choosing after seeing which one
-"works". This is **the garden of forking paths**. Let us try it in a new computer-made study, where the
-treatment does nothing at all.
+A second reason needs no bad intention. Picture a poor archer who shoots at a
+barn wall and then paints the target around the arrow. An analyst does the same
+in sensible steps, such as trying another outcome, allowing for sex or dropping
+those who missed sessions. Each can be defended. The trouble is choosing after seeing which one
+"works". This is **the garden of forking paths**. Try it on a
+computer-made study where the treatment does nothing.
 
 {{% lectures/walkthrough id="1" %}}
 How often does a study of nothing find something?
@@ -112,8 +116,8 @@ How often does a study of nothing find something?
 {{% lectures/result %}}
 
 The best of 18 analyses "finds" something in
-22% of studies of nothing, not in about
-5%.
+22% of studies of nothing, although a
+single test at this level should do so in about 5%.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -158,55 +162,58 @@ alarms
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Simmons, Nelson and Simonsohn showed with simulations and two experiments that
-such freedom dramatically raises the rate of false alarms.[^4]
+Simulations and two experiments by Simmons, Nelson and Simonsohn showed the
+same.[^4]
 
 ## Every road through our trial
 
-Which analysis of our trial did we choose? The psychologist had
-written down one before the data came: the change from week 0 to week 12. The
-repair is to show every sensible road. A **multiverse analysis** repeats the analysis under every reasonable choice, to
+The practice trial offered choices too. Before the data came, the psychologist had
+written down one analysis, the change from week 0 to week 12. To see what the
+other choices would have done, we show every sensible road. A **multiverse analysis** repeats the analysis under every reasonable choice, to
 see how much the answer depends on the choosing.[^5]
 
 We vary what is compared, who counts, and what else is allowed for, which makes
 36 analyses. Each gives a **gap** at week 12: counselling minus
 phone calls, in points. Below zero means that counselled patients did better.
-Around each is its 95% confidence interval, the range of values that fit the
-data reasonably well.
+Each has its 95% confidence interval.
 
 <figure id="fig-curve">
 <img src="figures/fig-curve-1.svg" alt="Top: points with vertical intervals rising gently from left to right, from about minus 2.9 to minus 2.4. Every interval lies wholly below the zero line. The triangle is the leftmost point. Bottom: rows of squares for what is compared, which patients, other facts and therapists. Week 12 alone and weekly averages on finishers gather on the right, nearer zero; straight lines on everybody and the change since week 0 gather on the left." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: the gap in every analysis, with 95% intervals. Squares show the choices made; the triangle was written down first.</figcaption>
+<figcaption>Figure 1: Practice trial (simulated), the gap in every analysis, with 95% intervals. Squares show the choices made; the triangle was written down first.</figcaption>
 </figure>
 
-All 36 intervals in <a href="#fig-curve" class="quarto-xref">Figure 1</a> lie below zero. The gap runs
-from 2.4 to
-2.9 points: the direction does not depend on
-these choices, but the size does. The analysis written down first, the triangle,
-finds as large a gap as any. It stays the main result because it was chosen
-first, and an honest report adds that the other roads mostly find less. In
+In <a href="#fig-curve" class="quarto-xref">Figure 1</a> every interval lies below zero, so the direction does not depend on
+these choices, though the size does. The analysis written down first, the
+triangle, finds as large a gap as any. It was chosen first, so an honest report
+gives it as planned, adds that the other roads mostly find less, and shows
+beside it the
+2.75
+points between patients who started at the same score. In
 34 of the 36, the interval also includes gaps
 smaller than 2 points, the smallest that the psychologist thinks [worth
 having](/lectures/psychological-statistics/effect/).
 
-The picture does **not** show what all roads share: the same patients,
-therapists and questionnaire, and the same invented answers. If patients
-reported better scores because they knew they were counselled, or if those who
-left fared far worse than their last scores suggest, every point is wrong
-together.
+The picture does **not** show what all roads share, which is the same patients,
+therapists and questionnaire and the same invented answers. If patients reported
+better scores because they knew they were counselled, or if the
+70 who left fared far worse than their last scores
+suggest, every analysis is wrong together.
 
 {{% lectures/takeaway %}}
 
-36 analyses that agree are still one study.
+All 36 analyses favour counselling, by
+2.4 to 2.9
+points, and 34 of them cannot rule out less than 2. They
+are still one invented study.
 
 {{% /lectures/takeaway %}}
 
-So "they all agree, so it is true" is a misreading. A multiverse tests our
-choices, not our data. Drawn after seeing the results, it is also
-**exploratory**: found by looking, not predicted.
+So "they all agree, so it is true" is a misreading, because a multiverse tests
+our choices and leaves the data as they were. Since we drew it after seeing the
+results, it is also **exploratory**, found by looking.
 
 {{% lectures/deeper %}}
-The analyses choice by choice, and a sentence for a paper
+The analyses choice by choice, and a real trial that is less kind
 <!--slot-->
 
 [Would You Believe This Study?](/lectures/biostatistics/appraisal/) met a cousin
@@ -274,6 +281,41 @@ In a paper the multiverse would read like this:
 > PHQ-9 points, and all 95% intervals excluded zero. These analyses were not
 > planned and are reported as exploratory.
 
+**A real trial is less kind.**
+
+Real data can leave less room. A **real** trial with 100 patients tried Beating
+the Blues, a computer program for a talking therapy, against usual care.[^6]
+Suppose the program made no difference. Leave out the patients' antidepressants
+and how long they had been depressed, and a gap this large would turn up in
+about 5 trials in 100. Allow for them, and it is about
+17. Only the first is called "significant", and
+neither shows that the program does nothing. Whoever reports one should report
+the other.
+
+Depression was measured with another questionnaire, the Beck Depression
+Inventory, where higher is worse. The two facts are whether a patient took
+antidepressants, and how long the
+depression had already lasted. Each analysis is a mixed model.
+
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Allowed for          | Program lower by (points) |     p |
+|:---------------------|--------------------------:|------:|
+| Neither              |                       3.3 | 0.048 |
+| Antidepressants      |                       2.4 | 0.168 |
+| Length of depression |                       3.2 | 0.053 |
+| Both                 |                       2.4 | 0.171 |
+
+</div>
+<!--slot-->
+A real trial: the verdict depends on what is allowed for.
+{{% /lectures/table %}}
+
+The gap moves from 2.4 to
+3.3 points, and allowing for
+antidepressants does most of the moving.
+
 {{% lectures/code %}}
 
 ``` r
@@ -291,6 +333,29 @@ round(apart[1:2], 2) # counselling minus calls, 95% interval
 ```
 
     [1] 0.09 0.36
+
+``` r
+blues <- read.csv("../../data/beatblues.csv") # real patients
+blues$treatment <- factor(blues$treatment, c("usual", "program"))
+months <- c(2, 3, 5, 8)
+long <- reshape(blues, direction = "long", idvar = "patient",
+  varying = paste0("bdi_", months), v.names = "bdi",
+  timevar = "month", times = months)
+sets <- c(none = "", drug = "+ drug", episode = "+ episode",
+          both = "+ drug + episode")
+real <- sapply(sets, function(extra) {
+  f <- paste("bdi ~ bdi_0 + month + treatment", extra,
+             "+ (1 + month | patient)")
+  fit <- lmerTest::lmer(as.formula(f), long)
+  est <- summary(fit)$coefficients["treatmentprogram", ]
+  c(gap = est[[1]], p = est[[5]])
+})
+round(real, 3)
+```
+
+          none   drug episode   both
+    gap -3.261 -2.372  -3.217 -2.367
+    p    0.048  0.168   0.053  0.171
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
@@ -471,89 +536,22 @@ sapply(split(width[mixed], roads$therapists[mixed]), mean) |>
                 1.97             1.91             2.03 
 
 {{% lectures/then %}}
-The analyses choice by choice, and a sentence for a paper
+The analyses choice by choice, and a real trial that is less kind
 {{% /lectures/then %}}
-{{% /lectures/code %}}
-
-## A real trial is less kind
-
-Real data can leave less room. A **real** trial with 100 patients tried Beating
-the Blues, a computer program for a talking therapy, against usual care.[^6]
-Suppose the program made no difference. Leave out the patients' antidepressants
-and how long they had been depressed, and a gap this large would turn up in
-about 5 trials in 100. Allow for them, and it is about
-17. Only the first is called "significant", and
-neither shows that the program does nothing. Whoever reports one should report
-the other.
-
-{{% lectures/deeper %}}
-The real trial, analysed four ways
-<!--slot-->
-
-Depression was measured with another questionnaire, the Beck Depression
-Inventory, where higher is worse. The two facts are whether a patient took
-antidepressants, and how long the
-depression had already lasted. Each analysis is a mixed model.
-
-{{% lectures/table %}}
-<div class="table-scroll">
-
-| Allowed for          | Program lower by (points) |     p |
-|:---------------------|--------------------------:|------:|
-| Neither              |                       3.3 | 0.048 |
-| Antidepressants      |                       2.4 | 0.168 |
-| Length of depression |                       3.2 | 0.053 |
-| Both                 |                       2.4 | 0.171 |
-
-</div>
-<!--slot-->
-A real trial: the verdict depends on what is allowed for.
-{{% /lectures/table %}}
-
-The gap moves from 2.4 to
-3.3 points, and allowing for
-antidepressants does most of the moving.
-
-{{% /lectures/deeper %}}
-{{% lectures/code %}}
-
-``` r
-blues <- read.csv("../../data/beatblues.csv") # real patients
-blues$treatment <- factor(blues$treatment, c("usual", "program"))
-months <- c(2, 3, 5, 8)
-long <- reshape(blues, direction = "long", idvar = "patient",
-  varying = paste0("bdi_", months), v.names = "bdi",
-  timevar = "month", times = months)
-sets <- c(none = "", drug = "+ drug", episode = "+ episode",
-          both = "+ drug + episode")
-real <- sapply(sets, function(extra) {
-  f <- paste("bdi ~ bdi_0 + month + treatment", extra,
-             "+ (1 + month | patient)")
-  fit <- lmerTest::lmer(as.formula(f), long)
-  est <- summary(fit)$coefficients["treatmentprogram", ]
-  c(gap = est[[1]], p = est[[5]])
-})
-round(real, 3)
-```
-
-          none   drug episode   both
-    gap -3.261 -2.372  -3.217 -2.367
-    p    0.048  0.168   0.053  0.171
-
 {{% /lectures/code %}}
 
 ## Do not plan for the effect you found
 
 The team wants a second trial, just big enough to find the gap we saw. But
 whoever measures only the fish that stay in a wide-meshed net will think the lake
-is full of large fish. "Significant" is such a net, so published results,
-especially from small studies, tend to be too large. Let the computer draw the
+is full of large fish. "Significant" is such a net, so published results tend to
+be too large. Let the computer draw the
 gap that each of 10,000 small trials would find, with 25 patients in each group
 and a true gap of exactly 2 points.
 
 <figure id="fig-curse">
 <img src="figures/fig-curse-1.svg" alt="Two histograms of the gap found, one above the other. The upper one, trials with p of 0.05 or more, rises to a peak near the true value of 2 and stops short at 2.5 points. The lower one, trials with p below 0.05, starts at 2.5 points and falls away, mostly ending by 5." loading="lazy">
-<figcaption>Figure 2: Invented trials with a true gap of 2 points (dashed line). The ‘significant’ ones nearly all overstate it.</figcaption>
+<figcaption>Figure 2: Invented trials with a true gap of 2 points (dashed line). Nearly all the ‘significant’ ones overstate it.</figcaption>
 </figure>
 
 On average the trials find 2.0 points, the truth.
@@ -561,8 +559,7 @@ The 36% that reach "significance" find
 3.3 points on average. This is often called the
 **winner's curse**. Gelman and Carlin advise estimating such exaggeration when
 planning a study.[^7] So we plan for the **smallest gap worth having**, 2
-points at week 12, not for the gap just found. That 2 is a judgement, and it is
-written down as one.
+points at week 12, not for the gap just found. That 2 is a judgement.
 
 {{% lectures/code %}}
 
@@ -594,10 +591,10 @@ ggplot(tried, aes(seen)) +
 
 ## Rehearse the next trial
 
-A theatre company plays the whole piece through before opening night. We can do
-that with the next trial, whose repeated visits, therapists and leavers are too
-much for [simple formulas](/lectures/biostatistics/power/). So we let the
-computer try it out, many times over.
+The next trial has repeated visits, therapists and leavers, which are too much
+for [simple formulas](/lectures/biostatistics/power/). So we let the computer
+try it out, many times over, as a theatre company rehearses before opening
+night.
 
 {{% lectures/walkthrough id="2" %}}
 Are 200 patients enough?
@@ -722,7 +719,7 @@ plans
 {{% /lectures/walkthrough %}}
 <figure id="fig-power">
 <img src="figures/fig-power-1.svg" alt="Two rising lines. The share of trials that find the gap climbs with the number of patients, from about half at 100 patients to between roughly 80 and 95 percent at 300. The line for 16 therapists, with triangles and dashed, lies above the line for 8 therapists, with circles and solid. A dotted line marks 80 percent." loading="lazy">
-<figcaption>Figure 3: Trials invented from the SIMULATED one, 150 a point. Bars show how far chance could move each; the dotted line is 80%.</figcaption>
+<figcaption>Figure 3: Trials invented from the practice trial (simulated), 150 a point. Bars show how far chance could move each; the dotted line is 80%.</figcaption>
 </figure>
 
 With 100 patients and 8 therapists (<a href="#fig-power" class="quarto-xref">Figure 3</a>), the gap is found in
@@ -824,9 +821,9 @@ ggplot(shown, aes(patients, found, colour = Therapists,
 
 ## Write it down, then let others check
 
-A plan protects us only if it is fixed before the results are in.
 **Preregistration** means writing the question and the analysis down, dated and
-public, before seeing the outcomes: the archer paints the target first.[^8]
+public, before seeing the outcomes, so that the archer paints the target
+first.[^8]
 In a **registered report**, a journal accepts the plan before there are results.
 In one comparison in psychology, the first hypothesis was supported in 96% of
 ordinary reports and 44% of registered ones, perhaps because of less selective publishing and fewer false
@@ -835,12 +832,13 @@ questionnaire or a coding mistake.
 
 Our plan asks whether counselling lowers the PHQ-9 more than friendly calls by week
 12, in at least 200 patients with 16
-therapists. Any answer above 0 on item 9 of the questionnaire, about being better
-off dead or hurting oneself, is followed up by a person the same day. If the
+therapists. Any answer above 0 on item 9 of the questionnaire, about thoughts of
+being better off dead or of hurting oneself, is followed up by a person the same
+day. If the
 whole interval lies below 2 points of benefit, we do not roll out. If it holds
 both 0 and 2, we cannot tell, and we say so.
 
-So that others can check, reporting standards called JARS ask authors to keep
+Reporting standards called JARS ask authors to keep
 planned findings apart from those found by looking.[^10] Share
 what lets a stranger repeat the numbers, and the data if you may. Removing names
 does not make data anonymous, and answers about mood are sensitive.
@@ -937,11 +935,11 @@ sapply(used, function(p) p$Version)
 
 ## The 125 patients
 
-The course began with a line in the folder of real patients.[^15]
-
-Of 164 patients without heart disease, 125 still
+In the folder of real patients,[^15] of the 164 without heart
+disease 125 still
 reported chest pain, 16 of them typical angina, the kind that
-sounds most like the heart. What has the course found?
+sounds most like the heart. The psychologist once said "Ask them" about these
+patients, and the doctor answered "In numbers".
 
 - A feeling [becomes a score](/lectures/psychological-statistics/constructs/) by adding
   [steps that need not be equal](/lectures/psychological-statistics/ordinal/), and the
@@ -954,7 +952,7 @@ sounds most like the heart. What has the course found?
 - Students' [stress goes with
   depression](/lectures/psychological-statistics/regression/), but
   [arrows can be turned round](/lectures/psychological-statistics/sem/) with the same fit.
-- In invented patients, those counselled [ended
+- In the practice trial, counselled patients [ended
   2.4 to 2.9
   points lower](/lectures/psychological-statistics/anova/), partly [through less avoiding
   of activity](/lectures/psychological-statistics/path/) if the arrows are right. Whether
@@ -964,10 +962,11 @@ sounds most like the heart. What has the course found?
   average](/lectures/psychological-statistics/meta/). One more clinic could see anything
   from about nothing to a lot, and the hint that small trials report more is weak.
 
-What the team cannot say matters more. In real data these patients never filled
-in a questionnaire. Everything about their mood in this course is
-simulated or borrowed. We have never shown that they are anxious or depressed,
-and nothing here explains their pain.
+The folder's patients were examined in the 1980s and cannot be asked anything.
+Nothing in this course measured their mood, so we have never shown that any of
+them was anxious or depressed, and nothing here explains their pain. The clinic
+does see people today who hurt although their examinations find no heart
+disease, and they can be asked.
 
 {{% lectures/code %}}
 
@@ -985,29 +984,25 @@ c(without_disease = nrow(well), chest_pain = sum(well$cp > 0),
 
 {{% /lectures/code %}}
 
-## Monday
+## What would have to be true
 
-The doctor does not send the draft: an invented trial is practice, not evidence.
-The director does not fund counselling for everybody, but will cost one
-registered trial. The psychologist takes the plan to the ethics committee. When
-it agrees, the team does what nobody has done in sixteen chapters: it asks the patients.
+The doctor leaves the draft unsent. "What would have to be true," the doctor
+asks, "for this to happen again with our patients?" An invented trial cannot say.
+The director will not fund counselling for everybody, but will cost one
+registered trial of at least 200 patients and
+16 therapists. The psychologist takes the plan to the ethics
+committee. Meanwhile the team writes what it may say today to a patient with
+pain in whom no heart disease has been found.
 
 > Your examination did not find heart disease. We do not yet know why you have
 > pain, and we are not saying that you imagine it. If the pain is new, worse or
 > different, come at once. May we ask you how you have been, in a few questions?
 > You may say no.
 
-Whether talking then helps is for the next trial, and the answer may be no.
-
-{{% lectures/takeaway %}}
-
-A score from those questions is a reason to talk, not a diagnosis.
-
-{{% /lectures/takeaway %}}
-
-This is the end of [the course](/lectures/psychological-statistics/). Cost and benefit, the
-director's question, have [a course of their own](/lectures/health-economics/), about
-an exercise programme.
+Whether talking then helps is for the next trial, and the answer may be no. A
+score from those questions is a reason to talk and cannot diagnose anything.
+Clipped to the note is a blank PHQ-9. Across the top of it you have written who
+will read question nine that same day.
 
 [^1]: `therapy.csv`, simulated for this course by the script
     [`therapy.R`](/lectures/data/therapy.R);

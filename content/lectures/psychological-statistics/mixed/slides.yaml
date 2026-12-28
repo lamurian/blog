@@ -1,15 +1,15 @@
 # The deck of this chapter. How to write one: README.md, "Slides".
-subtitle: A simulated trial, 16 therapists, and those who left
+subtitle: The practice trial, 16 therapists, and those who left
 
 slides:
   - layout: statement
     body: |
       "Was it the therapy, or was it the **therapist**?"
 
-      A **simulated** trial: 302 patients, 16 therapists, PHQ-9 every week.
+      Practice trial (simulated): 302 patients, 16 therapists, PHQ-9 every week.
     notes: |
-      The director's question. Nobody was randomised: the trial is SIMULATED
-      and says nothing about whether counselling works. PHQ-9 runs from 0 to
+      The director's question. A program made the trial up, with counselling
+      against phone calls, so it says nothing about whether counselling works. PHQ-9 runs from 0 to
       27, higher is worse. Each therapist saw patients of both arms.
 
   - layout: content
@@ -37,7 +37,7 @@ slides:
     heading: Own level, own slope
     chunk: fig-patients
     body: |
-      Simulated trial, twelve patients at random.
+      Practice trial (simulated), twelve patients at random.
     notes: |
       SIMULATED. Ask what differs between panels: the height and the slope. The
       idea: one average line per arm, plus a personal deviation in each.
@@ -59,7 +59,7 @@ slides:
   - layout: content
     heading: Read it in spreads and in averages
     body: |
-      | Simulated trial | |
+      | Practice trial (simulated) | |
       |:--|--:|
       | Patients, starting level (SD) | 3.5 points |
       | Patients, pace (SD) | 0.21 a week |
@@ -76,7 +76,7 @@ slides:
   - layout: content
     heading: At week 12
     body: |
-      | Simulated trial, counselling minus calls | Points | 95% CI |
+      | Practice trial (simulated), counselling minus calls | Points | 95% CI |
       |:--|--:|:--|
       | Mixed model, all 302 | -2.87 | -3.83 to -1.90 |
       | ANCOVA, 232 with week 12 | -2.75 | -3.61 to -1.89 |
@@ -103,7 +103,7 @@ slides:
     heading: Two reviews do not make a ranking
     chunk: fig-shrink
     body: |
-      Simulated trial. Dashed: alone. Solid: mixed model. Dotted: arm average.
+      Practice trial (simulated). Dashed: alone. Solid: mixed model. Dotted: arm average.
     notes: |
       SIMULATED. Top row: left early, chosen for the steepest own lines. With few
       scores the model leans to the average (partial pooling, shrinkage). With 13
@@ -137,7 +137,7 @@ slides:
     heading: Read the overlap, not the order
     chunk: fig-therapists
     body: |
-      Simulated trial.
+      Practice trial (simulated).
     notes: |
       SIMULATED. A caterpillar plot. Never rank therapists by raw averages: the
       raw week 12 means name therapist 8 as best, the model therapist 3.
@@ -145,7 +145,7 @@ slides:
   - layout: content
     heading: If therapists may differ
     body: |
-      | Extra change a week, simulated trial | Estimate | SE | `df` |
+      | Extra change a week, practice trial | Estimate | SE | `df` |
       |:--|--:|--:|--:|
       | Same effect for every therapist | -0.242 | 0.032 | 260 |
       | Effect may differ | -0.241 | 0.036 | 40 |
@@ -190,7 +190,7 @@ slides:
     heading: Is the change straight?
     chunk: fig-bend
     body: |
-      Simulated trial. Points: a mean for each week.
+      Practice trial (simulated). Points: a mean for each week.
     notes: |
       SIMULATED. Counselling improves fast in the first six weeks, slowly after,
       so 0.24 a week is an average pace. Gap at week 12: 2.6 with weekly means,
@@ -222,8 +222,11 @@ slides:
       slope of the counselled weeks.
 
   - layout: statement
-    heading: '"Who comes back at all?"'
+    heading: Sixteen is too few to rank
     body: |
-      Those who stayed got better. The `attended` column has many zeros.
+      The therapists **did not make the gap**.
+
+      Which therapist is best: we cannot tell.
     notes: |
-      In this simulated trial. Next chapter: Who Comes Back Next Week?
+      Practice trial, so this is about the method. Every therapist saw patients
+      of both arms, and the intervals of the therapists overlap.

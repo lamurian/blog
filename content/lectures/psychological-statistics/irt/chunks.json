@@ -46,7 +46,7 @@
     },
     "fig-shares": {
       "alt": "Nine questions, each with two points for the share who answered above not at all. In every row the point for a heart condition lies to the right of the point for no heart condition. The row tired has the highest shares, about 57 against 41 per cent.",
-      "caption": "US adults, matched on sex and age. Those with a heart condition say yes more often to all nine questions, not only to tiredness.",
+      "caption": "US adults, matched on sex and age. Those with a heart condition say yes more often to all nine questions, tiredness among them.",
       "code": "library(ggplot2)\nquestions <- c(\"1 little interest\", \"2 feeling down\", \"3 sleep\",\n  \"4 tired\", \"5 appetite\", \"6 feeling a failure\",\n  \"7 concentration\", \"8 slow or restless\",\n  \"9 death or self-harm\")\nyes_share <- data.frame(\n  question = factor(rep(questions, 2), rev(questions)),\n  group = rep(rownames(share), each = 9),\n  percent = 100 * c(t(share)))\ntwo_colours <- c(\"heart condition\" = \"#8a4b00\",\n                 \"no heart condition\" = \"#0f7981\")\nggplot(yes_share, aes(percent, question, colour = group,\n                      shape = group)) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = two_colours) +\n  scale_shape_manual(values = c(17, 16)) +\n  scale_x_continuous(limits = c(0, 60)) +\n  labs(x = \"Said yes (%)\", y = NULL, colour = NULL,\n       shape = NULL)",
       "figure": "figures/fig-shares-1.svg",
       "output": ""
@@ -151,8 +151,8 @@
     "content/lectures/psychological-statistics/irt/figures/fig-dif-1.svg": "49b84ecda6ca86fbbf3732af5b7339b9db578f51007caf14b69be0acf3f7d173",
     "content/lectures/psychological-statistics/irt/figures/fig-info-1.svg": "36cd008bc7408bf511de4782181dde15c21f5044606ba50f34ce6e8691742fce",
     "content/lectures/psychological-statistics/irt/figures/fig-shares-1.svg": "7cc88b060f73dec9675c6efa9627fef98bc2b3b6380f5befb23e4673d6ad8424",
-    "content/lectures/psychological-statistics/irt/index.md": "335d2004c5184338fff2a2445e97e94279de599945258ddc7b8ccfee48ac5fbf",
-    "content/lectures/psychological-statistics/irt/index.qmd": "30447199ae47d6db106d214200a39eed66ed772d8f5807d5510d9c3d90ecc764",
+    "content/lectures/psychological-statistics/irt/index.md": "1f351d762f0fa29dbaf94599229d0b8e282eddec49c36a0174db32e4d1301a9d",
+    "content/lectures/psychological-statistics/irt/index.qmd": "9fe0ae831a2e599424d24c979fb352c5a886b126a6b9817b3bf076dcf96956f1",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

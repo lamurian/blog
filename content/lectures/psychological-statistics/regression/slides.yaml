@@ -215,8 +215,10 @@ slides:
       one questionnaire on one day.
 
   - layout: statement
-    heading: '"May we?"'
+    heading: A smaller sentence
     body: |
-      "Several days" is 1, "nearly every day" is 3. We added them up.
+      In points the slope is **steeper** for poor sleepers, in ratios
+      **flatter**. Neither shows a cause. (Students.)
     notes: |
-      Next: How Far Is "Often" from "Always"?
+      Students who report more stress report more symptoms of depression. One
+      sitting each, so no cause either way.

@@ -19,37 +19,40 @@ params:
 ---
 
 
-We have [a model](/lectures/psychological-statistics/sem/) that fits our students.
-"Good," says the director. "What did everyone else find?"
+The director wants an answer by this evening. "Somebody wants us to pay for a therapy for
+insomnia," says the director, who funds only what helps by enough. "Does it
+work, and by how much?"
 
-The psychologist has an answer, and it is heavy: a pile of trials of
-**cognitive behavioural therapy for insomnia**, CBT-I for short, a programme
-that works on sleep habits and on thoughts about sleep. Poor sleep matters in a
-heart clinic: insomnia is common with chronic heart failure, for one.[^1]
-
-"How many trials?" asks the director, who has one afternoon.
+The heart folder cannot answer, since nobody in it was asked about sleep. You
+look after the numbers at this heart clinic
+([first chapter](/lectures/psychological-statistics/constructs/)), and the
+psychologist, who wants patients asked how they feel, has brought a heavy pile
+of trials of **cognitive behavioural therapy for insomnia**, CBT-I for short. It
+works on sleep habits and thoughts about sleep, and insomnia is common with
+chronic heart failure, for one.[^1]
 
 A **meta-analysis** combines many studies into one analysis. Its raw material
-is one number from each trial: the gap between the two group
-averages, counted in **standard deviations**, the typical amount by which people
-in a group differ from their average. This number is called **Hedges' g**, and
+is one number from each trial, the gap between the two group averages counted in
+**standard deviations**, the typical amount by which people in a group differ
+from their average. This number is called **Hedges' g**, and
 [How Big Is a Point?](/lectures/psychological-statistics/effect/) builds it. A g of 1
 means a gap as large as that typical difference.
 
 ## A pile of real trials
 
-This time nothing is simulated. These are results of real, published,
-randomised trials, in which chance decided who got which treatment. The Metapsy
+These are results of real, published trials in which chance decided who got
+which treatment. The Metapsy
 project collected them from a review that is updated over time.[^2] You can
 [download the file](/lectures/data/insomnia.csv).
 
 Each row sets one therapy group against one control group, a comparison group,
-at the end of treatment. A **positive g favours the therapy**: that group ended with less
+at the end of treatment. A **positive g favours the therapy**, meaning that its
+group ended with less
 severe insomnia.
 
 Some trials have several rows, such as two ways of giving CBT-I.
-We keep CBT-I only, and from each trial the row with the most
-patients: a rule that uses size, never the result. That leaves 167
+We keep CBT-I only, and from each trial the row with the most patients, a rule
+that uses size, never the result. That leaves 167
 trials, published from 1993 to 2025. They are mostly
 **not trials of heart patients**.
 
@@ -102,8 +105,8 @@ This is **vote counting**.
 
 "127 for, 40 against," says the doctor.
 
-Not against: 31 of those 40 still
-have a g above zero. The smallest trial, of 10 people, found a g of
+Those are no votes against, because 31 of the
+40 still have a g above zero. The smallest trial, of 10 people, found a g of
 1.44 and votes no. The largest, of
 1,875, found 0.71 and votes yes.
 
@@ -161,8 +164,8 @@ those two trials count the same. Yet the small one's **standard error**, how far
 its g could easily be off by luck, is 15 times as
 large.
 
-The repair is a **weighted average**: a more precise trial gets a larger share.
-How much larger? Picture many archers.
+The repair is a **weighted average**, in which a more precise trial gets a
+larger share. To see how much larger, picture many archers.
 
 In the first story, all aim at **one** target, and their arrows differ only
 because hands shake. A steady hand, a large trial, shows best where the target
@@ -313,10 +316,10 @@ not share one target. Their scatter, tau, is 0.45 in units of
 g: true effects typically lie about this far from the centre, roughly half the
 average effect.
 
-Papers also report **I²**, said "I squared": here 85%. It is the
-share of the spread among the g's that comes from real differences between
-trials, not chance. Do not read it as "the effect varies a lot". A share is not
-an amount.[^3] For the amount, read tau.
+Papers also report **I²**, said "I squared", which here is 85%.
+It is the share of the spread among the g's that comes from real differences
+between trials, the rest being chance. A share is no amount, so it does not say
+that the effect varies a lot.[^3] For the amount, read tau.
 
 {{% lectures/deeper %}}
 The model behind the average
@@ -362,10 +365,9 @@ A clinic that starts CBT-I is like one more archer. The **prediction interval**
 says where the true effect of one more trial, in a setting like these, would
 plausibly lie.
 
-It runs from −0.03 to 1.78: from
-about no effect to a very large one. For a clinic, this is the most useful
-number here.[^5] It leans on the
-assumption that the true effects form something like a bell curve.
+It runs from about no effect to a very large one, and for a clinic it is the
+most useful number here.[^5] It assumes that the true effects form
+something like a bell curve.
 
 A **forest plot**, as in [Predicting Yes or No](/lectures/biostatistics/glm/),
 draws each trial as a square with its 95% interval as a line.
@@ -378,8 +380,9 @@ lines.
 </figure>
 {{% lectures/takeaway %}}
 
-The average says what CBT-I does across trials. The prediction interval says
-what it may do in one more place.
+Across 167 trials CBT-I beat its control groups by
+g = 0.87 on average, while one more setting could see anything from
+−0.03 to 1.78.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -422,14 +425,12 @@ ggplot(rows, aes(g, study, colour = what, shape = what)) +
 ## The odd ones
 
 Before trusting a summary, look at its strangest members. Two trials,
-Desai 2024 and Farsani 2021, have a g near 3. That is startling: if scores are
+Desai 2024 and Farsani 2021, have a g near 3. That is startling. If scores are
 bell shaped, the average treated patient then does better than
 99.9% of the control group. Therapies rarely do that.
 
-Ordinary accidents come to mind first, such as a number copied into the wrong
-place. **We have not checked these
-papers**, and nothing here says that any author erred. An odd value is a reason
-to open the paper.
+**We have not checked these papers**, and nothing here says that any author
+erred, though an odd value is a reason to open the paper.
 
 {{% lectures/deeper %}}
 One trial at a time, and every row at once
@@ -513,8 +514,8 @@ predict(several)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Does the answer hang on such values? Drop the 7 trials with a
-g of 2 or more, a line that we drew after looking. The average falls from
+To see whether the answer hangs on such values, drop the 7
+trials with a g of 2 or more, a line that we drew after looking. The average falls from
 0.87 to 0.81, and the lower end of the prediction
 interval moves from −0.03 to
 0.10. So the average is sturdy. The doubt whether CBT-I does
@@ -573,7 +574,7 @@ sleep).
 Table 2: CBT-I looks best beside a waiting list (real trials).
 {{% /lectures/table %}}
 
-That makes sense: people told to wait have little reason to report sleeping
+That makes sense, since people told to wait have little reason to report sleeping
 better. If the kind of control made no difference at all, differences as large as in
 <a href="#tbl-control" class="quarto-xref">Table 2</a> would turn up about 2 times in 1,000
 (p = 0.0016). Yet it accounts for only about
@@ -641,12 +642,13 @@ table(one$control, one$rob)
 
 Trials that find nothing may never be published, and a small trial needs a large
 effect to find anything. If such trials are missing, the small ones we see report
-larger effects than the large ones do. A **funnel plot** looks for this: each trial is a dot, its g
+larger effects than the large ones do. A **funnel plot** looks for this. Each
+trial is a dot, its g
 across and its standard error downwards. Without bias, small trials spread wide
 at the bottom, evenly to both sides.
 
-The catch: the usual standard error of g contains g itself, so the plot can tilt
-by its own arithmetic. <a href="#fig-funnel" class="quarto-xref">Figure 3</a> shows it with that error and with one from the
+There is a catch. The usual standard error of g contains g itself, so the plot
+can tilt by its own arithmetic. <a href="#fig-funnel" class="quarto-xref">Figure 3</a> shows it with that error and with one from the
 group sizes alone.
 
 <figure id="fig-funnel">
@@ -842,12 +844,12 @@ rbind(points = gs * sd_isi,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Three cautions before anyone orders leaflets.
+Before anybody orders leaflets, the director should know how far this carries.
 
 - **These are other people.** Only a handful of the trials chose people with
-  heart disease. One studied heart failure: in its 175 patients, insomnia improved more with CBT-I than with a programme on
-  managing heart failure, with a g of
-  0.57. That is one trial, not a
+  heart disease. In one of them, with 175 heart failure patients, insomnia
+  improved more with CBT-I than with a programme on managing heart failure, with
+  a g of 0.57. A single trial is no
   meta-analysis of heart patients.
 - **Pooling does not remove bias.** Only 20 of the
   167 trials were rated at low risk. They give 0.80,
@@ -855,9 +857,8 @@ Three cautions before anyone orders leaflets.
   their own sleep, and those on a waiting list knew they were waiting. A bias that the trials
   share does not average out. It ends up in a very precise wrong number.
 - **The pile was built by somebody.** A review should say what it searched,
-  what it left out and whether it registered its plan, as the PRISMA 2020 reporting checklist asks.[^8] It is a
-  list for reporting, not a seal of quality. The review behind our file has a public
-  registration.
+  what it left out and whether it registered its plan, as the PRISMA 2020
+  checklist asks.[^8] Our file's review is publicly registered.
 
 {{% lectures/deeper %}}
 The sentence for the paper
@@ -875,16 +876,15 @@ The sentence for the paper
 
 {{% /lectures/deeper %}}
 
-A last misreading: "**the diamond in the forest plot is the effect for our
-patients**". It is the average over the trials' settings. Ours is one more, and each patient in it
-varies further.
+## The answer for the director
 
-## And ours?
-
-In these trials the average is well above zero, but how far differs widely.
-The choice of control matters, and there is a weak hint that small trials report
-more. Our own result comes from one trial, a simulated one at that. Every result
-has to face the next question: [Would It Happen Again?](/lectures/psychological-statistics/replication/)
+"**The diamond in the forest plot is the effect for our patients**" is the
+misreading to head off, since our clinic would be one more setting. So you tell
+the director that people who had CBT-I ended about 4.4 points
+better on the sleep scale than their controls, and that in one more setting the
+true gap could be anything from about zero to
+9 points, mostly on the evidence of people
+without heart disease.
 
 [^1]: Redeker, N. S., and others (2022). Cognitive behavioral therapy for
     insomnia has sustained effects on insomnia, fatigue, and function among

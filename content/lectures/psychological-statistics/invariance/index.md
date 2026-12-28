@@ -20,37 +20,42 @@ params:
 ---
 
 
-The doctor has two numbers. Adults who have been told of a heart condition score
+At the heart clinic where you look after the numbers, the doctor has put two
+averages side by side. Adults who have been told of a heart condition score
 higher on a depression questionnaire than adults who have not. "So they are more
 depressed," says the doctor.
 
-"Or it is another ruler," says the psychologist.
-
-Think of two kitchen scales. One of them shows 200 grams when nothing is on it.
-The other is marked in pounds, although you believe that it shows kilograms. Put
-a bag of flour on each and the numbers differ. The flour may differ too, but you
-cannot tell until you have checked the scales.
+"Or it is another ruler," says [the
+psychologist](/lectures/psychological-statistics/constructs/), who wants to know
+how badly we measure before believing that. "Think of two kitchen scales. One
+shows
+200 grams when nothing is on it. The other is marked in pounds, although you
+believe that it shows kilograms. Put a bag of flour on each and the numbers
+differ, whether or not the flour does."
 
 A questionnaire can be a scale of this kind. "I feel tired" may mean a poor week
-to one person, and a body that cannot climb stairs to another. The questionnaire
-here is the **PHQ-9**: nine questions about how often something has bothered you
-in the last two weeks, each answered from 0 (not at all) to 3 (nearly every
-day). The nine answers add up to a total from 0 to 27. Today we ask whether the
-questions work in the same way for people with and without a heart condition.
+to one person and a body that cannot climb stairs to another. The questionnaire
+in the doctor's averages is the **PHQ-9**, which asks nine times how often
+something has bothered you in the last two weeks. Each answer runs from 0 (not at
+all) to 3 (nearly every day), and the nine add up to a depression score from 0
+to 27. Before anybody compares that score across the two groups, we need to know
+that the questions work in the same way for both.
 
-The answers come from US adults who were interviewed for a national health
-survey.[^1] They are not our patients. We took everybody of 20 or older who
-had ever been told of coronary heart disease or a heart attack and had answered
-all nine questions, and as many others **matched** to them on sex and age. So no
-share in this chapter is the share in any population.
+The answers come from US adults interviewed for a national health
+survey,[^1] and none of them is a patient of ours. We took everybody of 20
+or older who had ever been told of coronary heart disease or a heart attack and
+had answered all nine questions, and as many others **matched** to them on sex
+and age. The groups were built to be alike, and their figures do not describe
+the whole country.
 
 ## The doctor compares two totals
 
 The quick way is to add up each person's nine answers and compare the two
 groups' averages.
 
-With a heart condition the average total is 4.38,
-without it 2.71. The difference is
+The 2,527 adults with a heart
+condition average 4.38 points, and as many without one
+average 2.71. The difference is
 1.67 points, and plausible values run from
 1.41 to 1.92 (a 95%
 confidence interval). A
@@ -58,10 +63,10 @@ confidence interval). A
 averages were equal, a difference this large would almost never turn up. The
 doctor stops here.
 
-But the test takes for granted that a point means the same on both dials, and it
-has no way to tell whether that is so. (The survey also picked people in
-clusters and with unequal chances. We ignore this, so the true uncertainty is
-probably larger than shown.) Before we compare people, we look at the ruler.
+The test takes for granted that a point means the same in both groups, and it has
+no way to tell whether that is so. The survey also picked people in clusters and
+with unequal chances, which we ignore, so the true uncertainty is probably
+larger than shown.
 
 {{% lectures/code %}}
 
@@ -97,11 +102,11 @@ naive
 
 ## Three ways for a ruler to differ
 
-What lies behind the answers? In
-[Now Commit to It](/lectures/psychological-statistics/cfa/) we drew a **factor model**:
-hidden quantities that push the answers up or down. For one questionnaire we use
-just one, here called depression, for all nine answers. We never see it, only
-the answers.
+A **factor model**, as in
+[Now Commit to It](/lectures/psychological-statistics/cfa/), supposes hidden
+quantities that push the answers up or down. For one questionnaire we use a
+single one, here called depression, for all nine answers. We see the answers and
+never the quantity.
 
 For one question you can draw that push as a line: the higher the hidden level,
 the higher the answer that we expect. Two groups share a ruler when they share
@@ -109,21 +114,19 @@ the line. <a href="#fig-lines" class="quarto-xref">Figure 1</a> shows two ways 
 
 <figure id="fig-lines">
 <img src="figures/fig-lines-1.svg" alt="Three small panels, each with a solid line for group A and a dashed line for group B, rising from left to right. In the first, same ruler, the two lines lie on each other. In the second, other marks, the dashed line is steeper. In the third, other zero, the lines are parallel and the dashed one lies higher." loading="lazy">
-<figcaption>Figure 1: A drawing, not data. The answer expected to one question, at each hidden level, in two groups. Only when the lines lie on each other is the ruler the same.</figcaption>
+<figcaption>Figure 1: A drawing with no data behind it. The answer expected to one question, at each hidden level, in two groups. Only when the lines lie on each other is the ruler the same.</figcaption>
 </figure>
 
 A whole questionnaire can differ in three ways, and we check them in turn.
 **Invariance** means staying the same.
 
 1.  **Which questions belong together.** In both groups, the nine answers should
-    follow one hidden quantity: **configural** invariance.
+    follow one hidden quantity, which is **configural** invariance.
 2.  **The marks on the ruler.** The lines should be equally steep. The steepness
     is a question's **loading**, and this is **metric** invariance.
 3.  **The zero of the ruler.** At the same hidden level, both groups should give
     on average the same answer. The height of that line is the question's
     **intercept**, and this is **scalar** invariance.
-
-Each part that holds allows one more kind of comparison.
 
 <div class="table-scroll">
 
@@ -168,24 +171,24 @@ We fit the model to both groups at once, three times. First each group gets its
 own marks and zeros. Then we force the marks to be equal, and after that the
 zeros too. If an equality is false, the model should describe the answers worse.
 
-The **comparative fit index** (CFI) sums up how well it describes them. It runs
-from 0, no better than supposing that the nine questions have nothing to do with
-each other, to 1, the best there is.
+The **comparative fit index** (CFI) sums up how well it describes them. It is 0
+for a model no better than supposing that the nine questions have nothing to do
+with each other, and 1 at best.
 
 {{% lectures/walkthrough id="1" %}}
 How much worse does the model get when the rulers are forced equal?
 <!--slot-->
 
-1.  Start with each group free to have its own ruler. The CFI is:
+1.  Start with each group free to have its own ruler, which gives this CFI.
 
     0.9425
 
-2.  Force the marks to be equal. The CFI falls by:
+2.  Force the marks to be equal, and the CFI falls by this much.
 
     0.9425 − 0.9423 =
     0.0002
 
-3.  Force the zeros to be equal as well. It falls again, by:
+3.  Force the zeros to be equal as well, and it falls again.
 
     0.9423 − 0.9384 =
     0.0039
@@ -256,23 +259,24 @@ How much worse does the model get when the rulers are forced equal?
 
 ## Two tests, two answers
 
-There is also a formal test, and it seems to disagree. About the marks it finds
-nothing: if they were exactly equal, differences at least this large would turn
-up in about 35 such surveys in 100
-(p = 0.35). That is not proof of equality. About the
-zeros it objects loudly: if they were exactly equal, a misfit this large would
-almost never turn up (p below 0.001).
+There is also a formal test, and it seems to disagree. If the marks were exactly
+equal, differences at least this large would turn up in about
+35 such surveys in 100
+(p = 0.35), so it finds nothing against them, which
+falls short of proving them equal. Against equal zeros it objects loudly. If they
+were exactly equal, a misfit this large would almost never turn up (p below
+0.001).
 
-Both are right, because they answer different questions. A jeweller's scale will
-tell you that two bags of sugar never weigh quite the same. The cook asks whether
+The two checks answer different questions. A jeweller's scale will show that two
+bags of sugar never weigh quite the same, while a cook only needs to know whether
 the cake will notice. The formal test asks whether the equalities are **exactly**
 true, and with 5,054 people it can see very
 small departures. The change in CFI asks how much **worse the description**
 gets, and in computer simulations it depended little on the number of
 people.[^2]
 
-The limit of 0.01 is a habit, not a law. Some have proposed 0.002, and by that
-rule the third part fails.[^3] So we look closer.
+The limit of 0.01 is a habit that some would tighten to 0.002, and by that
+stricter rule the third step fails.[^3]
 
 {{% lectures/deeper %}}
 How the models were fitted and judged
@@ -398,17 +402,17 @@ How the models were fitted and judged
 
 ## One question stands out
 
-A small fall can still hide one bad question. So a second check asks, for each
-"must be equal" in turn, how much better the model would fit without it. The
-larger its number, the more that rule hurts.
+A small fall can still hide one bad question. A second check therefore takes each
+"must be equal" rule in turn and asks how much better the model would fit without
+it. The larger its number, the more that rule hurts.
 
 One rule stands far above the rest: the equal zero for "feeling tired or having
 little energy". Its number is 41.8, and the next
 largest is 8.4.
 
-A picture shows the same. For each question, how far apart are the average
-answers of the two groups? And how far apart would they be if both used one
-ruler, and differed only in their hidden level?
+For each question, the picture marks how far apart the average
+answers of the two groups are, and how far apart they would be if both used one
+ruler and differed only in their hidden level.
 
 <figure id="fig-items">
 <img src="figures/fig-items-1.svg" alt="Nine rows, one for each question. In most rows the circle for the survey and the cross for one shared ruler lie close together. In the row tired the circle lies far to the right of the cross, and in the row sleep somewhat to the right." loading="lazy">
@@ -419,8 +423,8 @@ In <a href="#fig-items" class="quarto-xref">Figure 2</a> most crosses lie near 
 survey is clearly larger than one shared ruler can produce. Sleep is out too, by
 less, and some questions about mood fall short of their crosses. The last row is
 item 9 of the PHQ-9, which asks about thoughts of being better off dead or of
-self-harm. In a real clinic, a person follows up any answer above "not at all"
-the same day.
+self-harm. Had a patient of a clinic ticked anything there but "not at all",
+somebody would go to that patient the same day.
 
 {{% lectures/deeper %}}
 The search for the odd question, and its cautions
@@ -486,9 +490,9 @@ ggplot(dots, aes(gap, item, shape = source, colour = source)) +
 
 ## Give tiredness its own zero
 
-So we drop that one rule, and only that one. The tiredness question may now lie
-at a different height in each group, while the other eight keep a common ruler
-and anchor the comparison. A model with some of the rules, but not all, is called
+We drop that one rule and keep the rest. The tiredness question may now lie at a
+different height in each group, while the other eight keep a common ruler and
+anchor the comparison. A model with some of the rules, but not all, is called
 **partial** invariance.
 
 The fit recovers. CFI is 0.941, within
@@ -632,48 +636,50 @@ How much of the gap in totals is tiredness itself?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## So, are they more depressed?
+## How far apart are they?
 
-Now we can answer on the hidden quantity itself. Its yardstick is the
-**standard deviation** (SD): roughly how far a person typically lies from the
-average. We use the SD of the group without a heart condition.
+We can now compare the groups on the hidden quantity itself. Its yardstick is the
+**standard deviation** (SD), roughly how far a person typically lies from the
+average, and we take the SD of the group without a heart condition.
 
 {{% lectures/keynumber %}}
 0.40
 <!--slot-->
 
-standard deviations higher: where the heart group stands on the hidden quantity,
-once tiredness has its own zero. Plausible values run from
+standard deviations higher is where the heart group stands on the hidden
+quantity, once tiredness has its own zero. Plausible values run from
 0.31 to 0.49 (a 95%
 confidence interval).
 
 {{% /lectures/keynumber %}}
 
 With every zero forced equal it was 0.43, so tiredness
-moved the answer only a little. The doctor's t-test was not far wrong: counted
+moved the answer only a little. The doctor's t-test was not far wrong. Counted
 in the SD of the group without a heart condition, the gap in totals is
-0.42. But only the check could tell us that.
+0.42, and the spread of both groups together, which
+is wider, would give a smaller figure.
 
 {{% lectures/takeaway %}}
 
-Before you compare two groups' scores, check that they were read off the same
-ruler.
+The PHQ-9 was nearly the same ruler for adults with and without a heart
+condition. With tiredness given its own zero, those told of one stand
+0.40 standard deviations higher (95% interval
+0.31 to 0.49).
 
 {{% /lectures/takeaway %}}
 
-## Why would tiredness be different?
+## A likely story about tiredness
 
-A likely story is easy to tell. A weak heart makes people tired, and so can some
-of the medicines given for it. Such a person may tick "nearly every day" with no
-change in mood. The story fits the result, but the data do not show it. There is
-no record of drugs or of how well the heart pumps, and the survey asked each
-person once. An odd zero tells us *that* the question behaves differently, not
-*why*.
+A weak heart makes people tired, and so can some of the medicines given for it.
+Such a person may tick "nearly every day" with no change in mood. The story fits
+the result, but the data cannot show it. They have no record of drugs or of how
+well the heart pumps, and the survey asked each person once. An odd zero tells us
+that the question behaves differently and leaves the reason open.
 
 The finding also depends on the model. Tiredness looks much less odd if we
-suppose two hidden quantities, a bodily one and one for the rest, or if we treat
-the answers as ordered steps rather than as numbers. So hold the size of its
-extra loosely.
+suppose two hidden quantities, a bodily one and one for the rest. The same
+happens if we treat the answers as ordered steps instead of numbers. We would
+therefore hold the size of its extra loosely.
 
 {{% lectures/deeper %}}
 Two other ways to model the answers
@@ -848,23 +854,25 @@ hidden(o_part)
 
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Mostly the same ruler
 
-"More depressed, or another ruler?" Mostly the same ruler. One factor holds in
-both groups, the marks are alike, and with one zero freed the comparison of
-averages stands. In this survey, people told of a heart condition do report more
-of what these questions measure. These are screening answers, and none of them is
-a diagnosis.
+The psychologist gets an answer. One hidden quantity serves both groups
+reasonably, the marks are alike, and with one zero freed the averages can be
+compared. The odd question is tiredness, which adds
+0.15 of a point to the heart group's total beyond
+what the other questions lead us to expect, out of a gap of
+1.67.
 
-The **common misreading** is "the ruler is the same, so the groups do not
-differ". Our ruler held well enough, and the groups differ by
-0.40 SD. The reverse is as wrong: a large difference in
-scores does not show a bent ruler. Nor does passing the check show that the
-questionnaire measures depression, or why anyone scores higher.
+Somebody will hear "the ruler is the same, so the groups do not differ". Our
+ruler held well enough, and the groups differ by
+0.40 SD. A large difference in scores is also no proof of
+a bent ruler. And passing the check does not show that the questionnaire
+measures depression, or why anyone scores higher.
 
-The same check belongs wherever scores are compared: between men and women,
-between countries and languages, and in the **same people** before and after therapy. Therapy
-teaches new words for feelings, so the ruler may move while the patient does.
+The psychologist would run the same check wherever scores are compared, for
+instance between men and women or between languages. It matters too in the
+**same people** before and after therapy. Therapy teaches new words for feelings,
+so the ruler may move while the patient does.
 
 {{% lectures/deeper %}}
 The sentence for a paper, and a check by others
@@ -894,13 +902,10 @@ need[^7]). They did not compare people with and without heart disease.
 
 {{% /lectures/deeper %}}
 
-One question looks odd: being tired. It adds a little to the heart group's total
-beyond what the other questions lead us to expect.
-
-"Of course they are tired," says the doctor. "Their heart is weak." Perhaps.
-How much does that one question tell us about mood, in a person with a sick
-heart? We take the question apart, answer by answer, in
-[Is a Tired Heart a Sad Heart?](/lectures/psychological-statistics/irt/)
+"So I was nearly right," says the doctor. On these numbers, yes. Adults told of a
+heart condition stand 0.40 standard deviations higher on
+what the nine questions measure, and the questions are a screening form, which
+has diagnosed nobody in either group.
 
 [^1]: National Center for Health Statistics. *National Health and
     Nutrition Examination Survey*, 2005 to 2018 and 2021 to 2023.

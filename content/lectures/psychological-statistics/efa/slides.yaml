@@ -32,7 +32,7 @@ slides:
     body: |
       **1,594** students to explore.
 
-      **1,594** kept unseen for the next chapter.
+      **1,594** kept unseen for a later test.
     notes: |
       Whatever we find is shaped by these students, chance and all. A test needs
       students who had no part in shaping it. Split with set.seed(2020).
@@ -148,8 +148,7 @@ slides:
       on low mood.
     notes: |
       Nobody told the analysis what any question says. It stays with the sleep
-      questions with four and five factors, and with polychoric correlations. We
-      carry it to the next chapter.
+      questions with four and five factors, and with polychoric correlations.
 
   - layout: content
     heading: Answers that come in steps
@@ -206,4 +205,5 @@ slides:
 
       **Anyone can find one by looking.**
     notes: |
-      The other 1,594 are still in the drawer. Next: Now Commit to It.
+      The other 1,594 are still in the drawer. What we expect to find in them has
+      to be written down before anybody looks.

@@ -1,5 +1,5 @@
 # The deck of this chapter. How to write one: README.md, "Slides".
-subtitle: Attendance in a simulated trial, and words that are a sample too
+subtitle: Attendance in the practice trial, and words that are a sample too
 
 slides:
   - layout: statement
@@ -9,8 +9,8 @@ slides:
       **Who comes back next week?**
     notes: |
       The doctor: "People who want to get better come." The planner: "I book
-      rooms." The trial is SIMULATED: our patients were never randomised.
-      Counselling or friendly phone calls, weekly, 12 weeks.
+      rooms." We practise on the practice trial (simulated), made up by a
+      program: counselling against friendly phone calls, weekly, 12 weeks.
 
   - layout: content
     heading: Count the empty chairs
@@ -126,7 +126,7 @@ slides:
     heading: One patient, or the waiting room?
     chunk: fig-curves
     body: |
-      Simulated trial.
+      Practice trial (simulated).
     notes: |
       SIMULATED. Thin lines: single patients. Dashed: the typical patient, shift
       zero. Solid: the average of 1,000 imagined patients. The planner needs the
@@ -162,7 +162,7 @@ slides:
     heading: For the planner
     chunk: fig-planner
     body: |
-      Simulated trial. Empty of 100: **8** at 10 minutes, **21** at 60.
+      Practice trial (simulated). Empty of 100: **8** at 10 minutes, **21** at 60.
     notes: |
       SIMULATED. Average over patients and both arms, week 6. 12 at 30 minutes,
       33 at 90. Dots: what was seen. Association only, for patients still in the
@@ -182,7 +182,7 @@ slides:
     heading: Nested and crossed
     chunk: fig-crossed
     body: |
-      Left: simulated trial. Right: the word experiment.
+      Left: practice trial (simulated). Right: the word experiment.
     notes: |
       Each patient has one therapist: nested. Persons and words meet in many
       combinations: crossed. (1 | person) + (1 | item).
@@ -239,9 +239,11 @@ slides:
       falls from 86.7% to 84.0%. And it is about one patient, not the population.
 
   - layout: statement
-    heading: '"And how does it help?"'
+    heading: What the planner can book on
     body: |
-      What carries the effect?
+      Empty of 100: **21** an hour away, **8** at ten minutes.
+
+      No promise that counselling fills chairs.
     notes: |
-      We know more about who comes. The counselled patients' scores fell further
-      in the simulated trial. Next chapter: What Carries the Effect?
+      Practice trial (simulated), week 6, averaged over habits and both arms.
+      The clinic would need its own appointment book for figures of its own.

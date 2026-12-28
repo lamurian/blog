@@ -186,8 +186,8 @@ slides:
       - The data do not say **why**
     notes: |
       About 30% of the extra tiredness is left over at the same level, the rest
-      goes with the level that the other symptoms show. The linear factor model
-      of the last chapter gave 0.15 points; with two factors the sign of trouble
+      goes with the level that the other symptoms show. A linear factor model
+      of the same answers gave 0.15 points; with two factors the sign of trouble
       was much weaker; we assume one dimension. Beta blockers, sleep,
       other illness or age could be behind it. A shift in all nine answers
       would not show as DIF.
@@ -228,10 +228,12 @@ slides:
       that it matters. A score is no diagnosis.
 
   - layout: statement
-    heading: We trust the ruler now
+    heading: Keep the question
     body: |
-      Back to our **simulated** trial. Each patient saw one of 16 therapists.
+      **0.11** points of extra tiredness.
 
-      Was it the therapy, or the therapist?
+      Talk about **mood and body**.
     notes: |
-      The next chapter: Patients Belong to Therapists.
+      The tired question carries 45% of the information one SD below average.
+      A high total in a heart patient calls for a conversation about both.
+      A score is screening, not a diagnosis.

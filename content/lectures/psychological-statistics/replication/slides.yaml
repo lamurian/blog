@@ -218,26 +218,28 @@ slides:
 
       They never filled in a questionnaire.
     notes: |
-      Real data: the Cleveland folder. Everything about mood in this course is
-      simulated or borrowed. We have never shown that they are anxious or
-      depressed.
+      Real data: the Cleveland folder. These patients cannot be asked anything.
+      Nothing in the course measured their mood, and we have never shown that
+      they were anxious or depressed.
 
   - layout: content
-    heading: Monday
+    heading: What would have to be true
     body: |
-      - **Doctor:** the draft is not sent. Invented data are practice.
-      - **Director:** no roll-out. Cost one registered trial.
-      - **Psychologist:** ethics committee, then ask the patients.
+      - **Doctor:** the draft stays unsent.
+      - **Director:** cost one registered trial, at least 200 patients and 16
+        therapists.
+      - **Psychologist:** ethics committee.
     notes: |
-      In the story, the team decides what to do next. Nothing here shows that
-      counselling works.
+      Nothing here shows that counselling works. The clinic's present patients,
+      unlike those in the folder, can be asked.
 
   - layout: statement
-    heading: What we may say to them
+    heading: What we may say to a patient
     body: |
       "Your examination did not find heart disease. We do not yet know why you
       have pain. If it is new, worse or different, come at once. May we ask you how
       you have been, in a few questions?"
     notes: |
-      And: we are not saying that you imagine it. You may say no. A score is a
-      reason to talk, not a diagnosis. The end of the course.
+      We are not saying that you imagine it, and you may say no. A score is a
+      reason to talk and cannot diagnose. Clipped to the note is a blank PHQ-9
+      that says who will read question nine that same day.

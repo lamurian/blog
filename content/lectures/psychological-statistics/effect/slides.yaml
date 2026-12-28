@@ -4,11 +4,11 @@ subtitle: Points, standard deviations, patients, and when two groups are alike
 slides:
   - layout: statement
     body: |
-      "Counselled patients end about three points better."
+      "About three points better."
 
-      **"Three points better. Is that a lot?"**
+      **"Three points. Is that a lot?"**
     notes: |
-      The psychologist reports, the director asks. The points are on the PHQ-9:
+      The psychologist's line, the director's question. The points are on the PHQ-9:
       nine questions, 0 to 27, higher means more symptoms of depression. A
       screening score, not a diagnosis. Ask the room what they would answer.
 
@@ -55,7 +55,7 @@ slides:
       Simulated data.
     notes: |
       Not 3: the counselled arm happened to start higher, 12.0 against 11.5.
-      The next chapter allows for the start. Therapists are ignored for now.
+      This is week 12 alone. Therapists are ignored here.
 
   - layout: content
     heading: A ruler made of spread
@@ -210,10 +210,10 @@ slides:
       A close second: reading "not significant" as "the same". (Simulated trial.)
 
   - layout: statement
-    heading: Next
+    heading: Where the afternoon ends
     body: |
-      We can say how big. But patients answered many times, in two groups.
-
-      **Two Groups, Many Visits**
+      **2.5 points** at week 12 in the practice trial (simulated). Different
+      from zero, and not yet above or below 2.
     notes: |
-      The next chapter: weeks 0, 6 and 12, and the gap at the start.
+      The director writes "2.5, could be under 2". The interval is 1.4 to 3.5
+      and the bound is 2 points.

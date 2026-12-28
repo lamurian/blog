@@ -22,50 +22,49 @@ params:
 "Of course they are tired," says the doctor. "Their heart is weak. You cannot
 count that as low mood."
 
-"Some of it may be low mood," says the psychologist. "Some may be the heart.
-The form has one box for both."
+The doctor means question four of the **PHQ-9**, "feeling tired or having
+little energy". The PHQ-9 asks nine questions about symptoms of depression in
+the last two weeks, each answered from 0, "not at all", to 3, "nearly every
+day". The nine add up to a depression score from 0 to 27, which screens and does
+not diagnose.
 
-The form is the **PHQ-9**, nine questions about symptoms of depression in the
-last two weeks. Each is answered from 0, "not at all", to 3, "nearly every
-day", and the total runs from 0 to 27. It screens: a score is not a diagnosis.
-Our folder has no such answers, so we borrow them from adults in the United
-States, interviewed in a national health survey.[^1] Half had been told of
-coronary heart disease or a heart attack. The others were **matched** to them
-on sex and age. None of them is our patient.
+"Some of it may be low mood," says [the
+psychologist](/lectures/psychological-statistics/constructs/), who would rather
+ask patients than guess for them. "Some may be the heart. The form has one box
+for both."
 
-[The Same Question, Another Person](/lectures/psychological-statistics/invariance/)
-found nearly the same ruler in both groups, with one question that looked odd:
-number 4, "feeling tired or having little energy". Now we take that question
-apart, answer by answer.
+You look after the numbers at their heart clinic, and its folder of heart patients has no
+answers to the PHQ-9. So the numbers here come from US adults interviewed for a
+national health survey.[^1] Those told of coronary heart disease or a heart
+attack are **matched** on sex and age with as many who were not. A [check of the
+whole questionnaire](/lectures/psychological-statistics/invariance/)
+found nearly the same ruler in both groups, and question four was the one that
+looked odd.
 
 ## Counting who is tired is not enough
 
-The first idea is to compare shares. Call any answer above "not at all" a yes.
+The first idea is to call any answer above "not at all" a yes and compare the
+shares.
 
 <figure id="fig-shares">
 <img src="figures/fig-shares-1.svg" alt="Nine questions, each with two points for the share who answered above not at all. In every row the point for a heart condition lies to the right of the point for no heart condition. The row tired has the highest shares, about 57 against 41 per cent." loading="lazy">
-<figcaption>Figure 1: US adults, matched on sex and age. Those with a heart condition say yes more often to all nine questions, not only to tiredness.</figcaption>
+<figcaption>Figure 1: US adults, matched on sex and age. Those with a heart condition say yes more often to all nine questions, tiredness among them.</figcaption>
 </figure>
 
 People with a heart condition are more often tired,
 57% against 41%, as
-[an earlier chapter](/lectures/psychological-statistics/ordinal/) saw. But <a href="#fig-shares" class="quarto-xref">Figure 1</a>
-shows that they also say yes more often to every other question. Question 9 asks about thoughts of being better off
-dead or of self-harm. In a real clinic, a person follows up any answer to it
-above "not at all" the same day. And because the groups were matched, none of
-these shares describes any population.
+[reported tiredness](/lectures/psychological-statistics/ordinal/) showed before.
+But <a href="#fig-shares" class="quarto-xref">Figure 1</a> shows that they also say yes more often to every other question.
+Question 9 asks about thoughts of being better off dead or of self-harm. At a
+clinic, any tick there beyond "not at all" is taken up by a person that same
+day, whatever the total. Because the groups were matched, none of these shares
+describes any
+population.
 
-So the comparison says little. Perhaps these people are tired because they are
-lower in mood all round. The useful question is narrower.
-
-{{% lectures/takeaway %}}
-
-Among people at the same level of depression, do those with a heart condition
-say "tired" more often?
-
-{{% /lectures/takeaway %}}
-
-For that we need a level that is more than a count of boxes.
+So their tiredness may simply go with being lower in mood all round. The
+psychologist wants to compare people at the same level of depression, and to see
+whether those with a heart condition still say "tired" more often. That needs a
+level which is more than a count of boxes.
 
 {{% lectures/code %}}
 
@@ -124,8 +123,8 @@ jumper and on the bar, and near the jumper's limit it is a toss of a coin.
 **Item response theory** (IRT) treats a questionnaire like this. People and
 questions stand on one line. A person's place is their **level of depression**. A
 question's place is its **difficulty**: the level at which a person says yes
-with a chance of one half. A difficult question is a high bar, which only
-people far up the line are likely to clear.
+with a chance of one half. A difficult question is a high bar that only people
+far up the line are likely to clear.
 
 Questions also differ in how **sharp** they are. With a sharp question, people a
 little below the bar mostly say no and people a little above mostly say yes.
@@ -157,22 +156,24 @@ What do a low bar and a sharp question look like in numbers?
 1.  Take a person at the average level. Ask for the chance of yes on two
     questions.
 
-    Tired: 48 in 100.
+    For tired it is 48 in 100.
 
-    Feeling down: 8 in 100.
+    For feeling down it is 8 in 100.
 
 2.  Go from half a step below the bar of "feeling down" to half a step above it.
 
-    From 17 in 100 to 83 in 100.
+    The chance climbs from 17 in 100 to
+    83 in 100.
 
 3.  Do the same around the bar of sleep.
 
-    From 31 in 100 to 69 in 100.
+    Here it climbs only from 31 in 100 to
+    69 in 100.
 
 {{% lectures/result %}}
 
-Tiredness is a low bar: an average person is about as likely to say yes as no.
-Feeling down is a sharp question and sleep a blunt one.
+Tiredness is a low bar, since an average person is about as likely to say yes as
+no. Feeling down is a sharp question and sleep a blunt one.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -411,11 +412,11 @@ At one step **above** average the standard error is
 0.29. At average it is 0.48.
 At one step below it is 1.1, more than a whole step
 (<a href="#fig-info" class="quarto-xref">Figure 4</a>). The PHQ-9 sees well among people with many symptoms and hardly
-tells apart those with few. That is no surprise: all its fences stand at average
-or above, because it was built to find depression.[^3]
-[Ask Again Tomorrow](/lectures/psychological-statistics/reliability/) gave one standard
-error of measurement for everybody and warned that this was a simplification.
-The picture shows why. And many people are where it sees badly.
+tells apart those with few, because it was built to find depression and all its
+fences stand at average or above.[^3] One
+[standard error of measurement](/lectures/psychological-statistics/reliability/)
+for everybody was therefore a simplification, and many people stand where the
+form sees badly.
 
 {{% lectures/keynumber %}}
 1,678
@@ -549,18 +550,18 @@ A level for each person, and whether one line fits
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## One question, two bars?
+## One question, two bars
 
-Back to tiredness. Take two jumpers who can jump equally high, one from each
-group. They should have the same chance at every bar. If one of them has a
-better chance at the tired bar, that bar stands lower for their group. When people at the
-same level, in different groups, have different chances of the answers to a
-question, it shows **differential item functioning**, or DIF.
+Take two jumpers who can jump equally high, one from each group. They should
+have the same chance at every bar. If one of them has a better chance at the
+tired bar, that bar stands lower for their group. When people at the same level,
+in different groups, have different chances of the answers to a question, it
+shows **differential item functioning**, or DIF.
 
 To test for it we need both groups on one line. The trick is **anchors**:
 questions that we take to work alike in both, while one question is left free to
 differ. We test the nine one at a time, each with the other eight as anchors.
-The heart group as a whole may still stand higher. That is not DIF.
+The heart group as a whole may still stand higher without any DIF.
 
 Only tiredness stands out. If it worked alike in both groups, a difference as
 large as ours would turn up in fewer than 1 study in 1,000, even allowing for
@@ -597,7 +598,9 @@ tries, and Holm's correction allows for that. Tiredness has \(\chi^2\) =
 31 on 4 df, still \(p\) \< 0.001 after correction.
 The smallest uncorrected p-value among the others is
 0.06. Sleep, which showed a slightly larger gap
-than expected in the last chapter, does not stand out here
+than expected in the
+[factor model](/lectures/psychological-statistics/invariance/), does not stand
+out here
 (\(p\) = 0.13).
 
 One snag: while testing the others, tiredness was among their anchors. So we
@@ -677,8 +680,8 @@ round(own, 2)
 
 ## Small, but there
 
-A difference can be clear and still small. So we ask the model: at
-the same level, what answer from 0 to 3 does it expect in each group?
+A difference can be clear and still small. For its size, we ask the model what
+answer from 0 to 3 it expects in each group at the same level.
 
 <figure id="fig-dif">
 <img src="figures/fig-dif-1.svg" alt="Upper panel: two rising curves from 0 to 3 that lie very close, the dashed one for a heart condition slightly higher between minus 1 and 2. Lower panel: their difference, a low hill that peaks at about 0.16 points and dips just below zero above 2." loading="lazy">
@@ -696,7 +699,7 @@ How much of the extra tiredness is left at the same level?
 1.  On the tired question alone, scored 0 to 3, the heart group is higher on
     average.
 
-    0.37 points more
+    The gap is 0.37 points.
 
 2.  At the same level, the model finds it still higher, but by less.
 
@@ -714,7 +717,7 @@ How much of the extra tiredness is left at the same level?
 {{% lectures/result %}}
 
 At the same level, about 31% of the
-extra tiredness remains. It is only about
+extra tiredness remains, worked out before rounding. It is only about
 7% of the gap between the totals.
 
 {{% /lectures/result %}}
@@ -773,25 +776,34 @@ round(ci, 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That is the answer to our title. Heart patients are not simply more tired: they
-report more of the other symptoms too, and most of the extra tiredness goes with
-that. A small part does not. For the 0.11 points,
-plausible values run from 0.06 to
-0.16 (a 95% confidence interval), far below the 2 to 5 points that
-[How Big Is a Point?](/lectures/psychological-statistics/effect/) treated as changes that
-matter.
+So the doctor's tired hearts report more of the other symptoms as well, and most
+of their extra tiredness goes with that higher level of depression.
 
-The size depends on the method. The last chapter's factor model put it at 0.15
-points, inside our interval, and found only weak evidence of any difference
-once answers were treated as ordered. Our line treats all nine symptoms as one thing, bodily ones
-such as sleep included. When the last chapter split off a bodily side, the
-trouble with tiredness grew much weaker. So our number is an estimate under one
-assumption.
+{{% lectures/takeaway %}}
 
-Nor can these data say that the heart causes the extra. Medicines such as beta
-blockers, poor sleep, other illness or age could each do it. And the method
-leans on its anchors: if a heart condition pushed all nine answers in step, it
-would look like a higher level and no DIF at all. We also ignored the survey's
+At the same level of depression, a heart condition adds
+0.11 points on the tiredness question (95% confidence
+interval 0.06 to 0.16), out of a gap
+of 1.67 points between the totals.
+
+{{% /lectures/takeaway %}}
+
+Plausible values all lie far below the 2 to 5 points that
+[How Big Is a Point?](/lectures/psychological-statistics/effect/) treated as
+changes that matter.
+
+The size depends on the method. A
+[factor model](/lectures/psychological-statistics/invariance/) of the same
+answers put it at 0.15 points, inside our interval, and found only weak evidence
+of any difference once answers were treated as ordered. Our line also treats all
+nine symptoms as one thing, bodily ones such as sleep included. When the factor
+model split off a bodily side, the trouble with tiredness grew much weaker. So
+our number is an estimate under one assumption.
+
+These data also cannot say that the heart causes the extra, since medicines such
+as beta blockers, poor sleep, other illness or age could each do it. The method
+leans on its anchors too. If a heart condition pushed all nine answers in step,
+it would look like a higher level and no DIF at all. We also ignored the survey's
 weights and clusters.
 
 {{% lectures/deeper %}}
@@ -869,32 +881,23 @@ How much of the extra tiredness is left at the same level?
 
 ## Keep the question
 
-Should the clinic drop the question? No. One step below average, where information is already scarce, it
-supplies
+A reader may conclude that a question with DIF is a bad question. DIF does not
+say why a question behaves differently, or that it matters. A person's level
+is also an estimate from nine answers, with a wide error bar for many people
+here, and no diagnosis.
+
+The clinic should keep question four. One step below average, where information
+is already scarce, it supplies
 45%
 of all the information that the PHQ-9 has there.
 
-But do not read a total as mood alone. A heart patient who scores high on sleep,
-tiredness and appetite needs a conversation about both mood and body. Tiredness
-is worth hearing whatever causes it. Ask too about loss of interest, low mood,
-guilt, thoughts of suicide and irritability: in patients in hospital with
-coronary disease, that cluster went with clinical depression.[^6]
-
-The **common misreading** is "it shows DIF, so the question is bad". DIF does
-not say why a question behaves differently, or that it matters. Nor is a
-person's level the truth about them. It is an estimate from nine answers, with a
-wide error bar for many people here, and no diagnosis.
-
-## Now, the trial
-
-"So the ruler is nearly the same for my patients," says the doctor. Nearly, and
-we have a fair idea by how much it differs.
-
-We trust the ruler now. So the doctor goes back to our **simulated** trial of
-counselling against phone calls, and the director, who pays the therapists,
-notices something that we have ignored. Each patient saw one of 16 therapists.
-Was it the therapy, or was it the therapist? That is
-[Patients Belong to Therapists](/lectures/psychological-statistics/mixed/).
+What should change is how a total is read. A heart patient who scores high on
+sleep, tiredness and appetite needs a conversation about both mood and body, and
+tiredness is worth hearing whatever causes it. The psychologist would also ask
+about loss of interest, low mood, guilt, thoughts of suicide and irritability,
+because in patients in hospital with coronary disease that cluster went with
+clinical depression.[^6] So the answer to the doctor is to keep the box and
+to talk about mood and body with whoever ticks it.
 
 [^1]: National Center for Health Statistics. *National Health and Nutrition
     Examination Survey*, 2005 to 2018 and 2021 to 2023.

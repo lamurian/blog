@@ -20,27 +20,31 @@ params:
 ---
 
 
-Four words stand on one napkin: stress, sleep, anxiety, mood. The doctor draws
-an arrow from stress to sleep, and from sleep to everything else. The director
-sends all arrows out of stress, because one cause would be cheaper to treat. The
-psychologist draws one from low mood back to sleep. "You have never lain awake
-feeling bad?"
+Stress, sleep, anxiety and mood are written on a napkin in the canteen of our
+heart clinic, and three people are drawing arrows between them. The doctor, who
+knows the medicine, draws one from stress to sleep and from sleep to everything
+else. The director, who pays for treatment, sends every arrow out of stress,
+because one cause would be cheaper to treat. The psychologist, who wants to know
+how people feel, draws one backwards, from low mood to sleep. "Have you never
+lain awake feeling bad?"
 
-You ask which napkin the data prefer. Does poor sleep bring low mood, or is it
-the other way round? Keep that question. The answer is the most useful thing in
-this chapter.
+You look after the clinic's numbers (the
+[first chapter](/lectures/psychological-statistics/constructs/) tells how the
+team met), so you are asked which napkin the data prefer. The plainest version
+of the question is whether poor sleep brings low mood or low mood spoils sleep.
 
-The answers come from students at a medical university in China who filled in
-four questionnaires online in 2021, not from our heart patients.[^1] The
-questionnaires ask about symptoms of depression (our "mood"), anxiety, insomnia
-(our "sleep") and stress. Their scores screen for symptoms and are no diagnosis.
-Each student answered once. This is a **cross-section**, like a single
-photograph, and no arrow in this chapter is proven to be a cause.
+The folder of heart patients has nothing on either. The answers come instead
+from students at a medical university in China who answered online in
+2021.[^1] Their four questionnaires ask about symptoms of depression (our
+"mood"), anxiety, insomnia (our "sleep") and stress, and the scores screen for
+symptoms without diagnosing anything. Each student answered once. This is a
+**cross-section**, like a single photograph, and no arrow in this chapter is
+proven to be a cause.
 
 ## Draw it with the totals
 
 The obvious start is to add up each questionnaire into a **sum score** and to
-draw arrows between the four totals. We choose one napkin: stress feeds
+draw arrows between the four totals. We choose one napkin, in which stress feeds
 insomnia, stress and insomnia feed anxiety, and all three feed depression. A
 model that puts numbers on such a drawing is a **path model**, as in
 [What Carries the Effect?](/lectures/psychological-statistics/path/). We fit it to
@@ -48,11 +52,11 @@ model that puts numbers on such a drawing is a **path model**, as in
 testing, without the careless answers
 ([You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/) says how).
 
-To compare questionnaires we count in **standard deviations**: one is a typical
-distance of a student from the average. Take two students equal in stress and
-one standard deviation apart in insomnia. The arrow from insomnia to anxiety
-says how far apart they are in anxiety, on average:
-0.35 standard deviations (plausible values
+To compare questionnaires we count in **standard deviations**, where one is a
+typical distance of a student from the average. Take two students equal in
+stress and one standard deviation apart in insomnia. On average they are
+0.35 standard deviations apart in anxiety, and that is
+the number on the arrow from insomnia to anxiety (plausible values
 0.29 to 0.40,
 a 95% confidence interval). It looks finished, and the doctor nods.
 
@@ -113,7 +117,8 @@ paths_of(pa)
 
 ## Noise moves the arrows
 
-A total carries noise: a question misread, a bad morning, a box ticked in haste.
+A total carries noise from a question misread, a bad morning or a box ticked in
+haste.
 [Ask Again Tomorrow](/lectures/psychological-statistics/reliability/) showed that noise
 weakens the link between two scores. With several arrows it does something more
 awkward. To see it, we add invented noise, as large as the score's own spread,
@@ -143,7 +148,8 @@ anxiety.
 Think of a leaky filter. Comparing students who are equal in stress is meant to
 filter stress out first. With a noisy stress score the filter leaks, and what
 leaks through is credited to insomnia. The scores we started with are noisy
-too, only less. So which of our arrows are too small, and which too large?
+too, only less, so some of our arrows are probably too small and others too
+large.
 
 {{% lectures/code %}}
 
@@ -170,7 +176,7 @@ data.frame(paths_of(pa)[c("from", "to")],
 
 ## Measure first, then connect
 
-The cure is to treat stress as a **hidden thing**, also called a factor: nobody
+The cure is to treat stress as a **hidden thing**, also called a factor. Nobody
 can see it, but each of several questions catches a part of it. What the
 questions share is our measure of stress, and what belongs to one question alone
 is left behind as noise. A **structural equation model**, or SEM, fits two
@@ -277,10 +283,10 @@ round(c(sums = r, corrected = r / sqrt(prod(rel))), 2)
 
 Step one passes, but only just. A score called CFI says how well the model
 accounts for the way the answers go together. It runs up to 1, and 0.95 or more
-is usually called good. Ours is 0.930: something we can
-work with, not something to boast of. Stress and anxiety, as hidden things, now
-go together at 0.84, where 0
-means no link and 1 a perfect one (their **correlation**). The totals that a
+is usually called good. Ours is 0.930, enough to work
+with and no more. Stress and anxiety, as hidden things, now go together at
+0.84, where 0 means no link and
+1 a perfect one (their **correlation**). The totals that a
 clinic would add up correlate at only 0.60.
 Part of that gap is the choice of stress questions, and part is noise.
 
@@ -362,8 +368,6 @@ Which questions measure what, and how well
 
 ## The arrows between hidden things
 
-Now the same napkin, drawn between the hidden things.
-
 <figure id="fig-model">
 <img src="figures/fig-model-1.svg" alt="Four ovals at the corners of a square, Stress top left, Insomnia top right, Anxiety bottom left and Depression bottom right, joined by six arrows with numbers. The largest are Stress to Anxiety 0.74, Stress to Insomnia 0.63 and Anxiety to Depression 0.50. Smaller are Stress to Depression 0.32, Insomnia to Depression 0.16 and Insomnia to Anxiety 0.15." loading="lazy">
 <figcaption>Figure 2: The same napkin between hidden things, without the questions. Each number is the strength of its arrow, in standard deviations; thicker means larger.</figcaption>
@@ -377,7 +381,7 @@ deviation apart in stress are, on average,
 all six arrows are clearly away from 0.
 
 Arrows can also be chained. Stress to anxiety to depression is an **indirect
-path**: students higher in stress are higher in anxiety, and higher anxiety goes
+path**. Students higher in stress are higher in anxiety, and higher anxiety goes
 with higher depression. The drawing splits the
 0.84 between stress and
 depression into such routes, and a box further down adds them up. A route is a
@@ -457,22 +461,18 @@ draw(paths_of(m2))
 
 ## A perfect fit that means nothing
 
-Surely the fit says whether the arrows are right. The CFI was
-0.930 without the arrows and is
-0.930 with them.
+You might expect the fit to say whether the arrows are right.
 
 Four hidden things make six pairs, and we drew one arrow for each. The drawing
 rules nothing out, so there is nothing the data could object to. Such a drawing is called **saturated**.
 
 {{% lectures/takeaway %}}
 
-Here the fit judges the questions. It says nothing about which arrows are right.
+The CFI is 0.930 without the arrows and
+0.930 with them, so it judges the questions and says
+nothing about which way the arrows run.
 
 {{% /lectures/takeaway %}}
-
-Reading a good CFI as support for the arrows is one of the most common
-misunderstandings of SEM.
-
 {{% lectures/code %}}
 
 ``` r
@@ -495,7 +495,7 @@ with exactly the six stress questions that the hidden factor uses.
 <figcaption>Figure 3: The same six arrows from three models, with 95% intervals. Totals make the arrows from stress too weak and those from insomnia too strong.</figcaption>
 </figure>
 
-The two arrows from insomnia were **too large** in the totals:
+The two arrows from insomnia were **too large** in the totals, with
 0.35 to anxiety against
 0.15 between the hidden things. The arrows
 from stress were **too small**, the one to anxiety by far the most:
@@ -582,9 +582,8 @@ round(both, 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A photograph of two people holding hands does not show who reached first. With
-four hidden things the same happens. The psychologist wants depression to start
-it all, a colleague wants anxiety and depression to change places, and somebody
+The same happens with four hidden things. The psychologist wants depression to start
+it all, somebody else wants anxiety and depression to change places, and a third
 wants sleep first. All three drawings, and ours, fit exactly equally well. These
 are **equivalent models**, and no amount of data of this kind can choose between
 them.
@@ -614,14 +613,14 @@ MacCallum and others looked at 53 published applications. Equivalent models
 existed routinely, often in large numbers, and were almost always
 ignored.[^3]
 
-What can decide, if fit cannot?
+Since the fit cannot decide, something else has to.
 
 - **Time.** A cause comes before its effect, so measure the same people
   repeatedly. One occasion can mislead badly about a process that runs over
   time.[^4]
 - **Experiments.** Treat insomnia in half of the people, chosen by lot, and see
   what else changes.
-- **Knowledge.** Some arrows are impossible: nothing you feel today changes your
+- **Knowledge.** Some arrows are impossible, since nothing you feel today changes your
   year of birth.
 
 None of this is in our file. And all four drawings assume that nothing outside
@@ -679,7 +678,7 @@ draw(quad, rx = 1.15) +
 
 A model can only be wrong where it claims something. Suppose somebody bets that
 stress is linked to depression *only through* sleep and anxiety, with no direct
-arrow. Now the data can object, and they do: if there were truly no direct
+arrow. Now the data can object, and they do. If there were truly no direct
 arrow, and the rest of the drawing were right, a loss of fit this large would
 almost never turn up. Then ask how much it matters, because with
 1,594 students a test notices small things.
@@ -768,7 +767,7 @@ difference test, which respects the correction of `MLR`. The difference is
 
 {{% /lectures/deeper %}}
 
-One more habit is worth having: try a reasonable rival measurement model.
+It also pays to try a reasonable rival measurement model.
 [Now Commit to It](/lectures/psychological-statistics/cfa/) has one, which moves four of
 the nine depression questions to anxiety.
 
@@ -853,14 +852,14 @@ paths_of(m4)[, 1:3]
 
 {{% /lectures/code %}}
 
-## Factors need not be feelings
+## A hidden thing can be a pace
 
-Our trial of counselling against friendly phone calls is **simulated**: nobody
-was randomised and nobody answered, so it says nothing about whether
-counselling works.[^6] A hidden thing can also be where a patient's
-depression score starts, or how fast it changes over twelve weeks. A model with
-these two is a **latent growth curve**, and in it counselling changes the pace
-just as much as in the mixed model of
+A hidden thing can also be where a patient's depression score starts, or how
+fast it changes over twelve weeks. We try this on the
+[practice trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot),
+counselling against friendly phone calls, as a lesson about the method.[^6]
+A model with these two hidden things is a **latent growth curve**, and in it
+counselling changes the pace just as much as in the mixed model of
 [Patients Belong to Therapists](/lectures/psychological-statistics/mixed/).
 
 {{% lectures/deeper %}}
@@ -889,7 +888,7 @@ free.
 
 <figure id="fig-growth">
 <img src="figures/fig-growth-1.svg" alt="Two panels, friendly calls and counselling, over weeks 0 to 12. In both, the scores fall. The solid curve falls more steeply than the dashed line up to week 6 and more slowly after. The bend is clearer under counselling. The points of late weeks lie a little below the curves." loading="lazy">
-<figcaption>Figure 5: SIMULATED trial. Average depression score of those still answering each week (points), and each arm’s curve from the growth model: straight (dashed) or shaped by the data (solid).</figcaption>
+<figcaption>Figure 5: Practice trial (simulated). Average depression score of those still answering each week (points), and each arm’s curve from the growth model: straight (dashed) or shaped by the data (solid).</figcaption>
 </figure>
 
 The loading of week 6 is 8.9 out of 12, where a straight
@@ -1026,23 +1025,19 @@ tiredness and appetite, which is why anxiety's arrow to it changes.
 
 {{% /lectures/deeper %}}
 
-## What we tell the doctor
+## Back to the napkin
 
-The common misreading is "the model fits, so stress causes depression". Its
-parent is "this is causal modelling, so it proves causes". The arrows were our
-input. The program estimated how strong they would have to be, *if* they ran as
-we drew them.
+"The model fits, so stress causes depression" is the misreading to expect, along
+with its parent, "this is causal modelling, so it proves causes". The arrows
+were our input, and the program estimated how strong they would have to be *if*
+they ran as we drew them.
 
-So does poor sleep bring low mood, or is it the other way round? From one
-sitting we cannot say: both directions fit these students equally well. Measured
-with less noise, stress goes closely with anxiety and depression, and on our
-napkin sleep has less of a separate part than the totals suggested. The napkin
-stays a napkin until somebody follows people over time or changes one thing on
-purpose.
-
-The director looks up. "Our model fits those students. What did everyone else
-find?" For that we need other people's studies, many of them:
-[One Study Is an Anecdote](/lectures/psychological-statistics/meta/).
+So you turn the napkin over and tell the three what you can. Measured with less
+noise, stress goes closely with anxiety and depression, and on our napkin sleep
+has less of a separate part than the totals suggested. Whether poor sleep or low
+mood comes first, one sitting cannot say, since both directions fit these
+students equally well. That takes the same people followed over time, or an
+experiment that treats the sleep of half of them, chosen by lot.
 
 [^1]: Su, Z. (2023). *Data from: Temporal dynamics in psychological
     assessments* &#91;Dataset&#93;. Zenodo. <https://doi.org/10.5281/zenodo.10423537>.

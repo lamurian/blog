@@ -46,28 +46,28 @@
     },
     "fig-ancova": {
       "alt": "Scatter plot of score at week 12 against score at week 0. Two parallel rising lines run through the cloud, the counselling line, dashed, lower than the phone calls line, solid, by a little under three points everywhere.",
-      "caption": "SIMULATED trial: where each patient started and ended. At any starting score the counselling line is the lower one. Dots are moved slightly, to be seen.",
+      "caption": "Practice trial (simulated): where each patient started and ended. At any starting score the counselling line is the lower one. Dots are moved slightly, to be seen.",
       "code": "ancova <- lm(phq.12 ~ phq.0 + arm, data = done)\nset.seed(1) # move the dots the same way every time\nggplot(done, aes(phq.0, phq.12, colour = arm)) +\n  geom_jitter(aes(shape = arm), width = 0.25, height = 0.25,\n              alpha = 0.6) +\n  geom_line(aes(y = fitted(ancova), linetype = arm),\n            linewidth = 1) +\n  scale_colour_manual(values = colours,\n    labels = c(\"Phone calls\", \"Counselling\")) +\n  scale_shape_discrete(\n    labels = c(\"Phone calls\", \"Counselling\")) +\n  scale_linetype_discrete(\n    labels = c(\"Phone calls\", \"Counselling\")) +\n  labs(x = \"Score at week 0\", y = \"Score at week 12\",\n       colour = NULL, shape = NULL, linetype = NULL)",
       "figure": "figures/fig-ancova-1.svg",
       "output": ""
     },
     "fig-parallel": {
       "alt": "Two mean lines that start close together near 12 points. The phone calls line, with round points, falls to about 9.5. The counselling line, with triangles, falls to 7. A dotted line parallel to the calls line ends near 10, about three points above the counselling line.",
-      "caption": "SIMULATED trial: the average of each arm. The dotted line starts where counselling started and runs beside the phone calls.",
+      "caption": "Practice trial (simulated): the average of each arm. The dotted line starts where counselling started and runs beside the phone calls.",
       "code": "means <- aggregate(phq ~ arm + week, data = long, FUN = mean)\nstart_gap <- diff(means$phq[means$week == 0])\nparallel <- data.frame(week = c(0, 6, 12),\n  phq = means$phq[means$arm == \"calls\"] + start_gap)\nggplot(means, aes(week, phq)) +\n  geom_line(aes(colour = arm, linetype = arm), linewidth = 1) +\n  geom_point(aes(colour = arm, shape = arm), size = 3) +\n  geom_line(data = parallel, linetype = \"dotted\") +\n  annotate(\"text\", x = 9, y = 10.8, label = \"if parallel\") +\n  scale_colour_manual(values = colours,\n    labels = c(\"Phone calls\", \"Counselling\")) +\n  scale_linetype_discrete(\n    labels = c(\"Phone calls\", \"Counselling\")) +\n  scale_shape_discrete(\n    labels = c(\"Phone calls\", \"Counselling\")) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  labs(x = \"Week\", y = \"Average depression score\",\n       colour = NULL, linetype = NULL, shape = NULL)",
       "figure": "figures/fig-parallel-1.svg",
       "output": ""
     },
     "fig-patients": {
       "alt": "Two panels, phone calls and counselling, each full of thin grey lines that cross in all directions between 0 and about 22 points. In both panels the thick mean line falls, more steeply in the counselling panel.",
-      "caption": "SIMULATED trial. Thin lines: each patient seen at all three visits. Thick lines: the average of each arm.",
+      "caption": "Practice trial (simulated): each patient seen at all three visits (thin lines) and the average of each arm (thick lines).",
       "code": "library(ggplot2)\ncolours <- c(calls = \"#8a4b00\", counselling = \"#0f7981\")\nlong <- three[three$patient %in% done$patient, ]\nggplot(long, aes(week, phq)) +\n  geom_line(aes(group = patient), colour = \"grey55\",\n            alpha = 0.3) +\n  stat_summary(aes(colour = arm), fun = mean, geom = \"line\",\n               linewidth = 1.8, show.legend = FALSE) +\n  scale_colour_manual(values = colours) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  facet_wrap(~arm, labeller = as_labeller(c(\n    calls = \"Phone calls\", counselling = \"Counselling\"))) +\n  theme(panel.spacing = unit(2, \"lines\")) +\n  labs(x = \"Week\", y = \"Depression score\")",
       "figure": "figures/fig-patients-1.svg",
       "output": ""
     },
     "fig-three": {
       "alt": "Three horizontal intervals, all well left of zero. The estimate from week 12 only is closest to zero with the widest interval, the change score is furthest from zero, and ANCOVA lies between them with the narrowest interval.",
-      "caption": "SIMULATED trial: counselling minus phone calls at week 12, three ways. Below zero favours counselling. Bars are 95% confidence intervals.",
+      "caption": "Practice trial (simulated): counselling minus phone calls at week 12, three ways. Below zero favours counselling. Bars are 95% confidence intervals.",
       "code": "ways$method <- factor(rownames(ways), rev(names(models)))\nggplot(ways, aes(estimate, method, xmin = low, xmax = high)) +\n  geom_pointrange() +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  annotate(\"text\", x = -0.1, y = 3.4, label = \"no gap\",\n           hjust = 1) +\n  scale_y_discrete(labels = c(\n    \"week 12 only\" = \"Week 12\\nonly\",\n    \"change from week 0\" = \"Change\\nscore\",\n    \"ANCOVA\" = \"ANCOVA\"),\n    expand = expansion(add = c(0.5, 0.8))) +\n  labs(x = \"Counselling minus calls (points)\", y = NULL)",
       "figure": "figures/fig-three-1.svg",
       "output": ""
@@ -187,8 +187,8 @@
     "content/lectures/psychological-statistics/anova/figures/fig-parallel-1.svg": "eee59de88c1f411b4cf259e45ef70cfd1214d1ba897a09a5c80a1d12d5f49eed",
     "content/lectures/psychological-statistics/anova/figures/fig-patients-1.svg": "86df21e18fc2d0c692de021db45ca43c1551c6f346237b1720851e7ea85e56e2",
     "content/lectures/psychological-statistics/anova/figures/fig-three-1.svg": "250df8e5708af490132f8ba98b54af99867b4374b5b10a525bc5867afb657c41",
-    "content/lectures/psychological-statistics/anova/index.md": "8f76dec602f65e532c5e88af612602076def2e711eb7464832c1cb8812655f8a",
-    "content/lectures/psychological-statistics/anova/index.qmd": "d80dd88d36bb31be0236f698a50e01b48164c8194faba1003af350f0c3ac6cb4",
+    "content/lectures/psychological-statistics/anova/index.md": "a174e9c4491221f0e14b68f63f83a012cb7dc63e98651a3acae74e15fb0d39ed",
+    "content/lectures/psychological-statistics/anova/index.qmd": "a634f6750af2bb75b74d142c832195bd719970aff1f9850a5772172cfa8b78c3",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

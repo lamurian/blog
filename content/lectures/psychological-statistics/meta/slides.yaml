@@ -4,11 +4,12 @@ subtitle: 167 real trials of one sleep therapy, and what they add up to
 slides:
   - layout: statement
     body: |
-      "Our model fits our students. What did everyone else find?"
+      "A therapy for insomnia. Does it work, and by how much?"
 
       **167 trials, and one afternoon.**
     notes: |
-      The psychologist brings the trials, the director has the afternoon. The
+      The folder of heart patients cannot answer: it has no sleep score. The
+      psychologist brings the trials, the director has the afternoon. The
       therapy is CBT-I, cognitive behavioural therapy for insomnia: sleep habits
       and thoughts about sleep. A meta-analysis combines many studies into one
       analysis.
@@ -243,14 +244,13 @@ slides:
       the method.
 
   - layout: statement
-    heading: Two misreadings, and next
+    heading: Two misreadings
     body: |
       "I² is 85%, so the effect varies a lot." It is a share.
 
       "The diamond is the effect for our patients." It is an average over other
       settings.
-
-      **Would It Happen Again?**
     notes: |
-      About the real trials of this chapter. The literature has spoken. And our
-      own result? The next chapter.
+      About the real trials of this chapter. In one more setting the true gap
+      could be anything from about zero to 9 points on the sleep scale, mostly
+      outside heart patients.

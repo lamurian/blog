@@ -19,29 +19,31 @@ params:
 ---
 
 
-The doctor has the headline ready: the counselled patients end the trial lower
-on the PHQ-9. That is nine questions about the last two weeks, added to a score
-from 0 to 27, on which more means more symptoms of depression. It is a screening
-score, not a diagnosis.
+The psychologist has brought a habit from the journals to your desk at the heart
+clinic. It takes the two groups of a trial one at a time, tests in each whether
+the scores fell, and compares the verdicts. "Before we do that to anything that
+matters," says the psychologist, "I want to see it work where we know the
+answer."
 
-The psychologist is not satisfied. "Both groups seem to feel better. Did the
-counselled patients improve *more* than the others?"
+The place to try it is [the practice
+trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot) of
+counselling against friendly phone calls, which a program made up and in which
+each patient was drawn by lot into one of the two.[^1] Its patients filled
+in the PHQ-9 every week, nine questions about the last two weeks added to a
+score from 0 to 27. More means more symptoms of depression, and the score is for
+screening and makes no diagnosis. The doctor, who wants a clear finding, can
+already see that the counselled patients end lower. "Both groups feel better,"
+says the psychologist. "Did the counselled patients improve *more*?"
 
-The trial is **simulated**.[^1] In the story of the file, our patients were
-drawn by lot into counselling or friendly phone calls, and filled in the PHQ-9
-every week. In truth nobody did, so it says nothing about whether counselling
-works. It lets us practise a favourite analysis of psychology journals: two
-groups, the same people at several visits.
-
-If you start here: a **t-test** asks whether two averages differ by more than
-chance would easily make, and an **analysis of variance**, ANOVA, asks it of
-several at once. Both are in
+Two tools come up on the way. A **t-test** asks whether two averages differ by
+more than chance would easily make, and an **analysis of variance**, ANOVA, asks
+the same of several averages at once. See
 [Do the Sick Differ?](/lectures/biostatistics/par-meandiff/)
 
 ## One row for each patient
 
-A trial calls its two groups **arms**. We take three visits: week 0, before
-anything began, then week 6 and week 12. Each patient gets one row with the
+A trial calls its two groups **arms**. We take three visits, week 0 before
+anything began and then weeks 6 and 12. Each patient gets one row with the
 three scores side by side.
 
 {{% lectures/table %}}
@@ -56,13 +58,13 @@ three scores side by side.
 
 </div>
 <!--slot-->
-Four patients picked from the simulated trial. Scores go down for some and up for others.
+Practice trial (simulated): four patients. Scores go down for some and up for others.
 {{% /lectures/table %}}
 
 Not everybody stayed to the end. Of the 302 patients,
-232 have all three scores: 110 with phone
-calls and 122 with counselling. We work with them
-for now. The other 70 get their turn later.
+232 have all three scores, 110 with phone
+calls and 122 with counselling. We work with
+those, and come to the other 70 further down.
 
 {{% lectures/code %}}
 
@@ -90,11 +92,10 @@ table(done$arm)
 
 {{% /lectures/code %}}
 
-## Two stars and no answer
+## A test for each arm
 
-Here is an analysis that you will meet in published papers. Take one arm at a
-time, and compare each patient's score at week 12 with their own score at week
-0. This is a **paired t-test**.
+The habit takes one arm at a time and compares each patient's score at week 12
+with their own score at week 0. This is a **paired t-test**.
 
 With phone calls the score fell by 2.1 points on
 average (plausible values 1.4 to
@@ -105,15 +106,15 @@ by 5.0
 fall this large would be very rare. The number that says how rare, the
 **p-value**, is below 0.001 in both.
 
-The tempting sentences are "both treatments work" or "counselling works better,
-look at its p-value". Neither follows. Scores can fall for many reasons, time
-being one, and no group of patients went without any contact. And neither test
-ever compares the two arms.
+It is tempting to conclude from this that both treatments work, or that
+counselling works better because of its p-value. Neither follows. Scores can
+fall for many reasons, time being one, and no group of patients went without any
+contact. Besides, neither test ever compares the two arms.
 
-The habit has a second form: one arm is "significant" (its p-value is below
-0.05) and the other is not, so the treatments differ. Let us try it where we
-know the answer. We draw two small groups of 15, both from the patients who got
-phone calls, test the fall in each, and repeat this 2,000 times.
+In its second form the habit says that the treatments differ when one arm is
+"significant", with a p-value below 0.05, and the other is not. Here is a case
+where we know the answer. We draw two small groups of 15, both from the patients
+who got phone calls, test the fall in each, and repeat this 2,000 times.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -126,22 +127,16 @@ phone calls, test the fall in each, and repeat this 2,000 times.
 
 </div>
 <!--slot-->
-Two groups of 15 with the same phone calls, drawn 2,000 times from the simulated trial.
+Practice trial (simulated): two groups of 15 with the same phone calls, drawn 2,000 times.
 {{% /lectures/table %}}
 
 In 49% of the tries, one group is "significant"
-and its twin is not. Bland and Altman showed the same with simulated trials,
-where this happened in up to half of them although the treatments did not
-differ.[^2] A survey of 513 neuroscience articles found 157 that set out to compare two effects, and 79 of them did it by
-comparing their significance.[^3]
-
-{{% lectures/takeaway %}}
-
-A difference in significance is not a test of a difference.
-
-{{% /lectures/takeaway %}}
-
-So we have to compare the two changes themselves.
+and the other is not, although both had the same calls. Bland and Altman showed
+the same with simulated trials, where it happened in up to half of them although
+the treatments did not differ.[^2] The habit is common. A survey of 513
+neuroscience articles found 157 that set out to compare two effects, and 79 of
+them did it in this way.[^3] "So it fails," says the
+psychologist. We have to compare the two changes themselves.
 
 {{% lectures/code %}}
 
@@ -182,17 +177,17 @@ Before any test, we look at every patient.
 
 <figure id="fig-patients">
 <img src="figures/fig-patients-1.svg" alt="Two panels, phone calls and counselling, each full of thin grey lines that cross in all directions between 0 and about 22 points. In both panels the thick mean line falls, more steeply in the counselling panel." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial. Thin lines: each patient seen at all three visits. Thick lines: the average of each arm.</figcaption>
+<figcaption>Figure 1: Practice trial (simulated): each patient seen at all three visits (thin lines) and the average of each arm (thick lines).</figcaption>
 </figure>
 
-People differ enormously, and in both arms plenty of thin lines in
+In both arms plenty of thin lines in
 <a href="#fig-patients" class="quarto-xref">Figure 1</a> go up. Our question is about the two thick ones. So we lay them on
-one picture and add a third, dotted line: the path of the counselled patients if
-they had changed exactly as the called patients did.
+one picture and add a third, dotted line for the path of the counselled patients
+if they had changed exactly as the called patients did.
 
 <figure id="fig-parallel">
 <img src="figures/fig-parallel-1.svg" alt="Two mean lines that start close together near 12 points. The phone calls line, with round points, falls to about 9.5. The counselling line, with triangles, falls to 7. A dotted line parallel to the calls line ends near 10, about three points above the counselling line." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: the average of each arm. The dotted line starts where counselling started and runs beside the phone calls.</figcaption>
+<figcaption>Figure 2: Practice trial (simulated): the average of each arm. The dotted line starts where counselling started and runs beside the phone calls.</figcaption>
 </figure>
 
 If counselling added nothing, its line would follow the dotted one, apart from
@@ -202,7 +197,7 @@ At week 6 they were 1.5 points lower, and by week 12,
 2.5 points lower.
 
 A gap that changes means lines that are not parallel. This is called an
-**interaction**: how the scores change over the weeks depends on the arm. Four
+**interaction**, which means that the change over the weeks depends on the arm. Four
 totals show how large it is over the whole twelve weeks.
 
 {{% lectures/walkthrough id="1" %}}
@@ -259,8 +254,8 @@ totals[, c("0", "12")]
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The fall with phone calls is what came without counselling: time, a friendly
-voice and whatever else. Only what lies on top of it can speak for counselling.
+The fall with phone calls came without counselling, through time, a friendly
+voice and whatever else.
 
 {{% lectures/code %}}
 
@@ -318,32 +313,31 @@ How much more did the counselled patients improve?
 
 ## Could chance bend the lines that much?
 
-Lines of averages are never exactly parallel, even when nothing differs.
 The method that asks whether the bend is more than chance is the **mixed
 factorial ANOVA**. "Mixed" because it mixes two kinds of grouping. The arm
 differs *between* patients, since each is in one arm only. The week changes
 *within* patients, since each is seen at every visit.
 
 Think of two sorting trays. Into the first goes whatever makes one patient
-higher than another all through the trial: some people simply score high. Into
-the second go each patient's ups and downs from visit to visit. Our question is
-about change, so it is answered from the second tray, where there is far less
-noise to see through. That is the gain from measuring the same people again.
+higher than another all through the trial, since some people simply score high.
+Into the second go each patient's ups and downs from visit to visit. Our
+question is about change, so it is answered from the second tray, where there is
+far less noise to see through.
 
-The answer: if the two arms had truly changed alike, a departure from parallel
-lines as large as ours would turn up in fewer than 1 trial in 1,000
-(p \< 0.001). We reject the idea that they changed alike.
+If the two arms had truly changed alike, a departure from parallel lines as
+large as ours would turn up in fewer than 1 trial in 1,000 (p \< 0.001). We
+reject the idea that they changed alike.
 
 With three visits, that says only that the arms changed differently *somewhere*
-along the way. The trial asked something sharper, and the psychologist wrote it down
-before the data came: does the change from week 0 to week 12 differ between the
-arms? A single comparison chosen in advance is a **planned contrast**.
+along the way. The psychologist had a sharper question and wrote it down before
+looking at the data, which was whether the change from week 0 to week 12 differs
+between the arms. A single comparison chosen in advance is a **planned
+contrast**.
 
-We have its size already, the 2.9 points worked out
-above, from one change for each patient and a t-test between the arms.
-Plausible values for the extra improvement run from
-2.0 to 3.9 points (a
-95% confidence interval).
+Its size is the 2.9 points worked out above, and the
+test is a t-test on one change for each patient. An extra improvement from
+2.0 to 3.9 points is
+plausible (a 95% confidence interval).
 
 {{% lectures/deeper %}}
 The two tables behind the test, and other looks
@@ -503,8 +497,8 @@ signif(p.adjust(looks["p", ], "holm"), 2)
 {{% /lectures/deeper %}}
 
 The test takes some things for granted. One is that patients do not influence
-each other, and that is shaky here: they share 16 therapists, whom this analysis
-ignores. We return to it in
+each other, and that is shaky here because they share 16 therapists, whom this
+analysis ignores. We return to it in
 [Patients Belong to Therapists](/lectures/psychological-statistics/mixed/). Another is that
 changes between any two visits vary about equally. They do not here, and a
 standard correction leaves the answer as it was.
@@ -708,7 +702,7 @@ What the test takes for granted
 ## Give everybody the same starting line
 
 By chance, the counselled patients started 0.5 points higher.
-And week 0 matters: who starts high tends to end high. So there is a fairer
+Week 0 matters, because patients who start high tend to end high. So there is a fairer
 comparison. Put side by side a counselled and a called patient who *started with
 the same score*, and ask where each ended. Doing this for all patients at once
 is the **analysis of covariance**, ANCOVA. For each arm it draws a straight line
@@ -717,11 +711,11 @@ held parallel.
 
 <figure id="fig-ancova">
 <img src="figures/fig-ancova-1.svg" alt="Scatter plot of score at week 12 against score at week 0. Two parallel rising lines run through the cloud, the counselling line, dashed, lower than the phone calls line, solid, by a little under three points everywhere." loading="lazy">
-<figcaption>Figure 3: SIMULATED trial: where each patient started and ended. At any starting score the counselling line is the lower one. Dots are moved slightly, to be seen.</figcaption>
+<figcaption>Figure 3: Practice trial (simulated): where each patient started and ended. At any starting score the counselling line is the lower one. Dots are moved slightly, to be seen.</figcaption>
 </figure>
 
-Each dot in <a href="#fig-ancova" class="quarto-xref">Figure 3</a> is a patient. Both lines rise: of two patients in the
-same arm who started one point apart, we expect them to end
+Each dot in <a href="#fig-ancova" class="quarto-xref">Figure 3</a> is a patient. Both lines rise, and two patients in the
+same arm who started one point apart are expected to end
 0.63 points apart. The answer to our question is
 the vertical distance between the lines.
 
@@ -740,7 +734,7 @@ There are three common ways to deal with week 0, and they give three answers.
 
 <figure id="fig-three">
 <img src="figures/fig-three-1.svg" alt="Three horizontal intervals, all well left of zero. The estimate from week 12 only is closest to zero with the widest interval, the change score is furthest from zero, and ANCOVA lies between them with the narrowest interval." loading="lazy">
-<figcaption>Figure 4: SIMULATED trial: counselling minus phone calls at week 12, three ways. Below zero favours counselling. Bars are 95% confidence intervals.</figcaption>
+<figcaption>Figure 4: Practice trial (simulated): counselling minus phone calls at week 12, three ways. Below zero favours counselling. Bars are 95% confidence intervals.</figcaption>
 </figure>
 
 All three in <a href="#fig-three" class="quarto-xref">Figure 4</a> put counselling ahead. They differ in how much of the
@@ -754,9 +748,11 @@ as a starting score really carries over to week 12, and finds
 
 In a randomised trial the gap at the start is luck, so all three aim at the same
 truth. ANCOVA gets there with the narrowest interval. Ours is also the very case
-that Vickers and Altman describe: counselled patients started worse by chance,
-so week 12 alone understates the benefit, the change score overstates it, and
-ANCOVA is not misled.[^4] Choose it before you see the results, not after.
+that Vickers and Altman describe. The counselled patients started worse by
+chance, so week 12 alone understates the benefit, the change score overstates
+it, and ANCOVA is not misled.[^4] Choose it before you see the results. We
+had written down the change, so a report gives that as the planned answer. We
+lead with ANCOVA and say that we planned otherwise.
 
 Without the lot, this harmony ends. The change score and ANCOVA can then
 disagree badly, and neither is right in every case. Ask how people got into
@@ -967,7 +963,7 @@ trial, 12.9 points against
 
 </div>
 <!--slot-->
-Simulated trial. With phone calls, those who later left were already doing worse.
+Practice trial (simulated). With phone calls, those who later left were already doing worse.
 {{% /lectures/table %}}
 
 So those who stayed are not a fair sample of those drawn by lot, and our
@@ -1012,21 +1008,7 @@ week_6
 
 {{% /lectures/code %}}
 
-## On average, yes
-
-"On average, yes," you tell the doctor. In this simulated trial, among the
-patients who stayed, the counselled ones improved more than the called ones: by
-about 2.75 points at week 12 on a scale
-of 27 (plausible values
-1.89 to
-3.61). Whether that is a lot is
-the question of [How Big Is a Point?](/lectures/psychological-statistics/effect/)
-
-Beware the sentence that comes next: "the interaction is significant, so
-counselling works and the calls do not". The interaction says only that the arms
-did not change alike. It does not say that one arm stood still, at which visit
-they parted, or by how much. That the *counselling* made the difference rests on
-the lot, and on the patients who left not spoiling it.
+## A share of the variation
 
 A paper will also ask for **eta squared**, a share of the variation. There are
 several, and for this one effect ours run from 2% to
@@ -1063,11 +1045,11 @@ the analysis of the one effect.
 
 </div>
 <!--slot-->
-One effect in one simulated trial.
+Practice trial (simulated): one effect, five values.
 {{% /lectures/table %}}
 
 So do not compare a partial eta squared from a within-patient design with one
-from separate groups.[^7] And say which of the two you report.
+from separate groups,[^7] and say which of the two you report.
 
 The sentence for a paper:
 
@@ -1084,14 +1066,6 @@ The sentence for a paper:
 > to 3.61).
 
 {{% /lectures/deeper %}}
-
-The psychologist repeats your first two words. Of the
-122 counselled patients who stayed,
-7 ended higher than they
-started. The doctor has a new theory: "Stress makes people depressed." Does the
-same stress weigh the same on everyone? That is
-[It Depends on Whom You Ask](/lectures/psychological-statistics/regression/).
-
 {{% lectures/code %}}
 
 ``` r
@@ -1120,6 +1094,33 @@ round(sapply(models, partial_of), 3)
                  0.079              0.140              0.147 
 
 {{% /lectures/code %}}
+
+## On average, yes
+
+"Did they improve more?" asks the psychologist again. "On average, yes," you
+answer. In the practice trial, among the patients who stayed, counselled
+patients ended lower than called patients who had started at the same score.
+The average difference was
+2.75 points on the scale of 27 (95%
+interval 1.89 to
+3.61).
+
+{{% lectures/takeaway %}}
+
+In the practice trial the counselled patients who stayed ended
+2.75 points lower on average, and
+7 of the
+122 still ended higher than they started.
+
+{{% /lectures/takeaway %}}
+
+The doctor wants to add that the interaction is significant, so counselling
+works and the calls do not. The interaction says only that the arms did not
+change alike. It does not say that one arm stood still, at which visit they
+parted or by how much. The lot decided who was counselled and nothing else,
+which is why the difference can be put down to counselling, provided the
+patients who left have not spoiled the comparison. And since a program wrote
+every answer, what we have learnt is how to analyse such a trial.
 
 [^1]: `therapy.csv`, simulated for this course by the script `therapy.R`;
     [download the file](/lectures/data/therapy.csv). Only the patient number,

@@ -18,28 +18,28 @@
     },
     "fig-chairs": {
       "alt": "A grid of eleven patients by twelve weeks, with a filled square for an appointment kept and a cross for one missed. Some rows are all squares. One patient has five crosses among twelve weeks. One row has a single square in week 1 and is blank after it.",
-      "caption": "SIMULATED trial: all patients who live 32 minutes away, one row each. Same journey, very different records. A blank means that the patient had left the trial.",
+      "caption": "Practice trial (simulated). All patients who live 32 minutes away, one row each. Same journey, very different records. A blank means that the patient had left the trial.",
       "code": "library(ggplot2)\nsame <- weeks[weeks$travel == 32, ]\nkept <- aggregate(attended ~ patient, data = same, FUN = sum)\nkept$of <- as.vector(table(same$patient))\nkept <- kept[order(kept$attended / kept$of, kept$of), ]\nsame$row <- match(same$patient, kept$patient)\nsame$what <- factor(same$attended, c(1, 0), c(\"came\", \"missed\"))\nggplot(same, aes(week, row, shape = what, colour = what)) +\n  geom_point(size = 4.5, stroke = 1.3) +\n  scale_shape_manual(values = c(15, 4)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(1, 4, 8, 12)) +\n  scale_y_continuous(breaks = seq_len(nrow(kept)),\n                     labels = paste(kept$attended, \"of\", kept$of)) +\n  labs(x = \"Week of the trial\", y = \"Appointments kept\",\n       shape = NULL, colour = NULL) +\n  theme(panel.grid.major = element_blank())",
       "figure": "figures/fig-chairs-1.svg",
       "output": ""
     },
     "fig-crossed": {
       "alt": "Two grids. On the left, patients against therapists: the marks form a neat staircase, each patient in one column only. On the right, persons against 60 words: marks are scattered all over, about half of each column filled.",
-      "caption": "Who meets whom. Left, SIMULATED trial: each patient has one therapist (nested). Right, every fifth word of the experiment: persons and words meet in many combinations (crossed).",
+      "caption": "Who meets whom. Left, practice trial (simulated), where each patient has one therapist (nested). Right, every fifth word of the experiment, where persons and words meet in many combinations (crossed).",
       "code": "one <- one[order(one$therapist), ]\nnr <- as.numeric(factor(real$item))\nsome <- real[nr %% 5 == 0, ] # every fifth word, to be seen\nmeet <- rbind(\n  data.frame(design = \"Nested: trial\", x = one$therapist,\n             y = seq_len(nrow(one))),\n  data.frame(design = \"Crossed: words\", x = some$person,\n             y = as.numeric(factor(some$item))))\nmeet$design <- factor(meet$design, unique(meet$design))\nggplot(meet, aes(x, y)) +\n  geom_tile(fill = \"#0f7981\") +\n  facet_wrap(~design, scales = \"free\") +\n  labs(x = \"Therapist (left) or person (right)\",\n       y = \"Patient (left) or word (right)\")",
       "figure": "figures/fig-crossed-1.svg",
       "output": ""
     },
     "fig-curves": {
       "alt": "Falling curves of the chance of coming against travel time from 0 to 110 minutes. Four thin grey curves lie far apart, the lowest dropping to about 15 percent. A dashed curve for the typical patient runs slightly above a solid curve for the average of patients.",
-      "caption": "SIMULATED trial: chance of coming in week 6, phone calls, by travel time. Thin lines show patients one and two typical steps below and above the middle one.",
+      "caption": "Practice trial (simulated). Chance of coming in week 6, phone calls, by travel time. Thin lines show patients one and two typical steps below and above the middle one.",
       "code": "line <- data.frame(travel10 = seq(0, 11, 0.1), week = 6,\n                   arm = \"calls\")\neta <- predict(model, line, re.form = NA)\nminutes <- 10 * line$travel10\nfew <- do.call(rbind, lapply(c(-2, -1, 1, 2), function(k)\n  data.frame(minutes, k, chance = plogis(eta + k * spread))))\ntwo <- data.frame(minutes,\n  chance = c(plogis(eta), average(eta, spread)),\n  who = rep(c(\"typical patient\", \"average of patients\"),\n            each = length(eta)))\nggplot(two, aes(minutes, chance)) +\n  geom_line(data = few, aes(group = k), colour = \"grey60\") +\n  geom_line(aes(linetype = who, colour = who), linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  scale_y_continuous(limits = c(0, 1), breaks = 0:4 / 4,\n                     labels = paste0(0:4 * 25, \"%\")) +\n  labs(x = \"Travel to the clinic (minutes)\",\n       y = \"Chance of coming\", colour = NULL, linetype = NULL)",
       "figure": "figures/fig-curves-1.svg",
       "output": ""
     },
     "fig-planner": {
       "alt": "A line with a band falls from about 93 percent near zero minutes to about 60 percent at 105 minutes, the band widening to the right. Large dots lie close to the line. Two tiny dots for the longest journeys lie below it.",
-      "caption": "SIMULATED trial: predicted chance of coming in week 6 (line, with its 95% band) and appointments kept (dots, larger for more appointments).",
+      "caption": "Practice trial (simulated). Predicted chance of coming in week 6 (line, with its 95% band) and appointments kept (dots, larger for more appointments).",
       "code": "group <- cut(weeks$travel, seq(0, 120, 15), include.lowest = TRUE)\nseen_share <- data.frame(\n  minutes = tapply(weeks$travel, group, mean),\n  chance = tapply(weeks$attended, group, mean),\n  rows = as.vector(table(group)))\nggplot(plan, aes(10 * travel10, chance)) +\n  geom_ribbon(aes(ymin = low, ymax = high),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = na.omit(seen_share),\n             aes(minutes, chance, size = rows),\n             colour = \"#8a4b00\") +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\")) +\n  labs(x = \"Travel to the clinic (minutes)\",\n       y = \"Chance of coming\") +\n  guides(size = \"none\")",
       "figure": "figures/fig-planner-1.svg",
       "output": ""
@@ -179,8 +179,8 @@
     "content/lectures/psychological-statistics/glmer/figures/fig-crossed-1.svg": "5789af91445051ac728a42f557d957bb428665e223338ff8e237f8df10691bf9",
     "content/lectures/psychological-statistics/glmer/figures/fig-curves-1.svg": "20f443cde0c0a96a21d3d4e3e17262bcce768dd1ac9d80b52bf9c812041af9d3",
     "content/lectures/psychological-statistics/glmer/figures/fig-planner-1.svg": "8e70206a67fb351fecd443690baf71f1fdd575fc3053ab8df75cd6fe170fab5f",
-    "content/lectures/psychological-statistics/glmer/index.md": "9d996f4f170d418954b2979a393279ec60136b668fa44f62949c994e02331bae",
-    "content/lectures/psychological-statistics/glmer/index.qmd": "c205e8a7de53bd6306d1aa37471de61eb3f86d20253e2f15caf4524ee1c317e4",
+    "content/lectures/psychological-statistics/glmer/index.md": "5cb29fbd1b679615632e1913a74e30ddffb31a9f243a86fe3b0ae446d41210ff",
+    "content/lectures/psychological-statistics/glmer/index.qmd": "dfaf952c50ba9199dda27dd9d96288df10172bb14bbde5cd6122e8714a5e30eb",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

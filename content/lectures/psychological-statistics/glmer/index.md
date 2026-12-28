@@ -19,36 +19,38 @@ params:
 ---
 
 
-Three o'clock, and the chair is empty. The psychologist waits ten minutes and
-closes the file. "People who want to get better come," says the doctor. The
-clinic's planner has no theory. "I book rooms. Tell me who comes back next
-week."
+Three o'clock at the heart clinic, and the chair is empty. [The
+psychologist](/lectures/psychological-statistics/constructs/) waits ten minutes
+and closes the file. "People who want
+to get better come," says the doctor. The clinic's planner, whose job is to keep
+the chairs filled, has no theory. "I book rooms," the planner tells you, the
+person who looks after the numbers. "Tell me who comes back next week."
 
-We can ask the clinic's trial. It is **simulated**, made up by a computer: it
-shows how a method works and says nothing about real people.[^1] Its
-patients were drawn by lot into counselling or friendly phone calls, weekly for
-twelve weeks. For each week we know whether the patient came to the session, or
-took the call.
+The clinic's own records cannot answer yet, so we practise on the
+[practice trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot),
+with counselling against friendly phone calls, weekly for twelve weeks.[^1]
+For each week it records whether the patient came to the session or took the
+call.
 
-One idea is needed first. The **odds** of coming compare appointments kept with
-appointments missed: keep nine, miss one, and the odds are 9 to 1.
-[Predicting Yes or No](/lectures/biostatistics/glm/) has more.
+The **odds** of coming compare appointments kept with appointments missed, so
+keeping nine and missing one gives odds of 9 to 1. [Predicting Yes or No](/lectures/biostatistics/glm/) has more.
 
 ## Count the empty chairs
 
-First, look. <a href="#fig-chairs" class="quarto-xref">Figure 1</a> shows every patient of the trial who lives 32 minutes
-from the clinic, one way.
+<a href="#fig-chairs" class="quarto-xref">Figure 1</a> shows every patient of the practice trial who lives 32 minutes from
+the clinic, one way.
 
 <figure id="fig-chairs">
 <img src="figures/fig-chairs-1.svg" alt="A grid of eleven patients by twelve weeks, with a filled square for an appointment kept and a cross for one missed. Some rows are all squares. One patient has five crosses among twelve weeks. One row has a single square in week 1 and is blank after it." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: all patients who live 32 minutes away, one row each. Same journey, very different records. A blank means that the patient had left the trial.</figcaption>
+<figcaption>Figure 1: Practice trial (simulated). All patients who live 32 minutes away, one row each. Same journey, very different records. A blank means that the patient had left the trial.</figcaption>
 </figure>
 
 Part of the difference is luck, for even a steady patient misses a week now and
-then. Note also what is counted. Once a patient leaves the trial, the later weeks
-are not marked as missed. So "patients kept
-86% of their appointments" means those of
-people still taking part. Nor do patients leave by chance alone: those who left lived farther away, as
+then. It also matters what is counted. Once a patient leaves the trial, the later
+weeks are not marked as missed. So "patients kept
+86% of their appointments" refers to people
+still taking part. Leaving is not pure chance either, since those who left lived
+farther away, as
 [Two Groups, Many Visits](/lectures/psychological-statistics/anova/) found.
 
 {{% lectures/code %}}
@@ -98,8 +100,8 @@ ggplot(same, aes(week, row, shape = what, colour = what)) +
 
 ## One percentage for each patient
 
-A tidy idea: give every patient one number, the share of appointments kept, and
-compare the two groups of the trial.
+The planner's first idea is to give every patient one number, the share of
+appointments kept, and to compare the two groups of the trial.
 
 Counselled patients kept 2.1 percentage
 points more. Plausible values run from 1.7 points
@@ -108,8 +110,8 @@ no real difference, a gap this large either way would turn up in about
 27 trials in 100 (p =
 0.27).
 
-But the method is broken. A patient seen for one week scores 0% or 100%, and
-weighs as much as one seen for twelve. 114 of
+The method is broken all the same. A patient seen for one week scores 0% or 100%
+and weighs as much as one seen for twelve. 114 of
 302 patients are stuck at 100%, a ceiling that the usual comparison
 of two averages knows nothing about. And the week has vanished, so we cannot ask
 whether attendance wears off.
@@ -148,16 +150,16 @@ round(percent$p.value, 2)
 
 ## Three thousand strangers
 
-So keep every appointment. Each is a yes or a no, and the standard tool for that
-is **logistic regression**: it describes how the odds of coming change with the
-distance, with the week of the trial, and with counselling.
+So we keep every appointment. Each is a yes or a no, and the standard tool for
+that is **logistic regression**. It describes how the odds of coming change with
+the distance, with the week of the trial and with counselling.
 
 Fed all 3,185 appointments, it says that
 counselling raises attendance. With no real difference, a gap this large would
 turn up either way in only about
 13 trials in 1,000.
 
-The good news rests on a false belief: that these are
+The good news treats these as
 3,185 unrelated people. They come from
 302, asked again and again. A patient's twelfth
 week says nothing new about how far away that patient lives. The method is sure
@@ -182,14 +184,14 @@ round(cbind(coef(summary(naive))[, c(1, 2, 4)],
 
 ## Give every patient a habit
 
-Think of two patients who live equally far. One comes through rain. The other
-finds a reason. Each has a habit that nobody measured, and that lasts from week
-to week.
+Think of two patients who live equally far. One comes through rain and the other
+finds a reason to stay at home. Each has a habit that nobody measured and that
+lasts from week to week.
 
-A **logistic mixed model** gives each patient such a habit: a private push up or
-down on the odds of coming, the same every week. Each therapist gets one too.
-The push is called a **random intercept**, as in
-[the chapter before](/lectures/psychological-statistics/mixed/).
+A **logistic mixed model** gives each patient such a habit, a private push up or
+down on the odds of coming that is the same every week. Each therapist gets one
+too. The push is called a
+[**random intercept**](/lectures/psychological-statistics/mixed/).
 
 The model does not fit 302 habits one by one. It
 assumes that most patients are near the middle and few far out, in a bell curve,
@@ -389,8 +391,8 @@ round(anova(without, model)[["Pr(>Chisq)"]][2], 3)
 
 ## What distance does
 
-A mixed model reports **odds ratios**: what each change multiplies the odds by,
-for patients with the same habit and therapist. Below 1 lowers the odds, above 1
+A mixed model reports **odds ratios**, which say what each change multiplies the
+odds by for patients with the same habit and therapist. Below 1 lowers the odds, above 1
 raises them.
 
 {{% lectures/table %}}
@@ -404,7 +406,7 @@ raises them.
 
 </div>
 <!--slot-->
-SIMULATED trial. The plausible ranges are 95% confidence intervals.
+Practice trial (simulated). The plausible ranges are 95% confidence intervals.
 {{% /lectures/table %}}
 
 Longer journeys and later weeks lower the odds. Counselling raises them in our data, but its
@@ -424,8 +426,8 @@ What do ten more minutes do to one patient?
 1.  Take a patient with a middling habit who lives 30 minutes away and gets the
     phone calls, in week 6. The model gives a chance of coming of 89.4%.
 
-2.  Turn the chance into odds: the chance of coming for each chance of not
-    coming.
+2.  Turn the chance into odds, which count the chance of coming for each chance
+    of not coming.
 
     89.4 / 10.6 = 8.4
 
@@ -463,12 +465,9 @@ c(chance = now, odds = odds, times = times, new_odds = farther,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So "0.79 means 21% fewer visits" is wrong: a high
-chance moves much less than the odds. And this link between distance and missed
-visits does not show that moving the clinic would change anybody.
-
-Would the simpler methods have told the same story about counselling? The box
-below sets all three side by side.
+So "0.79 means 21% fewer visits" is wrong, because
+a high chance moves much less than the odds. The link between distance and missed
+visits also does not show that moving the clinic would change anybody.
 
 {{% lectures/deeper %}}
 Three analyses of one trial
@@ -493,7 +492,7 @@ counts once. These are **cluster-robust** standard errors.
 
 </div>
 <!--slot-->
-Odds ratios with 95% intervals, SIMULATED trial. Only the first rules out no effect of counselling.
+Odds ratios with 95% intervals, practice trial (simulated). Only the first rules out no effect of counselling.
 {{% /lectures/table %}}
 
 For travel, the first interval is too narrow: compare it with the second, which
@@ -562,12 +561,12 @@ Three analyses of one trial
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## One patient, or the waiting room?
+## One patient or the waiting room
 
-We followed one patient, and that is what the mixed model's odds ratio
-describes: the same patient, with the same habit and therapist, ten minutes
-farther away. Such a comparison is called **conditional**. The planner asks about
-everybody who lives at one distance, keen and reluctant together: a
+We followed one patient, and the mixed model's odds ratio describes just that,
+the same patient with the same habit and therapist, ten minutes farther away.
+Such a comparison is called **conditional**. The planner asks about everybody who
+lives at one distance, keen and reluctant together, which is a
 **population average**.
 
 The two are not the same, and three imagined patients show why.
@@ -578,15 +577,13 @@ Is the typical patient also the average one?
 
 1.  All three live 30 minutes away, get the phone calls and are in week 6. Their
     habits are reluctant, middling and keen, one typical step (a standard
-    deviation) apart. Their chances of coming are:
+    deviation) apart. Their chances of coming are 77.8%, 89.4% and
+    95.3%.
 
-    77.8%, 89.4% and 95.3%
-
-2.  The keen one gains little on the middle one, being near the top already. The
-    reluctant one loses more.
-
-    gain 5.9 points, loss
-    11.6 points
+2.  The keen one gains little on the middle one, being near the top already, and
+    the reluctant one loses more. The gain is
+    5.9 points and the loss
+    11.6 points.
 
 3.  Average the three.
 
@@ -619,25 +616,19 @@ every distance.
 
 <figure id="fig-curves">
 <img src="figures/fig-curves-1.svg" alt="Falling curves of the chance of coming against travel time from 0 to 110 minutes. Four thin grey curves lie far apart, the lowest dropping to about 15 percent. A dashed curve for the typical patient runs slightly above a solid curve for the average of patients." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: chance of coming in week 6, phone calls, by travel time. Thin lines show patients one and two typical steps below and above the middle one.</figcaption>
+<figcaption>Figure 2: Practice trial (simulated). Chance of coming in week 6, phone calls, by travel time. Thin lines show patients one and two typical steps below and above the middle one.</figcaption>
 </figure>
 
 From 30 to 40 minutes the average chance falls from 86.7% to
 84.0%, about 3%
-fewer visits. The plain logistic regression was aiming at this average all
-along, and lands close to it. Its fault was its certainty, not its aim.
+fewer visits. Plain logistic regression aimed at this average all along and
+lands close to it, though it claimed too much certainty.
 
-And habit matters a great deal. Keep the same therapist, the phone calls, week 6
-and a journey of 30 minutes. The model puts the chance of coming somewhere
-between 63% and
+Habit matters a great deal. With the same therapist, the phone calls, week 6 and
+a journey of 30 minutes, the model puts the chance of coming between
+63% and
 98% for 95 patients in 100.
 
-{{% lectures/takeaway %}}
-
-The mixed model's odds ratio is about one patient; a planner, who must fill
-every chair, needs the average over all of them.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -722,7 +713,7 @@ round(plogis(x30 + c(-1.96, 0, 1.96) * sd_patient), 2)
 
 {{% /lectures/code %}}
 
-## What the planner gets
+## Empty chairs by travel time
 
 For each travel time we average over all kinds of habit, and over counselling
 and calls half and half, since we cannot tell those two apart well. We take week
@@ -740,20 +731,21 @@ the model's reckoning (plausible values 16 to
 {{% /lectures/keynumber %}}
 
 That is 2.6 times
-as many empty chairs, booking for booking. <a href="#fig-planner" class="quarto-xref">Figure 3</a> draws the whole line, and checks it: the dots
-show what patients did keep, over all weeks, in groups of 15 minutes of travel.
+as many empty chairs, booking for booking. <a href="#fig-planner" class="quarto-xref">Figure 3</a> draws the whole line. To
+check it, the dots show what patients did keep, over all weeks, in groups of 15
+minutes of travel.
 
 <figure id="fig-planner">
 <img src="figures/fig-planner-1.svg" alt="A line with a band falls from about 93 percent near zero minutes to about 60 percent at 105 minutes, the band widening to the right. Large dots lie close to the line. Two tiny dots for the longest journeys lie below it." loading="lazy">
-<figcaption>Figure 3: SIMULATED trial: predicted chance of coming in week 6 (line, with its 95% band) and appointments kept (dots, larger for more appointments).</figcaption>
+<figcaption>Figure 3: Practice trial (simulated). Predicted chance of coming in week 6 (line, with its 95% band) and appointments kept (dots, larger for more appointments).</figcaption>
 </figure>
 
 Where the dots are large, the line passes close. The two lowest, beyond 90
 minutes, lie under it and hold only
 4 patients. The band is a
 little too narrow, since it leaves out the doubt about how much patients differ.
-These are chances for patients still in the trial, not the names of who will
-miss next week. And nothing here lets us promise that counselling fills chairs.
+These are chances for patients still in the trial. They give the planner no names
+of who will miss next week.
 
 {{% lectures/code %}}
 
@@ -805,22 +797,22 @@ ggplot(plan, aes(10 * travel10, chance)) +
 
 ## Words are a sample too
 
-"You treated our patients as a sample of patients," says the psychologist. "In
+"You treated the patients as a sample of patients," says the psychologist. "In
 my old laboratory we forgot that the words were a sample too."
 
-We leave the clinic for a real experiment. A string of letters appears, and you
-decide whether it is a word.[^3] We use only the real words: common or rare,
-with many look-alikes (other words one letter away) or few. The answer is again
-yes or no: right or wrong.
+Neither the folder nor the practice trial has words, so we take a real
+experiment. A string of letters appears, and you decide whether it is a word.[^3] We
+use only the real words, common or rare, with many look-alikes (other words one
+letter away) or few. The answer is again yes or no, here right or wrong.
 
 <figure id="fig-crossed">
 <img src="figures/fig-crossed-1.svg" alt="Two grids. On the left, patients against therapists: the marks form a neat staircase, each patient in one column only. On the right, persons against 60 words: marks are scattered all over, about half of each column filled." loading="lazy">
-<figcaption>Figure 4: Who meets whom. Left, SIMULATED trial: each patient has one therapist (nested). Right, every fifth word of the experiment: persons and words meet in many combinations (crossed).</figcaption>
+<figcaption>Figure 4: Who meets whom. Left, practice trial (simulated), where each patient has one therapist (nested). Right, every fifth word of the experiment, where persons and words meet in many combinations (crossed).</figcaption>
 </figure>
 
 In the trial each patient has one therapist, so patients are **nested** in
 therapists. In the experiment 25 people and
-300 words meet in many combinations: they are
+300 words meet in many combinations, so they are
 **crossed**. The question is whether look-alikes help common words less than
 rare ones.
 
@@ -838,9 +830,9 @@ Percent of real words recognised, averaged over people. Look-alikes change rare 
 {{% /lectures/table %}}
 
 Look-alikes add 1.6 points for rare words and take
-about half a point from common ones. The traditional way averages over the words and
-compares the people. It finds an **interaction**: the effect of one thing
-depends on another. If there were none, a pattern this strong would turn up in
+about half a point from common ones. The traditional way averages over the words
+and compares the people. It finds an **interaction**, meaning that the effect of
+one thing depends on another. If there were none, a pattern this strong would turn up in
 about 2 experiments in 100 (p =
 0.018).
 
@@ -848,14 +840,14 @@ But it treats these words as the only words in the language. We want to speak
 about other words too. So the model gets a habit for each word, easy or hard,
 crossed with the habit of each person.
 
-Now the interaction is no longer established: with none at all, one this large
+Now the interaction is no longer established. With none at all, one this large
 either way would turn up in about
 6 experiments in 100 (p =
-0.058). The words get only a little of the
-credit, for the same model without them already gives p =
-0.054. Most of the step comes from leaving
-percentages for odds, which behave differently near 100%. What the words add is
-honest doubt: every estimate becomes less certain.
+0.058). The words get only a little of
+the credit, for the same model without them already gives p =
+0.054. Most of the step comes from
+leaving percentages for odds, which behave differently near 100%. What the words
+add is honest doubt, since every estimate becomes less certain.
 
 {{% lectures/deeper %}}
 The word models, and how many slopes
@@ -992,9 +984,6 @@ sapply(list(slope = slope, bobyqa = again), function(m)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-One thing is left to check.
-
 {{% lectures/code %}}
 
 ``` r
@@ -1126,10 +1115,10 @@ The word models, and how many slopes
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## How close did we come?
+## What the program put in
 
-The trial is simulated, so we can open the program that made it and see what was
-put in.
+A program made the practice trial, so here we can open it and see what it put
+in.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -1142,11 +1131,11 @@ put in.
 
 </div>
 <!--slot-->
-Odds ratios built into the simulated trial, and ours.
+Practice trial (simulated). Odds ratios put in, and ours.
 {{% /lectures/table %}}
 
 All three built values lie inside our plausible ranges. Counselling really does
-raise attendance in this invented world, by more than we estimated, and our data
+raise attendance in the practice trial, by more than we estimated, and our data
 could not show it for sure. That is why "not significant" never means "no
 difference".
 
@@ -1194,13 +1183,6 @@ log-odds and of therapists' as 0.5. We found 0.81 and
 0.32.
 
 {{% /lectures/deeper %}}
-
-We know more about who comes: distance, the week and a personal habit. Earlier
-chapters found that counselled patients' depression scores fell
-further in this trial. The psychologist has the next question: *how* does
-counselling help? That is
-[What Carries the Effect?](/lectures/psychological-statistics/path/)
-
 {{% lectures/code %}}
 
 ``` r
@@ -1215,6 +1197,26 @@ round(cbind(built, found = fixef(model)[names(built)],
     armcounselling  0.40  0.292 -0.005  0.588
 
 {{% /lectures/code %}}
+
+## What the planner can book on
+
+The planner wants it on one line.
+
+{{% lectures/takeaway %}}
+
+In the practice trial about 21 appointments
+in 100 stayed empty an hour from the clinic (95% confidence interval
+16 to 26) and
+8 ten minutes away. Whether counselling
+fills chairs was not settled.
+
+{{% /lectures/takeaway %}}
+
+These figures come from a made-up trial, so they show how the clinic could work
+such a thing out from its own appointment book.
+
+"And counselling," asks the planner, "does that bring them in?" You will not
+promise it. The odds ratio leaned that way but its range still reaches 1.
 
 [^1]: `therapy.csv`, simulated for this course by the script `therapy.R`;
     [download the file](/lectures/data/therapy.csv). Only the patient number,

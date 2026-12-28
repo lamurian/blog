@@ -18,7 +18,7 @@ slides:
 
       Counselling may loosen the avoidance.
 
-      `avoid`, 0 to 40, is **an invented scale** in a **simulated** trial.
+      `avoid`, 0 to 40, in the **simulated** practice trial.
     notes: |
       An idea, not a finding. In a survey of heart and lung rehabilitation
       patients (Farris and others, 2019) fear and avoidance of exercise were
@@ -64,7 +64,8 @@ slides:
       Baron and Kenny (1986) made the steps popular. With all 232 patients the
       verdict is partial. Same patients, same truth, three verdicts. Not
       significant is not zero, and the steps never give the size of the part
-      through avoidance.
+      through avoidance. The psychologist will take a share of about half to mean
+      that a programme on avoidance alone could be cheaper.
 
   - layout: statement
     heading: Two pipes
@@ -268,9 +269,10 @@ slides:
       "full mediation" because a direct effect is not significant.
 
   - layout: statement
-    heading: One arrow at a time
+    heading: The page comes back
     body: |
-      And every arrow carries **measurement error**.
+      "Probably in part, and here is what that rests on."
     notes: |
-      Stress, sleep, anxiety and mood on one napkin, each measured with error.
-      Next: Arrows Between Things Unseen.
+      The psychologist had written a page for the director proposing a cheaper
+      programme on avoidance alone, and takes it back. The programme becomes
+      something to test by lot.

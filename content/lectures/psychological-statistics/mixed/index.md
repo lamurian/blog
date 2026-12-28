@@ -20,30 +20,34 @@ params:
 ---
 
 
-The doctor is pleased: the counselled patients ended with lower depression
-scores. The director, who pays the therapists, has a different question. "Was it
-the therapy, or was it the therapist?"
+The director of the heart clinic pays the therapists, and has been told that
+counselled patients ended with lower depression scores than those who got phone
+calls. The pencil is out. "Was it the therapy," the director asks you, "or was it
+the therapist?" You look after the clinic's numbers, and the question deserves a
+test.
 
-The score is the PHQ-9: nine questions about the last two weeks, whose answers
-add up to a number from 0 to 27. Higher means more symptoms of depression. It is a screening score,
-not a diagnosis. The trial is **simulated**.[^1] In its story, our patients
-were drawn by lot into counselling or friendly phone calls, weekly for twelve
-weeks, and each of 16 therapists did both. Nobody was ever treated, so it says
-nothing about whether counselling works.
+The scores come from the
+[practice trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot),
+made up by a program with counselling against friendly phone calls, weekly for
+twelve weeks, and 16 therapists who each did both.[^1] The score is the
+PHQ-9, nine questions about the last two weeks that add up to a number from 0 to
+27. Higher means more symptoms of depression, and it screens without
+diagnosing.
 
-[Two Groups, Many Visits](/lectures/psychological-statistics/anova/) looked at three
-visits, dropped everybody who missed one, and ignored the therapists. We
-promised to repair both. If you start here, you need one idea from
-[Drawing the Line](/lectures/biostatistics/cor/): a straight line can sum up how
-one number changes with another.
+[Two Groups, Many Visits](/lectures/psychological-statistics/anova/) compared
+the two groups at three visits, dropped everybody who missed one and ignored the
+therapists. This question needs the therapists back, and the patients who left.
+All you need is that a [straight line](/lectures/biostatistics/cor/) can sum up
+how one number changes with another.
 
-## Thirteen rows are not thirteen patients
+## Thirteen scores of one patient
 
 The file has a score for each patient for every week from 0, before anything
-began, to 12, or until the patient left: 3,487 scores. A trial calls its two groups **arms**. It is tempting to draw, for each
+began, to 12, or until the patient left, which makes 3,487
+scores. A trial calls its two groups **arms**. It is tempting to draw, for each
 arm, one straight line through all its scores.
 
-But asking one person thirteen times is not asking thirteen people. We can catch
+That line treats one person asked thirteen times as thirteen people. We can catch
 the shortcut at week 0, where every patient has one score and a plain comparison
 of two groups is honest. There the **standard error**, roughly how much the gap
 between the arms would wander with another set of patients, is
@@ -51,12 +55,6 @@ between the arms would wander with another set of patients, is
 0.26, as if it had seen
 far more patients than exist.
 
-{{% lectures/takeaway %}}
-
-Thirteen scores of one patient are thirteen looks at one person, not thirteen
-people.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -103,11 +101,11 @@ c(t_test = at_start$stderr,
 
 ## Give everybody their own line
 
-What instead? Look at people first. Here are twelve patients, drawn at random.
+So we look at patients one at a time, here twelve drawn at random.
 
 <figure id="fig-patients">
 <img src="figures/fig-patients-1.svg" alt="Twelve small panels of weekly scores with a fitted line. The lines start at very different heights, from about 6 to about 20 points, and slope differently: most fall, some steeply, a few are flat or rise. Points scatter a couple of points around each line." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: weekly PHQ-9 scores of twelve patients drawn at random, each with a straight line through that patient’s own scores.</figcaption>
+<figcaption>Figure 1: Practice trial (simulated). Weekly PHQ-9 scores of twelve patients drawn at random, each with a straight line through that patient’s own scores.</figcaption>
 </figure>
 
 The lines in <a href="#fig-patients" class="quarto-xref">Figure 1</a> start at very different heights and tilt in different
@@ -116,8 +114,8 @@ average, moved up or down and tilted a little more or less steeply. A therapist
 can move the lines of all their patients up or down too.
 
 The personal shift in height is called a **random intercept**, the personal tilt
-a **random slope**. "Random" does not mean haphazard: we treat these patients and
-therapists as drawn from a larger crowd, and estimate how much the crowd differs.
+a **random slope**. "Random" here means that we treat these patients and therapists as drawn from a
+larger crowd, and estimate how much the crowd differs.
 
 A model with average lines and random shifts is a **mixed model**. It uses every
 score there is, so a patient who left in week 4 still counts with the weeks they
@@ -132,9 +130,6 @@ patients. Therapists account for 5%, and the
 rest is wobble from week to week.
 
 {{% /lectures/keynumber %}}
-
-So much of each score is the same person, seen again.
-
 {{% lectures/deeper %}}
 The model in symbols, and beside simpler methods
 <!--slot-->
@@ -173,7 +168,7 @@ points. A **standard deviation** is a
 
 </div>
 <!--slot-->
-Patients differ far more from one another than therapists do.
+Practice trial (simulated). Patients differ far more from one another than therapists do.
 {{% /lectures/table %}}
 
 Patients differ in pace by 0.21 points a week, which over
@@ -213,7 +208,7 @@ the two lies a model in which patients differ in level only.
 
 </div>
 <!--slot-->
-Simulated trial: how sure each model claims to be, in points.
+Practice trial (simulated), how sure each model claims to be, in points.
 {{% /lectures/table %}}
 
 For the gap at week 0, a comparison between patients, the quick error is far too
@@ -333,8 +328,8 @@ The model in symbols, and beside simpler methods
 ## Twelve weeks of a small weekly number
 
 On average, the scores of counselled patients fall 0.24 points a
-week faster than those of called patients. A quarter of a point means little at a meeting, so we turn
-it into the gap after twelve weeks.
+week faster than those of called patients. A quarter of a point
+will not move the director, so we turn it into the gap after twelve weeks.
 
 {{% lectures/walkthrough id="1" %}}
 How far apart are the two arms at week 12?
@@ -353,7 +348,7 @@ How far apart are the two arms at week 12?
 {{% lectures/result %}}
 
 At week 12, counselled patients score about 2.9 points lower
-than called patients (simulated trial).
+than called patients, by the mixed model with straight lines.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -379,10 +374,12 @@ round(gap12[c("Estimate", "lower", "upper")], 2)
 {{% /lectures/walkthrough %}}
 
 Plausible values run from 1.9 to 3.8 points
-(a 95% confidence interval). The earlier chapter used ANCOVA, which compares patients who started at the same
-score. From the 232 who had a score at week 12, it found
-2.75 points. The two agree well, though they are not
-the same calculation.
+(a 95% confidence interval).
+[Two Groups, Many Visits](/lectures/psychological-statistics/anova/) used ANCOVA,
+which compares patients who started at the same score, and from the
+232 who had a score at week 12 it found
+2.75 points. The two calculations differ and agree
+well.
 
 {{% lectures/code %}}
 
@@ -402,9 +399,9 @@ round(c(gap = coef(ancova)[[3]], confint(ancova)[3, ]), 2)
 
 ## Two reviews do not make a ranking
 
-A new restaurant has two reviews, both terrible. Is it the worst in town? You
-suspect bad luck, and guess something between its reviews and the usual
-restaurant. With 200 reviews you would believe them.
+A new restaurant has two reviews, both terrible. You would hardly call it the
+worst in town. You suspect bad luck and guess something between its reviews and
+the usual restaurant, whereas with 200 reviews you would believe them.
 
 The model does the same with patients. <a href="#fig-shrink" class="quarto-xref">Figure 2</a> shows three who left early,
 picked for the steepest lines of their own, and three drawn from those with all
@@ -412,7 +409,7 @@ picked for the steepest lines of their own, and three drawn from those with all
 
 <figure id="fig-shrink">
 <img src="figures/fig-shrink-1.svg" alt="Six panels, each with three lines. In the top row each patient has only a few points, and the dashed line from those points alone shoots steeply up or down, leaving the range of the scale, while the solid line stays much closer to the dotted average. In the bottom row, with thirteen points each, dashed and solid lines almost coincide." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: with few scores, the model trusts the average more. Top row: left early, picked for their steep lines. Bottom row: drawn from those with all 13 scores.</figcaption>
+<figcaption>Figure 2: Practice trial (simulated). With few scores, the model trusts the average more. Top row, patients who left early, picked for their steep lines. Bottom row, drawn from those with all 13 scores.</figcaption>
 </figure>
 
 With only 2 scores, a patient's own line shoots off, and
@@ -487,14 +484,14 @@ round(slopes, 1)
 
 {{% /lectures/code %}}
 
-## Was it the therapist?
+## The therapists' share
 
-The director's question has two halves. Do some therapists' patients simply do
-better than others? And does counselling do more in some hands than in others?
+The director's question has two halves. The first is whether some therapists'
+patients simply do better than others, and the second whether counselling does
+more in some hands than in others.
 
-On the first, yes: typically by about 0.9 points, though that figure
-is poorly known. If
-therapists made no difference at all, a pattern this strong would turn up in
+On the first, they do, typically by about 0.9 points, though that
+figure is poorly known. If therapists made no difference at all, a pattern this strong would turn up in
 fewer than 1 study in 100 (p = 0.009). Yet this
 cannot explain the gap between the arms. Every therapist had
 9 or
@@ -544,7 +541,7 @@ change, so that is what must be allowed to differ.
 
 </div>
 <!--slot-->
-Simulated trial: no warning now.
+Practice trial (simulated), with no warning now.
 {{% /lectures/table %}}
 
 The degrees of freedom fall from 260 to
@@ -664,16 +661,15 @@ therapists, not only from 302 patients.
 
 <figure id="fig-therapists">
 <img src="figures/fig-therapists-1.svg" alt="Two panels of sixteen dots with horizontal intervals, one row per therapist. Nearly all intervals cross zero and overlap one another heavily; only one therapist, at the bottom of the level panel, stands clear of zero." loading="lazy">
-<figcaption>Figure 3: SIMULATED trial: therapists differ less surely than their order suggests. Each dot is how far one therapist is from the average, with a 95% interval. Left of zero means lower scores, or a larger fall under counselling.</figcaption>
+<figcaption>Figure 3: Practice trial (simulated). Therapists differ less surely than their order suggests. Each dot is how far one therapist is from the average, with a 95% interval. Left of zero means lower scores, or a larger fall under counselling.</figcaption>
 </figure>
 
-Read <a href="#fig-therapists" class="quarto-xref">Figure 3</a> for the overlap, not the order: nearly every interval
-crosses zero, the average. Above all, never rank therapists by their raw average
-scores. Those mix in which arm a patient was in, who left, and pure luck.
+In <a href="#fig-therapists" class="quarto-xref">Figure 3</a> the intervals overlap, and nearly every one crosses zero, the
+average. A ranking by raw average scores would be worse still, since those mix in
+which arm a patient was in, who left, and pure luck.
 
-So, was it the therapist? The therapists did not make the gap between the arms.
-Its size may depend somewhat on who gives the counselling. Sixteen therapists
-are too few to say more.
+So the therapists did not make the gap between the arms, though its size may
+depend somewhat on who gives the counselling.
 
 {{% lectures/code %}}
 
@@ -729,20 +725,19 @@ ggplot(effects, aes(value, grp)) +
 
 ## Those who left
 
-Now the other promise. 70 patients left before week 12,
+Now for the 70 patients who left before week 12,
 34 from phone calls and
 36 from counselling. The model keeps
-every score they gave, and assumes that the rest are **missing at random**.
+every score they gave and assumes that the rest are **missing at random**.
 
-That does not mean that leaving was a coin toss. Leaving may depend on what we
-*have seen*, such as a high score last week, but not on what we have *not seen*,
-such as a bad week after the last visit. In short, those who left would have
-gone on like similar patients who stayed.
+Leaving need not have been a coin toss for this to hold. It may depend on what we
+*have seen*, such as a high score last week, provided that nothing we have *not
+seen*, such as a bad week after the last visit, plays a part.
 
 Keeping them matters. With the 232 complete patients only, the
 same model finds a gap of 2.62 points at week 12 instead of
-2.87. The complete patients had started lower. Throwing
-people away changes who the answer is about.
+2.87. The complete patients had started lower, so
+dropping the others changes who the answer is about.
 
 No data can test the assumption, because the evidence would be in the scores we
 do not have. So we ask how wrong it would have to be. Suppose the counselled
@@ -808,9 +803,9 @@ round(tip, 1)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Whether leavers could be that much worse is a question for the clinic, not for a
-computer. In our invented trial the leavers are no worse than expected, because the script
-was written that way.
+Whether leavers could be that much worse is for somebody who knows the patients
+to judge. In the practice trial they are no worse than expected, because the
+program was written that way.
 
 {{% lectures/deeper %}}
 What the model assumes about leavers
@@ -861,14 +856,14 @@ How much worse would the counselled leavers have to be?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Was the change a straight line?
+## The change was faster early on
 
-The model drew straight lines. Is that fair? We can give every week its own
-average instead.
+The model drew straight lines. To see whether that is fair, we give every week
+its own average instead.
 
 <figure id="fig-bend">
 <img src="figures/fig-bend-1.svg" alt="Two falling lines over 12 weeks, counselling below calls, with points around them. The counselling points drop faster than the line during the first six weeks and then level off, crossing below the line in the middle." loading="lazy">
-<figcaption>Figure 4: SIMULATED trial: counselled patients improve fast at first, then slowly. Average PHQ-9 score from the straight-line model (lines) and with a separate average for each week (points).</figcaption>
+<figcaption>Figure 4: Practice trial (simulated). Counselled patients improve fast at first, then slowly. Average PHQ-9 score from the straight-line model (lines) and with a separate average for each week (points).</figcaption>
 </figure>
 
 Counselled patients improve fast at first and then level off, so
@@ -889,7 +884,7 @@ for complaint.
 
 <figure id="fig-qq">
 <img src="figures/fig-qq-1.svg" alt="Three panels of points against a straight line. In each the points follow the line closely, with only the last few at the ends straying a little." loading="lazy">
-<figcaption>Figure 5: SIMULATED trial: points close to the line mean a shape close to a bell curve.</figcaption>
+<figcaption>Figure 5: Practice trial (simulated). Points close to the line mean a shape close to a bell curve.</figcaption>
 </figure>
 
 The scale stops at 0, and 3% of the scores
@@ -897,7 +892,7 @@ sit on that floor, too few to worry much about. The model with its own average
 for each week fits better, judged by a smaller `AIC`, a score that rewards a good
 fit and charges for every extra number.
 
-The invented trial has one advantage:
+The practice trial has one advantage.
 [`therapy.R`](/lectures/data/therapy.R) says what is true. Counselling takes 2.7
 extra points off by week 12, most of it in the first six weeks, a little less in
 the recorded scores, which cannot go below 0. With straight
@@ -995,6 +990,7 @@ Checking the model, and writing it up
 
 ## A real trial looks duller
 
+The psychologist wants to see the method on patients that no program made.
 Beating the Blues is a computer program that teaches cognitive behavioural
 therapy, a talking therapy that works on thoughts and habits. A real trial
 compared it with usual care, and we have 100 of its patients.[^5] The outcome
@@ -1002,9 +998,9 @@ is the Beck Depression Inventory, another questionnaire where higher is worse.
 There are no therapists in the file, so only patients get their own lines. As in
 ANCOVA, the model also allows for each patient's score before treatment.
 
-Only 52 of the 100 have a score at month 8. And there
-is a choice to make. Should the model also allow for antidepressants and for how
-long the illness had lasted, both recorded at entry? Either answer can be
+Only 52 of the 100 have a score at month 8. There is
+also a choice to make, whether the model should allow for antidepressants and for
+how long the illness had lasted, both recorded at entry. Either answer can be
 defended.
 
 {{% lectures/table %}}
@@ -1017,24 +1013,17 @@ defended.
 
 </div>
 <!--slot-->
-Real trial: program minus usual care, in points over the follow-up. Below zero favours the program.
+Real trial, program minus usual care, in points over the follow-up. Below zero favours the program.
 {{% /lectures/table %}}
 
 With the two extras, these 100 patients cannot rule out no difference: if the
 program did nothing, chance alone would give a gap at least this large in about
 17 trials in 100 (p = 0.17).
-Without them, the interval just excludes zero (p = 0.048). The
-data did not change.
-
-{{% lectures/takeaway %}}
-
-Write the model down before you see the results.
-
-{{% /lectures/takeaway %}}
-
-The published report, on 167 adults, found the program better.[^6] We have
-only a part of its data, and cannot check the rest. Our model also assumes
-"missing at random", and here nobody wrote it so.
+Without them, the interval just excludes zero (p = 0.048), so
+the model has to be written down before anybody sees the results. The published
+report, on 167 adults, found the program better.[^6] We have only a part of
+its data and cannot check the rest. Our model also assumes "missing at random",
+and in this real trial nothing was built to make that true.
 
 {{% lectures/code %}}
 
@@ -1073,21 +1062,25 @@ round(rows, 3)
 
 {{% /lectures/code %}}
 
-## What we tell the director
+## Sixteen is too few to rank
 
-One number in the model's result is easy to misread. The gap between the arms is
-0.04 points, and chance alone would easily make one that large
-(p = 0.93). A hurried reader concludes that counselling did
-nothing. But that is the gap at week 0, when nothing had been done. The answer is
-in the extra weekly change.
+Back with the director, one number in the practice trial's model needs care. The
+gap between the arms is 0.04 points, and chance alone would easily
+make one that large (p = 0.93). A hurried reader concludes that
+counselling did nothing. That line is the gap at week 0, when nothing had been
+done, and the answer lies in the extra weekly change.
 
-So we can tell the director: in this simulated trial, counselled patients
-improved more than called ones, also when therapists may differ. We cannot say much
-about which therapist is better.
+"So can these numbers tell me which therapist is best?" asks the director. They cannot.
+Sixteen therapists, with intervals that overlap, are too few to rank.
 
-The psychologist has found another column: who turned up each week. There are
-many empty chairs in it. Those who stayed got better. Who comes back at all? That
-is [Who Comes Back Next Week?](/lectures/psychological-statistics/glmer/)
+{{% lectures/takeaway %}}
+
+In the practice trial the therapists did not make the gap. Counselled patients
+ended 2.9 points lower at week 12 by the mixed model (95%
+confidence interval 1.9 to 3.8), and each of
+16 therapists had worked in both arms.
+
+{{% /lectures/takeaway %}}
 
 [^1]: `therapy.csv`, simulated for this course by the script `therapy.R`;
     [download the file](/lectures/data/therapy.csv). Only the patient number,

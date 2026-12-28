@@ -20,26 +20,29 @@ params:
 ---
 
 
-"It works," says the doctor. The counselled patients end the trial lower on the
-PHQ-9, a depression score from 0 to 27 on which more is worse. It screens for
-depression and does not diagnose it.
+"It works," says the doctor, who sees the patients at our heart clinic and likes
+a finding to act on. In the
+[practice trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot)
+of counselling against friendly phone calls,[^1] the counselled patients end
+with a lower depression score (PHQ-9, 0 to 27). More points mean more symptoms,
+and the score screens for depression without diagnosing it.
 
-"Through what?" asks the psychologist.
+"Through what?" asks the psychologist, who wants to hear from patients why they
+improve. The question lands on your desk, since you look after the numbers
+([first chapter](/lectures/psychological-statistics/constructs/)).
 
-The psychologist has an idea. A patient who fears for the heart may avoid
-stairs, walks and people, and such a narrow life may keep the mood low.
-Counselling may loosen the avoidance, and the mood may then follow. It is an
-idea, no more. A survey of patients in heart and lung rehabilitation
-found fear and avoidance of exercise common. Among its 69 heart patients,
-though, avoidance did not go with depression scores.[^1]
+The psychologist has an idea. A patient who fears for the heart may stop
+climbing stairs and going out, and so narrow a life may keep the mood low.
+Counselling may loosen that avoidance, and the mood may then follow. A survey of
+patients in heart and lung rehabilitation found fear and avoidance of exercise
+common. Among its 69 heart patients, though, avoidance did not go with
+depression scores.[^2]
 
-The trial is **simulated**.[^2] Our patients were drawn by lot into
-counselling or friendly phone calls, and nothing here says whether counselling
-works. Besides the PHQ-9 they have a second score, from 0 to 40, for avoiding
-activity for fear of the heart. **We invented this scale.**
-
-We lean on **regression**, which predicts one number from several others at
-once: see [It Depends on Whom You Ask](/lectures/psychological-statistics/regression/).
+The practice trial gives each patient a second, made-up score, from 0 to 40, for avoiding
+activity for fear of the heart. Whatever we find with it is a finding about how
+to analyse a trial, and says nothing about whether counselling helps real
+people. We lean on **regression**, which predicts one number from several others
+at once ([It Depends on Whom You Ask](/lectures/psychological-statistics/regression/)).
 
 ## First this, then that
 
@@ -58,16 +61,14 @@ is measured in between.
 
 </div>
 <!--slot-->
-SIMULATED trial, the 232 patients with all four scores. Avoidance fell further with counselling.
+Practice trial (simulated), the 232 patients with all four scores.
 {{% /lectures/table %}}
 
-Of the 302 patients, 232 have all four scores, two from week 0 and
-two later. In them,
-avoidance fell by 6.7
-points with counselling and by
-1.3 with calls, and the
-counselled patients end with the lower depression score. So the psychologist's
-story has a chance.
+Of the 302 patients, 232 have all four scores. In them,
+avoidance fell by
+6.7 points with
+counselling and by 1.3 with
+calls, and the counselled patients end with the lower depression score.
 
 {{% lectures/code %}}
 
@@ -99,29 +100,30 @@ means
 
 {{% /lectures/code %}}
 
-## The effect shrank. So what?
+## A smaller gap proves little
 
 The quick test watches the gap at week 12. Among patients who started with the
-same scores, counselled patients end
-2.77 points lower than called ones, almost the 2.75 of
-[Two Groups, Many Visits](/lectures/psychological-statistics/anova/). Now
-compare only patients who also had the same avoidance at week 6. The gap drops
-to 1.30. It is tempting to say that avoidance
+same scores, counselled patients end 2.77 points lower
+than called ones, close to the 2.75 that
+[Two Groups, Many Visits](/lectures/psychological-statistics/anova/) found. Now
+compare only patients who also had the same avoidance at week 6, and the gap
+drops to 1.30. It is tempting to say that avoidance
 explains what disappeared.
 
-Try the same with something else, the depression score itself at week 6. The gap
-shrinks again, to 1.43. Yet that score only shows
-that a patient is already on the way, and says nothing about *how*. A gap
-shrinks when we hold still something that counselling changed and that goes with
-the outcome. Shrinking does not say which way the arrows point, or whether
-something else moves both.
+The depression score at week 6 shrinks the gap too, to
+1.43, and that score only shows that a patient is
+already on the way. A gap shrinks whenever we hold still something that
+counselling changed and that goes with the outcome. The shrinking does not say
+which way the arrows point, or whether something else moves both.
 
 A popular recipe runs a few statistical tests and then declares that the step
 in between explains all of the effect ("full") or some of it ("partial"). From
-our patients we drew 1,000 smaller studies of 80 each. The recipe said "full" in 64% of them,
-"partial" in 31%, and could show no
-route in 5%. Same patients, same
-truth, three verdicts.
+these patients we drew 1,000 smaller studies of 80 each. The recipe said "full"
+in
+64% of them and "partial" in
+31%, and it showed no route in
+5%, although every study drew on
+the same patients.
 
 {{% lectures/deeper %}}
 The old recipe: deciding step by step
@@ -143,9 +145,6 @@ wrote in 2008 that this was by far the most used method and, citing simulations
 by others, that it cannot be recommended except in large samples.[^4]
 
 {{% /lectures/deeper %}}
-
-A verdict is the wrong thing to ask for. We want a size.
-
 {{% lectures/code %}}
 
 ``` r
@@ -194,21 +193,21 @@ table(verdicts) / 1000
 
 ## Two pipes
 
-Think of water that runs from one tank to another through two pipes. One pipe
-goes straight, the other passes through a tank in the middle. Counselling opens
-the tap, and what arrives at the far end is the sum of the two.
+Water can run from one tank to another through a straight pipe and through a
+second pipe with a tank in the middle. Counselling opens the tap, and what
+arrives at the far end is the sum of the two.
 
-The pipe through the middle has two stretches: from counselling to avoidance,
-and from avoidance to depression. A regression gives a **slope** for each: how
-much of one goes with how much of the other.
+The pipe through the middle has two stretches, from counselling to avoidance and
+from avoidance to depression. A regression gives a **slope** for each, which
+says how much of one goes with how much of the other.
 
-Draw the pipes as arrows and we have a **path diagram**: a box for each measured
-thing, an arrow for each claim that one thing moves another, and a slope on each
-arrow.
+Draw the pipes as arrows and we have a **path diagram**, with a box for each
+measured thing, an arrow for each claim that one thing moves another, and a
+slope on each arrow.
 
 <figure id="fig-arrows">
 <img src="figures/fig-arrows-1.svg" alt="Three boxes. Counselling at week 0 on the left, avoidance at week 6 at the top, PHQ-9 at week 12 on the right. The arrow from counselling up to avoidance says 5.4 points less avoidance. The arrow from avoidance down to PHQ-9 says 0.27 PHQ-9 points for each point. The straight arrow from counselling to PHQ-9 says 1.30 points lower, directly." loading="lazy">
-<figcaption>Figure 1: SIMULATED trial: the three arrows with their slopes. Each compares patients who scored alike at week 0.</figcaption>
+<figcaption>Figure 1: Practice trial (simulated), the three arrows with their slopes. Each compares patients who scored alike at week 0.</figcaption>
 </figure>
 {{% lectures/walkthrough id="1" %}}
 How many points go through avoidance?
@@ -254,13 +253,13 @@ regressions on the same patients, the two routes add up to the total exactly.
 {{% /lectures/walkthrough %}}
 
 The route through the middle is the **indirect effect**. The straight pipe is
-the **direct effect**: everything that does not go through this avoidance score,
-known or unknown. Together they give the **total effect**, exactly the gap we
-began with.
+the **direct effect**, which holds everything that does not go through this
+avoidance score, known or unknown. Together they give the **total effect**, the
+gap we began with.
 
-The diagram even fits the data perfectly. Do not be impressed. It has as many
+The diagram even fits the data perfectly, which is no praise. It has as many
 numbers to set as there are relations to explain, so it would fit whatever the
-truth is. It is a plaster cast: of course it fits the arm that it was made on.
+truth is, as a plaster cast fits the arm it was made on.
 
 {{% lectures/deeper %}}
 Both regressions at once, and a model that can fail
@@ -469,7 +468,7 @@ stands for the spread between studies.
 
 <figure id="fig-boot">
 <img src="figures/fig-boot-1.svg" alt="A histogram centred near -1.45, running from about -2.5 to -0.7, with a somewhat longer tail to the left. A dashed bell curve follows it closely but not exactly. Two vertical lines stand near -2.07 and -0.98, both well left of zero." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial: the route through avoidance in 5,000 redrawn samples; below zero means a lower depression score. Solid lines hold the middle 95%. The dashed curve is the bell of the usual error bar.</figcaption>
+<figcaption>Figure 2: Practice trial (simulated), the route through avoidance in 5,000 redrawn samples; below zero means a lower depression score. Solid lines hold the middle 95%. The dashed curve is the bell of the usual error bar.</figcaption>
 </figure>
 {{% lectures/keynumber %}}
 1.47
@@ -541,7 +540,16 @@ round(c(estimate = a * b / (a * b + direct),
 
 {{% /lectures/code %}}
 
-## The lot chose the group, and nothing else
+## A page for the director
+
+The psychologist reads that half as good news. "If about half of the gain goes
+through avoidance, a programme that works on avoidance alone should give a good
+part of it for less." By the afternoon the psychologist has written a page for
+the director, who pays only for what helps by enough. It proposes such a
+programme, cheaper than counselling, with the 1.47 points as its
+reason. The doctor likes it, and you ask for one more look before it goes.
+
+## The lot did not choose who avoided
 
 The lot made counselled and called patients alike at the start, apart from
 chance. So the first stretch of pipe and the total effect can be traced to
@@ -554,7 +562,7 @@ is a **hidden cause**.
 
 <figure id="fig-hidden">
 <img src="figures/fig-hidden-1.svg" alt="The same three boxes and arrows. A dashed oval labelled hope sits at the top right, with one dashed arrow to the avoidance box and one dashed arrow down to the PHQ-9 box. The arrow from avoidance to PHQ-9 is marked too large, and the straight arrow from counselling to PHQ-9 is marked too small." loading="lazy">
-<figcaption>Figure 3: SIMULATED trial: a hidden cause of both the step in between and the outcome, drawn dashed, and what it does to two of our numbers.</figcaption>
+<figcaption>Figure 3: Practice trial (simulated), a hidden cause of both the step in between and the outcome, drawn dashed, and what it does to two of our numbers.</figcaption>
 </figure>
 
 The second stretch cannot tell hope from avoidance. Avoidance gets the credit
@@ -563,16 +571,9 @@ too. Take a called patient and a counselled patient with the same low avoidance.
 The called one got there without counselling, so probably had more hope. Compare
 the groups "at the same avoidance" and they are no longer alike, and the direct
 effect comes out too small. Statisticians call avoidance here a
-[collider](/lectures/psychological-statistics/regression/): holding it still misleads,
-because it has two causes.
+[collider](/lectures/psychological-statistics/regression/), a thing with two
+causes, so that holding it still misleads. And the diagram still fits perfectly.
 
-And the diagram still fits perfectly.
-
-{{% lectures/takeaway %}}
-
-The lot chose who got counselling. Nobody chose who would avoid less.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -605,12 +606,12 @@ avoidance? This is a **sensitivity analysis**.[^6]
 
 <figure id="fig-sensitivity">
 <img src="figures/fig-sensitivity-1.svg" alt="A line that rises from about -2.1 at a correlation of -0.2 to about +1.1 at 0.6, inside a grey band. It crosses zero at a correlation of about 0.40. The upper edge of the band reaches zero earlier, near 0.29. A dotted vertical line marks correlation zero, where the line is at -1.47." loading="lazy">
-<figcaption>Figure 4: SIMULATED trial: the route through avoidance for each assumed tie between the leftovers, with a 95% bootstrap band. Our analysis (dotted line) assumes no tie.</figcaption>
+<figcaption>Figure 4: Practice trial (simulated), the route through avoidance for each assumed tie between the leftovers, with a 95% bootstrap band. Our analysis (dotted line) assumes no tie.</figcaption>
 </figure>
 
 The route vanishes when the tie reaches 0.40, and the grey band of
-doubt touches zero already at 0.29. Is that a strong hidden cause?
-No threshold answers this. You have to argue whether something could push
+doubt touches zero already at 0.29. No threshold says whether such
+a hidden cause is strong. You have to argue whether something could push
 avoidance and depression together that hard, beyond what the start scores
 explain.
 
@@ -658,17 +659,18 @@ ggplot(curve, aes(rho, indirect)) +
 
 {{% /lectures/code %}}
 
-## Right for the wrong reasons
+## Opening the program
 
-The trial is simulated, so for once we can look up the truth. The script that
-made it sends 1.5 points through avoidance and 1.2 directly, and hope is in it.
-We estimated 1.47 and 1.30. That is nearly a bull's eye,
-although hope should have made the first number too large.
+Unlike with a real trial, we can open the program that made this one and read
+what was put in. It sends 1.5 points through avoidance and 1.2
+directly, with a hidden hope among its ingredients. We estimated
+1.47 and 1.30. The method looks proven, and the
+psychologist reaches for the page.
 
-One sample of this size can easily land half a point from what its method aims
-at. To see the aim itself, we made 100,000 patients from the script's recipe and
-analysed them four ways. There we could see hope, and avoidance without
-error.
+Yet hope should have made the first number too large. One sample of this size can
+easily land half a point from what its method aims at. To see the aim itself, we
+made 100,000 patients from the program's recipe and analysed them four ways. In
+these patients we can see hope, and we can see avoidance without error.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -682,16 +684,23 @@ error.
 
 </div>
 <!--slot-->
-Points taken off the PHQ-9 in 100,000 SIMULATED patients. Two mistakes nearly cancel.
+Points taken off the PHQ-9 in 100,000 simulated patients, analysed four ways.
 {{% /lectures/table %}}
 
-With exact avoidance and hope still hidden, the route comes out too large, as
-feared. With hope measured but avoidance measured with error, it comes out too
-small, because
-[error in a predictor](/lectures/psychological-statistics/reliability/) flattens its
-slope. Our analysis made both mistakes, and in this recipe they nearly cancel.
-We were right for the wrong reasons. A real study gives no way to know.
+Measuring hope shrinks the route, so hope had been feeding it. Measuring
+avoidance without error enlarges it, because
+[error in a predictor](/lectures/psychological-statistics/reliability/) had been
+flattening its slope. With both put right it is a little under 1.5, because the
+PHQ-9 cannot go below zero.
 
+{{% lectures/takeaway %}}
+
+Our estimate of 1.47 points matched the program only because two
+mistakes nearly cancel. The same method gives
+0.96 with hope measured and
+2.00 with avoidance free of error.
+
+{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The script, the sensitivity line and what it misses
 <!--slot-->
@@ -756,55 +765,13 @@ round(c(rho = true_rho,
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-{{% lectures/code %}}
 
-``` r
-set.seed(1)
-n <- 100000
-arm <- rbinom(n, 1, 0.5)
-distress <- rnorm(n)
-hope <- rnorm(n)
-usual <- 11.5 + 3.4 * distress
-avoid_true <- 22 + 3 * distress + rnorm(n, 0, 5)
-change <- -1 - 5 * arm - 2 * hope + rnorm(n, 0, 3.5)
-pace <- -0.18 + rnorm(n, 0, 0.12) +
-  arm * (-0.10 + rnorm(n, 0, 0.09))
-score <- function(x, top) pmin(pmax(round(x), 0), top)
-phq_0 <- score(usual + rnorm(n, 0, 1.9), 27)
-phq_12 <- score(usual + rnorm(n, 0, 1) + 12 * pace +
-  0.3 * change - hope + rnorm(n, 0, 1.9), 27)
-avoid_0 <- score(avoid_true + rnorm(n, 0, 2), 40)
-avoid_6 <- score(avoid_true + change + rnorm(n, 0, 2), 40)
-```
+In a real trial nobody can open the program. Many studies also have less to go on
+than we did, with every score taken on one day.
 
-``` r
-path_of <- function(m, m0, seen = NULL) {
-  held <- cbind(m0, phq_0, seen)
-  a <- coef(lm(m ~ arm + held))[["arm"]]
-  y <- coef(lm(phq_12 ~ arm + m + held))
-  c(through = a * y[["m"]], direct = y[["arm"]])
-}
-exact <- avoid_true + change # avoidance without error
-aims <- rbind(
-  "as we did it" = path_of(avoid_6, avoid_0),
-  "hope measured" = path_of(avoid_6, avoid_0, hope),
-  "exact avoidance" = path_of(exact, avoid_true),
-  "both" = path_of(exact, avoid_true, hope))
-round(aims, 2)
-```
-
-                    through direct
-    as we did it      -1.42  -1.12
-    hope measured     -0.96  -1.60
-    exact avoidance   -2.00  -0.55
-    both              -1.43  -1.13
-
-{{% lectures/then %}}
-The script, the sensitivity line and what it misses
-{{% /lectures/then %}}
-{{% /lectures/code %}}
-
-## All on one day
+{{% lectures/deeper %}}
+All on one day: the same arrows, turned round
+<!--slot-->
 
 Most tests of mediation use data from a single moment.[^7] Suppose we had
 only week 12, with no start scores and no order in time. We can draw the arrows
@@ -820,7 +787,7 @@ as before, or turn the last one round.
 
 </div>
 <!--slot-->
-SIMULATED trial, week 12 only. Both models fit perfectly.
+Practice trial (simulated), week 12 only. Both models fit perfectly.
 {{% /lectures/table %}}
 
 The second model says that *depression* carries the effect on avoidance, with an
@@ -870,19 +837,76 @@ back <- routes(backward)
      indirect -2.05    -3.05     -1.0
 
 {{% /lectures/code %}}
+{{% /lectures/deeper %}}
+{{% lectures/code %}}
 
-## What would convince
+``` r
+set.seed(1)
+n <- 100000
+arm <- rbinom(n, 1, 0.5)
+distress <- rnorm(n)
+hope <- rnorm(n)
+usual <- 11.5 + 3.4 * distress
+avoid_true <- 22 + 3 * distress + rnorm(n, 0, 5)
+change <- -1 - 5 * arm - 2 * hope + rnorm(n, 0, 3.5)
+pace <- -0.18 + rnorm(n, 0, 0.12) +
+  arm * (-0.10 + rnorm(n, 0, 0.09))
+score <- function(x, top) pmin(pmax(round(x), 0), top)
+phq_0 <- score(usual + rnorm(n, 0, 1.9), 27)
+phq_12 <- score(usual + rnorm(n, 0, 1) + 12 * pace +
+  0.3 * change - hope + rnorm(n, 0, 1.9), 27)
+avoid_0 <- score(avoid_true + rnorm(n, 0, 2), 40)
+avoid_6 <- score(avoid_true + change + rnorm(n, 0, 2), 40)
+```
 
-- A trial that draws by lot a programme working on avoidance alone, to see
-  whether the depression score follows.
-- Avoidance and mood recorded every week, to see which moves first.
-- Likely hidden causes measured before the trial, and avoidance measured with
-  more than one good questionnaire.
+``` r
+path_of <- function(m, m0, seen = NULL) {
+  held <- cbind(m0, phq_0, seen)
+  a <- coef(lm(m ~ arm + held))[["arm"]]
+  y <- coef(lm(phq_12 ~ arm + m + held))
+  c(through = a * y[["m"]], direct = y[["arm"]])
+}
+exact <- avoid_true + change # avoidance without error
+aims <- rbind(
+  "as we did it" = path_of(avoid_6, avoid_0),
+  "hope measured" = path_of(avoid_6, avoid_0, hope),
+  "exact avoidance" = path_of(exact, avoid_true),
+  "both" = path_of(exact, avoid_true, hope))
+round(aims, 2)
+```
 
-The common misreading is "avoidance is the mechanism". The data are compatible
-with a route through avoidance, *if* we accept the arrows that we drew. They
-cannot show that the arrows are right. Nor does a direct effect that fails to
-reach significance prove "full mediation".
+                    through direct
+    as we did it      -1.42  -1.12
+    hope measured     -0.96  -1.60
+    exact avoidance   -2.00  -0.55
+    both              -1.43  -1.13
+
+{{% lectures/then %}}
+The script, the sensitivity line and what it misses
+{{% /lectures/then %}}
+{{% lectures/then %}}
+All on one day: the same arrows, turned round
+{{% /lectures/then %}}
+{{% /lectures/code %}}
+
+## The page comes back
+
+The psychologist takes the page off your desk before it reaches the director.
+"So does it work through avoidance?" asks the doctor. "Probably in part," you
+say, "and here is what that rests on." It rests on arrows that we drew, on a
+hidden cause that we could not see and on a score with error in it.
+
+The misreading to avoid is "avoidance is the mechanism". The data are compatible
+with a route through avoidance *if* we accept the arrows, and they cannot show
+that the arrows are right. Nor does a direct effect that fails to reach
+significance prove "full mediation".
+
+What the psychologist writes instead is a proposal to try the programme by lot.
+Some patients would get a programme on avoidance alone and others not, and we
+would see whether the depression score follows. Weekly records of avoidance and
+mood would show which moves first. Likely hidden causes would be measured before
+the start, and avoidance with more than one good questionnaire. Until then the
+cheaper programme is an idea to test, and no finding that anyone should pay for.
 
 {{% lectures/deeper %}}
 For a paper: the sentence, and choices about the bootstrap
@@ -918,25 +942,18 @@ in opposite directions it can exceed 100% or drop below zero.
 
 {{% /lectures/deeper %}}
 
-"So does it work through avoidance?" asks the doctor. "Probably in part," you
-say, "and here is what that rests on." That is as far as this trial goes: one
-arrow at a time, and every arrow carries [measurement error](/lectures/statistics/error/). The psychologist is
-already drawing stress, sleep, anxiety and mood on a napkin, each as a thing we
-cannot see. That is
-[Arrows Between Things Unseen](/lectures/psychological-statistics/sem/).
-
-[^1]: Farris, S. G., Abrantes, A. M., Bond, D. S., Stabile, L. M., & Wu,
-    W.-C. (2019). Anxiety and fear of exercise in cardiopulmonary
-    rehabilitation: patient and practitioner perspectives. *Journal of
-    Cardiopulmonary Rehabilitation and Prevention*, 39(2), E9--E13.
-    <https://doi.org/10.1097/hcr.0000000000000401>.
-
-[^2]: `therapy.csv`, simulated for this course by the script `therapy.R`;
+[^1]: `therapy.csv`, simulated for this course by the script `therapy.R`;
     [download the file](/lectures/data/therapy.csv). Only the patient number,
     age, sex and disease come from Janosi, A., Steinbrunn, W., Pfisterer, M., &
     Detrano, R. (1989). *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning
     Repository. <https://doi.org/10.24432/C52P4X>. Licensed under
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+[^2]: Farris, S. G., Abrantes, A. M., Bond, D. S., Stabile, L. M., & Wu,
+    W.-C. (2019). Anxiety and fear of exercise in cardiopulmonary
+    rehabilitation: patient and practitioner perspectives. *Journal of
+    Cardiopulmonary Rehabilitation and Prevention*, 39(2), E9--E13.
+    <https://doi.org/10.1097/hcr.0000000000000401>.
 
 [^3]: Baron, R. M., & Kenny, D. A. (1986). The moderator-mediator variable
     distinction in social psychological research. *Journal of Personality and

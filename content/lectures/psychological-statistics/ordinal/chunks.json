@@ -35,14 +35,14 @@
     },
     "fig-fences": {
       "alt": "Two bell-shaped hills, one above the other, crossed by the same three dashed upright lines. The lower hill sits to the right of the upper one, so less of it lies left of the first line and more of it right of the last line.",
-      "caption": "The fences stay, the hill moves: below, it is pushed 0.7 to the right. US adults without a heart condition set the fences.",
+      "caption": "The fences stay and the hill moves. Below, it is pushed 0.7 to the right. US adults without a heart condition set the fences.",
       "code": "x <- seq(-5, 7, 0.01)\ncurve <- data.frame(x, y = c(dlogis(x), dlogis(x - 0.7)),\n  group = factor(rep(levels(nhanes$group), each = length(x)),\n                 levels(nhanes$group)))\ncurve$answer <- factor(answers[findInterval(curve$x, fences) + 1],\n                       answers)\nggplot(curve, aes(x, y)) +\n  geom_area(aes(fill = answer), position = \"identity\") +\n  geom_line() +\n  geom_vline(xintercept = fences, linetype = \"dashed\") +\n  facet_wrap(~group, ncol = 1) +\n  scale_fill_manual(values = greys) +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(x = \"Hidden tiredness, less to more\", y = NULL,\n       fill = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-fences-1.svg",
       "output": ""
     },
     "fig-spread": {
       "alt": "Two bell-shaped hills with the same centre, one above the other. The upper one is tall and narrow, the lower one low and wide. Three dashed upright lines stand right of the centre. Much more of the wide hill lies beyond the last line.",
-      "caption": "SIMULATED people: the same centre, different widths, the same fences.",
+      "caption": "Simulated people with the same centre and the same fences, and different widths.",
       "code": "z <- seq(-5, 5, 0.01)\nkinds <- c(\"SIMULATED: less varied\", \"SIMULATED: more varied\")\ndrawn <- data.frame(z, y = c(dnorm(z), dnorm(z, sd = 2)),\n  group = factor(rep(kinds, each = length(z)), kinds))\ndrawn$answer <- factor(\n  answers[findInterval(drawn$z, c(0.2, 1.1, 1.4)) + 1], answers)\nggplot(drawn, aes(z, y)) +\n  geom_area(aes(fill = answer), position = \"identity\") +\n  geom_line() +\n  geom_vline(xintercept = c(0.2, 1.1, 1.4), linetype = \"dashed\") +\n  facet_wrap(~group, ncol = 1) +\n  scale_fill_manual(values = greys) +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(x = \"Hidden tiredness, less to more\", y = NULL,\n       fill = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-spread-1.svg",
       "output": ""
@@ -167,8 +167,8 @@
     "content/lectures/psychological-statistics/ordinal/figures/fig-cuts-1.svg": "9f8e5180c8ee52068c71876382f954498c48ed6035654f4fe4ab11789727d0f7",
     "content/lectures/psychological-statistics/ordinal/figures/fig-fences-1.svg": "e141c3d00b56a4fc3f95eba3d343e2e0941ba521ae490e789cb52bc1b2e3c9b2",
     "content/lectures/psychological-statistics/ordinal/figures/fig-spread-1.svg": "328fb62572a4ccc404d81c238671bef7a6dbe9aef5fa5d575861fc7fc4c04d28",
-    "content/lectures/psychological-statistics/ordinal/index.md": "83b1a7db7c85ce512bdf7b862956b082256558cbd9d72b99ee28238036be7a8d",
-    "content/lectures/psychological-statistics/ordinal/index.qmd": "e4cd1cfb11d4480277b6dba4ded6109bc0a9ccc3100c162500e843706eb074d5",
+    "content/lectures/psychological-statistics/ordinal/index.md": "b18fe41527c488ca238871225546a91d04fa246d8c7558708d80dec682d22bb2",
+    "content/lectures/psychological-statistics/ordinal/index.qmd": "1cd0528653e510d3cecb17d5fedb080b0265a4154ec2e302f67ea6333af51de1",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -19,31 +19,33 @@ params:
 ---
 
 
-The psychologist has one long sheet. It holds 23 questions from three
-questionnaires, one after the other. The doctor sees three totals to add up.
+Before any search for factors, you cut the students into
+two halves and
+put one of them away. The psychologist, who [has
+joined](/lectures/psychological-statistics/constructs/) the heart clinic where you
+look after the numbers, has laid one long sheet on the table.
 
-"Perhaps," says the psychologist. "Is this one distress, or several?"
+It holds 23 questions from three questionnaires, one after the other. "Three
+questionnaires, so three totals to add up," says the doctor. "Perhaps," says the
+psychologist. "Is this one distress, or several?"
 
-A scale can give [steady scores](/lectures/psychological-statistics/reliability/) and
-still mix two things. The sheet holds the **PHQ-9**, nine questions about
-symptoms of depression, the **GAD-7**, seven about anxiety, and the
-**Insomnia Severity Index**, seven about poor sleep. Each answer is a small
-whole number: 0 for no trouble, up to 3, or up to 4 on the sleep questions.
+A scale can give [steady scores](/lectures/psychological-statistics/reliability/)
+and still mix two things. The sheet holds the **PHQ-9**, nine questions about
+symptoms of depression, the **GAD-7**, seven about anxiety, and the **Insomnia
+Severity Index**, seven about poor sleep. Each answer is a small whole number. It
+starts at 0 for no trouble and goes up to 3, or up to 4 on the sleep questions.
 
 ## One half now, one half in a drawer
 
-Our heart patients did not fill in this sheet. We use the answers of students at
-a medical university in China who did, online, in 2021.[^1] Nothing here is
-about patients.
-
-We clean the answers as in
-[You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/), and let chance
-cut the students who remain into two halves.
+Our heart patients have not filled in this sheet. The answers come from students
+at a medical university in China who answered online in 2021.[^1] We clean
+them as in [the first chapter](/lectures/psychological-statistics/constructs/)
+and let chance cut the students who remain.
 
 We look at one half, 1,594 students, as freely as we like. The
 other goes into a drawer. Whatever we find today is shaped by these students,
-luck and all. A test needs students who had no part in shaping it, and that is
-the next chapter.
+luck and all, so a test of it will need students who had no part in shaping
+it.
 
 {{% lectures/code %}}
 
@@ -79,7 +81,7 @@ dim(x)
 
 Start with how each of the 23 questions goes with each other one.
 A [**correlation**](/lectures/biostatistics/cor/) says how closely two answers
-move together: 0 means not at all, 1 means in perfect step. There are
+move together, from 0 for not at all to 1 for perfect step. There are
 253 pairs, so we colour them instead of reading them.
 
 <figure id="fig-heat">
@@ -91,9 +93,9 @@ No pair goes the opposite way. A student who reports more of one trouble tends
 to report more of the others, which speaks for "one distress". Yet <a href="#fig-heat" class="quarto-xref">Figure 1</a> has
 darker squares along its diagonal, which speaks for "several".
 
-The quick answer is "three questionnaires, so three things". That is what their
-authors set out to ask, not necessarily what the answers did. So we average the
-correlations block by block.
+The doctor's answer was three things for three questionnaires. That is what
+their authors set out to ask, and the answers may have done something else. So we
+average the correlations block by block.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -164,9 +166,9 @@ each also shakes a little in its own way.
 
 **Factor analysis** reads the answers like this. A hidden thing, the **factor**,
 pulls several answers at once. How hard it pulls one question is that question's
-**loading**: a number usually between -1 and 1, and the further from 0, the
-harder the pull. What no factor accounts for is the question's own shake:
-something special to it, plus plain noise.
+**loading**, a number usually between -1 and 1, and the further from 0, the
+harder the pull. What no factor accounts for is the question's own shake, which
+is something special to it plus plain noise.
 
 The picture misleads in one way. The wind is real, while a factor is only our
 guess at what might move the answers together.
@@ -262,7 +264,7 @@ round(pair, 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Take that as advice, not as a verdict. It depends on how many students answered.
+We take that as advice. The count depends on how many students answered.
 With more of them, random numbers settle closer to zero, and ever smaller
 leftovers can beat them.
 
@@ -352,10 +354,10 @@ names are our own labels, and we justify them further down.
 More factors explain little more of the variation in the answers.
 {{% /lectures/table %}}
 
-The fifth factor is a stub: only "slow or restless" reaches 0.3 on it. A factor
+The fifth factor is a stub, since only "slow or restless" reaches 0.3 on it. A factor
 with fewer than three questions is generally weak and unstable.[^5]
 
-Now the honest part: five factors have virtues. Their anxiety factor is exactly
+There is still something to be said for five factors. Their anxiety factor is exactly
 the GAD-7, and their depression factor holds 8 of the nine
 PHQ-9 questions. With three factors, PHQ-9 questions 6 to 9 sit with anxiety
 instead. A reader who chose four or five would not be wrong.
@@ -430,14 +432,14 @@ sapply(list(three = three, four = four, five = five),
 ## Turn the map until the streets run with the page
 
 The factors can be turned, like a map in your hands. Turning moves no street. It
-only makes the map easier to read. In factor analysis this is **rotation**: the
+only makes the map easier to read. In factor analysis this is **rotation**. The
 factors explain exactly as much as before, while the loadings shift so that each
 question leans mainly on one factor.
 
 The choice is whether the factors may correlate, that is, rise and fall
 together. An older favourite, **varimax**, forbids it. **Oblimin** allows it.
 Moods do not come in sealed boxes, so we allow it. The factors turn out to
-correlate a lot: anxiety with insomnia at 0.61, anxiety with
+correlate a lot, anxiety with insomnia at 0.61, anxiety with
 low mood at 0.56, insomnia with low mood at
 0.43. Now watch what forbidding it does to one question,
 "cannot stop worrying".
@@ -459,8 +461,8 @@ low mood at 0.56, insomnia with low mood at
 Forbidden to correlate, the factors leak what they share into small loadings
 everywhere. A second loading of 0.2 or more shows up in
 8 questions when they may correlate and in
-22 when they may not. Allowing it forces nothing:
-as Costello and Osborne point out, unrelated factors would still come out
+22 when they may not. Allowing it forces nothing,
+and as Costello and Osborne point out, unrelated factors would still come out
 unrelated.
 
 {{% lectures/code %}}
@@ -520,8 +522,8 @@ PHQ-9 question 9 asks about thoughts of being better off dead or of hurting
 oneself. In a real clinic an answer above 0 to it is followed up by a person the
 same day, whatever its loading.
 
-Now look at one line of the figure: the depression questionnaire's own question
-on sleep.
+One line of the figure belongs to the depression questionnaire's own question on
+sleep.
 
 {{% lectures/keynumber %}}
 0.60
@@ -536,7 +538,7 @@ its own questionnaire would put it, the loading is only
 The answers put it with the other sleep questions, and kept it there with four
 and five factors, though the pull from low mood grew. Nobody told the analysis
 what any question says. Poor sleep is a symptom of depression and also a
-complaint of its own, and we carry this question to the next chapter.
+complaint of its own.
 
 {{% lectures/deeper %}}
 Every loading, cross-loadings and weak questions
@@ -657,9 +659,9 @@ Every loading, cross-loadings and weak questions
 
 ## Answers that come in steps
 
-The answers are not measurements on a ruler. They are steps, and on
+Each answer is a step on a short ladder, and on
 20 of the 23 questions more than
-half of the students stand on the lowest one, 0. Our method is happier with
+half of the students stand on the lowest step, 0. Our method is happier with
 something smoother, so we ran it again in two other ways.
 
 Another way of fitting the factors changes next to nothing. A correlation made
@@ -774,8 +776,8 @@ round(poly$Phi, 2)
 
 [The first chapter](/lectures/psychological-statistics/constructs/) found that question
 12 of the stress scale, about things you have to accomplish, does not go with
-the other thirteen. A single factor agrees: the question shares almost nothing
-with them. It stays in the sum, as published.
+the other thirteen. A single factor agrees, since the question shares almost
+nothing with them. It stays in the sum, as published.
 
 {{% lectures/deeper %}}
 One factor or two for the stress scale
@@ -845,25 +847,19 @@ round(cbind(one = one$loadings[, 1], unclass(two$loadings)), 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## What a factor is not
+## What we have found, and what we have named
 
-The analysis did not find three disorders, or three places in the brain. It
-does not sort students into groups. It gave us columns of numbers, and another
-reader might call the third factor "loss of energy".
+The analysis has given us columns of numbers. It has not found three disorders or
+three places in the brain, and it does not sort students into groups. The names
+are ours, and another reader might call the third factor "loss of energy".
 
-{{% lectures/takeaway %}}
-
-A factor is a pattern in the answers, not a disorder, and its name is ours.
-
-{{% /lectures/takeaway %}}
-
-The common misreading is "factor analysis proved that there are three
-disorders". A second one treats a student's score on a factor as exact. It is an
-estimate with error, as in
+It would be wrong to report that factor analysis proved there are three
+disorders. Another slip treats a student's score on a factor as exact, although
+it is an estimate with error, as in
 [Ask Again Tomorrow](/lectures/psychological-statistics/reliability/), and least exact for
 low mood, which has few strong questions.
 
-Does this forbid adding up the PHQ-9? No. The study of 22,362 patients found
+None of this forbids adding up the PHQ-9. The study of 22,362 patients found
 more than one factor in both the PHQ-9 and the GAD-7, closely correlated, and
 still judged their sum scores justified as measures of severity.
 
@@ -878,17 +874,29 @@ setNames(round(three$R2.scores, 2), colnames(L))
 
 {{% /lectures/code %}}
 
-## What we tell the psychologist
+## Several, and close relatives
 
-Several, and close relatives. The sleep questions sort most cleanly. Worry and
-low mood can be told apart, but not by a sharp line, and several of the
-depression questions fall on the border. Three is our choice among defensible
-ones, made with three questionnaires in our hands.
+The psychologist's question has an answer for these students. The sheet holds
+more than one kind of complaint. The sleep questions sort most cleanly, while
+worry and low mood have no sharp line between them and several of the depression
+questions fall on the border. Three is our choice among defensible numbers, made
+with three questionnaires in our hands.
 
-And there is the catch. We found this structure by looking. Anyone can find one
-by looking. The drawer is still shut, and 1,594 students wait
-in it. Before we open it, we must write down what we expect to find. That is
-[Now Commit to It](/lectures/psychological-statistics/cfa/).
+{{% lectures/takeaway %}}
+
+In 1,594 students the 23 questions sort into three
+closely related factors (correlating 0.43
+to 0.61), a number we chose where
+parallel analysis suggested 5, and the PHQ-9's sleep question
+goes with insomnia (loading 0.60 against
+0.28 on low mood).
+
+{{% /lectures/takeaway %}}
+
+We found this structure by looking, and anyone can find a structure that way.
+What we expect to see in the other half has to be written down before anybody
+opens the drawer. Its 1,594 students have helped to choose
+nothing.
 
 [^1]: Su, Z. (2023). *Data from: Temporal dynamics in psychological
     assessments* &#91;Dataset&#93;. Zenodo. <https://doi.org/10.5281/zenodo.10423537>.

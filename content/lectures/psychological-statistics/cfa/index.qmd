@@ -23,22 +23,24 @@ params:
 "Then practise on students," says the psychologist. "It is the habit that we
 need."
 
-The sheet on the table has 23 questions. The **PHQ-9** asks nine about
-symptoms of depression, the **GAD-7** seven about anxiety, and the **Insomnia
-Severity Index** (ISI) seven about poor sleep. They screen; they do not
-diagnose. The answers come from students at a medical university in China who
-filled them in online in 2021, not from our heart patients.[^source]
+They are talking at the [heart
+clinic](/lectures/psychological-statistics/constructs/) whose numbers you look
+after. The sheet on the table
+has 23 questions. The **PHQ-9** asks nine about symptoms of depression, the
+**GAD-7** seven about anxiety, and the **Insomnia Severity Index** (ISI) seven
+about poor sleep. All three screen and none of them diagnoses. The answers come
+from students at a medical university in China who answered online in 2021, and
+our heart patients are not among them.[^source]
 
-In [How Many Things Are We Asking?](/lectures/psychological-statistics/efa/) we searched
-a random half of these students for **factors**: hidden things, such as worry,
-that move several answers together. We settled on three, by judgement, and they
-were **not** the three questionnaires. One, insomnia, took in the PHQ-9's
-question on sleep. One, anxiety, drew in PHQ-9 questions 6 to 9. The third, low
-mood, was left with little interest, feeling down, tired and, weakly, appetite.
-With five factors instead, most of the PHQ-9 came back together.
-
-Anyone can find a structure by looking, so we kept the other half of the
-students shut away.
+In [How Many Things Are We Asking?](/lectures/psychological-statistics/efa/) we
+searched a random half of these students for **factors**, which are hidden
+things, such as worry, that move several answers together. We settled on three,
+by judgement, and they did not match the three questionnaires. One, insomnia,
+took in the PHQ-9's question on sleep. Another, anxiety, drew in PHQ-9 questions
+6 to 9. The third, low mood, was left with little interest, feeling down, tired
+and, weakly, appetite. With five factors instead, most of the PHQ-9 came back
+together. A structure found by searching has been shaped by the students who
+were searched, so the other half stayed shut.
 
 ```{r}
 #| include: false
@@ -75,20 +77,21 @@ c(explore = nrow(explore), confirm = nrow(confirm))
 ```
 
 A billiards player names the pocket before striking. A ball that drops where it
-was called shows something; one claimed afterwards shows little. So before
+was called shows something, while one claimed afterwards shows little. So before
 opening the second half, `r format(nrow(confirm), big.mark = ",")` students, we
 write this note.
 
-1. **Theory one:** a single distress lies behind all 23 questions.
-2. **Theory two, the one we commit to:** three factors, depression, anxiety and
-   insomnia, one for each questionnaire and correlated with each other. The sheets were built this way,
-   and their totals are what people add up and act on.
-3. **A rival, taken from the first half:** each question goes where it leaned
+1. **Theory one** is that a single distress lies behind all 23 questions.
+2. **Theory two, the one we commit to**, has three factors, depression, anxiety
+   and insomnia, one for each questionnaire and correlated with each other. The
+   sheets were built this way, and their totals are what people add up and act
+   on.
+3. **A rival, taken from the first half**, puts each question where it leaned
    most. PHQ-9 questions 6 to 9 move to anxiety, and the sleep question to
    insomnia.
-4. **One change to theory two is allowed:** the PHQ-9's sleep question may also
+4. **One change to theory two is allowed.** The PHQ-9's sleep question may also
    belong to insomnia, because it sat there in the first half.
-5. **The judge:** how well each theory rebuilds what the second half answered.
+5. **The judge** is how well each theory rebuilds what the second half answered.
 
 The second half is not wholly untouched, since other chapters use all the
 students. What it has not done is help to choose these models.
@@ -97,8 +100,8 @@ students. What it has not done is help to choose these models.
 
 Last time every question was free to lean on every factor. That was
 **exploratory** factor analysis. **Confirmatory factor analysis** (CFA) starts
-from a drawing. Each arrow we leave out is a promise: this link is exactly zero.
-A promise can be broken, so the drawing can be wrong.
+from a drawing. Each arrow we leave out is a promise that the link is exactly
+zero. A promise can be broken, so the drawing can be wrong.
 
 In @fig-paths, ovals are factors, boxes are questions (**items**), and an arrow says "this
 answer depends on that factor".
@@ -203,14 +206,14 @@ shown <- est[est$op == "=~" & est$rhs %in% some,
 print(format(shown, digits = 2), row.names = FALSE)
 ```
 
-A loading runs like a [correlation](/lectures/biostatistics/cor/): 0 means the
-answer ignores its factor, 1 that it follows it exactly. Worrying too much
+A loading is read like a [correlation](/lectures/biostatistics/cor/). At 0 the
+answer ignores its factor, and at 1 it follows it exactly. Worrying too much
 follows anxiety closely, with a loading of `r f2(lam("gad3"))`. Waking too
 early follows insomnia only loosely, with `r f2(lam("isi3"))`.
 
 Item 9 of the PHQ-9 asks about thoughts of being better off dead or of hurting
-oneself. `r sum(confirm$phq9 > 0)` of these students answered above 0; in a real
-clinic such an answer is followed up by a person the same day. Its loading is
+oneself. `r sum(confirm$phq9 > 0)` of these students answered above 0, an answer
+that in a real clinic a person follows up the same day. Its loading is
 only `r f2(lam("phq9"))`, partly because nearly everyone answers "not at all",
 which leaves little to move together.
 
@@ -242,21 +245,21 @@ data.frame(a = pairs[, 1], b = pairs[, 2],
            rebuilt = round(rebuilt[pairs], 2))
 ```
 
-1. Two questions on one factor, little interest and feeling down: multiply
-   their loadings.
+1. Little interest and feeling down are on one factor, so we multiply their
+   loadings.
 
    `r f3(lam("phq1"))` × `r f3(lam("phq2"))` =
    `r f2(lam("phq1") * lam("phq2"))`
 
-2. Two questions on two factors, little interest and feeling nervous: loading,
-   times the correlation of the factors, times loading.
+2. Little interest and feeling nervous are on two factors. We take loading
+   times the correlation of the factors times loading.
 
    `r f3(lam("phq1"))` × `r f3(phi("depression", "anxiety"))` ×
    `r f3(lam("gad1"))` =
    `r f2(lam("phq1") * phi("depression", "anxiety") * lam("gad1"))`
 
-3. The PHQ-9's sleep question and the ISI's question on falling asleep: the
-   same rule.
+3. The same rule serves the PHQ-9's sleep question and the ISI's question on
+   falling asleep.
 
    `r f3(lam("phq3"))` × `r f3(phi("depression", "insomnia"))` ×
    `r f3(lam("isi1"))` =
@@ -387,7 +390,7 @@ from a simulation study.[^hu] Ours passes on SRMR, misses RMSEA by a little and
 misses CFI by more. Others warn that these are not golden rules.[^marsh] Call it
 a lukewarm fit, far better than one factor and not good enough to stop looking.
 
-## Where does it hurt?
+## Where it hurts
 
 One number cannot say what is wrong. The gaps themselves can, pair by pair.
 
@@ -418,7 +421,7 @@ ggplot(dots, aes(r, pair)) +
   theme(legend.location = "plot")
 ```
 
-In @fig-worst the sore spot is sleep: the PHQ-9's sleep question hangs together
+In @fig-worst the sore spot is sleep. The PHQ-9's sleep question hangs together
 with the ISI's questions much more than the drawing allows. Some ISI questions
 also stick to each other, and so do the two questions on restlessness, one in
 the PHQ-9 and one in the GAD-7.
@@ -548,15 +551,15 @@ fit_table(list(fit3, fit_r, fit3b),
 The rival beats the theory we committed to. With our one allowed change, one
 arrow more, the questionnaires catch up, and fit cannot separate the two in any
 way that matters. We keep the questionnaires, with the sleep
-question on both factors, for a reason that is not fit: a clinic adds up the
-PHQ-9, not our new grouping. That is a choice about use, and the rival goes into
-the report beside it.
+question on both factors, for a reason that has nothing to do with fit. A clinic
+adds up the PHQ-9, and nobody adds up our new grouping. That is a choice about
+use, and the rival goes into the report beside it.
 
 ## The temptation
 
-So why stop at one change? Take the top suggestion, fit again, ask again, ten
-times over. It is like a tailor who alters a suit at every pinch: it may end up
-fitting one body on one afternoon.
+"Why stop at one change?" asks the doctor. We could take the top suggestion, fit
+again and ask again, ten times over. A tailor who alters a suit at every pinch
+may end up fitting one body on one afternoon.
 
 ```{r}
 #| chunk: search
@@ -574,10 +577,9 @@ search <- function(data, steps = 10) {
 }
 ```
 
-We ran this search twice: in the whole second half, and in 250 students drawn
-from it, about what a single clinic might collect. Then came the test that
-matters. The search never looked at the first half, so we fitted the patched
-models there too.
+We ran this search twice, once in the whole second half and once in 250 students
+drawn from it, about what a single clinic might collect. The search never looked
+at the first half, so we could test the patched models there.
 
 ```{r}
 #| chunk: search-run
@@ -664,7 +666,8 @@ first half. Most of the gain carries over, so these misfits are mostly not
 accidents. (Both halves come from one survey, so this says nothing about other
 people.)
 
-So take the ten changes and be happy? Look at what "depression" has become.
+The doctor would take all ten changes. First look at what "depression" has
+become.
 
 ```{r}
 #| chunk: meaning
@@ -694,19 +697,13 @@ knitr::kable(data.frame(
 ```
 
 Thoughts of death or self-harm now hardly load on the factor still called
-depression; they load on anxiety instead. Feeling a failure and slow or
-restless now lean on both, and only little interest stays put. The two factors
-also move apart, their correlation falling from
-`r f2(phi("depression", "anxiety"))` to
+depression, and load on anxiety instead. Feeling a failure and slow or restless
+now lean on both, and only little interest stays put. The two factors also move
+apart, their correlation falling from `r f2(phi("depression", "anxiety"))` to
 `r f2(lavInspect(fit_big, "cor.lv")["depression", "anxiety"])`. Adding up the
 PHQ-9 no longer matches what the model calls depression. These are the rival's
-arrows. As a rival they were stated openly; inside a patched model they hide
-under the old name.
-
-::: {.takeaway}
-A model can fit better and better while its factors stop meaning what their
-names say.
-:::
+arrows. The rival stated them openly, while the patched model hides them under
+the old name, fitting better all the time.
 
 ## Are anxiety and depression two things?
 
@@ -729,11 +726,11 @@ fit2 <- cfa(two, data = confirm, estimator = "MLR",
 rbind(merged = fit_row(fit2), three = fit_row(fit3))
 ```
 
-If the two were one thing, merging them would cost nothing. It does cost: CFI
-falls from `r f3(fit_row(fit3)["cfi"])` to `r f3(fit_row(fit2)["cfi"])`. So in
-these students, as these sheets measure them, depression and anxiety travel very
-closely together and are not quite the same. That does not show two disorders.
-It shows that two groups of questions are not interchangeable.
+If the two were one thing, merging them would cost nothing. It does cost, since
+CFI falls from `r f3(fit_row(fit3)["cfi"])` to `r f3(fit_row(fit2)["cfi"])`. So
+in these students, as these sheets measure them, depression and anxiety travel
+very closely together and are not quite the same. That is no evidence of two
+disorders, only that one group of questions cannot stand in for the other.
 
 ```{r}
 #| chunk: general
@@ -822,19 +819,25 @@ factors still beat one. Never compare fit numbers from one method with those
 from another.
 :::
 
-## What we can say
+## Both go in the report
 
-Our structure held up, not brilliantly, with one weak spot that we foresaw,
-others that we did not, and a rival that does as well. The common misreading is
-"the model fits, so it is true", yet other drawings fitted as well or better,
-each with its own story.
+Our structure held up tolerably, with one weak spot that we foresaw, others that
+we did not, and a rival that does as well. "The model fits, so it is true" does
+not follow. A good fit only means that the answers did not contradict
+the drawing, and here other drawings fitted as well or better, each with its own
+story.
 
 ::: {.takeaway}
-A good fit means that the answers did not contradict your drawing. Other
-drawings may survive them too.
+In the second half of the students, the three questionnaires we committed to held
+tolerably (CFI `r f3(fit_row(fit3)["cfi"])`, or `r f3(fit_row(fit3b)["cfi"])`
+with the one arrow allowed in advance), and a rival drawn from the first half did
+as well (`r f3(fit_row(fit_r)["cfi"])`).
 :::
 
-A paper should show the models that lost as well as the one that won.
+The report will therefore carry both drawings, the one we wrote down first with
+its planned arrow and the rival beside it, and the note will show which was
+which. All of this is about students. Our heart patients are older, live in
+another country and may be tired for other reasons.
 
 ::: {.deeper title="The table and the sentence for a paper"}
 All models were fitted with MLR in the second half. One factor, three, the rival
@@ -880,12 +883,6 @@ fit_table(list(fit1, fit2, fit3, fit_r, fit3b, fit_bi),
 A full report also gives all loadings, names the models thought of after seeing
 the data, and says that no other changes were made to the reported ones.
 :::
-
-The structure holds in students. The clinic treats heart patients, who are older, live in
-another country, and may be tired for other reasons. Does a question
-mean the same to a person with a heart condition? The next chapter asks, with
-answers from adults in the United States:
-[The Same Question, Another Person](/lectures/psychological-statistics/invariance/).
 
 [^source]: Su, Z. (2023). *Data from: Temporal dynamics in psychological
     assessments* [Dataset]. Zenodo. <https://doi.org/10.5281/zenodo.10423537>.

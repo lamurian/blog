@@ -19,12 +19,16 @@ params:
 ---
 
 
-"Stress makes people depressed," says the doctor, who has seen it often enough.
+"Stress makes people depressed," says the doctor, a senior physician at the
+heart clinic where you look after the numbers.
 
-The psychologist puts down the coffee. "All people equally?"
+The psychologist, the newest of the team, puts down the coffee. "All people equally?"
 
-Nobody answers. Both can be put to data. Three questionnaires will do the work. Each adds up
-several answers into one **score**, and a higher score means more trouble.
+Our patients answered no questions about stress, so we try both sentences on
+students, with three questionnaires. Each adds up several answers into one
+**score**, as described in
+[You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/), and
+a higher score means more trouble.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -40,29 +44,25 @@ several answers into one **score**, and a higher score means more trouble.
 Three scores. None of them is a diagnosis.
 {{% /lectures/table %}}
 
-Draw a line through the students' scores. Its **slope** says how many points
-higher the depression score is for each further point of stress
-([Drawing the Line](/lectures/biostatistics/cor/) shows how a line is fitted).
-Is that slope the same for everyone?
+A line drawn through the students' scores has a **slope**, which is how many
+points higher the depression score is for each further point of stress.
+[Drawing the Line](/lectures/biostatistics/cor/) shows how a line is fitted.
+The psychologist wants to know whether that slope is the same for everyone.
 
-## We borrow some students
+## What the students answered
 
-Our heart patients answered no questions about stress. So we borrow the answers
-of 3,188 students at a medical university in China, who filled in all the
-questionnaires online in 2021.[^1] They are not our patients. Impossible
-ages and careless answers are already thrown out, as in
-[You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/).
-
-Students who report more stress tend to report more symptoms of depression. The
-two scores have a **correlation** of
+The 3,188 students at a medical university in China who answered online
+in 2021 filled in all three.[^1] Impossible ages and careless answers are
+already thrown out. Students who report more stress tend to report more
+symptoms of depression. The two scores have a **correlation** of
 0.65, on a scale where 0 means no
-straight-line link and 1 a perfect one. That is a strong tendency.
+straight-line link and 1 a perfect one, so the tendency is strong.
 
 It does not show that stress *makes* anybody anything. Each student answered
 once, in one sitting. Stress may feed low mood, low mood may make everything
-feel stressful, or a third thing may feed both. So the doctor's sentence has to
-become: students who report more stress also report more symptoms of
-depression.
+feel stressful, or a third thing may feed both. The doctor's sentence therefore
+has to shrink to this one. Students who report more stress also report more
+symptoms of depression.
 
 {{% lectures/code %}}
 
@@ -99,9 +99,10 @@ round(cor(mind[c("phq", "stress", "isi", "gad")]), 2)
 
 ## Whoever goes first takes the shared part
 
-Does sleep have a say? Add what we know in **blocks**, first age and sex, then
-stress, which the doctor named, then insomnia. At each step, ask how much more
-of the differences between students' depression scores the model accounts for.
+To see whether sleep has a say, we add what we know in **blocks**, first age and
+sex, then stress, which the doctor named, then insomnia. At each step we ask how
+much more of the differences between students' depression scores the model
+accounts for.
 This share is called **R squared**, and the method **hierarchical
 regression**.
 
@@ -114,15 +115,15 @@ Adding stress takes the share to 42%, and adding insomnia to
 <figcaption>Figure 1: The same total, shared out in two ways. Age and sex go in first both times and add too little to see.</figcaption>
 </figure>
 
-<a href="#fig-order" class="quarto-xref">Figure 1</a> shows the same final model and a different story. Stress and poor
-sleep go together, so part of what they account for is shared, and whoever goes
-first gets the credit. The order is a decision, made before the analysis for a
-reason you can state.
+In <a href="#fig-order" class="quarto-xref">Figure 1</a> the final model is the same and the credit is shared out
+differently. Stress and poor sleep go together, so part of what they account
+for is shared, and whoever goes first gets it. The order is a decision, made
+before the analysis for a reason you can state.
 
 Neither gain is a fluke of chance. The test that says so takes for granted
 students who answered independently, straight-line links, and misses that
-scatter evenly, in a bell shape. The last two are shaky here. And which weighs
-more, stress or sleep? Put on a common scale, about the same.
+scatter evenly, in a bell shape. The last two are shaky here. Put on a common
+scale, stress and insomnia weigh about the same.
 
 {{% lectures/deeper %}}
 Testing the blocks, weighing stress against sleep, and overlap
@@ -296,16 +297,17 @@ Testing the blocks, weighing stress against sleep, and overlap
 
 ## Cut the sleepers in two
 
-Now the psychologist's question. Does the same stress go with a bigger rise among
-people who sleep badly? The quickest way is to cut the students at the
-**median** insomnia score, the one in the middle, and give each half its own
-stress slope.
+The psychologist's question comes next, whether the same stress goes with a
+bigger rise among people who sleep badly. The quickest way to look is to cut the
+students at the **median** insomnia score, the one in the middle, and give each
+half its own stress slope.
 
 Per point of stress, the depression score is
 0.16 points higher among the better
 sleepers and
 0.32 among
-the worse ones. Twice as steep. Then look at what "worse" means.
+the worse ones, which is twice as steep. The label "worse" promises more than
+it holds.
 
 <figure id="fig-cut">
 <img src="figures/fig-cut-1.svg" alt="Bar chart of insomnia scores. A tall bar at 0 and most students below 7, with a thin tail to 28. Scores 0 to 2 are one colour, labelled better, and 3 and above another, labelled worse. A dashed line at 10 stands far to the right of the cut." loading="lazy">
@@ -457,7 +459,7 @@ anova(m3, m4)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So "the slope of stress" means nothing until you say where the dial stands. We
+So "the slope of stress" needs a dial setting. We
 may also move the dial's zero to the average student, which is called
 **centring**. The slope of stress then reads
 0.19,
@@ -557,8 +559,8 @@ insomnia, the **simple slopes**. We choose 0 (no complaint), 5 and 10.
 <figcaption>Figure 3: Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show plausible values (95% confidence intervals).</figcaption>
 </figure>
 
-The lines in <a href="#fig-slopes" class="quarto-xref">Figure 3</a> open like a fan. How wide is it? "Significant" does
-not say.
+The lines in <a href="#fig-slopes" class="quarto-xref">Figure 3</a> open like a fan. Calling the interaction
+"significant" would not say how wide the fan is.
 
 Take two students 8 stress points apart, a typical
 step from the average (one **standard deviation**). With no insomnia complaint, their expected
@@ -574,8 +576,8 @@ slope tilt adds to the account.
 
 {{% /lectures/keynumber %}}
 
-This model estimates the tilt precisely, and finds it small. Before the psychologist is
-declared right, there is a more awkward question.
+This model estimates the tilt precisely, and finds it small. Its size also
+depends on how we count, which is easy to see with money.
 
 {{% lectures/code %}}
 
@@ -628,8 +630,9 @@ summary(m4)$r.squared - summary(m3)$r.squared
 
 ## Is it the sleep, or the ruler?
 
-Think of two rents, one raised from 100 to 200 and one from 500 to 800. Which
-rose more? In money the second, in percent the first. Both answers are right.
+Think of two rents, one raised from 100 to 200 and one from 500 to 800. The
+second rose more in money and the first rose more in per cent, and both answers
+are right.
 
 Now put the model away. Sort the students into three groups by stress and three
 by insomnia, and take the mean depression score in each of the nine corners.
@@ -638,7 +641,7 @@ by insomnia, and take the mean depression score in each of the nine corners.
 Does stress go with a bigger rise among poor sleepers?
 <!--slot-->
 
-1.  Insomnia score 0: the mean depression score, from the lowest stress group
+1.  At insomnia score 0, the mean depression score goes from the lowest stress group
     (14 or less) to the highest (23 or more).
 
     from 0.61 to 2.87
@@ -647,13 +650,13 @@ Does stress go with a bigger rise among poor sleepers?
 
     from 5.23 to 9.44
 
-3.  Count in points: subtract. The poor sleepers rise more.
+3.  To count in points, subtract. The poor sleepers rise more.
 
     no complaint: 2.87 − 0.61 = 2.3
 
     8 or more: 9.44 − 5.23 = 4.2
 
-4.  Count in ratios: divide. The poor sleepers rise less.
+4.  To count in ratios, divide. The poor sleepers rise less.
 
     no complaint: 2.87 / 0.61 = 4.7 times
 
@@ -715,7 +718,8 @@ where equal ratios take equal steps. (One corner holds only
 <figcaption>Figure 4: The same nine means of students. In points the lines spread apart as stress rises; on a ratio scale they draw together.</figcaption>
 </figure>
 
-Which ruler is right is not obvious. A depression score is no kitchen scale.
+For a depression score it is not obvious which of the two ways of counting is
+right, because the score is no kitchen scale.
 27% of these students score 0, the floor, and a
 long tail reaches up. Adding up answers does not promise that the step from 1 to
 2 points is as large as the step from 15 to 16. An interaction that appears or
@@ -752,9 +756,9 @@ ggplot(both, aes(stress, value, group = isi, colour = isi,
 
 {{% /lectures/code %}}
 
-## So we ask it four ways
+## Four ways of asking
 
-Does the tilt survive a change of method? We try four.
+We therefore fit the question in four ways and see whether the tilt survives.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -772,22 +776,14 @@ One question, four fair ways to ask it.
 {{% /lectures/table %}}
 
 When stress and insomnia may each bend, the interaction falls to less than
-half, and the model fits better. A good part of the fan was curve: a product of
-two things that go together can soak up a bend. The last two fits count in
-ratios, and there the tilt changes direction. And the scatter is uneven: the
-typical miss grows from about 1.3 to
+half, and the model fits better. A good part of the fan was curve, because a
+product of two things that go together can soak up a bend. The last two fits
+count in ratios, and there the tilt changes direction. The scatter is also
+uneven, with a typical miss that grows from about 1.3 to
 3.3 points as predictions rise.
 [Allowing for that](/lectures/statistics/diagnostics/) widens the doubt about the straight-line result, but it stays above zero.
 
-{{% lectures/takeaway %}}
-
-In points the stress slope is steeper for poor sleepers, in ratios it is
-flatter, so "poor sleep amplifies stress" is more than these data can say.
-
-{{% /lectures/takeaway %}}
-
-Report the scale you chose and why. Points are what a clinic reads, which is a
-reason, not a proof.
+A clinic reads points, so we lead with points and say that we did. The other scale is not wrong for that.
 
 {{% lectures/deeper %}}
 The four fits and the robust errors, in numbers
@@ -909,7 +905,7 @@ The four fits and the robust errors, in numbers
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## More controls, safer answer?
+## Holding anxiety still
 
 "Control for anxiety," says the doctor. The anxiety score (GAD-7, seven
 questions) has a correlation of 0.76
@@ -917,35 +913,94 @@ with the depression score.
 
 With anxiety held still, the slope of stress (in the model without the product)
 falls from 0.19 to
-0.10. Nothing is wrong with the arithmetic:
-the question has changed. We now compare students with *the same anxiety score*,
+0.10. The arithmetic is right, and the
+question has changed. We now compare students with *the same anxiety score*,
 and anxiety is so close to depression and stress that this removes much of what
 we wanted to study. A smaller number is no sign that stress "was really
-anxiety". The
-interaction shrinks too.
+anxiety". The interaction shrinks too.
 
 The doctor still thinks more controls are safer. To show why not, we invent
-5,000 people. They are **simulated**, not our patients. A worrying heart tracing
+5,000 people. They are **simulated** and none is a patient of ours. A worrying heart tracing
 and being very worried have nothing to do with each other, yet either can get a
 person referred to a heart clinic.
 
 <figure id="fig-collider">
 <img src="figures/fig-collider-1.svg" alt="A round cloud of dots with no tilt. The referred people, drawn as triangles, fill its upper right corner beyond a diagonal edge, and a line fitted to them falls from left to right." loading="lazy">
-<figcaption>Figure 5: SIMULATED people. Among those referred (triangles) the line falls, although tracing and worry are unrelated among all 5,000.</figcaption>
+<figcaption>Figure 5: Simulated people. Among those referred (triangles) the line falls, although tracing and worry are unrelated among all 5,000.</figcaption>
 </figure>
 
 Among all 5,000, the correlation of tracing and worry is
 0.01, next to nothing. Among the referred
-it is −0.54: a calmer
+it is −0.54. A calmer
 person there tends to have a worse tracing, because something had to bring them
 in (<a href="#fig-collider" class="quarto-xref">Figure 5</a>). Referral is a **collider**, which two causes run into.
 Looking only at the referred, or "controlling" for referral, makes a link between
 two things that had none.
 
 Which things to hold still depends on what you believe causes what, and no
-computer can tell you.[^6] Draw that belief first.[^7] Our heart
-folder holds referred people too.
+computer can tell you.[^6] So draw that belief first.[^7] The
+patients in our folder were all sent for an examination, which makes them
+referred people too.
 
+A paper would want the steps laid out in full.
+
+{{% lectures/deeper %}}
+For a paper: the table and the sentence
+<!--slot-->
+
+A paper shows the steps side by side, with intervals. We use the centred scores,
+and leave the constants out.
+
+<div class="table-scroll">
+
+|  | Step 1 | Step 2 | Step 3 | Step 4 |
+|:-----------|:--------------|:---------------|:---------------|:---------------|
+| Age | -0.041 (-0.103, 0.020) | -0.053 (-0.099, -0.006) | -0.047 (-0.088, -0.006) | -0.053 (-0.094, -0.013) |
+| Male | -0.261 (-0.524, 0.002) | 0.069 (-0.131, 0.269) | -0.054 (-0.230, 0.123) | -0.035 (-0.210, 0.140) |
+| Stress |  | 0.282 (0.271, 0.294) | 0.187 (0.175, 0.199) | 0.193 (0.181, 0.205) |
+| Insomnia |  |  | 0.438 (0.410, 0.466) | 0.369 (0.336, 0.402) |
+| Stress x insomnia |  |  |  | 0.011 (0.008, 0.014) |
+| R squared | 0.002 | 0.422 | 0.552 | 0.561 |
+| Change | 0.002 | 0.421 | 0.130 | 0.009 |
+
+</div>
+
+The upper rows are coefficients in points of the depression score, with 95%
+confidence intervals (ordinary, not robust). And the sentence:
+
+> Among 3,188 students, the association of stress with the PHQ-9 score was
+> steeper at higher insomnia scores (interaction *b* =
+> 0.011, robust 95% CI
+> 0.007 to
+> 0.015, \(\Delta R^2\) =
+> 0.009). The score
+> was 0.16 points higher per point of stress
+> at ISI 0 and 0.27 at ISI 10. The interaction
+> shrank when curved terms were added, and reversed on a ratio scale.
+
+{{% lectures/code %}}
+
+``` r
+steps <- list(m1, update(m1, . ~ . + stress_c),
+              update(m1, . ~ . + stress_c + isi_c), c4)
+names(steps) <- paste("Step", 1:4)
+rows <- c(Age = "age", Male = "sexmale", Stress = "stress_c",
+          Insomnia = "isi_c",
+          "Stress x insomnia" = "stress_c:isi_c")
+entry <- function(term, m) {
+  if (!term %in% names(coef(m))) return("")
+  ci <- confint(m)[term, ]
+  sprintf("%.3f (%.3f, %.3f)", coef(m)[[term]], ci[1], ci[2])
+}
+body <- sapply(steps, function(m) sapply(rows, entry, m = m))
+r2_all <- sapply(steps, function(m) summary(m)$r.squared)
+fit <- rbind("R squared" = sprintf("%.3f", r2_all),
+  "Change" = sprintf("%.3f", diff(c(0, r2_all))))
+knitr::kable(rbind(body, fit))
+```
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -1018,83 +1073,32 @@ ggplot(drawn, aes(ecg, worry, colour = who, shape = who)) +
        y = "Worry (0 is average)", colour = NULL, shape = NULL)
 ```
 
-{{% /lectures/code %}}
-
-## What we tell the doctor
-
-The common misreading is to lift one number out of a model with an
-interaction: "stress is
-worth 0.19 points". That is the slope at
-average insomnia only. No such number is "the effect of stress", and "effect"
-is already too strong for one questionnaire on one day.
-
-So, to the doctor. Students who report more stress report more symptoms of
-depression. Does stress weigh the same on everyone? Counted in points, the link
-is somewhat steeper for those who sleep badly. Counted in ratios, it is flatter
-for them. We cannot say that stress causes the symptoms, nor that better sleep
-would soften it.
-
-{{% lectures/deeper %}}
+{{% lectures/then %}}
 For a paper: the table and the sentence
-<!--slot-->
-
-A paper shows the steps side by side, with intervals. We use the centred scores,
-and leave the constants out.
-
-<div class="table-scroll">
-
-|  | Step 1 | Step 2 | Step 3 | Step 4 |
-|:-----------|:--------------|:---------------|:---------------|:---------------|
-| Age | -0.041 (-0.103, 0.020) | -0.053 (-0.099, -0.006) | -0.047 (-0.088, -0.006) | -0.053 (-0.094, -0.013) |
-| Male | -0.261 (-0.524, 0.002) | 0.069 (-0.131, 0.269) | -0.054 (-0.230, 0.123) | -0.035 (-0.210, 0.140) |
-| Stress |  | 0.282 (0.271, 0.294) | 0.187 (0.175, 0.199) | 0.193 (0.181, 0.205) |
-| Insomnia |  |  | 0.438 (0.410, 0.466) | 0.369 (0.336, 0.402) |
-| Stress x insomnia |  |  |  | 0.011 (0.008, 0.014) |
-| R squared | 0.002 | 0.422 | 0.552 | 0.561 |
-| Change | 0.002 | 0.421 | 0.130 | 0.009 |
-
-</div>
-
-The upper rows are coefficients in points of the depression score, with 95%
-confidence intervals (ordinary, not robust). And the sentence:
-
-> Among 3,188 students, the association of stress with the PHQ-9 score was
-> steeper at higher insomnia scores (interaction *b* =
-> 0.011, robust 95% CI
-> 0.007 to
-> 0.015, \(\Delta R^2\) =
-> 0.009). The score
-> was 0.16 points higher per point of stress
-> at ISI 0 and 0.27 at ISI 10. The interaction
-> shrank when curved terms were added, and reversed on a ratio scale.
-
-{{% lectures/code %}}
-
-``` r
-steps <- list(m1, update(m1, . ~ . + stress_c),
-              update(m1, . ~ . + stress_c + isi_c), c4)
-names(steps) <- paste("Step", 1:4)
-rows <- c(Age = "age", Male = "sexmale", Stress = "stress_c",
-          Insomnia = "isi_c",
-          "Stress x insomnia" = "stress_c:isi_c")
-entry <- function(term, m) {
-  if (!term %in% names(coef(m))) return("")
-  ci <- confint(m)[term, ]
-  sprintf("%.3f (%.3f, %.3f)", coef(m)[[term]], ci[1], ci[2])
-}
-body <- sapply(steps, function(m) sapply(rows, entry, m = m))
-r2_all <- sapply(steps, function(m) summary(m)$r.squared)
-fit <- rbind("R squared" = sprintf("%.3f", r2_all),
-  "Change" = sprintf("%.3f", diff(c(0, r2_all))))
-knitr::kable(rbind(body, fit))
-```
-
+{{% /lectures/then %}}
 {{% /lectures/code %}}
-{{% /lectures/deeper %}}
 
-The psychologist has one more doubt. "We gave 'several days' a 1 and 'nearly
-every day' a 3. Then we added and averaged them. May we?" That is
-[How Far Is "Often" from "Always"?](/lectures/psychological-statistics/ordinal/)
+## A smaller sentence for the doctor
+
+The doctor would like one number, such as "stress is worth
+0.19 points". That is the slope at average
+insomnia only, and in a model with an interaction no single slope speaks for
+everybody. "Effect" would also be too strong a word for questionnaires filled
+in once, on one day.
+
+{{% lectures/takeaway %}}
+
+Per point of stress, students' depression scores are
+0.16 points higher with no insomnia
+complaint and 0.27 higher at an insomnia
+score of 10. Counted in ratios, the slope is flatter for poor sleepers.
+
+{{% /lectures/takeaway %}}
+
+"So stress does not weigh the same," says the doctor. "In points it goes with a
+bigger rise among poor sleepers," you answer, "and in ratios with a smaller
+one. Neither way of counting shows that stress causes the symptoms, or that
+better sleep would soften them."
 
 [^1]: Su, Z. (2023). *Data from: Temporal dynamics in psychological
     assessments* &#91;Dataset&#93;. Zenodo. <https://doi.org/10.5281/zenodo.10423537>.

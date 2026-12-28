@@ -25,22 +25,24 @@ week apart. First 8, now 12. That is worse."
 The psychologist does not reach for the sheets. "Do you own a bathroom scale?
 Step on it, step off, and step on again."
 
-A loose scale says 70 kilograms, then 72. Before we read a change in a person,
-we must know how far the ruler moves by itself. So the question is: **if we
-asked again, would we get the same number?** We ask again tomorrow, with other
-questions, and through another person.
+A loose scale says 70 kilograms, then 72. Before we read a change in a person, we
+must know how far the ruler moves by itself. The numbers at this [heart
+clinic](/lectures/psychological-statistics/constructs/) are your job.
+**If we asked again, would we get the same number?** We can ask on another day,
+with other questions, or through another person.
 
 The nine questions are the **PHQ-9**, about symptoms of depression in the last
-two weeks, added to a score from 0 to 27. Higher means more symptoms, and 10 to
-14 is usually called moderate. It is a [screening
-score](/lectures/psychological-statistics/constructs/) and not a diagnosis.
+two weeks. They add up to a depression score from 0 to 27, where higher means
+more symptoms and 10 to 14 is usually called moderate. It is a screening score
+and not a diagnosis.
 
 ## Two mornings, two numbers
 
-The patient comes from a trial of counselling for our heart patients, and the
-trial is **simulated**. Nobody was randomised and nobody answered these
-questions.[^1] Each patient filled in the PHQ-9 once, and again a week
-later, before anything was done. This is called **test-retest**.
+Both sheets come from the [practice
+trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot) of
+counselling against friendly phone calls.[^1] Each patient filled in the
+PHQ-9 once, and again a week later, before anything was done. This is called
+**test-retest**.
 
 {{% lectures/keynumber %}}
 73
@@ -51,10 +53,9 @@ done to them. That is about one in 4.
 
 {{% /lectures/keynumber %}}
 
-So patient 187, who went from 8 to 12, is no freak. Yet the average of all
-patients hardly moved: 12.2, then
-12.0. The group looks steady. The single patient
-does not.
+So patient 187, who went from 8 to 12, is one of many. The average of all
+patients hardly moved, from 12.2 to
+12.0, although single patients went up and down.
 
 {{% lectures/code %}}
 
@@ -81,13 +82,12 @@ table(cut(abs(change), c(-1, 1, 3, 30),
 ## Correlation does not notice a shift
 
 The obvious way to compare the two weeks is a
-[correlation](/lectures/biostatistics/cor/): how closely two lists of numbers
-rise together, 1 being perfect. Now suppose that in the second week every
+[correlation](/lectures/biostatistics/cor/), which says how closely two lists of
+numbers rise together, 1 being perfect. Now suppose that in the second week every
 patient had scored 3 points higher.
 
 The correlation is 0.70 both times. It asks
-whether those who were high the first time are high again, not whether they got
-*the same number*. A scale that always adds 3 kilograms correlates perfectly
+only whether those who were high the first time are high again. A scale that always adds 3 kilograms correlates perfectly
 with a correct one.
 
 A picture does notice. For each patient, take the **difference** between the two
@@ -95,7 +95,7 @@ scores and set it against their **average**.
 
 <figure id="fig-agree">
 <img src="figures/fig-agree-1.svg" alt="Two panels of dots forming a wide horizontal band. In the left panel the solid line of the average difference lies at zero and the dashed limits near plus and minus 6. In the right panel the whole band sits 3 points higher." loading="lazy">
-<figcaption>Figure 1: SIMULATED patients. About 95 in 100 fall between the dashed lines; the solid line is the average difference, the triangle patient 187. Dots are nudged apart.</figcaption>
+<figcaption>Figure 1: Practice trial (simulated). About 95 in 100 patients fall between the dashed lines. The solid line is the average difference and the triangle is patient 187. Dots are nudged apart.</figcaption>
 </figure>
 
 On the left of <a href="#fig-agree" class="quarto-xref">Figure 1</a> the dots scatter around zero, about as widely at low
@@ -220,8 +220,8 @@ excellent. Ours is moderate, and only just reaches good.
 All this takes for granted that nobody changed in between, or remembered their
 ticks. In the study that introduced the scale, real patients
 answered again by telephone within 48 hours. The two scores correlated at 0.84,
-with nearly the same average.[^4] An ICC also belongs to a group: patients
-who are much alike are harder to tell apart, so their ICC is lower.
+with nearly the same average.[^4] An ICC also belongs to a group, and
+patients who are much alike are harder to tell apart, so theirs is lower.
 
 {{% lectures/code %}}
 
@@ -277,9 +277,9 @@ round(real$results[2, shown], 2) # our pair, the ICC2 line
 ## Ask again with other questions
 
 A retest needs two visits. With one sheet we can still ask whether the nine
-questions pull together. The simulated trial has only totals, so we borrow the
-answers of students at a medical university in China, given online in
-2021.[^5] They are not our patients.
+questions pull together. The practice trial records only totals, so for this we
+turn to students at a medical university in China who answered online in
+2021.[^5]
 
 Think of dice. Throw nine and add them, and the totals bunch in the middle,
 because a six here is cancelled by a one there. Glue them so that all nine show
@@ -289,7 +289,7 @@ way. **Cronbach's alpha** measures how far a questionnaire has
 gone from loose dice, which give about 0, towards glued ones, which give 1.
 
 For the PHQ-9 in these 3,188 students, alpha is
-0.86: the questions pull together well.
+0.86, so the questions pull together well.
 
 {{% lectures/code %}}
 
@@ -362,25 +362,20 @@ round(alphas, 2)
 
 ## A high alpha can hide a lot
 
-The stress scale has a secret. Its twelfth question, about thinking of things
-that had to be done, has a correlation of -0.08 with
-the sum of the other 13: it does not go with them at all. Alpha is still
+The stress scale has an odd member. Its twelfth question, about thinking of
+things that had to be done, has a correlation of -0.08
+with the sum of the other 13, so it does not go with them at all. Alpha is still
 0.85. We keep the question, as the scale is
-published, and we know about it.
+published.
 
-It can be worse. Invent 1,000 people with two traits that have **nothing** to do
-with each other, and ask ten questions about each. The two sets of ten do not
-correlate, yet all twenty together have an alpha of
-0.81.
+We can push this further by letting the computer make 1,000 people with two
+traits that have nothing to do with each other, and asking ten questions about
+each trait. The two sets of ten do not correlate, yet all twenty together have an
+alpha of 0.81. So a high alpha does not show that
+the questions measure one thing.
 
-{{% lectures/takeaway %}}
-
-A high alpha does not show that the questions measure one thing.
-
-{{% /lectures/takeaway %}}
-
-Sijtsma puts it bluntly: alpha is unrelated to the internal structure of a
-test.[^6] Part of the reason is length. Alpha climbs as questions are
+Sijtsma says that alpha is unrelated to the internal structure
+of a test.[^6] Part of the reason is length. Alpha climbs as questions are
 added, even when they go together no more closely than before.
 
 {{% lectures/code %}}
@@ -586,7 +581,8 @@ Alpha by hand, question by question, and omega
 Sometimes the answer comes from another person. In a study of 1971, each of 30
 psychiatric patients got a diagnosis from six raters.[^9] People who guess
 agree sometimes, so plain agreement flatters. **Kappa** asks how much
-of the room above guessing the raters won: 0 is guessing, 1 is full agreement.
+of the room above guessing the raters won. It is 0 when they do no better than
+guessing and 1 when they always agree.
 
 Here, in Fleiss' version for many raters, kappa is
 0.43, with a rough 95% interval from 0.32 to
@@ -682,8 +678,8 @@ round(quantile(boot, c(0.025, 0.975)), 2)
 ## How far must one patient move?
 
 Back to patient 187. A reliability lies between 0 and 1, and the doctor wants
-points. The **standard error of measurement**, or SEM, turns one into the other:
-it is the typical distance between one score and the person's usual level.
+points. The **standard error of measurement**, or SEM, turns one into the other.
+It is the typical distance between one score and the person's usual level.
 Jacobson and Truax then ask that a change be larger than wobble alone would
 usually give.[^11]
 
@@ -697,8 +693,8 @@ Is a move from 8 to 12 more than wobble?
     3.89 points
 
 2.  The ICC of 0.70 is the share of
-    that spread that is real, counted in squared distances. The rest is wobble:
-    take its square root, times the spread, to get the SEM.
+    that spread that is real, counted in squared distances. The square root of
+    the rest, times the spread, is the SEM.
 
     3.89 ×
     \(\sqrt{0.297}\) =
@@ -750,25 +746,19 @@ round(cbind(reliability, sem, band = 1.96 * sem,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That threshold is close to the dashed limits of <a href="#fig-agree" class="quarto-xref">Figure 1</a>, found by another
-road. Around one score, a rough 95% band reaches 1.96 SEMs each way. A score of 8 fits
+That threshold is close to the dashed limits of <a href="#fig-agree" class="quarto-xref">Figure 1</a>. Around one score, a rough 95% band reaches 1.96 SEMs each way. A score of 8 fits
 a usual level of about 4 to
 12, and 12 one of about
 8 to
 16. **A loose ruler alone could have
 produced these two sheets.**
 
-{{% lectures/takeaway %}}
+A change smaller than the wobble does not show that a patient changed, and it
+does not show that they stayed the same. One SEM for everybody is also a
+simplification, since a score can be surer in one part of the scale than in
+another, as [a later chapter](/lectures/psychological-statistics/irt/) shows.
 
-A change smaller than the wobble does not show that a patient changed, or that
-they did not.
-
-{{% /lectures/takeaway %}}
-
-So somebody should ask. And one SEM for everybody is a simplification, as [Is a
-Tired Heart a Sad Heart?](/lectures/psychological-statistics/irt/) shows.
-
-## The trial, patient by patient
+## The practice trial, patient by patient
 
 A change can be real and still leave somebody unwell. So Jacobson and Truax call
 a patient recovered only after a change large enough to believe that also ends
@@ -780,19 +770,18 @@ to below 10. Only patients who began at 10 or more can recover.
 
 <figure id="fig-change">
 <img src="figures/fig-change-1.svg" alt="Two scatter plots, phone calls and counselling, of week 12 against week 0 scores. Most patients lie inside a diagonal band of no reliable change. Below the band, recovered patients, drawn as triangles, sit in the lower right area and are more numerous under counselling. A few crosses above the band, in the phone calls panel only, are patients who became worse." loading="lazy">
-<figcaption>Figure 3: SIMULATED trial. Between the dashed lines a change is too small to believe. Dotted lines mark 10. Dots are nudged apart.</figcaption>
+<figcaption>Figure 3: Practice trial (simulated). Between the dashed lines a change is too small to believe. Dotted lines mark 10. Dots are nudged apart.</figcaption>
 </figure>
 
 Of those who started at 10 or more and stayed, 36 of
-86 counselled patients recovered in this simulated trial,
+86 counselled patients recovered in the practice trial,
 against 17 of 74 with phone calls. Another
 70 patients left before week 12 and are in neither
 count.
 
-In both arms, most patients show no clear change. That does not mean that
-nothing happened. One patient's change is a
-small signal on a loose ruler, while the average of a hundred patients is much
-steadier. A high score also tends to fall next time by luck alone, which is why
+In both arms most patients show no clear change, which leaves open whether
+anything happened to them. The average of a hundred patients is much steadier
+than one. A high score also tends to fall next time by luck alone, which is why
 we compare the two arms.
 
 {{% lectures/code %}}
@@ -935,39 +924,19 @@ The students' scores also go with the time they took.
 {{% /lectures/table %}}
 
 A depression score should go with anxiety, insomnia and stress, and it does. Age
-says little, with students mostly of one age. The last row we did not ask for:
-students with a score of 0 answered faster. Ticking "not at all" may need less
+says little, with students mostly of one age. We did not ask for the last row,
+in which students with a score of 0 answered faster. Ticking "not at all" may need less
 thought, or some did not think at all. These data cannot say.
 
 Corrected for reliability, the correlation with anxiety is
-0.87. Are these two things,
-or one distress under two names? Stronger evidence of validity comes from an
-independent interview, as in the study of the scale.
+0.87, high enough that the
+two may be one distress under two names. Stronger evidence of validity comes from
+an independent interview, as in the study of the scale.
 
-{{% lectures/code %}}
-
-``` r
-others <- mind[c("gad", "isi", "stress", "age", "phq_sec")]
-round(sapply(others, cor, mind$phq), 2)
-```
-
-        gad     isi  stress     age phq_sec 
-       0.76    0.64    0.65   -0.02    0.26 
-
-``` r
-tapply(mind$phq_sec, mind$phq == 0, median) # seconds a question
-```
-
-    FALSE  TRUE 
-     3.71  2.16 
-
-{{% /lectures/code %}}
-
-## What not to conclude
-
-The **common misreading** is "alpha is 0.86,
-so the scale is valid", or its cousin, "so it measures one thing". Alpha only
-says that the questions vary together enough for their sum to be fairly
+It is easy to hear "alpha is 0.86,
+so the scale is valid", or its cousin, "so it measures one thing". Neither
+follows. Alpha only says that the questions vary together enough for their sum
+to be fairly
 consistent, in these people, at one sitting.
 
 {{% lectures/deeper %}}
@@ -1002,7 +971,7 @@ before you look.
 
 </div>
 <!--slot-->
-SIMULATED trial: the patients who stayed. No clear change is the largest group.
+Practice trial (simulated), patients who stayed. No clear change is the largest group.
 {{% /lectures/table %}}
 
 For the students: "internal consistency of the PHQ-9 was alpha =
@@ -1024,15 +993,39 @@ Point?](/lectures/psychological-statistics/effect/) used a published 5 points fo
 patient; our retest asks for more.
 
 {{% /lectures/deeper %}}
+{{% lectures/code %}}
 
-## What we tell the doctor
+``` r
+others <- mind[c("gad", "isi", "stress", "age", "phq_sec")]
+round(sapply(others, cor, mind$phq), 2)
+```
 
-A change of 4 points in one patient is within what this ruler does by itself. We
-would look again, and ask.
+        gad     isi  stress     age phq_sec 
+       0.76    0.64    0.65   -0.02    0.26 
 
-The psychologist is not finished. "The scale is steady. But is it *one* thing
-that it measures?" There are 23 questions on one sheet. The next chapter is [How
-Many Things Are We Asking?](/lectures/psychological-statistics/efa/)
+``` r
+tapply(mind$phq_sec, mind$phq == 0, median) # seconds a question
+```
+
+    FALSE  TRUE 
+     3.71  2.16 
+
+{{% /lectures/code %}}
+
+## The two sheets again
+
+{{% lectures/takeaway %}}
+
+A move of 4 points in one patient is inside what this score does by itself. In
+the practice trial's retest it takes
+6 points before we believe a
+change.
+
+{{% /lectures/takeaway %}}
+
+"So is this patient worse?" asks the doctor, with the 8 and the 12 still on the
+table. You say that the two sheets cannot tell, either way. "Then somebody should
+ask the patient how the week went," says the psychologist.
 
 [^1]: Simulated by the script
     [`therapy.R`](/lectures/data/therapy.R) from `heart.csv`: Janosi, A.,

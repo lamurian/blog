@@ -13,7 +13,7 @@
     },
     "fig-growth": {
       "alt": "Two panels, friendly calls and counselling, over weeks 0 to 12. In both, the scores fall. The solid curve falls more steeply than the dashed line up to week 6 and more slowly after. The bend is clearer under counselling. The points of late weeks lie a little below the curves.",
-      "caption": "SIMULATED trial. Average depression score of those still answering each week (points), and each arm’s curve from the growth model: straight (dashed) or shaped by the data (solid).",
+      "caption": "Practice trial (simulated). Average depression score of those still answering each week (points), and each arm’s curve from the growth model: straight (dashed) or shaped by the data (solid).",
       "code": "curve_of <- function(fit, arm, model) {\n  p <- parameterEstimates(fit)\n  get <- function(l, op, r = \"\")\n    p$est[p$lhs == l & p$op == op & p$rhs == r]\n  shape <- p$est[p$op == \"=~\" & p$lhs == \"Pace\"]\n  start <- get(\"Level\", \"~1\") +\n    arm * get(\"Level\", \"~\", \"counselled\")\n  slope <- get(\"Pace\", \"~1\") +\n    arm * get(\"Pace\", \"~\", \"counselled\")\n  data.frame(week = 0:12, phq = start + shape * slope,\n    model = model, arm = c(\"calls\", \"counselling\")[arm + 1])\n}\ncurves <- rbind(\n  curve_of(g1, 0, \"straight\"), curve_of(g1, 1, \"straight\"),\n  curve_of(g2, 0, \"free\"), curve_of(g2, 1, \"free\"))\nseen <- aggregate(phq ~ week + arm, data = therapy, FUN = mean)\nggplot(curves, aes(week, phq)) +\n  geom_point(data = seen) +\n  geom_line(aes(linetype = model)) +\n  facet_wrap(~arm, labeller = as_labeller(c(\n    calls = \"Friendly calls\",\n    counselling = \"Counselling\"))) +\n  scale_linetype_manual(values = c(free = \"solid\",\n                                   straight = \"dashed\"),\n    labels = c(\"shaped by the data\", \"straight\")) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  labs(x = \"Week\", y = \"PHQ-9 score\", linetype = NULL)",
       "figure": "figures/fig-growth-1.svg",
       "output": ""
@@ -163,8 +163,8 @@
     "content/lectures/psychological-statistics/sem/figures/fig-idea-1.svg": "12d5b18a767eec4ea9d956f74803bf690de137de092a56a355e2c99283309364",
     "content/lectures/psychological-statistics/sem/figures/fig-model-1.svg": "1420a0f6ddc7b8b40802e755611d4310dfa9949ae20b349361f7067c33cab7b5",
     "content/lectures/psychological-statistics/sem/figures/fig-sums-1.svg": "efe7353ccea524a7170c82214e214fa6c98fb4b526fcfa53faadb05981ef19fb",
-    "content/lectures/psychological-statistics/sem/index.md": "542094a78b821a6db0b41588603692235ec7da112c297602ffb9bd9e50b4573c",
-    "content/lectures/psychological-statistics/sem/index.qmd": "b6cfdba569e7679956ddfbe9350a8615055931a76242bcd1dabc248c367ab8c6",
+    "content/lectures/psychological-statistics/sem/index.md": "5b20a924bba257184b4ac99a366837a5c12ac8f5b72dbc6d842952f2a44134ec",
+    "content/lectures/psychological-statistics/sem/index.qmd": "30157130313e7753ef5f1d457c79197552fc7057eb411a28b8eb2964e05c87aa",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

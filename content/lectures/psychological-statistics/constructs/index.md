@@ -1,9 +1,9 @@
 ---
 title: You Cannot Weigh Sadness
 description: >-
-  Many patients without heart disease still report chest pain, so a psychologist
-  joins the team. Before anybody asks them how they feel, we learn to score a
-  questionnaire, and find out which answers not to trust.
+  Many patients without heart disease reported chest pain. Before a new
+  psychologist asks anybody how they feel, we learn to score a questionnaire and
+  find out which answers not to trust.
 date: 2023-07-01T00:00:00.000Z
 weight: 10
 tags:
@@ -20,32 +20,32 @@ params:
 ---
 
 
-The doctor has brought you the folder of heart patients again, the one from
-[Meet the Patients](/lectures/biostatistics/intro/).[^1] Each row is one
-patient who was sent for a heart examination. One row appears twice, so we keep
-it once, and we repair the diagnosis column, which
-[came to us reversed](/lectures/biostatistics/independence/).
-
-Then you count something that does not fit.
+You look after the numbers at a heart clinic, where a psychologist has just
+joined. Going through the folder on your desk, you count something that does not
+fit. The folder holds 303 patients examined at the Cleveland Clinic in the
+1980s.[^1] They are not our clinic's own, and nobody can ask them anything
+now. One row appears twice, so we keep it once. This copy also stores the
+diagnosis column [backwards](/lectures/biostatistics/independence/), and we
+repair that before counting.
 
 {{% lectures/keynumber %}}
 125
 <!--slot-->
 
-of the 164 patients without heart disease still reported chest
-pain.
+of the 164 patients without heart disease reported chest pain to
+their examiners.
 
 {{% /lectures/keynumber %}}
 
-For 16 of them it was typical angina, the pain that the
-textbooks connect with a heart short of blood. "What else could it be?" says the
-doctor, who has run out of arteries to look at. A new colleague pulls up a
-chair, a psychologist. "Ask them," says the psychologist. "In numbers," says the
-doctor.
+For 16 of them it was typical angina, the pain that textbooks
+connect with a heart short of blood. The doctor, a senior physician who thinks
+in arteries and wants something to offer such patients, asks what else it could
+be. "Ask them," says the psychologist, who wants to know how people feel and how
+badly we measure it. "In numbers," says the doctor.
 
-The folder cannot say why these patients had pain. It records no mood, sleep or
-stress. So how do you put a number on how somebody feels? We practise on
-students, far from our clinic.
+Our clinic sees such people today, and the folder records no mood, sleep or
+stress. So before anybody asks our own patients, we learn how a feeling becomes
+a number, using answers from students far away.
 
 {{% lectures/code %}}
 
@@ -66,18 +66,17 @@ c(without_disease = nrow(well),
 
 ## Ask them what, exactly?
 
-The obvious question is short. "Are you sad, yes or no?"
-
-It fails. People draw the line in different places: one says yes after a bad
-afternoon, another only after a bad month. There is nothing in between. And if that one answer is a slip of the
-finger, nothing can correct it.
+The shortest question would be "Are you sad, yes or no?" It works badly. People
+draw the line in different places, so one says yes after a bad afternoon and
+another only after a bad month. The answer leaves no room for anything in
+between, and nothing can correct a slip of the finger.
 
 Think of a parent at night without a thermometer, who decides about a fever quite
-well from a hot forehead, shivering and thirst. No single sign is proof.
-Together they point somewhere. Sadness, anxiety and stress are like that, and no
-thermometer for them exists. Psychologists call such a thing a **construct**:
-something we cannot observe directly, and infer from several answers that should
-move together if it is there.
+well from a hot forehead, shivering and thirst. Each sign alone could mean
+something else, and together they point to fever. No thermometer exists for
+sadness, anxiety or stress. Psychologists call such a thing a **construct**, one
+that cannot be observed directly and is inferred from several answers which
+should move together if it is there.
 
 ## Nine questions, one number
 
@@ -85,8 +84,8 @@ The **PHQ-9**, the Patient Health Questionnaire, has nine questions on
 depression. Each question, or **item**, asks how often something bothered you in
 the last two weeks, from "not at all" (stored as 0) to "nearly every day" (3).
 An answer on such a short, ordered ladder is called a **Likert** answer. Our
-file holds a random part of the answers of students at a medical university in China, given online in
-2021.[^2]
+file holds a random part of the answers of students at a medical university in
+China who answered online in 2021.[^2]
 
 <figure id="fig-two">
 <img src="figures/fig-two-1.svg" alt="Two panels of nine bars, one for each question. The first student answers 1 to five questions, 2 to two and 0 to two. The second answers 3 to two questions, 2 to one, 1 to one and 0 to the other five." loading="lazy">
@@ -94,15 +93,16 @@ file holds a random part of the answers of students at a medical university in C
 </figure>
 
 Add up each student's nine bars, and both reach 9. That total is
-the **sum score**, from 0 to 27. The routes differ: the first says "several
-days" to many things, the second "nearly every day" to two. A sum forgets which
-questions it came from, which is often a price worth paying.
+the **sum score**, from 0 to 27. The two students reached it differently. The
+first said "several days" to many things, and the second "nearly every day" to
+two. A sum forgets which questions it came from, which is often a price worth
+paying.
 
-One question should never disappear into a sum. The ninth asks about thoughts of
-being better off dead or of self-harm. In a real clinic, any answer above 0 is
-followed up by a person the same day, whatever the total. Adding also assumes
+The ninth question should not vanish into a total. It asks about thoughts of
+being better off dead or of hurting oneself, and in a real clinic a person
+follows up any answer above "not at all" the same day. Adding also assumes
 roughly equal steps on the ladder, which
-[a later chapter](/lectures/psychological-statistics/ordinal/) questions.
+[another chapter](/lectures/psychological-statistics/ordinal/) questions.
 
 {{% lectures/code %}}
 
@@ -141,8 +141,8 @@ ggplot(answers, aes(score, item)) +
 
 ## A band is not a diagnosis
 
-A score of 9 on its own says little. So the authors of the PHQ-9
-cut the scale into named stretches, called **bands**.[^3]
+A score of 9 on its own says little, so the authors of the PHQ-9
+cut the scale into named stretches called **bands**.[^3]
 
 <div class="table-scroll">
 
@@ -156,26 +156,16 @@ cut the scale into named stretches, called **bands**.[^3]
 
 </div>
 
-Both students are "mild", one point short of the next word. A 9 and a 10 are
-nearly the same, yet carry different names. The bands are signposts on a
-continuous road.
+Both students are "mild", one point below "moderate". A score of 9 and a score
+of 10 differ by one step on one question, yet they get different names.
 
-Nor is a band a diagnosis. The authors tried the form on patients of primary
-care and of obstetrics and gynaecology clinics, and had some of them
-interviewed by a mental health professional. Of 100 with major
-depression at the interview, a score of 10 or more picked up 88 and missed 12.
-Of 100 without it, 88 stayed below 10, and 12 were flagged all the same.
+A band is also no diagnosis. Checked against interviews by mental health
+professionals, a score of 10 or more picked up 88 of 100 people with major
+depression and wrongly flagged 12 of 100 without it. So a score is a screening
+result, a reason to talk to somebody.
 
-{{% lectures/takeaway %}}
-
-A score is a screening result: a reason to talk to somebody, not a diagnosis.
-
-{{% /lectures/takeaway %}}
-
-Three more questionnaires in the file work the same way: the GAD-7 on anxiety,
-the Insomnia Severity Index (ISI) on sleep, and the Perceived Stress Scale (PSS)
-on stress. Before we add any
-of them, we look in the file.
+The file also has the GAD-7 on anxiety, the Insomnia Severity Index (ISI) on
+sleep and the Perceived Stress Scale (PSS).
 
 {{% lectures/code %}}
 
@@ -193,10 +183,10 @@ cut(two$total, c(-1, 4, 9, 14, 19, 27), labels = bands)
 ## Ages of 1 and 99
 
 The ages run from 1 to 99. We keep adults from 18
-to 60, which leaves out 36 records. Of those, 32 are 17 year
-olds, who may well be real students. That is a choice, and it
-belongs in the report. Impossible ages announce themselves. A wrong answer on a
-stress question looks exactly like a right one.
+to 60, which leaves out 36 records. 32 of
+those are 17 year olds, who may well be real students, so this is a choice to
+write in the report. An impossible age is easy to spot, whereas a wrong answer
+to a stress question looks exactly like a right one.
 
 {{% lectures/code %}}
 
@@ -219,24 +209,22 @@ table(raw$age[outside])
 ## Do as the textbook says
 
 The stress scale has a twist.[^4] Seven of its fourteen questions are
-negative, such as feeling nervous. Seven are positive, such as feeling
+negative, such as feeling nervous, and seven are positive, such as feeling
 confident. The file stores answers from 1 (never) to 5 (very often).
 
-"Very often nervous" means much stress, "very often confident" little. So the
-textbooks say: **reverse** the positive items before you add, taking 6 minus
-the answer, so that a high number always means more stress.
+"Very often nervous" means much stress and "very often confident" means little.
+So textbooks tell you to **reverse** the positive items before you add, by
+taking 6 minus the answer, so that a high number always means more stress.
 
-We do as told, and test the result: stress and depression should surely rise
-together. A [correlation](/lectures/biostatistics/cor/) measures that, from 0
-for no straight-line link to 1 for rising in perfect step, and below 0 when one
-falls as the other rises.
+We do as told and then test the result, because stress and depression should
+surely rise together. A [correlation](/lectures/biostatistics/cor/) measures
+that. It is 0 for no straight-line link and 1 for rising in perfect step, and it
+is below 0 when one falls as the other rises.
 
 Added as stored, stress and depression correlate at
-0.50. After we do the correct thing, at
-0.14. Following the manual has nearly destroyed a
-link that almost anybody would have bet on. We have seen
-[a label lie](/lectures/biostatistics/independence/) before. Perhaps somebody
-had already reversed these items, and we have just turned them back.
+0.50, and after the textbook reversal at
+0.14. Perhaps somebody had already reversed these
+items, and we have just turned them back.
 
 {{% lectures/code %}}
 
@@ -285,7 +273,7 @@ student cannot settle it.
 {{% /lectures/walkthrough %}}
 
 In all, 191
-records have exactly this pattern. We need the crowd.
+records have exactly this pattern, so we look at all of them.
 
 {{% lectures/code %}}
 
@@ -330,12 +318,13 @@ confident", the more depressed would be the more confident. So the items are
 already reversed.
 
 The 597 students under 1 second give
-−0.80. Many pressed one button from top to
-bottom, or nearly: 217 used one button all fourteen times,
-and half used one button at least 13 times. Press "never" throughout and
-the file shows low negative and high positive items; press "often" and it shows
-the reverse. The button manufactures a negative correlation. The group from 1 to
-2 seconds sits near zero, a mixture of the two habits.
+−0.80. Many of them pressed one button from
+top to bottom or nearly so. 217 used one button all fourteen
+times, and half used one button at least 13 times. A student
+who presses "never" throughout appears in the file with low negative and high
+positive items, and one who presses "often" shows the reverse. So a button held
+down produces a negative correlation by itself. The group from 1 to 2 seconds
+sits near zero, a mixture of the two habits.
 
 {{% lectures/deeper %}}
 Speed by speed, and what the paper says
@@ -381,18 +370,9 @@ more.
 
 {{% /lectures/deeper %}}
 
-The article by the makers of the data says nothing about reversing. But the stress total that
-they publish is the plain sum of the stored answers in all rows but one. Whoever
-turned the values round, for scoring it makes no difference: **add them as they
-are**.
-
-{{% lectures/takeaway %}}
-
-Before you reverse a question, find out whether somebody already has.
-
-{{% /lectures/takeaway %}}
-
-That settles the direction. It does not settle whom to believe.
+The makers of the data say nothing about reversing, but their published stress
+total is the plain sum of the stored answers in all rows but one. So we **add
+them as they are**.
 
 {{% lectures/code %}}
 
@@ -472,10 +452,11 @@ Students. A record that breaks several rules is counted at the first.
 
 The last two rules remove about
 19 records in
-100. No check catches every careless answer.[^6] Ours will have removed a
-few honest people and kept a few who clicked at random. The line at one second
-is our choice; half a second or two seconds change the link between stress and
-depression little. Pick yours before you see your result, and report it.
+100. No check catches every careless answer, so ours will have removed a few
+honest people and kept a few who clicked at random.[^6] The one-second
+line is our choice, and a line at half a second or two seconds would change the
+link between stress and depression little. Choose such a line before you see
+the result, and report it.
 
 {{% lectures/deeper %}}
 Is one second the right line?
@@ -521,14 +502,15 @@ sapply(c("0.5 s" = 0.5, "1 s" = 1, "2 s" = 2), function(limit) {
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+{{% lectures/takeaway %}}
 
-With the rules applied, stress and depression correlate at
-0.65. Reverse the seven items once more and it is
-−0.01: no link
-at all. A last check finds one stress question, about things you have to
-accomplish, that does not go with the other thirteen. We keep it, because that
-is the scale as published.
+After cleaning, 3,188 students remain. Their stress and depression
+scores correlate at 0.65 with the stress items
+added as stored, and at
+−0.01 with seven
+of them reversed once more.
 
+{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Does every question go with the rest?
 <!--slot-->
@@ -542,7 +524,7 @@ reversing, all should be positive.
 </figure>
 
 Question 12 asks about thinking of things you have to accomplish, which a calm,
-busy person may well do. The chapter on
+busy person may well do. We keep it, because the published scale has it. The chapter on
 [structure](/lectures/psychological-statistics/efa/) is the place to question it.
 
 {{% lectures/code %}}
@@ -620,16 +602,12 @@ Does every question go with the rest?
 ## Who answered?
 
 The 3,188 students left are 21 years old on
-average, and 67% are women. They
-studied at Xinxiang Medical University and answered Chinese versions of the
-scales in early 2021, during the pandemic.
+average, and 67% are women, at Xinxiang
+Medical University. Their scores say nothing about heart patients, and even
+"feeling tired" may mean something else to a
+[heart patient](/lectures/psychological-statistics/invariance/).
 
-They are not our patients, who are mostly middle-aged or older, in another
-country, and sent in about their hearts. We may borrow the **method**, not the
-numbers, and we may not assume that "feeling tired" says the same about a
-student and a [heart patient](/lectures/psychological-statistics/invariance/).
-
-## Now there are scores
+## What the scores look like
 
 <figure id="fig-scores">
 <img src="figures/fig-scores-1.svg" alt="Four histograms. Depression, anxiety and insomnia scores pile up at or near zero and trail off to the right. Stress scores form a rough hill centred near 18." loading="lazy">
@@ -644,14 +622,15 @@ with a long tail to the right, so report the
 instead.
 
 Most students score "minimal" on depression, but a total hides single answers.
-On the question about death and self-harm, 200 answered
-above 0, and 18 of them had a total in the
-"minimal" band. We cannot know what happened to any of these students. A real study plans, before the first answer comes in, who reads that
-question and how soon.
+On the ninth question, 200 students answered above
+"not at all", and 18 of them had a total in the
+"minimal" band. We cannot know what happened to any of these students. A real
+study decides, before the first answer comes in, who reads that question and
+how soon.
 
-And never write "6 in 100 students are
-depressed". That many screened at 10 or more, once, on a form they filled in
-themselves.
+Nor should anybody write that "6 in 100
+students are depressed". That many screened at 10 or more, once, on a form they
+filled in themselves.
 
 {{% lectures/deeper %}}
 For a report: the methods sentence, means and bands
@@ -673,8 +652,9 @@ Every decision that changes a score is in it, so that a reader can judge or
 repeat it.[^7]
 
 About the students, the paper adds that they heard of the survey through their
-class counsellors and took part voluntarily, in February and March 2021. It
-says nothing about a follow-up.
+class counsellors and took part voluntarily, in February and March 2021, during
+the pandemic. They answered Chinese versions of the scales. It says nothing
+about a follow-up.
 
 The median is the score in the middle, and the middle half lies between the
 quartiles. In the "minimal" depression band are
@@ -773,10 +753,11 @@ as.data.frame(table(band))
 
 ## Is three points a lot?
 
-The team, meanwhile, has run a trial of counselling against friendly phone
-calls in our heart patients, with a PHQ-9 every week. **The trial is
-simulated.** A script made up every answer, no patient was counselled, and it
-says nothing about whether counselling works.
+The psychologist wants to see whether counselling would show in such scores. The
+clinic has no trial, so a program makes one up, using the ages, sexes and
+disease labels of the folder's 302 different patients. Each is drawn by lot into
+counselling or friendly phone calls, 16 therapists take both, and everybody
+answers the PHQ-9 weekly from week 0 to week 12. This is the practice trial.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -788,26 +769,29 @@ says nothing about whether counselling works.
 
 </div>
 <!--slot-->
-Simulated trial: mean depression score of the patients still there at week 12.
+Practice trial (simulated): mean depression score of the patients still there at week 12.
 {{% /lectures/table %}}
 
-The counselled patients end
-2.5 points lower, though
-they started 0.5
-higher. Compare patients who started at the same score, and the gap is
-2.75 points, with plausible values from
-1.89 to 3.61 (a 95%
-confidence interval). Only 232 of
-302 patients still had a score at week 12, which
-is a problem for another day.
+Of the 302 patients, 232 still had a
+score at week 12, and the missing ones cannot simply be ignored. Among those who
+stayed, the counselled patients end
+2.5 points lower at week
+12, although they started
+0.5 higher. Between
+patients who started at the same score, the gap is 2.75
+points, and 1.89 to
+3.61 is plausible (a 95% confidence interval). A
+program made these answers up, so they show how a trial is read and say nothing
+about whether counselling works.
 
-"Three points," says the director, who holds the clinic's budget. "Is that a
-lot?"
+For the director, who holds the budget and will pay for counselling only if it
+helps by enough, the psychologist boils this down to "about three points
+better".
 
-We can now put a number on how somebody feels: ask several questions, check the
-answers, add them up, and remember what the sum cannot say. We cannot yet say
-how big a point is. That is the next chapter,
-[How Big Is a Point?](/lectures/psychological-statistics/effect/)
+We can now put a number on how somebody feels. The sum forgets which questions
+it came from, and it says nothing yet about a patient at our clinic. "About
+three points" is on the director's desk, and nobody can say whether that is
+much.
 
 {{% lectures/code %}}
 

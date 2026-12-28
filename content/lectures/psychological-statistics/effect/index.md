@@ -21,26 +21,28 @@ params:
 ---
 
 
-The psychologist puts one page on the table. It reports a trial of counselling
-for the heart patients, and the headline says that the counselled patients end
-*about three points better*.
+The director has one afternoon for this and a pencil. The director holds the
+budget of our heart clinic and will pay for counselling only if it helps by
+enough. On the desk lies the psychologist's line, "about three points better".
 
-The director asks again, pencil out. "Three points better. Is that a lot?"
+"Three points," says the director. "Is that a lot?"
 
-"The p-value is tiny," says the doctor. "So yes."
+"The p-value is tiny," says the doctor, a senior physician who likes a clear
+finding. "So yes."
 
-The points are on the PHQ-9: nine questions about the last two weeks, added up to
-a depression score from 0 to 27. Higher means more symptoms. It is a screening
-score, not a diagnosis ([You Cannot Weigh
+You look after the numbers there, and a psychologist has joined to ask patients
+how they feel. The points are on the PHQ-9, a depression score from 0
+to 27 made of nine questions about the last two weeks, on which higher means
+more symptoms. It is for screening and makes no diagnosis ([You Cannot Weigh
 Sadness](/lectures/psychological-statistics/constructs/)).
 
-## The trial behind the page
+## Two averages behind one line
 
-The trial is **simulated**. It takes the age, sex and disease label of 302
-different patients of our [folder](/lectures/biostatistics/intro/) and invents the
-rest, so it says nothing about whether counselling works.[^1] In the story,
-each patient was drawn by lot into counselling or friendly phone calls, the two
-**arms** of the trial, and 16 therapists did both. We need the scores at week 0, before the start, and at week 12.
+The line comes from [the practice
+trial](/lectures/psychological-statistics/constructs/#is-three-points-a-lot) of
+counselling against friendly phone calls.[^1] Each of its made-up patients
+was drawn by lot into one of two **arms**, and 16 therapists took both
+kinds. We need the scores at weeks 0 and 12.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -52,11 +54,11 @@ each patient was drawn by lot into counselling or friendly phone calls, the two
 
 </div>
 <!--slot-->
-Average depression scores of those who stayed, SIMULATED.
+Practice trial (simulated): average depression scores of those who stayed.
 {{% /lectures/table %}}
 
-Both arms fell, the counselled one further. The 70 who
-left early are missing; more on them later.
+The counselled arm fell further. The 70
+patients who left early are not in these averages, and we come back to them.
 
 {{% lectures/code %}}
 
@@ -87,7 +89,7 @@ aggregate(cbind(phq_0, phq_12) ~ arm, data = done, FUN = mean)
 
 ## Ask the p-value how big
 
-The doctor's way: the usual test for two averages, the t-test, gives a
+The doctor's way is to test the two averages with a t-test, which gives a
 **p-value** of 0.00001. If the
 arms did not really differ, a gap at least as large as ours would turn up in
 about 13 studies in a million. With a p-value below
@@ -109,27 +111,23 @@ exactly as they are, and change only the number of patients.
 
 </div>
 <!--slot-->
-The same gap between the averages in three sizes of study (simulated).
+Practice trial (simulated): the same gap between the averages in three sizes of study.
 {{% /lectures/table %}}
 
 With 12 patients in each arm we would have written "not significant". The gap did
 not shrink. We only became less sure of it.
 
-It works the other way too. In NHANES, a health survey of adults in the United
-States, people who had been told of a heart condition score
-1.7 points higher on the PHQ-9 than people
-who had not.[^2] That is a *smaller* gap than in our trial. Yet its p-value
-has 35 zeros after the decimal point, where the
+In NHANES, a health survey of US adults, people told of a heart condition score
+1.7 points higher than people not told
+so.[^2] That is a *smaller* gap than in the trial, yet its p-value has
+35 zeros after the decimal point, where the
 trial's has 4. The survey simply asked
 5,054 people, and [that number weighs
 heavily](/lectures/biostatistics/power/) in a p-value.
 
-{{% lectures/takeaway %}}
+A p-value mixes the size of a difference with the number of people asked, so it
+cannot answer the director. For the size we have to look at the gap itself.
 
-A p-value mixes the size of a difference with the number of people asked. To
-learn the size, look at the size.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -184,19 +182,19 @@ The plainest size is the difference between the two averages at week 12.
 2.5
 <!--slot-->
 
-points lower on the PHQ-9 at week 12 after counselling than after calls, in the
-simulated trial. Plausible values run from 1.4 to
-3.5 points (a 95% confidence interval).
+points lower on the PHQ-9 is where counselled patients end at week 12, compared
+with called patients, in the practice trial. Gaps from
+1.4 to
+3.5 points are plausible (a 95% confidence
+interval).
 
 {{% /lectures/keynumber %}}
 
-The psychologist's "about three" compares how far each arm *fell*:
-5.0 points after counselling and
-2.1 after calls. Our
-2.5 looks only at week 12, and so misses that the counselled
-arm happened to start higher. [Two Groups, Many
-Visits](/lectures/psychological-statistics/anova/) allows for the start. Scores fell after
-calls too, because people change anyway, so we compare arm with arm.
+Week 12 alone misses that the counselled arm happened to start higher. Since
+week 0 it fell 5.0 points, and the calls arm
+2.1. The psychologist's "about three" is a rounding of the gap
+between patients who started at the same score, which allows for that head
+start ([Two Groups, Many Visits](/lectures/psychological-statistics/anova/)).
 
 {{% lectures/code %}}
 
@@ -215,12 +213,10 @@ round(c(gap = gap, low = t12$conf.int[1],
 
 The director does not use the PHQ-9. "A point of what?"
 
-Ten minutes late is a lot for a train that keeps to the minute, and nothing for a
-bus that comes when it likes. A gap is big or small compared with how much things
-differ anyway. For patients, that is the **standard deviation**: roughly, how far
-a typical patient sits from [the
-average](/lectures/biostatistics/intro/). A gap counted in standard deviations can
-be set beside gaps on other questionnaires.
+Ten minutes late is a lot for a punctual train and nothing for a bus that comes
+when it likes. A gap is big or small compared with how much things differ
+anyway. The measure is the **standard deviation**, roughly how far a
+typical patient sits from [the average](/lectures/biostatistics/intro/).
 
 {{% lectures/walkthrough id="1" %}}
 How many standard deviations is the gap?
@@ -355,15 +351,16 @@ quantile(boot, c(0.025, 0.975))
 ## Two crowds that overlap
 
 "0.58 of a standard deviation" helps nobody at a
-meeting. Look at the scores themselves.
+meeting.
 
 <figure id="fig-overlap">
 <img src="figures/fig-overlap-1.svg" alt="Two histograms, one above the other, of depression scores from 0 to 21. The counselling arm sits further left, with its average near 7, and the phone calls arm has its average near 9.5. The two histograms cover mostly the same scores." loading="lazy">
-<figcaption>Figure 1: Depression scores at week 12 in the SIMULATED trial. Each upright line is the average of its arm.</figcaption>
+<figcaption>Figure 1: Practice trial (simulated): depression scores at week 12. Each upright line is the average of its arm.</figcaption>
 </figure>
 
-<a href="#fig-overlap" class="quarto-xref">Figure 1</a> shows what an effect of this size looks like: a shift, much common
-ground, and many counselled patients doing worse than many who only got calls.
+In <a href="#fig-overlap" class="quarto-xref">Figure 1</a> the counselled patients have moved towards lower scores, yet the
+two arms cover much the same ground. Many counselled patients are doing worse
+than many who only got calls.
 
 Now a game. Pick one counselled patient and one from the calls arm at random.
 Over every possible pair, a tie counting as half, the counselled one has the
@@ -406,11 +403,11 @@ lower + tied / 2
 
 {{% /lectures/code %}}
 
-## Is that a lot?
+## Beside gaps we know
 
 Jacob Cohen's old labels call 0.2 small, 0.5 medium and 0.8 large, so ours is
-"medium". The labels are habits, not laws. Better to set our gap beside gaps we
-know.
+"medium". The labels are only habits, and the director learns more from seeing
+our gap beside gaps we know.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -423,11 +420,12 @@ know.
 
 </div>
 <!--slot-->
-Our trial beside two gaps among US adults.
+Practice trial (simulated) beside two gaps among US adults.
 {{% /lectures/table %}}
 
-Our invented gap is the largest of the three. It is a rough yardstick only: the
-survey asked other people, through an interviewer, many of them heart patients.
+The made-up gap is the largest of the three. The yardstick is rough,
+because the survey asked other people, many of them heart patients, through an
+interviewer.
 
 {{% lectures/deeper %}}
 Other ways to write the same size
@@ -518,13 +516,13 @@ scale, in older patients treated for depression.[^6]
 
 </div>
 <!--slot-->
-What patients notice, from depression studies and not from our trial.
+What patients notice, taken from published studies of depression.
 {{% /lectures/table %}}
 
-Now comes the tempting mistake: "Our gap is 2.5, less than 5,
-so no patient notices." The 5 is a change within one person. Our gap is between
-two averages, each made of patients who improved a lot, a little and not at all.
-So count the patients.[^7]
+It is tempting to say that a gap of 2.5 points is less than
+5, so no patient notices it. The 5 is a change within one person, while our gap
+lies between two averages, each made of patients who improved a lot, a little
+or not at all. So we count the patients.[^7]
 
 {{% lectures/walkthrough id="2" %}}
 How many patients improved by 5 points or more?
@@ -534,8 +532,8 @@ How many patients improved by 5 points or more?
 
 2.  In each arm, count those who improved by at least 5.
 
-    Calls: 33 of 110. Counselling:
-    64 of 122.
+    That is 33 of 110 after calls and
+    64 of 122 after counselling.
 
 3.  Turn the counts into shares.
 
@@ -588,22 +586,20 @@ as <a href="#fig-share" class="quarto-xref">Figure 2</a> does.
 
 <figure id="fig-share">
 <img src="figures/fig-share-1.svg" alt="Two falling step lines. From 0 to 12 points of improvement, the line of the counselling arm, solid, stays above the line of the phone calls arm, dashed. At 5 points they stand near 52% and 30%." loading="lazy">
-<figcaption>Figure 2: Patients in the SIMULATED trial who improved by at least so many points from week 0 to week 12. The dotted line marks 5.</figcaption>
+<figcaption>Figure 2: Practice trial (simulated): patients who improved by at least so many points from week 0 to week 12. The dotted line marks 5.</figcaption>
 </figure>
 
 Do not call these patients "responders" to counselling. Many improved as much after calls only, and one
 patient's change also holds [measurement
 noise](/lectures/psychological-statistics/reliability/).
 
-Then the empty chairs. Those who left had started higher,
+Patients who left had started higher,
 12.9 points against
-11.8. Count a missing
-score as "not improved", and the shares drop to
-41% after counselling and
-23% after calls. That rule is severe, and
-counting only those who stayed is hopeful. Report the number missing and your
-rule. [Patients Belong to Therapists](/lectures/psychological-statistics/mixed/) treats
-dropout properly.
+11.8. Counted as "not
+improved", they bring the shares down to
+41% and
+23%. Report how many are missing
+and which rule you used.
 
 {{% lectures/code %}}
 
@@ -646,28 +642,29 @@ round(tapply(yes, trial$arm, mean), 2)
 ## "No difference" has to be shown
 
 The doctor tries another claim. "Heart patients scored no higher in 2021 to 2023
-than in 2017 to 2018, pandemic or not." We ask the survey, about everybody with a
-heart condition in those two rounds: US adults, different people each time.
+than in 2017 to 2018, pandemic or not." The survey has everybody with a heart
+condition in those two rounds, different people each time.
 
-A t-test gives p = 0.91: with no
-change at all, a difference at least this large would turn up about
-91 times in 100. "No difference,"
-says the doctor. Not so fast. A large p-value also appears when a
-study is too small to see anything, as 12 patients an arm showed above. Seeing no
-key in a dark drawer does not show that it is empty: you need enough light, and
-you must say what size of key you mean.
+A t-test gives p = 0.91, so with
+no change at all a difference at least this large would turn up about
+91 times in 100. The doctor
+concludes that there is no difference. A large p-value also appears when a study
+is too small to see anything, as 12 patients an arm showed. Finding no key in a
+dark drawer does not show that it is empty, unless the light is good and you
+know what size of key you mean.
 
-So say first how large a difference would matter. The psychologist writes down a
-**bound** of 2 points before looking, about what separated patients who felt
-slightly better from those who felt the same. In the psychologist's judgement, a
-smaller gap between two groups of heart patients would change nothing at the
-clinic. Then we ask whether the data rule out a change that large.
+So we say first how large a difference would matter. The psychologist writes
+down a **bound** of 2 points before looking, which is about what separated
+patients who felt slightly better from those who felt the same. A smaller gap
+between two groups of heart patients, in the psychologist's judgement, would
+change nothing at the clinic. The bound is meant for this survey and for the
+practice trial alike. Then we ask whether the data rule out a change that large.
 
 {{% lectures/walkthrough id="3" %}}
 Did the score stay the same, within 2 points?
 <!--slot-->
 
-1.  Fix the bound before looking: 2 points, up or down.
+1.  Fix the bound at 2 points, up or down, before looking.
 
 2.  Take the earlier average away from the later one.
 
@@ -683,7 +680,7 @@ Did the score stay the same, within 2 points?
 
 {{% lectures/result %}}
 
-Yes. A change of 2 points or more, up or down, does not fit these data: the
+Yes. A change of 2 points or more, up or down, does not fit these data, so the
 two rounds are **equivalent** within our bound.
 
 {{% /lectures/result %}}
@@ -723,16 +720,11 @@ round(t.test(after, before, conf.level = 0.90)$conf.int, 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is **equivalence testing**.[^8] Its answer is for heart patients only:
-adults without a heart condition scored
+This is **equivalence testing**.[^8] Its answer is for heart patients only,
+since adults without a heart condition scored
 0.65
 points higher in the later round.
 
-{{% lectures/takeaway %}}
-
-Not finding a difference is not the same as showing that there is none.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -760,17 +752,16 @@ Did the score stay the same, within 2 points?
 
 ## Four verdicts
 
-Two questions are on the table. Can the difference be told apart from zero? Is
-it smaller than what matters? Yes or no to each makes four verdicts, and
-we show one of each. The fourth is a thought experiment: the arms *before* the
-trial started, with only 12 patients each.
+A gap can be asked whether it differs from zero and whether it is smaller than
+what matters, which makes four verdicts. For the fourth we imagine the arms
+*before* the trial started, with only 12 patients each.
 
 <figure id="fig-verdicts">
 <img src="figures/fig-verdicts-1.svg" alt="Four horizontal intervals. The trial gap at week 12 lies right of zero and crosses the upper bound: different. The change in heart patients between survey rounds covers zero and lies inside the bounds: equivalent. The gap between adults with and without a heart condition lies inside the bounds but right of zero: both. A wide interval for 12 patients per arm covers zero and both bounds: undecided." loading="lazy">
-<figcaption>Figure 3: Gaps in points against a bound of 2 (dashed). Thick bars: 90% intervals. Thin bars: 95% intervals. Solid line: zero. Trial rows are SIMULATED, the others are US adults.</figcaption>
+<figcaption>Figure 3: Gaps in points against a bound of 2 (dashed), with 90% intervals (thick), 95% intervals (thin) and zero (solid line). Trial rows are the practice trial (simulated), the others US adults.</figcaption>
 </figure>
 
-In <a href="#fig-verdicts" class="quarto-xref">Figure 3</a>, from the top:
+<a href="#fig-verdicts" class="quarto-xref">Figure 3</a> shows them from the top down.
 
 - **Different.** The gap at week 12 differs from zero, but its interval crosses 2,
   so we cannot say whether it is below or above the bound.
@@ -810,6 +801,30 @@ to
 points. That is equivalent with a bound of 2 and undecided with a bound of 1. In a
 trial drawn by lot any gap at the start is chance, and the question is only
 whether it is large enough to matter.
+
+{{% /lectures/deeper %}}
+
+For a journal the psychologist wants more detail.
+
+{{% lectures/deeper %}}
+The sentence for a paper
+<!--slot-->
+
+It gives points, a standardised size with its ruler named, what patients did, and
+how many are missing.
+
+> In a simulated trial, patients offered counselling scored
+> 2.5 points lower on the PHQ-9 at week 12 than patients
+> offered phone calls (95% CI 1.4 to
+> 3.5; Hedges' g =
+> 0.58, 95% CI
+> 0.32 to
+> 0.87, pooled standard deviation at week
+> 12). Of those with a score at week 12,
+> 52% of the counselled patients and
+> 30% of the others had improved by 5 points or
+> more. Scores at week 12 were missing for 70 of
+> 302 patients.
 
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
@@ -857,38 +872,23 @@ ggplot(four, aes(gap, row)) +
 
 {{% /lectures/code %}}
 
-## What we tell the director
+## Where the afternoon ends
 
-Is it a lot? The simulated gap is 2.5 points, or
-0.58 standard deviations, with plenty of overlap.
-It differs from zero. Whether it is larger or smaller than 2 points, we cannot
-yet say.
+The director wants one line.
 
-{{% lectures/deeper %}}
-The sentence for a paper
-<!--slot-->
+{{% lectures/takeaway %}}
 
-It gives points, a standardised size with its ruler named, what patients did, and
-how many are missing.
+At week 12 the practice trial's arms are 2.5 points apart
+(95% interval 1.4 to
+3.5, Hedges' g
+0.58). The gap differs from zero, and we cannot
+yet say whether it is above or below the 2 points that would matter.
 
-> In a simulated trial, patients offered counselling scored
-> 2.5 points lower on the PHQ-9 at week 12 than patients
-> offered phone calls (95% CI 1.4 to
-> 3.5; Hedges' g =
-> 0.58, 95% CI
-> 0.32 to
-> 0.87, pooled standard deviation at week
-> 12). Of those with a score at week 12,
-> 52% of the counselled patients and
-> 30% of the others had improved by 5 points or
-> more. Scores at week 12 were missing for 70 of
-> 302 patients.
+{{% /lectures/takeaway %}}
 
-{{% /lectures/deeper %}}
-
-But the trial asked its patients every week, and we have
-so far ignored the gap at the start. The next chapter is [Two Groups, Many
-Visits](/lectures/psychological-statistics/anova/).
+"So there is something there," says the director, "and you cannot tell me
+whether it is enough." You agree. Under "about three points better" the director
+writes "2.5, could be under 2" and puts the pencil down.
 
 [^1]: Simulated by the script
     [`therapy.R`](/lectures/data/therapy.R) from `heart.csv`: Janosi, A.,

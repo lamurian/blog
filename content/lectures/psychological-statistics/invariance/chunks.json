@@ -9,7 +9,7 @@
     },
     "fig-lines": {
       "alt": "Three small panels, each with a solid line for group A and a dashed line for group B, rising from left to right. In the first, same ruler, the two lines lie on each other. In the second, other marks, the dashed line is steeper. In the third, other zero, the lines are parallel and the dashed one lies higher.",
-      "caption": "A drawing, not data. The answer expected to one question, at each hidden level, in two groups. Only when the lines lie on each other is the ruler the same.",
+      "caption": "A drawing with no data behind it. The answer expected to one question, at each hidden level, in two groups. Only when the lines lie on each other is the ruler the same.",
       "code": "library(ggplot2)\ncases <- c(\"same ruler\", \"other marks\", \"other zero\")\ndrawing <- expand.grid(hidden = c(-2, 2),\n  group = c(\"Group A\", \"Group B\"), case = factor(cases, cases))\nb <- drawing$group == \"Group B\"\nslope <- 0.4 + 0.25 * (b & drawing$case == cases[2])\nstart <- 1.4 + 0.6 * (b & drawing$case == cases[3])\ndrawing$answer <- start + slope * drawing$hidden\nggplot(drawing, aes(hidden, answer, colour = group,\n                    linetype = group)) +\n  geom_line(linewidth = 1.2) +\n  facet_wrap(~case) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(-2, 0, 2)) +\n  scale_y_continuous(limits = c(0, 3)) +\n  labs(x = \"Hidden level\", y = \"Expected answer\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-lines-1.svg",
       "output": ""
@@ -123,8 +123,8 @@
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/psychological-statistics/invariance/figures/fig-items-1.svg": "3dfea5f77bd548239c74c201d39c3a4dbc841205366efea7fc67c18db871fcae",
     "content/lectures/psychological-statistics/invariance/figures/fig-lines-1.svg": "e424a66837601ae3bf854eacaf9aa78a3cbe2f1c6a388240772a95acce34f18c",
-    "content/lectures/psychological-statistics/invariance/index.md": "9d5ddf1b3b929f912cc4a67cea912ba62d7ecc5d0870a2846e937675de223806",
-    "content/lectures/psychological-statistics/invariance/index.qmd": "f11a01de495999683374537532acda1629407427020d2540511cb942616614dd",
+    "content/lectures/psychological-statistics/invariance/index.md": "914ceda53ce538ee5d656eee0f792f80a71536a9f8bfd4b56200843e286f2342",
+    "content/lectures/psychological-statistics/invariance/index.qmd": "3eee3814dd75ae282713bb42db3b80d43f63bfacd45919c28d89bd7f3da31bf6",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
