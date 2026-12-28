@@ -4,9 +4,9 @@ subtitle: When is a model worth building, and which kind?
 slides:
   - layout: statement
     body: |
-      "Try it on somebody else first," says the doctor.
+      The doctor wants the options tried on somebody before anybody pays.
 
-      There is nobody else.
+      "On whom?"
 
       *The district is invented, its people simulated.*
     notes: |
@@ -87,7 +87,7 @@ slides:
       | Agent-based | persons who act on each other |
     notes: |
       The tree and the cohort model are in the course on health economics. The
-      other four each have a chapter here, starting with the bath next week.
+      other four each have a chapter here.
 
   - layout: statement
     heading: One tiny problem
@@ -206,9 +206,8 @@ slides:
   - layout: statement
     heading: Which first?
     body: |
-      "The simplest thing that moves."
-
-      A bath.
+      "The one that says whether there will be nurses to do the visiting."
     notes: |
-      The province has 498 nurses in post, simulated. The school says more are
-      coming. When? Next: stocks and flows.
+      The province has 498 nurses in post, simulated. The schools say more are
+      coming. When? So we begin with the nurses over the years, and compare the
+      options person by person, each in the smallest model that will do.

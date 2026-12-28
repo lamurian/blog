@@ -17,33 +17,30 @@ params:
 ---
 
 
-"The model says," begins the adviser, who is writing to the minister, "that
-visits are best."
+The adviser has begun a letter to the minister, and its first sentence reads,
+"The model says that visits are best."
 
 "Which one?" asks the doctor.
 
-We have built
-[a bath](/lectures/health-systems/stocks/),
-[a morning queue](/lectures/health-systems/queues/),
+We have built several, [a bath](/lectures/health-systems/stocks/) of
+nurses, [a queue](/lectures/health-systems/queues/) at one door,
 [twenty thousand lives](/lectures/health-systems/microsimulation/) and
-[a village of 1861](/lectures/health-systems/agents/). The last one looked so
-real that it was tempting to quote.
+[a village of 1861](/lectures/health-systems/agents/).
 
-"The one with the twenty thousand lives."
+"The twenty thousand lives," says the adviser.
 
-"Checked by whom? And with how much does a visit lower blood pressure?"
+"Checked by whom? And how much does a visit lower blood pressure?"
 
-That model follows the adults of our district, who are **simulated**: made by a
-computer. Its prices are invented, its death rates and some effects real.
-So what is "the model says" worth?
+That is the model of the [four options](/lectures/health-systems/whole/). It
+follows the district's 20,399 simulated adults.
 
 ## Built right, or built for this
 
-A road map without a single misprint is still the wrong map for somebody on
-foot. Models have the same two ways to fail.
+A road map can be free of misprints and still be the wrong map for somebody on
+foot, and a model can fail in the same two ways.
 
-First, does the program do what we meant it to do? We can ask it questions
-whose answers we already know.
+The first way is that the program does not do what we meant it to do. We can ask
+it questions whose answers we already know.
 
 {{% lectures/walkthrough id="1" %}}
 Is our model built as we drew it?
@@ -61,8 +58,8 @@ Is our model built as we drew it?
 
 {{% lectures/result %}}
 
-The model passes both tests. That shows two mistakes are absent, not that all
-are.
+The model passes both tests. So two kinds of mistake are absent, and there could
+still be others.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -95,12 +92,10 @@ rbind(salt_none, salt_one, salt_two)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-As the last chapter said, checking that the program does what we meant is
-**verification**: was it built right?
-
-The other question is whether the right thing was built for what we ask. That
-is **validation**. A task force of modellers in health lists ways to test
-it.[^1] In plain words:
+This check is [**verification**](/lectures/health-systems/agents/#shake-everybody-together).
+The other way to fail is to build the wrong thing for our question, and checking
+for that is **validation**. A task force of modellers in health lists ways to do
+it.[^1]
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -118,11 +113,11 @@ Four tests of a model against something outside it.
 {{% /lectures/table %}}
 
 The task force calls the last two the strongest. For our district we can run
-neither: nothing will ever happen in it.
+neither, because nothing will ever happen in it.
 
 A model can also agree with numbers that were put into it. Without any policy,
 ours loses about as many people in its first year as the real death rates it
-was built from would predict. That proves little.
+was built from would predict, which proves little.
 
 {{% lectures/code %}}
 
@@ -140,18 +135,16 @@ c(model = mean(first_year), rates = sum(1 - exp(-rates)))
 
 ## Turn the knobs until it fits
 
-Some numbers in a model nobody has measured. How often does a child with
-measles pass it to another at home? One remedy is to try values until the model
-looks like something that did happen. This is **calibration**.
+Nobody has measured some of the numbers in a model, such as how often a child
+with measles passes it to another at home. One remedy is to try values until the
+model looks like something that did happen. This is **calibration**.
 
-[The last chapter](/lectures/health-systems/agents/) built a **simulated** copy
-of the children of Hagelloch, a village in Germany where measles went through in
-1861. Their families, school classes and first days of illness are real.[^2]
-A sick child could pass measles on at home, in class or anywhere in the village,
-with three daily chances. That chapter chose them and left the fitting to us. We
-keep its rules, try five values of each chance, and run every combination.
-
-Which is best?
+[The village of 1861](/lectures/health-systems/agents/) was a simulated copy of
+the children of Hagelloch, a village in Germany where measles went through. Their
+families, school classes and first days of illness are real.[^2] A sick
+child could pass measles on at home, in class or anywhere in the village, with
+three daily chances that we chose without measuring them. Now we keep the rules,
+try five values of each chance and run every combination.
 
 {{% lectures/walkthrough id="2" %}}
 How far is the best setting from the record?
@@ -181,23 +174,24 @@ At its best the model misses by about 5 children a week.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-The last chapter's choice misses by 18 a week, for its
-wave comes two weeks early. The winner is not alone. Of 125
-settings, 12 come within 2 children a week of it. <a href="#fig-fit" class="quarto-xref">Figure 1</a> shows
-the winner, the choice and two other good fits.
+The chances we first chose miss by 18 a week, because
+their wave comes two weeks early. Of
+125 settings, 12 come within 2 children a week of it.
+<a href="#fig-fit" class="quarto-xref">Figure 1</a> shows the closest, two other good fits and the chances of
+[They Talk to Each Other](/lectures/health-systems/agents/), called the last
+chapter's in the key.
 
 <figure id="fig-fit">
-<img src="figures/fig-fit-1.svg" alt="Grey bars for the real cases by week: 2, 6, 6, 50, 74, 38, 11, 0. Three fitted lines rise late, roughly with the bars, and lie close together, though in them 12, 9 and 41 in 100 children caught measles at home. A fourth line, the chances of the last chapter, peaks two weeks before the bars do." loading="lazy">
-<figcaption>Figure 1: Children falling ill each week: the real record of 1861 as bars, our simulated village as lines, with the last chapter’s chances and with three that fit better. The key says how many in 100 caught measles at home.</figcaption>
+<img src="figures/fig-fit-1.svg" alt="Grey bars for the real cases by week: 2, 6, 6, 50, 74, 38, 11, 0. Three fitted lines rise late, roughly with the bars, and lie close together, though in them 12, 9 and 41 in 100 children caught measles at home. A fourth line, our first chances, peaks two weeks before the bars do." loading="lazy">
+<figcaption>Figure 1: Children falling ill each week, with the real record of 1861 as bars and our simulated village as lines, using our first chances and three that fit better. The key says how many in 100 caught measles at home.</figcaption>
 </figure>
 
-The curve cannot tell where the children caught it. Among the good fits, between
-9 and 41 in 100 did so at home.
-
-Does that matter for a decision? The last chapter closed the classes once five
-children were ill, and the most children ill at once fell by nearly half. In
-every good fit, closing still spares hardly any child. How far it lowers that
-worst day is another matter.
+The curve cannot tell where the children caught measles. Among the good fits,
+between 9 and 41 in 100 caught it
+at home. For a decision this matters. With our first chances, closing the classes
+once five children were ill cut the most children ill at once by nearly half. In
+every good fit, closing still spares hardly any child, but how far it lowers that
+worst day differs widely.
 
 {{% lectures/keynumber %}}
 5 to 27 in 100
@@ -208,8 +202,8 @@ the record about equally well.
 
 {{% /lectures/keynumber %}}
 
-A calibrated model agrees with the past, perhaps for the wrong reason. So ask it
-something it was not tuned to. In the record, 26 of the
+A calibrated model can agree with the past for the wrong reason, so we ask it
+about something it was not tuned to. In the record, 26 of the
 30 children of the first school class fell ill
 in the fourth week. None of the good settings gets beyond
 9. Something about that class is not in our
@@ -224,7 +218,7 @@ In the good fits closing spares between 0.1 and
 20 runs, of this model. One built with other rules need not agree.
 
 Some good settings sit at the edge of the values we tried, so a wider grid
-would add more of them. We kept the last chapter's days of infection and illness
+would add more of them. We kept the same days of infection and illness
 and its one first child, and fitted none of them. Statisticians who studied this
 outbreak in full also used where each house stood, and compared models with and
 without house, class and distance.[^3] Calibration methods are often reported
@@ -384,10 +378,9 @@ alcohol, 10 millilitres, could not be sold there below 50 pence. Before the
 price began, the University of Sheffield forecast its effects for the Scottish
 government, with a model running from prices to drinking to disease.
 
-"The model says 5.7% less drinking," the adviser recalls.
-
-"Which one?" says the doctor again. That was the forecast of 2012.[^5] A
-rebuilt model in 2016 said 3.5% less.[^6] We test the later one.
+The figure the adviser remembers, 5.7% less drinking, comes from the forecast of
+2012.[^5] A rebuilt model in 2016 said 3.5% less.[^6] We test the
+later one.
 
 Afterwards Public Health Scotland compared the alcohol sold over three years
 with sales in England and Wales.[^7] A study in *The Lancet* compared deaths
@@ -398,9 +391,6 @@ caused **only** by alcohol with those in England, up to the end of
 <img src="figures/fig-forecast-1.svg" alt="Two panels. Less alcohol: forecast 3.5 per cent, observed 3.0 per cent with a range from 1.8 to 4.2. Deaths avoided a year: forecast 58 in year 1, 93 in year 5 and 121 in year 20; observed 156 with a range from 69 to 243." loading="lazy">
 <figcaption>Figure 2: Real published figures: the 2016 forecast as circles, what was later estimated from observation as triangles with their plausible ranges. The two sides do not count the same deaths over the same time.</figcaption>
 </figure>
-
-Before comparing, look at what each number counts.
-
 {{% lectures/table %}}
 <div class="table-scroll">
 
@@ -413,7 +403,7 @@ Before comparing, look at what each number counts.
 
 </div>
 <!--slot-->
-Not the same thing, on any line.
+What each side counted.
 {{% /lectures/table %}}
 
 The observation is no bare fact either, since it needs a guess of Scotland
@@ -422,15 +412,15 @@ Stopping before the pandemic, the study's authors found much the same fall in
 deaths. Pretending that the price had started six months early, they found
 little.
 
-On drinking the forecast was near: 3.0% was observed, plausibly 1.8 to 4.2%. On
-deaths it was far too low, figure against figure: 156 fewer a year, against 58
-forecast for the first year and 93 for the fifth. The observed range is wide,
-69 to 243, and its low end is not far from the forecast.
+On drinking the forecast was near, with 3.0% observed, plausibly 1.8 to 4.2%. On
+deaths it was far too low. The observed figure is 156 fewer a year, against 58
+forecast for the first year and 93 for the fifth. Its range is wide, 69 to 243,
+and the low end is not far from the forecast.
 
-Why? These are possible explanations, not findings. The heaviest drinkers may
-have cut down more than the model assumed. Deaths may follow drinking faster
+We can offer explanations for the gap on deaths, though none has been shown. The
+heaviest drinkers may have cut down more than the model assumed. Deaths may follow drinking faster
 than its delays allow. The observed figure may be too high, by chance or because
-England is an imperfect stand-in. The counting does not explain it: the
+England is an imperfect stand-in. The counting does not explain it, since the
 forecast's list of deaths is the longer one.
 
 {{% lectures/code %}}
@@ -538,11 +528,12 @@ used monthly figures from 2012, with trends and seasons. The method is told in
 [A Rule and a Neighbour](/lectures/community-epidemiology/evaluation/) and [The Day the Law
 Changed](/lectures/time-series/intervention/).
 
-Critics have stronger points. They call the evaluation selective: its claim
+Critics have stronger points. They call the evaluation selective, saying that its claim
 about deaths rests on one study, others are passed over, and the evidence is
 not conclusive.[^10] An outside statistician found the analysis "generally
-okay" and still had doubts: it is not an experiment, and could so large a fall
-show so soon, when many such deaths follow years of drinking?[^11]
+okay" and still had doubts, because it is not an experiment and because so large
+a fall showed very soon, when many such deaths follow years of
+drinking.[^11]
 
 {{% lectures/code %}}
 
@@ -569,12 +560,12 @@ What did Scotland do, set against England?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Which way would it tip?
+## Shaking our own model
 
-Back to our district. We cannot test it against events, but we can shake it.
-Move one uncertain number across a believable range and watch the answer. This
-is **sensitivity analysis**. The range for visits is what the trial behind them
-left open. The other two we chose.
+We cannot test the district model against events, but we can shake it. We move one
+uncertain number at a time across a believable range and watch the answer, which
+is called **sensitivity analysis**. The range for visits is what the trial behind
+them left open, and we chose the other two.
 
 <figure id="fig-shake">
 <img src="figures/fig-shake-1.svg" alt="Three horizontal bars. Free tablets, 7 to 11 mm Hg: 4 to 5 deaths avoided. Visits, 3.2 to 7.1 mm Hg: 36 to 81, with 59 at the value used. Less salt, 0.3 to 2 grams a day: 11 to 76, with 38 at the value used. The bars for visits and salt overlap widely." loading="lazy">
@@ -585,13 +576,14 @@ Tablets stay at the bottom. Visits and salt overlap. If a visit lowers pressure
 by 3.2 mm Hg, visits avoid about 36 deaths, and
 salt already does as well with 1 gram less a day. If the food makers manage 2
 grams, salt reaches 76. If they manage 0.3, it
-falls to 11.
+falls to 11. An avoided death
+is one put off beyond the 20 years.
 
-Visits also come out well partly because the sum charges nothing for finding
-people never told, which means measuring in every house.
+Visits are also flattered, since the sum pays nobody to measure in every house
+and find the people never told.
 
-The bars are not all our doubt. We moved one number at a time, and whatever the
-model leaves out does not move at all.
+The bars leave much of our doubt out. We moved one number at a time, and whatever
+the model leaves out does not move at all.
 
 {{% lectures/deeper %}}
 Sheffield had shaken its model too
@@ -669,8 +661,8 @@ Sheffield had shaken its model too
 
 ## A passport for a model
 
-No model arrives with proof. It can arrive with papers. These ten questions
-need no mathematics.
+A model cannot come with proof, but it can come with answers to ten questions
+that need no mathematics.
 
 1.  What question was it built to answer?
 2.  Who built it, who paid, and can others read it?
@@ -688,30 +680,31 @@ read in [the chapter that built it](/lectures/health-systems/microsimulation/),
 which answers part of number 2. Forecasts that are made again and again can
 also be scored, as in [Keeping Score](/lectures/time-series/scoring/).
 
-A model can also be held up as a shield: not my choice, the model's. A group of
-scholars put the rule for both sides: modellers must not project more certainty
-than their models deserve, and politicians must not be allowed to "offload
-accountability to models of their choosing".[^12]
+A model can also be used as a shield, as if it had made the choice. A group of
+scholars asks modellers not to project more certainty than their models deserve,
+and says politicians must not be allowed to "offload accountability to models of
+their choosing".[^12]
 
 {{% lectures/takeaway %}}
 
-A model is an argument that can be inspected. Believe it as far as its passport
-goes, and keep the choice your own.
+We can inspect our model but cannot test it against events. Its lead for visits
+depends on what a visit does, since at 3.2 mm Hg visits avoid about
+36 deaths and 1 gram less salt a day avoids
+38, as means of 40 runs.
 
 {{% /lectures/takeaway %}}
 
 The adviser rewrites the letter. "In our simulation, with invented prices,
-visits put off the most deaths, if finding people costs nothing. If a visit does
-little and the food makers do much, less salt wins. Nobody has tested this
-against events."
+visits put off the most deaths, provided that finding people costs nothing. If a
+visit does little and the food makers do much, less salt wins. None of this has
+been tested against events."
 
 "Longer," says the director.
 
-"Truer," says the doctor. "Which future have you assumed?"
+"Truer," says the doctor. "Who is going to check it against what happens?"
 
-No passport answers that. We know how far to trust the model. The future still
-will not sign anything. What to choose all the same is the subject of
-[Good Enough in Every Future](/lectures/health-systems/robust/).
+Nobody has been named yet. The adviser adds that as the last sentence of the
+letter.
 
 [^1]: Eddy DM, Hollingworth W, Caro JJ, Tsevat J, McDonald KM, Wong JB
     (2012). Model transparency and validation: a report of the ISPOR-SMDM

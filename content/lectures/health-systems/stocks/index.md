@@ -19,7 +19,10 @@ params:
 ---
 
 
-The minister wants a ribbon, a nursing school and a speech.
+The minister wants to open a nursing school, with a ribbon and a speech. The news
+comes down to the adviser, who passes it to you, because you have been counting
+nurses since [the ministry's call](/lectures/health-systems/whole/) about high
+blood pressure.
 
 "One year after the ribbon," says the statistician, "there will be fewer nurses
 than today."
@@ -28,14 +31,11 @@ than today."
 
 "No. With the school. It will look the same."
 
-The adviser must put this on a desk upstairs, where nobody likes it. The
-[last chapter](/lectures/health-systems/simulation/) sorted the kinds of model and
-told us to start with the simplest thing that moves. Ours moves slowly. The
-question is why a new nursing school changes nothing for years.
-
-The province is invented. Its file of staff at 72 health centres is
-**simulated**, made by a computer. At the end of 2023 it counts 498 nurses
-in post. During that year 41 left and 35 were hired.
+The adviser has to put that on a desk upstairs, where nobody will like it, so we
+must show why a new nursing school changes nothing for years. The province is
+invented, and its file of staff at 72 health centres is
+**simulated**. At the end of 2023 the file counts 498 nurses in post.
+During that year 41 left and 35 were hired.
 
 {{% lectures/code %}}
 
@@ -121,19 +121,19 @@ The director has a short answer. "We
 [counted the work](/lectures/health-systems/workforce/). The centres need
 about 465 nurses and we have 498. Build nothing."
 
-The adviser asks what the count was a year ago. The records officer works
-backwards: 498, minus the 35 who came, plus the 41 who went.
-It was 504.
+The adviser asks what the count was a year ago. The records officer brings the
+file and works backwards from today's 498, taking off the 35 who
+came and adding back the 41 who went. It was 504.
 
 Think of a bath. The tap runs and the drain is open. The water stands at some
 height, and only two things can change it. It rises when more comes in than goes
 out, and falls when more goes out than comes in. Looking at the height tells you
 nothing about either.
 
-The height is a **stock**: a number of things at one moment, here nurses in post.
-The tap and the drain are **flows**: things per year, here nurses hired and nurses
-leaving. A nursing school adds a second bath higher up, the students in training,
-which empties into ours.
+The height is a **stock**, a number of things at one moment, which here means
+nurses in post. The tap and the drain are **flows**, things per year, here nurses
+hired and nurses leaving. A nursing school adds a second bath higher up, the
+students in training, which empties into ours.
 
 <figure id="fig-bath">
 <img src="figures/fig-bath-1.svg" alt="From top to bottom: a tap marked 35 students a year fills a box, students in training. A second tap, finish after 4 years, leads to a box, 498 nurses in post. From the side a tap marked hired now, 35 a year, also fills that box. Below it a tap marked leave, 41 a year, leads to gone." loading="lazy">
@@ -216,9 +216,6 @@ nobody doing anything wrong. A decimal of a nurse is an average.
 
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
-
-As a table, each year begins where the one before ended.
-
 {{% lectures/table %}}
 <div class="table-scroll">
 
@@ -230,7 +227,7 @@ As a table, each year begins where the one before ended.
 
 </div>
 <!--slot-->
-Simulated: 35 are hired each year.
+Simulated, with 35 hired each year.
 {{% /lectures/table %}}
 
 The fall gets smaller each year, because a smaller team has fewer people to lose.
@@ -365,11 +362,11 @@ Smaller steps, and steps far too big
 ## Nothing for four years
 
 Now the ribbon. Our school takes 35 more students every year, as many as the
-province hires now. Its size is **ours**, and so is the generosity: every student
-finishes and takes a post. Training takes four years, so the first of them start
-work in year 5. Such a wait between an action and its effect is a **delay**. Here
-it is made of people: from year 4 on, 140
-students sit in the upper bath.
+province hires now. Its size is **ours**, and so is the generous assumption that
+every student finishes and takes a post. Training takes four years, so the first
+of them start work in year 5. Such a wait between an action and its effect is a
+**delay**, and here it is made of people. From year 4 on,
+140 students sit in the upper bath.
 
 The director now does a sum. "35 a year from year 5 makes
 560 by year 20. So we end with 1,058." The model
@@ -469,7 +466,7 @@ Where does each plan come to rest?
     498 / 41 = 12.1 years
 
 2.  A stock at rest is what comes in each year times the years each one stays.
-    Carry on:
+    With carry on as now that is
 
     35 × 498 / 41 = 425 nurses
 
@@ -516,14 +513,14 @@ move at different speeds. With the school, half the remaining gap closes in abou
 
 </div>
 <!--slot-->
-Simulated: nurses in post.
+Simulated nurses in post.
 {{% /lectures/table %}}
 
-Which helps sooner? Halving. Which helps more? That depends on how long you look.
-At year 20 the school is ahead. Add up every year's nurses over the twenty, and
+Halving helps sooner, and which helps more depends on how long you look. At year
+20 the school is ahead. Add up every year's nurses over the twenty, though, and
 the school has 12,431 nurse-years against
-12,340, as good as level. And the plans are not rivals: a
-school alone pours into a leaking bath.
+12,340, which is as good as level. Nor are the plans rivals,
+since a school alone pours into a leaking bath.
 
 Nor need a school be so big. To come to rest at the need takes 39 new
 nurses a year, only 4 more than now. We made ours large so that
@@ -560,8 +557,7 @@ slow_over
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Nobody knows what would deliver a halving, or how fast. The box shows what
-slowness alone would cost it.
+Nobody knows what would deliver a halving, or how fast.
 
 {{% lectures/code %}}
 
@@ -701,7 +697,7 @@ ggplot(ring, aes(year, n, colour = kind, linetype = kind)) +
 
 ## What the minister sees
 
-The minister has four years. In those years the school costs money and adds
+The minister has a term of four years. In it the school costs money and adds
 nobody. Halving the leaving, if it could be done at once, would show
 553 nurses against 477.
 
@@ -713,20 +709,22 @@ had been done. The saving shows in the first budget. In year 10 the province has
 370 nurses instead of 456, and that is
 somebody else's speech.
 
-A delay makes a good decision look like a failure and a bad one look like a
-success. Forrester warned of this in 1971: policies that bring long-run
+For as long as the delay lasts, the school looks like a failure and the cut looks
+like a saving. Forrester warned in 1971 that policies which bring long-run
 improvement "may initially depress behavior of a system".[^5] Our school
 is a mild case, since it only fails to stop a fall that was coming anyway.
 
 {{% lectures/takeaway %}}
 
-While the delay lasts, judge a decision by the flows it has changed, and say
-beforehand in which year the level should turn.
+In this simulated province our school adds no nurse for four years and has 756 by
+year 20, against 438 without it. Halving the leaving
+works from the first year and reaches 698.
 
 {{% /lectures/takeaway %}}
 
-So the adviser's page gets a second line under the school: students entered,
-students finished, nurses who took a post, counted every year.
+So under the school the adviser's page gets a second line, which counts every
+year the students who entered, those who finished and the nurses who took a post,
+and names the year in which the level should turn.
 
 {{% lectures/code %}}
 
@@ -797,13 +795,11 @@ round(range90)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The adviser's line for upstairs is now written. Keep the nurses there are and
-train more, as many as the work and the posts can take, and do not expect the
-school to show before year 5. Nobody upstairs has said yes.
+## The line for upstairs
 
-That was years. The health officer is thinking of one morning, at one of our
-health centres, where thirty people stand at a closed door and it is raining. That
-is [The Eight O'Clock Queue](/lectures/health-systems/queues/).
+The adviser now writes it. Keep the nurses there are and train more, as many as
+the work and the posts can take, and do not expect the school to show before
+year 5. Nobody upstairs has said yes.
 
 [^1]: Booth Sweeney L, Sterman JD. Bathtub dynamics: initial results of a
     systems thinking inventory. *System Dynamics Review*. 2000;16:249-286.

@@ -224,15 +224,16 @@ slides:
       - code access
     notes: |
       Monks and colleagues, Journal of Simulation, 2019. So that somebody else
-      can build the model again. Our advice upstairs: try times before paying a
-      salary, start with those who can be booked, and count who keeps them.
+      can build the model again.
 
   - layout: statement
-    heading: All alike, but for their minutes
+    heading: Times first
     body: |
-      Lives are not.
+      Try times with those who can be booked.
 
-      Next: people one at a time.
+      Count over many mornings who keeps them.
+
+      If too few do, the third nurse is back on the table.
     notes: |
-      The next chapter follows twenty thousand simulated lives, each with their
-      own age, pressure and luck.
+      Our advice upstairs, before paying a salary. The model cannot say whether
+      people will keep their time.

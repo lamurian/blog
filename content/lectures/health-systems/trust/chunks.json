@@ -13,8 +13,8 @@
       "output": " Scotland   England  relative \n1.0487805 1.1711712 0.8954972 \n2015 2016 2017 \n  13   18   10 "
     },
     "fig-fit": {
-      "alt": "Grey bars for the real cases by week: 2, 6, 6, 50, 74, 38, 11, 0. Three fitted lines rise late, roughly with the bars, and lie close together, though in them 12, 9 and 41 in 100 children caught measles at home. A fourth line, the chances of the last chapter, peaks two weeks before the bars do.",
-      "caption": "Children falling ill each week: the real record of 1861 as bars, our simulated village as lines, with the last chapter’s chances and with three that fit better. The key says how many in 100 caught measles at home.",
+      "alt": "Grey bars for the real cases by week: 2, 6, 6, 50, 74, 38, 11, 0. Three fitted lines rise late, roughly with the bars, and lie close together, though in them 12, 9 and 41 in 100 children caught measles at home. A fourth line, our first chances, peaks two weeks before the bars do.",
+      "caption": "Children falling ill each week, with the real record of 1861 as bars and our simulated village as lines, using our first chances and three that fit better. The key says how many in 100 caught measles at home.",
       "code": "library(ggplot2)\npicked <- c(best, least, most, chosen)\ntags <- paste0(c(\"Closest: \", \"Least at home: \", \"Most at home: \",\n                 \"Last chapter's choice: \"),\n               grid$home[picked], \" in 100\")\nlines <- data.frame(\n  week = rep(1:8, 4),\n  ill = as.vector(t(curves[picked, ])),\n  setting = factor(rep(tags, each = 8), tags))\nggplot(lines, aes(week, ill)) +\n  geom_col(data = data.frame(week = 1:8, ill = real),\n           fill = \"#d5d8dc\") +\n  geom_line(aes(colour = setting, linetype = setting),\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\",\n                                 \"#7a3b8f\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\", \"dotdash\",\n                                   \"dotted\")) +\n  scale_x_continuous(breaks = 1:8) +\n  labs(x = \"Week, from 30 October 1861\", y = \"Children falling ill\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"bottom\",\n        legend.key.width = unit(2.6, \"lines\")) +\n  guides(colour = guide_legend(ncol = 1),\n         linetype = guide_legend(ncol = 1))",
       "figure": "figures/fig-fit-1.svg",
       "output": ""
@@ -138,8 +138,8 @@
     "content/lectures/health-systems/trust/figures/fig-forecast-1.svg": "8c509beed010858b7efa36f5d89efe7fbbd20548d8444dd81b07056b2f51fbeb",
     "content/lectures/health-systems/trust/figures/fig-raw-1.svg": "9c88ba2e26a33938aaa2b2faecc712fcd11143ef45ce5fac9cf4d6f2c5baa4ce",
     "content/lectures/health-systems/trust/figures/fig-shake-1.svg": "8f33c277e3f777e4757ae1d37a7d987bccc0f7ea3b792752639c179809215d51",
-    "content/lectures/health-systems/trust/index.md": "fcb6d699761a7f068f24c5cd1fe821dbea6032723deeac36367279bb0f30d568",
-    "content/lectures/health-systems/trust/index.qmd": "b132bae0995b58cc8112768ebe7a9893ef64bf6474479dc8f6bef7928362e477",
+    "content/lectures/health-systems/trust/index.md": "f7db3fa9f5a338c38e5907104f7852455d51bc4f8b7a78e912811d19557521fe",
+    "content/lectures/health-systems/trust/index.qmd": "67295b9f062c7721666abb42431f759f9300de9282fbeaa59c1893e2e2e7c80a",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

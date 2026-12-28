@@ -21,7 +21,7 @@
     },
     "fig-curve": {
       "alt": "Mean wait against the share of time the nurses are busy. A curve stays low, about 3 minutes at 50 per cent and 13 at 80, then shoots up to about 73 at 95 per cent. The dots from the program lie on or near the line.",
-      "caption": "The busier the nurses, the faster the wait grows. A simulated textbook queue: dots are our program, the line is the formula.",
+      "caption": "The busier the nurses, the faster the wait grows. In this simulated textbook queue the dots are our program and the line is the formula.",
       "code": "grid <- seq(0.45, 0.955, 0.005)\nsmooth <- data.frame(busy = 100 * grid,\n  wait = sapply(8 / (2 * grid), formula_wait))\ndots <- data.frame(busy = 100 * busy, wait = found)\nggplot(smooth, aes(busy, wait)) +\n  geom_line(colour = \"#8a4b00\", linewidth = 1) +\n  geom_point(data = dots, size = 3.5) +\n  annotate(\"text\", x = 50, y = 45, hjust = 0, colour = \"#8a4b00\",\n           label = \"line: formula\") +\n  annotate(\"text\", x = 50, y = 58, hjust = 0, colour = \"#0f7981\",\n           label = \"dots: program\") +\n  labs(x = \"Time the nurses are busy (%)\",\n       y = \"Mean wait (minutes)\")",
       "figure": "figures/fig-curve-1.svg",
       "output": ""
@@ -162,8 +162,8 @@
     "content/lectures/health-systems/queues/figures/fig-curve-1.svg": "83b434114f438ef0ea19c70523d9d872d1d84a6847e7fcb68419882d7faeb06e",
     "content/lectures/health-systems/queues/figures/fig-keep-1.svg": "575460d718c30231e4bf87c7f2a7c993cef9ba0c34203b7d3d6593c531b48a90",
     "content/lectures/health-systems/queues/figures/fig-options-1.svg": "b9b0b557deedca2c92c2e1efbba57d5037bae148962be98cb018a1bbc245c36c",
-    "content/lectures/health-systems/queues/index.md": "3ee0c3b36a2213a7a4261e915aaea4fc516aecf566f199ddc45bc1c4d9221602",
-    "content/lectures/health-systems/queues/index.qmd": "cc96eabd8d15466d6e396dd0e30d434a0e588c3c5a8582d0506378445ba08e4f",
+    "content/lectures/health-systems/queues/index.md": "77a79c73cd030fce22f7587808e3e60e440d308aa6496e3e6f45a6abe9213f62",
+    "content/lectures/health-systems/queues/index.qmd": "5194936867740c852bdd4464e78c4d31e6fa837ee63803918b7d4e0f1e9dc01d",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

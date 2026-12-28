@@ -47,7 +47,7 @@ slides:
       | As now | 52.7 | 51.2 | dies |
       | With visits | 49.1 | 51.2 | lives |
 
-      *Person B, simulated: 67 years, 168 mm Hg.*
+      *Person A, simulated: 67 years, 168 mm Hg.*
     notes: |
       Years 1 to 4 were high draws, alive in both worlds. Not a forecast: nobody
       knows what anybody will draw. One made-up life says nothing alone.
@@ -217,11 +217,13 @@ slides:
       is right about the world.
 
   - layout: statement
-    heading: Everybody lived alone
+    heading: Two numbers and a line
     body: |
-      In that computer, nobody can catch anything from anyone.
+      For each option: deaths put off, and years of life.
 
-      Not even an idea.
+      A line on who gains them.
+
+      The price of finding people is **not counted**.
     notes: |
-      A visit is talked about next door, salt is cooked for a table, a cough goes
-      round a school. Next chapter: They Talk to Each Other.
+      This is the page for upstairs. In this model everybody lives alone, so
+      nobody can catch anything from anyone.

@@ -3,7 +3,7 @@ title: The Vote
 description: >-
   The council votes on home visits for a simulated district, and one hand stays
   down for good reasons. We put the whole course on one sheet, ask what a year
-  could tell us, keep twelve questions, and go back to the first folder.
+  could tell us, keep twelve questions, and lay the decision on the old plan.
 date: 2025-01-04T00:00:00.000Z
 weight: 220
 tags:
@@ -17,21 +17,21 @@ params:
 ---
 
 
-Hands go up round the council table. The district, its council and the people
-in this scene are **invented**, and the adults they are voting about are
-**simulated**, made by computer.
-
-The adviser counts eight. The ninth hand stays flat on the table, on top of the
-two pages. It is the director's.
+Hands go up round the council table. The adviser counts eight. The ninth hand,
+the director's, stays flat on the table, on top of the two pages.
 
 "You are against?" says the adviser.
 
 "I read both pages," says the director. "Twice."
 
-The motion is the one in [the brief](/lectures/health-systems/brief/): nurses
-and volunteers visit people at home, poorest villages first, for a year, with
-written rules for changing to less salt in food. There is US\$ 60,000 a year
-(invented).
+The motion is the one in [the brief](/lectures/health-systems/brief/). Nurses and
+volunteers would visit people at home, poorest villages first, for a year, with
+written rules for changing to less salt in food. It is our answer to the
+ministry's offer of US\$ 60,000 a year and to
+[four options](/lectures/health-systems/whole/), which were to carry on as now,
+free tablets, nurses and volunteers who visit, and less salt in food. The
+district of 20,399 adults where we tried them is simulated. The
+money and the prices are invented, as is the council.
 
 {{% lectures/code %}}
 
@@ -134,7 +134,7 @@ half_way <- (low + top) / 2
 
 ## The whole course on one sheet
 
-The adviser lays out eight steps.
+The adviser lays out the work in eight steps, on a single sheet.
 
 {{% lectures/table id="tbl-steps" %}}
 
@@ -154,12 +154,12 @@ The adviser lays out eight steps.
 </div>
 
 <!--slot-->
-Table 1: Actors are invented. Deaths, regret and centres are simulated.
+Table 1: Actors are invented. Deaths, regret and centres are simulated, and deaths and regret come from forty runs.
 {{% /lectures/table %}}
 
 **Regret** is what we lose if the future turns out so that another choice would
 have been better. If we carry on as now, about 4,770 adults die
-in those 20 years.
+in those 20 years (mean of forty runs).
 
 ## The hand that stayed down
 
@@ -210,9 +210,9 @@ What price of finding would change the choice?
 1.  Salt depends on the food makers. If they cut little, it puts off 11
     deaths. If they cut twice what we assumed, 76.
 
-2.  The worst case for salt is a small cut: our regret is what visits would have
-    done, minus 11. The worst case for visits is a double cut: 76 minus
-    what visits do.
+2.  Salt's largest regret comes when the cut is small, and is what visits would
+    have done, minus 11. The largest for visits comes when the cut is double,
+    76 minus what visits do.
 
 3.  The two regrets are equal when visits do as well as the point halfway.
 
@@ -225,7 +225,8 @@ What price of finding would change the choice?
 {{% lectures/result %}}
 
 At about US\$ 5 more for each person, US\$ 19 in all, the
-rule we used to defend visits points to salt instead.
+rule we used to defend visits points to salt instead. A rule that looks only at
+the poorest result of each option would still say visits.
 
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
@@ -235,21 +236,20 @@ rule we used to defend visits points to salt instead.
 </figure>
 
 The adviser has less to say back than you might like. No food maker has promised
-a single gram. Visits lean a little more to the poor:
-25 of every 100 years of life gained go to the poorest fifth,
-against 22 with salt. And with the price as counted, visits have
-the least to regret at worst, among five futures that we wrote ourselves. What
-finding costs, nobody knows.
+a single gram. Visits lean a little more to the poor, with 25 of
+every 100 years of life gained going to the poorest fifth, against
+22 with salt. And with the price as counted, visits have the least
+to regret at worst, among five futures that we wrote ourselves. What finding
+costs, nobody knows.
 
 "Then find out in three villages," says the director, "before you promise
 82."
 
-Our answer, to start in waves and sign nothing long, is only half of one, since
-a village that was promised visits will mind.
+We would start in waves and sign nothing long. That answers only half of the
+objection, since a village that has been promised visits will mind losing them.
 
 "Write down that I voted against," says the director, "and why." The records
-officer does. The motion passes, eight to one. The council now knows what it will do.
-It does not know who was right.
+officer opens a file. The motion passes, eight to one.
 
 {{% lectures/code %}}
 
@@ -299,8 +299,8 @@ ggplot(price, aes(extra, deaths)) +
 Scotland's minimum price of alcohol was
 [written to end after six years](/lectures/health-systems/policy/) unless the
 parliament voted to keep it.[^1] Our visits get one year. The decision
-carries
-four **triggers**, values agreed in advance at which we act.
+carries four **triggers**, values agreed in advance at which we act. Deaths are
+not among them.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -316,9 +316,6 @@ four **triggers**, values agreed in advance at which we act.
 <!--slot-->
 The four triggers of the decision. District simulated, prices invented.
 {{% /lectures/table %}}
-
-Deaths are not in the table.
-
 {{% lectures/keynumber %}}
 5
 <!--slot-->
@@ -329,27 +326,28 @@ Without any policy the district's deaths in that year run from 150 to
 
 {{% /lectures/keynumber %}}
 
-Twenty years do not help much. We hope for 59 deaths fewer, while luck
+Waiting twenty years would not settle it either. We hope for 59 deaths fewer, while luck
 alone moves the district's count from 4,633 to 4,879.
 In a year somebody will say that deaths went up, so visits failed, or down, so
 they work. Neither follows.
 
-So we watch nearer the door. The accounts give the cost, if somebody writes down
+So we watch what happens at the door. The accounts give the cost, if somebody writes down
 the nurses' hours. Reach comes from knocking on a sample of doors,
 measuring, and asking whether anybody came, because visitors' forms do not list
 the people they missed.
 
-Pressure is the hard one. We measure 20 people in each of some villages about to
+Pressure is the hardest to judge. We measure 20 people in each of some villages about to
 be visited, and 20 like them in each of as many that wait, and all of them again
-a year later. We play that year 10,000 times on a computer, with rules we **invented**: one
-person's change scatters by 15 mm Hg, and a whole village drifts by 2. In one
+a year later. We play that year 10,000 times on a computer, with rules we
+**invented**. One person's change scatters by 15 mm Hg, and a whole village
+drifts by 2. In one
 world visits lower pressure by 5.2 mm Hg more than usual care, as a trial in
 rural South Asia found after two years.[^2] We assume it shows after one. In
 the other world the fall is 2.
 
 <figure id="fig-year">
 <img src="figures/fig-year-1.svg" alt="Two histograms of the extra fall in blood pressure seen after a year. Where visits work as hoped it centres near 5 and about 10 years in 100 fall under the trigger of 3. Where visits barely work it centres near 2 and about 29 years in 100 stay above 3." loading="lazy">
-<figcaption>Figure 2: What one year could show, with 10 villages on each side. Orange years pull the trigger: a false alarm above, a catch below. Simulated, with invented scatter.</figcaption>
+<figcaption>Figure 2: What one year could show, with 10 villages on each side. Orange years pull the trigger, which is a false alarm above and a catch below. Simulated, with invented scatter.</figcaption>
 </figure>
 {{% lectures/table id="tbl-luck" %}}
 
@@ -372,7 +370,7 @@ A false alarm costs a meeting, since
 this trigger only says to look again. A miss costs a year's money on visits that do
 far less than hoped. If the true fall is 3.2 mm Hg, the low end of the trial's
 range, the trigger fires in about 4 years of 10, even with
-20 villages a side. Near the line, one year is close to a toss of a coin.
+20 villages a side. For a fall that close to the trigger, one year is almost a toss of a coin.
 
 {{% lectures/deeper %}}
 What the pretend year leaves out
@@ -404,14 +402,11 @@ round(100 * leaning)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So the year can tell us the cost and the reach well, and the pressure only
-roughly.
-
 {{% lectures/takeaway %}}
 
-Before you start, write down what would change your mind, and how often luck
-alone would say it.
+The council passed visits eight to one, with four triggers written before the
+first visit. A year can show the cost and the reach well, but even a true fall in pressure of 3.2 mm Hg would set
+off the trigger in about 4 years of 10.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -483,8 +478,9 @@ What the pretend year leaves out
 
 ## Twelve questions to take to the next one
 
-Guides give a route: Bardach and Patashnik's has eight steps,[^3] and the
-United States Centers for Disease Control and Prevention has a framework.[^4]
+Guides give routes of their own. Bardach and Patashnik's has eight steps,[^3]
+and the United States Centers for Disease Control and Prevention has a
+framework.[^4]
 This list is ours. The first four are the least to ask, the next four make a
 good analysis, and the last four the best we know.
 
@@ -534,7 +530,7 @@ Ten mistakes this course warned against
 
 </div>
 <!--slot-->
-Each is easier to see in somebody else's report.
+Ten mistakes, with the chapter that shows each.
 {{% /lectures/table %}}
 {{% /lectures/deeper %}}
 
@@ -555,8 +551,8 @@ Each is easier to see in somebody else's report.
 Four gaps among many.
 {{% /lectures/table %}}
 
-The last one shows. Nobody from the villages gave a weight, and the village
-heads were not invited.
+The fourth gap shows in our own work. No village head has a seat at this table,
+and nobody from the villages gave a weight.
 
 ## Which chapter for which trouble
 
@@ -577,34 +573,24 @@ heads were not invited.
 The other 21 chapters, by what goes wrong.
 {{% /lectures/table %}}
 
-## The folder
+## On top of the old plan
 
-The room empties. The senior doctor, who has no vote and has waited through all of it,
-puts a folder on the table. You know it. It holds 303 patients, real ones, seen
-at the Cleveland Clinic in the 1980s.[^7]
+The room empties. In our made-up district 4,918 adults have
+high blood pressure and have never been told. If visits do what the model says,
+some 59 people will be alive in twenty years who would not have been.
+Each run of the computer picks other ones, and in a real district nobody could
+name them at all. Counting hands does not tell us what we owe to people we will
+never meet. A council can do the sum in the open, name who is left out, keep the
+reason for the no, and set a date to look again.
 
-On your first morning the doctor asked
-[what a typical one looks like](/lectures/biostatistics/intro/). We said that
-about two thirds of them were men and that the median cholesterol was 240 mg/dL, and that one patient, at
-564, deserved a second look. Every one of them had come to a
-clinic and been measured.
+The answer to what we should do, and who will do it, is visits for a year, by
+nurses and volunteers whose time is not yet all found, watched at the door.
 
-The people we have just argued about are different. In our made-up district
-4,918 adults have high blood pressure and have never been
-told. If visits do what the model says, some 59 people will be alive
-in twenty years who would not have been. Each run of the computer picks other
-ones. In a real district nobody could name them at all.
-
-The first course asked what a typical patient looks like. This one ends by
-asking what we owe to people we will never meet. Counting hands does not answer it.
-A council can do the sum in the open, name who is left out, keep the reason for
-the no, and set a date to look again.
-
-The senior doctor picks up the folder. "And you never found the coffee machine.
-Down the corridor, on the left."
-
-That is the end of this course, and of all the courses. They are
-[where you left them](/lectures/).
+The records officer writes the director's reason under the decision. "Against,
+because nobody has priced finding the people who were never told." At the head
+of the page goes a date one year on. The officer lays the page on top of the
+[old plan](/lectures/health-systems/policy/), now out of its wrapper. The council
+knows what it will do. It does not know who was right.
 
 [^1]: Scottish Parliament Information Centre (12 April 2024). *Alcohol
     (Minimum Pricing) (Scotland) Act 2012*, briefing SB 24-17.
@@ -637,9 +623,3 @@ That is the end of this course, and of all the courses. They are
 [^6]: Cornwall A, Jewkes R. What is participatory research? *Social
     Science & Medicine*. 1995.
     <https://doi.org/10.1016/0277-9536(95)00127-s>
-
-[^7]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart
-    Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.
-    <https://doi.org/10.24432/C52P4X>. Licensed under
-    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use the
-    Cleveland records in the widely shared `heart.csv` version.

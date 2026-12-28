@@ -29,9 +29,11 @@ blood pressure. Now it is May, and there are more than 800.
 "People are using the evenings for anything," says the director. "Open a fourth,"
 says the health officer. The records officer has counted again, in case.
 
-The adviser has followed [the money](/lectures/health-systems/money/) this far and
-must now explain what it bought. The centre and its people are invented, and every
-queue here is **simulated**: worked out by computer from rules we wrote down.
+The adviser still owes upstairs an answer to
+[the ministry's call](/lectures/health-systems/whole/) for one thing to spend
+US\$ 60,000 a year on, and wants you to find out why a paid-for fix left the queue longer. The centre and its
+people are invented, and every queue here is **simulated** by computer from rules
+we wrote down.
 
 ## The plan was a straight line
 
@@ -41,16 +43,16 @@ Forty a week clears 800 in twenty weeks, and by late May the queue is gone.
 
 The adviser draws it as arrows from cause to effect. A **plus**
 means that the two move the same way: more evening hours, more people seen. A
-**minus** means that they move opposite ways: more people seen, fewer waiting. A
-plus is not praise and a minus is not blame.
+**minus** means that they move opposite ways, as when more people seen leaves
+fewer waiting. Neither sign says whether the change is good or bad.
 
 <figure id="fig-line">
 <img src="figures/fig-line-1.svg" alt="Three boxes in a row. Evening clinics points to People seen with a plus sign. People seen points to Queue with a minus sign." loading="lazy">
 <figcaption>Figure 1: The invented centre’s plan: two arrows, and the story ends at the queue.</figcaption>
 </figure>
 
-The sum is right. It has one fault: the line stops at the queue, as if nobody
-were looking at it.
+The sum is right. Its fault is that the line stops at the queue, as if nobody
+outside the clinic could see how long it is.
 
 {{% lectures/code %}}
 
@@ -78,8 +80,8 @@ not misusing anything.
 
 So the queue decides the wait, the wait decides who books, and who books decides
 the queue. The effect has come back as a cause. A drawing that shows this is a
-**causal loop diagram**: things that can go up or down, joined by signed arrows
-that close into a ring.
+**causal loop diagram**, in which things that can go up or down are joined by
+signed arrows that close into a ring.
 
 <figure id="fig-loop">
 <img src="figures/fig-loop-1.svg" alt="A loop of three boxes. Queue points to Weeks of wait with a plus sign. Weeks of wait points to People who book with a minus sign, crossed by two short strokes for delay. People who book points back to Queue with a plus sign. Evening clinics points into Queue with a minus sign. In the middle are the words balancing loop." loading="lazy">
@@ -92,11 +94,12 @@ To read a loop, push one box and walk round.
 Does this loop push back, or push on?
 <!--slot-->
 
-1.  Let the queue grow. That means more weeks of waiting: a plus.
+1.  Let the queue grow. That means more weeks of waiting, so the arrow is a plus.
 
-2.  News of the longer wait gets round, and fewer people book: a minus.
+2.  News of the longer wait gets round and fewer people book, so this is a minus.
 
-3.  Fewer bookings make the queue shorter than it would have been: a plus.
+3.  Fewer bookings make the queue shorter than it would have been, and this arrow
+    is a plus.
 
 4.  We began with a longer queue and came back with a push to shorten it. On the
     way we passed one minus sign.
@@ -135,7 +138,8 @@ draw(queue_boxes, queue_arrows, queue_signs, delay = 2,
 
 ## In May the queue is back
 
-How far back? A drawing cannot say, so we give the arrows numbers, all invented.
+A drawing cannot say how far the queue comes back, so we give the arrows numbers,
+all invented.
 Each week of waiting less than four, as people hear it, brings 80 more bookings a
 week on top of the old 200. The news sinks in over about six weeks.
 
@@ -144,9 +148,9 @@ week on top of the old 200. The news sinks in over about six weeks.
 <figcaption>Figure 3: Simulated. The queue after the evening clinics open: as planned if nobody new books, and as it goes when the news of a shorter wait travels.</figcaption>
 </figure>
 
-In <a href="#fig-return" class="quarto-xref">Figure 3</a> the queue first does as told and falls to 693 by
-week 5. That is February, and somebody makes a speech. Then the news
-catches up. The queue passes 800, reaches 907 in week
+In <a href="#fig-return" class="quarto-xref">Figure 3</a> the queue first does what the director planned and falls to
+693 by week 5. That is February, and somebody makes a
+speech. Then the news catches up. The queue passes 800, reaches 907 in week
 18, early in May, and settles near 840. It
 overshoots because people still act on news of a short wait after the wait has
 grown again.
@@ -160,10 +164,11 @@ than before.
 
 {{% /lectures/keynumber %}}
 
-"So the clinic failed," says the director. It is the easy misreading. The
-840 waiting are seen 240 a week, so they wait
-3.5 weeks and no longer four. About 2,000 more visits happen in a
-year. A queue's length does not measure the care given.
+"So the clinic failed," says the director. It is easy to read the figure that way,
+and it is wrong. The 840 waiting are seen 240 a week,
+so they wait 3.5 weeks and no longer four. The centre also gives
+about 2,000 more visits in a year. The length of the queue on its own hid all of
+that.
 
 This has a name, **policy resistance**: in John Sterman's words, "the tendency for
 interventions to be defeated by the system's response to the intervention
@@ -177,7 +182,9 @@ a queue returns. It tells you to ask who is waiting outside it.
 
 {{% lectures/takeaway %}}
 
-Follow your arrow outwards until it comes back, and ask at every box: and then?
+The simulated centre sees 40 more people every week, and its queue still ends near
+840, above the 800 of January, because the shorter wait
+drew in people who had been staying away.
 
 {{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
@@ -280,7 +287,7 @@ You turn the shower to hot, the water stays cold, you turn further, and then you
 jump. The loop from your hand to your skin is balancing. The delay in the pipe
 makes it swing.
 
-The director now tries a sharper rule. In an ordinary month 400 people come to
+The director now has a rule of their own for booking. In an ordinary month 400 people come to
 the centre, 400 are seen and 100 are left waiting. Extra sessions must be booked
 a month ahead. "Each month," says the director, "I book enough extra places to
 clear whatever is over 100." A bad week at the end of January leaves 160.
@@ -344,11 +351,11 @@ In May the director sees 40, books fewer sessions, and soon there are
 <figcaption>Figure 4: Simulated. One bad week, three rules for booking. The dotted line is the usual queue of 100.</figcaption>
 </figure>
 
-Every sum was right, and in <a href="#fig-swing" class="quarto-xref">Figure 4</a> the queue never settles. Booking half the
-gap calms it. Better is to subtract what is already booked, and the trouble is
-over in March. Sterman describes the general case: people go on correcting after
-they have done enough, and the result is overshoot and swinging. So count what is
-already on the way.
+Every sum was right, and yet in <a href="#fig-swing" class="quarto-xref">Figure 4</a> the queue never settles. Booking half
+the gap calms it. Better still is to subtract what is already booked, and then the
+trouble is over in March. Sterman writes that people in general go on correcting
+after they have done enough, so that they overshoot and swing back. The cure is
+to count what is already on the way before booking more.
 
 {{% lectures/deeper %}}
 Is the endless swing made by the monthly steps?
@@ -412,16 +419,17 @@ leaves, the work does not leave too.
 <figcaption>Figure 5: An invented centre. Two loops share these boxes. Around the outside there are two minuses: the change feeds itself. The inner arrow closes a smaller loop with one minus, which holds it back.</figcaption>
 </figure>
 
-Go round the outside: fewer nurses, more work each, more leave, fewer nurses. Two
-minuses, an even number. This is a **reinforcing** loop, and when it runs the
-wrong way people call it a vicious circle. The inner arrow says that where fewer
-are left, fewer can leave. Both loops run at once.
+Going round the outside, fewer nurses means more work for each, so more of them
+leave, so fewer are in post. That path has two minuses, an even number, which
+makes it a **reinforcing** loop. When it runs the wrong way people call it a
+vicious circle. The inner arrow says that where fewer are left, fewer can leave,
+and both loops run at once.
 
 The arrow from work to leaving has some support. A large survey of hospital
 nurses found more burnout and dissatisfaction where each nurse had more
-patients.[^3] It is one look at one time, and being unhappy is not yet
-leaving. The sizes are ours. In a month, 1 nurse in 100 leaves at normal
-work. Each extra tenth of work adds 0.8 in 100, up to 6 in 100. The district can
+patients.[^3] It looked at one moment only, and burnout is a step short of
+leaving. The sizes in our simulation are invented. In a month, 1 nurse in 100
+leaves at normal work. Each extra tenth of work adds 0.8 in 100, up to 6 in 100. The district can
 hire 0.6 of a nurse a month, about seven a year, into empty posts.
 
 {{% lectures/walkthrough id="3" %}}
@@ -444,7 +452,7 @@ One month at 16 nurses, and one at 13
 
 4.  Now hiring falls short.
 
-    0.6 − 0.69 = -0.09 nurses
+    0.6 − 0.69 = −0.09 nurses
 
 {{% lectures/result %}}
 
@@ -461,9 +469,10 @@ Carry on month after month, from four starting teams.
 </figure>
 
 In <a href="#fig-tipping" class="quarto-xref">Figure 6</a> one nurse separates two futures. A level like this is a **tipping
-point**: on one side the system repairs itself, on the other it runs away from
-repair. Here it lies near 14.3. Nothing in the centre marks it, and a
-team of 15 and a team of 14 have much the same Monday.
+point**. On one side of it the system repairs itself, and on the other it runs
+further and further from repair. Here it lies near 14.3. Nothing in the
+centre marks it, and a team of 15 would notice little difference from a team of
+14 on an ordinary morning.
 
 The fall ends at 10, half the posts, where the same hiring only replaces those
 who go. Climbing back takes a push past the line, such as borrowed staff for a
@@ -570,41 +579,47 @@ Where the line comes from, and when there is none
 ## The neighbour's recipe
 
 "The next district opened evenings and its queue vanished," says the health
-officer. Perhaps few people there were staying away. Same fix, weaker loop.
+officer. Perhaps few people there had been staying away, so that the same fix met
+a much weaker loop.
 
 A health system is a **complex adaptive system**: many people and organisations,
 each reacting to what the others do and changing their habits as they learn, so
-that what happens is settled by no one of them. As we saw in
-[Nobody Runs It](/lectures/health-systems/whole/), no one is in charge. The system
-also answers back. That is why "best practice" does not simply travel. The
-practice moves to the new place, and the loops it worked in stay at home. As one
-pair of researchers puts it, there are "no universal solutions to the challenges
-of complex health systems".[^4] Another pair advise those who scale up a
-health service to watch the local setting and its incentives, expect side effects
-and keep adjusting as figures come in.[^5]
+that what happens is settled by no one of them. Nobody is in charge of it, and it
+answers back when changed. So a "best practice" arrives in a new place without the
+loops it worked in. As one pair of researchers puts it, there are "no universal
+solutions to the challenges of complex health systems".[^4]
 
-To draw your own, name things that can go up or down. For each arrow, say who
-does what: people hear, and book. Give it a sign, mark the delays, count the
-minuses. Then show it to the nurses and to people who queue or have given up.
-They will find a missing arrow.
-
-The places to push are on the drawing. Count those outside the queue before
-sizing a clinic. Count what is booked before booking more. Ease the work before a
-team reaches its tipping point. Where a queue will not go, see that the people who
-cannot safely wait are not at the back of it.
+The drawing also shows where to push. A clinic should be sized after counting who
+is outside the queue, and more sessions booked after counting what is booked
+already. Work should be eased before a team reaches its tipping point. Where a
+queue will not go, the people who cannot safely wait must not be at the back of
+it.
 
 The arrows have no sizes, so a drawing cannot say which loop wins. It is a claim
-to be checked against counts. The
-[causal diagrams](/lectures/causal-inference/diagrams/) of the course on causal inference
-are another tool, without loops, for finding what to adjust for when estimating
-one effect. Numbers of nurses over years belong to
+to be checked against counts, and numbers of nurses over years are worked out in
 [Water in the Bath](/lectures/health-systems/stocks/).
 
-The adviser takes the loop upstairs, with its 40 extra people a week and no
-fourth evening. Somebody could push on each arrow, and a plan for blood pressure
-is said to exist somewhere in the building. We know how the system
-moves. Who decides to push it? That is
-[The Law on the Shelf](/lectures/health-systems/policy/).
+{{% lectures/deeper %}}
+Drawing your own, and other kinds of diagram
+<!--slot-->
+
+Name things that can go up or down. For each arrow, say who does what, as in
+"people hear, and book". Give it a sign, mark the delays and count the minuses.
+Then show it to the nurses and to people who queue or have given up, who will find
+a missing arrow. Those who scale up a health service are advised to watch the local
+setting and its incentives, expect side effects and keep adjusting as figures come
+in.[^5] The [causal diagrams](/lectures/causal-inference/diagrams/) of the
+course on causal inference are another tool, without loops, for finding what to
+adjust for when estimating one effect.
+
+{{% /lectures/deeper %}}
+
+## No fourth evening yet
+
+The adviser redraws the director's letter with the ring in it. The plan had left out the people who stayed
+away and came once the wait grew shorter, and a fourth evening would meet any who
+are still outside. The clinic did not fail, and there should be no fourth evening
+until somebody has counted them.
 
 [^1]: Sterman JD (2006). Learning from evidence in a complex world.
     *American Journal of Public Health*, 96(3).

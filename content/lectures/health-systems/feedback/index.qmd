@@ -79,9 +79,11 @@ blood pressure. Now it is May, and there are more than 800.
 "People are using the evenings for anything," says the director. "Open a fourth,"
 says the health officer. The records officer has counted again, in case.
 
-The adviser has followed [the money](/lectures/health-systems/money/) this far and
-must now explain what it bought. The centre and its people are invented, and every
-queue here is **simulated**: worked out by computer from rules we wrote down.
+The adviser still owes upstairs an answer to
+[the ministry's call](/lectures/health-systems/whole/) for one thing to spend
+US$ 60,000 a year on, and wants you to find out why a paid-for fix left the queue longer. The centre and its
+people are invented, and every queue here is **simulated** by computer from rules
+we wrote down.
 
 ## The plan was a straight line
 
@@ -91,8 +93,8 @@ Forty a week clears 800 in twenty weeks, and by late May the queue is gone.
 
 The adviser draws it as arrows from cause to effect. A **plus**
 means that the two move the same way: more evening hours, more people seen. A
-**minus** means that they move opposite ways: more people seen, fewer waiting. A
-plus is not praise and a minus is not blame.
+**minus** means that they move opposite ways, as when more people seen leaves
+fewer waiting. Neither sign says whether the change is good or bad.
 
 ```{r}
 #| label: fig-line
@@ -107,8 +109,8 @@ draw(plan,
      ylim = c(0.2, 2))
 ```
 
-The sum is right. It has one fault: the line stops at the queue, as if nobody
-were looking at it.
+The sum is right. Its fault is that the line stops at the queue, as if nobody
+outside the clinic could see how long it is.
 
 ## The arrow comes back
 
@@ -123,8 +125,8 @@ not misusing anything.
 
 So the queue decides the wait, the wait decides who books, and who books decides
 the queue. The effect has come back as a cause. A drawing that shows this is a
-**causal loop diagram**: things that can go up or down, joined by signed arrows
-that close into a ring.
+**causal loop diagram**, in which things that can go up or down are joined by
+signed arrows that close into a ring.
 
 ```{r}
 #| label: fig-loop
@@ -149,11 +151,12 @@ draw(queue_boxes, queue_arrows, queue_signs, delay = 2,
 To read a loop, push one box and walk round.
 
 ::: {.walkthrough title="Does this loop push back, or push on?"}
-1. Let the queue grow. That means more weeks of waiting: a plus.
+1. Let the queue grow. That means more weeks of waiting, so the arrow is a plus.
 
-2. News of the longer wait gets round, and fewer people book: a minus.
+2. News of the longer wait gets round and fewer people book, so this is a minus.
 
-3. Fewer bookings make the queue shorter than it would have been: a plus.
+3. Fewer bookings make the queue shorter than it would have been, and this arrow
+   is a plus.
 
 4. We began with a longer queue and came back with a push to shorten it. On the
    way we passed one minus sign.
@@ -170,7 +173,8 @@ the ring pushes back.
 
 ## In May the queue is back
 
-How far back? A drawing cannot say, so we give the arrows numbers, all invented.
+A drawing cannot say how far the queue comes back, so we give the arrows numbers,
+all invented.
 Each week of waiting less than four, as people hear it, brings 80 more bookings a
 week on top of the old 200. The news sinks in over about six weeks.
 
@@ -224,9 +228,9 @@ ggplot(both, aes(week, queue, colour = line, linetype = line)) +
   theme(legend.position = "none")
 ```
 
-In @fig-return the queue first does as told and falls to `r num(low$queue)` by
-week `r low$week`. That is February, and somebody makes a speech. Then the news
-catches up. The queue passes 800, reaches `r num(high$queue)` in week
+In @fig-return the queue first does what the director planned and falls to
+`r num(low$queue)` by week `r low$week`. That is February, and somebody makes a
+speech. Then the news catches up. The queue passes 800, reaches `r num(high$queue)` in week
 `r high$week`, early in May, and settles near `r num(round(last$queue, -1))`. It
 overshoots because people still act on news of a short wait after the wait has
 grown again.
@@ -236,10 +240,11 @@ more people are seen every week than before, in a centre whose queue is longer
 than before.
 :::
 
-"So the clinic failed," says the director. It is the easy misreading. The
-`r num(round(last$queue, -1))` waiting are seen 240 a week, so they wait
-`r dec(last$wait)` weeks and no longer four. About 2,000 more visits happen in a
-year. A queue's length does not measure the care given.
+"So the clinic failed," says the director. It is easy to read the figure that way,
+and it is wrong. The `r num(round(last$queue, -1))` waiting are seen 240 a week,
+so they wait `r dec(last$wait)` weeks and no longer four. The centre also gives
+about 2,000 more visits in a year. The length of the queue on its own hid all of
+that.
 
 This has a name, **policy resistance**: in John Sterman's words, "the tendency for
 interventions to be defeated by the system's response to the intervention
@@ -252,7 +257,9 @@ With a pull that weak our queue would melt away. So the loop does not promise th
 a queue returns. It tells you to ask who is waiting outside it.
 
 ::: {.takeaway}
-Follow your arrow outwards until it comes back, and ask at every box: and then?
+The simulated centre sees 40 more people every week, and its queue still ends near
+`r num(round(last$queue, -1))`, above the 800 of January, because the shorter wait
+drew in people who had been staying away.
 :::
 
 ::: {.deeper title="Weaker pulls, and a check on the weekly steps"}
@@ -293,7 +300,7 @@ You turn the shower to hot, the water stays cold, you turn further, and then you
 jump. The loop from your hand to your skin is balancing. The delay in the pipe
 makes it swing.
 
-The director now tries a sharper rule. In an ordinary month 400 people come to
+The director now has a rule of their own for booking. In an ordinary month 400 people come to
 the centre, 400 are seen and 100 are left waiting. Extra sessions must be booked
 a month ahead. "Each month," says the director, "I book enough extra places to
 clear whatever is over 100." A bad week at the end of January leaves 160.
@@ -365,11 +372,11 @@ ggplot(swing, aes(month, queue)) +
   labs(x = "End of month", y = "People waiting")
 ```
 
-Every sum was right, and in @fig-swing the queue never settles. Booking half the
-gap calms it. Better is to subtract what is already booked, and the trouble is
-over in March. Sterman describes the general case: people go on correcting after
-they have done enough, and the result is overshoot and swinging. So count what is
-already on the way.
+Every sum was right, and yet in @fig-swing the queue never settles. Booking half
+the gap calms it. Better still is to subtract what is already booked, and then the
+trouble is over in March. Sterman writes that people in general go on correcting
+after they have done enough, so that they overshoot and swing back. The cure is
+to count what is already on the way before booking more.
 
 ::: {.deeper title="Is the endless swing made by the monthly steps?"}
 Partly by the monthly rhythm of booking. Counting patients week by week changes
@@ -416,16 +423,17 @@ draw(nurse_boxes, nurse_arrows, nurse_signs,
      ylim = c(0, 6.8))
 ```
 
-Go round the outside: fewer nurses, more work each, more leave, fewer nurses. Two
-minuses, an even number. This is a **reinforcing** loop, and when it runs the
-wrong way people call it a vicious circle. The inner arrow says that where fewer
-are left, fewer can leave. Both loops run at once.
+Going round the outside, fewer nurses means more work for each, so more of them
+leave, so fewer are in post. That path has two minuses, an even number, which
+makes it a **reinforcing** loop. When it runs the wrong way people call it a
+vicious circle. The inner arrow says that where fewer are left, fewer can leave,
+and both loops run at once.
 
 The arrow from work to leaving has some support. A large survey of hospital
 nurses found more burnout and dissatisfaction where each nurse had more
-patients.[^aiken] It is one look at one time, and being unhappy is not yet
-leaving. The sizes are ours. In a month, 1 nurse in 100 leaves at normal
-work. Each extra tenth of work adds 0.8 in 100, up to 6 in 100. The district can
+patients.[^aiken] It looked at one moment only, and burnout is a step short of
+leaving. The sizes in our simulation are invented. In a month, 1 nurse in 100
+leaves at normal work. Each extra tenth of work adds 0.8 in 100, up to 6 in 100. The district can
 hire 0.6 of a nurse a month, about seven a year, into empty posts.
 
 ```{r}
@@ -464,7 +472,7 @@ tip <- (0.08 * 20 - 0.6) / (0.08 - 0.01)
 
 4. Now hiring falls short.
 
-   0.6 − `r dec(leave(13), 2)` = `r dec(0.6 - leave(13), 2)` nurses
+   0.6 − `r dec(leave(13), 2)` = −`r dec(leave(13) - 0.6, 2)` nurses
 
 ::: {.result}
 The same hiring rebuilds a team of 16 and cannot hold a team of 13.
@@ -503,9 +511,10 @@ ggplot(teams, aes(month, staff, group = start, colour = way,
 ```
 
 In @fig-tipping one nurse separates two futures. A level like this is a **tipping
-point**: on one side the system repairs itself, on the other it runs away from
-repair. Here it lies near `r dec(tip)`. Nothing in the centre marks it, and a
-team of 15 and a team of 14 have much the same Monday.
+point**. On one side of it the system repairs itself, and on the other it runs
+further and further from repair. Here it lies near `r dec(tip)`. Nothing in the
+centre marks it, and a team of 15 would notice little difference from a team of
+14 on an ordinary morning.
 
 The fall ends at 10, half the posts, where the same hiring only replaces those
 who go. Climbing back takes a push past the line, such as borrowed staff for a
@@ -533,41 +542,43 @@ against it. Worked day by day, the four teams end where they did month by month.
 ## The neighbour's recipe
 
 "The next district opened evenings and its queue vanished," says the health
-officer. Perhaps few people there were staying away. Same fix, weaker loop.
+officer. Perhaps few people there had been staying away, so that the same fix met
+a much weaker loop.
 
 A health system is a **complex adaptive system**: many people and organisations,
 each reacting to what the others do and changing their habits as they learn, so
-that what happens is settled by no one of them. As we saw in
-[Nobody Runs It](/lectures/health-systems/whole/), no one is in charge. The system
-also answers back. That is why "best practice" does not simply travel. The
-practice moves to the new place, and the loops it worked in stay at home. As one
-pair of researchers puts it, there are "no universal solutions to the challenges
-of complex health systems".[^greenhalgh] Another pair advise those who scale up a
-health service to watch the local setting and its incentives, expect side effects
-and keep adjusting as figures come in.[^paina]
+that what happens is settled by no one of them. Nobody is in charge of it, and it
+answers back when changed. So a "best practice" arrives in a new place without the
+loops it worked in. As one pair of researchers puts it, there are "no universal
+solutions to the challenges of complex health systems".[^greenhalgh]
 
-To draw your own, name things that can go up or down. For each arrow, say who
-does what: people hear, and book. Give it a sign, mark the delays, count the
-minuses. Then show it to the nurses and to people who queue or have given up.
-They will find a missing arrow.
-
-The places to push are on the drawing. Count those outside the queue before
-sizing a clinic. Count what is booked before booking more. Ease the work before a
-team reaches its tipping point. Where a queue will not go, see that the people who
-cannot safely wait are not at the back of it.
+The drawing also shows where to push. A clinic should be sized after counting who
+is outside the queue, and more sessions booked after counting what is booked
+already. Work should be eased before a team reaches its tipping point. Where a
+queue will not go, the people who cannot safely wait must not be at the back of
+it.
 
 The arrows have no sizes, so a drawing cannot say which loop wins. It is a claim
-to be checked against counts. The
-[causal diagrams](/lectures/causal-inference/diagrams/) of the course on causal inference
-are another tool, without loops, for finding what to adjust for when estimating
-one effect. Numbers of nurses over years belong to
+to be checked against counts, and numbers of nurses over years are worked out in
 [Water in the Bath](/lectures/health-systems/stocks/).
 
-The adviser takes the loop upstairs, with its 40 extra people a week and no
-fourth evening. Somebody could push on each arrow, and a plan for blood pressure
-is said to exist somewhere in the building. We know how the system
-moves. Who decides to push it? That is
-[The Law on the Shelf](/lectures/health-systems/policy/).
+::: {.deeper title="Drawing your own, and other kinds of diagram"}
+Name things that can go up or down. For each arrow, say who does what, as in
+"people hear, and book". Give it a sign, mark the delays and count the minuses.
+Then show it to the nurses and to people who queue or have given up, who will find
+a missing arrow. Those who scale up a health service are advised to watch the local
+setting and its incentives, expect side effects and keep adjusting as figures come
+in.[^paina] The [causal diagrams](/lectures/causal-inference/diagrams/) of the
+course on causal inference are another tool, without loops, for finding what to
+adjust for when estimating one effect.
+:::
+
+## No fourth evening yet
+
+The adviser redraws the director's letter with the ring in it. The plan had left out the people who stayed
+away and came once the wait grew shorter, and a fourth evening would meet any who
+are still outside. The clinic did not fail, and there should be no fourth evening
+until somebody has counted them.
 
 [^sterman]: Sterman JD (2006). Learning from evidence in a complex world.
     *American Journal of Public Health*, 96(3).

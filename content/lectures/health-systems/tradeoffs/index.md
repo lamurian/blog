@@ -19,21 +19,22 @@ math: true
 ---
 
 
-The adviser has pinned one sheet to the wall. It holds the facts about four
-ways to spend US\$ 60,000 a year against high blood pressure. Nobody at the
-table disputes a number on it.
+The adviser has pinned one sheet to the wall. It holds the facts about four ways
+to spend the
+[money the ministry offered](/lectures/health-systems/whole/) against high blood
+pressure, US\$ 60,000 a year. The sum and the prices are invented. Nobody at the
+table disputes a number on the sheet.
 
 "Good," says the adviser. "Then which?"
 
 "Visits," says the health officer. "Salt," says the director. "Free tablets,"
 says the doctor.
 
-They are all reading the same sheet. It describes an invented district whose 20,399 adults
-are **simulated**, made by computer, with invented prices and budget.
-[The Right Problem](/lectures/health-systems/problem/) put four options on the
-table: carry on as now, give free tablets, send nurses and volunteers who visit
-people at home, or get less salt into food, together with the food makers. Each
-is best at something. How does anybody choose then?
+The sheet describes a district of 96 villages, 8 health centres and
+20,399 adults, all **simulated**, made by computer. The four
+options are to carry on as now, to give free tablets, to send nurses and
+volunteers who visit people at home, or to get less salt into food together with
+the food makers. Each is best at something.
 
 {{% lectures/code %}}
 
@@ -75,23 +76,23 @@ round(rbind(helped, mmhg, cost, share = 100 * share,
 
 ## One sheet, four columns
 
-The first try is one number. Count the people each option newly helps, and less
-salt wins: it reaches all 20,399 adults.
+The first try is one number. If we count the people each option newly helps, less
+salt wins, since it reaches all 20,399 adults.
 
-"A crumb for everybody is not a meal for some," says the health officer. So we
-count how much each gains too, in millimetres of mercury (mm Hg), the unit of
+"Less salt gives each person very little," says the health officer. So we count
+how much each gains as well, in millimetres of mercury (mm Hg), the unit of
 blood pressure. We assume that free tablets lower it by 9 mm Hg in those who
 start. In a trial in South Asia, home visits, with trained doctors and linked
 care, lowered the upper number by 5.2 mm Hg more than usual care.[^1] For
 salt we take 5.8 mm Hg for 6 grams less a day, from a review of trials, and
 assume that people eat one gram less.[^2]
 
-Multiply. Tablets give
+Multiplying the people by the drop, tablets give
 179 × 9 = 1,611, visits
 4,211 × 5.2 = 21,897, and salt
 20,399 × 5.8 / 6 = 19,719.
 
-The director also has a bill. So for each option we write down what happens on
+The director also wants the bill. So for each option we write down what happens on
 everything we care about if we choose it. Options are the columns. What we care
 about, the **criteria**, are the rows. The grid is an **options table**.
 
@@ -176,13 +177,14 @@ One kind of crossing out needs no argument about values. If one option is at
 least as good as another on every row, and better on at least one, you would
 take it whatever you care about. The other is then **dominated**, and can go.
 
-Take four rows only: people, millimetres, the poorest fifth and cost. On those,
+Take only four rows, for people, millimetres, the poorest fifth and cost. On
+those,
 free tablets lose to less salt on every line, and the director reaches for a
 pen. A manual written for the British government advises a pause: ask whether
 the loser has some advantage that the rows do not show.[^3] The doctor has
 one. "1,419 people stop paying." The health officer has
-another: the centres already hand out tablets, and nobody has to persuade a food
-maker. So two rows join the sheet, and tablets stay. Adding rows after seeing
+another, that the centres already hand out tablets and nobody has to persuade a
+food maker. So two rows join the sheet, and tablets stay. Adding rows after seeing
 who loses is a habit to watch. Write down that you did it, and why.
 
 With all the rows, none of our four is dominated. A newcomer is. The tablet
@@ -244,7 +246,7 @@ uncertain.
 
 "Upstairs will not read a grid," says the adviser. "Give me a score."
 
-A school report does it: several marks, one total. For choices with several
+A school report turns several marks into one total. For choices with several
 goals that pull apart, the name is **multi-criteria analysis**, a family of
 methods.[^5] The plainest one scores every option on every criterion,
 weights each criterion, multiplies and adds.
@@ -253,7 +255,7 @@ First the marks. Each row becomes 0 to 100 points. For millimetres, the
 poorest fifth and money spared, the best option gets 100 and the others their
 share of it. "Can it be done" is the mark times ten. For cost, it is the share
 of the US\$ 60,000 left unspent. People helped stays out, for a reason we come
-to. Then weights, adding to 100.
+to. Then come the weights, which add to 100.
 
 {{% lectures/walkthrough id="1" %}}
 What do visits and salt score for the health officer?
@@ -319,10 +321,10 @@ belongs to the distance between the two ends of its scale. The health officer's
 10 and 40 say that saving the whole US\$ 60,000 is worth a quarter as much to
 them as going from no millimetres to 21,897.
 
-Weights asked for in this way are called **swing weights**: how much is it worth
-to swing this row from worst to best, compared with swinging that one? As the
-same manual puts it, a weight reflects "both the range of difference of the
-options, and how much that difference matters".
+These are called **swing weights**, because we ask how much it is worth to swing
+this row from worst to best, compared with swinging that one. As the same manual
+puts it, a weight reflects "both the range of difference of the options, and how
+much that difference matters".
 
 {{% lectures/deeper %}}
 All the points
@@ -412,8 +414,8 @@ Same points, three sets of weights, three winners.
 
 The health officer's sum chooses visits. The director's chooses less salt,
 many millimetres at a low price. The doctor's chooses free tablets, mostly because households
-stop paying. Nobody cheated or misread a number. A weight is not a fact about
-the district. It says what a person thinks is worth more.
+stop paying. Nobody cheated or misread a number. A weight says what a person
+thinks is worth more, and the district cannot supply it.
 
 {{% lectures/code %}}
 
@@ -459,8 +461,8 @@ winner
 
 ## Move one weight and watch
 
-"Then I will find the right weights," says the adviser. There are none to find.
-We can move one and see when the winner changes, so we slide the health officer's
+"Then I will find the right weights," says the adviser. There are no right ones
+to find, but we can move one and see when the winner changes. We slide the health officer's
 weight on cost from 0 to 100, and the other four share what is left in the same
 proportions.
 
@@ -471,7 +473,7 @@ proportions.
 
 Once cost weighs 17, less salt takes the lead from visits. From
 64 the winner is to carry on as now, because doing nothing new costs
-nothing. A sum with cost inside can tell you to buy nothing, very politely.
+nothing. So a sum with cost inside can tell us, very politely, to buy nothing.
 The health officer sits at 10, not far from voting for
 salt.
 
@@ -560,15 +562,16 @@ It looks harmless. But the millimetres were made from the people, so the row
 counts them a second time.
 
 With a weight of 20 for it, the health officer's salt scores
-75 and visits 65: the winner
-has changed, and no fact has. This is **double counting**.
+75 and visits 65, so the winner
+has changed although no fact has. This is **double counting**.
 
 The second trap is the scale. Suppose cost is marked pass or fail: within the
 budget gets 100, over it gets 0. All four fit inside US\$ 60,000.
 
 Now the director's own weights give visits 88 and
 salt 81. Cost still carries a weight of 40 and no
-longer separates anything. Whoever chooses the scale has voted.
+longer separates anything. So the person who chose the scale has, in effect, cast
+a vote.
 
 The third trap is a price that nobody said aloud.
 
@@ -622,11 +625,19 @@ round(price, 1)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Every weighted sum with cost in it holds such a price. One way out is to lay
-cost beside the total. What a year of healthy life may cost is asked in
-[Is It Worth It?](/lectures/health-economics/comparison/) Scoring a district's
-problems is shown in [The District on One Page](/lectures/community-epidemiology/report/).
+Every weighted sum with cost in it holds such a price, and one way out is to lay
+cost beside the total.
 
+{{% lectures/deeper %}}
+Where these prices are taken up
+<!--slot-->
+
+What a year of healthy life may cost is asked in
+[Is It Worth It?](/lectures/health-economics/comparison/) Scoring a district's
+problems is shown in
+[The District on One Page](/lectures/community-epidemiology/report/).
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -655,17 +666,18 @@ What price did the director put on a millimetre?
 
 ## What the sum is for
 
-The adviser would like to write a line such as "visits, 74" and go upstairs. That is the last
-trap: a tidy total ends the talk where it should start. Go back to <a href="#fig-weights" class="quarto-xref">Figure 2</a>
-instead. The doctor stands apart on money taken off households, the director on
-cost, the health officer on the poorest fifth. The meeting need not argue about
-74 against 70. It can ask what it is worth that 1,419
-people stop paying, and who has the right to say.
+The adviser would like to write "visits, 74" and go upstairs. That is the last
+trap, because a tidy total ends the talk before the disagreement has come out.
+We go back to <a href="#fig-weights" class="quarto-xref">Figure 2</a> instead. The doctor stands apart on money taken off
+households, the director on cost, the health officer on the poorest fifth. So the
+meeting can leave 74 against 70 alone and ask what it is worth that
+1,419 people stop paying, and who has the right to say.
 
 {{% lectures/takeaway %}}
 
-A sum does not decide. Used well, it shows where people differ, and people
-decide.
+The same sheet gives three winners under three sets of weights, visits for the
+health officer, less salt for the director and free tablets for the doctor. The
+sum shows where they differ, and people still have to decide.
 
 {{% /lectures/takeaway %}}
 
@@ -676,17 +688,14 @@ named person or body decides and writes down the reasons. The GRADE authors add
 that panels "should not fail to make a recommendation simply because different
 people would make different choices".
 
-Nobody from the villages gave a weight. The rows are rough. And no weighting
-will tell us what visits or salt would really do.
+Nobody from the villages gave a weight, and no weighting will tell us what visits
+or salt would really do.
 
-"So visits or salt," says the director. "On your millimetres I cannot tell them
-apart."
+"So visits or salt?" says the director.
 
-"Then try them," says the doctor. "Can we, before we pay?"
-
-Not on people, not yet. On a province made of numbers, a wrong choice costs
-nothing and nobody writes to complain.
-[A Province in a Box](/lectures/health-systems/simulation/) starts to build it.
+On this sheet we cannot tell. Visits come to 21,897
+millimetres and salt to 19,719, and the whole range that the trials
+leave for visits lies inside the range for salt.
 
 [^1]: Jafar TH, Gandhi M, de Silva HA and others. A community-based
     intervention for managing hypertension in rural South Asia. *New England

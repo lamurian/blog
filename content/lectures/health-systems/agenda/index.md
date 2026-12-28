@@ -24,31 +24,32 @@ province.
 The doctor turns every page. "On Tuesday fourteen people in the province died of
 strokes," says the doctor. "Which page are they on?"
 
-None. The crash, the newspaper and both fourteens are **invented**, like the
-province and its district.
+They are on none of them. The crash, the newspaper and both fourteens are
+**invented**, like the province and its district.
 
 "The minister is right to look at the buses," says the adviser. "Why only buses?"
 
 The health officer has tried. A month ago a table of deaths by cause went
-upstairs, twelve columns wide and correct. No answer has come. The officer is
-thinking of sending a longer one. The
-[last chapter](/lectures/health-systems/policy/) found a plan for blood pressure
-still in its wrapper.
+upstairs, twelve columns wide and correct. No answer has come, and the officer is
+thinking of sending a longer one. Meanwhile the ministry's call is still open, an
+offer of money for one thing to be spent against high blood pressure, which is a
+common cause of strokes
+([Nobody Runs It](/lectures/health-systems/whole/) tells how it began).
 
-## A bad thing is not yet a problem
+## When a bad thing becomes a problem
 
-Strokes killed people last Tuesday, and the Tuesday before. A crash is news.
-Strokes are more like the weather.
+Strokes killed people last Tuesday and the Tuesday before. A crash is news, but
+people have come to take strokes as they take the weather.
 
 People who study policy keep two things apart. A **condition** is a bad state of
 affairs that people live with. It becomes a **problem** only when people see it
-as something wrong that somebody should do something about.[^1] A village that calls its flood bad luck one year and blocked
-drains the next has the same water and a new problem.
+as something wrong that somebody should do something about.[^1] A village
+that calls its flood bad luck one year and blocked drains the next has the same
+water and a new problem. How people see it also points to what should be done,
+whether that is warning patients, stocking the clinics or taking salt out of
+bread.
 
-How it is seen also points to a solution: warn patients, stock the clinics or
-take salt out of bread.
-
-Then comes a second gate. The **agenda** is the list of problems
+A problem then has a second hurdle to pass. The **agenda** is the list of problems
 that those who decide, and those around them, are giving serious attention to. It
 is short, because a minister's day has only so many hours.
 
@@ -57,8 +58,8 @@ relief depended partly on what else was in the news, such as the Olympic Games,
 which have nothing to do with need. The authors conclude that other news crowds
 out the coverage of a disaster.[^2]
 
-So the officer's table lost twice. Nobody upstairs saw a problem in it, and the
-week was taken.
+The officer's table has two things against it. Nobody upstairs saw a problem in
+it, and this week belongs to the bus.
 
 ## Two lines, two speeds
 
@@ -66,8 +67,8 @@ week was taken.
 leave the invented province for **real** figures from the World Bank, for
 Indonesia from 2000 to 2019.[^3]
 
-The first measure is child deaths: of 1,000 newborns, how many die before five.
-The second is early deaths from four **chronic**, long lasting, kinds of disease:
+The first measure is child deaths, the number of 1,000 newborns who die before
+five. The second is early deaths from four **chronic**, long lasting, kinds of disease:
 of heart and blood vessels (strokes included), cancer, diabetes and lung disease.
 It says how many of 100 people aged 30 would die of one of these before 70, at
 that year's death rates, if nothing else killed them.
@@ -96,8 +97,8 @@ How far did each line fall?
 
 {{% lectures/result %}}
 
-Child deaths fell by 58 in every hundred, early
-chronic deaths by 7.
+Child deaths fell by 58 in every hundred, and
+early chronic deaths by 7.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -128,9 +129,8 @@ to chronic diseases.[^6] In Indonesia, though, money from abroad was only
 2.9% of health spending in 2000 and
 0.6% in 2019.
 
-"There you are," says the adviser. "Attention, then results."
-
-Not so fast.
+"There you are," says the adviser. "Attention, then results." The two lines alone
+cannot say that, so we look at more countries.
 
 {{% lectures/keynumber %}}
 154 of 183
@@ -143,8 +143,8 @@ countries saw child deaths fall faster than early chronic deaths between 2000 an
 
 It holds in 37 of the 57 high income countries
 too. Child deaths may simply be easier to push down. If the goals helped, they
-were at work everywhere at once, and we have no second world without them. The
-two lines show two speeds. **They do not show that attention caused the
+were at work everywhere at once, and we have no second world without them.
+**The two lines show two speeds and cannot show that attention caused the
 difference.** What attention causes is very hard to prove.
 
 {{% lectures/deeper %}}
@@ -217,15 +217,15 @@ c(countries = nrow(both), child_faster = sum(faster),
 
 ## Three streams and a window
 
-"So how does anything ever get on?" The best known answer is that of John
-Kingdon, a political scientist. Picture three streams that mostly flow apart.
+"So how does anything ever get on?" asks the adviser. The best known answer is
+that of John Kingdon, a political scientist. Picture three streams that mostly flow apart.
 
-- The **problem stream**: what people come to see as wrong. A number that moves,
-  or a sudden event such as a crash, can push something into it.
-- The **policy stream**: the solutions that experts and advocates work on. Many
-  are ready before anyone has a problem for them.
-- The **politics stream**: the public mood, who has just been elected, which
-  groups are pushing.
+- The **problem stream** holds what people come to see as wrong. A number that
+  moves, or a sudden event such as a crash, can push something into it.
+- The **policy stream** holds the solutions that experts and advocates work on.
+  Many are ready before anyone has a problem for them.
+- The **politics stream** holds the public mood, who has just been elected and
+  which groups are pushing.
 
 Now and then an accepted problem, a workable solution and willing politics are
 there together. That short time is a **policy window**. The people who push to
@@ -234,17 +234,11 @@ done.
 
 <figure id="fig-streams">
 <img src="figures/fig-streams-1.svg" alt="Three wavy lines run from left to right, labelled problem, solution and politics. Far along they come together inside a narrow shaded band labelled window, and then part again." loading="lazy">
-<figcaption>Figure 2: A drawing, not data. Three streams run apart and meet for a short time. After Kingdon.</figcaption>
+<figcaption>Figure 2: A sketch with no data behind it. Three streams run apart and meet for a short time. After Kingdon.</figcaption>
 </figure>
-{{% lectures/takeaway %}}
 
-A window opens when a problem, a ready answer and willing politics meet. It does
-not stay open.
-
-{{% /lectures/takeaway %}}
-
-Our invented province has one without noticing: the ministry's call about money
-for one thing. A problem is seen and somebody will pay. We have a few weeks to
+Our invented province has a window open and nobody has noticed it. In the
+ministry's call a problem is seen and somebody will pay. We have a few weeks to
 supply the solution.
 
 {{% lectures/code %}}
@@ -279,9 +273,9 @@ ggplot(streams, aes(x, y, colour = of, linetype = of)) +
 ## Scotland, stream by stream
 
 Scotland set a minimum price for each unit of alcohol; what that took is told in
-[The Law on the Shelf](/lectures/health-systems/policy/). Why was it taken up? A
-group of researchers interviewed 36 people involved and tried Kingdon's streams,
-among other theories, on the answers.[^8]
+[The Law on the Shelf](/lectures/health-systems/policy/). To find out why it was
+taken up, a group of researchers interviewed 36 people involved and tried
+Kingdon's streams, among other theories, on the answers.[^8]
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -298,19 +292,19 @@ Three streams behind Scotland's minimum price.
 {{% /lectures/table %}}
 
 One civil servant called the graph from that journal the single most compelling
-one shown to ministers. In 2007 deaths caused only by alcohol ran at
-25.5 for every 100,000 people in Scotland and
+one shown to ministers. Death certificates for 2007 put deaths from alcohol
+alone at 25.5 per 100,000 people in Scotland, against
 10.6 in England.[^9] The idea of a floor price drew on
 Swedish research.[^10] Advocates also moved the talk from young binge drinkers
 to how much the whole population drinks.
 
-The first meeting of the streams put the price on the agenda and no further. The
+When the streams first met, the price reached the agenda and went no further. The
 government had no majority, and its first bill passed without the price. An
 election in 2011 gave it a majority, and the window was open again. The price
 became law in 2012.
 
-Streams are easy to draw after the water has passed. Critics also say that
-they neglect economic interests.
+The streams are much easier to see afterwards than while they are flowing.
+Critics also say that they neglect economic interests.
 
 {{% lectures/code %}}
 
@@ -333,8 +327,9 @@ rate <- setNames(y2007$rate, y2007$place)
 
 ## Four reasons some causes climb
 
-Kingdon helps with *when*. Jeremy Shiffman and Stephanie Smith asked *why* some
-global health causes win leaders' attention and money and others do not. Their
+Kingdon's streams help to explain when a window opens. Jeremy Shiffman and
+Stephanie Smith asked why some global health causes win leaders' attention and
+money while others do not. Their
 four groups of reasons[^11] can be tried on strokes in our province.
 
 {{% lectures/table %}}
@@ -352,10 +347,7 @@ four groups of reasons[^11] can be tried on strokes in our province.
 Invented. Four groups of reasons, after Shiffman and Smith.
 {{% /lectures/table %}}
 
-Strokes do well on the last line and badly on the first two. In 2007 the authors
-counted heart disease, cancer and diabetes among conditions that drew few global
-resources for all their deaths. No single factor, they say, is likely to be
-necessary or enough.
+Strokes do well on the last line and badly on the first two.
 
 {{% lectures/deeper %}}
 The four groups hold eleven factors
@@ -377,16 +369,21 @@ interviews. We borrow
 it for a province, which is a smaller thing. The authors call it a first version,
 and ask others to find out how much weight each factor carries.
 
+In 2007 they counted heart disease, cancer and diabetes among conditions that drew
+few global resources for all their deaths. No single factor, they say, is likely to
+be necessary or enough.
+
 {{% /lectures/deeper %}}
 
 ## The same number, three ways
 
-What the minister hears depends on the **frame**: what a thing is said to be
-about, which side of a number is shown, and what it is set against. No number
+What the minister hears depends on the **frame**, which is what a thing is said to
+be about, which side of a number is shown, and what it is set against. No number
 can be said without one.
 
 We take one fact about high blood pressure from the district, whose people
-are **simulated**. Few of those who have it keep it under control, meaning that they take medicine and measure below 140 over 90.
+are **simulated**. Few of those who have it keep it under control, which means
+taking medicine and measuring below 140 over 90.
 
 <figure id="fig-village">
 <img src="figures/fig-village-1.svg" alt="A block of 212 marks. 63 triangles are adults whose high blood pressure is not under control, 6 filled circles have it under control, and the other marks, open circles, do not have high blood pressure." loading="lazy">
@@ -424,7 +421,8 @@ Can one fact be said three ways, all of them true?
 
 All four are arithmetic. The fourth invites you to think that
 97 in 100 have a problem, when it is about
-30: most adults have nothing to control.
+30 in 100, because most adults have nothing to
+control.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -452,16 +450,23 @@ The same trick can calm. "Of those on medicine,
 44 in 100 are under control" is true and sounds half
 way there. It leaves out the 5,280 who take nothing.
 
+{{% lectures/deeper %}}
+What experiments on framing found
+<!--slot-->
+
 Frames move people. In well known experiments, choices reversed when the same
 problem, one about lives among them, was worded another way.[^12] In studies
 of health workers and the public, a fall given as a share of where it began looked
-bigger, and persuaded more, than the same fall given in people.[^13] Our two
-lines, again. None of those studies was of policy makers.
+bigger, and persuaded more, than the same fall given in people.[^13] That is why
+our two lines looked further apart than the counts of people did. None of those
+studies was of policy makers.
 
-Framing can be done honestly or dishonestly. Our rule of thumb: show the listener
-the other frames afterwards. Would they feel helped, or tricked? An honest frame
-says what is divided by what, compares like with like and does not pick the
-starting year that flatters.
+{{% /lectures/deeper %}}
+
+Framing can be done honestly or dishonestly. Our rule of thumb is to show the
+listener the other frames afterwards and ask whether they would feel helped or
+tricked. An honest frame says what is divided by what, compares like with like and
+does not pick the starting year that flatters.
 
 {{% lectures/code %}}
 
@@ -519,30 +524,40 @@ illness they do not know about. A crash has families, photographs and a date.
 Not everybody can put things on an agenda. A study from Tanzania, resting on 11
 interviews with policy makers, concluded that power over the agenda often lay
 with donors rather than the government.[^14] An analyst who listens only to
-loud voices inherits their list. Keeping a
-subject off it is power too, as the next chapter shows.
+loud voices inherits their list. Keeping a subject off it is power too.
 
 ## While the window is shut
 
-"So we wait for a crash?" asks the health officer. No. You cannot order a window.
-You can have the answer ready when one opens.
+"So we wait for a crash?" asks the health officer. Nobody can order a window, but
+you can have the answer ready when one opens.
 
 - The problem in one sentence, with a number and a comparison.
 - A few options, priced, including changing nothing.
 - Honest frames, chosen before anybody is in a hurry.
-- Who would push, and which dates matter: budget, report, election.
+- Who would push, and which dates matter, such as the budget, a report and an
+  election.
 
 Do not borrow the crash, as if strokes and buses were one case, or promise
 lives nobody has counted.
 
-"Then that plan in its wrapper," says the health officer, "was an answer
-waiting for a window."
+"Then that [plan we unwrapped](/lectures/health-systems/policy/)," says the
+health officer, "was an answer waiting for a window."
 
-The ministry rings again. The money must be assigned before the budget closes,
-and blood pressure is, for once, on the list.
+## The window is the call
 
-"The window is open," says the adviser. "Now tell me who is standing in front of
-it." That is [Who Can Say No?](/lectures/health-systems/actors/).
+The ministry rings again. The money must be assigned before the budget closes, and
+blood pressure is, for once, on the list.
+
+{{% lectures/takeaway %}}
+
+The ministry's call is a window for blood pressure, in a simulated district where
+6,079 of the 6,699 adults who have it do not have it under
+control.
+
+{{% /lectures/takeaway %}}
+
+The health officer turns the twelve columns over and, on the back of the page,
+starts on one sentence.
 
 [^1]: Hoefer R (2022). The multiple streams framework: understanding and
     applying the problems, policies, and politics approach. *Journal of Policy

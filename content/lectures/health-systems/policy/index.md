@@ -19,25 +19,23 @@ params:
 
 
 "Good news," says the adviser, and puts a parcel on the table. It is the
-province's *Plan for High Blood Pressure*, from last time, still in its wrapper.
-"We already have a policy."
+province's *Plan for High Blood Pressure*, written last time round and still in
+its wrapper. "We already have a policy."
 
-The director is pleased: a policy that exists needs no new money. The
-health officer turns the parcel over. "Have the health centres seen it?" Nobody
-at the table can say.
+The director is pleased, because a policy that exists needs no new money. The
+health officer turns the parcel over and asks, "Have the health centres seen it?"
+Nobody at the table can say.
 
-Before you say what to buy with the ministry's money, you have to know what the
-province does now. [The last chapter](/lectures/health-systems/feedback/) showed
-how a system pushes back. Somebody still has to push it, and a parcel pushes
-nothing.
-
-The province, its plan and everything in the plan are **invented**.
+[The ministry's call](/lectures/health-systems/whole/) still waits for an answer,
+one thing to spend US\$ 60,000 a year on against high blood pressure. Before you
+say what to buy, you have to know what the province does now. The province,
+its plan and everything in the plan are **invented**.
 
 ## Written, paid for, done
 
-The adviser unwraps the parcel. It makes six promises, all with firm verbs. The
-health officer asks two more questions of each. Is there money for it in this
-year's budget? Does anybody do it on an ordinary Monday?
+The adviser unwraps the parcel. It makes six promises, all with firm verbs. For
+each of them the health officer wants to know whether this year's budget has money
+for it, and whether anybody does it on an ordinary Monday.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -63,11 +61,11 @@ How much of the plan is happening?
 
     6
 
-2.  Count those with money in the budget: tablets and posters.
+2.  Count those with money in the budget, which are tablets and posters.
 
     2
 
-3.  Count those done at the desk, even in part: tablets and measuring.
+3.  Count those done at the desk, even in part, which are tablets and measuring.
 
     2
 
@@ -82,16 +80,16 @@ How much of the plan is happening?
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-Two rows are odd. The posters were paid for, printed and left in their boxes. Blood pressure does get measured, though no money says so
-and not for every adult: a nurse takes it when somebody comes in with something
-else and there is time.
-
-What happens at the desk is the policy that patients meet, and
+Two rows are odd. The posters were paid for, printed and left in their boxes.
+Blood pressure does get measured, although no money in the budget pays for it and
+it is not done for every adult. A nurse takes it when somebody comes in with
+something else and there is time. What happens at the desk is the policy that
+patients meet, and
 [The Nurse Decides](/lectures/health-systems/implementation/) is about that.
 
-Now the salt. Nobody telephoned the food makers, so the bakers decide how much
-goes into the bread, and the government lets that stand. Among the four options
-this course will weigh, that is called **carry on as now**.
+Then there is the salt. Nobody telephoned the food makers, so the bakers decide
+how much goes into the bread, and the government lets that stand. Among the four
+options on the ministry's list this is called **carry on as now**.
 
 One definition of health **policy** takes all this in: "courses of action
 (and inaction)" that affect the institutions, services and money of a health
@@ -100,8 +98,9 @@ out. The salt in the bread is the same either way.
 
 {{% lectures/takeaway %}}
 
-To find a policy, read the paper, then the budget, then watch the desk. Note what
-nobody is doing.
+Of the plan's 6 promises, 2 are done at a desk at all and
+1 is both paid for and done in full, while the salt in bread is left to the
+bakers.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -148,8 +147,8 @@ It is easy to read the ladder as a scale of strength. It sorts by the choice
 that people keep and nothing else. It does not say how much salt comes out, what
 that costs or who pays. A legal limit that no inspector checks may remove less
 than a new recipe that every baker follows. The course's salt option, agreed
-with the food makers, sits mostly on the nudge rung: the same loaf, with less in
-it.
+with the food makers, sits mostly on the nudge rung, because the loaf stays the
+same and has less salt in it.
 
 {{% lectures/code %}}
 
@@ -242,10 +241,10 @@ floor_price(c(wine, cider, spirits), 0.65)
 
 For two litres of strong cider at 6% the floor goes from
 £6.00 to £7.80.
-A bottle already dearer than its floor is not touched. What a buyer now pays
-extra is not a tax: it goes to the seller.
+A bottle already dearer than its floor is not touched. The extra that a buyer now
+pays goes to the seller, so it is no tax.
 
-Announcing all this was the easy part. A bill came to parliament in November
+Passing all this took much longer than announcing it. A bill came to parliament in November
 2009. It passed a year later with other measures, and without the
 price.[^6] A second try passed with it on 24 May 2012. Then the Scotch
 Whisky Association and two European trade bodies went to court, and the
@@ -295,12 +294,13 @@ c(days = shelf_days, years = round(shelf_days / 365.25, 1),
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-In between, was it a policy? It was decided, in all due form, and no bottle cost a
-penny more. It was on paper and not at the till.
+Whether it was a policy in those years depends on which of the three questions
+you ask. The parliament had decided it in due form, and still no bottle cost a
+penny more.
 
-The 65 pence are in that state today. In April 2024 the parliament voted for
-them, 88 to 28,[^8] and they are due on 30 September.[^9] On 15 June 2024
-the shelf in the shop still works from 50.
+On 15 June 2024 a floor of 65 pence is in the same state. In April 2024 the
+parliament voted for it, 88 to 28,[^8] and it is due on 30 September.[^9]
+The shelf in the shop still works from 50.
 
 {{% lectures/code %}}
 
@@ -363,8 +363,9 @@ How long did the law lie on the shelf?
 
 ## The circle Scotland did not follow
 
-The director draws a circle: a problem gets attention, a policy is written and
-decided, carried out, evaluated, and round we go. This is the **policy cycle**.
+The director draws a circle. In it a problem gets attention, a policy is written
+and decided, then carried out and evaluated, and round we go. This is the
+**policy cycle**.
 
 <a href="#fig-path" class="quarto-xref">Figure 3</a> follows Scotland through those four jobs, with the numbers of
 <a href="#fig-time" class="quarto-xref">Figure 2</a>. A textbook case would climb one step at a time, from the second line
@@ -452,18 +453,18 @@ could set the terms of a licence to sell it. European trade law applied. The
 government lacked a majority of seats until 2011, and then won one.[^14] By
 2024 people were arguing about the cost of living.
 
-**Process** is how it moved: a plan to change licence rules, objections, a bill,
-a second bill, courts, shops, evaluation, a public consultation and two votes.
-Along the way researchers in Sheffield modelled the price on computers. Their
+**Process** is how it moved. It went from a plan to change licence rules, through
+objections, two bills and the courts, into the shops, and then to an evaluation, a
+public consultation and two votes. Along the way researchers in Sheffield modelled the price on computers. Their
 forecast of 2016, made while the courts were still busy, gave 3.5% less alcohol
 drunk at 50 pence and 58 fewer deaths in the first year.[^15]
 
-**Actors** are the people and bodies with a hand in it: government and opposition
-parties, the drinks trade, judges, researchers, health campaigners, shops and
-drinkers. In the vote on the price all 28 against were from one party, the
+**Actors** are the people and bodies with a hand in it. Here they were the
+government and opposition parties, the drinks trade, judges, researchers, health
+campaigners, shops and drinkers. In the vote on the price all 28 against were from one party, the
 Conservatives.
 
-The critics deserve their point in their own terms. They call the floor a blunt
+The critics' case deserves to be put as they put it. They call the floor a blunt
 tool, which costs moderate drinkers and people with little money, and does little
 for the heaviest drinkers. After the evaluation they added that its claim about
 deaths leaned on one uncertain study.[^16]
@@ -471,8 +472,7 @@ deaths leaned on one uncertain study.[^16]
 That evaluation, by Public Health Scotland, which the Scottish government funds,
 concluded that overall the price had done health good. It also found little sign
 that people dependent on alcohol drank less, and some of them spent less on
-food.[^17] How far a forecast and an evaluation can be trusted is the business
-of [The Forecast and the Facts](/lectures/health-systems/trust/).
+food.[^17]
 
 {{% lectures/deeper %}}
 What the evaluation could compare
@@ -533,19 +533,15 @@ the first kind.[^18]
 
 </div>
 
-The rest of this course has both, starting with the reasons:
-[why a problem gets attention](/lectures/health-systems/agenda/) and
-[who can stop a good plan](/lectures/health-systems/actors/). Advice follows, from
-[the right problem](/lectures/health-systems/problem/) to
-[two pages for the minister](/lectures/health-systems/brief/).
-
 The triangle also works facing forward, as a list of things to find out. Pointed
 at the salt promise it asks what exactly, in what setting, by what steps and with
-whom. Today you cannot fill one corner with confidence.
+whom. So far you cannot fill one corner with confidence.
 
-The doctor has been reading the parcel. "This is not a bad plan," says the
-doctor. "It has lain here for years. What makes somebody pick one up?" That is
-[Why Now?](/lectures/health-systems/agenda/)
+## What the desks do
+
+The adviser asks for one line on the province's policy, and you answer that it is
+what the desks do and what they leave alone. The plan, now out of its wrapper,
+stays on the table.
 
 [^1]: The definition is by Buse, Mays and Walt (2005), quoted in Walt G,
     Shiffman J, Schneider H, et al. (2008). 'Doing' health policy analysis.

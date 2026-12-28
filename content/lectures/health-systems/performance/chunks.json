@@ -2,7 +2,7 @@
   "chunks": {
     "fig-money": {
       "alt": "Scatter plot on two log scales. A broad band of countries falls from the upper left, where little is spent and often more than 50 children in 1,000 die, to the lower right, where much is spent and fewer than 5 die. Sri Lanka, Thailand, Viet Nam and Indonesia lie in the lower half of the band, Sri Lanka lowest. The United States is at the far right, about level with Sri Lanka.",
-      "caption": "Real figures for 2019, World Bank: child deaths against health spending per person in international dollars. One dot per country. On both axes, equal steps are equal multiples.",
+      "caption": "Real figures for 2019, World Bank. Child deaths against health spending per person in international dollars, one dot per country. On both axes, equal steps are equal multiples.",
       "code": "five$x <- c(75, 2200, 2400, 70, 6500)\nfive$y <- c(3.4, 2.1, 40, 9, 22)\nggplot(money, aes(health_ppp, child)) +\n  geom_point(alpha = 0.35) +\n  geom_segment(data = five, aes(x = x, y = y, xend = health_ppp,\n               yend = child), colour = \"#484d54\", linewidth = 0.4) +\n  geom_point(data = five, colour = \"#8a4b00\", size = 3) +\n  geom_label(data = five, aes(x, y, label = country), border.colour = NA,\n             fill = \"white\", label.padding = unit(0.1, \"lines\")) +\n  scale_x_log10(breaks = c(100, 500, 2000, 10000),\n    labels = c(\"100\", \"500\", \"2,000\", \"10,000\")) +\n  scale_y_log10(breaks = c(2, 5, 10, 20, 50, 100, 200)) +\n  labs(x = \"Spending per person (Int$, 2019)\",\n       y = \"Child deaths per 1,000 births\")",
       "figure": "figures/fig-money-1.svg",
       "output": ""
@@ -114,8 +114,8 @@
     "content/lectures/health-systems/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
     "content/lectures/health-systems/performance/figures/fig-money-1.svg": "dcc598b996b835a07595d1ea8009f0a3766a12933ab961c92d604fae5b84cdf9",
     "content/lectures/health-systems/performance/figures/fig-ranks-1.svg": "2b4ca80345418fedc5bdddabeab1231ae14bccb7f05dcdae340c6eede3ffe530",
-    "content/lectures/health-systems/performance/index.md": "49a3e1fbba4c2796bb6a82a62479c8883f762aed8e9866ca42b943ee883f6dfd",
-    "content/lectures/health-systems/performance/index.qmd": "51a2f0d5f618aa62fed2a65860763d86e737619f7ca3b9b5427f25a9dadb9370",
+    "content/lectures/health-systems/performance/index.md": "ec20659e2ea349e9ef29888010692b5045b6da2f13d550942f4a181881538e21",
+    "content/lectures/health-systems/performance/index.qmd": "2c7ee910601ba62127e260d7c493079ef6fd5bbfc3b2e54e335583ec98440566",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

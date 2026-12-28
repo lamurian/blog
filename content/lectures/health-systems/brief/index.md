@@ -19,17 +19,20 @@ params:
 
 "I read the first page in the lift," says the minister.
 
-The adviser waits. You wait.
+The adviser waits, and so do you.
 
 "It says you followed 20,399 people, one at a time, and gave each
 of them a fixed lot. Very thorough. What do you want me to do?"
 
-The answer was there, on page eight.
+Our answer was there, on page eight.
 
-We know [what it takes to make a rule work](/lectures/health-systems/implementation/).
-How do we tell somebody who has nine minutes left? The district, with its
-96 villages and 20,399 adults, is **simulated**,
-made by computer. Its prices and its budget of US\$ 60,000 a year are invented.
+The ministry had telephoned with money for one thing against high blood
+pressure, US\$ 60,000 a year, and
+[four options](/lectures/health-systems/whole/) to choose among. They are to carry
+on as now, free tablets, nurses and volunteers who visit, and less salt in food.
+We tried them on a district of 96 villages, 8 health centres and
+20,399 adults, all simulated. The budget and the prices are
+invented. The minister has nine minutes left.
 
 {{% lectures/code %}}
 
@@ -126,15 +129,15 @@ Here is how our first version began.
 > **2. Methods.** We built a dynamic microsimulation of individuals, run with
 > forty seeds over a horizon of twenty years.
 
-Nine pages went on like this. Page seven had the only figure.
+Nine pages went on like this. The only figure was on page seven.
 
 <figure id="fig-bad">
 <img src="figures/fig-bad-1.svg" alt="A cluttered chart titled Figure 7, Results of scenario analysis. Fifteen thin upright bars in red, yellow and green, in five groups called S1 to S5, each with a number to three decimals written up its side. The options are called only Alternative A, B and C." loading="lazy">
-<figcaption>Figure 1: The figure of our first version: deaths avoided by three options in five futures. Simulated district. What should the reader do?</figcaption>
+<figcaption>Figure 1: The only figure of our first version, with deaths put off by three options in five futures. Simulated district.</figcaption>
 </figure>
 
-Nothing in it is wrong. It is in the order in which we worked, and the reader
-needs it backwards.
+Nothing in it is wrong. We wrote it in the order in which we worked, and a
+minister needs to read that order backwards.
 
 {{% lectures/code %}}
 
@@ -157,7 +160,8 @@ ggplot(bad, aes(s, value, fill = alt)) +
 
 ## What somebody with ten minutes asks
 
-The health officer has watched ministers read. "They ask six things," says the
+The health officer's table, [twelve columns wide](/lectures/health-systems/agenda/),
+was never answered. Since then the officer has watched ministers read. "They ask six things," says the
 officer, "and they stop when they have to go."
 
 {{% lectures/table %}}
@@ -177,7 +181,7 @@ officer, "and they stop when they have to go."
 Six questions, in the order of our brief. The advice itself goes on top.
 {{% /lectures/table %}}
 
-A short paper built to answer such questions is a **policy brief**. Lavis and
+Such a paper is a **policy brief**. Lavis and
 colleagues describe one that gives a pressing problem, the options, what is
 known and not known about each, and what it would take to carry them
 out.[^1] A reader can stop after one page and still have the message. One
@@ -187,13 +191,15 @@ recommends, because we were asked to.
 ## Three repairs
 
 **The first repair puts the answer first.** The old title, "A scenario analysis
-of options for hypertension", names our work. The new one is a sentence that
-somebody can disagree with: "Visit the poorest villages first, and keep the way
-to less salt open". The methods go to the back.
+of options for hypertension", names our work. The new one, "Visit the
+poorest villages first, and keep the way to less salt open", is a sentence that
+somebody can disagree with. The methods go to the back.
 
 **The second repair turns a number into something a person can picture.** Our
-best result is 59 deaths avoided in 20 years. "Avoided" means
-put off beyond the 20 years. Is that a lot?
+best result is 59 deaths avoided in 20 years, the mean of 40
+runs of the model. "Avoided" means
+put off beyond the 20 years. A minister cannot tell from that number whether it
+is a lot.
 
 {{% lectures/walkthrough id="1" %}}
 What are these deaths, seen from a village?
@@ -247,23 +253,22 @@ Two true ways to say one thing. Simulated district.
 
 A review of 35 studies found that a relative change, like the first line, is
 seen as larger and persuades more than the difference itself. None of the
-studies was with people who make policy.[^2] We use the second line: whole
-people, out of a stated whole, as in [A Figure for the
+studies was with people who make policy.[^2] We use the second line, with
+whole people out of a stated whole, as in [A Figure for the
 Patient](/lectures/data-visualization/audience/).
 
 **The third repair says what we do not know, without hiding behind it.** The
-first version ended: "Findings are subject to considerable uncertainty." That
-fits every study ever written. The repair says how far each doubt could move the
-answer, and what would change our advice.
+last line of the first version was "Findings are subject to considerable
+uncertainty", which fits every study ever written. The repair says how far each
+doubt could move the answer, and what would change our advice.
 
 {{% lectures/takeaway %}}
 
-Answer first, in the order the reader asks, and beside each doubt write what it
-would change.
+Nine pages with the answer on page eight became two with the answer on top, six
+questions taken in the minister's order, and beside each doubt what it would
+change.
 
 {{% /lectures/takeaway %}}
-
-Now the whole thing.
 
 ## The two pages
 
@@ -295,11 +300,12 @@ in the next 20 years, of all causes.
 
 </div>
 <!--slot-->
-What each option costs and brings, in the simulated district.
+What each option costs and brings, in the simulated district. Means of 40 runs.
 {{% /lectures/table %}}
 
-In years of life gained: visits 720, less salt
-394, free tablets 59.
+Counted in years of life gained, visits give 720,
+less salt 394 and free tablets
+59.
 
 **We recommend** nurses and volunteers who visit, poorest villages first, with
 a review after a year. Visits do not win every sum. Less salt costs about a
@@ -328,13 +334,16 @@ of 10.
 **What it takes.** US\$ 58,954 of the 60,000, every year, and
 [on time](/lectures/health-systems/money/). Visitors in
 82 villages, to reach 4,211 people with high
-blood pressure. **One large cost is missing from the price:** finding those
-people. Most were never told, so somebody must measure in every house, among up
-to 16,809 adults. [If that adds more than about US\$ 5 a
-year](/lectures/health-systems/robust/) for each person visited, less salt becomes the safer choice.
+blood pressure. **One large cost is missing from the price**, which is finding
+those people. 3,170 of them have never been
+told, so somebody must measure in every house, among up to 16,809
+adults. Our sum charges nothing for this. [If it adds more than about US\$ 5 a
+year](/lectures/health-systems/robust/) for each person visited, less salt holds
+up best across the futures. A rule that looks only at each option's poorest
+result would still pick visits.
 
 **Who will object.** The 14 richest villages, all within
-5 km of a health centre, get no visits:
+5 km of a health centre, get no visits.
 1,401 adults with high blood pressure live there. The finance office
 dislikes a bill that returns every year. Doctors may want care led by doctors.
 The tablet supplier loses a contract. Food makers will object if we later turn
@@ -373,72 +382,7 @@ visit.
 
 ------------------------------------------------------------------------
 
-{{% lectures/code %}}
-
-``` r
-opts <- colnames(grid)
-dots <- data.frame(
-  future = rep(rownames(grid), 3),
-  option = factor(rep(opts, each = 5), opts),
-  deaths = as.vector(grid))
-# visits a little above the line, salt a little below, so both show
-dots$y <- 6 - rep(1:5, 3) + rep(c(0, 0.17, -0.17), each = 5)
-ggplot(dots, aes(deaths, y, colour = option, shape = option)) +
-  geom_point(size = 3.5) +
-  geom_text(aes(label = round(deaths)), hjust = -0.6,
-            show.legend = FALSE) +
-  scale_colour_manual(values = c("#484d54", "#0f7981", "#8a4b00")) +
-  scale_shape_manual(values = c(15, 16, 17)) +
-  scale_y_continuous(breaks = 5:1, labels = rownames(grid),
-                     limits = c(0.6, 5.4)) +
-  scale_x_continuous(limits = c(0, 90)) +
-  labs(x = "Deaths put off in 20 years", y = NULL,
-       colour = NULL, shape = NULL)
-```
-
-{{% /lectures/code %}}
-
-## Five sentences for the villages
-
-The people who will open their doors did not ask for two pages. They get five
-sentences.
-
-> There is money here for one new thing against high blood pressure, which can
-> do harm without being felt. We advise sending nurses and volunteers to
-> homes to measure it, starting in the poorest villages. We expect this to delay
-> a few deaths each year in the whole district, so do not expect to see it in
-> one village. Some villages near the health centres will not be visited, and we
-> are not certain that visits will work here as they did elsewhere. We will look
-> again after a year, and you can tell your health centre what you have seen.
-
-No sentence needs a table, and "a few" is 3.
-
-## Then people talk
-
-Lavis and colleagues suggest a **policy dialogue**: the brief goes out
-beforehand, those who would do the work or feel it talk it over, nobody is
-quoted by name outside the room, and nobody has to agree.[^4]
-
-Ours is short. "Every year?" asks the finance office. "Every year." A village
-head from far off asks who will measure them. "Not me," says a nurse, "unless
-somebody takes something off my day." That sentence goes into Monday's list.
-
-Evidence is one voice there. Cairney and Oliver argue that nobody who makes
-policy can weigh everything, so people lean on shortcuts, beliefs and feelings
-among them, and evidence stands beside other knowledge and values.[^5]
-
-"Are you telling me," asks the minister, "or selling me?" Pielke draws the line
-like this: an **issue advocate** works to narrow the choice, an **honest
-broker** to widen it, or at least to make it clear.[^6] Our table tries to
-be the broker. Our advice narrows. So we print beside it what speaks against
-it, salt's better price first, and the choice stays with those who answer for
-it.
-
-A short brief can still mislead, by what it drops or how it rounds. Ours says
-what it did not count and rounds nothing towards its advice. Nor can a brief
-make anybody act. A review found that summaries of
-research are probably easier to understand than full reviews, and that it is
-unclear whether they get more of the evidence used in decisions.[^7]
+Back pages hold the model, the sources and the runs.
 
 {{% lectures/deeper %}}
 Why 59 here and 61 elsewhere
@@ -467,7 +411,7 @@ round(worst)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The model, the sources and the runs go to back pages. Here is one sum from them.
+One more sum is there for the finance office.
 
 {{% lectures/deeper %}}
 The sum for each dollar
@@ -498,12 +442,88 @@ round(rbind(visits = per(visits), salt = per(salt)), 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+{{% lectures/code %}}
+
+``` r
+opts <- colnames(grid)
+dots <- data.frame(
+  future = rep(rownames(grid), 3),
+  option = factor(rep(opts, each = 5), opts),
+  deaths = as.vector(grid))
+# visits a little above the line, salt a little below, so both show
+dots$y <- 6 - rep(1:5, 3) + rep(c(0, 0.17, -0.17), each = 5)
+ggplot(dots, aes(deaths, y, colour = option, shape = option)) +
+  geom_point(size = 3.5) +
+  geom_text(aes(label = round(deaths)), hjust = -0.6,
+            show.legend = FALSE) +
+  scale_colour_manual(values = c("#484d54", "#0f7981", "#8a4b00")) +
+  scale_shape_manual(values = c(15, 16, 17)) +
+  scale_y_continuous(breaks = 5:1, labels = rownames(grid),
+                     limits = c(0.6, 5.4)) +
+  scale_x_continuous(limits = c(0, 90)) +
+  labs(x = "Deaths put off in 20 years", y = NULL,
+       colour = NULL, shape = NULL)
+```
+
+{{% lectures/then %}}
+Why 59 here and 61 elsewhere
+{{% /lectures/then %}}
+{{% lectures/then %}}
+The sum for each dollar
+{{% /lectures/then %}}
+{{% /lectures/code %}}
+
+## Five sentences for the villages
+
+The people who will open their doors get five sentences.
+
+> There is money here for one new thing against high blood pressure, which can
+> do harm without being felt. We advise sending nurses and volunteers to
+> homes to measure it, starting in the poorest villages. We expect this to delay
+> a few deaths each year in the whole district, so do not expect to see it in
+> one village. Some villages near the health centres will not be visited, and we
+> are not certain that visits will work here as they did elsewhere. We will look
+> again after a year, and you can tell your health centre what you have seen.
+
+None of them needs a table, and "a few" means 3.
+
+## Then people talk
+
+Lavis and colleagues suggest a **policy dialogue**. The brief goes out
+beforehand, those who would do the work or feel it talk it over, nobody is
+quoted by name outside the room, and nobody has to agree.[^4]
+
+Ours is short. "Every year?" asks the finance office. "Every year." The health
+officer asks who will measure the people in the far villages, since nobody from
+there is in the room. "Not me," says a nurse from a far centre, "unless somebody
+takes something off my day." The nurse's condition goes into Monday's list.
+
+"Are you telling me," asks the minister, "or selling me?" Pielke separates the
+**issue advocate**, who works to narrow the choice, from the **honest broker**,
+who works to widen it or at least to make it clear.[^5] Our table tries to
+be the broker. Our advice narrows. So we print beside it what speaks against
+it, salt's better price first, and the choice stays with those who answer for
+it.
+
+{{% lectures/deeper %}}
+What a brief cannot do
+<!--slot-->
+
+In a room like ours evidence is one voice among several. Cairney and Oliver argue that nobody who makes
+policy can weigh everything, so people lean on shortcuts, beliefs and feelings
+among them, and evidence stands beside other knowledge and values.[^6]
+
+A short brief can still mislead by what it drops or how it rounds. Ours says
+what it did not count and rounds nothing towards its advice. A brief cannot make
+anybody act either. A review found that summaries of
+research are probably easier to understand than full reviews, and that it is
+unclear whether they get more of the evidence used in decisions.[^7]
+
+{{% /lectures/deeper %}}
 
 The adviser cuts one adjective and sends the two pages upstairs. The minister
-reads them, and turns back to the line about the villages left out. "The council
+reads them and turns back to the line about the villages left out. "The council
 votes next week."
-
-It has been read. Now they vote: [The Vote](/lectures/health-systems/practice/).
 
 [^1]: Lavis JN, Permanand G, Oxman AD, Lewin S, Fretheim A. SUPPORT Tools for
     evidence-informed health Policymaking (STP) 13: preparing and using policy
@@ -526,15 +546,15 @@ It has been read. Now they vote: [The Vote](/lectures/health-systems/practice/).
     and Systems*. 2009;7(Suppl 1):S14.
     <https://doi.org/10.1186/1478-4505-7-S1-S14>
 
-[^5]: Cairney P, Oliver K. Evidence-based policymaking is not like
-    evidence-based medicine, so how far should you go to bridge the divide
-    between evidence and policy? *Health Research Policy and Systems*.
-    2017;15:35. <https://doi.org/10.1186/s12961-017-0192-x>
-
-[^6]: Pielke R Jr. Honest broker, part I. *Prometheus*, 12 April 2005.
+[^5]: Pielke R Jr. Honest broker, part I. *Prometheus*, 12 April 2005.
     <https://sciencepolicy.colorado.edu/pro_archive/prometheus/index5916.html?p=3453>.
     The idea is developed in *The Honest Broker*, Cambridge University Press,
     2007. <https://doi.org/10.1017/CBO9780511818110>
+
+[^6]: Cairney P, Oliver K. Evidence-based policymaking is not like
+    evidence-based medicine, so how far should you go to bridge the divide
+    between evidence and policy? *Health Research Policy and Systems*.
+    2017;15:35. <https://doi.org/10.1186/s12961-017-0192-x>
 
 [^7]: Petkovic J, Welch V, Jacob MH and others. The effectiveness of
     evidence summaries on health policymakers and health system managers use of

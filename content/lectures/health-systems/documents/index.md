@@ -19,18 +19,22 @@ params:
 
 
 "Nine in ten health centres carry out home visits." So says the report to the ministry.
-The nurse reads it and laughs. "On Tuesdays I go. The other days the queue wins."
+A nurse at one of the far health centres reads it and laughs. "On Tuesdays I go. The other days the queue wins."
 
-After the summer's break,
-[the map of who wants what](/lectures/health-systems/actors/) is still on the
-adviser's wall, made of what people told us.
+It is after the summer's break. The ministry has
+[telephoned about high blood pressure](/lectures/health-systems/whole/) with
+US\$ 60,000 a year, invented, as are the prices. One of the four ways to spend it
+is nurses and volunteers who visit people at home, in our simulated district of
+96 villages. On the adviser's wall is
+[the map of who wants what](/lectures/health-systems/actors/), made of what
+people told us.
 
 "One nurse laughing is not a finding," says the adviser. "Neither is one line in
-a report," says the health officer. Can reading and listening be done so that a
-stranger could check the work?
+a report," says the health officer, and asks whether reading and listening can
+be done so that a stranger could check the work.
 
-We have 30 **invented** extracts from the papers and people of the
-invented district. They were typed by hand and are evidence about nothing.
+We have 30 **invented** extracts from its papers and people, typed by
+hand and evidence about nothing.
 
 {{% lectures/code %}}
 
@@ -42,15 +46,15 @@ same <- d$reader_a == d$reader_b
 
 {{% /lectures/code %}}
 
-## A form would not hear the laugh
+## What a form would miss
 
 The director would send each health centre a form. "Do you carry out home
-visits, yes or no?" An official in our pile sees the trouble: "If the numbers are bad we are asked why. So the numbers are good."
+visits, yes or no?" An official in our pile sees the trouble. "If the numbers are bad we are asked why. So the numbers are good."
 
-That form does not say whether "yes" means a visit a week or one last spring. To
+The form does not say whether "yes" means a visit a week or one last spring. To
 learn what people mean, and why, we need their words. Research that takes words
-as its data is called **qualitative**. It turns up what we did not know to ask.
-It is poor at saying how often something happens across a district.
+as its data is called **qualitative**. It turns up what we did not know to ask,
+and it is poor at saying how often something happens across a district.
 
 ## Draw a line, then choose who speaks
 
@@ -77,8 +81,8 @@ see the visits from different places. This is **purposive sampling**.
 Whom we chose. Invented extracts.
 {{% /lectures/table %}}
 
-Then ask who is missing. We spoke to no village head. A real study would go
-back.
+We also ask who is missing. We spoke to no village head, and a real study would
+go back for one.
 
 {{% lectures/code %}}
 
@@ -105,16 +109,16 @@ cbind(extracts = who)
 
 ## Ask each paper the same questions
 
-A law, a letter, a headline: each was made by somebody for somebody. Dalglish
+Every paper was made by somebody for somebody. Dalglish
 and colleagues offer a routine called **READ**: ready your materials, extract
 data, analyse the data, distil your findings.[^2] It is a way of doing
 **document analysis**. Documents, they write, are "not mere records of social
 life, but integral parts of it".
 
-So ask of each one what it is for, who will read it and under what circumstances
-it was made. The report goes to the ministry from a province that is judged by
-what it says. That does not make "nine in ten" false. It tells us how to hold
-it.
+So we ask of each one what it is for, who will read it and under what
+circumstances it was made. The report goes to the ministry from a province that
+is judged by what it says. That does not make "nine in ten" false, but we read it
+knowing that.
 
 ## Give every sentence a label
 
@@ -144,19 +148,19 @@ The first code book. One extract gets one code.
 What code does each of four sentences get?
 <!--slot-->
 
-1.  The law: "No line is included for home visits."
+1.  The law says, "No line is included for home visits."
 
     money
 
-2.  A nurse: "I have a plan on the wall and nobody to send."
+2.  A nurse says, "I have a plan on the wall and nobody to send."
 
     staff
 
-3.  The newspaper: "Province to visit every patient at home."
+3.  The newspaper says, "Province to visit every patient at home."
 
     promise
 
-4.  The committee's minutes: "The village heads were not invited."
+4.  The committee's minutes say, "The village heads were not invited."
 
     power, or fairness?
 
@@ -227,23 +231,22 @@ where the two readers part.
 <a href="#fig-parts" class="quarto-xref">Figure 1</a> shows that staff never caused trouble. The two readers agreed on
 fairness only once, and on blame only once. So they sit down together.
 
-A patient had said, "The visit is free. The bus is not." The adviser wrote fairness, the health
-officer money. "It is both," says the doctor. New rule: a sentence that says two
-things may have two codes.
+A patient had said, "The visit is free. The bus is not." The adviser wrote
+fairness and the health officer money. "It is both," says the doctor. So the
+first new rule lets a sentence that says two things have two codes.
 
-A head of centre had said, "I report that visits are done. Some are." The adviser wrote trust, the health
-officer promise, because it says visits are done. "Read to the end," says the
-adviser. New rule: code what the speaker says about a claim, not the claim
-quoted inside it.
+A head of centre had said, "I report that visits are done. Some are." The adviser wrote trust. The health
+officer wrote promise, because the sentence says visits are done. "Read to the
+end," says the adviser. We agree to code what the speaker says about a claim,
+whatever the claim quoted inside it.
 
-A patient again: "They tell me to eat less salt. I buy what there is." The adviser wrote blame, the health officer
+A patient again: "They tell me to eat less salt. I buy what there is." The adviser wrote blame and the health officer
 fairness. "The words speak of what is in the shop," says the health officer.
-"Who is blamed?" The adviser gives way. New rule: blame only where the words say
-who is at fault.
+"Who is blamed?" The adviser gives way, and blame is kept for words that say who
+is at fault.
 
 Each quarrel showed a hole in the code book, which is why we wanted a second
-reader. O'Connor and Joffe note that the to and fro is often worth more than the
-final score.[^3] The new rules should be tried on fresh extracts.
+reader. The new rules should be tried on fresh extracts.
 Labelling the same ones again, after the talk, would only flatter us.
 
 The tempting mistake now is to read agreement as truth. Both readers coded the
@@ -258,6 +261,9 @@ still agree on about 16 extracts in 100. Kappa is
 0.68. One figure for the whole code book can hide a poor
 code among good ones, which is why <a href="#fig-parts" class="quarto-xref">Figure 1</a> goes code by code. With so few
 extracts in each, none of these counts is precise.
+
+O'Connor and Joffe note that the talk between readers is often worth more than
+the final score.[^3]
 
 Our first rule, one code for each extract, is also a choice. It is tidy to
 count and it forces readers to throw meaning away.
@@ -316,21 +322,16 @@ Kappa for our two readers
 ## A label is not yet a finding
 
 Many reports stop at a count. Look inside the code for money. The plan says
-"Costs will be met from existing budgets." A volunteer says "I pay for my own petrol." Same label. The plan says nothing
-new is needed, and the volunteer shows who pays.
+"Costs will be met from existing budgets." A volunteer says "I pay for my own petrol." Both get the label money. The plan
+says that nothing new is needed, and the volunteer's words show who pays.
 
 So we lay extracts side by side. The plan says "Every health centre will visit patients at home." The law has no line
 for that, the nurse has nobody to send, and the volunteer buys the petrol.
 Together they say that **visits are promised, and nobody is given the means to
 make them**. An idea that runs across the codes and says something a person
-could dispute is a **theme**.
-
-{{% lectures/takeaway %}}
-
-Counting codes helps you find your way. The analysis is saying what the
-sentences mean together, and what would prove you wrong.
-
-{{% /lectures/takeaway %}}
+could dispute is a **theme**. Counting codes helps us find our way about. The
+analysis lies in saying what the sentences mean together, and what would show
+that we are wrong.
 
 ## Set the sources side by side
 
@@ -352,12 +353,20 @@ the law has no line for visits, and the finance office will not commit.
 We expected the people who do the work to speak of staff and money. Among the
 9 extracts from nurses, volunteers and heads of centres, staff
 comes 3 times, money 1 and trust
-3. The staff are there. The money hardly is.
+3. So staff come up often, and money hardly at all.
 
-With the health officer's codes, 1 promise turns up
-in the interviews, and money on file drops to 2 of
-6. We chose these sentences and split the papers after
-seeing the codes, so treat the pattern as an idea to test.
+We chose these sentences and split the papers after seeing the codes, so treat
+the pattern as an idea to test.
+
+{{% lectures/deeper %}}
+With the second reader's codes
+<!--slot-->
+
+The second reader changes the picture a little. With the health officer's codes,
+1 promise turns up in the interviews, and money on
+file drops to 2 of 6.
+
+{{% /lectures/deeper %}}
 
 Now put side by side what bears on "nine in ten".
 
@@ -377,13 +386,11 @@ Now put side by side what bears on "nine in ten".
 Five invented sources on one question.
 {{% /lectures/table %}}
 
-Setting sources against each other is **triangulation**. It is not a vote. Mays
-and Pope suggest seeing it as a way of covering more ground, more than as a test
-of truth.[^4] The report and the nurse could both be right, if one visit in a
-year is enough for a centre to count. We cannot say that nine in ten is false,
-and we have no other figure. We can say that nobody has told us what it counts,
-and that there is pressure to make it look good. To settle it, check some visit
-books and ask at the doors.
+Setting sources against each other is **triangulation**, and it is no vote. The report and the nurse could both
+be right, if one visit in a year is enough for a centre to count. We cannot say
+that nine in ten is false. We can say that nobody
+has told us what it counts, and that there is pressure to make it look good. To
+settle it, we would check some visit books and ask at the doors.
 
 {{% lectures/code %}}
 
@@ -440,15 +447,22 @@ ggplot(dots, aes(nth, code)) +
 
 ## Look for the sentence that spoils it
 
-We go back through the pile looking for trouble. An official says,
+We look for trouble. An official says,
 "The money came in October and had to be spent by December." So money does come.
 [It comes late](/lectures/health-systems/money/) and must be gone by December,
-which is no way to pay a salary. The theme shrinks: nobody is given means **that
-last the year**.
+which is no way to pay a salary. The theme shrinks to say that nobody is given
+means **that last the year**.
 
-A volunteer says, "People open the door for me because they know my mother." Here something works that no budget bought. It
-stays in the report. Hunting for what does not fit, and then changing the idea
-or saying what it fails to cover, is **negative case analysis**.
+A volunteer says, "People open the door for me because they know my mother." Here something works that no budget bought, and
+it stays in the report. Hunting for what does not fit, and then changing the
+idea or saying what it fails to cover, is **negative case analysis**.
+
+{{% lectures/takeaway %}}
+
+Two readers agreed on 22 of 30 invented extracts. Visits are
+promised, and nobody is given means that last the year.
+
+{{% /lectures/takeaway %}}
 
 ## Say who is reading
 
@@ -457,8 +471,8 @@ readers also like the idea of visits. A head of centre who tells them "some are"
 may trust them. Another may have told them what the office likes to hear.
 
 So the write-up says who collected and coded the words, what they are to the
-people they heard, and what they hoped to find. This is **reflexivity**. It does
-not remove the tilt. It lets a reader allow for it.
+people they heard, and what they hoped to find. This is **reflexivity**. The
+tilt stays, but a reader who knows of it can allow for it.
 
 ## When have we heard enough?
 
@@ -469,10 +483,10 @@ top and all seven codes have appeared by extract
 appeared after 12. The stopping point moves
 with the order.
 
-No rule about labels speaks for people never asked, such as a village head.
-Saunders and colleagues call saturation essentially "a predictive statement
-about the unobserved based on the observed".[^5] Say where you stopped,
-and why.
+No rule about labels speaks for people never asked, and we have asked no village
+head. Saunders and colleagues call saturation essentially "a predictive statement
+about the unobserved based on the observed".[^4] So we say where we
+stopped, and why.
 
 {{% lectures/deeper %}}
 Which saturation?
@@ -490,28 +504,40 @@ the seven codes were settled after a first reading, so no eighth had much chance
 
 {{% /lectures/deeper %}}
 
-## Everybody knows who the nurse is
+## A small place knows who spoke
 
-The district has eight health centres. A head of centre says "Two of my nurses left and one post is still empty." A
-head of centre says "I report that visits are done. Some are." Suppose it is the same one. No name is
+A head of centre says "Two of my nurses left and one post is still empty." A
+head of centre says "I report that visits are done. Some are." Suppose it is the same one of the eight. No name is
 printed, yet whoever knows which centre lost two nurses now knows who admits
 that some reported visits were not made. In a small place, taking out names is
-only a start.[^6]
+only a start.[^5]
 
-Before people talk, tell them who will read it and that they may refuse or stop.
-That is **consent**. Before printing, ask of each quotation whom it could give
-away. Ours stand side by side only because nobody said them.
+Before people talk, we tell them who will read it and that they may refuse or
+stop. That is **consent**. Before printing, we ask of each quotation whom it
+could give away. These two can stand side by side here only because nobody ever
+said them.
 
-Lists of what a report should tell help a reader check the method: COREQ, 32
-items for interviews and group discussions,[^7] and SRQR, 21 items for
-qualitative research more widely.[^8] A full list is no proof of a good
-study.
+{{% lectures/deeper %}}
+Checking the quality of the work
+<!--slot-->
 
-The director reads the draft: no line in the budget, empty posts, far houses,
-doubtful figures. "So what is the problem? One sentence."
+Mays and Pope suggest seeing triangulation mainly as a way of covering more
+ground, and less as a test of truth.[^6]
 
-We have heard what is wrong. Choosing what to fix is
-[The Right Problem](/lectures/health-systems/problem/).
+Lists of what a report should tell help a reader check the method. COREQ has 32
+items for interviews and group discussions,[^7] and SRQR has 21 items for
+qualitative research more widely.[^8] A study can have every item and still
+be poor.
+
+{{% /lectures/deeper %}}
+
+The director reads the draft. "So what did we find? One sentence."
+
+"Visits to people at home are promised," says the adviser, "and nobody is given
+means that last the year to make them."
+
+"Says who?" asks the health officer, and turns over the 30 extracts. "Not one
+village head."
 
 [^1]: Crowe S, Cresswell K, Robertson A, Huby G, Avery A, Sheikh A. The case
     study approach. *BMC Medical Research Methodology*. 2011;11:100.
@@ -525,17 +551,17 @@ We have heard what is wrong. Choosing what to fix is
     debates and practical guidelines. *International Journal of Qualitative
     Methods*. 2020;19. <https://doi.org/10.1177/1609406919899220>
 
-[^4]: Mays N, Pope C. Assessing quality in qualitative research. *BMJ*.
-    2000;320:50-52. <https://doi.org/10.1136/bmj.320.7226.50>
-
-[^5]: Saunders B, Sim J, Kingstone T and others. Saturation in
+[^4]: Saunders B, Sim J, Kingstone T and others. Saturation in
     qualitative research: exploring its conceptualization and
     operationalization. *Quality & Quantity*. 2018;52:1893-1907.
     <https://doi.org/10.1007/s11135-017-0574-8>
 
-[^6]: Saunders B, Kitzinger J, Kitzinger C. Anonymising interview data:
+[^5]: Saunders B, Kitzinger J, Kitzinger C. Anonymising interview data:
     challenges and compromise in practice. *Qualitative Research*.
     2015;15(5):616-632. <https://doi.org/10.1177/1468794114550439>
+
+[^6]: Mays N, Pope C. Assessing quality in qualitative research. *BMJ*.
+    2000;320:50-52. <https://doi.org/10.1136/bmj.320.7226.50>
 
 [^7]: Tong A, Sainsbury P, Craig J. Consolidated criteria for reporting
     qualitative research (COREQ): a 32-item checklist for interviews and focus

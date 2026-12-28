@@ -68,26 +68,23 @@ The adviser comes in with five envelopes and lays them in a row.
 
 "It does not say on the envelope."
 
-Last week we asked
-[how far to believe a model](/lectures/health-systems/trust/). No model can say
-whether nurses will stay in far villages, or what the food makers will be willing
-to do in three years. The money, US$ 60,000 a year (invented), still buys one
-thing: **free tablets**, **nurses and volunteers who visit** people at home, or
-**less salt in food**, worked out with the makers. Or we **carry on as now**.
-How do you decide when nobody knows?
+We are still [answering the ministry's call](/lectures/health-systems/whole/)
+about high blood pressure in our simulated district of 20,399 adults. The
+US$ 60,000 a year and the prices are invented. The options are **carry on as
+now**, **free tablets**, **nurses and volunteers who visit** people at home and
+**less salt in food**, worked out with the makers. No model can say whether nurses will stay in far villages, or what
+the food makers will be willing to do in three years.
 
 ## A die and a food maker
 
 Throw a die. Nobody knows what will come up, yet all agree that each face has one
-chance in six. With odds like these we can weigh each result by its chance. This
-is **risk**. Weighing by odds, and what it is worth to learn more, belong to
-[From Belief to Action](/lectures/bayesian-statistics/decisions/) and
-[How Wrong Could We Be?](/lectures/health-economics/uncertainty/).
+chance in six. With odds like these we can weigh each result by its chance, and
+this is **risk**.
 
 Now ask the table for the chance that the makers put much less salt in their
-food. The director says they will. The health officer has met them and says one
-chance in ten. The doctor will not give a number. Nobody is being careless: the
-makers have not made up their own minds. When the experts do not know, or the
+food. The director says they will. The health officer doubts it and says one
+chance in ten. The doctor will not give a number. Nobody is being careless, since
+the makers have not made up their own minds. When the experts do not know, or the
 parties to a decision cannot agree, writers speak of **deep
 uncertainty**.[^marchau]
 
@@ -102,7 +99,7 @@ future we can think of.
 ## Open all five
 
 A **scenario** is a story about the future, with its numbers written down and no
-odds attached. Each of ours after the first changes one thing.
+odds attached. Each of ours after the first changes one thing from the first.
 
 | Envelope | What is inside |
 |:--|:--|
@@ -150,7 +147,7 @@ ggplot(dots, aes(mean, y, colour = option, shape = option)) +
 
 Free tablets avoid about `r half(deaths[1, 1])` deaths whatever we open, since
 none of our stories touches them. Visits run from
-`r half(min(deaths[, 2]))` to `r half(max(deaths[, 2]))`, salt from
+`r half(min(deaths[, 2]))` to `r half(max(deaths[, 2]))` and salt from
 `r half(min(deaths[, 3]))` to `r half(max(deaths[, 3]))`.
 
 ```{r}
@@ -160,18 +157,18 @@ ahead <- c(leave = sum(vis_leave > salt), weak = sum(vis_weak > salt))
 ahead
 ```
 
-In two envelopes, visits and salt are a **tie**: `r half(deaths[2, 2])` against
-`r half(deaths[2, 3])` when nurses leave, `r half(deaths[5, 2])` against
-`r half(deaths[5, 3])` when visits work less well. Visits come out ahead in only
-`r ahead[["leave"]]` and `r ahead[["weak"]]` runs of ten.
+In two envelopes visits and salt are a **tie**. When nurses leave they avoid
+`r half(deaths[2, 2])` and `r half(deaths[2, 3])` deaths, and when visits work
+less well `r half(deaths[5, 2])` and `r half(deaths[5, 3])`. Visits come out
+ahead in only `r ahead[["leave"]]` and `r ahead[["weak"]]` runs of ten.
 
-Where visits come first, remember that the sum lets visitors find people never
-told of their high pressure, and charges nothing for finding them.
+In every envelope the sum also lets the visitors find people never told that
+their pressure is high, and charges nothing for finding them.
 
 ## What we would wish we had done
 
 One day an envelope opens for real. The gap between what the best option would
-have done in it and what ours did is our **regret**. It is not a feeling. It is a
+have done in it and what ours did is our **regret**, and we find it by
 subtraction.
 
 ::: {.walkthrough title="What is the worst we could come to regret?"}
@@ -203,7 +200,7 @@ round(worst, 1)
    `r f1(best[4])` − `r f1(deaths[4, 1])` = `r f1(regret[4, 1])`
 
 ::: {.result}
-The worst regret is about `r half(worst[2])` deaths for visits,
+Over ten runs, the worst regret is about `r half(worst[2])` deaths for visits,
 `r half(worst[3])` for salt and `r half(worst[1])` for tablets. Visits have the
 smallest.
 :::
@@ -244,21 +241,13 @@ ggplot(cells, aes(option, future)) +
 ```
 
 ::: {.keynumber value="`r half(worst[2])`"}
-deaths is the most by which visits fall short of the best choice, whichever of
-the five envelopes turns out to be ours.
+deaths is the most by which visits fall short of the best choice in any of the
+five envelopes, as long as finding people costs nothing.
 :::
 
-A choice that does well compared with the others over a wide range of futures is
-called **robust**.[^lempert] Visits are not the best everywhere: when the makers
-do twice as much, salt beats them clearly.
-
-::: {.takeaway}
-The best choice is a claim about one future. A robust choice is one we can live
-with in all those we wrote down.
-:::
-
-It is easy to hear "visits are safe". We showed only that they hold up among
-five stories that we chose ourselves.
+A choice that does well compared with the others in many futures is
+called **robust**.[^lempert] Salt still beats visits clearly when the makers do
+twice as much, and five stories of our own choosing do not make visits safe.
 
 ## Somebody wrote those envelopes
 
@@ -336,12 +325,15 @@ a new option can change the order of two old ones. Invented numbers: in two
 futures, plan A gains 10 and 0, plan B gains 4 and 5. The worst regrets are 5 and
 6, so we take A. Now add plan C, which gains 0 and 12. The worst regrets of A and
 B become 12 and 7, so B beats A, though neither of them changed.
+
+Weighing by odds, and what it is worth to learn more, belong to
+[From Belief to Action](/lectures/bayesian-statistics/decisions/) and
+[How Wrong Could We Be?](/lectures/health-economics/uncertainty/).
 :::
 
 ## How much salt would it take?
 
-We can still ask how much the makers would have to do before salt overtakes
-visits. That is a question the table can argue about.
+We can ask how much the makers would have to do before salt overtakes visits.
 
 ```{r}
 #| chunk: grams
@@ -426,12 +418,16 @@ value at which the choice changes is a **threshold**.
 
 "I don't know," says the adviser. "Now you know what to ask them."
 
+"Then the choice holds," says the doctor.
+"Visits have the smallest worst regret, and we have a number to put to the
+makers."
+
 ## The bill nobody wrote
 
-"Your visitors find people who never knew," says the health officer. "For
-nothing?"
+"Your visitors find people who never knew," says the health officer. "Who finds
+these people for nothing?"
 
-So we test a price: US$ 10 a year more for each person visited (invented), to
+So we test a price, US$ 10 a year more for each person visited (invented), to
 pay for measuring in every house.
 
 ```{r}
@@ -461,25 +457,30 @@ rbind(extra, visits = mean(salt_double) - near,
 
 The budget then pays for `r num(people_dear)` people instead of
 `r num(people_now)`, and in the first envelope visits avoid
-`r half(find[["hoped"]])` deaths, not `r half(deaths[1, 2])`.
+`r half(find[["hoped"]])` deaths, where they avoided `r half(deaths[1, 2])`
+before.
 
-As a sixth envelope this changes little: the worst regret of visits stays at
-`r half(worst[2])`. But the cost of finding people is not one more world beside
-the others. Whatever it is, it holds in all of them. Put it into all five, and
-the worst regret of visits is `r half(worst_of(deaths_dear)[2])`, that of salt
-`r half(worst_of(deaths_dear)[3])`. Regret now says salt.
+As a sixth envelope this changes little. But the cost of finding people is not a
+separate future. Whatever it is, it holds in all of them. With it in all
+five, the worst regret is `r half(worst_of(deaths_dear)[2])` for visits and
+`r half(worst_of(deaths_dear)[3])` for salt, so regret now says salt.
 
-So does the average. The worst case rule does not: the
-`r half(min(deaths_dear[, 2]))` of visits still beats the
-`r half(min(deaths_dear[, 3]))` of salt. For regret, the turn comes
-between US$ `r extra[1]` and US$ `r extra[2]` more a person.
+The average says salt too. The worst case rule still says visits, which avoid at
+least `r half(min(deaths_dear[, 2]))` deaths against
+`r half(min(deaths_dear[, 3]))` for salt. For regret, the turn comes between
+US$ `r extra[1]` and US$ `r extra[2]` more a person.
 
-Nobody at the table knows this number. Unlike the makers' mood, though, we can go
-and find out.
+::: {.takeaway}
+Visits have the smallest worst regret, `r half(worst[2])` deaths, only while
+finding people is free. At US$ 10 more a person it is salt, in ten-run means at
+`r half(worst_of(deaths_dear)[3])`, and nobody yet knows the price.
+:::
+
+Nobody at the table knows what a door costs, but we can go and find out.
 
 ## A plan that can change its mind
 
-We need not choose once and then close our eyes. We can start visits and write
+We need not choose once and never look again. We can start visits and write
 down today what will make us switch. What we watch are **signposts**. The values
 at which we act, agreed in advance, are **triggers**.[^haasnoot] Drawn as routes
 that branch, such a plan is called an **adaptive pathway**.
@@ -502,13 +503,14 @@ round(c(visits = both, salt = mean(salt)))
 
 On its own, the third line only draws visits level with salt. With the share
 reached also at 4 in 10, visits avoid `r half(both)` deaths against
-`r half(mean(salt))`.
+`r half(mean(salt))`, before any charge for finding people.
 
-Keep doors open. Start in a first group of villages, poorest first, and let the
-others follow, which also gives us villages to compare with. Buy no vans and sign
-no five-year contract. Keep talking to the makers. A door does not swing back for
-free: a nurse taken on and a village given a promise will mind. Say at the start
-that the first year is a trial.
+We also keep doors open. Visits start in a first group of villages, poorest
+first, and the others follow, which gives us villages to compare with. We buy no
+vans, sign no five-year contract and keep talking to the makers. Some doors are
+hard to reopen, because a nurse who has been taken on and a village that has been
+promised visits will mind if they stop. So we say at the start that the first
+year is a trial.
 
 That year is a **pilot** that buys knowledge. It can tell us the cost and the
 share reached quite well, the fall in pressure only roughly, deaths not at all,
@@ -518,22 +520,26 @@ written, for money
 
 ## What the envelopes do not hold
 
-We counted only deaths put off, not money left unspent (salt costs far less than
-the budget), nor [who gains](/lectures/health-systems/microsimulation/). Nobody
-wrote an envelope about a cut budget or an epidemic. And every envelope was opened
-inside a model of invented people. The method called Robust Decision Making runs
-models very many times, looks for the futures in which a plan fails, and works
-through them with the people who have a stake.[^rdm] We did five, one knob at a
-time.
+We counted only deaths put off. We left out money not spent (salt costs far less
+than the budget) and [who gains](/lectures/health-systems/microsimulation/), and
+nobody wrote an envelope about a cut budget or an epidemic. Every envelope was
+opened inside a model of invented people. Robust Decision Making runs models very
+many times and works through the failures with the people who have a
+stake.[^rdm] We did five, one change at a time.
 
-The adviser drafts a page for the minister: visits, for a year, with the table of
-triggers stapled behind. "So we have a choice that holds," says the doctor.
+## A page for the minister
 
-"While we keep looking," says the adviser. The director does not look happy.
+The adviser drafts a page that proposes visits for a year, with the table of
+triggers stapled behind. The adviser's line about deaths reads "Over 20 years visits put off `r half(deaths[1, 2])` deaths
+in the first envelope if finding people costs nothing, and
+`r half(find[["hoped"]])` if it costs US$ 10 more a person. Both are means of ten
+runs. We do not know which price is right."
 
-The health officer is reading the first line. "And who knocks on the first
-door?" A rule on paper has yet to meet a nurse with a queue. That is
-[The Nurse Decides](/lectures/health-systems/implementation/).
+The director, who wanted something to build, reads the line twice. "Then somebody
+had better find out what a door costs," says the director.
+
+So the page goes upstairs asking for a year of visits, with four triggers, and
+the first of them is a price that a year of visiting can find out.
 
 [^marchau]: Marchau VAWJ, Walker WE, Bloemen PJTM, Popper SW. Introduction. In:
     *Decision Making under Deep Uncertainty: From Theory to Practice*. Springer;

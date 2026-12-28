@@ -10,8 +10,8 @@ slides:
 
       "Which one?"
     notes: |
-      The last chapter asked how far to believe a model. The model cannot say
-      whether nurses will stay or what the food makers will do in three years.
+      A model cannot say whether nurses will stay or what the food makers will do
+      in three years.
       The district and its people are simulated, the budget of US$ 60,000 a year
       is invented.
 
@@ -92,7 +92,7 @@ slides:
     body: |
       The best we could have done in that future, minus what our choice did.
     notes: |
-      Not a feeling, a subtraction. Do one on the board: makers refuse, visits
+      It is found by subtraction. Do one on the board: makers refuse, visits
       avoid 61, salt 11, so salt's regret is about 51.
 
   - layout: figure
@@ -222,10 +222,11 @@ slides:
       We did five, one knob at a time.
 
   - layout: statement
-    heading: A choice that holds
+    heading: A page for the minister
     body: |
       Visits, for a year, with triggers.
 
-      "And who knocks on the first door?"
+      The first trigger is a price that can be found out.
     notes: |
-      It holds while we keep looking. Next: The Nurse Decides.
+      The page says visits put off 61 deaths if finding people costs nothing, and
+      34 if it costs US$ 10 more a person. Nobody knows which.

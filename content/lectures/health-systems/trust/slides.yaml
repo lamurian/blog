@@ -58,8 +58,8 @@ slides:
       Nobody measured it. So try values until the model fits. **Calibration.**
     notes: |
       Real data: Hagelloch, 1861, 188 children, twelve of whom died. The village
-      model of the last chapter is simulated, and its chances were chosen. Now we
-      fit them. Speak of the children with care.
+      model from "They Talk to Each Other" is simulated, and its chances were
+      chosen. Now we fit them. Speak of the children with care.
 
   - layout: figure
     heading: Fit the chances
@@ -67,7 +67,7 @@ slides:
     body: |
       Bars: real, 1861. Lines: simulated.
     notes: |
-      125 settings tried. The last chapter's choice misses by 18 children a week.
+      125 settings tried. Our first choice misses by 18 children a week.
       Twelve settings come within 2 of the best, which misses by 5. The three
       shown put 12, 9 and 41 in 100 infections at home.
 
@@ -80,7 +80,7 @@ slides:
 
       *Simulated.*
     notes: |
-      The last chapter's chosen chances said nearly half. In every good fit closing
+      The chances we first chose said nearly half. In every good fit closing
       spares hardly any child. The curve also leaves open where they caught it: 9
       to 41 in 100 at home.
 
@@ -201,11 +201,11 @@ slides:
       project more certainty than their models deserve.
 
   - layout: statement
-    heading: Still unsigned
+    heading: A longer letter
     body: |
-      We know how far to trust the model.
-
-      The future will not sign anything.
+      "Nobody has been named yet" to check it against what happens.
     notes: |
-      The director finds the honest letter longer. The doctor finds it truer.
-      Next: choosing something that holds in several futures.
+      The adviser's letter now says that the prices are invented, that visits win
+      only if finding people costs nothing, that nothing has been tested against
+      events and that nobody has been named to check it. The director finds it
+      longer and the doctor finds it truer.

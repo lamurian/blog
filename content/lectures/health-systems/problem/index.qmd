@@ -36,29 +36,29 @@ controlled_fifth <- tapply(ill$controlled, ill$wealth, mean)
 ```
 
 "The problem is that we have no vans." So begins a letter from the head of one of
-the eight health centres, and the director is delighted. A van has a price. It can
-be painted. Somebody can cut a ribbon beside it.
+the eight health centres, and the director is delighted, because a van has a
+price and can be painted, and somebody can cut a ribbon beside it.
 
-The adviser is less pleased. The ministry has money for one thing, high blood
-pressure is killing people, and what do we do? Upstairs they will ask what
-exactly we are doing something about.
+The adviser is less pleased. The ministry
+[telephoned with money for one thing](/lectures/health-systems/whole/),
+US$ 60,000 a year, invented, as are the prices, because high blood pressure is
+killing people. Upstairs they will ask what exactly we are doing something
+about, and the answer should fit in one sentence.
 
-The district and its `r num(n[["adults"]])` adults are **simulated**, made by
-computer. The letter, the people round the table and the papers they quote are
-invented. We have
+The district is our **simulated** one, `r num(n[["adults"]])` adults made by
+computer. The letter, the people round the
+table and the papers they quote are invented. We have
 [read the documents and heard the interviews](/lectures/health-systems/documents/).
-Now somebody has to say what is wrong, in one sentence.
 
 ## An answer dressed as a problem
 
 The adviser tries the sentence on the table. If the problem is that we have no
-vans, what would solve it? Vans. What else would? Nothing. The cure is already
-inside. The vans could arrive on Monday and leave blood pressure where it was.
+vans, only vans would solve it, so the cure is already inside the sentence. The
+vans could arrive on Monday and leave blood pressure where it was.
 
 An early edition of Bardach's guide to policy analysis lists this among the
 common pitfalls: "Defining the solution into the
-'problem'".[^pitfall] "We need more nurses" is the same sentence in a uniform.
-When we [counted them](/lectures/health-systems/workforce/), the province had
+'problem'".[^pitfall] "We need more nurses" has the same fault. When we [counted them](/lectures/health-systems/workforce/), the province had
 enough nurses, in the wrong places.
 
 We want a **problem statement**. It says what is wrong, for whom, how
@@ -72,7 +72,7 @@ The health officer strikes out the vans and writes:
 > treating.
 
 The records officer objects. `r num(n[["treated"]])` adults are being treated, so
-"nobody" is false. And "too many" is a feeling.
+"nobody" is false, and "too many" gives no number.
 
 The second repair counts. Somebody has **high blood pressure** here if one
 measurement shows 140 over 90 millimetres of mercury (mm Hg) or more, or if they
@@ -98,25 +98,22 @@ since, we cannot say, and the sentence had better admit it.
 
 ::: {.takeaway}
 In our district `r num(n[["high"]])` of `r num(n[["adults"]])` adults have high
-blood pressure; only `r pct(share[["told"]])` of them have been told and
+blood pressure. Only `r pct(share[["told"]])` of them have been told and
 `r pct(share[["controlled"]])` have it under control, the poorest less often than
-the richest; it has been a priority on paper since 2021, and our single count
+the richest. It has been a priority on paper since 2021, and our single count
 cannot say whether it is getting better.
 :::
 
-That is the third repair. Nobody will embroider it on a cushion, but each part
-can be checked.
+That is the third repair. Each part of it can be checked.
 
 ::: {.keynumber value="`r num(n[['high']] - n[['told']])`"}
 adults in the simulated district have high blood pressure and have never been
 told.
 :::
 
-Why not?
-
 ## Ask why until somebody can act
 
-"People do not care" is a dead end, and not a kind one. So we keep asking why,
+"People do not care" would end the questions, and unkindly. We keep asking why
 until we reach something that a particular person could change.
 
 High blood pressure often gives no sign,[^who] so somebody who feels well has
@@ -183,7 +180,7 @@ other threads. A problem in which the causes feed one another needs
 
 ## A route you walk to and fro
 
-The adviser pins a route above the desk: the eight steps of the same guide, in an
+The adviser pins a route above the desk, the eight steps of the same guide in an
 edition written with Patashnik.[^steps]
 
 1. Define the problem. *Today.*
@@ -195,8 +192,8 @@ edition written with Patashnik.[^steps]
 7. Decide.
 8. Tell your story.
 
-It looks like a corridor and is walked to and fro: the guide itself says to
-iterate. A count at step 2 has already sent us back to step 1.
+The list looks like a corridor, but the guide itself says to iterate. A count at
+step 2 has already sent us back to step 1.
 
 ## Turn every knob
 
@@ -283,13 +280,13 @@ answers are the **criteria**.
 - Will those concerned accept it?
 - How much do we know, and how much do we assume?
 
-"Show me the options first," says the director. "No," says the adviser. Once the figures are out, the
-important criterion turns out to be the one your favourite wins. The page is
-dated.
+"Show me the options first," says the director. "No," says the adviser. Once the
+figures are out, people tend to find that the criterion their favourite wins is
+the important one. So the page gets a date.
 
 ## A sum on the back of an envelope
 
-Now the four options properly. Prices and budget are invented. A drop in pressure
+Now we take the four options one by one. Prices and budget are invented. A drop in pressure
 is either borrowed from research or assumed.
 
 ```{r}
@@ -325,8 +322,8 @@ villages_seen <- length(unique(people$village[visits$helped]))
 untold_seen <- sum(visits$helped & people$told == 0)
 ```
 
-The course's model also says whom each option would reach, and at what yearly
-cost. @fig-reach shows the answer, after the sum.
+The course's model also says whom each option would reach and at what yearly
+cost.
 
 ::: {.walkthrough title="Whom does each option reach, and what does it cost?"}
 1. Free tablets are for those told and not treated. The sketch assumes that about
@@ -383,11 +380,12 @@ ggplot(dots, aes(cost, helped)) +
   labs(x = "Cost in a year (US$ thousand)", y = "People reached")
 ```
 
-Here most people go wrong. Less salt reaches `r num(helped[3])`, so it helps
-most? That counts heads. A gram less salt lowers a person's pressure by about
+It is tempting to read @fig-reach as saying that less salt helps most, since it
+reaches `r num(helped[3])`. A gram less salt lowers a person's pressure by about
 `r sprintf("%.0f", o["salt", "effect"])` mm Hg, a visit by
 `r o["visits", "effect"]` and a tablet, we assume, by
-`r o["tablets", "effect"]`. Reached is not the same as how much.
+`r o["tablets", "effect"]`. So the count of people reached leaves out how much
+each of them gains.
 
 Of the tablet money,
 US$ `r num(settings$c_tablet * n[["treated"]])` goes to people already on
@@ -405,22 +403,24 @@ wrote these?" A few people round one table.
 
 The health committee's minutes for 2023 say that "the village heads were not
 invited". The `r num(n[["high"]] - n[["told"]])` never told cannot speak as
-patients, since they do not know that they are. A villager might say that the
-trouble is a lost day's pay, and back we go to step 1.
+patients, since they do not know that they are patients. A villager might say
+that the trouble is a lost day's pay, and back we would go to step 1.
 
-Good practice writes the statement with the people in it. No statement can
-choose, yet it can lean. Ours speaks of being told and under control, which
-visits and tablets touch directly. Had it spoken of the salt in the district's
-pots, another option would look like the natural one. Naming no solution is not
-the same as favouring none.
+Good practice is to write the statement with the people it is about. A statement
+makes no choice, yet it can lean towards one. Ours speaks of being told and
+under control, which visits and tablets touch directly. Had it spoken of the
+salt in the district's pots, another option would look like the natural one. So
+a sentence with no solution in it may still favour one.
 
-"Fine," says the director. "Which one?" Carry on as now is cheapest. Tablets, as
-assumed, lower pressure most for each person. Visits find the never told, if
-finding them is free. Less salt reaches everybody for a dollar a head.
+"Fine," says the director. "Which one?"
 
-Four options lie on one table, and each is the best at something.
-[Weigh It in the Open](/lectures/health-systems/tradeoffs/) has three people, one
-table of facts, and three winners.
+"None yet," says the adviser. Carry on as now is cheapest. Tablets, as we
+assume, lower pressure most for each person. Visits find the never told, if
+finding them is free, and less salt reaches everybody for a dollar a head.
+
+At the foot of the dated page, under the sentence, the criteria and the four
+options, you write that no village head and none of those never told had a hand
+in it.
 
 [^pitfall]: The words are a heading in the contents of Bardach E, *A Practical
     Guide for Policy Analysis: The Eightfold Path to More Effective Problem

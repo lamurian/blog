@@ -13,7 +13,7 @@
     },
     "fig-streams": {
       "alt": "Three wavy lines run from left to right, labelled problem, solution and politics. Far along they come together inside a narrow shaded band labelled window, and then part again.",
-      "caption": "A drawing, not data. Three streams run apart and meet for a short time. After Kingdon.",
+      "caption": "A sketch with no data behind it. Three streams run apart and meet for a short time. After Kingdon.",
       "code": "x <- seq(0, 10, by = 0.05)\napart <- 1 - exp(-(x - 7)^2 / 2.5)\nstream <- function(height, shift, name) data.frame(x = x,\n  y = 2 + apart * (height - 2 + 0.15 * sin(2 * x + shift)),\n  of = name)\nstreams <- rbind(stream(3.3, 0, \"problem\"),\n  stream(2, 2, \"solution\"), stream(0.7, 4, \"politics\"))\nnames_at <- data.frame(x = 0, y = c(3.75, 2.45, 1.15),\n  of = c(\"problem\", \"solution\", \"politics\"))\nggplot(streams, aes(x, y, colour = of, linetype = of)) +\n  annotate(\"rect\", xmin = 6.55, xmax = 7.45, ymin = 0.4,\n           ymax = 3.7, fill = \"#0f7981\", alpha = 0.15) +\n  geom_line(linewidth = 1.2) +\n  geom_text(data = names_at, aes(label = of), hjust = 0) +\n  annotate(\"text\", x = 7, y = 3.95, label = \"window\") +\n  scale_colour_manual(values = c(problem = \"#8a4b00\",\n    solution = \"#0f7981\", politics = \"#484d54\")) +\n  scale_linetype_manual(values = c(problem = \"solid\",\n    solution = \"longdash\", politics = \"dotdash\")) +\n  labs(x = \"Time\", y = NULL) +\n  theme(legend.position = \"none\", axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-streams-1.svg",
       "output": ""
@@ -107,8 +107,8 @@
     "content/lectures/health-systems/agenda/figures/fig-speeds-1.svg": "b417609fd2da52a7fa8c74c038e827824865f6b20cdc11a8f8d2797b28ea4b9a",
     "content/lectures/health-systems/agenda/figures/fig-streams-1.svg": "8bc333131a2f9f1005d11e609d2e7065cdb8b210413a829a5c03e5dc45bed75c",
     "content/lectures/health-systems/agenda/figures/fig-village-1.svg": "73eb508aecfa088a1d9f36567f86c1aeb5b33bf3a597031174adf5ed1811d40f",
-    "content/lectures/health-systems/agenda/index.md": "867e4873f9b5d627ef594a68443981ce03b8088be8b8b4c8c600c7343a798f80",
-    "content/lectures/health-systems/agenda/index.qmd": "578bb8a844e08fd39a3789d190a84c952f35e57c4e3fc0863880372857eafc87",
+    "content/lectures/health-systems/agenda/index.md": "4c2fa18079f37804faaa5f6d8982cef21ad462fb7b624ec5f71456c885e2542f",
+    "content/lectures/health-systems/agenda/index.qmd": "f842ba6cd2c8543601382f2924d8586549830b08841cff9e5627f07fdec53ada",
     "content/lectures/health-systems/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-systems/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
     "content/lectures/health-systems/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",

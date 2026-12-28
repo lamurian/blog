@@ -58,7 +58,7 @@ slides:
       with no process. Ask where "tablets handed over" belongs.
 
   - layout: statement
-    heading: An indicator is useful for a question
+    heading: Before trusting an indicator
     body: |
       Which question? Divided by what? Counted the same way? There for everyone?
     notes: |
@@ -216,12 +216,9 @@ slides:
       of its health system.
 
   - layout: statement
-    heading: An average is fair to nobody
+    heading: '"Whose toilets?"'
     body: |
-      Of a hundred people with high blood pressure, how many end up with it under
-      control?
-
-      Where do the others drop out?
+      A country can have 80 in a hundred with a toilet and a village where few do.
     notes: |
-      Every number today was for a whole country. The next chapter, The Leaking
-      Pipe, goes into a district. That district is simulated.
+      The health officer's point. Every number here is for a whole country, and
+      the table cannot see that village.

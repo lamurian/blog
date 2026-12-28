@@ -18,21 +18,19 @@ params:
 ---
 
 
-The adviser has drawn a pipe on the back of an envelope. A hundred people with
-high blood pressure go in at one end. At the other, only
-9 come out with their pressure treated and brought down.
+"Care is free," says the director. "Nobody pays to see a nurse at any of our
+eight health centres. I signed it myself." The adviser has drawn a pipe on the
+back of an envelope, with a hundred people with high blood pressure going in at
+one end and only 9 coming out with their pressure treated
+and brought down. "Then where are the other 91?"
 
-"But care is free," says the director. "Nobody pays to see a nurse at any of our
-eight health centres. I signed it myself."
-
-"Then where are the other 91?" asks the adviser.
-
-The district behind the envelope does not exist. Its
-96 villages and 20,399 adults are
-**simulated**, made by computer. In our story the visit and the measurement are
-free there, and tablets are not. After
-[an average that was fair to nobody](/lectures/health-systems/performance/), we
-ask where care gets lost.
+The ministry has telephoned with money for one thing against high blood pressure,
+and the analysis behind the adviser's choice is yours
+([Nobody Runs It](/lectures/health-systems/whole/)). The district on the
+envelope is the one where the four options will be tried. It has
+96 villages, 8 health centres and 20,399
+adults, all simulated. In our story a visit and a measurement cost nothing there,
+and tablets must be paid for.
 
 {{% lectures/code %}}
 
@@ -64,7 +62,7 @@ left
 
 ## Free is one door
 
-The director's first answer is quick. Every village belongs to a health centre,
+The director has an answer ready. Every village belongs to a health centre,
 and the centres charge nothing. So everybody is covered.
 
 The health officer asks about somebody in the village
@@ -143,9 +141,9 @@ Such a chain is often called a **care cascade**. For one measured in real
 people, across a whole country, see
 [Test Everybody?](/lectures/community-epidemiology/screening/)
 
-The first misreading waits here. It is tempting to say that
-73 in 100 did not bother. The pipe says nothing
-of the kind. It shows where people were lost, not whose doing it was.
+It is tempting to say that 73 in 100 did not
+bother, and the pipe says nothing of the kind. It shows where people were lost
+and leaves open whose doing that was.
 
 {{% lectures/keynumber %}}
 9 in 100
@@ -175,11 +173,10 @@ ggplot(pipe, aes(y = step)) +
 
 ## Five places to get lost
 
-"Your pipe has three joints," says the health officer. "Mine has five."
-
-They come from a paper by Tanahashi in the bulletin of the World Health
-Organization, 1978.[^2] Each step is a share of everybody who needs the
-service, not only of those at the door, so the numbers can only fall.
+"Your pipe has three joints," says the health officer. "Mine has five." They come
+from a paper by Tanahashi in the bulletin of the World Health Organization,
+1978.[^2] Each step is a share of everybody who needs the service,
+whether or not they came to the door, so the numbers can only fall.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -199,11 +196,11 @@ Tanahashi's five steps, and what we can see of them.
 
 A large drop between one step and the next is a **bottleneck**. The paper is
 frank that a bottleneck "shows where the difficulty in service provision lies,
-but it does not pinpoint the factor responsible". Our two "roughly" are rough
-indeed. Somebody may visit a centre many times and never be told.
+but it does not pinpoint the factor responsible". Our two "roughly" are very
+rough, since somebody may visit a centre many times and never be told.
 
-Hold on to the last step. The share of those in need who actually get the
-benefit is now called **effective coverage**.[^3] The director's count, all who
+The share of those in need who actually get the benefit, the last step, is now
+called **effective coverage**.[^3] The director's count, all who
 belong to a centre, gives 100. Effective coverage, as near as we can measure it,
 is 9.
 
@@ -259,8 +256,8 @@ such a gap in a number or two is the subject of
 [The Average Hides](/lectures/community-epidemiology/inequality/).
 
 Far villages are also the poorer ones, so do not add the panels up as two
-separate causes. Still, one question can be answered by hand. Do the poor lose
-out at the first joint, or at the second?
+separate causes. We can still work out by hand at which joint the poor lose
+out.
 
 {{% lectures/walkthrough id="2" %}}
 Where does the gap between poorest and richest open?
@@ -426,8 +423,8 @@ prevented at 8.6 million. Of these, 5.0 million were people who used care that
 was not good enough, and 3.6 million people who did not use it. In their
 estimate, for these treatable causes, more die of poor care than of no care.
 
-Read it as a size, not as a count of death certificates. The deaths are
-themselves modelled, and "extra" means more than in 23 high income countries.
+Read these figures for their size. They are modelled and count no death
+certificates, and "extra" means more than in 23 high income countries.
 Extra deaths among people who had used care were put down to its quality, those
 lost along the way included. Missing figures on who used care were filled
 in.
@@ -451,7 +448,7 @@ option reaches it.
 
 </div>
 <!--slot-->
-The parts of the system are suspects, not findings.
+The parts of the system named here are suspects that still need checking.
 {{% /lectures/table %}}
 
 Carry on as now leaves every leak open. Less salt is not in the table. It aims
@@ -492,27 +489,27 @@ to those treated. They cannot reach anybody who has not been told.
 
 Most of the money goes to the 1,419 already on tablets. That
 matters to their households, and may help some to keep taking them, which this
-sketch does not count.
+model does not count.
 
-Visits go to the door. In the sketch they reach 4,211
+Visits go to the door. In the model they reach 4,211
 people with high blood pressure, poorest villages first, until the US\$ 60,000
-a year runs out.
-Of these, 3,170 were never told. But
-the sketch takes for granted that visitors know which doors to knock on. Finding
-them means measuring in every house, and the sum charges nothing for that. The
-effect it borrows comes from a trial in South Asia, where home visits came with
-trained doctors and coordinated care.[^6]
+a year runs out. Of these, 3,170 were
+never told. The model takes for granted that visitors know which doors to knock
+on. Finding them means measuring in every house, and the sum charges nothing for
+that. The effect it borrows comes from a trial in South Asia, where home visits
+came with trained doctors and coordinated care.[^6]
 
-The second misreading is to fund the biggest leak and stop. Suppose everybody
-were told tomorrow and then fared like those told now. Then
+Closing only the biggest leak would not be enough either. Suppose everybody were
+told tomorrow and then fared like those told now. Then
 80 in 100 would be treated and
 35 controlled. Most would still not be
 there.
 
 {{% lectures/takeaway %}}
 
-An option can help only at the leak it touches. Ask of every plan whom in the
-pipe it meets.
+Of 100 adults with high blood pressure, 73 have
+never been told. Free tablets cannot reach them and add only about
+3 in 100 to those treated.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -542,20 +539,19 @@ Good practice starts as we did, with a count at each step, split by place and
 wealth. Then somebody has to go and ask why. In Kenya, McCollum and colleagues
 took Tanahashi's steps into interviews and group discussions.[^7]
 
-Our envelope has large blanks: whether a nurse or a tablet was there, whether
-people were willing, why anybody stopped. It is also one snapshot, not anybody's
-journey. The adviser should not send it upstairs as an explanation.
+Our pipe has large blanks. It does not show whether a nurse or a tablet was
+there, whether people were willing or why anybody stopped. It is also one
+snapshot and follows nobody over time, so the adviser should not send it upstairs
+as an explanation.
 
 The health officer has a suspect for the first joint all the same. "Ask the
 nurses at the far centres. Some mornings nobody has time to take a pressure."
+The adviser asks whether we know that. "No," says the health officer. "It is what
+they say."
 
-"Do we know that?"
-
-"No. It is what they say."
-
-One leak now has a name, not yet a proof: nobody was there. Are there too few
-nurses? [Enough Nurses, Wrong Places](/lectures/health-systems/workforce/) goes
-and counts them.
+For the line upstairs, then, free tablets cannot reach anybody who was never
+told. Visits could, if the visitors knew which doors to knock on. That nobody had
+time to take a pressure is, so far, only something we have heard.
 
 [^1]: Levesque JF, Harris MF, Russell G. Patient-centred access to health
     care: conceptualising access at the interface of health systems and

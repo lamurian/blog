@@ -18,21 +18,21 @@ params:
 ---
 
 
-The adviser lays a sheet of paper on the table, and a pencil beside it. On the
-sheet are 20 names.
+The ministry has telephoned with money for one thing, because high blood
+pressure is killing people. The adviser lays a sheet of paper and a pencil in front of you. On the sheet are
+20 names.
 
-"Last week [a window opened](/lectures/health-systems/agenda/)," says the
-adviser. "Who is standing in front of it?"
+"Draw me the map," says the adviser. "Who can help this, and who can stop it?"
 
-"Nobody," says the director. "Whatever we choose will be a good plan."
+"Nobody will stop it," says the director, who likes a plan that can be built and
+seen.
 
-"Good plans are stopped by somebody. Who?"
-
-The district has US\$ 60,000 a year and four options: **carry on as now**, **free
-tablets**, **nurses and volunteers who visit** people at home, and **less salt in
-food**, agreed with the food makers. The sheet and every score on it are
-**invented**. Carry on as now has no scores, since it needs nobody's yes. That is
-its great political strength.
+[The ministry's call](/lectures/health-systems/whole/) left four ways to spend
+US\$ 60,000 a year in our simulated district of 20,399 adults, **carry on as
+now**, **free tablets**, **nurses and volunteers who visit** people at home, and
+**less salt in food**. The money and the prices are invented. So is the sheet,
+names and scores alike. Carry on as now has no score, since it needs nobody's
+yes.
 
 {{% lectures/code %}}
 
@@ -46,8 +46,8 @@ half <- sum(a$power) / 2
 
 ## Start with a list
 
-The first job is dull. Write down everyone who could help or hinder the
-decision, or is touched by it, and ask each who else belongs there. Such a
+Write down everyone who could help or hinder the decision, or is touched by it,
+and ask each of them who else belongs on the list. Such a
 person or group is a **stakeholder**, or **actor**, and working through them is
 a **stakeholder analysis**.[^1]
 
@@ -119,9 +119,8 @@ The director counts hands. For visits, 12 names are for,
 
 "Which two are against?" asks the doctor.
 
-The doctors' association, and the finance office, with power 5. Hands do not all
-weigh the same. The obvious repair is to multiply each position by the power
-behind it, and add.
+The doctors' association, and the finance office, which has power 5. The obvious
+repair is to multiply each position by the power behind it, and add.
 
 {{% lectures/walkthrough id="1" %}}
 What does less salt score among four actors?
@@ -146,8 +145,8 @@ What does less salt score among four actors?
 
 {{% lectures/result %}}
 
-Less salt scores +6. Three friends outweigh one
-opponent, or so it seems.
+Less salt scores +6, because the three in favour
+outweigh the one against.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -177,11 +176,12 @@ sum(few$points)
 
 Over all 20 rows, free tablets score +33,
 visits +36 and less salt +23.
-This is a **weighted sum**, and it looks wonderfully exact.
+This is a **weighted sum**, and it looks very exact.
 
 "Visits," says the director.
 
-"By 3," says the adviser. "3 of what?"
+"By 3 points," says the adviser, "of position times power. Somebody guessed
+both."
 
 {{% lectures/code %}}
 
@@ -213,22 +213,15 @@ score
 
 ## One no is enough
 
-Look again at less salt. 10 actors are for it,
-4 against, and the sum is well above zero. But this
-option is an agreement, with no law behind it. If the noodle and snack makers
-refuse, their recipes stay, and no goodwill at the health centres takes the salt
-out of a packet.
+Look again at less salt. 10 actors are for it and
+4 against, and the sum is well above zero. But the
+salt would be cut by agreement, with no law behind it. If the noodle and snack
+makers refuse, their recipes stay as they are, and goodwill at the health
+centres takes no salt out of a packet. A refusal that stops a plan whatever the
+others say is a **veto**.
 
-A refusal that stops a plan whatever the others say is a **veto**.
-
-{{% lectures/takeaway %}}
-
-One veto beats ten smiles.
-
-{{% /lectures/takeaway %}}
-
-The power score does not say who holds one. Ask it separately, option by option:
-can this happen if they say no? Our answers are judgements, not on the sheet.
+The power score does not say who holds one, so we judge that ourselves, option
+by option.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -244,15 +237,15 @@ can this happen if they say no? Our answers are judgements, not on the sheet.
 Who holds a veto, as we judge it. Invented.
 {{% /lectures/table %}}
 
-The best scoring option has the
-[keeper of the money](/lectures/health-systems/money/) against it. And a no can
-come after a yes. Scotland's parliament passed a law for
+Visits top the sum, and the
+[keeper of the money](/lectures/health-systems/money/) is against them. A no can
+also come after a yes. Scotland's parliament passed a law for
 a [minimum price of alcohol](/lectures/health-systems/policy/) on 24 May 2012.
 The Scotch Whisky Association challenged it in court and lost, in November 2017.
 The price came into force on 1 May 2018.[^3] An actor who loses in the end
 can still make you wait.
 
-The lead of visits is also thinner than it looks.
+The lead of visits is small as well.
 
 {{% lectures/walkthrough id="2" %}}
 What if the finance office is one step colder?
@@ -271,8 +264,7 @@ What if the finance office is one step colder?
 
 {{% lectures/result %}}
 
-Visits drop to 31, behind free tablets at 33. One
-guess, moved by one step, changes the winner.
+Visits drop to 31, behind free tablets at 33.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -290,8 +282,15 @@ new_score
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The scores are softer still. Nobody ever said that power 4 is twice power 2.
+The scale of power is our own choice too, since nothing says that power 4 is
+twice power 2.
 
+{{% lectures/takeaway %}}
+
+Visits lead free tablets by 36 to 33, and
+one step by the finance office puts them behind, at 31.
+
+{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 What if power doubled at each step?
 <!--slot-->
@@ -320,17 +319,17 @@ double
 
 ## Draw the map
 
-A list of twenty is hard to see. Draw each actor, position across and power
-upwards, one picture for each option. This is a **political map**.
+Twenty names are hard to take in as a list, so we draw them, position across and
+power upwards, with one picture for each option. This is a **political map**.
 
 <figure id="fig-map">
 <img src="figures/fig-map-1.svg" alt="A map of 20 dots for less salt in food. High on the far left: the noodle makers, strongly against with power 4. Top centre: the governor, with power 5, at neither for nor against. To the right, many actors for it, among them the finance office with power 5 and the ministry of health strongly for with power 4. At the bottom, street food sellers against and people in far villages at neither, both with power 1 and not having heard of the plan." loading="lazy">
 <figcaption>Figure 1: Less salt in food: position against power for all 20 invented actors, one dot each. A hollow dot has not heard of the plan.</figcaption>
 </figure>
 
-Read <a href="#fig-map" class="quarto-xref">Figure 1</a> from the top. High on the left, where the danger is, the noodle
-makers stand alone. High on the right are powerful friends. High in the middle is
-the governor, who would sign and has not taken a side.
+Read <a href="#fig-map" class="quarto-xref">Figure 1</a> from the top. The noodle makers stand alone high on the left,
+where the danger is, and powerful friends are high on the right. In the middle
+at the top is the governor, who would have to sign and has not taken a side.
 
 {{% lectures/code %}}
 
@@ -383,8 +382,8 @@ what?"
 Steven Lukes described three ways in which power is
 exercised.[^4]
 
-**Deciding.** The governor signs, or the finance office withholds. This face we
-can see, and our numbers mostly measure it.
+**Deciding.** The governor signs, or the finance office withholds the money. We
+can see this face, and our numbers mostly measure it.
 
 **Keeping a matter off the table.** Suppose the trade and industry office lets it
 be known that salt is no subject for an election year. Nobody votes no, and there
@@ -392,16 +391,16 @@ is nothing to score.
 
 **Shaping what people wish for.** Nobody in a far village may ask for a nurse at
 the door, never having seen one. A lifetime of salty packets can teach a tongue
-what soup should taste like. People who want nothing different put up no fight.
+what soup should taste like, and people who want nothing different do not argue
+for it.
 
-The last two examples are guesses, and hard to prove anywhere. A quiet table is no proof
-that all agree.
+The last two examples are guesses. So when nobody objects, we cannot conclude that everybody agrees.
 
 ## The smallest numbers
 
-People in far villages have power 1. Though strongly for visits, they add only
-2 to the score of
-36. Strike them off and visits still lead.
+People in far villages have power 1. They are strongly for visits and still add
+only 2 to the score of
+36, so visits would lead without them.
 
 We can ask the course's
 [model of the district](/lectures/health-systems/microsimulation/) whom each
@@ -416,10 +415,10 @@ visits reach 80; within 2 km,
 4 of the near, since they help only people who
 have [been told](/lectures/health-systems/coverage/).
 
-The far do well partly because we chose to visit the poorest villages first. The
-model also charges nothing for finding people never told, which means measuring
-in every house. Even so, those with the least say may have the most to gain, and
-a sum weighted by power is built to overlook them.
+The far do well partly because we chose to visit the poorest villages first.
+Somebody would also have to measure in every house to find the people never
+told, and the model charges nothing for it. Even so, the people with the least say may have the most to
+gain, and a sum weighted by power is built to overlook them.
 
 {{% lectures/code %}}
 
@@ -448,14 +447,8 @@ round(100 * reach)
 
 So we let chance move them. An option has a **majority** here when those for it
 hold more than half of all 56 power points, and on the sheet all
-three do. In each run of a computer, every position may slip one step:
-
-- for an actor who has heard of the plan, one step down with 1 chance in 6, one
-  step up with 1 in 6, and otherwise not at all;
-- for one who has not, down, not at all and up with 1 chance in 3 each.
-
-Nothing goes beyond −2 or +2 and power stays put. We do 10,000 runs, seeded at
-2024 so that anyone can repeat them.
+three do. In each of 10,000 runs of a computer, every position may slip one step
+up or down, more readily if the actor has not heard of the plan.
 
 <figure id="fig-shake">
 <img src="figures/fig-shake-1.svg" alt="Three histograms of the power points behind an option. All three spread from about 20 to about 40 around the dashed line at half. A majority survives in 63 of 100 runs for free tablets, 77 for visits and 62 for less salt." loading="lazy">
@@ -476,7 +469,11 @@ since one step cannot carry them from strongly against to for.
 Does the rule for shaking matter?
 <!--slot-->
 
-Our rule is our invention. Here everybody moves with the smaller chance, then
+Our rule is our invention. An actor who has heard of the plan moves one step
+down with 1 chance in 6, one step up with 1 in 6, and otherwise not at all. For
+one who has not, down, not at all and up have 1 chance in 3 each. Nothing goes
+beyond −2 or +2 and power stays put. The runs are seeded at 2024, so that anyone
+can repeat them. Here everybody moves with the smaller chance, then
 everybody with the larger.
 
 With the smaller chance, a majority survives in 67,
@@ -563,8 +560,8 @@ Does the rule for shaking matter?
 
 ## What could move
 
-A map is a photograph of people who can walk. The same guide, by Reich and
-Campos, names four things a strategy can try to change: actors' positions, their
+People can move on the map. The same guide, by
+Reich and Campos, names four things a strategy can try to change: actors' positions, their
 power, their number on each side, and how the problem or solution is seen. In
 short, **position, power, players and perception**.
 
@@ -583,39 +580,40 @@ short, **position, power, players and perception**.
 Four kinds of move, with invented examples.
 {{% /lectures/table %}}
 
-Actors who agree to push together form a **coalition**: the nurses, the patients'
-group and the village heads might ask for visits in one voice.
+Actors who agree to push together form a **coalition**. The nurses and the
+village heads might ask for visits in one voice.
 
 The same knowledge can be used to push people around. The guide's examples of
 weakening opponents include "questioning the motives of opponents, reducing
 their public visibility, or denying them material resources". It also says
-that political analysis is not ethical analysis. Our limit: say nothing false,
-pay nobody quietly, and make no move you could not describe to the person it is
-aimed at.
+that political analysis is not ethical analysis. So we set ourselves a limit. We
+will say nothing false, pay nobody quietly, and make no move that we could not
+describe to the person it is aimed at.
 
 ## Who holds the pencil
 
-The tablet supplier strongly wants free tablets and a large contract. That is no
-sin. Trouble starts when somebody who should judge for others has a
-stake of their own: a committee member whose travel the supplier
-pays, or an analyst who hopes for a job there next year.
+The tablet supplier strongly wants free tablets and a large contract, and there
+is no sin in that. Trouble starts when somebody who should judge for others has
+a stake of their own, such as a committee member whose travel the supplier pays,
+or an analyst who hopes for a job there next year.
 
 A report of the United States Institute of Medicine defines a **conflict of
 interest** as circumstances that create a risk that judgement about a primary
 interest is unduly influenced by a secondary one.[^5] It is a risk, to be
 declared and managed, and no proof that anybody has done wrong.
 
-You are not above the map either. You may already like visits. Add a
-twenty-first row with what you want, and ask a colleague to score the other
-twenty without seeing your scores.
+You may already like visits. Add a twenty-first row
+with what you want, and ask a colleague to score the other twenty without seeing
+your scores.
 
-Then lock it up. It says who is weak and what somebody might be offered, and the
-guide notes that a client may keep such a report within a small team. In one
-district, "the noodle makers" are people with names.
+Then keep the sheet locked away. It says who is weak and what somebody might be
+offered, and the guide notes that a client may keep such a report within a small
+team. In a real district the noodle makers would be people with names.
 
 ## Then do it again
 
-The advice is to go round more than once: draw, ask again, correct.[^6]
+The advice is to go round more than once, drawing, asking again and
+correcting.[^6]
 A map shows one moment, so its use for telling the future runs out.[^7] An
 election or a new finance officer can move several dots at once. Researchers who
 used the method on health financing reforms in South Africa and Tanzania found
@@ -631,8 +629,9 @@ villages have not heard of the plan."
 
 "The village heads," says the adviser. "I think."
 
-The map is made of what people told us. How far may we believe it? After the
-summer, [What the Paper Says](/lectures/health-systems/documents/).
+On the sheet the village heads have not heard of the plan either. So nobody who
+spoke for the far villages had been told what the plan was. Visits lead thinly,
+and part of that lead rests on wishes we know only at second hand.
 
 [^1]: Varvasovszky Z, Brugha R. A stakeholder analysis. *Health Policy
     and Planning*. 2000;15(3):338-345.

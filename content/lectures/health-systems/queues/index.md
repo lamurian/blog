@@ -19,19 +19,20 @@ params:
 ---
 
 
-The door of the health centre opens at eight. On the second morning in the file,
-31 people are standing at it before then, and it is raining.
+It is raining, and 31 people are standing at the door of a health
+centre before it opens at eight. This is the second morning in a file that the
+records officer has brought in.
 
 "We have two nurses," says the director. "Give me a third and the queue goes."
 
 "A third nurse is a salary," says the adviser. "Every month, for years. Will one
 more nurse shorten the wait?"
 
-[Water in the Bath](/lectures/health-systems/stocks/) followed nurses over years.
-Now we follow them through one morning. The records officer brings a file of
-20 of them. It is **simulated**: the centre and its patients are made by
-computer. It holds when each patient came, when a nurse called them, and how many
-minutes they had.
+You have been doing the adviser's sums since [the ministry's
+call](/lectures/health-systems/whole/) about high blood pressure, so the question
+comes to you. The file covers 20 mornings and is **simulated**, which means
+that the centre and its patients are made by computer. It holds when each patient
+came, when a nurse called them and how many minutes they had.
 
 {{% lectures/code %}}
 
@@ -95,7 +96,7 @@ through that crowd, and whoever walks in at a quarter past eight joins the back.
 In <a href="#fig-arrival" class="quarto-xref">Figure 1</a>, those who arrive in the half hour after opening wait
 96 minutes on average, and after eleven 33. Counted
 from arrival, rain and all, everybody's mean wait is 65
-minutes: our count forgives the closed door.
+minutes, so our count forgives the closed door.
 
 {{% lectures/code %}}
 
@@ -134,28 +135,29 @@ c(first_half_hour = early_after, after_11 = late,
 ## A clock that jumps
 
 To ask "what if" we need a copy of the morning that we may change. It need not
-tick minute by minute. Only two things change anything: somebody arrives, or
-a nurse finishes. So we keep a list of what is coming, jump to the nearest item,
-deal with it, and add whatever it causes.
+tick minute by minute, because only an arrival or a nurse finishing changes
+anything. So we keep a list of what is coming, jump to the nearest item, deal
+with it and add whatever it causes.
 
 {{% lectures/walkthrough id="1" %}}
-Five patients and one nurse: who waits, and how long?
+When five patients share one nurse, who waits and how long?
 <!--slot-->
 
-1.  Take five invented patients: when each comes, and the minutes each needs.
+1.  Take five invented patients, with the time each comes and the minutes each
+    needs.
 
-    A: 7:50, 10 min
+    A comes at 7:50 for 10 minutes
 
-    B: 7:55, 6 min
+    B at 7:55 for 6
 
-    C: 8:05, 12 min
+    C at 8:05 for 12
 
-    D: 8:30, 5 min
+    D at 8:30 for 5
 
-    E: 8:32, 8 min
+    E at 8:32 for 8
 
-2.  The door opens. The nurse takes A, and we add an event to the list: A is done
-    at 8:10. B waits.
+2.  The door opens. The nurse takes A, and we add to the list that A is done at
+    8:10. B waits.
 
     8:00 A starts
 
@@ -207,11 +209,11 @@ five
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is **discrete-event simulation**: a list of events, a clock that jumps from
-one to the next, people who queue, and something there is too little of. A task
-force of two societies, for health economics and for medical decisions, advises
-it "when the problem under study involves constrained or limited
-resources".[^1] Our program does what you just did, with two nurses.
+This is **discrete-event simulation**, made of a list of events, a clock that
+jumps from one to the next, people who queue and something there is too little
+of. A task force of two societies, for health economics and for medical
+decisions, advises it "when the problem under study involves constrained or
+limited resources".[^1] Our program does what you just did, with two nurses.
 
 {{% lectures/code %}}
 
@@ -241,7 +243,7 @@ morning <- function(arrive, minutes, nurses = 2) {
 ```
 
 {{% lectures/then %}}
-Five patients and one nurse: who waits, and how long?
+When five patients share one nurse, who waits and how long?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
@@ -250,20 +252,20 @@ Five patients and one nurse: who waits, and how long?
 Before changing anything, we give the program the arrivals and minutes of the
 20 mornings and ask it who was called when.
 
-It returns all 1,114 starting times. Do not applaud. The file was made
-by the same rule that the program follows. A real morning would not come back so
-neatly: a nurse is called away, somebody is let in first. Still, a model that
-cannot give back the mornings we know has no business with mornings nobody has
-seen.
+It returns all 1,114 starting times. Do not applaud, because the file
+was made by the same rule that the program follows. A real morning would not come
+back so neatly, since a nurse gets called away or somebody is let in first.
+Still, a model that cannot give back the mornings we know has no business with
+mornings nobody has seen.
 
 Twenty mornings are few, so we make new ones. Put all 1,114
 patients in a box, as cards. For each new morning, take the head count of one of
 the 20 at random, and draw that many cards, putting each back.
 
 A thousand such mornings give a mean wait of 59 minutes, so the
-cards behave like the file. Single mornings are all over the place: nine in ten
-lie between 25 and 90 minutes. Judge a change by
-one Monday and you have mostly measured Monday.
+cards behave like the file. Single mornings are all over the place, and nine in
+ten lie between 25 and 90 minutes. A change judged
+on one morning would mostly measure that morning.
 
 {{% lectures/code %}}
 
@@ -333,7 +335,7 @@ minutes for the two who walk in together at twenty past.
 
 <figure id="fig-curve">
 <img src="figures/fig-curve-1.svg" alt="Mean wait against the share of time the nurses are busy. A curve stays low, about 3 minutes at 50 per cent and 13 at 80, then shoots up to about 73 at 95 per cent. The dots from the program lie on or near the line." loading="lazy">
-<figcaption>Figure 2: The busier the nurses, the faster the wait grows. A simulated textbook queue: dots are our program, the line is the formula.</figcaption>
+<figcaption>Figure 2: The busier the nurses, the faster the wait grows. In this simulated textbook queue the dots are our program and the line is the formula.</figcaption>
 </figure>
 
 So our morning has two troubles at once, a crowd and luck. The formula cannot
@@ -342,7 +344,9 @@ simulate.
 
 {{% lectures/takeaway %}}
 
-Enough nurses on average does not mean a free nurse when somebody arrives.
+The two nurses have 480 minutes for about 460 minutes of work, and
+people still wait 59 minutes on average, because they come in a
+crowd and by luck.
 
 {{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
@@ -438,8 +442,8 @@ ggplot(smooth, aes(busy, wait)) +
 
 ## A third nurse, or a sheet of times
 
-Now change one thing: a third nurse, with the same people arriving at the same
-times. Then try something cheaper instead. Keep two nurses and give each patient
+Now change one thing and add a third nurse, with the same people arriving at the
+same times. Then try something cheaper instead. Keep two nurses and give each patient
 a time to come, spread evenly from 8:00 to 11:30, in the order in which they used
 to arrive.
 
@@ -455,7 +459,7 @@ to arrive.
 
 </div>
 <!--slot-->
-Simulated: averages of the 20 known mornings, replayed.
+Simulated averages of the 20 known mornings, replayed.
 {{% /lectures/table %}}
 
 The director is right about the third nurse.
@@ -527,8 +531,8 @@ beats
 
 ## Who can keep an appointment?
 
-The sheet's number rests on two assumptions: people come when asked, and nobody
-is hurt by being asked.
+The sheet's number rests on two assumptions, that people come when asked and that
+nobody is hurt by being asked.
 
 "They come on the morning bus," says the health officer. "There is one."
 
@@ -543,8 +547,8 @@ With half keeping their time the wait is 34 minutes (<a href="#fig-keep" class="
 better than now and worse than a third nurse. The sheet needs about
 65 in 100.
 
-And who can be given a time? Somebody with high blood pressure who is due next
-month, yes. A child who woke up with a fever, no. Blood pressure is only
+Not everybody can be given a time. Somebody with high blood pressure who is due
+next month can, and a child who woke up with a fever cannot. Blood pressure is only
 31 visits in 100 in our file. Suppose
 they alone get times, late in the morning, after the crowd.
 
@@ -620,9 +624,9 @@ round(booked)
 "Give blood pressure its own afternoon," says the doctor. Suppose they all move
 to the afternoon of the same day, with the same habits as before.
 
-"Put a volunteer at the door," says the engineer, "to take a first look: measure,
-write it down." Suppose that saves the nurse 2 minutes a patient, a figure we
-made up. The volunteer is one more person to queue for.
+"Put a volunteer at the door," says the records officer, "to take a first look,
+measure and write it down." Suppose that saves the nurse 2 minutes a patient, a
+figure we made up. The volunteer is one more person to queue for.
 
 <figure id="fig-options">
 <img src="figures/fig-options-1.svg" alt="Seven plans with a dot and a wide line each. Mean waits: two nurses as now 59 minutes, a third nurse 27, a fourth 16, times for everybody 15, blood pressure in the afternoon 26, volunteer taking 2 minutes 37, taking 4 minutes 61. The lines overlap widely." loading="lazy">
@@ -639,8 +643,8 @@ One more change shortens the queue wonderfully. People go home.
 
 Suppose anybody not called within 90 minutes gives up. Those who are seen have
 waited 44 minutes on average, with no new nurse, and about
-5 people a morning leave unseen. Before praising a short queue, ask
-who left it.
+5 people a morning leave unseen. So the shorter average comes partly
+from people who are no longer in it.
 
 {{% lectures/code %}}
 
@@ -729,9 +733,9 @@ come, so we try.
 With a third nurse the wait is back to 58 minutes once half as
 many people again come. The sheet, still ending at 11:30, goes from
 15 to 24 minutes with only a tenth more. A
-shorter wait is an invitation, and
-[The Cure That Filled the Queue](/lectures/health-systems/feedback/) shows where
-that leads. More people seen may be just what we want. In Mozambique the share of
+shorter wait brings more people, as
+[The Cure That Filled the Queue](/lectures/health-systems/feedback/) showed.
+More people seen may be just what we want. In Mozambique the share of
 women with four or more antenatal visits rose by about 16 points. The authors
 could not rule out other causes, and saw no rise in patient numbers during the
 study.
@@ -764,16 +768,10 @@ round(sheet_more)
 
 {{% /lectures/code %}}
 
-## What to tell the director
+## Write the model down
 
-For upstairs, our line is this: before paying a salary, try times
-with those who can be booked, let them choose the hour, and count over many
-mornings who keeps it. If too few do, the nurse is back on the table. The model
-cannot say whether they will. It knows nothing of a nurse's break, or of a
-patient who sees the queue and turns round.
-
-And write the model down so that somebody else can build it again. There is a
-checklist for that, **STRESS** (Strengthening The Reporting of Empirical
+A model should be written down so that somebody else can build it again. There is
+a checklist for that, **STRESS** (Strengthening The Reporting of Empirical
 Simulation Studies), with 20 items for discrete-event simulation.[^3]
 
 {{% lectures/deeper %}}
@@ -827,12 +825,13 @@ round(c(printed_sheet = pooled(block), now = pooled(two),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-"One last thing," says the doctor. "In your computer a patient is some minutes
-and a time of arrival. All alike, but for that."
+## Times first
 
-Lives are not. To ask whom a policy helps over twenty years, we have to follow
-people one at a time, each with their own age, pressure and luck. That is
-[Twenty Thousand Lives, One at a Time](/lectures/health-systems/microsimulation/).
+The model knows nothing of a nurse's break, or of a patient who sees the queue
+and turns round, and it cannot say whether people will keep a time. So our line
+for upstairs comes with a condition. Before paying a salary, try times with those
+who can be booked, let them choose the hour, and count over many mornings who
+keeps it. If too few do, the third nurse is back on the table.
 
 [^1]: Karnon J, Stahl J, Brennan A, Caro JJ, Mar J, Möller J. Modeling using
     discrete event simulation: a report of the ISPOR-SMDM Modeling Good Research

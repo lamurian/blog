@@ -19,23 +19,19 @@ params:
 
 
 The adviser drops a newspaper on the table. Across two columns runs a league table
-of health systems. France is on top. The adviser's finger is half way down, on
-Indonesia, ninety-second of 191.
+of health systems with France on top, and the adviser's finger is half way down,
+on Indonesia, ninety-second of 191.
 
 "Upstairs they have read this," says the adviser. "They want to know whether
-ninety-second is bad."
+ninety-second is bad." The director asks what it is compared with. "With the
+other countries. It is a table."
 
-"Compared with what?" asks the director.
-
-"With the other countries. It is a table."
-
-The newspaper is our invention. The table is real: the World Health Organization
-(WHO) printed it in 2000, and league tables have long lives.[^1] Under it lies
-the question of this chapter: which country has the best health system?
-
-[The last chapter](/lectures/health-systems/whole/) asked what a system is for,
-and found more goals than health. To rank systems, somebody has to measure them
-all and add them up.
+The newspaper is our invention. The table is real, printed by the World Health
+Organization (WHO) in 2000, and league tables have long lives.[^1] You work for
+the adviser, who has to answer the ministry's call about high blood pressure with
+one choice for US\$ 60,000 a year, a sum we have invented, as
+[Nobody Runs It](/lectures/health-systems/whole/) tells. Before anybody upstairs
+chooses, somebody wants to know which country has the best health system.
 
 {{% lectures/code %}}
 
@@ -93,7 +89,7 @@ One report, two orders. WHO's estimates for 1997.
 {{% /lectures/table %}}
 
 Japan is first in what it achieves and tenth in performance. Both can be right,
-since they answer different questions. WHO also printed how sure it was:
+since they answer different questions. WHO also printed how sure it was, and
 Indonesia's 92nd place could plausibly be anything from 85th to 107th.
 
 Critics arrived quickly. Where little had been measured, models estimated. The
@@ -131,10 +127,11 @@ whr <- data.frame(
 
 {{% /lectures/code %}}
 
-## Five words that are not one
+## From inputs to goals
 
-The doctor wants to count what happens to patients, the director what was bought.
-Take the trouble that brought the adviser here, high blood pressure.
+The doctor wants to count what happens to patients and the director what was
+bought. For high blood pressure the two counts sit at different points of one
+chain.
 
 <div class="table-scroll">
 
@@ -155,25 +152,18 @@ draw their lines a little differently.[^5]
 
 A number that stands in for something we care about is an **indicator**. Tablets
 handed over can stand in for treatment, though nobody has seen them swallowed.
-Before trusting an indicator, ask:
+An indicator is useful for one question, so name the question before you read the
+number. Then check three more things.
 
-- Which question does it answer?
 - What is divided by what?
 - Is it there, and counted the same way, in every place compared?
 - Could it get better while the thing itself does not?
 
-{{% lectures/takeaway %}}
-
-An indicator is useful for a question. Name the question before you read the
-number.
-
-{{% /lectures/takeaway %}}
-
 ## Build a table of your own
 
-We make a small league table with nothing hidden: four services, from the World
-Bank's figures for 2019, the last year before the pandemic.[^6] In each, more
-is better.
+We make a small league table with nothing hidden. It takes four services from the
+World Bank's figures for 2019, the last year before the pandemic.[^6] In each,
+more is better.
 
 <div class="table-scroll">
 
@@ -188,31 +178,31 @@ is better.
 
 Several indicators pressed into one number make a **composite index**. The
 Organisation for Economic Co-operation and Development (OECD) has a handbook on
-building them.[^7] An index needs a rule. The first rule anybody thinks of is the **plain mean**: add, then
-divide.
+building them.[^7] An index needs a rule for the pressing, and the first one
+anybody thinks of is the **plain mean**, in which we add and then divide.
 
 Take two invented countries with two services each, one with 100 and 20, the
 other with 60 and 60. Both average 60, though in the first, eight in ten go
 without the second service.
 
-The **geometric mean** covers up less: multiply the two numbers and take the
-square root. The first country drops to 44.7, the second stays
-at 60. A third rule is harsher still, and scores each
-country by its **worst service** alone.
+The **geometric mean** hides a weak service less. For two numbers we multiply
+them and take the square root. The first country then drops to
+44.7 and the second stays at 60. A third rule
+is harsher still and scores each country by its **worst service** alone.
 
 {{% lectures/walkthrough id="1" %}}
 What is Indonesia's score?
 <!--slot-->
 
-1.  Take the four numbers: vaccinated, skilled birth, tuberculosis, sanitation.
+1.  Take its numbers for vaccination, skilled birth, tuberculosis and sanitation.
 
     85, 94.7, 83 and 80.2
 
-2.  Plain mean: add them and divide by four.
+2.  For the plain mean, add them and divide by four.
 
     342.9 / 4 = 85.7
 
-3.  Geometric mean: multiply all four.
+3.  For the geometric mean, multiply all four.
 
     About 53.6 million
 
@@ -220,14 +210,14 @@ What is Indonesia's score?
 
     7,319, then 85.6
 
-5.  Worst service: pick the smallest of the four.
+5.  For the worst service, pick the smallest of the four.
 
     80.2, sanitation
 
 {{% lectures/result %}}
 
-One country, four numbers, three scores: 85.6 by the geometric mean,
-85.7 by the plain mean and 80.2 by the worst service.
+Indonesia scores 85.6 by the geometric mean, 85.7 by
+the plain mean and 80.2 by its worst service.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -258,16 +248,13 @@ c(plain = mean(four), geometric = geometric(four), worst = min(four))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Is 85.6 good? To make a rank we need the other countries.
-
 ## Who has all four numbers?
 
-Our file has 193 countries. For 2019, only 77 of them
-have all four numbers, and those are our table. The other 116 are not
-at zero. A number is missing, and 107 of them lack the
-one for births. Viet Nam has it for 2014 and for 2021, not for 2019. Sri Lanka,
-India, China and the United Kingdom are missing too.
-
+Our file has 193 countries, but only 77 of them have
+all four numbers for 2019, and those make our table. The other 116
+have a gap, which is different from a zero, and 107 of
+them lack the figure for births. Viet Nam has it for 2014 and for 2021 and has
+none for 2019. Sri Lanka, India, China and the United Kingdom are left out too.
 The gaps did not fall by lot.
 
 Of the high-income countries, 55 in 100 are in, of the
@@ -276,10 +263,10 @@ kept, 11 of 1,000 children die before the age of five. Among those
 we lost, 21.
 
 So our 77 are on the whole better off than the rest, and a rank
-among them is not a rank in the world. We left the gaps out. WHO filled gaps with estimates in
-2000, which is a choice as well. Or we could accept, for each number, the latest
-one from 2015 to 2019. Then 154 countries enter, and Indonesia is
-79th.
+among them is different from a rank in the world. We chose to leave the gaps out.
+WHO filled them with estimates in 2000, which is a choice as well. We could also
+accept, for each number, the latest one from 2015 to 2019. Then 154
+countries enter, and Indonesia is 79th.
 
 {{% lectures/code %}}
 
@@ -325,17 +312,18 @@ its worst service 25th.
 <figcaption>Figure 1: Real figures for 2019, World Bank. The rank of the 77 countries under three rules, 1 at the top. Grey lines are the countries not named.</figcaption>
 </figure>
 
-In <a href="#fig-ranks" class="quarto-xref">Figure 1</a> the two means tell much the same story: no country moves more than
-7 places between them. The worst service
-asks something else, where the biggest hole is, and the lines cross.
+In <a href="#fig-ranks" class="quarto-xref">Figure 1</a> no country moves more than
+7 places between the two means. The
+worst service asks a different question, which is how big the biggest hole is,
+and there the lines cross.
 
 {{% lectures/keynumber %}}
 30
 <!--slot-->
 
-places is the largest move: Romania is 46th by
-the plain mean and 16th by its worst service. Not one
-number about the country changed.
+places is the largest move. Romania is 46th
+by the plain mean and 16th by its worst service, on the
+same four numbers.
 
 {{% /lectures/keynumber %}}
 
@@ -416,7 +404,8 @@ numbers in 52 of the
 98.6 for the other three, and 12 for this one.
 That puts it 72nd of 77.
 
-What is a 12? WHO's tuberculosis programme publishes the counts behind it.[^8]
+WHO's tuberculosis programme publishes the counts that lie behind that
+12.[^8]
 
 {{% lectures/walkthrough id="2" %}}
 What lies behind France's 12?
@@ -478,7 +467,7 @@ dollars**, which buy about the same everywhere.[^10]
 
 <figure id="fig-money">
 <img src="figures/fig-money-1.svg" alt="Scatter plot on two log scales. A broad band of countries falls from the upper left, where little is spent and often more than 50 children in 1,000 die, to the lower right, where much is spent and fewer than 5 die. Sri Lanka, Thailand, Viet Nam and Indonesia lie in the lower half of the band, Sri Lanka lowest. The United States is at the far right, about level with Sri Lanka." loading="lazy">
-<figcaption>Figure 2: Real figures for 2019, World Bank: child deaths against health spending per person in international dollars. One dot per country. On both axes, equal steps are equal multiples.</figcaption>
+<figcaption>Figure 2: Real figures for 2019, World Bank. Child deaths against health spending per person in international dollars, one dot per country. On both axes, equal steps are equal multiples.</figcaption>
 </figure>
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -496,8 +485,8 @@ dollars**, which buy about the same everywhere.[^10]
 Spending and child deaths, 2019.
 {{% /lectures/table %}}
 
-The band in <a href="#fig-money" class="quarto-xref">Figure 2</a> falls: where more is spent, fewer children die. Why such
-bands bend, and how to read this kind of ruler, is in
+The band in <a href="#fig-money" class="quarto-xref">Figure 2</a> falls, because where more is spent fewer children die.
+Why such bands bend, and how to read this kind of ruler, is in
 [Nothing Is Free](/lectures/health-economics/scarcity/).
 
 Inside the band there is room. Sri Lanka spent less per person than Thailand and
@@ -551,8 +540,8 @@ ggplot(money, aes(health_ppp, child)) +
 ## What is used now
 
 For the United Nations goal of care for everybody without hardship, WHO keeps an
-index of **service coverage**: 14 measures, from care in pregnancy to beds and
-health workers, joined by a geometric mean on a scale of 0 to 100. Vaccination,
+index of **service coverage**. It joins 14 measures, from care in pregnancy to
+beds and health workers, by a geometric mean on a scale of 0 to 100. Vaccination,
 sanitation and tuberculosis treatment are among them. For the world
 it rose from 45 in 2000 to 68 in 2021. It fills gaps with values from other years
 or from a country's region.[^12]
@@ -561,17 +550,18 @@ Good practice says what an index is for, shows its parts, counts who is missing
 and reports what moves when the rule changes. The OECD handbook warns that
 a poorly built or poorly read index can mislead.
 
-## What we tell the adviser
+## What can go upstairs
 
-"So which is best?" Best at what, for how much, among which countries, and added
-up how? Indonesia was 92nd of 191 in WHO's table of performance for 1997, and is
-49th of 77 in ours for 2019. Neither is *the*
-place of its health system.
+The adviser asks which is best. Indonesia was 92nd of 191 in WHO's table of
+performance for 1997, and our table of 2019 gives it three other places. None of
+these is the place of its health system.
 
 {{% lectures/takeaway %}}
 
-A rank is a pile of choices: who is counted, what is counted and how it is added.
-Ask for them before you react to the number.
+Under three rules for the same four numbers Indonesia is 49th,
+51st or 25th of 77
+countries. A rank depends on who was counted, what was counted and how it was
+added.
 
 {{% /lectures/takeaway %}}
 
@@ -579,16 +569,11 @@ We can say which of our four numbers is lowest for Indonesia, sanitation at
 80.2, and ask why. We cannot say from this that its care is
 good or bad.
 
-"I cannot put all that in a headline," says the adviser.
-
-"The newspaper did not," says the director.
-
-The health officer has been waiting. "Every number here is for a whole country.
-Eighty in a hundred with a toilet can be a town where nearly everyone has one and
-a village where few do. A country's average is fair to nobody in it." With blood
-pressure the question becomes practical. Among a hundred people who have it, how
-many end up with it under control, and where do the others drop out? That is
-[The Leaking Pipe](/lectures/health-systems/coverage/).
+"I cannot put all that in a headline," says the adviser, and the director points
+out that the newspaper did not. The health officer has a different complaint.
+"Whose toilets? Every number here is for a whole country." Eighty in a hundred
+with a toilet can be a town where nearly everyone has one and a village where few
+do, and our table cannot see that village.
 
 [^1]: World Health Organization (2000). *The World Health Report 2000. Health
     Systems: Improving Performance*. <https://iris.who.int/handle/10665/42281>.

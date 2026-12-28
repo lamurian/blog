@@ -37,11 +37,12 @@ of them should I have left standing?"
 
 "They are both right," says the doctor.
 
-The district, its villages and its nurses are **invented** or **simulated**.
-Visits [held up best in the futures we invented](/lectures/health-systems/robust/),
-and the health office is trying the rule before anybody votes. The sum behind
-visits charged nothing for finding the people, which means measuring in every
-house. Somebody still has to knock.
+This happens in our simulated district, where the health office is trying the
+rule before anybody votes.
+Of the [four options](/lectures/health-systems/whole/) against high blood
+pressure, visits were [put forward for a year](/lectures/health-systems/robust/).
+Their lead depends on what it costs to find the people who have high pressure,
+and nobody knows that price yet.
 
 {{% lectures/code %}}
 
@@ -82,40 +83,37 @@ rbind(queue_first = unlist(queue_first),
 
 {{% /lectures/code %}}
 
-## The queue writes the policy
+## What the last person makes of the paper
 
 The health officer has
 [the interviews](/lectures/health-systems/documents/), invented like the rest. A
 nurse: "On Tuesdays I go. The other days the queue wins." The head of a centre: "I report that visits are done. Some are."
 
-The adviser smells cheating. But in 1980 Michael
-Lipsky wrote about public servants who meet people face to face. They have less
-time, information and means than each case asks for, and still have to decide.
-Lipsky called them **street-level bureaucrats**, and the room in which they choose
-is their **discretion**.
+The adviser suspects that somebody is cheating. In 1980 Michael Lipsky wrote about
+public servants who meet people face to face. They have less time, information
+and means than each case asks for, and still have to decide. Lipsky called them
+**street-level bureaucrats**, and the room in which they choose is their
+**discretion**.
 
-As Lucy Gilson quotes Lipsky, their decisions, their routines
-and "the devices they invent to cope with uncertainties and work pressures,
-effectively become the public policies they carry out".[^1] What reaches
-the public is what the last person in the chain can make of the paper. Gilson's
-reading of later studies is that such workers generally do not set out to defeat
-a policy's aims.
+As Lucy Gilson quotes Lipsky, their decisions, their routines and "the devices
+they invent to cope with uncertainties and work pressures, effectively become the
+public policies they carry out".[^1] Gilson's reading of later studies is
+that such workers generally do not set out to defeat a policy's aims.
 
 Walker and Gilson asked nurses in busy city clinics in South Africa about new
 national policies, the ending of fees among them. Their own views and values
 shaped what they did, they felt left out of the change, and it had been planned
 with too little thought for people and money.[^2]
 
-The first misreading is to answer with a stricter rule. Gilson warns that
-tighter control can make such workers less able to respond to the person in
-front of them. Nor
-is every free choice a kind one: the same room lets somebody decide who is worth
+A stricter rule is tempting, but Gilson warns that tighter control can make such
+workers less able to respond to the person in front of them.
+Discretion has a bad side too, since it also lets somebody decide who is worth
 the trouble.
 
 ## Write the chain down
 
-The doctor proposes to write out everything that must happen between the paper
-and a lower pressure, and what we take for granted at each step.
+The doctor proposes writing out each step from the paper to a lower pressure,
+with what we take for granted.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -134,12 +132,14 @@ The chain of one visit, invented district.
 {{% /lectures/table %}}
 
 Such a chain, with its assumptions, is a **theory of change**. British research
-guidance calls it programme theory: how a thing is expected to work, and under
-what conditions.[^3] The first link is shaky where
+guidance calls it programme theory, meaning how a thing is expected to work and
+under what conditions.[^3] The first link is shaky where
 [budgets signed in January arrive in November](/lectures/health-systems/money/).
-The third is the one our sum gave away free.
+The third is the one our sum gave away free, so the adviser asks the nurses what
+finding a door takes. "I ask a neighbour and then the next one," says the nurse
+on the hill, "and some days I do not find it."
 
-## Five good links, one poor chain
+## Five links that each look good
 
 Now give each link a share, **invented**. "Eighty in a hundred at each," says
 the director, "is good."
@@ -176,10 +176,6 @@ Five links of 80 leave 33 in 100. The same ten points bring
 <img src="figures/fig-chain-1.svg" alt="Six horizontal bars. Visits owed: 100. After each link in turn: 90, 45, 32, 28, 23." loading="lazy">
 <figcaption>Figure 1: Of 100 visits owed by the rule, those left after each link. The shares are invented. Grey is what has been lost.</figcaption>
 </figure>
-
-In <a href="#fig-chain" class="quarto-xref">Figure 1</a>, look at the weakest link first, and then ask what ten points
-there cost.
-
 {{% lectures/deeper %}}
 When multiplying misleads
 <!--slot-->
@@ -236,7 +232,7 @@ ggplot(chain, aes(y = step)) +
 "Why did the river and the hill differ?" asks the adviser. We give the same
 rule to the province's 72 health centres, with the nurses and queues of
 [Enough Nurses, Wrong Places](/lectures/health-systems/workforce/), in a **small
-simulation of our own**. Its rules:
+simulation of our own**. It runs on a few rules.
 
 - A nurse works 7 hours, is there on 220 of 300 open days, and needs
   27 minutes for a patient, other work included.
@@ -280,14 +276,14 @@ One morning, two habits
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-Each nurse is choosing whom to miss. Now the whole year.
+Each nurse is choosing whom to miss.
 
 <figure id="fig-places">
 <img src="figures/fig-places-1.svg" alt="72 points rising from 0 to 85 per cent, a few at zero and the rest climbing without a level that most share. Centres beyond 80 km of the capital lie mostly low. The middle centre reaches 56." loading="lazy">
 <figcaption>Figure 2: One rule in 72 simulated health centres: of 100 home visits owed in a year, those that reached somebody. Centres in order, lowest first. Distance is from the capital.</figcaption>
 </figure>
 
-The same sentence on paper gave 4 centres where no
+One sentence on paper gave 4 centres where no
 visit reached anybody, and 13 where more than 75 of
 every 100 owed did (<a href="#fig-places" class="quarto-xref">Figure 2</a>). The middle centre reached
 56.
@@ -304,8 +300,8 @@ the highest, under one rule.
 Within 40 km of the capital the middle centre reaches
 69 in 100, beyond 80 km 32.
 
-The second misreading is that the low centres have stubborn nurses. In a
-simulation we can take away one difference at a time.
+Low centres need not have stubborn nurses. We take away one difference at a
+time.
 
 <figure id="fig-why">
 <img src="figures/fig-why-1.svg" alt="Five rows of dots from 0 to 100 per cent. The middle half of centres spans 34 points as it is, 13 with nurses shared as queues are, 29 with one habit for all, 33 with every door as easy to find, and 5 with all three alike." loading="lazy">
@@ -317,15 +313,8 @@ nurses shared out as the queues are, it spans 13. One habit for all
 leaves 29, equal doors 33. In our rules the queue matters
 most (<a href="#fig-why" class="quarto-xref">Figure 3</a>).
 
-{{% lectures/takeaway %}}
-
-Before blaming the last person in the chain, ask what the chain left that person
-to work with.
-
-{{% /lectures/takeaway %}}
-
 A centre at zero needs both, a queue that leaves no time and a habit of serving
-it first. All of this is a finding about our rules, not about nurses.
+it first. This is a finding about our rules and says nothing about real nurses.
 
 {{% lectures/deeper %}}
 What we built in, and other lots
@@ -339,7 +328,7 @@ does. Volunteers are left out.
 
 With all three differences removed, centres still run from
 48 to 64 in
-100: luck, and the fact that a nurse cannot be cut in halves. Sharing out whole
+100, because of luck and because a nurse cannot be cut in halves. Sharing out whole
 nurses also makes 501 of them where there were
 498.
 
@@ -524,8 +513,8 @@ and with how much choice. That is **decision space**.[^4]
 The decision space of one invented centre.
 {{% /lectures/table %}}
 
-Discretion is what people do when the paper runs out; decision space is what the
-paper allows.
+So discretion is what a nurse does where the paper is silent, and decision space
+is what the paper lets the head of a centre decide.
 
 ## What had to be there in Ghana
 
@@ -535,14 +524,14 @@ repeated each year. They had written treatment steps with named medicines, saw
 patients monthly and sent those at high risk to hospital. The medicines were
 free for a year, and these patients, like the others, got health
 insurance.[^5] In the authors' analysis pressure fell 3.6 mm Hg more
-with the nurses than with insurance alone; [Randomise the Village](/lectures/community-epidemiology/trial/) tells
-that story.
+with the nurses than with insurance alone, a story told in
+[Randomise the Village](/lectures/community-epidemiology/trial/).
 
 The authors wrote in 2018 that the health service had no policy letting nurses
-prescribe these medicines, a major challenge to spreading the plan. That is
-decision space.
+prescribe these medicines, which was a major challenge to spreading the plan.
+It is a limit on decision space.
 
-The real data show 16 centres that were not alike. Their nursing staff
+The 16 real centres were not alike. Their nursing staff
 ran from 15 to 180, and
 7 had no doctor. Even the smallest had more nurses
 than our typical centre, which has 7.
@@ -574,16 +563,16 @@ max(missed)
 
 {{% /lectures/code %}}
 
-## Look before you start
+## What to ask before starting
 
-Researchers keep a long list of what else can matter, the **Consolidated
-Framework for Implementation Research**, or CFIR.[^6] We search its five
-drawers before the start.
+Researchers list what else can matter in the **Consolidated
+Framework for Implementation Research**, or CFIR.[^6] We go through its five
+parts first.
 
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Drawer | Ask | In our district (invented) |
+| Part | Ask | In our district (invented) |
 |:-----------------------|:-----------------------|:-----------------------|
 | The thing itself | Can it be adapted? | Five links to complete |
 | The world outside | Do laws and money allow it? | "No line is included for home visits." |
@@ -596,7 +585,7 @@ drawers before the start.
 The five parts of CFIR, in our words.
 {{% /lectures/table %}}
 
-## Count the people, not the forms
+## What to count
 
 A nurse says, "They count the forms and not the people." An official says, "If the numbers are bad we are asked why. So the numbers are good."
 
@@ -619,8 +608,8 @@ Five things to watch.
 A result alone does not say why it came. A **process evaluation** asks what was
 done, by what route it worked, and what around it helped or hindered.[^7]
 Give the counts back to those who made them, which is
-[audit and feedback](/lectures/digital-health/learning/). Count the missed too:
-in the Ghana data, up to 7 patients of one centre had no reading
+[audit and feedback](/lectures/digital-health/learning/). The missed have to be
+counted too, and in the Ghana data up to 7 patients of one centre had no reading
 after a year.
 
 ## Start small, and say when to stop
@@ -633,15 +622,21 @@ The eight nearest the capital would report a middle figure of
 56. Put hard places in the pilot, and widen
 [in waves](/lectures/digital-health/scale/).
 
-Write the stopping rule before the first visit, with the
+We write the stopping rule before the first visit, with the
 [signposts and triggers](/lectures/health-systems/robust/) of the plan. Our
-proposal: widen only if, in three centres of four, half the owed visits reach
-somebody and no more than one extra person a day is sent home. In the simulated
-year 30 of 72 centres pass both, short of 54. We would change
-something, such as the visits owed where queues are long, and try again.
+proposal is to widen only if, in three centres of four, half the owed visits reach
+somebody and no more than one extra person a day is sent home.
 
-The adviser now knows what it takes, in about thirty pages. Upstairs they have
-ten minutes. The last link of this chain ends at a desk: [Two Pages for the Minister](/lectures/health-systems/brief/).
+{{% lectures/takeaway %}}
+
+In the simulated year only 30 of 72 centres pass both tests, and the
+rule needs 54 to widen the plan.
+
+{{% /lectures/takeaway %}}
+
+So the plan changes before anybody starts, for example by owing fewer visits where
+queues are long. The step the sum gave away free, finding the door, still has no
+price, and the nurses who walk to the doors can say what it takes.
 
 {{% lectures/code %}}
 

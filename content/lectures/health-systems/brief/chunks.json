@@ -10,7 +10,7 @@
     },
     "fig-bad": {
       "alt": "A cluttered chart titled Figure 7, Results of scenario analysis. Fifteen thin upright bars in red, yellow and green, in five groups called S1 to S5, each with a number to three decimals written up its side. The options are called only Alternative A, B and C.",
-      "caption": "The figure of our first version: deaths avoided by three options in five futures. Simulated district. What should the reader do?",
+      "caption": "The only figure of our first version, with deaths put off by three options in five futures. Simulated district.",
       "code": "library(ggplot2)\nbad <- data.frame(s = rep(paste0(\"S\", 1:5), 3),\n  alt = rep(paste(\"Alternative\", c(\"A\", \"B\", \"C\")), each = 5),\n  value = as.vector(grid))\nggplot(bad, aes(s, value, fill = alt)) +\n  geom_col(position = \"dodge\", colour = \"black\") +\n  geom_text(aes(label = sprintf(\"%.3f\", value)), angle = 90,\n            position = position_dodge(width = 0.9), hjust = -0.1) +\n  scale_fill_manual(values = c(\"#e41a1c\", \"#ffe119\", \"#3cb44b\")) +\n  scale_y_continuous(limits = c(0, 115)) +\n  labs(title = \"Figure 7. Results of scenario analysis\",\n       x = \"Scenario\", y = \"Value\", fill = NULL)",
       "figure": "figures/fig-bad-1.svg",
       "output": ""
@@ -103,8 +103,8 @@
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/health-systems/brief/figures/fig-bad-1.svg": "5a94bc8366e24a7760507047ea7f8a6ed03c1b895a62190732911b2e14e1590e",
     "content/lectures/health-systems/brief/figures/fig-futures-1.svg": "558ce66fb5db43e0ce761262c1d16adaa621d104a38cbf458130f72f4f033a6b",
-    "content/lectures/health-systems/brief/index.md": "5f10135f1e806d84f4e5e6723e9fb29000713c064982d099d88353b68516ebfc",
-    "content/lectures/health-systems/brief/index.qmd": "4418ae512f6548876fc93ba45a591b3fa942b42a1d4836f98d5625b50556e6b7",
+    "content/lectures/health-systems/brief/index.md": "dfa314b9153061fe5eea24c0f2bd9f87de574263933359128a789dd5f6784cea",
+    "content/lectures/health-systems/brief/index.qmd": "2b2442ad36d1bd92ce31359c93cac61e46741926d5ce56bc524ead7e98e91dab",
     "content/lectures/health-systems/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-systems/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
     "content/lectures/health-systems/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",

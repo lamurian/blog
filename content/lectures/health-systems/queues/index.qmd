@@ -37,19 +37,20 @@ c(mornings = days, patients = nrow(m), mean_wait = mean(m$wait),
   over_an_hour = mean(m$wait > 60))
 ```
 
-The door of the health centre opens at eight. On the second morning in the file,
-`r door[["2"]]` people are standing at it before then, and it is raining.
+It is raining, and `r door[["2"]]` people are standing at the door of a health
+centre before it opens at eight. This is the second morning in a file that the
+records officer has brought in.
 
 "We have two nurses," says the director. "Give me a third and the queue goes."
 
 "A third nurse is a salary," says the adviser. "Every month, for years. Will one
 more nurse shorten the wait?"
 
-[Water in the Bath](/lectures/health-systems/stocks/) followed nurses over years.
-Now we follow them through one morning. The records officer brings a file of
-`r days` of them. It is **simulated**: the centre and its patients are made by
-computer. It holds when each patient came, when a nurse called them, and how many
-minutes they had.
+You have been doing the adviser's sums since [the ministry's
+call](/lectures/health-systems/whole/) about high blood pressure, so the question
+comes to you. The file covers `r days` mornings and is **simulated**, which means
+that the centre and its patients are made by computer. It holds when each patient
+came, when a nurse called them and how many minutes they had.
 
 ## On paper, two nurses will do
 
@@ -118,14 +119,14 @@ c(first_half_hour = early_after, after_11 = late,
 In @fig-arrival, those who arrive in the half hour after opening wait
 `r r0(early_after)` minutes on average, and after eleven `r r0(late)`. Counted
 from arrival, rain and all, everybody's mean wait is `r r0(from_arrival)`
-minutes: our count forgives the closed door.
+minutes, so our count forgives the closed door.
 
 ## A clock that jumps
 
 To ask "what if" we need a copy of the morning that we may change. It need not
-tick minute by minute. Only two things change anything: somebody arrives, or
-a nurse finishes. So we keep a list of what is coming, jump to the nearest item,
-deal with it, and add whatever it causes.
+tick minute by minute, because only an arrival or a nurse finishing changes
+anything. So we keep a list of what is coming, jump to the nearest item, deal
+with it and add whatever it causes.
 
 ```{r}
 #| chunk: program
@@ -153,7 +154,7 @@ morning <- function(arrive, minutes, nurses = 2) {
 }
 ```
 
-::: {.walkthrough title="Five patients and one nurse: who waits, and how long?"}
+::: {.walkthrough title="When five patients share one nurse, who waits and how long?"}
 ```{r}
 #| chunk: five
 five <- data.frame(who = c("A", "B", "C", "D", "E"),
@@ -164,20 +165,21 @@ five$wait <- five$began - pmax(five$arrived, 0)
 five
 ```
 
-1. Take five invented patients: when each comes, and the minutes each needs.
+1. Take five invented patients, with the time each comes and the minutes each
+   needs.
 
-   A: `r clock(five$arrived[1])`, `r five$minutes[1]` min
+   A comes at `r clock(five$arrived[1])` for `r five$minutes[1]` minutes
 
-   B: `r clock(five$arrived[2])`, `r five$minutes[2]` min
+   B at `r clock(five$arrived[2])` for `r five$minutes[2]`
 
-   C: `r clock(five$arrived[3])`, `r five$minutes[3]` min
+   C at `r clock(five$arrived[3])` for `r five$minutes[3]`
 
-   D: `r clock(five$arrived[4])`, `r five$minutes[4]` min
+   D at `r clock(five$arrived[4])` for `r five$minutes[4]`
 
-   E: `r clock(five$arrived[5])`, `r five$minutes[5]` min
+   E at `r clock(five$arrived[5])` for `r five$minutes[5]`
 
-2. The door opens. The nurse takes A, and we add an event to the list: A is done
-   at `r clock(five$done[1])`. B waits.
+2. The door opens. The nurse takes A, and we add to the list that A is done at
+   `r clock(five$done[1])`. B waits.
 
    `r clock(five$began[1])` A starts
 
@@ -208,11 +210,11 @@ The mean wait is `r mean(five$wait)` minutes, and the nurse still sat idle from
 :::
 :::
 
-This is **discrete-event simulation**: a list of events, a clock that jumps from
-one to the next, people who queue, and something there is too little of. A task
-force of two societies, for health economics and for medical decisions, advises
-it "when the problem under study involves constrained or limited
-resources".[^karnon] Our program does what you just did, with two nurses.
+This is **discrete-event simulation**, made of a list of events, a clock that
+jumps from one to the next, people who queue and something there is too little
+of. A task force of two societies, for health economics and for medical
+decisions, advises it "when the problem under study involves constrained or
+limited resources".[^karnon] Our program does what you just did, with two nurses.
 
 ## First, the mornings we know
 
@@ -227,11 +229,11 @@ round(c(mean_wait = mean(again - pmax(m$arrived, 0)),
   largest_miss = max(abs(again - m$began))), 2)
 ```
 
-It returns all `r num(nrow(m))` starting times. Do not applaud. The file was made
-by the same rule that the program follows. A real morning would not come back so
-neatly: a nurse is called away, somebody is let in first. Still, a model that
-cannot give back the mornings we know has no business with mornings nobody has
-seen.
+It returns all `r num(nrow(m))` starting times. Do not applaud, because the file
+was made by the same rule that the program follows. A real morning would not come
+back so neatly, since a nurse gets called away or somebody is let in first.
+Still, a model that cannot give back the mornings we know has no business with
+mornings nobody has seen.
 
 Twenty mornings are few, so we make new ones. Put all `r num(nrow(m))`
 patients in a box, as cards. For each new morning, take the head count of one of
@@ -269,9 +271,9 @@ c(mean_wait = pooled(two), range90)
 ```
 
 A thousand such mornings give a mean wait of `r r0(pooled(two))` minutes, so the
-cards behave like the file. Single mornings are all over the place: nine in ten
-lie between `r r0(range90[1])` and `r r0(range90[2])` minutes. Judge a change by
-one Monday and you have mostly measured Monday.
+cards behave like the file. Single mornings are all over the place, and nine in
+ten lie between `r r0(range90[1])` and `r r0(range90[2])` minutes. A change judged
+on one morning would mostly measure that morning.
 
 ## Luck makes a queue too
 
@@ -328,7 +330,7 @@ minutes for the two who walk in together at twenty past.
 
 ```{r}
 #| label: fig-curve
-#| fig-cap: "The busier the nurses, the faster the wait grows. A simulated textbook queue: dots are our program, the line is the formula."
+#| fig-cap: "The busier the nurses, the faster the wait grows. In this simulated textbook queue the dots are our program and the line is the formula."
 #| fig-alt: !expr 'sprintf("Mean wait against the share of time the nurses are busy. A curve stays low, about %d minutes at 50 per cent and %d at 80, then shoots up to about %d at 95 per cent. The dots from the program lie on or near the line.", round(found[1]), round(found[4]), round(found[6]))'
 #| fig-height: 3.8
 grid <- seq(0.45, 0.955, 0.005)
@@ -351,7 +353,9 @@ describe it, since it starts with a crowd and ends around noon. That is why we
 simulate.
 
 ::: {.takeaway}
-Enough nurses on average does not mean a free nurse when somebody arrives.
+The two nurses have 480 minutes for about `r r0(work)` minutes of work, and
+people still wait `r r0(mean(m$wait))` minutes on average, because they come in a
+crowd and by luck.
 :::
 
 ::: {.deeper title="The formula for a simple queue, and what it assumes"}
@@ -381,8 +385,8 @@ described well.
 
 ## A third nurse, or a sheet of times
 
-Now change one thing: a third nurse, with the same people arriving at the same
-times. Then try something cheaper instead. Keep two nurses and give each patient
+Now change one thing and add a third nurse, with the same people arriving at the
+same times. Then try something cheaper instead. Keep two nurses and give each patient
 a time to come, spread evenly from 8:00 to 11:30, in the order in which they used
 to arrive.
 
@@ -421,7 +425,7 @@ knitr::kable(
              clock(on20["end", ])),
   col.names = c("Plan", "Mean wait (min)", "Last one done"),
   row.names = FALSE, align = "lrr",
-  caption = "Simulated: averages of the 20 known mornings, replayed.")
+  caption = "Simulated averages of the 20 known mornings, replayed.")
 ```
 
 The director is right about the third nurse.
@@ -441,8 +445,8 @@ see.
 
 ## Who can keep an appointment?
 
-The sheet's number rests on two assumptions: people come when asked, and nobody
-is hurt by being asked.
+The sheet's number rests on two assumptions, that people come when asked and that
+nobody is hurt by being asked.
 
 "They come on the morning bus," says the health officer. "There is one."
 
@@ -481,8 +485,8 @@ With half keeping their time the wait is `r r0(kept[6])` minutes (@fig-keep),
 better than now and worse than a third nurse. The sheet needs about
 `r r0(100 * need)` in 100.
 
-And who can be given a time? Somebody with high blood pressure who is due next
-month, yes. A child who woke up with a fever, no. Blood pressure is only
+Not everybody can be given a time. Somebody with high blood pressure who is due
+next month can, and a child who woke up with a fever cannot. Blood pressure is only
 `r r0(100 * mean(m$kind == "blood pressure"))` visits in 100 in our file. Suppose
 they alone get times, late in the morning, after the crowd.
 
@@ -519,9 +523,9 @@ clinic for comparison, so take the size with care.
 "Give blood pressure its own afternoon," says the doctor. Suppose they all move
 to the afternoon of the same day, with the same habits as before.
 
-"Put a volunteer at the door," says the engineer, "to take a first look: measure,
-write it down." Suppose that saves the nurse 2 minutes a patient, a figure we
-made up. The volunteer is one more person to queue for.
+"Put a volunteer at the door," says the records officer, "to take a first look,
+measure and write it down." Suppose that saves the nurse 2 minutes a patient, a
+figure we made up. The volunteer is one more person to queue for.
 
 ```{r}
 #| chunk: ideas
@@ -603,8 +607,8 @@ c(wait_of_those_seen = stayed, gone_each_morning = gone)
 
 Suppose anybody not called within 90 minutes gives up. Those who are seen have
 waited `r r0(stayed)` minutes on average, with no new nurse, and about
-`r r0(gone)` people a morning leave unseen. Before praising a short queue, ask
-who left it.
+`r r0(gone)` people a morning leave unseen. So the shorter average comes partly
+from people who are no longer in it.
 
 ## A short queue does not stay short
 
@@ -632,23 +636,17 @@ round(sheet_more)
 With a third nurse the wait is back to `r r0(third_more[3])` minutes once half as
 many people again come. The sheet, still ending at 11:30, goes from
 `r r0(sheet_more[1])` to `r r0(sheet_more[2])` minutes with only a tenth more. A
-shorter wait is an invitation, and
-[The Cure That Filled the Queue](/lectures/health-systems/feedback/) shows where
-that leads. More people seen may be just what we want. In Mozambique the share of
+shorter wait brings more people, as
+[The Cure That Filled the Queue](/lectures/health-systems/feedback/) showed.
+More people seen may be just what we want. In Mozambique the share of
 women with four or more antenatal visits rose by about 16 points. The authors
 could not rule out other causes, and saw no rise in patient numbers during the
 study.
 
-## What to tell the director
+## Write the model down
 
-For upstairs, our line is this: before paying a salary, try times
-with those who can be booked, let them choose the hour, and count over many
-mornings who keeps it. If too few do, the nurse is back on the table. The model
-cannot say whether they will. It knows nothing of a nurse's break, or of a
-patient who sees the queue and turns round.
-
-And write the model down so that somebody else can build it again. There is a
-checklist for that, **STRESS** (Strengthening The Reporting of Empirical
+A model should be written down so that somebody else can build it again. There is
+a checklist for that, **STRESS** (Strengthening The Reporting of Empirical
 Simulation Studies), with 20 items for discrete-event simulation.[^stress]
 
 ::: {.deeper title="Our model, under the headings of the STRESS list"}
@@ -689,12 +687,13 @@ come around eight, the rest evenly until half past eleven, and visits are longes
 for a new complaint.
 :::
 
-"One last thing," says the doctor. "In your computer a patient is some minutes
-and a time of arrival. All alike, but for that."
+## Times first
 
-Lives are not. To ask whom a policy helps over twenty years, we have to follow
-people one at a time, each with their own age, pressure and luck. That is
-[Twenty Thousand Lives, One at a Time](/lectures/health-systems/microsimulation/).
+The model knows nothing of a nurse's break, or of a patient who sees the queue
+and turns round, and it cannot say whether people will keep a time. So our line
+for upstairs comes with a condition. Before paying a salary, try times with those
+who can be booked, let them choose the hour, and count over many mornings who
+keeps it. If too few do, the third nurse is back on the table.
 
 [^karnon]: Karnon J, Stahl J, Brennan A, Caro JJ, Mar J, Möller J. Modeling using
     discrete event simulation: a report of the ISPOR-SMDM Modeling Good Research

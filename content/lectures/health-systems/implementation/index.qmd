@@ -70,46 +70,44 @@ of them should I have left standing?"
 
 "They are both right," says the doctor.
 
-The district, its villages and its nurses are **invented** or **simulated**.
-Visits [held up best in the futures we invented](/lectures/health-systems/robust/),
-and the health office is trying the rule before anybody votes. The sum behind
-visits charged nothing for finding the people, which means measuring in every
-house. Somebody still has to knock.
+This happens in our simulated district, where the health office is trying the
+rule before anybody votes.
+Of the [four options](/lectures/health-systems/whole/) against high blood
+pressure, visits were [put forward for a year](/lectures/health-systems/robust/).
+Their lead depends on what it costs to find the people who have high pressure,
+and nobody knows that price yet.
 
-## The queue writes the policy
+## What the last person makes of the paper
 
 The health officer has
 [the interviews](/lectures/health-systems/documents/), invented like the rest. A
 nurse: "`r said$text[13]`" The head of a centre: "`r said$text[20]`"
 
-The adviser smells cheating. But in 1980 Michael
-Lipsky wrote about public servants who meet people face to face. They have less
-time, information and means than each case asks for, and still have to decide.
-Lipsky called them **street-level bureaucrats**, and the room in which they choose
-is their **discretion**.
+The adviser suspects that somebody is cheating. In 1980 Michael Lipsky wrote about
+public servants who meet people face to face. They have less time, information
+and means than each case asks for, and still have to decide. Lipsky called them
+**street-level bureaucrats**, and the room in which they choose is their
+**discretion**.
 
-As Lucy Gilson quotes Lipsky, their decisions, their routines
-and "the devices they invent to cope with uncertainties and work pressures,
-effectively become the public policies they carry out".[^gilson] What reaches
-the public is what the last person in the chain can make of the paper. Gilson's
-reading of later studies is that such workers generally do not set out to defeat
-a policy's aims.
+As Lucy Gilson quotes Lipsky, their decisions, their routines and "the devices
+they invent to cope with uncertainties and work pressures, effectively become the
+public policies they carry out".[^gilson] Gilson's reading of later studies is
+that such workers generally do not set out to defeat a policy's aims.
 
 Walker and Gilson asked nurses in busy city clinics in South Africa about new
 national policies, the ending of fees among them. Their own views and values
 shaped what they did, they felt left out of the change, and it had been planned
 with too little thought for people and money.[^walker]
 
-The first misreading is to answer with a stricter rule. Gilson warns that
-tighter control can make such workers less able to respond to the person in
-front of them. Nor
-is every free choice a kind one: the same room lets somebody decide who is worth
+A stricter rule is tempting, but Gilson warns that tighter control can make such
+workers less able to respond to the person in front of them.
+Discretion has a bad side too, since it also lets somebody decide who is worth
 the trouble.
 
 ## Write the chain down
 
-The doctor proposes to write out everything that must happen between the paper
-and a lower pressure, and what we take for granted at each step.
+The doctor proposes writing out each step from the paper to a lower pressure,
+with what we take for granted.
 
 | Link | What we assume |
 |:--|:--|
@@ -122,12 +120,14 @@ and a lower pressure, and what we take for granted at each step.
 : The chain of one visit, invented district.
 
 Such a chain, with its assumptions, is a **theory of change**. British research
-guidance calls it programme theory: how a thing is expected to work, and under
-what conditions.[^mrc] The first link is shaky where
+guidance calls it programme theory, meaning how a thing is expected to work and
+under what conditions.[^mrc] The first link is shaky where
 [budgets signed in January arrive in November](/lectures/health-systems/money/).
-The third is the one our sum gave away free.
+The third is the one our sum gave away free, so the adviser asks the nurses what
+finding a door takes. "I ask a neighbour and then the next one," says the nurse
+on the hill, "and some days I do not find it."
 
-## Five good links, one poor chain
+## Five links that each look good
 
 Now give each link a share, **invented**. "Eighty in a hundred at each," says
 the director, "is good."
@@ -190,9 +190,6 @@ ggplot(chain, aes(y = step)) +
   labs(x = "Of 100 visits owed", y = NULL)
 ```
 
-In @fig-chain, look at the weakest link first, and then ask what ten points
-there cost.
-
 ::: {.deeper title="When multiplying misleads"}
 Multiplying supposes that each share is the share of what reached that link,
 which is how we have defined it. It does not suppose that links are independent
@@ -210,7 +207,7 @@ link has now, every link gives the same.
 "Why did the river and the hill differ?" asks the adviser. We give the same
 rule to the province's 72 health centres, with the nurses and queues of
 [Enough Nurses, Wrong Places](/lectures/health-systems/workforce/), in a **small
-simulation of our own**. Its rules:
+simulation of our own**. It runs on a few rules.
 
 - A nurse works 7 hours, is there on 220 of 300 open days, and needs
   `r rule$patient` minutes for a patient, other work included.
@@ -249,7 +246,7 @@ Like the sum, it supposes a ready list of who has high pressure.
 :::
 :::
 
-Each nurse is choosing whom to miss. Now the whole year.
+Each nurse is choosing whom to miss.
 
 ```{r}
 #| chunk: run
@@ -307,7 +304,7 @@ ggplot(places, aes(order, 100 * reached,
   theme(legend.position = "bottom")
 ```
 
-The same sentence on paper gave `r sum(places$reached == 0)` centres where no
+One sentence on paper gave `r sum(places$reached == 0)` centres where no
 visit reached anybody, and `r sum(places$reached > 0.75)` where more than 75 of
 every 100 owed did (@fig-places). The middle centre reached
 `r of100(median(places$reached))`.
@@ -320,8 +317,8 @@ the highest, under one rule.
 Within 40 km of the capital the middle centre reaches
 `r of100(by_far$reached[1])` in 100, beyond 80 km `r of100(by_far$reached[3])`.
 
-The second misreading is that the low centres have stubborn nurses. In a
-simulation we can take away one difference at a time.
+Low centres need not have stubborn nurses. We take away one difference at a
+time.
 
 ```{r}
 #| chunk: why
@@ -362,13 +359,8 @@ nurses shared out as the queues are, it spans `r width[[2]]`. One habit for all
 leaves `r width[[3]]`, equal doors `r width[[4]]`. In our rules the queue matters
 most (@fig-why).
 
-::: {.takeaway}
-Before blaming the last person in the chain, ask what the chain left that person
-to work with.
-:::
-
 A centre at zero needs both, a queue that leaves no time and a habit of serving
-it first. All of this is a finding about our rules, not about nurses.
+it first. This is a finding about our rules and says nothing about real nurses.
 
 ::: {.deeper title="What we built in, and other lots"}
 Every centre owes the same four visits, whatever its size. The habit is all the
@@ -392,7 +384,7 @@ round(again, 2)
 
 With all three differences removed, centres still run from
 `r of100(min(worlds[[5]]$reached))` to `r of100(max(worlds[[5]]$reached))` in
-100: luck, and the fact that a nurse cannot be cut in halves. Sharing out whole
+100, because of luck and because a nurse cannot be cut in halves. Sharing out whole
 nurses also makes `r sum(shared)` of them where there were
 `r sum(staff$filled)`.
 
@@ -435,8 +427,8 @@ and with how much choice. That is **decision space**.[^bossert]
 
 : The decision space of one invented centre.
 
-Discretion is what people do when the paper runs out; decision space is what the
-paper allows.
+So discretion is what a nurse does where the paper is silent, and decision space
+is what the paper lets the head of a centre decide.
 
 ## What had to be there in Ghana
 
@@ -446,12 +438,12 @@ repeated each year. They had written treatment steps with named medicines, saw
 patients monthly and sent those at high risk to hospital. The medicines were
 free for a year, and these patients, like the others, got health
 insurance.[^ogedegbe] In the authors' analysis pressure fell 3.6 mm Hg more
-with the nurses than with insurance alone; [Randomise the Village](/lectures/community-epidemiology/trial/) tells
-that story.
+with the nurses than with insurance alone, a story told in
+[Randomise the Village](/lectures/community-epidemiology/trial/).
 
 The authors wrote in 2018 that the health service had no policy letting nurses
-prescribe these medicines, a major challenge to spreading the plan. That is
-decision space.
+prescribe these medicines, which was a major challenge to spreading the plan.
+It is a limit on decision space.
 
 ```{r}
 #| chunk: ghana
@@ -465,18 +457,18 @@ sum(centre$doctors == 0)
 max(missed)
 ```
 
-The real data show 16 centres that were not alike. Their nursing staff
+The 16 real centres were not alike. Their nursing staff
 ran from `r min(centre$nurses)` to `r max(centre$nurses)`, and
 `r sum(centre$doctors == 0)` had no doctor. Even the smallest had more nurses
 than our typical centre, which has `r median(staff$filled)`.
 
-## Look before you start
+## What to ask before starting
 
-Researchers keep a long list of what else can matter, the **Consolidated
-Framework for Implementation Research**, or CFIR.[^cfir] We search its five
-drawers before the start.
+Researchers list what else can matter in the **Consolidated
+Framework for Implementation Research**, or CFIR.[^cfir] We go through its five
+parts first.
 
-| Drawer | Ask | In our district (invented) |
+| Part | Ask | In our district (invented) |
 |:--|:--|:--|
 | The thing itself | Can it be adapted? | Five links to complete |
 | The world outside | Do laws and money allow it? | "`r said$text[4]`" |
@@ -486,7 +478,7 @@ drawers before the start.
 
 : The five parts of CFIR, in our words.
 
-## Count the people, not the forms
+## What to count
 
 A nurse says, "`r said$text[14]`" An official says, "`r said$text[22]`"
 
@@ -503,8 +495,8 @@ A nurse says, "`r said$text[14]`" An official says, "`r said$text[22]`"
 A result alone does not say why it came. A **process evaluation** asks what was
 done, by what route it worked, and what around it helped or hindered.[^moore]
 Give the counts back to those who made them, which is
-[audit and feedback](/lectures/digital-health/learning/). Count the missed too:
-in the Ghana data, up to `r max(missed)` patients of one centre had no reading
+[audit and feedback](/lectures/digital-health/learning/). The missed have to be
+counted too, and in the Ghana data up to `r max(missed)` patients of one centre had no reading
 after a year.
 
 ## Start small, and say when to stop
@@ -525,15 +517,19 @@ The eight nearest the capital would report a middle figure of
 `r of100(median(places$reached))`. Put hard places in the pilot, and widen
 [in waves](/lectures/digital-health/scale/).
 
-Write the stopping rule before the first visit, with the
+We write the stopping rule before the first visit, with the
 [signposts and triggers](/lectures/health-systems/robust/) of the plan. Our
-proposal: widen only if, in three centres of four, half the owed visits reach
-somebody and no more than one extra person a day is sent home. In the simulated
-year `r sum(passes)` of 72 centres pass both, short of `r 0.75 * n`. We would change
-something, such as the visits owed where queues are long, and try again.
+proposal is to widen only if, in three centres of four, half the owed visits reach
+somebody and no more than one extra person a day is sent home.
 
-The adviser now knows what it takes, in about thirty pages. Upstairs they have
-ten minutes. The last link of this chain ends at a desk: [Two Pages for the Minister](/lectures/health-systems/brief/).
+::: {.takeaway}
+In the simulated year only `r sum(passes)` of 72 centres pass both tests, and the
+rule needs `r 0.75 * n` to widen the plan.
+:::
+
+So the plan changes before anybody starts, for example by owing fewer visits where
+queues are long. The step the sum gave away free, finding the door, still has no
+price, and the nurses who walk to the doors can say what it takes.
 
 [^gilson]: Gilson L. Lipsky's Street Level Bureaucracy. In: Page E, Lodge M,
     Balla S, eds. *Oxford Handbook of the Classics of Public Policy and

@@ -42,26 +42,26 @@ died <- measles$death != ""
 stopifnot(sum(died) == 12, !anyNA(measles$ill))
 ```
 
-"Everybody lived alone in that computer," says the health officer. In the
-[last model](/lectures/health-systems/microsimulation/) what happened to one
-simulated adult changed nothing for the next. "My villages are not like that. A
-family eats from one pot. News walks. Some things pass from child to child."
+"Everybody lived alone in that computer," says the health officer. We had just
+given each simulated adult in
+[our district](/lectures/health-systems/microsimulation/) a life of their own,
+and what happened to one changed nothing for the next. "My villages are not like
+that," the health officer goes on. "A family eats from one pot, news walks, and
+some things pass from child to child."
 
-"Then learn about contact where it is easiest to see," says the statistician, and
-opens a record from 1861.
+We are [trying four options](/lectures/health-systems/whole/) against high blood
+pressure on our simulated district of 20,399 adults. Blood pressure does not pass from one adult to another, so the
+statistician suggests learning about contact from a record of 1861.
 
-Late that year measles went through Hagelloch, a village in Germany. The record has
-**real** children, `r n` of them: each child's family, school class and house, and
-the day each first felt ill.[^data] Among them `r sum(died)` died. Each row was
-somebody's child.
+Late that year measles went through Hagelloch, a village in Germany. The record
+holds `r n` real children, each with a family, a school class, a house and the
+day the child first felt ill.[^data] Among them `r sum(died)` died.
 
-**What if people change each other?**
+## Each child on their own makes no wave
 
-## Lives lived alone make no wave
-
-We count a child as ill for six days from the first symptoms. First we try what
-worked last time: every child on their own, with the same small chance of falling
-ill each day, set so that half are ill by the same day as in 1861.
+We count a child as ill for six days from the first symptoms. First we try the
+method of the last model and give every child the same small chance
+of falling ill each day, set so that half are ill by the same day as in 1861.
 
 ```{r}
 #| chunk: alone
@@ -107,22 +107,23 @@ ggplot(wave, aes(date)) +
   labs(x = NULL, y = "Children ill")
 ```
 
-The real epidemic creeps, then leaps, then stops (@fig-wave). Lives lived alone
-do nothing of the kind. We could bend the chance up and down until the line fitted
-the bars, but then we would have drawn the wave ourselves, and closing a school
-would change nothing in a model that knows of no school. The chance must depend
+The real epidemic creeps for weeks, leaps, and stops (@fig-wave). The line for
+children on their own rises in the first days and then slowly sinks. We could
+bend the daily chance up and down until the line fitted the bars, but then we
+would have drawn the wave ourselves. A model that knows of no school would also
+say that closing one changes nothing. So the chance has to depend
 on **how many others are ill today**.
 
 ## Three boxes
 
-The classic answer sorts people into three boxes: **susceptible** (can still
-catch it), **infected** (has it) and **recovered** (cannot catch it again). A
-model that counts people in boxes and moves them on is a **compartment model**.
-This one, **SIR** after its boxes, grew from work published in 1927.[^kermack] Our
-clock is rough: a child infected today shows nothing for a week, is ill and
-catching from day 8 to day 13, and is then immune.
+The classic answer sorts people into three boxes. A child is **susceptible**
+(can still catch it), **infected** (has it) or **recovered** (cannot catch it
+again). A model that counts people in boxes and moves them on is a
+**compartment model**. This one, called **SIR** after its boxes, grew from work
+published in 1927.[^kermack] Our clock is rough. A child infected today shows
+nothing for a week, is ill and catching from day 8 to day 13, and is then immune.
 
-The point is the link between boxes. Say ten children are ill, and each gives
+What matters is the link between the boxes. Say ten children are ill, and each gives
 a well child a chance of 1 in 100 today. The well child escapes all ten with 0.99
 multiplied ten times, `r two(0.99^10)`, so about 1 in
 `r round(1 / (1 - 0.99^10))` of the well is infected today. Soon they are ill too,
@@ -130,7 +131,8 @@ and the chance for the rest goes up. It is a
 [reinforcing loop](/lectures/health-systems/feedback/), which stops when the first
 box runs low.
 
-But in these boxes every child meets every other alike. Did they, in Hagelloch?
+In these boxes every child meets every other equally often, and the record lets
+us check whether the children of Hagelloch did.
 
 ```{r}
 #| chunk: sources
@@ -148,29 +150,31 @@ gap <- as.numeric(measles$ill[i] - measles$ill[j])
 mean(gap)
 ```
 
-For `r length(i)` children somebody has since worked out who probably gave it to
-them, and in `r sum(together)` of these lines the two shared a home or a class. Of
-all pairs of children only about `r round(100 * of_pairs)` in 100 do. The lines
-are guesses, and homes and classes may well have guided them, so do not lean on
-the exact figure.[^groendyke] The two in a line fell ill `r round(mean(gap), 1)`
-days apart on average, inside the 8 to 13 days our clock allows.
+Somebody has since worked out who probably infected each of `r length(i)` children.
+In `r sum(together)` of these links the two children shared a home or a class,
+although only about `r round(100 * of_pairs)` in 100 of all pairs of children do.
+The links are guesses, and whoever made them may well have looked at homes and
+classes, so we do not lean on the exact figure.[^groendyke] The two in a link fell
+ill `r round(mean(gap), 1)` days apart on average, inside the 8 to 13 days our
+clock allows.
 
 ## Give every child a home and a class
 
-So we stop counting boxes and build the children, each with a family, a class if
-old enough, and a day of infection that may never come. This is an **agent-based
-model**: each agent, here a simulated child, has its own features and acts on
-others by set rules.[^tracy]
+So we stop counting boxes and build the children one by one, each with a family,
+a class if old enough, and a day of infection that may never come. This is an
+**agent-based model**. Each agent, here a simulated child, has its own features
+and acts on others by set rules.[^tracy]
 
-The rules need three numbers, the chance that one ill child infects a well one in
-a day:
+The rules need three numbers. Each is the chance that one ill child infects a
+well one in a day.
 
-- at home, 25 in 100;
-- in the same class, 5 in 100;
-- anywhere in the village, home and class included, 8 in 10,000.
+- At home it is 25 in 100.
+- In the same class it is 5 in 100.
+- Anywhere in the village, home and class included, it is 8 in 10,000.
 
-**We chose these numbers.** Nobody estimated them. Fitting them to the record is
-the work of [The Forecast and the Facts](/lectures/health-systems/trust/).
+We chose these numbers, and nobody has estimated them.
+[The Forecast and the Facts](/lectures/health-systems/trust/) tries fitting them
+to the record.
 
 ```{r}
 #| chunk: circles
@@ -219,7 +223,7 @@ ggplot(map, aes(x, y)) +
         panel.grid.major = element_blank())
 ```
 
-@fig-circles shows what one child meets. The program ignores distance: the
+@fig-circles shows what one child meets. The program ignores distance, so the
 village chance is the same next door and across the fields.
 
 ```{r}
@@ -235,8 +239,9 @@ today
 ```
 
 Suppose that today two children are ill in this child's home and one in the
-class, and nobody else. Adding the chances is tempting, but among twenty ill
-classmates the sum already reaches 100 in 100. Count the escapes instead.
+class, and nobody else. Adding the chances is tempting, but with twenty ill
+classmates the sum would already reach 100 in 100. So we count the child's chance
+of escaping each one.
 
 ::: {.walkthrough title="What is one child's chance of being infected today?"}
 1. Escape the first ill child at home, and then the second.
@@ -285,8 +290,8 @@ Each day the program draws a number between 0 and 1 for every well child, and a
 number below the child's chance means infection. Over the six days of
 one illness, with everybody else still able to catch it, such a child would
 infect about `r round(sum(others * six))` others, most of them classmates. That
-is a [reproduction number](/lectures/community-epidemiology/transmission/), and the school
-looms large in it because we put it there.
+is a [reproduction number](/lectures/community-epidemiology/transmission/), and most
+of it comes from school because we built the school in.
 
 ::: {.deeper title="Where that number comes from"}
 Over six days a child at home is infected with chance `r two(six[1])`, a
@@ -302,7 +307,7 @@ such children and add:
 ## Let the village run
 
 One child is infected, the one who in 1861 fell ill first, and the computer goes
-on day by day until nobody is ill. That is one **run**.
+on until nobody is ill, which is one **run**.
 
 ```{r}
 #| chunk: village
@@ -383,28 +388,27 @@ ggplot(bundle, aes(date, ill)) +
 
 Every thin line in @fig-runs is a wave, though no rule mentions a wave, a peak or
 a week. A pattern of the whole that no single rule contains is called **emergence**.
-In an early model of this kind, Thomas Schelling's households on a checkerboard,
-each wanting only some neighbours of its own colour, ended far more divided than that wish seemed to call for.[^schelling]
+In Thomas Schelling's early model, households that each wanted only some
+neighbours of their own colour ended far more divided than that wish seemed to
+call for.[^schelling]
 
 No two runs are alike. In 9 of 10, between `r low(cases)` and `r high(cases)`
 children fall ill, and the most ill on one day is `r low(peak)` to
 `r high(peak)`. Start instead with the first child too young for school, and
-`r died_out` of 200 runs end with fewer than ten cases: such a child has no class
-to give it to. So show the bundle, not one story.
+`r died_out` of 200 runs end with fewer than ten cases, because such a child has
+no class to pass it to. So we show all 200 runs.
 
 The real line agrees at first and then parts from them. Both have two humps, but
-ours are early and in the wrong order. In the program the first child, in the
-second class, infects about `r ours` classmates. The record traces only
-`r theirs` of them to that child, and its first great outbreak was in the other class. Only
-`r as_high` runs reach the real top of `r max(real_ill)`, which comes
-`r round(later_by)` days after ours. A picture can look right and be wrong inside.
+ours come early and in the wrong order. In the program the first child infects
+about `r ours` classmates, and the record traces only `r theirs` of them to that
+child, whose class did not have the first great outbreak. Only `r as_high` runs reach the real top of `r max(real_ill)`, which comes
+`r round(later_by)` days after ours.
 
 ## Shake everybody together
 
-A program that draws waves may still be wrong. In one case we know the answer.
-Switch off homes and classes and give every pair of children the same daily
-chance, the average of what the pairs had before. Then the agents are the three
-boxes again, only with luck, and their average should come close.
+We also try the program on a case with a known answer. We switch off homes and classes and give every pair of children
+the same daily chance, the average of what the pairs had before. Then the agents
+are the three boxes again, only with luck, and their average should come close.
 
 ```{r}
 #| chunk: even
@@ -459,9 +463,10 @@ ggplot(three, aes(day, ill, colour = what)) +
        y = "Children ill, average", colour = NULL)
 ```
 
-They do, nearly (@fig-even): at the top the boxes have `r round(max(box_ill))`
-children ill and the shaken agents `r round(max(shaken_ill))`. Checking that a
-program does what we meant is called **verification**.
+The two nearly agree (@fig-even). At the top the boxes have
+`r round(max(box_ill))` children ill and the shaken agents
+`r round(max(shaken_ill))`. Checking that a program does what we meant is called
+**verification**.
 
 The dashed line shows what homes and classes change. With the same average chance
 the wave is lower, partly because a child's contact goes to the same few people,
@@ -563,17 +568,17 @@ one day falls from `r round(a[["peak"]])` to `r round(b[["peak"]])`, lower with
 the same luck in `r lower` of 200 runs, and the epidemic takes
 `r round(b[["last"]] / a[["last"]], 1)` times as long.
 
-::: {.keynumber value="`r round(b[['peak']])`, not `r round(a[['peak']])`"}
-children ill on the worst day when the simulated classes close. Nearly as many
-catch measles in the end.
+::: {.keynumber value="`r round(b[['peak']])`"}
+children ill on the worst day when the simulated classes close, against
+`r round(a[['peak']])` with them open. Nearly as many catch measles in the end.
 :::
 
-So "closing did nothing" is wrong, and so is "closing halved the epidemic". It
-nearly halved the worst day. To a doctor that means fewer beds needed at once and more time for
-each child, to a family less chance of nursing several together, and to a health
-office weeks in which to act.
+Closing neither did nothing nor halved the epidemic. It nearly halved the worst
+day. A doctor then needs
+fewer beds at once and has more time for each child, a family is less likely to
+be nursing several together, and a health office gains weeks in which to act.
 
-The children pay for it. Our classes stay shut for about `r mid(days_shut)` days.
+The children pay for those gains. Our classes stay shut for about `r mid(days_shut)` days.
 After eight weeks of closed schools in the Netherlands in 2020, primary pupils had
 made little or no progress at home, and those from less educated homes lost
 more.[^engzell] Schools may give meals. Parents miss work, health workers among
@@ -634,12 +639,15 @@ final size hardly changed. Its authors call the trial overly simple, since
 children would meet differently once shut out.[^groendyke2]
 :::
 
-## Write it down so that somebody can break it
+## Writing down what we assumed
 
-"What exactly did you assume?" asks the doctor. A program answers only those who
-can read it. For the rest there is a fixed order of description, **ODD**
-(overview, design concepts, details).[^odd]
+"What have you assumed?" asks the doctor. For somebody who cannot read the
+program there is a fixed order of description, **ODD** (overview, design
+concepts, details).[^odd] Ours shows its gaps at once. No child stays in bed, no
+adult catches measles, and nobody dies, although twelve children of Hagelloch
+did. So the model can say nothing about saving lives.
 
+::: {.deeper title="Our village on seven lines"}
 | Heading | Our village |
 |:--|:--|
 | Purpose and patterns | What homes and classes do to a wave |
@@ -651,36 +659,35 @@ can read it. For the rest there is a fixed order of description, **ODD**
 | Submodels | Chance of infection; closing |
 
 : The model on seven lines.
+:::
 
-The gaps now show. No child stays in bed, no adult catches it, and nobody
-dies, although twelve did. The model says nothing about saving lives.
-
-## Salt does not cough
+## Whether anybody catches salt
 
 "Fine for measles," says the adviser. "Do people catch salty food?"
 
-Perhaps. Agents can copy habits. In a large American study, a person whose
-husband or wife stopped smoking was much less likely to smoke.[^christakis] But
-people may be alike because one copied the other, because they chose each other,
-or because they buy at the same shop, and watching alone cannot generally tell
-these apart.[^shalizi] For measles we know how it passes. For a habit we would
-have to invent much of the rule that makes agents interesting. A review of such
-models in public health finds that there is often "little to no empiric data" on
-influence between people and its strength.[^tracy2]
-
-Such models are worth the trouble when one person's state changes another's
-chances, **who** meets whom matters for the choice, and we can defend the rules of
-meeting. Otherwise [simpler models](/lectures/health-systems/simulation/) are
-easier to check.
+Agents can copy habits. In a large American study, a person
+whose husband or wife stopped smoking was much less likely to smoke.[^christakis]
+But people may be alike because one copied the other, chose the other or shops at
+the same place, and watching alone cannot generally tell these apart.[^shalizi]
+For a habit we would have to invent much of the rule, and a review of such models
+finds that there is often "little to no empiric data" on influence between people and its
+strength.[^tracy2] They are worth the trouble when one person's state changes
+another's chances, who meets whom matters for the choice, and we can defend the
+rules of meeting. Otherwise [simpler models](/lectures/health-systems/simulation/)
+are easier to check.
 
 The adviser is looking at @fig-runs. "Two humps, like 1861. I will take that
 picture upstairs."
 
-"In the wrong order," says the statistician. "And we chose the numbers. Others
-would draw a picture just as handsome."
+"Its humps are in the wrong order," says the statistician, "and we chose the
+numbers. Somebody else could choose others and draw a picture just as handsome.
+Take it, but only with those words on it."
 
-It looks so real. That is the danger. How would a minister know whether to
-believe it? [The Forecast and the Facts](/lectures/health-systems/trust/).
+"If anybody upstairs talks of shutting schools," says the doctor, "say who pays.
+The children do, in lessons and meals."
+
+The adviser writes "We chose the numbers" under the picture, adds a line about the
+children's lessons, and puts it in the bag.
 
 [^data]: Pfeilsticker, A. (1863), and Oesterle, H. (1992), doctoral theses,
     University of Tübingen. The file is `measles_hagelloch_1861` from the R

@@ -107,8 +107,7 @@ slides:
     body: |
       "Write down that I voted against, **and why**."
     notes: |
-      The vote settles what the council will do. It does not settle who was
-      right.
+      The council now knows what it will do. The vote cannot say who was right.
 
   - layout: content
     heading: Four triggers, after a year
@@ -193,18 +192,8 @@ slides:
       - General equilibrium: the knock-on effects
       - Participatory methods, in depth
     notes: |
-      Nobody from the villages gave a weight, and the village heads were not
-      invited.
-
-  - layout: statement
-    heading: The folder
-    body: |
-      303 patients. Median cholesterol 240 mg/dL.
-
-      *Real patients, Cleveland, 1980s.*
-    notes: |
-      The first course asked what a typical one looks like. These people had come
-      to a clinic and been measured. Data: Janosi and others, CC BY 4.0.
+      Nobody from the villages gave a weight, and no village head has a seat at
+      the table.
 
   - layout: statement
     body: |
@@ -212,4 +201,15 @@ slides:
     notes: |
       A council cannot answer by counting hands. It can do the sum in the open,
       name who is left out, keep the reason for the no, and set a date to look
-      again. This is the end of this course and of all of them.
+      again.
+
+  - layout: statement
+    heading: On top of the old plan
+    body: |
+      The decision, the reason against it, and a date a year on.
+
+      **The council does not know who was right.**
+    notes: |
+      The records officer lays the page on the plan that was still in its wrapper
+      when we found it. Visits for a year, by nurses and volunteers whose time is
+      not yet all found, watched at the door.

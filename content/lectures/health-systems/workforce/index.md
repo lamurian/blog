@@ -19,19 +19,18 @@ params:
 ---
 
 
-"We need more nurses," write the health centres. All 72 of them.
+The health officer puts 72 letters on the table in one pile, one
+from every health centre in the province, and each of them asks for more nurses.
+The director does not touch the pile. "If everybody is short, the word means
+nothing." The adviser has a narrower worry. "Upstairs they want a number. How
+many?"
 
-The health officer puts the letters on the table in one pile. The director does
-not touch it. "If everybody is short, the word means nothing." The adviser has a
-narrower worry. "Upstairs they want a number. How many?"
-
-The [last chapter](/lectures/health-systems/coverage/) followed care for high
-blood pressure down a leaking pipe, and gave one leak a likely name: nobody was
-there. Before anybody hires, we had better know how many nurses the work needs.
-
-The province is invented. Its staff file, one line for each health centre at the
-end of 2023, is **simulated**: made by a computer from rules we chose. It counts
-498 nurses.
+One of the four options for
+[the ministry's money](/lectures/health-systems/whole/) against high blood
+pressure would need hours from nurses, so you are to find the number. The
+province is the one around our district. Its staff file has one line for each
+health centre at the end of 2023, made by a computer from rules we chose, and it
+counts 498 nurses.
 
 {{% lectures/code %}}
 
@@ -47,8 +46,8 @@ here <- sum(staff$filled)
 ## One number for a whole country
 
 The adviser starts with a quick number, nurses for each 1,000 people, a measure
-called **density**. These figures are real.[^1] In 2019, counting midwives and
-assistant nurses too, it was:
+called **density**. These figures are real.[^1] Counting midwives and assistant
+nurses too, the figures for 2019 were as follows.
 
 Sri Lanka 2.2, Thailand 3.1, Indonesia 3.8, the United States 13.0.
 The middle one of the 128 countries with a figure had 4.2.
@@ -92,8 +91,8 @@ They count the meals, the minutes each one takes, and the hours a cook works.
 
 Nursing can be counted the same way. The World Health Organization has a method
 for it, **Workload Indicators of Staffing Need**, shortened to
-**WISN**.[^3] We use a stripped version. First, what does a nurse do for one
-visit? Our list is **invented**.
+**WISN**.[^3] We use a stripped version, and begin with what a nurse does for
+one visit, on a list that we made up.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -109,11 +108,11 @@ visit? Our list is **invented**.
 
 </div>
 <!--slot-->
-Invented: the share of visits that need a task, its minutes, and the minutes for an average visit.
+Invented. The share of visits that need a task, its minutes, and the minutes for an average visit.
 {{% /lectures/table %}}
 
 An average visit takes 21.6 minutes of a nurse. Three more numbers
-are **our own assumptions**. A centre is open 300 days a year. Meetings, reports, supplies and
+are our own assumptions. A centre is open 300 days a year. Meetings, reports, supplies and
 training add a quarter to the time spent on patients. A nurse, after leave,
 holidays and sickness, works 220 days of 7 hours.
 
@@ -255,11 +254,6 @@ The director had read the total and the health officer the letters. By this sum
 46 centres have at least what their work asks. Their nurses
 are not therefore idle, since the sum holds only five tasks.
 
-{{% lectures/takeaway %}}
-
-A total can be large enough while more than one centre in three is short.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -301,7 +295,7 @@ ggplot(staff, aes(need, filled, colour = band, shape = band)) +
 
 <figure id="fig-distance">
 <img src="figures/fig-distance-1.svg" alt="Scatter of the ratio of nurses in post to nurses needed against kilometres from the capital, 1 to 155. Near the capital most points lie above 1, a few above 3. The thick line for the middle centre falls from about 1.4 up to 40 km, to 1.1 from 41 to 80 km, and to 0.5 over 80 km." loading="lazy">
-<figcaption>Figure 2: Simulated nurses, needs from invented task times and our assumptions. Nurses in post as a share of need, by distance from the capital. At 1 a centre has just enough; the thick lines mark the middle centre of each distance group.</figcaption>
+<figcaption>Figure 2: Simulated nurses, needs from invented task times and our assumptions. Nurses in post as a share of need, by distance from the capital. At 1 a centre has just enough. The thick lines mark the middle centre of each distance group.</figcaption>
 </figure>
 
 In each distance group of <a href="#fig-distance" class="quarto-xref">Figure 2</a>, line the centres up by their ratio and
@@ -357,7 +351,7 @@ ggplot(staff, aes(km, ratio)) +
 
 {{% /lectures/code %}}
 
-## A post is not a nurse
+## Posts on paper
 
 "But the far centres have their posts," says the records officer. A **post** is a
 job on the payroll, filled or empty. Here the ministry gives a centre 6, 8 or 10
@@ -374,13 +368,13 @@ posts by the size of its whole staff, without counting patients.
 
 </div>
 <!--slot-->
-Simulated: posts, nurses in post and nurses needed.
+Simulated. Posts, nurses in post and nurses needed.
 {{% /lectures/table %}}
 
 Over 80 km there are 142 posts for a need of
 125, so a plan that counts posts sees nothing wrong. Yet
 78 of those posts are empty. Near the capital there are more nurses
-than posts, some lent and some added. And work does not come in three sizes: at
+than posts, some lent and some added. Nor does work come in three sizes. At
 13 centres even a full set of posts would be too few.
 
 In 2023, 41 nurses left these centres and 35
@@ -389,7 +383,7 @@ left during it near the capital and 11 over 80 km, small numbers from one
 year. How they add up over many years is for
 [Water in the Bath](/lectures/health-systems/stocks/).
 
-Why leave, or never go? Our file does not say. A World Health Organization
+Our file does not say why anybody leaves or never goes. A World Health Organization
 guideline on rural health workers names among the things that push people away
 "poor living or working conditions, or lack of schooling for
 children".[^4]
@@ -494,10 +488,6 @@ earlier review that accepted only stronger kinds of study found just one that
 qualified.[^5] That does not show that these things fail. Whoever tries
 them should watch what happens.
 
-The health officer thinks of one of the four options this course weighs against
-high blood pressure, **nurses and volunteers who visit** people at home. It
-needs hours, and they are scarcest where the villages are furthest.
-
 ## Or give part of the work to somebody else
 
 The doctor reads the task list again. "Does it take a nurse to greet somebody
@@ -514,8 +504,8 @@ centres from 26 to 19. Centre 68 would need
 This flatters the idea. We gave the nurses no time to train or supervise the
 assistants, who must be found, paid and kept in the same far places.
 
-Is care as good? A review of studies in low and middle income countries found
-that sharing blood pressure care with people who are not doctors lowered the
+The doctor wants to know whether care stays as good. A review of studies in low
+and middle income countries found that sharing blood pressure care with people who are not doctors lowered the
 upper pressure by 4.9 mm Hg more than usual care (plausibly 3.6 to 6.1), and
 with community health workers by 3.7 (2.8 to 4.6).[^6] It did not ask whether anybody's day got
 shorter, and it calls for longer studies.
@@ -536,7 +526,7 @@ c(less, need_shared, short_shared, c68_shared)
 
 ## How sure is 465?
 
-Not very. Change one assumption and it moves.
+It moves as soon as we change an assumption.
 
 If a nurse works 200 days rather than 220, the need is 512,
 and the province is short even in total. Across our changes the need runs from 372 to 559
@@ -614,17 +604,6 @@ staff. Nothing about schools, pay or roads is in it. The sum finds the pattern
 we planted and can say nothing about its cause.
 
 {{% /lectures/deeper %}}
-
-The adviser writes down an answer for upstairs. "By a rough sum of the work,
-about 465. We have 498, and they are in the wrong places."
-
-"Then put the posts where the work is," says the health officer.
-
-"A post is a salary," says the director. "Show me its line in the budget."
-
-The nurses follow the posts, and the posts follow the money. So where does the
-money go? That is [Follow the Money](/lectures/health-systems/money/).
-
 {{% lectures/code %}}
 
 ``` r
@@ -648,6 +627,25 @@ round(cases, 2)
     5 558.58    38 1.19 0.43
 
 {{% /lectures/code %}}
+
+## Where the nurses are wanted
+
+The adviser writes it down. "By a rough sum of the work, about 465. We
+have 498, and they are in the wrong places." The health officer wants the
+posts put where the work is. "A post is a salary," says the director. "Show me its
+line in the budget."
+
+{{% lectures/takeaway %}}
+
+The province needs about 465 nurses and has 498, yet
+26 of 72 centres have too few, and the middle centre over
+80 km has 0.52 times what its work needs.
+
+{{% /lectures/takeaway %}}
+
+So there are enough nurses, in the wrong places. **Nurses and volunteers who
+visit** would need hours from them, and those hours are scarcest in the centres
+furthest from the capital.
 
 [^1]: World Bank, World Development Indicators: nurses and midwives per 1,000
     people, CC BY 4.0. <https://data.worldbank.org/indicator/SH.MED.NUMW.P3>

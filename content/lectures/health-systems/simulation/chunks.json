@@ -13,14 +13,14 @@
     },
     "fig-guide": {
       "alt": "A chain of four questions, each with a yes to the right and a no going down. Do people wait for something scarce? Yes: discrete-event simulation. Do amounts push back over years? Yes: system dynamics. Do people change each other? Yes: agent-based model. Do they differ in ways that matter? Yes: microsimulation. No: decision tree or cohort model.",
-      "caption": "Start at the top. The first yes names a kind to try first. A rough guide, not a law.",
+      "caption": "Start at the top. The first yes names a kind to try first. It is a rough guide.",
       "code": "ask <- data.frame(y = 5:2, q = c(\n  \"Do people wait\\nfor something\\nscarce?\",\n  \"Do amounts push\\nback over\\nyears?\",\n  \"Do people\\nchange each\\nother?\",\n  \"Do they differ\\nin ways that\\nmatter?\"),\n  kind = c(\"Discrete-event\\nsimulation\", \"System\\ndynamics\",\n           \"Agent-based\\nmodel\", \"Micro-\\nsimulation\"))\nggplot(ask) +\n  geom_segment(aes(x = 2.5, xend = 2.5, y = y - 0.4,\n    yend = y - 0.6),\n    arrow = arrow(length = unit(2, \"mm\"), type = \"closed\")) +\n  geom_segment(aes(x = 4.8, xend = 6, y = y, yend = y),\n    arrow = arrow(length = unit(2, \"mm\"), type = \"closed\")) +\n  geom_rect(aes(xmin = 0.2, xmax = 4.8, ymin = y - 0.4,\n    ymax = y + 0.4), fill = NA, colour = \"#161c26\") +\n  geom_rect(aes(xmin = 6, xmax = 10, ymin = y - 0.34,\n    ymax = y + 0.34), fill = \"#e3f0f1\", colour = \"#0f7981\") +\n  annotate(\"rect\", xmin = 0.2, xmax = 4.8, ymin = 0.66,\n    ymax = 1.4, fill = \"#e3f0f1\", colour = \"#0f7981\") +\n  geom_text(aes(2.5, y, label = q), lineheight = 0.9) +\n  geom_text(aes(8, y, label = kind), lineheight = 0.9) +\n  geom_text(aes(5.35, y, label = \"yes\"), vjust = -0.4) +\n  geom_text(aes(2.75, y - 0.5, label = \"no\"), hjust = 0) +\n  annotate(\"text\", x = 2.5, y = 1.03, lineheight = 0.9,\n    label = \"Decision tree or\\ncohort model\") +\n  coord_cartesian(xlim = c(0, 10.1), ylim = c(0.6, 5.45),\n    expand = FALSE) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-guide-1.svg",
       "output": ""
     },
     "fig-who": {
       "alt": "Three blocks of 100 squares. In the first, every square is filled to 48 percent. In the second, 44 whole squares are filled, scattered. In the third, where neighbours copy, 28 are filled and the empty ones lie in longer runs.",
-      "caption": "One year, one run of the invented tablet problem: 100 people, read like lines of text, neighbours side by side. A filled square still takes tablets. In the average every square is 48% filled.",
+      "caption": "One run of one year of the invented tablet problem, with 100 people read like lines of text and neighbours side by side. A filled square still takes tablets. In the average every square is 48% filled.",
       "code": "ways <- c(sprintf(\"Average: %d still taking\", round(usual)),\n          sprintf(\"By lot: %d\", sum(one_lot)),\n          sprintf(\"By lot, neighbours copy: %d\", sum(one_copy)))\nsquare <- data.frame(\n  way = factor(rep(ways, each = 100), ways),\n  x = rep((0:99) %% 20, 3),\n  y = rep(-((0:99) %/% 20), 3),\n  taking = c(rep(usual / 100, 100), one_lot, one_copy))\nggplot(square) +\n  geom_rect(aes(xmin = x, xmax = x + 0.8, ymin = y,\n    ymax = y + 0.8 * taking), fill = \"#0f7981\") +\n  geom_rect(aes(xmin = x, xmax = x + 0.8, ymin = y,\n    ymax = y + 0.8), fill = NA, colour = \"#0f7981\",\n    linewidth = 0.3) +\n  facet_wrap(~way, ncol = 1) +\n  coord_equal() +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-who-1.svg",
       "output": ""
@@ -114,8 +114,8 @@
     "content/lectures/health-systems/simulation/figures/fig-draw-1.svg": "295ef531aeef3403d732b1a8305c55752467d22e2f9d98ca8927edc0a1eda6a6",
     "content/lectures/health-systems/simulation/figures/fig-guide-1.svg": "d6af9859e3fb90fa1ce6643f55426c77d4b79f0f2f7a6953f6cdc875c3c712ae",
     "content/lectures/health-systems/simulation/figures/fig-who-1.svg": "a0e2543a3853b7c1735f5e7249330608fd58b7c779e98da06c6ff1099308ccb7",
-    "content/lectures/health-systems/simulation/index.md": "ac7739d0a75b307a34ca9e7d2b35a46c092cfe4b863fa2d67813aefd2a67d32d",
-    "content/lectures/health-systems/simulation/index.qmd": "182647d8c924536980b207b779ef4ce347217acaec633dde7d32f5ab339dfaca",
+    "content/lectures/health-systems/simulation/index.md": "0c70aa47342459d8193fd6570204c6cae522a9a2b9c2c73f865ccfd41c166c93",
+    "content/lectures/health-systems/simulation/index.qmd": "4565061dae09ea53358fbb869e2773fc05a38106c5761c28dcb67eced6ef4b92",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

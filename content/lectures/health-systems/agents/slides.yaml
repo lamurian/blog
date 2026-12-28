@@ -69,8 +69,8 @@ slides:
       *We chose them. Nobody estimated them.*
     notes: |
       This is an agent-based model: each agent is a simulated child with a family,
-      a class and a day of infection. Fitting the three numbers is the next
-      chapter's work.
+      a class and a day of infection. Fitting the numbers to the record is a
+      separate job.
 
   - layout: figure
     heading: One child's three circles
@@ -195,7 +195,7 @@ slides:
       dies.
 
   - layout: statement
-    heading: Salt does not cough
+    heading: Whether anybody catches salt
     body: |
       Friends alike may have **copied**, **chosen** each other, or shop at the
       **same shop**.
@@ -214,9 +214,10 @@ slides:
       and easier to check.
 
   - layout: statement
-    heading: It looks so real
+    heading: '"We chose the numbers"'
     body: |
-      That is the danger.
+      The adviser may take the picture upstairs with these words on it.
     notes: |
-      Two humps, like 1861, in the wrong order. We chose the three numbers. Next:
-      should a minister believe a model?
+      The simulated village has two humps like 1861, in the wrong order. We chose
+      the three chances. If anybody talks of shutting schools, say who pays: the
+      children, in lessons and meals.

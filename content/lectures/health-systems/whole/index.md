@@ -18,17 +18,18 @@ params:
 ---
 
 
-The telephone rings once more, and it is the ministry again. This time nobody
-asks for records. "We have money for one thing," says the voice, "and high blood
-pressure is killing people. What do we do?"
+The telephone rings, and it is the ministry. "We have money for one thing," says
+the voice, "and high blood pressure is killing people. What do we do?"
 
-With the call comes the adviser, who has to put an answer on a desk upstairs
-and knows who will be angry. The doctor thinks of the patient, the health officer of those who never came,
-the director of the bill and the adviser of who will vote. Each is sometimes
-right. You will do the analysis.
+The call reaches you through the adviser, who has to put an answer on a desk
+upstairs and already knows who will be angry. Somebody up there wants one
+choice, and the adviser would like it to fit on one line. The analysis behind
+that line is your job. You will have the doctor, who sees the patients, and the
+health officer, who asks whom a plan misses. The director holds the budget and
+likes a thing that can be bought and seen.
 
-The money is US\$ 60,000 a year, and there are four ways to spend it. The sum, the
-options and their prices are invented.
+The sum is US\$ 60,000 a year, invented, as are the prices of what it could buy.
+There are four options.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -42,23 +43,20 @@ options and their prices are invented.
 
 </div>
 <!--slot-->
-Invented: the one decision of this course.
+Invented. The four options for the money.
 {{% /lectures/table %}}
 
-They will be tried in an invented district of 96 villages,
+Before anybody pays, we will try them on a district that a computer has made for
+us from rules we chose. It has 96 villages,
 8 health centres and 20,399
-adults, part of a province with 120 places of care, all
-**simulated**: made by a computer from rules we chose. Beside it runs one real
-policy, Scotland's minimum price for a unit of alcohol.[^1]
+adults, all simulated, and it sits in a simulated province with
+120 places of care. One real policy runs beside it, Scotland's
+minimum price for a unit of alcohol.[^1]
 
-"Before anybody chooses," says the adviser, "a small question. Who runs it?"
-
-"Runs what?"
-
-"The health system. Somebody will have to do what we choose."
-
-The director points upwards, at the ministry. The doctor points at the director.
-The health officer points out of the window, towards the villages.
+"Before anybody chooses," says the adviser, "who runs the health system?
+Somebody will have to do what we choose." The director points upwards, at the
+ministry. The doctor points at the director. The health officer points out of the
+window, towards the villages.
 
 {{% lectures/code %}}
 
@@ -74,14 +72,14 @@ places <- read.csv("../../digital-health/files/facilities.csv")
 
 ## The chart with one box at the top
 
-The director fetches a chart: minister at the top, then province, districts,
-hospitals and health centres. "Orders go down the lines. There is your system."
+The director fetches a chart with the minister at the top and, below, the
+province, the districts, the hospitals and the health centres. "Orders go down
+the lines. There is your system."
 
-It is a fair chart of one employer. "Where on it," asks the doctor, "is the
-corner shop? My patients buy tablets there."
-
-A chart shows who may order whom. We want to know who affects the blood pressure
-of one person. So we follow one.
+The chart shows the people who work for one employer, and shows them well. "Where
+on it," asks the doctor, "is the corner shop? My patients buy tablets there." A
+chart of orders cannot tell us who affects the blood pressure of one person, so
+we follow one.
 
 ## One patient, one week
 
@@ -117,7 +115,7 @@ pharmacy.
 
 <figure id="fig-week">
 <img src="figures/fig-week-1.svg" alt="Sixteen people in a list, placed in three columns: family and neighbours, private, and public. A line joins the first twelve in order of the week and zigzags across all three columns. Four more, drawn as open circles, stand apart at the bottom: district store officer, insurance officer and ministry planner as public, distributor as private." loading="lazy">
-<figcaption>Figure 1: One invented week. Read downwards: the line joins the people the patient met, in order. The four open circles never met the patient.</figcaption>
+<figcaption>Figure 1: One invented week, read from top to bottom. The line joins the people the patient met, in order, and the four open circles never met the patient.</figcaption>
 </figure>
 
 In <a href="#fig-week" class="quarto-xref">Figure 1</a> the line wanders. **Public** means run or paid by the state, like
@@ -176,11 +174,9 @@ ggplot(week, aes(column, label)) +
 
 ## Where does it stop?
 
-"Sixteen people," says the statistician.
-
-"Fewer," says the director. "A motorbike is not health care."
-
-"No ride, no visit," says the health officer.
+The statistician has counted the names. "Sixteen people." The director would drop
+some of them, because a motorbike is not health care. "No ride, no visit," says
+the health officer.
 
 The World Health Organization has a definition. A **health system** "consists of
 all organizations, people and actions whose primary intent is to promote, restore
@@ -189,8 +185,9 @@ same text names "a mother caring for a sick child at home" as part of the system
 and private providers too.
 
 A road is built to move people, so it stays outside, even if an ambulance needs
-it. The cook sells lunch. The shopkeeper is harder, selling to make a living, but
-selling a medicine.
+it. The cook's purpose is to sell lunch. The shopkeeper is harder to place,
+because the shop is there to make a living and yet what it sold on Monday was a
+medicine.
 
 {{% lectures/walkthrough id="1" %}}
 How many of the sixteen are in the health system?
@@ -233,13 +230,14 @@ c(public_only = narrow, meant_for_health = by_intent,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This edge is the **boundary** of the system, and it is a choice. People built
-health systems, and people decide what to count in them.[^4] A WHO book of
+This edge is the **boundary** of the system, and somebody has to choose it,
+because a health system is something people have built.[^4] A WHO book of
 2022 on judging health systems notes that the boundary decides who is held to
 account.[^5] Leave the shop out, and nobody has to answer for what it sells.
 
-Salt makes it awkward. The cook is outside. A programme that asks food makers to
-use less salt is inside, because its purpose is health.
+Salt shows how odd the edge can look. The cook who salts the lunch is outside the
+system. A programme that asks food makers to use less salt is inside it, because
+its purpose is health.
 
 {{% lectures/deeper %}}
 Narrow edge or wide edge?
@@ -255,8 +253,8 @@ makes it easier to say who should improve what.
 
 ## Who can give the orders?
 
-Suppose the minister signs an order: every patient gets a month of tablets. The
-health centre's staff must obey, if the shelf lets them. The shopkeeper, the
+Suppose the minister signs an order that every patient is to get a month of
+tablets. The health centre's staff must obey, if the shelf lets them. The shopkeeper, the
 grown child and the neighbour do not work for the minister.
 
 {{% lectures/keynumber %}}
@@ -268,10 +266,10 @@ an order as their employer.
 
 {{% /lectures/keynumber %}}
 
-The state can still inform, pay, tax, license or forbid them. Each is slower
-than an order, and works if somebody checks.
+The state can still inform, pay, tax, license or forbid them. Each of these is
+slower than an order and works only if somebody checks.
 
-The money has no single purse either. When a household pays at the counter, as
+Nor does the money come from one purse. When a household pays at the counter, as
 ours did on Thursday, it pays **out of pocket**.
 
 These figures are real. In 2022, taking 191 countries in order, the
@@ -305,10 +303,11 @@ round(by_income)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So two quick answers are wrong. "The minister runs it" expects an order to reach
-the shop and the kitchen. "Nobody is responsible" lets everyone go home. The
-World Health Organization gives government the job of guiding the whole system,
-"private as well as public". To guide is different from giving orders.
+So the adviser cannot write that the minister runs it, since an order does not
+reach the shop or the kitchen. The adviser cannot write that nobody is
+responsible either. The World Health Organization gives government the job of
+guiding the whole system, "private as well as public", including the parts it
+cannot command.
 
 {{% lectures/code %}}
 
@@ -334,10 +333,10 @@ Out of pocket, by income of the country
 
 ## What it does, and what it is for
 
-"Very well," says the adviser. "It is a crowd. What is the crowd doing?"
+"Very well," says the adviser. "There is a crowd. What does it do?"
 
-The same crowd does four jobs, called the **functions** of a health system. We
-take them, and the goals below, from the book of 2022.
+It does four jobs, called the **functions** of a health system. We take them, and
+the goals below, from the book of 2022.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -354,7 +353,7 @@ take them, and the goals below, from the book of 2022.
 Four jobs that every health system does in some way.
 {{% /lectures/table %}}
 
-A job is done for a reason. The reasons are the system's **goals**.
+Each job is done for a reason, and the reasons are the system's **goals**.
 
 - **Health.** Is the pressure lower, and life longer?
 - **Fairness**, or equity. Would a poorer patient farther off get the same?
@@ -362,11 +361,9 @@ A job is done for a reason. The reasons are the system's **goals**.
 - **Responsiveness**, or people-centredness. Was the patient treated with
   respect, and at an hour that works?
 
-The book adds efficiency, getting the most from what is spent. Like fairness,
-it cuts across the others. Jobs and reasons do not pair off: one empty shelf can hurt
-health and purse at once. How well the goals are met is the next chapter's
-question, and where care goes missing on the way is followed in
-[The Leaking Pipe](/lectures/health-systems/coverage/).
+The book adds efficiency, which means getting the most from what is spent, and
+like fairness it cuts across the others. No job belongs to a single goal. The one
+empty shelf can hurt a patient's health and purse at the same time.
 
 ## Six boxes and no arrows
 
@@ -395,10 +392,10 @@ The list gives everybody the same words. The card that stayed at the health
 centre belongs to the information block, and to
 [Under the Screen](/lectures/digital-health/system/).
 
-"Which box," asks the doctor, "made the patient buy two kinds of tablet?" None.
-It happened between them. The shelf was empty, so the patient paid elsewhere.
-The card did not travel, so the second doctor started afresh. Those links are
-arrows, and a list has none.
+"Which box," asks the doctor, "made the patient buy two kinds of tablet?" No
+single box did. The shelf was empty, so the patient paid elsewhere, and the card
+did not travel, so the second doctor started afresh. To draw those links we would
+need arrows from one box to another, and the list has none.
 
 The text of 2007 says that the blocks interact, but its list cannot show how. A
 report that WHO published two years later is blunt: "The building blocks alone do
@@ -407,14 +404,7 @@ functioning building."[^7] Researchers who used the list on vaccine work
 found that it behaved like a checklist.[^8] Others argue that it deals only
 indirectly with health work in communities, where our volunteer is.[^9]
 
-{{% lectures/takeaway %}}
-
-Functions are what a health system does, goals are why, and building blocks are
-what it is made of. None of the three tells you who obeys whom.
-
-{{% /lectures/takeaway %}}
-
-Drawing the arrows, and finding the ones that run in circles, is the work of
+The arrows, including those that run in circles, are drawn in
 [The Cure That Filled the Queue](/lectures/health-systems/feedback/).
 
 {{% lectures/deeper %}}
@@ -432,8 +422,8 @@ It serves nobody until somebody delivers them.
 
 ## One block, counted
 
-"Count something," says the director again. We count the workforce. The simulated
-province has a list of its places of care.
+The director asks again for something to count, so we count the workforce. The
+simulated province has a list of its places of care.
 
 <figure id="fig-places">
 <img src="figures/fig-places-1.svg" alt="Three rows of dots on a stretched scale of staff per place. Clinics, 38 dots, lie between 5 and 15. Health centres, 72 dots, between 12 and 57. Hospitals, 10 dots, far to the right between 125 and 328, yet their row has almost as many staff in all as the other two rows together." loading="lazy">
@@ -484,10 +474,11 @@ round(c(share = share, of_places = mean(hosp),
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-<a href="#fig-places" class="quarto-xref">Figure 2</a> is no verdict. Hospitals do things that small places cannot, and in
-this file they take 33% of
-the daily visits. The list also has no shop, no volunteer and no grown child, and
-does not say who owns a place.
+<a href="#fig-places" class="quarto-xref">Figure 2</a> does not show that hospitals have too many people. They do things
+that small places cannot, and in this file they take
+33% of the daily visits.
+The list also leaves out the shop, the volunteer and the grown child, and it does
+not say who owns a place.
 
 {{% lectures/code %}}
 
@@ -526,23 +517,21 @@ Where do the province's staff work?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we have, and what we do not
+## Somebody has to carry it out
 
-We can now answer the adviser. No one is in charge of all of a health system. It
-is a web of people with different reasons for being in it. Government is
-responsible for steering it and can command only part of it.
+Nobody commands all of a health system, and government has to steer even those it
+cannot order about. All this rests on one week that we made up. To know a real
+one, somebody has to follow real people, with their consent.
 
-We have measured nothing about real patients. Another invented week would give
-another count. To know a real one, somebody has to follow real people, with their
-consent.
+{{% lectures/takeaway %}}
 
-The course goes on to ask how the system behaves and how decisions get made. It
-weighs the four options and tries them on simulated people. Then it follows one
-to the last door, puts it on two pages and takes it to a vote.
+In one invented week 16 people had a hand in one patient's blood
+pressure, and 9 of them were on no public payroll.
 
-The director has been reading a newspaper that ranks countries. "We know what it
-is for," says the adviser. "Is ours any good?" That is the question of
-[Good, Compared to What?](/lectures/health-systems/performance/)
+{{% /lectures/takeaway %}}
+
+Whichever of the four options goes on that line, people will have to carry it
+out, and the minister cannot simply order all of them to.
 
 [^1]: Scottish Parliament Information Centre (12 April 2024). *Alcohol
     (Minimum Pricing) (Scotland) Act 2012*, briefing SB 24-17.

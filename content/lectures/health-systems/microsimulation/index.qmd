@@ -22,11 +22,8 @@ of100 <- function(x) round(100 * x)
 one1 <- function(x) sprintf("%.1f", x)
 ```
 
-In [the eight o'clock queue](/lectures/health-systems/queues/), patients were
-all alike but for their minutes. Lives are not.
-
-The adviser has been upstairs. "One number for each option," says the adviser.
-"Deaths avoided. They will not read two."
+The adviser comes back from upstairs with an order. "One number for each option,"
+says the adviser. "Deaths avoided. They will not read two."
 
 "Whose deaths?" asks the health officer.
 
@@ -35,14 +32,16 @@ The adviser has been upstairs. "One number for each option," says the adviser.
 "Somebody poor in a far village? Or somebody across the road from the health
 centre, who was doing well anyway?"
 
-There is money for one option: **carry on as now**, **free tablets**, **nurses
-and volunteers who visit** people at home, or **less salt in food**. We cannot
-wait twenty years to see, or try all four on one district. So we make the
-people.
+Since
+[the ministry's call](/lectures/health-systems/whole/) offered US$ 60,000 a year
+against high blood pressure, the options have been **carry on as now**,
+**free tablets**, **nurses and volunteers who visit** people at home and
+**less salt in food**. We cannot wait twenty years to see, or try all four on one
+district, so we make the people.
 
-Our district of 96 villages does not exist. Its adults are **simulated**, made
-by computer, and its prices and budget are invented. The death rates are real,
-and so are some effects.
+Our district of 96 villages, 8 health centres and 20,399 adults does not exist.
+The adults are **simulated**, made by computer, and the prices and budget are
+invented. The death rates are real, and so are some effects.
 
 ## One line for each person
 
@@ -104,8 +103,8 @@ fewer deaths.[^ettehad]
 dead."
 
 Nobody is. At the end of a year a person is alive or not. The computer settles
-it like a raffle: it draws a number between 0 and 1,000. Below the risk, the
-person dies that year. Above, on to the next.
+it like a raffle, by drawing a number between 0 and 1,000. Below the risk, the
+person dies that year. Above it, the person goes on to the next year.
 
 ::: {.walkthrough title="Does this person live to see year six?"}
 ```{r}
@@ -128,26 +127,26 @@ round(one, 1)
    `r one1(1000 * usual(one$age[1]))` × `r sprintf("%.2f", times[who])` =
    `r one1(1000 * usual(one$age[1]) * times[who])` in 1,000
 
-2. As a chance for one year, that is a shade smaller: `r one1(one$now[1])`.
+2. As a chance for one year that comes to `r one1(one$now[1])`, a shade smaller.
 
-   Year 1: drew `r round(one$lot[1])`, far above. Alive.
+   In year 1 the draw was `r round(one$lot[1])`, far above. Alive.
 
 3. Draw three more times. At 70 the chance rises to `r round(one$now[4])`.
 
-   Drew `r paste(round(one$lot[2:4]), collapse = ", ")`: alive
+   Drew `r paste(round(one$lot[2:4]), collapse = ", ")`, so alive
 
 4. The fifth draw is low.
 
-   Drew `r one1(one$lot[5])`, below `r one1(one$now[5])`: dies
+   Drew `r one1(one$lot[5])`, below `r one1(one$now[5])`, so dies
 
 5. Now visit the same person at home. A trial found pressure 5.2 mm Hg lower,
    which shrinks the chance a little.
 
-   Drew `r one1(one$lot[5])`, above `r one1(one$visits[5])`: alive
+   Drew `r one1(one$lot[5])`, above `r one1(one$visits[5])`, so alive
 
 ::: {.result}
-Same person, same numbers drawn. Without visits, death in year 5. With visits,
-alive, and in this run still alive after year 20.
+With the same numbers drawn, this person dies in year 5 without visits, and with
+visits is still alive after year 20.
 :::
 
 ::: {.formula}
@@ -157,8 +156,8 @@ $$\text{chance} = 1 - e^{-\,\text{usual rate} \times \text{times}}$$
 :::
 :::
 
-Do not read that as a forecast. One draw happened to fall in a narrow gap. One
-made-up life says nothing alone. Only counts over many do.
+Do not read that as a forecast. One draw happened to fall in a narrow gap, and
+one made-up life says nothing by itself, so we count over many.
 
 ```{r}
 #| chunk: everybody
@@ -205,12 +204,12 @@ stopifnot(                  # our steps give the same
 ## Everybody, twice
 
 Now the same for all `r num(n)`, in two worlds. In one we carry on. In the other
-there is a policy, and to this model a policy is one thing: some people's
-pressure goes down. Visits go to the poorest villages first, at US$ 14 a
+there is a policy, which to this model only means that some people's pressure goes
+down. Visits go to the poorest villages first, at US$ 14 a
 person until US$ 60,000 a year runs out, and reach 8 in 10 adults with high blood pressure there:
 `r num(sum(seen))` people.
 
-After 20 years, `r num(sum(!is.na(now)))` have died in the first world and
+In this one run, after 20 years `r num(sum(!is.na(now)))` have died in the first world and
 `r num(sum(!is.na(with_visits)))` in the second. The difference,
 `r sum(!is.na(now)) - sum(!is.na(with_visits))`, is the **deaths avoided**.
 
@@ -249,8 +248,8 @@ ggplot(lives, aes(y = at, colour = world)) +
   theme(panel.grid.major.y = element_blank())
 ```
 
-Person A counts as a death avoided. Plainly, that is a death put off beyond the
-twenty years. Person B dies all the same, in year 10 instead of year 3. No death
+Person A counts as a death avoided, which means a death put off beyond the twenty
+years. Person B dies all the same, in year 10 instead of year 3. No death
 is avoided, but seven years are gained. So we also count **years of life**, those
 lived within the twenty.
 
@@ -325,7 +324,7 @@ ggplot(dots, aes(deaths, plan)) +
 ```
 
 With shared numbers, visits avoid between `r low[["visits"]]` and
-`r high[["visits"]]` deaths: `r round(deaths[["visits"]])` on average, give or
+`r high[["visits"]]` deaths, on average `r round(deaths[["visits"]])`, give or
 take `r round(sd(v$deaths))`. Without, the "difference" runs from
 `r num(min(v$fresh))` to `r num(max(v$fresh))`, about
 `r round(sd(v$fresh) / sd(v$deaths))` times as wide a scatter, and in
@@ -339,7 +338,7 @@ The director has a shorter method. "Count who gets it. Done by lunch."
 
 Who would get each option today, with no time passing, is a **static**
 microsimulation, and worth doing. A model of the taxes
-and benefits of the European Union works so: nobody in it ages.[^euromod] A **dynamic** one lets time run, and asks what
+and benefits of the European Union works so, and nobody in it ages.[^euromod] A **dynamic** one lets time run, and asks what
 becomes of the people.
 
 | Option | Get it today | Deaths avoided | Years of life |
@@ -351,15 +350,15 @@ becomes of the people.
 : Today, and after 20 years (means of 40 runs). Carry on as now gains nothing. Simulated people.
 
 In [Weigh It in the Open](/lectures/health-systems/tradeoffs/) we multiplied
-people by millimetres: `r num(sum(plans$visits$drop))` for visits,
-`r num(sum(plans$salt$drop))` for salt. They looked alike. Over twenty years,
+people by millimetres, and visits and salt looked alike with
+`r num(sum(plans$visits$drop))` and `r num(sum(plans$salt$drop))`. Over twenty years,
 visits avoid half as many deaths again. Their millimetres go to people with high
 pressure, many of them older, and a millimetre saves more lives where death is
 nearer.
 
-Nor do they cost the same: US$ `r num(plans$visits$cost)` a year for visits,
-`r num(plans$tablets$cost)` for tablets, `r num(plans$salt$cost)` for salt. And
-visits come out best with a bill missing.
+Nor do they cost the same. A year of visits costs US$ `r num(plans$visits$cost)`,
+tablets `r num(plans$tablets$cost)` and salt `r num(plans$salt$cost)`. The visits
+also come out best with a bill missing.
 `r num(sum(plans$visits$helped & people$told == 0))` of those visited were never
 told their pressure was high. To find them somebody measures in every house, and
 **the sum charges nothing for finding them**.
@@ -375,7 +374,7 @@ round(low_high)
 ```
 
 The dots in @fig-runs are not all our doubt. They
-are the chance inside the model: if every rule were exactly right, luck would
+are the chance inside the model. Even if every rule were exactly right, luck would
 still choose which dot twenty real years turned out to be. The trial behind
 visits found 5.2 mm Hg, with plausible values from 3.2 to 7.1 (a 95% confidence
 interval).[^jafar] At those ends our 40 runs average `r round(low_high[1])` and `r round(low_high[2])` deaths avoided, and no
@@ -418,7 +417,7 @@ ggplot(bars, aes(share, fifth)) +
   labs(x = "Of 100 years gained", y = NULL)
 ```
 
-Free tablets lean to the better off: the poorest fifth gets
+Free tablets lean to the better off, since the poorest fifth gets
 `r of100(share["tablets", 1])` of 100 years, the richest
 `r of100(share["tablets", 5])`. Tablets reach only those already told, and the
 poor are told less. Visits start in the poorest villages and give the
@@ -427,9 +426,9 @@ poorest `r of100(share["visits", 1])`. Salt is close to even.
 Now the director has an idea. "Start the visits with the nearest villages. It is
 only an order in a list."
 
-Deaths avoided, near villages first: `r round(deaths[["near"]])`. Poorest first:
-`r round(deaths[["visits"]])`. On the adviser's one number there is nothing to
-choose.
+With the near villages first `r round(deaths[["near"]])` deaths are avoided, and
+with the poorest first `r round(deaths[["visits"]])`. On the adviser's one number
+there is nothing to choose.
 
 ```{r}
 #| label: fig-near
@@ -454,12 +453,12 @@ ggplot(both, aes(years, fifth, fill = order)) +
 ::: {.walkthrough title="What share do the poorest get, in each order?"}
 1. Poorest villages first. Divide the poorest fifth's years by all years.
 
-   `r num(by_fifth["visits", 1] / 40)` of `r num(years[["visits"]])`:
+   `r num(by_fifth["visits", 1] / 40)` of `r num(years[["visits"]])`, which is
    `r of100(share["visits", 1])` in 100
 
 2. Nearest villages first.
 
-   `r num(by_fifth["near", 1] / 40)` of `r num(years[["near"]])`:
+   `r num(by_fifth["near", 1] / 40)` of `r num(years[["near"]])`, which is
    `r of100(share["near", 1])` in 100
 
 
@@ -470,8 +469,8 @@ About the same deaths and years. The poorest fifth's part falls from
 :::
 :::
 
-A total cannot show who moved. Here the households near a health centre are the
-better off. Our sum charges the same for a visit near or far; in life, near
+The total of deaths shows nothing of who moved. Here the households near a health
+centre are the better off. Our sum charges the same for a visit near or far; in life, near
 might be cheaper.
 
 ::: {.keynumber value="`r of100(share['near', 1])`%"}
@@ -484,7 +483,7 @@ first. Poorest first, it is `r of100(share["visits", 1])`%.
 The adviser tries once more. "Why twenty thousand? Take one average person and
 multiply."
 
-That is how a small [cohort model](/lectures/health-economics/model/) works: it
+That is how a small [cohort model](/lectures/health-economics/model/) works. It
 follows the shares of a group of identical people, with no draws.
 
 ```{r}
@@ -527,7 +526,7 @@ The people one by one say `r round(deaths[["visits"]])`.
 :::
 :::
 
-Which is wrong? First we check the machine. Make `r num(n)` copies of that one
+Before asking which is wrong, we check the machine. Make `r num(n)` copies of that one
 person and run the microsimulation. With everybody alike, the two must agree.
 
 ```{r}
@@ -542,21 +541,25 @@ alike <- sapply(1:40, function(seed) {
 round(rowMeans(alike))
 ```
 
-They do: `r num(mean(alike["base", ]))` deaths against
+They do, with `r num(mean(alike["base", ]))` deaths against
 `r num(cohort[["base"]])`, and `r round(mean(alike["visits", ]))` avoided against
 `r num(cohort[["visits"]])`, apart only by luck.
 
 So the gap comes from people differing. With no policy the district loses
-`r num(mean(v$base))`, not `r num(cohort[["base"]])`: deaths crowd among the old,
-and an average age hides them. Visits also pick out people at higher risk. Salt
-touches everybody, and there the average person comes closer:
+`r num(mean(v$base))` people on average over 40 runs, while the average person
+predicts `r num(cohort[["base"]])`, because deaths crowd among the old and an
+average age hides them. Visits also pick out people at higher risk. Salt touches
+everybody, and there the average person comes closer, with
 `r num(cohort[["salt"]])` against `r round(deaths[["salt"]])`.
 
-A cohort model need not be so crude: it can follow many groups. Microsimulation
-earns its trouble when the kinds of people are too many to list, or when what
-happened to somebody changes what happens next.
-
 ::: {.deeper title="The same answer without drawing numbers"}
+A cohort model need not be so crude, since it can follow many groups.
+Microsimulation earns its trouble when the kinds of people are too many to list,
+or when what happened to somebody changes what happens next. A review of such
+models in health finds doubt in chance, in the estimates that go in and in the
+shape of the model itself.[^rutter] Outside health, dynamic models forecast
+pensions.[^li]
+
 Here everybody lives alone and nothing remembers its past. So we can go all the
 way: one tiny cohort for each person, and add them up.
 
@@ -597,11 +600,11 @@ The poorest fifth's expected share of the years is
 `r round(exact["poorest", "near"])` with the nearest villages first. So salt's
 `r of100(share["salt", 1])` above was partly luck: read it as a fifth.
 
-One trap on the way. `try_option()` gives the poorest share of a single run.
-Average that over 40 runs and tablets show
-`r of100(mean((runs$X1 / runs$years)[runs$plan == "tablets"]))`, not
-`r of100(share["tablets", 1])`. A run of tablets gains so few years that its
-share jumps wildly. Add up the years first, then divide.
+One trap on the way. Work out the poorest fifth's share in each run, average
+those shares over 40 runs, and tablets show
+`r of100(mean((runs$X1 / runs$years)[runs$plan == "tablets"]))`. The share of all
+their years together is `r of100(share["tablets", 1])`. A run of tablets gains so
+few years that its share jumps wildly. Add up the years first, then divide.
 :::
 
 ## What the twenty thousand cannot tell
@@ -620,7 +623,8 @@ The doctor wants the rules written down.
 : The rules of our model.
 
 Then what is missing. Nobody is born, moves away or takes up tablets later.
-Nobody's pressure rises. The 13% from treatment is applied to everybody. The trial watched home visits for two years, with health workers and doctors
+Nobody's pressure rises, and nobody can catch anything from anybody, not even an
+idea. The 13% from treatment is applied to everybody. The trial watched home visits for two years, with health workers and doctors
 both trained for it; we let the effect last twenty.
 
 Good practice needs such a page, open data and code, and checks. We had two. Everybody alike gives the cohort's answer. In year one, with no policy, the
@@ -629,22 +633,19 @@ runs average `r num(mean(runs$early))` deaths where the life table expects
 the world. That is work for
 [The Forecast and the Facts](/lectures/health-systems/trust/).
 
-A review of such models in health lists where doubt comes from: chance, the
-estimates that go in, the shape of the model itself.[^rutter] Outside health,
-dynamic models forecast pensions.[^li]
-
 ::: {.takeaway}
-An average can say how much an option gains. To say who, keep the people one by
-one.
+Over 20 years in this simulated district, visits put off
+`r round(deaths[["visits"]])` deaths, salt `r round(deaths[["salt"]])` and free
+tablets `r round(deaths[["tablets"]])`. Only the people one by one can say who
+gains them.
 :::
 
-The page for upstairs has two numbers for each option after all, and a line on
-who. "Everybody in your computer lived alone," says the health officer. "A
-visit to one house is talked about in the next. Salt is cooked for a whole
-table. A cough goes round a school."
+## Two numbers and a line
 
-In our model nobody can catch anything from anybody, not even an idea. Next,
-[They Talk to Each Other](/lectures/health-systems/agents/).
+The page for upstairs has two numbers for each option after all, the deaths put
+off and the years of life, and a line on who gains them. Next to the figure for
+visits it says that the price of finding people never told about their pressure
+is not counted.
 
 [^li]: Li J, O'Donoghue C. A survey of dynamic microsimulation models: uses,
     model structure and methodology. *International Journal of Microsimulation*.

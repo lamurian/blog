@@ -31,27 +31,27 @@ villages <- read.csv("../../data/villages.csv")     # simulated
 ```
 
 The budget was signed in January. In November a van stops at a health centre at
-the far end of the province and unloads the cotton wool.
+the far end of the province and unloads the cotton wool. The nurse signs for it
+and asks the driver, "For which year?"
 
-The nurse signs for it. "For which year?"
+The question reaches the adviser, who is still preparing a reply to the
+ministry's offer of US$ 60,000 a year for one thing against high blood pressure.
+You are doing the analysis
+([Nobody Runs It](/lectures/health-systems/whole/) tells how it began). Whatever
+that money buys will travel the same road as the cotton wool, so you set out to
+learn where a health budget goes before it reaches a patient.
 
-The [last chapter](/lectures/health-systems/workforce/) found nurses where the posts
-are, and posts are paid from a budget. So the adviser asks the next question.
-Where does a health budget go before it reaches a patient? You are to find out.
-
-The province is the invented one of this course, with `r nrow(places)` places of
-care in `r length(unique(places$district))` districts. Its places, staff and
-distances are **simulated**, made by a computer. Its budgets, beds and the people
-of each district we **invented**, except that district 1 keeps its simulated
-population.
+The province around our district has `r nrow(places)` places of care in
+`r length(unique(places$district))` districts. Its places, staff and distances
+are **simulated**. Its budgets, beds and the people of each district are
+**invented**, except that district 1 keeps its simulated population.
 
 ## The money passes three desks
 
-The adviser draws a river on the back of an agenda.
-
-At the top the money is collected. People pay taxes. Workers and employers pay
-insurance contributions. Some people buy private insurance, and donors may help.
-Some money never joins the others: a patient pays it at the counter, **out of
+The adviser draws it as a river on the back of an agenda. At the top the
+money is collected. People pay taxes, and workers and employers pay insurance
+contributions. Some people buy private insurance, and donors may help. Some money
+never joins the rest, because a patient pays it at the counter, **out of
 pocket**.
 
 ```{r}
@@ -124,7 +124,7 @@ them ever meet the patient.
 The director likes things simple. "Ten districts, ten pots. Each looks after its
 own."
 
-We try it on one costly kind of care. Invent a long stay in hospital that
+We try the idea on one costly kind of care, an invented long stay in hospital that
 1 person in 1,000 needs in a year, at US$ 5,000 a time. Each pot holds what its
 district expects to need, and a tenth more for bad luck.
 
@@ -173,8 +173,8 @@ is the chance that at least one of the ten small pots runs dry in a year. One la
 pot with the same money runs dry with a chance of `r pct(one)`.
 :::
 
-The people and the illness are the same, and so is the money. Only the walls
-differ.
+Both plans cover the same people against the same illness with the same money.
+What differs is the walls between the pots.
 
 ```{r}
 #| label: fig-pots
@@ -219,8 +219,8 @@ the same chance.
 ## The money follows the beds
 
 One pot, then. How much of it goes to each district? Suppose the province has US$
-11.1 million a year to share, and last year's rule is as old as anybody's memory:
-by the number of **beds**.
+11.1 million a year to share. Last year, and for as long as anybody can remember,
+it was shared by the number of **beds**.
 
 ```{r}
 #| chunk: two-rules
@@ -242,9 +242,10 @@ budgets often follow inputs such as beds and staff, which "reinforce historical 
 urban areas".[^cashin]
 
 "Then share by **heads**," says the director. "Everybody gets US$
-`r num(budget / (1000 * sum(district$people)))`." That is better. But the health
-officer has been to district 10. More of its people are poor, and reaching them
-costs more. Equal money for unequal need is not equal care.
+`r num(budget / (1000 * sum(district$people)))`." That is better, but the health
+officer has been to district 10, where more people are poor and reaching them
+costs more. A district with greater need would get no more for each person than
+the others.
 
 ## A formula with its weights on the table
 
@@ -369,23 +370,25 @@ In @fig-shares, moving from beds to need takes district 8 from
 district 4 from `r round(share(by_beds)[4])`% to
 `r round(share(need)[4])`%.
 
-It is tempting to call the result objective, since a formula produced it. It is
-not. Each weight is a judgement about who should count for more, and ours could be
+Because a formula produced these shares, it is tempting to call them objective.
+Each weight is a judgement about who should count for more, and ours could be
 wrong. A review found formulas using age, sex, poverty, death rates, place of
 residence and more, and advised that the choice be simple, open and in keeping
 with the society's moral norms.[^review] England has long shared health money by
-formula.[^smith] The argument does not end. It moves to the weights, where all can
-see it.
+formula.[^smith] People will still argue, but about weights that everybody can
+read.
 
 ::: {.takeaway}
-A budget shared by beds feeds the places that have beds. A needs-based formula can
-move it, and its weights are somebody's choice.
+Moving from beds to our needs-based formula takes district 10 from
+`r round(share(by_beds)[10])`% of the budget to `r round(share(need)[10])`%, and
+the weights behind that figure are our own choice.
 :::
 
-Two warnings. Do not measure need by last year's visits: a far district may visit
-less because it is far. And a district that loses almost half in one night would
-struggle to run its hospital, while one that doubles may have nobody to spend it. We would move
-in steps, with a limit on what any district loses in a year.
+A formula should not measure need by last year's visits, because a far district
+may visit less for the very reason that it is far. It should also move money in
+steps, with a limit on what any district loses in a year. A district that lost
+almost half overnight would struggle to run its hospital, and one that doubled
+might have nobody to spend the money.
 
 ::: {.deeper title="All ten districts, and other weights"}
 ```{r}
@@ -430,25 +433,26 @@ invented, and uses US$ 100 a month. The money comes on 1 November. Two months ar
 left, worth US$ 200. The other US$ 1,000 cannot buy back ten months in which the
 patients brought their own, or went without.
 
-A World Bank report puts it plainly: if most funds arrive late in the year, "daily
+A World Bank report says that if most funds arrive late in the year, "daily
 operational costs in earlier months cannot be met".[^execution] Money released in
-the last months also leaves little time to spend it. In some systems the rest goes
-back to the treasury, which can give the wrong impression that health did not need
-it. Where nothing may be carried over, it can also be spent in a rush.
+the last months also leaves little time to spend it. In some systems what is left
+goes back to the treasury, which can give the wrong impression that health did not
+need it. Where nothing may be carried over, it can also be spent in a rush.
 
-Late money is decided too, by whoever releases it. So a good budget names dates as
-well as sums, and lets a centre keep a small stock or carry money over the new
-year. A minister can ask for dates without asking for more money.
+Somebody decides when money is released, just as somebody decides how much. A good
+budget therefore names dates as well as sums, and lets a centre keep a small stock
+or carry money over the new year.
 
 ## Paying the bill, or buying something
 
 "I pay," says the director, "and every bill that comes is paid."
 
-The report of 2000 calls this **passive purchasing**: "following a predetermined
-budget or simply paying bills when presented". **Strategic purchasing** is a
-continuing search for better results by deciding what to buy, how, and from
-whom. A passive buyer shops with last year's list. A strategic one asks what
-the household needs, compares, and looks into the bag.
+The report of 2000 calls this **passive purchasing**, which it describes as
+"following a predetermined budget or simply paying bills when presented".
+**Strategic purchasing** is a continuing search for better results by deciding
+what to buy, how, and from whom. A passive buyer does the household shopping with
+last year's list. A strategic one first asks what the household needs, then
+compares shops and checks what came home.
 
 ```{r}
 #| chunk: hospitals
@@ -462,12 +466,12 @@ round(of_hospitals, 2)
 
 In our simulated province the `r of_hospitals[["places"]]` hospitals hold
 `r pct(of_hospitals[["staff"]])` of the staff and see
-`r pct(of_hospitals[["visits"]])` of the visits. A hospital visit is not a health
-centre visit, so this convicts nobody. But a passive buyer pays for the staff that
-are there, and never asks what it wanted. For high blood pressure it might want
-regular checks and medicines near home, agree on them with health centres, and
-count who was reached. Paying by the head or by the service pushes a clinic in
-different directions, as
+`r pct(of_hospitals[["visits"]])` of the visits. A hospital visit differs from a
+health centre visit, so this gap finds no fault with anybody. But a buyer who only
+pays the bills pays for whatever staff are there and never asks what it wanted to
+buy. For high blood pressure it might want regular checks and medicines near home,
+agree on them with health centres, and count who was reached. Paying by the head
+or by the service pushes a clinic in different directions, as
 [Paying for Bad Luck](/lectures/health-economics/insurance/) explains.
 
 Some money arrives with a name on it, such as a tax on tobacco promised to health.
@@ -475,27 +479,25 @@ This is an **earmark**. It can protect a purpose, but the same WHO working paper
 warns that it makes budgets stiff, and that the finance office may simply give
 health less from elsewhere.
 
-Strategic purchasing is easier to write than to do. A review of ten European
-countries found little evidence that purchasing was strategic in any of the usual
-senses.[^klasa] It needs a buyer with the right to choose and figures on what was
-delivered. And in a far district there may be only one seller.
+It is hard to find in practice. A review of ten European countries found little
+evidence that purchasing was strategic in any of the usual senses.[^klasa] It
+needs a buyer with the right to choose and figures on what was delivered, and in a
+far district there may be only one seller.
 
-## What we can tell the adviser
+## What to ask for upstairs
 
-The money is raised, pooled and used to buy care, and somebody decides at each
-step. Some of it is never pooled. Ten small pots protect less than one large one.
-A budget shared by beds follows the beds, and a formula with open weights can move
-it towards need. Money that comes in November cannot treat anyone in March.
+The nurse's question has shown the adviser what could happen to the US$ 60,000.
+Signing a sum does not bring it to a patient. It has to be raised,
+pooled and spent, and somebody decides at each of those desks. Ten small pots would
+protect the people of this province less than one large one, and a budget shared
+by beds would keep following the beds.
 
 We cannot say that our weights are right, that district 8 could spend twice the
-money well, or that anybody would be healthier. Nor does a larger budget by itself
-put cotton wool on a shelf. It has to pass the same three desks.
-
-"Fine," says the adviser. "Then give them more money and more nurses."
-
-"Careful," says the health officer. "I have seen more money and more nurses, and a
-queue as long as before." Why? That is the subject of
-[The Cure That Filled the Queue](/lectures/health-systems/feedback/).
+money well, or that anybody would be healthier. The note for upstairs says only
+what we can stand behind. Any formula should print its weights beside its shares,
+because they are somebody's choice about who counts for more. And every sum in the
+budget should carry a release date, which a minister can ask for without asking
+for any more money.
 
 [^spending]: World Bank. *World Development Indicators*.
     <https://data.worldbank.org>. Licensed under

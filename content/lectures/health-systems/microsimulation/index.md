@@ -18,11 +18,8 @@ params:
 ---
 
 
-In [the eight o'clock queue](/lectures/health-systems/queues/), patients were
-all alike but for their minutes. Lives are not.
-
-The adviser has been upstairs. "One number for each option," says the adviser.
-"Deaths avoided. They will not read two."
+The adviser comes back from upstairs with an order. "One number for each option,"
+says the adviser. "Deaths avoided. They will not read two."
 
 "Whose deaths?" asks the health officer.
 
@@ -31,14 +28,16 @@ The adviser has been upstairs. "One number for each option," says the adviser.
 "Somebody poor in a far village? Or somebody across the road from the health
 centre, who was doing well anyway?"
 
-There is money for one option: **carry on as now**, **free tablets**, **nurses
-and volunteers who visit** people at home, or **less salt in food**. We cannot
-wait twenty years to see, or try all four on one district. So we make the
-people.
+Since
+[the ministry's call](/lectures/health-systems/whole/) offered US\$ 60,000 a year
+against high blood pressure, the options have been **carry on as now**,
+**free tablets**, **nurses and volunteers who visit** people at home and
+**less salt in food**. We cannot wait twenty years to see, or try all four on one
+district, so we make the people.
 
-Our district of 96 villages does not exist. Its adults are **simulated**, made
-by computer, and its prices and budget are invented. The death rates are real,
-and so are some effects.
+Our district of 96 villages, 8 health centres and 20,399 adults does not exist.
+The adults are **simulated**, made by computer, and the prices and budget are
+invented. The death rates are real, and so are some effects.
 
 ## One line for each person
 
@@ -101,8 +100,8 @@ fewer deaths.[^2]
 dead."
 
 Nobody is. At the end of a year a person is alive or not. The computer settles
-it like a raffle: it draws a number between 0 and 1,000. Below the risk, the
-person dies that year. Above, on to the next.
+it like a raffle, by drawing a number between 0 and 1,000. Below the risk, the
+person dies that year. Above it, the person goes on to the next year.
 
 {{% lectures/walkthrough id="1" %}}
 Does this person live to see year six?
@@ -114,27 +113,27 @@ Does this person live to see year six?
     24.2 × 1.42 =
     34.4 in 1,000
 
-2.  As a chance for one year, that is a shade smaller: 33.8.
+2.  As a chance for one year that comes to 33.8, a shade smaller.
 
-    Year 1: drew 462, far above. Alive.
+    In year 1 the draw was 462, far above. Alive.
 
 3.  Draw three more times. At 70 the chance rises to 53.
 
-    Drew 458, 985, 921: alive
+    Drew 458, 985, 921, so alive
 
 4.  The fifth draw is low.
 
-    Drew 51.2, below 52.7: dies
+    Drew 51.2, below 52.7, so dies
 
 5.  Now visit the same person at home. A trial found pressure 5.2 mm Hg lower,
     which shrinks the chance a little.
 
-    Drew 51.2, above 49.1: alive
+    Drew 51.2, above 49.1, so alive
 
 {{% lectures/result %}}
 
-Same person, same numbers drawn. Without visits, death in year 5. With visits,
-alive, and in this run still alive after year 20.
+With the same numbers drawn, this person dies in year 5 without visits, and with
+visits is still alive after year 20.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -169,8 +168,8 @@ round(one, 1)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Do not read that as a forecast. One draw happened to fall in a narrow gap. One
-made-up life says nothing alone. Only counts over many do.
+Do not read that as a forecast. One draw happened to fall in a narrow gap, and
+one made-up life says nothing by itself, so we count over many.
 
 {{% lectures/code %}}
 
@@ -241,12 +240,12 @@ stopifnot(                  # our steps give the same
 ## Everybody, twice
 
 Now the same for all 20,399, in two worlds. In one we carry on. In the other
-there is a policy, and to this model a policy is one thing: some people's
-pressure goes down. Visits go to the poorest villages first, at US\$ 14 a
+there is a policy, which to this model only means that some people's pressure goes
+down. Visits go to the poorest villages first, at US\$ 14 a
 person until US\$ 60,000 a year runs out, and reach 8 in 10 adults with high blood pressure there:
 4,211 people.
 
-After 20 years, 4,785 have died in the first world and
+In this one run, after 20 years 4,785 have died in the first world and
 4,724 in the second. The difference,
 61, is the **deaths avoided**.
 
@@ -259,8 +258,8 @@ Person A is the one from the raffle.
 <figcaption>Figure 1: Six visited people, simulated and picked to show what can happen, each followed twice. A cross is a death, a dot alive at year 20.</figcaption>
 </figure>
 
-Person A counts as a death avoided. Plainly, that is a death put off beyond the
-twenty years. Person B dies all the same, in year 10 instead of year 3. No death
+Person A counts as a death avoided, which means a death put off beyond the twenty
+years. Person B dies all the same, in year 10 instead of year 3. No death
 is avoided, but seven years are gained. So we also count **years of life**, those
 lived within the twenty.
 
@@ -312,7 +311,7 @@ sharing.
 </figure>
 
 With shared numbers, visits avoid between 36 and
-74 deaths: 59 on average, give or
+74 deaths, on average 59, give or
 take 9. Without, the "difference" runs from
 -137 to 237, about
 9 times as wide a scatter, and in
@@ -402,7 +401,7 @@ The director has a shorter method. "Count who gets it. Done by lunch."
 
 Who would get each option today, with no time passing, is a **static**
 microsimulation, and worth doing. A model of the taxes
-and benefits of the European Union works so: nobody in it ages.[^4] A **dynamic** one lets time run, and asks what
+and benefits of the European Union works so, and nobody in it ages.[^4] A **dynamic** one lets time run, and asks what
 becomes of the people.
 
 {{% lectures/table %}}
@@ -420,21 +419,21 @@ Today, and after 20 years (means of 40 runs). Carry on as now gains nothing. Sim
 {{% /lectures/table %}}
 
 In [Weigh It in the Open](/lectures/health-systems/tradeoffs/) we multiplied
-people by millimetres: 21,897 for visits,
-19,719 for salt. They looked alike. Over twenty years,
+people by millimetres, and visits and salt looked alike with
+21,897 and 19,719. Over twenty years,
 visits avoid half as many deaths again. Their millimetres go to people with high
 pressure, many of them older, and a millimetre saves more lives where death is
 nearer.
 
-Nor do they cost the same: US\$ 58,954 a year for visits,
-38,352 for tablets, 20,399 for salt. And
-visits come out best with a bill missing.
+Nor do they cost the same. A year of visits costs US\$ 58,954,
+tablets 38,352 and salt 20,399. The visits
+also come out best with a bill missing.
 3,170 of those visited were never
 told their pressure was high. To find them somebody measures in every house, and
 **the sum charges nothing for finding them**.
 
 The dots in <a href="#fig-runs" class="quarto-xref">Figure 2</a> are not all our doubt. They
-are the chance inside the model: if every rule were exactly right, luck would
+are the chance inside the model. Even if every rule were exactly right, luck would
 still choose which dot twenty real years turned out to be. The trial behind
 visits found 5.2 mm Hg, with plausible values from 3.2 to 7.1 (a 95% confidence
 interval).[^5] At those ends our 40 runs average 36 and 81 deaths avoided, and no
@@ -467,7 +466,7 @@ the years by fifth of wealth.
 <figcaption>Figure 3: Share of the years gained by each fifth of households. The dashed line is an even share. All 40 runs, simulated.</figcaption>
 </figure>
 
-Free tablets lean to the better off: the poorest fifth gets
+Free tablets lean to the better off, since the poorest fifth gets
 14 of 100 years, the richest
 31. Tablets reach only those already told, and the
 poor are told less. Visits start in the poorest villages and give the
@@ -476,9 +475,9 @@ poorest 25. Salt is close to even.
 Now the director has an idea. "Start the visits with the nearest villages. It is
 only an order in a list."
 
-Deaths avoided, near villages first: 59. Poorest first:
-59. On the adviser's one number there is nothing to
-choose.
+With the near villages first 59 deaths are avoided, and
+with the poorest first 59. On the adviser's one number
+there is nothing to choose.
 
 <figure id="fig-near">
 <img src="figures/fig-near-1.svg" alt="Two panels of bars by fifth of wealth. Poorest villages first: 181, 177, 146, 136, 80 years, from poorest to richest fifth. Nearest villages first: 108, 139, 140, 173, 172 years." loading="lazy">
@@ -490,12 +489,12 @@ What share do the poorest get, in each order?
 
 1.  Poorest villages first. Divide the poorest fifth's years by all years.
 
-    181 of 720:
+    181 of 720, which is
     25 in 100
 
 2.  Nearest villages first.
 
-    108 of 731:
+    108 of 731, which is
     15 in 100
 
 {{% lectures/result %}}
@@ -506,8 +505,8 @@ About the same deaths and years. The poorest fifth's part falls from
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-A total cannot show who moved. Here the households near a health centre are the
-better off. Our sum charges the same for a visit near or far; in life, near
+The total of deaths shows nothing of who moved. Here the households near a health
+centre are the better off. Our sum charges the same for a visit near or far; in life, near
 might be cheaper.
 
 {{% lectures/keynumber %}}
@@ -574,7 +573,7 @@ ggplot(both, aes(years, fifth, fill = order)) +
 The adviser tries once more. "Why twenty thousand? Take one average person and
 multiply."
 
-That is how a small [cohort model](/lectures/health-economics/model/) works: it
+That is how a small [cohort model](/lectures/health-economics/model/) works. It
 follows the shares of a group of identical people, with no draws.
 
 {{% lectures/walkthrough id="3" %}}
@@ -608,26 +607,30 @@ The people one by one say 59.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-Which is wrong? First we check the machine. Make 20,399 copies of that one
+Before asking which is wrong, we check the machine. Make 20,399 copies of that one
 person and run the microsimulation. With everybody alike, the two must agree.
 
-They do: 2,851 deaths against
+They do, with 2,851 deaths against
 2,842, and 41 avoided against
 39, apart only by luck.
 
 So the gap comes from people differing. With no policy the district loses
-4,770, not 2,842: deaths crowd among the old,
-and an average age hides them. Visits also pick out people at higher risk. Salt
-touches everybody, and there the average person comes closer:
+4,770 people on average over 40 runs, while the average person
+predicts 2,842, because deaths crowd among the old and an
+average age hides them. Visits also pick out people at higher risk. Salt touches
+everybody, and there the average person comes closer, with
 35 against 38.
-
-A cohort model need not be so crude: it can follow many groups. Microsimulation
-earns its trouble when the kinds of people are too many to list, or when what
-happened to somebody changes what happens next.
 
 {{% lectures/deeper %}}
 The same answer without drawing numbers
 <!--slot-->
+
+A cohort model need not be so crude, since it can follow many groups.
+Microsimulation earns its trouble when the kinds of people are too many to list,
+or when what happened to somebody changes what happens next. A review of such
+models in health finds doubt in chance, in the estimates that go in and in the
+shape of the model itself.[^6] Outside health, dynamic models forecast
+pensions.[^7]
 
 Here everybody lives alone and nothing remembers its past. So we can go all the
 way: one tiny cohort for each person, and add them up.
@@ -646,11 +649,11 @@ The poorest fifth's expected share of the years is
 15 with the nearest villages first. So salt's
 22 above was partly luck: read it as a fifth.
 
-One trap on the way. `try_option()` gives the poorest share of a single run.
-Average that over 40 runs and tablets show
-17, not
-14. A run of tablets gains so few years that its
-share jumps wildly. Add up the years first, then divide.
+One trap on the way. Work out the poorest fifth's share in each run, average
+those shares over 40 runs, and tablets show
+17. The share of all
+their years together is 14. A run of tablets gains so
+few years that its share jumps wildly. Add up the years first, then divide.
 
 {{% lectures/code %}}
 
@@ -731,7 +734,7 @@ The doctor wants the rules written down.
 | Death rates by age | Real: Indonesia, 2019 |
 | 13% fewer deaths for 10 mm Hg | Trials of treatment |
 | Visits: 5.2 mm Hg lower | One trial |
-| Salt: 1 g less a day, about 1 mm Hg | Amount assumed; effect from trials[^6] |
+| Salt: 1 g less a day, about 1 mm Hg | Amount assumed; effect from trials[^8] |
 | Reach, starting tablets, 9 mm Hg on tablets | Assumed |
 | People, prices, budget | Simulated or invented |
 
@@ -741,7 +744,8 @@ The rules of our model.
 {{% /lectures/table %}}
 
 Then what is missing. Nobody is born, moves away or takes up tablets later.
-Nobody's pressure rises. The 13% from treatment is applied to everybody. The trial watched home visits for two years, with health workers and doctors
+Nobody's pressure rises, and nobody can catch anything from anybody, not even an
+idea. The 13% from treatment is applied to everybody. The trial watched home visits for two years, with health workers and doctors
 both trained for it; we let the effect last twenty.
 
 Good practice needs such a page, open data and code, and checks. We had two. Everybody alike gives the cohort's answer. In year one, with no policy, the
@@ -750,24 +754,21 @@ runs average 178 deaths where the life table expects
 the world. That is work for
 [The Forecast and the Facts](/lectures/health-systems/trust/).
 
-A review of such models in health lists where doubt comes from: chance, the
-estimates that go in, the shape of the model itself.[^7] Outside health,
-dynamic models forecast pensions.[^8]
-
 {{% lectures/takeaway %}}
 
-An average can say how much an option gains. To say who, keep the people one by
-one.
+Over 20 years in this simulated district, visits put off
+59 deaths, salt 38 and free
+tablets 4. Only the people one by one can say who
+gains them.
 
 {{% /lectures/takeaway %}}
 
-The page for upstairs has two numbers for each option after all, and a line on
-who. "Everybody in your computer lived alone," says the health officer. "A
-visit to one house is talked about in the next. Salt is cooked for a whole
-table. A cough goes round a school."
+## Two numbers and a line
 
-In our model nobody can catch anything from anybody, not even an idea. Next,
-[They Talk to Each Other](/lectures/health-systems/agents/).
+The page for upstairs has two numbers for each option after all, the deaths put
+off and the years of life, and a line on who gains them. Next to the figure for
+visits it says that the price of finding people never told about their pressure
+is not counted.
 
 [^1]: World Health Organization. Global Health Observatory: life tables,
     Indonesia, 2019.
@@ -792,14 +793,14 @@ In our model nobody can catch anything from anybody, not even an idea. Next,
     Journal of Medicine*. 2020;382:717-726.
     <https://doi.org/10.1056/NEJMoa1911965>
 
-[^6]: He FJ, Li J, MacGregor GA. Effect of longer term modest salt reduction on
-    blood pressure: Cochrane systematic review and meta-analysis of randomised
-    trials. *BMJ*. 2013;346:f1325. <https://doi.org/10.1136/bmj.f1325>
-
-[^7]: Rutter CM, Zaslavsky AM, Feuer EJ. Dynamic microsimulation models for
+[^6]: Rutter CM, Zaslavsky AM, Feuer EJ. Dynamic microsimulation models for
     health outcomes: a review. *Medical Decision Making*. 2011;31(1):10-18.
     <https://doi.org/10.1177/0272989X10369005>
 
-[^8]: Li J, O'Donoghue C. A survey of dynamic microsimulation models: uses,
+[^7]: Li J, O'Donoghue C. A survey of dynamic microsimulation models: uses,
     model structure and methodology. *International Journal of Microsimulation*.
     2013;6(2):3-55. <https://microsimulation.pub/articles/00082/>
+
+[^8]: He FJ, Li J, MacGregor GA. Effect of longer term modest salt reduction on
+    blood pressure: Cochrane systematic review and meta-analysis of randomised
+    trials. *BMJ*. 2013;346:f1325. <https://doi.org/10.1136/bmj.f1325>

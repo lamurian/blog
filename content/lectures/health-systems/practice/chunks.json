@@ -13,7 +13,7 @@
     },
     "fig-year": {
       "alt": "Two histograms of the extra fall in blood pressure seen after a year. Where visits work as hoped it centres near 5 and about 10 years in 100 fall under the trigger of 3. Where visits barely work it centres near 2 and about 29 years in 100 stay above 3.",
-      "caption": "What one year could show, with 10 villages on each side. Orange years pull the trigger: a false alarm above, a catch below. Simulated, with invented scatter.",
+      "caption": "What one year could show, with 10 villages on each side. Orange years pull the trigger, which is a false alarm above and a catch below. Simulated, with invented scatter.",
       "code": "worlds <- c(\"Visits work as hoped: 5.2\", \"Visits barely work: 2\")\nset.seed(7)\nseen <- data.frame(\n  world = factor(rep(worlds, each = 10000), worlds),\n  fall = c(pretend(5.2, 10), pretend(2, 10)))\nseen$fires <- seen$fall < 3\nggplot(seen, aes(fall, fill = fires)) +\n  geom_histogram(binwidth = 0.5, boundary = 3) +\n  geom_vline(xintercept = 3, linetype = \"dashed\") +\n  facet_wrap(~world, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = c(-3, 0, 3, 6, 9)) +\n  coord_cartesian(xlim = c(-4, 11)) +\n  labs(x = \"Extra fall in pressure seen (mm Hg)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-year-1.svg",
       "output": ""
@@ -118,8 +118,8 @@
     "content/lectures/health-systems/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
     "content/lectures/health-systems/practice/figures/fig-price-1.svg": "fc8dfed761f18a66faf4d4c285112837b92fd3d83612568b7534c4aa99833d94",
     "content/lectures/health-systems/practice/figures/fig-year-1.svg": "518ddf74e8efde3d80fdd09045d30c820cb332209ac526bc90357b2af8ca2489",
-    "content/lectures/health-systems/practice/index.md": "3ee239cb37b2bc783f94103ae6b16f09633f80c8fced5e21b2752799955330c1",
-    "content/lectures/health-systems/practice/index.qmd": "e7cd49bf21857e75b36ac7fb8d435a00317f508c4b78f3e4d04488605cac46e2",
+    "content/lectures/health-systems/practice/index.md": "21144fb62b3fad6931ae217bddf6069a1bce4770bb1e541f9ec167e3a6139385",
+    "content/lectures/health-systems/practice/index.qmd": "d70354ceecd840c94e77e52df601b2825da1703feabe9706044a6d082bc8a0e9",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

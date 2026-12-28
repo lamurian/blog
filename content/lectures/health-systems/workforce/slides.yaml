@@ -18,8 +18,9 @@ slides:
     body: |
       How many nurses are **enough**?
     notes: |
-      Last time, one leak in the care of high blood pressure got a likely name:
-      nobody was there. Let the room say how they would find the number.
+      The ministry's call is about high blood pressure, and one of the four
+      options needs hours from nurses. Let the room say how they would find the
+      number.
 
   - layout: content
     heading: One number for a country
@@ -48,7 +49,7 @@ slides:
       2016. The warning stands on the same pages as the figure.
 
   - layout: content
-    heading: No where, and no what for
+    heading: What a density leaves out
     body: |
       | Health centre | 1 | 68 |
       |---|--:|--:|
@@ -65,8 +66,6 @@ slides:
     heading: Count the work
     body: |
       A kitchen counts meals, minutes a meal and a cook's hours.
-
-      Not the people in the town.
     notes: |
       The method of the World Health Organization is called Workload Indicators of
       Staffing Need, WISN. Ours is a stripped version.
@@ -155,7 +154,7 @@ slides:
       who stopped coming are in no register.
 
   - layout: content
-    heading: A post is not a nurse
+    heading: Posts on paper
     body: |
       | Distance | Posts | Nurses | Needed |
       |---|--:|--:|--:|
@@ -194,7 +193,7 @@ slides:
       need rounded up, the province is 5 short. 91 is almost one in five.
 
   - layout: statement
-    heading: A nurse is not a chair
+    heading: A transfer moves a household
     body: |
       Children in a school. A partner with a job. A contract.
 
@@ -263,10 +262,9 @@ slides:
       allowance: duties only some have, such as teaching students.
 
   - layout: statement
-    heading: Follow the posts
+    heading: Enough nurses, in the wrong places
     body: |
-      The nurses follow the posts, and the posts follow the money.
-
-      So where does the money go?
+      The hours for visits are scarcest far from the capital.
     notes: |
-      "A post is a salary," says the director. That is the next chapter.
+      The health officer wants posts where the work is. "A post is a salary," says
+      the director, who wants its line in the budget.
