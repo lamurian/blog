@@ -1,4 +1,198 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Forty programs, and somebody wants one more
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    heading: The telephone rings
+    body: |
+      This time it is the ministry.
+
+      "Now do it for a whole province, every day."
+    notes: |
+      One record has reached another hospital and could be read there. The
+      course now asks what must stand behind a screen so that the record is
+      there at all.
+
+  - layout: content
+    heading: Two questions
+    body: |
+      | Who | Asks |
+      |---|---|
+      | The doctor | What does the patient get? |
+      | The engineer | What happens when it breaks? |
+    notes: |
+      The engineer has just got off the bus with a laptop and a torch. Each of
+      them is sometimes right. Ask the room which one they are.
+
+  - layout: statement
+    heading: The envelope
+    body: |
+      **40** health programs in one province. The director wants a 41st.
+
+      *The province and the list are invented.*
+    notes: |
+      Say it now: an invented province of ten districts and 120 places of care,
+      and a list we made up by hand. What are all these programs for?
+
+  - layout: statement
+    heading: Digital health
+    body: |
+      Information and communication technology used for health.
+    notes: |
+      Give three scenes first: a text to a parent, a photograph of a rash, the
+      temperature of a vaccine fridge. Then the name.
+
+  - layout: content
+    heading: Older words
+    body: |
+      | Word | Stresses |
+      |---|---|
+      | eHealth | Computers and networks |
+      | mHealth | Mobile devices |
+      | Telehealth | Distance |
+      | Digital health | All of these and more |
+    notes: |
+      A review found 51 different definitions of eHealth. Do not spend the
+      meeting on borders. Ask what a thing does, and for whom.
+
+  - layout: content
+    heading: Sort by who holds it
+    body: |
+      WHO's classification of 2023, by main user:
+
+      - Persons
+      - Healthcare providers
+      - Health management and support personnel
+      - Data services
+    notes: |
+      A classification is a set of labelled shelves. We say people, health
+      workers, managers and data services. The last is no group of people.
+
+  - layout: content
+    heading: Where do five belong?
+    steps: true
+    body: |
+      - Vaccination reminder by text: **people**
+      - "Medicine has run out" form: **people**
+      - Video visits: **health workers**
+      - Vaccine stock and temperature: **managers**
+      - Passing records between hospitals: **data services**
+    notes: |
+      Let the room guess each before showing it. The shelf follows the main
+      user, whatever the subject. Video visits have a patient at one end and
+      WHO still files them under health workers.
+
+  - layout: figure
+    heading: All forty
+    chunk: fig-forty
+    body: |
+      Invented list.
+    notes: |
+      15 for health workers, 11 for people, 8 for managers, 6 data services.
+      Filled: keeps its own patient list. Thick frame: names no problem.
+
+  - layout: content
+    heading: Three words
+    body: |
+      - **Function**: one thing technology can do
+      - **Program**: the software somebody opens
+      - **Service**: the program, with the people and routine behind it
+    notes: |
+      A thermometer measures. A ward that acts on a high temperature runs a
+      service. "Service" is used here in our own sense.
+
+  - layout: statement
+    heading: One problem, several programs
+    body: |
+      **37** programs name a problem. There are only **31** different problems.
+
+      *Invented list.*
+    notes: |
+      Paper records lost: three programs, for the hospital, the health centre
+      and the private clinic. Whether they should share parts comes later.
+
+  - layout: statement
+    heading: Three name no problem
+    body: |
+      Counting steps. Breathing exercises. A dashboard for the governor.
+
+      *Invented list.*
+    notes: |
+      Not useless: walking does people good. But nobody can say what success
+      would look like, or what is lost if the program stops.
+
+  - layout: statement
+    heading: Start from the problem
+    body: |
+      First the health problem, then the job that would ease it, and only then
+      the program.
+    notes: |
+      WHO calls the problem a health system challenge. Example: the person did
+      not come back for their appointment. Put this to the director about the
+      app that does everything.
+
+  - layout: statement
+    heading: Lists of patients
+    body: |
+      **24** of the 40 programs keep their own.
+
+      *Invented list.*
+    notes: |
+      One person typed in again and again, perhaps spelt differently. Each list
+      is one more place to guard. Shared parts: the chapter "A City Without a
+      Plan".
+
+  - layout: figure
+    heading: Downloaded, and then
+    chunk: fig-used
+    body: |
+      Invented: 713,100 downloads, 61,990 active users.
+    notes: |
+      About 9 active users for every 100 downloads. Downloads pile up for ever;
+      some programs are meant to be put away. A short bar is a question. Use is
+      not benefit.
+
+  - layout: content
+    heading: Money with a date on it
+    body: |
+      | Money ends | Programs |
+      |---|--:|
+      | 2023 | 6 |
+      | 2024 | 11 |
+      | Later | 10 |
+      | No end named | 13 |
+
+      *Invented list, read in January 2024.*
+    notes: |
+      17 end in 2024 or have ended. The follow-up of pregnancies had money only
+      until 2023, and 380 people used it last month.
+
+  - layout: statement
+    heading: WHO, 2019
+    body: |
+      A few digital tools, recommended mostly under stated conditions.
+
+      No stand-in for health workers, money, leadership or medicines.
+    notes: |
+      The guideline covers a handful of uses of mobile devices. The global
+      strategy for 2020 to 2025 asks countries to share, plan, say who is in
+      charge and put people at the centre.
+
+  - layout: content
+    heading: Before one more
+    body: |
+      1. Which health problem, and whose?
+      2. Who uses it, and for which function?
+      3. What does this already?
+      4. Its own patient list?
+      5. Used last month? Paid next year?
+    notes: |
+      These are the questions for Monday. The director writes "everything"
+      beside the first one, and crosses it out.
+
+  - layout: statement
+    heading: What do they all stand on?
+    body: |
+      Each of the forty needs something switched on, charged and working.
+    notes: |
+      Next: "Under the Screen". One visit is typed in, and we follow it down.
