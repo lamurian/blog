@@ -1,5 +1,94 @@
 {
-  "chunks": {},
+  "chunks": {
+    "after": {
+      "code": "early_after <- mean(m$wait[m$arrived >= 0 & m$arrived < 30])\nlate <- mean(m$wait[m$arrived >= 180])\nfrom_arrival <- mean(m$began - m$arrived)\nc(first_half_hour = early_after, after_11 = late,\n  counted_from_arrival = from_arrival)",
+      "output": "     first_half_hour             after_11 counted_from_arrival \n            96.34839             33.17111             65.39282 "
+    },
+    "booked": {
+      "code": "window <- function(from, to) pooled(run(function(d) {\n  a <- d$arrived\n  bp <- d$kind == \"blood pressure\"\n  a[bp] <- seq(from, to, length.out = sum(bp))\n  try_on(d, arrive = a)\n}))\nbooked <- c(\"9:30 to 11:30\" = window(90, 210),\n            \"10:00 to 12:00\" = window(120, 240),\n            \"10:30 to 12:00\" = window(150, 240))\nround(booked)",
+      "output": " 9:30 to 11:30 10:00 to 12:00 10:30 to 12:00 \n            37             32             30 "
+    },
+    "chance": {
+      "code": "block <- run(function(d) {\n  place <- rank(d$arrived, ties.method = \"first\") - 1\n  try_on(d, arrive = 15 * (place %/% 4))\n})\nse <- sd(rate(two)) / sqrt(1000)\nround(c(printed_sheet = pooled(block), now = pooled(two),\n        standard_error = se), 2)",
+      "output": " printed_sheet            now standard_error \n         16.24          58.69           0.62 "
+    },
+    "fig-arrival": {
+      "alt": "Waiting time in minutes against time of arrival, 1,114 dots. The mean rises from a few minutes for those who came before half past seven to about 100 just after eight, then falls steadily to about 35 after eleven.",
+      "caption": "Those who come just after the door opens wait longest. Each dot is a simulated patient; the line joins the mean of each half hour.",
+      "code": "library(ggplot2)\ncuts <- c(-90, -30, 0, 30, 60, 90, 120, 150, 180, 210)\nslot <- cut(m$arrived, cuts)\nline <- data.frame(x = tapply(m$arrived, slot, mean),\n                   y = tapply(m$wait, slot, mean))\nggplot(m, aes(arrived, wait)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\",\n             colour = \"#484d54\") +\n  geom_point(alpha = 0.25, size = 1) +\n  geom_line(data = line, aes(x, y), linewidth = 1.3,\n            colour = \"#8a4b00\") +\n  annotate(\"text\", x = 4, y = 185, hjust = 0,\n           label = \"door opens\", colour = \"#484d54\") +\n  scale_x_continuous(breaks = seq(-60, 180, 60),\n                     labels = clock(seq(-60, 180, 60))) +\n  labs(x = \"Arrived\", y = \"Waited (minutes)\")",
+      "figure": "figures/fig-arrival-1.svg",
+      "output": ""
+    },
+    "fig-curve": {
+      "alt": "Mean wait against the share of time the nurses are busy. A curve stays low, about 3 minutes at 50 per cent and 13 at 80, then shoots up to about 73 at 95 per cent. The dots from the program lie on or near the line.",
+      "caption": "The busier the nurses, the faster the wait grows. A simulated textbook queue: dots are our program, the line is the formula.",
+      "code": "grid <- seq(0.45, 0.955, 0.005)\nsmooth <- data.frame(busy = 100 * grid,\n  wait = sapply(8 / (2 * grid), formula_wait))\ndots <- data.frame(busy = 100 * busy, wait = found)\nggplot(smooth, aes(busy, wait)) +\n  geom_line(colour = \"#8a4b00\", linewidth = 1) +\n  geom_point(data = dots, size = 3.5) +\n  annotate(\"text\", x = 50, y = 45, hjust = 0, colour = \"#8a4b00\",\n           label = \"line: formula\") +\n  annotate(\"text\", x = 50, y = 58, hjust = 0, colour = \"#0f7981\",\n           label = \"dots: program\") +\n  labs(x = \"Time the nurses are busy (%)\",\n       y = \"Mean wait (minutes)\")",
+      "figure": "figures/fig-curve-1.svg",
+      "output": ""
+    },
+    "fig-keep": {
+      "alt": "Mean wait against the share who keep their time. It falls from 59 minutes when nobody does to 15 when everybody does, and crosses the dashed line for a third nurse, 27 minutes, at about 65 per cent.",
+      "caption": "The sheet matches a third nurse only if about 65 in 100 keep their time. Mean wait over 1,000 simulated mornings with two nurses.",
+      "code": "ggplot(data.frame(share = 100 * share, wait = kept),\n       aes(share, wait)) +\n  geom_hline(yintercept = third, linetype = \"dashed\",\n             colour = \"#8a4b00\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 2.5) +\n  annotate(\"text\", x = 0, y = third - 4, hjust = 0,\n           label = \"a third nurse\", colour = \"#8a4b00\") +\n  scale_y_continuous(limits = c(0, 62)) +\n  labs(x = \"Keep their time (%)\", y = \"Mean wait (minutes)\")",
+      "figure": "figures/fig-keep-1.svg",
+      "output": ""
+    },
+    "fig-options": {
+      "alt": "Seven plans with a dot and a wide line each. Mean waits: two nurses as now 59 minutes, a third nurse 27, a fourth 16, times for everybody 15, blood pressure in the afternoon 26, volunteer taking 2 minutes 37, taking 4 minutes 61. The lines overlap widely.",
+      "caption": "Mean waits over 1,000 simulated mornings (dots). Nine single mornings in 10 fall within the line.",
+      "code": "results <- c(all4, list(afternoon, quick, slow))\nname <- c(\"Two nurses,\\nas now\", \"A third nurse\",\n  \"A fourth nurse\", \"Times for\\neverybody\",\n  \"Blood pressure\\nafter lunch\", \"Volunteer,\\n2 minutes\",\n  \"Volunteer,\\n4 minutes\")\nshown <- data.frame(plan = factor(name, rev(name)),\n  mean = sapply(results, pooled),\n  low = sapply(results, function(r) quantile(rate(r), 0.05)),\n  high = sapply(results, function(r) quantile(rate(r), 0.95)))\nggplot(shown, aes(mean, plan)) +\n  geom_linerange(aes(xmin = low, xmax = high), linewidth = 1,\n                 colour = \"#0f7981\") +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = round(mean)), vjust = -0.8) +\n  scale_x_continuous(limits = c(0, NA)) +\n  labs(x = \"Mean wait (minutes)\", y = NULL)",
+      "figure": "figures/fig-options-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "five <- data.frame(who = c(\"A\", \"B\", \"C\", \"D\", \"E\"),\n  arrived = c(-10, -5, 5, 30, 32), minutes = c(10, 6, 12, 5, 8))\nfive$began <- morning(five$arrived, five$minutes, nurses = 1)\nfive$done <- five$began + five$minutes\nfive$wait <- five$began - pmax(five$arrived, 0)\nfive",
+      "output": "  who arrived minutes began done wait\n1   A     -10      10     0   10    0\n2   B      -5       6    10   16   10\n3   C       5      12    16   28   11\n4   D      30       5    30   35    0\n5   E      32       8    35   43    3"
+    },
+    "home": {
+      "code": "go_home <- function(d, limit = 90) {\n  line <- order(d$arrived)\n  at <- pmax(d$arrived[line], 0)\n  free <- c(0, 0)\n  wait <- rep(NA, length(at))    # NA: went home\n  for (i in seq_along(at)) {\n    k <- which.min(free)\n    start <- max(free[k], at[i])\n    if (start - at[i] <= limit) {\n      wait[i] <- start - at[i]\n      free[k] <- start + d$minutes[line[i]]\n    }\n  }\n  wait\n}\nleft <- lapply(new, go_home)\nstayed <- mean(unlist(left), na.rm = TRUE)\ngone <- mean(sapply(left, function(w) sum(is.na(w))))\nc(wait_of_those_seen = stayed, gone_each_morning = gone)",
+      "output": "wait_of_those_seen  gone_each_morning \n          44.17798            4.62700 "
+    },
+    "ideas": {
+      "code": "afternoon <- run(function(d) {\n  bp <- d$kind == \"blood pressure\"\n  am <- try_on(d[!bp, ])\n  pm <- try_on(d[bp, ])\n  list(wait = c(am$wait, pm$wait), end = am$end)\n})\nvolunteer <- function(d, takes, saves = 2) {\n  seen <- morning(d$arrived, rep(takes, nrow(d)), 1)\n  short <- pmax(d$minutes - saves, 1)\n  called <- morning(seen + takes, short)\n  # waiting is all the time with nobody looking after you\n  list(wait = called - takes - pmax(d$arrived, 0),\n       end = max(called + short))\n}\nquick <- run(function(d) volunteer(d, 2))\nslow <- run(function(d) volunteer(d, 4))\nround(c(afternoon = pooled(afternoon), quick = pooled(quick),\n        slow = pooled(slow)))\nties <- mean(rate(afternoon) < rate(all4[[2]]))\nties",
+      "output": "afternoon     quick      slow \n       26        37        61 \n[1] 0.599"
+    },
+    "keep": {
+      "code": "share <- seq(0, 1, 0.1)\nkept <- sapply(share, function(p) pooled(run(function(d)\n  try_on(d, arrive = ifelse(d$u < p, sheet(d$arrived),\n                            d$arrived)))))\nthird <- pooled(all4[[2]])\nneed <- approx(kept, share, third)$y\nrbind(share, wait = round(kept))\nneed",
+      "output": "      [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10] [,11]\nshare    0  0.1  0.2  0.3  0.4  0.5  0.6  0.7  0.8   0.9     1\nwait    59 54.0 49.0 44.0 39.0 34.0 29.0 25.0 20.0  17.0    15\n[1] 0.64746"
+    },
+    "known": {
+      "code": "again <- unlist(lapply(split(m, m$morning),\n  function(d) morning(d$arrived, d$minutes)))\nround(c(mean_wait = mean(again - pmax(m$arrived, 0)),\n  largest_miss = max(abs(again - m$began))), 2)",
+      "output": "   mean_wait largest_miss \n        58.5          0.0 "
+    },
+    "load": {
+      "code": "m <- read.csv(\"../files/mornings.csv\")   # simulated\nm$wait <- m$began - pmax(m$arrived, 0)   # from 8, or from arrival\ndays <- length(unique(m$morning))\ndoor <- tapply(m$arrived < 0, m$morning, sum) # there before 8\nc(mornings = days, patients = nrow(m), mean_wait = mean(m$wait),\n  over_an_hour = mean(m$wait > 60))",
+      "output": "    mornings     patients    mean_wait over_an_hour \n  20.0000000 1114.0000000   58.5028725    0.5008977 "
+    },
+    "more": {
+      "code": "more <- function(times, plan) {\n  set.seed(60)\n  r <- replicate(1000, {\n    n <- round(times * sample(size, 1))\n    d <- m[sample(nrow(m), n, replace = TRUE), ]\n    w <- plan(d)$wait\n    c(sum(w), n)\n  })\n  sum(r[1, ]) / sum(r[2, ])\n}\nthird_more <- sapply(c(1, 1.25, 1.5), more, plan = plans[[2]])\nsheet_more <- sapply(c(1, 1.1, 1.25), more, plan = plans[[4]])\nround(third_more)\nround(sheet_more)",
+      "output": "[1] 27 41 58\n[1] 15 24 38"
+    },
+    "new": {
+      "code": "set.seed(1116)\nsize <- as.vector(table(m$morning))\ndraw <- function() {\n  n <- sample(size, 1)\n  d <- m[sample(nrow(m), n, replace = TRUE),\n         c(\"arrived\", \"minutes\", \"kind\")]\n  d$u <- runif(n)  # kept for a later question\n  d\n}\nnew <- replicate(1000, draw(), simplify = FALSE)\n# one morning under one plan: the waits, and when work ends\ntry_on <- function(d, nurses = 2, arrive = d$arrived,\n                   minutes = d$minutes) {\n  began <- morning(arrive, minutes, nurses)\n  list(wait = began - pmax(arrive, 0), end = max(began + minutes))\n}\n# all 1,000 mornings under one plan\nrun <- function(plan) {\n  r <- lapply(new, plan)\n  data.frame(total = sapply(r, function(x) sum(x$wait)),\n             n = sapply(r, function(x) length(x$wait)),\n             end = sapply(r, function(x) x$end))\n}\npooled <- function(r) sum(r$total) / sum(r$n)\ntwo <- run(function(d) try_on(d))\nrange90 <- quantile(two$total / two$n, c(0.05, 0.95))\nc(mean_wait = pooled(two), range90)",
+      "output": "mean_wait        5%       95% \n 58.68514  25.18660  90.11478 "
+    },
+    "plans": {
+      "code": "sheet <- function(arrive) {\n  time <- numeric(length(arrive))\n  time[order(arrive)] <- seq(0, 210, length.out = length(arrive))\n  time\n}\nknown <- split(m, m$morning)\non_known <- function(plan) {\n  r <- lapply(known, plan)\n  c(wait = mean(unlist(lapply(r, function(x) x$wait))),\n    end = mean(sapply(r, function(x) x$end)))\n}\nplans <- list(\n  \"Two nurses, as now\" = function(d) try_on(d),\n  \"A third nurse\" = function(d) try_on(d, 3),\n  \"A fourth nurse\" = function(d) try_on(d, 4),\n  \"Two nurses, times to come\" = function(d)\n    try_on(d, arrive = sheet(d$arrived)))\non20 <- sapply(plans, on_known)\nall4 <- lapply(plans, run)\nround(on20)\nround(sapply(all4, pooled))\nrate <- function(r) r$total / r$n\nbeats <- mean(rate(all4[[4]]) < rate(all4[[2]]))\nbeats",
+      "output": "     Two nurses, as now A third nurse A fourth nurse Two nurses, times to come\nwait                 59            27             16                        15\nend                 241           216            215                       248\n       Two nurses, as now             A third nurse            A fourth nurse \n                       59                        27                        16 \nTwo nurses, times to come \n                       15 \n[1] 0.921"
+    },
+    "program": {
+      "code": "morning <- function(arrive, minutes, nurses = 2) {\n  line <- order(arrive)          # first come, first served\n  at <- pmax(arrive[line], 0)    # the door opens at minute 0\n  done <- rep(Inf, nurses)       # Inf: this nurse is free\n  began <- numeric(length(at))\n  came <- 0\n  called <- 0\n  while (called < length(at)) {\n    # jump to the next event: an arrival, or a nurse finishing\n    coming <- if (came < length(at)) at[came + 1] else Inf\n    now <- min(coming, done)\n    if (coming == now) came <- came + 1\n    done[done == now] <- Inf\n    while (called < came && any(done == Inf)) {\n      called <- called + 1\n      free <- which(done == Inf)[1]\n      began[line[called]] <- now\n      done[free] <- now + minutes[line[called]]\n    }\n  }\n  began                          # when each was called\n}",
+      "output": ""
+    },
+    "sum": {
+      "code": "per_day <- nrow(m) / days\neach <- mean(m$minutes)\nwork <- per_day * each\nc(patients = per_day, minutes_each = each, work = work,\n  at_the_door = mean(door))",
+      "output": "    patients minutes_each         work  at_the_door \n   55.700000     8.261759   460.180000    23.350000 "
+    },
+    "tidy": {
+      "code": "# the formula for this queue (see \"Going deeper\")\nformula_wait <- function(gap, each = 8, nurses = 2) {\n  a <- each / gap                  # nurses' worth of work\n  k <- 0:(nurses - 1)\n  top <- a^nurses / factorial(nurses) * nurses / (nurses - a)\n  must_wait <- top / (sum(a^k / factorial(k)) + top)\n  must_wait / (nurses / each - 1 / gap)\n}\n# our program on the same queue, the first 5% left out\ntidy <- function(gap, people = 1e5) {\n  arrive <- cumsum(rexp(people, 1 / gap))\n  minutes <- rexp(people, 1 / 8)\n  wait <- morning(arrive, minutes) - arrive\n  mean(wait[-seq_len(people / 20)])\n}\nbusy <- c(0.5, 0.6, 0.7, 0.8, 0.9, 0.95)\ngaps <- 8 / (2 * busy)\nset.seed(8)\nfound <- sapply(gaps, tidy)\n# three more runs at 80 in 100 busy, to see the chance in it\nruns <- sapply(1:3, function(s) {\n  set.seed(s)\n  tidy(5)\n})\nat80 <- c(found[4], runs)\n# the same averages with no luck in them\neven <- morning(seq(0, by = 5, length.out = 1000), rep(8, 1000))\nregular <- mean(even - seq(0, by = 5, length.out = 1000))\nrbind(busy, formula = sapply(gaps, formula_wait), found)\nround(at80, 1)",
+      "output": "            [,1]     [,2]     [,3]     [,4]     [,5]     [,6]\nbusy    0.500000 0.600000 0.700000  0.80000  0.90000  0.95000\nformula 2.666667 4.500000 7.686275 14.22222 34.10526 74.05128\nfound   2.774493 4.470116 7.666131 13.26109 33.44034 72.68476\n[1] 13.3 13.7 14.7 14.3"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +151,19 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/queues/index.md": "a738e72eeefb69cf79a46b4f30a969b3638811ed266b4c58ab47c4bfcf0269a9",
-    "content/lectures/health-system/queues/index.qmd": "bee437f1bb860f40fa9ae6e539e916117bfa8fb91cb924df5f4b6a0dea21d839",
+    "content/lectures/health-system/queues/figures/fig-arrival-1.svg": "41983bbfa1b886271993bd4b9b4bc98ee149782ac6156edcb3b9011a470adc4c",
+    "content/lectures/health-system/queues/figures/fig-curve-1.svg": "83b434114f438ef0ea19c70523d9d872d1d84a6847e7fcb68419882d7faeb06e",
+    "content/lectures/health-system/queues/figures/fig-keep-1.svg": "575460d718c30231e4bf87c7f2a7c993cef9ba0c34203b7d3d6593c531b48a90",
+    "content/lectures/health-system/queues/figures/fig-options-1.svg": "b9b0b557deedca2c92c2e1efbba57d5037bae148962be98cb018a1bbc245c36c",
+    "content/lectures/health-system/queues/index.md": "e88f98a0fc53c89c49edadc6bb2f35d981fd8f71a5057e7aee5c2823ae5b1d0e",
+    "content/lectures/health-system/queues/index.qmd": "8062e31aa7ca9d3e531df651d3aaded4b26effeebda4794e333f4a60a8d141b5",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -1,4 +1,238 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Will one more nurse shorten the wait?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      Thirty-one people at a closed door.
+
+      It is raining.
+
+      *A health centre that does not exist: simulated.*
+    notes: |
+      Say first that the centre and its patients are made by computer. The second
+      of 20 mornings. The director wants a third nurse. The adviser asks whether
+      one will shorten the wait, since a salary lasts for years.
+
+  - layout: content
+    heading: Twenty mornings
+    body: |
+      - 1,114 patients, two nurses
+      - first come, first served
+      - waiting counts from 8:00, or from arrival
+      - mean wait **59 minutes**, half wait over an hour
+
+      *Simulated.*
+    notes: |
+      For each patient the file holds arrival, the time a nurse called them and
+      the minutes they had. Waiting before the door opens is not counted here.
+
+  - layout: statement
+    heading: On paper, enough
+    body: |
+      56 people × 8.3 minutes = **460** minutes of work.
+
+      Two nurses, 8 to 12: **480** minutes.
+
+      *Simulated.*
+    notes: |
+      So why is the waiting room full? Let the room guess before going on. There
+      are two answers, a crowd and luck.
+
+  - layout: figure
+    heading: Everybody comes at eight
+    chunk: fig-arrival
+    body: |
+      Simulated.
+    notes: |
+      Simulated. About 23 are at the door before it opens. Those who come in the
+      half hour after wait 96 minutes on average, they are behind the crowd.
+      Counted from arrival, everybody's mean is 65 minutes, not 59.
+
+  - layout: statement
+    heading: A clock that jumps
+    body: |
+      Only two things change anything: somebody **arrives**, or a nurse
+      **finishes**.
+
+      Keep a list of them. Jump from one to the next.
+    notes: |
+      This is discrete-event simulation: events, a clock, a queue and something
+      scarce. A task force of two societies (Karnon and colleagues, 2012) advises
+      it when resources are limited.
+
+  - layout: content
+    heading: Five patients, one nurse
+    body: |
+      | Who | Comes | Needs | Starts | Waits |
+      |---|---|--:|---|--:|
+      | A | 7:50 | 10 | 8:00 | 0 |
+      | B | 7:55 | 6 | 8:10 | 10 |
+      | C | 8:05 | 12 | 8:16 | 11 |
+      | D | 8:30 | 5 | 8:30 | 0 |
+      | E | 8:32 | 8 | 8:35 | 3 |
+
+      *Invented.*
+    notes: |
+      Do it on the board. Minutes waited count from 8:00 or arrival: 24 in all,
+      4.8 on average. The nurse is idle from 8:28 to 8:30 and cannot save those
+      minutes for later.
+
+  - layout: content
+    heading: First, the mornings we know
+    chunk: known
+    show: [code, output]
+    notes: |
+      Simulated. The program returns every one of the 1,114 starting times. No
+      applause: the file was made by the same rule. A real morning would not
+      match so neatly. Still, this test comes before any change.
+
+  - layout: statement
+    heading: One morning is not evidence
+    body: |
+      1,000 new mornings, drawn from the 20: mean wait **59** minutes.
+
+      Nine in ten lie between **25** and **90**.
+
+      *Simulated.*
+    notes: |
+      Each new morning takes a head count from one of the 20 and draws that many
+      patients, each put back. A change judged on one Monday mostly measures
+      Monday.
+
+  - layout: statement
+    heading: Take the luck out
+    body: |
+      Somebody every 5 minutes, 8 minutes each, two nurses.
+
+      By chance: about **14** minutes of waiting.
+
+      Like clockwork: **none**.
+
+      *A textbook queue, not our morning.*
+    notes: |
+      Same averages, and the difference is variation. By chance means arrivals at
+      random at a steady rate and visit lengths that are mostly short and now and
+      then very long.
+
+  - layout: figure
+    heading: The curve that shoots up
+    chunk: fig-curve
+    body: |
+      Simulated.
+    notes: |
+      Line: the formula for this simple queue, called M/M/c. Dots: our program. They
+      agree, which checks the bookkeeping, not the description of our morning.
+      At 95 in 100 busy the wait is over an hour.
+
+  - layout: content
+    heading: A third nurse, or a sheet of times
+    body: |
+      | Plan | Wait | Done |
+      |---|--:|--:|
+      | Two nurses | 59 | 12:01 |
+      | Three | 27 | 11:36 |
+      | Four | 16 | 11:35 |
+      | Two, times 8:00 to 11:30 | **15** | 12:08 |
+
+      *Simulated: the 20 mornings. Wait in minutes.*
+    notes: |
+      The third nurse helps. The sheet does better with no new nurse, if everybody
+      comes when asked. The price on paper: the nurses finish a few minutes later.
+      On 1,000 new mornings the sheet beats the third nurse on 92 in 100.
+
+  - layout: statement
+    heading: Two assumptions
+    body: |
+      People **come when asked**.
+
+      Nobody is **hurt** by being asked.
+
+      "They come on the morning bus. There is one."
+    notes: |
+      The health officer's objection. A person told to return at eleven may have
+      no bus home. Waiting at home disappears from the count, not from the day.
+      A very ill person must be seen first: the program has no such rule.
+
+  - layout: figure
+    heading: How many must keep their time?
+    chunk: fig-keep
+    body: |
+      Simulated.
+    notes: |
+      Simulated, 1,000 mornings. About 65 in 100 must keep their time to match a
+      third nurse. Only blood pressure visits, 31 in 100, can be booked a month
+      ahead: the best time slot we tried then gives 30 minutes.
+
+  - layout: statement
+    heading: It has been tried
+    body: |
+      Antenatal clinics in Mozambique: before opening, **62** in 100 arrived,
+      then **22**.
+
+      Waiting fell by about **100 minutes**.
+    notes: |
+      Steenland and colleagues, BMJ Global Health, 2019. Real, three clinics,
+      women chose an hour. About half still came early. A before and after pilot
+      with one comparison clinic.
+
+  - layout: figure
+    heading: Two more ideas
+    chunk: fig-options
+    body: |
+      Simulated.
+    notes: |
+      Blood pressure in the afternoon: 26, much like a third nurse, free only if
+      the afternoon was. A volunteer saving a nurse 2 minutes a patient (our
+      invented figure): 37 if the volunteer takes 2 minutes, 61 if 4. The queue
+      moves to the volunteer.
+
+  - layout: statement
+    heading: A shorter queue, or people gone?
+    body: |
+      Leave after 90 minutes: mean wait of those seen **44**, not 59.
+
+      About **5** a morning go home unseen.
+
+      *Simulated.*
+    notes: |
+      The rule is invented. The average counts only those who stayed. Ask who
+      left before praising a short queue.
+
+  - layout: statement
+    heading: A short queue does not stay short
+    body: |
+      A third nurse, half as many people again: **58** minutes.
+
+      The sheet, a tenth more: from 15 to **24**.
+
+      *Simulated.*
+    notes: |
+      We do not know how many would come, so we try. How the loop works is in the
+      chapter on feedback. More people seen may be what we want: in Mozambique
+      more women completed four antenatal visits, with other causes not ruled
+      out.
+
+  - layout: content
+    heading: Write it down
+    body: |
+      **STRESS**, Strengthening The Reporting of Empirical Simulation Studies:
+      20 items.
+
+      - objectives, logic, data
+      - experimentation, implementation
+      - code access
+    notes: |
+      Monks and colleagues, Journal of Simulation, 2019. So that somebody else
+      can build the model again. Our advice upstairs: try times before paying a
+      salary, start with those who can be booked, and count who keeps them.
+
+  - layout: statement
+    heading: All alike, but for their minutes
+    body: |
+      Lives are not.
+
+      Next: people one at a time.
+    notes: |
+      The next chapter follows twenty thousand simulated lives, each with their
+      own age, pressure and luck.
