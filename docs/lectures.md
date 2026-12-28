@@ -1902,7 +1902,7 @@ What each one teaches, and with which data. The numbers are ours, to notice when
   that is harder to check; when it is worth the trouble (Tracy 2018). Twelve children died: be plain and kind. The reproduction number is in `comm-epid/transmission`: link.
 - `trust` (`scotland`, real; `measles`; `policy.R`): "The model says" is not an argument; **verification** (built right) and **validation** (built the right thing): faces, parts, against data, against the future (Eddy
   2012); **calibration**: fit the contact in houses and classes of the agent model to the real curve, several answers fit; forecast and facts in Scotland; raw deaths rose;
-  a **sensitivity** picture for our model: visits at 3.2 mm Hg avoid 38 deaths and at 7.1 about 82; what we cannot check; openness, code, somebody else's eyes; models used as shields (Saltelli 2020); a
+  a **sensitivity** picture for our model: visits at 3.2 mm Hg avoid 36 deaths and at 7.1 about 81 (40 runs); what we cannot check; openness, code, somebody else's eyes; models used as shields (Saltelli 2020); a
   model passport: ten questions for a minister to ask. Calibration of forecasts is in `time-series/scoring`, the comparison itself in `comm-epid/evaluation`: link.
 - `robust` (`policy.R`, simulated): risk with known odds and **deep uncertainty**; five futures, deaths avoided (tablets, visits, salt): as hoped 4, 61, 38; nurses leave (reach 0.4) 4, 39, 38; the makers refuse (0.3 g) 4, 61, 11; the makers do twice as much (2 g) 4, 61, 77;
   visits work less well (3.2 mm Hg) 4, 38, 38 (means of 10 runs); **scenario**; **regret**: what we lose by not having known; worst regret 73, 15 and 51: visits; and when salt wins; the threshold in grams
