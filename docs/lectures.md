@@ -53,37 +53,148 @@ other into "Going deeper".
 ## The story
 
 You are new at a heart clinic. A senior doctor ("the doctor": no name, no gender)
-keeps asking questions about the same 303 patients. Each chapter answers one
-question and ends on the next. The reader is "you"; writer and reader together
-are "we".
+keeps asking questions about a folder of 303 patients. The reader is "you"; writer
+and reader together are "we".
 
-A chapter goes: a scene, the question, a first attempt that fails, the idea that
-fixes it, what we can now say, the next question. Its question is the line under
-`params.parts` in the course's `_index.md`, shown on the course page: the chapter
-must answer it.
+### A course is a book
 
-Each section inside has the same beat, and one new idea:
+Each course is a pocket book that can be read alone, and the fourteen are a series.
 
-1. the question we have now;
-2. a picture or an analogy, before any name;
-3. a worked example with real numbers from our data;
-4. what it means for the patient or the clinic;
-5. the next question, which leads into the next section.
+- **Page one stands alone.** The first chapter says where we are, who is in the
+  room and what the folder is, in its own words. It never opens on what happened in
+  another course. The page `/lectures/` says how all courses are presented, so the
+  first chapter tells only its own story.
+- **Something is at stake.** By the end of the first chapter the reader knows what
+  somebody wants from the numbers and what stands in the way: a paper the doctor
+  wants to publish, a programme the director has to pay for or refuse. This is the
+  conflict, and the outline of the course states it.
+- **It turns once.** One chapter is the climax. Something believed until then
+  proves wrong, or a decision is forced. The chapters before it plant what it
+  needs. The chapters after it are changed by it, and so are the people: a doctor
+  who was caught by a reversed label asks other questions afterwards.
+- **It ends on its own answer.** The last chapter answers the first and says what
+  became of the thing at stake. It does not sum up other courses or advertise the
+  next one, which the page shows by itself.
+- **What is planted is paid.** A patient who ought to be measured again, a study to
+  be planned, a pile that looks sorted: whatever a chapter raises, a later chapter
+  of the same course settles, or the chapter does not raise it. The outline lists
+  these threads.
+- **Nobody is wrong on cue.** The doctor knows the medicine and is sometimes right
+  about the numbers. A guess that fails is a guess a sensible person would make.
+- **The folder stays in the room.** When a chapter needs other people's data, it
+  says why the folder cannot answer and what the clinic will do with the result.
+- **A fact has one value.** A number that several chapters use (302 different
+  patients in 303 rows, a gap of 19 beats) is the same wherever it appears.
+- **Other courses are other books.** Point to one where it helps, and still say in
+  a sentence what the reader needs here.
+
+### The cast
+
+A person who appears in a course is introduced there in one sentence, with what
+they do and what they want, and keeps one trait through every course.
+
+| Who | Does | Wants | Trait |
+|---|---|---|---|
+| you | look after the clinic's numbers, and are new | to say what the numbers carry and no more | says "we cannot tell" when that is the answer |
+| the doctor | sees the patients; senior | a clear finding | quick with a theory, and honest enough to drop it |
+
+Add the others (the director, the statistician and so on) when their course is
+rewritten.
+
+### A chapter
+
+A chapter answers one question, the line under `params.parts` in the course's
+`_index.md`, which the course page shows. It also moves the story one step: at its
+end somebody knows, wants or has decided something that they had not at its start.
+
+There is no fixed order of moves. Earlier every chapter went the same way (the
+doctor's wrong guess, an analogy, a term in bold, the steps, a note headed "What we
+tell the doctor", a question, the title of the next chapter), and a reader could
+predict each move. Choose the shape that the material has, and another one than the
+chapter before:
+
+- a claim is tested and comes out smaller;
+- a job has to be done by a time: a note by noon, a plan for a study, a draft to
+  review;
+- something odd in the data has to be explained;
+- a result has to be told to somebody, who asks what it leaves out;
+- a fault is found, proved and repaired.
+
+What every chapter owes the reader:
+
+- **Its opening is its own moment.** It does not repeat the last line of the
+  chapter before. A reader who starts here learns within the first paragraphs who
+  is speaking and what the folder is.
+- **A section has one new idea.** Show it on a picture or an everyday case before
+  it gets its name, then work it on real numbers from our data. Sections follow
+  from each other because the argument does. A section does not end on a question
+  whose only job is to introduce the next heading.
+- **The scene is used or left out.** The doctor speaks when the doctor wants
+  something or objects to something. Cut a line of dialogue that only hands over
+  to the next topic.
+- **It ends on its answer.** The chapter stops where its question is answered: on
+  what we can now say, on what that means for the clinic, or on what stays open. It
+  does not name the next chapter or ask its question. The page adds the card of the
+  next chapter, with its question.
+- **A message to the doctor belongs to the story.** Write one where the story
+  needs it: the note for noon, the page for the drawer, the draft of the paper. It
+  is not a section that every chapter has, and no heading returns from chapter to
+  chapter.
 
 ### Biostatistics
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `intro` | Meet the Patients | "What does a typical patient look like?" | Is a cholesterol of 564 unusual? |
-| 20 | `data` | What Counts as Unusual? | The woman at 564: how surprised should we be? | Averages are predictable even when patients are not. The doctor has a claim: high cholesterol is why these people get chest pain when they exercise. Can we show it? |
-| 30 | `hypothesis` | Asking a Fair Question | The doctor's claim about cholesterol and chest pain | We have a fair question and a design. How sure must we be, and how many patients do we need? |
-| 40 | `power` | How Sure, How Many? | A courtroom: a false alarm or a missed case | Enough planning. The folder has a column called `target`, the diagnosis. Do the sick and the healthy differ? |
-| 50 | `independence` | The Label That Lied | Comparing the sick and the healthy by sex and chest pain | The label is repaired. Now compare something measured, not counted: heart rate |
-| 60 | `par-meandiff` | Do the Sick Differ? | Highest heart rate in patients with and without disease | Every test here leaned on a bell curve. `oldpeak` does not look like one |
-| 70 | `nonpar-meandiff` | When the Bell Curve Breaks | The skewed `oldpeak` | We can tell groups apart. But age is not a group. How does heart rate change with age? |
-| 80 | `cor` | Drawing the Line | Age and highest heart rate move together | The doctor wants a yes or no: does this patient have the disease? A line cannot answer that |
-| 90 | `glm` | Predicting Yes or No | A straight line predicts a risk of 118% | The doctor wants to publish. Would you believe this study? |
-| 100 | `appraisal` | Would You Believe This Study? | You are the reviewer of your own investigation | The end of the course: back to the folder and the first question. The doctor wonders whether a machine could do this |
+**The book.** Your first two weeks at the clinic. On the first morning the doctor
+puts a folder of 303 patients on your desk and wants a finding from it that the
+clinic can publish. The folder is not the clinic's own. Its patients were examined
+at the Cleveland Clinic in the 1980s, the records were published for research, and
+this is a copy that has passed through many hands. The clinic starts recording its
+own patients next year, and until then the folder is what it has.
+
+- **Conflict.** The doctor wants a clear finding, and in chapter after chapter you
+  have to say less than the doctor hoped. Cholesterol does not explain the pain
+  (`hypothesis`), "220 minus age" does not describe these patients (`cor`), a faster
+  heart does not protect (`glm`).
+- **Climax**, `independence`. Read as told, the folder says that chest pain on
+  exercise goes with *less* disease and that the women are the sick ones, and the
+  doctor takes that for the paper. Then the diagnosis proves reversed in all 303
+  rows of the copy. After this chapter the doctor asks your questions before you do.
+- **Resolution**, `appraisal`. The doctor's draft is read as a stranger would read
+  it. The doctor signs the duller title, the plan for the clinic's own study comes
+  out of the drawer, and the first question, what a typical patient looks like,
+  gets a second answer.
+
+Threads. Each is planted without a signal to the reader (no "remember that") and
+paid in the chapter named.
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The folder is a copy of a copy | `intro` | `independence`: matched with the original, row by row |
+| The woman of 67 with a cholesterol of 564 | `intro`; `data`: she was examined forty years ago and cannot be measured again, but the original records can be asked | `independence`: she is in the original too, and has no heart disease; `appraisal`: she is in the last answer |
+| The doctor wants a paper | `intro` | `hypothesis`, `independence`, `glm` (the draft is begun), `appraisal` |
+| The clinic's own study, next year | `hypothesis`: "design me a study" | `power`: one page, 168 women and 168 men chosen by lot, into the drawer; `appraisal`: out of the drawer |
+| The pile is not in a chance order | `power`: 16% with the pain among the first 100, 33% in all | `independence`: the copy is sorted by the diagnosis column, all 165 ones on top |
+| The exercise programme and **the rehearsal** | `independence` | `par-meandiff`, `nonpar-meandiff`, `glm`; `appraisal`: the plan for the programme gets a comparison group chosen by lot |
+
+**The rehearsal** is `followup.csv`. The clinic starts an exercise programme next
+year and has nobody to follow yet. So a program makes up six months of visits for
+60 of the folder's patients with high cholesterol, and we practise on them how such
+a programme would be judged. `independence` tells this once. The later chapters
+call it "the rehearsal" and do not explain it again. A caption says "Rehearsal
+(simulated)", and a conclusion from it is always about the method and never about
+exercise. The doctor never says that the clinic "had" a programme.
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `intro` | Meet the Patients | A job by noon | The doctor is presenting the folder at noon and wants a typical patient. You learn what the folder is and that the doctor hopes for a paper from it | The note of four sentences, and the doctor stopping at its last line, the woman at 564 |
+| 20 | `data` | What Counts as Unusual? | Something odd to explain | After the talk somebody asked whether 564 is a typing error. How surprised should we be? | She is rare, of the kind of rare that happens. She cannot be measured again, but the original records can be asked. Averages can be predicted where patients cannot |
+| 30 | `hypothesis` | Asking a Fair Question | A claim comes out smaller | The doctor's theory, and the hoped-for paper: high cholesterol is why these patients get chest pain in exercise | A gap of 7 mg/dL that luck makes one time in four. "Then we do it properly, with our own patients. Design me a study" |
+| 40 | `power` | How Sure, How Many? | A job: plan a study | The plan for the clinic's own study has to fit on one page. Here the doctor is right twice: the court, and the share of men | The page goes into the doctor's drawer for next year |
+| 50 | `independence` | The Label That Lied | A fault found, proved, repaired | The doctor reads the diagnosis column as told and has the paper: women are the sick ones. Everything points the wrong way, the pile turns out to be sorted by that column, and the original settles it | The repaired sentence. The doctor strikes the title out and asks what else in the copy nobody checked |
+| 60 | `par-meandiff` | Do the Sick Differ? | A result, and what it leaves out | The doctor now asks first whether luck could have made the gap in heart rate | 19 beats, and the older age of the sick. Then a column in which a third of the patients sit at zero |
+| 70 | `nonpar-meandiff` | When the Bell Curve Breaks | Something odd to handle | ST depression, which the doctor explains: here the doctor is the one who knows | A sick patient has more of it than a well one in 74 pairs of 100, and that is no diagnosis |
+| 80 | `cor` | Drawing the Line | A claim comes out smaller | A patient of 70 on the treadmill reaches 130. The doctor's rule, 220 minus age, meets the folder, and it is the doctor who says why these patients fall short | The 130 is common among patients sent here, which does not make the heart healthy |
+| 90 | `glm` | Predicting Yes or No | A result told to somebody | The doctor wants a yes or no for the patient in the chair. "So a faster heart protects" is begun by the doctor and stopped by the doctor | A risk, a threshold that somebody has to choose, and the doctor starting to write |
+| 100 | `appraisal` | Would You Believe This Study? | A draft to review | "Read it as if a stranger had sent it." The draft has the finding on its first page and, on its second, the plan to judge next year's programme by before and after, which the rehearsal shows to be flawed | The duller title is signed. The plan comes out of the drawer and gets a comparison group. The first question is answered again, and the woman at 564 is in the answer |
 
 ### Statistics
 
@@ -2376,7 +2487,7 @@ Give the study behind each, from the help page of the package.
 
 ## Text
 
-- Short paragraphs, plain words, short sentences. Dry humour is welcome,
+- Short paragraphs, plain words, short sentences, but not all of one length. Dry humour is welcome,
   exclamation marks are not. No dashes as punctuation, no "Example, please?", no
   lists of definitions.
 - Headings say what happens ("The average lies"), at level `##`.
@@ -2389,16 +2500,61 @@ Give the study behind each, from the help page of the package.
 - Never refer to a printout or to code: nothing like "the output shows", "in the
   second column" or "we ask `R`".
 - Numbers carry their unit and are rounded as a person would say them.
-- Rewriting a chapter? Keep its title, address, story, data and results, and keep
-  covering what it covers, unless that is wrong. Make the `description` in its
+- Rewriting a chapter? Keep its title, address, data and results, its place in
+  the story of its course, and the headings that other chapters link to
+  (`grep -rn '<course>/<chapter>/#' content/lectures`). Keep covering what it
+  covers, unless that is wrong. Make the `description` in its
   front matter plain too: search results and tag pages show it.
 - Dramatise the clinic, never the patients: invent no facts about real people.
 - State history, medicine or literature only when certain of it. Cite no source
   you have not checked, and cite research in a footnote with its DOI. No pictures
   or videos from other sites.
-- Link to another chapter as `/lectures/<course>/<directory>/`, and end with the
-  link to the next one. The page adds "Chapter 3 of 10" and the cards to the
+- Link to another chapter as `/lectures/<course>/<directory>/`. Do not end on a
+  link to the next one: the page adds "Chapter 3 of 10" and the cards to the
   previous and next chapter by itself.
+
+### What reads as written by a machine
+
+A reader notices these habits within a page and stops trusting the voice. Each has
+a plain cure.
+
+- **The colon that delivers.** "Shoes do not teach reading: age does both." A colon
+  goes before a list, a quotation or a sum. It does not announce a reveal, a
+  definition or a second half of a thought: write two sentences, or join them with
+  the word that says how they connect (because, so, but, which). At most 4 colons
+  for each 1,000 words of the main path. Count them with the command under "Two
+  layers", ending in `sed -E 's/(Figure|Table) [0-9]+://g' | grep -oE ':( |$)' |
+  wc -l` in place of the last line.
+- **"X, not Y".** "The claim is about averages, not every person." Say what the
+  thing is. Deny something only where a reader would really assume it, as with the
+  p-value, and then in a sentence of its own. The same holds for "not X but Y" and
+  for "is not A; it is B".
+- **The maxim.** "A centre without a spread is half an answer." A short sentence
+  that stands alone and sounds like a proverb is cut, or becomes a sentence about
+  our patients. A takeaway box states what the chapter found, in the words of the
+  chapter.
+- **The question as a bridge.** "So what would pull the two curves apart?" A
+  question belongs to somebody in the story who wants the answer. It does not close
+  a section in order to open the next, and it is not repeated as the first line of
+  the next chapter.
+- **The signal.** "Remember that. It will matter later." "Hold that thought." "A
+  box further down says why." Plant a thing by telling it, and let a folded box be
+  found: a sentence that points at one must make sense while the box stays shut.
+- **The refrain.** A heading, a sentence or a frame that returns in every chapter:
+  "What we tell the doctor", "Plausible values run from", "would turn up in", "The
+  same people, twice", the list of what a test takes for granted. Say a recurring
+  thing in the words that the place needs. The rules under "Statistics" fix what
+  must be said, never the wording.
+- **The term explained again.** Explain a term once in a chapter, in the sentence
+  that first needs it. A term from an earlier chapter gets a few words and a link
+  there, and nothing after that.
+- **The riddle.** "No difference fits, and so does a difference of 15." A short
+  sentence is no use if the reader has to solve it. A sentence with a number says
+  what the number counts, and a row of numbers says which of them is the answer.
+- **Threes.** Three examples, three adjectives, three short sentences in a row,
+  because three sounds finished. Use as many as there are.
+- **The paragraph of one line.** Now and then, for a turn in the story. As a habit
+  it reads as a drum roll.
 
 ## Statistics
 
@@ -2427,7 +2583,7 @@ fenced divs (`:::`), never HTML or shortcodes. The looks are in
 | `fig-` chunk, `kable()` | a figure or a table with a caption, on the page | where they help |
 | `.walkthrough` | "Work it out": numbered steps and a result, always open | up to three, never more than four |
 | `.keynumber` | one large number and its meaning | one, at most two |
-| `.takeaway` | one highlighted sentence | one, at most two, for the main ideas |
+| `.takeaway` | one highlighted sentence | at most one, for what the chapter found |
 | `.deeper` | a folded "Going deeper" box | two to four |
 
 Restraint is what makes a box stand out. Never put two boxes (walkthrough, key
@@ -2710,6 +2866,11 @@ on the one and 21px on the other. So:
   makes up itself is there as `simulated` or `invented`. A new data set is in
   `data/lectures/datasets.yaml`.
 - Made-up data are named as made up in the four places, and in no other.
+- It does its part in the story of the course: what the outline has it plant is
+  planted, what it pays is paid, and it ends on its own answer.
+- None of the habits under "What reads as written by a machine" is left: at most 4
+  colons for each 1,000 words, no heading or closing line that the chapter before
+  also has.
 - The rules on care and statistics are kept.
 - `mise run render content/lectures/<course>/<chapter>` and `mise run build` pass;
   the build checks `slides.yaml`.
