@@ -1174,7 +1174,7 @@ The village health volunteers (*kader*) appear as helpers.
 | 30 | `standardisation` | Old Is Not Sick | A claim turns round | "So we are healthier?" | At equal ages the comparison turns; the officer writes the name of the standard beside the figure |
 | 40 | `description` | Who, Where, When | A heap made readable | When to be ready for dengue and where to send a team | "Do the far villages have less illness, or do they only come less?" "We cannot tell" |
 | 50 | `association` | Twice the Risk of What? | A sentence repaired | A sentence for a village talk, "of what and from what" | A sentence about US adults, older on one side, and no number for our villages |
-| 60 | `survey` | Thirty Villages | A plan by a deadline | Six people and twenty days | The plan in three sentences with its margins; the survey cannot rank villages |
+| 60 | `survey` | Thirty Villages | A plan by a deadline | Six people and thirty days | The plan in three sentences with its margins; the survey cannot rank villages |
 | 70 | `fieldwork` | Between the Doorstep and the Table | Faults found and repaired | The box of forms and the man of 1.66 cm | A clean table, and the faults that typing twice could never have shown |
 | 80 | `measurement` | Nobody Told Me | One visit, then a count | The adult of 42 says no and the cuff says 170 | Asking misses most of those with high pressure, so the page takes no figure from answers alone |
 | 90 | `screening` | Test Everybody? | A proposal cut down | A machine on every market square, and who sits beside it | An offered check with treatment places counted first; the officer writes down the unanswered questions |
