@@ -1,5 +1,47 @@
 {
-  "chunks": {},
+  "chunks": {
+    "chance": {
+      "code": "p <- mean(march$share)\nn <- c(spot_check = 20, a_month = median(march$visits))\nround(100 * sqrt(p * (1 - p) / n), 1)\nyear <- wave[substr(wave$month, 1, 4) == \"2023\", ]\nround(100 * sd(tapply(year$share, year$facility, mean)), 1)\nround(cor(march$share, april$share), 2)",
+      "output": "spot_check    a_month \n      10.8        1.6 \n[1] 17\n[1] 0.98"
+    },
+    "fig-five": {
+      "alt": "Two panels, each with five places and an arrow from the March value to the April value. With every visit counted the arrows are short and the places stay far to the left of the average. With 20 records drawn, the arrows mostly point right, towards the average, and several are long.",
+      "caption": "The five lowest in March and where they stood in April, with nobody visiting. Simulated places; the spot check is one draw of many.",
+      "code": "set.seed(24)\ns1 <- rhyper(23, march$sent, march$visits - march$sent, 20) / 20\ns2 <- rhyper(23, april$sent, april$visits - april$sent, 20) / 20\npick <- order(s1, runif(23))[1:5]\npanels <- c(\"Every visit counted\", \"20 records drawn\")\nshown <- data.frame(\n  panel = factor(rep(panels, each = 5), panels),\n  place = factor(c(five$place, march$facility[pick]),\n                 rev(unique(c(five$place, march$facility[pick])))),\n  march = 100 * c(five$march, s1[pick]),\n  april = 100 * c(five$april, s2[pick]))\naverage <- data.frame(panel = factor(panels, panels),\n                      x = 100 * c(mean(march$share), mean(s1)))\nggplot(shown, aes(y = place)) +\n  geom_vline(data = average, aes(xintercept = x),\n             linetype = \"dashed\") +\n  geom_segment(aes(x = march, xend = april, yend = place),\n               colour = \"#8a4b00\", linewidth = 0.8,\n               arrow = arrow(length = unit(2, \"mm\"))) +\n  geom_point(aes(x = march), shape = 21, size = 3,\n             fill = \"white\", colour = \"#8a4b00\", stroke = 1.2) +\n  geom_point(aes(x = april), size = 2, colour = \"#8a4b00\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(limits = c(10, 85)) +\n  labs(x = \"Visits sent (%): circle March, dot April\\n(dashed: all 23 in March)\",\n       y = \"Place\")",
+      "figure": "figures/fig-five-1.svg",
+      "output": ""
+    },
+    "fig-fourth": {
+      "alt": "Six falling lines. Five solid lines are flat for three months between 75 and 85 per cent, drop sharply in the fourth month to between 54 and 68, and then sink slowly. A dashed line for the pilot starts near 95 per cent, drops far less and stays above 80.",
+      "caption": "Average share sent by months since joining. Solid: waves 2 to 6. Dashed: the five pilot places. All simulated.",
+      "code": "on <- rollout[rollout$connected == 1, ]\nfirst <- tapply(seq_len(nrow(on)), on$facility, min)\nstart <- on$month[first][match(on$facility,\n                               on$facility[first])]\nmonth_no <- function(x) 12 * as.numeric(substr(x, 1, 4)) +\n  as.numeric(substr(x, 6, 7))\non$since <- month_no(on$month) - month_no(start) + 1\nlines <- aggregate(share ~ wave + since, data = on, FUN = mean)\nlines$group <- ifelse(lines$wave == 1, \"pilot\", \"later\")\nggplot(lines, aes(since, 100 * share, group = wave,\n                  linetype = group, colour = group)) +\n  geom_line(linewidth = 0.8, show.legend = FALSE) +\n  geom_vline(xintercept = 3.5, colour = \"grey50\") +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(1, 4, 12, 24)) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Month since joining\", y = \"Visits sent (%)\")",
+      "figure": "figures/fig-fourth-1.svg",
+      "output": ""
+    },
+    "fig-loop": {
+      "alt": "Three horizontal bars made of blocks. As things are, 60 days waiting for a date, 14 days moving and counting, 30 days carrying out, 104 in all. With instant computers, 90 in all. With a monthly meeting, 74 in all.",
+      "caption": "One round of learning, in days. The first leg comes from a simulated case list, the others are invented.",
+      "code": "library(ggplot2)\nkinds <- c(\"waiting for a date\", \"moving and counting\",\n           \"carrying it out\")\nnow <- tapply(loop$days, loop$kind, sum)[kinds]\nrounds <- rbind(\"As now\" = now,\n                \"Computers\\ninstant\" = now * c(1, 0, 1),\n                \"Meeting\\nmonthly\" = now - c(30, 0, 0))\nbars <- data.frame(\n  round = factor(rep(rownames(rounds), 3), rev(rownames(rounds))),\n  kind = factor(rep(kinds, each = 3), kinds),\n  days = c(rounds))\nbars <- bars[bars$days > 0, ]\nggplot(bars, aes(days, round)) +\n  geom_col(aes(fill = kind), width = 0.65,\n           position = position_stack(reverse = TRUE)) +\n  geom_text(aes(label = days, colour = kind == kinds[3]),\n            position = position_stack(vjust = 0.5, reverse = TRUE),\n            show.legend = FALSE) +\n  annotate(\"text\", x = rowSums(rounds) + 3, y = 3:1,\n           label = rowSums(rounds), hjust = 0, fontface = \"bold\") +\n  scale_colour_manual(values = c(\"white\", \"black\")) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\", \"grey80\")) +\n  scale_x_continuous(limits = c(0, 118)) +\n  guides(fill = guide_legend(ncol = 1)) +\n  labs(x = \"Days from a visit to the change\", y = NULL, fill = NULL)",
+      "figure": "figures/fig-loop-1.svg",
+      "output": ""
+    },
+    "loop-days": {
+      "code": "cases <- read.csv(\"../../data/cases.csv\")\ndays <- as.numeric(as.Date(cases$reported) - as.Date(cases$visit))\nloop <- data.frame(\n  step = c(\"record reaches the office\", \"month has to end\",\n           \"report is made\", \"meeting has to come\",\n           \"decision reaches the desk\"),\n  kind = c(\"moving and counting\", \"waiting for a date\",\n           \"moving and counting\", \"waiting for a date\",\n           \"carrying it out\"),\n  days = c(median(days), 30 / 2, 10, 90 / 2, 30))\nloop\ntotal <- sum(loop$days)\nmoving <- sum(loop$days[loop$kind == \"moving and counting\"])\nwaiting <- sum(loop$days[loop$kind == \"waiting for a date\"])\nmonthly <- total - 90 / 2 + 30 / 2\nc(total = total, computers_free = total - moving,\n  monthly_meeting = monthly)",
+      "output": "                       step                kind days\n1 record reaches the office moving and counting    4\n2          month has to end  waiting for a date   15\n3            report is made moving and counting   10\n4       meeting has to come  waiting for a date   45\n5 decision reaches the desk     carrying it out   30\n          total  computers_free monthly_meeting \n            104              90              74 "
+    },
+    "senders": {
+      "code": "reports <- read.csv(\"../../data/reports.csv\")\ntable(reports$centre[reports$sent == 1])",
+      "output": "\n  1   2   3   4   5   6   7   8 \n149 153 146 145 152 148 114 149 "
+    },
+    "spot-check": {
+      "code": "spot <- function(records = 20) {\n  # how many of the drawn visits had been sent, as a share\n  draw <- function(m) {\n    rhyper(nrow(m), m$sent, m$visits - m$sent, records) / records\n  }\n  s1 <- draw(march)\n  s2 <- draw(april)\n  pick <- order(s1, runif(length(s1)))[1:5]  # ties by lot\n  c(march = mean(s1[pick]), april = mean(s2[pick]),\n    truly = sum(pick %in% worst))\n}\nset.seed(22)\nmany <- rowMeans(replicate(5000, spot()))\nround(many, 3)",
+      "output": "march april truly \n0.355 0.442 3.605 "
+    },
+    "worst-five": {
+      "code": "rollout <- read.csv(\"../files/rollout.csv\")\nrollout$share <- rollout$sent / rollout$visits\nwave <- rollout[rollout$wave == 3, ]\nmarch <- wave[wave$month == \"2023-03-01\", ]\napril <- wave[wave$month == \"2023-04-01\", ]\nworst <- order(march$share)[1:5]\nfive <- data.frame(place = march$facility[worst],\n                   march = march$share[worst],\n                   april = april$share[worst])\nround(five, 3)\nboth <- c(march = mean(march$share), april = mean(april$share))\nround(both, 3)",
+      "output": "  place march april\n1   108 0.213 0.314\n2    52 0.419 0.453\n3    37 0.430 0.419\n4    95 0.430 0.400\n5    49 0.456 0.437\nmarch april \n0.631 0.636 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +114,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/learning/index.md": "bcf61d1f96131800554150e93c03894e633db004b40160cda3c58cce13560daa",
-    "content/lectures/digital-health/learning/index.qmd": "48d38b2ad2b7b99d8e7c05ad2c0bd690c649c922b988fb733559cf77a7b31c00",
+    "content/lectures/digital-health/learning/figures/fig-five-1.svg": "12322e40143e6d3e3eaa51bd295cc9dd07a9d892c0148cccabae3374152b97d9",
+    "content/lectures/digital-health/learning/figures/fig-fourth-1.svg": "ef09f76df1ca112f9240f81a46b6bbbb77c25673f4380f447116859ac78c9f63",
+    "content/lectures/digital-health/learning/figures/fig-loop-1.svg": "b4f18310e8cbdc6ed8cb99c8d52b3eba1525626f4d0203697aed6c92bca73bda",
+    "content/lectures/digital-health/learning/index.md": "e9abbef270ea4dfadb6d96056e2b96820e114104288d7f828095609e510c04fa",
+    "content/lectures/digital-health/learning/index.qmd": "dc18ddfa3a8e7272dce68eaa7fddc726a32771904a536a5e153ee8ebccc77ab5",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -1,4 +1,237 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The data come in every night
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      The thirtieth monthly report: forty pages, on time.
+
+      The twenty-ninth is still unread.
+
+      *The province is invented, its numbers simulated.*
+    notes: |
+      The team is in place and the records arrive every night. Say clearly that
+      the province does not exist and that a program made every number about it.
+
+  - layout: statement
+    heading: '"What changed because of them?"'
+    body: |
+      "We have never had so much data," says the director.
+    notes: |
+      Ask the room for one thing that changed at their workplace because of a
+      report. Write the answers down, and the silences.
+
+  - layout: statement
+    heading: Two cooks
+    body: |
+      One tastes, adds salt and tastes again.
+
+      One writes "needs salt" in a book and files the book.
+    notes: |
+      Both collect data. Only one has better soup.
+
+  - layout: content
+    heading: A learning health system
+    steps: true
+    body: |
+      - **Practice to data**: care is written down
+      - **Data to knowledge**: somebody finds out something
+      - **Knowledge to practice**: care changes
+      - And round again
+    notes: |
+      Foley and Vale's three stretches. They warn that it is not a technical
+      project. The unread report is a loop broken after the second step.
+
+  - layout: content
+    heading: Time one round
+    body: |
+      | Step | Days |
+      |---|--:|
+      | Record reaches the office | 4 |
+      | The month has to end | 15 |
+      | Report is made | 10 |
+      | The meeting has to come | 45 |
+      | Decision reaches the desk | 30 |
+    notes: |
+      The 4 is the middle value of a simulated case list from district 1. The
+      rest is invented. Waiting for something that comes every T days takes T/2
+      on average. Ask the room for their own five numbers.
+
+  - layout: figure
+    heading: Once round, 104 days
+    chunk: fig-loop
+    body: |
+      The first leg simulated, the others invented.
+    notes: |
+      The largest block is waiting for a date: 60 of 104 days.
+
+  - layout: statement
+    heading: Buy a server, or move a meeting?
+    body: |
+      Instant computers save **14 days**.
+
+      A monthly meeting saves **30**.
+
+      *Invented steps.*
+    notes: |
+      The steps add up, so each counts. Shortening a small one buys little.
+      Some rounds are short: a nurse sees unsent visits at closing time and sends
+      them the same afternoon.
+
+  - layout: statement
+    heading: A car has a dashboard
+    body: |
+      The fuel lamp works because the driver knows what to do, and can.
+    notes: |
+      A review by Dowding and others, searching to 2012, found 11 studies that met
+      its bar. Easy access went with better care; the authors call it some
+      evidence and ask for better studies.
+
+  - layout: content
+    heading: A line with a name on it
+    body: |
+      | On the screen | Who | On Monday |
+      |---|---|---|
+      | Place 108 sent 21% | District officer | Telephones |
+      | A drop in month four | Head of project | Names a successor |
+      | Fields left empty | Trainer | Opens ten records |
+    notes: |
+      Simulated place, invented duties. A line that no name fits comes off the
+      screen.
+
+  - layout: statement
+    heading: Audit and feedback
+    body: |
+      **6 more in 100** of the wanted actions done, on average.
+
+      95% confidence interval 4 to 8.
+
+      Half of the results gained under 3.
+    notes: |
+      Cochrane review by Ivers and others, 2025: 292 trials, moderate certainty.
+      A quarter of the measured results gained nothing or lost. Mostly doctors,
+      few poorer countries.
+
+  - layout: content
+    heading: Larger effects went with
+    body: |
+      - Each person's own figures
+      - A comparison with the best, or a standard
+      - A local champion they know
+      - Talk as well as paper
+      - A plan: what to do differently
+    notes: |
+      Hints, mostly from comparing trials with one another. Feedback given again
+      and again went with smaller effects, which surprised the authors. The
+      edition of 2012 had found the opposite on repetition.
+
+  - layout: statement
+    heading: The director's plan
+    body: |
+      Each month the supervisor visits the five worst places.
+
+      Next month we show how they improved.
+    notes: |
+      Ask what those places would look like next month if nobody went.
+
+  - layout: statement
+    heading: Regression to the mean
+    body: |
+      Pick the worst of one day, and many were unlucky that day.
+
+      The next day they seem to recover.
+    notes: |
+      See the chapter on measurement error in the course on statistics. Here the
+      question is how much of a bad month is luck.
+
+  - layout: content
+    heading: All visits counted
+    body: |
+      | Share of visits sent | March | April |
+      |---|--:|--:|
+      | The five worst of March | 39% | 40% |
+      | All 23 places | 63% | 64% |
+    notes: |
+      Simulated, third wave, 2023, nobody visits. The five stayed where they were.
+      A month has hundreds or thousands of visits at each place.
+
+  - layout: statement
+    heading: Now check only 20 records
+    body: |
+      The chosen five score **35%**, then **44%**.
+
+      Nobody lifted a finger.
+
+      *Simulated, average of 5,000 spot checks.*
+    notes: |
+      Their gap to the rest goes from 28 points to 20: about 8 points were luck.
+      On average 3 or 4 of the five picked are among the true five worst.
+
+  - layout: figure
+    heading: The same months, two ways of counting
+    chunk: fig-five
+    body: |
+      Simulated; the spot check is one draw of many.
+    notes: |
+      Circle: March. Dot: April. Dashed line: all 23 places in March. Short arrows
+      above, long ones below.
+
+  - layout: statement
+    heading: Draw lots
+    body: |
+      Take the ten lowest. Lots decide which five are visited.
+
+      Then compare the two fives.
+    notes: |
+      Time misleads too: every wave drops in the fourth month, when the team
+      moves on. One round of five against five proves little.
+
+  - layout: statement
+    heading: Bent, or just wrong
+    body: |
+      A target can change what gets written down.
+
+      Visit one place and look at the book.
+    notes: |
+      Hoxha and others reviewed 60 studies in poorer countries. The obstacles
+      reported most often were in organisations; the remedies mostly went after
+      technical ones.
+
+  - layout: content
+    heading: Give something back
+    body: |
+      - Seven centres: at least 145 of 156 weekly reports
+      - Centre 7: 114
+      - Show each its own curve, gaps included
+      - Say what was done, give something useful
+      - Ask what gets in the way
+    notes: |
+      Simulated reports of district 1. Scolding may produce invented numbers.
+      Agree with the staff who sees whose figures.
+
+  - layout: statement
+    heading: Care or research?
+    body: |
+      Mending your own service is commonly part of running it.
+
+      Trying two ways by lot, to publish, looks like research.
+    notes: |
+      The line differs by country: ask before the lots are drawn. Staff and
+      patients should know. Other uses of records: the chapter on reuse.
+
+  - layout: statement
+    heading: On Monday
+    body: |
+      What was done differently because of the last report?
+
+      Beside one number: a name, an action, a day.
+    notes: |
+      A number changes care when somebody sees it in time, knows what to do, can
+      do it, and looks again.
+
+  - layout: statement
+    heading: '"Could a machine?"'
+    body: |
+      The director has been waiting with a brochure.
+    notes: |
+      The next chapter: what must stand around a model before we switch it on.
